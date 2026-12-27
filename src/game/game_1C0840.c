@@ -48,7 +48,7 @@ void func_15193390(TimedEffect *arg0) {
     func_15168800(&packet, arg0->unk_0C, arg0->link.group);
     arg0->timer = (random_u32() & 0x7F) + 0x64;
 }
-void func_151DBCBC(u8, f32, s16, s32, f32 *, u8, s32);
+void liquid_ripple_create(u8, f32, s16, s32, f32 *, u8, s32);
 
 void func_151934B4(u8 *actor) {
     s32 quarter;
@@ -74,7 +74,7 @@ void func_151934B4(u8 *actor) {
             position[0] = ((Game1C0840Effect *)actor)->packet.x;
             position[1] = ((Game1C0840Effect *)actor)->packet.unk_96;
             position[2] = ((Game1C0840Effect *)actor)->packet.z;
-            func_151DBCBC(5, 30.0f, 0xFF, 0, position, ((Game1C0840Effect *)actor)->unk_0C, ((Game1C0840Effect *)actor)->link.group);
+            liquid_ripple_create(5, 30.0f, 0xFF, 0, position, ((Game1C0840Effect *)actor)->unk_0C, ((Game1C0840Effect *)actor)->link.group);
         }
         ((Game1C0840Effect *)actor)->packet.frame = -1;
     }

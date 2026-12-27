@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_singletons_final.md
  */
 
-void func_10010FFC(s32, s32, s32, s32, s32, void *);
+void sound_start_at_actor(s32, s32, s32, s32, s32, void *);
 s32 func_15045800(f32 *, u16, f32, void *);
 void func_151ABE40(f32 *, void *, s32, s32, s32);
 
@@ -30,7 +30,7 @@ void func_151AE6B0(ActorStateEffect *arg0) {
             position[1] = arg0->ground.height;
             func_151ABE40(position, &arg0->ground, 5, arg0->unk_0C,
                           arg0->link.group);
-            func_10010FFC(0, 0x11, 0x5208, 0, 0, object);
+            sound_start_at_actor(0, 0x11, 0x5208, 0, 0, object);
         }
     }
 }

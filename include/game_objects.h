@@ -76,14 +76,14 @@ typedef struct FlareNode {
     s16 level;          // current brightness
     u16 encodedDepth;   // depth buffer value at screenX, screenY
     u16 depth;
-    u8  flags;          // 1 is the level's own light, 2 also fades D_800DD2D0, 4 has a direction
+    u8  flags;          // 1 is the level's own light, 2 also fades gWhiteOverlayAlpha, 4 has a direction
     u8  kind;           // index into D_8008D004, D_8008D008 and D_8008D00C
     u8  intensity;
     u8  pad31[3];
 } FlareNode;
 
 /*
- * Flight and wing settings of one model at D_800DDE80; D_8008D0B0 holds 11 of them, D_8008D318
+ * Flight and wing settings of one model at gCreatureFlockModels; D_8008D0B0 holds 11 of them, D_8008D318
  * three more for the upward wing model.
  * The meaning of 0x18 to 0x28 depends on the function that moves the model's wings.
  */
@@ -127,8 +127,8 @@ typedef struct LevelColorGroup {
 } LevelColorGroup;
 
 /*
- * Start of a loaded level or object model. In the scene's list the pointers are offsets until func_150031EC adds the
- * address; colorGroups stays an offset, D_800B0E30 holds the relocated list.
+ * Start of a loaded level or object model. In the scene's list the pointers are offsets until level_load_model adds the
+ * address; colorGroups stays an offset, gLevelColorGroups holds the relocated list.
  * The header is five pairs of offset and size in bytes, bit 31 of the last size ends it.
  */
 typedef struct LevelModel {
@@ -145,7 +145,7 @@ typedef struct LevelModel {
     Vtx vertices[1];    // up to commands
 } LevelModel;
 
-/* The scene's model list, D_800B0E50 points to it. */
+/* The scene's model list, gLevelModels points to it. */
 typedef struct LevelModelEntry {
     LevelModel *model;
     s32 size;  // in bytes, 0 for an empty entry
@@ -288,15 +288,15 @@ typedef struct LevelPointLink {
     Zone *point;
 } LevelPointLink;
 
-/* Box around a point that acts on the player; list D_800CBE00, 0x20 bytes, func_150448D0 makes it. */
+/* Box around a point that acts on the player; list gTriggerVolumes, 0x20 bytes, func_150448D0 makes it. */
 typedef struct TriggerVolume {
     struct TriggerVolume *next;
     s16 timer;  // -1 for no limit
     s16 x;
     s16 y;
     s16 z;
-    u8  test;  // index into D_80085E80
-    u8  action;  // index into D_80085E8C
+    u8  test;  // index into gTriggerVolumeTests
+    u8  action;  // index into gTriggerVolumeActions
     u8  delay;
     u8  pad0F;
     s16 depth;
@@ -392,7 +392,7 @@ typedef struct TextBankEntry {
     u32 pad04;
 } TextBankEntry;
 
-/* Vertex distortion of one object, D_800DD410; func_15177410 allocates it. */
+/* Vertex distortion of one object, gVertexEffects; func_15177410 allocates it. */
 typedef struct VertexEffect {
     u8  objectId;
     u8  flags;
@@ -427,7 +427,7 @@ typedef struct ModelResourceNode {
 typedef u8 GlyphBitmap[224];
 
 /*
- * Current values of one track of a loaded path set. gCutsceneTrackStates holds one array per set; func_1501EC38 fills in the
+ * Current values of one track of a loaded path set. gCutsceneTrackStates holds one array per set; cutscene_update_paths fills in the
  * position from the points at gCutscenePaths and the rest from the keys. The kind in GameTrackChannel and the commands of
  * the track decide what the later members drive.
  */
@@ -453,7 +453,7 @@ typedef struct GameTrackState {
 
 /* What one track of a path set drives; gCutsceneTrackChannels holds one array per set. */
 typedef struct GameTrackChannel {
-    u16 kind;  // 0 none of these, 1 camera, 2 actor, 3 prop, 4 light, 5 see func_15020EC4, 6 and 7 move the whole set, see func_15022BA4
+    u16 kind;  // 0 none of these, 1 camera, 2 actor, 3 prop, 4 light, 5 see cutscene_apply_tracks, 6 and 7 move the whole set, see func_15022BA4
     u8  index;  // actor or prop number; kind 1 looks at: 0 nothing, 1 a track, 2 an actor, 3 a prop; kind 6: 0 an actor, 1 a prop
     s8  target;  // number of that track, actor or prop
     s16 offsetY;  // kind 1: added to the y of the target
@@ -461,7 +461,7 @@ typedef struct GameTrackChannel {
 } GameTrackChannel;
 
 /*
- * A run of consecutive vertices that one matrix transforms. func_150028BC builds the array of a model at gModelVertexBatches,
+ * A run of consecutive vertices that one matrix transforms. model_build_vertex_batches builds the array of a model at gModelVertexBatches,
  * sorted by vertices, with D_800C5EF8 entries.
  */
 typedef struct ModelVertexBatch {
@@ -568,7 +568,7 @@ typedef struct RaceEntry {
 } RaceEntry;
 
 /*
- * One motion trail in the lists at D_800DF7C8: the last few matrices of an actor (type 0) or of a placed object
+ * One motion trail in the lists at gMotionTrails: the last few matrices of an actor (type 0) or of a placed object
  * (type 1), drawn again with falling alpha. func_1518894C allocates the object kind without unk_14.
  */
 typedef struct MotionTrail {
@@ -601,7 +601,7 @@ typedef struct PointLight {
     u8 disabled;
     /* 0xA */ u8 hiddenViews;  // one bit per view that does not get the light
     u8 group;  // point_light_set_group_disabled switches the lights of one group
-    /* 0xC */ u8 visibleViews;  // one bit per view whose level drawing picked the light, cleared by func_1515D69C
+    /* 0xC */ u8 visibleViews;  // one bit per view whose level drawing picked the light, cleared by point_lights_reset_views
     u8 padD;
     s16 position[3];
     s16 cache[4][3];  // position in each view
@@ -693,7 +693,7 @@ typedef struct ResolvedTexture {
 
 /*
  * Shared animation state of some actor models at D_800CC298, 0x18 bytes, cleared by actors_reset.
- * func_15061B4C holds one part per model id; func_150F1A00 and func_150F1B48 own the last two members.
+ * actors_scroll_textures holds one part per model id; func_150F1A00 and func_150F1B48 own the last two members.
  */
 typedef struct ModelAnimationState {
     f32 spin;  // degrees, turns the texture coordinates of one part of model 0x24
@@ -858,7 +858,7 @@ typedef struct ParticleChoices {
     const f32 *scales;
 } ParticleChoices;
 
-/* Defaults of one placed-object type, 0x0C bytes, a row of D_800A26C0: func_150039E0 copies each member into the
+/* Defaults of one placed-object type, 0x0C bytes, a row of D_800A26C0: placed_objects_load copies each member into the
  * PlacedObject member of the same name. */
 typedef struct PlacedObjectType {
     u8 hasShadow;
@@ -887,7 +887,7 @@ typedef struct GameAEB40Entry {
     u8 unk_0F;      // read when unk_03 is not 0
 } GameAEB40Entry;
 
-/* One move of an actor's move set, 0x28 bytes: the default set D_8009A9F8, the set D_8009A6D8 that the hit rules
+/* One move of an actor's move set, 0x28 bytes: the default set gDefaultMoves, the set D_8009A6D8 that the hit rules
  * switch to, and the sets loaded with an actor. From src/game/game_83300.c, which reads them. */
 typedef struct {
     u8 action;
@@ -916,7 +916,7 @@ typedef struct {
 /* What stands before the animation routes of a model (gModelAnimationRoutes). */
 typedef struct GameA28B0RouteHeader {
     void *entries;  // GameA28B0ScriptEntry entries, NULL for none
-    Game83300Move *unk_04;  // the model's moves, NULL for none; func_1505C1A4 returns it
+    Game83300Move *unk_04;  // the model's moves, NULL for none; actor_get_moves returns it
     void *records;  // Game83300AnimationRecord entries, NULL for none
     s32 recordsSize;  // in bytes
 } GameA28B0RouteHeader;
@@ -949,7 +949,7 @@ typedef struct Game10BC70Pair {
     s32 value[2];
 } Game10BC70Pair;
 
-/* D_800AA7A8 and D_80089BAC: four numbers that func_151BE6CC of game_1EB6C0 and func_15136698 of blood copy to a
+/* D_800AA7A8 and D_80089BAC: four numbers that func_151BE6CC of game_1EB6C0 and ground_stain_create_growing of blood copy to a
  * local. */
 typedef struct Game1EB6C0Choices {
     s32 values[4];

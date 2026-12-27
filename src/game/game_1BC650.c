@@ -82,14 +82,14 @@ s32 func_1518F384(u8 *arg0) {
 }
 extern void effect_send_event(s32 *arg0, s32 arg1, s32 arg2, u8 arg3);
 
-void func_1518F45C(s32 arg0, u8 arg1) {
+void joint_emitter_send_event(s32 arg0, u8 arg1) {
     Game1BC650DispatchDescriptor sp1C = D_800A74D4;
 
     effect_send_event(&sp1C.value, 1, arg0, arg1);
 }
 void effect_follow_owner_event(void *, u8, void *, void *, void *);
 
-void func_1518F49C(JointEmitterEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void joint_emitter_event(JointEmitterEffect *arg0, EffectEvent *arg1, u8 arg2) {
     s32 first;
     s32 second;
     u8 first_kind;
@@ -141,7 +141,7 @@ typedef struct Game1BC650Spawn {
 void *memcpy(void *, const void *, u32);
 LightEffect *func_1519021C(s32, Actor *, u8, s16, u8, s32);
 void func_151D2AB0(s32);
-void *func_151D2F00(void *, s32, u8, s32);
+void *particle_list_create(void *, s32, u8, s32);
 
 s32 func_1518F5D0(Actor *owner, s32 arg1, s16 duration, s8 arg3,
                    s8 arg4, s8 arg5, u8 arg6, s32 arg7, u8 arg8, s32 group) {
@@ -174,7 +174,7 @@ s32 func_1518F5D0(Actor *owner, s32 arg1, s16 duration, s8 arg3,
     spawn.fieldB = 0;
     spawn.fieldC = 0;
     spawn.fieldD = 1;
-    result = func_151D2F00(&spawn, arg7 + 0x60, arg8, group);
+    result = particle_list_create(&spawn, arg7 + 0x60, arg8, group);
     if (result != 0) {
         data = &((CharacterFireEffect *)result)->packet;
         memcpy(data, &packet, 0x5CU);
@@ -223,7 +223,7 @@ void func_1518F89C(ParticleListEffect *parent) {
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void *func_1514B8E4(Vec3f *, f32 *, s16, u8, Vec3f *, f32, f32, f32,
                     u8, u8, u8, s32, u8, s16, s16, s32, u8, s32);
-void *func_151D2BA4(void *, void *, s32, u8, s32);
+void *listed_particle_create(void *, void *, s32, u8, s32);
 
 typedef struct {
     void *source;
@@ -283,7 +283,7 @@ void func_1518F8E0(void *parent) {
                         motion.endCallback = 0;
                         motion.parent = parent;
                         motion.effect = (s32)effect;
-                        func_151D2BA4(&motion, &position, 0, ((CharacterFireEffect *)parent)->list.unk_0C, ((CharacterFireEffect *)parent)->list.link.group);
+                        listed_particle_create(&motion, &position, 0, ((CharacterFireEffect *)parent)->list.unk_0C, ((CharacterFireEffect *)parent)->list.link.group);
                     }
                 }
                 state->zero -= 1.0f;

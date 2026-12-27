@@ -6,8 +6,8 @@
  * Boundary evidence: docs/evidence/boundaries/main/main_system_wrapper_boundaries.md
  */
 
-void func_80003930(void) {
-    if (D_80038080 != 0) {
+void memory_set_limits(void) {
+    if (gMemoryExpanded != 0) {
         D_80038090 = 0x807F5000;
         D_80038094 = 0x807FE000;
         D_8003809C = 0x807FE000;

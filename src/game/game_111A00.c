@@ -403,7 +403,7 @@ void func_150E4E04(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s
         packet.fade = 0xA;
         packet.scaleX = random_fraction() * range + base;
         packet.scaleY = random_fraction() * range + base;
-        if (func_15167D84(&packet, 0, 0, -1, 0xFF, 0) == NULL) {
+        if (moving_effect_create(&packet, 0, 0, -1, 0xFF, 0) == NULL) {
             ok = 0;
         }
     }

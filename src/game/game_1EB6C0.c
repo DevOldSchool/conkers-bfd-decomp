@@ -47,7 +47,7 @@ typedef struct Game169510RibbonScale {
     f32 width, length;
 } Game169510RibbonScale;
 
-void *func_1513FAB4(void *arg0, u8 arg1, Game169510RibbonScale *arg2, s16 arg3);
+void *beam_effect_build_ribbon_vertices(void *arg0, u8 arg1, Game169510RibbonScale *arg2, s16 arg3);
 
 void *func_151BE4B8(BeamEffect *owner, s16 arg1) {
     Game127060BurstSpark *state;
@@ -65,7 +65,7 @@ void *func_151BE4B8(BeamEffect *owner, s16 arg1) {
     }
     scale.width = state->field40 * state->field54;
     scale.length = state->field44 * state->field54;
-    return func_1513FAB4(owner, 0, &scale, arg1);
+    return beam_effect_build_ribbon_vertices(owner, 0, &scale, arg1);
 }
 /* What follows the sprites that func_151BD43C makes. */
 typedef struct Game1EB6C0SpritePayload {
@@ -163,9 +163,9 @@ void func_151BE7C8(void *arg0);
 
 void func_151BE7F8(void *arg0) {
     func_151BE7C8(arg0);
-    func_151411A4(arg0);
+    flare_beam_free_later(arg0);
 }
 void func_151BE824(void *arg0) {
     func_151BE7C8(arg0);
-    func_151411C4(arg0);
+    flare_beam_free(arg0);
 }

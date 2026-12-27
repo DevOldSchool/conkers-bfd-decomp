@@ -229,20 +229,20 @@ LightEffect *func_15162034(PointLight *arg0, u8 arg1, s32 arg2);
 void func_150098D0(PointLight *light, u8 arg1) {
     func_15162034(light, 0xFF, 1);
 }
-LightEffect *func_151623F4(PointLight *arg0, u8 arg1, u8 arg2, u8 arg3, s8 arg4, s16 arg5, u8 arg6, s32 arg7);
+LightEffect *light_effect_create_color_pulse(PointLight *arg0, u8 arg1, u8 arg2, u8 arg3, s8 arg4, s16 arg5, u8 arg6, s32 arg7);
 
 void func_150098F8(PointLight *light, u8 arg1) {
-    func_151623F4(light, 1, 0x16, 0, -1, 0x12C, 0xFF, 1);
+    light_effect_create_color_pulse(light, 1, 0x16, 0, -1, 0x12C, 0xFF, 1);
 }
-LightEffect *func_15162740(PointLight *arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s8 arg5, u8 arg6, s32 arg7);
+LightEffect *light_effect_create_flicker(PointLight *arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s8 arg5, u8 arg6, s32 arg7);
 
 void func_15009944(PointLight *light, u8 arg1) {
-    func_15162740(light, 1, 6, 0, 0x12C, 2, 0xFF, 1);
+    light_effect_create_flicker(light, 1, 6, 0, 0x12C, 2, 0xFF, 1);
 }
 void *memcpy(void *, const void *, u32);
-LightEffect *func_1516295C(PointLight *, u8, u8, u8, s16, s8, s8, s8, s8, s8, s32, u8, s32);
+LightEffect *light_effect_create_cycle(PointLight *, u8, u8, u8, s16, s8, s8, s8, s8, s8, s32, u8, s32);
 
-/* What func_1516295C makes: a light with 0x30 bytes of its own before the payload of the caller. */
+/* What light_effect_create_cycle makes: a light with 0x30 bytes of its own before the payload of the caller. */
 typedef struct Game36680FlickerLight {
     LightEffect light;
     u8 unk_18[0x30];
@@ -253,7 +253,7 @@ void func_15009990(PointLight *light, s32 arg1) {
     u8 sp40[1];
 
     sp40[0] = D_80095B68[arg1 - 0x18];
-    temp_v0 = func_1516295C(light, D_80095B60[arg1 - 0x18], D_80095B64[arg1 - 0x18], 2, 0x12C, 0xC, -1, 0, -1, 1, 1, 0xFF, 1);
+    temp_v0 = light_effect_create_cycle(light, D_80095B60[arg1 - 0x18], D_80095B64[arg1 - 0x18], 2, 0x12C, 0xC, -1, 0, -1, 1, 1, 0xFF, 1);
     if (temp_v0 != 0) {
         memcpy((Game36680FlickerLight *)temp_v0 + 1, sp40, 1);
     }
@@ -268,19 +268,19 @@ void func_15009A38(PointLight *light, s32 arg1) {
     sp20.callbackSet = D_80095B6C[arg1 - 0x45];
     light_effect_create_with_light(&sp20, light, 0, 0xFF, 1);
 }
-LightEffect *func_15162FAC(PointLight *arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s8 arg5, u8 arg6, s32 arg7);
+LightEffect *light_effect_create_flashes(PointLight *arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s8 arg5, u8 arg6, s32 arg7);
 
 void func_15009AA0(PointLight *light, u8 arg1) {
-    func_15162FAC(light, 1, 0, 2, 0x12C, 0xD, 0xFF, 1);
+    light_effect_create_flashes(light, 1, 0, 2, 0x12C, 0xD, 0xFF, 1);
 }
 void func_15009AEC(PointLight *light, u8 arg1) {
-    func_15162740(light, 2, 6, 0, 0x12C, 2, 0xFF, 1);
+    light_effect_create_flicker(light, 2, 6, 0, 0x12C, 2, 0xFF, 1);
 }
 void func_15009B38(PointLight *light, u8 arg1) {
-    func_15162740(light, 0x14, 6, 0, 0x12C, 2, 0xFF, 1);
+    light_effect_create_flicker(light, 0x14, 6, 0, 0x12C, 2, 0xFF, 1);
 }
 void func_15009B84(PointLight *light, u8 arg1) {
-    func_15162740(light, 3, 6, 0, 0x12C, 2, 0xFF, 1);
+    light_effect_create_flicker(light, 3, 6, 0, 0x12C, 2, 0xFF, 1);
 }
 typedef struct Game36680LightParameters {
     s32 index;
@@ -316,25 +316,25 @@ void func_15009C7C(PointLight *light, s32 arg1) {
         memcpy(result + 1, &parameters, 12);
     }
 }
-LightEffect *func_15163604(PointLight *arg0, u8 arg1, u8 arg2, s16 arg3, u8 arg4, s32 arg5, u8 arg6, s32 arg7);
+LightEffect *light_effect_create_swing(PointLight *arg0, u8 arg1, u8 arg2, s16 arg3, u8 arg4, s32 arg5, u8 arg6, s32 arg7);
 
 void func_15009D28(PointLight *light, u8 arg1) {
-    func_15163604(light, 1, 5, 0x12C, 0, 0, 0xFF, 1);
+    light_effect_create_swing(light, 1, 5, 0x12C, 0, 0, 0xFF, 1);
 }
 void func_15009D6C(PointLight *light, u8 arg1) {
-    func_15163604(light, 2, 5, 0x12C, 0, 0, 0xFF, 1);
+    light_effect_create_swing(light, 2, 5, 0x12C, 0, 0, 0xFF, 1);
 }
 void func_15009DB0(PointLight *light, u8 arg1) {
-    func_15162740(light, 4, 6, 0, 0x12C, 2, 0xFF, 1);
+    light_effect_create_flicker(light, 4, 6, 0, 0x12C, 2, 0xFF, 1);
 }
 void func_15009DFC(PointLight *light, u8 arg1) {
-    func_15162740(light, 5, 6, 0, 0x12C, 2, 0xFF, 1);
+    light_effect_create_flicker(light, 5, 6, 0, 0x12C, 2, 0xFF, 1);
 }
 void func_15009E48(PointLight *light, u8 arg1) {
     func_151615F8(light, 1, 1, 0xE, 0xFF, 1);
 }
 void func_15009E84(PointLight *light, u8 arg1) {
-    func_15163604(light, 3, 5, 0x12C, 0, 0, 0xFF, 1);
+    light_effect_create_swing(light, 3, 5, 0x12C, 0, 0, 0xFF, 1);
 }
 void func_1516381C(PointLight *, u8, u8, s32);
 
@@ -345,7 +345,7 @@ void func_15009EF4(PointLight *light, u8 arg1) {
     func_151615F8(light, 1, 3, 0x23, 0xFF, 1);
 }
 void func_15009F30(PointLight *light, u8 arg1) {
-    func_15163604(light, 4, 0x24, 0x12C, 0, 0, 0xFF, 1);
+    light_effect_create_swing(light, 4, 0x24, 0x12C, 0, 0, 0xFF, 1);
 }
 void func_15009F74(PointLight *light, s32 arg1) {
     LightEffect *result;
@@ -360,31 +360,31 @@ void func_15009F74(PointLight *light, s32 arg1) {
     }
 }
 void func_1500A028(PointLight *light, u8 arg1) {
-    func_15163604(light, 5, 5, 0x12C, 0, 0, 0xFF, 1);
+    light_effect_create_swing(light, 5, 5, 0x12C, 0, 0, 0xFF, 1);
 }
 void func_1500A06C(PointLight *light, u8 arg1) {
-    func_15163604(light, 6, 5, 0x12C, 0, 0, 0xFF, 1);
+    light_effect_create_swing(light, 6, 5, 0x12C, 0, 0, 0xFF, 1);
 }
 void func_1500A0B0(PointLight *light, u8 arg1) {
-    func_15162740(light, 7, 6, 0, 0x12C, 2, 0xFF, 1);
+    light_effect_create_flicker(light, 7, 6, 0, 0x12C, 2, 0xFF, 1);
 }
 void func_1500A0FC(PointLight *light, u8 arg1) {
-    func_15162740(light, 9, 6, 0, 0x12C, 2, 0xFF, 1);
+    light_effect_create_flicker(light, 9, 6, 0, 0x12C, 2, 0xFF, 1);
 }
 void func_1500A148(PointLight *light, u8 arg1) {
-    func_15162740(light, 0xA, 6, 0, 0x12C, 2, 0xFF, 1);
+    light_effect_create_flicker(light, 0xA, 6, 0, 0x12C, 2, 0xFF, 1);
 }
 void func_1500A194(PointLight *light, u8 arg1) {
-    func_15162740(light, 0xB, 0x26, 0, 0x12C, 2, 0xFF, 1);
+    light_effect_create_flicker(light, 0xB, 0x26, 0, 0x12C, 2, 0xFF, 1);
 }
 void func_1500A1E0(PointLight *light, u8 arg1) {
     func_151615F8(light, 1, 4, 0xE, 0xFF, 1);
 }
 void func_1500A21C(PointLight *light, u8 arg1) {
-    func_15163604(light, 7, 5, 0x12C, 0, 0, 0xFF, 1);
+    light_effect_create_swing(light, 7, 5, 0x12C, 0, 0, 0xFF, 1);
 }
 void func_1500A260(PointLight *light, u8 arg1) {
-    func_15162FAC(light, 2, 0, 2, 0x12C, 0xD, 0xFF, 1);
+    light_effect_create_flashes(light, 2, 0, 2, 0x12C, 0xD, 0xFF, 1);
 }
 
 void func_1500A2AC(PointLight *light, s32 arg1) {
@@ -393,52 +393,52 @@ void func_1500A2AC(PointLight *light, s32 arg1) {
     sp1C = D_80095B70;
     func_151B8DB0(light, *((u8 *)&sp1C + arg1 - 0x33), 0xFF, 1);
 }
-LightEffect *func_15164208(PointLight *, u8, u8, s32);
+LightEffect *light_effect_create_fade(PointLight *, u8, u8, s32);
 
 void func_1500A2F4(PointLight *light, s32 arg1) {
     Game36680TwoBytes sp1C;
 
     sp1C = D_80095B74;
-    func_15164208(light, *((u8 *)&sp1C + arg1 - 0x38), 0xFF, 1);
+    light_effect_create_fade(light, *((u8 *)&sp1C + arg1 - 0x38), 0xFF, 1);
 }
 void func_1500A33C(PointLight *light, u8 arg1) {
-    func_15163604(light, 8, 5, 0x12C, 0, 0, 0xFF, 1);
+    light_effect_create_swing(light, 8, 5, 0x12C, 0, 0, 0xFF, 1);
 }
 void func_1500A380(PointLight *light, u8 arg1) {
-    func_15163604(light, 9, 0x28, 0x12C, 0, 0, 0xFF, 1);
+    light_effect_create_swing(light, 9, 0x28, 0x12C, 0, 0, 0xFF, 1);
 }
 void func_1500A3C4(PointLight *light, u8 arg1) {
-    func_15162740(light, 0xF, 6, 0, 0x12C, 2, 0xFF, 1);
+    light_effect_create_flicker(light, 0xF, 6, 0, 0x12C, 2, 0xFF, 1);
 }
 void func_1500A410(PointLight *light, u8 arg1) {
-    func_15163604(light, 0xA, 5, 0x12C, 0, 0, 0xFF, 1);
+    light_effect_create_swing(light, 0xA, 5, 0x12C, 0, 0, 0xFF, 1);
 }
 void func_1500A454(PointLight *light, u8 arg1) {
     func_151615F8(light, 0, 5, 0xE, 0xFF, 1);
 }
 void func_1500A490(PointLight *light, u8 arg1) {
-    func_15163604(light, 0xB, 5, 0x12C, 0, 0, 0xFF, 1);
+    light_effect_create_swing(light, 0xB, 5, 0x12C, 0, 0, 0xFF, 1);
 }
 void func_1500A4D4(PointLight *light, u8 arg1) {
-    func_15163604(light, 0xC, 0x29, 0x12C, 0, 0, 0xFF, 1);
+    light_effect_create_swing(light, 0xC, 0x29, 0x12C, 0, 0, 0xFF, 1);
 }
 void func_1500A518(PointLight *light, u8 arg1) {
-    func_15163604(light, 0xD, 0x29, 0x12C, 0, 0, 0xFF, 1);
+    light_effect_create_swing(light, 0xD, 0x29, 0x12C, 0, 0, 0xFF, 1);
 }
 void func_1500A55C(PointLight *light, u8 arg1) {
-    func_151623F4(light, 1, 0x16, 0, -1, 0x12C, 0xFF, 1);
+    light_effect_create_color_pulse(light, 1, 0x16, 0, -1, 0x12C, 0xFF, 1);
 }
 void func_1500A5A8(PointLight *light, u8 arg1) {
-    func_15162740(light, 0x11, 6, 0, 0x12C, 2, 0xFF, 1);
+    light_effect_create_flicker(light, 0x11, 6, 0, 0x12C, 2, 0xFF, 1);
 }
 void func_1500A5F4(PointLight *light, u8 arg1) {
-    func_15162740(light, 0x12, 6, 0, 0x12C, 2, 0xFF, 1);
+    light_effect_create_flicker(light, 0x12, 6, 0, 0x12C, 2, 0xFF, 1);
 }
 void func_1500A640(PointLight *light, u8 arg1) {
-    func_15162740(light, 0x13, 6, 0, 0x12C, 2, 0xFF, 1);
+    light_effect_create_flicker(light, 0x13, 6, 0, 0x12C, 2, 0xFF, 1);
 }
 void func_1500A68C(PointLight *light, u8 arg1) {
-    func_15162740(light, 0x15, 6, 0, 0x12C, 2, 0xFF, 1);
+    light_effect_create_flicker(light, 0x15, 6, 0, 0x12C, 2, 0xFF, 1);
 }
 typedef struct Game36680SixIndices {
     u8 bytes[6];
@@ -476,7 +476,7 @@ void func_1500A6D8(PointLight *light, s32 arg1) {
     }
 }
 void func_1500A79C(PointLight *light, u8 arg1) {
-    func_15162740(light, 0x16, 6, 0, 0x12C, 2, 0xFF, 1);
+    light_effect_create_flicker(light, 0x16, 6, 0, 0x12C, 2, 0xFF, 1);
 }
 typedef struct Game36680AttachmentObject {
     u8 pad0[0x10];
@@ -865,7 +865,7 @@ void func_1500BE40(s32 arg0) {
 }
 /* Call context: func_1500BE40: unique active project prototype */
 
-void func_1500BE68(void) {
+void ground_sprites_reset(void) {
     D_800DDD1C = 0;
     D_8008CEB0 = 0;
     D_800DDC04 = D_800DDC00 = D_800DDC08 = 0;
@@ -885,8 +885,8 @@ void ground_sprites_create(void) {
     s16 *phase;
     u8 *frames;
 
-    func_1500BE68();
-    if (gSceneHeader->maxGroundSprites != 0 && (gLevel != LEVEL_THE_WINDMILL || D_80038080 != 0) && gLevel != LEVEL_FRONTEND) {
+    ground_sprites_reset();
+    if (gSceneHeader->maxGroundSprites != 0 && (gLevel != LEVEL_THE_WINDMILL || gMemoryExpanded != 0) && gLevel != LEVEL_FRONTEND) {
         i = 0;
         choice = (Game36680ResourceChoice *)D_800BE4A0;
         for (; i < 15; i++) {
@@ -982,7 +982,7 @@ void (*D_80082BFC[])(PointLight *arg0, s32 arg1) = {
     func_1500A904,
 };
 void (*D_80082D60[])(s32 arg0) = {
-    NULL, func_15162110, func_1500A990, func_15011F20,
+    NULL, ambient_light_create_pulse, func_1500A990, func_15011F20,
     func_150120B0, func_15011FA0, NULL, NULL,
 };
 const f32 *D_80082D80[] = { D_80095BE0, D_80095BFC, D_80095C28 };

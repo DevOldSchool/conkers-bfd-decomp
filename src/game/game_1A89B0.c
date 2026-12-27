@@ -536,7 +536,7 @@ void func_1517D5FC(s16 arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4, s32 arg5) {
         arg5,
         D_800DDD1C >> 3);
 }
-s32 func_1517D690(s32 gdl, s32 arg1) {
+s32 ground_sprites_flush(s32 gdl, s32 arg1) {
     s32 saved;
     s32 v;
 
@@ -558,9 +558,9 @@ s32 func_1517D690(s32 gdl, s32 arg1) {
     D_800DDD58 = saved;
     return gdl;
 }
-Gfx *func_1510CDB8(Gfx *, s32, s32, s32);
+Gfx *render_set_tint_colors(Gfx *, s32, s32, s32);
 
-void func_1517D7B0(Gfx **gdl, s32 arg1) {
+void ground_sprites_draw(Gfx **gdl, s32 arg1) {
     s32 done;
     u32 i;
     u32 k;
@@ -575,13 +575,13 @@ void func_1517D7B0(Gfx **gdl, s32 arg1) {
     if (D_800DDD10[gFrameBufferIndex] == 0) {
         return;
     }
-    *gdl = (Gfx *)func_1517D690((s32)*gdl, D_800DDD24);
+    *gdl = (Gfx *)ground_sprites_flush((s32)*gdl, D_800DDD24);
     if (gGroundSpriteCount == 0 || D_800DDD58 == 0) {
         return;
     }
     k = 0;
     gSPDisplayList((*gdl)++, D_8008CFA0);
-    *gdl = func_1510CDB8(*gdl, 0xFF, 0xFF, 0);
+    *gdl = render_set_tint_colors(*gdl, 0xFF, 0xFF, 0);
     i = 0;
     while (i < D_800DDD58) {
         done = 0;

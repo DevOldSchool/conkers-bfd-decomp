@@ -82,7 +82,7 @@ void func_151942E8(s32 arg0, s32 arg1, s32 arg2) {
     func_15193CA0((Game1C1150Event *)arg1, 1, 0xFF, 1);
 }
 
-void *func_1518D1C0(Game1C1150Event *, s16, s16, u8, u8, s32, const void *);
+void *joint_emitter_create_preset(Game1C1150Event *, s16, s16, u8, u8, s32, const void *);
 
 void effect_impact_lava_boulder(void *arg0, Game1C1150Event *owner, s32 arg2) {
     switch (owner->type) {
@@ -91,7 +91,7 @@ void effect_impact_lava_boulder(void *arg0, Game1C1150Event *owner, s32 arg2) {
         case 2:
         case 3:
         case 4:
-            func_1518D1C0(owner, 0xA, 0, 1, 0xFF, 1, "effects_impact_lavaboulder");
+            joint_emitter_create_preset(owner, 0xA, 0, 1, 0xFF, 1, "effects_impact_lavaboulder");
             break;
     }
 }
@@ -103,12 +103,12 @@ void effect_impact_fire_imp(void *arg0, Game1C1150Event *owner, s32 arg2) {
         case 2:
         case 3:
         case 4:
-            func_1518D1C0(owner, 0xC, 0, 1, 0xFF, 1, "effects_impact_fireimp");
+            joint_emitter_create_preset(owner, 0xC, 0, 1, 0xFF, 1, "effects_impact_fireimp");
             break;
     }
 }
 void collision_get_actor_ground(void *, void *);
-void func_15153F18(Game17CAF0AngleRanges *, Game153CCCConfig *, s32, u8, s32);
+void liquid_trail_emit(Game17CAF0AngleRanges *, Game153CCCConfig *, s32, u8, s32);
 void *func_151AE7B0(void *, f32, s16, u8, s32);
 
 void func_15194408(s32 arg0, Actor *arg1) {
@@ -159,7 +159,7 @@ spawn:
     config.directionBase = 13.0f;
     config.directionRange = 8.0f;
     config.chance = 0.3f;
-    func_15153F18(&angles, &config,
+    liquid_trail_emit(&angles, &config,
                    (s32)scratch, 0xFF, 1);
 }
 extern void func_150C7020(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
@@ -219,7 +219,7 @@ void func_151945CC(void *arg0, u8 *arg1, s32 arg2) {
                 } else {
                     config.kind = 0;
                 }
-                func_15153F18(&angles, &config, (s32)scratch, 0xFF, 1);
+                liquid_trail_emit(&angles, &config, (s32)scratch, 0xFF, 1);
                 func_151B4CD0(arg1, 0xFF, 1);
             }
         }
@@ -292,7 +292,7 @@ void func_15194810(s32 arg0, Game1C1150Event *arg1, s32 arg2) {
         config.scaleRange = 0.231f;
         config.directionRange = 25.1f;
         config.chance = 0.5f;
-        func_15153F18(&angles, &config, (s32)scratch, 0xFF, 1);
+        liquid_trail_emit(&angles, &config, (s32)scratch, 0xFF, 1);
         event.flags = 1;
         event.timer = random_u32() % 11U + 0x14;
         event.strength = 8;
@@ -457,7 +457,7 @@ void effect_impact_lava(s32 arg0, Actor *owner, s32 arg2) {
     if (gMultiplayer != 0) {
         func_15194DA4(arg0, (s32)owner, arg2);
     } else {
-        func_1518D1C0((Game1C1150Event *)owner, 0xB, 0, 1, 0xFF, 1, "effects_impact_lava");
+        joint_emitter_create_preset((Game1C1150Event *)owner, 0xB, 0, 1, 0xFF, 1, "effects_impact_lava");
     }
     collision_get_actor_ground(sp2C, (void *)owner);
     func_1514B364(&owner->x_position, sp2C, 0xFF, 1);
@@ -680,7 +680,7 @@ void func_151951E0(Game1C1150Actor *arg0) {
     func_150D10E4((u8 *)arg0, 0);
     func_150D10E4((u8 *)child, 1);
 }
-void func_15137610(void *, void *, void *, s32, u8, s32);
+void actor_create_hit_effects(void *, void *, void *, s32, u8, s32);
 void math_polar_to_xz(f32, f32, f32 *, f32 *);
 f32 random_fraction(void);
 
@@ -709,7 +709,7 @@ void func_15195528(Actor *arg0, Actor *arg1, s32 arg2) {
     locals.minimum.x = arg1->x_position - (locals.direction.x * 20.0f);
     locals.minimum.y = arg1->y_position + 50.0f;
     locals.minimum.z = arg1->z_position - (locals.direction.z * 20.0f);
-    func_15137610(arg1, &locals.maximum, &locals.minimum, (s32)&locals.direction, 0xFF, 1);
+    actor_create_hit_effects(arg1, &locals.maximum, &locals.minimum, (s32)&locals.direction, 0xFF, 1);
 }
 /* Call context: func_151B01B8: unique active project prototype */
 /* Call context: func_151B09BC: unique active project prototype */

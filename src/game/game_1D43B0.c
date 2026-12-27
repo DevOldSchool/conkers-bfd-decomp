@@ -146,7 +146,7 @@ void func_151A6F00(Game1D43B0Emitter *arg0, u8 arg1, u8 arg2, s32 group) {
             link.field17 = 1;
             link.scale = 0.358f;
             state->field_4 = NULL;
-            linked = func_15134908(&link, 4, arg2, group);
+            linked = blood_trail_create(&link, 4, arg2, group);
             state->field_4 = linked;
             if (linked != NULL) {
                 memcpy((BloodTrailEffect *)linked + 1, &size, 4);

@@ -182,7 +182,7 @@ void sound_play_at_actor_overlap(u16, void *, s32, s32, s32);
 void func_15145A50(u8 *);
 s32 vector_normalize(Vec3f *, Vec3f *, f32 *, f32 *);
 s32 triangle_get_normal(void *, void *, void *, void *);
-s32 func_15146078(f32 *, Vec3f *, Vec3f *);
+s32 vector_get_perpendiculars(f32 *, Vec3f *, Vec3f *);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 void func_151C0360(s32, s32, u8, s32);
 void func_150D6388(f32 *, u8, s32);
@@ -279,7 +279,7 @@ void func_150D5A6C(Actor *owner, u8 arg1, s32 group) {
                 normal.x = -delta.x;
                 normal.y = -delta.y;
                 normal.z = -delta.z;
-                func_15146078(&normal.x, &axisA, &axisB);
+                vector_get_perpendiculars(&normal.x, &axisA, &axisB);
             } else {
                 normal.x = 0.0f;
                 normal.z = 0.0f;
@@ -381,7 +381,7 @@ void func_150D5A6C(Actor *owner, u8 arg1, s32 group) {
         }
     }
 }
-void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
+void *model_effect_create_expanding(void *, f32, f32, f32, f32, u8, s32);
 f32 random_fraction();
 
 void func_150D6388(f32 *arg0, u8 arg1, s32 group) {
@@ -392,10 +392,10 @@ void func_150D6388(f32 *arg0, u8 arg1, s32 group) {
 
     locals.value = random_fraction();
     locals.random = random_u32();
-    func_151541B8(arg0, (locals.value * 4.0f) + 15.0f, 1.37457f,
+    model_effect_create_expanding(arg0, (locals.value * 4.0f) + 15.0f, 1.37457f,
                  (f32)((locals.random % 56U) + 0xC8), 0.0f, arg1, group);
 }
-void *func_15154884(void *, f32, f32, f32, u8, s32);
+void *model_effect_create_pulse(void *, f32, f32, f32, u8, s32);
 
 void func_150D6434(s32 arg0, u8 arg1, s32 group) {
     f32 rand3;
@@ -405,7 +405,7 @@ void func_150D6434(s32 arg0, u8 arg1, s32 group) {
     rand1 = random_fraction();
     rand2 = random_fraction();
     rand3 = random_fraction();
-    func_15154884((void *)arg0, (rand1 * 3.0f) + 8.0f,
+    model_effect_create_pulse((void *)arg0, (rand1 * 3.0f) + 8.0f,
                   (rand2 * 0.40300003f) + 1.3050001f,
                   (rand3 * 50.0f) + 100.0f, arg1, group);
 }

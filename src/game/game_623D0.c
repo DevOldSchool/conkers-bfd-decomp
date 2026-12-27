@@ -13,14 +13,14 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_record_glyph_emitter_groups.md
  */
 
-void func_15034F20(void) {
-    D_800C3F00 = 0;
+void actor_reflections_reset(void) {
+    gActorReflectionCount = 0;
 }
 void bcopy(void *, void *, s32);
 void matrix_multiply(void *, void *, void *);
 void guMtxF2L(void *, void *);
 void guMtxL2F(void *, void *);
-void func_15034728(void *);
+void actor_hide_joints(void *);
 void matrix_identity(void *);
 void matrix_rotate(void *, f32, f32, f32);
 s32 math_approximate_distance(s32, s32, s32, s32);
@@ -124,7 +124,7 @@ void func_15034F30(u8 *arg0, u8 *arg1, s32 arg2, f32 (*arg3)[4][4], f32 (*jointM
     if (arg0 != NULL && ((Actor *)arg0)->hiddenJoints != 0) {
         saved = ((Actor *)arg0)->jointMatrices;
         ((Actor *)arg0)->jointMatrices = jointMatrices;
-        func_15034728(arg0);
+        actor_hide_joints(arg0);
         ((Actor *)arg0)->jointMatrices = saved;
     }
 }
@@ -132,10 +132,10 @@ void func_15034F30(u8 *arg0, u8 *arg1, s32 arg2, f32 (*arg3)[4][4], f32 (*jointM
 void *func_150356C8(void) {
     u8 count;
 
-    count = D_800C3F00;
+    count = gActorReflectionCount;
     if (count == 0xF) return 0;
-    D_800C3F00 = count + 1;
-    return ((u8)D_800C3F00 * 0xC) - 0xC + D_800C3F08;
+    gActorReflectionCount = count + 1;
+    return ((u8)gActorReflectionCount * 0xC) - 0xC + D_800C3F08;
 }
 s32 view_test_box(void *, void *, f32, f32, f32, f32, f32, f32);
 
@@ -191,7 +191,7 @@ s32 memory_alloc(s32, s32, s32, s32);
 
 
 /* Queue reflected matrices and colour for an actor and its attachments. */
-void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
+void actor_reflection_queue(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
                    f32 nearDist, f32 farDist, f32 alpha) {
     Actor *actor;
     Game623D0Entry *entry;
@@ -212,7 +212,7 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
     f32 (*dest)[4][4];
 
     limit = 1400;
-    if (D_800C3F00 == 15) {
+    if (gActorReflectionCount == 15) {
         return;
     }
     if (mode == 0 && (gActors + index)->interaction_state != 1) {
@@ -227,8 +227,8 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
     if (opacity == 0) {
         return;
     }
-    bones = func_1502DB20(actor->id);
-    if ((u32)(D_800C3E7C << 6) < (u32)(D_800C3E88 + bones) - D_800C3E8C) {
+    bones = model_get_joint_count(actor->id);
+    if ((u32)(gActorMatrixCount << 6) < (u32)(gActorMatrixNext + bones) - D_800C3E8C) {
         return;
     }
 
@@ -253,7 +253,7 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
     if (entry == NULL) {
         return;
     }
-    entry->word = (s32)D_800C3E88;
+    entry->word = (s32)gActorMatrixNext;
     func_1502D54C(index, color);
     entry->field5 = color[0];
     entry->field6 = color[1];
@@ -270,12 +270,12 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
                   nearDist, farDist, alpha, 0, 0);
     entry->field4 = (entry->field4 * fade) >> 8;
     if (func_15035714(mode, actor, (u8 *)matrix, y)) {
-        D_800C3F00--;
+        gActorReflectionCount--;
         return;
     }
     /* Reserve four rows per bone only if the reflection passed culling. */
-    D_800C3E88 = (void *)((f32 (*)[4])D_800C3E88 + bones * 4);
-    D_800C3E7A += bones;
+    gActorMatrixNext = (void *)((f32 (*)[4])gActorMatrixNext + bones * 4);
+    gActorMatricesUsed += bones;
 
     part = gActorAttachments;
     while (part != NULL) {
@@ -329,11 +329,11 @@ Gfx *func_15035D6C(Gfx *gdl, ActorAttachment *arg1, s32 r, s32 g, s32 b) {
     s32 i;
     s32 j;
 
-    if ((u8)D_800C3F00 == 0) {
+    if ((u8)gActorReflectionCount == 0) {
         return gdl;
     }
     gSPSetGeometryMode(gdl++, 0x200);
-    for (i = 0; i < (u8)D_800C3F00; i++) {
+    for (i = 0; i < (u8)gActorReflectionCount; i++) {
         entry = &D_800C3F08[i * 12];
         if (entry[11] != 1) {
             continue;
@@ -365,18 +365,18 @@ Gfx *func_15035D6C(Gfx *gdl, ActorAttachment *arg1, s32 r, s32 g, s32 b) {
 
 void *actor_draw_model(void *, s32, void *, s32, s32, s32 *, s32, s32);
 
-void *func_15035FE8(Game35D6CCommand *gfx, void *viewport) {
+void *actor_draw_queued_models(Game35D6CCommand *gfx, void *viewport) {
     Game623D0Entry *entry;
     s32 colors[4];
     s32 i;
 
-    if ((u8)D_800C3F00 == 0) {
+    if ((u8)gActorReflectionCount == 0) {
         return gfx;
     }
     { Game35D6CCommand *g = gfx++; g->word0 = 0xD9FFFFFF; g->word1 = 0x200004; }
     { Game35D6CCommand *g = gfx++; g->word0 = 0xD9EEFFFF; g->word1 = 0; }
     { Game35D6CCommand *g = gfx++; g->word0 = 0xE2001E01; g->word1 = 0; }
-    for (i = 0; i < (u8)D_800C3F00; i++) {
+    for (i = 0; i < (u8)gActorReflectionCount; i++) {
         entry = &((Game623D0Entry *)D_800C3F08)[i];
         if (entry->fieldB != 0) {
             continue;
@@ -389,10 +389,10 @@ void *func_15035FE8(Game35D6CCommand *gfx, void *viewport) {
     }
     return gfx;
 }
-void func_15035808(s32, s32, f32, f32, f32, f32, f32, f32, f32, f32);
+void actor_reflection_queue(s32, s32, f32, f32, f32, f32, f32, f32, f32, f32);
 void actor_get_size(void *, s16 *, s16 *, s16 *);
 
-void func_15036148(void) {
+void actor_queue_water_reflections(void) {
     Actor *actor;
     s16 height;
     s16 output1;
@@ -407,7 +407,7 @@ void func_15036148(void) {
                     actor->groundY < actor->waterY && actor->heightAboveGround > 5.0f) {
                     actor_get_size(actor, &height, &output1, &output2);
                     if ((f32)height < actor->waterY - actor->groundY) {
-                        func_15035808(1, index, actor->x_position, actor->waterY,
+                        actor_reflection_queue(1, index, actor->x_position, actor->waterY,
                                        actor->z_position, 0.0f, 0.0f, 100.0f,
                                        150.0f, 127.0f);
                     }

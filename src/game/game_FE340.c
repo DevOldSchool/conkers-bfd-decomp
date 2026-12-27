@@ -69,10 +69,10 @@ typedef struct GameFE340Packet {
     u8 pad3A[2];
 } GameFE340Packet;
 
-void *func_15134DAC(void *, s32);
+void *blood_spray_create(void *, s32);
 
 // Takes two arguments: the reference never reads $a2/$a3 (0x150D10E4-0x150D11B0), and its
-// callee func_15134DAC (blood.c) is defined with two; callers at 0x15195500/0x1519550C set only $a0/$a1.
+// callee blood_spray_create (blood.c) is defined with two; callers at 0x15195500/0x1519550C set only $a0/$a1.
 void func_150D10E4(u8 *arg0, u8 arg1) {
     GameFE340Packet packet;
 
@@ -100,7 +100,7 @@ void func_150D10E4(u8 *arg0, u8 arg1) {
     packet.value38 = 0;
     packet.value39 = -1;
     packet.value34 = 0.35085f;
-    func_15134DAC(&packet.id, 0);
+    blood_spray_create(&packet.id, 0);
 }
 f32 random_fraction();                                /* extern */
 
@@ -109,7 +109,7 @@ s32 func_150D11B4(BloodSprayEffect *arg0) {
     return 1;
 }
 
-void *func_151DB5D0(u8, void *, void *, f32, f32, f32, f32, s16, u8, s16, s16, u8, u8, s32);
+void *liquid_mist_create(u8, void *, void *, f32, f32, f32, f32, s16, u8, s16, s16, u8, u8, s32);
 
 typedef struct Fx150D1204 { u8 unk0; u8 group; u8 pad2[0xA]; u8 unkC; u8 padD[0x67]; f32 unk74; } Fx150D1204;
 
@@ -131,7 +131,7 @@ void func_150D1204(Vec3f *arg0, Vec3f *arg1,
     delta[0] = (endX - start.x) * arg5->unk74;
     delta[1] = (endY - start.y) * arg5->unk74;
     delta[2] = (endZ - start.z) * arg5->unk74;
-    func_151DB5D0(0, &start, delta,
+    liquid_mist_create(0, &start, delta,
                   random_fraction() * 61.0f + 60.0f, 1.035714f, 0.970408f,
                   random_fraction() * 0.157f + -0.080000006f,
                   (random_u32() & 0xF) + 0x23, (random_u32() % 156U) + 0x64,

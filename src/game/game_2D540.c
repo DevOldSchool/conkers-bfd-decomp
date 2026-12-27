@@ -10,18 +10,18 @@
  */
 
 void func_15000090(void) {
-    func_1000DEC4();
+    music_release_stopped();
 }
 void music_change(s32, s32, s32);
 void music_stop(s32, s32);
 void music_set_volume(s32, s32, s32);
 void music_set_paused(s32);
-void func_1000E40C(s32, s32);
+void music_set_target_volume(s32, s32);
 s32 music_set_channel_volume(s32, s32, s32, s32);
-s32 func_1000B548(s32 *);
+s32 music_get_playing_ids(s32 *);
 void func_10017944(s32, s32);
 
-void func_150000B0(void) {
+void music_start_level(void) {
     SceneMusic config;
     s32 active;
     s32 j;
@@ -55,13 +55,13 @@ void func_150000B0(void) {
         keep = 1;
     case 0:
     case 4:
-        func_1000DEC4();
+        music_release_stopped();
         break;
     case 3:
         keep = 1;
     case 1:
         if (gLevelStartKind == 2) {
-            func_1000DEC4();
+            music_release_stopped();
         } else if (gPreviousLevel != LEVEL_WFRONTEND_HELL) {
             keep = 0;
             config.tracks[0].id = -1;
@@ -69,7 +69,7 @@ void func_150000B0(void) {
         }
         break;
     }
-    active = i = func_1000B548(ids);
+    active = i = music_get_playing_ids(ids);
     for (; i < 3; i++) {
         ids[i] = -1;
     }
@@ -101,7 +101,7 @@ void func_150000B0(void) {
                 if (config.tracks[0].id == ids[i]) {
                     music_set_channel_volume(config.tracks[0].id, 0, config.tracks[0].fade, 0);
                     music_set_channel_volume(config.tracks[0].id, 100, config.tracks[0].fade ^ 0xFFFF, 0);
-                    func_1000E40C(config.tracks[0].id, config.tracks[0].volume);
+                    music_set_target_volume(config.tracks[0].id, config.tracks[0].volume);
                     music_set_volume(config.tracks[0].id, 0x7FFF, 0);
                     ids[i] = -1;
                     config.tracks[0].id = -1;
@@ -109,7 +109,7 @@ void func_150000B0(void) {
                 } else if (config.tracks[1].id == ids[i]) {
                     music_set_channel_volume(config.tracks[1].id, 0, config.tracks[1].fade, 0);
                     music_set_channel_volume(config.tracks[1].id, 100, config.tracks[1].fade ^ 0xFFFF, 0);
-                    func_1000E40C(config.tracks[1].id, config.tracks[1].volume);
+                    music_set_target_volume(config.tracks[1].id, config.tracks[1].volume);
                     music_set_volume(config.tracks[1].id, 0x7FFF, 0);
                     ids[i] = -1;
                     config.tracks[1].id = -1;
@@ -156,7 +156,7 @@ void func_150000B0(void) {
         }
         if (config.tracks[0].id > 0) {
             music_set_channel_volume(config.tracks[0].id, 0, config.tracks[0].fade, 0);
-            func_1000E40C(config.tracks[0].id, config.tracks[0].volume);
+            music_set_target_volume(config.tracks[0].id, config.tracks[0].volume);
         }
     }
     j = -1;
@@ -180,12 +180,12 @@ void func_150000B0(void) {
         }
         if (config.tracks[1].id > 0) {
             music_set_channel_volume(config.tracks[1].id, 0, config.tracks[1].fade, 0);
-            func_1000E40C(config.tracks[1].id, config.tracks[1].volume);
+            music_set_target_volume(config.tracks[1].id, config.tracks[1].volume);
         }
     }
     func_10017944(1, config.unk_D);
 }
-void func_15000940(s32);
+void views_reset_tint(s32);
 void *light_alloc_array(s32);
 
 void func_150006E0(s32 level) {
@@ -197,7 +197,7 @@ void func_150006E0(s32 level) {
     gNearPlane = (f32)(u32)gSceneHeader->nearPlane;
     gFarPlane = (f32)(u32)gSceneHeader->farPlane;
     D_800D3670 = 100.0f - gFarPlane;
-    func_15000940(level);
+    views_reset_tint(level);
     for (j = 0; j < 4; j++) {
         for (i = 0; i < 3; i++) {
             D_800D9B68[j][i] = 0;
@@ -222,7 +222,7 @@ void func_150006E0(s32 level) {
         }
     }
     for (j = 0; j <= gViewLastIndex; j++) {
-        D_800D9AC0[j * 3] = -1.0f;
+        gViewPendingFieldOfView[j * 3] = -1.0f;
     }
     D_800D9AF0 = 0;
     for (j = 0; j <= gViewLastIndex; j++) {

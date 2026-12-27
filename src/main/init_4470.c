@@ -12,7 +12,7 @@ s32 osPiStartDma(OSIoMesg *, s32, s32, u32, void *, u32, OSMesgQueue *);
 
 void osCreatePiManager(s32, OSMesgQueue *, void **, s32);
 
-void func_80004470(void) {
+void rom_init(void) {
     s32 index;
 
     osCreatePiManager(0x96, &D_800388B0, D_800380E0, 0xC8);
@@ -24,11 +24,11 @@ void func_80004470(void) {
             break;
         }
     }
-    osCreateMesgQueue(&D_800388C8, D_80038400, 0x12C);
+    osCreateMesgQueue(&gRomReadQueue, D_80038400, 0x12C);
     D_8003A570 = 0;
-    D_8003A571 = 0;
+    gRomPendingReads = 0;
 }
-void func_8000480C(u32, void *, u32);
+void rom_read_direct(u32, void *, u32);
 
 void rom_read(u32 source, void *destination, u32 size, s32 blocking) {
     OSMesgQueue *queue;
@@ -39,25 +39,25 @@ void rom_read(u32 source, void *destination, u32 size, s32 blocking) {
 
     index = __osRunningThread->id - 3;
     if ((size < 0xC8U) && (index == 0)) {
-        func_8000480C(source, destination, size);
+        rom_read_direct(source, destination, size);
         return;
     }
     if ((index >= 4) || (index < 0)) {
         index = 0;
     }
     if (blocking == 0) {
-        if (D_8003A571 == 0x12C) {
+        if (gRomPendingReads == 0x12C) {
             return;
         }
         messageIndex = D_8003A570;
         message = &D_80038950[messageIndex];
-        queue = &D_800388C8;
+        queue = &gRomReadQueue;
         if (messageIndex == 0x12B) {
             D_8003A570 = 0;
         } else {
             D_8003A570 = messageIndex + 1;
         }
-        D_8003A571++;
+        gRomPendingReads++;
     } else {
         message = &request;
         queue = &D_80038908[index];
@@ -68,15 +68,15 @@ void rom_read(u32 source, void *destination, u32 size, s32 blocking) {
         osRecvMesg(queue, 0, 1);
     }
 }
-void func_80004674(void) {
+void rom_wait_reads(void) {
     s32 i;
 
-    for (i = 0; i < (s32)D_8003A571; i++) {
-        osRecvMesg(&D_800388C8, 0, 1);
+    for (i = 0; i < (s32)gRomPendingReads; i++) {
+        osRecvMesg(&gRomReadQueue, 0, 1);
     }
-    D_8003A571 = 0;
+    gRomPendingReads = 0;
 }
-void func_800046E4(u32 source, void *destination, u32 size) {
+void rom_read_chunked(u32 source, void *destination, u32 size) {
     OSIoMesg request;
     void *response;
     s32 index;
@@ -111,7 +111,7 @@ typedef union {
 
 void osStartThread(OSThread *);
 
-void func_8000480C(u32 source, void *destination, u32 size) {
+void rom_read_direct(u32 source, void *destination, u32 size) {
     u32 count;
     TransferWord data;
     u32 status;

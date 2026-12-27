@@ -434,7 +434,7 @@ typedef struct {
 f32 sinf(f32);
 f32 cosf(f32);
 f32 math_atan2(f32, f32);
-void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
+void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 void *func_1506C460(f32, f32, f32, f32, s32, s32, f32, f32,
                        f32 *, s32, s32);
 f32 sqrtf(f32);
@@ -486,7 +486,7 @@ void func_15063FA0(Actor *arg0, s32 arg1) {
         heading = math_atan2(deltaX, deltaZ) * 57.295776f;
     }
 
-    func_1505A184((u16)(s16)(pitch * 182.04445f), magnitude, 0.0f,
+    math_heading_offset((u16)(s16)(pitch * 182.04445f), magnitude, 0.0f,
                   &horizontal, &verticalVelocity, &unusedDirection);
     verticalVelocity = -verticalVelocity;
     func_1506C460(heading, horizontal, verticalVelocity, 0.0f, 100, arg1,
@@ -529,7 +529,7 @@ typedef struct Game90840Joint {
 } Game90840Joint;
 
 void func_15074664(void);
-Actor *func_1505F0AC(s32);
+Actor *actor_find_active_by_id(s32);
 void actor_play_sound(s32, void *);
 void math_approach_xz(f32, f32, f32, f32 *, f32 *);
 
@@ -599,7 +599,7 @@ void func_150642AC(Actor *arg0, s32 arg1, f32 arg2, s32 arg3, s32 arg4) {
             }
             break;
         case 5:
-            other = func_1505F0AC(0x6C);
+            other = actor_find_active_by_id(0x6C);
 
             arg0->counter3 = 1;
             if (other->unk2E4.w == 0) {
@@ -661,7 +661,7 @@ void func_150642AC(Actor *arg0, s32 arg1, f32 arg2, s32 arg3, s32 arg4) {
             if (distance < 1000.0f) {
                 s32 angle = math_heading(-dx, dz, 0);
 
-                func_1505A184(angle, 20.0f, 0.0f, &forward, &side, &up);
+                math_heading_offset(angle, 20.0f, 0.0f, &forward, &side, &up);
                 math_approach_xz(forward, side, (1200.0f - distance) * 0.001f, &arg0->extraVelocity2X,
                               &arg0->extraVelocity2Z);
             }
@@ -1161,12 +1161,12 @@ s32 sound_actor_is_playing(void *);
 s32 sound_stop_actor_channel2(void *);
 ActorAttachment *actor_find_attachment(Actor *, s32, s32);
 f32 math_angle_difference(f32, f32);
-void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
+void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 void actor_play_animation(void *, s32, f32, f32, f32, f32, s32);
 void actor_play_sound(s32, void *);
 
 void func_1506E5FC(void);
-void func_15071D38(void);
+void actor_event_run_callback(void);
 void func_15073FA0(void);
 s32 actor_find_script_command(s32, s32);
 void func_15080828(s32);
@@ -1183,10 +1183,10 @@ void func_151D4D58(void *);
 void sound_stop_dynamic(void *, void *, s32);
 s32 sound_find_dynamic(void *, s32, s32);
 void sound_play_at_actor_overlap(u16, void *, s32, s32, s32);
-void func_10010720(u16, void *, s32, s32, s32, s32);
+void sound_play_at_actor_overlap_delayed(u16, void *, s32, s32, s32, s32);
 s32 sound_stop_actor(void *);
-void func_1507E7E4(Actor *, u8, u8, u16, s32);
-void func_1507EB4C(Actor *, s32);
+void actor_set_timed_expression(Actor *, u8, u8, u16, s32);
+void actor_set_default_expression(Actor *, s32);
 void func_150FC438(void *, void *, u8, u8);
 s32 func_151F2CDC(void);
 s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
@@ -1443,7 +1443,7 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                 if (((Game90840Inner *)actor->extension)->field_8 < 100) {
                     ((Game90840Inner *)actor->extension)->field_E = 0xAD;
                     actor->extension->hangover = 200;
-                    func_1507EB4C(actor, 0x2A);
+                    actor_set_default_expression(actor, 0x2A);
                     speed = 1.3f;
                     actor->disable_run = 0xFF;
                     actor->counter5 = 0xFF;
@@ -1683,12 +1683,12 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                             if (((Game90840Inner *)actor->extension)->field_7E & 0x200) {
                                 gActorEventParameter = 0x14;
                             }
-                            func_15071D38();
+                            actor_event_run_callback();
                             gActorEventParameter = 0xFF0306E0;
                             func_1506E5FC();
                             sound_play_at_actor_overlap((random_u32() & 1) + 0x2F5, actor, 0x7D00, 500, 1000);
                             if (!(random_u32() & 7)) {
-                                func_10010720(0x5CD, actor, 0x5DC0, 500, 1000, 60);
+                                sound_play_at_actor_overlap_delayed(0x5CD, actor, 0x5DC0, 500, 1000, 60);
                             }
                         }
                     } else {
@@ -1887,7 +1887,7 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                         } else {
                             anim = 999;
                             gActorEventParameter = 0x53;
-                            func_15071D38();
+                            actor_event_run_callback();
                         }
                         sound_stop_dynamic(func_151037DC, actor, actor->unique_id);
                         voice = (random_u32() & 1) + 0x2F3;
@@ -2745,7 +2745,7 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
             if (actor->unk284 == 0) {
                 actor->unk278 += gFrameTicks;
                 if ((random_u32() % 120) + 180 < actor->unk278) {
-                    func_1507E7E4(actor, voices[random_u32() & 1], 1, (random_u32() % 180) + 0x1A4, 0);
+                    actor_set_timed_expression(actor, voices[random_u32() & 1], 1, (random_u32() % 180) + 0x1A4, 0);
                     actor->unk278 = 0;
                     actor->unk284 = 1;
                 }
@@ -2950,7 +2950,7 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                         actor->counter5 = 0xFF;
                         actor->extension->grenadeThrowStage = 6;
                         spawned->immune = 0xFF;
-                        func_15062BDC(spawned, 1.0f, 1.0f);
+                        actor_set_scale(spawned, 1.0f, 1.0f);
                         spawned->unk2E4.w = 0xF0;
                         spawned->unk2E8 = 0xF0;
                         spawned->owner = gDebugActorIndex + 1;
@@ -2987,7 +2987,7 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                     } else {
                         angle = 0x1555;
                     }
-                    func_1505A184(angle, power, 0.0f, &x, &y, &z);
+                    math_heading_offset(angle, power, 0.0f, &x, &y, &z);
                     spawned->y_velocity = -y;
                     spawned->xz_velocity = x;
                     spawned->gravity = 4.0f;

@@ -278,7 +278,7 @@ s32 func_1508108C(Actor *arg0) {
     }
     return -1;
 }
-s32 func_151452C4(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);
+s32 ray_intersect_sphere(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);
 
 s32 func_1508114C(Actor *arg0, void *arg1, void *arg2, Vec3f *arg3, Vec3f *arg4,
                   Vec3f *arg5, f32 *arg6, s32 *arg7, s32 *arg8, s32 *arg9,
@@ -315,7 +315,7 @@ s32 func_1508114C(Actor *arg0, void *arg1, void *arg2, Vec3f *arg3, Vec3f *arg4,
     pos.y = gModelDescriptors[arg0->id]->height * arg0->y_scale + arg0->y_position;
     pos.z = arg0->z_position;
     radius = gModelDescriptors[arg0->id]->radius * arg0->y_scale;
-    if (func_151452C4(arg1, arg2, &pos, radius, &hit, &normal, &t, &t2) == 0) {
+    if (ray_intersect_sphere(arg1, arg2, &pos, radius, &hit, &normal, &t, &t2) == 0) {
         return 0;
     }
     priority = -1;
@@ -328,7 +328,7 @@ s32 func_1508114C(Actor *arg0, void *arg1, void *arg2, Vec3f *arg3, Vec3f *arg4,
         local[1] = spheres[i].y;
         local[2] = spheres[i].z;
         matrix_transform_offset(local, &pos.x, (s32)transform[spheres[i].joint]);
-        if (func_151452C4(arg1, arg2, &pos, spheres[i].radius * arg0->xz_scale, &hit, &normal, &t, &t2) == 0) {
+        if (ray_intersect_sphere(arg1, arg2, &pos, spheres[i].radius * arg0->xz_scale, &hit, &normal, &t, &t2) == 0) {
             continue;
         }
         if (*arg6 == -1.0f || (t < *arg6 && spheres[i].unk_01 >= priority)) {

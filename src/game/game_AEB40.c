@@ -186,7 +186,7 @@ void func_15081690(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5
         }
     }
 }
-s32 func_151452C4(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);
+s32 ray_intersect_sphere(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);
 s32 vector_normalize(void *, void *, f32 *, f32 *);
 
 s32 func_15081C20(void *arg0, void *arg1, Actor *arg2,
@@ -215,7 +215,7 @@ s32 func_15081C20(void *arg0, void *arg1, Actor *arg2,
         center[0] = world[0];
         center[1] = world[1] * scale;
         center[2] = world[2];
-        if (func_151452C4(origin, direction, (Vec3f *)center, (f32)arg2->hitRadius,
+        if (ray_intersect_sphere(origin, direction, (Vec3f *)center, (f32)arg2->hitRadius,
                            (Vec3f *)arg3, (Vec3f *)arg4, arg5, arg6) == 0) {
             return 0;
         }
@@ -253,14 +253,14 @@ void func_1506AC8C(void *, s32, s32);
 void func_150D728C(void *, void *, f32 *, u8, s32);
 s32 func_150EB484(Vec3f *, f32 *, void *);
 void func_151D3480(void *, f32 *, void *, s32, u8, s32);
-void func_15145974(void *, f32 *, f32 *);
+void vector_to_yaw_pitch(void *, f32 *, f32 *);
 void func_150B5C38(void *, u8, s32, void *);
 void func_150B6754(u8, s32);
 void func_1507DE4C(void *);
 void func_15060A9C(s32, void *);
 void actor_play_sound(s32, void *);
 void func_15138C80(void *, u8, s32);
-void func_15137610(void *, void *, void *, void *, u8, s32);
+void actor_create_hit_effects(void *, void *, void *, void *, u8, s32);
 void func_150D7120(void *, u8, s32);
 s32 actor_take_hit(void *, s32, u16, s32);
 
@@ -353,7 +353,7 @@ s32 func_15081E78(Actor *arg0, HitAEB40 *arg1, u32 arg2) {
     if (arg2 == 7 && gLevel == LEVEL_WMP_BEACH) {
         sound = 0x27;
     }
-    func_15145974(&arg1->end, &yaw, &pitch);
+    vector_to_yaw_pitch(&arg1->end, &yaw, &pitch);
     if (arg1->type == 2) {
         if (actor->id == 0x94) {
             collide = 0;
@@ -423,7 +423,7 @@ s32 func_15081E78(Actor *arg0, HitAEB40 *arg1, u32 arg2) {
         }
     }
     if (collide) {
-        func_15137610(arg1->actor, &arg1->hit, &arg1->point, &arg1->end, 0xFF, 1);
+        actor_create_hit_effects(arg1->actor, &arg1->hit, &arg1->point, &arg1->end, 0xFF, 1);
     }
     if (D_80099AD1 == &D_80099AC4[arg2]) {
         func_150D7120(&arg1->hit, 0xFF, 1);
@@ -512,7 +512,7 @@ s32 func_150825C0(s32 arg0, s32 arg1) {
 }
 s32 func_150825C0(s32, s32);
 
-void func_1508295C(s32 level, s32 arg1, s32 arg2) {
+void spawns_update(s32 level, s32 arg1, s32 arg2) {
     s32 current;
     s32 end;
     s32 start;
@@ -573,7 +573,7 @@ struct GameAEB40CommandState;
 void func_15083384(struct GameAEB40CommandState *, s32);
 void func_150832AC(Actor *);
 s32 func_15084CB0(s32);
-s32 func_1514D15C(Actor *);
+s32 actor_create_start_effects(Actor *);
 void func_15084C30(Actor *);
 u8 *actor_find_free(void);
 
@@ -737,7 +737,7 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
             actor->textureIndex[0] = variant + 0x10;
         }
     }
-    if ((D_80038080 == 0) && (gLevel != LEVEL_FRONTEND) && (spawnRecord->keepModels == 0xFF)) {
+    if ((gMemoryExpanded == 0) && (gLevel != LEVEL_FRONTEND) && (spawnRecord->keepModels == 0xFF)) {
         count = actor->representationCount;
         if (count == 0) {
             count = 1;
@@ -749,7 +749,7 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
     if (gLevel == LEVEL_FRONTEND) {
         actor->drawFlags &= 0xFFDF;
     }
-    func_1514D15C(actor);
+    actor_create_start_effects(actor);
     kind = actor_get_override_or_base_representation_model(actor);
     found = 0;
     for (i = 0; i < 2; i++) {
@@ -917,7 +917,7 @@ s32 actor_add_attachment_set(s32 arg0, s32 arg1, f32 animationSpeed, s32 lifetim
 }
 
 void func_150302F0(void *, s32);
-Actor *func_1505F0AC(s32);
+Actor *actor_find_active_by_id(s32);
 void actor_remove(Actor *, s32);
 
 void actor_remove_attachment_set(Actor *arg0, s32 arg1) {
@@ -935,7 +935,7 @@ void actor_remove_attachment_set(Actor *arg0, s32 arg1) {
         arg1 = first;
         do {
             if (((GameAEB40Entry *)arg1)->unk_03 == 0) {
-                temp_v0 = func_1505F0AC(((GameAEB40Entry *)arg1)->unk_00);
+                temp_v0 = actor_find_active_by_id(((GameAEB40Entry *)arg1)->unk_00);
                 if ((temp_v0 != NULL) &&
                     (temp_v0->parentIndexPlusOne == (((s32)(arg0 - gActors)) + 1))) {
                     actor_remove(temp_v0, 0);
@@ -974,7 +974,7 @@ void actor_assign_model(s32 arg0, s32 arg1, s32 arg2) {
         ModelDescriptor *p;
 
         state->modelOffsetY = (f32)gModelDescriptors[arg1]->modelOffsetY;
-        func_15062BDC(state, state->xz_scale, state->y_scale);
+        actor_set_scale(state, state->xz_scale, state->y_scale);
         p = gModelDescriptors[arg1];
         state->drawType = p->unk_12;
     }
@@ -1190,7 +1190,7 @@ void *actor_find_by_id(u8 arg0) {
 /* Call context: actor_find_by_id: unique active project prototype */
 void *actor_find_by_id(u8 arg0);
 
-s32 func_15083FB0(u8 arg0) {
+s32 actor_find_index_by_id(u8 arg0) {
     void *temp_v0;
 
     temp_v0 = actor_find_by_id(arg0);

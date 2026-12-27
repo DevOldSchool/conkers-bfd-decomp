@@ -34,9 +34,9 @@ Game11D770Inner *func_150F0318(Game11D770Object *arg0) {
 }
 void func_150F0328(void *arg0) {
     func_150F0380(arg0);
-    func_151411A4(arg0);
+    flare_beam_free_later(arg0);
 }
 void func_150F0354(void *arg0) {
     func_150F0380(arg0);
-    func_151411C4(arg0);
+    flare_beam_free(arg0);
 }

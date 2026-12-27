@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_callback_clusters.md
  */
 
-void func_151432BC(void *, f32 *, f32 *, f32 *, f32 *);
+void zone_random_ground_point(void *, f32 *, f32 *, f32 *, f32 *);
 void *memcpy(void *, const void *, u32);
 f32 random_fraction(void);
 
@@ -30,14 +30,14 @@ void func_150EC520(TimedEffect *arg0) {
     Game1199D0Point point;
     f32 upper;
 
-    if (func_151464B8(((Game1199D0Spawner *)(arg0 + 1))->owner) == 0) {
+    if (view_mask_is_hidden(((Game1199D0Spawner *)(arg0 + 1))->owner) == 0) {
         state = (Game1199D0Spawner *)(arg0 + 1);
         state->accumulator += (9.04e-08f + random_fraction() * 9.87e-08f) * state->rate * gFrameTimeStep;
         if (state->accumulator > 1.0f) {
             point.w = 0.0f;
             do {
                 TimedEffect *spawned;
-                func_151432BC(state->shape, &point.x, &point.z, &upper, &point.y);
+                zone_random_ground_point(state->shape, &point.x, &point.z, &upper, &point.y);
                 spawned = timer_callback_object_create(random_u32() % 131U + 0x50, -1, 0x5A, -1, 1, 0, 0x10, arg0->unk_0C, arg0->link.group);
                 if (spawned != NULL) {
                     memcpy(spawned + 1, &point, 0x10);

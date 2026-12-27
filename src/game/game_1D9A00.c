@@ -8,7 +8,7 @@
  */
 
 u8 func_151D8E20(void);
-void func_151DBCBC(s32, f32, s16, s32, f32 *, u8, s32);
+void liquid_ripple_create(s32, f32, s16, s32, f32 *, u8, s32);
 
 s32 func_151AC550(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
                   s32 arg5) {
@@ -21,7 +21,7 @@ s32 func_151AC550(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
     values[0] = points[arg0->tail].position.x;
     values[1] = arg4;
     values[2] = points[arg0->tail].position.z;
-    func_151DBCBC(func_151D8E20() & 0xFF,
+    liquid_ripple_create(func_151D8E20() & 0xFF,
                   motion->width * 7.0f,
                   motion->alpha, arg5, values,
                   arg0->unk_0C, arg0->link.group);
@@ -36,7 +36,7 @@ typedef struct Game1D9A00EmitterOwner {
 
 f32 random_fraction(void);
 void math_spherical_to_vector(s16, s16, f32, void *);
-void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32,
+void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, u8, f32,
                    u8, f32, f32, u8, s32, u8, u8, s32, s32);
 
 /* D_8008AA00[12] points here; its existing callback declaration fixes the slots. */
@@ -61,7 +61,7 @@ s32 func_151AC61C(s32 arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4,
     math_spherical_to_vector((s16)arg8,
         (s16)((random_u32() % (u32)(config->angleRange + 1)) + config->angle),
         random_fraction() * config->speedRange + config->speed, direction);
-    func_151D9014(position, direction, owner->kind,
+    liquid_drop_create(position, direction, owner->kind,
         random_fraction() * config->rateRange + config->rate,
         (random_u32() % (u32)(config->lifeRange + 1)) + config->life,
         (random_u32() % (u32)(config->alphaRange + 1)) + config->alpha,

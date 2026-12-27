@@ -20,7 +20,7 @@ typedef struct {
 typedef struct { f32 values[7]; } Game3E890SceneExtra;
 
 void *memcpy(void *, const void *, u32);
-s32 func_151407D0(void *, u32, BeamEffectParams *,
+s32 flare_beam_effect_create(void *, u32, BeamEffectParams *,
                   u8, u8, u8, u8, s8, u8, s32);
 
 void level_w5_throne_room_init(void) {
@@ -76,7 +76,7 @@ void level_w5_throne_room_init(void) {
     parameters.values[6] = 0.35f;
     parameters.values[7] = 0.35f;
     parameters.values[8] = 0.000001f;
-    result = func_151407D0(&parameters, 0x7C, &descriptor, 0, 0x20, 0, 0, -1, 0xFF, 1);
+    result = flare_beam_effect_create(&parameters, 0x7C, &descriptor, 0, 0x20, 0, 0, -1, 0xFF, 1);
     if (result != 0) {
         memcpy((void *)(result + 0x170), &extra, 0x1CU);
     }
@@ -86,7 +86,7 @@ void level_w5_throne_room_init(void) {
     descriptor.unk_28.y = 72.0f;
     descriptor.position.z = 2337.0f;
     descriptor.unk_28.z = 2220.0f;
-    result = func_151407D0(&parameters, 0x7C, &descriptor, 0, 0x20, 0, 0, -1, 0xFF, 1);
+    result = flare_beam_effect_create(&parameters, 0x7C, &descriptor, 0, 0x20, 0, 0, -1, 0xFF, 1);
     if (result != 0) {
         memcpy((void *)(result + 0x170), &extra, 0x1CU);
     }
@@ -96,7 +96,7 @@ void level_w5_throne_room_init(void) {
     descriptor.unk_28.z = 926.0f;
     descriptor.position.x = -710.0f;
     descriptor.unk_28.x = -584.0f;
-    result = func_151407D0(&parameters, 0x7C, &descriptor, 0, 0x20, 0, 0, -1, 0xFF, 1);
+    result = flare_beam_effect_create(&parameters, 0x7C, &descriptor, 0, 0x20, 0, 0, -1, 0xFF, 1);
     if (result != 0) {
         memcpy((void *)(result + 0x170), &extra, 0x1CU);
     }
@@ -106,7 +106,7 @@ void level_w5_throne_room_init(void) {
     descriptor.unk_28.y = 47.0f;
     descriptor.position.z = -339.0f;
     descriptor.unk_28.z = -208.0f;
-    result = func_151407D0(&parameters, 0x7C, &descriptor, 0, 0x20, 0, 0, -1, 0xFF, 1);
+    result = flare_beam_effect_create(&parameters, 0x7C, &descriptor, 0, 0x20, 0, 0, -1, 0xFF, 1);
     if (result != 0) {
         memcpy((void *)(result + 0x170), &extra, 0x1CU);
     }

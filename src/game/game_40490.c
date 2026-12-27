@@ -65,7 +65,7 @@ void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void matrix_rotate(f32 *, f32, f32, f32);
 void collision_select_layer(s32);
 s32 spatial_tree_find_leaf();
-s32 func_151407D0(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
+s32 flare_beam_effect_create(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 /*
@@ -173,7 +173,7 @@ s32 func_150130B4(Zone *arg0) {
         extra.values[1] = 0.325f;
         extra.values[2] = 0.0f;
         extra.values[3] = 0.0596f;
-        result = func_151407D0(&parameters, 0x70, &descriptor, 0, 0x29, 0, 0, -1, 0xFF, 1);
+        result = flare_beam_effect_create(&parameters, 0x70, &descriptor, 0, 0x29, 0, 0, -1, 0xFF, 1);
         if (result != 0) {
             memcpy((void *)(result + 0x170), &extra, 0x10);
         }
@@ -188,7 +188,7 @@ s32 func_150130B4(Zone *arg0) {
         s32 result;
 
         parameters.mode = regionModes[index - 1];
-        result = func_151407D0(&parameters, 0x60, &descriptor, 0, 0, 0, 0, -1, 0xFF, 1);
+        result = flare_beam_effect_create(&parameters, 0x60, &descriptor, 0, 0, 0, 0, -1, 0xFF, 1);
         break;
     }
     case 9:
@@ -199,7 +199,7 @@ s32 func_150130B4(Zone *arg0) {
         s32 result;
 
         parameters.mode = regionModes[index - 5];
-        result = func_151407D0(&parameters, 0x60, &descriptor, 0, 0, 0, 0, -1, 0xFF, 1);
+        result = flare_beam_effect_create(&parameters, 0x60, &descriptor, 0, 0, 0, 0, -1, 0xFF, 1);
         break;
     }
     case 5:
@@ -208,7 +208,7 @@ s32 func_150130B4(Zone *arg0) {
         const s32 modes[3] = { 0xC, 0xD, 0xE };
 
         parameters.mode = modes[index - 5];
-        func_151407D0(&parameters, 0x60, &descriptor, 0, 0, 0, 0, -1, 0xFF, 1);
+        flare_beam_effect_create(&parameters, 0x60, &descriptor, 0, 0, 0, 0, -1, 0xFF, 1);
         break;
     }
     case 13:
@@ -231,7 +231,7 @@ s32 func_150130B4(Zone *arg0) {
         extra.position[1] = extra.object->position[1];
         extra.position[2] = extra.object->position[2];
         parameters.mode = 0;
-        result = func_151407D0(&parameters, 0x78, &descriptor, 0x25, 0, 0, 0, -1, 0xFF, 1);
+        result = flare_beam_effect_create(&parameters, 0x78, &descriptor, 0x25, 0, 0, 0, -1, 0xFF, 1);
         if (result != 0) {
             memcpy((void *)(result + 0x170), &extra, 0x18);
         }
@@ -240,10 +240,10 @@ s32 func_150130B4(Zone *arg0) {
     case 19:
         parameters.mode = 0x11;
         descriptor.flags &= ~2;
-        func_151407D0(&parameters, 0x60, &descriptor, 0, 0, 0, 0, -1, 0xFF, 1);
+        flare_beam_effect_create(&parameters, 0x60, &descriptor, 0, 0, 0, 0, -1, 0xFF, 1);
         break;
     default:
-        func_151407D0(&parameters, 0x60, &descriptor, 0, 0, 0, 0, -1, 0xFF, 1);
+        flare_beam_effect_create(&parameters, 0x60, &descriptor, 0, 0, 0, 0, -1, 0xFF, 1);
         break;
     }
     return 1;
@@ -575,7 +575,7 @@ s32 func_1501407C(s32 arg0) {
     D_800D987C = 0;
     return 1;
 }
-f32 func_15144598();
+f32 zone_get_area();
 extern void collision_select_layer(s32 arg0);
 void *memcpy(void *, const void *, u32);
 
@@ -595,7 +595,7 @@ s32 func_15014094(Zone *zone) {
 
     zone->flags |= 4;
     packet.owner = zone;
-    packet.value = func_15144598(zone);
+    packet.value = zone_get_area(zone);
     packet.zero = 0.0f;
     collision_select_layer(0);
     packet.region = spatial_tree_find_leaf(zone->x, zone->z);
@@ -689,7 +689,7 @@ s32 func_150142EC(Zone *zone) {
     high0 = (f32)((zone->unk_1C.w >> 16) & 0xFFFF) * 0.001f;
     low1 = (f32)(zone->unk_20 & 0xFFFF) * 0.001f;
     high1 = (f32)((zone->unk_20 >> 16) & 0xFFFF) * 0.001f;
-    factor = func_1514462C(zone);
+    factor = zone_get_volume(zone);
     packet.owner = zone;
     packet.scaledX = low0 * factor * 1.271516e-10f;
     packet.scaledY = high0 * factor * 1.271516e-10f;
@@ -715,7 +715,7 @@ typedef struct Game40490144B8Packet {
 } Game40490144B8Packet;
 
 f32 math_atan2(f32, f32);
-void func_15145974(void *, f32 *, f32 *);
+void vector_to_yaw_pitch(void *, f32 *, f32 *);
 
 s32 func_150144B8(Zone *zone) {
     Game40490144B8Packet packet;
@@ -728,7 +728,7 @@ s32 func_150144B8(Zone *zone) {
     }
     matrix_rotate(scratch.matrix, zone->pitch, zone->yaw, 0.0f);
     matrix_transform_point(scratch.matrix, 0.0f, 100.0f, 0.0f, &scratch.direction[0], &scratch.direction[1], &scratch.direction[2]);
-    func_15145974(scratch.direction, &packet.angleX, &packet.angleY);
+    vector_to_yaw_pitch(scratch.direction, &packet.angleX, &packet.angleY);
     packet.angleX *= 0.017453292f;
     packet.angleY *= 0.017453292f;
     packet.low = zone->unk_18.w & 0xFFU;
@@ -1124,7 +1124,7 @@ s32 func_15015644(Zone *arg0, void *arg1) {
     arg0->flags |= 4;
     arg0->disabled = 1;
     packet.owner = arg0;
-    packet.value = func_15144598(arg0, arg1);
+    packet.value = zone_get_area(arg0, arg1);
     collision_select_layer(0);
     packet.index = spatial_tree_find_leaf(arg0->x, arg0->z, arg0);
     packet.flag = 0;

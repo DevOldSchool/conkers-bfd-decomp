@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_small_multi_function_units.md
  */
 
-void func_15004E00(void) {
+void detached_parts_reset(void) {
     s32 i;
 
     for (i = 0; i < 25; i++) {
@@ -19,7 +19,7 @@ void func_15004E00(void) {
 /* Call context: memory_alloc: unique active project prototype */
 void * memory_alloc(s32, s32, s32, s32);
 
-void func_15004E80(void) {
-    D_800C3E80[0] = memory_alloc((D_800C3E7C = gSceneHeader->matrixCount) << 6, 1, 3, 0);
-    D_800C3E84 = memory_alloc(D_800C3E7C << 6, 1, 3, 0);
+void actor_matrices_alloc(void) {
+    gActorMatrices[0] = memory_alloc((gActorMatrixCount = gSceneHeader->matrixCount) << 6, 1, 3, 0);
+    D_800C3E84 = memory_alloc(gActorMatrixCount << 6, 1, 3, 0);
 }

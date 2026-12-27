@@ -53,7 +53,7 @@ void *func_151B4CD0(Game1E2180Actor *arg0, u8 arg1, s32 group) {
     if (D_800A3FD8[classification].variant == 2) {
         return 0;
     }
-    func_1516962C(0x28, (Actor *)arg0, 0x16);
+    effect_send_actor_event_to_type(0x28, (Actor *)arg0, 0x16);
     packet.field0 = 0;
     packet.field4 = 0;
     packet.field8 = arg0->uniqueId;
@@ -74,7 +74,7 @@ void *func_151B4CD0(Game1E2180Actor *arg0, u8 arg1, s32 group) {
     } else {
         flag[0] = 0;
     }
-    result = func_1513418C(&packet, 1, arg1, group);
+    result = blood_drip_create(&packet, 1, arg1, group);
     if (result != 0) {
         memcpy(result + 1, flag, 1);
     }
@@ -91,7 +91,7 @@ void func_151B4E4C(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, B
     func_151B4EA4(sp24, arg3, arg4, arg5, *(u8 *)(arg6 + 1), arg6->unk_0C);
 }
 f32 random_fraction(void);
-void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8,
+void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, u8, f32, u8,
                    f32, f32, u8, s32, u8, u8, s32, s32);
 void func_151B4EA4(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4,
                    s32 arg5) {
@@ -101,7 +101,7 @@ void func_151B4EA4(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4,
     vector[0] = -arg1 * factor;
     vector[1] = -arg2 * factor;
     vector[2] = -arg3 * factor;
-    func_151D9014(arg0, vector, (u8)arg4,
+    liquid_drop_create(arg0, vector, (u8)arg4,
                    (random_fraction() * 0.497f) + -1.0f,
                    (random_u32() % 31U) + 0x14,
                    (random_u32() % 101U) + 0x9B,

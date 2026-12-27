@@ -26,7 +26,7 @@ typedef struct Game1BA670Spawn {
 
 void *joint_emitter_create(Game1BA670Spawn *arg0, u8 arg1);
 
-void *func_1518D1C0(Actor *owner, s16 arg1, s16 duration, u8 arg3, u8 arg4, s32 arg5, const void *arg6) {
+void *joint_emitter_create_preset(Actor *owner, s16 arg1, s16 duration, u8 arg3, u8 arg4, s32 arg5, const void *arg6) {
     Game1BA670Spawn spawn;
     s32 row;
 
@@ -263,14 +263,14 @@ f32 random_fraction(void);
 void *memcpy(void *, const void *, u32);
 typedef void (*Game1BA670Callback)(s8 *, u8 *, s8 *, s8 *, s8 *, u8 *, s16 *);
 typedef s32 (*Game1BA670StateCallback)(struct JointEmitterEffect *);
-void func_1518D6E0(void *arg0) {
+void joint_emitter_update(void *arg0) {
     Game1BA670State *state = arg0;
     s8 kill;
 
     kill = 0;
     if (!(state->flags & 1)) {
         if (state->field_28 != 0) {
-            func_1518E308(state);
+            joint_emitter_clear(state);
             state->mode = 1;
         }
         return;
@@ -307,7 +307,7 @@ void func_1518D6E0(void *arg0) {
         prev = NULL;
         if (state->owner->hiddenViews & (1 << gViewCurrent)) {
             if (!(state->mode & 1)) {
-                func_1518E308(state);
+                joint_emitter_clear(state);
                 state->mode |= 1;
             }
         } else {
@@ -338,7 +338,7 @@ void func_1518D6E0(void *arg0) {
                 mode = 2;
             }
             if (!(state->mode & 8) && (state->mode != mode || emitter->mode != state->emitterMode)) {
-                func_1518E308(state);
+                joint_emitter_clear(state);
                 reset = 1;
                 state->field_24 = emitter->max;
             }
@@ -383,7 +383,7 @@ void func_1518D6E0(void *arg0) {
                             active->velocity.z = -10.0f;
                         }
                         active->velocity.y = 0.0f;
-                        func_1513F680(slot->effect, active->def->color[0], active->def->color[1],
+                        beam_effect_set_callbacks(slot->effect, active->def->color[0], active->def->color[1],
                                       active->def->color[2], active->def->color[3]);
                         slot->effect->unk_1C =
                             random_u32() % (active->def->lifeRange + 1) + active->def->lifeMin;
@@ -538,7 +538,7 @@ s32 func_1518E298(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 void bzero(void *, s32);
 
-void func_1518E308(Game1BA670State *arg0) {
+void joint_emitter_clear(Game1BA670State *arg0) {
     Game1BA670Slot *slot;
     s32 i;
 
@@ -553,9 +553,9 @@ void func_1518E308(Game1BA670State *arg0) {
     bzero(arg0->slots, sizeof(arg0->slots));
 }
 
-void func_1518E37C(Game1BA670State *arg0, u8 table) {
+void joint_emitter_set_table(Game1BA670State *arg0, u8 table) {
     if (arg0->table != table) {
-        func_1518E308(arg0);
+        joint_emitter_clear(arg0);
         arg0->table = table;
     }
 }

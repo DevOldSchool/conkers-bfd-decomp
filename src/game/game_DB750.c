@@ -44,7 +44,7 @@ s32 func_150AE35C(s32 arg0) {
 }
 void *memcpy(void *, const void *, u32);
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void func_15142914(void *, f32, f32, f32, f32, f32, f32, f32, f32);
+void matrix_build(void *, f32, f32, f32, f32, f32, f32, f32, f32);
 void double_buffer_get(void *, s16, s32, void **, u8 *);
 
 /* What lies behind the beam effect that func_150AE36C draws. */
@@ -77,7 +77,7 @@ void *func_150AE36C(BeamEffect *arg0, s16 arg1) {
     } else {
         return 0;
     }
-    func_15142914(transform, ((GameAE36CPayload *)(arg0 + 1))->unk_50->unk_18, ((GameAE36CPayload *)(arg0 + 1))->unk_50->unk_1C, ((GameAE36CPayload *)(arg0 + 1))->unk_50->rotation.x,
+    matrix_build(transform, ((GameAE36CPayload *)(arg0 + 1))->unk_50->unk_18, ((GameAE36CPayload *)(arg0 + 1))->unk_50->unk_1C, ((GameAE36CPayload *)(arg0 + 1))->unk_50->rotation.x,
         ((GameAE36CPayload *)(arg0 + 1))->unk_50->rotation.y, ((GameAE36CPayload *)(arg0 + 1))->unk_50->rotation.z, ((GameAE36CPayload *)(arg0 + 1))->unk_50->position.x, ((GameAE36CPayload *)(arg0 + 1))->unk_50->position.y, ((GameAE36CPayload *)(arg0 + 1))->unk_50->position.z);
     matrix_transform_point(transform, arg0->position.x,
         arg0->position.y, arg0->position.z, &x, &y, &z);

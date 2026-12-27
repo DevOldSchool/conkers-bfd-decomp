@@ -1408,10 +1408,10 @@ class RegisteredGameComparisonTests(unittest.TestCase):
     def test_real_terminal_padding_spans_pass_strict_gate_without_source_changes(self):
         root = diff.ROOT
         inventory = (root / "progress/functions.json").read_bytes()
-        for symbol in ("func_1507EB4C", "func_15141928", "func_1515D130", "func_151898C0", "func_1519EF04",
-                       "func_150440A0", "func_150F9950", "func_150FE7D4", "func_15104634", "func_1509E8A0"):
-            with self.subTest(symbol=symbol):
-                source, _ = diff.find_work_item(symbol, "us", overlay="game")
+        for identifier in ("func_1507EB4C", "func_15141928", "func_1515D130", "func_151898C0", "func_1519EF04",
+                           "func_150440A0", "func_150F9950", "func_150FE7D4", "func_15104634", "func_1509E8A0"):
+            with self.subTest(identifier=identifier):
+                source, symbol, _ = diff.find_work_item_by_id(identifier, "us")
                 original = source.read_bytes()
                 output = root / "build/us/linked-aliases" / symbol
                 # An earlier run's proof must not stand in for one declined now.
@@ -1425,7 +1425,7 @@ class RegisteredGameComparisonTests(unittest.TestCase):
                 self.assertTrue((output / "candidate.bin").is_file(), self.no_proof)
                 size = diff.expected_function_size("us", symbol)
                 _, _, _, _, start, extent, _ = linked_aliases.game_context(
-                    root, source.relative_to(root).as_posix(), symbol, int(symbol[-8:], 16), size)
+                    root, source.relative_to(root).as_posix(), symbol, int(identifier[-8:], 16), size)
                 code, base, _ = rom_span.game_code(root)
                 self.assertEqual(code[start-base:start-base+extent], (output / "candidate.bin").read_bytes())
                 for name in ("candidate.o", "reference.o"):

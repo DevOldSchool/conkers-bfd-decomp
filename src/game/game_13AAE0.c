@@ -37,7 +37,7 @@ void flat_asset_release(s32 resourceIndex) {
     u8 *temp_v0;
 
     temp_v0 = &D_800D9F68[resourceIndex];
-    if (D_800BC448[resourceIndex] != 0) {
+    if (gFlatAssetUsers[resourceIndex] != 0) {
         if (*temp_v0 != 0) {
             *temp_v0 -= 1;
             if (*temp_v0 == 0) {

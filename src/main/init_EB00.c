@@ -48,7 +48,7 @@ typedef struct {
 } SoundDecayState;
 
 
-s32 func_8000EBC4(SoundDecayState *arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 sound_callback_fade_out(SoundDecayState *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 value;
     s32 timer;
 
@@ -80,7 +80,7 @@ typedef struct {
 
 s32 sound_play_with_pan(s32, s32, s32, s32, s32);
 
-s32 func_8000EC24(SoundDelayedState *state, s32 arg1, s32 *active,
+s32 sound_callback_play_delayed(SoundDelayedState *state, s32 arg1, s32 *active,
                  u8 *arg3, s16 *arg4, s32 *arg5, u16 *arg6) {
     s16 remaining = state->timer.halves.low;
     s32 handle;
@@ -141,7 +141,7 @@ typedef struct {
 s32 sound_actor_is_playing(SoundOwnerState *);
 s32 sound_play_at_actor(u16, void *, u32, s16, u16);
 
-s32 func_8000ECCC(SoundQueuedState *state, s32 arg1, s32 arg2,
+s32 sound_callback_play_at_actor(SoundQueuedState *state, s32 arg1, s32 arg2,
                  s32 arg3, s32 arg4, s32 arg5, u16 *output) {
     u16 value;
     s32 remaining;
@@ -170,7 +170,7 @@ s32 func_8000ECCC(SoundQueuedState *state, s32 arg1, s32 arg2,
 
 void sound_play_at_actor_overlap(u16, SoundOwnerState *, u32, s16, u16);
 
-s32 func_8000EDA0(SoundQueuedState *state, s32 arg1, s32 arg2,
+s32 sound_callback_play_at_actor_overlap(SoundQueuedState *state, s32 arg1, s32 arg2,
                  s32 arg3, s32 arg4, s32 arg5, u16 *output) {
     s32 remaining = (s16)state->packed;
     u16 value = *output;
@@ -215,7 +215,7 @@ typedef struct {
 
 s32 func_8000F44C(u16);
 
-s32 func_8000EE70(SoundArrayRecord *record, s32 arg1, s32 *active,
+s32 sound_callback_follow_actor(SoundArrayRecord *record, s32 arg1, s32 *active,
                  s32 arg3, s32 arg4, s32 *output, s32 arg6) {
     SoundOwnerState *owner = record->owner;
 
@@ -237,7 +237,7 @@ s32 func_8000EE70(SoundArrayRecord *record, s32 arg1, s32 *active,
 }
 void sound_stop(u16);
 
-s32 func_8000EF40(SoundArrayRecord *record, s32 arg1, s32 *active,
+s32 sound_callback_stop_when_silent(SoundArrayRecord *record, s32 arg1, s32 *active,
                  s32 arg3, s32 arg4, s32 arg5, s16 *output) {
     if (record->flags & 0x80) {
         record->flags &= ~0x80;
@@ -263,7 +263,7 @@ typedef struct {
     u16 *ids;
 } SoundListRecord;
 
-s32 func_8000EFB4(SoundListRecord *record, s32 arg1, s32 *active,
+s32 sound_callback_follow_actor_animation(SoundListRecord *record, s32 arg1, s32 *active,
                   u8 *arg3, s32 arg4, s32 *output, u16 *sound) {
     SoundOwnerState *owner = record->owner;
     s32 value;
@@ -321,7 +321,7 @@ extern SoundHandleEntry gSoundHandles[];
 void bzero(void *, s32);
 void func_800176EC(void);
 
-void func_8000F1A8(void) {
+void sound_reset(void) {
     s32 index;
 
     gSoundDynamicCount = 0;
@@ -331,7 +331,7 @@ void func_8000F1A8(void) {
     for (index = 0; index < 0x10; index++) {
         gSoundHandles[index].field2 = index + 0x10;
     }
-    D_80041F50 = 0;
+    gSoundStopQueueCount = 0;
     func_800176EC();
     gSoundPaused = gSoundPauseRequested = 0;
 }
@@ -339,8 +339,8 @@ s32 memory_alloc(s32, s32, s32, s32);
 void func_80011E88(s32);
 void func_80017780(u8, u16);
 
-void func_8000F248(s32 mode) {
-    func_8000F1A8();
+void sound_init_level(s32 mode) {
+    sound_reset();
     if (mode == 4) {
         gSoundVolume = 0;
         gSoundVolumeRate = 0.01f;
@@ -414,7 +414,7 @@ s32 func_8000F44C(u16 arg0) {
     return 0;
 }
 
-s32 func_8000F4D8(u16 arg0) {
+s32 sound_id_is_playing(u16 arg0) {
     s32 index;
 
     arg0 &= 0x7FFF;
@@ -487,7 +487,7 @@ typedef struct {
 } SoundSpatialRecord;
 
 extern SoundSpatialRecord gSoundListeners[];
-s32 func_8000A420(s32, s32, s32, f32, s32, s32, s32, s32, s32,
+s32 sound_get_attenuation(s32, s32, s32, f32, s32, s32, s32, s32, s32,
                  s32 *, s32 *, s32 *);
 
 
@@ -527,7 +527,7 @@ s32 sound_get_volume_and_pan(s32 arg0, s16 arg1, s16 arg2, s16 arg3,
         bestY = arg2 - selected->y10;
         bestZ = arg3 - selected->z14;
     }
-    func_8000A420(bestX, bestY, bestZ, selected->field18,
+    sound_get_attenuation(bestX, bestY, bestZ, selected->field18,
                  arg1 - selected->x0, arg2 - selected->y4, arg3 - selected->z8,
                  (s16)farDistance, (s16)nearDistance, output, &result, 0);
     return result;
@@ -564,7 +564,7 @@ void sound_update_position(u16 arg0, s32 arg1, s16 cents, s32 arg3, s32 arg4,
     sound_set_parameter(arg0, 0x100, (value & 0x80) | (u8)arg3);
     sound_set_parameter(arg0, 0x10, cents);
 }
-void func_8000F9D4(s32 arg0, s16 arg1, s16 arg2, s16 arg3) {
+void sound_update_pan(s32 arg0, s16 arg1, s16 arg2, s16 arg3) {
     s32 value;
 
     sound_get_volume_and_pan(-1, arg1, arg2, arg3,
@@ -573,7 +573,7 @@ void func_8000F9D4(s32 arg0, s16 arg1, s16 arg2, s16 arg3) {
     sound_set_parameter((u16)((u32 *)&arg0)[0], 0x100, value & 0x80);
 }
 extern SoundArrayRecord gSoundDynamicSounds[];
-void func_80011624(SoundArrayRecord *, s32 *, s32, s32);
+void sound_update_dynamic_sounds(SoundArrayRecord *, s32 *, s32, s32);
 s32 func_85083E0C(s32);
 
 u16 sound_start_dynamic(u16 sound, s16 x, volatile s16 y, s16 z, s32 volume, // volatile: the ROM keeps y in its home, sh $v0,0x32($sp) at 0x8000FB2C and lh $t0,0x32($sp) at 0x8000FB40; without it 2820
@@ -620,7 +620,7 @@ u16 sound_start_dynamic(u16 sound, s16 x, volatile s16 y, s16 z, s32 volume, // 
     gSoundDynamicSounds[index].field28 = 0;
     gSoundDynamicSounds[index].cents = cents;
     count = gSoundDynamicCount;
-    func_80011624(gSoundDynamicSounds, &gSoundDynamicCount, index, index + 1);
+    sound_update_dynamic_sounds(gSoundDynamicSounds, &gSoundDynamicCount, index, index + 1);
     if (count == gSoundDynamicCount) {
         gSoundDynamicSounds[index].flags |= 0x1000;
         return gSoundDynamicSounds[index].handle;
@@ -875,7 +875,7 @@ void sound_play_at_actor_overlap(u16 sound, SoundOwnerState *owner, u32 volume,
     }
 }
 
-void func_80010720(u16 sound, SoundOwnerState *owner, s32 volume,
+void sound_play_at_actor_overlap_delayed(u16 sound, SoundOwnerState *owner, s32 volume,
                   s16 nearDistance, u16 farDistance, s32 delay) {
     if (delay <= 0) {
         sound_play_at_actor_overlap(sound, owner, volume, nearDistance, farDistance);
@@ -963,7 +963,7 @@ void sound_stop_actor(SoundOwnerState *owner) {
 }
 s32 sound_find_dynamic_handle(u16, void *, s32);
 
-void func_80010AA8(SoundOwnerState *owner) {
+void sound_stop_actor_sounds(SoundOwnerState *owner) {
     s32 index;
     SoundArrayRecord *record;
 
@@ -1090,7 +1090,7 @@ s32 sound_play(s32 sound, u16 arg1, s16 arg2, u8 arg3, s32 arg4,
                         (s16)arg5, (s16)arg6, (s16)arg7, (s16)nearDistance, (s16)farDistance);
 }
 
-s32 func_80010FFC(u16 arg0, s32 sound, u16 volume, s16 cents,
+s32 sound_start_at_actor(u16 arg0, s32 sound, u16 volume, s16 cents,
                   u8 arg4, SoundOwnerState *owner) {
     f32 scale;
 
@@ -1132,13 +1132,13 @@ void sound_stop(u16 arg0) {
         entry->state = 0;
     }
 }
-s32 func_800112BC(s32, s32);
+s32 sound_queue_stop(s32, s32);
 
-void func_8001123C(u16 arg0) {
+void sound_stop_later(u16 arg0) {
     SoundHandleEntry *entry;
     entry = &gSoundHandles[arg0 & 0xF];
     if ((entry->state != 0) && (entry->id == arg0)) {
-        if (func_800112BC(arg0, 1) == 0) {
+        if (sound_queue_stop(arg0, 1) == 0) {
             func_80017594(entry->state);
             entry->state = 0;
         }
@@ -1150,23 +1150,23 @@ typedef struct {
     u8 index;
 } SoundQueueEntry;
 
-extern SoundQueueEntry D_80041F10[16];
+extern SoundQueueEntry gSoundStopQueue[16];
 
-s32 func_800112BC(s32 arg0, s32 operation) {
+s32 sound_queue_stop(s32 arg0, s32 operation) {
     SoundQueueEntry *entry;
-    s32 count = D_80041F50;
+    s32 count = gSoundStopQueueCount;
 
     if (count < 0x10) {
-        entry = &D_80041F10[count];
+        entry = &gSoundStopQueue[count];
         entry->value = arg0;
         entry->operation = operation;
         entry->index = arg0 & 0xF;
-        D_80041F50 = count + 1;
+        gSoundStopQueueCount = count + 1;
         return 1;
     }
     return 0;
 }
-void func_80011310(void) {
+void sound_update_stop_queue(void) {
     s32 i;
     s32 j;
     s32 flag;
@@ -1176,13 +1176,13 @@ void func_80011310(void) {
 
     flag = 0;
     j = 0;
-    remaining = D_80041F50;
-    for (i = 0; i < D_80041F50; i++) {
-        if (D_80041F10[i].operation > 0) {
-            D_80041F10[i].operation--;
+    remaining = gSoundStopQueueCount;
+    for (i = 0; i < gSoundStopQueueCount; i++) {
+        if (gSoundStopQueue[i].operation > 0) {
+            gSoundStopQueue[i].operation--;
         } else {
-            idx = D_80041F10[i].index;
-            if (gSoundHandles[idx].id == D_80041F10[i].value) {
+            idx = gSoundStopQueue[i].index;
+            if (gSoundHandles[idx].id == gSoundStopQueue[i].value) {
                 state = gSoundHandles[idx].state;
                 gSoundHandles[idx].id = 0;
                 gSoundHandles[idx].sound = 0;
@@ -1195,7 +1195,7 @@ void func_80011310(void) {
             flag = 1;
         }
         if (j != i) {
-            D_80041F10[j] = D_80041F10[i];
+            gSoundStopQueue[j] = gSoundStopQueue[i];
         }
         if (flag) {
             j++;
@@ -1203,9 +1203,9 @@ void func_80011310(void) {
             flag = 0;
         }
     }
-    D_80041F50 = remaining;
+    gSoundStopQueueCount = remaining;
 }
-s32 func_8001147C(u16 arg0) {
+s32 sound_get_id(u16 arg0) {
     SoundHandleEntry *entry;
 
     if (arg0 != 0) {
@@ -1217,7 +1217,7 @@ s32 func_8001147C(u16 arg0) {
     return -1;
 }
 
-s32 func_800114D0(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
+s32 sound_get_listener_volume_and_pan(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
                   s32 flaggedLimit, s32 otherLimit, s32 *panOut, s32 *arg7, s32 *distanceOut) {
     SoundSpatialRecord *best;
     s32 dx;
@@ -1243,21 +1243,21 @@ s32 func_800114D0(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
             }
         }
     }
-    result = func_8000A420(arg0 - best->xC, arg1 - best->y10, arg2 - best->z14,
+    result = sound_get_attenuation(arg0 - best->xC, arg1 - best->y10, arg2 - best->z14,
                  best->field18, arg0 - best->x0, arg1 - best->y4,
                  arg2 - best->z8, flaggedLimit, otherLimit, panOut, &output, distanceOut);
     *arg7 = (u32)(output * arg3) >> 15;
     return result;
 }
-s32 func_800114D0(s32, s32, s32, s32, s32, s32, s32 *, s32 *, s32 *);
-s32 func_8000A750(s32, s32, s32, s32, f32, s32, s32, s32, s32, s32,
+s32 sound_get_listener_volume_and_pan(s32, s32, s32, s32, s32, s32, s32 *, s32 *, s32 *);
+s32 sound_get_path_attenuation(s32, s32, s32, s32, f32, s32, s32, s32, s32, s32,
                   s32 *, s32 *, s32 *);
 s32 sound_stop_dynamic_record(SoundArrayRecord *, s32, s32 *);
 
 typedef s32 (*SoundRecordCallback)(void *, s32 *, u32 *, s32 *, s32 *,
                                     s32 *, u16 *);
 
-void func_80011624(SoundArrayRecord *records, s32 *count, s32 start, s32 end) {
+void sound_update_dynamic_sounds(SoundArrayRecord *records, s32 *count, s32 start, s32 end) {
     SoundArrayRecord *record;
     u32 flags;
     s32 pan;
@@ -1316,7 +1316,7 @@ void func_80011624(SoundArrayRecord *records, s32 *count, s32 start, s32 end) {
                 panOut = &pan;
             }
             if (flags & 0x40) {
-                active = func_8000A750(record->positionY,
+                active = sound_get_path_attenuation(record->positionY,
                          gSoundListeners->xC, gSoundListeners->y10, gSoundListeners->z14,
                          gSoundListeners->field18, gSoundListeners->x0,
                          gSoundListeners->y4, gSoundListeners->z8,
@@ -1324,7 +1324,7 @@ void func_80011624(SoundArrayRecord *records, s32 *count, s32 start, s32 end) {
                          (s32 *)&volume, &distance);
                 volume = (u32)(record->volume * volume) >> 15;
             } else {
-                active = func_800114D0(record->positionX, record->positionY,
+                active = sound_get_listener_volume_and_pan(record->positionX, record->positionY,
                          record->positionZ, record->volume, record->field8,
                          record->fieldA, panOut, (s32 *)&volume, &distance);
             }
@@ -1432,7 +1432,7 @@ next_record:
     }
 }
 
-void func_80011310(void);
+void sound_update_stop_queue(void);
 
 void sound_update_listeners(void) {
     s32 index;
@@ -1457,8 +1457,8 @@ void sound_update_listeners(void) {
             gSoundListeners[index].z14 = (s32)current->position.z;
             gSoundListeners[index].field18 = current->viewYaw;
         }
-        func_80011310();
-        func_80011624(gSoundDynamicSounds, &gSoundDynamicCount, 0, gSoundDynamicCount);
+        sound_update_stop_queue();
+        sound_update_dynamic_sounds(gSoundDynamicSounds, &gSoundDynamicCount, 0, gSoundDynamicCount);
         for (index = 0, kept = 0; index < gSoundDynamicCount; index++) {
             gSoundDynamicSounds[kept] = gSoundDynamicSounds[index];
             if (!(gSoundDynamicSounds[kept].flags & 0x80)) {
@@ -1501,7 +1501,7 @@ typedef struct {
 } SoundVariant;
 
 /* Five variants for each of 20 sound groups: first sound and how many to choose from. */
-const SoundVariant D_8002C240[20][5] = {
+const SoundVariant gSoundSurfaceSounds[20][5] = {
     { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
     { { 602, 4 }, { 596, 4 }, { 600, 2 }, { 595, 1 }, { 683, 4 } },
     { { 584, 4 }, { 588, 4 }, { 592, 2 }, { 594, 1 }, { 683, 4 } },
@@ -1534,7 +1534,7 @@ const u16 D_8002C3D0[20] = {
 s32 func_8510F8CC(s32);
 s32 sound_pick_variant(s32, s32);
 
-s32 func_80011EB8(s32 arg0, s16 *volume, s32 variant) {
+s32 sound_pick_surface_sound(s32 arg0, s16 *volume, s32 variant) {
     s32 sound;
 
     arg0 = func_8510F8CC(arg0);
@@ -1545,9 +1545,9 @@ s32 func_80011EB8(s32 arg0, s16 *volume, s32 variant) {
             *volume = 0x7FFF;
         }
     }
-    sound = D_8002C240[arg0][variant].base;
-    if (D_8002C240[arg0][variant].count >= 2) {
-        sound = sound_pick_variant(sound, D_8002C240[arg0][variant].count);
+    sound = gSoundSurfaceSounds[arg0][variant].base;
+    if (gSoundSurfaceSounds[arg0][variant].count >= 2) {
+        sound = sound_pick_variant(sound, gSoundSurfaceSounds[arg0][variant].count);
     }
     return sound & 0xFFFF;
 }

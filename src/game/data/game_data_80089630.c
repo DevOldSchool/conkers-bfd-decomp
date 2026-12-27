@@ -8,7 +8,7 @@
  * .data next to it.
  * Candidates: a unit linked from game_157840 to game_15D6E0 without .data of
  * its own, or an object of its own.
- * Read by: game_157840 (camera_scan_depth), game_16DC80 (func_151408A4),
+ * Read by: game_157840 (camera_scan_depth), game_16DC80 (flare_beam_build_vertices),
  * game_1A11B0 (func_151742EC) and game_1AB530 (func_1517EC1C).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */

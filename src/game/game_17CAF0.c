@@ -9,7 +9,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_emission_descriptor_groups.md
  */
 
-/* Five red, green and blue colours; func_15152ABC picks one at random for a particle.
+/* Five red, green and blue colours; particle_color_from_palette picks one at random for a particle.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const u8 D_800A5FE0[15] = { 222, 162, 42, 56, 136, 204, 151, 193, 42, 189, 36, 9, 176, 170, 142 };
@@ -27,7 +27,7 @@ typedef struct Game17CAF0Plane {
     f32 spread;
 } Game17CAF0Plane;
 
-void func_1514F640(s32 arg0, u8 *arg1) {
+void particle_cone_from_surface(s32 arg0, u8 *arg1) {
 
     ((Game17CAF0Plane *)arg1)->flags = 2;
     ((Game17CAF0Plane *)arg1)->spread = (f32) ((ParticleSurfaceEmitter *)arg0)->spread;
@@ -37,9 +37,9 @@ void func_1514F640(s32 arg0, u8 *arg1) {
         ((Game17CAF0Plane *)arg1)->normal.z = (f32) -((Game17CAF0Plane *)arg1)->normal.z;
     }
 }
-s32 func_15146078(void *, void *, void *);
+s32 vector_get_perpendiculars(void *, void *, void *);
 
-s32 func_1514F6E8(void *arg0) {
+s32 particle_cone_normalize(void *arg0) {
     f32 *temp_a0;
     f32 *temp_a0_2;
     f32 *temp_a0_3;
@@ -58,7 +58,7 @@ s32 func_1514F6E8(void *arg0) {
         ((Game17CAF0Plane *)arg0)->normal.z *= 1000.0f;
     }
     if (!(var_v0 & 2)) {
-        if ((var_v0 = func_15146078(&((Game17CAF0Plane *)arg0)->normal, &((Game17CAF0Plane *)arg0)->tangent0,
+        if ((var_v0 = vector_get_perpendiculars(&((Game17CAF0Plane *)arg0)->normal, &((Game17CAF0Plane *)arg0)->tangent0,
                           &((Game17CAF0Plane *)arg0)->tangent1)) == 0) {
             return 0;
         }
@@ -80,7 +80,7 @@ s32 func_1514F6E8(void *arg0) {
 }
 f32 random_fraction(void);
 
-void func_1514F808(Game17CAF0Plane *arg0, f32 arg1, f32 *arg2) {
+void particle_cone_random_direction(Game17CAF0Plane *arg0, f32 arg1, f32 *arg2) {
     f32 second;
     f32 first;
 
@@ -128,7 +128,7 @@ void func_1514FB98(ParticleEmitter *arg0, u8 arg1, s32 arg2) {
     Vec3f sp34;
     Vec3f sp28;
 
-    if (func_15146078(&arg0->axis, &sp34, &sp28) != 0) {
+    if (vector_get_perpendiculars(&arg0->axis, &sp34, &sp28) != 0) {
         func_1514F8F8(&arg0->config, &arg0->axis, &sp34, &sp28,
                       arg0->spread,
                       arg1, arg2);
@@ -219,7 +219,7 @@ void func_1514FCE8(s16 *arg0, u8 arg1, s32 arg2) {
         count--;
     }
 }
-void func_1514F640(s32, u8 *);
+void particle_cone_from_surface(s32, u8 *);
 typedef struct Game17CAF0ParticleConfig {
     Vec3f position;
     s16 countBase;
@@ -243,30 +243,30 @@ typedef struct Game17CAF0ParticleConfig {
     u8 pad39[3];
     f32 flagChance;
 } Game17CAF0ParticleConfig;
-void func_1514FF44(void *, Game17CAF0ParticleConfig *, s32, u8, s32);
+void liquid_drop_emit_in_cone(void *, Game17CAF0ParticleConfig *, s32, u8, s32);
 
-void func_1514FEFC(s32 arg0, Game17CAF0ParticleConfig *arg1, s32 arg2, u8 arg3, s32 group) {
+void liquid_drop_emit_from_surface(s32 arg0, Game17CAF0ParticleConfig *arg1, s32 arg2, u8 arg3, s32 group) {
     u8 sp24[0x30];
 
-    func_1514F640(arg0, sp24 + 4);
-    func_1514FF44(sp24 + 4, arg1, arg2, arg3, group);
+    particle_cone_from_surface(arg0, sp24 + 4);
+    liquid_drop_emit_in_cone(sp24 + 4, arg1, arg2, arg3, group);
 }
 
-void func_1514F808(Game17CAF0Plane *, f32, f32 *);
-void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void *, u8, u8, u8, s32);
+void particle_cone_random_direction(Game17CAF0Plane *, f32, f32 *);
+void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void *, u8, u8, u8, s32);
 
-void func_1514FF44(void *arg0, Game17CAF0ParticleConfig *arg1, s32 arg2, u8 arg3, s32 group) {
+void liquid_drop_emit_in_cone(void *arg0, Game17CAF0ParticleConfig *arg1, s32 arg2, u8 arg3, s32 group) {
     s32 count;
     f32 direction[3];
 
-    if (func_1514F6E8(arg0) != 0) {
+    if (particle_cone_normalize(arg0) != 0) {
         count = (random_u32() % (u32)(arg1->countRange + 1)) + arg1->countBase;
         if (count != 0) {
             do {
-                func_1514F808(arg0,
+                particle_cone_random_direction(arg0,
                     random_fraction() * arg1->directionRange + arg1->directionBase,
                     direction);
-                func_151D9014(&arg1->position.x, direction, arg1->kind,
+                liquid_drop_create(&arg1->position.x, direction, arg1->kind,
                     random_fraction() * arg1->speedRange + arg1->speedBase,
                     (random_u32() % (u32)(arg1->lifeRange + 1)) + arg1->lifeBase,
                     (random_u32() % (u32)(arg1->alphaRange + 1)) + arg1->alphaBase,
@@ -282,7 +282,7 @@ void func_1514FF44(void *arg0, Game17CAF0ParticleConfig *arg1, s32 arg2, u8 arg3
 
 void math_spherical_to_vector(s16, s16, f32, void *);
 
-void func_15150178(s16 *arg0, Game17CAF0ParticleConfig *config, s32 arg2, u8 arg3, s32 group) {
+void liquid_drop_emit(s16 *arg0, Game17CAF0ParticleConfig *config, s32 arg2, u8 arg3, s32 group) {
     s32 count;
     Vec3f direction;
 
@@ -294,7 +294,7 @@ void func_15150178(s16 *arg0, Game17CAF0ParticleConfig *config, s32 arg2, u8 arg
                 (s16)(arg0[2] + (random_u32() % (u32)(arg0[3] + 1))),
                 random_fraction() * config->directionRange + config->directionBase,
                 &direction);
-            func_151D9014(&config->position.x, &direction.x, config->kind,
+            liquid_drop_create(&config->position.x, &direction.x, config->kind,
                 random_fraction() * config->speedRange + config->speedBase,
                 config->lifeBase + (random_u32() % (u32)(config->lifeRange + 1)),
                 config->alphaBase + (random_u32() % (u32)(config->alphaRange + 1)),
@@ -403,7 +403,7 @@ void func_15150400(Game150400Config *arg0, s16 *arg1, u8 arg2, s32 group) {
 }
 void *memory_alloc(s32, s32, s32, s32);
 
-void func_1515080C(Game15080CConfig *arg0, const s32 *arg1, const f32 *arg2, s32 arg3, void *arg4, u32 arg5, u8 callbackSet, u8 arg7,
+void model_effect_emit_each(Game15080CConfig *arg0, const s32 *arg1, const f32 *arg2, s32 arg3, void *arg4, u32 arg5, u8 callbackSet, u8 arg7,
                    s8 drawCallback, s32 arg9, f32 arg10, u8 arg11, u8 arg12, u8 arg13, s32 group) {
     s32 j;
     ModelEffectParams desc;
@@ -527,9 +527,9 @@ typedef struct Game150D1CConfig {
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 s32 func_15145C90(s32);
-void func_151D9B8C(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
+void liquid_splat_create(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 
-void func_15150D1C(Game150D1CConfig *arg0, u8 arg1, s32 group) {
+void liquid_splat_emit_by_rays(Game150D1CConfig *arg0, u8 arg1, s32 group) {
     s32 count;
     Vec3f direction;
     s16 triangle[9];
@@ -547,7 +547,7 @@ void func_15150D1C(Game150D1CConfig *arg0, u8 arg1, s32 group) {
                     direction.x, direction.y, direction.z, 0, triangle,
                     &point.x, &point.y, &point.z, &distance, &surface, 0, 0.0f) != 0 &&
                 func_15145C90(surface) != 0 && distance < arg0->maxDistance) {
-                func_151D9B8C(arg0->kind, random_fraction() * arg0->sizeRange + arg0->sizeBase,
+                liquid_splat_create(arg0->kind, random_fraction() * arg0->sizeRange + arg0->sizeBase,
                     (random_u32() % 156U) + 100, triangle, &point.x,
                     (random_u32() % (u32)(arg0->lifeRange + 1)) + arg0->lifeBase,
                     1, 1, 1, arg1, group);
@@ -863,7 +863,7 @@ void func_15151A38(Game151A38Config *arg0, u8 arg1, s32 group) {
 
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
-void func_15151D6C(Game151D6CConfig *arg0, s32 *arg1, f32 *arg2, u32 arg3, u8 arg4, s32 group) {
+void model_effect_emit_from_surface(Game151D6CConfig *arg0, s32 *arg1, f32 *arg2, u32 arg3, u8 arg4, s32 group) {
     s32 count;
     ModelEffectParams packet;
     Vec3f basis1;
@@ -947,7 +947,7 @@ void func_15151D6C(Game151D6CConfig *arg0, s32 *arg1, f32 *arg2, u32 arg3, u8 ar
 
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
-void func_15152190(Game152190Config *arg0, const s32 *arg1, const f32 *arg2, u32 arg3,
+void model_effect_emit(Game152190Config *arg0, const s32 *arg1, const f32 *arg2, u32 arg3,
                    f32 arg4, u8 arg5, u8 arg6, s32 group) {
     u32 flags;
     ModelEffectParams packet;
@@ -1061,9 +1061,9 @@ typedef struct {
     u8 mode, pad31[3];
 } Game152520Motion;
 
-s32 func_15157898(void *, void *, s32, f32, s32, s32, s32, u8, s32);
+s32 animated_model_effect_create_with_motion(void *, void *, s32, f32, s32, s32, s32, u8, s32);
 
-void func_15152520(Game152520Config *arg0, u8 arg1, s32 group) {
+void animated_model_effect_emit(Game152520Config *arg0, u8 arg1, s32 group) {
     s32 count;
     Game152520Descriptor descriptor;
     Game152520Motion motion;
@@ -1114,7 +1114,7 @@ void func_15152520(Game152520Config *arg0, u8 arg1, s32 group) {
             motion.velocity.y = random_fraction() * arg0->velocityRange.y + arg0->velocityBase.y;
             motion.velocity.z = random_fraction() * arg0->velocityRange.z + arg0->velocityBase.z;
             motion.size = random_fraction() * arg0->sizeRange + arg0->sizeBase;
-            func_15157898(&descriptor, &motion, arg0->field3C,
+            animated_model_effect_create_with_motion(&descriptor, &motion, arg0->field3C,
                 random_fraction() * arg0->field44 + arg0->field40,
                 0, 0, 0, arg1, group);
             count--;
@@ -1149,7 +1149,7 @@ typedef void (*Game17CAF0ColorCallback)(Game17CAF0Color *);
 
 extern Game17CAF0ColorCallback D_8008AC60[];
 
-void func_15152874(Game152874Config *arg0, u8 arg1, s32 arg2) {
+void fading_beam_emit(Game152874Config *arg0, u8 arg1, s32 arg2) {
     u8 mode;
     Game152874Packet packet;
     s32 count;
@@ -1189,7 +1189,7 @@ void func_15152874(Game152874Config *arg0, u8 arg1, s32 arg2) {
     }
 }
 
-void func_15152ABC(Game17CAF0Color *arg0) {
+void particle_color_from_palette(Game17CAF0Color *arg0) {
     struct {
         u8 *color;
         u8 *unused;
@@ -1222,9 +1222,9 @@ typedef struct {
     s8 field38, field39;
 } Game152B38Motion;
 
-void *func_1515C2F0(TrailEffectParams *, void *, s32, s32, u8, s32);
+void *colored_trail_create(TrailEffectParams *, void *, s32, s32, u8, s32);
 
-void func_15152B38(Game152B38Config *arg0, u8 arg1, s32 group) {
+void colored_trail_emit(Game152B38Config *arg0, u8 arg1, s32 group) {
     s32 count;
     Game152B38Spawn spawn;
     Game152B38Motion motion;
@@ -1269,7 +1269,7 @@ void func_15152B38(Game152B38Config *arg0, u8 arg1, s32 group) {
             motion.field1D = arg0->fadeBase[2] + random_u32() % (u32)(arg0->fadeRange[2] + 1);
             motion.field1E = arg0->fadeBase[3] + random_u32() % (u32)(arg0->fadeRange[3] + 1);
             motion.field1F = arg0->unk_55 + random_u32() % (u32)(arg0->unk_56 + 1);
-            func_1515C2F0((TrailEffectParams *)&spawn, NULL, (s32)motionPtr, 0, arg1, group);
+            colored_trail_create((TrailEffectParams *)&spawn, NULL, (s32)motionPtr, 0, arg1, group);
             count--;
         } while (count != 0);
     }
@@ -1283,7 +1283,7 @@ typedef struct Game152F70Config {
     s32 callbacks[6];
     u8 blue, alpha;
 } Game152F70Config;
-void func_15152F70(Game152F70Config *arg0, u8 arg1) {
+void motion_trail_emit(Game152F70Config *arg0, u8 arg1) {
     TrailEffectParams spawn;
     TrailMotionParams motion;
     f32 speed;
@@ -1349,7 +1349,7 @@ typedef struct Game153298Config {
     u8 color, alpha;
 } Game153298Config;
 
-void func_15153298(Game153298Config *arg0, u8 arg1, s32 group) {
+void moving_effect_emit(Game153298Config *arg0, u8 arg1, s32 group) {
     Game1944C0MovingEffectParams packet;
     f32 speed;
     f32 cosinePitch;
@@ -1398,7 +1398,7 @@ void func_15153298(Game153298Config *arg0, u8 arg1, s32 group) {
             packet.fade = random_u32() % (u32)(arg0->fadeRange + 1) + arg0->fadeBase;
             packet.scaleX = random_u32() % (u32)(arg0->field32 + 1) + arg0->field30;
             packet.scaleY = random_u32() % (u32)(arg0->field36 + 1) + arg0->field34;
-            func_15167D84(&packet, 0, 0, -1, arg1, group);
+            moving_effect_create(&packet, 0, 0, -1, arg1, group);
             count--;
         } while (count != 0);
     }
@@ -1424,7 +1424,7 @@ typedef struct Game153634Config {
 
 void *memcpy(void *, const void *, u32);
 
-void func_15153634(Game153634Config *arg0, u8 priority, u8 arg2, s32 group) {
+void sprite_effect_emit(Game153634Config *arg0, u8 priority, u8 arg2, s32 group) {
     SpriteEffectParams packet;
     f32 extra;
     f32 speed;
@@ -1518,9 +1518,9 @@ typedef struct {
     s16 fadeStart, fadeRate;
 } Game1539B4Packet;
 
-void *func_15156190(s32, u8, s32, u8, s32);
+void *line_effect_create(s32, u8, s32, u8, s32);
 
-void func_151539B4(Game1539B4Config *arg0, u8 arg1) {
+void line_effect_emit(Game1539B4Config *arg0, u8 arg1) {
     Game1539B4Packet packet;
     Game1539B4Packet *p = &packet;
     s32 count;
@@ -1558,33 +1558,33 @@ void func_151539B4(Game1539B4Config *arg0, u8 arg1) {
             p->lifetime = random_u32() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
             p->scale = random_fraction() * arg0->scaleRange + arg0->scaleBase;
             p->mode = random_u32() % (u32)(arg0->modeRange + 1) + arg0->modeBase;
-            func_15156190((s32)p, arg0->kind, 0, arg1, 0);
+            line_effect_create((s32)p, arg0->kind, 0, arg1, 0);
             count--;
         } while (count != 0);
     }
 }
-void func_1514F640(s32, u8 *);
-void func_15153CCC(void *, Game153CCCConfig *, void *, u8, s32);
+void particle_cone_from_surface(s32, u8 *);
+void liquid_trail_emit_in_cone(void *, Game153CCCConfig *, void *, u8, s32);
 
-void func_15153C84(void *arg0, Game153CCCConfig *arg1, void *arg2, u8 arg3, s32 group) {
+void liquid_trail_emit_from_surface(void *arg0, Game153CCCConfig *arg1, void *arg2, u8 arg3, s32 group) {
     u8 sp24[0x30];
 
-    func_1514F640((s32)arg0, sp24 + 4);
-    func_15153CCC(sp24 + 4, arg1, arg2, arg3, group);
+    particle_cone_from_surface((s32)arg0, sp24 + 4);
+    liquid_trail_emit_in_cone(sp24 + 4, arg1, arg2, arg3, group);
 }
 
-void *func_151DA6F8(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, void *, s16, s16, s32, u8, s32);
+void *liquid_trail_create(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, void *, s16, s16, s32, u8, s32);
 
-void func_15153CCC(void *arg0, Game153CCCConfig *arg1, void *arg2, u8 arg3, s32 group) {
+void liquid_trail_emit_in_cone(void *arg0, Game153CCCConfig *arg1, void *arg2, u8 arg3, s32 group) {
     s32 count;
     f32 direction[3];
 
-    if (func_1514F6E8(arg0) != 0) {
+    if (particle_cone_normalize(arg0) != 0) {
         count = (random_u32() % (u32)(arg1->countRange + 1)) + arg1->countBase;
         if (count != 0) {
             do {
-                func_1514F808(arg0, random_fraction() * arg1->directionRange + arg1->directionBase, direction);
-                func_151DA6F8(&arg1->position.x, direction,
+                particle_cone_random_direction(arg0, random_fraction() * arg1->directionRange + arg1->directionBase, direction);
+                liquid_trail_create(&arg1->position.x, direction,
                     random_fraction() * arg1->scaleRange + arg1->scaleBase,
                     (random_u32() % (u32)(arg1->lifeRange + 1)) + arg1->lifeBase,
                     (random_u32() % (u32)(arg1->modeRange + 1)) + arg1->modeBase,
@@ -1601,7 +1601,7 @@ void func_15153CCC(void *arg0, Game153CCCConfig *arg1, void *arg2, u8 arg3, s32 
 
 void math_spherical_to_vector(s16, s16, f32, void *);
 
-void func_15153F18(Game17CAF0AngleRanges *arg0, Game153CCCConfig *arg1, void *arg2,
+void liquid_trail_emit(Game17CAF0AngleRanges *arg0, Game153CCCConfig *arg1, void *arg2,
                    u8 arg3, s32 group) {
     s32 count;
     f32 direction[3];
@@ -1612,7 +1612,7 @@ void func_15153F18(Game17CAF0AngleRanges *arg0, Game153CCCConfig *arg1, void *ar
             math_spherical_to_vector((s16)((random_u32() % (u32)(arg0->yawRange + 1)) + arg0->yawBase),
                 (s16)((random_u32() % (u32)(arg0->pitchRange + 1)) + arg0->pitchBase),
                 random_fraction() * arg1->directionRange + arg1->directionBase, direction);
-            func_151DA6F8(&arg1->position.x, direction,
+            liquid_trail_create(&arg1->position.x, direction,
                 random_fraction() * arg1->scaleRange + arg1->scaleBase,
                 (s16)((random_u32() % (u32)(arg1->lifeRange + 1)) + arg1->lifeBase),
                 (random_u32() % (u32)(arg1->modeRange + 1)) + arg1->modeBase,
@@ -1634,7 +1634,7 @@ typedef struct {
 void *memcpy(void *, const void *, u32);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
-void *func_151541B8(void *arg0, f32 duration, f32 arg2, f32 alpha,
+void *model_effect_create_expanding(void *arg0, f32 duration, f32 arg2, f32 alpha,
                     f32 arg4, u8 arg5, s32 group) {
     ModelEffect *result;
     ModelEffectParams descriptor;
@@ -1721,7 +1721,7 @@ void *func_151541B8(void *arg0, f32 duration, f32 arg2, f32 alpha,
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-s32 func_1515452C(ModelEffect *arg0) {
+s32 model_effect_update_expanding(ModelEffect *arg0) {
     f32 temp_fv1;
     Game1541B8Extra *temp_v0;
 
@@ -1805,7 +1805,7 @@ typedef struct Game17CAF0Pulse {
     f32 angleSpeed;
 } Game17CAF0Pulse;
 
-void *func_15154884(Vec3f *arg0, f32 timer, f32 arg2,
+void *model_effect_create_pulse(Vec3f *arg0, f32 timer, f32 arg2,
                     f32 alpha, u8 arg4, s32 group) {
     ModelEffect *result;
     ModelEffectParams descriptor;
@@ -1868,7 +1868,7 @@ void *func_15154884(Vec3f *arg0, f32 timer, f32 arg2,
 /* Call context: sinf: unique active project prototype */
 f32 sinf(f32);
 
-s32 func_15154A88(ModelEffect *arg0) {
+s32 model_effect_update_pulse(ModelEffect *arg0) {
     f32 scale;
     Game17CAF0Pulse *pulse;
 
@@ -1892,4 +1892,4 @@ s32 func_15154A88(ModelEffect *arg0) {
  * 0x8008AC60 plus end-of-object padding to 0x8008AC70.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game17CAF0ColorCallback D_8008AC60[] = { func_15152ABC };
+Game17CAF0ColorCallback D_8008AC60[] = { particle_color_from_palette };

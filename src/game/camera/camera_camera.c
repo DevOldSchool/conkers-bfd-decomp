@@ -1071,7 +1071,7 @@ void func_15125608(f32 *arg0) {
     arg0[0x94] = 2.5f;
 }
 
-void func_15125628(void) {
+void cameras_update_snap_frames(void) {
     u8 v0;
     u8 *p4 = gCameraSnapFrames;
     u8 *p5 = &D_800DBFF5;
@@ -1096,7 +1096,7 @@ void func_15125628(void) {
     }
 }
 
-void func_15125690(Camera *arg0, s32 arg1) {
+void camera_set_snap_frames(Camera *arg0, s32 arg1) {
     u8 *temp_v0;
 
     temp_v0 = &gCameraSnapFrames[arg0->viewIndex];

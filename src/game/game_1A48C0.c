@@ -60,13 +60,13 @@ void func_15177410(u8 flags, u8 objectId, s16 x, s16 y, s16 z, f32 angle, u16 ra
 
     effect = memory_alloc(sizeof(VertexEffect), 1, 0, 0);
     if (effect != NULL) {
-        D_800DD410[D_800DD418++] = effect;
+        gVertexEffects[gVertexEffectCount++] = effect;
         object = placed_object_find_by_id(objectId);
         effect->objectId = objectId;
         effect->flags = flags;
         shared = 0;
-        for (i = 0; i < D_800DD418 - 1; i++) {
-            other = D_800DD410[i];
+        for (i = 0; i < gVertexEffectCount - 1; i++) {
+            other = gVertexEffects[i];
             if (other->objectId == objectId) {
                 shared = 1;
                 break;
@@ -159,7 +159,7 @@ void func_15177410(u8 flags, u8 objectId, s16 x, s16 y, s16 z, f32 angle, u16 ra
 }
 
 /* Apply each active vertex effect, then refresh unshared object vertices from their transforms. */
-void func_15177A94(void) {
+void vertex_effects_update(void) {
     s32 i;
     s32 j;
     VertexEffect *effect;
@@ -170,8 +170,8 @@ void func_15177A94(void) {
     f32 z;
     Vtx *source;
 
-    for (i = 0; i < D_800DD418; i++) {
-        effect = D_800DD410[i];
+    for (i = 0; i < gVertexEffectCount; i++) {
+        effect = gVertexEffects[i];
         object = placed_object_find_by_id(effect->objectId);
         if (!(object->unk_6F & 0xF)) {
             continue;
@@ -204,8 +204,8 @@ void func_15177A94(void) {
             }
         }
     }
-    for (i = 0; i < D_800DD418; i++) {
-        effect = D_800DD410[i];
+    for (i = 0; i < gVertexEffectCount; i++) {
+        effect = gVertexEffects[i];
         object = placed_object_find_by_id(effect->objectId);
         if (object->unk_6F & 0xF) {
 

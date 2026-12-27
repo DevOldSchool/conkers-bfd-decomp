@@ -6,9 +6,9 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_singletons_continued.md
  */
 
-void func_1502178C(void *, s32, s32);
+void cutscene_move_actor(void *, s32, s32);
 s32 func_150535F4(u8 *);
-void func_15056B08(u8 *);
+void actor_run_script_movement(u8 *);
 void func_150585F0(u8 *, f32);
 void func_15059140(Actor *);
 u8 actor_turn_towards(u8 *, u8, u16);
@@ -55,7 +55,7 @@ void func_150E0BE0(Actor *actor) {
     }
     actor->unk87 = 0;
     if (actor->stunned == 0) {
-        func_15056B08((u8 *)actor);
+        actor_run_script_movement((u8 *)actor);
     } else {
         func_150585F0((u8 *)actor, 0.05f);
     }
@@ -64,6 +64,6 @@ void func_150E0BE0(Actor *actor) {
     actor->unk_BC = actor->x_position - actor->old_x_position;
     actor->unk148 = actor->z_position - actor->old_z_position;
     if (func_150535F4((u8 *)actor) == 0) {
-        func_1502178C(actor, 0, -1);
+        cutscene_move_actor(actor, 0, -1);
     }
 }

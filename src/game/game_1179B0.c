@@ -56,7 +56,7 @@ void func_150EA500(Actor *arg0, s16 arg1, s32 arg2, s32 arg3) {
     packet.field2B = 7;
     packet.field2C = -1;
     packet.field2D = 6;
-    func_1513418C(&packet, 0, 0xFF, 0);
+    blood_drip_create(&packet, 0, 0xFF, 0);
 }
 f32 random_fraction(void);
 void *memcpy(void *, const void *, u32);

@@ -38,7 +38,7 @@ Game1D2480Effect *func_151A4FD0(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
     effect->field_1A = (s8)arg5;
     return effect;
 }
-void func_10011FA0(s32, void *);
+void sound_set_filter(s32, void *);
 
 void func_151A5070(Game1D2480Effect *arg0) {
     s32 temp_v0;
@@ -55,7 +55,7 @@ void func_151A5070(Game1D2480Effect *arg0) {
         arg0->field_10 = temp_v0;
     }
     if (arg0->field_19 == 0) {
-        func_10011FA0(2, arg0);
+        sound_set_filter(2, arg0);
     }
     var_v0 = arg0->field_15;
     temp_t8 = gFrameTicks << 1;

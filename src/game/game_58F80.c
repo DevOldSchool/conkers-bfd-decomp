@@ -257,13 +257,13 @@ void func_1502C1A4(void) {
 }
 void matrix_array_to_fixed(void *, u16);
 
-void func_1502C380(void) {
+void actor_matrices_begin_frame(void) {
     f32 (**destination)[4][4];
 
-    destination = &D_800C3E88;
-    *destination = D_800C3E80[gFrameBufferIndex];
+    destination = &gActorMatrixNext;
+    *destination = gActorMatrices[gFrameBufferIndex];
     D_800C3E8C = (s32)*destination;
-    D_800C3E7A = 0;
+    gActorMatricesUsed = 0;
 }
 
 u8 func_1502C3BC(s32 arg0) {
@@ -691,7 +691,7 @@ void func_1502D630(Actor *arg0, s32 *arg1, s32 arg2) {
     step = (first - last) * 0.001f;
     near = (f32)(u32)D_800DD2E8 * step + last;
     far = (f32)(u32)D_800DD2EC * step + last;
-    matrix_transform_point_w(D_800D2CA8 + (arg2 << 6), arg0->x_position,
+    matrix_transform_point_w(gViewCombinedMatrices + (arg2 << 6), arg0->x_position,
                  arg0->y_position, arg0->z_position, &x, &y, &z, &w);
     w = (w != 0.0f) ? 1.0f / w : 0.001f;
     if (w < 0) {
@@ -707,7 +707,7 @@ void func_1502D630(Actor *arg0, s32 *arg1, s32 arg2) {
 }
 
 void rom_read(s32, s32, s32, s32);
-void func_1000480C(s32, s32, s32);
+void rom_read_direct(s32, s32, s32);
 
 typedef struct Game58F80AnimTrack {
     u8 unk_00[5];
@@ -745,7 +745,7 @@ void func_1502D824(Game58F80Anim *model, Actor *actor, s32 output) {
     passes = 1;
     if (actor != NULL) {
         if (actor->animationId.uh == 0xFFFF) {
-            func_1505DFDC(actor);
+            actor_reset_animation(actor);
         }
         model = (struct Game58F80Anim *)actor->animation;
     }
@@ -797,7 +797,7 @@ void func_1502D824(Game58F80Anim *model, Actor *actor, s32 output) {
             output <<= 4;
             model->unk_30[index] = offset + output;
             if (length < 200) {
-                func_1000480C(source, output, length);
+                rom_read_direct(source, output, length);
             } else {
                 rom_read(source, output, (length + 15) & ~15, 1);
             }
@@ -811,7 +811,7 @@ void func_1502D824(Game58F80Anim *model, Actor *actor, s32 output) {
                 source -= offset;
                 length = offset + width;
                 if (length < 200) {
-                    func_1000480C(source, output, length);
+                    rom_read_direct(source, output, length);
                 } else {
                     rom_read(source, output, (length + 15) & ~15, 1);
                 }
@@ -822,7 +822,7 @@ void func_1502D824(Game58F80Anim *model, Actor *actor, s32 output) {
     }
 }
 
-s32 func_1502DB20(s32 arg0) {
+s32 model_get_joint_count(s32 arg0) {
     switch (arg0) {
         case 0x3B:
         case 0x75:
@@ -838,9 +838,9 @@ s32 func_1502DB20(s32 arg0) {
         case 0xB1:
         case 0xB2:
         case 0xB4:
-            return D_800C4ED0[arg0] - 4;
+            return gModelJointCounts[arg0] - 4;
         default:
-            return D_800C4ED0[arg0];
+            return gModelJointCounts[arg0];
     }
 }
 
@@ -875,16 +875,16 @@ void func_1502DB84(f32 *arg0, s32 arg1) {
     if (gActors[arg1].animation == NULL && func_150838EC((u8 *)&gActors[arg1], 0, 0, 1.0f) != 0) {
         return;
     }
-    if (D_800C4ED0[model] >= 2 && gActors[arg1].animation == NULL) {
+    if (gModelJointCounts[model] >= 2 && gActors[arg1].animation == NULL) {
         return;
     }
-    size = func_1502DB20(model);
-    if ((u32)(D_800C3E7C << 6) < (s32)(D_800C3E88 + size) - D_800C3E8C) {
+    size = model_get_joint_count(model);
+    if ((u32)(gActorMatrixCount << 6) < (s32)(gActorMatrixNext + size) - D_800C3E8C) {
         gActors[arg1].jointMatrices = 0;
         return;
     }
     func_1502FD70(&gActors[arg1]);
-    gActors[arg1].jointMatrices = D_800C3E88;
+    gActors[arg1].jointMatrices = gActorMatrixNext;
     // RULE-EXCEPTION: block, the boundary keeps the jointMatrices store at 0x1502DCF4 before the reload at 0x1502DCF8; both buffers at function scope score 1260. The ROM does not fix where the block ends: closing it at the end of the function also scores 0
     {
         u8 output[0x320];
@@ -895,7 +895,7 @@ void func_1502DB84(f32 *arg0, s32 arg1) {
             s32 index;
 
             D_800C3FFA = 0;
-            bzero(table, D_800C4ED0[model]);
+            bzero(table, gModelJointCounts[model]);
             entry = D_80084230[gModelDescriptors[model]->jointTable - 1];
             while (*entry != 0xFF) {
                 index = *entry++;
@@ -910,7 +910,7 @@ void func_1502DB84(f32 *arg0, s32 arg1) {
         } else {
             height = 0;
         }
-        animation_build_matrices((s32 *)&D_800C3E88, (s32)arg0, (struct Game58F80Anim *)gActors[arg1].animation, D_800C4BE0[model], size,
+        animation_build_matrices((s32 *)&gActorMatrixNext, (s32)arg0, (struct Game58F80Anim *)gActors[arg1].animation, D_800C4BE0[model], size,
                       &commands[0].opcode, (s32)remap, height);
     }
     gActors[arg1].modAngle = D_8008857C;
@@ -942,7 +942,7 @@ void func_1502DB84(f32 *arg0, s32 arg1) {
             anim->unk_10[0] = speed * 0.5f;
         }
     }
-    D_800C3E7A += size;
+    gActorMatricesUsed += size;
 }
 
 
@@ -1069,18 +1069,18 @@ void func_1502DF38(s32 arg0, s32 arg1) {
         }
     }
     if (arg1 != 0) {
-        gActors[arg0].jointMatrices = D_800C3E88;
+        gActors[arg0].jointMatrices = gActorMatrixNext;
         bcopy(mtx, gActors[arg0].jointMatrices, 0x40);
-        D_800C3E88++;
-        D_800C3E7A++;
+        gActorMatrixNext++;
+        gActorMatricesUsed++;
     } else {
         func_1502DB84(mtx[0], arg0);
     }
 }
 
-void func_1502E474(void) {
-    if ((u16)D_800C3E7A != 0) {
-        matrix_array_to_fixed(D_800C3E80[gFrameBufferIndex], (u16)D_800C3E7A);
+void actor_matrices_to_fixed(void) {
+    if ((u16)gActorMatricesUsed != 0) {
+        matrix_array_to_fixed(gActorMatrices[gFrameBufferIndex], (u16)gActorMatricesUsed);
     }
     gActorMatricesFixed = 1;
 }
@@ -1633,13 +1633,13 @@ void func_1502F948(Actor *arg0) {
     }
     temp_v1 = arg0->id;
     if (arg0->unk_1D8 == NULL) {
-        temp_v0 = memory_alloc(D_800C4ED0[temp_v1] << 6, 1, 1, 2);
+        temp_v0 = memory_alloc(gModelJointCounts[temp_v1] << 6, 1, 1, 2);
         arg0->unk_1D8 = temp_v0;
         if (temp_v0 == NULL) {
             return;
         }
     }
-    bcopy(arg0->jointMatrices, arg0->unk_1D8, D_800C4ED0[temp_v1] << 6);
+    bcopy(arg0->jointMatrices, arg0->unk_1D8, gModelJointCounts[temp_v1] << 6);
 }
 void *func_150C3160(void *, void *);
 
@@ -1751,7 +1751,7 @@ void func_1502FD70(void *arg0) {
     u8 id = actor->id;
     u8 *slot;
 
-    if ((D_80038080 == 0) && (gLevel == LEVEL_FRONTEND)) {
+    if ((gMemoryExpanded == 0) && (gLevel == LEVEL_FRONTEND)) {
         D_800D2040[id] = 2;
         return;
     }

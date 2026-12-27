@@ -116,7 +116,7 @@ void *func_151BEEE0(f32 rotationY, Vec3f *arg1, s32 arg2,
         if (object != 0) {
             for (i = 0; i < 2; i++) {
                 transform = object + 0x90 + i * 0x40;
-                func_15133760((s32)transform, object);
+                model_effect_build_matrix((s32)transform, object);
             }
         }
     }
@@ -144,7 +144,7 @@ typedef struct {
     f32 field68;
 } GameBF0C8Burst;
 void func_15150F90(ParticleBurstConfig *, u8, u8, s32);
-void func_15153634(GameBF0C8Burst *, u8, u8, s32);
+void sprite_effect_emit(GameBF0C8Burst *, u8, u8, s32);
 
 void func_151BF0C8(f32 *arg0) {
     ParticleBurstConfig first;
@@ -211,7 +211,7 @@ void func_151BF0C8(f32 *arg0) {
     second.field54 = -0.007f;
     second.field58 = -0.006f;
     second.field68 = 0.941177f;
-    func_15153634(&second, 255, 255, 1);
+    sprite_effect_emit(&second, 255, 255, 1);
 }
 
 typedef struct Game1EC390Animation {
@@ -258,7 +258,7 @@ typedef struct Game1EC390ModelObject {
 s32 player_get_stat(s16, s16);
 void bzero(void *, s32);
 void *memcpy(void *, const void *, u32);
-s32 func_15157010(s32, s32, f32, s32, s32, s32, s32, s32);
+s32 animated_model_effect_create(s32, s32, f32, s32, s32, s32, s32, s32);
 f32 sinf(f32);
 
 void func_151BF340(u8 arg0, s32 group) {
@@ -334,7 +334,7 @@ void func_151BF340(u8 arg0, s32 group) {
         placement.position = gVectorZero;
         placement.scaleX = 0.30100003f;
         placement.scaleY = 0.30100003f;
-        resources->primary = (void *)func_15157010((s32)&model, 0, 1, 0, 0, 0x14, arg0, group);
+        resources->primary = (void *)animated_model_effect_create((s32)&model, 0, 1, 0, 0, 0x14, arg0, group);
         if (resources->primary != NULL) {
             memcpy(&((Game1EC390ModelObject *)resources->primary)->placement, &placement, 0x14);
         }

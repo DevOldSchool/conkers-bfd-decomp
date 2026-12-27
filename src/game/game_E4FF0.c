@@ -105,7 +105,7 @@ void func_150B7B40(Actor *arg0, u8 arg1, s32 group) {
                 radius = sqrtf(dx * dx + dz * dz);
             }
         } else {
-            func_1515C244(arg0, &pos, &radius, &height);
+            actor_get_collision_cylinder(arg0, &pos, &radius, &height);
         }
     }
     if (radius) {

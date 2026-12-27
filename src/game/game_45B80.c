@@ -29,14 +29,14 @@ u8 D_800BE5E0;
 
 OSContPad **controller_read(void);
 
-void func_150186D0(void) {
+void game_run_level(void) {
     func_10001444();
     display_list_write_header();
     menu_text_reset();
     D_800BE5E0 = 1;
     gPlayersOutMask = 0;
-    D_800D18A2 = 0;
-    *(s32 *)D_800D18A4 = 0;
+    gPlayersOutFading = 0;
+    *(s32 *)gPlayersOutAlpha = 0;
     D_800D23A9 = 0;
     if (game_update_message() != 0) {
         do {
@@ -52,33 +52,33 @@ void func_150186D0(void) {
 }
 s32 func_10023440(OSMesgQueue *, OSMesg *, s32);
 void flare_sample_depth(void);
-void func_151412BC(void);
+void flare_beams_sample_depth(void);
 void memory_free(s32);
 void menu_update(void);
-void func_1510B3B0(void);
+void views_apply_field_of_view(void);
 void func_1510B51C(void);
-void func_1501905C(void);
+void game_begin_frame(void);
 s32 level_update(void);
 Gfx *render_set_color_image(Gfx *);
-void func_1515D69C(void);
+void point_lights_reset_views(void);
 void effect_update_all(void);
-void func_15018F80(s16);
-Gfx *func_15019464(Gfx *, s16);
+void view_begin_frame(s16);
+Gfx *view_draw_level(Gfx *, s16);
 Gfx *func_1515D6D0(Gfx *, s32);
-Gfx *func_150195A0(Gfx *, s16);
-void func_15019414(void);
-Gfx *func_150198FC(Gfx *);
-Gfx *func_15019CC8(Gfx *, s32);
-Gfx *func_15019BB8(Gfx *, s32);
-Gfx *func_15019E60(Gfx *);
+Gfx *view_draw_scene(Gfx *, s16);
+void game_update_overlays(void);
+Gfx *screen_draw_overlays(Gfx *);
+Gfx *view_draw_front(Gfx *, s32);
+Gfx *view_draw_fades(Gfx *, s32);
+Gfx *screen_draw_hud(Gfx *);
 void *menu_draw(void *);
 Gfx *hud_draw_queued_layouts(Gfx *);
-void func_150347E8(void);
-void func_1502E474(void);
+void actors_hide_joints(void);
+void actor_matrices_to_fixed(void);
 void func_15189118(s32);
 void func_15084A18(void);
-void func_15125628(void);
-void func_10004674(void);
+void cameras_update_snap_frames(void);
+void rom_wait_reads(void);
 void flat_asset_release_unused(void);
 void placed_object_free_vertices(void);
 void func_1517CFC4(void);
@@ -100,8 +100,8 @@ s32 game_update_message(void) {
     switch (*message) {
     case 2:
         flare_sample_depth();
-        if (D_800DC9F0 != 0) {
-            func_151412BC();
+        if (gFlareBeamCount != 0) {
+            flare_beams_sample_depth();
         }
         gPendingFrames--;
         if (gLevelChange != 0 && gPendingFrames == 0) {
@@ -120,20 +120,20 @@ s32 game_update_message(void) {
                     D_800BE614 = 0;
                 }
                 if (D_800D9AF0 != 0) {
-                    func_1510B3B0();
+                    views_apply_field_of_view();
                 }
                 if (D_800D9B18 != 0) {
                     func_1510B51C();
                 }
-                func_1501905C();
+                game_begin_frame();
                 if (gPaused != 0 || level_update() != 0) {
                     gDisplayListHead = render_set_color_image(gDisplayListHead);
-                    func_1515D69C();
+                    point_lights_reset_views();
                     effect_update_all();
                     for (i = 0; i <= gViewLastIndex; i++) {
                         gViewCurrent = gViewOrder[i];
-                        func_15018F80(gViewCurrent);
-                        gDisplayListHead = func_15019464(gDisplayListHead, gViewCurrent);
+                        view_begin_frame(gViewCurrent);
+                        gDisplayListHead = view_draw_level(gDisplayListHead, gViewCurrent);
                     }
                     if (D_800BEBA0 == 0) {
                         { Gfx *command = gDisplayListHead++; command->words.w0 = 0xE1000000; command->words.w1 = (u32)D_800BEB9C;
@@ -151,40 +151,40 @@ s32 game_update_message(void) {
                             saved = gDisplayListHead;
                             gViewCurrent = gViewOrder[i];
                             gDisplayListHead = func_1515D6D0(gDisplayListHead, gViewCurrent);
-                            gDisplayListHead = func_150195A0(gDisplayListHead, gViewCurrent);
+                            gDisplayListHead = view_draw_scene(gDisplayListHead, gViewCurrent);
                             if ((gDisplayListLimit < gDisplayListHead - gDisplayLists[gFrameBufferIndex]) ? 1 : 0) {
                                 gDisplayListHead = saved;
                             }
                         }
                         gViewCurrent = 0;
-                        func_15019414();
-                        gDisplayListHead = func_150198FC(gDisplayListHead);
+                        game_update_overlays();
+                        gDisplayListHead = screen_draw_overlays(gDisplayListHead);
                         for (i = 0; i <= gViewLastIndex; i++) {
                             gViewCurrent = gViewOrder[i];
                             gDisplayListHead = func_1515D6D0(gDisplayListHead, gViewCurrent);
-                            gDisplayListHead = func_15019CC8(gDisplayListHead, gViewCurrent);
+                            gDisplayListHead = view_draw_front(gDisplayListHead, gViewCurrent);
                             if (gPaused == 0 && gViewLastIndex > 0) {
-                                gDisplayListHead = func_15019BB8(gDisplayListHead, gViewCurrent);
+                                gDisplayListHead = view_draw_fades(gDisplayListHead, gViewCurrent);
                             }
                         }
-                        gDisplayListHead = func_15019E60(gDisplayListHead);
+                        gDisplayListHead = screen_draw_hud(gDisplayListHead);
                         if (gPaused == 0 && gViewLastIndex == 0) {
                             for (i = 0; i <= gViewLastIndex; i++) {
                                 gViewCurrent = gViewOrder[i];
-                                gDisplayListHead = func_15019BB8(gDisplayListHead, gViewCurrent);
+                                gDisplayListHead = view_draw_fades(gDisplayListHead, gViewCurrent);
                             }
                         }
                         gDisplayListHead = menu_draw(gDisplayListHead);
                         gDisplayListHead = hud_draw_queued_layouts(gDisplayListHead);
                     }
-                    func_150347E8();
-                    func_1502E474();
+                    actors_hide_joints();
+                    actor_matrices_to_fixed();
                     func_15189118(0);
                     func_15084A18();
-                    func_15125628();
+                    cameras_update_snap_frames();
                     { Gfx *command = gDisplayListHead++; command->words.w0 = 0xE9000000; command->words.w1 = 0; }
                     { Gfx *command = gDisplayListHead++; command->words.w0 = 0xDF000000; command->words.w1 = 0; }
-                    func_10004674();
+                    rom_wait_reads();
                     flat_asset_release_unused();
                     placed_object_free_vertices();
                     func_1517CFC4();
@@ -225,61 +225,61 @@ s32 game_update_message(void) {
 }
 
 void zone_update_all(s32);
-void func_150619A8(void);
+void actors_update_visibility(void);
 void func_1501C870(void);
-void func_1502378C(void);
-void func_1504A730(void);
-void func_15085ABC(s16);
-void func_1507C370(void);
+void cutscene_update_actors(void);
+void actors_update(void);
+void players_store_health(s16);
+void players_update_size(void);
 void player_update_deaths(void);
 
-void func_15018DFC(void) {
+void level_update_actors(void) {
     zone_update_all(gFrameTicks);
-    func_150619A8();
+    actors_update_visibility();
     func_1501C870();
     if (gPaused == 0) {
         if (gCutsceneState[0] == 1) {
-            func_1502378C();
+            cutscene_update_actors();
         } else {
-            func_1504A730();
+            actors_update();
         }
-        func_15085ABC(gPlayerMask);
+        players_store_health(gPlayerMask);
     }
-    func_1507C370();
+    players_update_size();
     player_update_deaths();
 }
 s32 effect_draw_layer(s32, s32, s16, s32);
 union Game1A1E50DisplayCommand;
-union Game1A1E50DisplayCommand *func_15174B48();
-union Game1A1E50DisplayCommand *func_15174AA4();
-void func_1517D7B0(s32 *, s32);
+union Game1A1E50DisplayCommand *level_draw_second_callback();
+union Game1A1E50DisplayCommand *level_draw_first_callback();
+void ground_sprites_draw(s32 *, s32);
 
-s32 func_15018E88(s32 arg0, s16 arg1) {
+s32 view_draw_above_water(s32 arg0, s16 arg1) {
     if (gMultiplayer == 0) {
-        func_1517D7B0(&arg0, 1);
+        ground_sprites_draw(&arg0, 1);
     }
     arg0 = effect_draw_layer(arg0, 0, arg1, 0);
     arg0 = effect_draw_layer(arg0, 0, arg1, 1);
-    return (s32)func_15174AA4(arg0, gLevel, arg1);
+    return (s32)level_draw_first_callback(arg0, gLevel, arg1);
 }
 
 s32 func_15018F08(s32 arg0, s16 arg1) {
     s32 value;
 
-    value = (s32) func_15174B48(arg0, gLevel, arg1);
+    value = (s32) level_draw_second_callback(arg0, gLevel, arg1);
     arg0 = value;
     value = effect_draw_layer(value, 1, arg1, 0);
     arg0 = value;
     arg0 = effect_draw_layer(value, 1, arg1, 1);
-    func_1517D7B0(&arg0, 2);
+    ground_sprites_draw(&arg0, 2);
     return arg0;
 }
 s32 fade_is_finished(s32);
 void fade_update(s32);
-/* Both callers load a0 before the jal (func_15018F80: or a0,s0,zero; level_load:
+/* Both callers load a0 before the jal (view_begin_frame: or a0,s0,zero; level_load:
  * or a0,zero,zero) although the definition in game_487D0.c ignores it. */
 void func_1501B640(s32);
-void func_15018F80(s16 arg0) {
+void view_begin_frame(s16 arg0) {
     Camera *sp24;
 
     sp24 = &gCameras[arg0];
@@ -295,132 +295,132 @@ void func_15018F80(s16 arg0) {
 void frame_update_time_step(void);
 void rumble_update(void);
 void controllers_schedule_read(void);
-void func_1502C380(void);
+void actor_matrices_begin_frame(void);
 void func_10011BB8(void);
-void func_10012020(void);
+void sound_update_filter(void);
 void random_set_seed(s32);
-void func_1000D758(f32, f32, f32);
+void music_update(f32, f32, f32);
 OSContPad **controller_read(void);
-void func_15169040(s32, u8);
+void effect_send_event_to_all(s32, u8);
 
-void func_1501905C(void) {
+void game_begin_frame(void) {
     gDisplayListHead = D_800BE9D8[gFrameBufferIndex];
     gPlayerControllers = controller_read();
     frame_update_time_step();
     if ((gPauseRequested != 0) && (gPaused == 0)) {
-        func_15169040(0, 0x47);
+        effect_send_event_to_all(0, 0x47);
     }
     rumble_update();
     controllers_schedule_read();
-    func_1502C380();
-    func_1000D758(gCameras->focus.x,
+    actor_matrices_begin_frame();
+    music_update(gCameras->focus.x,
                   gCameras->focus.y,
                   gCameras->focus.z);
     func_10011BB8();
     if (gMenuScreen == 2) {
         random_set_seed(0x81280783);
     }
-    func_10012020();
+    sound_update_filter();
 }
 void placed_object_reset_texture_binding_count(void);
 void memory_age_blocks(void);
-void func_15034F20(void);
+void actor_reflections_reset(void);
 void view_update_projections(void);
-void func_15113180(void);
+void placed_objects_mark_updates(void);
 void placed_object_dispatch_contacts(void);
-void func_15044A28(void);
-void func_15087CC0(void);
+void trigger_volumes_update(void);
+void race_update_cameras(void);
 void camera_update_all(void);
-void func_1504ADD0(void);
+void actors_update_late(void);
 void func_1501C860(void);
-void func_1516706C(void);
-void func_151671E8(void);
+void effect_call_frame_callbacks(void);
+void effect_call_second_callbacks(void);
 void func_1502BEE4(void);
-void func_150A0D8C(void);
+void zones_queue_reflections(void);
 void func_15113218(void);
 void func_1502C1A4(void);
 void func_15113C88(void);
 void func_150636F0(void);
-void func_15183D28(void);
+void creature_flock_update_models(void);
 void effect_call_first_callbacks(void);
-void func_15177A94(void);
-void func_151814FC(void);
-void func_1517F75C(void);
-void func_1517F7B4(void);
-void func_15036148(void);
+void vertex_effects_update(void);
+void wipes_update(void);
+void view_flashes_update(void);
+void screen_flash_update(void);
+void actor_queue_water_reflections(void);
 void func_1515D6C8(void);
-void func_1509BA04(s32);
+void event_scripts_update(s32);
 void task_run_scripts(s32);
 void cutscene_update(s32);
 void collision_select_layer(s32);
-void func_15113E54(s32);
-void func_1501EC38(s32);
-void func_15020EC4(s32);
-void func_1501E2F8(s32);
-void func_1510FC34(s32);
-void func_15094EA0(s32);
+void placed_objects_update(s32);
+void cutscene_update_paths(s32);
+void cutscene_apply_tracks(s32);
+void cutscene_check_end(s32);
+void view_update_leaf(s32);
+void view_multiply_matrices(s32);
 void placed_object_update_visibility(s32);
 void func_1511FC20(s32);
-void func_15188B74(s32);
+void motion_trails_update(s32);
 void func_151738C4(s32);
-void func_150242F8(s32, s32);
-void func_151749F8(s32, s32);
+void cutscene_run_events(s32, s32);
+void level_update_scenery(s32, s32);
 
 s32 level_update(void) {
     s32 index;
     u8 byteIndex;
 
     placed_object_reset_texture_binding_count();
-    func_1509BA04(0);
+    event_scripts_update(0);
     task_run_scripts(2);
     gAmbientLightPriority = 0;
     memory_age_blocks();
     cutscene_update(0);
-    func_15034F20();
+    actor_reflections_reset();
     view_update_projections();
     collision_select_layer(0);
-    func_15113180();
+    placed_objects_mark_updates();
     if (gPaused == 0) {
-        func_15113E54(1);
+        placed_objects_update(1);
     }
     if (gPaused == 0) {
         placed_object_dispatch_contacts();
     }
-    func_15044A28();
-    func_15018DFC();
-    func_150242F8(1, 0);
-    func_1501EC38(0);
-    func_150242F8(0, 0);
-    func_15020EC4(0);
-    func_1501E2F8(0);
+    trigger_volumes_update();
+    level_update_actors();
+    cutscene_run_events(1, 0);
+    cutscene_update_paths(0);
+    cutscene_run_events(0, 0);
+    cutscene_apply_tracks(0);
+    cutscene_check_end(0);
     if (D_800D23A9 != 0) {
-        func_15087CC0();
+        race_update_cameras();
     }
     camera_update_all();
-    func_1504ADD0();
+    actors_update_late();
     collision_select_layer(0);
     for (index = 0; gViewLastIndex >= index; index++) {
-        func_1510FC34(index);
+        view_update_leaf(index);
     }
     view_update_projections();
     for (byteIndex = 0; gViewLastIndex >= byteIndex; byteIndex++) {
-        func_15094EA0(byteIndex);
+        view_multiply_matrices(byteIndex);
     }
     placed_object_update_visibility(0);
-    func_151749F8(gLevel, 0);
+    level_update_scenery(gLevel, 0);
     func_1501C860();
     func_1511FC20(gFrameBufferIndex);
-    func_15188B74(0);
+    motion_trails_update(0);
     if (gPaused == 0) {
-        func_1516706C();
-        func_151671E8();
+        effect_call_frame_callbacks();
+        effect_call_second_callbacks();
     }
     func_1502BEE4();
     if (gMultiplayer == 0) {
-        func_150A0D8C();
+        zones_queue_reflections();
     }
     func_15113218();
-    func_15188B74(1);
+    motion_trails_update(1);
     func_151738C4(gLevel);
     func_1502C1A4();
     func_15113C88();
@@ -428,16 +428,16 @@ s32 level_update(void) {
         func_150636F0();
     }
     if (gPaused == 0) {
-        func_15183D28();
+        creature_flock_update_models();
         effect_call_first_callbacks();
-        func_15177A94();
+        vertex_effects_update();
     }
     if (gPaused == 0) {
-        func_151814FC();
+        wipes_update();
     }
-    func_1517F75C();
-    func_1517F7B4();
-    func_15036148();
+    view_flashes_update();
+    screen_flash_update();
+    actor_queue_water_reflections();
     func_1515D6C8();
     for (index = 0; index < 508; index++) {
         D_80043B40[index][1]++;
@@ -448,7 +448,7 @@ void effect_call_init_callbacks(void);
 void func_1517ABB0(void);
 void hud_update(void);
 
-void func_15019414(void) {
+void game_update_overlays(void) {
     if (gPaused == 0) {
         effect_call_init_callbacks();
     }
@@ -457,14 +457,14 @@ void func_15019414(void) {
         hud_update();
     }
 }
-void func_1510B958(s32);
+void view_update_scale(s32);
 Gfx *level_draw(Gfx *, s16);
 s32 func_1510FEA0(s32, s32);
 Gfx *func_1515D6D0(Gfx *, s32);
 void *view_set_scissor(void *, s16, s32, s32, s32, s32);
 
-Gfx *func_15019464(Gfx *arg0, s16 viewport) {
-    func_1510B958(viewport);
+Gfx *view_draw_level(Gfx *arg0, s16 viewport) {
+    view_update_scale(viewport);
     { Gfx *command = arg0++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&gViews[viewport].viewports[gFrameBufferIndex]; }
     arg0 = view_set_scissor(arg0, viewport, 0, 0, 0, 0);
     if (gPaused != 0) {
@@ -479,15 +479,15 @@ Gfx *func_15019464(Gfx *arg0, s16 viewport) {
     }
     return level_draw(func_1515D6D0(arg0, viewport), viewport);
 }
-Gfx *func_1510B7B4(Gfx *, s32);
+Gfx *view_load_matrices(Gfx *, s32);
 Gfx *placed_object_draw_all(Gfx *, s32, s16);
 Gfx *motion_trail_draw(Gfx *);
 void *shadow_draw_all(s32, s32);
 s32 actor_draw_all(void *, s32, s16);
-Gfx *func_15035FE8(s32, s32);
-Gfx *func_15188D00(Gfx *, s32, s16);
+Gfx *actor_draw_queued_models(s32, s32);
+Gfx *motion_trails_draw(Gfx *, s32, s16);
 
-Gfx *func_150195A0(Gfx *arg0, s16 view) {
+Gfx *view_draw_scene(Gfx *arg0, s16 view) {
     Camera *sp2C = &gCameras[view];
 
     if (gPaused != 0) {
@@ -500,8 +500,8 @@ Gfx *func_150195A0(Gfx *arg0, s16 view) {
         return arg0;
     }
     if (gViewLastIndex > 0) {
-        arg0 = func_1515D6D0(func_1510B7B4(arg0, view), view);
-        func_1510B958(view);
+        arg0 = func_1515D6D0(view_load_matrices(arg0, view), view);
+        view_update_scale(view);
         { Gfx *command = arg0++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&gViews[view].viewports[gFrameBufferIndex]; }
         arg0 = view_set_scissor(arg0, view, 0, 0, 0, 0);
     }
@@ -509,14 +509,14 @@ Gfx *func_150195A0(Gfx *arg0, s16 view) {
     if (gMotionTrailMode == 2) {
         arg0 = motion_trail_draw(arg0);
     }
-    arg0 = func_15035FE8(actor_draw_all(view_set_scissor(shadow_draw_all(effect_draw_layer(effect_draw_layer((s32)arg0, 6, view, 0), 6, view, 1), view), view, 0, 0, 0, 0), 1, view), view);
+    arg0 = actor_draw_queued_models(actor_draw_all(view_set_scissor(shadow_draw_all(effect_draw_layer(effect_draw_layer((s32)arg0, 6, view, 0), 6, view, 1), view), view, 0, 0, 0, 0), 1, view), view);
     { Gfx *command = arg0++; command->words.w0 = 0xDA380003; command->words.w1 = (u32)&gMatrixIdentity; }
     if (sp2C->specialFlags & 1) {
-        arg0 = (Gfx *)func_15018F08((s32)placed_object_draw_all((Gfx *)func_15018E88((s32)arg0, view), 0, view), view);
+        arg0 = (Gfx *)func_15018F08((s32)placed_object_draw_all((Gfx *)view_draw_above_water((s32)arg0, view), 0, view), view);
     } else {
-        arg0 = (Gfx *)func_15018E88((s32)placed_object_draw_all((Gfx *)func_15018F08((s32)arg0, view), 0, view), view);
+        arg0 = (Gfx *)view_draw_above_water((s32)placed_object_draw_all((Gfx *)func_15018F08((s32)arg0, view), 0, view), view);
     }
-    return (Gfx *)effect_draw_layer(effect_draw_layer(actor_draw_all(func_15188D00(func_15188D00(arg0, 0, view), 1, view), 2, view), 2, view, 0), 2, view, 1);
+    return (Gfx *)effect_draw_layer(effect_draw_layer(actor_draw_all(motion_trails_draw(motion_trails_draw(arg0, 0, view), 1, view), 2, view), 2, view, 0), 2, view, 1);
 }
 
 /* u32, not the SDK macro's unsigned int: IDO folds the constant fields below, as the reference does, only with the u32 form. */
@@ -526,14 +526,14 @@ Gfx *func_150195A0(Gfx *arg0, s16 view) {
 Gfx *framebuffer_draw_copy(Gfx *, u16 *, s32, s32);
 void framebuffer_blur(void *);
 Gfx *render_set_color_image(Gfx *);
-Gfx *func_1517E28C(Gfx *, s32);
-Gfx *func_15172F70(Gfx *);
+Gfx *flares_draw(Gfx *, s32);
+Gfx *white_overlay_draw(Gfx *);
 Gfx *func_15181EE0(Gfx *);
-Gfx *func_1517F564(Gfx *);
+Gfx *screen_flash_draw(Gfx *);
 Gfx *hud_draw_in_play(Gfx *);
 void *sprite_draw_end(void *);
 
-Gfx *func_150198FC(Gfx *gdl) {
+Gfx *screen_draw_overlays(Gfx *gdl) {
     /* The unit's .data byte at 0x80082F90 (evidence: docs/evidence/data-layout/game_unit_data.md). */
     static s8 D_80082F90 = 0;
 
@@ -562,33 +562,33 @@ Gfx *func_150198FC(Gfx *gdl) {
         D_80082F90 = 0;
     }
     if (fade_is_opaque(0) == 0) {
-        gdl = func_15181EE0(func_15172F70(func_1517E28C(gdl, gLevel)));
+        gdl = func_15181EE0(white_overlay_draw(flares_draw(gdl, gLevel)));
     }
-    gdl = func_1517F564(gdl);
+    gdl = screen_flash_draw(gdl);
     if (gPaused == 0 && gPauseRequested == 0) {
         gdl = hud_draw_in_play(gdl);
     }
     return sprite_draw_end((void *)effect_draw_layer(effect_draw_layer((s32)gdl, 3, 0, 0), 3, 0, 1));
 }
-s32 func_1517F4D8(s32, s32);
+s32 view_flash_draw(s32, s32);
 s32 fade_draw(s32, s32);
 s32 wipe_draw(s32, s32);
-s32 func_1507DB6C(s32, s32);
+s32 player_out_draw(s32, s32);
 
-Gfx *func_15019BB8(Gfx *gdl, s32 arg1) {
+Gfx *view_draw_fades(Gfx *gdl, s32 arg1) {
     { Gfx *command = gdl++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&gViews[arg1].viewports[gFrameBufferIndex]; }
     gdl = view_set_scissor(gdl, arg1, 0, 0, 0, 0);
-    gdl = (Gfx *)func_1517F4D8((s32)gdl, arg1);
+    gdl = (Gfx *)view_flash_draw((s32)gdl, arg1);
     gdl = (Gfx *)fade_draw((s32)gdl, arg1);
     gdl = (Gfx *)wipe_draw((s32)gdl, arg1);
-    if ((gPlayersOutMask & (1 << arg1)) || (D_800D18A2 & (1 << arg1))) {
-        gdl = (Gfx *)func_1507DB6C((s32)gdl, arg1);
+    if ((gPlayersOutMask & (1 << arg1)) || (gPlayersOutFading & (1 << arg1))) {
+        gdl = (Gfx *)player_out_draw((s32)gdl, arg1);
     }
     gdl = (Gfx *)effect_draw_layer((s32)gdl, 4, arg1, 0);
     return (Gfx *)effect_draw_layer((s32)gdl, 4, arg1, 1);
 }
 
-Gfx *func_15019CC8(Gfx *commands, s32 viewport) {
+Gfx *view_draw_front(Gfx *commands, s32 viewport) {
     { Gfx *command = commands++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&gViews[viewport].viewports[gFrameBufferIndex]; }
     commands = view_set_scissor(commands, viewport, 0, 0, 0, 0);
     { Gfx *command = commands++; command->words.w0 = 0xDA380003; command->words.w1 = (u32)&gMatrixIdentity; }
@@ -605,7 +605,7 @@ Gfx *func_15019CC8(Gfx *commands, s32 viewport) {
 Gfx *hud_draw_screen(Gfx *);
 Gfx *hud_draw_queued_layouts(Gfx *);
 
-Gfx *func_15019E60(Gfx *arg0) {
+Gfx *screen_draw_hud(Gfx *arg0) {
     if (gViewLastIndex != 0) {
         gViewCurrent = gViewLastIndex + 1;
         { Gfx *command = arg0++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&gViews[gViewCurrent].viewports[0]; }

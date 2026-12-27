@@ -32,7 +32,7 @@ typedef struct Game3D5C0Request {
     s8 unused;
 } Game3D5C0Request;
 
-void func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);
+void texture_scroll_add(Gfx *, s32, s32, s32, s32, s32, s32, s32);
 void func_151ACBD4(Game3D5C0Request *, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -40,8 +40,8 @@ f32 fabsf(f32);
 void level_w1_poo_cabin_init(void) {
     Game3D5C0Request request;
     s32 i;
-    func_15195AA8(gLevelDisplayLists[0], D_80090298[0x50 / 4], 0, -1, 0, 0, 0, -8);
-    func_15195AA8(gLevelDisplayLists[1], D_80090298[0x50 / 4], 0, -1, 0, 1, 0, -8);
+    texture_scroll_add(gLevelDisplayLists[0], D_80090298[0x50 / 4], 0, -1, 0, 0, 0, -8);
+    texture_scroll_add(gLevelDisplayLists[1], D_80090298[0x50 / 4], 0, -1, 0, 1, 0, -8);
     request.unused = 0;
     for (i = 0; i < 6; i++) {
         request.position = D_800963A0[i];

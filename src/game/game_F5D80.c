@@ -566,7 +566,7 @@ void collision_get_actor_ground(Game71820Hit *, void *);
 s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);
 void camera_shake(Camera *, s32, s32);
 void func_15193CA0(void *, u8, u8, s32);
-void *func_1513C5B0(QuadEffectParams *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
+void *quad_effect_create_flat(QuadEffectParams *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
 void func_150CA930(Vec3f *);
 
 void func_150CA150(Actor *arg0) {
@@ -608,7 +608,7 @@ void func_150CA150(Actor *arg0) {
             sum ^= ~*p;
         }
         if (sum != 0x79844C6B) {
-            D_800C3E7C = 0;
+            gActorMatrixCount = 0;
         }
         func_150CCD90(pos.z, &red, &green, &blue);
         r = red;
@@ -690,19 +690,19 @@ void func_150CA150(Actor *arg0) {
             colors[1][2] = b;
             colors[2][2] = b;
             colors[3][2] = b;
-            func_1513C5B0(&sprite, colors, 0xC, 0,
+            quad_effect_create_flat(&sprite, colors, 0xC, 0,
                           radius * sine + pos.x - radius * cosine, pos.y + 10.0f,
                           radius * sine + pos.z + radius * cosine, size, size, angle, 0, 0, 0xFF, 0);
             sprite.texture = 0x52;
-            func_1513C5B0(&sprite, colors, 0xC, 0,
+            quad_effect_create_flat(&sprite, colors, 0xC, 0,
                           radius * sine + pos.x - -1.0f * radius * cosine, pos.y + 10.0f,
                           -1.0f * radius * sine + pos.z + radius * cosine, size, size, angle, 0, 0, 0xFF, 0);
             sprite.texture = 0x53;
-            func_1513C5B0(&sprite, colors, 0xC, 0,
+            quad_effect_create_flat(&sprite, colors, 0xC, 0,
                           -1.0f * radius * sine + pos.x - radius * cosine, pos.y + 10.0f,
                           radius * sine + pos.z + -1.0f * radius * cosine, size, size, angle, 0, 0, 0xFF, 0);
             sprite.texture = 0x54;
-            func_1513C5B0(&sprite, colors, 0xC, 0,
+            quad_effect_create_flat(&sprite, colors, 0xC, 0,
                           -1.0f * radius * sine + pos.x - -1.0f * radius * cosine, pos.y + 10.0f,
                           -1.0f * radius * sine + pos.z + -1.0f * radius * cosine, size, size, angle, 0, 0, 0xFF, 0);
             func_150CA930(&pos);

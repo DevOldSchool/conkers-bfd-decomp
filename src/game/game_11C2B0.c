@@ -89,7 +89,7 @@ void func_150EEE00(Actor *arg0, u8 slot) {
         }
     }
 }
-void func_151403A8(void *, u8);
+void beam_effect_send_event(void *, u8);
 
 void func_150EEF40(Actor *arg0, u8 arg1) {
     struct {
@@ -101,7 +101,7 @@ void func_150EEF40(Actor *arg0, u8 arg1) {
     sp18.field0 = arg0;
     sp18.field4 = arg0->unique_id;
     sp18.field5 = arg1;
-    func_151403A8(&sp18, 0x43);
+    beam_effect_send_event(&sp18, 0x43);
 }
 typedef struct Game11C2B0Beam {
     u8 pad0[0x2C];
@@ -143,7 +143,7 @@ typedef struct Game11C2B0Attach {
 } Game11C2B0Attach;
 
 void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
-void *func_151A7950(void *, s32, u8, s32);
+void *lightning_bolt_create(void *, s32, u8, s32);
 void *actor_find_by_id(u8);
 s32 func_150EFEC8(u8 *, u8, u8, u8, u8, s32, u8, s32);
 LightEffect *func_150F0198(u8, u8, u8, u8, s32, u8, s32);
@@ -239,7 +239,7 @@ void *func_150EEF80(Game11C2B0Actor *arg0, u8 slot, u8 arg2, s32 group) {
             attach.effect = result;
             part.unk_4C = 1;
             for (attach.index = 0; attach.index < 2; attach.index++) {
-                dest->parts[attach.index] = func_151A7950(&part, 0x10, arg2, group);
+                dest->parts[attach.index] = lightning_bolt_create(&part, 0x10, arg2, group);
                 if (dest->parts[attach.index] != NULL) {
                     memcpy(dest->parts[attach.index]->unk_60, &attach, sizeof(attach));
                 }

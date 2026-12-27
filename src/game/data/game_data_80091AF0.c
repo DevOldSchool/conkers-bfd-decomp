@@ -10,13 +10,13 @@
  * Candidates: an object of its own between game_2DF70 and game_305D0, which
  * are adjacent in link order, or a second object holding game_2DF70's later
  * functions, which the tables open.
- * Read by: game_2DF70 (func_15001970, func_15001A08).
+ * Read by: game_2DF70 (collision_alloc_triangles, collision_tree_alloc).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-/* A size for each of the 69 levels: func_15001A08 passes it to memory_alloc, doubled when its
+/* A size for each of the 69 levels: collision_tree_alloc passes it to memory_alloc, doubled when its
  * cartridge check fails. */
-const s32 D_80091AF0[69] = {
+const s32 gLevelCollisionTreeSizes[69] = {
     15000, 10000, 20000, 30000, 30000, 30000, 30000, 10000, 30000, 30000,
     15000, 10000, 20000, 30000, 20000, 30000, 20000, 30000, 10000, 30000,
     40000, 30000, 30000, 30000, 30000, 30000, 20000, 10000, 20000, 10000,
@@ -26,8 +26,8 @@ const s32 D_80091AF0[69] = {
     50000, 50000, 50000, 50000, 50000, 50000, 50000, 50000, 50000,
 };
 
-/* A second size for each level, read by func_15001970. */
-const s32 D_80091C04[69] = {
+/* A second size for each level, read by collision_alloc_triangles. */
+const s32 gLevelTriangleDataSizes[69] = {
     45000, 60000, 100000, 100000, 70000, 100000, 125000, 50000, 100000, 100000,
     61000, 60000, 100000, 100000, 70000, 100000, 60000, 100000, 24000, 110000,
     50000, 100000, 100000, 110000, 30000, 100000, 70000, 70000, 110000, 40000,

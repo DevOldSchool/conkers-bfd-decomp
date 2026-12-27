@@ -148,7 +148,7 @@ void func_150CBF80(Actor *arg0, u8 arg1, s32 group, u8 arg3) {
         packet.unk_47 = 6;
         tail.duration = packet.timer - (random_u32() % (entry->unk_14 + 1)) - entry->unk_12;
         tail.scale = ((random_fraction() * entry->unk_24) + entry->unk_20) * packet.width;
-        result = func_1513D668(&packet, (s32)colors, 0, 0x18, 0, 0,
+        result = beam_effect_create_on_ground(&packet, (s32)colors, 0, 0x18, 0, 0,
                                (arg0->facingAngle >> 8) + entry->unk_28, 500.0f, 500.0f, 0,
                                (s32)buffer, 1, 8, arg3, group);
         if (result != NULL) {

@@ -72,7 +72,7 @@ void func_1519EA04(Game1CBE20Effect *arg0) {
     }
 }
 
-void func_15152190(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
+void model_effect_emit(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
 
 void func_1519EA78(Vec3f *arg0, u16 arg1, f32 arg2, u8 arg3,
                    s32 group) {
@@ -98,7 +98,7 @@ void func_1519EA78(Vec3f *arg0, u16 arg1, f32 arg2, u8 arg3,
     config.sizeRange = 0.8f;
     config.spinRange = 26.182001f;
     local_arg1 = arg1;
-    func_15152190(&config, &local_arg1, &local_arg2, 1, 0.0f, 0, arg3,
+    model_effect_emit(&config, &local_arg1, &local_arg2, 1, 0.0f, 0, arg3,
                   group);
 }
 void *memcpy(void *, const void *, u32);

@@ -181,9 +181,9 @@ u8 func_1515942C(Actor *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5) 
     }
     return var_t2;
 }
-u8 func_151596BC(SpriteEffect *, Vec3f *);
+u8 bubble_update(SpriteEffect *, Vec3f *);
 u8 func_151D8E20(void);
-void func_151DBCBC(s32, f32, s16, s32, f32 *, u8, s32);
+void liquid_ripple_create(s32, f32, s16, s32, f32 *, u8, s32);
 s32 func_15046C00(f32 *, u16, f32, u8 *);
 s32 vector_is_in_world(f32 *);
 
@@ -196,12 +196,12 @@ typedef struct {
     f32 amount2, amount3, limit;
 } Game1865D0ParticleMotion;
 
-u8 func_15159594(SpriteEffect *arg0, Vec3f *arg1) {
+u8 bubble_update_and_surface(SpriteEffect *arg0, Vec3f *arg1) {
     u8 result;
     s32 found;
 
     result = 1;
-    if (func_151596BC(arg0, arg1) != 0) {
+    if (bubble_update(arg0, arg1) != 0) {
         if (arg0->velocity.y > 0.0f) {
             f32 position[3];
 
@@ -215,7 +215,7 @@ u8 func_15159594(SpriteEffect *arg0, Vec3f *arg1) {
             if (found != 0) {
                 position[1] = arg0->ground.height;
                 if (arg0->ground.active == 3) {
-                    func_151DBCBC(func_151D8E20() & 0xFF, ((Game1865D0ParticleMotion *)(arg0 + 1))->size * 0.2f,
+                    liquid_ripple_create(func_151D8E20() & 0xFF, ((Game1865D0ParticleMotion *)(arg0 + 1))->size * 0.2f,
                                   0xFF, (s32)arg0->ground.points, position,
                                   arg0->unk_0C, arg0->link.group);
                 }
@@ -229,7 +229,7 @@ u8 func_15159594(SpriteEffect *arg0, Vec3f *arg1) {
 }
 /* Call context: effect_cos_byte: unique active project prototype */
 
-u8 func_151596BC(SpriteEffect *arg0, Vec3f *arg1) {
+u8 bubble_update(SpriteEffect *arg0, Vec3f *arg1) {
     Game1865D0ParticleMotion *motion = (Game1865D0ParticleMotion *)(arg0 + 1);
     f32 cosA;
     f32 cosB;
@@ -266,7 +266,7 @@ f32 random_fraction(void);
 void *func_151303BC(SpriteEffectParams *, u8, s32);
 void *memcpy(void *, const void *, u32);
 
-void *func_15159890(f32 *arg0, f32 *arg1, u8 arg2, u8 arg3) {
+void *bubble_create(f32 *arg0, f32 *arg1, u8 arg2, u8 arg3) {
     SpriteEffectParams particle;
     SpriteEffect *result;
     Game1865D0ParticleMotion motion;
@@ -328,7 +328,7 @@ void *func_15159890(f32 *arg0, f32 *arg1, u8 arg2, u8 arg3) {
     }
     return result;
 }
-void *func_15159890(f32 *, f32 *, u8, u8);
+void *bubble_create(f32 *, f32 *, u8, u8);
 
 void func_15159BB0(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, BloodTrailEffect *arg6) {
     f32 position[3];
@@ -340,7 +340,7 @@ void func_15159BB0(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, B
     velocity[1] = 0.0f;
     velocity[2] = 0.0f;
     position[2] = arg2;
-    func_15159890(&position[0], &velocity[0], arg6->unk_0C, arg6->link.group);
+    bubble_create(&position[0], &velocity[0], arg6->unk_0C, arg6->link.group);
 }
 typedef struct {
     f32 size;
@@ -355,7 +355,7 @@ f32 sinf(f32);
 f32 cosf(f32);
 void matrix_rotate(void *, f32, f32, f32);
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-s32 func_151454BC(u8, f32, void *);
+s32 camera_is_within_distance(u8, f32, void *);
 
 void func_15159C08(TimedEffect *arg0) {
     f32 *emitter;
@@ -363,7 +363,7 @@ void func_15159C08(TimedEffect *arg0) {
     Game159C08Motion motion;
 
     emitter = (f32 *)(arg0 + 1);
-    if (!func_151454BC(D_800BE9EB, 3000.0f, emitter)) {
+    if (!camera_is_within_distance(D_800BE9EB, 3000.0f, emitter)) {
         return;
     }
     emitter[10] += (emitter[11] + random_fraction() * emitter[12]) * gFrameTimeStep;
@@ -631,7 +631,7 @@ u8 func_1515A78C(SpriteEffect *arg0, Vec3f *arg1) {
         result = 0;
     }
     if (result == 0 && random_fraction() < 0.2f && arg0->ground.active == 3) {
-        func_151DBCBC(func_151D8E20() & 0xFF, motion->size * 0.2f,
+        liquid_ripple_create(func_151D8E20() & 0xFF, motion->size * 0.2f,
                       arg0->alpha, (s32)arg0->ground.points, position,
                       arg0->unk_0C, arg0->link.group);
     }
@@ -677,11 +677,11 @@ typedef struct Game1865D0A974Locals {
     Game1865D0A974Descriptor descriptor;
 } Game1865D0A974Locals;
 
-void *func_151A8B20(void *, s16, s32, u8, s32);
+void *scatter_effect_create(void *, s16, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 
 /* An entry of D_8008F984: func_151A9060 calls it with the trigger zone and the number of the entry. */
-void func_1515A974(Zone *zone, s32 arg1) {
+void bubble_emitter_create_for_zone(Zone *zone, s32 arg1) {
     typedef struct { u8 bytes[4]; } Byte4;
     typedef struct { s32 words[10]; } Copy40;
     Game1865D0A974Descriptor descriptor;
@@ -709,7 +709,7 @@ void func_1515A974(Zone *zone, s32 arg1) {
     descriptor.zero20 = 0.0f;
     *(Byte4 *)&payload.bytes[0] = *(Byte4 *)&temp_v0->lifeBase;
     *(Copy40 *)&payload.bytes[4] = *(Copy40 *)&temp_v0->rateBase;
-    result = func_151A8B20(&descriptor, -1, 0x2C, 0xFF, 0);
+    result = scatter_effect_create(&descriptor, -1, 0x2C, 0xFF, 0);
     if (result != 0) {
         memcpy(result + 1, &payload, 0x2C);
     }

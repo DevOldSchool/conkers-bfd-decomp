@@ -9,7 +9,7 @@
  */
 
 /* Three points relative to the weapon attachment (attachment kind 0x46). func_151C5280 has
- * func_1514654C transform the first and the third; func_151C5588 hands the first and the second to
+ * attachment_transform_points transform the first and the third; func_151C5588 hands the first and the second to
  * func_15102B38; game_50D80 transforms the first.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
@@ -26,7 +26,7 @@ typedef struct Game1F2730InputPair {
 } Game1F2730InputPair;
 
 void func_15145740(void *, void *, void *, void *, f32);
-s32 func_1514654C(void *, s32, s32, const Vec3f **, void **, s32);
+s32 attachment_transform_points(void *, s32, s32, const Vec3f **, void **, s32);
 void *actor_find_attachment(void *, s32, s32);
 void func_151C56A4(Vec3f *, u8, s32);
 void func_151C5588(s32, s32, s16, u8, s32);
@@ -61,7 +61,7 @@ void func_151C5280(Actor *owner, u8 arg1, s32 group) {
             if (model == 0) {
                 return;
             }
-            if (func_1514654C(owner, (s32)model, 0, inputs.points, outputs.points, 2) == 0) {
+            if (attachment_transform_points(owner, (s32)model, 0, inputs.points, outputs.points, 2) == 0) {
                 return;
             }
             func_151C56A4(&position, arg1, group);
@@ -134,8 +134,8 @@ void func_151C56A4(Vec3f *arg0, u8 arg1, s32 group) {
 }
 s32 func_15137C64(void *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, s32, s32, s32);
 void func_151DC034(void *, f32, u8, s16, u8, u8, s32);
-void *func_151DA6F8(void *, Vec3f *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
-void *func_151D9014(f32 *, f32 *, u8, f32, s16, s32, f32, u8, f32,
+void *liquid_trail_create(void *, Vec3f *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
+void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, s32, f32, u8, f32,
                    f32, u8, s32, u8, u8, u8, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *memcpy(void *, const void *, u32);
@@ -168,7 +168,7 @@ void func_151C577C(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5, u8 a
             offset.x = right.x * cosv + up.x * sinv;
             offset.y = right.y * cosv + up.y * sinv;
             offset.z = right.z * cosv + up.z * sinv;
-            func_151DA6F8(handle, &offset, random_fraction() * 0.162f + 0.193f, random_u32() % 9U + 0x12,
+            liquid_trail_create(handle, &offset, random_fraction() * 0.162f + 0.193f, random_u32() % 9U + 0x12,
                           random_u32() % 156U + 100, random_fraction() * 4.0f + 4.0f, 3, random_u32() % 1U, 1.0f, 1.0f, 1, 1, 0,
                           0x10, 0xF, 0, arg6, group);
             i--;
@@ -183,7 +183,7 @@ void func_151C577C(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5, u8 a
             velocity.x = forward.x * dist;
             velocity.y = forward.y * dist;
             velocity.z = forward.z * dist;
-            func_151D9014(&origin.x, &velocity.x, 1, random_fraction() * 0.68200004f + -0.41200003f, random_u32() % 11U + 5,
+            liquid_drop_create(&origin.x, &velocity.x, 1, random_fraction() * 0.68200004f + -0.41200003f, random_u32() % 11U + 5,
                           random_u32() % 156U + 100, random_fraction() * 60.0f + 80.0f, 0, 1.0f, 1.0f,
                           1, 0, 1, 0, arg6, group);
         }
@@ -257,7 +257,7 @@ void func_151C5E74(void *arg0, void *arg1, void *arg2, void *arg3, f32 arg4,
 
     func_15137F30(arg0, arg1, arg2, arg3, arg4, arg5, position, direction,
                   vector, &value, &count, &alpha, &scale);
-    func_151D9014(position, vector, 1, value, count, (u8)alpha, scale, 0,
+    liquid_drop_create(position, vector, 1, value, count, (u8)alpha, scale, 0,
                   1.0f, 1.0f, 1, 0, 1, 0, arg5[0xC], arg5[1]);
 }
 

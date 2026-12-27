@@ -250,7 +250,7 @@ void func_151A11E4(Game1CE2F0SparkOwner *arg0) {
             motion.frac[0] = (s32)(dx * 256.0f) & 0xFF;
             motion.frac[1] = (s32)(dy * 256.0f) & 0xFF;
             motion.frac[2] = (s32)(dz * 256.0f) & 0xFF;
-            result = func_15167D84(&emit, 0, 0x22, -1, arg0->mode, arg0->group);
+            result = moving_effect_create(&emit, 0, 0x22, -1, arg0->mode, arg0->group);
             if (result != NULL) {
                 memcpy(result + 0x50, &motion, sizeof(motion));
             }
@@ -429,7 +429,7 @@ void func_151A1998(Game1CE2F0SparkOwner *arg0) {
             emit.frac[0] = (s32)(x * 256.0f) & 0xFF;
             emit.frac[2] = (s32)(y * 256.0f) & 0xFF;
             emit.frac[1] = (s32)(z * 256.0f) & 0xFF;
-            result = func_15167D84(&emit, 0, 0x14, -1, arg0->mode, arg0->group);
+            result = moving_effect_create(&emit, 0, 0x14, -1, arg0->mode, arg0->group);
             if (result != NULL) {
                 memcpy(result + 0x50, &fade, sizeof(fade));
             }
@@ -570,7 +570,7 @@ void func_151A1FB4(Game1CE2F0SparkOwner *arg0) {
             emit.frac[0] = (s32)(x * 256.0f) & 0xFF;
             emit.frac[2] = (s32)(y * 256.0f) & 0xFF;
             emit.frac[1] = (s32)(z * 256.0f) & 0xFF;
-            result = func_15167D84(&emit, 0, 0x1C, -1, arg0->mode, arg0->group);
+            result = moving_effect_create(&emit, 0, 0x1C, -1, arg0->mode, arg0->group);
             if (result != NULL) {
                 memcpy(result + 0x50, &fade, sizeof(fade));
             }
@@ -761,7 +761,7 @@ s32 func_151A26EC(Vec3f *position, Vec3f *velocity, Vec3f *direction, f32 drag,
     }
     return 0;
 }
-s32 func_1513170C(SpriteEffect *, s32);
+s32 sprite_effect_damp(SpriteEffect *, s32);
 
 void func_151A2960(SpriteEffect *arg0, s32 arg1) {
     Game1CE2F0ParticleTrack *track;
@@ -775,7 +775,7 @@ void func_151A2960(SpriteEffect *arg0, s32 arg1) {
         D_8008F8E0[track->callbackIndex](arg0);
         track->current = -1;
     }
-    func_1513170C(arg0, arg1);
+    sprite_effect_damp(arg0, arg1);
 }
 void func_151A2C24(Vec3f *, Vec3f *, s16, s16, f32, f32, f32, s32,
     f32, f32, f32, f32, s16, s16, s16, s16, s16, s16, s8, u8, s32, u8);
@@ -917,7 +917,7 @@ typedef struct Game1CE2F0EmitterOwner {
     s32 flags68;
 } Game1CE2F0EmitterOwner;
 
-void func_15152B38(void *, u8, s32, void *);
+void colored_trail_emit(void *, u8, s32, void *);
 
 void func_151A2F0C(Game1CE2F0EmitterOwner *arg0) {
     Game1CE2F0EmitterParticle descriptor;
@@ -979,7 +979,7 @@ void func_151A2F0C(Game1CE2F0EmitterOwner *arg0) {
     descriptor.fields70[1] = 0;
     descriptor.fields70[2] = -1;
     descriptor.fields70[3] = -1;
-    func_15152B38(&descriptor, (s32) arg0->fieldC, (s32) arg0->group, arg0);
+    colored_trail_emit(&descriptor, (s32) arg0->fieldC, (s32) arg0->group, arg0);
 }
 
 /*

@@ -8,14 +8,14 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  */
 
-/* The one model id (0xE2) and its scale that func_15108120 gives to func_15152190.
+/* The one model id (0xE2) and its scale that func_15108120 gives to model_effect_emit.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const s32 D_800A2430[1] = { 226 };
 const f32 D_800A2434[1] = { 1.0f };
 
 void func_15136C3C(Actor *, u8, u8, u8, u8, u8, u8, s32);
-void func_15152190(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
+void model_effect_emit(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
 void func_150E83AC(void *, s16, u8, s32);
 
 void func_15108120(Actor *arg0, u8 arg1, s32 group) {
@@ -51,6 +51,6 @@ void func_15108120(Actor *arg0, u8 arg1, s32 group) {
     packet.gravityBase = -0.8f;
     packet.gravityRange = 0.344f;
     packet.spinRange = 26.411001f;
-    func_15152190(&packet, D_800A2430, D_800A2434, 1, 40.0f, 0, arg1, group);
+    model_effect_emit(&packet, D_800A2430, D_800A2434, 1, 40.0f, 0, arg1, group);
     func_15136C3C(arg0, 1, 1, 1, 0, 0, arg1, group);
 }

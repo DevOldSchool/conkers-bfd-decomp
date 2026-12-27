@@ -11,7 +11,7 @@
 s32 memory_alloc(s32, s32, s32, s32);
 void func_150006E0(s32);
 void view_layout(s32, s32, s32, s16);
-void func_1510B070(s32);
+void views_set_clip_planes(s32);
 
 void views_init(s32 arg0, s32 arg1) {
     f32 scaled;
@@ -50,7 +50,7 @@ void views_init(s32 arg0, s32 arg1) {
     D_800BE617 = 1;
     D_800BE614 = 1;
     D_800BE635 = 0;
-    func_1510B070(arg1);
+    views_set_clip_planes(arg1);
 }
 
 void display_list_write_header(void) {

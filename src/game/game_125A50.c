@@ -14,7 +14,7 @@ typedef struct Game125A50Position {
 } Game125A50Position;
 
 /* The raw callee consumes only a0-a2; incoming a3 is not saved before its call. */
-void func_15152B38(Game152B38Config *, u8, s32);
+void colored_trail_emit(Game152B38Config *, u8, s32);
 
 void func_150F85A0(s32 arg0, Game125A50Position *arg1, s32 arg2) {
     Vec3f position;
@@ -88,7 +88,7 @@ void func_150F85A0(s32 arg0, Game125A50Position *arg1, s32 arg2) {
         descriptor.unk_71 = 0;
         descriptor.unk_72 = -1;
         descriptor.unk_73 = -1;
-        func_15152B38(&descriptor, 0xFF, 1);
+        colored_trail_emit(&descriptor, 0xFF, 1);
     }
 }
 
@@ -168,7 +168,7 @@ f32 random_fraction(void);
 void func_151C329C(Vec3f *, u8, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *model_effect_create_with_params(ModelEffectParams *, s32, s32, void *, s32, u8, s32);
-void *func_151DB5D0(u8, f32 *, f32 *, f32, f32, f32, f32, s16, u8, s16, s16, u8, u8, s32);
+void *liquid_mist_create(u8, f32 *, f32 *, f32, f32, f32, f32, s16, u8, s16, s16, u8, u8, s32);
 
 void func_150F892C(Game125A50Owner *arg0) {
     Game125A50Group *group;
@@ -379,7 +379,7 @@ void func_150F892C(Game125A50Owner *arg0) {
                 position.z += group->originZ;
                 math_spherical_to_vector((random_u32() % 9U) + angle - 4, (random_u32() & 7) - 0x10,
                               (random_fraction() * 6.0f) + 4.0f, &velocity);
-                func_151DB5D0(8, &position.x, &velocity.x, (random_fraction() * 200.0f) + 200.0f, 1.025439f, 0.938816f,
+                liquid_mist_create(8, &position.x, &velocity.x, (random_fraction() * 200.0f) + 200.0f, 1.025439f, 0.938816f,
                               (random_fraction() * 0.20700002f) + -0.16900001f, (random_u32() % 21U) + 0x23,
                               (random_u32() % 121U) + 100, 0x32, 5, 0, 0xFF, 1);
                 group->dustRate -= 1.0f;

@@ -6,11 +6,11 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_directly_called_families.md
  */
 
-void func_1501C53C(void);
+void rumble_stop_all(void);
 void func_15016680(void);
 
 void level_request_change(s32 arg0, s32 level, s32 arg2, s32 arg3, s32 arg4) {
-    func_1501C53C();
+    rumble_stop_all();
     D_800D2132 = 0;
 
     switch (arg0) {

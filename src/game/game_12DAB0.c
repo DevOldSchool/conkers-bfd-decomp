@@ -128,7 +128,7 @@ s32 sound_play_with_pan(s32, u16, u8, s16, s32);
 f32 random_fraction(void);
 void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 void *func_1513D4B8(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, u8, s32);
-s32 func_151407D0(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
+s32 flare_beam_effect_create(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
 
 /*
  * Spawns a beam effect for an actor plus its attached glow, light, spark, ring and puff
@@ -380,7 +380,7 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
             ring.values[5] = 0.5f;
             ring.values[6] = 0.3f;
             ring.values[8] = 0.000001f;
-            if ((data->ring = (Game12DAB0Ring *)func_151407D0(&ring, 0x68, &ringDescriptor, 0,
+            if ((data->ring = (Game12DAB0Ring *)flare_beam_effect_create(&ring, 0x68, &ringDescriptor, 0,
                                                               0, 0, 0, 0, arg13, group)) != NULL) {
                 memcpy(&data->ring->link, &ringLink, sizeof(Game12DAB0Link));
             }

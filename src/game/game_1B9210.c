@@ -306,7 +306,7 @@ s32 func_1518C57C(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
 
 u8 func_151D8E20(void);
 f32 random_fraction(void);
-void func_151DBCBC(u8, f32, s16, s32, f32 *, u8, s32);
+void liquid_ripple_create(u8, f32, s16, s32, f32 *, u8, s32);
 
 s32 func_1518C69C(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
                    s32 arg5) {
@@ -338,7 +338,7 @@ s32 func_1518C69C(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
         position[1] = arg4;
         position[2] = points[arg0->tail].position.z;
         kind = func_151D8E20();
-        func_151DBCBC(kind, random_fraction() * 40.0f + 100.0f, 0xFF,
+        liquid_ripple_create(kind, random_fraction() * 40.0f + 100.0f, 0xFF,
                       arg5, position, arg0->unk_0C, arg0->link.group);
     }
     return 1;

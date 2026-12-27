@@ -433,7 +433,7 @@ struct Actor {
     /* 0xC8 */ f32 modelOffsetY;  // the model is drawn this far above y_position, before y_scale
     /* 0xCC */ s16 rootOffsetY;  // added to the drawn height of the animated root
     /* 0xCE */ s16 targetRootOffsetY;  // rootOffsetY moves to this by a twelfth of the difference plus 1 per player update
-    /* 0xD0 */ u8  attackMoveIndexPlusOne;  // current entry of the table from func_1505C1A4 (hits on other actors), 0 for none
+    /* 0xD0 */ u8  attackMoveIndexPlusOne;  // current entry of the table from actor_get_moves (hits on other actors), 0 for none
     s8  padD1;
     /* 0xD2 */ s16 hitRadius;  // radius of the volume that hits are tested against
     /* 0xD4 */ s16 hitHalfHeight;  // half height of the hit volume
@@ -546,7 +546,7 @@ struct Actor {
     s8  unk1D0;
     /* 0x1D1 */ s8  aimPitch;  // 200/65536 turn per unit, positive is down
     u16 pad1D2;
-    /* 0x1D4 */ f32 (*jointMatrices)[4][4];  // one 4x4 matrix per joint, NULL while not drawn; func_1502E474 turns them into fixed-point Mtx in place
+    /* 0x1D4 */ f32 (*jointMatrices)[4][4];  // one 4x4 matrix per joint, NULL while not drawn; actor_matrices_to_fixed turns them into fixed-point Mtx in place
     f32 (*unk_1D8)[4][4];  // copy of jointMatrices that func_1502F948 makes, as many matrices
     u8  unk_1DC;  // 0xFF at the start
     /* 0x1DD */ u8  ambientColor[3];  // red, green, blue; ambient light of the last draw, smoothed over time
@@ -621,7 +621,7 @@ struct Actor {
     /* 0x241 */ u8  foundScriptKey;  // script started when an actor with soughtId is seen; 0 off
     /* 0x242 */ u8  foundActorScriptKey;  // script the found actor starts; 0 none
     u8  pad243;
-    /* 0x244 */ u16 wantedAnimation;  // animation id func_1505841C plays
+    /* 0x244 */ u16 wantedAnimation;  // animation id actor_update_wanted_animation plays
     /* 0x246 */ u8  animationRateControl;  // low 5 bits: bits 8 to 12 of a value; 0x80 value / 2560 is the rate, else xz_velocity is divided by the value; 0x20, 0x40 flags; 0xFF stopped
     /* 0x247 */ u8  acceleration;  // tenths, added to xz_velocity per time step (gActorTimeStep); value / 10 is also the animation rate while standing
     /* 0x248 */ u8  deceleration;  // tenths, taken from xz_velocity per time step (gActorTimeStep)
@@ -680,7 +680,7 @@ struct Actor {
     s32 unk2E8;
     s32 unk2EC;
     u8  pad2F0[0x4];
-    /* 0x2F4 */ void *attachedEffects;  // list head: actor_attach_effect adds, attached_effect_find finds, func_1514ED8C removes
+    /* 0x2F4 */ void *attachedEffects;  // list head: actor_attach_effect adds, attached_effect_find finds, attached_effect_remove removes
     u16 unk2F8;  // animation flags; wait animation?
     /* 0x2FA */ u8  visibleFlags;  // the actor is updated only while this is not 0: 1 a view may show it or a player is near path entry 0 (always for players), 0x80 kept on by a script
     u8  unk2FB;
@@ -1208,8 +1208,8 @@ typedef struct CameraShake {
 } CameraShake;
 
 /*
- * One placed object of the current level, 0xA0 bytes. func_150039E0 allocates gPlacedObjectCount of them behind
- * gPlacedObjects, the level's own placements first and D_800DBF98 extra ones last.
+ * One placed object of the current level, 0xA0 bytes. placed_objects_load allocates gPlacedObjectCount of them behind
+ * gPlacedObjects, the level's own placements first and gPlacedObjectExtraCount extra ones last.
  * unk_7C, unk_80 and unk_84 belong to the update callback, so their type depends on the object's kind.
  */
 typedef struct PlacedObject {
@@ -1299,7 +1299,7 @@ typedef struct SceneMusicTrack {
     u16 fade;
 } SceneMusicTrack;
 
-/* The music settings of a scene, copied whole by func_150000B0. */
+/* The music settings of a scene, copied whole by music_start_level. */
 typedef struct SceneMusic {
     SceneMusicTrack tracks[2];
     u8  mode;
@@ -1307,7 +1307,7 @@ typedef struct SceneMusic {
 } SceneMusic;
 
 /*
- * Header of the current scene, the 76-byte first child of its bank 15 record (gSceneHeader, set by func_15002FB4).
+ * Header of the current scene, the 76-byte first child of its bank 15 record (gSceneHeader, set by level_load_header).
  * Evidence: docs/evidence/data-layout/us_scene_headers.md
  */
 typedef struct SceneHeader {
@@ -1318,9 +1318,9 @@ typedef struct SceneHeader {
     u8  mode;  // index into D_800891D8
     u8  selection;  // index into D_800891BC
     u8  initializer;  // index into D_80082D90, 0 for none
-    u8  updateCallback;  // index into D_8008CD04, 0 for none
-    u8  firstDrawCallback;  // index into D_8008CD74, 0 for none
-    u8  secondDrawCallback;  // index into D_8008CD7C, 0 for none
+    u8  updateCallback;  // index into gLevelUpdateCallbacks, 0 for none
+    u8  firstDrawCallback;  // index into gLevelFirstDrawCallbacks, 0 for none
+    u8  secondDrawCallback;  // index into gLevelSecondDrawCallbacks, 0 for none
     /* 0xE */ u8  cameraInitCallback;  // index into D_80082B40, 0 for none
     /* 0xF */ u8  cameraUpdateCallback;  // index into D_80089670, 0 for none
     /* 0x10 */ u8  flarePosition;  // index into D_8008CFFC, 0 for none
@@ -1339,7 +1339,7 @@ typedef struct SceneHeader {
     u8  unk_22[0x7];
     /* 0x29 */ u8  viewTint;  // index into D_800A2CD0: rate, amplitude and base of a pulsing tint, applied while bit 0 of the view's specialFlags is set
     u8  unk_2A;
-    /* 0x2B */ u8  microcode;  // set of graphics microcode that func_1501CC3C loads from D_80084078
+    /* 0x2B */ u8  microcode;  // set of graphics microcode that microcode_load loads from D_80084078
     SceneMusic music;
     /* 0x3A */ s16 fogStart;  // no fog nearer than this; 0 is the near plane, 1000 the far plane, even steps of 1/distance; presets also hold values over 1000
     s16 unk_3C;
@@ -1434,7 +1434,7 @@ typedef struct AnimationRoute {
 /* 8-byte spatial records: an origin/bounds prefix and indexed points.
  * The final halfword is metadata, not padding: func_150611E8 reads it with
  * lhu as a path node's speed (0 selects a default), and in the prefix record
- * it is a radius (func_1505693C). */
+ * it is a radius (actor_path_area_contains). */
 typedef struct GameSpatialPoint {
     s16 x, y, z;
     u16 unk_6;
@@ -1571,12 +1571,12 @@ typedef struct ModelResource {
     s32 upVerticesSize;
     Vtx *downVertices;
     s32 downVerticesSize;
-    /* 0x10 */ Gfx *setupDisplayList;  // func_15183BA4 calls it before the models are drawn
+    /* 0x10 */ Gfx *setupDisplayList;  // creature_flock_draw_setup calls it before the models are drawn
     /* 0x14 */ s32 setupDisplayListSize;
     Gfx *displayList;
     s32 displayListSize;
 } ModelResource;
-/* One of the 11 model slots at D_800DDE80. */
+/* One of the 11 model slots at gCreatureFlockModels. */
 typedef struct ModelSlot {
     ModelResource *resource;  // NULL when the slot is free
     Vtx *upVertices;

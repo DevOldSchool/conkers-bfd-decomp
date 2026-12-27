@@ -273,7 +273,7 @@ SightBeamEffect *func_151C756C(f32 *start, s16 *triangle0, f32 *end, s16 *triang
         lightDesc.updateCallback = 2;
         lightDesc.timer = 300;
         lightDesc.callbackSet = 0;
-        beam.light = func_1516284C(&lightDesc, position, red, green, blue, 0xFF, 0, 0, 0x10,
+        beam.light = light_effect_create_flicker_at(&lightDesc, position, red, green, blue, 0xFF, 0, 0, 0x10,
                                    arg22, group);
     } else {
         beam.light = 0;
@@ -348,7 +348,7 @@ void *memcpy(void *, const void *, u32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 Vec3f *camera_get_position(s32);
-void func_15145548(void *, void *, void *, void *, f32 *);
+void segment_closest_point(void *, void *, void *, void *, f32 *);
 void double_buffer_get(void *, s16, s32, void **, u8 *);
 
 typedef struct SightBeamVertex {
@@ -393,7 +393,7 @@ void *func_151C7E98(BeamEffect *arg0, s16 arg1) {
     delta.x = arg0->unk_40.x - arg0->position.x;
     delta.y = arg0->unk_40.y - arg0->position.y;
     delta.z = arg0->unk_40.z - arg0->position.z;
-    func_15145548(&arg0->position, &delta, camera, &point, NULL);
+    segment_closest_point(&arg0->position, &delta, camera, &point, NULL);
     dx = point.x - camera->x;
     dy = point.y - camera->y;
     dz = point.z - camera->z;
@@ -518,7 +518,7 @@ s32 func_151C82D0(BeamEffect *arg0) {
     }
     return 1;
 }
-void func_151403A8();
+void beam_effect_send_event();
 
 void func_151C8674(void *arg0, s32 arg1) {
     struct {
@@ -529,7 +529,7 @@ void func_151C8674(void *arg0, s32 arg1) {
     if (arg0 != 0) {
         message.owner = arg0;
         message.value = arg1;
-        func_151403A8(&message.owner, 0x20, arg0);
+        beam_effect_send_event(&message.owner, 0x20, arg0);
     }
 }
 s32 func_151C87E0(Actor *, BeamEffect *);
@@ -573,7 +573,7 @@ s32 func_151C87AC(SoundSource *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32
 }
 void actor_get_size(void *, s16 *, s16 *, s16 *);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
-s32 func_151451F0(void *, void *, Vec3f *, f32, f32, Vec3f *, Vec3f *, f32 *, f32 *);
+s32 ray_intersect_sphere_within(void *, void *, Vec3f *, f32, f32, Vec3f *, Vec3f *, f32 *, f32 *);
 
 s32 func_151C87E0(Actor *actor, BeamEffect *arg1) {
     f32 half;
@@ -626,7 +626,7 @@ s32 func_151C87E0(Actor *actor, BeamEffect *arg1) {
             return 0;
         }
     }
-    if (func_151451F0(&clipped, &direction, &start, radius, length,
+    if (ray_intersect_sphere_within(&clipped, &direction, &start, radius, length,
                       &nearHit, &farHit, &nearT, &farT) != 0) {
         return 1;
     }
@@ -718,7 +718,7 @@ void func_151C899C(Actor *actor, BeamEffect *arg1) {
     effect_destroy(arg1);
 }
 void *memcpy(void *, const void *, u32);
-s32 func_151407D0();
+s32 flare_beam_effect_create();
 
 
 typedef struct Sight8FCCParameters {
@@ -776,7 +776,7 @@ s32 func_151C8FCC(s32 arg0, Vec3f *arg1, Vec3f *arg2,
     parameters.states[4] = 0;
     descriptor.visibility = (s16 *)visibility;
     parameters.values[8] = 0.000001f;
-    result = func_151407D0(&parameters, 100, &descriptor, 0, 0, 0, 0, 1, arg8, group);
+    result = flare_beam_effect_create(&parameters, 100, &descriptor, 0, 0, 0, 0, 1, arg8, group);
     if (result != 0) {
         memcpy((void *)(result + 0x170), &owner, 4);
     }
@@ -784,7 +784,7 @@ s32 func_151C8FCC(s32 arg0, Vec3f *arg1, Vec3f *arg2,
 }
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 s32 triangle_get_normal(void *, void *, void *, void *);
-void func_15145974(void *, f32 *, f32 *);
+void vector_to_yaw_pitch(void *, f32 *, f32 *);
 
 typedef struct SightSpawnCommand {
     s16 id;
@@ -808,7 +808,7 @@ void func_151C9198(ModelEffect **arg0, Vec3f *arg1,
     s32 i;
 
     if (triangle_get_normal(arg2, &vector0, &vector1, &vector2) != 0) {
-        func_15145974(&vector2, &descriptor.rotation.y, &descriptor.rotation.x);
+        vector_to_yaw_pitch(&vector2, &descriptor.rotation.y, &descriptor.rotation.x);
         descriptor.unk_00 = 1.0f;
         descriptor.unk_04 = 1.0f;
         descriptor.scale.x = 1.0f;
@@ -850,7 +850,7 @@ void func_151C9198(ModelEffect **arg0, Vec3f *arg1,
         arg0[0] = result;
         if (result != 0) {
             for (i = 0; i < 2; i++) {
-                func_15133760((s32)arg0[0]->matrices[i], (struct Game15F680TransformState *)arg0[0]);
+                model_effect_build_matrix((s32)arg0[0]->matrices[i], (struct Game15F680TransformState *)arg0[0]);
             }
         }
         descriptor.drawCallback = 2;
@@ -872,7 +872,7 @@ void func_151C9198(ModelEffect **arg0, Vec3f *arg1,
         arg0[1] = result;
         if (result != 0) {
             for (i = 0; i < 2; i++) {
-                func_15133760((s32)arg0[1]->matrices[i], (struct Game15F680TransformState *)arg0[1]);
+                model_effect_build_matrix((s32)arg0[1]->matrices[i], (struct Game15F680TransformState *)arg0[1]);
             }
             memcpy(arg0[1] + 1, &commands, 0x14);
         }
@@ -888,7 +888,7 @@ void func_151C9198(ModelEffect **arg0, Vec3f *arg1,
         arg0[2] = result;
         if (result != 0) {
             for (i = 0; i < 2; i++) {
-                func_15133760((s32)arg0[2]->matrices[i], (struct Game15F680TransformState *)arg0[2]);
+                model_effect_build_matrix((s32)arg0[2]->matrices[i], (struct Game15F680TransformState *)arg0[2]);
             }
             memcpy(arg0[2] + 1, &commands, 0x14);
         }
@@ -980,7 +980,7 @@ void func_151C970C(s32 arg0, void *arg1) {
 
     sp.sp18 = arg1;
     sp.sp1C = (s8)arg0;
-    func_151403A8(&sp.sp18, 0x3A, arg1);
+    beam_effect_send_event(&sp.sp18, 0x3A, arg1);
 }
 
 typedef struct EffectsSightTransform {
@@ -994,7 +994,7 @@ s32 collision_find_ground(f32 *, u16, f32, void *);
 void collision_get_actor_ground(EffectsSightTransform *, Actor *);
 void func_150E83AC(void *, s16, u8, s32);
 void func_15136C3C(void *, u8, u8, u8, u8, u8, u8, s32);
-void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
+void *model_effect_create_expanding(void *, f32, f32, f32, f32, u8, s32);
 void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
 void func_151D5514(void *, u8, s32);
 
@@ -1039,7 +1039,7 @@ void func_151C9740(Actor *arg0, u8 arg1, s32 group) {
     func_151D5514(&origin, arg1, group);
     func_151D3FF4(&origin.x, arg1, group);
     func_150E83AC(hit ? &impact.x : &origin.x, (s16)(random_u32() % 62U + 0x78), arg1, group);
-    func_151541B8(&origin, 2.0f * random_fraction() + 8.0f, 2.4641099f,
+    model_effect_create_expanding(&origin, 2.0f * random_fraction() + 8.0f, 2.4641099f,
         (f32)(random_u32() % 56U + 0xC8), 0.0f, arg1, group);
     if (!airborne) {
         func_15136C3C(arg0, 0, 0, 1, 0, 0, arg1, group);
@@ -1174,14 +1174,14 @@ void func_151C9DE8(Camera *camera, u8 arg1, s8 arg2, u8 arg3, s32 group) {
     }
 }
 void func_15160274(void *, u8);
-void func_1515572C();
+void screen_effect_send_event();
 
 void func_151C9ED4(void *arg0) {
     void *sp24;
 
     sp24 = arg0;
     func_15160274((void *)(s32)&sp24, 0x21);
-    func_1515572C((void *)(s32)&sp24, 0x21);
+    screen_effect_send_event((void *)(s32)&sp24, 0x21);
     func_151A561C((void *)(s32)&sp24, 0x21);
     timed_effect_send_event((void *)(s32)&sp24, 0x21);
     gStoryRadarEnabled = 0;
@@ -1954,7 +1954,7 @@ void func_151CC290(s32 arg0) {
     s32 sp1C;
 
     sp1C = arg0;
-    func_1515572C(&sp1C, 0x46, arg0);
+    screen_effect_send_event(&sp1C, 0x46, arg0);
 }
 void func_151CC2BC(ScreenEffect *arg0, EffectEvent *arg1, u8 arg2) {
     SightTwinPayload *state;
@@ -2031,7 +2031,7 @@ void func_151CC524(Camera *camera, u8 envRed, u8 envGreen, u8 envBlue, u8 arg4, 
         memcpy(object + 1, &payload, 0x58);
     }
 }
-void func_15145974(void *, f32 *, f32 *);
+void vector_to_yaw_pitch(void *, f32 *, f32 *);
 
 s32 func_151CC77C(ScreenEffect *arg0) {
     Camera *owner;
@@ -2053,7 +2053,7 @@ s32 func_151CC77C(ScreenEffect *arg0) {
     if (extension == NULL) {
         return 0;
     }
-    func_15145974(&extension->viewDirection, &sp24, &sp20);
+    vector_to_yaw_pitch(&extension->viewDirection, &sp24, &sp20);
     if (saved_arg0->texture == 0x9A) {
         scaled = -(sp24 * 0.0027777778f * 2560.0f);
         saved_arg0->offsetS = 2.0f * scaled;

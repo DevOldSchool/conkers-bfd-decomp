@@ -20,9 +20,9 @@ typedef struct Game1C2050Owner {
 } Game1C2050Owner;
 
 void music_post_cue(u32, s32);
-s32 func_100114D0(s32, s32, s32, s32, s32, s32, s32 *, s32 *, s32 *);
+s32 sound_get_listener_volume_and_pan(s32, s32, s32, s32, s32, s32, s32 *, s32 *, s32 *);
 s32 func_1510F8CC(s32);
-s32 func_1000B060(f32, f32, u32);
+s32 sound_get_direction_pan(f32, f32, u32);
 
 void func_151C2050(Game1C2050Owner *arg0, Vec3f *arg1,
                     Vec3f *arg2, s32 arg3, f32 arg4) {
@@ -35,7 +35,7 @@ void func_151C2050(Game1C2050Owner *arg0, Vec3f *arg1,
     if (arg0 != 0) {
         if (gMultiplayer != 0 || (player = arg0->player) == 0) {
             if (gSceneHeader->music.tracks[0].id == 0x24 || gSceneHeader->music.tracks[0].id == 0x13 || gSceneHeader->music.tracks[0].id == 0x4D || gSceneHeader->music.tracks[0].id == 0x85 || gSceneHeader->music.tracks[0].id == 0x93) {
-                func_100114D0((s32)arg1->x, (s32)arg1->y, (s32)arg1->z,
+                sound_get_listener_volume_and_pan((s32)arg1->x, (s32)arg1->y, (s32)arg1->z,
                     0x7FFF, 0x3E8, 0x64, &pan, &volume, 0);
                 if ((u32)volume >= 0x1001U) {
                     volume = (u32)volume >> 7;
@@ -46,7 +46,7 @@ void func_151C2050(Game1C2050Owner *arg0, Vec3f *arg1,
             if (gSceneHeader->music.tracks[0].id == 0x24 || gSceneHeader->music.tracks[0].id == 0x13) {
                 intensity = 255.0f - arg4 * 0.1f;
                 if (intensity > 16.0f) {
-                    direction = func_1000B060(arg2->x, arg2->z, (u32)(player->angle * 40.743664f));
+                    direction = sound_get_direction_pan(arg2->x, arg2->z, (u32)(player->angle * 40.743664f));
                     music_post_cue(8, (func_1510F8CC(arg3) + 1) | ((s32)intensity << 8) | (direction << 16));
                 }
             }
@@ -208,7 +208,7 @@ typedef struct {
     u16 sound, range;
 } Game1C2734Sound;
 
-s32 func_1000A420(s32, s32, s32, f32, s32, s32, s32, s32, s32,
+s32 sound_get_attenuation(s32, s32, s32, f32, s32, s32, s32, s32, s32,
                   s32 *, s32 *, s32 *);
 s32 sound_is_playing(u16);
 void sound_set_parameter(u16, s16, s32);
@@ -274,7 +274,7 @@ s8 func_151C2734(BeamEffect *arg0) {
         }
         if (selected != NULL) {
             pan = 0x40;
-            func_1000A420(arg0->position.x - selected->position.x, arg0->position.y - selected->position.y,
+            sound_get_attenuation(arg0->position.x - selected->position.x, arg0->position.y - selected->position.y,
                           arg0->position.z - selected->position.z, selected->viewYaw,
                           arg0->position.x - selected->position.x, arg0->position.y - selected->position.y,
                           arg0->position.z - selected->position.z, 10000, 9999, &pan, &attenuation, NULL);
@@ -409,7 +409,7 @@ void func_151C2EF0(s32 actor, s32 arg1, BeamEffect *arg2, s32 arg3, s32 arg4, s3
 }
 
 s32 func_15102920(f32, u8, void *, void *, s16, u8, u8, s32, u8, s32);
-void func_15152B38(Game152B38Config *, u8, s32);
+void colored_trail_emit(Game152B38Config *, u8, s32);
 f32 random_fraction();
 
 void func_151C2F48(BeamEffect *arg0) {
@@ -486,7 +486,7 @@ void func_151C2F48(BeamEffect *arg0) {
             descriptor.unk_71 = 0;
             descriptor.unk_72 = -1;
             descriptor.unk_73 = -1;
-            func_15152B38(&descriptor, arg0->unk_0C, arg0->link.group);
+            colored_trail_emit(&descriptor, arg0->unk_0C, arg0->link.group);
         }
     }
 }
@@ -548,7 +548,7 @@ void func_151C329C(Vec3f *arg0, u8 arg1, s32 group) {
     descriptor.unk_71 = 0;
     descriptor.unk_72 = -1;
     descriptor.unk_73 = -1;
-    func_15152B38(&descriptor, arg1, group);
+    colored_trail_emit(&descriptor, arg1, group);
     spawn.texture = 0x2B;
     spawn.modes = 0x4403;
     spawn.geometrySet = 0x200005;
@@ -654,7 +654,7 @@ void func_151C36D8(Vec3f *arg0, u8 arg1, s32 group) {
     descriptor.unk_71 = 0;
     descriptor.unk_72 = -1;
     descriptor.unk_73 = -1;
-    func_15152B38(&descriptor, arg1, group);
+    colored_trail_emit(&descriptor, arg1, group);
     spawn.texture = 0x2B;
     spawn.modes = 0x4403;
     spawn.geometrySet = 0x200005;
@@ -723,8 +723,8 @@ typedef struct Game1EF500ImpactBurst {
     f32 field68;
 } Game1EF500ImpactBurst;
 
-void *func_1513C650(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
-void func_15153634(Game1EF500ImpactBurst *, u8, u8, s32);
+void *quad_effect_create_on_triangle_with_lights(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
+void sprite_effect_emit(Game1EF500ImpactBurst *, u8, u8, s32);
 
 void func_151C3B0C(BeamEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 arg5, u8 priority, u8 arg7) {
     Game1EF500TrailExt *state;
@@ -784,7 +784,7 @@ void func_151C3B0C(BeamEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 
         effect.viewMask = arg5;
         effect.fadeTime = 0x20;
         effect.fadeRate = 7;
-        func_1513C650(&effect, 0, 0, (s32)state->path.surface,
+        quad_effect_create_on_triangle_with_lights(&effect, 0, 0, (s32)state->path.surface,
                       state->path.hit.x, state->path.hit.y, state->path.hit.z,
                       scale, scale, random_u32() & 0xFF, 0, 0, 0, 0, arg0->unk_0C, arg0->link.group);
     }
@@ -875,7 +875,7 @@ void func_151C3B0C(BeamEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 
         burst.field63 = 6;
         burst.field64 = 1;
         burst.field68 = 0.870207f;
-        func_15153634(&burst, priority, arg0->unk_0C, arg0->link.group);
+        sprite_effect_emit(&burst, priority, arg0->unk_0C, arg0->link.group);
     }
     if (random_fraction() < arg4) {
         LightSettings light;

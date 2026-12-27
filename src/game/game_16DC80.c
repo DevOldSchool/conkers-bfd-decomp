@@ -40,7 +40,7 @@ const s16 D_800A51D0[4][5] = {
 void *memcpy(void *, const void *, u32);
 void *beam_effect_create();
 
-s32 func_151407D0(void *arg0, u32 arg1, BeamEffectParams *arg2,
+s32 flare_beam_effect_create(void *arg0, u32 arg1, BeamEffectParams *arg2,
     u8 arg3, u8 arg4, u8 arg5, u8 arg6, s8 arg7, u8 arg8, s32 group) {
     s32 result;
     s32 unused;
@@ -60,7 +60,7 @@ copy_done:
         return 0;
     }
     if (result) {
-        D_800DC9F0 = D_800DC9F0 + 1;
+        gFlareBeamCount = gFlareBeamCount + 1;
     }
     return result;
 }
@@ -72,7 +72,7 @@ f32 fabsf(f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-Vtx *func_151408A4(Game16DC80Object *arg0, s16 arg1) {
+Vtx *flare_beam_build_vertices(Game16DC80Object *arg0, s16 arg1) {
     Vtx *vtx;
     Vtx *result;
     Game16DC80Inner *inner;
@@ -108,7 +108,7 @@ Vtx *func_151408A4(Game16DC80Object *arg0, s16 arg1) {
     s32 visible;
 
     inner = &arg0->inner;
-    if (inner->field59 != -1 && D_80089F90[inner->field59](arg0, arg1) == 0) {
+    if (inner->field59 != -1 && gFlareBeamVisibleCallbacks[inner->field59](arg0, arg1) == 0) {
         return NULL;
     }
     inner->y[arg1] = -1;
@@ -259,10 +259,10 @@ Vtx *func_151408A4(Game16DC80Object *arg0, s16 arg1) {
     }
     return NULL;
 }
-void func_151411A4(void *arg0) {
+void flare_beam_free_later(void *arg0) {
     beam_effect_free_later(arg0);
 }
-void func_151411C4(void *arg0) {
+void flare_beam_free(void *arg0) {
     beam_effect_free(arg0);
 }
 typedef struct Game1411E4State {
@@ -274,30 +274,30 @@ typedef struct Game1411E4State {
 
 void func_1517E134(FlareNode *);
 typedef void (*Game16DC80Release)(Game1411E4State *);
-extern Game16DC80Release D_80089F9C[];
+extern Game16DC80Release gFlareBeamFreeLaterCallbacks[];
 
-void func_151411E4(Game1411E4State *arg0) {
+void flare_beam_call_free_later(Game1411E4State *arg0) {
     void **attached = &arg0->field_154;
 
     if (arg0->field_154 != 0) {
         func_1517E134(*attached);
     }
-    D_800DC9F0 -= 1;
-    D_80089F9C[arg0->field_168](arg0);
+    gFlareBeamCount -= 1;
+    gFlareBeamFreeLaterCallbacks[arg0->field_168](arg0);
 }
-extern Game16DC80Release D_80089FE4[];
+extern Game16DC80Release gFlareBeamFreeCallbacks[];
 
-void func_15141250(Game1411E4State *arg0) {
+void flare_beam_call_free(Game1411E4State *arg0) {
     void **attached = &arg0->field_154;
 
     if (arg0->field_154 != 0) {
         func_1517E134(*attached);
     }
-    D_800DC9F0 -= 1;
-    D_80089FE4[arg0->field_168](arg0);
+    gFlareBeamCount -= 1;
+    gFlareBeamFreeCallbacks[arg0->field_168](arg0);
 }
 
-void func_151412BC(void) {
+void flare_beams_sample_depth(void) {
     Game16DC80Object *current;
     s32 group;
     u8 object_index;
@@ -308,7 +308,7 @@ void func_151412BC(void) {
 
     for (group = 0; group < 2; group++) {
         for (object_index = 0; object_index < 4; object_index++) {
-            object = (Game16DC80Object *)gEffectLists[group][D_800A5168[object_index]];
+            object = (Game16DC80Object *)gEffectLists[group][gBeamEffectTypes[object_index]];
             while (object != 0) {
                 flags = object->flags;
                 if (flags & 0x2000) {
@@ -337,7 +337,7 @@ void func_151412BC(void) {
         }
     }
 }
-void func_1514143C(void *arg0) {
+void flare_beam_update_linked_position(void *arg0) {
     typedef struct {
         u8 pad[0x44];
         Vec3f *unk44;
@@ -364,7 +364,7 @@ void func_1514143C(void *arg0) {
 }
 f32 random_fraction();                                /* extern */
 
-s32 func_15141478(FlareBeamEffect *arg0) {
+s32 flare_beam_flicker_size(FlareBeamEffect *arg0) {
     struct Game16DC80Drift { f32 base, low, high, target, timer, period, rate; };
     Game16DC80Inner *out = &arg0->flare;
     struct Game16DC80Drift *range = (struct Game16DC80Drift *)(arg0 + 1);
@@ -385,7 +385,7 @@ s32 func_15141478(FlareBeamEffect *arg0) {
 f32 sinf(f32);
 f32 math_wrap_two_pi(f32);                             /* extern */
 
-s32 func_15141564(FlareBeamEffect *arg0) {
+s32 flare_beam_pulse_size(FlareBeamEffect *arg0) {
     typedef struct {
         f32 base;
         f32 scale;
@@ -405,7 +405,7 @@ s32 func_15141564(FlareBeamEffect *arg0) {
     temp_v1->value = math_wrap_two_pi(temp_v1->value);
     return 1;
 }
-s32 func_151415D4(void *arg0) {
+s32 flare_beam_cycle_size(void *arg0) {
     typedef struct {
         f32 unk0, unk4, unk8, unkC, unk10, unk14, unk18, unk1C, unk20;
     } Game16DC80Cycle;
@@ -440,13 +440,13 @@ s32 func_151415D4(void *arg0) {
 }
 typedef void (*Game16DC80Callback)(u8 *, u8 *, u8);
 
-void func_151416E8(FlareBeamEffect *arg0, u8 *arg1, u8 arg2) {
+void flare_beam_call_event(FlareBeamEffect *arg0, u8 *arg1, u8 arg2) {
     u8 *selector;
     Game16DC80Inner *state;
 
     selector = &arg0->flare.callbackSet;
-    if (D_8008A02C[*selector] != 0) {
-        D_8008A02C[*selector]((u8 *)arg0, arg1, arg2);
+    if (gFlareBeamEventCallbacks[*selector] != 0) {
+        gFlareBeamEventCallbacks[*selector]((u8 *)arg0, arg1, arg2);
     }
     state = &arg0->flare;
     if ((arg2 == 0x22) || (arg2 == 0x24) || (arg2 == 0x25)) {
@@ -473,7 +473,7 @@ typedef struct {
 void effect_send_event(s32 *, s32, u8 *, u8);
 extern Game16DC80Pair D_8008A074;
 
-void func_151417C4(u8 arg0, u8 arg1) {
+void flare_beams_send_event(u8 arg0, u8 arg1) {
     u8 payload[1];
     /* Keep a real two-element array: casting a pair to s32 * does not make
      * its scalar members an array for the callee's indexed ID reads. */
@@ -489,7 +489,7 @@ s32 func_15141818(s32 arg0, s32 arg1) {
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void matrix_rotate(void *, f32, f32, f32);
 
-void func_1514182C(FlareBeamEffect *arg0, Vec3f *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
+void flare_beam_set_direction(FlareBeamEffect *arg0, Vec3f *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
     f32 dx, dy, dz;
     f32 matrix[4][4];
 
@@ -505,13 +505,13 @@ void func_1514182C(FlareBeamEffect *arg0, Vec3f *arg1, f32 arg2, f32 arg3, f32 a
     arg0->beam.unk_40.y = arg0->beam.position.y + (dy * 500.0f);
     arg0->beam.unk_40.z = arg0->beam.position.z + (dz * 500.0f);
 }
-void func_1514182C(FlareBeamEffect *, Vec3f *, f32, f32, f32, f32);
+void flare_beam_set_direction(FlareBeamEffect *, Vec3f *, f32, f32, f32, f32);
 
 s32 func_15141928(FlareBeamEffect *arg0) {
     PlacedObject *temp_v0;
 
     temp_v0 = ((Game16DC80Reach *)(arg0 + 1))->object;
-    func_1514182C(arg0,
+    flare_beam_set_direction(arg0,
                   &((Game16DC80Reach *)(arg0 + 1))->position,
                   ((Game16DC80Reach *)(arg0 + 1))->unk_00,
                   ((Game16DC80Reach *)(arg0 + 1))->unk_04,
@@ -546,52 +546,52 @@ void func_150FADC8(BeamEffect *, s32, u8);
  * message id pair.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-s32 (*D_80089F90[])(void *, s16) = {
+s32 (*gFlareBeamVisibleCallbacks[])(void *, s16) = {
     (Game16DC80Spawn)func_151028AC,
     (Game16DC80Spawn)sight_beam_is_on,
     (Game16DC80Spawn)func_15141818,
 };
-Game16DC80Release D_80089F9C[] = {
-    (Game16DC80Release)func_151411A4,
+Game16DC80Release gFlareBeamFreeLaterCallbacks[] = {
+    (Game16DC80Release)flare_beam_free_later,
     (Game16DC80Release)func_151012D8,
-    (Game16DC80Release)func_151411A4,
-    (Game16DC80Release)func_151411A4,
-    (Game16DC80Release)func_151411A4,
-    (Game16DC80Release)func_151411A4,
-    (Game16DC80Release)func_151411A4,
-    (Game16DC80Release)func_151411A4,
-    (Game16DC80Release)func_151411A4,
-    (Game16DC80Release)func_151411A4,
+    (Game16DC80Release)flare_beam_free_later,
+    (Game16DC80Release)flare_beam_free_later,
+    (Game16DC80Release)flare_beam_free_later,
+    (Game16DC80Release)flare_beam_free_later,
+    (Game16DC80Release)flare_beam_free_later,
+    (Game16DC80Release)flare_beam_free_later,
+    (Game16DC80Release)flare_beam_free_later,
+    (Game16DC80Release)flare_beam_free_later,
     (Game16DC80Release)func_150F0328,
-    (Game16DC80Release)func_151411A4,
-    (Game16DC80Release)func_151411A4,
-    (Game16DC80Release)func_151411A4,
-    (Game16DC80Release)func_151411A4,
+    (Game16DC80Release)flare_beam_free_later,
+    (Game16DC80Release)flare_beam_free_later,
+    (Game16DC80Release)flare_beam_free_later,
+    (Game16DC80Release)flare_beam_free_later,
     (Game16DC80Release)func_151BE7F8,
     (Game16DC80Release)func_150F6484,
-    (Game16DC80Release)func_151411A4,
+    (Game16DC80Release)flare_beam_free_later,
 };
-Game16DC80Release D_80089FE4[] = {
-    (Game16DC80Release)func_151411C4,
+Game16DC80Release gFlareBeamFreeCallbacks[] = {
+    (Game16DC80Release)flare_beam_free,
     (Game16DC80Release)func_15101300,
-    (Game16DC80Release)func_151411C4,
-    (Game16DC80Release)func_151411C4,
-    (Game16DC80Release)func_151411C4,
-    (Game16DC80Release)func_151411C4,
-    (Game16DC80Release)func_151411C4,
-    (Game16DC80Release)func_151411C4,
-    (Game16DC80Release)func_151411C4,
-    (Game16DC80Release)func_151411C4,
+    (Game16DC80Release)flare_beam_free,
+    (Game16DC80Release)flare_beam_free,
+    (Game16DC80Release)flare_beam_free,
+    (Game16DC80Release)flare_beam_free,
+    (Game16DC80Release)flare_beam_free,
+    (Game16DC80Release)flare_beam_free,
+    (Game16DC80Release)flare_beam_free,
+    (Game16DC80Release)flare_beam_free,
     (Game16DC80Release)func_150F0354,
-    (Game16DC80Release)func_151411C4,
-    (Game16DC80Release)func_151411C4,
-    (Game16DC80Release)func_151411C4,
-    (Game16DC80Release)func_151411C4,
+    (Game16DC80Release)flare_beam_free,
+    (Game16DC80Release)flare_beam_free,
+    (Game16DC80Release)flare_beam_free,
+    (Game16DC80Release)flare_beam_free,
     (Game16DC80Release)func_151BE824,
     (Game16DC80Release)func_150F64B0,
-    (Game16DC80Release)func_151411C4,
+    (Game16DC80Release)flare_beam_free,
 };
-void (*D_8008A02C[])(u8 *, u8 *, u8) = {
+void (*gFlareBeamEventCallbacks[])(u8 *, u8 *, u8) = {
     NULL,
     NULL,
     NULL,

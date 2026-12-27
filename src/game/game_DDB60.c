@@ -32,9 +32,9 @@ typedef struct GameDDB60Hit {
     void *record;
 } GameDDB60Hit;
 s16 func_15143E24(Actor *);
-void func_15152190(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
+void model_effect_emit(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
 void collision_get_actor_ground(void *, void *);
-void func_15153F18(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
+void liquid_trail_emit(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
 void func_151C329C(void *, u8, s32);
 
 void func_150B06B0(GameDDB60Actor *arg0, Actor *arg1, u8 arg2, s32 group) {
@@ -71,7 +71,7 @@ void func_150B06B0(GameDDB60Actor *arg0, Actor *arg1, u8 arg2, s32 group) {
         special.sizeBase = 0.707f;
         special.sizeRange = 0.507f;
         special.spinRange = 26.411001f;
-        func_15152190(&special, D_8009F810, D_8009F814, 1, 0.0f, 0, arg2, group);
+        model_effect_emit(&special, D_8009F810, D_8009F814, 1, 0.0f, 0, arg2, group);
         return;
     }
     normal.countBase = 10;
@@ -90,7 +90,7 @@ void func_150B06B0(GameDDB60Actor *arg0, Actor *arg1, u8 arg2, s32 group) {
     normal.sizeBase = 0.049000002f;
     normal.sizeRange = 0.102000006f;
     normal.spinRange = 26.411001f;
-    func_15152190(&normal, D_8009F818, D_8009F81C, 1, 0.0f, 0, arg2, group);
+    model_effect_emit(&normal, D_8009F818, D_8009F81C, 1, 0.0f, 0, arg2, group);
     {
         Game153CCCConfig particles;
         Game17CAF0AngleRanges angles;
@@ -119,8 +119,8 @@ void func_150B06B0(GameDDB60Actor *arg0, Actor *arg1, u8 arg2, s32 group) {
         particles.directionBase = 15.1f;
         particles.directionRange = 20.800001f;
         particles.chance = 0.5f;
-        func_15153F18(&angles, &particles, &hit, arg2, group);
+        liquid_trail_emit(&angles, &particles, &hit, arg2, group);
         particles.kind = 1;
-        func_15153F18(&angles, &particles, &hit, arg2, group);
+        liquid_trail_emit(&angles, &particles, &hit, arg2, group);
     }
 }

@@ -14,7 +14,7 @@ f32 func_850487E0(f32);
 s32 func_850AD960(s32, s32, s32, s32);
 s32 func_850AD9A0(s32, s32, s32);
 
-s32 func_8000A420(s32 x, s32 unusedY, s32 z, f32 rotation,
+s32 sound_get_attenuation(s32 x, s32 unusedY, s32 z, f32 rotation,
                   s32 distanceX, s32 distanceY, s32 distanceZ,
                   s32 flaggedLimit, s32 otherLimit, s32 *panOut,
                   s32 *attenuationOut, s32 *distanceOut) {
@@ -91,10 +91,10 @@ s32 func_8000A420(s32 x, s32 unusedY, s32 z, f32 rotation,
 f32 func_850AD900(f32 *, f32 *);
 f32 func_850AD930(f32 *);
 void func_85049148(f32 *, f32, f32 *);
-s32 func_8000A420(s32, s32, s32, f32, s32, s32, s32, s32, s32,
+s32 sound_get_attenuation(s32, s32, s32, f32, s32, s32, s32, s32, s32,
                   s32 *, s32 *, s32 *);
 
-s32 func_8000A750(s32 index, s32 panX, s32 panY, s32 panZ, f32 rotation,
+s32 sound_get_path_attenuation(s32 index, s32 panX, s32 panY, s32 panZ, f32 rotation,
                   s32 distanceX, s32 distanceY, s32 distanceZ,
                   s32 nearLimit, s32 farLimit, s32 *panOut,
                   s32 *attenuationOut, s32 *distanceOut) {
@@ -190,13 +190,13 @@ s32 func_8000A750(s32 index, s32 panX, s32 panY, s32 panZ, f32 rotation,
             selectedZ = direction[2] + gSpawnPaths[index][closest].z;
         }
     }
-    return func_8000A420(selectedX - panX, selectedY - panY, selectedZ - panZ,
+    return sound_get_attenuation(selectedX - panX, selectedY - panY, selectedZ - panZ,
                          rotation, selectedX - distanceX, selectedY - distanceY,
                          selectedZ - distanceZ, nearLimit, farLimit,
                          panOut, attenuationOut, distanceOut);
 }
 
-s32 func_8000B060(f32 x, f32 y, s32 offset) {
+s32 sound_get_direction_pan(f32 x, f32 y, s32 offset) {
     s16 value;
     s16 mode;
     f32 ratio;

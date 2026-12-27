@@ -93,7 +93,7 @@ void func_151A5660(TimedEffect *arg0) {
     if (emitter->region->state == 1) {
         return;
     }
-    if (emitter->shape != NULL && func_151464B8(emitter->shape) != 0) {
+    if (emitter->shape != NULL && view_mask_is_hidden(emitter->shape) != 0) {
         return;
     }
     emitter->pending += emitter->scale * emitter->rate * gFrameTimeStep;
@@ -238,7 +238,7 @@ void sound_stop(u16, void *);
 void func_151A5D2C(u16 arg0, void *arg1) {
     sound_stop(arg0, arg1);
 }
-void *func_1513C650(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
+void *quad_effect_create_on_triangle_with_lights(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
 
 void *func_151A5D58(f32 arg0, u8 alpha, s32 arg2, f32 *arg3, s16 arg4, u8 arg5, u8 arg6, u8 arg7, s32 group) {
     s32 visible;
@@ -266,7 +266,7 @@ void *func_151A5D58(f32 arg0, u8 alpha, s32 arg2, f32 *arg3, s16 arg4, u8 arg5, 
     effect.unk_16 = 0;
     effect.unk_17 = 6;
     effect.viewMask = 0xFF;
-    return func_1513C650(&effect, 0, 0, arg2, arg3[0], arg3[1], arg3[2], arg0, arg0, random_u32() & 0xFF,
+    return quad_effect_create_on_triangle_with_lights(&effect, 0, 0, arg2, arg3[0], arg3[1], arg3[2], arg0, arg0, random_u32() & 0xFF,
                          (random_u32() & 1) + (random_u32() & 1) * 2, arg5 ? 3 : 0, arg5 ? 0xFF : 0, 0, arg7, group);
 }
 
@@ -403,7 +403,7 @@ void func_151A6068(Game1D3420Object *owner, s32 visibility, u8 arg2, u8 enabled,
             light.updateCallback = 2;
             light.timer = 300;
             light.callbackSet = 6;
-            payload->light = func_1516284C(&light, position,
+            payload->light = light_effect_create_flicker_at(&light, position,
                 255, 0x79, 0, 255, 0, 0, 14, arg4, group);
         }
     }

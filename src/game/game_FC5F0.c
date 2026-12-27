@@ -20,7 +20,7 @@ typedef struct GameFC5F0Surface {
 void collision_get_actor_ground(GameFC5F0Surface *, void *);
 f32 random_fraction(void);
 void math_spherical_to_vector(s16, s16, f32, void *);
-void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void *, u8, u8, u8, s32);
+void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void *, u8, u8, u8, s32);
 
 typedef struct GameFC5F0Payload {
     EffectOwner owner;
@@ -45,7 +45,7 @@ void func_150CF140(u8 *arg0) {
     }
     if (owner->jointMatrices != NULL) {
         state->pending += (0.06f + random_fraction() * 0.0704f) * gFrameTimeStep;
-        func_1515C244(owner, &origin, &upper, &lower);
+        actor_get_collision_cylinder(owner, &origin, &upper, &lower);
         radius = (upper + lower) * 0.5f;
         collision_get_actor_ground(&surface, owner);
         while (state->pending > 1.0f) {
@@ -56,7 +56,7 @@ void func_150CF140(u8 *arg0) {
             position.z += origin.z;
             math_spherical_to_vector(angle, (s16)((random_u32() % 54U) - 0x38),
                            random_fraction() * 1.4430001f + 2.2680001f, &direction);
-            func_151D9014(&position.x, &direction.x, 5, random_fraction() * 0.286f + -0.78700006f,
+            liquid_drop_create(&position.x, &direction.x, 5, random_fraction() * 0.286f + -0.78700006f,
                            (random_u32() % 21U) + 0x1E, (random_u32() % 156U) + 0x64,
                            random_fraction() * 50.0f + 48.0f, 1, 1.0f, 1.0f,
                            0, &surface, 1, 0, arg0[0xC], arg0[1]);

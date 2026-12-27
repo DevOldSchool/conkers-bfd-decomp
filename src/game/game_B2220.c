@@ -168,13 +168,13 @@ void func_15085410(Actor *arg0, s32 arg1) {
 u8 func_15085420(Actor *arg0) {
     return ((GameB21B0Inner *)arg0->extension)->field_11B;
 }
-f32 func_1506AD30(void *, f32, u8);
+f32 actor_run_animation_events(void *, f32, u8);
 void actor_get_size(void *, s16 *, s16 *, s16 *);
 void actor_collide_with_actors(u8 *, s32);
-void func_15005818(void *, void *, Vec3f *);
-void func_15169040(s32, u8);
+void camera_place_at(void *, void *, Vec3f *);
+void effect_send_event_to_all(s32, u8);
 
-void func_15085430(Actor *actor, s32 arg1, s32 arg2) {
+void player_place_at_respawn(Actor *actor, s32 arg1, s32 arg2) {
     s16 position[3];
     Vec3f spawn;
     u8 pitch;
@@ -193,7 +193,7 @@ void func_15085430(Actor *actor, s32 arg1, s32 arg2) {
     previousIndex = gDebugActorIndex;
     gActorCurrent = actor;
     gDebugActorIndex = actor - gActors;
-    func_1506AD30(actor, 800.0f, 1);
+    actor_run_animation_events(actor, 800.0f, 1);
     gActorCurrent = previous;
     gDebugActorIndex = previousIndex;
     actor->x_position = position[0];
@@ -234,11 +234,11 @@ void func_15085430(Actor *actor, s32 arg1, s32 arg2) {
         actor->counter5 = 0;
     }
     if (actor->camera != NULL) {
-        func_15005818(actor->camera, actor, &spawn);
+        camera_place_at(actor->camera, actor, &spawn);
     }
     descriptor.object = actor;
     descriptor.kind = actor->unique_id;
-    func_15169040((s32)&descriptor, 4);
+    effect_send_event_to_all((s32)&descriptor, 4);
 }
 
 /* Takes s16 player and selector and a full-word value: the prologue narrows a0/a1
@@ -327,7 +327,7 @@ s32 player_get_stat(s16 arg0, s16 arg1) {
 }
 
 
-void func_15085ABC(s16 arg0) {
+void players_store_health(s16 arg0) {
     s32 i;
 
     if (gRespawnAfterDeath != 0) {

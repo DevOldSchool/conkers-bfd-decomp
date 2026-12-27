@@ -16,7 +16,7 @@
 void *memcpy(void *, const void *, u32);
 void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
-void *func_1515C2F0(TrailEffectParams *arg0, void *arg1, s32 arg2, s32 arg3, u8 arg4, s32 group) {
+void *colored_trail_create(TrailEffectParams *arg0, void *arg1, s32 arg2, s32 arg3, u8 arg4, s32 group) {
     TrailEffect *temp_v0;
     TrailEffect *sp3C;
 
@@ -66,10 +66,10 @@ typedef struct Game1897A0TrailSettings {
     u8 pad33;
     f32 widthDecayFactor;   // gFrameTicks times per update
     s8 callbackIndex;       // into D_8008B080, -1 for none
-    s8 updateCallbackIndex; // into D_8008B084, -1 for none
+    s8 updateCallbackIndex; // into gColoredTrailLengthCallbacks, -1 for none
 } Game1897A0TrailSettings;
 
-s32 func_1515C388(TrailEffect *arg0) {
+s32 colored_trail_update_points(TrailEffect *arg0) {
     Game1897A0TrailSettings *settings = arg0->data;
     u8 callbackFailed = 0;
     Game1897A0TrailPoint *points = arg0->points;
@@ -82,7 +82,7 @@ s32 func_1515C388(TrailEffect *arg0) {
         index = arg0->tail;
         if (index != arg0->head) {
             do {
-                // RULE-EXCEPTION: interchangeable, base then index gives addu $v0,$a3,$t6 at 0x1515C3FC; `&points[index]` swaps the operands (scores 10); the twin func_151488C4 forms its point the same way round
+                // RULE-EXCEPTION: interchangeable, base then index gives addu $v0,$a3,$t6 at 0x1515C3FC; `&points[index]` swaps the operands (scores 10); the twin trail_motion_grow forms its point the same way round
                 Game1897A0TrailPoint *point = points;
 
                 point += index;
@@ -114,7 +114,7 @@ s32 func_1515C388(TrailEffect *arg0) {
 }
 typedef s32 (*Game1897A0ActionCallback)(void *, void *);
 
-s32 func_1515C534(TrailEffect *arg0) {
+s32 colored_trail_update_fade(TrailEffect *arg0) {
     Game1897A0TrailSettings *settings;
     s32 callbackFailed;
     u32 count;
@@ -122,7 +122,7 @@ s32 func_1515C534(TrailEffect *arg0) {
     settings = arg0->data;
     callbackFailed = 0;
     if (settings->updateCallbackIndex != -1) {
-        callbackFailed = (D_8008B084[settings->updateCallbackIndex](arg0, settings) == 0) & 0xFF;
+        callbackFailed = (gColoredTrailLengthCallbacks[settings->updateCallbackIndex](arg0, settings) == 0) & 0xFF;
     }
     if (callbackFailed == 0) {
         if (settings->flags & 4) {
@@ -157,13 +157,13 @@ Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *render_set_prim_color(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
-void func_151441A4(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
-void func_151442FC(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
+void effect_get_prim_color(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
+void effect_get_env_color(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
 void double_buffer_get(void **, s16, s32, void **, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-Gfx *func_1515C6F4(TrailEffect *arg0, Gfx *gdl, s16 viewport) {
+Gfx *colored_trail_draw(TrailEffect *arg0, Gfx *gdl, s16 viewport) {
     Vtx *vertices;
     Game1897A0TrailSettings *settings;
     u8 changed;
@@ -192,10 +192,10 @@ Gfx *func_1515C6F4(TrailEffect *arg0, Gfx *gdl, s16 viewport) {
             changed = 1;
             eye = &gCameras[viewport].position;
             points = arg0->points;
-            func_151441A4(&red, &green, &blue, &alpha, settings->red, settings->green, settings->blue,
+            effect_get_prim_color(&red, &green, &blue, &alpha, settings->red, settings->green, settings->blue,
                           settings->intensity, settings->red2, settings->green2, settings->blue2,
                           settings->alpha, settings->blend, settings->colorMode);
-            func_151442FC(&red2, &green2, &blue2, &alpha2, settings->red, settings->green, settings->blue,
+            effect_get_env_color(&red2, &green2, &blue2, &alpha2, settings->red, settings->green, settings->blue,
                           settings->intensity, settings->red2, settings->green2, settings->blue2,
                           settings->alpha, settings->blend, settings->alphaMode);
             gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[66], 0, 0, 0, 0, 0x42, 0, 0, &changed, 0x3E);
@@ -322,7 +322,7 @@ Gfx *func_1515C6F4(TrailEffect *arg0, Gfx *gdl, s16 viewport) {
     return gdl;
 }
 
-s32 func_1515CF9C(TrailEffect *arg0, Game1897A0TrailSettings *arg1) {
+s32 colored_trail_grow(TrailEffect *arg0, Game1897A0TrailSettings *arg1) {
     s8 count;
 
     count = arg0->count;
@@ -341,7 +341,7 @@ s32 func_1515CF9C(TrailEffect *arg0, Game1897A0TrailSettings *arg1) {
     }
     return 1;
 }
-s32 func_1515D030(TrailEffect *arg0, s32 arg1) {
+s32 colored_trail_shrink(TrailEffect *arg0, s32 arg1) {
     s32 var_v1;
     s8 temp_v0;
 
@@ -423,7 +423,7 @@ typedef struct Game1897A0EmitterOwner {
 } Game1897A0EmitterOwner;
 
 void math_spherical_to_vector(s16, s16, f32, void *);
-void func_15152B38(Game152B38Config *, u8, s32);
+void colored_trail_emit(Game152B38Config *, u8, s32);
 f32 random_fraction();
 
 void func_1515D130(Game1897A0EmitterOwner *arg0) {
@@ -493,7 +493,7 @@ void func_1515D130(Game1897A0EmitterOwner *arg0) {
             descriptor.position.x += (f32)state->origin[0];
             descriptor.position.y += (f32)state->origin[1];
             descriptor.position.z += (f32)state->origin[2];
-            func_15152B38(&descriptor, arg0->fieldC, arg0->group);
+            colored_trail_emit(&descriptor, arg0->fieldC, arg0->group);
             state->accumulator -= 1.0f;
         } while (state->accumulator > 1.0f);
     }
@@ -504,7 +504,7 @@ void func_1515D130(Game1897A0EmitterOwner *arg0) {
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 s32 (*D_8008B080[])(void *) = { NULL };
-s32 (*D_8008B084[])(void *, void *) = {
-    (Game1897A0ActionCallback)func_1515CF9C,
-    (Game1897A0ActionCallback)func_1515D030,
+s32 (*gColoredTrailLengthCallbacks[])(void *, void *) = {
+    (Game1897A0ActionCallback)colored_trail_grow,
+    (Game1897A0ActionCallback)colored_trail_shrink,
 };

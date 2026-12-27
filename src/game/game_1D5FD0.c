@@ -9,11 +9,11 @@
  */
 
 void *memcpy(void *, const void *, u32);
-f32 func_15144598(Zone *);
+f32 zone_get_area(Zone *);
 void collision_select_layer(s32);
 void *spatial_tree_find_leaf(s32, s32);
 
-void *func_151A8B20(void *arg0, s16 arg1, s32 arg2, u8 arg3, s32 group) {
+void *scatter_effect_create(void *arg0, s16 arg1, s32 arg2, u8 arg3, s32 group) {
     ScatterEffect *result;
     ScatterState packet;
 
@@ -49,7 +49,7 @@ void *func_151A8B20(void *arg0, s16 arg1, s32 arg2, u8 arg3, s32 group) {
             payload->node = 0;
         }
         if ((payload->flags & 2) && (payload->owner != 0)) {
-            payload->squaredRadius = func_15144598(payload->owner);
+            payload->squaredRadius = zone_get_area(payload->owner);
         } else {
             payload->squaredRadius = payload->radius * payload->radius * 3.1415927f;
         }
@@ -58,10 +58,10 @@ void *func_151A8B20(void *arg0, s16 arg1, s32 arg2, u8 arg3, s32 group) {
 }
 f32 random_fraction(void);
 s32 collision_find_ground(f32 *, u16, f32, void *);
-void func_151A8F1C(ScatterEffect *, f32 *, f32 *, f32 *);
-void func_151A8F6C(ScatterEffect *, f32 *, f32 *, f32 *);
+void scatter_effect_random_zone_point(ScatterEffect *, f32 *, f32 *, f32 *);
+void scatter_effect_random_circle_point(ScatterEffect *, f32 *, f32 *, f32 *);
 
-void func_151A8CEC(ScatterEffect *arg0) {
+void scatter_effect_update(ScatterEffect *arg0) {
     ScatterState *payload = &arg0->scatter;
     void (*generate)(ScatterEffect *, f32 *, f32 *, f32 *);
     f32 position[3];
@@ -69,11 +69,11 @@ void func_151A8CEC(ScatterEffect *arg0) {
     f32 upper;
     u8 unavailable;
 
-    if (payload->testCallback != -1 && D_8008F980[payload->testCallback](arg0) == 0) {
+    if (payload->testCallback != -1 && gScatterEffectTestCallbacks[payload->testCallback](arg0) == 0) {
         arg0->timed.timer = -1;
         return;
     }
-    if ((payload->flags & 4) && payload->node != 0 && func_151464B8(payload->node) != 0) {
+    if ((payload->flags & 4) && payload->node != 0 && view_mask_is_hidden(payload->node) != 0) {
         return;
     }
     if (!(payload->flags & 1)) {
@@ -83,7 +83,7 @@ void func_151A8CEC(ScatterEffect *arg0) {
                      gFrameTimeStep * payload->squaredRadius;
     if (payload->time > 1.0f) {
         generate = ((payload->flags & 2) && payload->owner != 0) ?
-                   func_151A8F1C : func_151A8F6C;
+                   scatter_effect_random_zone_point : scatter_effect_random_circle_point;
         do {
             generate(arg0, position, &upper, &lower);
             if (payload->flags & 8) {
@@ -96,21 +96,21 @@ void func_151A8CEC(ScatterEffect *arg0) {
                 unavailable = 1;
             }
             if (payload->emitCallback != -1) {
-                D_8008F970[payload->emitCallback](arg0, position, upper, unavailable);
+                gScatterEffectEmitCallbacks[payload->emitCallback](arg0, position, upper, unavailable);
             }
             payload->time -= 1.0f;
         } while (payload->time > 1.0f);
     }
 }
-void func_151432BC(s32, f32 *, f32 *, f32 *, f32 *);
+void zone_random_ground_point(s32, f32 *, f32 *, f32 *, f32 *);
 
-void func_151A8F1C(ScatterEffect *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
-    func_151432BC((s32)arg0->scatter.owner, arg1, arg1 + 2, arg2, arg3);
+void scatter_effect_random_zone_point(ScatterEffect *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
+    zone_random_ground_point((s32)arg0->scatter.owner, arg1, arg1 + 2, arg2, arg3);
     arg1[1] = *arg2;
 }
 f32 random_fraction(void);
 
-void func_151A8F6C(ScatterEffect *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
+void scatter_effect_random_circle_point(ScatterEffect *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     ScatterState *state;
 
     state = &arg0->scatter;
@@ -125,7 +125,7 @@ void func_151A8F6C(ScatterEffect *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
 
 void func_151A931C(void *, u8 *, u8);
 
-void func_151A9024(ScatterEffect *arg0, s32 arg1, u8 arg2) {
+void scatter_effect_event(ScatterEffect *arg0, s32 arg1, u8 arg2) {
     if (arg0->scatter.pad24 != 1) {
         return;
     }
@@ -137,7 +137,7 @@ void func_151A9024(ScatterEffect *arg0, s32 arg1, u8 arg2) {
  * one end fixed): the emit callback table indexed by the payload's emit byte.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-void (*D_8008F970[])(ScatterEffect *, f32 *, f32, u8) = {
+void (*gScatterEffectEmitCallbacks[])(ScatterEffect *, f32 *, f32, u8) = {
     (void (*)(ScatterEffect *, f32 *, f32, u8))func_151A91AC,
     (void (*)(ScatterEffect *, f32 *, f32, u8))func_151A9634,
     (void (*)(ScatterEffect *, f32 *, f32, u8))func_1515AA84,

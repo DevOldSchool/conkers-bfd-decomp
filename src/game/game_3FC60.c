@@ -24,7 +24,7 @@ void func_150127B0(void) {
         total = 0;
         if (gSceneHeader->flags & 1) {
             for (i = 0; i < 4; i++) {
-                total += D_800B0E40[i];
+                total += gLevelVertexCounts[i];
             }
         }
         if (gSceneHeader->flags & 2) {
@@ -41,9 +41,9 @@ void func_150127B0(void) {
         D_800BE564 = 0;
         if (gSceneHeader->flags & 1) {
             for (i = 0; i < 4; i++) {
-                if (D_800B0E10[i] != NULL) {
+                if (gLevelVertices[i] != NULL) {
                     D_800BE510[i] = D_800BE510[0] + D_800BE528 * 3U;
-                    func_15012C84(D_800B0E10[i], D_800B0E40[i]);
+                    func_15012C84(gLevelVertices[i], gLevelVertexCounts[i]);
                 } else {
                     D_800BE510[i] = NULL;
                 }
@@ -61,18 +61,18 @@ void func_150127B0(void) {
             }
         }
         if (gSceneHeader->flags & 4) {
-            D_800BE520 = memory_alloc(D_800B0E38 * 4, 1, 0, 0);
-            bzero(D_800BE520, D_800B0E38 * 4);
-            for (i = 0; i < D_800B0E38; i++) {
-                if (D_800B0E34[i] == 0) {
+            D_800BE520 = memory_alloc(gLevelModelCount * 4, 1, 0, 0);
+            bzero(D_800BE520, gLevelModelCount * 4);
+            for (i = 0; i < gLevelModelCount; i++) {
+                if (gLevelColorGroupCounts[i] == 0) {
                     continue;
                 }
-                D_800BE520[i] = memory_alloc(D_800B0E34[i] * 4, 1, 0, 0);
-                groups = D_800B0E30[i];
-                for (j = 0; j < D_800B0E34[i]; j++) {
+                D_800BE520[i] = memory_alloc(gLevelColorGroupCounts[i] * 4, 1, 0, 0);
+                groups = gLevelColorGroups[i];
+                for (j = 0; j < gLevelColorGroupCounts[i]; j++) {
                     D_800BE520[i][j] = memory_alloc(groups[j].count * 3, 1, 0, 0);
                     if (i < 4) {
-                        colors = D_800B0E10[i];
+                        colors = gLevelVertices[i];
                     } else {
                         colors = gPlacedObjects[i - 4].sourceVertices;
                     }

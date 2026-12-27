@@ -33,7 +33,7 @@ typedef struct {
     s8 field39;
 } Game123D40Packet;
 
-void *func_15134DAC(void *, s32);
+void *blood_spray_create(void *, s32);
 
 void func_150F6890(Actor *arg0, s16 arg1, s32 arg2, s32 arg3) {
     Game123D40Packet packet;
@@ -58,11 +58,11 @@ void func_150F6890(Actor *arg0, s16 arg1, s32 arg2, s32 arg3) {
     packet.field38 = 0;
     packet.field39 = -1;
     packet.field2C = 0;
-    func_15134DAC(&packet.field0, 0);
+    blood_spray_create(&packet.field0, 0);
 }
 void func_15137F30(void *, void *, void *, void *, f32, void *, void *, void *,
                    void *, f32 *, s16 *, s8 *, f32 *);
-void *func_151D9014(f32 *, f32 *, u8, f32, s16, s32, f32, u8, f32, f32,
+void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, s32, f32, u8, f32, f32,
                    u8, s32, u8, u8, u8, s32);
 void collision_get_actor_ground(f32 *, s32);
 f32 random_fraction(void);
@@ -111,7 +111,7 @@ void func_150F695C(void *arg0, void *arg1, void *arg2, void *arg3,
     } else {
         variant = 0;
     }
-    func_151D9014(local.vectorA4, local.vector8C, 1, local.field88,
+    liquid_drop_create(local.vectorA4, local.vector8C, 1, local.field88,
                    local.field86, (u8)local.field85, local.scale, selected,
                    1.8f, 1.8f, 1, (s32)&local.value, 1,
                    variant, arg5->unk_0C, arg5->link.group);

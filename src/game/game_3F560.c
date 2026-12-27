@@ -52,6 +52,6 @@ void func_1501214C(Game3F560Actor *actor) {
         descriptor.field_8 = 0;
         descriptor.field_9 = 0;
         descriptor.field_A = 2;
-        func_15190770(&descriptor, 0, 0xFF, 1);
+        body_drip_create(&descriptor, 0, 0xFF, 1);
     }
 }

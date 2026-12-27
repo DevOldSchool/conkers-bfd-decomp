@@ -17,7 +17,7 @@ void func_150127B0(void);
 void func_151645C4(s32);
 void fog_init_level(s32);
 void shadow_init_level(s32);
-void func_1519582C(void);
+void texture_scroll_init(void);
 void osViSetSpecialFeatures(s32);
 void func_15008B90(void);
 void func_15008BE0(void);
@@ -49,7 +49,7 @@ void effects_init_level(s32 level) {
     fog_init_level(level);
     target_points_load(level);
     func_150127B0();
-    func_1519582C();
+    texture_scroll_init();
     func_15008BE0();
     func_15008B90();
     func_1500E5C0();

@@ -16,10 +16,10 @@
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-/* The effect names that effect_character_body_fire_to_smoke and effect_character_tail_fire_to_smoke pass to func_1518D1C0. */
+/* The effect names that effect_character_body_fire_to_smoke and effect_character_tail_fire_to_smoke pass to joint_emitter_create_preset. */
 const char D_800A7460[58] = "effects_characterfire_conker_all_over_fire_to_smoke_death";
 const char D_800A749C[54] = "effects_characterfire_conker_tail_fire_to_smoke_death";
-/* One effect kind: func_1518F45C copies the struct to a local and passes that as a list of length 1 to
+/* One effect kind: joint_emitter_send_event copies the struct to a local and passes that as a list of length 1 to
  * effect_send_event. */
 const Game1BC650DispatchDescriptor D_800A74D4 = { 33 };
 /* One record for each of 19 character models; D_8008D630 of game_1BC650 points at each, and func_1518F51C adds

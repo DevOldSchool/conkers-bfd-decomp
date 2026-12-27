@@ -87,7 +87,7 @@ PointLight *point_light_create(s32 arg0, s32 arg1, s32 arg2, s32 range, s32 arg4
     }
     return temp_v0;
 }
-void func_1515D69C(void) {
+void point_lights_reset_views(void) {
     PointLight *var_v0;
 
     var_v0 = gPointLights;
@@ -672,7 +672,7 @@ void point_light_set_group_disabled(s32 arg0, u8 disabled) {
         } while (var_v0 != 0);
     }
 }
-f32 func_15144598(Zone *);
+f32 zone_get_area(Zone *);
 extern void *memory_alloc_block(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 WeightedZone *func_1515F1B0(s32 zone) {
@@ -684,12 +684,12 @@ WeightedZone *func_1515F1B0(s32 zone) {
     }
     var_v1->zone = (Zone *)zone;
     if (zone != 0) {
-        var_v1->volume = func_1514462C((Zone *)zone);
+        var_v1->volume = zone_get_volume((Zone *)zone);
     } else {
         var_v1->volume = 0.0f;
     }
     if (zone != 0) {
-        var_v1->area = func_15144598((Zone *)zone);
+        var_v1->area = zone_get_area((Zone *)zone);
     } else {
         var_v1->area = 0.0f;
     }

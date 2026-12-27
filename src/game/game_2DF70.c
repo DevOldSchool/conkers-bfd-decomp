@@ -14,13 +14,13 @@ typedef struct Game2DF70SceneRecord {
     u16 *lookupIds;
 } Game2DF70SceneRecord;
 
-/* A display list command read as two signed words: func_150028BC shifts them with sra. */
+/* A display list command read as two signed words: model_build_vertex_batches shifts them with sra. */
 typedef struct {
     s32 w0;
     s32 w1;
 } ConkerGfx;
 
-s32 func_150027F8();
+s32 display_list_count_triangles();
 
 void func_15000AC0(void) {
     D_800D9E64 = 0;
@@ -31,7 +31,7 @@ s32 flat_asset_load(s32, s32 *, s32, s32);
 void func_15111858(void);
 s32 asset_load_path(void **, s32, ...);
 
-void func_15000AD0(s32 level) {
+void sky_init_level(s32 level) {
     s32 mode;
     s32 i;
     s32 k;
@@ -62,7 +62,7 @@ void func_15000AD0(s32 level) {
             gSkyVertices[i][1] = gSkyVertices[i][0] + count;
         }
         asset_load_path(&D_800DBE80, 2, 0xD, gSceneHeader->selection);
-        if (D_80038080 != 0) {
+        if (gMemoryExpanded != 0) {
             for (i = 0; i < 0x168; i++) {
                 flat_asset_load(*D_800891BC[gSceneHeader->selection] + i, NULL, 0x3F, 0);
             }
@@ -284,7 +284,7 @@ void func_15000AD0(s32 level) {
     }
 }
 
-void func_15001460(s8 *arg0) {
+void collision_add_display_list(s8 *arg0) {
     s32 i;
     s32 n;
     s32 t;
@@ -305,7 +305,7 @@ void func_15001460(s8 *arg0) {
     if (arg0 == NULL) {
         return;
     }
-    n = D_800DBE38;
+    n = gCollisionCount;
     for (i = 0; arg0[i << 3] != -0x21; i++) {
         cmd = arg0 + (i << 3);
         count = 0;
@@ -385,38 +385,38 @@ void func_15001460(s8 *arg0) {
             n++;
         }
     }
-    D_800DBE38 = n;
+    gCollisionCount = n;
 }
 s32 memory_alloc(s32, s32, s32, s32);
 
-void func_15001970(void) {
+void collision_alloc_triangles(void) {
     s32 temp_v0;
     s32 sp18;
     s32 base;
 
     D_800B0DE4 = 0;
     D_800DBE63 = 0;
-    D_800DBE18[0] = 0;
+    gCollisionLayerCounts[0] = 0;
     D_800DBE1C[0] = 0;
     D_800DBE20 = 0;
-    sp18 = D_80091C04[gLevel];
+    sp18 = gLevelTriangleDataSizes[gLevel];
     D_800DBE24 = 0;
     temp_v0 = memory_alloc(sp18, 1, 0, 0);
-    D_800B0DC0 = temp_v0;
-    base = D_800B0DC0;
+    gCollisionTriangleEnd = temp_v0;
+    base = gCollisionTriangleEnd;
     D_800B0DC8 = sp18 + base;
-    D_800B0DC4 = temp_v0;
+    gCollisionTriangleData = temp_v0;
 }
 void __osPiGetAccess(void);
 void __osPiRelAccess(void);
 s32 memory_alloc(s32, s32, s32, s32);
 
-void func_15001A08(void) {
+void collision_tree_alloc(void) {
     s32 size;
     u32 stat;
     u32 check;
 
-    size = D_80091AF0[gLevel];
+    size = gLevelCollisionTreeSizes[gLevel];
     __osPiGetAccess();
     stat = *(volatile u32 *)0xA4600010;
     while (stat & 3) {
@@ -427,51 +427,51 @@ void func_15001A08(void) {
     if (check != 0x98CCE31A) {
         size *= 2;
     }
-    D_800B0DDC = memory_alloc(size, 1, 0, 0);
-    D_800B0DE0 = (s8 *)D_800B0DDC;
-    D_800B0DCC = 0;
-    D_800B0DD0 = 0;
+    gCollisionTreeData = memory_alloc(size, 1, 0, 0);
+    gCollisionTreeEnd = (s8 *)gCollisionTreeData;
+    gCollisionTreeNodeCount = 0;
+    gCollisionTreeLeafCount = 0;
     D_800DBE30[0] = 0;
     D_800DBE32 = 0;
     D_800DBE34 = 0;
     D_800DBE36 = 0;
 }
 
-/* End marker for func_150AEB9C's checksum over func_15001A08. */
+/* End marker for func_150AEB9C's checksum over collision_tree_alloc. */
 void func_15001B08(void) {
 }
 
-s16 *func_15001B10(void) {
+s16 *collision_tree_add_node(void) {
     s16 *temp_v0;
 
-    D_800B0DE0 = (s8 *)(((s32)D_800B0DE0 + 3) & ~3);
-    temp_v0 = (s16 *)D_800B0DE0;
-    D_800B0DCC += 1;
+    gCollisionTreeEnd = (s8 *)(((s32)gCollisionTreeEnd + 3) & ~3);
+    temp_v0 = (s16 *)gCollisionTreeEnd;
+    gCollisionTreeNodeCount += 1;
     temp_v0[6] = 0;
     temp_v0[2] = 0;
-    D_800B0DE0 += 0xE;
+    gCollisionTreeEnd += 0xE;
     return temp_v0;
 }
-void func_15001B5C(u8 arg0) {
-    *D_800B0DE0 = arg0;
-    D_800B0DE0 += 1;
+void collision_tree_write_byte(u8 arg0) {
+    *gCollisionTreeEnd = arg0;
+    gCollisionTreeEnd += 1;
 }
-void func_15001B8C(u16 arg0) {
+void collision_tree_write_short(u16 arg0) {
     s32 value;
     u16 low;
 
     value = arg0 & 0xFFFF;
-    *D_800B0DE0 = value >> 8;
+    *gCollisionTreeEnd = value >> 8;
     low = value;
-    *(D_800B0DE0 + 1) = low;
-    D_800B0DE0 += 2;
+    *(gCollisionTreeEnd + 1) = low;
+    gCollisionTreeEnd += 2;
 }
 void collision_select_layer();
-void *func_15001DE0(s32, s32, s32, s32, s32, s16 *);
-void func_15002560(void *, void *);
+void *collision_tree_split(s32, s32, s32, s32, s32, s16 *);
+void collision_tree_link(void *, void *);
 void memory_free(s32);
 
-void func_15001BC8(s32 arg0, s16 *arg1, s16 *arg2) {
+void collision_tree_build(s32 arg0, s16 *arg1, s16 *arg2) {
     s16 *sp20;
     s16 *temp_v0;
     s16 *var_a0;
@@ -479,8 +479,8 @@ void func_15001BC8(s32 arg0, s16 *arg1, s16 *arg2) {
     void *temp_v0_2;
 
     collision_select_layer(arg0);
-    D_800B0DD8 = 0xA;
-    D_800B0DD4 = 0x200;
+    gCollisionTreeMinTriangles = 0xA;
+    gCollisionTreeMinSize = 0x200;
     temp_v0 = (s16 *)memory_alloc((gCollisionTriangleCount + 1) << 1, 1, 0, 0);
     var_v1 = 0;
     temp_v0[0] = (s16)gCollisionTriangleCount;
@@ -493,29 +493,29 @@ void func_15001BC8(s32 arg0, s16 *arg1, s16 *arg2) {
         } while (var_v1 < gCollisionTriangleCount);
     }
     sp20 = temp_v0;
-    temp_v0_2 = func_15001DE0(0, 0, 0x8000, 0x8000, 0, temp_v0);
-    D_800DBE08[arg0] = temp_v0_2;
-    func_15002560(temp_v0_2, (void *)0);
+    temp_v0_2 = collision_tree_split(0, 0, 0x8000, 0x8000, 0, temp_v0);
+    gCollisionTrees[arg0] = temp_v0_2;
+    collision_tree_link(temp_v0_2, (void *)0);
     memory_free((s32)sp20);
     if (arg1 != (s16 *)0) {
-        *arg1 = (s16)D_800B0DCC;
+        *arg1 = (s16)gCollisionTreeNodeCount;
     }
     if (arg2 != (s16 *)0) {
-        *arg2 = (s16)D_800B0DD0;
+        *arg2 = (s16)gCollisionTreeLeafCount;
     }
 }
-s16 *func_15001B10(void);
-void func_15002008(s32, s32, s32, s32, s16 *);
+s16 *collision_tree_add_node(void);
+void collision_tree_write_triangles(s32, s32, s32, s32, s16 *);
 
-void func_15001CEC(s32 arg0) {
+void collision_tree_build_single(s32 arg0) {
     s16 *sp20;
     s16 *temp_v0;
     s16 *var_a0;
     s32 var_v1;
 
     collision_select_layer(arg0);
-    temp_v0 = func_15001B10();
-    D_800DBE08[arg0] = temp_v0;
+    temp_v0 = collision_tree_add_node();
+    gCollisionTrees[arg0] = temp_v0;
     temp_v0[0] = -0x8000;
     temp_v0[1] = 0x7FFF;
     temp_v0[2] = 0;
@@ -535,12 +535,12 @@ void func_15001CEC(s32 arg0) {
         } while (var_v1 < gCollisionTriangleCount);
     }
     sp20 = temp_v0;
-    func_15002008(-0x8000, 0x8000, -0x8000, 0x8000, temp_v0);
+    collision_tree_write_triangles(-0x8000, 0x8000, -0x8000, 0x8000, temp_v0);
     memory_free((s32)sp20);
 }
-s32 func_15002248(s32, s32, s32, s32, s32 *, s32 *, s16 *, s16 **); /* extern */
+s32 collision_tree_select_triangles(s32, s32, s32, s32, s32 *, s32 *, s16 *, s16 **); /* extern */
 
-void *func_15001DE0(s32 x, s32 y, s32 w, s32 h, s32 arg4, s16 *list) {
+void *collision_tree_split(s32 x, s32 y, s32 w, s32 h, s32 arg4, s16 *list) {
     s32 left;
     s32 right;
     s32 top;
@@ -556,15 +556,15 @@ void *func_15001DE0(s32 x, s32 y, s32 w, s32 h, s32 arg4, s16 *list) {
     s16 *child3;
     s16 *sub;
 
-    minCount = (u16)D_800B0DD8;
-    minSize = D_800B0DD4;
+    minCount = (u16)gCollisionTreeMinTriangles;
+    minSize = gCollisionTreeMinSize;
     left = x - w;
     right = x + w;
     top = y - h;
     bottom = y + h;
-    if (func_15002248(left, right, top, bottom, &count, &flags, list, &sub) < minCount || w < minSize) {
-        node = func_15001B10();
-        D_800B0DD0++;
+    if (collision_tree_select_triangles(left, right, top, bottom, &count, &flags, list, &sub) < minCount || w < minSize) {
+        node = collision_tree_add_node();
+        gCollisionTreeLeafCount++;
         node[0] = count;
         node[1] = flags;
         node[3] = w;
@@ -572,22 +572,22 @@ void *func_15001DE0(s32 x, s32 y, s32 w, s32 h, s32 arg4, s16 *list) {
         node[5] = y;
         node[2] = 0;
         node[6] = 0;
-        func_15002008(left, right, top, bottom, sub);
+        collision_tree_write_triangles(left, right, top, bottom, sub);
     } else {
-        node = func_15001B10();
+        node = collision_tree_add_node();
         node[0] = count;
         node[1] = flags;
         node[3] = w;
         node[4] = x;
         node[5] = y;
         node[2] = 0;
-        child0 = func_15001DE0(x - (w >> 1), y - (h >> 1), (w >> 1), (h >> 1), 0, sub);
+        child0 = collision_tree_split(x - (w >> 1), y - (h >> 1), (w >> 1), (h >> 1), 0, sub);
         node[6] = (u8 *)child0 - (u8 *)node;
-        child1 = func_15001DE0(x - (w >> 1), y + (h >> 1), (w >> 1), (h >> 1), 0, sub);
+        child1 = collision_tree_split(x - (w >> 1), y + (h >> 1), (w >> 1), (h >> 1), 0, sub);
         child0[2] = (u8 *)child1 - (u8 *)child0;
-        child2 = func_15001DE0(x + (w >> 1), y - (h >> 1), (w >> 1), (h >> 1), 0, sub);
+        child2 = collision_tree_split(x + (w >> 1), y - (h >> 1), (w >> 1), (h >> 1), 0, sub);
         child1[2] = (u8 *)child2 - (u8 *)child1;
-        child3 = func_15001DE0(x + (w >> 1), y + (h >> 1), (w >> 1), (h >> 1), 0, sub);
+        child3 = collision_tree_split(x + (w >> 1), y + (h >> 1), (w >> 1), (h >> 1), 0, sub);
         child2[2] = (u8 *)child3 - (u8 *)child2;
     }
     memory_free((s32)sub);
@@ -601,7 +601,7 @@ typedef struct Game76710CallArgs {
 s32 func_15049260(Game76710CallArgs);
 void func_150492CC(f32, f32, f32);
 
-void func_15002008(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s16 *arg4) {
+void collision_tree_write_triangles(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s16 *arg4) {
     s32 i;
     s32 count;
     s32 index;
@@ -631,19 +631,19 @@ void func_15002008(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s16 *arg4) {
         if (func_15049260(*(Game76710CallArgs *)tri) == 0) {
             delta = index - previous;
             if (previous == -1) {
-                func_15001B8C(index | 0x8000);
+                collision_tree_write_short(index | 0x8000);
             } else if (delta < 0x80) {
-                func_15001B5C(delta);
+                collision_tree_write_byte(delta);
             } else {
-                func_15001B8C(index | 0x8000);
+                collision_tree_write_short(index | 0x8000);
             }
             previous = index;
         }
     }
-    func_15001B5C(0);
+    collision_tree_write_byte(0);
 }
 
-s32 func_15002248(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 *arg4, s32 *arg5, s16 *arg6, s16 **arg7) {
+s32 collision_tree_select_triangles(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 *arg4, s32 *arg5, s16 *arg6, s16 **arg7) {
     s32 i;
     s32 j;
     s32 count;
@@ -717,7 +717,7 @@ typedef struct Game2DF70Node {
     s16 child;              // bytes to the first below this one, 0 for none
 } Game2DF70Node;
 
-void func_15002560(void *arg0, void *arg1) {
+void collision_tree_link(void *arg0, void *arg1) {
     s32 child;
     u8 *temp_s0;
     u8 *var_s1;
@@ -735,7 +735,7 @@ loop_1:
                 do {
                     temp_s0 = var_s1;
                     temp_s0 += ((Game2DF70Node *)var_s1)->next;
-                    func_15002560(var_s1, temp_s0);
+                    collision_tree_link(var_s1, temp_s0);
                     var_s1 = temp_s0;
                 } while (((Game2DF70Node *)temp_s0)->next != 0);
             }
@@ -766,31 +766,31 @@ void func_150025FC(void) {
     memory_free(temp_a3);
 }
 
-void func_150026C4(s32 arg0) {
-    D_800DBE38 = 0;
+void collision_layer_begin(s32 arg0) {
+    gCollisionCount = 0;
     collision_select_layer(arg0);
 }
-void func_150026E8(s32 arg0) {
-    D_800DBE18[arg0] = D_800DBE38;
-    gCollisionTriangleCount = D_800DBE38;
-    D_800B0DE4 += D_800DBE38;
+void collision_layer_end(s32 arg0) {
+    gCollisionLayerCounts[arg0] = gCollisionCount;
+    gCollisionTriangleCount = gCollisionCount;
+    D_800B0DE4 += gCollisionCount;
 }
-void func_15002724(s32 arg0) {
-    D_800DBE38 += func_150027F8(arg0);
+void collision_count_display_list(s32 arg0) {
+    gCollisionCount += display_list_count_triangles(arg0);
 }
 
-void func_15002754(void) {
-    D_800B0DC0 = (D_800B0DC0 + 3) & ~3;
-    D_800DBDD8[gCollisionLayer] = (s16 *(*)[3])D_800B0DC0;
-    D_800B0DC0 += D_800DBE38 * 12;
-    D_800DBDE8[gCollisionLayer] = D_800B0DC0;
-    D_800B0DC0 += D_800DBE38 * 8;
-    D_800DBDF8[gCollisionLayer] = D_800B0DC0;
-    D_800B0DC0 += D_800DBE38 * 4;
+void collision_layer_alloc(void) {
+    gCollisionTriangleEnd = (gCollisionTriangleEnd + 3) & ~3;
+    gCollisionLayerTriangles[gCollisionLayer] = (s16 *(*)[3])gCollisionTriangleEnd;
+    gCollisionTriangleEnd += gCollisionCount * 12;
+    D_800DBDE8[gCollisionLayer] = gCollisionTriangleEnd;
+    gCollisionTriangleEnd += gCollisionCount * 8;
+    D_800DBDF8[gCollisionLayer] = gCollisionTriangleEnd;
+    gCollisionTriangleEnd += gCollisionCount * 4;
     collision_select_layer(gCollisionLayer);
-    D_800DBE38 = 0;
+    gCollisionCount = 0;
 }
-s32 func_150027F8(Gfx *arg0) {
+s32 display_list_count_triangles(Gfx *arg0) {
     s32 var_v0;
     s32 ret;
     s32 i;
@@ -814,12 +814,12 @@ s32 func_150027F8(Gfx *arg0) {
     return ret;
 }
 
-s32 func_15002878(void) {
+s32 collision_get_max_triangles(void) {
     s32 value;
     s32 maximum;
     s32 i;
 
-    maximum = D_800DBE18[0];
+    maximum = gCollisionLayerCounts[0];
     i = 0;
     do {
         value = D_800DBE1C[i];
@@ -831,7 +831,7 @@ s32 func_15002878(void) {
     return maximum;
 }
 
-s32 func_150028BC(s32 arg0) {
+s32 model_build_vertex_batches(s32 arg0) {
     s32 j;
     s32 k;
     s32 n;
@@ -991,7 +991,7 @@ s32 asset_load_relocated(u32 *, s32, s32 *, s32, ...);
 void func_150AD770(void);
 void func_151EF040(s32, s32 *);
 
-void func_15002FB4(s32 level) {
+void level_load_header(s32 level) {
     Game2DF70SceneRecord *sp3C;
     s32 sp38;
     u32 sp34;

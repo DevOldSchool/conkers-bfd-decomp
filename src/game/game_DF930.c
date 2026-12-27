@@ -24,8 +24,8 @@ void func_150B2494(Actor *arg0, s32 arg1, s32 arg2) {
                   0xC, 0xF, 0xFF, 0);
     func_151D3FF4(position, 0xFF, 0);
 }
-void func_151429E0(u8, u8 *, u8 *, u8 *);
-void *func_15156190(s32, u8, s32, u8, s32);
+void color_palette_random(u8, u8 *, u8 *, u8 *);
+void *line_effect_create(s32, u8, s32, u8, s32);
 f32 random_fraction(void);
 
 typedef struct GameDF930Particle {
@@ -68,8 +68,8 @@ s32 func_150B2570(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     particle.velocity[2] = scale * directionSin;
     particle.start = random_fraction() * 0.859f + 3.6080003f;
     particle.end = random_fraction() * 0.30900002f + 2.371f;
-    func_151429E0(8, &particle.color0[0], &particle.color0[1], &particle.color0[2]);
-    func_151429E0(8, &particle.color1[0], &particle.color1[1], &particle.color1[2]);
+    color_palette_random(8, &particle.color0[0], &particle.color0[1], &particle.color0[2]);
+    color_palette_random(8, &particle.color1[0], &particle.color1[1], &particle.color1[2]);
     particle.color0[3] = 0xFF;
     particle.color1[3] = 0xFF;
     particle.mode = 9;
@@ -79,6 +79,6 @@ s32 func_150B2570(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     particle.alpha = 0xFF;
     particle.kind = 8;
     particle.type = 0x1F;
-    func_15156190((s32)&particle, 1, 0, arg14, 1);
+    line_effect_create((s32)&particle, 1, 0, arg14, 1);
     return 1;
 }

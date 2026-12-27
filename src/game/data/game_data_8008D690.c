@@ -9,7 +9,7 @@
  * before both and defines only the 16 pointers that lead here.
  * Candidates: a unit linked from game_1BC650 to game_1BFCB0, or an object of
  * its own; no unit in that stretch refers to the block.
- * Read by: game_1BA670 (func_1518D6E0), through its table D_8008D5E0. No
+ * Read by: game_1BA670 (joint_emitter_update), through its table D_8008D5E0. No
  * code addresses the block directly, and the only words outside it that
  * point into it are those 16 pointers.
  * Limits of the evidence:

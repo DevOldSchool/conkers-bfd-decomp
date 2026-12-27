@@ -186,7 +186,7 @@ s32 func_1513416C(QuadEffect *arg0) {
 void *memcpy(void *, const void *, u32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
 
-void *func_1513418C(void *arg0, s32 arg1, u8 arg2, s32 group) {
+void *blood_drip_create(void *arg0, s32 arg1, u8 arg2, s32 group) {
     void *temp_v0;
     BloodDripEffect *sp24;
     f32 (*jointMatrices)[4][4];
@@ -229,7 +229,7 @@ f32 random_fraction(void);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_151342BC(BloodDripEffect *drip) {
+void blood_drip_update(BloodDripEffect *drip) {
     f32 *source;
     u8 dead;
     u8 flags;
@@ -298,10 +298,10 @@ void func_151342BC(BloodDripEffect *drip) {
 
             diameter = drip->radius + drip->radius;
             fraction = random_fraction();
-            if (D_80089A70[drip->emitter] != NULL) {
+            if (gBloodDripImpactCallbacks[drip->emitter] != NULL) {
                 randomX = random_fraction();
                 randomY = random_fraction();
-                D_80089A70[drip->emitter](
+                gBloodDripImpactCallbacks[drip->emitter](
                     (position[0] + deltaX * fraction + drip->radius) - randomX * diameter,
                     (position[1] + deltaY * fraction + drip->radius) - randomY * diameter,
                     (position[2] + deltaZ * fraction + drip->radius) - random_fraction() * diameter,
@@ -321,18 +321,18 @@ void func_151342BC(BloodDripEffect *drip) {
         effect_destroy(drip);
     }
 }
-s32 func_151346D0(s32 arg0, BloodDripEffect *arg1, s32 arg2) {
+s32 blood_drip_draw(s32 arg0, BloodDripEffect *arg1, s32 arg2) {
     arg1->flags = (u8)(arg1->flags & 0xFFEF);
     return arg0;
 }
-void func_151346EC(void *arg0) {
+void blood_drip_free_later(void *arg0) {
     effect_free_later(arg0);
 }
-void func_1513470C(void *arg0) {
+void blood_drip_free(void *arg0) {
     effect_free(arg0);
 }
 
-void func_1513472C(BloodDripEffect *arg0) {
+void blood_drip_call_free_later(BloodDripEffect *arg0) {
     s32 temp_v0;
 
     temp_v0 = arg0->callbackSet;
@@ -342,10 +342,10 @@ void func_1513472C(BloodDripEffect *arg0) {
     if (temp_v0 >= 0xA) {
         temp_v0 = 0;
     }
-    D_80089AAC[temp_v0]();
+    gBloodDripFreeLaterCallbacks[temp_v0]();
 }
 
-void func_1513477C(BloodDripEffect *arg0) {
+void blood_drip_call_free(BloodDripEffect *arg0) {
     s32 temp_v0;
 
     temp_v0 = arg0->callbackSet;
@@ -355,7 +355,7 @@ void func_1513477C(BloodDripEffect *arg0) {
     if (temp_v0 >= 0xA) {
         temp_v0 = 0;
     }
-    D_80089AD4[temp_v0]();
+    gBloodDripFreeCallbacks[temp_v0]();
 }
 typedef struct Blood347CCState {
     u8 pad00[0x18];
@@ -376,7 +376,7 @@ typedef struct Blood347CCEvent {
     u8 field09;
 } Blood347CCEvent;
 
-void func_151347CC(Blood347CCState *arg0, Blood347CCEvent *arg1, u8 arg2) {
+void blood_drip_event(Blood347CCState *arg0, Blood347CCEvent *arg1, u8 arg2) {
     s32 temp_v0;
 
     temp_v0 = arg2;
@@ -413,7 +413,7 @@ void func_151348F0(f32 arg0, f32 arg1, s32 arg2, s32 arg3) {
 
 }
 
-void *func_15134908(void *arg0, s32 arg1, u8 arg2, s32 group) {
+void *blood_trail_create(void *arg0, s32 arg1, u8 arg2, s32 group) {
     void *v0;
     f32 **pp;
     f32 f0;
@@ -438,7 +438,7 @@ void *func_15134908(void *arg0, s32 arg1, u8 arg2, s32 group) {
 
 f32 random_fraction(void);
 f32 sqrtf(f32);
-void func_151349D0(BloodTrailEffect *trail) {
+void blood_trail_update(BloodTrailEffect *trail) {
     u8 flags;
     f32 position[3];
     f32 deltaZ;
@@ -451,7 +451,7 @@ void func_151349D0(BloodTrailEffect *trail) {
     position[1] = *trail->y;
     position[2] = *trail->z;
     if (trail->flags & 4) {
-        if ((trail->callback != -1) && (D_80089B18[trail->callback](trail) == 0)) {
+        if ((trail->callback != -1) && (gBloodTrailUpdateCallbacks[trail->callback](trail) == 0)) {
             effect_destroy(trail);
             return;
         }
@@ -478,10 +478,10 @@ void func_151349D0(BloodTrailEffect *trail) {
 
             diameter = trail->radius + trail->radius;
             fraction = random_fraction();
-            if (D_80089AFC[trail->emitter] != NULL) {
+            if (gBloodTrailImpactCallbacks[trail->emitter] != NULL) {
                 randomX = random_fraction();
                 randomY = random_fraction();
-                D_80089AFC[trail->emitter](
+                gBloodTrailImpactCallbacks[trail->emitter](
                     (position[0] + deltaX * fraction + trail->radius) - randomX * diameter,
                     (position[1] + deltaY * fraction + trail->radius) - randomY * diameter,
                     (position[2] + deltaZ * fraction + trail->radius) - random_fraction() * diameter,
@@ -498,7 +498,7 @@ void func_151349D0(BloodTrailEffect *trail) {
         }
     }
 }
-void func_15134C98(BloodTrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void blood_trail_event(BloodTrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
     if (arg0->callbackSet == 1) {
         func_151BC5A4(arg0, arg1, arg2);
     }
@@ -507,7 +507,7 @@ void func_15134CD4(f32 arg0, f32 arg1, s32 arg2, s32 arg3) {
 
 }
 
-/* Payload of update row 1 of the screen sprites (D_8008ACC8). No call that asks for the row was found. */
+/* Payload of update row 1 of the screen sprites (gScreenEffectUpdateCallbacks). No call that asks for the row was found. */
 typedef struct BloodScreenDrip {
     f32 velocityY;
     f32 heightSpeed;
@@ -533,7 +533,7 @@ s32 func_15134CEC(ScreenEffect *arg0) {
 }
 /* Call context: memcpy: unique active declaration in the allowed source */
 /* Call context: effect_create: unique active declaration in the allowed source */
-void *func_15134DAC(void *arg0, s32 arg1) {
+void *blood_spray_create(void *arg0, s32 arg1) {
     void *v1;
     void *v0;
     void *t8;
@@ -595,13 +595,13 @@ typedef s32 (*BloodSprayCallback)(BloodSpray *);
 typedef void (*BloodSprayShape)(Vec3f *, Vec3f *, Vec3f *, Vec3f *, f32, BloodSpray *);
 typedef f32 (*BloodSprayScale)(BloodSpray *);
 
-extern BloodSprayCallback D_80089B1C[];
+extern BloodSprayCallback gBloodSprayUpdateCallbacks[];
 extern BloodSprayShape D_80089B38[];
-extern BloodSprayScale D_80089B5C[];
+extern BloodSprayScale gBloodSprayPowerCallbacks[];
 extern BloodSprayCallback D_80089B6C[];
 void func_15135424(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
-void func_15134E48(void *arg0) {
+void blood_spray_update(void *arg0) {
     BloodSpray *spray = arg0;
     u8 remove;
     u8 *bone;
@@ -618,14 +618,14 @@ void func_15134E48(void *arg0) {
                 if (spray->unk54 < -spray->unk40) {
                     spray->unk54 = spray->unk3E;
                     func_15135424((s32)bone, (s32)&spray->unk24, (s32)&spray->unk30, (s32)&spray->unk58, (s32)&spray->unk64);
-                    if ((spray->unk46 != -1) && (D_80089B1C[spray->unk46](spray) == 0)) {
+                    if ((spray->unk46 != -1) && (gBloodSprayUpdateCallbacks[spray->unk46](spray) == 0)) {
                         remove = 1;
                         spray->unk54 = -1;
                     }
                 }
                 if (spray->unk54 > 0) {
                     if (spray->unk48 != -1) {
-                        spray->unk74 = D_80089B5C[spray->unk48](spray);
+                        spray->unk74 = gBloodSprayPowerCallbacks[spray->unk48](spray);
                     }
                     spray->unk70 += spray->unk4C * gFrameTimeStep;
                     if (spray->unk70 > 1.0f) {
@@ -709,17 +709,17 @@ void func_15134E48(void *arg0) {
         effect_destroy(spray);
     }
 }
-void func_151352EC(void *arg0) {
+void blood_spray_free_later(void *arg0) {
     effect_free_later(arg0);
 }
-void func_1513530C(void *arg0) {
+void blood_spray_free(void *arg0) {
     effect_free(arg0);
 }
 /* extern */
 
 void sound_stop(u16 arg0);
-void func_1513532C(BloodSprayEffect *arg0) {
-    void (**tbl)(BloodSprayEffect *) = D_80089B70;
+void blood_spray_call_free_later(BloodSprayEffect *arg0) {
+    void (**tbl)(BloodSprayEffect *) = gBloodSprayFreeLaterCallbacks;
     s32 idx = arg0->callbackSet;
     u16 tmp;
 
@@ -736,8 +736,8 @@ void func_1513532C(BloodSprayEffect *arg0) {
     tbl[idx](arg0);
 }
 
-void func_151353A8(BloodSprayEffect *arg0) {
-    void (**tbl)(BloodSprayEffect *) = D_80089B88;
+void blood_spray_call_free(BloodSprayEffect *arg0) {
+    void (**tbl)(BloodSprayEffect *) = gBloodSprayFreeCallbacks;
     s32 idx = arg0->callbackSet;
     u16 tmp;
 
@@ -768,7 +768,7 @@ void func_15135424(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 void func_1513555C(BloodSprayEffect *, EffectEvent *, u8);
 void func_151355B8(struct102 *, s32 *, u8);
 
-void func_15135480(void *arg0, s32 *arg1, u8 arg2) {
+void blood_spray_event(void *arg0, s32 *arg1, u8 arg2) {
     BloodSprayEffect *spray = arg0;
     EffectEvent *removed;
 
@@ -1131,9 +1131,9 @@ s32 func_15135BF8(ScreenEffect *arg0) {
 }
 s32 func_15046460(Vec3f *, u16, f32, Game71820Hit *);
 void math_spherical_to_vector(s16, s16, f32, void *);
-void *func_151DB5D0(u8, void *, f32 *, f32, f32, f32, f32, s16, u8, s16, s16, u8, u8, s32);
-void *func_151DA6F8(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
-void *func_151D9014(f32 *, f32 *, u8, f32, s16, s32, f32, u8, f32,
+void *liquid_mist_create(u8, void *, f32 *, f32, f32, f32, f32, s16, u8, s16, s16, u8, u8, s32);
+void *liquid_trail_create(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
+void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, s32, f32, u8, f32,
                    f32, u8, s32, u8, u8, u8, s32);
 f32 random_fraction(void);
 
@@ -1167,7 +1167,7 @@ void func_15135DD0(f32 *arg0, f32 *arg1, f32 arg2, u8 arg3, s32 group) {
             velocity.y = direction.y * speed;
             velocity.z = direction.z * speed;
             life = (random_u32() % 52) + 0x63;
-            func_151DB5D0(0, arg0, &velocity.x, (random_fraction() * 50.0f) + 30.0f, (random_fraction() * 0) + 1.01f,
+            liquid_mist_create(0, arg0, &velocity.x, (random_fraction() * 50.0f) + 30.0f, (random_fraction() * 0) + 1.01f,
                           1.0f, random_fraction() * 0.041f, life, (random_u32() % 156) + 0x64, life,
                           0xFF / life, 1, arg3, group);
         }
@@ -1188,7 +1188,7 @@ void func_15135DD0(f32 *arg0, f32 *arg1, f32 arg2, u8 arg3, s32 group) {
                     offset.y += direction.y * offsetSpeed;
                     offset.z += direction.z * offsetSpeed;
                 }
-                func_151DA6F8(arg0, &offset.x, random_fraction() * 1.013f, (random_u32() % 21) + 0x14,
+                liquid_trail_create(arg0, &offset.x, random_fraction() * 1.013f, (random_u32() % 21) + 0x14,
                               (random_u32() % 101) + 0x64, (random_fraction() * 4.2000003f) + 1.9f,
                               (random_u32() % 3) + 3, 0, 1.0f, 1.0f, 0, 0, 0, 0x10, 0xF, 0, arg3, group);
             }
@@ -1208,7 +1208,7 @@ void func_15135DD0(f32 *arg0, f32 *arg1, f32 arg2, u8 arg3, s32 group) {
                     spread.y += direction.y * spreadSpeed;
                     spread.z += direction.z * spreadSpeed;
                 }
-                func_151D9014(arg0, &spread.x, 0, (random_fraction() * 0.147f) + -0.30200002f,
+                liquid_drop_create(arg0, &spread.x, 0, (random_fraction() * 0.147f) + -0.30200002f,
                               (random_u32() % 52) + 0x1F, (random_u32() % 101) + 0x9B,
                               (random_fraction() * 50.0f) + 50.0f, 0, 1.0f, 1.0f, 0, 0, 1, 0, arg3, group);
             }
@@ -1234,11 +1234,11 @@ typedef struct Blood364Hit {
 } Blood364Hit;
 
 void collision_get_actor_ground(void *, void *);
-void func_151D9B8C(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
+void liquid_splat_create(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 s32 collision_find_ground(f32 *, u16, f32, void *);
 f32 random_fraction(void);
 
-void func_15136404(Blood364Actor *actor, f32 radius, u8 kind, s32 mode) {
+void blood_splat_around_actor(Blood364Actor *actor, f32 radius, u8 kind, s32 mode) {
     f32 scale;
     f32 count;
     Blood364Hit hit;
@@ -1258,7 +1258,7 @@ void func_15136404(Blood364Actor *actor, f32 radius, u8 kind, s32 mode) {
                 output.x = probe.x;
                 output.y = hit.height;
                 output.z = probe.z;
-                func_151D9B8C(0, random_fraction() * 20.0f + 10.0f, (random_u32() % 101U) + 100,
+                liquid_splat_create(0, random_fraction() * 20.0f + 10.0f, (random_u32() % 101U) + 100,
                               hit.vertices, &output.x, (random_u32() % 201U) + 400,
                               1, 1, 0, kind, mode);
             }
@@ -1287,10 +1287,10 @@ typedef struct {
     u8 unknown46[0x12];
 } Blood36698Descriptor;
 
-void *func_1513D594(s32, s32, u8, u8, u8, u8, s16, f32, f32,
+void *beam_effect_create_on_ground_with_lights(s32, s32, u8, u8, u8, u8, s16, f32, f32,
                     s32, s32, s32, s32, u8, s32, u8, s32);
 
-void *func_15136698(f32 arg0, f32 arg1, u8 arg2, u8 arg3, s16 arg4, s32 arg5, void *arg6, u8 arg7, u8 arg8, u8 arg9, s32 group) {
+void *ground_stain_create_growing(f32 arg0, f32 arg1, u8 arg2, u8 arg3, s16 arg4, s32 arg5, void *arg6, u8 arg7, u8 arg8, u8 arg9, s32 group) {
     u8 *result;
     Blood36698Descriptor descriptor;
     f32 rate;
@@ -1343,7 +1343,7 @@ void *func_15136698(f32 arg0, f32 arg1, u8 arg2, u8 arg3, s16 arg4, s32 arg5, vo
     }
     random0 = random_u32();
     random1 = random_u32();
-    result = func_1513D594((s32)&descriptor, 0, 0, 0x1A, 0,
+    result = beam_effect_create_on_ground_with_lights((s32)&descriptor, 0, 0, 0x1A, 0,
                           (random1 & 1) + (random0 & 1),
                           random_u32() & 0xFF, 500.0f, 500.0f, 0,
                           arg5, option, intensity, 0, 4, arg9, group);
@@ -1353,7 +1353,7 @@ void *func_15136698(f32 arg0, f32 arg1, u8 arg2, u8 arg3, s16 arg4, s32 arg5, vo
     return result;
 }
 
-s32 func_151368A8(struct102 *arg0) {
+s32 ground_stain_update_growing(struct102 *arg0) {
     s16 tmp = *(s16 *)((s32)arg0 + 0x1C);
     f32 *ptr = (f32 *)((s32)arg0 + 0x128);
 
@@ -1407,10 +1407,10 @@ void func_15136918(f32 arg0, u8 arg1, u8 arg2, s16 arg3, s16 arg4,
         packet.field00 = 0x301;
         packet.field04 = arg3 + 0x20;
     }
-    func_1513C73C((s32) &packet.field00, 0xD, 0, (s32) arg5, position[0], position[1],
+    quad_effect_create_on_triangle((s32) &packet.field00, 0xD, 0, (s32) arg5, position[0], position[1],
                   position[2], scale, scale, arg4, 0, 0, arg7, group);
 }
-s32 func_15136A1C(QuadEffect *arg0) {
+s32 quad_effect_fade_out(QuadEffect *arg0) {
     s16 timer = arg0->timer;
 
     if (timer < 0x20) {
@@ -1447,10 +1447,10 @@ void func_15136A50(s32 arg0, s32 arg1, s32 arg2, s16 arg3, u8 arg4, s32 group) {
     packet.mode = 2;
     packet.sentinel = -1;
 
-    func_15134908(&packet.x, 0, arg4, group);
+    blood_trail_create(&packet.x, 0, arg4, group);
 }
 f32 random_fraction(void);
-void *func_151D9014(f32 *, f32 *, u8, f32, s16, s32, f32, u8, f32,
+void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, s32, f32, u8, f32,
                    f32, u8, s32, u8, u8, u8, s32);
 
 void func_15136AE4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
@@ -1474,7 +1474,7 @@ void func_15136AE4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
     sp50 = random_u32();
     sp54 = random_u32();
     random_float = random_fraction();
-    func_151D9014(sp6C, sp60, 0, (sp4C * 0.27f) + -0.31f,
+    liquid_drop_create(sp6C, sp60, 0, (sp4C * 0.27f) + -0.31f,
                    (sp50 & 0xF) + 0x19, (sp54 % 101U) + 0x9B,
                    (random_float * 119.0f) + 129.0f, 0, 1.0f, 1.0f,
                    1, 0, 1, 0, arg6->unk_0C,
@@ -1511,7 +1511,7 @@ typedef struct Blood36C3CSpray {
 
 void func_1513A24C(Vec3f *, const s32 *, const f32 *, s32, f32, u8, u8, u8 *, void *,
                    u8, s32);
-void func_15150D1C(Blood36C3CSpray *, u8, s32);
+void liquid_splat_emit_by_rays(Blood36C3CSpray *, u8, s32);
 void func_151A9834(Vec3f *, f32, f32, void *, s32, u8, s8 *, u8, s32);
 void func_151C61A0(s32, s32, u8, s32);
 void func_1513A48C(Vec3i *, u8, s32);
@@ -1531,7 +1531,7 @@ void func_15136C3C(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
         return;
     }
     halfHeight = (arg0->xz_scale + arg0->y_scale) * 0.5f;
-    func_1515C244(arg0, &position, &unused0, &unused1);
+    actor_get_collision_cylinder(arg0, &position, &unused0, &unused1);
     kind = actor_get_fragment_effect_profile_index(arg0);
     if (kind == 0x63) {
         return;
@@ -1567,7 +1567,7 @@ void func_15136C3C(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
         } else {
             spray.kind = 0;
         }
-        func_15150D1C(&spray, arg6, group);
+        liquid_splat_emit_by_rays(&spray, arg6, group);
     }
     if (arg2 != 0) {
         if ((&D_800A3FF8 == &D_800A3FD8[kind]) || (&D_800A40C8 == &D_800A3FD8[kind]) ||
@@ -1592,7 +1592,7 @@ void func_151DC034(Vec3f *, f32, u8, s16, u8, u8, s32);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 s32 func_15145C90(s32);
 
-void func_15136F50(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, u8 arg3, u8 arg4, s32 group) {
+void blood_create_hit(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, u8 arg3, u8 arg4, s32 group) {
     Vec3f start;
     Vec3f end;
     Vec3f dir;
@@ -1630,7 +1630,7 @@ void func_15136F50(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, u8 arg3, u8 arg4, s32 
             sprayVelocity.y = ((dir.y * 100) + (side.y * sprayX) + (up.y * sprayZ)) * sprayScale;
             sprayVelocity.z = ((dir.z * 100) + (side.z * sprayX) + (up.z * sprayZ)) * sprayScale;
             spraySpeed = random_fraction();
-            func_151DB5D0(kind, &end, &sprayVelocity.x, (spraySpeed * 80) + 120, 1.033618f, 0.959544f,
+            liquid_mist_create(kind, &end, &sprayVelocity.x, (spraySpeed * 80) + 120, 1.033618f, 0.959544f,
                           random_fraction() * 0, (random_u32() % 31U) + 0x1E, (random_u32() % 156U) + 0x64,
                           0x2E, 5, 0, arg4, group);
         }
@@ -1653,7 +1653,7 @@ void func_15136F50(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, u8 arg3, u8 arg4, s32 
             dropVelocity.z = (side.z * dropX) + (up.z * dropZ);
             dropSize = random_u32();
             dropScale = random_fraction();
-            func_151DA6F8(&start.x, &dropVelocity.x, 0.0f, (dropSize % 6U) + 8, 0xFF,
+            liquid_trail_create(&start.x, &dropVelocity.x, 0.0f, (dropSize % 6U) + 8, 0xFF,
                           (dropScale * 1.3000001f) + 1.9f, (random_u32() % 3U) + 4, 0,
                           1.0f, 1.0f, 1, kind, 0, 0x10, 0xF, 0, arg4, group);
         }
@@ -1674,18 +1674,18 @@ void func_15136F50(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, u8 arg3, u8 arg4, s32 
                                (dir.z * 100) + (side.z * splatX) + (up.z * splatZ),
                                NULL, vertices, &position.x, &position.y, &position.z, &height, &surface, NULL, 0.0f) != 0) &&
                 (func_15145C90(surface) != 0) && (height < 1999.0f)) {
-                func_151D9B8C(kind, (random_fraction() * 16) + 25, (random_u32() % 156U) + 0x64,
+                liquid_splat_create(kind, (random_fraction() * 16) + 25, (random_u32() % 156U) + 0x64,
                               vertices, &position.x, (random_u32() % 101U) + 0x64, 1, 1, 1, arg4, group);
             }
         }
     }
 }
 
-void func_15136F50(Vec3f *, Vec3f *, Vec3f *, u8, u8, s32);
+void blood_create_hit(Vec3f *, Vec3f *, Vec3f *, u8, u8, s32);
 void func_151C329C(void *, u8, s32);
 void func_151C577C(Vec3f *, Vec3f *, Vec3f *, u8, u8, u8, u8, s32);
 
-void func_15137610(Actor *arg0, Vec3f *arg1, Vec3f *arg2,
+void actor_create_hit_effects(Actor *arg0, Vec3f *arg1, Vec3f *arg2,
                    Vec3f *arg3, u8 arg4, s32 group) {
     s32 mode;
 
@@ -1762,11 +1762,11 @@ void func_15137610(Actor *arg0, Vec3f *arg1, Vec3f *arg2,
             func_151C329C(arg1, arg4, group);
             return;
         case 3:
-            func_15136F50(arg1, arg2, arg3, 1, arg4, group);
+            blood_create_hit(arg1, arg2, arg3, 1, arg4, group);
             return;
         default:
         case 0:
-            func_15136F50(arg1, arg2, arg3, 0, arg4, group);
+            blood_create_hit(arg1, arg2, arg3, 0, arg4, group);
             return;
     }
 }
@@ -1808,7 +1808,7 @@ void func_1513783C(Blood36C3CActor *arg0, u8 arg1, s32 group) {
         return;
     }
     halfHeight = (arg0->xzScale + arg0->yScale) * 0.5f;
-    func_1515C244(arg0, &position, &unused0, &unused1);
+    actor_get_collision_cylinder(arg0, &position, &unused0, &unused1);
     collision_get_actor_ground(&hit, arg0);
     probe.x = position.x;
     probe.y = position.y + 100.0f;
@@ -1833,7 +1833,7 @@ void func_1513783C(Blood36C3CActor *arg0, u8 arg1, s32 group) {
     if (D_800A3FD8[kind].variant != 2) {
         func_1513A48C((Vec3i *)&position, arg1, group);
         if (heavy != 0) {
-            func_15136698(((random_fraction() * 25.0f) + 75.0f) * 0.001f,
+            ground_stain_create_growing(((random_fraction() * 25.0f) + 75.0f) * 0.001f,
                           ((random_fraction() * 106.0f) + 75.0f) * 0.00001f,
                           (random_u32() % 101U) + 0x9B,
                           (random_u32() % 101U) + 0x64,
@@ -1864,7 +1864,7 @@ void func_1513783C(Blood36C3CActor *arg0, u8 arg1, s32 group) {
     func_15145A50(arg0);
 }
 s32 vector_normalize(Vec3f *, Vec3f *, f32 *, f32 *);
-s32 func_15146078(void *, void *, void *);
+s32 vector_get_perpendiculars(void *, void *, void *);
 
 s32 func_15137C64(Vec3f *arg0, Vec3f *arg1, Vec3f *direction,
                     s32 arg3, s32 arg4, Vec3f *arg5,
@@ -1894,7 +1894,7 @@ s32 func_15137C64(Vec3f *arg0, Vec3f *arg1, Vec3f *direction,
     } else {
         *direction = *arg7;
     }
-    if (func_15146078(direction, (void *)arg3, (void *)arg4) == 0) {
+    if (vector_get_perpendiculars(direction, (void *)arg3, (void *)arg4) == 0) {
         return 2;
     }
     return 1;
@@ -1908,7 +1908,7 @@ s32 func_15137E10(BloodSprayEffect *arg0) {
 typedef struct BloodStruct259 { u8 pad0[0x74]; f32 unk74; } struct259;
 void func_15137F30(f32 *, f32 *, f32 *, f32 *, f32, struct259 *, f32 *, f32 *,
                    f32 *, f32 *, s16 *, u8 *, f32 *);
-void *func_151D9014(f32 *, f32 *, u8, f32, s16, s32, f32, u8, f32,
+void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, s32, f32, u8, f32,
                    f32, u8, s32, u8, u8, u8, s32);
 
 void func_15137E60(void *arg0, void *arg1, void *arg2, void *arg3, f32 arg4,
@@ -1923,7 +1923,7 @@ void func_15137E60(void *arg0, void *arg1, void *arg2, void *arg3, f32 arg4,
 
     func_15137F30(arg0, arg1, arg2, arg3, arg4, (struct259 *)arg5, position, direction,
                    vector, &value, &count, (u8 *)&alpha, &scale);
-    func_151D9014(position, vector, 0, value, count, (u8)alpha, scale, 0,
+    liquid_drop_create(position, vector, 0, value, count, (u8)alpha, scale, 0,
                    1.0f, 1.0f, 1, 0, 1, 0, arg5[0xC], arg5[1]);
 }
 
@@ -1971,7 +1971,7 @@ s32 actor_transform_effect_profile_offset(Actor *actor, s32 effectProfileIndex, 
     matrix_transform_offset(D_800A3FD8[effectProfileIndex].offset, outPosition, (s32)&actorMatrices[12]);
     return 1;
 }
-void *func_15134DAC(void *, s32);
+void *blood_spray_create(void *, s32);
 
 void func_15138120(Actor *arg0, s32 arg1, u8 arg2) {
     struct {
@@ -2035,7 +2035,7 @@ void func_15138120(Actor *arg0, s32 arg1, u8 arg2) {
         (s16)(s32)arg0->y_position,
         (s16)(s32)arg0->z_position,
         0x5DC0, 0x258, 0x12C, &D_1000EBC4, 0x78, 0, 0, 0);
-    func_15134DAC(&packet.color, 0);
+    blood_spray_create(&packet.color, 0);
 }
 
 typedef struct Blood382E0Packet {
@@ -2066,7 +2066,7 @@ typedef struct Blood382E0Packet {
     s32 field_48;
 } Blood382E0Packet;
 
-void func_15153F18(s16 *, void *, void *, u8, s32);
+void liquid_trail_emit(s16 *, void *, void *, u8, s32);
 
 void func_151382E0(f32 *arg0, s32 arg1, void *arg2, u8 arg3, s32 group) {
     Blood382E0Packet packet;
@@ -2102,7 +2102,7 @@ void func_151382E0(f32 *arg0, s32 arg1, void *arg2, u8 arg3, s32 group) {
         } else {
             packet.field_3C = 0;
         }
-        func_15153F18(&packet.field_00, &packet.position, arg2,
+        liquid_trail_emit(&packet.field_00, &packet.position, arg2,
                        arg3, group);
     }
 }
@@ -2223,7 +2223,7 @@ void func_15138424(Actor *parent, f32 *arg1, s32 arg2, void *arg3, u8 arg4, s32 
         }
     }
 }
-void func_151D9B8C(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
+void liquid_splat_create(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 
 s32 func_151389A8(ModelEffect *arg0, s32 arg1, s32 arg2,
                   s32 arg3, f32 arg4, s32 arg5) {
@@ -2262,7 +2262,7 @@ s32 func_151389A8(ModelEffect *arg0, s32 arg1, s32 arg2,
         }
         randomScale = random_fraction();
         random = random_u32();
-        func_151D9B8C((u8)mode,
+        liquid_splat_create((u8)mode,
             ((randomScale * 25.4f) + 39.8f) *
                 ((arg0->unk_18 + arg0->unk_1C) * 0.5f),
             (random % 101U) + 0x64, (void *)arg5, &position.x,
@@ -2590,7 +2590,7 @@ s32 func_15139578(ModelEffect *arg0, s32 arg1, s32 arg2,
         }
         randomScale = random_fraction();
         random = random_u32();
-        func_151D9B8C((u8)mode,
+        liquid_splat_create((u8)mode,
             ((randomScale * 27.6f) + 19.7f) *
                 ((arg0->unk_18 + arg0->unk_1C) * 0.5f),
             (random % 101U) + 100, (void *)arg5, &position.x,
@@ -2874,8 +2874,8 @@ typedef struct BloodA24CHeader {
     s32 mode;
 } BloodA24CHeader;
 
-void func_15133E3C(s32, u8);
-void func_1515080C(BloodA24CDescriptor *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
+void model_effect_send_event(s32, u8);
+void model_effect_emit_each(BloodA24CDescriptor *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
 
 void func_1513A24C(Vec3f *arg0, const s32 *arg1, const f32 *arg2, s32 arg3,
                    f32 arg4, u8 arg5, u8 arg6, u8 *arg7, void *arg8,
@@ -2940,10 +2940,10 @@ void func_1513A24C(Vec3f *arg0, const s32 *arg1, const f32 *arg2, s32 arg3,
         } else {
             enabled = 0;
         }
-        func_1515080C(&descriptor, arg1, arg2, arg3, &header, 0xC,
+        model_effect_emit_each(&descriptor, arg1, arg2, arg3, &header, 0xC,
                       6, 1, mode, arg8, 5.0f, 1, enabled, arg9, group);
     }
-    func_15133E3C(0, 0x45);
+    model_effect_send_event(0, 0x45);
 }
 
 typedef struct {
@@ -2965,7 +2965,7 @@ typedef struct {
     f32 field_38;
 } BloodA48CConfig;
 
-void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
+void model_effect_emit(void *, const void *, const void *, u32, f32, u8, u8, s32);
 
 void func_1513A48C(Vec3i *arg0, u8 arg1, s32 group) {
     BloodA48CConfig config;
@@ -2986,7 +2986,7 @@ void func_1513A48C(Vec3i *arg0, u8 arg1, s32 group) {
     config.field_24 = -1.0040001f;
     config.field_28 = 0.254f;
     config.field_38 = 23.446001f;
-    func_15152190(&config, D_800A4260, D_800A4264, 1, 0.0f, 1,
+    model_effect_emit(&config, D_800A4260, D_800A4264, 1, 0.0f, 1,
                   (s32)arg1, group);
 }
 void func_1513A594(Actor *arg0, f32 *arg1, void *arg2, u8 arg3, s32 group) {
@@ -3022,7 +3022,7 @@ typedef struct {
     f32 field_38;
 } BloodA5E0Config;
 
-void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
+void model_effect_emit(void *, const void *, const void *, u32, f32, u8, u8, s32);
 
 void func_1513A5E0(s32 arg0, u8 arg1, s32 group) {
     BloodA5E0Config config;
@@ -3043,7 +3043,7 @@ void func_1513A5E0(s32 arg0, u8 arg1, s32 group) {
     config.field_24 = -0.43f;
     config.field_28 = 0.272f;
     config.field_38 = 20.187f;
-    func_15152190(&config, D_800A4268, D_800A4270, 2, 0.0f, 1,
+    model_effect_emit(&config, D_800A4268, D_800A4270, 2, 0.0f, 1,
                   arg1, group);
 }
 
@@ -3490,7 +3490,7 @@ const s32 *D_80089A20[] = {
     D_800A3E0C, D_800A3E2C, D_800A3E48, D_800A3E70,
     D_800A3E90, D_800A3EB4, D_800A3ED4, D_800A3EF0,
 };
-void (*D_80089A70[])(f32, f32, f32, f32, f32, f32, void *) = {
+void (*gBloodDripImpactCallbacks[])(f32, f32, f32, f32, f32, f32, void *) = {
     (BloodEmitter)func_151348F0,
     (BloodEmitter)func_151A4638,
     (BloodEmitter)func_151AA30C,
@@ -3509,31 +3509,31 @@ s32 (*D_80089AA0[])(void *) = {
     (BloodDripCallback)func_150C63EC,
     (BloodDripCallback)func_150C6D1C,
 };
-void (*D_80089AAC[])(void) = {
-    (BloodHook)func_151346EC,
+void (*gBloodDripFreeLaterCallbacks[])(void) = {
+    (BloodHook)blood_drip_free_later,
     (BloodHook)func_151AB788,
     (BloodHook)func_150C6410,
     (BloodHook)func_150C6D40,
-    (BloodHook)func_151346EC,
-    (BloodHook)func_151346EC,
-    (BloodHook)func_151346EC,
-    (BloodHook)func_151346EC,
-    (BloodHook)func_151346EC,
-    (BloodHook)func_151346EC,
+    (BloodHook)blood_drip_free_later,
+    (BloodHook)blood_drip_free_later,
+    (BloodHook)blood_drip_free_later,
+    (BloodHook)blood_drip_free_later,
+    (BloodHook)blood_drip_free_later,
+    (BloodHook)blood_drip_free_later,
 };
-void (*D_80089AD4[])(void) = {
-    (BloodHook)func_1513470C,
+void (*gBloodDripFreeCallbacks[])(void) = {
+    (BloodHook)blood_drip_free,
     (BloodHook)func_151AB7D8,
     (BloodHook)func_150C6438,
     (BloodHook)func_150C6D68,
-    (BloodHook)func_1513470C,
-    (BloodHook)func_1513470C,
-    (BloodHook)func_1513470C,
-    (BloodHook)func_1513470C,
-    (BloodHook)func_1513470C,
-    (BloodHook)func_1513470C,
+    (BloodHook)blood_drip_free,
+    (BloodHook)blood_drip_free,
+    (BloodHook)blood_drip_free,
+    (BloodHook)blood_drip_free,
+    (BloodHook)blood_drip_free,
+    (BloodHook)blood_drip_free,
 };
-void (*D_80089AFC[])(f32, f32, f32, f32, f32, f32, void *) = {
+void (*gBloodTrailImpactCallbacks[])(f32, f32, f32, f32, f32, f32, void *) = {
     (BloodEmitter)func_15134CD4,
     (BloodEmitter)func_151A7610,
     (BloodEmitter)func_15159BB0,
@@ -3542,10 +3542,10 @@ void (*D_80089AFC[])(f32, f32, f32, f32, f32, f32, void *) = {
     (BloodEmitter)func_15136AE4,
     (BloodEmitter)func_150C2898,
 };
-s32 (*D_80089B18[])(void *) = {
+s32 (*gBloodTrailUpdateCallbacks[])(void *) = {
     (BloodDripCallback)func_151BC580,
 };
-BloodSprayCallback D_80089B1C[] = {
+BloodSprayCallback gBloodSprayUpdateCallbacks[] = {
     (BloodSprayCallback)func_15135658,
     (BloodSprayCallback)func_151AA5A4,
     (BloodSprayCallback)func_150EA10C,
@@ -3565,7 +3565,7 @@ BloodSprayShape D_80089B38[] = {
     (BloodSprayShape)func_150D1204,
     (BloodSprayShape)func_150F695C,
 };
-BloodSprayScale D_80089B5C[] = {
+BloodSprayScale gBloodSprayPowerCallbacks[] = {
     (BloodSprayScale)func_15135670,
     (BloodSprayScale)func_151AAA4C,
     (BloodSprayScale)func_150EA490,
@@ -3574,21 +3574,21 @@ BloodSprayScale D_80089B5C[] = {
 BloodSprayCallback D_80089B6C[] = {
     (BloodSprayCallback)func_151AABA0,
 };
-BloodSprayHook D_80089B70[] = {
-    (BloodSprayHook)func_151352EC,
+BloodSprayHook gBloodSprayFreeLaterCallbacks[] = {
+    (BloodSprayHook)blood_spray_free_later,
     (BloodSprayHook)func_151AAB50,
-    (BloodSprayHook)func_151352EC,
-    (BloodSprayHook)func_151352EC,
-    (BloodSprayHook)func_151352EC,
-    (BloodSprayHook)func_151352EC,
+    (BloodSprayHook)blood_spray_free_later,
+    (BloodSprayHook)blood_spray_free_later,
+    (BloodSprayHook)blood_spray_free_later,
+    (BloodSprayHook)blood_spray_free_later,
 };
-BloodSprayHook D_80089B88[] = {
-    (BloodSprayHook)func_1513530C,
+BloodSprayHook gBloodSprayFreeCallbacks[] = {
+    (BloodSprayHook)blood_spray_free,
     (BloodSprayHook)func_151AAB78,
-    (BloodSprayHook)func_1513530C,
-    (BloodSprayHook)func_1513530C,
-    (BloodSprayHook)func_1513530C,
-    (BloodSprayHook)func_1513530C,
+    (BloodSprayHook)blood_spray_free,
+    (BloodSprayHook)blood_spray_free,
+    (BloodSprayHook)blood_spray_free,
+    (BloodSprayHook)blood_spray_free,
 };
 Blood356D4Kinds D_80089BA0 = { { 0x3A, 0x3B } };
 s32 D_80089BA4 = 2;

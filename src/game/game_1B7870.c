@@ -55,7 +55,7 @@ typedef struct {
     s32 flags;
 } Game1B7870Header;
 
-void *func_151580B0(void *, s32, s32, u8, s32, u8, s32);
+void *display_list_effect_create_with_lights(void *, s32, s32, u8, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 
 void *func_1518A3C0(Vec3f *arg0, Vec3f *arg1,
@@ -106,7 +106,7 @@ void *func_1518A3C0(Vec3f *arg0, Vec3f *arg1,
     descriptor.position = *arg0;
     header.kind = 0xC;
     header.flags = 0x15;
-    result = func_151580B0(&descriptor, 3, 0xFF, 1, arg10 + 0x38,
+    result = display_list_effect_create_with_lights(&descriptor, 3, 0xFF, 1, arg10 + 0x38,
                           (u8)arg11, group);
     if (result == 0) {
         return 0;

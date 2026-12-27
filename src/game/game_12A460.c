@@ -37,7 +37,7 @@ s32 actor_take_hit(void *, s32, u16, s32);
 f32 random_fraction(void);
 void *memcpy(void *, const void *, u32);
 void *beam_effect_create_with_colors(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
-void *func_1513D594(BeamEffectParams *, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
+void *beam_effect_create_on_ground_with_lights(BeamEffectParams *, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
 
 void func_150FCFD4(Actor *actor, u8 arg1, s32 group) {
     Game71820Hit hit;
@@ -128,7 +128,7 @@ void func_150FCFD4(Actor *actor, u8 arg1, s32 group) {
                 coords[0] = pos.x;
                 coords[1] = pos.y;
                 coords[2] = pos.z;
-                data->unk24 = func_1516284C(&light, coords, 0xFF, 0, 0, 0xFF, 0, 0, 0x17, arg1, group);
+                data->unk24 = light_effect_create_flicker_at(&light, coords, 0xFF, 0, 0, 0xFF, 0, 0, 0x17, arg1, group);
             }
             if (grounded) {
                 BeamEffectParams glow;
@@ -162,7 +162,7 @@ void func_150FCFD4(Actor *actor, u8 arg1, s32 group) {
                 glow.unk_50 = 0;
                 glow.fadeTime = 1;
                 glow.fadeRate = 0xFF;
-                data->unk28 = func_1513D594(&glow, (s32)&gBeamDefaultColors, 0, 0, 0, 0, 0, 50.0f, 50.0f, 0, (s32)hit.points, 0, 0, 0, 0, arg1, group);
+                data->unk28 = beam_effect_create_on_ground_with_lights(&glow, (s32)&gBeamDefaultColors, 0, 0, 0, 0, 0, 50.0f, 50.0f, 0, (s32)hit.points, 0, 0, 0, 0, arg1, group);
             }
         }
     }

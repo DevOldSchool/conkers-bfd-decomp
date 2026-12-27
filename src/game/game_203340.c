@@ -113,7 +113,7 @@ Gfx *func_151D6418(Gfx *arg0, s32 arg1, s32 arg2, s32 arg3) {
 void memory_set_tag(void *, s32);
 
 void func_151D66F0(s32 arg0, s32 arg1) {
-    if ((gLevel != LEVEL_THE_WINDMILL) || (D_80038080 != 0)) {
+    if ((gLevel != LEVEL_THE_WINDMILL) || (gMemoryExpanded != 0)) {
         if (arg1 == 0) {
             arg0 = 0;
         }

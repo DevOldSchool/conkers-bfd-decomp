@@ -21,7 +21,7 @@ typedef struct GameAF90Packet {
 
 s32 collision_search_ground(Vec3f *, u16, f32, Game71820Hit *);
 
-void func_1515AF90(s16 arg0) {
+void underwater_bubble_emitter_create(s16 arg0) {
     if (!(random_u32() & 0xF)) {
         TimedEffect *result;
         GameAF90Packet packet;
@@ -181,7 +181,7 @@ void func_1515B21C(TimedEffect *arg0) {
     }
 }
 
-void func_1515572C(s16 *arg0, u8 arg1, s16 arg2);
+void screen_effect_send_event(s16 *arg0, u8 arg1, s16 arg2);
 
 void func_1515B5F4(s16 arg0) {
     struct {
@@ -190,7 +190,7 @@ void func_1515B5F4(s16 arg0) {
     } sp;
 
     sp.sp1C = arg0;
-    func_1515572C(&sp.sp1C, 0xB, arg0);
+    screen_effect_send_event(&sp.sp1C, 0xB, arg0);
 }
 typedef struct {
     s16 owner;
@@ -247,7 +247,7 @@ void func_1515B674(s16 arg0) {
         motion.scale = (random_fraction() * 301.0f + 94.0f) * 0.01f;
         particle.x = random_fraction() * 200.0f + -100.0f;
         particle.y = random_fraction() * 148.0f + -100.0f;
-        particle.texture = D_8008FD04[func_151D8E20()]();
+        particle.texture = gLiquidSplatTextureCallbacks[func_151D8E20()]();
         particle.timer = (random_u32() % 51U) + 50;
         particle.env[3] = (random_u32() % 101U) + 100;
         if (random_u32() & 1) particle.flags |= 2;
@@ -259,7 +259,7 @@ void func_1515B674(s16 arg0) {
     }
 }
 
-void func_1515AF90(s16 arg0);
+void underwater_bubble_emitter_create(s16 arg0);
 void func_1515B5F4(s16 arg0);
 void func_1515B674(s16 arg0);
 
@@ -277,7 +277,7 @@ void func_1515BA10(s32 arg0) {
 
 }
 void func_1515BA1C(s16 arg0) {
-    func_1515AF90(arg0);
+    underwater_bubble_emitter_create(arg0);
 }
 void func_1515BA48(s32 arg0) {
 

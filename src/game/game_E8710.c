@@ -30,7 +30,7 @@ void func_150BB408(QuadEffect *arg0) {
     arg0->timer = 0x32;
     ((GameE8710Fade *)(arg0 + 1))->time = arg0->timer;
     ((GameE8710Fade *)(arg0 + 1))->rate = 5;
-    func_1513F6C0(arg0, 6, arg0->expiredCallback);
+    quad_effect_set_callbacks(arg0, 6, arg0->expiredCallback);
 }
 s32 func_150BB450(QuadEffect *arg0) {
     s16 temp_lo;

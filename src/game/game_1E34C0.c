@@ -84,7 +84,7 @@ void *func_151B6010(Vec3f *arg0, Vec3f *arg1,
     return result;
 }
 f32 sinf(f32);
-s8 func_15133894(void *);
+s8 model_effect_move_and_test_ground(void *);
 
 void func_151B6254(ModelEffect *arg0) {
     f32 *extra = (f32 *)(arg0 + 1);
@@ -100,5 +100,5 @@ void func_151B6254(ModelEffect *arg0) {
         arg0->unk_1C = value;
         arg0->unk_18 = value;
     }
-    func_15133894(arg0);
+    model_effect_move_and_test_ground(arg0);
 }

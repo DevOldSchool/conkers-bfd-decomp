@@ -240,7 +240,7 @@ s32 func_1519F1C8(Game1CC440Node *owner, u8 arg1) {
         config.position = spawn.position;
         spawn.flags |= 4;
     }
-    color = D_800AB414[color_id];
+    color = gLiquidRippleColors[color_id];
     config.color[0] = color[0];
     config.color[1] = color[1];
     config.color[2] = color[2];

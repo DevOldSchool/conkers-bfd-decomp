@@ -19,8 +19,8 @@
  * D_80082FA8 by game_476D0 (view_layout). Of the tables no code reads an
  * entry: game_58F80 (actor_draw_model), game_5D2C0
  * (attachment_draw), game_623D0 (func_15035D6C), game_BC510 (air_gauge_draw),
- * game_13F9D0 (placed_object_draw), game_15F680 (func_15132B80), game_1844C0
- * (func_15157420) and game_204310 (func_151D710C) load a table's address into
+ * game_13F9D0 (placed_object_draw), game_15F680 (model_effect_draw), game_1844C0
+ * (animated_model_effect_draw) and game_204310 (func_151D710C) load a table's address into
  * segment 8 for the model display lists.
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */

@@ -28,7 +28,7 @@ void multiplayer_update_flag(s16 arg0, s32 arg1) {
     }
 }
 
-void func_15015FBC(s32 arg0, s32 arg1) {
+void views_set_layouts(s32 arg0, s32 arg1) {
     s32 i;
     s32 halfA;
     s32 halfB;

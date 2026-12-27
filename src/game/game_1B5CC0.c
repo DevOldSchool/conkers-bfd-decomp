@@ -22,7 +22,7 @@ void func_15188810(Actor *actor, s32 timer, s32 maxStep) {
     void *buffer;
     s32 sp24;
 
-    for (var_s0 = D_800DF7C8[0]; var_s0 != 0; var_s0 = var_s0->next) {
+    for (var_s0 = gMotionTrails[0]; var_s0 != 0; var_s0 = var_s0->next) {
         if (actor == var_s0->owner.actor) {
             if (var_s0->timer < timer) {
                 var_s0->timer = timer;
@@ -34,7 +34,7 @@ void func_15188810(Actor *actor, s32 timer, s32 maxStep) {
 
     var_s0 = memory_alloc(0x18, 1, 0, 0);
     if (var_s0 != 0) {
-        count = func_1502DB20(actor->id);
+        count = model_get_joint_count(actor->id);
         if (count == 0) {
             memory_free((s32)var_s0);
             return;
@@ -55,14 +55,14 @@ void func_15188810(Actor *actor, s32 timer, s32 maxStep) {
         var_s0->owner.actor = actor;
         var_s0->hiddenParts = 0;
         bzero(buffer, size);
-        func_15188A58(var_s0, &D_800DF7C8[0]);
+        func_15188A58(var_s0, &gMotionTrails[0]);
     }
 }
 void func_1518894C(s32 arg0, s32 timer, s32 maxStep) {
     MotionTrail *node;
     void *buffer;
 
-    for (node = D_800DF7C8[1]; node != 0; node = node->next) {
+    for (node = gMotionTrails[1]; node != 0; node = node->next) {
         if (arg0 == (s32)node->owner.object) {
             if (node->timer < timer) {
                 node->timer = timer;
@@ -87,7 +87,7 @@ void func_1518894C(s32 arg0, s32 timer, s32 maxStep) {
         node->buffer = (s32)buffer;
         node->owner.object = (PlacedObject *)arg0;
         bzero(buffer, 0x180);
-        func_15188A58(node, &D_800DF7C8[1]);
+        func_15188A58(node, &gMotionTrails[1]);
     }
 }
 void func_15188A58(MotionTrail *arg0, MotionTrail **arg1) {
@@ -114,7 +114,7 @@ void func_15188A58(MotionTrail *arg0, MotionTrail **arg1) {
 void func_15188A9C(s32 arg0) {
     MotionTrail *var_v0;
 
-    var_v0 = D_800DF7C8[0];
+    var_v0 = gMotionTrails[0];
     if (var_v0 != 0) {
         do {
             if (arg0 == (s32)var_v0->owner.actor) {
@@ -135,7 +135,7 @@ void func_15188AD0(s32 arg0) {
     MotionTrail *var_s4;
 
     var_s3 = arg0;
-    var_s4 = D_800DF7C8[0];
+    var_s4 = gMotionTrails[0];
     var_s2 = 0;
     var_s1 = var_s4;
     if (var_s1 != 0) {
@@ -143,7 +143,7 @@ void func_15188AD0(s32 arg0) {
             temp_s0 = var_s1->next;
             if (var_s3 == (s32)var_s1->owner.actor) {
                 if (var_s2 == 0) {
-                    D_800DF7C8[0] = temp_s0;
+                    gMotionTrails[0] = temp_s0;
                 } else {
                     var_s2->next = temp_s0;
                 }
@@ -157,14 +157,14 @@ void func_15188AD0(s32 arg0) {
     }
 }
 
-void func_15188B74(s32 arg0) {
+void motion_trails_update(s32 arg0) {
     MotionTrail **head;
     MotionTrail *node;
     MotionTrail *next;
     MotionTrail *previous;
     s32 fade;
 
-    head = &D_800DF7C8[arg0];
+    head = &gMotionTrails[arg0];
     node = *head;
     previous = 0;
     if (node != 0) {
@@ -215,10 +215,10 @@ typedef struct Game1B5CC0Command {
     u32 w1;
 } Game1B5CC0Command;
 
-Game1B5CC0Command *func_15188D00(Game1B5CC0Command *arg0, s32 arg1, s16 arg2) {
+Game1B5CC0Command *motion_trails_draw(Game1B5CC0Command *arg0, s32 arg1, s16 arg2) {
     MotionTrail *node;
 
-    node = D_800DF7C8[arg1];
+    node = gMotionTrails[arg1];
     if (node == 0) {
         return arg0;
     }
@@ -229,7 +229,7 @@ Game1B5CC0Command *func_15188D00(Game1B5CC0Command *arg0, s32 arg1, s16 arg2) {
     { Game1B5CC0Command *command = arg0++; command->w0 = 0xE2001E01; command->w1 = 0; }
     { Game1B5CC0Command *command = arg0++; command->w0 = 0xEC000000; command->w1 = 0xFF; }
     while (node != 0) {
-        arg0 = D_8008D590[node->type](arg0, node, arg2);
+        arg0 = gMotionTrailDrawCallbacks[node->type](arg0, node, arg2);
         node = node->next;
     }
     return arg0;
@@ -246,7 +246,7 @@ void func_15188E48(MotionTrail *arg0) {
     u8 *dst;
 
     count = arg0->length;
-    n = func_1502DB20(arg0->owner.actor->id);
+    n = model_get_joint_count(arg0->owner.actor->id);
     cur = gFrameBufferIndex * (n * count);
     other = (gFrameBufferIndex ^ 1) * (n * count);
     for (i = 0; i < count; i++) {
@@ -342,11 +342,11 @@ void func_15189118(s32 arg0) {
     f32 dist;
     f32 ratio;
 
-    node = D_800DF7C8[arg0];
+    node = gMotionTrails[arg0];
     while (node != NULL) {
         if (node->maxStep != 0) {
             scale = node->length;
-            rate = func_1502DB20(node->owner.actor->id);
+            rate = model_get_joint_count(node->owner.actor->id);
             base = gFrameBufferIndex * rate * scale;
             length = node->maxStep;
             for (i = node->filled - 1; i >= 0; i--) {
@@ -432,7 +432,7 @@ s32 func_151895F4(s32 gdl, void *arg1, s16 viewport) {
     func_1503DA9C(item->owner.actor, model, output, 1);
     scale = item->length;
     step = item->fade;
-    rate = func_1502DB20(item->owner.actor->id);
+    rate = model_get_joint_count(item->owner.actor->id);
     actor = item->owner.actor;
     stride = gFrameBufferIndex * rate * scale;
     actor_index = actor - gActors;
@@ -485,7 +485,7 @@ s32 func_151897A4(s32 arg0, MotionTrail *arg1, s16 arg2) {
 void func_151898C0(s32 arg0, s32 hiddenParts) {
     MotionTrail *node;
 
-    for (node = D_800DF7C8[0]; node != 0; node = node->next) {
+    for (node = gMotionTrails[0]; node != 0; node = node->next) {
         if (arg0 == (s32)node->owner.actor) {
             node->hiddenParts = hiddenParts;
             return;
@@ -509,7 +509,7 @@ void (*D_8008D588[])(MotionTrail *) = {
     func_151895A4,
     func_151895CC,
 };
-void *(*D_8008D590[])(void *, void *, s16) = {
+void *(*gMotionTrailDrawCallbacks[])(void *, void *, s16) = {
     (void *(*)(void *, void *, s16))func_151895F4,
     (void *(*)(void *, void *, s16))func_151897A4,
 };

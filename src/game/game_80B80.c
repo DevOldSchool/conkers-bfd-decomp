@@ -38,18 +38,18 @@ void func_15053750(Actor *arg0) {
     if (delta != 0.0f) {
         limit = arg0->scaleStep;
         if (fabsf(delta) < limit) {
-            func_15062BDC(arg0, arg0->targetXzScale, arg0->y_scale);
+            actor_set_scale(arg0, arg0->targetXzScale, arg0->y_scale);
         } else {
-            func_15062BDC(arg0, arg0->xz_scale + ((delta < 0.0f) ? -1 : 1) * limit, arg0->y_scale);
+            actor_set_scale(arg0, arg0->xz_scale + ((delta < 0.0f) ? -1 : 1) * limit, arg0->y_scale);
         }
     }
     delta = arg0->targetYScale - arg0->y_scale;
     if (delta != 0.0f) {
         limit = arg0->scaleStep;
         if (fabsf(delta) < limit) {
-            func_15062BDC(arg0, arg0->xz_scale, arg0->targetYScale);
+            actor_set_scale(arg0, arg0->xz_scale, arg0->targetYScale);
         } else {
-            func_15062BDC(arg0, arg0->xz_scale, arg0->y_scale + ((delta < 0.0f) ? -1 : 1) * limit);
+            actor_set_scale(arg0, arg0->xz_scale, arg0->y_scale + ((delta < 0.0f) ? -1 : 1) * limit);
         }
     }
 }
@@ -66,7 +66,7 @@ void func_15087350(s32, s32, f32);
 void *func_150883B0(s32, s32, f32 *, s32 *);
 s32 func_15104634(f32, f32, f32, f32 *);
 u16 math_heading(f32, f32, s32);
-s32 func_15059B54(void *, u16);
+s32 actor_turn_move_angle(void *, u16);
 void func_15059C84(void *);
 s32 sound_actor_channel2_is_playing(void *);
 s32 guRandom(void);
@@ -80,7 +80,7 @@ void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, 
 s32 func_15081E78(void *, void *, s32);
 s32 sound_actor_is_playing(void *);
 void actor_play_sound(s32, void *);
-void func_15060778(s32, void *, u16, s32, s32, s32, s32);
+void actor_play_sound_on_channel(s32, void *, u16, s32, s32, s32, s32);
 void func_15174690(u8, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_1505C7D8(void *, s32);
 void *actor_find_by_id(u8);
@@ -245,7 +245,7 @@ void func_150538CC(Actor *actor) {
 
             pitch = ((gActors[actor->homingTarget].y_position + actor->unk224) - actor->y_position) * 0.18f;
             range = actor_distance(&gActors[actor->homingTarget], actor);
-            func_15059B54(actor, 0x300);
+            actor_turn_move_angle(actor, 0x300);
             if (actor->unk102 != 0 && range < actor->xz_velocity * 16.0f) {
                 if (pitch > 90.0f) {
                     pitch = 90.0f;
@@ -355,7 +355,7 @@ void func_150538CC(Actor *actor) {
                 actor->xz_velocity *= 0.5f;
                 if (mode == 0 && actor->xz_velocity > 20.0f && (actor->movementControl & 0x10000)) {
                     roll = random_u32() % 9;
-                    func_15060778((roll < 2) ? roll + 0x18 : roll + 0x29, actor, 0x7530, 0, 500, 1500, 5);
+                    actor_play_sound_on_channel((roll < 2) ? roll + 0x18 : roll + 0x29, actor, 0x7530, 0, 500, 1500, 5);
                     func_15174690(gDebugActorIndex, 0, 0x14, 0, 0x199, 4, 0xAA, 0xFF, 0);
                 }
             }
@@ -638,7 +638,7 @@ void func_15054A94(Actor *actor) {
 }
 s32 func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1505327C(u8 *, f32, f32, s32, s32);
-void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
+void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 u16 math_heading(f32, f32, s32);
 void func_1508B20C(f32, f32, f32, f32);
 s32 sound_play_at_actor_channel2(s32, void *, s32, s32, s32);
@@ -667,7 +667,7 @@ void func_15054F74(Actor *arg0) {
         s16 high;
         s16 low;
 
-        func_1505A184(arg0->facingAngle ^ 0x8000, 500.0f, 0.0f, &offsetX, &offsetZ, &offsetY);
+        math_heading_offset(arg0->facingAngle ^ 0x8000, 500.0f, 0.0f, &offsetX, &offsetZ, &offsetY);
         high = (s16)arg0->x_position + offsetX;
         low = (s16)arg0->z_position + offsetZ;
         arg0->unk2EC = (high << 16) | (u16)low;
@@ -926,7 +926,7 @@ void func_15055BF8(Actor *arg0) {
     }
 }
 void actor_fade(Actor *, u8, u8, u8, u8);
-s32 func_1506E46C(void *, s32 *, s32);
+s32 actor_event_resolve_sound(void *, s32 *, s32);
 void actor_play_sound();
 void player_die(u8 *, s32);
 
@@ -934,7 +934,7 @@ void func_15055C88(Actor *arg0) {
     s32 sp2C;
 
     sp2C = 0x2007E4;
-    if (!(arg0->hiddenJoints & 0x1000) && func_1506E46C(arg0, &sp2C, 1) != 0) {
+    if (!(arg0->hiddenJoints & 0x1000) && actor_event_resolve_sound(arg0, &sp2C, 1) != 0) {
         actor_play_sound(sp2C, arg0);
     }
     arg0->extension->overEdge = 0x64;

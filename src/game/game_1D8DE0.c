@@ -40,7 +40,7 @@ void func_151AB930(Actor *arg0) {
 }
 void collision_get_actor_ground(void *, void *);
 f32 random_fraction(void);
-void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void *, u8, u8, u8, s32);
+void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void *, u8, u8, u8, s32);
 
 void func_151AB9C8(TimedEffect *arg0) {
     Game1D8DE0Packet *state;
@@ -86,7 +86,7 @@ void func_151AB9C8(TimedEffect *arg0) {
                     velocity[1] = -speed * cosinePitch;
                     velocity[2] = speed * sinePitch * sineYaw;
                 }
-                func_151D9014(position, velocity, state->field_18,
+                liquid_drop_create(position, velocity, state->field_18,
                     random_fraction() * 0.5f + -1.0f, random_u32() % 26U + 0x20,
                     random_u32() % 101U + 0x64, random_fraction() * 34.0f + 52.0f,
                     1, 1.0f, 1.0f, 1, surface, 1, 0, arg0->unk_0C, arg0->link.group);

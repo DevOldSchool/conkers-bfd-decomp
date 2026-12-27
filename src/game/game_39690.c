@@ -15,10 +15,10 @@ void func_1500C1E0(void) {
         D_800DDF5C[i] = D_800DDF60[i] = 0;
     }
     for (i = 0; i < 11; i++) {
-        D_800DDF68[i] = -2;
+        gCreatureFlockModelStates[i] = -2;
     }
-    bzero(D_800DDE80, 0xDC);
+    bzero(gCreatureFlockModels, 0xDC);
     for (i = 0; i < 11; i++) {
-        D_800DDF78[i] = 0;
+        gCreatureFlockSetupLists[i] = 0;
     }
 }

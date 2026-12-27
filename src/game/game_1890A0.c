@@ -30,8 +30,8 @@ void *render_set_prim_color(void *, s32, s32, s32, s32, s32, s32, u8 *);
 s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 s32 *render_set_combine_mode(s32 *, u8, u8 *);
 void *render_set_other_mode(void *, s32, s32, u8 *);
-void func_151441A4(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
-void func_151442FC(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
+void effect_get_prim_color(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
+void effect_get_env_color(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
 
 void *func_1515BBF0(s32 *arg0, FlatQuadEffect *arg1, s32 arg2) {
     Gfx *gdl;
@@ -41,9 +41,9 @@ void *func_1515BBF0(s32 *arg0, FlatQuadEffect *arg1, s32 arg2) {
     s32 flags;
 
     state = 1;
-    func_151441A4(&a, &b, &c, &d, arg1->unk_20[0], arg1->unk_20[1], arg1->unk_20[2], arg1->unk_20[3],
+    effect_get_prim_color(&a, &b, &c, &d, arg1->unk_20[0], arg1->unk_20[1], arg1->unk_20[2], arg1->unk_20[3],
         arg1->unk_24[0], arg1->unk_24[1], arg1->unk_24[2], arg1->unk_24[3], arg1->unk_28, arg1->primMode);
-    func_151442FC(&e, &f, &g, &h, arg1->unk_20[0], arg1->unk_20[1], arg1->unk_20[2], arg1->unk_20[3],
+    effect_get_env_color(&e, &f, &g, &h, arg1->unk_20[0], arg1->unk_20[1], arg1->unk_20[2], arg1->unk_20[3],
         arg1->unk_24[0], arg1->unk_24[1], arg1->unk_24[2], arg1->unk_24[3], arg1->unk_28, arg1->envMode);
     gdl = render_set_env_color(render_set_geometry_mode(arg0, arg1->geometrySet, arg1->geometryClear),
         e, f, g, h, &state);
@@ -68,7 +68,7 @@ void func_1515BE48(void) {
 }
 void *memcpy(void *, const void *, u32);
 
-void *func_1515BE50(void **arg0, s32 arg1, u8 arg2, s32 group) {
+void *actor_velocity_effect_create(void **arg0, s32 arg1, u8 arg2, s32 group) {
     Game1890A0Effect *result;
     void *allocation;
 
@@ -99,16 +99,16 @@ void *func_1515BE50(void **arg0, s32 arg1, u8 arg2, s32 group) {
 /* Call context: actor_detach_effect: unique active project prototype */
 /* Call context: effect_free_later: unique active project prototype */
 
-void func_1515BF50(Game1890A0Effect *arg0) {
+void actor_velocity_effect_free_later(Game1890A0Effect *arg0) {
     actor_detach_effect(arg0, arg0->actor);
     effect_free_later(arg0);
 }
-void func_1515BF7C(Game1890A0Effect *arg0) {
+void actor_velocity_effect_free(Game1890A0Effect *arg0) {
     actor_detach_effect(arg0, arg0->actor);
     effect_free(arg0);
 }
 
-void func_1515BFA8(Game1890A0Effect *arg0) {
+void actor_velocity_effect_update(Game1890A0Effect *arg0) {
     s32 var_a1;
     Actor *actor;
 
@@ -139,7 +139,7 @@ void func_1515BFA8(Game1890A0Effect *arg0) {
 }
 void effect_follow_owner_event(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 
-void func_1515C0B8(s32 arg0, s32 arg1, u8 arg2) {
+void actor_velocity_effect_event(s32 arg0, s32 arg1, u8 arg2) {
     effect_follow_owner_event(arg1, (s32) arg2, arg0 + 0x18, arg0 + 0x1C, arg0);
 }
 s32 func_1515C0F8(Game1890A0State *arg0, u8 **arg1) {
@@ -168,7 +168,7 @@ void func_1515C158(void) {
         }
     }
 }
-void func_1515C1A0(Actor *arg0, Vec3f *arg1, f32 *arg2, f32 *arg3) {
+void actor_get_hit_cylinder(Actor *arg0, Vec3f *arg1, f32 *arg2, f32 *arg3) {
     u8 temp_v0;
     f32 fallback;
 
@@ -188,7 +188,7 @@ void func_1515C1A0(Actor *arg0, Vec3f *arg1, f32 *arg2, f32 *arg3) {
     arg1->y = arg0->y_position;
     arg1->z = arg0->z_position;
 }
-void func_1515C244(void *arg0, void *arg1, f32 *arg2, f32 *arg3) {
+void actor_get_collision_cylinder(void *arg0, void *arg1, f32 *arg2, f32 *arg3) {
     u8 temp_v0;
     f32 fallback;
 

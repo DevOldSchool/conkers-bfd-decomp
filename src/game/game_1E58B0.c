@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families.md
  */
 
-/* func_151400D0 (game_169510) stores the four colour fields as bytes of a vertex. */
+/* quad_set_vertex_colors (game_169510) stores the four colour fields as bytes of a vertex. */
 typedef struct Game1E58B0VertexColor {
     s16 red;
     s16 green;
@@ -101,7 +101,7 @@ void func_151B863C(void *owner, s16 arg1) {
     func_1513FA70(owner, arg1);
 }
 
-// Returns func_15134908's result: v0 is left as that call sets it (jal at 0x151B86DC), and func_151C0698 stores it (sw v0,0x8C at 0x151C0E64).
+// Returns blood_trail_create's result: v0 is left as that call sets it (jal at 0x151B86DC), and func_151C0698 stores it (sw v0,0x8C at 0x151C0E64).
 void *func_151B8668(s32 arg0, u8 arg1, s32 group) {
     struct {
         s32 x;
@@ -125,7 +125,7 @@ void *func_151B8668(s32 arg0, u8 arg1, s32 group) {
     packet.flag = 0;
     packet.kind = 3;
     packet.extra = 0;
-    return func_15134908(&packet, 0, arg1, group);
+    return blood_trail_create(&packet, 0, arg1, group);
 }
 void math_spherical_to_vector(s16, s16, f32, void *);
 s32 func_151A26EC(f32 *, f32 *, f32 *, f32, f32, f32, s32, s32, s32,

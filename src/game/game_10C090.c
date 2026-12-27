@@ -16,7 +16,7 @@ void func_150DEBE0(s32 arg0) {
         func_150DEC28(i, 1);
     }
 }
-void func_151417C4(u8, u8);
+void flare_beams_send_event(u8, u8);
 
 void func_150DEC28(u8 arg0, s32 arg1) {
     // RULE-EXCEPTION: copy local (user ruling 2026-12-24): the ROM scales the index once
@@ -28,5 +28,5 @@ void func_150DEC28(u8 arg0, s32 arg1) {
     s32 index = arg0;
 
     light_effect_send_event(D_800A0D08[index], 0x22, 0);
-    func_151417C4(D_800A0D28[index], 0x22);
+    flare_beams_send_event(D_800A0D28[index], 0x22);
 }

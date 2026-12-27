@@ -53,7 +53,7 @@ void func_150FCA30(void) {
 }
 f32 random_fraction(void);
 void func_1514FCE8(s16 *, u8, s32);
-void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
+void *model_effect_create_expanding(void *, f32, f32, f32, f32, u8, s32);
 
 typedef struct Game129EE0Values {
     f32 value0;
@@ -85,7 +85,7 @@ void func_150FCBC0(u8 arg0) {
             position.value0 = (f32)region[0];
             position.value1 = (f32)region[4] * 0.5f + (f32)region[1];
             position.value2 = (f32)region[2];
-            func_151541B8(&position, random_fraction() * 4.0f + 12.0f, 6.694309711456299f, (f32)(random_u32() % 56U + 200), 2.6090002f, 0xFF, 1);
+            model_effect_create_expanding(&position, random_fraction() * 4.0f + 12.0f, 6.694309711456299f, (f32)(random_u32() % 56U + 200), 2.6090002f, 0xFF, 1);
             count = (random_u32() & 1) + 3;
             if (count > 0) {
                 particle.field1C = 249.0f;

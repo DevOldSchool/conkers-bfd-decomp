@@ -17,7 +17,7 @@ typedef struct Game205C90Effect {
     s16 timer;
     u8 unk_12;              // what rumble_start_level gets for each view of viewMask
     u8 viewMask;            // one bit per view
-    s8 updateCallback;      // row of D_8008FCC0, -1 for none
+    s8 updateCallback;      // row of gRumbleEffectUpdateCallbacks, -1 for none
     u8 unk_15;
     u8 unk_16;              // unk_12 as of the last call
     u8 unk_17;
@@ -89,7 +89,7 @@ void *rumble_effect_create(Game205C90EffectParams *arg0, s32 arg1, u8 arg2, s32 
 }
 void rumble_stop(u8);
 
-void func_151D8A24(Game205C90Effect *arg0) {
+void rumble_effect_update(Game205C90Effect *arg0) {
     s32 sp24;
     u8 sp23;
     u8 i;
@@ -104,7 +104,7 @@ void func_151D8A24(Game205C90Effect *arg0) {
     }
     updateCallback = arg0->updateCallback;
     if (updateCallback != -1) {
-        D_8008FCC0[updateCallback](arg0);
+        gRumbleEffectUpdateCallbacks[updateCallback](arg0);
     }
     if (arg0->unk_16 != arg0->unk_12) {
         for (i = 0; i < 4; i++) {
@@ -121,9 +121,9 @@ void func_151D8A24(Game205C90Effect *arg0) {
 }
 /* Call context: rumble_stop: unique active project prototype */
 void rumble_stop(u8);
-void func_151D8B24(struct Game205C90Effect *);
+void rumble_effect_stop(struct Game205C90Effect *);
 
-void func_151D8B24(Game205C90Effect *arg0) {
+void rumble_effect_stop(Game205C90Effect *arg0) {
     u8 i;
 
     for (i = 0; i < 4; i++) {
@@ -132,23 +132,23 @@ void func_151D8B24(Game205C90Effect *arg0) {
         }
     }
 }
-void func_151D8B24(Game205C90Effect *arg0);
+void rumble_effect_stop(Game205C90Effect *arg0);
 
-void func_151D8B88(void *arg0) {
-    func_151D8B24(arg0);
+void rumble_effect_free_later(void *arg0) {
+    rumble_effect_stop(arg0);
     effect_free_later(arg0);
 }
-void func_151D8BB4(void *arg0) {
-    func_151D8B24(arg0);
+void rumble_effect_free(void *arg0) {
+    rumble_effect_stop(arg0);
     effect_free(arg0);
 }
-void func_151D8C00(Game205C90Effect *, Game200930EventPayload *);
+void rumble_effect_update_distance(Game205C90Effect *, Game200930EventPayload *);
 void func_151D8BE0(Game205C90Effect *arg0) {
-    func_151D8C00(arg0, (Game200930EventPayload *)(arg0 + 1));
+    rumble_effect_update_distance(arg0, (Game200930EventPayload *)(arg0 + 1));
 }
 Vec3f *camera_get_position(s32);
 
-void func_151D8C00(Game205C90Effect *arg0, Game200930EventPayload *arg1) {
+void rumble_effect_update_distance(Game205C90Effect *arg0, Game200930EventPayload *arg1) {
     f32 delta;
     Vec3f difference;
     f32 distance;
@@ -169,7 +169,7 @@ void func_151D8C00(Game205C90Effect *arg0, Game200930EventPayload *arg1) {
     }
     arg0->unk_12 = (u32)(alpha * 8.0f);
 }
-void func_151D8D5C(void *arg0, s32 arg1, u8 arg2) {
+void rumble_effect_event(void *arg0, s32 arg1, u8 arg2) {
     if (arg2 == 0x58) {
         effect_destroy(arg0);
         return;
@@ -195,4 +195,4 @@ void rumble_effect_destroy_all(void) {
  * padding to 0x8008FCD0: a one-entry callback table.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-void (*D_8008FCC0[])(void *) = { (void (*)(void *))func_151D8BE0 };
+void (*gRumbleEffectUpdateCallbacks[])(void *) = { (void (*)(void *))func_151D8BE0 };

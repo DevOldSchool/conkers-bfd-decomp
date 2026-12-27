@@ -21,10 +21,10 @@ f32 random_fraction(void);
 void *func_15102920(f32, u8, void *, f32 *, s16, u8, u8, s32, u8, s32);
 void * model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
-void func_15145974(void *, f32 *, f32 *);
+void vector_to_yaw_pitch(void *, f32 *, f32 *);
 s32 func_15145C90(s32);
 
-void func_15152B38(Game152B38Config *, u8, s32);
+void colored_trail_emit(Game152B38Config *, u8, s32);
 s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
 
 typedef struct Game200930TransformPacket {
@@ -205,13 +205,13 @@ void func_151D3480(f32 *arg0, f32 *arg1, void *arg2, u8 arg3, u8 arg4, s32 group
         emitter.unk_71 = 0;
         emitter.unk_72 = -1;
         emitter.unk_73 = -1;
-        func_15152B38(&emitter, arg4, group);
+        colored_trail_emit(&emitter, arg4, group);
     }
     if ((impactKind != 0) && (gViewLastIndex < 2)) {
         Game200930TransformPacket packet;
 
         packet.position = *(Vec3i *)arg0;
-        func_15145974(arg1, &packet.rotation.y, &packet.rotation.x);
+        vector_to_yaw_pitch(arg1, &packet.rotation.y, &packet.rotation.x);
         packet.unk_00 = 1.0f;
         packet.unk_04 = 1.0f;
         packet.unk_08 = packet.unk_0C = 0.65f;
@@ -706,7 +706,7 @@ void func_151D4D58(Actor *owner) {
     func_151D469C(owner, 1, 0x50, 0xFF, 1);
 }
 void func_1507DE4C(void *);
-void func_15137610(void *, void *, void *, s32, u8, s32);
+void actor_create_hit_effects(void *, void *, void *, s32, u8, s32);
 s32 actor_take_hit(void *, s32, s32, s32);
 void func_15138C80(void *, u8, s32);
 struct Game1C2050Owner;
@@ -737,7 +737,7 @@ void func_151D4DAC(void *actor, s32 arg1, void *arg2, void *arg3, void *arg4, s3
             arg5 = 0x100020;
         }
     }
-    func_15137610(actor, arg2, arg3, arg6, (s32)(u8)arg7, group);
+    actor_create_hit_effects(actor, arg2, arg3, arg6, (s32)(u8)arg7, group);
     if (sp24 == 0) {
         temp_v0_3 = (u32) (math_atan2(((Vec3f *)arg6)->x, ((Vec3f *)arg6)->z) * 10430.378f) & 0xFFFF;
         actor_take_hit(actor, arg5 | 0x80000, ((temp_v0_3 - 0x4000) | 1) & 0xFFFF, arg1 != 0 ? (arg1 - (s32)gActors) / 812 : -1);
@@ -917,7 +917,7 @@ void func_151D5514(f32 *arg0, u8 arg1, s32 arg2) {
     effect.field48 = 1.5120001f;
     func_1514FCE8(&effect.field00, arg1, arg2);
 }
-void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
+void *model_effect_create_expanding(void *, f32, f32, f32, f32, u8, s32);
 f32 random_fraction(void);
 void func_151D5514(f32 *, u8, s32);
 
@@ -931,7 +931,7 @@ void func_151D5648(f32 *arg0, u8 arg1, s32 group) {
     random_float = random_fraction();
     random = random_u32();
     random_value = (random % 56U) + 0xC8;
-    func_151541B8(arg0, (random_float * 4.0f) + 12.0f, 1.6409999f,
+    model_effect_create_expanding(arg0, (random_float * 4.0f) + 12.0f, 1.6409999f,
                   (f32)random_value, 0.0f, arg1, group);
 }
 void matrix_transform_offsets(s32 *, s32 *, s32, s32);
@@ -1056,7 +1056,7 @@ void func_151D5A18(Actor *arg0, s32 arg1, void *arg2, void *arg3, void *arg4, s3
         ((f32 *)arg1)[2] = arg0->z_position + (34.0f * directionX);
     }
 }
-s32 func_151452C4(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);
+s32 ray_intersect_sphere(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);
 
 s32 func_151D5B6C(void *arg0, void *arg1, void *arg2, s8 arg3, s32 arg4) {
     s32 index;
@@ -1104,7 +1104,7 @@ s32 func_151D5B6C(void *arg0, void *arg1, void *arg2, s8 arg3, s32 arg4) {
             position.x = actor->x_position;
             position.y = actor->y_position + actor->hitCenterY;
             position.z = actor->z_position;
-            if (func_151452C4(arg0, arg1, &position, 2.0f * radius, &first, &second, &near_distance,
+            if (ray_intersect_sphere(arg0, arg1, &position, 2.0f * radius, &first, &second, &near_distance,
                               &far_distance) != 0) {
                 result &= ~(1 << index);
             }

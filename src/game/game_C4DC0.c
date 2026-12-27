@@ -146,7 +146,7 @@ s32 actor_find_script_command(s32, s32);
 void player_die(void *, s32);
 void player_respawn(void *);
 void player_lose_life(s32);
-void func_1507EB4C(Actor *, s32);
+void actor_set_default_expression(Actor *, s32);
 void func_15080620(s32, s32, s32, s32);
 s32 actor_add_attachment_set(s32, s32, f32, s32);
 void actor_remove_attachment_set(void *, s32);
@@ -158,7 +158,7 @@ s32 path_node_get_position(s32, f32 *, f32 *, f32 *);
 s32 path_node_find_index_by_id(s32);
 void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 void func_1514DE94(Actor *);
-void func_15172D28(void *, s32);
+void player_respawn_at_entrance(void *, s32);
 void *func_1518BA90(void *, u8, s32);
 void func_1518BBF4(void *);
 void func_15193660(u8 *, u8, s32);
@@ -435,7 +435,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         func_15085410(actor, arg2[2] & 0xFFF);
         break;
     case 0x5A:
-        func_15172D28(actor, -1);
+        player_respawn_at_entrance(actor, -1);
         break;
     case 0x20:
         actor->health = arg2[2];
@@ -494,9 +494,9 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         } else {
             ((struct GameC4DC0Owner *)actor->extension)->unk_8 = 1;
             if (arg2[2] == 1) {
-                func_1507EB4C(actor, 0x15);
+                actor_set_default_expression(actor, 0x15);
             } else if (arg2[2] == 2) {
-                func_1507EB4C(actor, 0x2A);
+                actor_set_default_expression(actor, 0x2A);
                 actor->extension->hangover = 0xFF;
             }
         }
@@ -549,7 +549,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         if (other != NULL) {
             switch (arg2[3]) {
             case 0:
-                func_15062BDC(actor, arg2[4] * (1.0f / 65536.0f), arg2[5] * (1.0f / 65536.0f));
+                actor_set_scale(actor, arg2[4] * (1.0f / 65536.0f), arg2[5] * (1.0f / 65536.0f));
                 break;
             case 1:
                 actor_play_animation(other, (u16)arg2[4], arg2[5] * (1.0f / 65536.0f), arg2[6] * (1.0f / 65536.0f), 0.0f, 0.0f, 0);
@@ -628,7 +628,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         f32 scale;
 
         scale = arg2[2] * (1.0f / 65536.0f);
-        func_15062BDC(actor, scale, scale);
+        actor_set_scale(actor, scale, scale);
     }
         break;
     case 0x3B:
@@ -654,7 +654,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         }
         break;
     case 0x3E:
-        func_1503DE70(actor, arg2[2], arg2[3]);
+        actor_detach_parts(actor, arg2[2], arg2[3]);
         break;
     case 0x3F:
         actor->disable_jump = arg2[2];
@@ -711,7 +711,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         actor->representationOverride = arg2[2];
         break;
     case 0x4A:
-        func_1507EB4C(actor, arg2[2]);
+        actor_set_default_expression(actor, arg2[2]);
         break;
     case 0x4B: {
         // RULE-EXCEPTION: block, the declaration keeps lw $a1,0x8($s0) after mfc1 $a2,$fv0 (0x1509919C, 0x150991A0); without the block it moves ahead of the mfc1 and scores 80 (20 is the relocation-only baseline); any declaration works, an anim copy would add a frame slot
@@ -1061,7 +1061,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
 
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
+void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 u16 math_heading(f32, f32, s32);
 u8 func_15085420(void *);
 u8 func_15085DA8(f32);
@@ -1714,7 +1714,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         s16 x;
         s16 z;
 
-        func_1505A184(obj->facingAngle + 0x8000, arg2[2], 0.0f, &offsetX, &offsetZ, &offsetY);
+        math_heading_offset(obj->facingAngle + 0x8000, arg2[2], 0.0f, &offsetX, &offsetZ, &offsetY);
         x = (s16)obj->x_position + offsetX;
         z = (s16)obj->z_position + offsetZ;
         return ((u32)x << 16) | (z & 0xFFFF);

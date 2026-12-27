@@ -225,9 +225,9 @@ typedef struct BeeCavernHit {
     void *field20;
 } BeeCavernHit;
 void collision_get_actor_ground(void *, void *);
-void func_1515080C(Game15080CConfig *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
-void func_15152190(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
-void func_15153F18(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
+void model_effect_emit_each(Game15080CConfig *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
+void model_effect_emit(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
+void liquid_trail_emit(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
 
 void func_150BE494(void *arg0, u8 arg1, s32 group) {
     Vec3f position;
@@ -240,7 +240,7 @@ void func_150BE494(void *arg0, u8 arg1, s32 group) {
 
     if (arg0 != NULL) {
         radius = (((BeeCavernBounds *)arg0)->lower + ((BeeCavernBounds *)arg0)->upper) * 0.5f;
-        func_1515C244(arg0, &position, &upper, &lower);
+        actor_get_collision_cylinder(arg0, &position, &upper, &lower);
         collision_get_actor_ground(&hit, arg0);
         primary.countBase = 10;
         primary.countRange = 0;
@@ -260,7 +260,7 @@ void func_150BE494(void *arg0, u8 arg1, s32 group) {
         primary.spinRange = 14.098001f;
         primary.chance = 1.0f;
         primary.unk_40 = 0xB;
-        func_1515080C(&primary, D_800A0010, D_800A0038, 10, NULL, 0, 0, 1, -1, &hit, 55.0f, 0, 0, arg1, group);
+        model_effect_emit_each(&primary, D_800A0010, D_800A0038, 10, NULL, 0, 0, 1, -1, &hit, 55.0f, 0, 0, arg1, group);
         secondary.countBase = 0x11;
         secondary.countRange = 9;
         secondary.position = position;
@@ -277,7 +277,7 @@ void func_150BE494(void *arg0, u8 arg1, s32 group) {
         secondary.sizeBase = 0.15100001f;
         secondary.sizeRange = 0.15900001f;
         secondary.spinRange = 29.787f;
-        func_15152190(&secondary, D_800A0060, D_800A0064, 1, 10.0f, 0, arg1, group);
+        model_effect_emit(&secondary, D_800A0060, D_800A0064, 1, 10.0f, 0, arg1, group);
         {
             Game153CCCConfig particles;
             Game17CAF0AngleRanges angles;
@@ -306,11 +306,11 @@ void func_150BE494(void *arg0, u8 arg1, s32 group) {
             particles.directionBase = 15.7f;
             particles.directionRange = 18.9f;
             particles.chance = 0.5f;
-            func_15153F18(&angles, &particles, &hit, arg1, group);
+            liquid_trail_emit(&angles, &particles, &hit, arg1, group);
             particles.kind = 2;
-            func_15153F18(&angles, &particles, &hit, arg1, group);
+            liquid_trail_emit(&angles, &particles, &hit, arg1, group);
             particles.kind = 0xA;
-            func_15153F18(&angles, &particles, &hit, arg1, group);
+            liquid_trail_emit(&angles, &particles, &hit, arg1, group);
         }
     }
 }

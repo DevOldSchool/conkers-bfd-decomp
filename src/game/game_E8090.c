@@ -80,7 +80,7 @@ void func_150BABE0(Actor *arg0, u8 arg1, u8 arg2) {
         packet.viewMask = 0xFF;
         packet.unk_1C = 0;
         packet.unk_18 = 0x170002;
-        created = func_1513C73C(&packet, 0, 0, (s32)&hit.points[0],
+        created = quad_effect_create_on_triangle(&packet, 0, 0, (s32)&hit.points[0],
                                 position[0], hit.height, position[2], scale, scale,
                                 random_u32() & 0xFF, (random_u32() & 1) * 2 + (random_u32() & 1),
                                 4, arg2, 0);

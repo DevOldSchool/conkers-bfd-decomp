@@ -439,7 +439,7 @@ typedef struct {
 } Game1E9A30Spawn;
 
 void *memcpy(void *, const void *, u32);
-void *func_15134DAC(void *, s32);
+void *blood_spray_create(void *, s32);
 
 void func_151BD2F8(Actor *arg0, s32 arg1, s32 arg2) {
     Game1E9A30Spawn spawn;
@@ -466,13 +466,13 @@ void func_151BD2F8(Actor *arg0, s32 arg1, s32 arg2) {
         spawn.field3C = 5;
         spawn.field3D = -1;
         spawn.copyValue = 0;
-        result = func_15134DAC(&spawn.id, 2);
+        result = blood_spray_create(&spawn.id, 2);
         if (result != 0) {
             memcpy(result + 1, &spawn.copyValue, 2);
         }
         spawn.x1 = -spawn.x1;
         spawn.x2 = -spawn.x2;
-        result = func_15134DAC(&spawn.id, 2);
+        result = blood_spray_create(&spawn.id, 2);
         if (result != 0) {
             memcpy(result + 1, &spawn.copyValue, 2);
         }
@@ -565,8 +565,8 @@ f32 func_151BD750(BloodSprayEffect *arg0) {
     *(s16 *)(arg0 + 1) += gFrameTicks;
     return result;
 }
-/* Call context: func_1513170C: unique active project prototype */
-s32 func_1513170C(SpriteEffect *, s32);
+/* Call context: sprite_effect_damp: unique active project prototype */
+s32 sprite_effect_damp(SpriteEffect *, s32);
 
 void func_151BD79C(SpriteEffect *arg0, s32 arg1) {
     Actor *temp_v0;
@@ -577,7 +577,7 @@ void func_151BD79C(SpriteEffect *arg0, s32 arg1) {
         arg0->offset.y = temp_v0->y_position;
         arg0->offset.z = temp_v0->z_position;
     }
-    func_1513170C(arg0, arg1);
+    sprite_effect_damp(arg0, arg1);
 }
 
 void func_151BD7F4(Actor *arg0) {
@@ -591,7 +591,7 @@ void func_151BD7F4(Actor *arg0) {
     timed_effect_send_event(&sp, 0x3B);
 }
 void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
-s32 func_151407D0(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
+s32 flare_beam_effect_create(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
 
 typedef struct Game1E9A30BurstGlowShape {
     f32 field00;
@@ -763,7 +763,7 @@ void func_151BD828(Actor *owner, u8 arg1, s32 group) {
             glowEffect.visibility = 0;
             glowEffect.viewMask = 0xFF;
             for (glow.index = 0; glow.index < 2; glow.index++) {
-                data->glows[glow.index] = (void *)func_151407D0(&shape, 0x78, &glowEffect, 0, 0x2A, 0, 0, -1, arg1, group);
+                data->glows[glow.index] = (void *)flare_beam_effect_create(&shape, 0x78, &glowEffect, 0, 0x2A, 0, 0, -1, arg1, group);
                 if (data->glows[glow.index] != 0) {
                     memcpy(data->glows[glow.index] + 1, &glow, sizeof(glow));
                 }

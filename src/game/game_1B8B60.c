@@ -20,7 +20,7 @@ typedef struct {
 } RingSpawn;
 
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
-void func_151429E0(u8, u8 *, u8 *, u8 *);
+void color_palette_random(u8, u8 *, u8 *, u8 *);
 void func_1518CA80();
 f32 random_fraction(void);
 
@@ -105,8 +105,8 @@ void func_1518B6B0(f32 arg0, f32 arg1, f32 arg2, u8 arg3, s32 group) {
     ring.field22 = (random_u32() % 201U) + 0x12C;
     ring.field24 = 0;
     ring.field26 = 0x258;
-    func_151429E0(1U, &ring.color0[0], &ring.color0[1], &ring.color0[2]);
-    func_151429E0(1U, &ring.color1[0], &ring.color1[1], &ring.color1[2]);
+    color_palette_random(1U, &ring.color0[0], &ring.color0[1], &ring.color0[2]);
+    color_palette_random(1U, &ring.color1[0], &ring.color1[1], &ring.color1[2]);
     ring.brightness = 0xFF;
     ring.alpha = 0xFF;
     ring.callback = 0xA;

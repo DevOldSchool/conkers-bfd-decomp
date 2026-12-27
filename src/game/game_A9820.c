@@ -36,7 +36,7 @@ typedef struct GameA9820Owner {
 
 void actor_get_size(Actor *, s16 *, s16 *, s16 *);
 
-void func_1507C370(void) {
+void players_update_size(void) {
     Actor *actor;
     GameA9820Nested *nested;
     s32 index;

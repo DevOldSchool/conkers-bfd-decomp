@@ -19,14 +19,14 @@ void func_15008A10(void) {
 void fades_reset(void) {
     s32 i;
 
-    D_800DDE08 = 0;
+    gScreenFlashTimer = 0;
     D_800DDE40 = 0;
     for (i = 0; i < 4; i++) {
         D_800DDDAC[i] = 0;
         gFadeDurations[i] = 0;
         gFadeTicks[i] = 0;
         D_800DDE1C[i] = 0;
-        D_800DDE20[i] = 0;
+        gWipesActive[i] = 0;
         gWipeLevels[i] = 0.0f;
         gWipeSpeeds[i] = 0.0f;
         D_800DDE3C[i] = 0;

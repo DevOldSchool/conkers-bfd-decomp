@@ -124,7 +124,7 @@ s32 func_151A0C0C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
             break;
     }
     particle.lifetime = 0xC8;
-    func_15167D84(&particle, 0, 0, -1, arg14, 1);
+    moving_effect_create(&particle, 0, 0, -1, arg14, 1);
     return 1;
 }
 

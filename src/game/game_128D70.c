@@ -20,7 +20,7 @@ void vec3f_cross(void *, void *, void *);
 void *func_151C229C(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *, u8, u8, u8, u8, u8,
                     u8, s8, s32, f32, u8, s8, s32, u8, s32);
 void *func_15102B38(s32, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
-void func_1515572C(s32, u8);
+void screen_effect_send_event(s32, u8);
 
 void func_150FB8C0(Actor *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 group) {
     static const u8 D_800A1DD0[2] = { 5, 7 };
@@ -232,7 +232,7 @@ void func_150FB8C0(Actor *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 group) 
         screen_effect_create(&sprite, 0, 0, 0, 0, 0, group);
         pair.side = side;
         pair.player = actor->camera;
-        func_1515572C((s32)&pair, 0x37);
+        screen_effect_send_event((s32)&pair, 0x37);
     }
 }
 

@@ -161,9 +161,9 @@ s32 func_1508DAEC(s32, s32);
 s32 actor_find_script_command(s32, s32);
 s32 func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1505327C(void *, f32, f32, s32, s32);
-s32 func_1514D3B0(void *, s16, s32, s32);
+s32 actor_control_attached_effects(void *, s16, s32, s32);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
-s32 func_151452C4(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);
+s32 ray_intersect_sphere(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
@@ -362,9 +362,9 @@ void func_150ED748(Actor *arg0) {
             braking = 0;
         }
         if (braking) {
-            func_1514D3B0(arg0, 0x19, 0xD, 0);
+            actor_control_attached_effects(arg0, 0x19, 0xD, 0);
         } else {
-            func_1514D3B0(arg0, 0x19, 0xE, 0);
+            actor_control_attached_effects(arg0, 0x19, 0xE, 0);
         }
         // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): braking holds the test and then the animation base; the ROM keeps both in $v1 (test at 0x150EE0A8 and 0x150EE0EC, results at 0x150EE0F8 and 0x150EE0FC); an inline ternary scores 93, a separate local 410.
         braking = braking ? 0xC : 0xF;
@@ -567,7 +567,7 @@ void func_150ED748(Actor *arg0) {
                         hitX = gActors[j].x_position - cam->position.x;
                         hitZ = gActors[j].z_position - cam->position.z;
                         if (sqrtf(hitX * hitX + hitZ * hitZ) + 200.0f < range) {
-                            if (func_151452C4(&cam->position, &dir, (Vec3f *)&gActors[j].x_position, 150.0f, &point, &normal,
+                            if (ray_intersect_sphere(&cam->position, &dir, (Vec3f *)&gActors[j].x_position, 150.0f, &point, &normal,
                                               &hitDist, &hitTime) &&
                                 (hitDist < range)) {
                                 range = hitDist;
