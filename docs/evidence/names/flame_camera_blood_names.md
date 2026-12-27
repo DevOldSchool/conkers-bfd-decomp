@@ -24,10 +24,10 @@ beam, trail and light parts pick update functions from tables by number.
 | `func_151979F8` | `flame_jet_get_power_fixed_low` | power entry 0: always 1.32; the power multiplies the vector between the two nozzle points into the speed of a jet point |
 | `func_15197A0C` | `flame_jet_get_power_tuned` | power entry 1: a tuning value called "power", divided by 100 |
 | `func_15197A68` | `flame_jet_get_power_fixed_high` | power entry 2: always 10.9 |
-| `func_15197AB4` | `flame_jet_beam_move` | beam update entry 0xA, used by flame_jet_emit_dark_beams: moves both ends of the beam with gravity and damping |
+| `func_15197AB4` | `flame_jet_beam_move` | beam update entry 0xA, used by flame_jet_emit_beams: moves both ends of the beam with gravity and damping |
 | `func_15197BBC` | `flame_jet_beam_grow_and_fade` | second beam update entry 0xB: the size changes by a factor that the jet sets to -0.012, so it grows; the last ticks fade the alpha |
-| `func_15197C10` | `flame_jet_beam_build_vertices` | beam vertex entry 9: a quad facing the camera from the start of the beam to the part of its length that has grown |
-| `func_15198110` | `flame_jet_emit_dark_beams` | black, half transparent beams between two jet points; flame_jet_update_points calls it for a point whose intensity fell below the limit |
+| `func_15197C10` | `flame_jet_beam_build_vertices` | beam vertex entry 9: a quad facing the camera from the start of the beam through its second point and beyond; its length is the distance between the two points times the beam's height, which the jet starts at about 3.4 or 4.5 |
+| `func_15198110` | `flame_jet_emit_beams` | flame-textured beams, orange and about 40 percent opaque, thrown from two neighbouring jet points with the points' own velocities; flame_jet_update_points calls it once for a point whose intensity fell below the limit |
 | `func_15198570` | `flame_jet_hit_first_player` | hit entry 0: a jet point inside the hit volume of actor 0 hurts it, sets it on fire and cuts the jet there |
 | `func_1519897C` | `flame_jet_hit_flock_creatures` | hit entry 1: creatures of effect types 0x15 to 0x17 near a jet point change to type 0x18 and model 5 |
 | `func_151987CC` | `flame_jet_cut_at_actors` | hit entry 2: cuts the jet at the first point near any actor but its owner; nobody is hurt |
@@ -130,7 +130,7 @@ beam, trail and light parts pick update functions from tables by number.
 | `func_1512DD50` | `camera_init_line` | start and direction of a line through a zone, from the zone's centre, half length and angles |
 | `func_1512A360` | `camera_update_menu_view` | calls menu_update_camera for the view; movement mode 0x80000 |
 | `func_1512E4B0` | `camera_update_close_view` | movement mode 0x100000: 60 units from a player's head height, turned with the player |
-| `func_151219D0` | `camera_update_overview` | movement mode 0x200000: looks at the area all players are in, from a distance that grows with it |
+| `func_151219D0` | `camera_update_overview` | movement mode 0x200000: one view of all players and bots; looks at their largest x, middle z and mean height plus 150, from further along x at a distance that grows with their spread in z only |
 | `func_1512C490` | `camera_build_view_matrix` | adds the offsets, writes the view matrix and turns it by shake, roll, offsets and the view animation |
 | `func_1512D070` | `camera_stretch_view` | scales the view matrix by a slow sine under water, when drunk and in menus |
 | `func_1512D238` | `camera_load_view_animations` | loads the four view animations and their lengths |
@@ -201,7 +201,7 @@ beam, trail and light parts pick update functions from tables by number.
 | `func_1515B994` | `screen_liquid_splat_update` | update entry 2 of the screen effects: moves down the screen faster and faster and gets longer |
 | `func_15048C30` | `math_asin` | arc sine as a ratio of polynomials; 1 gives half pi |
 | `func_15048F20` | `vector_add` | sum of two vectors |
-| `func_15048F58` | `vector_subtract_reversed` | first less second, the other way round than vector_subtract |
+| `func_15048F58` | `vector_subtract_second` | first less second, the other way round than vector_subtract |
 | `func_1504917C` | `vector_normalize_or_zero` | scales a vector to length 1 and leaves the zero vector as it is, which vector_normalize does not test |
 | `func_150491EC` | `vector_get_direction` | unit vector from the first point to the second |
 | `func_15048FC8` | `vector_get_yaw_degrees` | horizontal direction of a vector in degrees, 0 to 360 |
@@ -320,9 +320,9 @@ tick table that the maker names.
 | `func_150D32FC` | `beam_fan_emitter_event` | event callback of the emitter: event 0x34 starts a single beam fan |
 | `func_150D278C` | `beam_fan_create` | makes a red, green or blue beam fan with a random first angle and turning speed |
 | `func_150D2924` | `beam_fan_update` | emits beams from one point to a point that turns around a circle |
-| `func_15015104` | `zone_create_light_column` | zone callback that makes the timed effect that starts a light column on event 0x35 |
-| `func_151A5F70` | `light_column_event` | on event 0x35 with the effect's id in the list, starts the column and marks the zone inactive |
-| `func_151A6068` | `light_column_create` | creates an upright beam with the radius and height of its zone |
+| `func_15015104` | `zone_create_flame_column` | zone callback that disables the zone and makes the timed effect that starts a flame column on event 0x35 |
+| `func_151A5F70` | `flame_column_event` | on event 0x35 with the effect's id in the list, starts the column if the zone is disabled, and enables the zone |
+| `func_151A6068` | `flame_column_create` | creates an upright beam with the flamethrower trail's texture and the radius and height of its zone; flag 1 adds an orange flickering light and sound 0x1AA |
 | `func_150106D0` | `zone_create_green_vapor_emitter` | zone callback that makes the timed effect with tick 0x59, green_vapor_emitter_update |
 | `func_150EC520` | `green_vapor_emitter_update` | starts vapor vents at random points on the ground of the zone, at a rate by its area |
 | `func_150EC6B0` | `green_vapor_vent_update` | emits green sprites that rise from one point on the ground |
@@ -383,8 +383,8 @@ tick table that the maker names.
 | `func_150F9794` | `damage_stages_free_later` | free-later callback |
 | `func_150F97C0` | `damage_stages_free` | free callback |
 | `D_800A1C00` | `gDamageStageObjectIds` | placed object ids of the eight stages, for each row |
-| `func_15109ED4` | `object_line_emitter_create` | makes the timed effect with tick 0x1B for a placed object |
-| `func_15109FB8` | `object_line_emitter_update` | emits at random points along lines fixed to the placed object |
+| `func_15109ED4` | `placed_object_line_emitter_create` | makes the timed effect with tick 0x1B for a placed object |
+| `func_15109FB8` | `placed_object_line_emitter_update` | emits at random points along lines fixed to the placed object |
 | `func_15109848` | `line_emitter_emit_sprites` | emit callback 0: a small sprite and trails from the point |
 | `func_15109C20` | `line_emitter_emit_models` | emit callback 1: a small model piece from the point |
 | `D_80088C64` | `gLineEmitterEmitCallbacks` | the two emit callbacks |
@@ -414,9 +414,9 @@ tick table that the maker names.
 | `func_151BFBA4` | `lives_display_free_later` | free-later callback: destroys the icon and digits first |
 | `func_151BFBD0` | `lives_display_free` | free callback: destroys the icon and digits first |
 | `func_151BFB2C` | `lives_display_destroy_parts` | destroys the icon and both digits |
-| `func_151B1AB0` | `actor_joint_smoke_pair_create` | makes the timed effect with tick 0x15 for an actor |
-| `func_151B1B34` | `actor_joint_smoke_pair_update` | emits smoke sprites from points at joints 32 and 25 of its actor |
-| `func_151B1FAC` | `actor_joint_smoke_pair_event` | event callback of the smoke pair: follows or ends with its actor |
+| `func_151B1AB0` | `actor_joint_dust_pair_create` | surface callback for actor id 0x53 that makes the timed effect with tick 0x15 for 60 ticks |
+| `func_151B1B34` | `actor_joint_dust_pair_update` | emits the sprite of the footstep dust, moving level and outward, from points at joints 32 and 25 of its actor |
+| `func_151B1FAC` | `actor_joint_dust_pair_event` | event callback of the dust pair: event 0x2D changes its actor, and it ends with its actor |
 | `func_150AEB9C` | `actor_create_death_drips` | makes a timed effect for each entry of a death drip set, each with its own delay and joint |
 | `func_150AE790` | `death_drip_expire` | makes a trail that falls from its joint when its delay has run out |
 | `func_150AEDF8` | `death_drip_event` | event callback of a waiting drip: follows or ends with its actor |
@@ -457,12 +457,12 @@ tick table that the maker names.
 | `func_150FC818` | `actor_gunfire_event` | event 0 ends the gunfire of either actor, event 0x2D changes the actors |
 | `func_150DECC0` | `explosion_with_aftermath_create` | throws fifteen model pieces, shakes the views, makes sparks, a light and smoke at a point, and starts the timer for the aftermath |
 | `func_150DF334` | `explosion_aftermath_expire` | makes a smoke column on the ground below the point and three to five flames around it |
-| `func_15192920` | `actor_feet_smoke_create` | surface callback that makes the timed effect with tick 0x14 |
-| `func_151929A4` | `actor_feet_smoke_update` | emits smoke sprites 20 to either side of its actor just above the ground, for 35 ticks |
-| `func_15193234` | `actor_feet_smoke_event` | event callback of the smoke: follows or ends with its actor |
-| `func_15192D48` | `actor_side_smoke_create` | makes the timed effect with tick 0x18 for the time given |
-| `func_15192DF0` | `actor_side_smoke_update` | emits smoke sprites from both sides of joint 1 of its actor |
-| `func_151932E0` | `actor_side_smoke_event` | event callback of the side smoke: follows or ends with its actor |
+| `func_15192920` | `actor_feet_dust_create` | surface callback that makes the timed effect with tick 0x14 |
+| `func_151929A4` | `actor_feet_dust_update` | emits the sprite of the footstep dust 20 to either side of its actor just above the ground, for 35 ticks |
+| `func_15193234` | `actor_feet_dust_event` | event callback of the feet dust: event 0x2D changes its actor, and it ends with its actor |
+| `func_15192D48` | `actor_side_dust_create` | makes the timed effect with tick 0x18 for the time given |
+| `func_15192DF0` | `actor_side_dust_update` | emits the sprite of the footstep dust from both sides of joint 1 of its actor |
+| `func_151932E0` | `actor_side_dust_event` | event callback of the side dust: event 0x2D changes its actor, and it ends with its actor |
 | `D_800DCA30` | `gSparkingWallPoints` | the thirty points on the walls of the arena where sparks can start |
 | `func_151001B4` | `actor_view_timer_create` | makes the timed effect with tick 0x4E for an actor |
 | `func_151002BC` | `actor_view_timer_update` | counts down while its actor has a camera |
@@ -486,9 +486,9 @@ tick table that the maker names.
 | `func_151D1388` | `actor_ground_track_free_later` | free-later callback: ends the trail first |
 | `func_151D13B4` | `actor_ground_track_free` | free callback: ends the trail first |
 | `D_8008FC30` | `gGroundTrackPointCallbacks` | functions that find the point an actor's ground track starts from |
-| `func_150F5C08` | `actor_exhaust_smoke_create` | makes the timed effect with tick 0x51 for the time given |
-| `func_150F5C98` | `actor_exhaust_smoke_update` | emits smoke from one point of its actor towards another |
-| `func_150F6138` | `actor_exhaust_smoke_event` | event callback: follows or ends with its actor |
+| `func_150F5C08` | `actor_joint_5_smoke_create` | makes the timed effect with tick 0x51 for the time given |
+| `func_150F5C98` | `actor_joint_5_smoke_update` | emits faint smoke sprites from a point at joint 5 of its actor, along the joint's z axis |
+| `func_150F6138` | `actor_joint_5_smoke_event` | event callback: follows or ends with its actor |
 | `func_15191BE0` | `actor_liquid_stream_create` | makes the timed effect with tick 0x1D from a point at a joint of an actor |
 | `func_15191D54` | `actor_liquid_stream_update` | emits drops from the point in a cone |
 | `func_1519277C` | `actor_liquid_stream_event` | event callback: follows or ends with its actor |
@@ -499,7 +499,7 @@ tick table that the maker names.
 | `func_150BDF0C` | `view_drops_update` | lets a drop run down its view after a random delay |
 | `func_150BE150` | `view_drops_event` | event 0x21 or the end of the owner's actor ends the effect |
 | `func_150E7994` | `screen_impact_marks_create` | shakes the camera, starts the rumble and makes the timed effect that adds marks across the screen |
-| `func_150E7C9C` | `screen_impact_marks_update` | adds each hole in turn with a sound panned to its place, and ends after the last |
+| `func_150E7C9C` | `screen_impact_marks_update` | adds each mark of the stored curve in turn with a sound panned to its place, and ends after the last |
 | `func_1502EA98` | `actor_request_tint` | keeps the color and the highest opacity of a tint and sets its state to rising; starts at once at full when asked |
 | `func_1502EAFC` | `actor_update_tint` | raises the tint for the frame it was asked for, then lowers it, and handles the other fade states |
 | `func_1502EC34` | `actor_get_tint` | returns the color and opacity of the actor's tint for its state |
@@ -571,14 +571,14 @@ tick table that the maker names.
 | `func_1519E924` | `joint_trail_pair_watch_free_later` | free-later callback: clears gJointTrailPairWatch |
 | `func_1519E948` | `joint_trail_pair_watch_free` | free callback: clears gJointTrailPairWatch |
 | `D_800E0920` | `gJointTrailPairWatch` | the effect that waits for the animation to end, or 0 |
-| `func_151B5240` | `actor_pair_rope_create` | makes the drawn rope between the actors with ids 0x17 and 0x16 |
-| `func_151B5328` | `actor_pair_rope_draw` | draws a textured strip between a joint of each actor |
-| `func_151B5A9C` | `actor_pair_rope_event` | event 0 of either actor destroys the rope, event 0x2D changes the actors |
+| `func_151B5240` | `actor_pair_strand_create` | makes the drawn strand between the actors with ids 0x17 and 0x16; it thins in the middle as it gets longer |
+| `func_151B5328` | `actor_pair_strand_draw` | draws a textured strip between a joint of each actor |
+| `func_151B5A9C` | `actor_pair_strand_event` | event 0 of either actor destroys the strand, event 0x2D changes the actors |
 | `func_151925C4` | `actor_start_liquid_stream` | starts a stream with the settings of its character: Conker, id 0x10, 0x58 or 0x79; others get none |
 | `func_150B60E0` | `actor_get_joint_5_point` | point at a fixed offset from joint 5 |
-| `func_15109410` | `actor_body_line_emitter_create` | makes the timed effect with tick 0x1A for an actor |
-| `func_151094FC` | `actor_body_line_emitter_update` | emits at random points along lines fixed to the actor, with one of two emit callbacks |
-| `func_1510A870` | `actor_body_line_emitter_event` | event 0x2D changes the actor |
+| `func_15109410` | `actor_joint_9_line_emitter_create` | makes the timed effect with tick 0x1A for an actor |
+| `func_151094FC` | `actor_joint_9_line_emitter_update` | emits at random points along a six-segment line fixed to joint 9 of its actor, with one of two emit callbacks |
+| `func_1510A870` | `actor_joint_9_line_emitter_event` | event 0x2D changes the actor |
 | `func_1510A344` | `actor_twin_smoke_create` | makes the timed effect with tick 0x1C for an actor |
 | `func_1510A40C` | `actor_twin_smoke_update` | emits smoke sprites from one of two points at joint 9 of its actor |
 | `func_1510A8CC` | `actor_twin_smoke_event` | event 0x2D changes the actor |
@@ -640,7 +640,7 @@ scripts call them by number.
 | `func_1506FC1C` | `actor_callback_ground_bits_ring_40` | makes the ring of thrown bits around the current actor for 40 ticks |
 | `func_1506FC50` | `actor_callback_joint_trail_pair_stop` | calls joint_trail_pair_stop |
 | `func_1506FC74` | `actor_callback_joint_trail_pair_watch` | calls joint_trail_pair_watch_animation for the current actor |
-| `func_150B3AB0` | `actor_create_joint_25_impact` | shakes the camera, starts the rumble and makes a cone of effects and a light at joint 25 |
+| `func_150B3AB0` | `actor_create_joint_25_impact` | shakes the camera, starts the rumble and makes a light and an upright ring of 40 to 70 lines flying outward at a point of joint 25 |
 | `func_1506FC9C` | `actor_callback_joint_25_impact` | calls actor_create_joint_25_impact for the current actor |
 | `func_1506FDF0` | `actor_callback_foot_ripple_0` | ripple where the first of the listed joints meets the ground |
 | `func_1506FE1C` | `actor_callback_foot_ripple_1` | ripple where the second of the listed joints meets the ground |
@@ -652,11 +652,11 @@ scripts call them by number.
 | `func_151AB9C8` | `actor_liquid_spray_update` | for 60 ticks, while the animation stays the same, throws drops up and out from around the actor |
 | `func_151ABD54` | `actor_liquid_spray_event` | event 0 ends the spray of its actor, event 0x2D changes the actor |
 | `func_1506FF50` | `actor_callback_liquid_spray` | calls actor_liquid_spray_create for the current actor |
-| `func_150CBF80` | `actor_create_ground_colored_puff` | makes a fading square on the ground below a joint, in the color of the ground at that place |
-| `func_1506FF78` | `actor_callback_ground_puff_0` | ground puff from row 0 |
-| `func_1506FFAC` | `actor_callback_ground_puff_1` | ground puff from row 1 |
-| `func_1506FFE0` | `actor_callback_ground_puff_2` | ground puff from row 2 |
-| `D_800A0640` | `gGroundPuffTypes` | texture, joint, offset and sizes of the three kinds of ground puff |
+| `func_150CBF80` | `actor_create_ground_impact` | on the ground below a joint, by the row of gGroundImpactTypes: a mark that grows and fades, tinted by its z coordinate, with dust, a ring wave, thrown models and a rumble |
+| `func_1506FF78` | `actor_callback_ground_impact_0` | calls actor_create_ground_impact for the current actor with row 0 of gGroundImpactTypes |
+| `func_1506FFAC` | `actor_callback_ground_impact_1` | calls actor_create_ground_impact for the current actor with row 1 of gGroundImpactTypes |
+| `func_1506FFE0` | `actor_callback_ground_impact_2` | calls actor_create_ground_impact for the current actor with row 2 of gGroundImpactTypes |
+| `D_800A0640` | `gGroundImpactTypes` | the three kinds of ground impact: texture and joint point, alpha, size and growth of the mark, and a turn of the heading |
 | `func_150CCD90` | `dust_get_color_at_z` | color from white at z 0 to brown further back |
 | `func_150CA150` | `actor_create_stomp` | shakes the camera, starts the rumble and makes a ring wave and marks on the ground below the actor |
 | `func_15070014` | `actor_callback_stomp` | calls actor_create_stomp for the current actor |
@@ -675,7 +675,7 @@ scripts call them by number.
 | `func_15070300` | `actor_callback_launch_rocket` | launches a rocket for the driver of the current actor, or throws the object, with muzzle flash, light and rumble |
 | `func_15070690` | `actor_callback_fire_lightning_beam` | fires the lightning beam of the slot that the callback number gives |
 | `func_150EEF40` | `actor_stop_lightning_beam` | sends event 0x43 to the beam of one slot of the actor |
-| `func_150706C4` | `actor_callback_stop_lightning_beam` | stops the lightning beam of the slot that the callback number gives |
+| `func_150706C4` | `actor_callback_stop_lightning_beam` | calls actor_stop_lightning_beam with the callback number minus 0x3E; at entries 0x40 and 0x41 that is slot 2 or 3, which no lightning beam has, so no beam ends |
 | `func_150F03F8` | `actor_fire_side_bullet` | fires a bullet with a light from one of two points, when the actor's unk2EC is 90 or more |
 | `func_150706F8` | `actor_callback_fire_side_bullets` | fires a bullet from each of the two points whose part is not hidden |
 | `func_150EBEC0` | `actor_fire_scattered_bullet` | casts a ray ahead from joint 2 and fires a bullet from one of two points to within 80 of the hit |
@@ -811,7 +811,7 @@ and id.
 | `func_151CAACC` | `sight_event` | event 0x21 of its view ends the sprite, other events go to its own callback |
 | `func_151CAB78` | `sight_create_dot` | makes one sprite in the middle, with texture 100 |
 | `func_151CB49C` | `sight_framebuffer_event` | ends a framebuffer effect on event 0x21 of its view |
-| `func_151CB510` | `sight_update_fade_in` | fades the sprite in while button 0x2000 is held and the attack delay is 0 |
+| `func_151CB510` | `sight_update_alpha` | moves the alpha 40 percent of the way to its full value while button 0x2000 is held and the attack delay is 0, otherwise towards 0 |
 | `func_151CB5FC` | `sight_create_side_sprites` | makes two mirrored sprites at the sides |
 | `func_151CB918` | `sight_event_shot` | event 0x37 makes the sprite jump |
 | `func_151CB970` | `sight_update_side_sprite` | brings the sprite back after the jump and moves it with the zoom |
@@ -876,9 +876,9 @@ profile, a row of `D_800A3FD8`, says what an actor breaks into.
 | `func_15135BF8` | `blood_screen_splat_update` | update callback of the screen splat |
 | `func_15135DD0` | `blood_create_along_direction` | makes mist in water, otherwise trails and drops along a direction |
 | `func_15136918` | `blood_quad_create_on_triangle` | makes a quad with texture 0x55 on a triangle |
-| `func_15136A50` | `blood_trail_create_bouncing` | makes a blood trail with impact callback 5 |
-| `func_15136AE4` | `blood_trail_impact_throw_drop` | impact callback 5: throws a drop back from the surface |
-| `func_1513783C` | `player_burst_on_ground` | throws the fragments of the player's body from the ground below, without those of the head, and hides the body; used after a fatal fall and on deadly ground in the Dino Arena |
+| `func_15136A50` | `blood_trail_create_with_drops` | makes a blood trail with emit callback 5, which leaves drops |
+| `func_15136AE4` | `blood_trail_emit_drop` | emit callback 5: leaves a drop of liquid kind 0 on the path of the trail, moving the same way at 0.25 to 0.36 of the step |
+| `func_1513783C` | `player_burst_on_ground` | throws the fragments of the player's body from its middle, all but the first two of its list, can add a stain and a pulsing model on the ground below, and hides the body; used after a fatal fall and on deadly ground in the Dino Arena |
 | `func_15137C64` | `blood_get_hit_axes` | two axes at right angles to the direction of a hit |
 | `func_15137E10` | `blood_spray_update_random_power` | update callback 5, run at the start of each burst: sets a random power from 0.58 to 0.63 |
 | `func_15137E60` | `blood_spray_emit_drop` | emit callback 5: throws one drop |
@@ -886,7 +886,7 @@ profile, a row of `D_800A3FD8`, says what an actor breaks into.
 | `func_150F695C` | `blood_spray_emit_drop_random_size` | emit callback 8: throws one drop of liquid kind 1 and random size |
 | `func_15137F30` | `blood_spray_get_drop` | fills the settings of one drop from the spray |
 | `D_80089B38` | `gBloodSprayEmitCallbacks` | emit callback of each kind of blood spray |
-| `func_15138120` | `actor_create_neck_spray` | starts a blood spray at the neck with its sound |
+| `func_15138120` | `actor_create_neck_spray` | starts a blood spray with its sound: at the neck, joint 0xC, or at joint 1 when the last argument is 0 |
 | `func_151382E0` | `actor_create_head_trail_burst` | throws blood trails from the place of the head |
 | `func_15138424` | `actor_throw_head` | throws the model of the head |
 | `func_151389A8` | `head_model_land` | ground callback of the thrown head |
@@ -895,7 +895,7 @@ profile, a row of `D_800A3FD8`, says what an actor breaks into.
 | `func_15138C80` | `actor_create_head_burst` | neck spray, trails and the parts of the head for the actor's fragment profile |
 | `func_15138E98` | `head_burst_create_profile_3_5_6` | parts of the head for the fragment profiles 3, 5 and 6 |
 | `func_15139768` | `head_burst_create_profile_2_15` | parts of the head for the fragment profiles 2 and 15, with stuffing |
-| `func_15139D74` | `head_burst_create_default` | parts of the head for the other fragment profiles |
+| `func_15139D74` | `head_burst_create_profile_1_12_13` | parts of the head for the fragment profiles 1, 12 and 13 |
 | `func_1513A594` | `head_burst_create_profile_4` | only small bits, for fragment profile 4 |
 | `func_1513A6E0` | `head_burst_create_profile_0_7` | parts of the head for the fragment profiles 0 and 7 |
 | `func_1513ABB8` | `head_burst_create_profile_8_9` | parts of the head for the fragment profiles 8 and 9 |
@@ -920,20 +920,20 @@ profile, a row of `D_800A3FD8`, says what an actor breaks into.
 | `func_150D11B4` | `blood_spray_update_random_low_power` | update callback 6, run at the start of each burst: sets a random power from 0.35 to 0.5 |
 | `func_150D1204` | `blood_spray_emit_mist` | emit callback 7: mist along the spray |
 | `func_150C71C0` | `blood_spray_emit_axis_mist` | emit callback 1: mist along the axis of the spray |
-| `func_151A4638` | `blood_drip_impact_red_sprite` | impact callback 1: a dark red sprite thrown back |
-| `func_151AA30C` | `blood_drip_impact_in_water` | impact callback 2: below the water surface of its actor only, a sprite that moves against the fall of the drop |
-| `func_151A7610` | `blood_trail_impact_sprite` | impact callback 1 |
-| `func_15159BB0` | `blood_trail_impact_bubble` | impact callback 2: makes a bubble |
-| `func_150C2898` | `blood_trail_impact_throw_drop_kind_6` | impact callback 6: throws a drop of liquid kind 6 back from the surface |
-| `func_150E03F8` | `blood_drip_impact_sparks` | impact callback 11: makes sparks |
-| `func_151B5BF0` | `bouncing_model_2_create` | makes the bouncing model from row 2 |
-| `func_151B6010` | `bouncing_model_3_create` | makes the bouncing model from row 3 |
+| `func_151A4638` | `blood_drip_emit_red_sprite` | emit callback 1: a dark red sprite on the path of the drip that moves the same way |
+| `func_151AA30C` | `blood_drip_emit_in_water` | emit callback 2: only below the water surface of its actor, a sprite that moves up or down with the drip's own step |
+| `func_151A7610` | `blood_trail_emit_sprite` | emit callback 1: a sprite on the path of the trail that moves the same way, its size scaled by the value stored after the trail |
+| `func_15159BB0` | `blood_trail_emit_bubble` | emit callback 2: a bubble without speed on the path of the trail |
+| `func_150C2898` | `blood_trail_emit_drop_kind_6` | emit callback 6: leaves a drop of liquid kind 6 on the path of the trail, moving the same way at 0.25 to 0.36 of the step |
+| `func_150E03F8` | `blood_drip_emit_sparks` | emit callback 11: sparks on the path of the drip, thrown at random and along with its movement |
+| `func_151B5BF0` | `pulsing_model_2_create` | makes model 2 with update callback 5, which makes its size pulse twice and plays sound 0x502 once per cycle; it can bounce only when arg11 is set, and the only caller passes 0 |
+| `func_151B6010` | `pulsing_model_3_create` | makes model 3 with update callback 6, which makes its size swing with a steady sine; it can bounce only when arg11 is set, and the only caller passes 0 |
 | `func_1514F8F8` | `particle_streams_emit_in_cone` | emits particle streams in a cone around an axis |
 | `func_1514FBFC` | `particle_streams_emit_from_triangle` | emits particle streams from a triangle along its normal |
-| `func_15194B1C` | `actor_burst_with_neck_spray` | makes the neck spray, bursts the actor into parts and hides its joints from the first on, except the root |
+| `func_15194B1C` | `actor_burst_upper_body` | starts a blood spray at joint 1, throws the fragments without the last two of the list and hides the joints 1 to 15, so the lower half of the body stays |
 | `func_15194A68` | `actor_impact_lose_head` | impact callback: hides the head, makes the head loss and the extra effects of the cheat |
-| `func_151949F4` | `impact_create_cheat_effects` | extra effects in single player while cheat flag 8 is set |
-| `func_15194B94` | `actor_impact_burst_with_neck_spray` | impact callback: bursts the target into parts with a neck spray, or makes a wound spray for the character 0x53 |
+| `func_151949F4` | `impact_create_cheat_effects` | in single player, with cheat flag 8 set, a hit by player 0 creates the type 0x64 effect, at most once per 0x4B0 of its timer: it stops time, darkens the picture and turns the camera to the target for a while |
+| `func_15194B94` | `actor_impact_burst_upper_body` | impact callback: bursts the upper body of the target with a blood spray at joint 1, or makes a wound spray for the character 0x53 |
 | `func_151AF4D0` | `actor_create_blood_from_row` | makes blood along the direction in one row of a table |
 | `func_151C577C` | `stuffing_create_hit` | makes the hit effect of an actor filled with stuffing |
 | `func_151C5F44` | `stuffing_sprite_create` | makes one flying sprite of stuffing |
@@ -945,8 +945,8 @@ profile, a row of `D_800A3FD8`, says what an actor breaks into.
 | `func_15194DA4` | `actor_impact_fire_with_damage` | impact callback: sets the target on fire; in multiplayer the fire also does damage in the attacker's name |
 | `func_15194E54` | `actor_impact_throw_pieces` | impact callback: for targets with the ids 0x3E and 0xA6 only, throws model pieces from the target the way the attacker aims |
 | `func_15194EA8` | `actor_impact_flash_and_gib` | impact callback: covers the target's view with a white flash and tears the actor to pieces |
-| `func_15194F48` | `actor_impact_explode_player` | impact callback: explosion, body parts, hides the body and kills the player |
-| `func_150F85A0` | `actor_impact_white_sparks` | impact callback: a white light and colored trails at the target |
+| `func_15194F48` | `actor_impact_explode` | impact callback: makes an explosion 50 above the target, throws its fragments without blood and hides the body; a player or bot also dies with cause 6 |
+| `func_150F85A0` | `actor_impact_white_sparks` | impact callback: a short white light and a burst of white trails 50 above the target's position |
 | `func_15195528` | `actor_impact_hit_from_side` | impact callback: hit effects at both sides of the target, by the way the attacker faces |
 | `func_15195650` | `actor_impact_bite_blood` | impact callback: makes the mouth blood on the attacker |
 
@@ -956,7 +956,8 @@ The recompiled game played 27 scripted cases without a window: the seven local
 matches, 19 story parts and the pause menu. It logged every call with its caller, by
 address, so the logs made for the [effect names](effect_names.md) serve here too.
 613 of the 791 functions ran. A run shows that a function is called, not that its name
-is right.
+is right. A later review of the names that never ran corrected 45 of them and their
+siblings.
 
 | Names | What happened |
 | --- | --- |
@@ -989,75 +990,75 @@ callbacks, which run when `effect_free_now` frees an effect at once:
 `twin_jets_free`, `underside_beam_free`.
 
 The other 156:
-`actor_body_line_emitter_create`, `actor_body_line_emitter_event`,
-`actor_body_line_emitter_update`, `actor_burst_with_neck_spray`,
-`actor_callback_explosion`, `actor_callback_four_foot_ripple_0`,
-`actor_callback_four_foot_ripple_1`, `actor_callback_four_foot_ripple_2`,
-`actor_callback_four_foot_ripple_3`, `actor_callback_ground_puff_0`,
-`actor_callback_ground_puff_1`, `actor_callback_ground_puff_2`,
-`actor_callback_joint_19_spark_burst`, `actor_callback_joint_25_impact`,
-`actor_callback_joint_trail_pair_watch`, `actor_callback_liquid_spray`,
-`actor_callback_stop_glow_of_actor_18`, `actor_callback_stop_lightning_beam`,
-`actor_callback_trail_ring_burst`, `actor_create_ground_colored_puff`,
-`actor_create_head_loss`, `actor_create_joint_19_spark_burst`,
-`actor_create_joint_25_impact`, `actor_electric_shock_event`,
-`actor_exhaust_smoke_create`, `actor_exhaust_smoke_event`,
-`actor_exhaust_smoke_update`, `actor_feet_smoke_event`,
+`actor_burst_upper_body`, `actor_callback_explosion`,
+`actor_callback_four_foot_ripple_0`, `actor_callback_four_foot_ripple_1`,
+`actor_callback_four_foot_ripple_2`, `actor_callback_four_foot_ripple_3`,
+`actor_callback_ground_impact_0`, `actor_callback_ground_impact_1`,
+`actor_callback_ground_impact_2`, `actor_callback_joint_19_spark_burst`,
+`actor_callback_joint_25_impact`, `actor_callback_joint_trail_pair_watch`,
+`actor_callback_liquid_spray`, `actor_callback_stop_glow_of_actor_18`,
+`actor_callback_stop_lightning_beam`, `actor_callback_trail_ring_burst`,
+`actor_create_ground_impact`, `actor_create_head_loss`,
+`actor_create_joint_19_spark_burst`, `actor_create_joint_25_impact`,
+`actor_electric_shock_event`, `actor_feet_dust_event`,
 `actor_impact_attacker_blood_sprays`, `actor_impact_bite_blood`,
-`actor_impact_burst_with_neck_spray`, `actor_impact_explode_player`,
-`actor_impact_fire`, `actor_impact_flash_and_gib`, `actor_impact_hit_from_side`,
+`actor_impact_burst_upper_body`, `actor_impact_explode`, `actor_impact_fire`,
+`actor_impact_flash_and_gib`, `actor_impact_hit_from_side`,
 `actor_impact_lose_head`, `actor_impact_white_sparks`,
-`actor_joint_smoke_pair_create`, `actor_joint_smoke_pair_event`,
-`actor_joint_smoke_pair_update`, `actor_liquid_spray_create`,
+`actor_joint_5_smoke_create`, `actor_joint_5_smoke_event`,
+`actor_joint_5_smoke_update`, `actor_joint_9_line_emitter_create`,
+`actor_joint_9_line_emitter_event`, `actor_joint_9_line_emitter_update`,
+`actor_joint_dust_pair_create`, `actor_joint_dust_pair_event`,
+`actor_joint_dust_pair_update`, `actor_liquid_spray_create`,
 `actor_liquid_spray_event`, `actor_liquid_spray_update`,
-`actor_pair_rope_create`, `actor_pair_rope_draw`, `actor_pair_rope_event`,
-`actor_side_smoke_event`, `actor_stop_lightning_beam`, `actor_throw_head`,
+`actor_pair_strand_create`, `actor_pair_strand_draw`, `actor_pair_strand_event`,
+`actor_side_dust_event`, `actor_stop_lightning_beam`, `actor_throw_head`,
 `actor_twin_smoke_create`, `actor_twin_smoke_event`, `actor_twin_smoke_update`,
 `ambient_dim_red_flicker_update`, `attached_effect_control_flare_beam`,
 `blood_quad_create_on_triangle`, `blood_screen_drip_update`,
 `blood_spray_emit_mist`, `blood_spray_free_owned`,
 `blood_spray_power_from_tuning`, `blood_spray_update_full_power`,
-`blood_spray_update_random_low_power`, `blood_trail_impact_throw_drop_kind_6`,
-`bouncing_model_2_create`, `bouncing_model_3_create`, `camera_init_line`,
-`camera_move_along_line`, `camera_set_second_actor`, `camera_turn_to_yaw`,
-`camera_update_close_view`, `camera_update_overview`, `caption_create_subtitle`,
-`caption_create_typed`, `caption_draw_subtitle`, `caption_draw_typed`,
-`damage_stages_free_later`, `electric_arc_emitter_event`,
+`blood_spray_update_random_low_power`, `blood_trail_emit_drop_kind_6`,
+`camera_init_line`, `camera_move_along_line`, `camera_set_second_actor`,
+`camera_turn_to_yaw`, `camera_update_close_view`, `camera_update_overview`,
+`caption_create_subtitle`, `caption_create_typed`, `caption_draw_subtitle`,
+`caption_draw_typed`, `damage_stages_free_later`, `electric_arc_emitter_event`,
 `electric_arc_emitter_update`, `electric_danger_emit_burst`,
 `electric_danger_event`, `electric_danger_update`, `electric_rectangle_event`,
-`electric_rectangle_update`, `flame_create_short_lived`,
-`flame_jet_beam_build_vertices`, `flame_jet_beam_grow_and_fade`,
-`flame_jet_beam_move`, `flame_jet_cut_at_actors`, `flame_jet_disable_zone`,
-`flame_jet_emit_dark_beams`, `flame_jet_emit_moving_effects`,
-`flame_jet_emit_trails`, `flame_jet_enable_zone`,
-`flame_jet_get_power_fixed_high`, `flame_jet_get_power_fixed_low`,
-`flame_jet_get_power_tuned`, `flame_jet_hit_first_player`,
-`flame_jet_hit_flock_creatures`, `flame_jet_move_sound`,
-`flame_jet_start_sound`, `flame_jet_stop_emitting`, `flame_jet_stop_sound`,
-`flamethrower_timer_create_trail`, `flamethrower_timer_update`,
-`flamethrower_trail_attack_28`, `flamethrower_trail_test_animation`,
-`framebuffer_pulse_create`, `framebuffer_pulse_draw`, `framebuffer_pulse_event`,
-`framebuffer_pulse_update`, `head_burst_create_default`,
-`head_burst_create_profile_16`, `head_burst_create_profile_3_5_6`,
-`head_burst_create_profile_4`, `head_model_land`, `impact_create_cheat_effects`,
-`joint_trail_pair_event`, `joint_trail_pair_expire`, `joint_trail_pair_start`,
+`electric_rectangle_update`, `flame_column_create`, `flame_column_event`,
+`flame_create_short_lived`, `flame_jet_beam_build_vertices`,
+`flame_jet_beam_grow_and_fade`, `flame_jet_beam_move`,
+`flame_jet_cut_at_actors`, `flame_jet_disable_zone`, `flame_jet_emit_beams`,
+`flame_jet_emit_moving_effects`, `flame_jet_emit_trails`,
+`flame_jet_enable_zone`, `flame_jet_get_power_fixed_high`,
+`flame_jet_get_power_fixed_low`, `flame_jet_get_power_tuned`,
+`flame_jet_hit_first_player`, `flame_jet_hit_flock_creatures`,
+`flame_jet_move_sound`, `flame_jet_start_sound`, `flame_jet_stop_emitting`,
+`flame_jet_stop_sound`, `flamethrower_timer_create_trail`,
+`flamethrower_timer_update`, `flamethrower_trail_attack_28`,
+`flamethrower_trail_test_animation`, `framebuffer_pulse_create`,
+`framebuffer_pulse_draw`, `framebuffer_pulse_event`, `framebuffer_pulse_update`,
+`head_burst_create_profile_16`, `head_burst_create_profile_1_12_13`,
+`head_burst_create_profile_3_5_6`, `head_burst_create_profile_4`,
+`head_model_land`, `impact_create_cheat_effects`, `joint_trail_pair_event`,
+`joint_trail_pair_expire`, `joint_trail_pair_start`,
 `joint_trail_pair_watch_animation`, `joint_trail_pair_watch_event`,
 `joint_trail_pair_watch_free_later`, `joint_trail_pair_watch_update`,
 `joint_trail_restart_event`, `joint_trail_restart_free_later`,
-`joint_trail_restart_update`, `light_column_create`, `light_column_event`,
-`line_emitter_emit_models`, `line_emitter_emit_sprites`, `matrix_invert_rigid`,
-`object_line_emitter_create`, `object_line_emitter_update`,
-`player_burst_on_ground`, `screen_impact_marks_create`,
-`screen_impact_marks_update`, `sight_create_corners_5d`,
-`sight_create_single_sprite`, `sight_update_fade_in`,
+`joint_trail_restart_update`, `line_emitter_emit_models`,
+`line_emitter_emit_sprites`, `matrix_invert_rigid`,
+`placed_object_line_emitter_create`, `placed_object_line_emitter_update`,
+`player_burst_on_ground`, `pulsing_model_2_create`, `pulsing_model_3_create`,
+`screen_impact_marks_create`, `screen_impact_marks_update`,
+`sight_create_corners_5d`, `sight_create_single_sprite`, `sight_update_alpha`,
 `sight_update_zoom_marker`, `strobe_light_create`, `strobe_light_draw`,
 `strobe_light_emitter_update`, `strobe_light_free_later`,
 `strobe_light_uncount`, `strobe_light_update`, `twin_jets_create`,
-`twin_jets_update`, `vector_subtract_reversed`, `wake_restart_event`,
+`twin_jets_update`, `vector_subtract_second`, `wake_restart_event`,
 `wake_restart_unlink`, `wake_restart_update`,
 `zone_ambient_start_dim_red_flicker`, `zone_create_electric_arc_emitter`,
 `zone_create_electric_danger`, `zone_create_electric_rectangle`,
-`zone_create_light_column`.
+`zone_create_flame_column`.
 
 No case watched the values of the globals. Their names come from the functions that
 read and write them.

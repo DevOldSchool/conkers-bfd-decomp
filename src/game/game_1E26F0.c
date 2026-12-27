@@ -13,7 +13,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_radial_queue_render_groups.md
  */
 
-/* The two end points of the beam between two characters, each in the space of a joint of its character. actor_pair_strand_draw reads them.
+/* The two end points of the strand between two characters, each in the space of a joint of its character. actor_pair_strand_draw reads them.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const f32 D_800AA400[3] = { -3.0f, 11.0f, -4.0f };

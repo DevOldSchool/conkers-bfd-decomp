@@ -336,13 +336,13 @@ blood of `blood.c`; the other kinds have no name in the code.
 | `func_15136A1C` | `quad_effect_fade_out` | quad update entry 13: lowers the alpha over the last 32 ticks |
 | `func_15136F50` | `blood_create_hit` | flash, mist, trails and splats at the point where a shot hit |
 | `func_15137610` | `actor_create_hit_effects` | picks the hit effects of an actor by its ID and calls blood_create_hit for most of them |
-| `D_80089A70` | `gBloodDripImpactCallbacks` | called by blood_drip_update when a drip lands |
+| `D_80089A70` | `gBloodDripEmitCallbacks` | called by blood_drip_update along the path of the drip, once for each unit that time and distance add up to |
 | `D_80089AAC` | `gBloodDripFreeLaterCallbacks` | called by blood_drip_call_free_later |
 | `D_80089AD4` | `gBloodDripFreeCallbacks` | called by blood_drip_call_free |
 | `D_80089B70` | `gBloodSprayFreeLaterCallbacks` | called by blood_spray_call_free_later |
 | `D_80089B88` | `gBloodSprayFreeCallbacks` | called by blood_spray_call_free |
 | `D_80089B1C` | `gBloodSprayUpdateCallbacks` | called by blood_spray_update |
-| `D_80089AFC` | `gBloodTrailImpactCallbacks` | called by blood_trail_update when the trail lands |
+| `D_80089AFC` | `gBloodTrailEmitCallbacks` | called by blood_trail_update along the path of the trail, once for each unit that time and distance add up to |
 | `D_80089B18` | `gBloodTrailUpdateCallbacks` | called by blood_trail_update |
 | `D_80089B5C` | `gBloodSprayPowerCallbacks` | called by blood_spray_update for the strength |
 

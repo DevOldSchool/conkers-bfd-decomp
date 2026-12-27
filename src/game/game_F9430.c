@@ -23,9 +23,9 @@ typedef struct GameF9430Emitter {
     s16 unk_28;
 } GameF9430Emitter;
 
-/* The three ground spray emitters of actor_create_ground_impact: kind, joint and joint-space point, the base and
- * random part of the particle count, of the two durations and of the two sizes, and a turn of the
- * heading. game_981E0 calls it with emitters 0, 1 and 2.
+/* The three kinds of ground impact of actor_create_ground_impact: texture, joint and joint-space point, then the base
+ * and random part of the mark's alpha, of the ticks it grows for, of its size and of its growth rate, and a turn of the
+ * heading. game_981E0 calls it with rows 0, 1 and 2.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const GameF9430Emitter gGroundImpactTypes[3] = {
