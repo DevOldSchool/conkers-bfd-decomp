@@ -588,7 +588,7 @@ void func_151BD7F4(Actor *arg0) {
 
     sp.sp18 = arg0;
     sp.sp1C = arg0->unique_id;
-    func_151494E0(&sp, 0x3B);
+    timed_effect_send_event(&sp, 0x3B);
 }
 void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 s32 func_151407D0(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
@@ -860,7 +860,7 @@ void func_151BDD8C(TimedEffect *arg0) {
         }
     }
 }
-void func_15169850(s32, u8, s32, s32, s32);
+void effect_follow_owner_event(s32, u8, s32, s32, s32);
 
 void func_151BE0AC(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     Game127060BurstData *temp_a2;
@@ -875,7 +875,7 @@ void func_151BE0AC(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
             effect_destroy(arg0);
         }
     } else {
-        func_15169850((s32) arg1, arg2, (s32) temp_a2, (s32) &temp_a2->id, (s32) arg0);
+        effect_follow_owner_event((s32) arg1, arg2, (s32) temp_a2, (s32) &temp_a2->id, (s32) arg0);
     }
 }
 
@@ -900,9 +900,9 @@ void func_151BE138(TimedEffect *arg0);
 
 void func_151BE1B8(void *arg0) {
     func_151BE138(arg0);
-    func_1514933C(arg0);
+    timed_effect_free_later(arg0);
 }
 void func_151BE1E4(void *arg0) {
     func_151BE138(arg0);
-    func_15149368(arg0);
+    timed_effect_free(arg0);
 }

@@ -1471,8 +1471,8 @@ class RegisteredGameComparisonTests(unittest.TestCase):
                 self.assertEqual(spans[0], spans[1])
 
     def test_real_preceding_unit_cannot_claim_the_initializer_interval(self):
-        root, symbol = diff.ROOT, "func_15172C50"
-        source_path, _ = diff.find_work_item(symbol, "us", overlay="game")
+        root = diff.ROOT
+        source_path, symbol, _ = diff.find_work_item_by_id("func_15172C50", "us")
         source = source_path.relative_to(root).as_posix()
         functions = json.loads((root / "progress/functions.json").read_text())
         units = json.loads((root / "progress/source_units.json").read_text())
@@ -1507,16 +1507,16 @@ class RegisteredGameComparisonTests(unittest.TestCase):
             "func_151DD970", "func_151DD9E4",
             "929743bdc88074f03ccfb3da7921024a45eaf2cd8b9fda55ccd5446a4d36733e", (116, 560, 16))
 
-    def materialized_raw_neighbor(self, symbol, neighbor, unit_digest, layout):
-        """Compare symbol while the work item neighbor stands as raw assembly."""
+    def materialized_raw_neighbor(self, identifier, neighbor, unit_digest, layout):
+        """Compare a work item while the work item neighbor stands as raw assembly."""
         root = diff.ROOT
         _, neighbor_symbol, _ = diff.find_work_item_by_id(neighbor, "us")
-        source, _ = diff.find_work_item(symbol, "us", overlay="game")
+        source, symbol, _ = diff.find_work_item_by_id(identifier, "us")
         relative = source.relative_to(root)
         original = source.read_bytes()
         content = source.read_text()
-        if diff.work_item_is_deferred(symbol):
-            content = diff.activate_deferred_candidate(content, source, symbol)
+        if diff.work_item_is_deferred(identifier):
+            content = diff.activate_deferred_candidate(content, source, identifier)
         start, end = project_state.c_function_span(content, neighbor_symbol)
         content = content[:start] + project_state.global_asm_pragma(relative.as_posix(), neighbor) + "\n" + content[end:]
         with tempfile.TemporaryDirectory(dir=root / "build") as temporary:
@@ -1531,7 +1531,7 @@ class RegisteredGameComparisonTests(unittest.TestCase):
             inventory_path = fixture / "progress/functions.json"
             inventory = json.loads(inventory_path.read_text())
             for entry in inventory["functions"]:
-                if entry["symbol"] in (symbol, neighbor):
+                if entry["symbol"] in (identifier, neighbor):
                     entry.pop("deferred", None)
                     entry["regions"]["us"]["state"] = "raw_asm"
             inventory_path.write_text(json.dumps(inventory))
@@ -1543,7 +1543,7 @@ class RegisteredGameComparisonTests(unittest.TestCase):
             unit["regions"]["us"]["state"] = project_state.source_unit_work_state(members)
             self.assertEqual("in_progress", unit["regions"]["us"]["state"])
             units_path.write_text(json.dumps(units))
-            result = subprocess.run([sys.executable, "scripts/diff.py", "us", symbol, "--game", "--require-match"],
+            result = subprocess.run([sys.executable, "scripts/diff.py", "us", identifier, "--auto-overlay", "--require-match"],
                                     cwd=fixture, capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertIn("CURRENT (0)", result.stdout)
@@ -1560,7 +1560,8 @@ class RegisteredGameComparisonTests(unittest.TestCase):
         self.real_initializer(
             "func_15172C50", 88, "276590b6fd1af72abb45e1b76d352b988397165f8e9a5e69598a41a213e8465a",
             800, "542153dd45050da6c8db54294eb8474bec9201ccf47014fe0f383c143b359d96")
-        script = (diff.ROOT / "build/us/linked-aliases/func_15172C50/candidate.ld").read_text()
+        _, symbol, _ = diff.find_work_item_by_id("func_15172C50", "us")
+        script = (diff.ROOT / "build/us/linked-aliases" / symbol / "candidate.ld").read_text()
         reviewed = linked_aliases.reviewed_names(diff.ROOT, "game").addresses
         named = {name: int(address, 16) for name, address in re.findall(r"^(\w+) = (0x[0-9A-F]{8});$", script, re.M)
                  if not linked_aliases.states_address(name)}
@@ -1572,17 +1573,17 @@ class RegisteredGameComparisonTests(unittest.TestCase):
             "func_151DD970", 116, "b15d7d7e36e1b9b865561c353dcfb4f0abe54fb80a8e7b369a7809a0da53c5b8",
             560, "929743bdc88074f03ccfb3da7921024a45eaf2cd8b9fda55ccd5446a4d36733e")
 
-    def real_initializer(self, symbol, span, span_digest, unit_size, unit_digest):
-        source, _ = diff.find_work_item(symbol, "us", overlay="game")
+    def real_initializer(self, identifier, span, span_digest, unit_size, unit_digest):
+        source, symbol, _ = diff.find_work_item_by_id(identifier, "us")
         original = source.read_bytes()
         inventory = (diff.ROOT / "progress/functions.json").read_bytes()
         assembly = diff.ensure_reference_function("us", symbol, game_reference=True)
         reference = diff.reference_object("us", symbol, game_reference=True, assembly=assembly)
-        deferred = symbol if diff.work_item_is_deferred(symbol) else None
+        deferred = identifier if diff.work_item_is_deferred(identifier) else None
         candidate = diff.compile_candidate("us", source, deferred_symbol=deferred)
         size = diff.expected_function_size("us", symbol)
         pair = diff.prepare_game_comparison(source, candidate, reference, assembly, symbol,
-                                            int(symbol[-8:], 16), size, deferred_symbol=deferred)
+                                            int(identifier[-8:], 16), size, deferred_symbol=deferred)
         self.assertIsNotNone(pair, self.no_proof)
         self.assertEqual(span, size)
         obj = Object32(pair[0].read_bytes())

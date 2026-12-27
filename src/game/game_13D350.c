@@ -203,7 +203,7 @@ Game13D350Command *func_151106A8(Game13D350Command *arg0) {
             if (gViewLastIndex != 1) {
                 arg0 = render_fill_rect(arg0, (gScreenWidth >> 1) - 1, 0, (gScreenWidth >> 1) + 1, gScreenHeight);
             }
-            if (D_800BEAC2 != 0) {
+            if (gPauseEndFrames != 0) {
                 arg0 = render_fill_rect(arg0, 0, 0, gScreenWidth, gScreenHeight);
             }
         }
@@ -521,7 +521,7 @@ Game13D350Command *func_15110CFC(Game13D350Command *arg0, Vtx **arg1, s32 arg2, 
 }
 
 void memory_free(s32);
-void func_1510D694(s32);
+void flat_asset_release(s32);
 void func_15111858(void);
 s32 asset_load_path(void **, s32, ...);
 
@@ -540,7 +540,7 @@ void func_1511172C(s32 selection) {
         i = 0;
         if (D_80038080 != 0) {
             do {
-                func_1510D694(*D_800891BC[gSceneHeader->selection] + i);
+                flat_asset_release(*D_800891BC[gSceneHeader->selection] + i);
                 i++;
             } while (i != 0x168);
         }

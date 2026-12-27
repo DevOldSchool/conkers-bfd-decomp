@@ -362,7 +362,7 @@ typedef struct Game105FC0Hit {
 void func_1000F91C(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
 f32 math_atan2(f32, f32);
 void math_approach_xz(f32, f32, f32, f32 *, f32 *);
-s32 func_1505D024(void *, s32, u16, s32);
+s32 actor_take_hit(void *, s32, u16, s32);
 f32 math_wrap_range(f32, f32, f32);
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 void func_150DA67C(struct Game105FC0State *, struct Game105FC0Hit *, Vec3f *);
@@ -482,7 +482,7 @@ s32 func_150D942C(Game105FC0State *arg0) {
                             target->action = 0x2C;
                             target->timer = 0;
                         } else {
-                            func_1505D024(target, 0xE0036,
+                            actor_take_hit(target, 0xE0036,
                                           ((u16)(math_atan2(direction.x, direction.z) * 10430.378f) - 0x4000) | 1,
                                           (Actor *)owner - gActors);
                         }
@@ -745,11 +745,11 @@ void func_150DA484(TrailEffect *arg0) {
 }
 void func_150DA4B4(void *arg0) {
     func_150DA484(arg0);
-    func_151478F4(arg0);
+    trail_effect_free_later(arg0);
 }
 void func_150DA4E0(void *arg0) {
     func_150DA484(arg0);
-    func_15147928(arg0);
+    trail_effect_free(arg0);
 }
 
 /* Event 0x44: the new length of the trails of one actor. */

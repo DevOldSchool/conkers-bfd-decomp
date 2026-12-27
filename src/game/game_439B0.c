@@ -42,7 +42,7 @@ void func_15016588(void) {
         } else {
             bit <<= 1;
         }
-        func_1502B020(&out, 3, 0x1A, D_800BEAAB, i);
+        func_1502B020(&out, 3, 0x1A, gLanguage, i);
         if (out != 0) {
             D_800BE580[byte] |= bit;
         }

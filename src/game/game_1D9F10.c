@@ -88,7 +88,7 @@ void func_151ACB60(Game1D9F10Owner *record) {
     }
 }
 void func_151ACB94(s32 arg0, s32 arg1, u8 arg2) {
-    func_15169850(arg1, arg2, arg0 + 0x1C, arg0 + 0x20, arg0);
+    effect_follow_owner_event(arg1, arg2, arg0 + 0x1C, arg0 + 0x20, arg0);
 }
 typedef struct Game1D9F10LinePoint {
     f32 position[3];
@@ -260,7 +260,7 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
-s32 func_1000F3D0(u16);
+s32 sound_is_playing(u16);
 u16 sound_start_at_position(u16, s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 
 void func_151AD174(void *arg0) {
@@ -391,7 +391,7 @@ void func_151AD174(void *arg0) {
         }
     }
     if (total > 250.0f) {
-        if (line->sound == 0 || func_1000F3D0(line->sound) == 0) {
+        if (line->sound == 0 || sound_is_playing(line->sound) == 0) {
             line->sound = sound_start_at_position(0, random_u32() % 9 + 0x507, 30000, 0, 0, 0, position[0], position[1], position[2], 250, -0x7E0C);
         }
     }

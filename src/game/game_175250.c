@@ -364,7 +364,7 @@ s32 func_15148AF4(TrailEffect *arg0) {
 }
 
 typedef s32 (*Game175250HitCallback)(void *, f32, f32, f32, f32, void *);
-s32 func_15046C80(f32 *, u16, f32, void *);
+s32 collision_find_ground(f32 *, u16, f32, void *);
 
 s32 func_15148BA4(TrailEffect *arg0) {
     s32 index;
@@ -395,7 +395,7 @@ s32 func_15148BA4(TrailEffect *arg0) {
             position.x = ((TrailMotionPoint *)((u32)points + arg0->tail * 0x14))->position.x;
             position.y = oldPosition.y;
             position.z = ((TrailMotionPoint *)((u32)points + arg0->tail * 0x14))->position.z;
-            if (func_15046C80(&position.x, 0, ((TrailMotionPoint *)((u32)points + arg0->tail * 0x14))->position.y,
+            if (collision_find_ground(&position.x, 0, ((TrailMotionPoint *)((u32)points + arg0->tail * 0x14))->position.y,
                               &arg0->ground) != 0) {
                 if (arg0->ground.active == 3) {
                     callback = motion->hitCallback3;
@@ -540,7 +540,7 @@ s32 func_151490C8(TrailEffect *arg0) {
     return 1;
 }
 void func_15149104(void *arg0) {
-    func_151478F4(arg0);
+    trail_effect_free_later(arg0);
 }
 
 s32 func_1518C0B8(TrailEffect *);

@@ -81,17 +81,17 @@ void func_151571C4(AnimatedModelEffect *arg0) {
     }
 }
 extern void func_151571C4(AnimatedModelEffect *arg0);
-extern void func_1518CA04(s32 arg0);
+extern void shared_model_release(s32 arg0);
 
 void func_15157248(AnimatedModelEffect *arg0) {
     func_151571C4(arg0);
-    func_1518CA04(arg0->modelId);
+    shared_model_release(arg0->modelId);
     func_1503F7B8(arg0->model);
     effect_free_later(arg0);
 }
 void func_1515728C(AnimatedModelEffect *arg0) {
     func_151571C4(arg0);
-    func_1518CA04(arg0->modelId);
+    shared_model_release(arg0->modelId);
     func_1503F7B8(arg0->model);
     effect_free(arg0);
 }
@@ -368,10 +368,10 @@ s32 func_15157AA8(AnimatedModelEffect *arg0) {
     }
     return 1;
 }
-void func_15169850(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
+void effect_follow_owner_event(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 void func_15157D88(s32 arg0, s32 arg1, u8 arg2) {
-    func_15169850(arg1, (s32) arg2, arg0 + 0x4C, arg0 + 0x50, arg0);
+    effect_follow_owner_event(arg1, (s32) arg2, arg0 + 0x4C, arg0 + 0x50, arg0);
 }
 s32 func_15157DC8(AnimatedModelEffect *arg0) {
     func_15157DEC(arg0, (Game1844C0Transform *)(arg0 + 1));

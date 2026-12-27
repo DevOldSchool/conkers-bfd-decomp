@@ -127,9 +127,9 @@ s32 zone_test_actor_by_index(u32, u32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 s32 func_1514654C(void *, void *, s32, void **, void **, s32);
-s32 func_10010154(s32, void *, s32, s32, s32);
+s32 sound_play_at_actor_channel2(s32, void *, s32, s32, s32);
 void *actor_find_attachment(void *, s32, s32);
-void func_1504715C(void *, void *);
+void collision_get_actor_ground(void *, void *);
 void func_151C36D8(Vec3f *, u8, s32);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void *, u8, u8, u8, s32);
 
@@ -161,9 +161,9 @@ void func_150C44A4(TimedEffect *arg0) {
         }
         return;
     }
-    func_1504715C(surface, owner);
+    collision_get_actor_ground(surface, owner);
     if (state->field18 == 0) {
-        state->field18 = func_10010154(0x96, owner, 0x36B0, 0x190, 0x4268);
+        state->field18 = sound_play_at_actor_channel2(0x96, owner, 0x36B0, 0x190, 0x4268);
     }
     if (state->flags & 1) {
         bone = actor_find_attachment(owner, state->kind, 0);
@@ -245,11 +245,11 @@ void func_150C4AD8(TimedEffect *arg0) {
 }
 void func_150C4B08(void *arg0) {
     func_150C4AD8(arg0);
-    func_1514933C(arg0);
+    timed_effect_free_later(arg0);
 }
 void func_150C4B34(void *arg0) {
     func_150C4AD8(arg0);
-    func_15149368(arg0);
+    timed_effect_free(arg0);
 }
 /* Call context: func_15149514: unique active project prototype */
 void func_15149514(s32, u8, s32, s32, s32);

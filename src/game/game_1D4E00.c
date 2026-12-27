@@ -327,7 +327,7 @@ void func_151A8340(Game1D4E00Curve *arg0, s16 first, s16 last, f32 amp, s16 dept
 }
 
 void func_151A8560(s32 arg0) {
-    func_151D5E30(arg0 + 0x6C, arg0);
+    effect_release_slots(arg0 + 0x6C, arg0);
 }
 typedef struct Game1D4E00State {
     u8 pad_0[0x5C];

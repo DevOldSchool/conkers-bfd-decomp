@@ -75,7 +75,7 @@ typedef struct {
 
 void *func_15149550(f32 *, u8, u8, u8, u8, s32);
 f32 random_fraction(void);
-s32 func_15046C80(f32 *, u16, f32, void *);
+s32 collision_find_ground(f32 *, u16, f32, void *);
 
 void func_151A5660(TimedEffect *arg0) {
     Game1D2B10Emitter *emitter;
@@ -173,7 +173,7 @@ void func_151A5660(TimedEffect *arg0) {
                 probe.x = particle.position.x;
                 probe.y = high;
                 probe.z = particle.position.z;
-                if (func_15046C80(&probe.x, 0, low, &emitter->groundY) != 0) {
+                if (collision_find_ground(&probe.x, 0, low, &emitter->groundY) != 0) {
                     particle.position.y = emitter->groundY;
                 } else {
                     particle.position.y = low;
@@ -198,7 +198,7 @@ void func_151A5660(TimedEffect *arg0) {
         } while (emitter->pending > 1.0f);
     }
 }
-/* Call context: func_1514933C: unique active project prototype */
+/* Call context: timed_effect_free_later: unique active project prototype */
 
 extern void func_151A5D2C(u16 arg0, void *arg1);
 
@@ -220,7 +220,7 @@ void func_151A5CAC(TimedEffect *arg0) {
     if (((Game1D2B10SoundPayload *)(arg0 + 1))->sound.handle != 0) {
         func_151A5D2C(state->handle, arg0);
     }
-    func_1514933C(arg0);
+    timed_effect_free_later(arg0);
 }
 
 void func_151A5CEC(TimedEffect *arg0) {
@@ -230,7 +230,7 @@ void func_151A5CEC(TimedEffect *arg0) {
     if (((Game1D2B10SoundPayload *)(arg0 + 1))->sound.handle != 0) {
         func_151A5D2C(state->handle, arg0);
     }
-    func_15149368(arg0);
+    timed_effect_free(arg0);
 }
 /* Call context: sound_stop: unique active project prototype */
 void sound_stop(u16, void *);
@@ -408,7 +408,7 @@ void func_151A6068(Game1D3420Object *owner, s32 visibility, u8 arg2, u8 enabled,
         }
     }
     if (arg2 != 0) {
-        func_1000FA64(0x1AA, owner->position[0], owner->position[1],
+        sound_start_dynamic(0x1AA, owner->position[0], owner->position[1],
             owner->position[2], 0x4000, 1000, 750, D_1000EF40,
             (s32)owner, 0, 8, random_u32() & 0x300);
     }

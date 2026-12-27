@@ -21,7 +21,7 @@ typedef struct GameE1280State {
     u8 unk_1C;
 } GameE1280State;
 
-void func_1000FC18(s32, s16, s16, s16, s32);
+void sound_stop_dynamic_at(s32, s16, s16, s16, s32);
 void func_15147D64(s32, u8);
 
 void func_150B3DD0(void) {
@@ -32,28 +32,28 @@ void func_150B3DD0(void) {
 
     func_15147D64(0, 5);
     packet.value = 0;
-    func_151494E0(&packet.value, 0x18);
+    timed_effect_send_event(&packet.value, 0x18);
     packet.value = 2;
-    func_151494E0(&packet.value, 0x18);
+    timed_effect_send_event(&packet.value, 0x18);
     packet.value = 4;
-    func_151494E0(&packet.value, 0x18);
+    timed_effect_send_event(&packet.value, 0x18);
     packet.value = 1;
-    func_151494E0(&packet.value, 0x18);
+    timed_effect_send_event(&packet.value, 0x18);
     packet.value = 3;
-    func_151494E0(&packet.value, 0x18);
+    timed_effect_send_event(&packet.value, 0x18);
     packet.value = 5;
-    func_151494E0(&packet.value, 0x18);
+    timed_effect_send_event(&packet.value, 0x18);
 }
 
 void func_150B3E74(GameE1280State *arg0) {
-    func_1000FC18(0x221, (s16)(s32)arg0->x, (s16)(s32)arg0->y,
+    sound_stop_dynamic_at(0x221, (s16)(s32)arg0->x, (s16)(s32)arg0->y,
                   (s16)(s32)arg0->z, 0xFA0);
-    func_151478F4(arg0);
+    trail_effect_free_later(arg0);
 }
 void func_150B3EE8(GameE1280State *arg0) {
-    func_1000FC18(0x221, (s16)(s32)arg0->x, (s16)(s32)arg0->y,
+    sound_stop_dynamic_at(0x221, (s16)(s32)arg0->x, (s16)(s32)arg0->y,
                   (s16)(s32)arg0->z, 0xFA0);
-    func_15147928(arg0);
+    trail_effect_free(arg0);
 }
 void *memcpy(void *, const void *, u32);
 void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
@@ -90,7 +90,7 @@ void *func_150B3F5C(GameE3900Spawn *arg0, Vec3f *arg1, s16 color) {
     result = trail_effect_create(&params, (void *)0x58, 0x24,
                            7, 7, 7, 0, 0, 0, 0xFF, 1);
     if (result != 0) {
-        func_1000FA64(0x221, position->x, position->y, position->z, 0x61A8, 0xFA0, 0x258,
+        sound_start_dynamic(0x221, position->x, position->y, position->z, 0x61A8, 0xFA0, 0x258,
                       D_1000EF40, 0, 0, 8, random_u32() & 0x40);
         memcpy(result->data, &packet, 0x58);
     }

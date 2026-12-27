@@ -459,7 +459,7 @@ void func_1503B9BC(s32 arg0) {
         func_1503CB98(arg0, state, blend, leaf);
     }
 }
-void func_15043EC8(void *, f32, f32, f32, f32, f32, f32);
+void matrix_scale_translate(void *, f32, f32, f32, f32, f32, f32);
 void func_150440A0(void *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 void func_150A9B0C(f32 *, f32, f32, f32, f32, f32, f32);
 
@@ -542,7 +542,7 @@ void func_1503CB98(s32 arg0, s32 mode, f32 blend, Game68C70Leaf *chain) {
         }
         func_150440A0(bone, x, y, z, nextX, nextY, nextZ, normal[0], normal[1], normal[2]);
         scale = body->xz_scale;
-        func_15043EC8(bone, scale, body->y_scale, scale, x, y, z);
+        matrix_scale_translate(bone, scale, body->y_scale, scale, x, y, z);
         offset += sizeof(f32 [4][4]);
         joint++;
         i++;

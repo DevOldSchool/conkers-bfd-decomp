@@ -49,7 +49,7 @@ void func_1519CFD0(TrailEffect *arg0) {
 
     temp_v0 = (void **)arg0->data;
     actor_detach_effect(arg0, *temp_v0);
-    func_151478F4(arg0);
+    trail_effect_free_later(arg0);
 }
 /* Call context: actor_detach_effect: unique active project prototype */
 void func_1519D000(TrailEffect *arg0) {
@@ -57,7 +57,7 @@ void func_1519D000(TrailEffect *arg0) {
 
     temp_v0 = (void **)arg0->data;
     actor_detach_effect(arg0, *temp_v0);
-    func_15147928(arg0);
+    trail_effect_free(arg0);
 }
 
 typedef struct Game1CA420TrailOwner {
@@ -854,24 +854,24 @@ void func_1519E818(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
         }
     }
 }
-/* Call context: func_1514933C: unique active project prototype */
+/* Call context: timed_effect_free_later: unique active project prototype */
 /* Call context: actor_detach_effect: unique active project prototype */
 
 void func_1519E8CC(TimedEffect *arg0) {
     actor_detach_effect(arg0, ((EffectOwner *)(arg0 + 1))->actor);
-    func_1514933C(arg0);
+    timed_effect_free_later(arg0);
 }
 void func_1519E8F8(TimedEffect *arg0) {
     actor_detach_effect(arg0, ((EffectOwner *)(arg0 + 1))->actor);
-    func_15149368(arg0);
+    timed_effect_free(arg0);
 }
-/* Call context: func_1514933C: unique active project prototype */
+/* Call context: timed_effect_free_later: unique active project prototype */
 
 void func_1519E924(void *arg0) {
     D_800E0920 = 0;
-    func_1514933C(arg0);
+    timed_effect_free_later(arg0);
 }
 void func_1519E948(void *arg0) {
     D_800E0920 = 0;
-    func_15149368(arg0);
+    timed_effect_free(arg0);
 }

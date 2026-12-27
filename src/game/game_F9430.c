@@ -51,8 +51,8 @@ typedef struct GameF9430RadialDesc {
 } GameF9430RadialDesc;
 
 void matrix_transform_offset(const f32 *, f32 *, s32);
-s32 func_15046C80(f32 *, u16, f32, void *);
-void func_1504715C(void *, void *);
+s32 collision_find_ground(f32 *, u16, f32, void *);
+void collision_get_actor_ground(void *, void *);
 void func_150CCD90(f32, f32 *, f32 *, f32 *);
 f32 random_fraction(void);
 void *memcpy(void *, const void *, u32);
@@ -77,7 +77,7 @@ void func_150CBF80(Actor *arg0, u8 arg1, s32 group, u8 arg3) {
     if (arg0->jointMatrices == NULL) {
         return;
     }
-    func_1504715C(&ground, arg0);
+    collision_get_actor_ground(&ground, arg0);
     entry = &D_800A0640[arg1];
     matrix_transform_offset(entry->unk_04, &position.x, (s32)&arg0->jointMatrices[entry->unk_01]);
     {
@@ -86,7 +86,7 @@ void func_150CBF80(Actor *arg0, u8 arg1, s32 group, u8 arg3) {
         probe[0] = position.x;
         probe[1] = position.y + 200.0f;
         probe[2] = position.z;
-        if (func_15046C80(probe, 0, position.y - 2000.0f, &ground) != 0) {
+        if (collision_find_ground(probe, 0, position.y - 2000.0f, &ground) != 0) {
             position.y = ground;
         } else {
             return;
@@ -295,7 +295,7 @@ s32 func_150CC8D4(SpriteEffect *arg0, s32 arg1) {
     }
     return 1;
 }
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
 s32 func_150CCA7C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                   s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
@@ -346,7 +346,7 @@ s32 func_150CCA7C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.actorKey = 0;
     packet.fadeTime = 0x20;
     packet.fadeRate = 7;
-    func_15132A4C(&packet, 3, 0xFF, 0, ((u8 *)&arg14)[3], 0);
+    model_effect_create(&packet, 3, 0xFF, 0, ((u8 *)&arg14)[3], 0);
     return 1;
 }
 

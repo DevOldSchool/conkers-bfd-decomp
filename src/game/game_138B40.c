@@ -86,7 +86,7 @@ Gfx *level_draw(Gfx *gdl, s16 viewport) {
     if (gCutsceneState[0] == 1 && D_800C3662 != 0) {
         skip = 1;
     }
-    if (D_800D18A0 & (1 << viewport)) {
+    if (gPlayersOutMask & (1 << viewport)) {
         skip = 1;
     }
     gdl = (Gfx *)func_1510B7B4((Game138B40Command *)gdl, viewport);
@@ -129,9 +129,9 @@ Gfx *level_draw(Gfx *gdl, s16 viewport) {
                 gDPPipeSync(gdl++);
                 if (D_800DBE62 != 0) {
                     if (gLevel != LEVEL_W1_DINO_ARENA && gLevel != LEVEL_WMP_VOLCANO_RACE && gLevel != LEVEL_W1_VOLCANO_RACE) {
-                        gdl = func_150A5378(D_800B0E00[0], gdl, gViewMatricesFloat + viewport * 64, 0, 0, 1 << viewport);
+                        gdl = func_150A5378(gLevelDisplayLists[0], gdl, gViewMatricesFloat + viewport * 64, 0, 0, 1 << viewport);
                     } else {
-                        gSPDisplayList(gdl++, D_800B0E00[0]);
+                        gSPDisplayList(gdl++, gLevelDisplayLists[0]);
                     }
                     if (D_800B0E04 != NULL) {
                         gDPPipeSync(gdl++);
@@ -148,12 +148,12 @@ Gfx *level_draw(Gfx *gdl, s16 viewport) {
                         gDPPipeSync(gdl++);
                     }
                 } else {
-                    gSPDisplayList(gdl++, D_800B0E00[0]);
+                    gSPDisplayList(gdl++, gLevelDisplayLists[0]);
                 }
             } else if (D_800BEAAA != 0) {
-                gdl = func_150A50C0(D_800B0E00[0], gdl, gViewMatricesFloat + viewport * 64, 0, 0, 0);
+                gdl = func_150A50C0(gLevelDisplayLists[0], gdl, gViewMatricesFloat + viewport * 64, 0, 0, 0);
             } else {
-                gSPDisplayList(gdl++, D_800B0E00[0]);
+                gSPDisplayList(gdl++, gLevelDisplayLists[0]);
             }
         }
         gdl = (Gfx *)func_1515E544((u32 *)gdl, D_800D9E10[viewport], D_800D9E20, D_800D9E21, (s32)&D_800D9BD0[viewport][gFrameBufferIndex]);

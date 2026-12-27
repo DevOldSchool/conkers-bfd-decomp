@@ -16,7 +16,7 @@ void func_15100180(Actor *arg0) {
 
     sp.sp18 = arg0;
     sp.sp1C = arg0->unique_id;
-    func_151494E0(&sp, 0x48);
+    timed_effect_send_event(&sp, 0x48);
 }
 typedef struct Game12D630Actor {
     u8 pad0[0x3B];

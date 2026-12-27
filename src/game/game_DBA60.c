@@ -30,7 +30,7 @@ typedef struct GameDBA60Camera {
     s16 mode1B4;
 } GameDBA60Camera;
 s32 event_script_query(s32, s32, s32, ...);
-void func_151254F4(void *, s32);
+void camera_enter_aim(void *, s32);
 void camera_apply_distance_preset(u8 *);
 
 void level_the_windmill_camera_update(GameDBA60Camera *arg0) {
@@ -40,10 +40,10 @@ void level_the_windmill_camera_update(GameDBA60Camera *arg0) {
         if (event_script_query(0, 0x2000, 0xBB) != -1) {
             if (camera_save_mode(arg0, arg0->flags2C, 0, arg0->angleOffsetPreset, CAMERA_SLOT_PICKED_UP) != 0) {
                 arg0->flags84 |= 0x01000000;
-                func_151254F4(arg0, D_800CC335 - 1);
+                camera_enter_aim(arg0, D_800CC335 - 1);
             }
         } else if (camera_restore_mode(arg0, CAMERA_SLOT_PICKED_UP) != 0) {
-            func_151254F4(arg0, 0);
+            camera_enter_aim(arg0, 0);
         }
     }
     arg0->flags84 &= ~0x4000;

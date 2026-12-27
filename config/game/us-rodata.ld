@@ -1708,7 +1708,7 @@ ASSERT(SIZEOF(.game_rodata_40490) == 0x138, "game_40490 table and literal extent
 ASSERT(SIZEOF(.game_rodata_3df10) == 0x64, "game_3DF10 spawn table and constant pool extent changed")
 ASSERT(SIZEOF(.game_rodata_3e890) == 0x68, "game_3E890 constant pool extent changed")
 ASSERT(SIZEOF(.game_rodata_3f820_0) == 0x4,
-       "game_3F820 func_15012370 literal extent changed")
+       "game_3F820 effects_init_projection literal extent changed")
 ASSERT(SIZEOF(.game_rodata_3f820_4) == 0x4,
        "game_3F820 func_150124A0 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_a28b0) == 0xF0, "game_A28B0 table and literal extent changed")

@@ -632,7 +632,7 @@ void func_151319A4(SpriteEffect *arg0, s32 arg1) {
     func_151319C4(arg0, arg1, (u8 *)(arg0 + 1));
 }
 s32 vector_is_in_world(f32 *);
-s32 func_15046C80(f32 *, u16, f32, void *);
+s32 collision_find_ground(f32 *, u16, f32, void *);
 
 s32 func_151319C4(SpriteEffect *arg0, s32 arg1, void *arg2) {
     u8 result;
@@ -650,7 +650,7 @@ s32 func_151319C4(SpriteEffect *arg0, s32 arg1, void *arg2) {
         if (vector_is_in_world(position) == 0) {
             return 0;
         }
-        if (func_15046C80(position, 0,
+        if (collision_find_ground(position, 0,
                           arg0->position.y -
                               (arg0->halfHeight * 0.060000002f),
                           &arg0->ground) != 0) {

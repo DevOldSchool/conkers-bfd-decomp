@@ -8,12 +8,12 @@ rom:0x810C4 reloc:MIPS_LO16 symbol:D_8009BD30 addend:0x8
 rom:0x810C8 reloc:MIPS_HI16 symbol:D_8009BD30 addend:0xC
 rom:0x810CC reloc:MIPS_LO16 symbol:D_8009BD30 addend:0xC
 
-// flat_asset_find_cached_index searches the 0x1E52-entry D_800B0E58 address cache with a loop
+// flat_asset_find_cached_index searches the 0x1E52-entry gFlatAssetData address cache with a loop
 // IDO unrolled by four; its two peeled compares address entries 1 and 2.
-rom:0x3914 reloc:MIPS_HI16 symbol:D_800B0E58 addend:0x4
-rom:0x3928 reloc:MIPS_LO16 symbol:D_800B0E58 addend:0x4
-rom:0x392C reloc:MIPS_HI16 symbol:D_800B0E58 addend:0x8
-rom:0x3930 reloc:MIPS_LO16 symbol:D_800B0E58 addend:0x8
+rom:0x3914 reloc:MIPS_HI16 symbol:gFlatAssetData addend:0x4
+rom:0x3928 reloc:MIPS_LO16 symbol:gFlatAssetData addend:0x4
+rom:0x392C reloc:MIPS_HI16 symbol:gFlatAssetData addend:0x8
+rom:0x3930 reloc:MIPS_LO16 symbol:gFlatAssetData addend:0x8
 
 // func_151432BC converts f32 to u32 (lui 0x8000 bias) and later computes
 // (angle - 0x40) with addiu -0x40. Neither immediate addresses data; without
@@ -29,10 +29,10 @@ rom:0x143400 reloc:MIPS_NONE symbol:D_7FFFFFC0
 rom:0x2DE20 reloc:MIPS_HI16 symbol:D_8008857C
 rom:0x2DE24 reloc:MIPS_LO16 symbol:D_8008857C
 
-// menu_update_in_play passes D_8008FDCC to hud_set_primary_rgba as a u8 colour, so IDO loads
+// menu_update_in_play passes gHudFade to hud_set_primary_rgba as a u8 colour, so IDO loads
 // only its low byte. Every other user reads or writes the s16 at 0x8008FDCC.
-rom:0x1DDFE8 reloc:MIPS_HI16 symbol:D_8008FDCC addend:0x1
-rom:0x1DE184 reloc:MIPS_LO16 symbol:D_8008FDCC addend:0x1
+rom:0x1DDFE8 reloc:MIPS_HI16 symbol:gHudFade addend:0x1
+rom:0x1DE184 reloc:MIPS_LO16 symbol:gHudFade addend:0x1
 
 // player_update loads the pointer gActorPad at 0x1504D9B8 and stores through it
 // at 0x1504DBC4/0x1504DBD4 with a zero offset. Splat carries an earlier `lui` of

@@ -61,7 +61,7 @@ void level_w2_harbour_update(s32 arg0) {
             actorId = 7;
             slot = 4;
         }
-        commands = D_800B0E00[0];
+        commands = gLevelDisplayLists[0];
         for (iteration = 0, scroll = D_800D9950; iteration != 3; iteration++, scroll++) {
             active = func_150DF8C0(iteration);
             index = -1;

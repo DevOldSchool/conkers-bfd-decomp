@@ -104,11 +104,11 @@ void func_151B222C(TimedEffect *arg0) {
 
 void func_151B229C(void *arg0) {
     func_151B220C(arg0);
-    func_1514933C(arg0);
+    timed_effect_free_later(arg0);
 }
 void func_151B22C8(void *arg0) {
     func_151B220C(arg0);
-    func_15149368(arg0);
+    timed_effect_free(arg0);
 }
 s32 func_151B22F4(TimedEffect *arg0) {
     Actor *owner;

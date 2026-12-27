@@ -142,7 +142,7 @@ Gfx *func_151B2974(Gfx *gdl, Game1DFE00Beam *arg1, s16 arg2) {
     return gdl;
 }
 void func_151B2EC4(s32 arg0, s32 arg1, u8 arg2) {
-    func_15169850(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
+    effect_follow_owner_event(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
 }
 void func_151B2F04(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     s32 actor;

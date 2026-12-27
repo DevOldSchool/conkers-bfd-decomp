@@ -36,7 +36,7 @@ typedef struct GameEB1C0Actor {
 /* Raw helpers walk arg0 additional words after the three fixed arguments. */
 s32 event_script_query(s32, s32, s32, ...);
 s32 event_script_command(s32, s32, s32, ...);
-void func_151254F4(void *, s32);
+void camera_enter_aim(void *, s32);
 
 void level_w2_tank_factory_camera_update(GameEB1C0Actor *arg0) {
     s32 enabled;
@@ -55,7 +55,7 @@ void level_w2_tank_factory_camera_update(GameEB1C0Actor *arg0) {
                 arg0->flags |= 0x01100004;
                 arg0->flags &= ~2;
                 arg0->speed = 0.0f;
-                func_151254F4(arg0, arg0->selection[0x65] - 1);
+                camera_enter_aim(arg0, arg0->selection[0x65] - 1);
                 arg0->state_flags |= 0x10;
             }
             arg0->scale = 550.0f;
@@ -69,7 +69,7 @@ void level_w2_tank_factory_camera_update(GameEB1C0Actor *arg0) {
     } else {
         if (camera_restore_mode(arg0, CAMERA_SLOT_TRANSPORT)) {
             arg0->angle = 0.0f;
-            func_151254F4(arg0, arg0->event);
+            camera_enter_aim(arg0, arg0->event);
             arg0->state_flags &= ~0x10;
             arg0->speed = 0.0f;
             D_80088A90 = 0;

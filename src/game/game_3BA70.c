@@ -54,38 +54,38 @@ void func_1500E70C(s32 level) {
     }
 }
 
-void func_1500E738(void) {
+void effects_set_detail(void) {
     switch (gViewLastIndex) {                           /* switch 1; irregular */
     case 0:                                         /* switch 1 */
-        *(u8 *)&D_800DCA20 = 0;
-        D_800DCA24 = 1.0f;
+        *(u8 *)&gEffectViewShift = 0;
+        gEffectViewScale = 1.0f;
         break;
     case 1:                                         /* switch 1 */
-        *(u8 *)&D_800DCA20 = 1;
-        D_800DCA24 = 0.5f;
+        *(u8 *)&gEffectViewShift = 1;
+        gEffectViewScale = 0.5f;
         break;
     case 2:                                         /* switch 1 */
     case 3:                                         /* switch 1 */
-        *(u8 *)&D_800DCA20 = 2;
-        D_800DCA24 = 0.25f;
+        *(u8 *)&gEffectViewShift = 2;
+        gEffectViewScale = 0.25f;
         break;
     }
     switch (gPlayerCountWithBots) {                           /* switch 2 */
     case 2:                                         /* switch 2 */
-        *(u8 *)&D_800DCA28 = 1;
-        D_800DCA2C = 0.5f;
+        *(u8 *)&gEffectPlayerShift = 1;
+        gEffectPlayerScale = 0.5f;
         return;
     case 3:                                         /* switch 2 */
     case 4:                                         /* switch 2 */
-        *(u8 *)&D_800DCA28 = 2;
-        D_800DCA2C = 0.25f;
+        *(u8 *)&gEffectPlayerShift = 2;
+        gEffectPlayerScale = 0.25f;
         return;
     case 5:                                         /* switch 2 */
     case 6:                                         /* switch 2 */
     case 7:                                         /* switch 2 */
     case 8:                                         /* switch 2 */
-        *(u8 *)&D_800DCA28 = 3;
-        D_800DCA2C = 0.125f;
+        *(u8 *)&gEffectPlayerShift = 3;
+        gEffectPlayerScale = 0.125f;
         return;
     case 9:                                         /* switch 2 */
     case 10:                                        /* switch 2 */
@@ -95,13 +95,13 @@ void func_1500E738(void) {
     case 14:                                        /* switch 2 */
     case 15:                                        /* switch 2 */
     case 16:                                        /* switch 2 */
-        *(u8 *)&D_800DCA28 = 4;
-        D_800DCA2C = 0.0625f;
+        *(u8 *)&gEffectPlayerShift = 4;
+        gEffectPlayerScale = 0.0625f;
         return;
     case 1:
     default:                                        /* switch 2 */
-        *(u8 *)&D_800DCA28 = 0;
-        D_800DCA2C = 1.0f;
+        *(u8 *)&gEffectPlayerShift = 0;
+        gEffectPlayerScale = 1.0f;
         return;
     }
 }
@@ -131,7 +131,7 @@ void func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);
 s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 
 void level_the_windmill_init(void) {
-    func_15195AA8(D_800B0E00[0], D_80090298[20], 0, -1, 0, 0, 0, -6);
+    func_15195AA8(gLevelDisplayLists[0], D_80090298[20], 0, -1, 0, 0, 0, -6);
     func_15195AA8(D_800B0E04, D_80090298[20], 0, -1, 0, 1, 0, -6);
     // RULE-EXCEPTION: block, descriptor is block-scoped after the two func_15195AA8 calls (tier B); at function scope, or with the calls inside the block, mtc1 $zero,$f0 at 0x1500E934 moves below the field stores and scores 885
     {
@@ -163,12 +163,12 @@ void level_the_windmill_init(void) {
         descriptor.depth = 900.0f - descriptor.z;
         func_15189900(&descriptor, 1);
     }
-    func_1000FA64(0x61F, (gLevel == LEVEL_THE_WINDMILL) ? 0x34 : 7, 0, 0, 0x2EE0, 0x3E8, 0x190, D_1000EF40, 0, 0, 0x48, 0);
+    sound_start_dynamic(0x61F, (gLevel == LEVEL_THE_WINDMILL) ? 0x34 : 7, 0, 0, 0x2EE0, 0x3E8, 0x190, D_1000EF40, 0, 0, 0x48, 0);
 }
 /* Call context: func_15195AA8: unique active project prototype */
 void func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);
 
 void level_w1_bee_cavern_init(void) {
-    func_15195AA8(D_800B0E00[0], D_80090320, 0, -1, 0, 0, 0, -8);
+    func_15195AA8(gLevelDisplayLists[0], D_80090320, 0, -1, 0, 0, 0, -8);
     func_15195AA8(D_800B0E04, D_80090320, 0, -1, 0, 1, 0, -8);
 }

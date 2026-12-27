@@ -151,7 +151,7 @@ void func_150ECA68(Actor *actor, u8 arg1, u8 arg2, u8 arg3,
     }
 }
 void func_150ECB4C(s32 arg0, s32 arg1, u8 arg2) {
-    func_15169850(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
+    effect_follow_owner_event(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
 }
 
 typedef struct Game1199D0Params {

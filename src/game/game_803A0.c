@@ -134,7 +134,7 @@ void func_1505327C(Actor *arg0, f32 arg1, f32 gravity, s32 scriptKey, s32 arg4) 
         gActors[arg0->owner].extension->pullZ = arg0->z_position;
         if (arg0->jointMatrices != NULL && arg4 != -1) {
             source = arg0->jointMatrices[arg4];
-            func_15043FF0(&position, (struct Game71240TransformSource *)source);
+            matrix_fixed_get_translation(&position, (struct Game71240TransformSource *)source);
             gActors[arg0->owner].extension->pullX = position.x;
             gActors[arg0->owner].extension->pullZ = position.z;
         }

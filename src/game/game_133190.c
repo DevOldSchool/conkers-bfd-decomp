@@ -464,7 +464,7 @@ void func_15106E78(struct Game133190BeamInstance *);
 void func_1510761C(struct TimedEffect *);
 
 typedef void (*Game133190Callback)(void *);
-void func_151D5E30(void *);
+void effect_release_slots(void *);
 
 void func_15106E78(Game133190BeamInstance *arg0) {
     Game133190BeamInstance *var_a1;
@@ -485,7 +485,7 @@ void func_15106E78(Game133190BeamInstance *arg0) {
     if (temp_a0_2 != 0) {
         effect_destroy(temp_a0_2);
     }
-    func_151D5E30(var_a1->cleared);
+    effect_release_slots(var_a1->cleared);
 }
 void func_15106EF8(void *arg0) {
     func_15106E78(arg0);
@@ -685,11 +685,11 @@ void func_1510761C(TimedEffect *arg0) {
 }
 void func_1510764C(void *arg0) {
     func_1510761C(arg0);
-    func_1514933C(arg0);
+    timed_effect_free_later(arg0);
 }
 void func_15107678(void *arg0) {
     func_1510761C(arg0);
-    func_15149368(arg0);
+    timed_effect_free(arg0);
 }
 typedef void (*Game133190HandlerCallback)(void *, s32, u8);
 
@@ -767,13 +767,13 @@ Game133190BeamInstance *func_15107700(Actor *arg0, s16 arg1, s16 arg2, s16 arg3,
     return result;
 }
 
-void func_15169850(void *arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
+void effect_follow_owner_event(void *arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 void func_151078E4(Game133190BeamInstance *arg0, EffectEvent *arg1, u8 arg2) {
     s32 holder;
 
     holder = (s32)arg0->holder;
-    func_15169850(arg1, (s32) arg2, holder, holder + 4, (s32)arg0);
+    effect_follow_owner_event(arg1, (s32) arg2, holder, holder + 4, (s32)arg0);
 }
 void func_15107A20(Actor *, s16, s16, Vec3f *, void *);
 void func_15107AE0(void *, void *, void *, void *);
@@ -963,7 +963,7 @@ void func_15107F98(Game133190BeamInstance *arg0, EffectEvent *arg1, u8 arg2) {
     s32 holder;
 
     holder = (s32)arg0->holder;
-    func_15169850(arg1, (s32) arg2, holder, holder + 4, (s32)arg0);
+    effect_follow_owner_event(arg1, (s32) arg2, holder, holder + 4, (s32)arg0);
 }
 
 /*

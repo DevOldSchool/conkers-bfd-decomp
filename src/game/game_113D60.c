@@ -338,7 +338,7 @@ void sound_play_with_pan(s32, s32, s32, s32, s32);
 void func_150E75A0(void *, f32, s16, u8, u8, u8, s16, s16, s32, s32, u8, s32);
 void func_150E76D0(f32, s16, u8, u8, u8, s16, s16, s32, s32, u8, s32);
 void *func_15164F0C(u8, u8, void *, u8, s32);
-void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 
 void func_150E7290(s32 arg0, s32 arg1, s32 group) {
     if (random_fraction() < 0.0042f) {
@@ -380,7 +380,7 @@ void func_150E7290(s32 arg0, s32 arg1, s32 group) {
         event.viewMask = 1;
         event.strength = random_u32() % 6U + 3;
         event.updateCallback = -1;
-        func_151D8868(&event, 0, 0xFF, 0);
+        rumble_effect_create(&event, 0, 0xFF, 0);
     }
 }
 typedef struct {
@@ -582,7 +582,7 @@ void *func_150E7994(s16 arg0, f32 rate, u8 arg2, s32 group) {
     cue.strength = 8;
     cue.updateCallback = -1;
     cue.viewMask = 1;
-    func_151D8868(&cue, 0, 0xFF, 0);
+    rumble_effect_create(&cue, 0, 0xFF, 0);
     header.rate = rate;
     header.count = arg0;
     header.index = 0;
@@ -756,7 +756,7 @@ void func_150E81A8(u8 arg0, u8 arg1, s32 group) {
         event.strength = 8;
         event.updateCallback = -1;
         event.viewMask = 1;
-        func_151D8868(&event, 0, 0xFF, 0);
+        rumble_effect_create(&event, 0, 0xFF, 0);
     }
 }
 
@@ -906,11 +906,11 @@ void func_150E8930(void) {
     sp28.viewMask = 1;
     sp28.strength = (random_u32() % 6U) + 3;
     sp28.updateCallback = -1;
-    func_151D8868(&sp28, 0, 0xFF, 1);
-    active = D_800DCDC4;
+    rumble_effect_create(&sp28, 0, 0xFF, 1);
+    active = gWeightedZones;
     if (active != NULL) {
         func_150E8A80();
-        active = D_800DCDC4;
+        active = gWeightedZones;
     }
     if (active != NULL) {
         func_150E90DC();
@@ -956,10 +956,10 @@ void func_150E8B1C(TimedEffect *arg0) {
 
     reference = (f32 *)camera_get_position(D_800BE9E8);
     state = (f32 *)(arg0 + 1);
-    state[2] += (state[0] + random_fraction() * state[1]) * gFrameTimeStep * D_800DCD90;
+    state[2] += (state[0] + random_fraction() * state[1]) * gFrameTimeStep * gWeightedZoneArea;
     for (; state[2] > 1.0f; state[2] -= 1.0f) {
-        selection = random_fraction() * D_800DCD90;
-        node = D_800DCDC4;
+        selection = random_fraction() * gWeightedZoneArea;
+        node = gWeightedZones;
         weight = node->area;
         while (weight < selection) {
             node = node->next;
@@ -1083,10 +1083,10 @@ void func_150E9178(TimedEffect *arg0) {
 
     reference = (f32 *)camera_get_position(D_800BE9E8);
     state = (f32 *)(arg0 + 1);
-    state[2] += (state[0] + random_fraction() * state[1]) * gFrameTimeStep * D_800DCD90;
+    state[2] += (state[0] + random_fraction() * state[1]) * gFrameTimeStep * gWeightedZoneArea;
     for (; state[2] > 1.0f; state[2] -= 1.0f) {
-        selection = random_fraction() * D_800DCD90;
-        node = D_800DCDC4;
+        selection = random_fraction() * gWeightedZoneArea;
+        node = gWeightedZones;
         weight = node->area;
         while (weight < selection) {
             node = node->next;
@@ -1117,7 +1117,7 @@ void func_150E9178(TimedEffect *arg0) {
     }
 }
 
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
 typedef struct Game115F30Emitter {
     u8 unk_0;
@@ -1187,7 +1187,7 @@ void func_150E93DC(Game115F30Emitter *arg0) {
             particle.position.y += state[1];
             particle.position.z += state[2];
             particle.updateCallback = 8;
-            result = func_15132A4C(&particle, 3, 0xFF, 0x1C, arg0->unk_C, arg0->group);
+            result = model_effect_create(&particle, 3, 0xFF, 0x1C, arg0->unk_C, arg0->group);
             if (result != NULL) {
                 memcpy(result + 0x170, extra, 0x1C);
             }

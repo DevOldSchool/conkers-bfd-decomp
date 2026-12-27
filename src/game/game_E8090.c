@@ -12,8 +12,8 @@
 u8 func_15143E94(s32, s32);
 void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 f32 random_fraction(void);
-s32 func_15046C80(f32 *, u16, f32, void *);
-void func_1504715C(void *, void *);
+s32 collision_find_ground(f32 *, u16, f32, void *);
+void collision_get_actor_ground(void *, void *);
 s32 func_1518ABD0(void *, void *, u8);
 /* This unit's complete .data section, one pointer at 0x80088750 plus alignment
  * to 0x80088760. game_3F820 stores it.
@@ -57,11 +57,11 @@ void func_150BABE0(Actor *arg0, u8 arg1, u8 arg2) {
                  (s32)position[2], 0x19, 0x12, 0, arg2, 1);
     func_1514C678(position[0], position[1], position[2], random_fraction() * 50.0f + 40.0f,
                  (s16)(angle + 0x3C), (s16)(angle - 0x3C), (random_u32() % 11U) + 0x1E, 5, 0, 0.0f, 0, arg2);
-    func_1504715C(&hit, arg0);
+    collision_get_actor_ground(&hit, arg0);
     probe[0] = position[0];
     probe[1] = position[1] + 100.0f;
     probe[2] = position[2];
-    if (func_15046C80(probe, 0, position[1] - 100.0f, &hit) != 0) {
+    if (collision_find_ground(probe, 0, position[1] - 100.0f, &hit) != 0) {
         scale = random_fraction() * 200.0f + 200.0f;
         packet.texture = 0x2A;
         packet.callbackSet = 0;

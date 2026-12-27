@@ -124,11 +124,11 @@ struct Game131F30Emitter;
  * Include this header in both definitions and callers; do not redeclare locally.
  * See docs/decompilation-workflow.md, Shared function declarations.
  */
-/* Main sound-record constructor, GAME execution alias of matched
- * func_8000FA64 (src/main/init_EB00.c). */
-u16 func_1000FA64(u16 sound, s16 x, s16 y, s16 z, s32 volume, u16 farDistance,
-                  s16 nearDistance, void *callback, s32 owner, s32 key, s32 flags,
-                  s32 cents);
+/* Main sound-record constructor, matched in src/main/init_EB00.c; GAME calls it
+ * at 0x1000FA64. The definition needs the volatile y, and IDO wants the same here. */
+u16 sound_start_dynamic(u16 sound, s16 x, volatile s16 y, s16 z, s32 volume, u16 farDistance,
+                        s16 nearDistance, void *callback, s32 owner, s32 key, s32 flags,
+                        s32 cents);
 s32 func_1508868C(u8 *);
 GameCommand *func_150D8590(GameCommand *, s32);
 void math_polar_to_xy(s16, f32, f32 *, f32 *);
@@ -139,7 +139,7 @@ void effect_destroy(void *);
 void *func_15169968(void *);
 void *timer_callback_object_create(s16, s8, s8, s8, u8, u8, s32, u8, s32);
 void *timer_callback_object_create_without_draw_callback(s16, s8, s8, u8, u8, s32, u8, s32);
-void func_151494E0(void *, u8);
+void timed_effect_send_event(void *, u8);
 void func_15131D4C(void *, u8);
 struct ScreenEffect *screen_effect_create(void *, u8, s32, s32, s32, u8, s32);
 void *func_1513C73C(struct QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
@@ -151,20 +151,20 @@ void *placed_object_find_by_id(u8);
 void effect_free_now(void *);
 void effect_free_later(void *);
 void effect_free(void *);
-void func_1514933C(void *);
-void func_151478F4(void *);
-void func_15147928(void *);
-void func_15149368(void *);
-void func_1513CA6C(void *);
-void func_1513CAA0(void *);
+void timed_effect_free_later(void *);
+void trail_effect_free_later(void *);
+void trail_effect_free(void *);
+void timed_effect_free(void *);
+void beam_effect_free_later(void *);
+void beam_effect_free(void *);
 void func_151411A4(void *);
 void func_151411C4(void *);
 void func_151346EC(void *);
 void func_1513470C(void *);
 void func_151352EC(void *);
 void func_1513530C(void *);
-void func_151617C4(struct LightEffect *);
-void func_151617E4(struct LightEffect *);
+void light_effect_free_later(struct LightEffect *);
+void light_effect_free(struct LightEffect *);
 void func_1513173C(void *);
 void func_1513175C(void *);
 s32 camera_save_mode(void *, s32, s32, s32, s32);
@@ -178,7 +178,7 @@ void *light_alloc_ambient(void);
 void point_light_set_group_disabled(s32, u8);
 void func_151D3F14(Vec3f *, u8, s32);
 void *func_15167D84(void *, s32, s32, s8, u8, s32);
-void func_151616D0(u8, u8, s32);
+void light_effect_send_event(u8, u8, s32);
 void func_151D5404(void *, f32, f32, f32, s16, s16, s32, s32);
 void func_151D3FF4(f32 *, u8, s32);
 void func_151DAB58(u8, f32, u8, f32 *, s32, u8, s32);
@@ -223,7 +223,7 @@ void func_1515C244(void *, void *, f32 *, f32 *);
 f32 actor_distance(Actor *, Actor *);
 void func_1503F5B8(struct AttachedModel *, s32, s32, f32, f32, s32);
 struct LightEffect *light_effect_create_with_light(struct LightSettings *, struct PointLight *, s32, u8, s32);
-struct LightEffect *func_15160A58(Actor *, u8, const void *, u8, s16, s32, s32, s32, s32, s32, s32, s8, s32, u8, u8, s32);
+struct LightEffect *light_effect_create_at_joint(Actor *, u8, const void *, u8, s16, s32, s32, s32, s32, s32, s32, s8, s32, u8, u8, s32);
 struct LightEffect *func_15160CDC(Actor *, u8, void *, void *, f32, u8, s16, s32, s32, s32, s32, u8, u8, u8, u8, s32);
 struct LightEffect *func_15163414(struct LightSettings *, f32 *, f32 *, f32 *, s8, u8, u8, u8, u8, u8, u8, u8, s32, u8, s32);
 struct LightEffect *func_151619A0(s32, s16, u8, s32);
@@ -245,7 +245,7 @@ s32 flat_asset_find_cached_index(s32);
 s32 func_15012720(void);
 void func_1500EE18(struct Game3C230Actor *, s32, s32);
 void func_15036C70(struct Game64120InitState *);
-void func_15043FF0(Vec3f *, struct Game71240TransformSource *);
+void matrix_fixed_get_translation(Vec3f *, struct Game71240TransformSource *);
 s32 func_150490A8(void *);
 void func_1504C854(struct Game77BE0State *);
 void func_1505DFDC(Actor *);
@@ -288,7 +288,7 @@ void effect_move_to_list(void *, s32);
 void func_15168BE4(struct Game1944C0State *, u8, s32);
 struct Game196DB0Effect *func_15169900(void *, s32);
 void func_1516F864(struct Game19A8B0Motion *);
-void func_15172C50(s32);
+void level_reset_entrances(s32);
 void func_15172D80(s32);
 void func_15172E7C(Actor *, s32, s32);
 struct Game1BD8B0Inner *func_15190454(struct Game1BD8B0Object *);
@@ -318,7 +318,7 @@ s32 func_151D9450(void *, void *);
 void hud_queue_layout_at(s32, s32, u8, u8 *, ...);
 void hud_queue_layout_at_current_position(u8 *, ...);
 f32 func_1514462C(Zone *);
-void func_1510D630(struct Game13AAE0ValueList *);
+void display_list_release_textures(struct Game13AAE0ValueList *);
 void func_15128774(Camera *, Actor *);
 s32 func_151422C0(s32, void *, s32, s32, void *, s32);
 s32 tuning_value_get(s32, void *, s32, s32, s32, void *, s32);
@@ -489,10 +489,10 @@ void func_15147A30(struct Game174BF0State *);
 s32 func_15147C4C(s32, struct TrailEffect *, s16);
 void func_15147D1C(struct TrailEffect *, s32, u8);
 void timer_callback_object_update(struct Game1765E0Effect *);
-void func_15149394(struct Game1765E0State *);
-void func_151493E4(struct Game1765E0State *);
-void func_15149434(struct TimedEffect *, void *, u8);
-s32 func_15149490(s32, struct Game1765E0DispatchState *, s16);
+void timed_effect_call_free_later(struct Game1765E0State *);
+void timed_effect_call_free(struct Game1765E0State *);
+void timed_effect_call_event(struct TimedEffect *, void *, u8);
+s32 timed_effect_call_draw(s32, struct Game1765E0DispatchState *, s16);
 void func_15154C90(struct ScreenEffect *);
 void func_15155564(struct ScreenEffect *, s32, u8);
 void func_1515589C(struct Game182C30Effect *);

@@ -36,7 +36,7 @@ void func_150EF7B0(BeamEffect *arg0) {
     if (children->unk_2C != NULL) {
         effect_destroy(children->unk_2C);
     }
-    func_1513CA6C(arg0);
+    beam_effect_free_later(arg0);
 }
 void func_150EF860(BeamEffect *arg0) {
     Game11CC60Children *children = (Game11CC60Children *)(arg0 + 1);
@@ -56,7 +56,7 @@ void func_150EF860(BeamEffect *arg0) {
     if (children->unk_2C != NULL) {
         effect_free_now(children->unk_2C);
     }
-    func_1513CAA0(arg0);
+    beam_effect_free(arg0);
 }
 /* Event 0x43: an actor and one of its effects. */
 typedef struct Game11CC60SlotEvent {

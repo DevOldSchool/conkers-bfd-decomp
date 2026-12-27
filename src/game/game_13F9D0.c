@@ -896,15 +896,15 @@ void placed_object_play_sound(PlacedObject *arg0, s32 arg1, s32 arg2,
         if (sound != 0) {
             func_1001123C(sound);
         }
-        arg0->sound = func_1000FA64(arg1, arg0->x, arg0->y, arg0->z, arg2, (s16)arg4, arg3,
+        arg0->sound = sound_start_dynamic(arg1, arg0->x, arg0->y, arg0->z, arg2, (s16)arg4, arg3,
                                     func_15114CC4, (s32)arg0, 0, 0, 0);
     }
 }
 
-extern s32 func_1001001C(s32 (*arg0)(void *, s32, s32 *, s32), s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+extern s32 sound_set_dynamic_volume_and_pitch(s32 (*arg0)(void *, s32, s32 *, s32), s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 void func_15114F04(s32 arg0, s32 arg1, s32 arg2) {
-    func_1001001C(func_15114CC4, arg0, 0, arg1, arg2);
+    sound_set_dynamic_volume_and_pitch(func_15114CC4, arg0, 0, arg1, arg2);
 }
 /* Call context: func_150AD770: unique active project prototype */
 void func_150AD770(void);

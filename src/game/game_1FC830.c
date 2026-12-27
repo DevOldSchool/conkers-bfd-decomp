@@ -141,21 +141,21 @@ Gfx *func_151CF380(Game1FC830Ribbon *arg0, Gfx *gdl, s16 arg2) {
     } while (previous != arg0->tail);
     return gdl;
 }
-void func_15169850(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
+void effect_follow_owner_event(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 void func_151CF844(TrailEffect *arg0, s32 arg1, u8 arg2) {
     void *temp_v0;
 
     temp_v0 = arg0->data;
     if (*(s32 *)temp_v0 != 0) {
-        func_15169850(arg1, (s32) arg2, (s32) temp_v0, (s32) temp_v0 + 4, (s32) arg0);
+        effect_follow_owner_event(arg1, (s32) arg2, (s32) temp_v0, (s32) temp_v0 + 4, (s32) arg0);
     }
 }
 
 f32 random_fraction(void);
 f32 sinf(f32);
 f32 cosf(f32);
-s32 func_15046C80(Vec3f *, u16, f32, Game71820Hit *);
+s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);
 f32 func_15144AA8(s32);
 Vec3f *camera_get_position(s32);
 void *memcpy(void *, const void *, u32);
@@ -179,7 +179,7 @@ void func_151CF898(Actor *arg0, f32 arg1, f32 arg2) {
         position.x = camera[0] - (sinf(angle) * distance);
         position.y = arg1;
         position.z = camera[2] - (cosf(angle) * distance);
-        if (func_15046C80(&position, 0, arg2, &D_800D9860) != 0) {
+        if (collision_find_ground(&position, 0, arg2, &D_800D9860) != 0) {
             position.y = D_800D9860.height;
             effect.position = position;
             effect.counter = 0.0f;
@@ -217,10 +217,10 @@ typedef struct Game1FC830ImpactBurst {
 void actor_matrix_decompose(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 void func_15151A38(Game1FC830ImpactSpray *, u8, s32);
 void func_15150D1C(Game1FC830ImpactBurst *, u8, s32);
-void func_1504715C(Game71820Hit *, void *);
+void collision_get_actor_ground(Game71820Hit *, void *);
 void func_151A9834(f32 *, f32, f32, f32 *, s32, u8, s32, u8, s32);
 
 void func_151CFA4C(Actor *owner, u8 arg1, s32 group) {
@@ -277,7 +277,7 @@ void func_151CFA4C(Actor *owner, u8 arg1, s32 group) {
                 particle.rotationSpeed.z = random_fraction() * 19.752f + -9.876f;
                 particle.gravity = random_fraction() * 0.518f + -1.539f;
                 particle.timer = random_u32() % 101 + 100;
-                func_15132A4C(&particle, 3, 0xFF, 0, arg1, group);
+                model_effect_create(&particle, 3, 0xFF, 0, arg1, group);
             }
         }
         {
@@ -349,7 +349,7 @@ void func_151CFA4C(Actor *owner, u8 arg1, s32 group) {
             Game71820Hit hit;
             u8 mode;
 
-            func_1504715C(&hit, owner);
+            collision_get_actor_ground(&hit, owner);
             mode = 2;
             func_151A9834(&position.x, position.y - 2000.0f, 200.0f, &hit.height, (random_u32() & 3) + 7, 0,
                           (s32)&mode, arg1, group);
@@ -365,7 +365,7 @@ void func_151D0024(Actor *arg0) {
 
     sp.sp18 = arg0;
     sp.sp1C = arg0->unique_id;
-    func_151494E0(&sp, 0x18);
+    timed_effect_send_event(&sp, 0x18);
 }
 void *memcpy(void *, const void *, u32);
 
@@ -638,7 +638,7 @@ typedef struct Game1FC830Spark {
 } Game1FC830Spark;
 
 void matrix_transform_offsets(f32 **, f32 **, s32, s32);
-void func_1504715C(Game71820Hit *, void *);
+void collision_get_actor_ground(Game71820Hit *, void *);
 void func_1514FF44(void *, Game1FC830BurstConfig *, s32, u8, s32);
 void func_15153CCC(void *, Game1FC830SprayConfig *, void *, u8, s32);
 s32 func_1514F6E8(void *);
@@ -665,7 +665,7 @@ void func_151D09A8(Actor *arg0, u8 arg1, s32 group) {
             offset.y -= position.y;
             offset.z -= position.z;
         }
-        func_1504715C(&frame, arg0);
+        collision_get_actor_ground(&frame, arg0);
         emitter.flags = 0;
         emitter.direction = offset;
         emitter.origin = emitter.target = gVectorZero;
@@ -897,7 +897,7 @@ void func_151D1138(TimedEffect *arg0) {
 }
 
 void func_151D1328(s32 arg0, s32 arg1, u8 arg2) {
-    func_15169850(arg1, (s32) arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
+    effect_follow_owner_event(arg1, (s32) arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
 }
 void func_151D13E0();
 
@@ -907,12 +907,12 @@ void func_151D1368() {
 
 void func_151D1388(void *arg0) {
     func_151D1368(arg0);
-    func_1514933C(arg0);
+    timed_effect_free_later(arg0);
 }
 
 void func_151D13B4(void *arg0) {
     func_151D1368(arg0);
-    func_15149368(arg0);
+    timed_effect_free(arg0);
 }
 void func_151D13E0(TimedEffect *arg0) {
     Game1FC830TrailOwner *temp_v1;

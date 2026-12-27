@@ -21,7 +21,7 @@ s32 func_150C73E0(ActorAttachment *arg0, Actor *arg1) {
     if (remaining == 0) {
         arg0->hiddenParts = 0xC;
         if (arg1->unk2E4.w != 0) {
-            func_151616D0(0x11, 0x41, 0);
+            light_effect_send_event(0x11, 0x41, 0);
             arg1->unk2E4.w = 0;
         }
         return 0;
@@ -58,13 +58,13 @@ s32 func_150C73E0(ActorAttachment *arg0, Actor *arg1) {
             }
             arg0->hiddenParts = 2;
             if (arg1->unk2E4.w != 1) {
-                func_151616D0(0x11, 0x40, 0);
+                light_effect_send_event(0x11, 0x40, 0);
                 arg1->unk2E4.w = 1;
             }
         } else {
             arg0->hiddenParts = 0xC;
             if (arg1->unk2E4.w != 0) {
-                func_151616D0(0x11, 0x41, 0);
+                light_effect_send_event(0x11, 0x41, 0);
                 arg1->unk2E4.w = 0;
             }
         }

@@ -19,9 +19,9 @@ void func_151B8370(void *arg0) {
 }
 void func_151B83A0(void *arg0) {
     func_151B8370(arg0);
-    func_151478F4(arg0);
+    trail_effect_free_later(arg0);
 }
 void func_151B83CC(void *arg0) {
     func_151B8370(arg0);
-    func_15147928(arg0);
+    trail_effect_free(arg0);
 }

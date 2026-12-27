@@ -31,10 +31,10 @@ typedef struct GameE4FF0Packet {
 void func_150B82D0(f32 *, f32 *, f32 *, f32 *, u8, s32);
 void func_150B85C0(Vec3f *, f32 *, f32 *, u8, s32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
-void func_1504715C(void *, void *);
-s32 func_15046C80(Vec3f *, u16, f32, void *);
+void collision_get_actor_ground(void *, void *);
+s32 collision_find_ground(Vec3f *, u16, f32, void *);
 void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 void func_15151A38(GameE4FF0Packet *, u8, s32);
 f32 random_fraction(void);
 f32 sqrtf(f32);
@@ -126,8 +126,8 @@ void func_150B7B40(Actor *arg0, u8 arg1, s32 group) {
         probe.x = pos.x;
         probe.y = pos.y + 100.0f;
         probe.z = pos.z;
-        func_1504715C(hit, arg0);
-        if (func_15046C80(&probe, 0, pos.y - 2000.0f, hit) != 0) {
+        collision_get_actor_ground(hit, arg0);
+        if (collision_find_ground(&probe, 0, pos.y - 2000.0f, hit) != 0) {
             probe.y = hit[0];
             func_1514C678(probe.x, probe.y + 31.0f, probe.z, radius, 0, 0xFF, (random_u32() % 11U) + 30, 0x19, 0, 0.0f, 0, arg1);
         }
@@ -191,7 +191,7 @@ void func_150B7B40(Actor *arg0, u8 arg1, s32 group) {
             particle.velocity.z = horiz * sinYaw + offsetZ;
             particle.rotationSpeed.x = 30.0f - random_fraction() * 60.0f;
             particle.rotationSpeed.y = 30.0f - random_fraction() * 60.0f;
-            func_15132A4C(&particle, 3, 2, 0, arg1, 0);
+            model_effect_create(&particle, 3, 2, 0, arg1, 0);
             scale = ((arg0->xz_scale + arg0->y_scale) * 0.5f) / 0.96f;
             packet.position = targets[i];
             packet.floats[0] = 3.0f * scale;

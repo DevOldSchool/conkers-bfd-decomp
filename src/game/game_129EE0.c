@@ -21,7 +21,7 @@ const s16 D_800A1EEC[4][5] = {
 
 void *func_15164F0C(u8, u8, void *, u8, s32);
 void func_150FCBC0(u8);
-void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
 
 void func_150FCA30(void) {
@@ -31,11 +31,11 @@ void func_150FCA30(void) {
     func_150FCBC0(0);
     func_150FCBC0(1);
     func_150FCBC0(2);
-    func_1000FA64(0x2B8, -0x7F6, 0x618, -0xA47, 0x6D60, 0x2328, 0x1B58,
+    sound_start_dynamic(0x2B8, -0x7F6, 0x618, -0xA47, 0x6D60, 0x2328, 0x1B58,
                   D_1000EC24, 0x2D, 0, 0, 0);
-    func_1000FA64(0x2B7, -0x13F, -0x111, -0xD5B, 0x6D60, 0x2328, 0x1B58,
+    sound_start_dynamic(0x2B7, -0x13F, -0x111, -0xD5B, 0x6D60, 0x2328, 0x1B58,
                   D_1000EC24, 0, 0, 0, 0);
-    func_1000FA64(0x2B6, 0x5EF, 0x3B3, -0xA49, 0x6D60, 0x2328, 0x1B58,
+    sound_start_dynamic(0x2B6, 0x5EF, 0x3B3, -0xA49, 0x6D60, 0x2328, 0x1B58,
                   D_1000EC24, 0x5A, 0, 0, 0);
     index = 0;
     if (gViewLastIndex + 1 > 0) {
@@ -49,7 +49,7 @@ void func_150FCA30(void) {
     spawn.viewMask = 0xF;
     spawn.strength = 8;
     spawn.updateCallback = -1;
-    func_151D8868(&spawn, 0, 0xFF, 0);
+    rumble_effect_create(&spawn, 0, 0xFF, 0);
 }
 f32 random_fraction(void);
 void func_1514FCE8(s16 *, u8, s32);

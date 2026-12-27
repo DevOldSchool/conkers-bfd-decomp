@@ -9,15 +9,15 @@
 void func_10023790(OSMesgQueue *, void *, s32);
 void scheduler_init(void *);
 void func_100051E8(void);
-void func_10008180(void);
+void audio_init(void);
 void func_15000000(void);
 void func_15003570(void);
 void func_150061B0(void);
 void controller_init(void);
 void func_15007A20(void);
-void func_15007A70(s16, s16, s16);
-void func_15007B3C(void);
-void func_15008A60(void);
+void game_start_at_level(s16, s16, s16);
+void level_load(void);
+void fades_reset(void);
 void font_load(s16);
 void func_15016588(void);
 void func_15017498(void);
@@ -25,8 +25,8 @@ void func_150186D0(void);
 void func_15042D50(void);
 void func_1509C120(void);
 void random_set_seed(s32);
-void func_151DD970(void);
-void func_151E50C8(void);
+void options_reset(void);
+void menu_init(void);
 void cheat_flags_clear(void);
 
 void func_15007830(void) {
@@ -38,17 +38,17 @@ void func_15007830(void) {
     D_800BE617 = 0;
     scheduler_init(&gGameQueue);
     func_15003570();
-    D_800BEAAB = 0;
-    func_10008180();
+    gLanguage = 0;
+    audio_init();
     func_15000000();
     func_15016588();
     cheat_flags_clear();
     gPendingFrames = 0;
     func_150061B0();
     controller_init();
-    func_151DD970();
+    options_reset();
     font_load(0);
-    func_15008A60();
+    fades_reset();
     func_15042D50();
     gLevelChange = 5;
     D_800BEA04 = 0;
@@ -59,17 +59,17 @@ void func_15007830(void) {
         switch (gLevelChange) {
         case 1:
         case 5:
-            func_151E50C8();
+            menu_init();
             /* fallthrough */
         case 2:
             func_15017498();
             if (gMenuScreen == 2) {
                 random_set_seed(0x81280783);
             }
-            func_15007A70(((s16 *)&D_800BEA04)[1], ((s16 *)&D_800BEA00)[1], ((s16 *)&gNextLevel)[1]);
+            game_start_at_level(((s16 *)&D_800BEA04)[1], ((s16 *)&D_800BEA00)[1], ((s16 *)&gNextLevel)[1]);
             /* fallthrough */
         case 3:
-            func_15007B3C();
+            level_load();
             gLevelChange = 0;
             break;
         case 4:

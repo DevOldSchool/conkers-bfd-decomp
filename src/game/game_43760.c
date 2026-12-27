@@ -8,7 +8,7 @@
 
 void bzero(void *arg0, s32 arg1);
 
-void func_150162B0(void) {
+void actors_reset(void) {
     bzero(gActors, 0x4F4C);
     D_80086000 = 0;
 

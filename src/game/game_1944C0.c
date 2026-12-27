@@ -945,7 +945,7 @@ void *func_15168C4C(Game1944C0Command *gdl, Game1944C0RenderState *arg1, s32 arg
     { Game1944C0Command *command = gdl++; command->w0 = 0xDE000000; command->w1 = arg1->displayList; }
     return gdl;
 }
-void func_15168E34(s32 *arg0, s32 arg1) {
+void display_list_relocate_pointer(s32 *arg0, s32 arg1) {
     s32 temp_v0;
 
     temp_v0 = *arg0;
@@ -953,14 +953,14 @@ void func_15168E34(s32 *arg0, s32 arg1) {
         *arg0 = temp_v0 + arg1;
     }
 }
-void func_15168E54(s8 *arg0, s32 arg1) {
+void display_list_relocate(s8 *arg0, s32 arg1) {
     s32 i;
     s8 *p;
 
     for (i = 0; arg0[i << 3] != -0x21; i++) {
         p = arg0 + (i << 3);
         if ((*p == 1) || ((*p == -0x24) && ((u8)p[3] == 0xE))) {
-            func_15168E34((s32 *)&((Gfx *)p)->words.w1, arg1);
+            display_list_relocate_pointer((s32 *)&((Gfx *)p)->words.w1, arg1);
         }
     }
 }
@@ -1200,7 +1200,7 @@ void effect_free(void *arg0) {
 }
 /* Call context: effect_destroy: unique active declaration in the allowed source */
 
-void func_15169850(EffectEvent *arg0, u8 arg1, s32 *arg2, u8 *arg3, u8 *arg4) {
+void effect_follow_owner_event(EffectEvent *arg0, u8 arg1, s32 *arg2, u8 *arg3, u8 *arg4) {
     if (arg1 == 0) {
         if ((arg0->subject.address == *arg2) || (arg0->unk_04.key == *arg3)) {
             effect_destroy(arg4);
@@ -1448,9 +1448,9 @@ Game1944C0Class gEffectTypes[104] = {
         (Game1944C0DestroyCallback)func_151479E0, (Game1944C0DestroyCallback)func_15147A30, 1,
     },
     /* 35 */ {
-        (Game1944C0NodeCallback)timer_callback_object_update, NULL, (Game1944C0DrawCallback)func_15149490, NULL,
-        D_8008A470, NULL, NULL, (Game1944C0EventCallback)func_15149434, NULL, D_8008A498,
-        (Game1944C0DestroyCallback)func_15149394, (Game1944C0DestroyCallback)func_151493E4, 1,
+        (Game1944C0NodeCallback)timer_callback_object_update, NULL, (Game1944C0DrawCallback)timed_effect_call_draw, NULL,
+        D_8008A470, NULL, NULL, (Game1944C0EventCallback)timed_effect_call_event, NULL, D_8008A498,
+        (Game1944C0DestroyCallback)timed_effect_call_free_later, (Game1944C0DestroyCallback)timed_effect_call_free, 1,
     },
     /* 36 */ {
         NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, -1,
@@ -1721,9 +1721,9 @@ Game1944C0Class gEffectTypes[104] = {
         1,
     },
     /* 95 */ {
-        (Game1944C0NodeCallback)timer_callback_object_update, NULL, (Game1944C0DrawCallback)func_15149490, NULL,
-        D_8008A470, NULL, NULL, (Game1944C0EventCallback)func_15149434, NULL, D_8008A498,
-        (Game1944C0DestroyCallback)func_15149394, (Game1944C0DestroyCallback)func_151493E4, 1,
+        (Game1944C0NodeCallback)timer_callback_object_update, NULL, (Game1944C0DrawCallback)timed_effect_call_draw, NULL,
+        D_8008A470, NULL, NULL, (Game1944C0EventCallback)timed_effect_call_event, NULL, D_8008A498,
+        (Game1944C0DestroyCallback)timed_effect_call_free_later, (Game1944C0DestroyCallback)timed_effect_call_free, 1,
     },
     /* 96 */ {
         NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, -1,

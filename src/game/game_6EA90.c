@@ -114,7 +114,7 @@ typedef struct Game6EA90Sprite {
 s32 func_15042C40(u8);
 f32 cosf(f32);
 s32 texture_source_load(s32, void *, s32, void *, s32, s32, s32, s32, s32);
-s32 func_15095A48(s32, void *, f32, f32);
+s32 sprite_draw(s32, void *, f32, f32);
 
 Gfx *text_draw(Gfx *dl, f32 x, f32 y, const u8 *text, u8 red, u8 green, u8 blue,
                                 u8 alpha, f32 scaleX, f32 scaleY, s32 count) {
@@ -382,7 +382,7 @@ Gfx *text_draw(Gfx *dl, f32 x, f32 y, const u8 *text, u8 red, u8 green, u8 blue,
                     frame <<= 8;
                     dl = (Gfx *)texture_source_load((s32)dl, image, frame, &sprite, 0, 0, 0, 2, 3);
                     if (D_800D2CA0 != 0x80000000) {
-                        dl = (Gfx *)func_15095A48((s32)dl, &sprite, x, y - lift);
+                        dl = (Gfx *)sprite_draw((s32)dl, &sprite, x, y - lift);
                     }
                     gSPDisplayList(dl++, D_80087408);
                     gSPDisplayList(dl++, D_800859A0);

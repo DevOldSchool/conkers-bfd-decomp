@@ -44,9 +44,9 @@ typedef struct Game1FF760Spray {
     s32 unk_84;
 } Game1FF760Spray;
 
-void func_10010154(s32, void *, s32, s32, s32);
-void func_10010A3C(void *);
-void func_1504715C(Game71820Hit *, void *);
+void sound_play_at_actor_channel2(s32, void *, s32, s32, s32);
+void sound_stop_actor(void *);
+void collision_get_actor_ground(Game71820Hit *, void *);
 void func_1515080C(Game15080CConfig *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, s32, f32, u8, u8, u8, s32);
 void func_15152190(Game152190Config *, const s32 *, const f32 *, u32, f32, u8, u8, s32);
 void func_15151A38(Game1FF760Spray *, u8, s32);
@@ -59,11 +59,11 @@ void func_151D22B0(Game1FF760Owner *arg0, u8 arg1, s32 group) {
     Game71820Hit hit;
 
     if (arg0 != NULL) {
-        func_10010154(0xAA, arg0, 0x7FFF, 0x3E8, 0xBB8);
-        func_10010A3C(arg0);
+        sound_play_at_actor_channel2(0xAA, arg0, 0x7FFF, 0x3E8, 0xBB8);
+        sound_stop_actor(arg0);
         radius = (arg0->xzScale + arg0->yScale) * 0.5f;
         func_1515C244(arg0, &position, &upper, &lower);
-        func_1504715C(&hit, arg0);
+        collision_get_actor_ground(&hit, arg0);
         {
             Game15080CConfig burst;
 

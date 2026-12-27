@@ -41,7 +41,7 @@ typedef struct Game1D0840LaunchPacket {
 void *func_151A3504(void *, u8);
 void func_151A4590(Actor *, u8);
 void func_151A499C(Actor *, u8);
-void func_10010154(s32, void *, s32, s32, s32);
+void sound_play_at_actor_channel2(s32, void *, s32, s32, s32);
 
 void func_151A3390(Actor *arg0, u8 arg1) {
     Game1D0840LaunchPacket packet;
@@ -69,11 +69,11 @@ void func_151A3390(Actor *arg0, u8 arg1) {
     func_151A3504(&packet, arg1);
     func_151A4590(arg0, arg1);
     func_151A499C(arg0, arg1);
-    func_10010154(0x1AA, arg0, 0x55F0, 0x3E8, 0xFA0);
+    sound_play_at_actor_channel2(0x1AA, arg0, 0x55F0, 0x3E8, 0xFA0);
     origin[0] = 0.0f;
     origin[1] = 0.0f;
     origin[2] = 0.0f;
-    func_15160A58(arg0, 1, origin, 2, 0x12C, 0x50, 0xFF, 0xFF,
+    light_effect_create_at_joint(arg0, 1, origin, 2, 0x12C, 0x50, 0xFF, 0xFF,
                    0x75, 0xFF, 0, -1, 0, 0, arg1, 1);
 }
 

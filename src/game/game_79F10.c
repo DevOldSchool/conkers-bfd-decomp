@@ -170,7 +170,7 @@ f32 controller_stick_magnitude(void *);
 u16 math_heading(f32, f32, s32);
 void actor_apply_gravity(void *);
 void func_1505B5F8(Actor *, f32);
-s32 func_1505D024(void *, s32, u16, s32);
+s32 actor_take_hit(void *, s32, u16, s32);
 void actor_collide_with_actors(void *, s32);
 void actor_play_animation(void *, s32, f32, f32, f32, f32, s32);
 void func_1506AF74(void);
@@ -187,8 +187,8 @@ f32 math_sin(f32);
 void func_150D7790(u8 *, s32);
 void func_1510E8BC(s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32, s32);
 void func_151AE264(void *);
-s32 func_100107F8(void *);
-s32 func_10010894(void *, s32);
+s32 sound_actor_channel2_is_playing(void *);
+s32 sound_actor_is_playing(void *, s32);
 s32 actor_collide_with_triangles(f32, f32, f32, void *, s32, s32);
 f32 func_1504B0FC(void *, f32);
 void func_1504BC38(void *);
@@ -453,7 +453,7 @@ void player_update(Actor *arg0) {
                     if (((Game79F10ActorState *)arg0->extension)->unk_AF < 0x3C) {
                         chance = 0x30;
                     }
-                    if ((func_10010894(arg0, mode) == 0) && (chance >= (random_u32() & 0x5F))) {
+                    if ((sound_actor_is_playing(arg0, mode) == 0) && (chance >= (random_u32() & 0x5F))) {
                         if (arg0->id == 0x80) {
                             if ((mode == 0x23) && !(random_u32() & 7)) {
                                 actor_play_sound(0x586, arg0);
@@ -1351,7 +1351,7 @@ void player_update(Actor *arg0) {
                     arg0->xz_velocity *= 0.7f;
                     arg0->disable_run = 0xC;
                 }
-                if ((arg0->health != 0) && (func_100107F8(arg0) == 0)) {
+                if ((arg0->health != 0) && (sound_actor_channel2_is_playing(arg0) == 0)) {
                     gActorEventParameter = -0xF7FCF6;
                     func_1506E5FC();
                 }
@@ -1496,7 +1496,7 @@ void player_update(Actor *arg0) {
         }
     }
     if ((arg0->heightAboveGround == 0.0f) && (arg0->extension->transport != 2) && (arg0->health != 0) && ((arg0->groundMaterial & 0x1F) == 0xE)) {
-        func_1505D024(arg0, 1, arg0->facingAngle, -1);
+        actor_take_hit(arg0, 1, arg0->facingAngle, -1);
         arg0->unk10B |= 0x80;
     }
     if ((arg0->groundY < -9000.0f) && (arg0->y_velocity < -120.0f)) {

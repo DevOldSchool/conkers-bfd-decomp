@@ -113,7 +113,7 @@ void func_15096D08(void) {
     }
 }
 s32 func_15084000(s32);
-void func_151254F4(void *, s32);
+void camera_enter_aim(void *, s32);
 void func_15124770(void *, s32);
 void func_1512A390(void *);
 void camera_shake(Camera *, s32, s32);
@@ -249,7 +249,7 @@ s32 func_15096D78(s32 arg0, s32 arg1, s32 *arg2) {
         }
         return 0;
     case 18:
-        func_151254F4(actor, func_15084000(arg2[2] & 0xFFF));
+        camera_enter_aim(actor, func_15084000(arg2[2] & 0xFFF));
         break;
     case 19:
         func_15124770(actor, func_15084000(arg2[2] & 0xFFF));

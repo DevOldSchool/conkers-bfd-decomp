@@ -731,12 +731,12 @@ typedef struct {
     u8 field_44;
 } HoltenRopeState;
 
-void func_151D5E30(void *, void *);
+void effect_release_slots(void *, void *);
 
 void func_151B4C1C(u8 *arg0) {
     void (*temp_v0)(void *);
 
-    func_151D5E30(arg0 + 0x140, arg0);
+    effect_release_slots(arg0 + 0x140, arg0);
     temp_v0 = D_8008FB70[((HoltenRopeState *)arg0)->field_44];
     if (temp_v0 != 0) {
         temp_v0(arg0);

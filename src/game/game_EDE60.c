@@ -10,10 +10,10 @@
 
 void func_150C0A48(u8 *arg0);
 
-void func_15169850(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
+void effect_follow_owner_event(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 void func_150C09B0(s32 arg0, s32 arg1, u8 arg2) {
-    func_15169850(arg1, (s32) arg2, arg0 + 0x20, arg0 + 0x24, arg0);
+    effect_follow_owner_event(arg1, (s32) arg2, arg0 + 0x20, arg0 + 0x24, arg0);
 }
 void func_150C09F0(void *arg0) {
     func_150C0A48(arg0);

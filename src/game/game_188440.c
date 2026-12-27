@@ -19,7 +19,7 @@ typedef struct GameAF90Packet {
     f32 ground;
 } GameAF90Packet;
 
-s32 func_1504697C(Vec3f *, u16, f32, Game71820Hit *);
+s32 collision_search_ground(Vec3f *, u16, f32, Game71820Hit *);
 
 void func_1515AF90(s16 arg0) {
     if (!(random_u32() & 0xF)) {
@@ -59,7 +59,7 @@ void func_1515AF90(s16 arg0) {
         query.y = 19500.0f;
         query.z = packet.position.z;
         hit.height = -10000.0f;
-        if (func_1504697C(&query, 0, base->y, &hit) != 0) {
+        if (collision_search_ground(&query, 0, base->y, &hit) != 0) {
             packet.ground = hit.height;
         } else {
             valid = 0;
@@ -74,7 +74,7 @@ void func_1515AF90(s16 arg0) {
             lowerQuery.x = packet.position.x;
             lowerQuery.y = base->y;
             lowerQuery.z = packet.position.z;
-            if (func_1504697C(&lowerQuery, 0, lowerHeight, &lowerHit) != 0) {
+            if (collision_search_ground(&lowerQuery, 0, lowerHeight, &lowerHit) != 0) {
                 packet.position.y = lowerHit.height;
             } else {
                 packet.position.y = lowerHeight;

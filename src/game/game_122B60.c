@@ -349,9 +349,9 @@ void func_150F631C(TimedEffect *arg0) {
 }
 void func_150F6368(void *arg0) {
     func_150F631C(arg0);
-    func_1514933C(arg0);
+    timed_effect_free_later(arg0);
 }
 void func_150F6394(void *arg0) {
     func_150F631C(arg0);
-    func_15149368(arg0);
+    timed_effect_free(arg0);
 }

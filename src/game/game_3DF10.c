@@ -12,7 +12,7 @@ u32 osGetCount(void);
 void func_150E8854(void);
 void collision_select_layer(s32);
 void *spatial_tree_find_leaf(s32, s32);
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 void *func_1513B5E0(MeshEffectParams *, u8, s32, u8, s32);
 
 typedef struct { u8 unk_000[0x170]; f32 unk_170[6]; } Game3DF10Owner;
@@ -109,7 +109,7 @@ void level_w2_lab_init(void) {
         ticks = osGetCount();
         values[3] = (f32) ((random_u32() * ticks) & 0xFFFF) * 0.000015259022f * 0.11000001f + 0.05f;
         motion.speedZ = values[3];
-        owner = func_15132A4C(&particle, 3, 255, 0x18, 255, 1);
+        owner = model_effect_create(&particle, 3, 255, 0x18, 255, 1);
         if (owner != 0) {
             memcpy(((Game3DF10Owner *) owner)->unk_170, values, 0x18);
         }

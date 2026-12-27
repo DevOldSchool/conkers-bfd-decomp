@@ -38,7 +38,7 @@ void func_151AB930(Actor *arg0) {
         memcpy(temp_v0 + 1, (void *)&packet.field_0, 0x1C);
     }
 }
-void func_1504715C(void *, void *);
+void collision_get_actor_ground(void *, void *);
 f32 random_fraction(void);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void *, u8, u8, u8, s32);
 
@@ -61,7 +61,7 @@ void func_151AB9C8(TimedEffect *arg0) {
     if (!invalid) {
         state->field_C += (state->field_10 + random_fraction() * state->field_14) * gFrameTimeStep;
         if (state->field_C > 1.0f) {
-            func_1504715C(surface, state->field_0);
+            collision_get_actor_ground(surface, state->field_0);
             do {
                 {
                     f32 sinePitch;

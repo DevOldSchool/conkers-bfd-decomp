@@ -133,7 +133,7 @@ s32 func_15048AD0(s32, s32);
 void func_1504BAF0(void *);
 s32 func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1505959C(void *, s32);
-s32 func_1505D024(void *, s32, u16, s32);
+s32 actor_take_hit(void *, s32, u16, s32);
 void func_1505D1C4(f32, f32, f32, s32, s32, u16, s32, s32);
 void actor_play_animation(void *, u16, f32, f32, f32, f32, s32);
 void actor_fade(Actor *, u8, u8, u8, u8);
@@ -142,9 +142,9 @@ void func_15063404(void *);
 void func_150634E4(void *);
 void func_15063570(void *);
 void *actor_find_child(void *, s32);
-s32 func_1507BB28(s32, s32);
+s32 actor_find_script_command(s32, s32);
 void player_die(void *, s32);
-void func_1507D1D8(void *);
+void player_respawn(void *);
 void player_lose_life(s32);
 void func_1507EB4C(Actor *, s32);
 void func_15080620(s32, s32, s32, s32);
@@ -249,7 +249,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         actor->scriptKey = arg2[2];
         gActorCurrent = actor;
         gDebugActorIndex = gActorCurrent - gActors;
-        actor->scriptCommand = (struct216 *)func_1507BB28(0, actor->scriptKey);
+        actor->scriptCommand = (struct216 *)actor_find_script_command(0, actor->scriptKey);
         actor->unk21C = 0;
         break;
     case 0x61: {
@@ -296,7 +296,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         if (index >= 0 && index < gPlayerCountWithBots) {
             player_set_stat(index, 10, arg2[2]);
         }
-        D_800BE3E4 = player_get_stat(index, 6);
+        gStoryScore = player_get_stat(index, 6);
     }
         break;
     case 0x63: {
@@ -306,7 +306,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         if (index >= 0 && index < gPlayerCountWithBots) {
             player_set_stat(index, 9, arg2[2]);
         }
-        D_800BE3E4 = player_get_stat(index, 6);
+        gStoryScore = player_get_stat(index, 6);
     }
         break;
     case 0x64: {
@@ -348,7 +348,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         actor->scriptKey = arg2[3];
         gActorCurrent = actor;
         gDebugActorIndex = gActorCurrent - gActors;
-        actor->scriptCommand = (struct216 *)func_1507BB28(0, actor->scriptKey);
+        actor->scriptCommand = (struct216 *)actor_find_script_command(0, actor->scriptKey);
         actor->unk21C = 0;
         break;
     case 0x5B:
@@ -440,8 +440,8 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     case 0x20:
         actor->health = arg2[2];
         if (gEventArgumentCount == 4) {
-            D_800D2456 = actor->health;
-            D_800D2457 = D_800D2456;
+            gHealthPiecesShown = actor->health;
+            gHealthPiecesTarget = gHealthPiecesShown;
         }
         break;
     case 0x1D:
@@ -524,10 +524,10 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         actor->unk251 = arg2[2];
         break;
     case 0x2A:
-        func_1505D024(actor, arg2[2], (u16)arg2[3], -1);
+        actor_take_hit(actor, arg2[2], (u16)arg2[3], -1);
         break;
     case 0x2B:
-        func_1505D024(actor, arg2[2], (u16)arg2[3], arg2[4]);
+        actor_take_hit(actor, arg2[2], (u16)arg2[3], arg2[4]);
         break;
     case 0x2C:
         func_1505D1C4(arg2[3], arg2[4], arg2[5], arg2[2], arg2[6], arg2[7], 0, 0);
@@ -605,7 +605,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     case 0x35:
         gActorCurrent = actor;
         gDebugActorIndex = gActorCurrent - gActors;
-        actor->scriptCommand = (struct216 *)func_1507BB28(0, arg2[2]);
+        actor->scriptCommand = (struct216 *)actor_find_script_command(0, arg2[2]);
         actor->unk21C = 0;
         break;
     case 0x36:
@@ -991,10 +991,10 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     case 0x82: {
         u16 saved;
 
-        saved = D_8008FDBC;
-        D_8008FDBC = 0;
-        func_1507D1D8(actor);
-        D_8008FDBC = saved;
+        saved = gMatchFlags;
+        gMatchFlags = 0;
+        player_respawn(actor);
+        gMatchFlags = saved;
     }
         break;
     case 0x83:
@@ -1072,8 +1072,8 @@ u32 func_150A2AEC(u32, s32, s32 *);
 Zone *func_150A3194(s32, s32, s32, s32, s32);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 f32 math_wrap_degrees(f32);
-s8 func_151E564C(void);
-s32 func_151E565C(void);
+s8 match_is_free_for_all(void);
+s32 match_update_ranking(void);
 
 s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     Actor *obj;
@@ -1249,7 +1249,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         }
         return 0xFFFF;
     case 0xB6: {
-        u8 *flags = &D_800E0BB8[obj - gActors];
+        u8 *flags = &gPlayerLastAttackers[obj - gActors];
         s32 value = *flags;
 
         *flags &= 0x7F;
@@ -1541,9 +1541,9 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         return result;
     }
     case 0xD5:
-        return func_151E564C();
+        return match_is_free_for_all();
     case 0xD6:
-        return func_151E565C();
+        return match_update_ranking();
     case 0xD7:
         if (obj->fallStartY - obj->y_position > 600.0f && obj->waterY == -10000.0f) {
             return 1;
@@ -1592,7 +1592,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xE3:
         return D_800D18A9;
     case 0xE4:
-        return D_800D18A8;
+        return gRespawnAfterDeath;
     case 0xE5:
         return obj->touchedIndexPlusOne;
     case 0xE6:
@@ -1722,7 +1722,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xEF:
         return obj->interaction_state;
     case 0xF0:
-        return D_800E0AC0[obj->team];
+        return gMatchPlaces[obj->team];
     case 0xF1:
         return (obj->hiddenViews & 0xF) == 0xF;
     case 0xF2:

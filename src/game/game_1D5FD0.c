@@ -57,7 +57,7 @@ void *func_151A8B20(void *arg0, s16 arg1, s32 arg2, u8 arg3, s32 group) {
     return result;
 }
 f32 random_fraction(void);
-s32 func_15046C80(f32 *, u16, f32, void *);
+s32 collision_find_ground(f32 *, u16, f32, void *);
 void func_151A8F1C(ScatterEffect *, f32 *, f32 *, f32 *);
 void func_151A8F6C(ScatterEffect *, f32 *, f32 *, f32 *);
 
@@ -89,7 +89,7 @@ void func_151A8CEC(ScatterEffect *arg0) {
             if (payload->flags & 8) {
                 unavailable = 1;
                 position[1] = lower;
-            } else if (func_15046C80(position, 0, lower, &payload->limit) != 0) {
+            } else if (collision_find_ground(position, 0, lower, &payload->limit) != 0) {
                 position[1] = payload->limit;
             } else {
                 position[1] = lower;

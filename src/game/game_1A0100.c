@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_slot_view_controller_groups.md
  */
 
-void func_15172C50(s32 arg0) {
+void level_reset_entrances(s32 arg0) {
     s32 i;
 
     for (i = 0; i < 16; i++) {

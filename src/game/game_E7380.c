@@ -58,8 +58,8 @@ void *func_1513C650(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32, u8
 s32 func_15145C90(s32);
 f32 random_fraction(void);
 void func_151511FC(GameE7380Spray *, u8, s32);
-void func_151E7EF8(void);
-void func_151E7F60(s32, s32);
+void menu_check_code(void);
+void menu_spawn_character(s32, s32);
 
 void func_150B9ED0(void *arg0, f32 arg1, f32 arg2, u8 arg3, s32 group) {
     GameE7380Actor *actor;
@@ -70,8 +70,8 @@ void func_150B9ED0(void *arg0, f32 arg1, f32 arg2, u8 arg3, s32 group) {
     actor = arg0;
     if (actor != NULL) {
         sum = 0;
-        end = (s32 *)func_151E7F60;
-        for (cursor = (s32 *)func_151E7EF8; cursor < end; cursor++) {
+        end = (s32 *)menu_spawn_character;
+        for (cursor = (s32 *)menu_check_code; cursor < end; cursor++) {
             sum += ~*cursor;
         }
         if (sum != 0x3843095E) {

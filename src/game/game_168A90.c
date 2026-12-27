@@ -12,7 +12,7 @@
  */
 
 MeshModel *asset_load_relocated(u32 *, s32, s32 *, s32, ...);
-void func_1510CE60(s32, s32, s32, s32, void *);
+void display_list_load_textures(s32, s32, s32, s32, void *);
 void *memcpy(void *, const void *, u32);
 
 void *func_1513B5E0(MeshEffectParams *arg0, u8 arg1, s32 arg2, u8 arg3, s32 group) {
@@ -53,7 +53,7 @@ void *func_1513B5E0(MeshEffectParams *arg0, u8 arg1, s32 arg2, u8 arg3, s32 grou
         }
         result->displayList = header->displayList;
         result->verticesSize = total;
-        func_1510CE60(result->displayList, 0, 1, 0x3E, 0);
+        display_list_load_textures(result->displayList, 0, 1, 0x3E, 0);
         return result;
     }
 }

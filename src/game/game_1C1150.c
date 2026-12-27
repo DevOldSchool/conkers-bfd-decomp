@@ -13,7 +13,7 @@ typedef struct Game1C1150Event {
     u8 type;
 } Game1C1150Event;
 
-void func_1504715C(void *, void *);
+void collision_get_actor_ground(void *, void *);
 void func_151C329C(f32 *, u8, s32);
 void func_151DC260(f32 *, void *, u8, u8, s32);
 void func_151DC484(f32 *, void *, u8, u8, s32);
@@ -26,7 +26,7 @@ void func_15193CA0(Game1C1150Event *arg0, u8 arg1, u8 arg2, s32 group) {
     u8 hit[0x24];
     u8 kind;
 
-    func_1504715C(hit, arg0);
+    collision_get_actor_ground(hit, arg0);
     pos[0] = D_800CC2C0;
     pos[1] = D_800CC2C4;
     pos[2] = D_800CC2C8;
@@ -107,7 +107,7 @@ void effect_impact_fire_imp(void *arg0, Game1C1150Event *owner, s32 arg2) {
             break;
     }
 }
-void func_1504715C(void *, void *);
+void collision_get_actor_ground(void *, void *);
 void func_15153F18(Game17CAF0AngleRanges *, Game153CCCConfig *, s32, u8, s32);
 void *func_151AE7B0(void *, f32, s16, u8, s32);
 
@@ -132,7 +132,7 @@ void func_15194408(s32 arg0, Actor *arg1) {
 
 spawn:
     func_151AE7B0(arg1, 0.6f, 0x5A, 0xFF, 1);
-    func_1504715C(scratch, arg1);
+    collision_get_actor_ground(scratch, arg1);
     config.position.x = arg1->x_position;
     config.position.y = arg1->y_position + 50.0f;
     config.position.z = arg1->z_position;
@@ -186,7 +186,7 @@ void func_151945CC(void *arg0, u8 *arg1, s32 arg2) {
         s32 slot;
         s32 kind;
 
-        func_1504715C(scratch, arg1);
+        collision_get_actor_ground(scratch, arg1);
         slot = actor_get_fragment_effect_profile_index(arg1);
         if (slot != 0x63) {
             kind = D_800A3FD8[slot].variant;
@@ -242,7 +242,7 @@ void func_15194794(u8 *arg0, Game1C1150Event *arg1, s8 *arg2) {
             break;
     }
 }
-void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 
 void func_15194810(s32 arg0, Game1C1150Event *arg1, s32 arg2) {
     Vec3f position;
@@ -267,7 +267,7 @@ void func_15194810(s32 arg0, Game1C1150Event *arg1, s32 arg2) {
         u8 scratch[0x24];
         Game205C90EffectParams event;
 
-        func_1504715C(scratch, arg1);
+        collision_get_actor_ground(scratch, arg1);
         config.position = position;
         config.countBase = 0xF;
         config.countRange = 0xA;
@@ -298,7 +298,7 @@ void func_15194810(s32 arg0, Game1C1150Event *arg1, s32 arg2) {
         event.strength = 8;
         event.updateCallback = -1;
         event.viewMask = 1;
-        func_151D8868(&event, 0, 0xFF, 0);
+        rumble_effect_create(&event, 0, 0xFF, 0);
     }
 }
 void func_151949E0(s32 arg0, s32 arg1, s32 arg2) {
@@ -459,7 +459,7 @@ void effect_impact_lava(s32 arg0, Actor *owner, s32 arg2) {
     } else {
         func_1518D1C0((Game1C1150Event *)owner, 0xB, 0, 1, 0xFF, 1, "effects_impact_lava");
     }
-    func_1504715C(sp2C, (void *)owner);
+    collision_get_actor_ground(sp2C, (void *)owner);
     func_1514B364(&owner->x_position, sp2C, 0xFF, 1);
 }
 typedef struct Game1C1150Data {
@@ -731,7 +731,7 @@ void func_15195698(Actor *arg0, Actor *arg1, s32 arg2) {
     }
 }
 
-void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 
 void func_15195738(s32 arg0, s32 arg1, s32 arg2) {
     Game205C90EffectParams packet;
@@ -741,5 +741,5 @@ void func_15195738(s32 arg0, s32 arg1, s32 arg2) {
     packet.strength = 8;
     packet.updateCallback = -1;
     packet.viewMask = 1;
-    func_151D8868(&packet, 0, 0xFF, 0);
+    rumble_effect_create(&packet, 0, 0xFF, 0);
 }

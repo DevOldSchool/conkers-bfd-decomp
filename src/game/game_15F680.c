@@ -174,20 +174,20 @@ void func_15132444(u8 *arg0) {
     ModelResourceNode *node;
 
     owner = (Game15F680Owner *) arg0;
-    D_800DC63C--;
+    gModelEffectCount--;
     gModelResourceUsers[owner->index]--;
     if (gModelResourceUsers[owner->index] == 0) {
         if (owner->node->keepLoaded != 0) {
             gModelResourceUsers[owner->index] = 1;
         } else {
-            func_1510D630(*(struct Game13AAE0ValueList **) (D_800DC640 + (owner->index * 4)));
+            display_list_release_textures(*(struct Game13AAE0ValueList **) (D_800DC640 + (owner->index * 4)));
             node = owner->node;
             if (node->prev == 0) {
-                D_800DC460 = node->next;
-                if (D_800DC460 != 0) {
-                    D_800DC460->prev = 0;
+                gModelResourcesHead = node->next;
+                if (gModelResourcesHead != 0) {
+                    gModelResourcesHead->prev = 0;
                 } else {
-                    D_800DC464 = 0;
+                    gModelResourcesTail = 0;
                 }
             } else {
                 node->prev->next = node->next;
@@ -195,7 +195,7 @@ void func_15132444(u8 *arg0) {
                 if (node->next != 0) {
                     node->next->prev = node->prev;
                 } else {
-                    D_800DC464 = node->prev;
+                    gModelResourcesTail = node->prev;
                 }
             }
             memory_set_tag(owner->node->resource, 4);
@@ -271,13 +271,13 @@ s32 model_resource_load_by_lookup_selector(s32, struct ModelResourceNode *, void
 void *light_alloc_array(s32);
 void effect_unlink(void *);
 
-void *func_1513264C(ModelEffectParams *src, s32 arg1, s32 arg2, Game15F680Params *arg3, s32 arg4, u8 arg5,
+void *model_effect_create_with_params(ModelEffectParams *src, s32 arg1, s32 arg2, Game15F680Params *arg3, s32 arg4, u8 arg5,
                     s32 group) {
     Game15F680Instance *obj;
     ModelResourceNode *node;
     s32 i;
 
-    if (D_800DC63C >= 0x12D) {
+    if (gModelEffectCount >= 0x12D) {
         return NULL;
     }
     obj = effect_create((src->flags & 0x4000) ? 0x48 : 0x19, group, arg4 + 0x170, 1, arg5, (src->flags & 0x400000) ? 2 : 1);
@@ -292,13 +292,13 @@ void *func_1513264C(ModelEffectParams *src, s32 arg1, s32 arg2, Game15F680Params
             return NULL;
         }
         if (model_resource_load_by_lookup_selector(src->modelIndex, node, obj) != 0) {
-            node->next = D_800DC460;
+            node->next = gModelResourcesHead;
             if (node->next != NULL) {
                 node->next->prev = node;
             } else {
-                D_800DC464 = node;
+                gModelResourcesTail = node;
             }
-            D_800DC460 = node;
+            gModelResourcesHead = node;
             node->prev = NULL;
             node->index = src->modelIndex;
             if (src->flags & 0x100000) {
@@ -320,7 +320,7 @@ void *func_1513264C(ModelEffectParams *src, s32 arg1, s32 arg2, Game15F680Params
     } else {
         s32 count;
 
-        node = D_800DC460;
+        node = gModelResourcesHead;
         count = 100;
         while (node->index != src->modelIndex) {
             count--;
@@ -354,7 +354,7 @@ void *func_1513264C(ModelEffectParams *src, s32 arg1, s32 arg2, Game15F680Params
         obj->params.unk1C = 0;
         obj->params.unk18 = 0;
     }
-    D_800DC63C++;
+    gModelEffectCount++;
     obj->unk150 = 0;
     obj->unk14C = arg1;
     obj->unk168 = arg2;
@@ -371,10 +371,10 @@ void *func_1513264C(ModelEffectParams *src, s32 arg1, s32 arg2, Game15F680Params
     obj->flags &= ~0x200000;
     return obj;
 }
-void *func_1513264C(ModelEffectParams *, s32, s32, Game15F680Params *, s32, u8, s32);
+void *model_effect_create_with_params(ModelEffectParams *, s32, s32, Game15F680Params *, s32, u8, s32);
 
-void *func_15132A4C(ModelEffectParams *src, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 group) {
-    return func_1513264C(src, arg1, arg2, 0, arg3, arg4, group);
+void *model_effect_create(ModelEffectParams *src, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 group) {
+    return model_effect_create_with_params(src, arg1, arg2, 0, arg3, arg4, group);
 }
 typedef s32 (*Game15F680Callback)(void *, void *);
 
@@ -450,7 +450,7 @@ s32 *func_15132B80(s32 *gdl, Game15F680TransformState *arg1, s16 viewport) {
     return gdl;
 }
 void *memcpy(void *, const void *, u32);
-s32 func_15046C80(f32 *, u16, f32, void *);
+s32 collision_find_ground(f32 *, u16, f32, void *);
 f32 math_atan2(f32, f32);
 s32 actor_collide_with_triangles(f32, f32, f32, void *, s32, s32);
 
@@ -506,7 +506,7 @@ s32 func_15132DDC(ModelEffect *arg0) {
         test.x = arg0->position.x;
         test.y = prior.y;
         test.z = arg0->position.z;
-        if (func_15046C80(&test.x, 0, arg0->position.y - arg0->unk_10, &arg0->ground) != 0) {
+        if (collision_find_ground(&test.x, 0, arg0->position.y - arg0->unk_10, &arg0->ground) != 0) {
             if (arg0->ground.active == 1 || (arg0->ground.active == 2 && (arg0->ground.flags & 1))) {
                 arg0->unk_148 |= 1;
                 if (arg0->flags & 0x10) {
@@ -665,8 +665,8 @@ void func_15133588(ModelEffect *arg0, EffectEvent *arg1, u8 arg2) {
     }
 }
 s32 *asset_load_relocated(u32 *, s32, s32 *, s32, ...);
-s32 func_1510CE60(s32, s32, s32, s32, void *);
-void func_15168E54(s8 *, s32);
+s32 display_list_load_textures(s32, s32, s32, s32, void *);
+void display_list_relocate(s8 *, s32);
 
 /*
  * Descriptive role: model_resource_load_by_lookup_selector.
@@ -683,8 +683,8 @@ s32 model_resource_load_by_lookup_selector(s32 arg0, ModelResourceNode *arg1, vo
     if (arg1->resource == NULL) {
         return 0;
     }
-    func_1510CE60(*(s32 *)arg1->resource, 0, 1, 0x3E, D_800DC640 + arg0 * 4);
-    func_15168E54(*(s8 **)arg1->resource, (s32)arg1->resource);
+    display_list_load_textures(*(s32 *)arg1->resource, 0, 1, 0x3E, D_800DC640 + arg0 * 4);
+    display_list_relocate(*(s8 **)arg1->resource, (s32)arg1->resource);
     return 1;
 }
 
@@ -708,7 +708,7 @@ s32 func_151337C0(ModelEffect *arg0) {
     return 1;
 }
 s32 func_151337C0(ModelEffect *);
-s32 func_15046C80(f32 *, u16, f32, void *);
+s32 collision_find_ground(f32 *, u16, f32, void *);
 typedef s32 (*Game15F680MotionCallback)(void *, f32, f32, f32, f32, void *);
 
 s8 func_15133894(Game15F680TransformState *state) {
@@ -725,7 +725,7 @@ s8 func_15133894(Game15F680TransformState *state) {
         test.x = state->positionX;
         test.y = state->field10 + prior.y;
         test.z = state->positionZ;
-        if (func_15046C80(&test.x, 0, state->positionY - state->field10, &state->hitHeight110) != 0) {
+        if (collision_find_ground(&test.x, 0, state->positionY - state->field10, &state->hitHeight110) != 0) {
             blocked = 0;
             if (state->hitObject130 != NULL) {
                 object = state->hitObject130;

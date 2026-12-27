@@ -18,9 +18,9 @@ void func_150F9720(u8 arg0) {
 
     message.value = 0;
     message.selector = D_800A1C40[arg0].first;
-    func_151494E0((void *)(s32)&message, 0x42);
+    timed_effect_send_event((void *)(s32)&message, 0x42);
     message.selector = D_800A1C40[arg0].second;
-    func_151494E0((void *)(s32)&message, 0x42);
+    timed_effect_send_event((void *)(s32)&message, 0x42);
 }
 void func_150F9788(u8 *arg0) {
 
@@ -28,12 +28,12 @@ void func_150F9788(u8 *arg0) {
 
 void func_150F9794(void *arg0) {
     func_150F9788(arg0);
-    func_1514933C(arg0);
+    timed_effect_free_later(arg0);
 }
 
 void func_150F97C0(void *arg0) {
     func_150F9788(arg0);
-    func_15149368(arg0);
+    timed_effect_free(arg0);
 }
 void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 void matrix_transform_offsets(s32 *, s32 *, s32, s32);

@@ -32,7 +32,7 @@ rom:0x220E2C vram:0x800A981C value:0x15000000 reloc:MIPS_NONE symbol:func_150000
 rom:0x206EB0 vram:0x8008F8A0 value:0x15161700 reloc:MIPS_NONE symbol:func_15161700
 
 // D_8008FF88[4..7] of game_20B0D0: u8[8] holding 0x11 to 0x18, which
-// func_151E6C1C reads as bytes. The value lies in the GAME code in the same
+// menu_update_camera reads as bytes. The value lies in the GAME code in the same
 // way.
 rom:0x20759C vram:0x8008FF8C value:0x15161718 reloc:MIPS_NONE symbol:func_15161718
 

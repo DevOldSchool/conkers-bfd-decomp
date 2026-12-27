@@ -161,7 +161,7 @@ void func_1519F108(Game1CC440State *arg0) {
             data->field8 = 0;
         }
     }
-    func_151478F4(arg0);
+    trail_effect_free_later(arg0);
 }
 void func_1519F168(Game1CC440State *arg0) {
     Game1CC440Node **link;
@@ -177,7 +177,7 @@ void func_1519F168(Game1CC440State *arg0) {
             data->field8 = 0;
         }
     }
-    func_15147928(arg0);
+    trail_effect_free(arg0);
 }
 
 typedef struct Game1CC440Spawn {

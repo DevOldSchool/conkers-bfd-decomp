@@ -110,10 +110,10 @@ void func_150D2054(TimedEffect *arg0) {
 
 void func_150D20B0(void *arg0) {
     func_150D2054(arg0);
-    func_15149368(arg0);
+    timed_effect_free(arg0);
 }
 
 void func_150D20DC(void *arg0) {
     func_150D2054(arg0);
-    func_1514933C(arg0);
+    timed_effect_free_later(arg0);
 }

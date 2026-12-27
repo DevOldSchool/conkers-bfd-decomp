@@ -90,7 +90,7 @@ s32 func_15103910(void *arg0, s32 *arg1, u32 *arg2, s32 *arg3, s32 *arg4, s32 *a
     return 0;
 }
 
-void func_1000F85C(u16, s32, s32);
+void sound_set_parameter(u16, s32, s32);
 
 s32 func_15103AA0(void *arg0, s32 *arg1, u32 *arg2, s32 *arg3,
                   s32 *arg4, s32 *arg5, u16 *arg6) {
@@ -126,7 +126,7 @@ s32 func_15103AA0(void *arg0, s32 *arg1, u32 *arg2, s32 *arg3,
         }
         if (record->remaining != 0) {
             if (!(record->remaining & 0x8000)) {
-                func_1000F85C(record->field24, -0x8000, 2);
+                sound_set_parameter(record->field24, -0x8000, 2);
             }
             record->remaining = 0;
         }
@@ -137,7 +137,7 @@ s32 func_15103AA0(void *arg0, s32 *arg1, u32 *arg2, s32 *arg3,
 }
 typedef s32 (*Game130CB0SoundCallback)(void *, s32 *, u32 *, s32 *, s32 *, s32 *, u16 *);
 
-s32 func_10010894(void *);
+s32 sound_actor_is_playing(void *);
 void *actor_find_by_spawn_index(s32);
 s32 func_15103910(void *, s32 *, u32 *, s32 *, s32 *, s32 *, u16 *);
 s32 func_15103AA0(void *, s32 *, u32 *, s32 *, s32 *, s32 *, u16 *);
@@ -149,7 +149,7 @@ void func_15103C14(s32 arg0, s32 arg1, u32 arg2, s32 arg3, s32 arg4) {
     special = 0;
     if (D_800D9AB0[arg3] == 0 || arg0 == 0x58D) {
         actor = actor_find_by_spawn_index(arg1);
-        if (actor != 0 && func_10010894(actor) == 0) {
+        if (actor != 0 && sound_actor_is_playing(actor) == 0) {
             if (arg2 != 0) {
                 if (arg4 != 0) {
                     arg0 += (random_u32() % arg2) * 2;
@@ -163,12 +163,12 @@ void func_15103C14(s32 arg0, s32 arg1, u32 arg2, s32 arg3, s32 arg4) {
                 arg0 += 1;
             }
             if (special != 0) {
-                func_1000FA64(arg0, (s16)(s32)actor->x_position,
+                sound_start_dynamic(arg0, (s16)(s32)actor->x_position,
                     (s16)(s32)actor->y_position, (s16)(s32)actor->z_position,
                     0x7530, 0x7FFF, 0x7FFE, func_15103910,
                     0x14, (s32)actor, 0x100, 0);
             } else {
-                func_1000FA64(arg0, (s16)(s32)actor->x_position,
+                sound_start_dynamic(arg0, (s16)(s32)actor->x_position,
                     (s16)(s32)actor->y_position, (s16)(s32)actor->z_position,
                     0x7FBC, 0x7FFF, 0x7FFE, func_15103AA0,
                     (arg4 << 15) | 0x14, (s32)actor, 0x100, 0);

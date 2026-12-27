@@ -21,7 +21,7 @@ void func_15190550(CharacterFireEffect *arg0, void *arg1, u8 arg2) {
         callback(arg0, arg1, arg2);
     }
 }
-s32 func_1505D024(void *, s32, u16, s32);
+s32 actor_take_hit(void *, s32, u16, s32);
 
 s32 func_151905BC(CharacterFireEffect *arg0) {
     s32 period;
@@ -32,7 +32,7 @@ s32 func_151905BC(CharacterFireEffect *arg0) {
     ((CharacterFireDamage *)(arg0 + 1))->elapsed += gFrameTicks;
     if (((CharacterFireDamage *)(arg0 + 1))->elapsed >= ((CharacterFireDamage *)(arg0 + 1))->period) {
         do {
-            func_1505D024(arg0->list.actor, 0x60021, 0,
+            actor_take_hit(arg0->list.actor, 0x60021, 0,
                           ((s32)((u8 *)temp_s0->source -
                                  (u8 *)gActors)) /
                               812);

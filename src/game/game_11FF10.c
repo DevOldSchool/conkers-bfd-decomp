@@ -14,7 +14,7 @@
 const Vec3f D_800A1950 = { 0.0f, 24.0f, 11.0f };
 const Vec3f D_800A195C = { 0.0f, 71.0f, 9.0f };
 
-void func_10010630(u16, void *, s32, s16, u16);
+void sound_play_at_actor_overlap(u16, void *, s32, s16, u16);
 void actor_remove(u8 *, s32);
 void player_die(void *, s32);
 void *actor_find_by_id(u8);
@@ -39,7 +39,7 @@ void level_w3_haunted_house_update(s32 arg0) {
                     }
                     D_800CC49A = 0;
                     func_15136C3C(gActors, 0, 0, 1, 1, 0, 0xFF, 1);
-                    func_10010630(0x627, gActors, 0x6D60, 0x1F4, 0x3E8);
+                    sound_play_at_actor_overlap(0x627, gActors, 0x6D60, 0x1F4, 0x3E8);
                     func_15145A50((u8 *)gActors);
                     player_die(gActors, 6);
                     break;
@@ -212,13 +212,13 @@ void func_150F2D14(Game11FF10Owner *arg0) {
         }
     }
 }
-void func_15169850(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
+void effect_follow_owner_event(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 void func_150F3194(s32 arg0, s32 arg1, u8 arg2) {
-    func_15169850(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
+    effect_follow_owner_event(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
 }
 void func_150F31D4(s32 arg0, s32 arg1, u8 arg2) {
-    func_15169850(arg1, (s32) arg2, arg0 + 0x110, arg0 + 0x114, arg0);
+    effect_follow_owner_event(arg1, (s32) arg2, arg0 + 0x110, arg0 + 0x114, arg0);
 }
 void matrix_transform_offset(const f32 *, f32 *, s32);
 f32 sqrtf(f32);

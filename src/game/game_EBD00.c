@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_singletons_continued.md
  */
 
-void func_151254F4(void *, s32);
+void camera_enter_aim(void *, s32);
 s32 event_script_query(s32, s32, s32, ...);
 s32 event_script_command(s32, s32, s32, ...);
 
@@ -26,7 +26,7 @@ void level_w1_bull_paddock_camera_update(Camera *arg0) {
             func_1512868C(arg0);
         }
         if (camera_save_mode(arg0, 8, 0, arg0->angleOffsetPreset, CAMERA_SLOT_TRANSPORT) != 0) {
-            func_151254F4(arg0, D_800CC335 - 1);
+            camera_enter_aim(arg0, D_800CC335 - 1);
             arg0->availableModes |= 0x01000200;
             arg0->aiming = 0;
             arg0->availableModes &= ~4;
@@ -41,7 +41,7 @@ void level_w1_bull_paddock_camera_update(Camera *arg0) {
         return;
     }
     if (camera_restore_mode(arg0, CAMERA_SLOT_TRANSPORT) != 0) {
-        func_151254F4(arg0, 0);
+        camera_enter_aim(arg0, 0);
         arg0->targetFocusFollowFraction = 0.0f;
         event_script_command(0, 0x400E, 0);
     }

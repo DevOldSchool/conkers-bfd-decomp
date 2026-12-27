@@ -741,9 +741,9 @@ u8 actor_turn_towards(u8 *, u8, u16);
 void func_15052490(void *, u16, f32, f32);
 void func_1506E5FC(void);
 void func_1506E8D8(void);
-void func_100109D0(s32);
-s32 func_100107F8(u8 *);
-void func_1001091C(u8 *, s32);
+void sound_stop_actor_channel2(s32);
+s32 sound_actor_channel2_is_playing(u8 *);
+void sound_set_actor_channel2_volume(u8 *, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
@@ -822,8 +822,8 @@ void func_150C3574(Actor *arg0) {
     func_15052490(arg0, arg0->targetAngle, arg0->stickSpeed,
                   (2.0f - arg0->xz_scale) * rate);
     if (arg0->stickSpeed < 0.2f) {
-        func_100109D0((s32)arg0);
-    } else if (func_100107F8((u8 *)arg0) == 0) {
+        sound_stop_actor_channel2((s32)arg0);
+    } else if (sound_actor_channel2_is_playing((u8 *)arg0) == 0) {
         if (arg0->id == 0xAC) {
             gActorEventParameter = 0x630;
         } else if (arg0->id == 0x25) {
@@ -840,10 +840,10 @@ void func_150C3574(Actor *arg0) {
         if (arg0->id == 0x25) {
             volume >>= 1;
         }
-        func_1001091C((u8 *)arg0, volume);
+        sound_set_actor_channel2_volume((u8 *)arg0, volume);
     }
     if (arg0->stickSpeed < 0.2f) {
-        func_100109D0((s32)arg0);
+        sound_stop_actor_channel2((s32)arg0);
     }
 }
 void func_15059140(u8 *);
@@ -854,7 +854,7 @@ void func_150C3D5C(Actor *);
 void func_15188810(u8 *, s32, s32);
 void func_151B9BF0(s32, s32, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s32, u8, s32);
 s32 sound_play_at_actor(s32, void *, u32, s16, s32);
-void func_10010630(u16, void *, s32, s32, s32);
+void sound_play_at_actor_overlap(u16, void *, s32, s32, s32);
 
 void func_150C3994(Actor *actor) {
     if (actor->interaction_state == 0x14) {
@@ -868,7 +868,7 @@ void func_150C3994(Actor *actor) {
     }
     if (actor->y_velocity < 0.0f && actor->heightAboveGround > 20.0f && actor->unk_136 == 0 &&
         actor->heightAboveGround < -20.0f * actor->y_velocity) {
-        func_10010630(0x92, actor, 0x7D00, 0xC8, 0x9C4);
+        sound_play_at_actor_overlap(0x92, actor, 0x7D00, 0xC8, 0x9C4);
         actor->unk_136 = 1;
     }
     if (actor->counter5 == 0) {
@@ -899,7 +899,7 @@ void func_150C3994(Actor *actor) {
     if ((actor->heightAboveGround == 0.0f && actor->counter5 >= 21 && actor->rootOffsetY == 0) ||
         actor->hasHit != 0 || actor->health == 0) {
         func_150C3D5C(actor);
-        func_10010630(0x93, actor, 0x7D00, 0xC8, 0x9C4);
+        sound_play_at_actor_overlap(0x93, actor, 0x7D00, 0xC8, 0x9C4);
         actor_remove((u8 *)actor, 1);
     }
 }

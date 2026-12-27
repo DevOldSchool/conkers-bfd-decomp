@@ -215,7 +215,7 @@ s32 func_1501CFF8(s32 arg0) {
 }
 void func_150233BC(void);
 
-void func_1501D044(s32 arg0) {
+void cutscene_reset_slot(s32 arg0) {
     f32 zero = 0.0f;
     f32 initial_value = 999.0f;
 
@@ -347,7 +347,7 @@ void cutscene_start(s32 level, s32 arg1, s32 owner, s32 arg3, s32 arg4) {
         D_800C35A8 = gLevel;
         D_800C3C98 = arg1;
     }
-    func_1501D044(owner);
+    cutscene_reset_slot(owner);
     if (cutscene_load_resource(level, arg1, owner) == 0) {
         return;
     }
@@ -2465,7 +2465,7 @@ typedef struct Game49D30Inner235DC {
 
 void func_1507F640(void);
 void *actor_find_by_id(u8);
-void func_1508F060(void *, u8 *);
+void air_bubbles_reset(void *, u8 *);
 
 void func_150235DC(s32 arg0) {
     Actor *temp_v0;
@@ -2492,7 +2492,7 @@ void func_150235DC(s32 arg0) {
                 temp_v0->gravity = 0.0f;
                 if (((temp_v0->waterY - 50.0f) < (f32)temp_v0->unk1A6) || (((Game49D30Inner235DC *)temp_v0->extension)->field20 & 1)) {
                     temp_v0->unkB2 = 0;
-                    func_1508F060(extension, (u8 *)gActors);
+                    air_bubbles_reset(extension, (u8 *)gActors);
                 }
             } else {
                 temp_fv0_2 = temp_v0->groundY;

@@ -96,7 +96,7 @@ void func_150F884C(s32 arg0, s32 arg1) {
     s32 sp18[2];
 
     sp18[0] = arg1;
-    func_151494E0(&sp18[0], 0x3F);
+    timed_effect_send_event(&sp18[0], 0x3F);
 }
 typedef struct Game125A50Item {
     u8 pad0[0x10];
@@ -163,11 +163,11 @@ void func_150F887C(Game125A50Owner *arg0, Game125A50Message *arg1, u8 arg2) {
 }
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void *func_15164F0C(u8, u8, void *, u8, s32);
-void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 f32 random_fraction(void);
 void func_151C329C(Vec3f *, u8, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
-void *func_1513264C(ModelEffectParams *, s32, s32, void *, s32, u8, s32);
+void *model_effect_create_with_params(ModelEffectParams *, s32, s32, void *, s32, u8, s32);
 void *func_151DB5D0(u8, f32 *, f32 *, f32, f32, f32, f32, s16, u8, s16, s16, u8, u8, s32);
 
 void func_150F892C(Game125A50Owner *arg0) {
@@ -205,7 +205,7 @@ void func_150F892C(Game125A50Owner *arg0) {
                 event.viewMask = 1;
                 event.strength = 8;
                 event.updateCallback = -1;
-                func_151D8868(&event, 0, arg0->unk_C, arg0->unk_1);
+                rumble_effect_create(&event, 0, arg0->unk_C, arg0->unk_1);
                 group->timer = (random_u32() % 31U) + 0x46;
             }
         }
@@ -218,7 +218,7 @@ void func_150F892C(Game125A50Owner *arg0) {
             event.viewMask = 1;
             event.strength = (random_u32() & 3) + 1;
             event.updateCallback = -1;
-            func_151D8868(&event, 0, arg0->unk_C, arg0->unk_1);
+            rumble_effect_create(&event, 0, arg0->unk_C, arg0->unk_1);
             sound_play((random_u32() & 3) + 0x6D6, 0x5DC0, 0, 0, -1, group->items[group->count]->x,
                           group->items[group->count]->y, group->items[group->count]->z, 500, 1000);
             group->soundTimer = (random_u32() % 151U) + 0x96;
@@ -290,7 +290,7 @@ void func_150F892C(Game125A50Owner *arg0) {
                     debris.rotationSpeed.x = (random_fraction() * 32.41f) + -16.205f;
                     debris.rotationSpeed.z = (random_fraction() * 32.41f) + -16.205f;
                     debris.gravity = (random_fraction() * 0.337f) + -1.177f;
-                    func_1513264C(&debris, 3, 1, NULL, 0, 0xFF, 1);
+                    model_effect_create_with_params(&debris, 3, 1, NULL, 0, 0xFF, 1);
                     m--;
                 }
                 group->sparkRate -= 1.0f;

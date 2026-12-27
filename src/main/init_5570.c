@@ -29,7 +29,7 @@ void __osSiGetAccess(void);
 void __osSiRelAccess(void);
 s32 __osSiRawStartDma(s32, void *);
 
-s32 func_80005570(PakDevice *device) {
+s32 osMotorStop(PakDevice *device) {
     u8 *ptr;
     s32 result;
     s32 i;
@@ -37,7 +37,7 @@ s32 func_80005570(PakDevice *device) {
 
     __osSiGetAccess();
     __osContLastCmd = 3;
-    __osSiRawStartDma(1, D_8003BC30[device->channel]);
+    __osSiRawStartDma(1, _MotorStopData[device->channel]);
     osRecvMesg(device->queue, 0, 1);
     __osSiRawStartDma(0, __osPfsPifRam);
     osRecvMesg(device->queue, 0, 1);
@@ -56,7 +56,7 @@ s32 func_80005570(PakDevice *device) {
     return result;
 }
 
-s32 func_800056A0(PakDevice *device) {
+s32 osMotorStart(PakDevice *device) {
     u8 *ptr;
     s32 result;
     s32 i;
@@ -64,7 +64,7 @@ s32 func_800056A0(PakDevice *device) {
 
     __osSiGetAccess();
     __osContLastCmd = 3;
-    __osSiRawStartDma(1, D_8003BD30[device->channel]);
+    __osSiRawStartDma(1, _MotorStartData[device->channel]);
     osRecvMesg(device->queue, 0, 1);
     __osSiRawStartDma(0, __osPfsPifRam);
     osRecvMesg(device->queue, 0, 1);

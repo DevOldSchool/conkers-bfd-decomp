@@ -73,7 +73,7 @@ f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 s32 strlen(const void *);
 void task_reset_all(void);
-void func_150177F8(void);
+void tasks_init(void);
 void *text_draw(void *, f32, f32, const void *, s32, s32, s32, s32, f32, f32, s32);
 void text_measure(const void *, s32 *, s32 *, s32 *);
 const char *task_get_name(s32);
@@ -112,7 +112,7 @@ s32 func_1503FB40(Gfx **gdl, u16 cancel, u16 select) {
     if (D_8008448C == 0 && (buttons & 0x20) && (buttons & 0x10)) {
         D_8008448C = 60;
         task_reset_all();
-        func_150177F8();
+        tasks_init();
     }
     if (D_8008448C != 0) {
         buttons = 0;

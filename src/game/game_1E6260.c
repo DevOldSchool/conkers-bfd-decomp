@@ -25,7 +25,7 @@ void *memcpy(void *, const void *, u32);
 f32 random_fraction(void);
 void collision_select_layer(s32);
 void *spatial_tree_find_leaf(s32, s32);
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 s32 func_151407D0(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
 
 typedef struct Game1E6260Particle {
@@ -147,7 +147,7 @@ void func_151B8DB0(PointLight *arg0, u8 arg1, u8 arg2, s32 group) {
     particle.actorKey = 0;
     particle.fadeTime = 1;
     particle.fadeRate = 0xFF;
-    result = func_15132A4C((ModelEffectParams *)&particle, 3, 0xFF, 0x24, arg2, group);
+    result = model_effect_create((ModelEffectParams *)&particle, 3, 0xFF, 0x24, arg2, group);
     if (result != 0) {
         memcpy(&result->osc, &osc, sizeof(osc));
         // RULE-EXCEPTION: block, link is scoped after the osc copy so sw $zero,268($sp) stays after sw $v1,264($sp) (0x151B8FA8); declared in the if body scores 18 (both blocks removed 138)

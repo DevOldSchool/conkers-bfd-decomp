@@ -9,7 +9,7 @@
 
 /* Tables that only later units read: the two particle kinds from which func_150DE7C0 of game_10BC70 picks one
  * at random, and two lists of eight ids, of which func_150DEC28 of game_10C090 passes the low byte of one
- * entry each to func_151616D0 and func_151417C4. They stand directly before this unit's literals.
+ * entry each to light_effect_send_event and func_151417C4. They stand directly before this unit's literals.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const Game10BC70Pair D_800A0D00 = { { 190, 191 } };

@@ -15,7 +15,7 @@ typedef struct Game205C90Effect {
     u8 flags;               // bit 0: count the timer down
     u8 unk_0F;
     s16 timer;
-    u8 unk_12;              // what func_1501C010 gets for each view of viewMask
+    u8 unk_12;              // what rumble_start_level gets for each view of viewMask
     u8 viewMask;            // one bit per view
     s8 updateCallback;      // row of D_8008FCC0, -1 for none
     u8 unk_15;
@@ -23,12 +23,12 @@ typedef struct Game205C90Effect {
     u8 unk_17;
 } Game205C90Effect;
 
-/* One effect kind: func_151D8DB4 passes the list and its length, 1, to effect_send_event.
+/* One effect kind: rumble_effect_send_event passes the list and its length, 1, to effect_send_event.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const s32 D_800AB300[1] = { 63 };
 
-s32 func_151D87E0(u8 arg0) {
+s32 rumble_views_connected(u8 arg0) {
     u8 i;
 
     for (i = 0; i < 4; i++) {
@@ -37,30 +37,30 @@ s32 func_151D87E0(u8 arg0) {
             if (temp_a0 >= 4) {
                 return 0;
             }
-            if (D_800BE944[temp_a0] != 0) {
+            if (gRumbleConnected[temp_a0] != 0) {
                 return 1;
             }
         }
     }
     return 0;
 }
-s32 func_151D87E0(u8);
+s32 rumble_views_connected(u8);
 s32 wipe_is_open(s32);
 s32 fade_get_opacity(s32);
 void *memcpy(void *, const void *, u32);
-void func_1501C010(u8, u8);
+void rumble_start_level(u8, u8);
 
-void *func_151D8868(Game205C90EffectParams *arg0, s32 arg1, u8 arg2, s32 group) {
+void *rumble_effect_create(Game205C90EffectParams *arg0, s32 arg1, u8 arg2, s32 group) {
     u8 i;
     u8 *result;
 
     if (gMenuScreen != 0) {
         return 0;
     }
-    if (func_151D87E0(arg0->viewMask) == 0) {
+    if (rumble_views_connected(arg0->viewMask) == 0) {
         return 0;
     }
-    if (gPaused != 0 || gPauseRequested != 0 || D_800BEAC2 != 0 || D_800BEAC3 != 0) {
+    if (gPaused != 0 || gPauseRequested != 0 || gPauseEndFrames != 0 || gPauseStarted != 0) {
         return 0;
     }
     {
@@ -81,13 +81,13 @@ void *func_151D8868(Game205C90EffectParams *arg0, s32 arg1, u8 arg2, s32 group) 
     memcpy(result + 0xE, arg0, 8);
     for (i = 0; i < 4; i++) {
         if (result[0x13] & (1 << i)) {
-            func_1501C010(i, arg0->strength);
+            rumble_start_level(i, arg0->strength);
         }
     }
     result[0x16] = arg0->strength;
     return result;
 }
-void func_1501C17C(u8);
+void rumble_stop(u8);
 
 void func_151D8A24(Game205C90Effect *arg0) {
     s32 sp24;
@@ -109,8 +109,8 @@ void func_151D8A24(Game205C90Effect *arg0) {
     if (arg0->unk_16 != arg0->unk_12) {
         for (i = 0; i < 4; i++) {
             if (arg0->viewMask & (1 << i)) {
-                func_1501C17C(i);
-                func_1501C010(i, arg0->unk_12);
+                rumble_stop(i);
+                rumble_start_level(i, arg0->unk_12);
             }
         }
         arg0->unk_16 = arg0->unk_12;
@@ -119,8 +119,8 @@ void func_151D8A24(Game205C90Effect *arg0) {
         effect_destroy(arg0);
     }
 }
-/* Call context: func_1501C17C: unique active project prototype */
-void func_1501C17C(u8);
+/* Call context: rumble_stop: unique active project prototype */
+void rumble_stop(u8);
 void func_151D8B24(struct Game205C90Effect *);
 
 void func_151D8B24(Game205C90Effect *arg0) {
@@ -128,7 +128,7 @@ void func_151D8B24(Game205C90Effect *arg0) {
 
     for (i = 0; i < 4; i++) {
         if (arg0->viewMask & (1 << i)) {
-            func_1501C17C(i);
+            rumble_stop(i);
         }
     }
 }
@@ -180,14 +180,14 @@ void func_151D8D5C(void *arg0, s32 arg1, u8 arg2) {
 }
 void effect_send_event(void *arg0, s32 arg1, s32 arg2, u8 arg3);
 
-void func_151D8DB4(s32 arg0, u8 arg1) {
+void rumble_effect_send_event(s32 arg0, u8 arg1) {
     effect_send_event(D_800AB300, 1, arg0, arg1);
 }
-void func_151D8DB4(s32 arg0, u8 arg1);
+void rumble_effect_send_event(s32 arg0, u8 arg1);
 
-void func_151D8DE8(void) {
-    D_800E0A00 = 1;
-    func_151D8DB4(0, 0x58);
+void rumble_effect_destroy_all(void) {
+    gRumbleStopRequested = 1;
+    rumble_effect_send_event(0, 0x58);
 }
 
 /*

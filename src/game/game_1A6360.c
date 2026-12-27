@@ -56,7 +56,7 @@ void func_15178EFC(s32 arg0) {
     D_800DD434 = arg0;
 }
 void *memory_alloc(s32, s32, s32, s32);
-void func_1000F85C(u16, s32, s32);
+void sound_set_parameter(u16, s32, s32);
 s32 sound_play_with_pan(s32, s32, s32, s32, s32);
 void func_151794C8(void);
 void func_15179600(s32, s32);
@@ -111,8 +111,8 @@ void func_15179008(s32 arg0) {
                 }
             }
             if (D_800DD444 > 10 && D_800DD436 < count) {
-                func_1000F85C(D_800DD430, 8, (D_800DD436 << 14) / count);
-                func_1000F85C(D_800DD430, 0x2000, 0);
+                sound_set_parameter(D_800DD430, 8, (D_800DD436 << 14) / count);
+                sound_set_parameter(D_800DD430, 0x2000, 0);
             }
             D_800DD444 += gFrameTicks;
         }
@@ -140,7 +140,7 @@ void func_15179008(s32 arg0) {
                 func_15179AB8();
             }
             if (D_800DD444 != 0) {
-                func_1000F85C(D_800DD430, 8, (D_800DD436 << 13) / D_800DD444);
+                sound_set_parameter(D_800DD430, 8, (D_800DD436 << 13) / D_800DD444);
             }
         }
         break;

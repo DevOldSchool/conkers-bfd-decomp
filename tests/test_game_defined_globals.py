@@ -170,6 +170,19 @@ class ManifestTests(unittest.TestCase):
             self.write(root, [self.entry()])
             self.assertEqual(game_defined_globals.manifest(root), {"D_800E0BE0": PINS["D_800E0BE0"]})
 
+    def test_reads_the_address_of_a_renamed_global_from_the_symbol_file(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.write(root, [self.entry(symbol="gOptions")])
+            symbols = root / game_defined_globals.SYMBOLS
+            symbols.parent.mkdir(parents=True)
+            symbols.write_text("gOptions = 0x800E0BE0;\n")
+            self.assertEqual(game_defined_globals.manifest(root), {"gOptions": PINS["D_800E0BE0"]})
+            for text in ("gOptions = 0x800E0BE4;\n", "gOther = 0x800E0BE0;\n"):
+                symbols.write_text(text)
+                with self.assertRaises(ValueError, msg=text):
+                    game_defined_globals.manifest(root)
+
     def test_missing_manifest_admits_nothing(self):
         with tempfile.TemporaryDirectory() as temporary:
             self.assertEqual(game_defined_globals.manifest(Path(temporary)), {})
@@ -179,7 +192,7 @@ class ManifestTests(unittest.TestCase):
         cases = (
             [self.entry(address="0x800E0BE4")],              # address differs from the name
             [self.entry(symbol="D_8008FE54", address="0x8008FE54")],  # initialized data, not storage
-            [self.entry(symbol="buffer")],                    # not an address-bearing name
+            [self.entry(symbol="buffer")],                    # neither states an address nor has a recorded one
             [self.entry(size=0)],
             [self.entry(units=[])],
             [self.entry(units=["game_20B0D0", "game_20AE20"])],  # unsorted

@@ -36,7 +36,7 @@ typedef struct Game1D43B0Emitter {
 } Game1D43B0Emitter;
 
 void *memcpy(void *, const void *, u32);
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 f32 random_fraction();
 
 void func_151A6F00(Game1D43B0Emitter *arg0, u8 arg1, u8 arg2, s32 group) {
@@ -133,7 +133,7 @@ void func_151A6F00(Game1D43B0Emitter *arg0, u8 arg1, u8 arg2, s32 group) {
         desc.gravity = random_fraction() * arg0->spinRange + arg0->spinBase;
         desc.rotationSpeed.x = random_fraction() * arg0->rollRange + arg0->rollBase;
         desc.rotationSpeed.z = random_fraction() * arg0->rollRange + arg0->rollBase;
-        result = func_15132A4C(&desc, 0, 0, 0x10, arg2, group);
+        result = model_effect_create(&desc, 0, 0, 0x10, arg2, group);
         if (result != NULL) {
             state = (Game1D43B0Entry *)(result + 1);
             memcpy(state, &entry, 0x10);

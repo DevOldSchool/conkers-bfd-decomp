@@ -91,7 +91,7 @@ void player_update_deaths(void) {
                     player_get_stat((s16)i, 3) < 2 || (player->extension->computerControlled == 1 && ((GameA9D90Status *)player->extension)->elapsed >= 181)) {
                     player->extension->respawnRequested = 1;
                 }
-                if (D_8008FDBC & 0x80) {
+                if (gMatchFlags & 0x80) {
                     player->extension->respawnRequested = 0;
                 }
                 func_1507E1D0(player, &x, &y, &z);
@@ -121,7 +121,7 @@ void player_update_deaths(void) {
                 }
             }
         }
-        D_8008FDBC &= ~0x80;
+        gMatchFlags &= ~0x80;
     }
 }
 void wipe_start_closing(s32);
@@ -179,9 +179,9 @@ void player_die(Actor *arg0, s32 arg1) {
             arg0->extension->unk121 = arg1;
             if (gMultiplayer != 0 && restart == 0) {
                 if (slot < 0x10) {
-                    D_800E0AD0[slot]++;
+                    gPlayerDeaths[slot]++;
                 }
-                if ((D_8008FDBC & 0x20) && arg0->team == 0) {
+                if ((gMatchFlags & 0x20) && arg0->team == 0) {
                     player_set_stat(1, 0xA, 1);
                 }
             }
@@ -327,7 +327,7 @@ void func_15181DC8(s32);
 s32 actor_spawn(SpawnRecord *, s32, s32, s32, s32);
 void func_15088D58(Actor *);
 
-void func_1507D1D8(Actor *actor) {
+void player_respawn(Actor *actor) {
     s32 value;
     s32 saved;
     s8 player;
@@ -361,7 +361,7 @@ void func_1507D1D8(Actor *actor) {
     }
     slot = actor - gActors;
     actor_remove((u8 *)actor, 0);
-    D_800D18A8 = 1;
+    gRespawnAfterDeath = 1;
     actor_spawn(&gSpawnRecords[slot], slot, 0, 0, 0);
     actor->extension->unk_1B0 = state;
     actor->extension->unk_1AF = mode;
@@ -374,12 +374,12 @@ void func_1507D1D8(Actor *actor) {
     } else {
         func_15085430(actor, (s8)player, 0);
     }
-    D_800D18A8 = 0;
+    gRespawnAfterDeath = 0;
     actor->extension->deathStage = 0;
     actor->extension->respawnRequested = 0;
     actor->extension->deathStageTicks = 0;
     actor->extension->attackCount = saved;
-    actor->health = D_8008726C;
+    actor->health = gStartingHealth;
     actor->unk22C = actor->unk22C | 0x100;
     actor->extension->availableAction = 0;
     actor->pathNode = 0xFF;
@@ -399,8 +399,8 @@ void func_1507D1D8(Actor *actor) {
 }
 void level_request_change(s32, s32, s32, s32, s32);
 s32 player_get_stat(s32, s16);
-void func_1509C3A0(void);
-void func_1507D1D8(Actor *);
+void save_update_checkpoint(void);
+void player_respawn(Actor *);
 void player_set_stat(s16, s16, s32);
 
 void player_lose_life(s32 arg0) {
@@ -411,24 +411,24 @@ void player_lose_life(s32 arg0) {
         s16 halves[2];
     } index;
 
-    if (!(D_8008FDBC & 1)) {
+    if (!(gMatchFlags & 1)) {
         player_set_stat((s16)arg0, 4, 1);
     }
     index.word = (s16)arg0;
     if (player_get_stat(index.word, 3) != 0) {
-        player_set_stat(index.halves[1], 5, D_8008726C);
+        player_set_stat(index.halves[1], 5, gStartingHealth);
         actor = (Actor *)((s32)gActors + arg0 * 0x32C);
         actor->unkB2 = 0;
         if (gMultiplayer != 0) {
-            if (D_800E0C20 == 0) {
-                func_1507D1D8(actor);
+            if (gMatchOver == 0) {
+                player_respawn(actor);
                 return;
             }
             actor->extension->deathStage = 0xA;
             return;
         }
-        D_800D18A8 = 1;
-        if (!(gTaskDoneBits[TASK_FIRST_DEATH >> 3] & (1 << (TASK_FIRST_DEATH & 7))) && D_8008FDA8 >= 0) {
+        gRespawnAfterDeath = 1;
+        if (!(gTaskDoneBits[TASK_FIRST_DEATH >> 3] & (1 << (TASK_FIRST_DEATH & 7))) && gSaveSlotPlaying >= 0) {
             level_request_change(1, LEVEL_WFRONTEND_HELL, 0, 0, 0);
             return;
         }
@@ -436,21 +436,21 @@ void player_lose_life(s32 arg0) {
         return;
     }
     if (gMultiplayer == 0) {
-        D_800D2E43 = 1;
-        func_1509C3A0();
-        D_800D18A8 = 1;
-        player_set_stat(index.halves[1], 5, D_8008726C);
+        gSavePending = 1;
+        save_update_checkpoint();
+        gRespawnAfterDeath = 1;
+        player_set_stat(index.halves[1], 5, gStartingHealth);
         player_set_stat(index.halves[1], 2, gStartingLives);
         level_request_change(1, LEVEL_W5_THRONE_ROOM, 0, 0, 0);
     } else {
-        D_800D18A0 |= 1U << arg0;
+        gPlayersOutMask |= 1U << arg0;
     }
     actor2 = (Actor *)((s32)gActors + arg0 * 0x32C);
     if (actor2->extension->computerControlled == 0) {
-        D_8008FD94 -= 1;
+        gPlayersAlive -= 1;
     }
     actor2->extension->deathStage = 0xA;
-    D_800BE618 -= 1;
+    gPlayersAliveWithBots -= 1;
 }
 
 typedef struct GameA9D90Spawn {
@@ -714,9 +714,9 @@ void func_1507DF10(Actor *arg0, s32 arg1) {
 }
 void cutscene_start(s32, s32, s32, s32, s32);
 void cutscene_set_origin(s16, s16, s16, f32);
-void func_15084D70(s32, s32, s32, void *, void *, void *, void *, void *, void *, s32, s32 *);
+void respawn_choose_point(s32, s32, s32, void *, void *, void *, void *, void *, void *, s32, s32 *);
 
-void func_1507DFE4(s32 arg0, s32 arg1) {
+void respawn_play_cutscene(s32 arg0, s32 arg1) {
     s32 sp64;
     s16 sp5C[3];
     u8 sp50[12];
@@ -729,7 +729,7 @@ void func_1507DFE4(s32 arg0, s32 arg1) {
     s32 sp38;
 
     if (gCutsceneState[0] != 1) {
-        func_15084D70(0, arg0, 1, sp5C, sp50, &sp4F, &sp4E,
+        respawn_choose_point(0, arg0, 1, sp5C, sp50, &sp4F, &sp4E,
                       &sp44, &sp48, 1, &sp38);
         angle = ((f32)(sp4E - 0x40) * 1.40625f) + 180.0f;
         if (sp38 == 0) {
@@ -750,7 +750,7 @@ play:
     }
 }
 
-s32 func_1507E114(s32 arg0) {
+s32 respawn_find_checkpoint(s32 arg0) {
     s32 sp5C;
     u8 sp54[8];
     u8 sp48[12];
@@ -759,14 +759,14 @@ s32 func_1507E114(s32 arg0) {
     u8 sp42;
     u8 sp3C[6];
 
-    if (D_800D18A8 == 0) {
+    if (gRespawnAfterDeath == 0) {
         return 0;
     }
     if ((gNextLevel == LEVEL_WFRONTEND_HELL) || (gNextLevel == LEVEL_W5_THRONE_ROOM)) {
         return 0;
     }
     gNextLevel = gCheckpointLevel;
-    func_15084D70(0, gCheckpointEntrance, 1, &sp54, &sp48, &sp43, &sp42, &sp44, &sp3C, 1, &sp5C);
+    respawn_choose_point(0, gCheckpointEntrance, 1, &sp54, &sp48, &sp43, &sp42, &sp44, &sp3C, 1, &sp5C);
     return sp5C + 1;
 }
 

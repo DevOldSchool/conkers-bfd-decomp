@@ -25,10 +25,10 @@ void func_151B2FD0(Game1E0480Object *arg0) {
 }
 void func_151B2FE8(Game1E0480Object *arg0) {
     func_151B2FD0(arg0);
-    func_1514933C(arg0);
+    timed_effect_free_later(arg0);
 }
 
 void func_151B3014(Game1E0480Object *arg0) {
     func_151B2FD0(arg0);
-    func_15149368(arg0);
+    timed_effect_free(arg0);
 }

@@ -29,7 +29,7 @@ const Game36680TwoBytes D_80095B74 = { 0x0001 }; // the bytes 0, 1
 void bzero(void *, s32);
 void light_set_ambient(s32, s32, s32, u8);
 
-void func_150091D0(void) {
+void lights_reset(void) {
     s32 i;
     gPointLights = NULL;
     gAmbientLightChanged = 1;
@@ -784,7 +784,7 @@ u32 func_1500B714(s16 arg0, u8 arg1, s32 arg2, s32 arg3, u32 arg4, s16 **arg5) {
     if ((f32)(u16)arg0 > 62.5f) {
         distance = 62;
     }
-    func_1000FA64(0x4D, (s16)x, (s16)y, (s16)z, 0x8000, distance, distance >> 3, 0, 0, 0, 0, 0);
+    sound_start_dynamic(0x4D, (s16)x, (s16)y, (s16)z, 0x8000, distance, distance >> 3, 0, 0, 0, 0, 0);
     return arg4;
 }
 void func_1500B8F4(s16 arg0, u8 arg1, s32 arg2, s32 arg3, u32 arg4, s16 **arg5) {
@@ -876,7 +876,7 @@ void func_1500AD84(s32, s32, s32);
 void collision_select_layer(s32);
 void func_1517B89C(s32, s32);
 
-void func_1500BEC0(void) {
+void ground_sprites_create(void) {
     s32 i;
     s32 resource;
     s32 variant;

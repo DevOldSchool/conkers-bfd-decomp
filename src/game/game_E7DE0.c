@@ -8,8 +8,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_helper_pairs.md
  */
 
-s32 func_15046C80(f32 *, u16, f32, void *);
-void func_1504715C(void *, void *);
+s32 collision_find_ground(f32 *, u16, f32, void *);
+void collision_get_actor_ground(void *, void *);
 
 s32 func_150BA930(f32 *arg0, Actor *arg1, Game71820Hit *arg2, s32 arg3) {
     f32 position[3];
@@ -28,8 +28,8 @@ s32 func_150BA930(f32 *arg0, Actor *arg1, Game71820Hit *arg2, s32 arg3) {
     position[0] = arg0[0];
     position[1] = arg0[1] + 100.0f;
     position[2] = arg0[2];
-    func_1504715C(arg2, arg1);
-    return func_15046C80(position, 0, arg0[1] - 100.0f, arg2);
+    collision_get_actor_ground(arg2, arg1);
+    return collision_find_ground(position, 0, arg0[1] - 100.0f, arg2);
 }
 s32 func_150BAA00(s32 arg0, s32 arg1) {
     return 9;

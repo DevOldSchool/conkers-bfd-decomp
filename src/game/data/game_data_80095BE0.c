@@ -10,7 +10,7 @@
  * literal is loaded by func_1500A990, while every reader here is func_1500AC14 or a later function. So the
  * bytes show a second original object inside game_36680. It starts at func_1500ABA0: that is the only
  * function on a 16-byte address after func_1500A990 and not after func_1500AD84, which reads D_80095CC4 here.
- * func_1500B3B0, func_1500BE40 and func_1500BEC0 also start on 16-byte addresses, but with a start at one of
+ * func_1500B3B0, func_1500BE40 and ground_sprites_create also start on 16-byte addresses, but with a start at one of
  * them func_1500AD84 would be in the first object and would read D_80095CC4 as an extern of another object;
  * only then is a later start possible. The thirteen zero bytes after the last table reach a 16-byte address,
  * where an object can end; the textures at 0x80095CE0 are in a file of their own for that reason.
@@ -45,5 +45,5 @@ const u8 D_80095CA4[32] = {
     0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 0, 0,
     7, 15, 4, 12, 3, 11, 5, 6, 0, 0, 2, 2, 0, 0, 0, 0,
 };
-/* One byte for each of the 15 slots that func_1500BEC0 passes to func_1500AD84. */
+/* One byte for each of the 15 slots that ground_sprites_create passes to func_1500AD84. */
 const u8 D_80095CC4[15] = { 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2 };

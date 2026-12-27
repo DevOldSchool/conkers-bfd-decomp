@@ -43,7 +43,7 @@ typedef struct Game30E90Entry {
 void *memory_alloc(s32, s32, s32, s32);
 s32 asset_load_relocated(u32 *, s32, s32 *, s32, ...);
 s32 asset_load_path(s32 *, s32, ...);
-s32 func_1510CE60(s8 *, s32, s32, s32, s16 **);
+s32 display_list_load_textures(s8 *, s32, s32, s32, s16 **);
 void func_15004AAC(PlacedObject *, s32);
 s32 placed_object_choose_id(s32);
 void func_15004CE0(s8 *, s32);
@@ -264,7 +264,7 @@ void func_150039E0(s32 level, s32 arg1) {
             object->viewMask |= 0x20;
         }
         if (match == 0) {
-            func_1510CE60((s8 *)object->commands, 0, 1, 0x3F, NULL);
+            display_list_load_textures((s8 *)object->commands, 0, 1, 0x3F, NULL);
             func_15004CE0((s8 *)object->commands, (s32)model);
         }
     }

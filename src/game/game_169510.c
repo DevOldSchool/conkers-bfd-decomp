@@ -149,7 +149,7 @@ const s32 D_800A5168[4] = { 28, 73, 86, 98 };
 const s32 D_800A5178[3] = { 27, 97, 74 };
 
 void func_1513C92C(QuadEffect *arg0);
-void func_1513CAD4(BeamEffect *arg0);
+void beam_effect_release_lights(BeamEffect *arg0);
 
 void func_1513C060(QuadEffect *arg0) {
     s32 boundary;
@@ -428,20 +428,20 @@ void func_1513C9FC(QuadEffect *arg0) {
     }
     D_80089EF0[var_v0]();
 }
-void func_1513CA48(u8 *arg0) {
-    func_151D5E30(arg0 + 0x100, arg0);
+void beam_effect_release_slots(u8 *arg0) {
+    effect_release_slots(arg0 + 0x100, arg0);
 }
-void func_1513CA6C(void *arg0) {
-    func_1513CA48(arg0);
-    func_1513CAD4(arg0);
+void beam_effect_free_later(void *arg0) {
+    beam_effect_release_slots(arg0);
+    beam_effect_release_lights(arg0);
     effect_free_later(arg0);
 }
-void func_1513CAA0(void *arg0) {
-    func_1513CA48(arg0);
-    func_1513CAD4(arg0);
+void beam_effect_free(void *arg0) {
+    beam_effect_release_slots(arg0);
+    beam_effect_release_lights(arg0);
     effect_free(arg0);
 }
-void func_1513CAD4(BeamEffect *arg0) {
+void beam_effect_release_lights(BeamEffect *arg0) {
     s32 i;
 
     for (i = 0; i <= gViewLastIndex; i++) {
@@ -2302,34 +2302,34 @@ void (*D_80089EF0[])(void) = {
     (Game169510Hook)func_1513C900,
 };
 void (*D_80089EF8[])(void) = {
-    (Game169510Hook)func_1513CA6C,
+    (Game169510Hook)beam_effect_free_later,
     (Game169510Hook)func_15101090,
     (Game169510Hook)func_151011E8,
     (Game169510Hook)func_151411E4,
-    (Game169510Hook)func_1513CA6C,
-    (Game169510Hook)func_1513CA6C,
+    (Game169510Hook)beam_effect_free_later,
+    (Game169510Hook)beam_effect_free_later,
     (Game169510Hook)func_151C94D4,
     (Game169510Hook)func_150EF7B0,
     (Game169510Hook)func_151BE674,
     (Game169510Hook)func_150F6420,
     (Game169510Hook)func_151A6B10,
     (Game169510Hook)func_150FDCAC,
-    (Game169510Hook)func_1513CA6C,
+    (Game169510Hook)beam_effect_free_later,
 };
 void (*D_80089F2C[])(void) = {
-    (Game169510Hook)func_1513CAA0,
+    (Game169510Hook)beam_effect_free,
     (Game169510Hook)func_15101148,
     (Game169510Hook)func_15101210,
     (Game169510Hook)func_15141250,
-    (Game169510Hook)func_1513CAA0,
-    (Game169510Hook)func_1513CAA0,
+    (Game169510Hook)beam_effect_free,
+    (Game169510Hook)beam_effect_free,
     (Game169510Hook)func_151C95D8,
     (Game169510Hook)func_150EF860,
     (Game169510Hook)func_151BE6A0,
     (Game169510Hook)func_150F644C,
     (Game169510Hook)func_151A6B3C,
     (Game169510Hook)func_150FDCD8,
-    (Game169510Hook)func_1513CAA0,
+    (Game169510Hook)beam_effect_free,
 };
 void (*D_80089F60)(s32, s32, u8) = (void (*)(s32, s32, u8))func_1513CFD0;
 void (*D_80089F64[])(void *, s32, u8) = {

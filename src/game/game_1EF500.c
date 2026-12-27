@@ -19,7 +19,7 @@ typedef struct Game1C2050Owner {
     Game1C2050Player *player;
 } Game1C2050Owner;
 
-void func_1000E7A0(u32, s32);
+void music_post_cue(u32, s32);
 s32 func_100114D0(s32, s32, s32, s32, s32, s32, s32 *, s32 *, s32 *);
 s32 func_1510F8CC(s32);
 s32 func_1000B060(f32, f32, u32);
@@ -39,7 +39,7 @@ void func_151C2050(Game1C2050Owner *arg0, Vec3f *arg1,
                     0x7FFF, 0x3E8, 0x64, &pan, &volume, 0);
                 if ((u32)volume >= 0x1001U) {
                     volume = (u32)volume >> 7;
-                    func_1000E7A0(8, (func_1510F8CC(arg3) + 1) | (volume << 8) | (pan << 16));
+                    music_post_cue(8, (func_1510F8CC(arg3) + 1) | (volume << 8) | (pan << 16));
                 }
             }
         } else {
@@ -47,7 +47,7 @@ void func_151C2050(Game1C2050Owner *arg0, Vec3f *arg1,
                 intensity = 255.0f - arg4 * 0.1f;
                 if (intensity > 16.0f) {
                     direction = func_1000B060(arg2->x, arg2->z, (u32)(player->angle * 40.743664f));
-                    func_1000E7A0(8, (func_1510F8CC(arg3) + 1) | ((s32)intensity << 8) | (direction << 16));
+                    music_post_cue(8, (func_1510F8CC(arg3) + 1) | ((s32)intensity << 8) | (direction << 16));
                 }
             }
         }
@@ -210,8 +210,8 @@ typedef struct {
 
 s32 func_1000A420(s32, s32, s32, f32, s32, s32, s32, s32, s32,
                   s32 *, s32 *, s32 *);
-s32 func_1000F3D0(u16);
-void func_1000F85C(u16, s16, s32);
+s32 sound_is_playing(u16);
+void sound_set_parameter(u16, s16, s32);
 s32 sound_play_with_pan(s32, u16, u8, s16, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -266,7 +266,7 @@ s8 func_151C2734(BeamEffect *arg0) {
                 selected = NULL;
             }
         } else {
-            if (func_1000F3D0(state->sound) != 0) {
+            if (sound_is_playing(state->sound) != 0) {
                 selected = &gCameras[state->listener];
             } else {
                 state->enabled = 0;
@@ -281,8 +281,8 @@ s8 func_151C2734(BeamEffect *arg0) {
             if (sound != 0) {
                 state->sound = sound_play_with_pan(sound, 0x6590, pan & 0x7F, 0, pan & 0x80);
             } else {
-                func_1000F85C(state->sound, 4, pan & 0x7F);
-                func_1000F85C(state->sound, 0x100, pan & 0x80);
+                sound_set_parameter(state->sound, 4, pan & 0x7F);
+                sound_set_parameter(state->sound, 0x100, pan & 0x80);
             }
         }
     }
@@ -421,7 +421,7 @@ void func_151C2F48(BeamEffect *arg0) {
     func_15102920(random_fraction() * 30.0f + 8.0f, 0xFF, state->path.surface, &state->path.hit,
                  (random_u32() % 46U) + 0x19, 1, 1, state->path.field_60,
                  arg0->unk_0C, arg0->link.group);
-    if (random_fraction() < 0.25300002f * D_800DCA24) {
+    if (random_fraction() < 0.25300002f * gEffectViewScale) {
         light.flags = 3;
         light.updateCallback = -1;
         light.timer = (random_u32() % 7U) + 4;
@@ -434,8 +434,8 @@ void func_151C2F48(BeamEffect *arg0) {
         {
             Game152B38Config descriptor;
 
-            descriptor.countBase = 5 >> D_800DCA20;
-            descriptor.countRange = 4 >> D_800DCA20;
+            descriptor.countBase = 5 >> gEffectViewShift;
+            descriptor.countRange = 4 >> gEffectViewShift;
             descriptor.position = state->path.hit;
             descriptor.sizeBase = 8.25f;
             descriptor.sizeRange = 5.8599997f;

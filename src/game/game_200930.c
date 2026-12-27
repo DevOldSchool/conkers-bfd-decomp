@@ -19,7 +19,7 @@ void *memcpy(void *, const void *, u32);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 f32 random_fraction(void);
 void *func_15102920(f32, u8, void *, f32 *, s16, u8, u8, s32, u8, s32);
-void * func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void * model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 void func_15145974(void *, f32 *, f32 *);
 s32 func_15145C90(s32);
@@ -140,7 +140,7 @@ void func_151D3480(f32 *arg0, f32 *arg1, void *arg2, u8 arg3, u8 arg4, s32 group
         if (scatter != 0) {
             sound = (random_u32() % 3U) + 0x459;
             if (gViewLastIndex == 0) {
-                func_1000FA64(sound, (s16)arg0[0], (s16)arg0[1], (s16)arg0[2], 0x4000, 0x4B0, 0x320, D_1000EC24, 0x28, 0, 0, 0);
+                sound_start_dynamic(sound, (s16)arg0[0], (s16)arg0[1], (s16)arg0[2], 0x4000, 0x4B0, 0x320, D_1000EC24, 0x28, 0, 0, 0);
                 sound = 0x106;
             }
         } else {
@@ -148,11 +148,11 @@ void func_151D3480(f32 *arg0, f32 *arg1, void *arg2, u8 arg3, u8 arg4, s32 group
         }
         sound_start_at_position(0, sound, 0x6590U, (s16)((random_u32() % 500U) - 0xFA), 0, 0, (s32)arg0[0], (s32)arg0[1], (s32)arg0[2], 0x1F4, 0x320);
     }
-    if (random_fraction() < D_800DCA24) {
+    if (random_fraction() < gEffectViewScale) {
         Game152B38Config emitter;
         s32 detail;
 
-        detail = D_800DCA20;
+        detail = gEffectViewShift;
         emitter.countBase = 5 >> detail;
         emitter.countRange = 4 >> detail;
         emitter.position = *(Vec3f *)arg0;
@@ -253,7 +253,7 @@ void func_151D3480(f32 *arg0, f32 *arg1, void *arg2, u8 arg3, u8 arg4, s32 group
                 packet.gravity = ((random_fraction() * 449.0f) + -744.0f) * 0.001f;
                 packet.flags = 0x39E8;
                 packet.updateCallback = 8;
-                func_15132A4C((ModelEffectParams *)&packet, 3, 0xFF, 0, arg4, group);
+                model_effect_create((ModelEffectParams *)&packet, 3, 0xFF, 0, arg4, group);
             }
         } else {
             Game200930ImpactMotion aux;
@@ -271,7 +271,7 @@ void func_151D3480(f32 *arg0, f32 *arg1, void *arg2, u8 arg3, u8 arg4, s32 group
             packet.flags = 0x3980;
             packet.updateCallback = 0xC;
             packet.gravity = 0;
-            effect = func_15132A4C((ModelEffectParams *)&packet, 3, 0xFF, 0x10, arg4, group);
+            effect = model_effect_create((ModelEffectParams *)&packet, 3, 0xFF, 0x10, arg4, group);
             if (effect != NULL) {
                 memcpy(&effect->motion, &aux, sizeof(aux));
             }
@@ -419,7 +419,7 @@ void func_151D42E8(Vec3f *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 void actor_matrix_decompose(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 random_fraction(void);
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
 void func_151D4408(void *arg0, Vec3f *arg1, s32 arg2, Actor *owner,
                    f32 arg4, s32 arg5, s32 group) {
@@ -472,7 +472,7 @@ void func_151D4408(void *arg0, Vec3f *arg1, s32 arg2, Actor *owner,
     packet.actorKey = owner->unique_id;
     packet.fadeTime = 6;
     packet.fadeRate = 0x2A;
-    func_15132A4C((ModelEffectParams *)&packet, 3, 0xFF, 0, ((u8 *)&arg5)[3], group);
+    model_effect_create((ModelEffectParams *)&packet, 3, 0xFF, 0, ((u8 *)&arg5)[3], group);
 }
 
 void func_151D4668(Actor *arg0) {
@@ -483,7 +483,7 @@ void func_151D4668(Actor *arg0) {
 
     sp.sp18 = arg0;
     sp.sp1C = arg0->unique_id;
-    func_151494E0(&sp, 0x3C);
+    timed_effect_send_event(&sp, 0x3C);
 }
 void *memcpy(void *, const void *, u32);
 
@@ -707,7 +707,7 @@ void func_151D4D58(Actor *owner) {
 }
 void func_1507DE4C(void *);
 void func_15137610(void *, void *, void *, s32, u8, s32);
-s32 func_1505D024(void *, s32, s32, s32);
+s32 actor_take_hit(void *, s32, s32, s32);
 void func_15138C80(void *, u8, s32);
 struct Game1C2050Owner;
 struct Game1EF500EmitterVector;
@@ -740,7 +740,7 @@ void func_151D4DAC(void *actor, s32 arg1, void *arg2, void *arg3, void *arg4, s3
     func_15137610(actor, arg2, arg3, arg6, (s32)(u8)arg7, group);
     if (sp24 == 0) {
         temp_v0_3 = (u32) (math_atan2(((Vec3f *)arg6)->x, ((Vec3f *)arg6)->z) * 10430.378f) & 0xFFFF;
-        func_1505D024(actor, arg5 | 0x80000, ((temp_v0_3 - 0x4000) | 1) & 0xFFFF, arg1 != 0 ? (arg1 - (s32)gActors) / 812 : -1);
+        actor_take_hit(actor, arg5 | 0x80000, ((temp_v0_3 - 0x4000) | 1) & 0xFFFF, arg1 != 0 ? (arg1 - (s32)gActors) / 812 : -1);
     }
 }
 
@@ -820,7 +820,7 @@ void func_151D5334(Vec3f *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4,
         func_15164F0C(arg4, i, (void *)(s32)&data, arg5, group);
     }
 }
-u8 *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
+u8 *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 
 void func_151D5404(void *arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4,
                    s16 arg5, s32 arg6, s32 arg7) {
@@ -846,7 +846,7 @@ void func_151D5404(void *arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4,
         do {
             locals.descriptor.viewMask = 1 << var_s0;
             locals.payload.index = var_s0;
-            temp_v0 = func_151D8868(&locals.descriptor, 0x1C, 0xFF, 0);
+            temp_v0 = rumble_effect_create(&locals.descriptor, 0x1C, 0xFF, 0);
             if (temp_v0 != 0) {
                 memcpy(temp_v0 + 0x18, &locals.payload, 0x1CU);
             }
@@ -1131,7 +1131,7 @@ void double_buffer_get(void **arg0, s16 arg1, s32 arg2, void **arg3, u8 *arg4) {
     }
     *arg3 = (u8 *)arg0[arg1] + ((gFrameBufferIndex != 0) ? 0 : arg2);
 }
-void func_151D5E30(Game200930ResourceSlots *arg0) {
+void effect_release_slots(Game200930ResourceSlots *arg0) {
     u8 i;
 
     for (i = 0; i < 4; i++) {

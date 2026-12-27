@@ -89,7 +89,7 @@ void *func_151B9F00(Actor *actor, u8 arg1, s32 group) {
     {
         s32 actor_index = actor - gActors;
 
-        if (actor_index < 2 && D_800E0BCE[actor_index] != 0) {
+        if (actor_index < 2 && gMatchPartnerSlots[actor_index] != 0) {
             if (gPlayerCount == 2) {
                 request.viewMask = 0xFD;
             } else if (gPlayerCount == 4) {
@@ -291,11 +291,11 @@ typedef struct Game1E73B0Particle {
 } Game1E73B0Particle;
 
 void actor_matrix_decompose(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_1504715C(void *, void *);
+void collision_get_actor_ground(void *, void *);
 f32 random_fraction(void);
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void func_1514FCE8(s16 *, u8, s32);
-void *func_1513264C(void *, s32, s32, void *, s32, u8, s32);
+void *model_effect_create_with_params(void *, s32, s32, void *, s32, u8, s32);
 
 void func_151BA518(Actor *arg0, u8 arg1, s32 group) {
     Game1E73B0Effect effect;
@@ -352,7 +352,7 @@ void func_151BA518(Actor *arg0, u8 arg1, s32 group) {
     }
     func_1514FCE8(&effect.field00, arg1, group);
     if (arg0->jointMatrices != NULL && (arg0->hiddenViews & 0xF) != 0xF) {
-        func_1504715C(&hit, arg0);
+        collision_get_actor_ground(&hit, arg0);
         transform = (s32)&arg0->jointMatrices[1];
         {
             f32 unit;
@@ -415,7 +415,7 @@ void func_151BA518(Actor *arg0, u8 arg1, s32 group) {
                     packet.angles.x += 109.0f;
                     packet.rotationSpeed.x = ((random_fraction() * 28864.0f) + -14432.0f) * unit;
                     packet.rotationSpeed.z = ((random_fraction() * 28864.0f) + -14432.0f) * unit;
-                    func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, group);
+                    model_effect_create_with_params(&packet, 3, 0xFF, &hit, 0, arg1, group);
 
                     unit = 0.001f;
 
@@ -436,7 +436,7 @@ void func_151BA518(Actor *arg0, u8 arg1, s32 group) {
                     packet.angles = rotation;
                     packet.rotationSpeed.x = ((random_fraction() * 28864.0f) + -14432.0f) * unit;
                     packet.rotationSpeed.z = ((random_fraction() * 28864.0f) + -14432.0f) * unit;
-                    func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, group);
+                    model_effect_create_with_params(&packet, 3, 0xFF, &hit, 0, arg1, group);
 
                     packet.field56 = 0x29;
                     for (i = 0; i != 4; i++) {
@@ -458,7 +458,7 @@ void func_151BA518(Actor *arg0, u8 arg1, s32 group) {
                             packet.angles = rotation;
                             packet.rotationSpeed.x = ((random_fraction() * 28864.0f) + -14432.0f) * unit;
                             packet.rotationSpeed.z = ((random_fraction() * 28864.0f) + -14432.0f) * unit;
-                            func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, group);
+                            model_effect_create_with_params(&packet, 3, 0xFF, &hit, 0, arg1, group);
                         }
                     }
 
@@ -485,7 +485,7 @@ void func_151BA518(Actor *arg0, u8 arg1, s32 group) {
                             packet.angles.z += D_800AA660[j].z;
                             packet.rotationSpeed.x = ((random_fraction() * 28864.0f) + -14432.0f) * unit;
                             packet.rotationSpeed.z = ((random_fraction() * 28864.0f) + -14432.0f) * unit;
-                            func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, group);
+                            model_effect_create_with_params(&packet, 3, 0xFF, &hit, 0, arg1, group);
                         }
                     }
 
@@ -512,7 +512,7 @@ void func_151BA518(Actor *arg0, u8 arg1, s32 group) {
                             packet.angles.z += D_800AA6D8[k].z;
                             packet.rotationSpeed.x = ((random_fraction() * 28864.0f) + -14432.0f) * unit;
                             packet.rotationSpeed.z = ((random_fraction() * 28864.0f) + -14432.0f) * unit;
-                            func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, group);
+                            model_effect_create_with_params(&packet, 3, 0xFF, &hit, 0, arg1, group);
                         }
                     }
                 }
@@ -538,7 +538,7 @@ s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
                   s32 *pan, s32 *cents, s32 *mix, u16 *sound);
 
 void func_151BB044(Actor *arg0) {
-    func_1000FA64(0x4A7,
+    sound_start_dynamic(0x4A7,
                   (s16)(s32)arg0->x_position,
                   (s16)(s32)arg0->y_position,
                   (s16)(s32)arg0->z_position,
@@ -546,8 +546,8 @@ void func_151BB044(Actor *arg0) {
                   (s32)arg0, 0, 8, 0);
 }
 s32 sound_pick_variant(s32, s32);
-s32 func_10010154(u16, Actor *, s32, s16, u16);
-s32 func_10010894(Actor *);
+s32 sound_play_at_actor_channel2(u16, Actor *, s32, s16, u16);
+s32 sound_actor_is_playing(Actor *);
 void sound_stop(u16);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -589,14 +589,14 @@ s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
             } else {
                 next = sound_pick_variant(0x4A3, 4);
             }
-            if (func_10010894(owner) == 0) {
-                func_10010154(next, owner, 0x6D60, 0x12C, 0x708);
+            if (sound_actor_is_playing(owner) == 0) {
+                sound_play_at_actor_channel2(next, owner, 0x6D60, 0x12C, 0x708);
             }
             next = 0;
         }
         // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test here,
         // so the wording and position of these four are a guess; four of `state != 0`, or the same four placed before the
-        // func_10010894 call above, give the same bytes, and state never holds 3. Without them 0x151BB120
+        // sound_actor_is_playing call above, give the same bytes, and state never holds 3. Without them 0x151BB120
         // or $v1,$zero,$zero writes $t0 instead, and state and next swap $v1 and $t0 throughout (score 182).
         if (state == 0) {
         }
@@ -617,7 +617,7 @@ s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
             loudness = 0x2000;
         }
         if (next != 0) {
-            func_1000FA64(next, owner->x_position, owner->y_position,
+            sound_start_dynamic(next, owner->x_position, owner->y_position,
                           owner->z_position, loudness, 0x320, 0xC8,
                           (void *)&func_151BB0E0, (s32) owner,
                           state | 0x012CFF00, 8, 0);
@@ -644,7 +644,7 @@ s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
                 if (timer <= 0) {
                     timer = 0;
                     if (*sound == 0x4A8) {
-                        func_1000FA64(0x4A9, owner->x_position,
+                        sound_start_dynamic(0x4A9, owner->x_position,
                                       owner->y_position, owner->z_position,
                                       0x2EE0, 0x320, 0xC8,
                                       (void *)&func_151BB0E0, (s32) owner,
@@ -797,8 +797,8 @@ void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
 void func_151BBEE4(Vec3f *, u8, s32);
 void func_151BBFBC(s32, s32, u8, s32);
 void func_151C0644(void *, u8, s32);
-s32 func_15046C80(f32 *, u16, f32, void *);
-void func_1504715C(void *, void *);
+s32 collision_find_ground(f32 *, u16, f32, void *);
+void collision_get_actor_ground(void *, void *);
 
 void func_151BBA9C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
     Vec3f center;
@@ -851,11 +851,11 @@ void func_151BBA9C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
             effect.field58 = 0;
         }
         func_1514FCE8(&effect.field00, arg3, group);
-        func_1504715C(&ground, (void *)arg0);
+        collision_get_actor_ground(&ground, (void *)arg0);
         probe.x = center.x;
         probe.y = center.y + 100.0f;
         probe.z = center.z;
-        if (func_15046C80(&probe.x, 0, center.y - 1000.0f, &ground) != 0) {
+        if (collision_find_ground(&probe.x, 0, center.y - 1000.0f, &ground) != 0) {
             hit.x = probe.x;
             hit.y = ground;
             hit.z = probe.z;
@@ -1001,7 +1001,7 @@ void func_151BC104(Game1E73B0Owner *owner, u8 arg1, s32 group) {
         spark.z = &owner->z;
         spark.duration = 0x12C;
         spark.size = 15.0f;
-        spark.scale = 0.30339998f * D_800DCA24;
+        spark.scale = 0.30339998f * gEffectViewScale;
         spark.field16 = 4;
         spark.field17 = 4;
         spark.field18 = 1;

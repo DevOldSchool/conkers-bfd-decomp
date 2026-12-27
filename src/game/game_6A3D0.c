@@ -23,7 +23,7 @@ s32 *asset_load_relocated(u32 *, s32, s32, s32, ...);
 void func_1503D368(s8 *, s32);
 s32 func_150028BC(s32);
 s32 model_load_descriptor_flat_textures(s32);
-void func_1510CE60(s32, s32, s32, s32, void *);
+void display_list_load_textures(s32, s32, s32, s32, void *);
 void func_1503D984(s32);
 s32 func_1503D804(s32);
 s32 model_load_bank11_defaults(s32, void *);
@@ -91,7 +91,7 @@ s32 model_load_bank01_resources(s32 model, s32 arg1, void *arg2, s32 arg3, s32 a
         result |= model_load_descriptor_flat_textures(model);
         if (result == 0) {
             for (i = 0; i < gModelDisplayListCounts[model]; i++) {
-                func_1510CE60((s32)gModelDisplayLists[model][i], 0, 0, 0x3E, NULL);
+                display_list_load_textures((s32)gModelDisplayLists[model][i], 0, 0, 0x3E, NULL);
             }
         }
     }
@@ -383,7 +383,7 @@ s32 model_load_bank01_resources(s32, s32, void *, s32, s32);
 s32 func_150028BC(s32);
 s32 model_load_descriptor_flat_textures(s32);
 s32 func_15084044(void *, s32);
-void func_1510CE60(s32, s32, s32, s32, void *);
+void display_list_load_textures(s32, s32, s32, s32, void *);
 
 s32 func_1503DA9C(Actor *arg0, s32 model, s32 arg2, s32 arg3) {
     u8 *node;
@@ -403,7 +403,7 @@ s32 func_1503DA9C(Actor *arg0, s32 model, s32 arg2, s32 arg3) {
             result = model_load_descriptor_flat_textures(model);
             for (i = 0; i < gModelDisplayListCounts[model]; i++) {
                 dl = gModelDisplayLists[model][i];
-                func_1510CE60((s32)dl, 0, 0, 0x3E, 0);
+                display_list_load_textures((s32)dl, 0, 0, 0x3E, 0);
             }
         }
     }

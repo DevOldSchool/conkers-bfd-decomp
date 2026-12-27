@@ -36,7 +36,7 @@ typedef struct GameC2350Command {
     u32 w1;
 } GameC2350Command;
 
-GameC2350Command *func_15094F40(GameC2350Command *arg0) {
+GameC2350Command *sprite_draw_begin(GameC2350Command *arg0) {
     { GameC2350Command *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)D_800873D0; }
     D_800D2CA0 = 0;
     return arg0;
@@ -184,7 +184,7 @@ s32 func_1509563C(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4,
     return 1;
 }
 s32 func_1509563C(f32, f32, f32, f32 *, f32 *, f32 *, f32 *, f32);
-s32 func_15095A90(s32, void *, f32, f32, f32, s32, s32, s32, s32);
+s32 sprite_draw_scaled(s32, void *, f32, f32, f32, s32, s32, s32, s32);
 
 GameC2350Command *func_15095760(GameC2350Command *arg0, s16 *input) {
     f32 sp44;
@@ -198,7 +198,7 @@ GameC2350Command *func_15095760(GameC2350Command *arg0, s16 *input) {
     }
     { GameC2350Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
     { GameC2350Command *command = arg0++; command->w0 = _SHIFTL(0xEE, 24, 8); command->w1 = _SHIFTL((s32)((sp3C / sp38 * gViews[gViewCurrent].viewports[gFrameBufferIndex].vp.vscale[2] + gViews[gViewCurrent].viewports[gFrameBufferIndex].vp.vtrans[2]) * 32.0f), 16, 16) | _SHIFTL(0, 0, 16); }
-    return (GameC2350Command *)func_15095A90((s32)arg0, input, sp44, sp40, sp38, 1, 0, 0, 0);
+    return (GameC2350Command *)sprite_draw_scaled((s32)arg0, input, sp44, sp40, sp38, 1, 0, 0, 0);
 }
 s32 func_1509563C(f32, f32, f32, f32 *, f32 *, f32 *, f32 *, f32); /* extern */
 void sprite_compute_screen_rect(void *, f32, f32, f32, s32, s32 *);
@@ -220,12 +220,12 @@ GameC2350Command *func_150958B0(GameC2350Command *arg0, s16 *arg1, s32 *arg2) {
     }
     return arg0;
 }
-s32 func_15095A48(s32 arg0, void *arg1, f32 arg2, f32 arg3) {
-    return func_15095A90(arg0, arg1, arg2, arg3, 4096.0f, 0, 0, 0, 0);
+s32 sprite_draw(s32 arg0, void *arg1, f32 arg2, f32 arg3) {
+    return sprite_draw_scaled(arg0, arg1, arg2, arg3, 4096.0f, 0, 0, 0, 0);
 }
 s32 sprite_draw_screen_rect(Gfx *, GameC2350Owner *, s32, s32, s32);
 
-s32 func_15095A90(s32 arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8) {
+s32 sprite_draw_scaled(s32 arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8) {
     s32 sp24;
 
     sprite_compute_screen_rect(arg1, arg2, arg3, arg4, arg5, &sp24);
@@ -482,7 +482,7 @@ Gfx *image_draw_tiled(Gfx *gdl, TextureSource *arg1, f32 scaleX, f32 scaleY, f32
     return gdl;
 }
 
-GameC2350Command *func_15096934(GameC2350Command *arg0) {
+GameC2350Command *sprite_draw_end(GameC2350Command *arg0) {
     { GameC2350Command *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)D_80087408; }
     D_800D2DAB = 0;
     return arg0;
@@ -490,7 +490,7 @@ GameC2350Command *func_15096934(GameC2350Command *arg0) {
 
 /*
  * This unit's .data from 0x800873D0 (partial): the display lists
- * func_15094F40 and func_15096934 call. game_58F80 and game_6EA90 also call
+ * sprite_draw_begin and sprite_draw_end call. game_58F80 and game_6EA90 also call
  * both.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */

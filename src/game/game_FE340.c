@@ -10,7 +10,7 @@
 
 void func_15136C3C();
 void func_15145A50(u8 *);
-void func_10010154(s32, void *, s32, s32, s32);
+void sound_play_at_actor_channel2(s32, void *, s32, s32, s32);
 void player_die(void *, s32);
 void func_151951E0(u8 *);
 
@@ -28,13 +28,13 @@ void level_w1_u_bend_update(s32 arg0) {
             index = (PlacedObject *)placed_object_find_by_id(0xFA - i) - gPlacedObjects;
             if (gPlacedObjectContactMasks[index] & 1) {
                 func_151951E0((u8 *)gActors);
-                func_10010154(0x627, gActors, 0x7FFF, 0xC8, 0x2BC);
+                sound_play_at_actor_channel2(0x627, gActors, 0x7FFF, 0xC8, 0x2BC);
             }
             i++;
         } while (i != 3);
         index = (PlacedObject *)placed_object_find_by_id(0xFB) - gPlacedObjects;
         if (gPlacedObjectContactMasks[index] & 1) {
-            func_10010154(0x627, gActors, 0x7FFF, 0xC8, 0x2BC);
+            sound_play_at_actor_channel2(0x627, gActors, 0x7FFF, 0xC8, 0x2BC);
             func_15136C3C(gActors, 1, 1, 1, 1, 0, 0xFF, 1);
             func_15145A50((u8 *)gActors);
             player_die(gActors, 6);

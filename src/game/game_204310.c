@@ -85,13 +85,13 @@ s32 func_151D7000(Game204310Actor *arg0) {
     hud_set_layout_flags(0x81);
     hud_queue_layout_at_current_position(D_800AB254, entry->unk_08);
 }
-void func_15169850(void *arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
+void effect_follow_owner_event(void *arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 void func_151D70CC(void *arg0, EffectEvent *arg1, u8 arg2) {
     s32 temp_a2;
 
     temp_a2 = (s32)((GameFD1D0TextCursor *)((TimedEffect *)arg0 + 1))->state;
-    func_15169850(arg1, (s32) arg2, temp_a2, temp_a2 + 4, (s32) arg0);
+    effect_follow_owner_event(arg1, (s32) arg2, temp_a2, temp_a2 + 4, (s32) arg0);
 }
 s32 func_15133EEC(s32, u16, u8, s32);
 

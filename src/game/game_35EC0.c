@@ -16,7 +16,7 @@ void func_15008A10(void) {
     D_80088730 = actor_find_by_id(1);
 }
 
-void func_15008A60(void) {
+void fades_reset(void) {
     s32 i;
 
     D_800DDE08 = 0;
@@ -32,5 +32,5 @@ void func_15008A60(void) {
         D_800DDE3C[i] = 0;
     }
     D_800DDE18 = 0;
-    D_800DDE38 = 0;
+    gWipeOpenControl = 0;
 }

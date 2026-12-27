@@ -46,7 +46,7 @@ typedef struct Game1EC390Spawn {
     s16 fadeRate;
 } Game1EC390Spawn;
 
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
 void *func_151BEEE0(f32 rotationY, Vec3f *arg1, s32 arg2,
                    u8 arg3, u8 arg4, u8 arg5, s32 visibility,
@@ -112,7 +112,7 @@ void *func_151BEEE0(f32 rotationY, Vec3f *arg1, s32 arg2,
         spawn.actorKey = 0;
         spawn.fadeTime = 1;
         spawn.fadeRate = 0xFF;
-        object = func_15132A4C((ModelEffectParams *)&spawn, arg2, arg3, 0, arg7, group);
+        object = model_effect_create((ModelEffectParams *)&spawn, arg2, arg3, 0, arg7, group);
         if (object != 0) {
             for (i = 0; i < 2; i++) {
                 transform = object + 0x90 + i * 0x40;
@@ -268,7 +268,7 @@ void func_151BF340(u8 arg0, s32 group) {
     s32 digits[2];
     Game1EC390Animation *resources;
 
-    func_151494E0(NULL, 0x57);
+    timed_effect_send_event(NULL, 0x57);
     count = player_get_stat(0, 3);
     if (count != 0) {
         count--;
@@ -325,7 +325,7 @@ void func_151BF340(u8 arg0, s32 group) {
         model.field54 = 1;
         model.field56 = 0xFF;
         model.position.x = 300.0f;
-        if (D_800D2458 != 0) {
+        if (gTimerDisplayEnabled != 0) {
             model.position.y = 32.0f;
         } else {
             model.position.y = 79.0f;
@@ -345,7 +345,7 @@ void func_151BF340(u8 arg0, s32 group) {
 
             kinds = D_800AA8B4;
             sprite.x = -500.0f;
-            if (D_800D2458 != 0) {
+            if (gTimerDisplayEnabled != 0) {
                 sprite.y = -15.0f;
             } else {
                 sprite.y = -62.0f;
@@ -421,17 +421,17 @@ void func_151BF81C(TimedEffect *arg0) {
     }
     if (animation->primary != NULL) {
         animation->primary->position.x = amount * -85.0f + 150.0f;
-        if (D_800D2458 != 0) animation->primary->position.y = 32.0f;
+        if (gTimerDisplayEnabled != 0) animation->primary->position.y = 32.0f;
         else animation->primary->position.y = 79.0f;
     }
     if (animation->secondary[0] != NULL) {
         animation->secondary[0]->x = ((amount * -85.0f + 150.0f) / 1.0f + 48.0f) - 12.0f;
-        if (D_800D2458 != 0) animation->secondary[0]->y = -15.0f;
+        if (gTimerDisplayEnabled != 0) animation->secondary[0]->y = -15.0f;
         else animation->secondary[0]->y = -62.0f;
     }
     if (animation->secondary[1] != NULL) {
         animation->secondary[1]->x = ((amount * -85.0f + 150.0f) / 1.0f + 48.0f) + 12.0f;
-        if (D_800D2458 != 0) animation->secondary[1]->y = -15.0f;
+        if (gTimerDisplayEnabled != 0) animation->secondary[1]->y = -15.0f;
         else animation->secondary[1]->y = -62.0f;
     }
     animation->timer -= gFrameTimeStep;
@@ -467,7 +467,7 @@ void func_151BFB2C(Game1EC390ResourceOwner *arg0) {
 
 void func_151BFBA4(void *arg0) {
     func_151BFB2C(arg0);
-    func_1514933C(arg0);
+    timed_effect_free_later(arg0);
 }
 
 /*

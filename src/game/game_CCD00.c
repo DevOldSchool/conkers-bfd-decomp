@@ -10,8 +10,8 @@
 
 EventScript *task_find_script(s16);
 void level_request_change(s32, s32, s32, s32, s32);
-void func_151E4DC4(void);
-void func_151E53E8(s32);
+void menu_show_game_over(void);
+void game_end(s32);
 void credits_start(void);
 void bzero(void *, s32);
 s32 osGetCount(void);
@@ -34,8 +34,8 @@ s32 task_command(s32 arg0, s32 arg1, s32 *arg2) {
         node2 = task_find_script((s16)arg0);
         bits = &gTaskDoneBits[arg0 >> 3];
         *bits &= 7 & (1 << (arg0 & 7));
-        D_800D2F58 = 1;
-        D_800D2E43 = 1;
+        gTasksChanged = 1;
+        gSavePending = 1;
         if (node2 == NULL) {
             return 0;
         }
@@ -49,8 +49,8 @@ s32 task_command(s32 arg0, s32 arg1, s32 *arg2) {
         }
         bits = &gTaskDoneBits[arg0 >> 3];
         *bits |= 1 << (arg0 & 7);
-        D_800D2F58 = 1;
-        D_800D2E43 = 1;
+        gTasksChanged = 1;
+        gSavePending = 1;
     case 3:
         node3 = task_find_script((s16)arg0);
         if (node3 == NULL) {
@@ -96,22 +96,22 @@ s32 task_command(s32 arg0, s32 arg1, s32 *arg2) {
         } else {
             gKnownActions[arg2[3] >> 3] &= 7 & (1 << (arg2[3] & 7));
         }
-        D_800D2E43 = 1;
+        gSavePending = 1;
         break;
     case 10:
-        func_151E53E8(arg2[2]);
+        game_end(arg2[2]);
         return 0;
     case 11:
         node11 = task_find_script((s16)arg0);
         bits = &gTaskDoneBits[arg0 >> 3];
         *bits |= 1 << (arg0 & 7);
-        D_800D2F58 = 1;
-        D_800D2E43 = 1;
+        gTasksChanged = 1;
+        gSavePending = 1;
         if (node11 == NULL) {
             return 0;
         }
         node11->key |= TASK_FLAG_PURGE;
-        func_151E53E8(0);
+        game_end(0);
         event_script_abandon();
         return 0;
     case 12:
@@ -126,23 +126,23 @@ s32 task_command(s32 arg0, s32 arg1, s32 *arg2) {
         }
         break;
     case 13:
-        D_800DDE38 = 1;
+        gWipeOpenControl = 1;
         break;
     case 14:
         gCheatFlags |= arg2[2];
         break;
     case 15:
         if (arg2[3] == 0) {
-            D_800D2120 &= ~(1 << arg2[2]);
+            gRespawnMaskFirstTeam &= ~(1 << arg2[2]);
         } else {
-            D_800D2124 &= ~(1 << arg2[2]);
+            gRespawnMaskOtherTeams &= ~(1 << arg2[2]);
         }
         break;
     case 16:
         if (arg2[3] == 0) {
-            D_800D2120 |= 1 << arg2[2];
+            gRespawnMaskFirstTeam |= 1 << arg2[2];
         } else {
-            D_800D2124 |= 1 << arg2[2];
+            gRespawnMaskOtherTeams |= 1 << arg2[2];
         }
         break;
     case 17:
@@ -162,16 +162,16 @@ s32 task_command(s32 arg0, s32 arg1, s32 *arg2) {
         credits_start();
         return 0;
     case 21:
-        func_151E4DC4();
+        menu_show_game_over();
         return 0;
     case 22:
         hud_queue_layout_at_current_position((u8 *)"%d", arg2[2]);
         return 0;
     case 23:
         if (arg2[2] != 0) {
-            D_800D2E44 = 1;
+            gSavingDisabled = 1;
         } else {
-            D_800D2E44 = 0;
+            gSavingDisabled = 0;
         }
         break;
     }
@@ -179,7 +179,7 @@ s32 task_command(s32 arg0, s32 arg1, s32 *arg2) {
 }
 
 EventScript *task_find_script(s16);
-s32 func_151E5F64(s32);
+s32 player_get_team(s32);
 f32 random_fraction(void);
 
 s32 func_1509FE0C(s32 arg0, s32 arg1, s32 *arg2) {
@@ -207,12 +207,12 @@ s32 func_1509FE0C(s32 arg0, s32 arg1, s32 *arg2) {
                 player++;
             } while (i < gPlayerCountWithBots);
         }
-        // RULE-EXCEPTION: in-place update, masking mask before the return keeps the operand order of 0x1509FEE4 and $v0,$a0,$t9; return mask & ~D_800D18A0 scores 10
-        mask &= ~D_800D18A0;
+        // RULE-EXCEPTION: in-place update, masking mask before the return keeps the operand order of 0x1509FEE4 and $v0,$a0,$t9; return mask & ~gPlayersOutMask scores 10
+        mask &= ~gPlayersOutMask;
         return mask;
     }
     case 30:
-        return func_151E5F64(arg2[2]);
+        return player_get_team(arg2[2]);
     case 31:
         return gPreviousLevel;
     case 32:
@@ -241,15 +241,15 @@ s32 func_1509FE0C(s32 arg0, s32 arg1, s32 *arg2) {
     case 35:
         return gPlayerCount;
     case 36:
-        return D_800E0BB1;
+        return gTeamSize;
     case 37:
-        return D_8008FDBC & 0x10;
+        return gMatchFlags & 0x10;
     case 38:
         return gPlayerCountWithBots;
     case 39:
-        return D_800BE930[arg2[2]];
+        return gPlayerPadPressed[arg2[2]];
     case 40:
-        return D_800BE918[arg2[2]].button;
+        return gPlayerPadState[arg2[2]].button;
     case 41:
         return gMenuScreen == 2;
     case 42:

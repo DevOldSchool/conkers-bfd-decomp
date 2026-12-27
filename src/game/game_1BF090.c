@@ -53,7 +53,7 @@ typedef struct Game1BF090Payload {
     u8 pad65[3];
 } Game1BF090Payload;
 
-void func_1504715C(void *, void *);
+void collision_get_actor_ground(void *, void *);
 void *memcpy(void *, const void *, u32);
 
 s32 func_15191BE0(Actor *owner, Vec3f *arg1, u8 arg2,
@@ -73,7 +73,7 @@ s32 func_15191BE0(Actor *owner, Vec3f *arg1, u8 arg2,
     payload.zero = 0.0f;
     payload.start = start;
     payload.end = end;
-    func_1504715C(payload.scratch, owner);
+    collision_get_actor_ground(payload.scratch, owner);
     payload.scaleX = scaleX;
     payload.scaleY = scaleY;
     payload.field50 = arg8;
@@ -389,5 +389,5 @@ s32 func_151925C4(Actor *owner, s16 arg1, u8 arg2, s32 group) {
     return result;
 }
 void func_1519277C(s32 arg0, s32 arg1, u8 arg2) {
-    func_15169850(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
+    effect_follow_owner_event(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
 }

@@ -23,8 +23,8 @@ typedef struct {
     s32 word40;
 } Game1DC150Params;
 typedef struct { u8 pad00[0x14]; Vec3f position; } Game1DC150Actor;
-void func_1504715C(void *, void *);
-s32 func_15046C80(void *, u16, f32, void *);
+void collision_get_actor_ground(void *, void *);
+s32 collision_find_ground(void *, u16, f32, void *);
 f32 random_fraction(void);
 void func_15153F18(s16 *, void *, void *, u8, s32);
 // The definition in game_2062D0.c takes the fourth argument as `s32` and casts it to `void *`. The ROM passes an address
@@ -54,7 +54,7 @@ void func_151AECA0(Game1DC150Actor *arg0, u8 arg1, s32 group) {
     if (arg0 == NULL) {
         return;
     }
-    func_1504715C(&hit, arg0);
+    collision_get_actor_ground(&hit, arg0);
     // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING), all 20 empty `hit.kind` tests
     // below: the ROM shows no test here, so their wording, number and position are a guess (21 tests, or 20 empty tests
     // of `arg1`, give the same bytes). They only raise the basic-block count that uopt weighs callee-saved registers
@@ -116,7 +116,7 @@ void func_151AECA0(Game1DC150Actor *arg0, u8 arg1, s32 group) {
             pos.z += arg0->position.z;
             top.x = pos.x;
             top.z = pos.z;
-            if (func_15046C80(&top, 0, arg0->position.y - 500.0f, &hit) == 0) {
+            if (collision_find_ground(&top, 0, arg0->position.y - 500.0f, &hit) == 0) {
                 return;
             }
             pos.y = hit.height;
@@ -141,7 +141,7 @@ void func_151AECA0(Game1DC150Actor *arg0, u8 arg1, s32 group) {
     baseTop.x = base.x;
     baseTop.y = base.y + 100.0f;
     baseTop.z = base.z;
-    if (func_15046C80(&baseTop, 0, base.y - 500.0f, &hit) == 0) {
+    if (collision_find_ground(&baseTop, 0, base.y - 500.0f, &hit) == 0) {
         return;
     }
     base.y = hit.height;

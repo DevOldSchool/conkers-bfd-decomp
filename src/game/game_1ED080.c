@@ -8,7 +8,7 @@
 
 void func_151BFBD0(void *arg0) {
     func_151BFB2C(arg0);
-    func_15149368(arg0);
+    timed_effect_free(arg0);
 }
 
 void func_151BFBFC(void *arg0, s32 arg1, u8 arg2) {

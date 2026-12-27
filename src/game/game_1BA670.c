@@ -24,7 +24,7 @@ typedef struct Game1BA670Spawn {
     u8 mode;
 } Game1BA670Spawn;
 
-void *func_1518E3C4(Game1BA670Spawn *arg0, u8 arg1);
+void *joint_emitter_create(Game1BA670Spawn *arg0, u8 arg1);
 
 void *func_1518D1C0(Actor *owner, s16 arg1, s16 duration, u8 arg3, u8 arg4, s32 arg5, const void *arg6) {
     Game1BA670Spawn spawn;
@@ -55,109 +55,109 @@ void *func_1518D1C0(Actor *owner, s16 arg1, s16 duration, u8 arg3, u8 arg4, s32 
         spawn.enabled = owner->health ? 1 : 0;
         spawn.direction = 1;
         spawn.mode = 7;
-        return func_1518E3C4(&spawn, arg4);
+        return joint_emitter_create(&spawn, arg4);
     case 11:
         spawn.duration = 0x4B;
         spawn.enabled = owner->health ? 1 : 0;
         spawn.direction = 0;
         spawn.mode = 1;
-        return func_1518E3C4(&spawn, arg4);
+        return joint_emitter_create(&spawn, arg4);
     case 12:
         spawn.duration = 0x4B;
         spawn.enabled = owner->health ? 1 : 0;
         spawn.direction = 1;
         spawn.mode = 7;
-        return func_1518E3C4(&spawn, arg4);
+        return joint_emitter_create(&spawn, arg4);
     case 1:
         spawn.duration = 0x1F4;
         spawn.enabled = 1;
         spawn.direction = 0;
         spawn.mode = 1;
-        return func_1518E3C4(&spawn, arg4);
+        return joint_emitter_create(&spawn, arg4);
     case 2:
         spawn.duration = 0xBB8;
         spawn.enabled = 1;
         spawn.direction = 1;
         spawn.mode = 7;
-        return func_1518E3C4(&spawn, arg4);
+        return joint_emitter_create(&spawn, arg4);
     case 3:
         spawn.duration = 0xC8;
         spawn.enabled = 1;
         spawn.direction = -1;
         spawn.mode = 8;
-        return func_1518E3C4(&spawn, arg4);
+        return joint_emitter_create(&spawn, arg4);
     case 4:
         spawn.duration = 0xC8;
         spawn.enabled = 1;
         spawn.direction = -1;
         spawn.mode = 9;
-        return func_1518E3C4(&spawn, arg4);
+        return joint_emitter_create(&spawn, arg4);
     case 5:
         spawn.duration = 0xBB8;
         spawn.enabled = 0;
         spawn.direction = -1;
         spawn.mode = 2;
-        return func_1518E3C4(&spawn, arg4);
+        return joint_emitter_create(&spawn, arg4);
     case 6:
         spawn.duration = 0xBB8;
         spawn.enabled = 0;
         spawn.direction = -1;
         spawn.mode = 3;
-        return func_1518E3C4(&spawn, arg4);
+        return joint_emitter_create(&spawn, arg4);
     case 7:
         spawn.duration = 0xBB8;
         spawn.enabled = 0;
         spawn.direction = -1;
         spawn.mode = 4;
-        return func_1518E3C4(&spawn, arg4);
+        return joint_emitter_create(&spawn, arg4);
     case 8:
         spawn.duration = 0xBB8;
         spawn.enabled = 0;
         spawn.direction = -1;
         spawn.mode = 5;
-        return func_1518E3C4(&spawn, arg4);
+        return joint_emitter_create(&spawn, arg4);
     case 9:
         spawn.duration = 0xBB8;
         spawn.enabled = 0;
         spawn.direction = -1;
         spawn.mode = 6;
-        return func_1518E3C4(&spawn, arg4);
+        return joint_emitter_create(&spawn, arg4);
     case 13:
         spawn.duration = duration;
         spawn.enabled = (duration == 999) ? 0 : 1;
         spawn.direction = -1;
         spawn.mode = 10;
-        return func_1518E3C4(&spawn, arg4);
+        return joint_emitter_create(&spawn, arg4);
     case 14:
         spawn.duration = duration;
         spawn.enabled = 1;
         spawn.direction = -1;
         spawn.mode = 11;
-        return func_1518E3C4(&spawn, arg4);
+        return joint_emitter_create(&spawn, arg4);
     case 15:
         spawn.duration = duration;
         spawn.enabled = (duration == 999) ? 0 : 1;
         spawn.direction = -1;
         spawn.mode = 12;
-        return func_1518E3C4(&spawn, arg4);
+        return joint_emitter_create(&spawn, arg4);
     case 16:
         spawn.duration = duration;
         spawn.enabled = (duration == 999) ? 0 : 1;
         spawn.direction = -1;
         spawn.mode = 13;
-        return func_1518E3C4(&spawn, arg4);
+        return joint_emitter_create(&spawn, arg4);
     case 17:
         spawn.duration = 0x12C;
         spawn.enabled = 1;
         spawn.direction = -1;
         spawn.mode = 14;
-        return func_1518E3C4(&spawn, arg4);
+        return joint_emitter_create(&spawn, arg4);
     case 18:
         spawn.duration = duration;
         spawn.enabled = 1;
         spawn.direction = -1;
         spawn.mode = 15;
-        return func_1518E3C4(&spawn, arg4);
+        return joint_emitter_create(&spawn, arg4);
     }
     return NULL;
 }
@@ -560,7 +560,7 @@ void func_1518E37C(Game1BA670State *arg0, u8 table) {
     }
 }
 
-void *func_1518E3C4(Game1BA670Spawn *arg0, u8 arg1) {
+void *joint_emitter_create(Game1BA670Spawn *arg0, u8 arg1) {
     JointEmitterEffect *result;
 
     if (arg0->owner->id == 0x96) {

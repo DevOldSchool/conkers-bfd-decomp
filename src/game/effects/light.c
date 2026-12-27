@@ -306,7 +306,7 @@ typedef struct LightJoint {
     u8 eventCallback;       // row of D_8008B374 with callbackSet 0x10
 } LightJoint;
 
-LightEffect *func_15160A58(Actor *actor, u8 joint, const void *arg2, u8 flags, s16 timer, s32 range, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 argA, s8 argB, s32 argC, u8 argD, u8 argE, s32 argF) {
+LightEffect *light_effect_create_at_joint(Actor *actor, u8 joint, const void *arg2, u8 flags, s16 timer, s32 range, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 argA, s8 argB, s32 argC, u8 argD, u8 argE, s32 argF) {
     LightEffect *v0;
     struct {
         s32 position[3];
@@ -674,7 +674,7 @@ LightEffect *func_151615F8(PointLight *light, u8 arg1, u8 arg2, u8 callbackSet, 
     return result;
 }
 
-void func_151616D0(u8 arg0, u8 arg1, s32 arg2) {
+void light_effect_send_event(u8 arg0, u8 arg1, s32 arg2) {
     LightCallData data;
 
     data.value = arg0;
@@ -684,24 +684,24 @@ void func_151616D0(u8 arg0, u8 arg1, s32 arg2) {
 
 void func_15161714(LightEffect *arg0) {
     actor_detach_effect(arg0, ((LightOwner *)(arg0 + 1))->actor);
-    func_151617C4(arg0);
+    light_effect_free_later(arg0);
 }
 void func_15161740(LightEffect *arg0) {
     actor_detach_effect(arg0, ((LightOwner *)(arg0 + 1))->actor);
-    func_151617E4(arg0);
+    light_effect_free(arg0);
 }
 void func_1516176C(LightEffect *arg0) {
     actor_detach_effect(arg0, ((LightOwner *)(arg0 + 1))->actor);
-    func_151617C4(arg0);
+    light_effect_free_later(arg0);
 }
 void func_15161798(LightEffect *arg0) {
     actor_detach_effect(arg0, ((LightOwner *)(arg0 + 1))->actor);
-    func_151617E4(arg0);
+    light_effect_free(arg0);
 }
-void func_151617C4(LightEffect *arg0) {
+void light_effect_free_later(LightEffect *arg0) {
     effect_free_later(arg0);
 }
-void func_151617E4(LightEffect *arg0) {
+void light_effect_free(LightEffect *arg0) {
     effect_free(arg0);
 }
 
@@ -1175,9 +1175,9 @@ LightEffect *func_15162FAC(PointLight *light, u8 arg1, u8 callbackSet, u8 flags,
     }
     return result;
 }
-// The callee is func_8000E770 (src/main/init_B1B0.c), defined with two
+// The callee is music_get_cue (src/main/init_B1B0.c), defined with two
 // pointer arguments; func_151630F4 passes a null a0 and a1 (0x15163368/0x15163370).
-s32 func_1000E770(s32 *, s32 *);
+s32 music_get_cue(s32 *, s32 *);
 s32 guRandom(void);
 
 s32 func_151630F4(LightEffect *arg0) {
@@ -1213,7 +1213,7 @@ s32 func_151630F4(LightEffect *arg0) {
                 // RULE-EXCEPTION: write-only store, the reference stores volume and pitch to sp+0x20/0x24 (0x15163360/0x15163364) and never reads them; without the stores the frame is 0x20 (score 3690)
                 sound[0] = volume;
                 sound[1] = pitch;
-                func_1000E770(0, 0);
+                music_get_cue(0, 0);
             }
             state->field_14--;
         }
@@ -1439,7 +1439,7 @@ LightEffect *func_15163BE8(Actor *actor, u8 arg1, s32 arg2) {
     values[1] = D_800A699C[6];
     values[2] = random_fraction() * 6.2831855f;
     values[3] = D_800A69D4[6];
-    var_v1 = func_15160A58(actor, 1, &D_800A6A0C, 2, 0x12C, 0x64, 0, 0xFF, 0, 0xFF, 0, 0, 0x10, 1, arg1, arg2);
+    var_v1 = light_effect_create_at_joint(actor, 1, &D_800A6A0C, 2, 0x12C, 0x64, 0, 0xFF, 0, 0xFF, 0, 0, 0x10, 1, arg1, arg2);
     if (var_v1 != 0) {
         memcpy((LightJoint *)(var_v1 + 1) + 1, values, 0x10);
     }
@@ -1818,92 +1818,92 @@ u8 (*D_8008B1F8[])(LightEffect *) = {
     (u8 (*)(LightEffect *))func_151C9B30,
 };
 void (*D_8008B208[])(LightEffect *) = {
-    func_151617C4,
-    func_151617C4,
-    func_151617C4,
-    func_151617C4,
-    func_151617C4,
-    func_151617C4,
-    func_151617C4,
+    light_effect_free_later,
+    light_effect_free_later,
+    light_effect_free_later,
+    light_effect_free_later,
+    light_effect_free_later,
+    light_effect_free_later,
+    light_effect_free_later,
     func_15101238,
-    func_151617C4,
-    func_151617C4,
-    func_151617C4,
-    func_151617C4,
-    func_151617C4,
-    func_151617C4,
-    func_151617C4,
-    func_151617C4,
+    light_effect_free_later,
+    light_effect_free_later,
+    light_effect_free_later,
+    light_effect_free_later,
+    light_effect_free_later,
+    light_effect_free_later,
+    light_effect_free_later,
+    light_effect_free_later,
     func_15161714,
     func_1516176C,
-    func_151617C4,
-    func_151617C4,
-    func_151617C4,
-    func_151617C4,
-    func_151617C4,
-    func_151617C4,
-    func_151617C4,
-    func_151617C4,
-    func_151617C4,
-    func_151617C4,
-    func_151617C4,
-    func_151617C4,
-    func_151617C4,
-    func_151617C4,
-    func_151617C4,
+    light_effect_free_later,
+    light_effect_free_later,
+    light_effect_free_later,
+    light_effect_free_later,
+    light_effect_free_later,
+    light_effect_free_later,
+    light_effect_free_later,
+    light_effect_free_later,
+    light_effect_free_later,
+    light_effect_free_later,
+    light_effect_free_later,
+    light_effect_free_later,
+    light_effect_free_later,
+    light_effect_free_later,
+    light_effect_free_later,
     func_150F0390,
     func_1519C200,
-    func_151617C4,
-    func_151617C4,
+    light_effect_free_later,
+    light_effect_free_later,
     func_15190464,
-    func_151617C4,
-    func_151617C4,
-    func_151617C4,
-    func_151617C4,
+    light_effect_free_later,
+    light_effect_free_later,
+    light_effect_free_later,
+    light_effect_free_later,
 };
 void (*D_8008B2B0[])(LightEffect *) = {
-    func_151617E4,
-    func_151617E4,
-    func_151617E4,
-    func_151617E4,
-    func_151617E4,
-    func_151617E4,
-    func_151617E4,
+    light_effect_free,
+    light_effect_free,
+    light_effect_free,
+    light_effect_free,
+    light_effect_free,
+    light_effect_free,
+    light_effect_free,
     func_15101260,
-    func_151617E4,
-    func_151617E4,
-    func_151617E4,
-    func_151617E4,
-    func_151617E4,
-    func_151617E4,
-    func_151617E4,
-    func_151617E4,
+    light_effect_free,
+    light_effect_free,
+    light_effect_free,
+    light_effect_free,
+    light_effect_free,
+    light_effect_free,
+    light_effect_free,
+    light_effect_free,
     func_15161740,
     func_15161798,
-    func_151617E4,
-    func_151617E4,
-    func_151617E4,
-    func_151617E4,
-    func_151617E4,
-    func_151617E4,
-    func_151617E4,
-    func_151617E4,
-    func_151617E4,
-    func_151617E4,
-    func_151617E4,
-    func_151617E4,
-    func_151617E4,
-    func_151617E4,
-    func_151617E4,
+    light_effect_free,
+    light_effect_free,
+    light_effect_free,
+    light_effect_free,
+    light_effect_free,
+    light_effect_free,
+    light_effect_free,
+    light_effect_free,
+    light_effect_free,
+    light_effect_free,
+    light_effect_free,
+    light_effect_free,
+    light_effect_free,
+    light_effect_free,
+    light_effect_free,
     func_150F03BC,
     func_1519C22C,
-    func_151617E4,
-    func_151617E4,
+    light_effect_free,
+    light_effect_free,
     func_15190490,
-    func_151617E4,
-    func_151617E4,
-    func_151617E4,
-    func_151617E4,
+    light_effect_free,
+    light_effect_free,
+    light_effect_free,
+    light_effect_free,
 };
 void (*D_8008B358[])(LightEffect *, EffectEvent *, u8) = {
     NULL,

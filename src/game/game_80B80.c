@@ -68,9 +68,9 @@ s32 func_15104634(f32, f32, f32, f32 *);
 u16 math_heading(f32, f32, s32);
 s32 func_15059B54(void *, u16);
 void func_15059C84(void *);
-s32 func_100107F8(void *);
+s32 sound_actor_channel2_is_playing(void *);
 s32 guRandom(void);
-s32 func_10010154(s32, void *, s32, s32, s32);
+s32 sound_play_at_actor_channel2(s32, void *, s32, s32, s32);
 f32 math_atan2(f32, f32);
 s8 func_1505DDA8(void *, s32, u16, f32);
 void actor_apply_gravity(void *);
@@ -78,7 +78,7 @@ void func_15058898(void *, f32);
 void func_1505B5F8(void *, f32);
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 s32 func_15081E78(void *, void *, s32);
-s32 func_10010894(void *);
+s32 sound_actor_is_playing(void *);
 void actor_play_sound(s32, void *);
 void func_15060778(s32, void *, u16, s32, s32, s32, s32);
 void func_15174690(u8, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -179,7 +179,7 @@ void func_150538CC(Actor *actor) {
                 dz = other->z_position - actor->z_position;
                 dist = dx * dx + dz * dz;
             } else {
-                tracking = (D_8008FDBC & 0x40) != 0;
+                tracking = (gMatchFlags & 0x40) != 0;
                 blend = 0.5f;
             }
             if (actor->counter3 < 10) {
@@ -227,7 +227,7 @@ void func_150538CC(Actor *actor) {
         if (actor->unkB2 &= 1) {
             actor->counter5++;
         }
-        if (D_800E0C20 != 0 || gMenuScreen != 0) {
+        if (gMatchOver != 0 || gMenuScreen != 0) {
             actor->counter5 = 1;
             done = TRUE;
         }
@@ -268,8 +268,8 @@ void func_150538CC(Actor *actor) {
     case 18:
         if (actor->xz_velocity != 0.0f) {
             actor->pitch += 15.0f * gFrameTicks;
-            if (func_100107F8(actor) == 0) {
-                func_10010154((guRandom() % 2 + 0x22F) & 0xFFFF, actor, 0x7530, 500, 1000);
+            if (sound_actor_channel2_is_playing(actor) == 0) {
+                sound_play_at_actor_channel2((guRandom() % 2 + 0x22F) & 0xFFFF, actor, 0x7530, 500, 1000);
             }
         }
         break;
@@ -292,8 +292,8 @@ void func_150538CC(Actor *actor) {
         case 13:
             if (actor->unkA8 < 30) {
                 actor->unkA8 += gFrameTicks;
-            } else if (func_100107F8(actor) == 0) {
-                func_10010154((random_u32() % 3 + 0x2EE) & 0xFFFF, actor, 0x7530, 500, 1000);
+            } else if (sound_actor_channel2_is_playing(actor) == 0) {
+                sound_play_at_actor_channel2((random_u32() % 3 + 0x2EE) & 0xFFFF, actor, 0x7530, 500, 1000);
             }
             break;
         case 3:
@@ -301,7 +301,7 @@ void func_150538CC(Actor *actor) {
         case 11:
         case 17:
             if (func_1505DDA8(actor, actor->owner, 0x200, 15.0f) != -1 && actor->unkA9 == 0) {
-                func_10010154(((random_u32() & 3) + 0x43E) & 0xFFFF, actor, 0x7530, 2000, 2100);
+                sound_play_at_actor_channel2(((random_u32() & 3) + 0x43E) & 0xFFFF, actor, 0x7530, 2000, 2100);
                 actor->unkA9 = 1;
             }
             break;
@@ -342,7 +342,7 @@ void func_150538CC(Actor *actor) {
                 owner = gActors + actor->owner - 1;
 
                 if (owner->extension != NULL && ((Game80B80State *)owner->extension)->unk_AF != 0) {
-                    if (func_10010894(owner) == 0) {
+                    if (sound_actor_is_playing(owner) == 0) {
                         actor_play_sound(random_u32() % 3 + 0x53B, owner);
                     }
                 }
@@ -641,7 +641,7 @@ void func_1505327C(u8 *, f32, f32, s32, s32);
 void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
 u16 math_heading(f32, f32, s32);
 void func_1508B20C(f32, f32, f32, f32);
-s32 func_10010154(s32, void *, s32, s32, s32);
+s32 sound_play_at_actor_channel2(s32, void *, s32, s32, s32);
 
 void func_15054F74(Actor *arg0) {
     s32 kind;
@@ -691,7 +691,7 @@ void func_15054F74(Actor *arg0) {
             }
             if (gFrameTicks < arg0->unk2E4.w) {
                 if (arg0->unk2E4.w >= 120 && arg0->unk2E4.w < gFrameTicks + 120) {
-                    func_10010154(0x3A1, arg0, 0x7D00, 500, 1000);
+                    sound_play_at_actor_channel2(0x3A1, arg0, 0x7D00, 500, 1000);
                 }
                 arg0->unk2E4.w -= gFrameTicks;
             } else {
@@ -706,8 +706,8 @@ void func_15055260(Actor *arg0, Actor *arg1, s32 joint) {
     func_150335C8(arg0, arg1, 0x4D, joint, 0, 0);
 }
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_10010630(u16, void *, s32, s32, s32);
-void func_10010A3C(s32);
+void sound_play_at_actor_overlap(u16, void *, s32, s32, s32);
+void sound_stop_actor(s32);
 void func_1503192C(void *, s32, s32, s32);
 f32 math_atan2(f32, f32);
 void func_15058898(void *, f32);
@@ -841,7 +841,7 @@ void func_1505528C(Actor *actor) {
     }
     actor->yaw = (actor->moveAngle + 0x4000) * 0.0054931640625f;
     if (flags != 0 && kind == 0x35) {
-        func_10010630(0x360, actor, 0x4E20, 0x1F4, 0x9C4);
+        sound_play_at_actor_overlap(0x360, actor, 0x4E20, 0x1F4, 0x9C4);
         if (actor->waterY < actor->y_position) {
             position[0] = actor->x_position;
             position[1] = actor->y_position + 20.0f;
@@ -870,7 +870,7 @@ void func_1505528C(Actor *actor) {
         if (dist < 900.0f) {
             camera_shake(gCameras, 8, 0);
             sound_play(0x2E1, 0x6D60, 0, 0, 0, (s32)actor->x_position, (s32)actor->y_position, (s32)actor->z_position, 0x1F4, 0x3E8);
-            func_10010A3C((s32)actor);
+            sound_stop_actor((s32)actor);
             actor_remove((u8 *)actor, 1);
         }
     }
@@ -955,7 +955,7 @@ void func_15055D48(Actor *arg0) {
 
     arg0->extension->overEdge += gFrameSteps;
     if (arg0->extension->overEdge >= 0x8D) {
-        if ((D_800D18A0 |= (1 << (arg0 - gActors))) != 0) {
+        if ((gPlayersOutMask |= (1 << (arg0 - gActors))) != 0) {
             arg0->immune = 0xFF;
             arg0->stunned = 0xFF;
             arg0->disable_run = 0xFF;

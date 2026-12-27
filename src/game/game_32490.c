@@ -19,7 +19,7 @@ typedef struct {
     f32 unk14;
 } Game32490In;
 
-s32 func_15004FE0(s32 arg0) {
+s32 target_points_load(s32 arg0) {
     Game32490In *source;
     s32 count;
     s32 i;

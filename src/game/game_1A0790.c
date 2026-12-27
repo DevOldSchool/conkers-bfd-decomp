@@ -19,24 +19,24 @@ typedef struct Game1A0790Output {
 } Game1A0790Output;
 
 void func_151733E4(s32, s32, s32, s32, s32);
-extern Game1A0790Output D_8008CC70[];
+extern Game1A0790Output gFogPresets[];
 
-void func_151732E0(s32 level) {
+void fog_init_level(s32 level) {
     s8 fogPreset;
 
     if ((gSceneHeader->unk_3C == gSceneHeader->unk_40) && (gSceneHeader->unk_3C == 0)) {
         gSceneHeader->unk_40 = 0x64;
     }
-    D_8008CC70[0].color[0] = gSceneHeader->fogColor[0];
-    D_8008CC70[0].color[1] = gSceneHeader->fogColor[1];
-    D_8008CC70[0].color[2] = gSceneHeader->fogColor[2];
-    D_8008CC70[0].color[3] = gSceneHeader->fogColor[3];
-    D_8008CC70[0].fogStart = gSceneHeader->fogStart;
-    D_8008CC70[0].field6 = gSceneHeader->unk_3C;
-    D_8008CC70[0].fogEnd = gSceneHeader->fogEnd;
-    D_8008CC70[0].fieldA = gSceneHeader->unk_40;
-    D_8008CC70[0].fieldC = gSceneHeader->nearPlane;
-    D_8008CC70[0].fieldE = gSceneHeader->farPlane;
+    gFogPresets[0].color[0] = gSceneHeader->fogColor[0];
+    gFogPresets[0].color[1] = gSceneHeader->fogColor[1];
+    gFogPresets[0].color[2] = gSceneHeader->fogColor[2];
+    gFogPresets[0].color[3] = gSceneHeader->fogColor[3];
+    gFogPresets[0].fogStart = gSceneHeader->fogStart;
+    gFogPresets[0].field6 = gSceneHeader->unk_3C;
+    gFogPresets[0].fogEnd = gSceneHeader->fogEnd;
+    gFogPresets[0].fieldA = gSceneHeader->unk_40;
+    gFogPresets[0].fieldC = gSceneHeader->nearPlane;
+    gFogPresets[0].fieldE = gSceneHeader->farPlane;
     if (gSceneHeader->fogPreset != -1) {
         D_800DD2E0 = 1;
         fogPreset = gSceneHeader->fogPreset;
@@ -87,7 +87,7 @@ void func_151733E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         fieldC = &D_800DD2F2;
         fieldE = &D_800DD2F4;
     } else {
-        out = &D_8008CC70[arg4];
+        out = &gFogPresets[arg4];
         near = &out->fogStart;
         far = &out->field6;
         field8 = &out->fogEnd;
@@ -118,34 +118,34 @@ void func_151733E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         i++;
     }
     for (j = 0; j < 4; j++) {
-        start = D_8008CC70[arg0].color[j];
-        end = D_8008CC70[arg1].color[j];
+        start = gFogPresets[arg0].color[j];
+        end = gFogPresets[arg1].color[j];
         out->color[j] = (end - start) * arg3 / 4096 + start;
     }
-    *near = (D_8008CC70[arg1].fogStart - D_8008CC70[arg0].fogStart) * arg3 / 4096 + D_8008CC70[arg0].fogStart;
-    *far = (D_8008CC70[arg1].field6 - D_8008CC70[arg0].field6) * arg3 / 4096 + D_8008CC70[arg0].field6;
-    *field8 = (D_8008CC70[arg1].fogEnd - D_8008CC70[arg0].fogEnd) * arg3 / 4096 + D_8008CC70[arg0].fogEnd;
-    *fieldA = (D_8008CC70[arg1].fieldA - D_8008CC70[arg0].fieldA) * arg3 / 4096 + D_8008CC70[arg0].fieldA;
-    if (D_8008CC70[arg0].fieldC == -1) {
+    *near = (gFogPresets[arg1].fogStart - gFogPresets[arg0].fogStart) * arg3 / 4096 + gFogPresets[arg0].fogStart;
+    *far = (gFogPresets[arg1].field6 - gFogPresets[arg0].field6) * arg3 / 4096 + gFogPresets[arg0].field6;
+    *field8 = (gFogPresets[arg1].fogEnd - gFogPresets[arg0].fogEnd) * arg3 / 4096 + gFogPresets[arg0].fogEnd;
+    *fieldA = (gFogPresets[arg1].fieldA - gFogPresets[arg0].fieldA) * arg3 / 4096 + gFogPresets[arg0].fieldA;
+    if (gFogPresets[arg0].fieldC == -1) {
         from = gSceneHeader->nearPlane;
     } else {
-        from = D_8008CC70[arg0].fieldC;
+        from = gFogPresets[arg0].fieldC;
     }
-    if (D_8008CC70[arg1].fieldC == -1) {
+    if (gFogPresets[arg1].fieldC == -1) {
         to = gSceneHeader->nearPlane;
     } else {
-        to = D_8008CC70[arg1].fieldC;
+        to = gFogPresets[arg1].fieldC;
     }
     *fieldC = (to - from) * arg3 / 4096 + from;
-    if (D_8008CC70[arg0].fieldE == -1) {
+    if (gFogPresets[arg0].fieldE == -1) {
         from = gSceneHeader->farPlane;
     } else {
-        from = D_8008CC70[arg0].fieldE;
+        from = gFogPresets[arg0].fieldE;
     }
-    if (D_8008CC70[arg1].fieldE == -1) {
+    if (gFogPresets[arg1].fieldE == -1) {
         to = gSceneHeader->farPlane;
     } else {
-        to = D_8008CC70[arg1].fieldE;
+        to = gFogPresets[arg1].fieldE;
     }
     *fieldE = (to - from) * arg3 / 4096 + from;
 }
@@ -174,10 +174,10 @@ s8 func_15173994(s32 arg0) {
 /*
  * This unit's complete .data section, 0x8008CC70-0x8008CD00: the nine output
  * settings func_151733E4 interpolates between (entry 0 is the live copy
- * func_151732E0 fills from the scene).
+ * fog_init_level fills from the scene).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game1A0790Output D_8008CC70[] = {
+Game1A0790Output gFogPresets[] = {
     { { 0, 0, 0, 0 }, 0, 0, 0, 0, 0, 0 },
     { { 8, 7, 37, 0 }, 821, 943, 1041, 948, 100, 17602 },
     { { 255, 52, 0, 0 }, 935, 943, 1075, 948, 100, 17602 },

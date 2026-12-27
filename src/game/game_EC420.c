@@ -326,7 +326,7 @@ void func_1508EE0C(u16, u16);
 void *func_15164F0C(u8, u8, void *, u8, s32);
 void func_1518B6B0(f32, f32, f32, u8, s32);
 void func_1518CD20(void *, u8, s32);
-void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 s32 guRandom(void);
 
 /* Move the platform and keep its paired section at the same displacement.
@@ -378,7 +378,7 @@ void func_150BFA7C(PlacedObject *lift) {
             pulse.viewMask = 1;
             pulse.strength = 8;
             pulse.updateCallback = -1;
-            func_151D8868(&pulse, 0, 255, 0);
+            rumble_effect_create(&pulse, 0, 255, 0);
         }
     }
     if (state == 3) {

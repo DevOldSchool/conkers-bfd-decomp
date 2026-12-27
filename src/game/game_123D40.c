@@ -64,7 +64,7 @@ void func_15137F30(void *, void *, void *, void *, f32, void *, void *, void *,
                    void *, f32 *, s16 *, s8 *, f32 *);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, s32, f32, u8, f32, f32,
                    u8, s32, u8, u8, u8, s32);
-void func_1504715C(f32 *, s32);
+void collision_get_actor_ground(f32 *, s32);
 f32 random_fraction(void);
 
 void func_150F695C(void *arg0, void *arg1, void *arg2, void *arg3,
@@ -98,7 +98,7 @@ void func_150F695C(void *arg0, void *arg1, void *arg2, void *arg3,
     local.scale *= 1.0f + (random + random);
     selected = random_fraction() < 0.6f;
     if (selected != 0) {
-        func_1504715C(&local.value, (s32)arg5->actor);
+        collision_get_actor_ground(&local.value, (s32)arg5->actor);
     } else {
         local.field74 = 0;
         local.field78 = 0;

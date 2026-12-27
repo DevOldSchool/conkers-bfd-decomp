@@ -1233,9 +1233,9 @@ typedef struct Blood364Hit {
     void *surface;
 } Blood364Hit;
 
-void func_1504715C(void *, void *);
+void collision_get_actor_ground(void *, void *);
 void func_151D9B8C(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
-s32 func_15046C80(f32 *, u16, f32, void *);
+s32 collision_find_ground(f32 *, u16, f32, void *);
 f32 random_fraction(void);
 
 void func_15136404(Blood364Actor *actor, f32 radius, u8 kind, s32 mode) {
@@ -1248,13 +1248,13 @@ void func_15136404(Blood364Actor *actor, f32 radius, u8 kind, s32 mode) {
     if (actor != NULL) {
         scale = 3.1415927f * radius * radius;
         count = ((random_fraction() * 305.0f) + 108.0f) * 0.000001f * scale;
-        func_1504715C(&hit, actor);
+        collision_get_actor_ground(&hit, actor);
         while (count > 1.0f) {
             math_polar_to_xy(random_u32() & 0xFF, random_fraction() * radius, &probe.x, &probe.z);
             probe.x += actor->position.x;
             probe.z += actor->position.z;
             probe.y = actor->position.y + 500.0f;
-            if ((func_15046C80(&probe.x, 0, actor->position.y - 5000.0f, &hit) != 0) && (hit.type != 3)) {
+            if ((collision_find_ground(&probe.x, 0, actor->position.y - 5000.0f, &hit) != 0) && (hit.type != 3)) {
                 output.x = probe.x;
                 output.y = hit.height;
                 output.z = probe.z;
@@ -1536,7 +1536,7 @@ void func_15136C3C(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
     if (kind == 0x63) {
         return;
     }
-    func_1504715C(&hit, arg0);
+    collision_get_actor_ground(&hit, arg0);
     if (arg3 != 0) {
         func_1513A24C(&position, D_80089A20[kind], D_800A3C30,
                       ((arg5 != 0) || ((kind == 4) && (arg0->id != 0x16)))
@@ -1809,14 +1809,14 @@ void func_1513783C(Blood36C3CActor *arg0, u8 arg1, s32 group) {
     }
     halfHeight = (arg0->xzScale + arg0->yScale) * 0.5f;
     func_1515C244(arg0, &position, &unused0, &unused1);
-    func_1504715C(&hit, arg0);
+    collision_get_actor_ground(&hit, arg0);
     probe.x = position.x;
     probe.y = position.y + 100.0f;
     probe.z = position.z;
     if (vector_is_in_world(&probe.x) == 0) {
         return;
     }
-    if (func_15046C80(&probe.x, 0, probe.y - 500.0f, &hit) != 0) {
+    if (collision_find_ground(&probe.x, 0, probe.y - 500.0f, &hit) != 0) {
         if (hit.flags & 1) {
             heavy = 1;
         } else {
@@ -2030,7 +2030,7 @@ void func_15138120(Actor *arg0, s32 arg1, u8 arg2) {
     packet.byte38 = 0;
     packet.byte39 = -1;
     packet.scale = 1.0f;
-    packet.sound = (s16)func_1000FA64(0x4FE,
+    packet.sound = (s16)sound_start_dynamic(0x4FE,
         (s16)(s32)arg0->x_position,
         (s16)(s32)arg0->y_position,
         (s16)(s32)arg0->z_position,
@@ -2124,8 +2124,8 @@ typedef struct {
 void actor_matrix_decompose(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *actor_find_attachment(void *, s32, s32);
-void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
-void *func_15132A4C(void *, s32, s32, s32, u8, s32);
+void *model_effect_create_with_params(void *, s32, s32, s32, s32, u8, s32);
+void *model_effect_create(void *, s32, s32, s32, u8, s32);
 
 void func_15138424(Actor *parent, f32 *arg1, s32 arg2, void *arg3, u8 arg4, s32 group) {
     Vec3f angles;
@@ -2178,7 +2178,7 @@ void func_15138424(Actor *parent, f32 *arg1, s32 arg2, void *arg3, u8 arg4, s32 
     burst.parentKind = parent->unique_id;
     burst.value72 = 0xC;
     burst.value74 = 0x15;
-    func_1513264C(&burst, 3, 0xFF, (s32)arg3, 0, arg4, group);
+    model_effect_create_with_params(&burst, 3, 0xFF, (s32)arg3, 0, arg4, group);
     if (&D_800A4018 == &D_800A3FD8[arg2]) {
         Blood38424Ids3 checks = D_800A4118;
         u8 i;
@@ -2197,7 +2197,7 @@ void func_15138424(Actor *parent, f32 *arg1, s32 arg2, void *arg3, u8 arg4, s32 
             Blood38424Ids3 sounds = D_800A4124;
 
             burst.kind = sounds.value[i];
-            func_15132A4C(&burst, 3, 0xFF, 0, arg4, group);
+            model_effect_create(&burst, 3, 0xFF, 0, arg4, group);
         }
     } else if (&D_800A4028 == &D_800A3FD8[arg2]) {
         Blood38424Ids4 masks = D_800A4130;
@@ -2207,7 +2207,7 @@ void func_15138424(Actor *parent, f32 *arg1, s32 arg2, void *arg3, u8 arg4, s32 
         for (i = 0; i < 4; i++) {
             if (!(parent->hiddenParts & masks.value[i])) {
                 burst.kind = kinds.value[i];
-                func_15132A4C(&burst, 3, 0xFF, 0, arg4, group);
+                model_effect_create(&burst, 3, 0xFF, 0, arg4, group);
             }
         }
     } else if (&D_800A4038 == &D_800A3FD8[arg2]) {
@@ -2218,7 +2218,7 @@ void func_15138424(Actor *parent, f32 *arg1, s32 arg2, void *arg3, u8 arg4, s32 
         for (i = 0; i < 2; i++) {
             if (!(parent->hiddenParts & masks.value[i])) {
                 burst.kind = kinds.value[i];
-                func_15132A4C(&burst, 3, 0xFF, 0, arg4, group);
+                model_effect_create(&burst, 3, 0xFF, 0, arg4, group);
             }
         }
     }
@@ -2287,7 +2287,7 @@ void func_15138BC0(s32 arg0, u8 arg1, s32 group) {
         sp28[0x1F] = actor_transform_effect_profile_offset((Actor *)arg0, temp_v0, (f32 *)sp50);
         func_15138120((Actor *)arg0, temp_v0, 1);
         if (sp28[0x1F] != 0) {
-            func_1504715C(sp28 - 8, (void *)arg0);
+            collision_get_actor_ground(sp28 - 8, (void *)arg0);
             func_151382E0((f32 *)sp50, temp_v0, (void *)(sp28 - 8), *a1p, group);
             func_15138424((Actor *)arg0, (f32 *)sp50, temp_v0, sp28 - 8, *a1p, group);
         }
@@ -2298,7 +2298,7 @@ typedef struct {
     u8 geometry[0x20];
 } BloodHitRecord;
 
-void func_1504715C(void *, void *);
+void collision_get_actor_ground(void *, void *);
 void func_151382E0(f32 *, s32, void *, u8, s32);
 void func_15138E98(Actor *, f32 *, u8, void *, u8, s32);
 void func_15139768(Actor *, f32 *, f32, void *, u8, s32);
@@ -2319,7 +2319,7 @@ void func_15138C80(Actor *actor, u8 arg1, s32 group) {
         valid = actor_transform_effect_profile_offset(actor, kind, &position.x);
         func_15138120(actor, kind, 1);
         if (valid != 0) {
-            func_1504715C(&hit, actor);
+            collision_get_actor_ground(&hit, actor);
             func_151382E0(&position.x, kind, &hit, arg1, group);
             switch (kind) {
             case 16:
@@ -2387,8 +2387,8 @@ typedef struct BloodParticlePacket {
 } BloodParticlePacket;
 
 void actor_matrix_decompose(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void *func_15132A4C(void *, s32, s32, s32, u8, s32);
-void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
+void *model_effect_create(void *, s32, s32, s32, u8, s32);
+void *model_effect_create_with_params(void *, s32, s32, s32, s32, u8, s32);
 
 void func_15138E98(Actor *owner, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32 group) {
     u8 index;
@@ -2445,7 +2445,7 @@ void func_15138E98(Actor *owner, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32 gr
                 continue;
             }
             burst.field56 = D_800A4168[i];
-            result = func_15132A4C(&burst, 3, 0xFF, 1, arg4, group);
+            result = model_effect_create(&burst, 3, 0xFF, 1, arg4, group);
             if (result != NULL) {
                 memcpy((u8 *)(result + 1), tag, 1);
             }
@@ -2508,7 +2508,7 @@ void func_15138E98(Actor *owner, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32 gr
                 packet.rotationSpeed.z = random_fraction() * 30.746002f + -15.373001f;
                 packet.gravity = random_fraction() * 0.208f + -0.708f;
                 packet.timer = random_u32() % 101U + 60;
-                func_1513264C(&packet, 3, 0xFF, (s32)arg3, 0, arg4, group);
+                model_effect_create_with_params(&packet, 3, 0xFF, (s32)arg3, 0, arg4, group);
             }
         }
         if (arg2 == 0) {
@@ -2549,7 +2549,7 @@ void func_15138E98(Actor *owner, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32 gr
         spray.rotationSpeed.z = random_fraction() * 48.158f + -24.079f;
         spray.gravity = random_fraction() * 0.323f + -1.4210001f;
         spray.timer = random_u32() % 61U + 100;
-        func_1513264C(&spray, 3, 0xFF, (s32)arg3, 0, arg4, group);
+        model_effect_create_with_params(&spray, 3, 0xFF, (s32)arg3, 0, arg4, group);
     }
 }
 
@@ -2654,7 +2654,7 @@ void func_15139768(Actor *owner, f32 *arg1, f32 arg2, void *arg3, u8 arg4, s32 g
         for (i = 0, mask = 1; i < 4; i++, mask <<= 1) {
             if (D_800A41C4[index] & mask) {
                 burst.field56 = D_800A41C8[i];
-                result = func_15132A4C(&burst, 3, 0xFF, 1, arg4, group);
+                result = model_effect_create(&burst, 3, 0xFF, 1, arg4, group);
                 if (result != NULL) {
                     memcpy((u8 *)(result + 1), tag, 1);
                 }
@@ -2727,7 +2727,7 @@ void func_15139768(Actor *owner, f32 *arg1, f32 arg2, void *arg3, u8 arg4, s32 g
                 packet.rotationSpeed.z = random_fraction() * 30.746002f + -15.373001f;
                 packet.gravity = random_fraction() * 0.208f + -0.708f;
                 packet.timer = random_u32() % 101U + 60;
-                func_1513264C(&packet, 3, 0xFF, (s32)arg3, 0, arg4, group);
+                model_effect_create_with_params(&packet, 3, 0xFF, (s32)arg3, 0, arg4, group);
             }
         }
     }
@@ -2788,7 +2788,7 @@ void func_15139D74(Actor *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) {
                 continue;
             }
             burst.field56 = D_800A421C[i];
-            result = func_15132A4C(&burst, 3, 0xFF, 1, arg3, group);
+            result = model_effect_create(&burst, 3, 0xFF, 1, arg3, group);
             if (result != NULL) {
                 memcpy((u8 *)(result + 1), tag, 1);
             }
@@ -2850,7 +2850,7 @@ void func_15139D74(Actor *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) {
                 packet.rotationSpeed.z = random_fraction() * 30.746002f + -15.373001f;
                 packet.gravity = random_fraction() * 0.208f + -0.708f;
                 packet.timer = random_u32() % 101U + 60;
-                func_1513264C(&packet, 3, 0xFF, (s32)arg2, 0, arg3, group);
+                model_effect_create_with_params(&packet, 3, 0xFF, (s32)arg2, 0, arg3, group);
             }
         }
     }
@@ -3102,7 +3102,7 @@ void func_1513A6E0(Actor *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) {
                 continue;
             }
             burst.field56 = D_800A4280[i];
-            result = func_15132A4C(&burst, 3, 0xFF, 1, arg3, group);
+            result = model_effect_create(&burst, 3, 0xFF, 1, arg3, group);
             if (result != NULL) {
                 memcpy((u8 *)(result + 1), tag, 1);
             }
@@ -3164,7 +3164,7 @@ void func_1513A6E0(Actor *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) {
                 packet.rotationSpeed.z = random_fraction() * 30.746002f + -15.373001f;
                 packet.gravity = random_fraction() * 0.208f + -0.708f;
                 packet.timer = random_u32() % 101U + 60;
-                func_1513264C(&packet, 3, 0xFF, (s32)arg2, 0, arg3, group);
+                model_effect_create_with_params(&packet, 3, 0xFF, (s32)arg2, 0, arg3, group);
             }
         }
     }
@@ -3225,7 +3225,7 @@ void func_1513ABB8(Actor *owner, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32 gr
                 continue;
             }
             burst.field56 = D_800A42D4[arg2][i];
-            result = func_15132A4C(&burst, 3, 0xFF, 1, arg4, group);
+            result = model_effect_create(&burst, 3, 0xFF, 1, arg4, group);
             if (result != NULL) {
                 memcpy((u8 *)(result + 1), tag, 1);
             }
@@ -3287,7 +3287,7 @@ void func_1513ABB8(Actor *owner, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32 gr
                 packet.rotationSpeed.z = random_fraction() * 30.746002f + -15.373001f;
                 packet.gravity = random_fraction() * 0.208f + -0.708f;
                 packet.timer = random_u32() % 101U + 60;
-                func_1513264C(&packet, 3, 0xFF, (s32)arg3, 0, arg4, group);
+                model_effect_create_with_params(&packet, 3, 0xFF, (s32)arg3, 0, arg4, group);
             }
         }
     }
@@ -3366,7 +3366,7 @@ void func_1513B0F8(Actor *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) {
             ModelEffect *particle;
 
             spawn.field56 = D_800A4328[i];
-            particle = func_15132A4C(&spawn, 3, 0xFF, 1, arg3, group);
+            particle = model_effect_create(&spawn, 3, 0xFF, 1, arg3, group);
             if (particle != NULL) {
                 memcpy((u8 *)(particle + 1), &tag, 1);
             }
@@ -3420,7 +3420,7 @@ void func_1513B0F8(Actor *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) {
             drop.gravity = (random_fraction() * 0.208f) + -0.708f;
             random = random_u32();
             drop.timer = (random % 101U) + 0x3C;
-            func_1513264C(&drop, 3, 0xFF, (s32)arg2, 0, arg3, group);
+            model_effect_create_with_params(&drop, 3, 0xFF, (s32)arg2, 0, arg3, group);
         }
     }
 }

@@ -111,7 +111,7 @@ void func_150FFBDC(Actor *arg0, s32 arg1, s32 arg2) {
     matrix_transform_offsets((s32 *) &sp1C, &sp18,
                   (s32)&arg0->jointMatrices[D_80088BB0], 1);
 }
-void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 
 void func_150FFC3C(Actor *arg0) {
     Game205C90EffectParams packet;
@@ -122,7 +122,7 @@ void func_150FFC3C(Actor *arg0) {
         packet.viewMask = (s8)(1 << arg0->camera->viewIndex);
         packet.strength = (s8)((random_u32(arg0) & 1) + 7);
         packet.updateCallback = -1;
-        func_151D8868(&packet, 0, 0xFF, 1);
+        rumble_effect_create(&packet, 0, 0xFF, 1);
     }
 }
 void func_151D3E6C(void *, Vec3f *, Vec3f *, s32);

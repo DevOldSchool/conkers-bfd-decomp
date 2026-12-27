@@ -21,7 +21,7 @@
 
 void func_10001444(void);
 void display_list_write_header(void);
-void func_151E6BFC(void);
+void menu_text_reset(void);
 s32 game_update_message(void);
 s32 eeprom_write_poll(s32);
 /* Defined here; frame_update_time_step's statics follow it: docs/evidence/data-layout/game_unit_defined_globals.md. */
@@ -32,9 +32,9 @@ OSContPad **controller_read(void);
 void func_150186D0(void) {
     func_10001444();
     display_list_write_header();
-    func_151E6BFC();
+    menu_text_reset();
     D_800BE5E0 = 1;
-    D_800D18A0 = 0;
+    gPlayersOutMask = 0;
     D_800D18A2 = 0;
     *(s32 *)D_800D18A4 = 0;
     D_800D23A9 = 0;
@@ -84,7 +84,7 @@ void placed_object_free_vertices(void);
 void func_1517CFC4(void);
 void display_list_submit(s32, s32);
 void music_set_paused(s32);
-void func_10011E94(s32);
+void sound_set_paused(s32);
 s32 func_151F2CDC(void);
 void func_151F2BE8(void);
 void func_151F2C4C(void);
@@ -191,21 +191,21 @@ s32 game_update_message(void) {
                     display_list_submit(0, 1);
                     gLevelStartKind = 0;
                     if (gPaused != 0) {
-                        D_800BEAC2 = 2;
-                    } else if (D_800BEAC2 > 0) {
-                        D_800BEAC2--;
+                        gPauseEndFrames = 2;
+                    } else if (gPauseEndFrames > 0) {
+                        gPauseEndFrames--;
                     }
                     if (gPaused != gPauseRequested) {
                         gPaused = gPauseRequested;
                         if (gPaused != 0) {
                             music_set_paused(1);
-                            func_10011E94(1);
+                            sound_set_paused(1);
                             if (func_151F2CDC() != 0) {
                                 func_151F2BE8();
                             }
                         } else {
                             music_set_paused(0);
-                            func_10011E94(0);
+                            sound_set_paused(0);
                             if (func_151F2CDC() != 0) {
                                 func_151F2C4C();
                             }
@@ -276,7 +276,7 @@ s32 func_15018F08(s32 arg0, s16 arg1) {
 }
 s32 fade_is_finished(s32);
 void fade_update(s32);
-/* Both callers load a0 before the jal (func_15018F80: or a0,s0,zero; func_15007B3C:
+/* Both callers load a0 before the jal (func_15018F80: or a0,s0,zero; level_load:
  * or a0,zero,zero) although the definition in game_487D0.c ignores it. */
 void func_1501B640(s32);
 void func_15018F80(s16 arg0) {
@@ -294,7 +294,7 @@ void func_15018F80(s16 arg0) {
 }
 void frame_update_time_step(void);
 void rumble_update(void);
-void func_1501BB20(void);
+void controllers_schedule_read(void);
 void func_1502C380(void);
 void func_10011BB8(void);
 void func_10012020(void);
@@ -311,7 +311,7 @@ void func_1501905C(void) {
         func_15169040(0, 0x47);
     }
     rumble_update();
-    func_1501BB20();
+    controllers_schedule_read();
     func_1502C380();
     func_1000D758(gCameras->focus.x,
                   gCameras->focus.y,
@@ -446,7 +446,7 @@ s32 level_update(void) {
 }
 void effect_call_init_callbacks(void);
 void func_1517ABB0(void);
-void func_1508F0A4(void);
+void hud_update(void);
 
 void func_15019414(void) {
     if (gPaused == 0) {
@@ -454,7 +454,7 @@ void func_15019414(void) {
     }
     func_1517ABB0();
     if (gMultiplayer == 0) {
-        func_1508F0A4();
+        hud_update();
     }
 }
 void func_1510B958(s32);
@@ -474,7 +474,7 @@ Gfx *func_15019464(Gfx *arg0, s16 viewport) {
         return arg0;
     }
     arg0 = (Gfx *)func_1510FEA0((s32)arg0, gLevel);
-    if ((fade_is_opaque(viewport) != 0) || (D_800D18A0 & (1 << viewport))) {
+    if ((fade_is_opaque(viewport) != 0) || (gPlayersOutMask & (1 << viewport))) {
         return arg0;
     }
     return level_draw(func_1515D6D0(arg0, viewport), viewport);
@@ -496,7 +496,7 @@ Gfx *func_150195A0(Gfx *arg0, s16 view) {
     if (D_80084480 != 0) {
         return arg0;
     }
-    if ((fade_is_opaque(view) != 0) || (D_800D18A0 & (1 << view))) {
+    if ((fade_is_opaque(view) != 0) || (gPlayersOutMask & (1 << view))) {
         return arg0;
     }
     if (gViewLastIndex > 0) {
@@ -530,8 +530,8 @@ Gfx *func_1517E28C(Gfx *, s32);
 Gfx *func_15172F70(Gfx *);
 Gfx *func_15181EE0(Gfx *);
 Gfx *func_1517F564(Gfx *);
-Gfx *func_1508FD38(Gfx *);
-void *func_15096934(void *);
+Gfx *hud_draw_in_play(Gfx *);
+void *sprite_draw_end(void *);
 
 Gfx *func_150198FC(Gfx *gdl) {
     /* The unit's .data byte at 0x80082F90 (evidence: docs/evidence/data-layout/game_unit_data.md). */
@@ -566,9 +566,9 @@ Gfx *func_150198FC(Gfx *gdl) {
     }
     gdl = func_1517F564(gdl);
     if (gPaused == 0 && gPauseRequested == 0) {
-        gdl = func_1508FD38(gdl);
+        gdl = hud_draw_in_play(gdl);
     }
-    return func_15096934((void *)effect_draw_layer(effect_draw_layer((s32)gdl, 3, 0, 0), 3, 0, 1));
+    return sprite_draw_end((void *)effect_draw_layer(effect_draw_layer((s32)gdl, 3, 0, 0), 3, 0, 1));
 }
 s32 func_1517F4D8(s32, s32);
 s32 fade_draw(s32, s32);
@@ -581,7 +581,7 @@ Gfx *func_15019BB8(Gfx *gdl, s32 arg1) {
     gdl = (Gfx *)func_1517F4D8((s32)gdl, arg1);
     gdl = (Gfx *)fade_draw((s32)gdl, arg1);
     gdl = (Gfx *)wipe_draw((s32)gdl, arg1);
-    if ((D_800D18A0 & (1 << arg1)) || (D_800D18A2 & (1 << arg1))) {
+    if ((gPlayersOutMask & (1 << arg1)) || (D_800D18A2 & (1 << arg1))) {
         gdl = (Gfx *)func_1507DB6C((s32)gdl, arg1);
     }
     gdl = (Gfx *)effect_draw_layer((s32)gdl, 4, arg1, 0);
@@ -602,7 +602,7 @@ Gfx *func_15019CC8(Gfx *commands, s32 viewport) {
     { Gfx *command = commands++; command->words.w0 = 0xDA380005; command->words.w1 = (u32)(gViewMatrices[gFrameBufferIndex] + (viewport << 6)); }
     return commands;
 }
-Gfx *func_151E8620(Gfx *);
+Gfx *hud_draw_screen(Gfx *);
 Gfx *hud_draw_queued_layouts(Gfx *);
 
 Gfx *func_15019E60(Gfx *arg0) {
@@ -612,7 +612,7 @@ Gfx *func_15019E60(Gfx *arg0) {
     } else {
         { Gfx *command = arg0++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&gViews->viewports[0]; }
     }
-    return hud_draw_queued_layouts(func_151E8620(view_set_scissor(arg0, 0xFF, 0, 0, 0, 0)));
+    return hud_draw_queued_layouts(hud_draw_screen(view_set_scissor(arg0, 0xFF, 0, 0, 0, 0)));
 }
 void func_150A019C(void);
 
@@ -658,8 +658,8 @@ void frame_update_time_step(void) {
         gFrameTimeStepInverse = 0.0f;
         gFrameTimeStep = 0.0f;
     }
-    D_800BE9AC += ticks;
-    D_800BE9B0 = D_800BE9AC % 30;
+    gDisplayTicks += ticks;
+    D_800BE9B0 = gDisplayTicks % 30;
     history[D_800BE619] = gFrameTimeStep;
     D_800BE619++;
     if (D_800BE619 == 10) {

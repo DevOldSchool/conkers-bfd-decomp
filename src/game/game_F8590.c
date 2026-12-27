@@ -10,8 +10,8 @@
  */
 
 void matrix_transform_offset(const f32 *, f32 *, s32);
-s32 func_15046C80(f32 *, u16, f32, void *);
-void func_1504715C(void *, void *);
+s32 collision_find_ground(f32 *, u16, f32, void *);
+void collision_get_actor_ground(void *, void *);
 
 /* The point of joint 47 and the point of joint 40 that func_150CB0E0 hands to matrix_transform_offset. */
 const f32 D_800A05E0[3] = { 7.0f, 0.0f, 0.0f };
@@ -42,8 +42,8 @@ s32 func_150CB0E0(f32 *arg0, Actor *arg1, s32 arg2, u8 arg3) {
     position[0] = arg0[0];
     position[1] = arg0[1] + 100.0f;
     position[2] = arg0[2];
-    func_1504715C((void *)arg2, arg1);
-    return func_15046C80(position, 0, arg0[1] - 500.0f, (void *)arg2);
+    collision_get_actor_ground((void *)arg2, arg1);
+    return collision_find_ground(position, 0, arg0[1] - 500.0f, (void *)arg2);
 }
 s32 func_150CB1E0(s32 arg0, s32 arg1) {
     return 0xB;
@@ -193,7 +193,7 @@ typedef struct GameF8590EffectPacket {
     u8 unk_7C[4];
 } GameF8590EffectPacket;
 
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
 s32 func_150CB800(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 positionZ,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
@@ -237,7 +237,7 @@ s32 func_150CB800(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 position
     packet.params.actorKey = 0;
     packet.params.fadeTime = 0x20;
     packet.params.fadeRate = 7;
-    func_15132A4C(&packet.params, 3, 0xFF, 0, ((u8 *)&arg14)[3], 0);
+    model_effect_create(&packet.params, 3, 0xFF, 0, ((u8 *)&arg14)[3], 0);
     return 1;
 }
 

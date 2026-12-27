@@ -8,8 +8,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dispatch_position_groups.md
  */
 
-s32 func_15046C80(f32 *, u16, f32, void *);
-void func_1504715C(void *, void *);
+s32 collision_find_ground(f32 *, u16, f32, void *);
+void collision_get_actor_ground(void *, void *);
 
 s32 func_15146890(f32 *arg0, Actor *arg1, s32 arg2, u8 arg3) {
     f32 position[3];
@@ -30,8 +30,8 @@ s32 func_15146890(f32 *arg0, Actor *arg1, s32 arg2, u8 arg3) {
     position[0] = arg0[0];
     position[1] = arg0[1] + 10.0f;
     position[2] = arg0[2];
-    func_1504715C((void *)arg2, arg1);
-    return func_15046C80(position, 0, arg0[1] - 50.0f, (void *)arg2);
+    collision_get_actor_ground((void *)arg2, arg1);
+    return collision_find_ground(position, 0, arg0[1] - 50.0f, (void *)arg2);
 }
 s32 func_151420F8();
 u32 func_150A2AEC(u32, s32, s32 *, s32);

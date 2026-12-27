@@ -459,7 +459,7 @@ typedef struct GameF5D80Wave {
     u8 pad1C[0x28];
     f32 radius;
 } GameF5D80Wave;
-s32 func_1505D024(void *, s32, u16, s32);
+s32 actor_take_hit(void *, s32, u16, s32);
 f32 sqrtf(f32);
 __pragma(1, sqrtf);
 
@@ -489,14 +489,14 @@ void func_150C9BDC(GameF5D80Wave *arg0, s32 arg1) {
                         actor->scriptKey = 0x14;
                     }
                 } else {
-                    func_1505D024(actor, 0x6000E, actor->facingAngle, -1);
+                    actor_take_hit(actor, 0x6000E, actor->facingAngle, -1);
                 }
             }
         }
     }
 }
 void func_150CCD90(f32, f32 *, f32 *, f32 *);
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
 void func_150C9DC4(GameF5D80Emitter *arg0, Vec3f *arg1,
                    u8 arg2, s32 arg3) {
@@ -544,7 +544,7 @@ void func_150C9DC4(GameF5D80Emitter *arg0, Vec3f *arg1,
     packet.actorKey = 0;
     packet.fadeTime = 0x20;
     packet.fadeRate = 7;
-    func_15132A4C(&packet, 3, 0xFF, 0, arg0->mode, arg0->group);
+    model_effect_create(&packet, 3, 0xFF, 0, arg0->mode, arg0->group);
 }
 
 s32 func_150CA07C(ModelEffect *arg0) {
@@ -562,8 +562,8 @@ s32 func_150CA07C(ModelEffect *arg0) {
 f32 random_fraction(void);
 void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 
-void func_1504715C(Game71820Hit *, void *);
-s32 func_15046C80(Vec3f *, u16, f32, Game71820Hit *);
+void collision_get_actor_ground(Game71820Hit *, void *);
+s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);
 void camera_shake(Camera *, s32, s32);
 void func_15193CA0(void *, u8, u8, s32);
 void *func_1513C5B0(QuadEffectParams *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
@@ -589,12 +589,12 @@ void func_150CA150(Actor *arg0) {
 
     hit = 0;
     if (arg0 != NULL) {
-        func_1504715C(&ground, arg0);
+        collision_get_actor_ground(&ground, arg0);
         camera_shake(&gCameras[D_800BE9E8], 7, 1);
         pos.x = arg0->x_position;
         pos.y = arg0->y_position + 100.0f;
         pos.z = arg0->z_position;
-        found = func_15046C80(&pos, 0, arg0->y_position - 300.0f, &ground);
+        found = collision_find_ground(&pos, 0, arg0->y_position - 300.0f, &ground);
         if (found != 0) {
             hit = 1;
             pos.y = ground.height;
@@ -821,7 +821,7 @@ typedef struct GameF5D80EffectPacket {
     u8 unk_7C[4];
 } GameF5D80EffectPacket;
 
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
 s32 func_150CADD0(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 positionZ,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
@@ -865,7 +865,7 @@ s32 func_150CADD0(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 position
     packet.params.actorKey = 0;
     packet.params.fadeTime = 0x20;
     packet.params.fadeRate = 7;
-    func_15132A4C(&packet.params, 3, 0xFF, 0, ((u8 *)&arg14)[3], 0);
+    model_effect_create(&packet.params, 3, 0xFF, 0, ((u8 *)&arg14)[3], 0);
     return 1;
 }
 s32 func_150CB008(ModelEffect *arg0) {

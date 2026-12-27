@@ -224,7 +224,7 @@ typedef struct BeeCavernHit {
     u8 field1C, field1D, pad1E[2];
     void *field20;
 } BeeCavernHit;
-void func_1504715C(void *, void *);
+void collision_get_actor_ground(void *, void *);
 void func_1515080C(Game15080CConfig *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
 void func_15152190(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
 void func_15153F18(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
@@ -241,7 +241,7 @@ void func_150BE494(void *arg0, u8 arg1, s32 group) {
     if (arg0 != NULL) {
         radius = (((BeeCavernBounds *)arg0)->lower + ((BeeCavernBounds *)arg0)->upper) * 0.5f;
         func_1515C244(arg0, &position, &upper, &lower);
-        func_1504715C(&hit, arg0);
+        collision_get_actor_ground(&hit, arg0);
         primary.countBase = 10;
         primary.countRange = 0;
         primary.position = position;

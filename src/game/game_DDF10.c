@@ -72,7 +72,7 @@ void func_150B0C58(Actor *owner, u8 arg1, s32 group) {
     }
 }
 void func_150B0CE0(s32 arg0, s32 arg1, u8 arg2) {
-    func_15169850(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
+    effect_follow_owner_event(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
 }
 void func_150B0A60(Actor *, Actor *, f32 *, f32 *, f32 *, s16 *);
 void math_polar_to_xz(f32, f32, f32 *, f32 *);

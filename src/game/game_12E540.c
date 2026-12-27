@@ -46,7 +46,7 @@ void func_15101090(BeamEffect *arg0) {
     if (children->unk_34 != NULL) {
         effect_destroy(children->unk_34);
     }
-    func_1513CA6C(arg0);
+    beam_effect_free_later(arg0);
 }
 
 void func_15101148(BeamEffect *arg0) {
@@ -68,7 +68,7 @@ void func_15101148(BeamEffect *arg0) {
     if (children->unk_34 != NULL) {
         effect_free_now(children->unk_34);
     }
-    func_1513CAA0(arg0);
+    beam_effect_free(arg0);
 }
 
 typedef struct Game12E540SpritePayload {
@@ -81,7 +81,7 @@ void func_151011E8(BeamEffect *arg0) {
 
     children = (Game12E540Children *)(((Game12E540LinkState *)(arg0 + 1))->parent + 1);
     children->unk_28 = NULL;
-    func_1513CA6C(arg0);
+    beam_effect_free_later(arg0);
 }
 
 void func_15101210(BeamEffect *arg0) {
@@ -89,7 +89,7 @@ void func_15101210(BeamEffect *arg0) {
 
     children = (Game12E540Children *)(((Game12E540LinkState *)(arg0 + 1))->parent + 1);
     children->unk_28 = NULL;
-    func_1513CAA0(arg0);
+    beam_effect_free(arg0);
 }
 
 void func_15101238(LightEffect *arg0) {
@@ -97,7 +97,7 @@ void func_15101238(LightEffect *arg0) {
 
     children = (Game12E540Children *)(*(BeamEffect **)(arg0 + 1) + 1);
     children->unk_2C = NULL;
-    func_151617C4(arg0);
+    light_effect_free_later(arg0);
 }
 
 void func_15101260(LightEffect *arg0) {
@@ -105,7 +105,7 @@ void func_15101260(LightEffect *arg0) {
 
     children = (Game12E540Children *)(*(BeamEffect **)(arg0 + 1) + 1);
     children->unk_2C = NULL;
-    func_151617E4(arg0);
+    light_effect_free(arg0);
 }
 
 void func_15101288(SpriteEffect *arg0) {

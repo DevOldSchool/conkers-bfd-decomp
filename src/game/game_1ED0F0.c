@@ -136,8 +136,8 @@ typedef struct {
 } Game1C0098Hit;
 
 void func_1514FCE8(s16 *, u8, s32);
-void func_1504715C(Game1C0098Hit *, void *);
-s32 func_15046C80(Vec3f *, u16, f32, Game1C0098Hit *);
+void collision_get_actor_ground(Game1C0098Hit *, void *);
+s32 collision_find_ground(Vec3f *, u16, f32, Game1C0098Hit *);
 
 void func_151C0098(Vec3f *arg0, void *arg1, s32 arg2, u8 arg3, s32 group) {
     Game1C0098Config config;
@@ -182,8 +182,8 @@ void func_151C0098(Vec3f *arg0, void *arg1, s32 arg2, u8 arg3, s32 group) {
         start.x = arg0->x;
         start.y = arg0->y + 100.0f;
         start.z = arg0->z;
-        func_1504715C(&hit, arg1);
-        if (func_15046C80(&start, 0, arg0->y - 1000.0f, &hit) != 0) {
+        collision_get_actor_ground(&hit, arg1);
+        if (collision_find_ground(&start, 0, arg0->y - 1000.0f, &hit) != 0) {
             position.x = start.x;
             position.y = hit.height;
             position.z = start.z;
@@ -342,7 +342,7 @@ f32 sinf(f32);
 void func_15145740(void *, Vec3f *, Vec3f *, Vec3f *, f32);
 s32 func_151D5B6C(void *, void *, void *, s8, s32);
 void func_15145974(Vec3f *, f32 *, f32 *);
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 void *func_151B8908(ModelEffect *);
 void *func_151B8400(void *);
@@ -494,7 +494,7 @@ void func_151C0698(Actor *arg0, Actor *arg1, Game1ED0F0Query *arg2,
         spawn.actorKey = 0;
         spawn.fadeTime = 1;
         spawn.fadeRate = 0xFF;
-        actor = func_15132A4C(&spawn, 3, 0xFF, sizeof(state), arg4, group);
+        actor = model_effect_create(&spawn, 3, 0xFF, sizeof(state), arg4, group);
         if (actor != NULL) {
             LightSettings particle;
             Vec3i lightPosition;
@@ -511,7 +511,7 @@ void func_151C0698(Actor *arg0, Actor *arg1, Game1ED0F0Query *arg2,
             actorState->light = light_effect_create(
                 &particle, &lightPosition.x, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg4, group);
             actorState->positionTarget = func_151B8908(actor);
-            actorState->sound = func_1000FA64((random_u32() % 3U) + 0x2EE, (s16)position.x,
+            actorState->sound = sound_start_dynamic((random_u32() % 3U) + 0x2EE, (s16)position.x,
                                                (s16)position.y, (s16)position.z, 0x7530, 0x3E8,
                                                0x1F4, func_151C110C, (s32)actor, 0, 4, 0);
             actorState->unk88 = func_151B8400(actor);
@@ -888,7 +888,7 @@ void func_151C1D5C(void *arg0, Vec3f *arg1, Vec3f *arg2, Game1ED0F0Trace *arg3,
     arg3->start = *arg1;
     arg3->distance = distance;
 }
-void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 
 void func_151C1FB8(Actor *arg0) {
     Game205C90EffectParams packet;
@@ -899,6 +899,6 @@ void func_151C1FB8(Actor *arg0) {
         packet.viewMask = 1 << arg0->camera->viewIndex;
         packet.strength = (random_u32(arg0) % 3U) + 6;
         packet.updateCallback = -1;
-        func_151D8868(&packet, 0, 0xFF, 1);
+        rumble_effect_create(&packet, 0, 0xFF, 1);
     }
 }

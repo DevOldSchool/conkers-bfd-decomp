@@ -326,7 +326,7 @@ typedef struct Game1514B364Debris {
     u8 blue, alpha;
 } Game1514B364Debris;
 
-s32 func_15046C80(f32 *, u16, f32, void *);
+s32 collision_find_ground(f32 *, u16, f32, void *);
 void func_15152B38(Game152B38Config *, u8, s32);
 void func_15152F70(void *, u8);
 
@@ -343,7 +343,7 @@ void func_1514B364(Vec3f *arg0, s32 arg1, u8 arg2, s32 group) {
         probe.x = arg0->x;
         probe.y = arg0->y + 200.0f;
         probe.z = arg0->z;
-        if (func_15046C80(&probe.x, 0, arg0->y - 200.0f, (void *)arg1) != 0) {
+        if (collision_find_ground(&probe.x, 0, arg0->y - 200.0f, (void *)arg1) != 0) {
             burst.countBase = 10;
             burst.countRange = 0;
             burst.sizeBase = 9.900001f;

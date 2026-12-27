@@ -29,7 +29,7 @@ typedef struct {
     u8 pad678[0x50]; s32 locked;
     u8 pad6CC[0x70]; s16 state73C;
 } GameF52B0Camera;
-void func_151254F4(void *, s32);
+void camera_enter_aim(void *, s32);
 void camera_apply_distance_preset(void *);
 void *actor_find_by_id(u8);
 s32 event_script_query(s32, s32, s32, ...);
@@ -50,14 +50,14 @@ void level_w1_dino_arena_camera_update(GameF52B0Camera *arg0) {
         if ((sp30 != -1) && (sp34 == 0)) {
             if (camera_save_mode(arg0, arg0->mode, 0, arg0->player, CAMERA_SLOT_TRANSPORT) != 0) {
                 arg0->flags = (s32) (arg0->flags | 0x01000000);
-                func_151254F4(arg0, D_800CC335 - 1);
+                camera_enter_aim(arg0, D_800CC335 - 1);
                 arg0->target = 0.0f;
             }
         } else {
             if ((sp30 != -1) && (sp34 != 0)) {
                 camera_restore_mode(arg0, CAMERA_SLOT_ZONES);
                 if (camera_save_mode(arg0, 8, 0, arg0->player, CAMERA_SLOT_TRANSPORT) != 0) {
-                    func_151254F4(arg0, D_800CC335 - 1);
+                    camera_enter_aim(arg0, D_800CC335 - 1);
                     arg0->flags = (s32) (arg0->flags & ~4);
                     arg0->target = 0.0f;
                     func_15123070(arg0);
@@ -69,7 +69,7 @@ void level_w1_dino_arena_camera_update(GameF52B0Camera *arg0) {
                 return;
             }
             if (camera_restore_mode(arg0, CAMERA_SLOT_TRANSPORT) != 0) {
-                func_151254F4(arg0, 0);
+                camera_enter_aim(arg0, 0);
                 arg0->flags = (s32) (arg0->flags & 0xFEFFFFFF);
                 arg0->stateData[0x198] = 0;
                 arg0->state73C = 0;
@@ -121,7 +121,7 @@ void level_w1_dino_arena_camera_update(GameF52B0Camera *arg0) {
             }
             if (camera_restore_mode(arg0, CAMERA_SLOT_TRANSPORT) != 0) {
                 arg0->flags5F0 = (s32) (arg0->flags5F0 & ~0x200);
-                func_151254F4(arg0, 0);
+                camera_enter_aim(arg0, 0);
                 arg0->flags = (s32) (arg0->flags & 0xFEFFFFFF);
                 arg0->stateData[0x198] = 0;
                 arg0->state73C = 0;
@@ -132,7 +132,7 @@ void level_w1_dino_arena_camera_update(GameF52B0Camera *arg0) {
         } else if ((camera_restore_mode(arg0, CAMERA_SLOT_TRANSPORT) != 0) || (D_80088800 == 0)) {
             arg0->flags = (s32) (arg0->flags | 4);
             D_80088800 = 1;
-            func_151254F4(arg0, 0);
+            camera_enter_aim(arg0, 0);
             arg0->stateData[0x198] = 0;
             arg0->state73C = 0;
             arg0->state = 3;

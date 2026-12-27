@@ -19,7 +19,7 @@ typedef struct {
     u8 callback_flags;
 } RingSpawn;
 
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 void func_151429E0(u8, u8 *, u8 *, u8 *);
 void func_1518CA80();
 f32 random_fraction(void);
@@ -89,7 +89,7 @@ void func_1518B6B0(f32 arg0, f32 arg1, f32 arg2, u8 arg3, s32 group) {
             particle.rotation.z = random_fraction() * 360.0f;
             particle.rotationSpeed.x = 25.0f - (random_fraction() * 50.0f);
             particle.rotationSpeed.y = 25.0f - (random_fraction() * 50.0f);
-            func_15132A4C(&particle, 3, 0xFF, 0, arg3, group);
+            model_effect_create(&particle, 3, 0xFF, 0, arg3, group);
             count -= 1;
         } while (count != 0);
     }

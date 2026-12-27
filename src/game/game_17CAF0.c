@@ -306,7 +306,7 @@ void func_15150178(s16 *arg0, Game17CAF0ParticleConfig *config, s32 arg2, u8 arg
         } while (count != 0);
     }
 }
-void *func_1513264C(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
+void *model_effect_create_with_params(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 
 typedef struct Game150400Config {
@@ -392,7 +392,7 @@ void func_15150400(Game150400Config *arg0, s16 *arg1, u8 arg2, s32 group) {
                 particle.unk_0C = (arg0->sizeBase + random_fraction() * arg0->sizeRange) * arg0->scales[index];
                 particle.unk_08 = particle.unk_0C;
                 particle.unk_00 = arg0->field44 * particle.unk_08;
-                result = func_1513264C(&particle, (arg0->flags & 1) ? 3 : 0, 0xFF, arg0->field34, arg0->copySize, arg2, group);
+                result = model_effect_create_with_params(&particle, (arg0->flags & 1) ? 3 : 0, 0xFF, arg0->field34, arg0->copySize, arg2, group);
                 if ((s32)arg0->copySize > 0 && result != NULL) {
                     memcpy(result + 0x170, arg0->copySource, arg0->copySize);
                 }
@@ -508,7 +508,7 @@ void func_1515080C(Game15080CConfig *arg0, const s32 *arg1, const f32 *arg2, s32
             desc.groundCallback = 0;
             desc.updateCallback = 8;
         }
-        result = func_1513264C(&desc, 3, 0xFF, arg9, arg5, arg13, group);
+        result = model_effect_create_with_params(&desc, 3, 0xFF, arg9, arg5, arg13, group);
         if (arg4 != NULL && result != NULL) {
             memcpy(result + 0x170, arg4, arg5);
         }
@@ -861,7 +861,7 @@ void func_15151A38(Game151A38Config *arg0, u8 arg1, s32 group) {
     }
 }
 
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
 void func_15151D6C(Game151D6CConfig *arg0, s32 *arg1, f32 *arg2, u32 arg3, u8 arg4, s32 group) {
     s32 count;
@@ -939,13 +939,13 @@ void func_15151D6C(Game151D6CConfig *arg0, s32 *arg1, f32 *arg2, u32 arg3, u8 ar
             packet.rotationSpeed.z = random_fraction() * (2.0f * arg0->spinRange) - arg0->spinRange;
             packet.gravity = random_fraction() * arg0->gravityRange + arg0->gravityBase;
             packet.timer = random_u32() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
-            func_15132A4C(&packet, 3, 0xFF, 0, arg4, group);
+            model_effect_create(&packet, 3, 0xFF, 0, arg4, group);
             count--;
         } while (count != 0);
     }
 }
 
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
 void func_15152190(Game152190Config *arg0, const s32 *arg1, const f32 *arg2, u32 arg3,
                    f32 arg4, u8 arg5, u8 arg6, s32 group) {
@@ -1009,7 +1009,7 @@ void func_15152190(Game152190Config *arg0, const s32 *arg1, const f32 *arg2, u32
                 packet.unk_0C = (arg0->sizeBase + random_fraction() * arg0->sizeRange) * arg2[index];
                 packet.unk_08 = packet.unk_0C;
             }
-            func_15132A4C(&packet, 3, 0xFF, 0, arg6, group);
+            model_effect_create(&packet, 3, 0xFF, 0, arg6, group);
             count--;
         } while (count != 0);
     }
@@ -1632,7 +1632,7 @@ typedef struct {
 } Game1541B8Extra;
 
 void *memcpy(void *, const void *, u32);
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
 void *func_151541B8(void *arg0, f32 duration, f32 arg2, f32 alpha,
                     f32 arg4, u8 arg5, s32 group) {
@@ -1712,7 +1712,7 @@ void *func_151541B8(void *arg0, f32 duration, f32 arg2, f32 alpha,
     descriptor.fadeTime = 1;
     descriptor.fadeRate = 0xFF;
     descriptor.timer = 0x12C;
-    result = func_15132A4C(&descriptor, 0, 0, 0x18, arg5, group);
+    result = model_effect_create(&descriptor, 0, 0, 0x18, arg5, group);
     if (result != 0) {
         memcpy((u8 *)(result + 1), &extra, 0x18U);
     }
@@ -1795,7 +1795,7 @@ void func_15154684(s16 *arg0, u8 arg1, s32 group) {
 }
 
 void *memcpy(void *, const void *, u32);
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
 typedef struct Game17CAF0Pulse {
     f32 timer;
@@ -1859,7 +1859,7 @@ void *func_15154884(Vec3f *arg0, f32 timer, f32 arg2,
     descriptor.fadeTime = 1;
     descriptor.fadeRate = 0xFF;
     descriptor.timer = 0x12C;
-    result = func_15132A4C(&descriptor, 0, 0, 0x14, arg4, group);
+    result = model_effect_create(&descriptor, 0, 0, 0x14, arg4, group);
     if (result != 0) {
         memcpy(result + 1, &payload, 0x14);
     }

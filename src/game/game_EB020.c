@@ -76,8 +76,8 @@ void func_150BDB70(Actor *owner) {
         func_15052F9C(owner, 100.0f, sp50, 4, 0, var_t0, 0, 0, 0, 0);
         return;
     }
-    if ((var_a1 == owner->scriptKey) && (~D_800D18A0 & gActorTouchMask) && (actor_find_child(owner, 0) == 0)) {
-        mask = ~D_800D18A0 & gActorTouchMask;
+    if ((var_a1 == owner->scriptKey) && (~gPlayersOutMask & gActorTouchMask) && (actor_find_child(owner, 0) == 0)) {
+        mask = ~gPlayersOutMask & gActorTouchMask;
         for (i = 0; i < 0x19; i++) {
             while (!((1 << i) & mask) && (i < 0x19)) {
                 i++;

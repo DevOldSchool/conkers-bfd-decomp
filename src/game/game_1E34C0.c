@@ -9,7 +9,7 @@
  */
 
 void *memcpy(void *, const void *, u32);
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
 void *func_151B6010(Vec3f *arg0, Vec3f *arg1,
                    f32 arg2, Vec3f *arg3, Vec3f *arg4,
@@ -77,7 +77,7 @@ void *func_151B6010(Vec3f *arg0, Vec3f *arg1,
     spawn.actorKey = 0;
     spawn.fadeTime = step;
     spawn.fadeRate = 0xFF / step;
-    result = func_15132A4C(&spawn, 3, 0xFF, 8, arg12, group);
+    result = model_effect_create(&spawn, 3, 0xFF, 8, arg12, group);
     if (result != 0) {
         memcpy((u8 *)(result + 1), extra, sizeof(extra));
     }

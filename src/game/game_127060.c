@@ -40,7 +40,7 @@ typedef struct Game127060State {
 } Game127060State;
 
 void *memcpy(void *, const void *, u32);
-void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 s32 func_151407D0(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
 
@@ -229,9 +229,9 @@ void func_150F9BB0(Actor *arg0, u8 arg1, s32 group) {
         event.viewMask = 1;
         event.strength = 8;
         event.updateCallback = -1;
-        func_151D8868(&event, 0, arg1, group);
+        rumble_effect_create(&event, 0, arg1, group);
     }
-    func_15160A58(arg0, 1, &D_800A1CC0, 3, 0x46, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, -1, 0, 0, arg1, group);
+    light_effect_create_at_joint(arg0, 1, &D_800A1CC0, 3, 0x46, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, -1, 0, 0, arg1, group);
 }
 void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 
@@ -365,7 +365,7 @@ typedef struct {
     Game127060DropExtra extra;
 } Game127060DropObject;
 void matrix_transform_offset(const f32 *, f32 *, s32);
-void func_1504715C(void *, void *);
+void collision_get_actor_ground(void *, void *);
 void func_15153F18(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
 void func_15150178(s16 *, f32 *, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
@@ -380,7 +380,7 @@ void func_150FA520(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
         return;
     }
     matrix_transform_offset(&D_800A1CFC[arg1].x, &position.x, (s32)&arg0->jointMatrices[5]);
-    func_1504715C(&hit, arg0);
+    collision_get_actor_ground(&hit, arg0);
     {
         Game153CCCConfig spray;
         Game17CAF0AngleRanges angles;
@@ -569,14 +569,14 @@ void func_150FACE4(void *arg0, s32 arg1, u8 arg2) {
 void func_150FAD28(void) {
     point_light_set_group_disabled(8, 0);
     point_light_set_group_disabled(0xB, 1);
-    func_151494E0(&gZones[25], 0x30);
-    func_151494E0(0, 0x4D);
+    timed_effect_send_event(&gZones[25], 0x30);
+    timed_effect_send_event(0, 0x4D);
 }
 void func_150FAD78(void) {
     point_light_set_group_disabled(8, 1);
     point_light_set_group_disabled(7, 0);
-    func_151494E0(&gZones[25], 0x31);
-    func_151494E0(0, 0x4C);
+    timed_effect_send_event(&gZones[25], 0x31);
+    timed_effect_send_event(0, 0x4C);
 }
 void func_150FADC8(BeamEffect *arg0, s32 arg1, u8 arg2) {
 

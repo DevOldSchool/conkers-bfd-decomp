@@ -50,7 +50,7 @@ typedef struct Game70F4CPacket {
     u8 pad5E[2];
 } Game70F4CPacket;
 
-s32 func_1518C900(s32);
+s32 shared_model_load(s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 void func_151718F0(f32, f32, f32, f32, s32, f32, s32, s32, u8, s32);
@@ -97,7 +97,7 @@ void func_15170B90(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 group) {
         } else {
             kind = arg1;
         }
-        texture = func_1518C900(kind);
+        texture = shared_model_load(kind);
         x = D_800A6E90[index][0];
         packet.position[0] = x + originX;
         packet.position[1] = D_800A6E90[index][1] + originY;
@@ -135,7 +135,7 @@ void func_15170EC4(s32 arg0, u8 arg1, s32 group) {
     }
 }
 
-s32 func_1518C900(s32);
+s32 shared_model_load(s32);
 f32 random_fraction(void);
 f32 fabsf(f32);
 
@@ -177,7 +177,7 @@ void func_15170F4C(u8 *arg0, u8 arg1, s32 group) {
     packet.color[2] = -0.2f;
     rate = 0.1f;
     do {
-        texture = func_1518C900(entry->kind);
+        texture = shared_model_load(entry->kind);
         packet.flags[6] = entry->kind;
         packet.position[0] = entry->position[0] + originX;
         packet.position[1] = entry->position[1] + originY;
@@ -245,7 +245,7 @@ void func_15171200(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f
         packet.position[0] = (f32)((s32)random_u32() >> 16) * arg8 + arg2;
         packet.position[1] = (f32)((s32)random_u32() >> 16) * arg8 + arg3;
         packet.position[2] = (f32)((s32)random_u32() >> 16) * arg8 + arg4;
-        texture = func_1518C900(arg1);
+        texture = shared_model_load(arg1);
         packet.texture = texture;
         driftX = (f32)((s32)random_u32() >> 16) * 0.00022888184f;
         packet.velocity[0] = driftX;

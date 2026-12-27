@@ -63,24 +63,24 @@ void func_15147740(TrailEffect *arg0) {
         effect_destroy(arg0);
     }
 }
-void func_151478D0(u8 *arg0) {
-    func_151D5E30(arg0 + 0x84, arg0);
+void trail_effect_release_slots(u8 *arg0) {
+    effect_release_slots(arg0 + 0x84, arg0);
 }
-void func_1514795C(TrailEffect *arg0);
+void trail_effect_release_lights(TrailEffect *arg0);
 
-void func_151478F4(void *arg0) {
-    func_151478D0(arg0);
-    func_1514795C(arg0);
+void trail_effect_free_later(void *arg0) {
+    trail_effect_release_slots(arg0);
+    trail_effect_release_lights(arg0);
     effect_free_later(arg0);
 }
-void func_15147928(void *arg0) {
-    func_151478D0(arg0);
-    func_1514795C(arg0);
+void trail_effect_free(void *arg0) {
+    trail_effect_release_slots(arg0);
+    trail_effect_release_lights(arg0);
     effect_free(arg0);
 }
 void memory_set_tag(void *, s32);
 
-void func_1514795C(TrailEffect *arg0) {
+void trail_effect_release_lights(TrailEffect *arg0) {
     s32 i;
 
     for (i = 0; i <= gViewLastIndex; i++) {
@@ -416,46 +416,46 @@ s32 (*D_8008A2A4[])(TrailEffect *, s32, s16) = {
     (Game174BF0Spawn)func_151D1C98,
 };
 void (*D_8008A2F0[])(void) = {
-    (Game174BF0Hook)func_151478F4,
+    (Game174BF0Hook)trail_effect_free_later,
     (Game174BF0Hook)func_15149104,
     (Game174BF0Hook)func_150DA4B4,
     (Game174BF0Hook)func_15196330,
     (Game174BF0Hook)func_1519CFD0,
-    (Game174BF0Hook)func_151478F4,
+    (Game174BF0Hook)trail_effect_free_later,
     (Game174BF0Hook)func_1519F108,
     (Game174BF0Hook)func_1519F108,
-    (Game174BF0Hook)func_151478F4,
+    (Game174BF0Hook)trail_effect_free_later,
     (Game174BF0Hook)func_150B3E74,
-    (Game174BF0Hook)func_151478F4,
+    (Game174BF0Hook)trail_effect_free_later,
     (Game174BF0Hook)func_151CE49C,
-    (Game174BF0Hook)func_151478F4,
-    (Game174BF0Hook)func_151478F4,
+    (Game174BF0Hook)trail_effect_free_later,
+    (Game174BF0Hook)trail_effect_free_later,
     (Game174BF0Hook)func_15199928,
     (Game174BF0Hook)func_150D4BD4,
     (Game174BF0Hook)func_151B83A0,
-    (Game174BF0Hook)func_151478F4,
+    (Game174BF0Hook)trail_effect_free_later,
     (Game174BF0Hook)func_151D8780,
     (Game174BF0Hook)func_151D2258,
 };
 void (*D_8008A340[])(void) = {
-    (Game174BF0Hook)func_15147928,
+    (Game174BF0Hook)trail_effect_free,
     (Game174BF0Hook)func_15149104,
     (Game174BF0Hook)func_150DA4E0,
     (Game174BF0Hook)func_151963B4,
     (Game174BF0Hook)func_1519D000,
-    (Game174BF0Hook)func_15147928,
+    (Game174BF0Hook)trail_effect_free,
     (Game174BF0Hook)func_1519F168,
     (Game174BF0Hook)func_1519F168,
-    (Game174BF0Hook)func_15147928,
+    (Game174BF0Hook)trail_effect_free,
     (Game174BF0Hook)func_150B3EE8,
-    (Game174BF0Hook)func_15147928,
+    (Game174BF0Hook)trail_effect_free,
     (Game174BF0Hook)func_151CE4DC,
-    (Game174BF0Hook)func_15147928,
-    (Game174BF0Hook)func_15147928,
+    (Game174BF0Hook)trail_effect_free,
+    (Game174BF0Hook)trail_effect_free,
     (Game174BF0Hook)func_15199954,
     (Game174BF0Hook)func_150D4C00,
     (Game174BF0Hook)func_151B83CC,
-    (Game174BF0Hook)func_15147928,
+    (Game174BF0Hook)trail_effect_free,
     (Game174BF0Hook)func_151D87AC,
     (Game174BF0Hook)func_151D2284,
 };

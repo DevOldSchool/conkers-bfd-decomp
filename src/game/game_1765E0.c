@@ -87,13 +87,13 @@ void timer_callback_object_update(Game1765E0Effect *object) {
     }
     tickCallbackIndex = object->callback_tick;
     if (tickCallbackIndex != -1) {
-        D_8008A4E8[tickCallbackIndex](object);
+        gTimedEffectTickCallbacks[tickCallbackIndex](object);
     }
     timerValue = object->timer;
     if (timerValue < 0) {
         expiryCallbackIndex = object->callback_expired;
         if (expiryCallbackIndex != -1) {
-            D_8008A4C0[expiryCallbackIndex](object);
+            gTimedEffectExpiredCallbacks[expiryCallbackIndex](object);
             timerValue = object->timer;
         }
     }
@@ -101,16 +101,16 @@ void timer_callback_object_update(Game1765E0Effect *object) {
         effect_destroy(object);
     }
 }
-void func_15149318(u8 *arg0) {
-    func_151D5E30(arg0 + 0x14, arg0);
+void timed_effect_release_slots(u8 *arg0) {
+    effect_release_slots(arg0 + 0x14, arg0);
 }
 
-void func_1514933C(void *arg0) {
-    func_15149318(arg0);
+void timed_effect_free_later(void *arg0) {
+    timed_effect_release_slots(arg0);
     effect_free_later(arg0);
 }
-void func_15149368(void *arg0) {
-    func_15149318(arg0);
+void timed_effect_free(void *arg0) {
+    timed_effect_release_slots(arg0);
     effect_free(arg0);
 }
 typedef struct Game1765E0State {
@@ -118,7 +118,7 @@ typedef struct Game1765E0State {
     u8 callbackSetIndex;
 } Game1765E0State;
 
-void func_15149394(Game1765E0State *arg0) {
+void timed_effect_call_free_later(Game1765E0State *arg0) {
     s32 temp_v0;
 
     temp_v0 = arg0->callbackSetIndex;
@@ -127,10 +127,10 @@ void func_15149394(Game1765E0State *arg0) {
     } else if (temp_v0 >= 0x4A) {
         temp_v0 = 0;
     }
-    D_8008A688[temp_v0]();
+    gTimedEffectFreeLaterCallbacks[temp_v0]();
 }
 
-void func_151493E4(Game1765E0State *arg0) {
+void timed_effect_call_free(Game1765E0State *arg0) {
     s32 temp_v0;
 
     temp_v0 = arg0->callbackSetIndex;
@@ -139,18 +139,18 @@ void func_151493E4(Game1765E0State *arg0) {
     } else if (temp_v0 >= 0x4A) {
         temp_v0 = 0;
     }
-    D_8008A7B0[temp_v0]();
+    gTimedEffectFreeCallbacks[temp_v0]();
 }
 
-void func_15149434(TimedEffect *arg0, void *arg1, u8 arg2) {
+void timed_effect_call_event(TimedEffect *arg0, void *arg1, u8 arg2) {
     s32 var_v0;
 
     var_v0 = arg0->callbackSet;
     if ((var_v0 < 0) || (var_v0 >= 0x4A)) {
         var_v0 = 0;
     }
-    if (D_8008A8D8[var_v0] != 0) {
-        D_8008A8D8[var_v0](arg0, arg1, arg2);
+    if (gTimedEffectEventCallbacks[var_v0] != 0) {
+        gTimedEffectEventCallbacks[var_v0](arg0, arg1, arg2);
     }
 }
 typedef struct Game1765E0DispatchState {
@@ -159,24 +159,24 @@ typedef struct Game1765E0DispatchState {
 } Game1765E0DispatchState;
 
 
-s32 func_15149490(s32 arg0, Game1765E0DispatchState *arg1, s16 arg2) {
+s32 timed_effect_call_draw(s32 arg0, Game1765E0DispatchState *arg1, s16 arg2) {
     s8 drawCallbackIndex;
 
     drawCallbackIndex = arg1->drawCallbackIndex;
     if (drawCallbackIndex != -1) {
-        arg0 = D_8008A670[drawCallbackIndex](arg0, arg1, arg2);
+        arg0 = gTimedEffectDrawCallbacks[drawCallbackIndex](arg0, arg1, arg2);
     }
     return arg0;
 }
 void effect_send_event(void *, s32, void *, u8);
 
-void func_151494E0(void *arg0, u8 arg1) {
-    effect_send_event(&D_800A5770, 2, arg0, arg1);
+void timed_effect_send_event(void *arg0, u8 arg1) {
+    effect_send_event(&gTimedEffectTypes, 2, arg0, arg1);
 }
-void func_15169850(s32, u8, s32, s32, s32);
+void effect_follow_owner_event(s32, u8, s32, s32, s32);
 
 void func_15149514(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    func_15169850(arg0, arg1, arg2, arg3, arg4);
+    effect_follow_owner_event(arg0, arg1, arg2, arg3, arg4);
 }
 
 typedef void (*Game1765E0Hook2)(Game1765E0Effect *);
@@ -423,7 +423,7 @@ Gfx D_8008A498[] = {
     gsSPEndDisplayList(),
 };
 
-Game1765E0Hook2 D_8008A4C0[] = {
+Game1765E0Hook2 gTimedEffectExpiredCallbacks[] = {
     (Game1765E0Hook2)func_150AE790,
     (Game1765E0Hook2)func_15193390,
     (Game1765E0Hook2)func_150DDF88,
@@ -435,7 +435,7 @@ Game1765E0Hook2 D_8008A4C0[] = {
     (Game1765E0Hook2)func_150DF334,
     (Game1765E0Hook2)func_150DEBE0,
 };
-Game1765E0Hook2 D_8008A4E8[] = {
+Game1765E0Hook2 gTimedEffectTickCallbacks[] = {
     (Game1765E0Hook2)func_150DBC60,
     (Game1765E0Hook2)func_151A0AF8,
     (Game1765E0Hook2)func_151A11E4,
@@ -535,7 +535,7 @@ Game1765E0Hook2 D_8008A4E8[] = {
     (Game1765E0Hook2)func_151BF81C,
     (Game1765E0Hook2)func_151D0128,
 };
-Game1765E0Dispatch D_8008A670[] = {
+Game1765E0Dispatch gTimedEffectDrawCallbacks[] = {
     (Game1765E0Dispatch)func_151B2974,
     (Game1765E0Dispatch)func_151B5328,
     (Game1765E0Dispatch)func_150D22F4,
@@ -543,159 +543,159 @@ Game1765E0Dispatch D_8008A670[] = {
     (Game1765E0Dispatch)func_151D014C,
     (Game1765E0Dispatch)func_150D0034,
 };
-void (*D_8008A688[])(void) = {
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
+void (*gTimedEffectFreeLaterCallbacks[])(void) = {
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)func_1519E8CC,
-    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)func_1519E924,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)func_151A5CAC,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)func_151B1A58,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)func_151B229C,
     (Game1765E0Hook)func_151B2FE8,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)func_150F02C0,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)func_150B57E8,
-    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)func_150FC9A4,
     (Game1765E0Hook)func_150D227C,
-    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)func_150D5A2C,
     (Game1765E0Hook)func_150D20B0,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)func_1510764C,
-    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)func_15141990,
     (Game1765E0Hook)func_151BE1B8,
     (Game1765E0Hook)func_150F6368,
-    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)func_151D7424,
     (Game1765E0Hook)func_150F740C,
     (Game1765E0Hook)func_150F9794,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)func_150C4B08,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
-    (Game1765E0Hook)func_1514933C,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)func_151D1388,
     (Game1765E0Hook)func_151BFBA4,
 };
-void (*D_8008A7B0[])(void) = {
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
+void (*gTimedEffectFreeCallbacks[])(void) = {
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)func_1519E8F8,
-    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)func_1519E948,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)func_151A5CEC,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)func_151B1A84,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)func_151B22C8,
     (Game1765E0Hook)func_151B3014,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)func_150F02EC,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)func_150B5814,
-    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)func_150FC9D0,
     (Game1765E0Hook)func_150D22A8,
-    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)func_150D5A4C,
     (Game1765E0Hook)func_150D20DC,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)func_15107678,
-    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)func_151419B0,
     (Game1765E0Hook)func_151BE1E4,
     (Game1765E0Hook)func_150F6394,
-    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)func_151D7450,
     (Game1765E0Hook)func_150F7438,
     (Game1765E0Hook)func_150F97C0,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)func_150C4B34,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
-    (Game1765E0Hook)func_15149368,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)func_151D13B4,
     (Game1765E0Hook)func_151BFBD0,
 };
-void (*D_8008A8D8[])(void *, void *, u8) = {
+void (*gTimedEffectEventCallbacks[])(void *, void *, u8) = {
     NULL,
     (Game1765E0Event)func_151A4D88,
     (Game1765E0Event)func_1519E570,

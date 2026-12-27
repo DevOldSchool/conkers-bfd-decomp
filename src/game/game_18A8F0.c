@@ -713,10 +713,10 @@ void func_1515F270(Actor *arg0, Zone *arg1) {
         }
     }
 }
-s32 func_1505D024(void *arg0, s32 arg1, u16 arg2, s32 arg3);
+s32 actor_take_hit(void *arg0, s32 arg1, u16 arg2, s32 arg3);
 
 void func_1515F2B8(Actor *actor, s32 arg1) {
-    func_1505D024(actor, 0x6001D, actor->facingAngle, -1);
+    actor_take_hit(actor, 0x6001D, actor->facingAngle, -1);
 }
 typedef struct Game18A8F0State {
     u8 pad_0[0x3B];
@@ -831,7 +831,7 @@ void func_1515FB70(Game18A8F0State *arg0, Game18A8F0Selection *arg1) {
     }
 }
 void func_1515FB94(Actor *actor, s32 arg1) {
-    func_1505D024(actor, 0x6002D, actor->facingAngle, -1);
+    actor_take_hit(actor, 0x6002D, actor->facingAngle, -1);
 }
 typedef struct Game18A8F0LookupResult {
     u8 pad0[0x98];
@@ -854,12 +854,12 @@ void func_1515FBC4(Actor *arg0, s32 arg1) {
     } else {
         actor_index = -1;
     }
-    func_1505D024(arg0, 0x6002E, arg0->facingAngle, actor_index);
+    actor_take_hit(arg0, 0x6002E, arg0->facingAngle, actor_index);
 }
-s32 func_1505D024(void *arg0, s32 arg1, u16 arg2, s32 arg3);
+s32 actor_take_hit(void *arg0, s32 arg1, u16 arg2, s32 arg3);
 
 void func_1515FC34(s32 actor, s32 arg1) {
-    func_1505D024((void *)actor, 0x33, 0xC000, -1);
+    actor_take_hit((void *)actor, 0x33, 0xC000, -1);
 }
 void func_15136C3C(Actor *, u8, u8, u8, u8, u8, u8, s32);
 void func_15145A50(u8 *);
@@ -882,7 +882,7 @@ void func_1515FC60(Actor *actor, Zone *arg1) {
                 return;
             }
         }
-        func_1505D024(actor, 0x2F, 0, -1);
+        actor_take_hit(actor, 0x2F, 0, -1);
         func_15136C3C(actor, 1, 1, 1, 1, 0, 0xFF, 1);
         func_15145A50((u8 *)actor);
         player_die((u8 *)actor, 6);

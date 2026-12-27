@@ -9,8 +9,8 @@
  */
 
 void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
-s32 func_15046C80(f32 *, u16, f32, f32 *);
-void func_1504715C(f32 *, void *);
+s32 collision_find_ground(f32 *, u16, f32, f32 *);
+void collision_get_actor_ground(f32 *, void *);
 
 void func_150CDBB0(Actor *arg0, u8 arg1, s32 arg2) {
     f32 position[3];
@@ -21,11 +21,11 @@ void func_150CDBB0(Actor *arg0, u8 arg1, s32 arg2) {
     {
         Game71820Hit hit;
 
-        func_1504715C(&hit.height, arg0);
+        collision_get_actor_ground(&hit.height, arg0);
         position[0] = arg0->x_position;
         position[1] = arg0->y_position + 1000.0f;
         position[2] = arg0->z_position;
-        if (func_15046C80(position, 0, arg0->y_position - 3000.0f, &hit.height) == 0) {
+        if (collision_find_ground(position, 0, arg0->y_position - 3000.0f, &hit.height) == 0) {
             return;
         }
         position[1] = hit.height;
@@ -98,7 +98,7 @@ s32 func_150CDCF4(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     }
     return 1;
 }
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
 s32 func_150CDF10(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                   s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
@@ -149,6 +149,6 @@ s32 func_150CDF10(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.actorKey = 0;
     packet.fadeTime = 0x20;
     packet.fadeRate = 7;
-    func_15132A4C(&packet, 3, 0xFF, 0, ((u8 *)&arg14)[3], 0);
+    model_effect_create(&packet, 3, 0xFF, 0, ((u8 *)&arg14)[3], 0);
     return 1;
 }

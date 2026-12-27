@@ -6,8 +6,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_internal_call_callback_clusters.md
  */
 
-s32 func_15046C80(f32 *, u16, f32, void *);
-void func_1504715C(void *, void *);
+s32 collision_find_ground(f32 *, u16, f32, void *);
+void collision_get_actor_ground(void *, void *);
 
 s32 func_150BEC30(f32 *arg0, Actor *arg1, Game71820Hit *arg2, u8 arg3) {
     f32 position[3];
@@ -35,8 +35,8 @@ s32 func_150BEC30(f32 *arg0, Actor *arg1, Game71820Hit *arg2, u8 arg3) {
     position[0] = arg0[0];
     position[1] = arg0[1] + 10.0f;
     position[2] = arg0[2];
-    func_1504715C(arg2, arg1);
-    return func_15046C80(position, 0, arg0[1] - 50.0f, arg2);
+    collision_get_actor_ground(arg2, arg1);
+    return collision_find_ground(position, 0, arg0[1] - 50.0f, arg2);
 }
 
 s32 func_150BED28(s32 arg0, s32 arg1) {

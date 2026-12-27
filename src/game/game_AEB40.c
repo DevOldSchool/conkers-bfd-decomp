@@ -262,7 +262,7 @@ void actor_play_sound(s32, void *);
 void func_15138C80(void *, u8, s32);
 void func_15137610(void *, void *, void *, void *, u8, s32);
 void func_150D7120(void *, u8, s32);
-s32 func_1505D024(void *, s32, u16, s32);
+s32 actor_take_hit(void *, s32, u16, s32);
 
 s32 func_15081E78(Actor *arg0, HitAEB40 *arg1, u32 arg2) {
     s32 sound;
@@ -429,7 +429,7 @@ s32 func_15081E78(Actor *arg0, HitAEB40 *arg1, u32 arg2) {
         func_150D7120(&arg1->hit, 0xFF, 1);
     }
     if (alive == 0) {
-        func_1505D024(actor, sound | 0x80000, (yaw - 90.0f) * 182.04445f, arg0 - gActors);
+        actor_take_hit(actor, sound | 0x80000, (yaw - 90.0f) * 182.04445f, arg0 - gActors);
     }
     return 2;
 }
@@ -562,7 +562,7 @@ void actor_reset(Actor *);
 void actor_load_representation_resources(u8 *, s32, s32);
 void *memory_alloc(s32, s32, s32, s32);
 void actor_fade(Actor *, u8, u8, u8, u8);
-s32 func_151E5F64(s32);
+s32 player_get_team(s32);
 void actor_apply_character_defaults(Actor *, s32, SpawnRecord *);
 void actor_assign_model(s32, s32, s32);
 s32 func_150838EC(Actor *, s32, s32, f32);
@@ -657,7 +657,7 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
         s32 low;
 
         if (actor->playerIndex != 0xFF) {
-            actor->team = func_151E5F64(actor->playerIndex);
+            actor->team = player_get_team(actor->playerIndex);
             actor->extension->grenade_count = gStartingGrenades;
             ((GameAEB40NestedState *)actor->extension)->unk_1AF = 0x40;
             ((GameAEB40NestedState *)actor->extension)->unk_1B0 = -1;
@@ -727,7 +727,7 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
     }
     actor->soundTableIndex = func_15084CB0(model);
     if (gMultiplayer != 0) {
-        variant = func_151E5F64(actor->playerIndex);
+        variant = player_get_team(actor->playerIndex);
         if (variant >= 4) {
             variant = 3;
         }

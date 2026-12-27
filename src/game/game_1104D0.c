@@ -90,13 +90,13 @@ void func_150E3340(Vec3f *arg0, Vec3i *arg1, s32 targetPosition, s16 timer) {
     temp_a2 = arg1->z;
     func_150E3020(temp_a0, temp_a1, temp_a2, temp_a0, temp_a1, temp_a2, 0x1A, 10.0f, 0, arg0->x, arg0->y, arg0->z, targetPosition, (s32) timer);
 }
-void func_1000E7A0(s32, s32);
+void music_post_cue(s32, s32);
 
 s32 func_150E33CC(s32 arg0, s32 arg1, void **arg2, s32 arg3) {
     if (*arg2 == NULL) {
         return 1;
     }
-    func_1000E7A0(2, (s32)*arg2);
+    music_post_cue(2, (s32)*arg2);
     return 0;
 }
 s32 func_150E33CC(s32, s32, void **, s32);
@@ -107,7 +107,7 @@ s32 func_150E3414(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
     temp_v0 = func_150E3020(arg3, arg4, arg5, 0, 0, 0, arg7, speed, targetActor,
                             (f32) arg0, (f32) arg1, (f32) arg2, 0, -0x63);
     if (temp_v0 != 0) {
-        temp_v0->soundHandle = func_1000FA64(
+        temp_v0->soundHandle = sound_start_dynamic(
             0x2D0, (s16) arg0, (s16) arg1, (s16) arg2,
             0x5DC0, 0x1770, 0x3E8, (void *)func_150E33CC, 0, 0, 0, 0);
         return temp_v0->index + 1;
@@ -179,7 +179,7 @@ void func_150E36BC(s32 arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 f32 random_fraction(void);
-s32 func_15046C80(Vec3f *, u16, f32, Game71820Hit *);
+s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);
 s32 vector_normalize(Vec3f *, Vec3f *, f32 *, f32 *);
 void *func_151C229C(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *,
                     u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
@@ -304,7 +304,7 @@ void func_150E3738(void *arg0) {
             spawn.z = t * step.z + origin.z + offsetZ;
         }
         ground = spawn;
-        if (func_15046C80(&spawn, 0, spawn.y - 1000.0f, &slot->ground) != 0) {
+        if (collision_find_ground(&spawn, 0, spawn.y - 1000.0f, &slot->ground) != 0) {
             ground.y = slot->ground.height;
         }
         direction.x = ground.x - start.x;

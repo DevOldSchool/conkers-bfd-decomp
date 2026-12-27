@@ -740,7 +740,7 @@ void func_151247C0(Camera *camera) {
 f32 cosf(f32);                             /* extern */
 f32 sinf(f32);                             /* extern */
 
-void func_15124AB4(Camera *arg0) {
+void camera_update_direction(Camera *arg0) {
     arg0->unk668 = -sinf(arg0->pitchRadians);
     arg0->unk66C = cosf(arg0->pitchRadians);
     arg0->unk664 = arg0->unk66C * sinf(arg0->yawRadians);
@@ -967,7 +967,7 @@ void func_15125394(Camera *arg0) {
     }
     arg0->movementModeIndex = var_v0;
 }
-void func_15124AB4(Camera *);
+void camera_update_direction(Camera *);
 void func_1512523C(Camera *);
 void func_15125330(Camera *);
 void func_15127EB8(Camera *);
@@ -991,7 +991,7 @@ s32 func_151253CC(Camera *arg0) {
         arg0->viewYaw = value;
         arg0->viewYawRadians = value * scale;
         arg0->pitchRadians = arg0->pitch * scale;
-        func_15124AB4(arg0);
+        camera_update_direction(arg0);
         if (arg0->actorExtension->firstPersonView != 0) {
             func_15127EB8(arg0);
         }
@@ -1037,13 +1037,13 @@ s32 func_15125490(void *arg0) {
     }
 }
 
-void func_151254F4(Camera *arg0, s32 arg1) {
+void camera_enter_aim(Camera *arg0, s32 arg1) {
     f32 scale;
 
     scale = 0.01745329238474369f;
     arg0->viewYawRadians = arg0->viewYaw * scale;
     arg0->pitchRadians = arg0->pitch * scale;
-    func_15124AB4(arg0);
+    camera_update_direction(arg0);
     camera_restore_mode(arg0, CAMERA_SLOT_AIM);
     arg0->actorExtension->aimState = 0;
     arg0->aiming = 0;
@@ -1064,7 +1064,7 @@ void func_15125594(Camera *arg0) {
         arg0->viewYaw = arg0->viewYaw + 360.0f;
     }
     arg0->viewYawRadians = arg0->viewYaw * 0.017453292f;
-    func_15124AB4(arg0);
+    camera_update_direction(arg0);
 }
 void func_15125608(f32 *arg0) {
     arg0[0x93] = 3.0f;
@@ -1526,13 +1526,13 @@ s32 func_15126378(Camera *camera) {
         func_150627D4(camera->actor);
         gCameraSnapFrames[camera->viewIndex] = 2;
         if (mode == 0x24 || mode == 0x23) {
-            func_1000FA64(0x605, 0, 0, 0, 0x6590, 0x12C, 0x12B, func_15127520, (s32)camera,
+            sound_start_dynamic(0x605, 0, 0, 0, 0x6590, 0x12C, 0x12B, func_15127520, (s32)camera,
                           (u32)(-camera->targetFovOffsetX * 10000.0f), 0, 0);
         } else if (mode == 0x1B || mode == 0x1F || mode == 0x29) {
             sound = state->viewYawTarget * state->viewPitchTarget;
-            func_1000FA64(0x622, 0, 0, 0, 0x6590, 0x12C, 0x12B, func_15127520, (s32)camera,
+            sound_start_dynamic(0x622, 0, 0, 0, 0x6590, 0x12C, 0x12B, func_15127520, (s32)camera,
                           (u32)(-camera->targetFovOffsetX * 10000.0f) | 0x80000000, 0x100, 0);
-            func_1000FA64(0x622, 0, 0, 0, 0x3E80, 0x12C, 0x12B, func_151277B0, (s32)camera,
+            sound_start_dynamic(0x622, 0, 0, 0, 0x3E80, 0x12C, 0x12B, func_151277B0, (s32)camera,
                           *(s32 *)&sound, 0x100, 0);
         }
         player->forcedHiddenViews |= 1 << camera->viewIndex;

@@ -287,9 +287,9 @@ void matrix_decompose(u8 *arg0, s32 arg1, s32 arg2, s32 arg3,
     *(f32 *)arg5 = angle_y * scale;
     *(f32 *)arg6 = angle_z * scale;
 }
-/* Call context: func_15043EC8: matched US definition in src/game/game_71240.c */
+/* Call context: matrix_scale_translate: matched US definition in src/game/game_71240.c */
 /* Call context: matrix_multiply: unique active project prototype */
-void func_15043EC8(void *, f32, f32, f32, f32, f32, f32);
+void matrix_scale_translate(void *, f32, f32, f32, f32, f32, f32);
 void matrix_multiply(void *, void *, void *);
 
 void func_150A7CB0(void *, f32, f32, f32);
@@ -322,7 +322,7 @@ void func_1503E82C(s32 arg0) {
                 matrix_multiply(matrix, bone, bone);
             } else {
                 matrix_rotate(bone, gDetachedParts[arg0].parts[i].rot[0], gDetachedParts[arg0].parts[i].rot[1], gDetachedParts[arg0].parts[i].rot[2]);
-                func_15043EC8(bone, gDetachedParts[arg0].parts[i].scale[0], gDetachedParts[arg0].parts[i].scale[1], gDetachedParts[arg0].parts[i].scale[2], gDetachedParts[arg0].parts[i].pos[0], gDetachedParts[arg0].parts[i].pos[1], gDetachedParts[arg0].parts[i].pos[2]);
+                matrix_scale_translate(bone, gDetachedParts[arg0].parts[i].scale[0], gDetachedParts[arg0].parts[i].scale[1], gDetachedParts[arg0].parts[i].scale[2], gDetachedParts[arg0].parts[i].pos[0], gDetachedParts[arg0].parts[i].pos[1], gDetachedParts[arg0].parts[i].pos[2]);
             }
         }
     }

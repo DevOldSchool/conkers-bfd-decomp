@@ -158,7 +158,7 @@ void func_150ED638(Actor *arg0, s32 arg1, s32 arg2) {
 }
 
 s32 func_1508DAEC(s32, s32);
-s32 func_1507BB28(s32, s32);
+s32 actor_find_script_command(s32, s32);
 s32 func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1505327C(void *, f32, f32, s32, s32);
 s32 func_1514D3B0(void *, s16, s32, s32);
@@ -281,12 +281,12 @@ void func_150ED748(Actor *arg0) {
             arg0->targetAngle = arg0->facingAngle - arg0->unk22B * scale;
             arg0->movementControl |= 0x40;
             slot = idx;
-            if ((gMultiplayer) && (idx < 2) && (D_800E0BCE[idx])) {
-                slot = D_800E0BCE[idx];
+            if ((gMultiplayer) && (idx < 2) && (gMatchPartnerSlots[idx])) {
+                slot = gMatchPartnerSlots[idx];
             }
             if (gControllerPressed[slot] & 0x2000) {
                 arg0->unk21C = 0;
-                arg0->scriptCommand = (struct216 *)func_1507BB28(0, 2);
+                arg0->scriptCommand = (struct216 *)actor_find_script_command(0, 2);
             }
         }
         if (arg0->disable_run) {
@@ -428,8 +428,8 @@ void func_150ED748(Actor *arg0) {
         bestIndex = -1;
         camera = 0;
         count = gPlayerCountWithBots;
-        if ((gMultiplayer) && (other < 2) && (D_800E0BCE[other])) {
-            camera = D_800E0BCE[other] + 1;
+        if ((gMultiplayer) && (other < 2) && (gMatchPartnerSlots[other])) {
+            camera = gMatchPartnerSlots[other] + 1;
         } else {
             if (gControllerPads[other].button & 1) {
                 arg0->extension->turretYaw += step;
@@ -606,7 +606,7 @@ void func_150ED748(Actor *arg0) {
     arg0->unk2E4.h[0] = arg0->extension->turretYaw * 50.0f;
     arg0->unk2E4.h[1] = -(s16)(arg0->extension->turretPitch * 50.0f);
 }
-void func_151254F4(void *, s32);
+void camera_enter_aim(void *, s32);
 void func_1517F488(s32, s32, s32, s32, s32, s32);
 
 void func_150EEC84(Actor *arg0) {
@@ -623,7 +623,7 @@ void func_150EEC84(Actor *arg0) {
         if (camera->viewIndex == 3) {
             var_a1 = 1;
         }
-        func_151254F4(camera, var_a1);
+        camera_enter_aim(camera, var_a1);
         arg0->extension->currentAction = 0x29;
         gControllerPads[var_a1].button &= 0xFFEF;
         temp_v1 = (u8 *)&gActors[var_a1];

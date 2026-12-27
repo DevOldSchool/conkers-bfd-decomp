@@ -37,7 +37,7 @@ typedef struct Game1B81D0Splash {
 } Game1B81D0Splash;
 
 f32 random_fraction(void);
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 void func_151429E0(u8, u8 *, u8 *, u8 *);
 void func_1518CA80();
 
@@ -115,7 +115,7 @@ s32 func_1518AD20(Game1B81D0Splash *arg0) {
             } else {
                 particle.updateCallback2 = 4;
             }
-            spawned = func_15132A4C(&particle, 3, 0xFF, 4, arg0->fieldC, arg0->group);
+            spawned = model_effect_create(&particle, 3, 0xFF, 4, arg0->fieldC, arg0->group);
             if (spawned != NULL) {
                 *(f32 *)(spawned + 1) = *ground;
             }
@@ -201,8 +201,8 @@ typedef struct Game1B81D0Ground {
 } Game1B81D0Ground;
 
 f32 random_fraction(void);
-s32 func_15046C80(f32 *, u16, f32, void *);
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+s32 collision_find_ground(f32 *, u16, f32, void *);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
 void func_1518B2A8(f32 *arg0, f32 arg1, f32 arg2, s32 arg3, u16 arg4, s32 arg5, u8 arg6) {
     ModelEffectParams particle;
@@ -263,9 +263,9 @@ void func_1518B2A8(f32 *arg0, f32 arg1, f32 arg2, s32 arg3, u16 arg4, s32 arg5, 
             particle.position.z = arg0[2] - effect_cos_byte(angle - 0x40) * spread;
             particle.rotationSpeed.x = 25.0f - random_fraction() * 50.0f;
             particle.rotationSpeed.y = 25.0f - random_fraction() * 50.0f;
-            if (func_15046C80(&particle.position.x, 0, -10000.0f, &ground) != 0) {
+            if (collision_find_ground(&particle.position.x, 0, -10000.0f, &ground) != 0) {
                 particle.updateCallback2 = 2;
-                spawned = func_15132A4C(&particle, 3, 0xFF, 4, arg6, 0);
+                spawned = model_effect_create(&particle, 3, 0xFF, 4, arg6, 0);
                 if (spawned != NULL) {
                     *(f32 *)(spawned + 1) = ground.height;
                 }
@@ -287,7 +287,7 @@ void func_1518B2A8(f32 *arg0, f32 arg1, f32 arg2, s32 arg3, u16 arg4, s32 arg5, 
                     particle.rotationSpeed.x = 25.0f - random_fraction() * 50.0f;
                     particle.rotationSpeed.y = 25.0f - random_fraction() * 50.0f;
                     particle.updateCallback2 = 3;
-                    spawned = func_15132A4C(&particle, 3, 0xFF, 4, arg6, 0);
+                    spawned = model_effect_create(&particle, 3, 0xFF, 4, arg6, 0);
                     if (spawned != NULL) {
                         *(f32 *)(spawned + 1) = ground.height;
                     }

@@ -260,10 +260,10 @@ Vtx *func_151408A4(Game16DC80Object *arg0, s16 arg1) {
     return NULL;
 }
 void func_151411A4(void *arg0) {
-    func_1513CA6C(arg0);
+    beam_effect_free_later(arg0);
 }
 void func_151411C4(void *arg0) {
-    func_1513CAA0(arg0);
+    beam_effect_free(arg0);
 }
 typedef struct Game1411E4State {
     u8 pad_0[0x154];

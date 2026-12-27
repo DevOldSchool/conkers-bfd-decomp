@@ -431,9 +431,9 @@ void func_151D223C(Game1FEA80Object *arg0) {
 }
 void func_151D2258(Game1FEA80Object *arg0) {
     func_151D223C(arg0);
-    func_151478F4(arg0);
+    trail_effect_free_later(arg0);
 }
 void func_151D2284(Game1FEA80Object *arg0) {
     func_151D223C(arg0);
-    func_15147928(arg0);
+    trail_effect_free(arg0);
 }

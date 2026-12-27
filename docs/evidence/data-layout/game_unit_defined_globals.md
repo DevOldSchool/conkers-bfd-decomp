@@ -61,8 +61,9 @@ linker log supports it directly.
 ## How the build models it
 
 The integrated GAME link has no `.bss` layout. Every `D_<address>` label is an
-absolute address taken from its name. A unit-defined global follows the same
-rule:
+absolute address taken from its name. A global with a reviewed name takes its
+address from `config/symbols/game-us.txt`, and the manifest must state the same
+one. A unit-defined global follows the same rule:
 
 1. The manifest lists the global, its address, its size and the units allowed
    to define it. Entries are sorted, disjoint and inside the startup-cleared

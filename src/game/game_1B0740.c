@@ -160,7 +160,7 @@ void func_151839F0(s32 arg0, s32 arg1) {
         }
     }
 }
-void func_1510CE60(s32, s32, s32, s32, void *);
+void display_list_load_textures(s32, s32, s32, s32, void *);
 
 void func_15183ACC(s32 arg0) {
     ModelResource *allocated;
@@ -173,7 +173,7 @@ void func_15183ACC(s32 arg0) {
             D_800DDE80[arg0].downVertices = allocated->downVertices;
             D_800DDE80[arg0].displayList = allocated->displayList;
             D_800DDF78[arg0] = (s32)allocated->setupDisplayList;
-            func_1510CE60(D_800DDF78[arg0], 0, 1, 0x3E, &D_800DDE80[arg0].textureList);
+            display_list_load_textures(D_800DDF78[arg0], 0, 1, 0x3E, &D_800DDE80[arg0].textureList);
             D_800DDF68[arg0] = 1;
         }
     }
@@ -203,7 +203,7 @@ void memory_free(s32);
 
 void func_15183C28(s32 arg0) {
     if (D_800DDE80[arg0].textureList != NULL) {
-        func_1510D630(D_800DDE80[arg0].textureList);
+        display_list_release_textures(D_800DDE80[arg0].textureList);
         D_800DDE80[arg0].textureList = NULL;
     }
     if (arg0 == 8) {

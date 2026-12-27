@@ -70,13 +70,13 @@ void func_15104A80(PlacedObject *arg0) {
             request.count = 9;
             request.choices = &choicesF7;
         }
-        func_151494E0(&request, 0x35);
+        timed_effect_send_event(&request, 0x35);
     } else if (arg0->objectId == 0xF6) {
         // RULE-EXCEPTION: frame, the reference reserves homes at sp+0x1C..0x20 below single.selected (sp+0x24) that no instruction touches; without this local the frame is 0x60 not 0x68 (score 117); an unused s32[2] also scores 0
         Game131F30Request single;
 
         single.selected = selected;
-        func_151494E0(&single.selected, 0x38);
+        timed_effect_send_event(&single.selected, 0x38);
     }
 }
 typedef struct Game104C44Beam {
@@ -106,7 +106,7 @@ typedef struct Game104C44State {
 typedef struct Game104C44Pair { f32 x, z; } Game104C44Pair;
 struct Game133190Object;
 struct Game133190Object *func_15105CE0(Game104C44Beam *, s32, u8, s32);
-s32 func_15046C80(f32 *, u16, f32, void *);
+s32 collision_find_ground(f32 *, u16, f32, void *);
 s32 sound_stop_dynamic();
 s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 f32 random_fraction(void);
@@ -156,7 +156,7 @@ void func_15104C44(Game104C44Actor *arg0) {
                     math_polar_to_xy(random_u32() & 0xFF, (random_fraction() * 0.5f + 0.5f) * state->radius, &point.x, &point.z);
                     point.x += state->position.x;
                     point.z += state->position.z;
-                    if (func_15046C80(&point.x, 0, state->position.y, &state->contactHeight) != 0) {
+                    if (collision_find_ground(&point.x, 0, state->position.y, &state->contactHeight) != 0) {
                         math_polar_to_xy(random_u32() & 0xFF, random_fraction() * 220.0f, &first.x, &first.z);
                         math_polar_to_xy(random_u32() & 0xFF, random_fraction() * 220.0f, &second.x, &second.z);
                         beam.axis0.x = state->position.x + first.x;
@@ -188,7 +188,7 @@ void func_15104FF8(struct207 *arg0, s32 arg1, u8 arg2) {
     if ((arg2 == 0x38) && (m->owner->unk14 == 1)) {
         m->unk8 = 300;
         sound_stop_dynamic(D_1000EF40, (struct205 *)((s32)m->owner), 0);
-        func_1000FA64(
+        sound_start_dynamic(
             0x236,
             ((s16 *)m->owner)[0],
             ((s16 *)m->owner)[1],
@@ -243,8 +243,8 @@ void func_151050B0(TimedEffect *arg0) {
     spark->owner->unk14 = 0;
     spark->timer -= gFrameTicks;
     if (spark->timer < 0) {
-        func_151494E0(NULL, 0x39);
-        func_151494E0(NULL, 0x4B);
+        timed_effect_send_event(NULL, 0x39);
+        timed_effect_send_event(NULL, 0x4B);
     }
     if (func_151464B8(spark->shape) == 0) {
         spark->pending += (0.040000003f + random_fraction() * 0.07f) * gFrameTimeStep;
@@ -500,7 +500,7 @@ void *func_15105C24(s32 arg0) {
     EffectLink *var_a0;
     EffectLink *(*table)[104];
 
-    table = gEffectLists; var_v0 = 0; loop_1: var_v1 = 0; loop_2: var_a0 = table[var_v1][D_800A5770[var_v0]];
+    table = gEffectLists; var_v0 = 0; loop_1: var_v1 = 0; loop_2: var_a0 = table[var_v1][gTimedEffectTypes[var_v0]];
     if (var_a0 != 0) {
 loop_3:
         if ((((Game131F30Effect *)var_a0)->unk_13 == 0x2E) &&
