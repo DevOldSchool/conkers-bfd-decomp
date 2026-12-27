@@ -1,0 +1,46 @@
+name: Naming badges
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: naming-badges
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    name: Publish the README naming counts
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # Write access is for the badges branch only: this job runs reviewed code
+    # from main, reads no secret and never sees a ROM.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Count the named functions and globals
+        shell: bash  # with pipefail, so a failed count stops the job
+        run: python3 scripts/naming_progress.py --badges "$RUNNER_TEMP/badges" | tee -a "$GITHUB_STEP_SUMMARY"
+      # The branch holds one commit with the current files and no history, so
+      # the counts never touch main and cannot conflict between pull requests.
+      - name: Replace the badges branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: ${{ runner.temp }}/badges
+        run: |
+          git init --quiet --initial-branch=badges
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- naming-functions.json naming-globals.json
+          git commit --quiet --message "Naming counts of $GITHUB_SHA"
+          gh auth setup-git
+          git push --force "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" HEAD:refs/heads/badges

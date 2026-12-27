@@ -67,6 +67,27 @@ need no ROM or build. Registered-span byte totals are bookkeeping and can differ
 slightly from objdiff's byte counts; see
 [interpreting differences](objdiff.md#interpreting-differences).
 
+## Naming counts
+
+The same output lists how many US functions and globals have a name. It is a count of
+names, not of matched code or of names that were reviewed. `python3
+scripts/naming_progress.py` prints it alone. It reads tracked files only.
+
+- **Functions:** every entry of `progress/functions.json`. One is named when its US
+  symbol is not `func_` and an address. SDK functions count as named, because they
+  have the SDK's names.
+- **Globals:** every data address with a symbol in `config/symbols/us.txt` or
+  `config/symbols/game-us.txt`, or with a `D_` or `B_` name in the code of `src/` or
+  `include/`. One is named when a symbol file gives that address a real name.
+  Compiler jump tables (`jtbl_`) are left out. Some `D_` names point inside a larger
+  object, so this total falls when objects are merged.
+
+Struct members, types and locals are not counted. Percentages are rounded down.
+
+The README badges show both totals. The **Naming badges** workflow counts again after
+each push to main and puts the result on the `badges` branch, so no pull request has to
+update a number. See [continuous integration](ci.md#naming-badges).
+
 Generated files under `build/` are ignored. Commit inventory, source and evidence
 changes, never rendered reports. Matching and integration transactions refresh the
 local views and restore them on rollback.
