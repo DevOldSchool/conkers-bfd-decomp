@@ -62,7 +62,7 @@ const Vec3f D_800AA6D8[4] = {
 const f32 D_800AA708[4] = { 0.48900002f, 0.48900002f, 0.62f, 0.62f };
 
 
-void *func_1513B5E0(MeshEffectParams *, u8, s32, u8, s32);
+void *mesh_effect_create(MeshEffectParams *, u8, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 
 typedef struct Game1E73B0Bound {
@@ -111,7 +111,7 @@ void *func_151B9F00(Actor *actor, u8 arg1, s32 group) {
     request.unk_1C = 0x80;
     request.unk_20 = 0x20;
     request.kind = 2;
-    result = func_1513B5E0(&request, 1, 8, arg1, group);
+    result = mesh_effect_create(&request, 1, 8, arg1, group);
     if (result != 0) {
         memcpy((u8 *)(result + 1) + result->verticesSize,
                       &head, 8);
@@ -691,7 +691,7 @@ s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *,
                   f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 s32 func_15145C90(s32);
 void func_1514FBFC(ParticleSurfaceEmitter *, u8, s32);
-void func_15151D6C(void *, void *, void *, u32, u8, s32);
+void model_effect_emit_from_surface(void *, void *, void *, u32, u8, s32);
 void func_15055A2C(s32, f32, f32, f32, s32);
 s32 triangle_get_normal(void *, void *, void *, void *);
 void func_151BBEE4(Vec3f *, u8, s32);
@@ -775,7 +775,7 @@ void func_151BB61C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
             spray.sizeBase = 0.499f;
             spray.sizeRange = 0.70100003f;
             spray.spinRange = 21.502f;
-            func_15151D6C(&spray, (void *)indices, (void *)factors, 9, arg3, group);
+            model_effect_emit_from_surface(&spray, (void *)indices, (void *)factors, 9, arg3, group);
             }
         }
     }
@@ -793,7 +793,7 @@ typedef struct Game1E73B0Config {
 void func_15055A2C(s32, f32, f32, f32, s32);
 s32 triangle_get_normal(void *, void *, void *, void *);
 void func_1514FCE8(s16 *, u8, s32);
-void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
+void model_effect_emit(void *, const void *, const void *, u32, f32, u8, u8, s32);
 void func_151BBEE4(Vec3f *, u8, s32);
 void func_151BBFBC(s32, s32, u8, s32);
 void func_151C0644(void *, u8, s32);
@@ -885,11 +885,11 @@ void func_151BBA9C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
             config.sizeBase = 0.24800001f;
             config.sizeRange = 0.09900001f;
             config.spinRange = 22.859001f;
-            func_15152190(&config, first, second, 3, 0.0f, 1, arg3, group);
+            model_effect_emit(&config, first, second, 3, 0.0f, 1, arg3, group);
         }
     }
 }
-/* End points that func_151BC074 passes to func_15160CDC, four end points that func_151BDD8C of
+/* End points that func_151BC074 passes to light_effect_create_ray, four end points that func_151BDD8C of
  * game_1E9A30 reads, and four choices that func_151BE6CC of game_1EB6C0 copies.
  * They precede this unit's literals, so this object defines them.
  */
@@ -939,7 +939,7 @@ void func_151BBFBC(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
 }
 void func_151BC074(Actor *actor) {
     if (actor != 0) {
-        func_15160CDC(actor, 1, (void *)&D_800AA760, (void *)&D_800AA76C, 0.017699f, 2, 0x12C, 0xFF, 0xFF, 0xFF, 0xFF, 1, 0, 0, 0xFF, 1);
+        light_effect_create_ray(actor, 1, (void *)&D_800AA760, (void *)&D_800AA76C, 0.017699f, 2, 0x12C, 0xFF, 0xFF, 0xFF, 0xFF, 1, 0, 0, 0xFF, 1);
     }
 }
 typedef struct Game1E73B0Owner {
@@ -1008,7 +1008,7 @@ void func_151BC104(Game1E73B0Owner *owner, u8 arg1, s32 group) {
         spark.field19 = 0;
         sparkLink.owner = owner;
         sparkLink.id = owner->id;
-        spark_result = func_15134908(&spark, 8, arg1, group);
+        spark_result = blood_trail_create(&spark, 8, arg1, group);
         if (spark_result != NULL) {
             memcpy(spark_result + 1, &sparkLink, 8);
         }

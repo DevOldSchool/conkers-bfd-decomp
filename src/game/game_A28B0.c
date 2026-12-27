@@ -471,14 +471,14 @@ void func_15076760(void) {
 
 void collision_get_actor_ground(void *, Actor *);
 void func_1514B364(f32 *, void *, u8, s32);
-void func_15197A7C();
+void flame_jet_stop();
 void func_15076768(void) {
     f32 pos[3];
     f32 sp20[9];
 
     switch (gActorScriptArgument0) {
     case 0:
-        func_15197A7C(gActorCurrent);
+        flame_jet_stop(gActorCurrent);
         break;
     case 1: {
         Actor *a1 = gActorCurrent;
@@ -1427,7 +1427,7 @@ void actor_script_set_found_actor_script(void) {
     }
 }
 /* Raw callee sign-extends arg1 to 16 bits and returns its result in v0. */
-extern s32 func_1514D3B0(void *arg0, s16 arg1, s32 arg2, s32 arg3);
+extern s32 actor_control_attached_effects(void *arg0, s16 arg1, s32 arg2, s32 arg3);
 
 void func_15079390(void) {
     s32 temp_v0;
@@ -1437,7 +1437,7 @@ void func_15079390(void) {
     temp_v0 = gActorScriptArgument0;
     second = gActorScriptArgument1;
     third = gActorScriptArgument2;
-    func_1514D3B0(gActorCurrent, temp_v0, second, third);
+    actor_control_attached_effects(gActorCurrent, temp_v0, second, third);
 }
 void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 

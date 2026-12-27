@@ -25,7 +25,7 @@ typedef struct {
 } Game1D6570Descriptor;
 
 void *memcpy(void *, const void *, u32);
-s32 func_151A8B20(Game1D6570Descriptor *, s16, s32, u8, s32);
+s32 scatter_effect_create(Game1D6570Descriptor *, s16, s32, u8, s32);
 
 void func_151A90C0(s32 arg0, s32 arg1) {
     Game1D6570Descriptor descriptor;
@@ -55,7 +55,7 @@ void func_151A90C0(s32 arg0, s32 arg1) {
     descriptor.field_25 = -1;
     descriptor.field_26 = 0;
     payload[0] = arg1;
-    result = func_151A8B20(&descriptor, -1, 1, 0xFF, 0);
+    result = scatter_effect_create(&descriptor, -1, 1, 0xFF, 0);
     if (result != 0) {
         memcpy((ScatterEffect *)result + 1, payload, 1);
     }
@@ -70,7 +70,7 @@ typedef struct Game1D6570ParticleOwner {
 } Game1D6570ParticleOwner;
 
 f32 random_fraction(void);
-void *func_1513C650(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
+void *quad_effect_create_on_triangle_with_lights(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
 
 void func_151A91AC(Game1D6570ParticleOwner *arg0, f32 *arg1, s32 arg2, s32 arg3) {
     void *result;
@@ -103,7 +103,7 @@ void func_151A91AC(Game1D6570ParticleOwner *arg0, f32 *arg1, s32 arg2, s32 arg3)
     random.first = random_u32();
     random.second = random_u32();
     random.third = random_u32();
-    result = func_1513C650(&particle, 1, 0, (s32)&arg0->field58,
+    result = quad_effect_create_on_triangle_with_lights(&particle, 1, 0, (s32)&arg0->field58,
                   arg1[0], arg1[1], arg1[2], size, size,
                   random.first & 0xFF, (random.third & 1) + (random.second & 1),
                   3, 0xFF, 0, arg0->fieldC, arg0->group);
@@ -162,7 +162,7 @@ void func_151A9390(u8 arg0, u8 arg1, void *arg2, f32 *arg3,
         descriptor.field_26 = 1;
         descriptor.field_1C = arg4;
         descriptor.field_20 = arg5;
-        result = func_151A8B20(&descriptor, arg6, 0x2C, arg7, group);
+        result = scatter_effect_create(&descriptor, arg6, 0x2C, arg7, group);
         if (result != 0) {
             emitter = &((Game1D6570Actor *)result)->emitter;
             memcpy(emitter, D_8008F9AC[arg1].data, 0x2C);
@@ -187,7 +187,7 @@ void func_151A9390(u8 arg0, u8 arg1, void *arg2, f32 *arg3,
                 position[1] = ((s16 *)arg2)[1];
                 position[2] = ((s16 *)arg2)[2];
             }
-            func_1516284C(&light, position, D_8008F9AC[arg1].field8, D_8008F9AC[arg1].field9,
+            light_effect_create_flicker_at(&light, position, D_8008F9AC[arg1].field8, D_8008F9AC[arg1].field9,
                 D_8008F9AC[arg1].fieldA, 255, 0, 0, D_8008F9AC[arg1].fieldC, 255, 1);
         }
     }

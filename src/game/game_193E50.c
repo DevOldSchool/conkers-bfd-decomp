@@ -108,7 +108,7 @@ void func_15166B50(void *arg0) {
             effect.x = (s32) x;
             effect.y = (s32) y;
             effect.z = (s32) z;
-            func_15167D84(&effect, 0, 0, -1, object[0xC], object[1]);
+            moving_effect_create(&effect, 0, 0, -1, object[0xC], object[1]);
         }
         return;
     }

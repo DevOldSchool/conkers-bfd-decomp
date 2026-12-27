@@ -47,7 +47,7 @@ typedef struct Game1D4E00Curve {
     s32 unk_7C;
 } Game1D4E00Curve;
 
-void *func_151A7950(Game1D4E00Descriptor *arg0, s32 arg1, u8 arg2, s32 group) {
+void *lightning_bolt_create(Game1D4E00Descriptor *arg0, s32 arg1, u8 arg2, s32 group) {
     Game1D4E00Curve *result;
 
     result = effect_create(0x2D, group, arg0->count * sizeof(*result->points) + arg1 + sizeof(*result), 1, arg2, 1);
@@ -70,14 +70,14 @@ void *func_151A7950(Game1D4E00Descriptor *arg0, s32 arg1, u8 arg2, s32 group) {
 }
 
 f32 random_fraction(void);
-void func_151A8340(struct Game1D4E00Curve *, s16, s16, f32, s16);
+void lightning_bolt_subdivide(struct Game1D4E00Curve *, s16, s16, f32, s16);
 void vec3f_cross(void *, void *, void *);
 typedef s32 (*Game1D4E00CurveCallback)(Game1D4E00Curve *);
 
-extern Game1D4E00CurveCallback D_8008F940[];
+extern Game1D4E00CurveCallback gLightningBoltUpdateCallbacks[];
 extern Game1D4E00CurveCallback D_8008F948[];
 
-void func_151A7A90(void *arg0) {
+void lightning_bolt_update(void *arg0) {
     Game1D4E00Curve *self = arg0;
     u8 expired;
     s8 mode;
@@ -92,7 +92,7 @@ void func_151A7A90(void *arg0) {
     }
     mode = self->descriptor.mode;
     if (mode != -1 && !expired) {
-        expired = D_8008F940[mode](self) == 0;
+        expired = gLightningBoltUpdateCallbacks[mode](self) == 0;
     }
     type = self->descriptor.type;
     if (type != -1 && !expired) {
@@ -101,7 +101,7 @@ void func_151A7A90(void *arg0) {
     if (!expired) {
         self->unk_68 -= gFrameTimeStep;
         if (self->unk_68 < 0.0f) {
-            func_151A8340(self, 0, self->descriptor.count - 1, self->descriptor.field10, 100);
+            lightning_bolt_subdivide(self, 0, self->descriptor.count - 1, self->descriptor.field10, 100);
             self->unk_68 = random_fraction() * self->descriptor.field08 + self->descriptor.field04;
         }
         if (self->descriptor.timed & 2) {
@@ -146,7 +146,7 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Vec3f *camera_get_position(s32);
-void func_15145548(void *, void *, void *, void *, f32 *);
+void segment_closest_point(void *, void *, void *, void *, f32 *);
 void double_buffer_get(void *, s16, s32, void **, u8 *);
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
@@ -178,7 +178,7 @@ typedef struct Game1D4E00Bolt {
 
 
 
-Gfx *func_151A7D6C(Gfx *gdl, Game1D4E00Bolt *arg1, s16 arg2) {
+Gfx *lightning_bolt_draw(Gfx *gdl, Game1D4E00Bolt *arg1, s16 arg2) {
     Game1D4E00Bolt *self = arg1;
     Vtx_t *vtx;
     Vec3f dir;
@@ -216,7 +216,7 @@ Gfx *func_151A7D6C(Gfx *gdl, Game1D4E00Bolt *arg1, s16 arg2) {
             dir.x = arg1->points[0].pos.x - arg1->points[last].pos.x;
             dir.y = arg1->points[0].pos.y - arg1->points[last].pos.y;
             dir.z = arg1->points[0].pos.z - arg1->points[last].pos.z;
-            func_15145548(&arg1->points[last].pos, &dir, camera, &closest, &parameter);
+            segment_closest_point(&arg1->points[last].pos, &dir, camera, &closest, &parameter);
             dx = camera[0] - closest.x;
             dy = camera[1] - closest.y;
             dz = camera[2] - closest.z;
@@ -293,7 +293,7 @@ Gfx *func_151A7D6C(Gfx *gdl, Game1D4E00Bolt *arg1, s16 arg2) {
 
 f32 random_fraction(void);
 
-void func_151A8340(Game1D4E00Curve *arg0, s16 first, s16 last, f32 amp, s16 depth) {
+void lightning_bolt_subdivide(Game1D4E00Curve *arg0, s16 first, s16 last, f32 amp, s16 depth) {
     s16 middle;
 
     if (last - first < 2) {
@@ -322,11 +322,11 @@ void func_151A8340(Game1D4E00Curve *arg0, s16 first, s16 last, f32 amp, s16 dept
         arg0->points[middle][1] = (a[1] + dy * 0.5f) + (random_fraction() * (amp + amp) + -amp);
         arg0->points[middle][2] = a[2] + dz * 0.5f;
     }
-    func_151A8340(arg0, first, middle, amp, depth - 1);
-    func_151A8340(arg0, middle, last, amp, depth - 1);
+    lightning_bolt_subdivide(arg0, first, middle, amp, depth - 1);
+    lightning_bolt_subdivide(arg0, middle, last, amp, depth - 1);
 }
 
-void func_151A8560(s32 arg0) {
+void lightning_bolt_release_slots(s32 arg0) {
     effect_release_slots(arg0 + 0x6C, arg0);
 }
 typedef struct Game1D4E00State {
@@ -334,25 +334,25 @@ typedef struct Game1D4E00State {
     u8 field_5C;
 } Game1D4E00State;
 
-void func_151A8560(s32);
+void lightning_bolt_release_slots(s32);
 
-void func_151A8584(s32 arg0) {
+void lightning_bolt_free_later(s32 arg0) {
     Game1D4E00State *state = (Game1D4E00State *)arg0;
 
-    if (D_8008F94C[state->field_5C] != NULL) {
-        D_8008F94C[state->field_5C](arg0);
+    if (gLightningBoltFreeLaterCallbacks[state->field_5C] != NULL) {
+        gLightningBoltFreeLaterCallbacks[state->field_5C](arg0);
     }
-    func_151A8560(arg0);
+    lightning_bolt_release_slots(arg0);
     effect_free_later((void *)arg0);
 }
 
-void func_151A85D4(s32 arg0) {
+void lightning_bolt_free(s32 arg0) {
     Game1D4E00State *state = (Game1D4E00State *)arg0;
 
-    if (D_8008F958[state->field_5C] != NULL) {
-        D_8008F958[state->field_5C](arg0);
+    if (gLightningBoltFreeCallbacks[state->field_5C] != NULL) {
+        gLightningBoltFreeCallbacks[state->field_5C](arg0);
     }
-    func_151A8560(arg0);
+    lightning_bolt_release_slots(arg0);
     effect_free((void *)arg0);
 }
 typedef struct {
@@ -436,7 +436,7 @@ void *func_151A8624(u8 *arg0, Vec3f *arg1, u8 style, s16 lifetime,
     descriptor.type = arg11;
     descriptor.field48 = 1.0f;
     descriptor.field4C = 2;
-    result = func_151A7950(&descriptor, arg12 + 0x28, arg13, group);
+    result = lightning_bolt_create(&descriptor, arg12 + 0x28, arg13, group);
     if (result != 0) {
         memcpy(result->unk_60, &owner, sizeof(owner));
     }
@@ -458,7 +458,7 @@ typedef struct Game1D4E00Beam {
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
 s32 func_15145C90(s32);
-s32 func_15146078(void *, void *, void *);
+s32 vector_get_perpendiculars(void *, void *, void *);
 
 s32 func_151A87F8(Game1D4E00Beam *arg0) {
     Game1D4E00OwnerData *data;
@@ -502,7 +502,7 @@ s32 func_151A87F8(Game1D4E00Beam *arg0) {
             Vec3f scratch;
 
             arg0->inverse_length = 1.0f / arg0->length;
-            func_15146078(&delta, &scratch, &arg0->perpendicular);
+            vector_get_perpendiculars(&delta, &scratch, &arg0->perpendicular);
             arg0->flags |= 2;
         } else {
             arg0->flags &= ~2;
@@ -514,7 +514,7 @@ s32 func_151A87F8(Game1D4E00Beam *arg0) {
 }
 typedef void (*Game1D4E00Callback)(void *, s32, u8);
 
-void func_151A8A20(Game1D4E00State *arg0, s32 arg1, u8 arg2) {
+void lightning_bolt_call_event(Game1D4E00State *arg0, s32 arg1, u8 arg2) {
     Game1D4E00Callback temp_v1;
     u8 var_v0;
 
@@ -522,7 +522,7 @@ void func_151A8A20(Game1D4E00State *arg0, s32 arg1, u8 arg2) {
     if (var_v0 >= 3) {
         var_v0 = 0;
     }
-    temp_v1 = D_8008F964[var_v0];
+    temp_v1 = gLightningBoltEventCallbacks[var_v0];
     if (temp_v1 != 0) {
         temp_v1(arg0, arg1, arg2);
     }
@@ -575,14 +575,14 @@ Gfx D_8008F930[] = {
     gsSPEndDisplayList(),
 };
 
-Game1D4E00CurveCallback D_8008F940[] = {
+Game1D4E00CurveCallback gLightningBoltUpdateCallbacks[] = {
     (s32 (*)(Game1D4E00Curve *))func_150EFA4C,
     (s32 (*)(Game1D4E00Curve *))func_151A87F8,
 };
 Game1D4E00CurveCallback D_8008F948[] = { NULL };
-void (*D_8008F94C[])(s32) = { NULL, (void (*)(s32))func_150F0260, NULL };
-void (*D_8008F958[])(s32) = { NULL, (void (*)(s32))func_150F0280, NULL };
-void (*D_8008F964[])(void *, s32, u8) = {
+void (*gLightningBoltFreeLaterCallbacks[])(s32) = { NULL, (void (*)(s32))func_150F0260, NULL };
+void (*gLightningBoltFreeCallbacks[])(s32) = { NULL, (void (*)(s32))func_150F0280, NULL };
+void (*gLightningBoltEventCallbacks[])(void *, s32, u8) = {
     NULL,
     (Game1D4E00Callback)func_150F07E4,
     (Game1D4E00Callback)func_151A8A78,

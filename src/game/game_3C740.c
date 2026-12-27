@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_scene_setup_emission_controller.md
  */
 
-void *func_1513C5B0(QuadEffectParams *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
+void *quad_effect_create_flat(QuadEffectParams *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
 s32 guRandom(void);
 
 void *func_1500F290(f32 arg0, f32 arg1, f32 arg2) {
@@ -28,7 +28,7 @@ void *func_1500F290(f32 arg0, f32 arg1, f32 arg2) {
     packet.blue = 0;
     packet.colorAlpha = 0xFF;
     packet.unk_18 = 0x30001;
-    return func_1513C5B0(&packet, 0, 0, 0, arg0, arg1, arg2, 110.0f, 110.0f, 0, 0, 0, 0xFF, 0);
+    return quad_effect_create_flat(&packet, 0, 0, 0, arg0, arg1, arg2, 110.0f, 110.0f, 0, 0, 0, 0xFF, 0);
 }
 typedef struct {
     u8 pad0[0x28];

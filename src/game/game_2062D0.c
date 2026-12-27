@@ -56,7 +56,7 @@ typedef union {
     u64 alignment;
 } Game2062D0Quad;
 
-/* Tables of the 13 debris and splash materials, by material number (texture, flags, mode and RGB colour), and between them the short lists of texture numbers from which the texture pickers func_151D8E6C to func_151D9B34 choose at random. D_800AB3C8 is a list of one, like its sibling lists. D_800AB3E8 is the up vector of func_151D9B8C.
+/* Tables of the 13 debris and splash materials, by material number (texture, flags, mode and RGB colour), and between them the short lists of texture numbers from which the texture pickers func_151D8E6C to func_151D9B34 choose at random. D_800AB3C8 is a list of one, like its sibling lists. D_800AB3E8 is the up vector of liquid_splat_create.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const u8 D_800AB320[13] = { 119, 118, 29, 147, 91, 45, 103, 149, 119, 159, 179, 118, 97 };
@@ -77,9 +77,9 @@ const s32 D_800AB3C8[1] = { 179 };
 const Game2062D0Triple D_800AB3CC = { 185, 186, 187 };
 const Game2062D0Quad D_800AB3D8 = { { 96, 97, 98, 99 } };
 const Vec3f D_800AB3E8 = { 0.0f, -1.0f, 0.0f };
-const u8 D_800AB3F4[13] = { 13, 0, 9, 6, 4, 5, 11, 12, 12, 14, 15, 8, 10 };
+const u8 gLiquidTrailTextures[13] = { 13, 0, 9, 6, 4, 5, 11, 12, 12, 14, 15, 8, 10 };
 const u8 D_800AB404[13] = { 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0 };
-const u8 D_800AB414[13][3] = {
+const u8 gLiquidRippleColors[13][3] = {
     { 255, 255, 255 },
     { 255, 255, 255 },
     { 190, 100, 0 },
@@ -187,21 +187,21 @@ typedef struct Game1D9014Motion {
 void *memcpy(void *, const void *, u32);
 f32 random_fraction(void);
 
-void *func_151D9014(f32 *arg0, f32 *arg1, u8 arg2, f32 gravity,
+void *liquid_drop_create(f32 *arg0, f32 *arg1, u8 arg2, f32 gravity,
                    s16 arg4, u8 alpha, f32 halfHeight, u8 arg7, f32 scaleX,
                    f32 scaleY, u8 arg10, void *arg11, u8 arg12, u8 arg13,
                    u8 arg14, s32 group) {
     SpriteEffect *result;
     SpriteEffectParams packet;
     Game1D9014Motion motion;
-    // RULE-EXCEPTION: reuse, mode holds the blend, special and motion bits and timed the visible and motion enable bits in turn (as in func_151DB5D0); separate locals grow the frame (addiu sp,sp,-200 at 0x151D9014 becomes -208) and score 699-729, other pairings score 30-155
+    // RULE-EXCEPTION: reuse, mode holds the blend, special and motion bits and timed the visible and motion enable bits in turn (as in liquid_mist_create); separate locals grow the frame (addiu sp,sp,-200 at 0x151D9014 becomes -208) and score 699-729, other pairings score 30-155
     s32 timed;
     s32 mode;
     s32 random2;
     s32 random1;
     s32 mask;
 
-    packet.texture = D_8008FCD0[arg2]();
+    packet.texture = gLiquidDropTextureCallbacks[arg2]();
     if (arg10 != 0) mode = 0x44;
     else mode = 0x22;
     packet.modes = (mode << 8) + 3;
@@ -281,13 +281,13 @@ void *func_151D9014(f32 *arg0, f32 *arg1, u8 arg2, f32 gravity,
 }
 
 
-s32 func_151D9534(SpriteEffect *, Vec3f *);
+s32 liquid_drop_land(SpriteEffect *, Vec3f *);
 
-s32 func_151D93F4(s32 actor, s32 arg1) {
+s32 liquid_drop_update(s32 actor, s32 arg1) {
     s32 var_v1;
 
-    if (func_151D9450((void *)actor, (void *)arg1) != 0) {
-        if (func_151D9534((SpriteEffect *)actor, (Vec3f *)arg1) != 0) {
+    if (liquid_drop_update_wobble((void *)actor, (void *)arg1) != 0) {
+        if (liquid_drop_land((SpriteEffect *)actor, (Vec3f *)arg1) != 0) {
             var_v1 = 1;
         } else {
             var_v1 = 0;
@@ -297,7 +297,7 @@ s32 func_151D93F4(s32 actor, s32 arg1) {
     }
     return var_v1;
 }
-s32 func_151D9450(void *arg0, void *arg1) {
+s32 liquid_drop_update_wobble(void *arg0, void *arg1) {
     Game1D9014Motion *motion;
 
     arg1 = arg0;
@@ -313,12 +313,12 @@ s32 func_151D9450(void *arg0, void *arg1) {
 }
 s32 vector_is_in_world(f32 *);
 s32 collision_find_ground(f32 *, u16, f32, void *);
-void func_151D9B8C(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
-void func_151D9FC0(u8, f32, u8, s32, f32 *, u8, s32);
+void liquid_splat_create(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
+void liquid_splash_create(u8, f32, u8, s32, f32 *, u8, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-s32 func_151D9534(SpriteEffect *actor, Vec3f *arg1) {
+s32 liquid_drop_land(SpriteEffect *actor, Vec3f *arg1) {
     u8 active;
     Vec3f point;
     f32 damping;
@@ -351,10 +351,10 @@ s32 func_151D9534(SpriteEffect *actor, Vec3f *arg1) {
                 average = (actor->halfWidth + actor->halfHeight) * 0.5f;
                 motion = (Game1D9014Motion *)(actor + 1);
                 if (actor->ground.active == 3) {
-                    func_151D9FC0(motion->kind, motion->scaleY * average,
+                    liquid_splash_create(motion->kind, motion->scaleY * average,
                         actor->alpha, (s32)actor->ground.points, &point.x, actor->unk_0C, actor->link.group);
                 } else if (random_u32() & 1) {
-                    func_151D9B8C(motion->kind, average * 0.09f * motion->scaleX,
+                    liquid_splat_create(motion->kind, average * 0.09f * motion->scaleX,
                         actor->alpha, (s32)actor->ground.points, &point.x, 0x64, 0, 1, 0, actor->unk_0C, actor->link.group);
                 } else {
                     func_151DAB58(motion->kind, average * 0.025f * motion->scaleX,
@@ -463,12 +463,12 @@ typedef struct {
     u8 color, mode, kind, pad17;
 } Game2062D0Secondary;
 void *memcpy(void *, const void *, u32);
-void *func_1513C650(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
+void *quad_effect_create_on_triangle_with_lights(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
 f32 vec3f_dot(Vec3f *, Vec3f *);
 s32 triangle_get_normal(void *, void *, void *, void *);
 s32 vector_normalize(Vec3f *, Vec3f *, f32 *, f32 *);
 
-void func_151D9B8C(u8 arg0, f32 arg1, u8 color, s32 arg3, f32 *arg4,
+void liquid_splat_create(u8 arg0, f32 arg1, u8 color, s32 arg3, f32 *arg4,
                    s16 arg5, u8 arg6, u8 arg7, u8 arg8, u8 arg9, s32 group) {
     QuadEffectParams particle;
     s32 timed;
@@ -483,7 +483,7 @@ void func_151D9B8C(u8 arg0, f32 arg1, u8 color, s32 arg3, f32 *arg4,
 
     particle.fadeTime = 32;
     particle.fadeRate = 7;
-    particle.texture = D_8008FD04[arg0]();
+    particle.texture = gLiquidSplatTextureCallbacks[arg0]();
     timed = arg5 == -1 ? 0 : 1;
     mode = D_800AB330[arg0] != 0 ? 0x20000 : 0;
     particle.flags = mode | timed | 0x8000 | 0x4000 | 0x2000 | 0x1000 | 0x400 | 0x200 | 0x100;
@@ -497,7 +497,7 @@ void func_151D9B8C(u8 arg0, f32 arg1, u8 color, s32 arg3, f32 *arg4,
     particle.green = 0;
     particle.red = 0;
     particle.colorAlpha = 255;
-    // RULE-EXCEPTION: reuse, timed and mode take the particle mode halves after the flag bits (as in func_151DB5D0); separate step/shape locals make the frame 0xe0 not 0xd8 (score 468; neither reuse 0xe8, 876); reusing lifetime/enabled here and below also scores 0
+    // RULE-EXCEPTION: reuse, timed and mode take the particle mode halves after the flag bits (as in liquid_mist_create); separate step/shape locals make the frame 0xe0 not 0xd8 (score 468; neither reuse 0xe8, 876); reusing lifetime/enabled here and below also scores 0
     timed = arg6 ? 2 : 3;
     mode = arg7 ? 0x3B : 0x22;
     particle.unk_18 = (mode << 16) + timed;
@@ -512,7 +512,7 @@ void func_151D9B8C(u8 arg0, f32 arg1, u8 color, s32 arg3, f32 *arg4,
     // RULE-EXCEPTION: reuse, timed and mode then hold the fade and alpha arguments; separate fade/alpha locals keep the frame at 0xe0 not 0xd8 (score 468); reusing lifetime/enabled also scores 0
     timed = arg7 ? 3 : 0;
     mode = arg7 ? 255 : 0;
-    if (func_1513C650(&particle, 0, 0, arg3, arg4[0], arg4[1], arg4[2],
+    if (quad_effect_create_on_triangle_with_lights(&particle, 0, 0, arg3, arg4[0], arg4[1], arg4[2],
                       arg1, arg1, random1 & 255, ((random3 & 1) * 2) + (random2 & 1),
                       timed, mode, 0, arg9, group) != NULL && arg8 &&
         triangle_get_normal((void *)arg3, &first, &second, &normal) != 0) {
@@ -535,17 +535,17 @@ void func_151D9B8C(u8 arg0, f32 arg1, u8 color, s32 arg3, f32 *arg4,
     }
 }
 f32 random_fraction(void);
-void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32,
+void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32,
                    f32, u8, void *, u8, u8, u8, s32);
 
-void func_151D9EB0(TimedEffect *arg0) {
+void liquid_splat_update_drip(TimedEffect *arg0) {
     Game2062D0Secondary *temp_v1;
 
     ((Game2062D0Secondary *)(arg0 + 1))->timer =
         (s16)(((Game2062D0Secondary *)(arg0 + 1))->timer - gFrameTicks);
     if (((Game2062D0Secondary *)(arg0 + 1))->timer < 0) {
         temp_v1 = (Game2062D0Secondary *)(arg0 + 1);
-        func_151D9014(&temp_v1->direction.x, &gVectorZero.x,
+        liquid_drop_create(&temp_v1->direction.x, &gVectorZero.x,
                        (s32)temp_v1->kind,
                        (random_fraction() * 0.157f) + -0.657f,
                        (random_u32() % 41U) + 0x23,
@@ -556,12 +556,12 @@ void func_151D9EB0(TimedEffect *arg0) {
             (s16)((random_u32() % 111U) + 0x1E);
     }
 }
-void func_151DBCBC(u8, f32, s16, s32, f32 *, u8, s32);
+void liquid_ripple_create(u8, f32, s16, s32, f32 *, u8, s32);
 void *func_151DA08C(u8, f32, f32, u8, s16, s32, f32 *, s32, s32);
 
-void func_151D9FC0(u8 arg0, f32 arg1, u8 alpha, s32 arg3, f32 *arg4,
+void liquid_splash_create(u8 arg0, f32 arg1, u8 alpha, s32 arg3, f32 *arg4,
                    u8 arg5, s32 group) {
-    func_151DBCBC(arg0, arg1 * 0.5f, alpha, arg3, arg4, arg5, group);
+    liquid_ripple_create(arg0, arg1 * 0.5f, alpha, arg3, arg4, arg5, group);
     if ((arg0 != 5) && (arg0 != 2)) {
         func_151DA08C(arg0, arg1 * 0.0003f, 1.01f, alpha, 0x64,
                       arg3, arg4, arg5, group);
@@ -575,7 +575,7 @@ typedef struct Game1DA368Motion {
     u8 kind;
 } Game1DA368Motion;
 
-/* What follows a BeamEffect made by func_1513D668: the 0x18 bytes that function fills, then the caller's own data. */
+/* What follows a BeamEffect made by beam_effect_create_on_ground: the 0x18 bytes that function fills, then the caller's own data. */
 typedef struct Game1DA368Payload {
     u8 unk_00[0x18];
     Game1DA368Motion motion;
@@ -595,7 +595,7 @@ void *func_151DA08C(u8 arg0, f32 arg1, f32 decay, u8 arg3, s16 duration, s32 arg
     motion.amplitude1 = (random_fraction() * 0.2f + 0.1f) * motion.center;
     motion.kind = arg0;
     motion.phase = 0.0f;
-    packet.texture = D_8008FD04[arg0]();
+    packet.texture = gLiquidSplatTextureCallbacks[arg0]();
     packet.modes = 3;
     packet.frame = 0;
     packet.frameSpeed = 0;
@@ -640,14 +640,14 @@ void *func_151DA08C(u8 arg0, f32 arg1, f32 decay, u8 arg3, s16 duration, s32 arg
     packet.visibility = 0;
     packet.viewMask = 0xFF;
     packet.unk_50 = 0;
-    result = func_1513D668(&packet, 0, 0xE, 0x13, 0, (random_u32() & 1) + (random_u32() & 1),
+    result = beam_effect_create_on_ground(&packet, 0, 0xE, 0x13, 0, (random_u32() & 1) + (random_u32() & 1),
                            random_u32() & 0xFF, 500.0f, 500.0f, 0, arg5, 0, 0x1C, 0xFF, 0);
     if (result != NULL) {
         memcpy(&((Game1DA368Payload *)(result + 1))->motion, &motion, 0x1C);
     }
     return result;
 }
-void *func_151DB5D0(u8, f32 *, f32 *, f32, f32, f32, f32,
+void *liquid_mist_create(u8, f32 *, f32 *, f32, f32, f32, f32,
                     s16, u8, s16, s16, u8, u8, s32);
 
 
@@ -689,7 +689,7 @@ s32 func_151DA368(BeamEffect *arg0) {
                 velocity.z = 0.0f;
                 lifetime = (random_u32() % 51U) + 0x96;
                 speed = random_fraction();
-                func_151DB5D0(motion->kind, &position.x, &velocity.x, average * 471.0f,
+                liquid_mist_create(motion->kind, &position.x, &velocity.x, average * 471.0f,
                               ((speed * 154.0f) + 10106.0f) * 0.0001f,
                               1.0f, ((random_fraction() * 25.0f) + -50.0f) * 0.001f,
                               lifetime, 0x9B, lifetime, 0xFF / lifetime, 1, arg0->unk_0C, arg0->link.group);
@@ -723,7 +723,7 @@ typedef struct {
 
 void *memcpy(void *, const void *, u32);
 
-void *func_151DA6F8(Vec3f *arg0, Vec3f *arg1,
+void *liquid_trail_create(Vec3f *arg0, Vec3f *arg1,
                     f32 scale, s16 arg3, u8 arg4, f32 magnitude, s32 arg6,
                     u8 arg7, f32 scaleX, f32 scaleY, u8 arg10, u8 arg11,
                     s32 arg12, s16 arg13, s16 arg14, s32 arg15,
@@ -752,7 +752,7 @@ void *func_151DA6F8(Vec3f *arg0, Vec3f *arg1,
     flagA = D_800AB404[arg11] != 0 ? 0x20 : 0;
     flagB = D_800AB330[arg11] != 0 ? 0x80 : 0;
     config.flags = flagB | 8 | flagA | 0x40;
-    config.texture = D_800AB3F4[arg11];
+    config.texture = gLiquidTrailTextures[arg11];
     config.intensity = 0xFF;
     config.alpha = arg4;
     config.fadeOutStart = arg13;
@@ -798,12 +798,12 @@ void *func_151DA6F8(Vec3f *arg0, Vec3f *arg1,
     return result;
 }
 
-void func_151D9B8C(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
+void liquid_splat_create(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
 typedef struct Game1DA6F8Payload {
     TrailMotion motion;
     Game1DA6F8Extension extension;
 } Game1DA6F8Payload;
-s32 func_151DA938(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
+s32 liquid_trail_hit_ground(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
                    s32 arg5) {
     Game1DA6F8Extension *extension;
     s32 random;
@@ -819,7 +819,7 @@ s32 func_151DA938(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
     extension = &payload->extension;
     random = random_u32();
     if (random & 1) {
-        func_151D9B8C(extension->kind, payload->motion.width * 3.0f * extension->scaleX,
+        liquid_splat_create(extension->kind, payload->motion.width * 3.0f * extension->scaleX,
                        payload->motion.alpha, arg5, position, 0x64, 0, 1, 0,
                        arg0->unk_0C, arg0->link.group);
     } else {
@@ -829,9 +829,9 @@ s32 func_151DA938(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
     payload->motion.update = 4;
     return 1;
 }
-void func_151D9FC0(u8, f32, u8, s32, f32 *, u8, s32);
+void liquid_splash_create(u8, f32, u8, s32, f32 *, u8, s32);
 
-s32 func_151DAA88(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
+s32 liquid_trail_hit_water(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
                   s32 arg5) {
     Game1DA6F8Payload *payload;
     TrailMotionPoint *points;
@@ -842,7 +842,7 @@ s32 func_151DAA88(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
     position[0] = points[arg0->tail].position.x;
     position[1] = arg4;
     position[2] = points[arg0->tail].position.z;
-    func_151D9FC0(payload->extension.kind, payload->motion.width * 11.0f * payload->extension.scaleY, payload->motion.alpha, arg5, position,
+    liquid_splash_create(payload->extension.kind, payload->motion.width * 11.0f * payload->extension.scaleY, payload->motion.alpha, arg5, position,
                     arg0->unk_0C, arg0->link.group);
     payload->motion.update = 4;
     return 1;
@@ -864,7 +864,7 @@ void func_151DAB58(u8 arg0, f32 arg1, u8 alpha, f32 *arg3, s32 arg4, u8 arg5, s3
     s32 flags;
     register BeamEffect *effect;
 
-    packet.texture = D_8008FCD0[arg0]();
+    packet.texture = gLiquidDropTextureCallbacks[arg0]();
     if (((u8 *)&arg4)[3] != 0) {
         mode = 0x3B;
     } else {
@@ -1117,7 +1117,7 @@ typedef struct Game1DB5D0Effect {
     Game1DB5D0Extension extension;
 } Game1DB5D0Effect;
 
-void *func_151DB5D0(u8 arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 arg4,
+void *liquid_mist_create(u8 arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 arg4,
                     f32 scale, f32 gravity, s16 timer, u8 alpha, s16 fadeTime,
                     s16 fadeRate, u8 arg11, u8 arg12, s32 group) {
     SpriteEffectParams packet;
@@ -1148,7 +1148,7 @@ void *func_151DB5D0(u8 arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 arg4,
         extension.stepZ = 0;
         extension.amplitude = gVectorZero;
     }
-    D_8008FD38[arg0](&packet);
+    gLiquidMistColorCallbacks[arg0](&packet);
     packet.texture = 0x6C;
     packet.modes = 0x5103;
     packet.geometrySet = 0x200005;
@@ -1200,9 +1200,9 @@ void *func_151DB5D0(u8 arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 arg4,
     }
     return result;
 }
-/* Call context: func_15131918: unique active project prototype */
+/* Call context: vector_damp_horizontal: unique active project prototype */
 /* Call context: effect_cos_byte: unique active project prototype */
-void func_15131918(void *, f32);
+void vector_damp_horizontal(void *, f32);
 
 typedef struct {
     u8 flags;
@@ -1221,14 +1221,14 @@ typedef struct Game2062D0Owner {
     Game2062D0Motion motion;
 } Game2062D0Owner;
 
-s32 func_151DB97C(Game2062D0Owner *arg0, s32 arg1) {
+s32 liquid_mist_update(Game2062D0Owner *arg0, s32 arg1) {
     Game2062D0Motion *m = &arg0->motion;
     f32 temp_fv0;
     f32 sp24;
     f32 sp20;
 
     if (m->flags & 2) {
-        func_15131918(arg0->unk58, m->unk4);
+        vector_damp_horizontal(arg0->unk58, m->unk4);
     }
     if (m->flags & 1) {
         m->angle[0] += m->speed[0] * gFrameTicks;
@@ -1244,7 +1244,7 @@ s32 func_151DB97C(Game2062D0Owner *arg0, s32 arg1) {
     return 1;
 }
 
-void func_15153F18(Game17CAF0AngleRanges *, Game153CCCConfig *, s32, u8, s32);
+void liquid_trail_emit(Game17CAF0AngleRanges *, Game153CCCConfig *, s32, u8, s32);
 
 void func_151DBAA8(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 group) {
     Game153CCCConfig config;
@@ -1274,10 +1274,10 @@ void func_151DBAA8(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 group) {
     config.directionRange = 10.2f;
     config.chance = 0.5f;
     config.kind = arg2;
-    func_15153F18(&angles, &config, 0, arg3, group);
+    liquid_trail_emit(&angles, &config, 0, arg3, group);
 }
 f32 random_fraction(void);
-void func_151D9B8C(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
+void liquid_splat_create(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
 
 typedef struct {
     f32 random_f;
@@ -1296,7 +1296,7 @@ void func_151DBBD4(f32 *arg0, s32 arg1, u8 *arg2, u8 arg3, s32 group) {
     spawn.type = *arg2;
     spawn.random_f = random_fraction();
     spawn.random_i = random_u32();
-    func_151D9B8C(
+    liquid_splat_create(
         spawn.type,
         (spawn.random_f * 25.0f) + 10.0f,
         (spawn.random_i % 56U) + 0xC8,
@@ -1310,9 +1310,9 @@ void func_151DBBD4(f32 *arg0, s32 arg1, u8 *arg2, u8 arg3, s32 group) {
         group);
 }
 
-void *func_1513C5B0(QuadEffectParams *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
+void *quad_effect_create_flat(QuadEffectParams *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
 
-void func_151DBCBC(u8 arg0, f32 arg1, s16 alpha, s32 arg3, f32 *arg4, u8 arg5, s32 group) {
+void liquid_ripple_create(u8 arg0, f32 arg1, s16 alpha, s32 arg3, f32 *arg4, u8 arg5, s32 group) {
     QuadEffectParams packet;
 
     packet.texture = 0x38;
@@ -1322,9 +1322,9 @@ void func_151DBCBC(u8 arg0, f32 arg1, s16 alpha, s32 arg3, f32 *arg4, u8 arg5, s
     packet.frame = 0;
     packet.alpha = alpha;
     packet.intensity = 0xFF;
-    packet.red = D_800AB414[arg0][0];
-    packet.green = D_800AB414[arg0][1];
-    packet.blue = D_800AB414[arg0][2];
+    packet.red = gLiquidRippleColors[arg0][0];
+    packet.green = gLiquidRippleColors[arg0][1];
+    packet.blue = gLiquidRippleColors[arg0][2];
     packet.colorAlpha = 0xFF;
     packet.unk_18 = 0x440001;
     packet.callbackSet = 0;
@@ -1335,13 +1335,13 @@ void func_151DBCBC(u8 arg0, f32 arg1, s16 alpha, s32 arg3, f32 *arg4, u8 arg5, s
     packet.viewMask = 0xFF;
     packet.unk_1C = 0;
     if (arg3 != 0) {
-        func_1513C73C(&packet, 0, 0, arg3,
+        quad_effect_create_on_triangle(&packet, 0, 0, arg3,
                        arg4[0], arg4[1], arg4[2], arg1, arg1,
                        random_u32() & 0xFF, (random_u32() & 1) + ((random_u32() & 1) * 2),
                        0, arg5, group);
         return;
     }
-    func_1513C5B0(&packet, 0, 0, 0, arg4[0], arg4[1], arg4[2],
+    quad_effect_create_flat(&packet, 0, 0, 0, arg4[0], arg4[1], arg4[2],
                    arg1, arg1, 0, 0, 0, arg5, group);
 }
 
@@ -1356,9 +1356,9 @@ void func_151DBE80(u8 arg0, f32 arg1, f32 magnitude, s16 duration, s32 *arg4,
     packet.timer = duration;
     packet.frame = 0;
     packet.frameSpeed = 0x4000;
-    packet.red = D_800AB414[arg0][0];
-    packet.green = D_800AB414[arg0][1];
-    packet.blue = D_800AB414[arg0][2];
+    packet.red = gLiquidRippleColors[arg0][0];
+    packet.green = gLiquidRippleColors[arg0][1];
+    packet.blue = gLiquidRippleColors[arg0][2];
     packet.colorAlpha = 0xFF;
     packet.width = 1.0f;
     packet.height = 1.0f;
@@ -1380,7 +1380,7 @@ void func_151DBE80(u8 arg0, f32 arg1, f32 magnitude, s16 duration, s32 *arg4,
     packet.unk_28.x = 0.0f;
     packet.unk_28.y = 0.0f;
     packet.unk_28.z = 0.0f;
-    func_1513D668(&packet, 0, 0xB, 0x11, 0,
+    beam_effect_create_on_ground(&packet, 0, 0xB, 0x11, 0,
                    (random_u32() & 1) + (random_u32() & 1),
                    random_u32() & 0xFF, arg1, arg1, 0, arg5,
                    0, 0, arg8, group);
@@ -1437,7 +1437,7 @@ void func_151DC034(Vec3f *arg0, f32 arg1, u8 alpha,
 }
 
 /* The second descriptor has the same 0x48-byte layout used by
- * GameEF410Spawn; position-relative fields are consumed by func_15150178. */
+ * GameEF410Spawn; position-relative fields are consumed by liquid_drop_emit. */
 typedef struct {
     s16 field00;
     s16 field02;
@@ -1466,7 +1466,7 @@ typedef struct {
     f32 field44;
 } Game2062D0SecondaryParams;
 
-void func_15150178(s16 *, f32 *, s32, u8, s32);
+void liquid_drop_emit(s16 *, f32 *, s32, u8, s32);
 
 void func_151DC260(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 group) {
     Game153CCCConfig config;
@@ -1496,7 +1496,7 @@ void func_151DC260(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 group) {
     config.directionRange = 11.0f;
     config.chance = 1.0f;
     config.kind = arg2;
-    func_15153F18(&angles, &config, arg1, arg3, group);
+    liquid_trail_emit(&angles, &config, arg1, arg3, group);
     {
         Game2062D0SecondaryParams secondary;
 
@@ -1522,7 +1522,7 @@ void func_151DC260(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 group) {
         secondary.field34 = 134.0f;
         secondary.field3C = 0.6f;
         secondary.field44 = 0.0f;
-        func_15150178(&secondary.field00, (f32 *)&secondary.vector, arg1, arg3, group);
+        liquid_drop_emit(&secondary.field00, (f32 *)&secondary.vector, arg1, arg3, group);
     }
 }
 
@@ -1554,7 +1554,7 @@ void func_151DC484(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 group) {
     config.directionRange = 5.0f;
     config.chance = 1.0f;
     config.kind = arg2;
-    func_15153F18(&angles, &config, arg1, arg3, group);
+    liquid_trail_emit(&angles, &config, arg1, arg3, group);
     {
         Game2062D0SecondaryParams secondary;
 
@@ -1580,7 +1580,7 @@ void func_151DC484(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 group) {
         secondary.field40 = 1;
         secondary.field3C = 0.6f;
         secondary.field44 = 0.0f;
-        func_15150178(&secondary.field00, (f32 *)&secondary.vector, arg1, arg3, group);
+        liquid_drop_emit(&secondary.field00, (f32 *)&secondary.vector, arg1, arg3, group);
     }
 }
 
@@ -1592,7 +1592,7 @@ void func_151DC484(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 group) {
  * second (game_173D40 also its entries 6 and 11, D_8008FD1C and D_8008FD30).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-s32 (*D_8008FCD0[])(void) = {
+s32 (*gLiquidDropTextureCallbacks[])(void) = {
     (s32 (*)(void))func_151D8E6C,
     func_151D8EB0,
     func_151D8EBC,
@@ -1607,7 +1607,7 @@ s32 (*D_8008FCD0[])(void) = {
     func_151D8FD4,
     func_151D8FE0,
 };
-s32 (*D_8008FD04[])(void) = {
+s32 (*gLiquidSplatTextureCallbacks[])(void) = {
     (s32 (*)(void))func_151D97A8,
     (s32 (*)(void))func_151D9878,
     (s32 (*)(void))func_151D98D0,
@@ -1622,7 +1622,7 @@ s32 (*D_8008FD04[])(void) = {
     (s32 (*)(void))func_151D9ADC,
     (s32 (*)(void))func_151D9B34,
 };
-void (*D_8008FD38[])(void *) = {
+void (*gLiquidMistColorCallbacks[])(void *) = {
     func_151DB004,
     (void ( *)(void*))func_151DB068,
     func_151DB0CC,

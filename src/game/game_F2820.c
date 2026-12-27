@@ -14,17 +14,17 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_path_owner_lifecycles.md
  */
 
-/* Type 0x46, 0xC8 bytes; func_150C5BD4 and others read an owner in the payload. */
+/* Type 0x46, 0xC8 bytes; tether_line_follow_joint and others read an owner in the payload. */
 typedef struct GameF2820State {
     u8 pad00[0x10];
     s32 field10;            // bit 0: update
     s32 field14;
     f32 pos[3];
     f32 prev[3];
-    s8 updateCallback;      // row of D_80088760, -1 for none
+    s8 updateCallback;      // row of gTetherLineUpdateCallbacks, -1 for none
     u8 unk_31[3];
     f32 field34;
-    u8 field_38;            // row of D_800887B8, D_800887C0 and D_800887C8
+    u8 field_38;            // row of gTetherLineFreeLaterCallbacks, gTetherLineFreeCallbacks and gTetherLineEventCallbacks
     u8 unk_39[7];
     Vtx_t vtx[2][4];
     f32 fieldC0;
@@ -33,7 +33,7 @@ typedef struct GameF2820State {
 
 void *memcpy(void *, const void *, u32);
 
-void *func_150C5370(void *arg0, s32 arg1) {
+void *tether_line_create(void *arg0, s32 arg1) {
     GameF2820State *object;
 
     object = effect_create(0x46, 0, arg1 + 0xC8, 1, 0xFF, 1);
@@ -54,14 +54,14 @@ void *func_150C5370(void *arg0, s32 arg1) {
     return object;
 }
 
-void func_150C5430(void *arg0) {
+void tether_line_free_later(void *arg0) {
     effect_free_later(arg0);
 }
-void func_150C5450(void *arg0) {
+void tether_line_free(void *arg0) {
     effect_free(arg0);
 }
 
-void func_150C5470(GameF2820State *arg0) {
+void tether_line_call_free_later(GameF2820State *arg0) {
     s32 temp_v0;
 
     temp_v0 = arg0->field_38;
@@ -70,10 +70,10 @@ void func_150C5470(GameF2820State *arg0) {
     } else if ((s32)temp_v0 >= 2) {
         temp_v0 = 0;
     }
-    D_800887B8[temp_v0](arg0);
+    gTetherLineFreeLaterCallbacks[temp_v0](arg0);
 }
 
-void func_150C54C0(GameF2820State *arg0) {
+void tether_line_call_free(GameF2820State *arg0) {
     s32 temp_v0;
 
     temp_v0 = arg0->field_38;
@@ -82,24 +82,24 @@ void func_150C54C0(GameF2820State *arg0) {
     } else if ((s32)temp_v0 >= 2) {
         temp_v0 = 0;
     }
-    D_800887C0[temp_v0](arg0);
+    gTetherLineFreeCallbacks[temp_v0](arg0);
 }
-/* Call context: func_150C5430: unique active project prototype */
+/* Call context: tether_line_free_later: unique active project prototype */
 /* Call context: actor_detach_effect: unique active project prototype */
 
-void func_150C5510(GameF2820State *arg0) {
+void tether_line_detach_and_free_later(GameF2820State *arg0) {
     actor_detach_effect(arg0, ((EffectOwner *)(arg0 + 1))->actor);
-    func_150C5430(arg0);
+    tether_line_free_later(arg0);
 }
-/* Call context: func_150C5450: unique active project prototype */
+/* Call context: tether_line_free: unique active project prototype */
 /* Call context: actor_detach_effect: unique active project prototype */
 
-void func_150C553C(GameF2820State *arg0) {
+void tether_line_detach_and_free(GameF2820State *arg0) {
     actor_detach_effect(arg0, ((EffectOwner *)(arg0 + 1))->actor);
-    func_150C5450(arg0);
+    tether_line_free(arg0);
 }
 
-void func_150C5568(GameF2820State *arg0) {
+void tether_line_update(GameF2820State *arg0) {
     s32 result;
     u8 removed;
     f32 prevZ;
@@ -115,7 +115,7 @@ void func_150C5568(GameF2820State *arg0) {
         prevY = arg0->pos[1] - arg0->prev[1];
         prevZ = arg0->pos[2] - arg0->prev[2];
         if (handler != -1) {
-            result = D_80088760[handler]((u8 *)arg0);
+            result = gTetherLineUpdateCallbacks[handler]((u8 *)arg0);
             if (result == 0) {
                 removed = 1;
             }
@@ -142,7 +142,7 @@ Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
-Gfx *func_150C56A4(Gfx *gdl, void *arg1, s16 arg2) {
+Gfx *tether_line_draw(Gfx *gdl, void *arg1, s16 arg2) {
     GameF2820State *obj = arg1;
     u8 flag;
     Vtx_t *vtx;
@@ -221,7 +221,7 @@ Gfx *func_150C56A4(Gfx *gdl, void *arg1, s16 arg2) {
     }
     return gdl;
 }
-s32 func_150C5B88(GameF2820State *arg0) {
+s32 tether_line_follow_actor(GameF2820State *arg0) {
     void **temp_v1;
 
     temp_v1 = (void **)(arg0 + 1);
@@ -244,7 +244,7 @@ typedef struct GameF2820Joint {
     Vec3f offset;           // from the joint
 } GameF2820Joint;           // size 0x14
 
-s32 func_150C5BD4(GameF2820State *arg0) {
+s32 tether_line_follow_joint(GameF2820State *arg0) {
     f32 (*jointMatrices)[4][4];
     GameF2820Joint *temp_v0;
     Actor *actor;
@@ -268,25 +268,25 @@ s32 func_150C5BD4(GameF2820State *arg0) {
     }
     return 1;
 }
-s32 func_1514D3B0(void *arg0, s16 arg1, s32 arg2, s32 arg3);
+s32 actor_control_attached_effects(void *arg0, s16 arg1, s32 arg2, s32 arg3);
 
 void func_150C5C74(void *arg0) {
-    func_1514D3B0(arg0, 0x15, 1, 0);
+    actor_control_attached_effects(arg0, 0x15, 1, 0);
 }
 void func_150C5C9C(void *arg0) {
-    func_1514D3B0(arg0, 0x15, 2, 0);
+    actor_control_attached_effects(arg0, 0x15, 2, 0);
 }
 
-void func_150C5CC4(GameF2820State *arg0, void *arg1, u8 arg2) {
+void tether_line_call_event(GameF2820State *arg0, void *arg1, u8 arg2) {
     void (*temp_v0)(void *, void *, u8);
 
-    temp_v0 = D_800887C8[arg0->field_38];
+    temp_v0 = gTetherLineEventCallbacks[arg0->field_38];
     if (temp_v0 != 0) {
         temp_v0(arg0, arg1, arg2);
     }
 }
 
-void func_150C5D0C(GameF2820State *arg0, EffectEvent *arg1, u8 arg2) {
+void tether_line_follow_owner_event(GameF2820State *arg0, EffectEvent *arg1, u8 arg2) {
     s32 temp_v0;
     EffectOwner *temp_a3 = (EffectOwner *)(arg0 + 1);
 
@@ -312,9 +312,9 @@ void func_150C5D0C(GameF2820State *arg0, EffectEvent *arg1, u8 arg2) {
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 
-s32 (*D_80088760[])(u8 *) = {
-    (s32 (*)(u8 *))func_150C5B88,
-    (s32 (*)(u8 *))func_150C5BD4,
+s32 (*gTetherLineUpdateCallbacks[])(u8 *) = {
+    (s32 (*)(u8 *))tether_line_follow_actor,
+    (s32 (*)(u8 *))tether_line_follow_joint,
 };
 
 Gfx D_80088768[] = {
@@ -333,6 +333,6 @@ Gfx D_80088790[] = {
     gsSPEndDisplayList(),
 };
 
-void (*D_800887B8[])(void *) = { func_150C5430, (void ( *)(void*))func_150C5510 };
-void (*D_800887C0[])(void *) = { func_150C5450, (void ( *)(void*))func_150C553C };
-void (*D_800887C8[])(void *, void *, u8) = { NULL, (void (*)(void *, void *, u8))func_150C5D0C };
+void (*gTetherLineFreeLaterCallbacks[])(void *) = { tether_line_free_later, (void ( *)(void*))tether_line_detach_and_free_later };
+void (*gTetherLineFreeCallbacks[])(void *) = { tether_line_free, (void ( *)(void*))tether_line_detach_and_free };
+void (*gTetherLineEventCallbacks[])(void *, void *, u8) = { NULL, (void (*)(void *, void *, u8))tether_line_follow_owner_event };

@@ -2445,7 +2445,7 @@ typedef struct {
 f32 actor_run_animation_events(void *, f32, u8);
 void func_151AE264(void *);
 void match_record_hit(void *, void *, s32);
-void func_15169070(s32, s32, s32, u8);
+void effect_send_event_to_types(s32, s32, s32, u8);
 s32 actor_event_resolve_sound(void *, s32 *, s32);
 
 void actor_apply_hit(Actor *arg0, Actor *arg1, Game83300Move *arg2, Game83300Move *arg3, u8 arg4, s32 arg5, u8 arg6) {
@@ -2560,10 +2560,10 @@ void actor_apply_hit(Actor *arg0, Actor *arg1, Game83300Move *arg2, Game83300Mov
 
         notice.actor = arg0;
         notice.team = arg0->unique_id;
-        func_15169070(0, 0x68, (s32)&notice, 2);
+        effect_send_event_to_types(0, 0x68, (s32)&notice, 2);
         notice.actor = arg1;
         notice.team = arg1->unique_id;
-        func_15169070(0, 0x68, (s32)&notice, 2);
+        effect_send_event_to_types(0, 0x68, (s32)&notice, 2);
     }
     if (arg2[arg4].sound != 0) {
         gActorEventParameter = arg2[arg4].sound;
@@ -4698,8 +4698,8 @@ typedef struct Game83300CleanupActor {
     s32 allocation324;
 } Game83300CleanupActor;
 
-s32 func_1514D310(void *);
-void func_151695F0(void *, u8);
+s32 actor_destroy_attached_effects(void *);
+void effect_send_actor_event_to_all(void *, u8);
 void func_15084558(void *);
 void actor_remove_children(s32, s32);
 void func_1504AF10(void *, s32, s32);
@@ -4714,8 +4714,8 @@ void func_15188AD0(s32);
 void actor_remove(u8 *arg0, s32 arg1) {
     u8 i;
 
-    func_1514D310(arg0);
-    func_151695F0(arg0, 0);
+    actor_destroy_attached_effects(arg0);
+    effect_send_actor_event_to_all(arg0, 0);
     if (((Game83300CleanupActor *)arg0)->kind != 2 && ((Game83300CleanupActor *)arg0)->kind != 3) {
         func_15084558(arg0);
         actor_remove_children((s32)arg0, arg1);
@@ -5340,7 +5340,7 @@ void func_150627D4(Actor *arg0) {
 
 /* Whole actor copies (Actor, 0x32C) and bank arithmetic (this view, 0x9A0) prove the strides. */
 
-void func_15146508(void *, void *);
+void effect_send_actors_swapped_event(void *, void *);
 void func_15033EC4(s32, s32);
 void func_150615DC(void *);
 
@@ -5354,7 +5354,7 @@ void func_15062800(Actor *arg0, Actor *arg1) {
 
     firstIndex = arg0 - gActors;
     secondIndex = arg1 - gActors;
-    func_15146508(arg0, arg1);
+    effect_send_actors_swapped_event(arg0, arg1);
     bcopy(arg1, &copy, 0x32C);
     bcopy(arg0, arg1, 0x32C);
     bcopy(&copy, arg0, 0x32C);

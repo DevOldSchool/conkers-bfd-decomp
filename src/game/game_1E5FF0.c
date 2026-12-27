@@ -38,7 +38,7 @@ void func_151B8BE0(Game1E5FF0MotionState *arg0, void *arg1) {
                      arg0->field_5C;
     arg0->field_58 += arg0->field_60 * gFrameTimeStep;
     arg0->field_58 = math_wrap_two_pi(arg0->field_58);
-    func_151D9450(arg0, arg1);
+    liquid_drop_update_wobble(arg0, arg1);
 }
 /* Call context: sinf: unique active declaration in the allowed source */
 /* Call context: math_wrap_two_pi: unique active declaration in the allowed source */

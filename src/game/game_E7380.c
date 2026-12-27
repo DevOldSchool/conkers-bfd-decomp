@@ -54,7 +54,7 @@ typedef struct GameE7380Spray {
 
 s32 func_150A3058(s32, s16, s16, s16);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
-void *func_1513C650(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
+void *quad_effect_create_on_triangle_with_lights(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
 s32 func_15145C90(s32);
 f32 random_fraction(void);
 void func_151511FC(GameE7380Spray *, u8, s32);
@@ -123,7 +123,7 @@ void func_150B9ED0(void *arg0, f32 arg1, f32 arg2, u8 arg3, s32 group) {
                 particle.unk_17 = 7;
                 particle.fadeTime = 0x19;
                 particle.fadeRate = 0xA;
-                result = func_1513C650(&particle, 0, 0, (s32)&triangle, hit.x, hit.y, hit.z,
+                result = quad_effect_create_on_triangle_with_lights(&particle, 0, 0, (s32)&triangle, hit.x, hit.y, hit.z,
                     random_fraction() * 20.0f + 40.0f, random_fraction() * 20.0f + 40.0f,
                     random_u32() & 0xFF,
                     (random_u32() & 1) * 2 + (random_u32() & 1), 3, 0xFF, 0, arg3, group);

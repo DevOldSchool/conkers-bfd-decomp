@@ -7,7 +7,7 @@
  */
 
 f32 random_fraction(void);
-void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, s32, f32,
+void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, u8, f32, s32, f32,
                    f32, u8, s32, u8, u8, s32, s32);
 void func_151AE984(f32 *, f32, f32, f32, s32, s32);
 void func_151AEAB4(f32 *, s32, u8);
@@ -52,12 +52,12 @@ void func_151AE984(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4,
     sp4C = random_u32();
     sp50 = random_u32();
     shade = (random_fraction() * 219.0f) + 77.0f;
-    func_151D9014(arg0, sp58, 0, (sp48 * 0.60200006f) + -1.0450001f,
+    liquid_drop_create(arg0, sp58, 0, (sp48 * 0.60200006f) + -1.0450001f,
                   (sp4C % 31U) + 0x3C, (sp50 % 101U) + 0x9B,
                   shade, (u8)arg4,
                   1.0f, 1.0f, 0, 0, 1, 0, (u8)arg5, 1);
 }
-void *func_151DA6F8(f32 *, f32 *, f32, s16, u8, f32, s32, s32,
+void *liquid_trail_create(f32 *, f32 *, f32, s16, u8, f32, s32, s32,
                    f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
 
 void func_151AEAB4(f32 *arg0, s32 arg1, u8 arg2) {
@@ -94,7 +94,7 @@ void func_151AEAB4(f32 *arg0, s32 arg1, u8 arg2) {
         randomInt0 = random_u32();
         randomInt1 = random_u32();
         randomFloat1 = random_fraction();
-        func_151DA6F8(arg0, velocity, randomFloat0 * 0.40600002f + 0.21000001f,
+        liquid_trail_create(arg0, velocity, randomFloat0 * 0.40600002f + 0.21000001f,
                       (s16)(randomInt0 % 41U + 0x3C), randomInt1 % 101U + 0x9B,
                       randomFloat1 * 4.0f + 3.1000001f, random_u32() % 5U + 3,
                       (u8)arg1, 1.0f, 1.0f, 0, 0, 0, 0x10, 0xF, 0, arg2, 1);

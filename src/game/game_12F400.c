@@ -207,7 +207,7 @@ s32 func_151026BC(Game12F400Object *owner, s16 lifetime, u8 arg2, u8 aimed, u8 a
                          lifetime, var_v1, var_t0, 0, 20.0f, (f32) 20, 4.0f, 0.08f,
                          aimed, arg4, group);
 }
-void func_151403A8();
+void beam_effect_send_event();
 
 void func_151027E8(Actor *arg0) {
     struct {
@@ -217,7 +217,7 @@ void func_151027E8(Actor *arg0) {
 
     sp.sp18 = arg0;
     sp.sp1C = arg0->unique_id;
-    func_151403A8(&sp.sp18, 0x1A, arg0);
+    beam_effect_send_event(&sp.sp18, 0x1A, arg0);
 }
 typedef struct Game12F400DeepState {
     u8 pad0[0x197];

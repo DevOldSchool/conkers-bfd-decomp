@@ -40,7 +40,7 @@ s32 func_151A6600(u8 *arg0) {
     state->angle = math_wrap_range(state->angle, 2048.0f, 0.0f);
     state->phase += state->phaseRate * gFrameTicks;
     state->alpha = effect_cos_byte(state->phase - 0x40) * 63.0f + 192.0f;
-    if (!func_151464B8(((BeamEffect *)arg0)->visibility)) {
+    if (!view_mask_is_hidden(((BeamEffect *)arg0)->visibility)) {
         state->pending += (0.393f + random_fraction() * 0.437f) * gFrameTimeStep;
         if (1.0f < state->pending) {
             packet.texture = 0x28;

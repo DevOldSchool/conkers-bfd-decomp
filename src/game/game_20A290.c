@@ -8,13 +8,13 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  */
 
-/* The one-entry texture list and scale list that func_151DCDE0 passes to the debris spawner func_15152190.
+/* The one-entry texture list and scale list that func_151DCDE0 passes to the debris spawner model_effect_emit.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const s32 D_800AB550[1] = { 16 };
 const f32 D_800AB554[1] = { 1.0f };
 
-void func_15152190(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
+void model_effect_emit(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
 
 void func_151DCDE0(void *arg0, u8 arg1, s32 group) {
     Game152190Config config;
@@ -36,6 +36,6 @@ void func_151DCDE0(void *arg0, u8 arg1, s32 group) {
     config.gravityBase = -0.693f;
     config.gravityRange = 0.30400002f;
     config.spinRange = 25.714f;
-    func_15152190(&config, D_800AB550, D_800AB554, 1, 26.0f, 0,
+    model_effect_emit(&config, D_800AB550, D_800AB554, 1, 26.0f, 0,
                   (s32)arg1, group);
 }

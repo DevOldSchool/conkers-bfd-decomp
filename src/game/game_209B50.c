@@ -9,7 +9,7 @@
  */
 
 void func_15103254(s32, s32, f32, void *, s32, u8, s32);
-void func_15150178(s16 *, f32 *, s32, u8, s32);
+void liquid_drop_emit(s16 *, f32 *, s32, u8, s32);
 void func_15182670(u8, u8, u8, s32, s16, u8, u8, s32);
 f32 random_fraction(void);
 
@@ -59,7 +59,7 @@ void func_151DC6A0(void *arg0, s32 arg1, s32 group) {
         packet.field34 = 390.0f;
         packet.field3C = 0.6f;
         packet.field44 = 1.0f;
-        func_15150178(&packet.field00, &packet.position.x, 0, ((u8 *)&arg1)[3], group);
+        liquid_drop_emit(&packet.field00, &packet.position.x, 0, ((u8 *)&arg1)[3], group);
     }
     func_151D3F14(arg0, ((u8 *)&arg1)[3], group);
     func_15182670(0xFF, 0xFF, 0xFF, ((random_u32() % 51U) + 0x96) & 0xFF,

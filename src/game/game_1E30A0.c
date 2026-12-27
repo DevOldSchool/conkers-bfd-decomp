@@ -107,7 +107,7 @@ void func_151B5E8C(void) {
 }
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 sinf(f32);
-s8 func_15133894(void *);
+s8 model_effect_move_and_test_ground(void *);
 
 typedef struct Game1E30A0Wobble { f32 a; f32 b; } Game1E30A0Wobble;
 typedef struct Game1E30A0Actor { u8 pad0[0x18]; f32 f18; f32 f1C; u8 pad20[0x18]; f32 x; f32 y; f32 z; u8 pad44[0x170-0x44]; Game1E30A0Wobble s; } Game1E30A0Actor;
@@ -129,7 +129,7 @@ void func_151B5E94(Game1E30A0Actor *arg0) {
         arg0->f1C = value;
         arg0->f18 = value;
     }
-    func_15133894(arg0);
+    model_effect_move_and_test_ground(arg0);
 }
 /* Call context: sound_stop: unique active project prototype */
 void sound_stop(s32, void *);

@@ -131,7 +131,7 @@ s32 func_1514A380(BeamEffect *arg0) {
         }
     }
     if (ok) {
-        func_1513F680(arg0, arg0->updateCallback, 4, arg0->expiredCallback, arg0->vertexCallback);
+        beam_effect_set_callbacks(arg0, arg0->updateCallback, 4, arg0->expiredCallback, arg0->vertexCallback);
     }
     return 1;
 }

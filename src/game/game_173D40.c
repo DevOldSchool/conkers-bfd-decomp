@@ -111,7 +111,7 @@ void func_15146BB8(s32 arg0, s32 arg1, s32 arg2) {
 void func_15146BD8(s32 arg0, s32 arg1, s32 arg2) {
     func_15146BF8(arg0, arg1, arg2, 1);
 }
-void func_15141F78(s32, void *, f32, s32, f32 *, u8);
+void ground_decal_create(s32, void *, f32, s32, f32 *, u8);
 
 void func_15146BF8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     struct {
@@ -122,7 +122,7 @@ void func_15146BF8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (*(s32 *)((u32)arg0 + 0x1D4U) != 0) {
         if (func_15146890(locals.position, (void *)arg0,
                           (s32)locals.work, (u8)arg1) != 0) {
-            func_15141F78((u8)((u8)arg3 != 0 ? 0xC : 0xB), locals.work,
+            ground_decal_create((u8)((u8)arg3 != 0 ? 0xC : 0xB), locals.work,
                           (f32)arg2 * 0.0076923077f,
                           (u32)(*(f32 *)((u32)arg0 + 0x40U) * 0.7111111f) & 0xFF,
                           locals.position, (u8)arg1);
@@ -132,7 +132,7 @@ void func_15146BF8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         }
     }
 }
-void func_15141F78(s32, void *, f32, s32, f32 *, u8);
+void ground_decal_create(s32, void *, f32, s32, f32 *, u8);
 
 void func_15146D60(Actor *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
@@ -142,7 +142,7 @@ void func_15146D60(Actor *arg0, s32 arg1, s32 arg2) {
         return;
     }
     if (func_15146890(position, arg0, (s32)work, (u8)arg1) != 0) {
-        func_15141F78(0xA, work, (f32)arg2 * 0.011764706f,
+        ground_decal_create(0xA, work, (f32)arg2 * 0.011764706f,
                       (u32)(arg0->yaw * 0.7111111f) & 0xFF,
                       position, (u8)arg1);
     }
@@ -157,7 +157,7 @@ typedef struct Game146E84Work {
 s32 func_15146890(f32 *, Actor *, s32, u8);
 f32 random_fraction(void);
 u8 func_151D8E20(void);
-void func_151D9B8C(u8, f32, u8, s32, f32 *, s16,
+void liquid_splat_create(u8, f32, u8, s32, f32 *, s16,
                    u8, u8, u8, u8, s32);
 
 void func_15146E84(void *arg0, s32 arg1, s32 arg2) {
@@ -181,7 +181,7 @@ void func_15146E84(void *arg0, s32 arg1, s32 arg2) {
     copy[1] = *(f32 *)work.data;
     copy[2] = work.position[2];
     if (random_u32() & 1) {
-        func_151D9B8C(kind,
+        liquid_splat_create(kind,
                        random_fraction() * 10.0f + 10.0f,
                        random_u32() % 101U + 0x64,
                        (s32)(work.data + 4), copy,
@@ -282,7 +282,7 @@ void func_15147318(Actor *arg0, s32 arg1, s32 arg2) {
         if (arg2 >= 0x73) {
             func_15142180(0, position, work[6], 1.0f, 1.0f);
         }
-        func_15141F78(D_8008FD04[0]() & 0xFF, work,
+        ground_decal_create(gLiquidSplatTextureCallbacks[0]() & 0xFF, work,
                       (f32)arg2 * 0.0076923077f,
                       (u32)(arg0->yaw * 0.7111111f) & 0xFF,
                       position, (u8)arg1);
@@ -297,7 +297,7 @@ void func_15147478(Actor *arg0, s32 arg1, s32 arg2) {
         return;
     }
     if (func_15146890(position, arg0, (s32)work, (u8)arg1) != 0) {
-        func_15141F78(D_8008FD1C() & 0xFF, work,
+        ground_decal_create(D_8008FD1C() & 0xFF, work,
                       (f32)arg2 * 0.0076923077f,
                       (u32)(arg0->yaw * 0.7111111f) & 0xFF,
                       position, (u8)arg1);
@@ -315,7 +315,7 @@ void func_151475D8(Actor *arg0, s32 arg1, s32 arg2) {
         return;
     }
     if (func_15146890(position, arg0, (s32)work, (u8)arg1) != 0) {
-        func_15141F78(D_8008FD30() & 0xFF, work,
+        ground_decal_create(D_8008FD30() & 0xFF, work,
                       (f32)arg2 * 0.0076923077f,
                       (u32)(arg0->yaw * 0.7111111f) & 0xFF,
                       position, (u8)arg1);

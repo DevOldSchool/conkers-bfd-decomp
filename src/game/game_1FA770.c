@@ -577,7 +577,7 @@ void func_151CE4DC(TrailEffect *arg0) {
     trail_effect_free(arg0);
 }
 void *func_151CE634(s32);
-void func_1515C1A0(void *, void *, f32 *, f32 *);
+void actor_get_hit_cylinder(void *, void *, f32 *, f32 *);
 s32 actor_take_hit(void *, s32, u16, s32);
 
 typedef struct {
@@ -593,7 +593,7 @@ void func_151CE51C(Actor *actor, Zone *arg1) {
 
     obj = func_151CE634(arg1->unk_18.w);
     if (obj != 0) {
-        func_1515C1A0(actor, position, &radius, &height);
+        actor_get_hit_cylinder(actor, position, &radius, &height);
         if (obj->flags & 8) {
             f32 bottom;
             f32 level;
@@ -642,7 +642,7 @@ void *func_151CE634(s32 arg0) {
 
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 2; j++) {
-            for (node = gEffectLists[j][D_800A5760[i]]; node != 0; node = node->next) {
+            for (node = gEffectLists[j][gTrailEffectTypes[i]]; node != 0; node = node->next) {
                 if (((Game1FA770Trail *)node)->unk_20 == 0xB) {
                     Game1FA770Owner *owner = ((Game1FA770Trail *)node)->owner;
 

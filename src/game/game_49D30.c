@@ -761,7 +761,7 @@ void cutscene_start(s32, s32, s32, s32, s32);
 void func_1501EA18(s32);
 void func_150233E4(void);
 void func_1510B32C(s32, f32, f32, f32);
-void func_15169040(s32, u8);
+void effect_send_event_to_all(s32, u8);
 
 void func_150235DC(s32);
 void cutscene_end(s32 arg0, s32 owner) {
@@ -776,7 +776,7 @@ void cutscene_end(s32 arg0, s32 owner) {
 
             event[0] = gCutsceneIndex[owner];
             code = arg0 != 0 ? 0xF : 0x10;
-            func_15169040((s32)event, code);
+            effect_send_event_to_all((s32)event, code);
         }
         gCutscenePreviousTime[owner] = -0x64;
         gCutsceneTime[owner] = D_800C3C8E;

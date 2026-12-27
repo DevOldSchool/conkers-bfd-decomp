@@ -7,13 +7,13 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_next_compact_units.md
  */
 
-void func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);
+void texture_scroll_add(Gfx *, s32, s32, s32, s32, s32, s32, s32);
 
 void level_w1_poo_boss_init(void) {
-    func_15195AA8(gLevelDisplayLists[0], D_80090298[20], 0, -1, 0, 0, 0, -6);
-    func_15195AA8(D_800B0E04, D_80090298[20], 0, -1, 0, 1, 0, -6);
-    func_15195AA8(gLevelDisplayLists[0], D_80090298[21], 0, -1, 0, 0, 0, -3);
-    func_15195AA8(D_800B0E04, D_80090298[21], 0, -1, 0, 1, 0, -3);
+    texture_scroll_add(gLevelDisplayLists[0], D_80090298[20], 0, -1, 0, 0, 0, -6);
+    texture_scroll_add(D_800B0E04, D_80090298[20], 0, -1, 0, 1, 0, -6);
+    texture_scroll_add(gLevelDisplayLists[0], D_80090298[21], 0, -1, 0, 0, 0, -3);
+    texture_scroll_add(D_800B0E04, D_80090298[21], 0, -1, 0, 1, 0, -3);
     timer_callback_object_create(0x12C, -1, 0x3B, -1, 0, 0, 0, 0xFF, 1);
 }
 /* Call context: func_15177410: unique active project prototype */

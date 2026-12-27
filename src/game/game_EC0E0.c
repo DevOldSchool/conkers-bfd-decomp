@@ -46,7 +46,7 @@ s32 func_150BED28(s32 arg0, s32 arg1) {
     return -1;
 }
 s32 func_150BEC30(f32 *, Actor *, Game71820Hit *, u8);
-void func_15141F78(u8, void *, f32, s32, f32 *, u8);
+void ground_decal_create(u8, void *, f32, s32, f32 *, u8);
 
 void func_150BED4C(Actor *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
@@ -56,7 +56,7 @@ void func_150BED4C(Actor *arg0, s32 arg1, s32 arg2) {
         return;
     }
     if (func_150BEC30(position, arg0, &hit, (u8)arg1) != 0) {
-        func_15141F78(0xB, &hit,
+        ground_decal_create(0xB, &hit,
                       (f32)arg2 * 0.011764706f * 2,
                       (u32)(arg0->yaw * 0.7111111f) & 0xFF,
                       position, (u8)arg1);

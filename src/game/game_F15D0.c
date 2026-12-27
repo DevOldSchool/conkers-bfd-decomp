@@ -10,7 +10,7 @@
 
 typedef struct { s32 values[4]; } GameF15D0Choices;
 
-/* Four ids, probably textures, one of which func_150C4120 picks at random, then the points and joints along which the emitter of func_150C44A4 moves: three points with their joint numbers, then four points with the joint argument each passes to func_1514654C.
+/* Four ids, probably textures, one of which func_150C4120 picks at random, then the points and joints along which the emitter of func_150C44A4 moves: three points with their joint numbers, then four points with the joint argument each passes to attachment_transform_points.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const GameF15D0Choices D_800A0340 = { { 96, 97, 98, 99 } };
@@ -126,12 +126,12 @@ void func_150C4120(Actor *owner, s16 arg1, u8 arg2, s32 group) {
 s32 zone_test_actor_by_index(u32, u32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
-s32 func_1514654C(void *, void *, s32, void **, void **, s32);
+s32 attachment_transform_points(void *, void *, s32, void **, void **, s32);
 s32 sound_play_at_actor_channel2(s32, void *, s32, s32, s32);
 void *actor_find_attachment(void *, s32, s32);
 void collision_get_actor_ground(void *, void *);
 void func_151C36D8(Vec3f *, u8, s32);
-void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void *, u8, u8, u8, s32);
+void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void *, u8, u8, u8, s32);
 
 void func_150C44A4(TimedEffect *arg0) {
     GameF15D0State *state;
@@ -185,7 +185,7 @@ void func_150C44A4(TimedEffect *arg0) {
         offset.z = D_800A0378[index].z * scale;
         offsetPtr = &offset;
         posPtr = &pos;
-        if (func_1514654C(owner, bone, D_800A03A8[index], &offsetPtr, &posPtr, 1) == 0) {
+        if (attachment_transform_points(owner, bone, D_800A03A8[index], &offsetPtr, &posPtr, 1) == 0) {
             pos.x = owner->x_position;
             pos.y = owner->y_position + 800.0f;
             pos.z = owner->z_position;
@@ -230,7 +230,7 @@ void func_150C44A4(TimedEffect *arg0) {
             math_spherical_to_vector(random_u32() & 0xFF, (random_u32() % 25U) - 0x40, random_fraction() * 2.5970001f + 4.8700004f, &vel);
             vel.x -= wind->x * 0.6f;
             vel.z -= wind->z * 0.6f;
-            func_151D9014(&pos.x, &vel.x, 0xC, random_fraction() * 0.25800002f + (-0.60800004f), (random_u32() % 41U) + 0x3C, (random_u32() % 56U) + 0xC8,
+            liquid_drop_create(&pos.x, &vel.x, 0xC, random_fraction() * 0.25800002f + (-0.60800004f), (random_u32() % 41U) + 0x3C, (random_u32() % 56U) + 0xC8,
                           random_fraction() * 160.0f + 121.0f, random_fraction() < 0.70000005f, 1.0f, 1.0f, 0, surface, 1, 1, arg0->unk_0C, arg0->link.group);
             state->field10 -= 1.0f;
         } while (state->field10 > 1.0f);

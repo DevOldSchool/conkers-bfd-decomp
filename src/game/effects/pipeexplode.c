@@ -77,8 +77,8 @@ typedef struct PipeExplodeMessage {
 void camera_shake(Camera *, s32, s32);
 void func_151A6F00(s16 *, u8, u8, s32);
 void func_1514C858(f32, f32, f32, f32, s16, s16, s16, s16, u8, s32, f32, s32, u8);
-void func_151539B4(void *, u8);
-void func_15152F70(void *, u8);
+void line_effect_emit(void *, u8);
+void motion_trail_emit(void *, u8);
 void *func_150B3F5C(void *, Vec3f *, s16);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 random_fraction(void);
@@ -153,7 +153,7 @@ void func_150B2740(u8 arg0, u8 arg1) {
     burst.sizeRange = 3.4199998f;
     burst.scaleBase = 4.14f;
     burst.scaleRange = 4.8599997f;
-    func_151539B4(&burst, arg1);
+    line_effect_emit(&burst, arg1);
     {
         PipeExplodeDebris debris;
 
@@ -184,14 +184,14 @@ void func_150B2740(u8 arg0, u8 arg1) {
         debris.sizeRange = 30.0f;
         debris.growthBase = 1.5f;
         debris.growthRange = 1.0f;
-        func_15152F70(&debris, arg1);
+        motion_trail_emit(&debris, arg1);
         debris.countBase = 0xA;
         debris.countRange = 6;
         debris.lifeBase = 0x64;
         debris.lifeRange = 0;
         debris.red = 9;
         debris.callbacks[3] = 5;
-        func_15152F70(&debris, arg1);
+        motion_trail_emit(&debris, arg1);
     }
     {
         f32 sinYaw;
@@ -477,7 +477,7 @@ s32 func_150B37C8(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3,
     particle.colorAlpha = 0xFF;
     particle.unk_18 = 0x30002;
     /* The disabled option flags leave these copied bytes unused. */
-    func_1513C73C(&particle, 1, 0, arg5, points[arg0->tail].position.x, arg4,
+    quad_effect_create_on_triangle(&particle, 1, 0, arg5, points[arg0->tail].position.x, arg4,
                   points[arg0->tail].position.z, size, size, random_u32() & 0xFF,
                   (random_u32() & 1) + (random_u32() & 1), 0, arg0->unk_0C, arg0->link.group);
     {

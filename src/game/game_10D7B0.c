@@ -57,7 +57,7 @@ void func_150E0348(Actor *arg0, u8 arg1, s32 group) {
     packet.sp45 = 0;
     packet.sp38 = 10.900001f;
     packet.sp3C = 0.23121f;
-    func_1513418C(&packet, 0, arg1, group);
+    blood_drip_create(&packet, 0, arg1, group);
 }
 /* Call context: random_u32: unique active declaration in the allowed source */
 /* Call context: random_fraction: unique active declaration in the allowed source */

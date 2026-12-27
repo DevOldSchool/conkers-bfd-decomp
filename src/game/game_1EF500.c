@@ -409,7 +409,7 @@ void func_151C2EF0(s32 actor, s32 arg1, BeamEffect *arg2, s32 arg3, s32 arg4, s3
 }
 
 s32 func_15102920(f32, u8, void *, void *, s16, u8, u8, s32, u8, s32);
-void func_15152B38(Game152B38Config *, u8, s32);
+void colored_trail_emit(Game152B38Config *, u8, s32);
 f32 random_fraction();
 
 void func_151C2F48(BeamEffect *arg0) {
@@ -486,7 +486,7 @@ void func_151C2F48(BeamEffect *arg0) {
             descriptor.unk_71 = 0;
             descriptor.unk_72 = -1;
             descriptor.unk_73 = -1;
-            func_15152B38(&descriptor, arg0->unk_0C, arg0->link.group);
+            colored_trail_emit(&descriptor, arg0->unk_0C, arg0->link.group);
         }
     }
 }
@@ -548,7 +548,7 @@ void func_151C329C(Vec3f *arg0, u8 arg1, s32 group) {
     descriptor.unk_71 = 0;
     descriptor.unk_72 = -1;
     descriptor.unk_73 = -1;
-    func_15152B38(&descriptor, arg1, group);
+    colored_trail_emit(&descriptor, arg1, group);
     spawn.texture = 0x2B;
     spawn.modes = 0x4403;
     spawn.geometrySet = 0x200005;
@@ -654,7 +654,7 @@ void func_151C36D8(Vec3f *arg0, u8 arg1, s32 group) {
     descriptor.unk_71 = 0;
     descriptor.unk_72 = -1;
     descriptor.unk_73 = -1;
-    func_15152B38(&descriptor, arg1, group);
+    colored_trail_emit(&descriptor, arg1, group);
     spawn.texture = 0x2B;
     spawn.modes = 0x4403;
     spawn.geometrySet = 0x200005;
@@ -723,8 +723,8 @@ typedef struct Game1EF500ImpactBurst {
     f32 field68;
 } Game1EF500ImpactBurst;
 
-void *func_1513C650(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
-void func_15153634(Game1EF500ImpactBurst *, u8, u8, s32);
+void *quad_effect_create_on_triangle_with_lights(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
+void sprite_effect_emit(Game1EF500ImpactBurst *, u8, u8, s32);
 
 void func_151C3B0C(BeamEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 arg5, u8 priority, u8 arg7) {
     Game1EF500TrailExt *state;
@@ -784,7 +784,7 @@ void func_151C3B0C(BeamEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 
         effect.viewMask = arg5;
         effect.fadeTime = 0x20;
         effect.fadeRate = 7;
-        func_1513C650(&effect, 0, 0, (s32)state->path.surface,
+        quad_effect_create_on_triangle_with_lights(&effect, 0, 0, (s32)state->path.surface,
                       state->path.hit.x, state->path.hit.y, state->path.hit.z,
                       scale, scale, random_u32() & 0xFF, 0, 0, 0, 0, arg0->unk_0C, arg0->link.group);
     }
@@ -875,7 +875,7 @@ void func_151C3B0C(BeamEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 
         burst.field63 = 6;
         burst.field64 = 1;
         burst.field68 = 0.870207f;
-        func_15153634(&burst, priority, arg0->unk_0C, arg0->link.group);
+        sprite_effect_emit(&burst, priority, arg0->unk_0C, arg0->link.group);
     }
     if (random_fraction() < arg4) {
         LightSettings light;

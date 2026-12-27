@@ -176,7 +176,7 @@ s32 func_15149838(BeamEffect *arg0) {
     }
     arg0->frameSpeed += (s32)(((f32)motion->targetC - (f32)arg0->frameSpeed) * motion->factorC);
     if (arg0->timer < 5) {
-        func_1513F680(arg0, arg0->updateCallback, motion->effect, arg0->expiredCallback, arg0->vertexCallback);
+        beam_effect_set_callbacks(arg0, arg0->updateCallback, motion->effect, arg0->expiredCallback, arg0->vertexCallback);
         arg0->timer = 0x12C;
         arg0->flags &= ~1;
     }
@@ -206,10 +206,10 @@ s32 func_15149A94(BeamEffect *arg0) {
         }
     }
     if (ready) {
-        func_1513F680(arg0, arg0->updateCallback, 0xD, arg0->expiredCallback, arg0->vertexCallback);
+        beam_effect_set_callbacks(arg0, arg0->updateCallback, 0xD, arg0->expiredCallback, arg0->vertexCallback);
     }
     if (arg0->timer < 5) {
-        func_1513F680(arg0, arg0->updateCallback, motion->effect, arg0->expiredCallback, arg0->vertexCallback);
+        beam_effect_set_callbacks(arg0, arg0->updateCallback, motion->effect, arg0->expiredCallback, arg0->vertexCallback);
         arg0->timer = 100;
         arg0->flags &= ~1;
     }
@@ -317,7 +317,7 @@ typedef struct {
     s8 field31;
 } Game176A00Effect;
 
-void func_151429E0(u8, u8 *, u8 *, u8 *);
+void color_palette_random(u8, u8 *, u8 *, u8 *);
 void func_1518CA80();
 
 s32 func_15149EC4(void *arg0) {
@@ -334,8 +334,8 @@ s32 func_15149EC4(void *arg0) {
     effect->field22 = (random_u32() % 201U) + 0x64;
     effect->field24 = (random_u32() % 5U) + 3;
     effect->field26 = 0x258;
-    func_151429E0(3, &effect->field28, &effect->field29, &effect->field2A);
-    func_151429E0(4, &effect->field2B, &effect->field2C, &effect->field2D);
+    color_palette_random(3, &effect->field28, &effect->field29, &effect->field2A);
+    color_palette_random(4, &effect->field2B, &effect->field2C, &effect->field2D);
     effect->field2E = 0xFF;
     effect->field2F = (random_u32() % 65U) + 0x5C;
     effect->field30 = (random_u32() % 3U) + 1;

@@ -23,7 +23,7 @@ typedef struct Game193660Packet {
     s16 field72, field74;
 } Game193660Packet;
 
-void func_15152520(void *, u8, s32);
+void animated_model_effect_emit(void *, u8, s32);
 
 void func_15193660(Actor *arg0, u8 arg1, s32 group) {
     Game193660Packet packet;
@@ -69,7 +69,7 @@ void func_15193660(Actor *arg0, u8 arg1, s32 group) {
         packet.mode = 0xF;
         packet.field72 = 0x19;
         packet.field74 = 0xA;
-        func_15152520(&packet, arg1, group);
+        animated_model_effect_emit(&packet, arg1, group);
     }
 }
 typedef struct {
@@ -94,7 +94,7 @@ typedef struct {
     s8 field39;
 } Game1C0B10Packet;
 
-void *func_15134DAC(void *, s32);
+void *blood_spray_create(void *, s32);
 
 void func_151937F4(Actor *arg0, s32 arg1, s32 arg2) {
     Game1C0B10Packet packet;
@@ -119,7 +119,7 @@ void func_151937F4(Actor *arg0, s32 arg1, s32 arg2) {
         packet.values[4] = -3.0f;
         packet.values[5] = -31.0f;
         packet.field34 = 0.31157f;
-        func_15134DAC(&packet.id, 0);
+        blood_spray_create(&packet.id, 0);
     }
 }
 
@@ -157,7 +157,7 @@ typedef struct Game1938FCMotion {
     u8 pad31[3];
 } Game1938FCMotion;
 
-s32 func_15157898(void *, void *, s32, f32, s32, s32, s32, u8, s32);
+s32 animated_model_effect_create_with_motion(void *, void *, s32, f32, s32, s32, s32, u8, s32);
 f32 random_fraction(void);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -226,7 +226,7 @@ void func_151938FC(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Blood
                 motion.flags = 0xF;
                 motion.field28 = random * 0.001f;
                 motion.field2C = 0.982883f;
-                func_15157898(&descriptor, &motion, 0, random_fraction() * 1814.0f * 0.001f,
+                animated_model_effect_create_with_motion(&descriptor, &motion, 0, random_fraction() * 1814.0f * 0.001f,
                     0, 0, 0, arg5->unk_0C, arg5->link.group);
             }
         }

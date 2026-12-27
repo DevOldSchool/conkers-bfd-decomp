@@ -40,7 +40,7 @@ void *trail_effect_create_with_motion(TrailEffectParams *arg0, TrailMotionParams
 }
 typedef s32 (*Game175250Callback)();
 
-s8 func_15147EB8(TrailEffect *arg0) {
+s8 trail_motion_update(TrailEffect *arg0) {
     TrailMotion *motion = arg0->data;
     s8 state = 0;
     u8 index;
@@ -48,14 +48,14 @@ s8 func_15147EB8(TrailEffect *arg0) {
 
     index = motion->update;
     if (index != 0) {
-        if (D_8008A3E0[index](arg0) == 0) {
+        if (gTrailMotionUpdateCallbacks[index](arg0) == 0) {
             state = 1;
         }
     }
     index = motion->callback;
     // RULE-EXCEPTION: mixed zero spellings, !state here and state == 0 below keep IDO from sharing one sltiu; one spelling hoists sltiu a3,a2,1 above the flags test (reference bnez a2 at 0x15147F58) and scores 1244
     if (index != 0 && !state) {
-        if (D_8008A3F8[index](arg0) == 0) {
+        if (gTrailMotionUpdateCallbacks2[index](arg0) == 0) {
             state = 1;
         }
     }
@@ -74,12 +74,12 @@ s8 func_15147EB8(TrailEffect *arg0) {
     if (state != 0) {
         index = motion->endCallback;
         if (index != 0) {
-            D_8008A42C[index](arg0, state == 0, state);
+            gTrailMotionEndCallbacks[index](arg0, state == 0, state);
         }
     }
     points = arg0->points;
     if (arg0->count > 0) {
-        // RULE-EXCEPTION: (u32) byte arithmetic as in func_151488C4; points + arg0->tail swaps addu t8,v0,t7 at 0x15147FEC (scores 10)
+        // RULE-EXCEPTION: (u32) byte arithmetic as in trail_motion_grow; points + arg0->tail swaps addu t8,v0,t7 at 0x15147FEC (scores 10)
         arg0->unk_54 = *(Vec3f *)((u32)points + arg0->tail * 0x14);
     } else {
         arg0->unk_54.x = 0.0f;
@@ -103,17 +103,17 @@ typedef struct Game175250Color {
 
 void double_buffer_get(void **, s16, s32, void **, u8 *);
 Vec3f *camera_get_position(s32);
-u32 func_1514306C(s32, s32, s32, u8);
+u32 texture_get_image(s32, s32, s32, u8);
 s32 func_150950D4(Gfx *, void *, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_151441A4(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
-void func_151442FC(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
+void effect_get_prim_color(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
+void effect_get_env_color(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *render_set_prim_color(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
-Gfx *func_1514803C(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
+Gfx *trail_motion_draw(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
     TrailMotion *motion;
     Game175250Vertex *vtx;
     u8 flag;
@@ -145,15 +145,15 @@ Gfx *func_1514803C(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
             flag = 1;
             camera = camera_get_position(arg2);
             points = arg0->points;
-            texture = func_1514306C(0, motion->texture, 0, 2);
+            texture = texture_get_image(0, motion->texture, 0, 2);
             if (texture != D_800DD1B0) {
                 D_800915A4.image = D_80091564[motion->texture];
                 gdl = (Gfx *)func_150950D4(gdl, &D_800915A4, 0, 0, 0, 0, 2, 0x100, 0x100, (motion->flags & 0x80) ? 0x3E : 3);
                 D_800DD1B0 = texture;
             }
-            func_151441A4(&first.red, &first.green, &first.blue, &first.alpha, 0, 0, 0, 0, 0, 0, 0,
+            effect_get_prim_color(&first.red, &first.green, &first.blue, &first.alpha, 0, 0, 0, 0, 0, 0, 0,
                           motion->alpha, motion->intensity, motion->primMode);
-            func_151442FC(&second.red, &second.green, &second.blue, &second.alpha, 0, 0, 0, 0, 0, 0, 0,
+            effect_get_env_color(&second.red, &second.green, &second.blue, &second.alpha, 0, 0, 0, 0, 0, 0, 0,
                           motion->alpha, motion->intensity, motion->envMode);
             gdl = render_set_geometry_mode(gdl, motion->geometrySet, motion->geometryClear);
             gdl = render_set_env_color(gdl, second.red, second.green, second.blue, second.alpha, &flag);
@@ -169,7 +169,7 @@ Gfx *func_1514803C(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
             if (index < 0) {
                 index = arg0->capacity - 1;
             }
-            // RULE-EXCEPTION: byte arithmetic on points as in func_15147EB8; &points[i] swaps addu v0,t5,t9 at 0x15148378 (scores 40)
+            // RULE-EXCEPTION: byte arithmetic on points as in trail_motion_update; &points[i] swaps addu v0,t5,t9 at 0x15148378 (scores 40)
             cur = *(Vec3f *)((u8 *)points + previous * 0x14);
             next = *(Vec3f *)((u8 *)points + index * 0x14);
             delta.x = cur.x - next.x;
@@ -275,7 +275,7 @@ Gfx *func_1514803C(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
     return gdl;
 }
 
-s32 func_151488C4(TrailEffect *arg0) {
+s32 trail_motion_grow(TrailEffect *arg0) {
     TrailMotionPoint *points;
     TrailMotion *motion;
     s32 phase;
@@ -341,7 +341,7 @@ s32 func_151488C4(TrailEffect *arg0) {
     return 1;
 }
 
-s32 func_15148AF4(TrailEffect *arg0) {
+s32 trail_motion_move(TrailEffect *arg0) {
     s32 var_a1;
     TrailMotionPoint *point;
     TrailMotion *motion;
@@ -366,7 +366,7 @@ s32 func_15148AF4(TrailEffect *arg0) {
 typedef s32 (*Game175250HitCallback)(void *, f32, f32, f32, f32, void *);
 s32 collision_find_ground(f32 *, u16, f32, void *);
 
-s32 func_15148BA4(TrailEffect *arg0) {
+s32 trail_motion_move_and_collide(TrailEffect *arg0) {
     s32 index;
     TrailMotion *motion;
     s32 points;
@@ -400,7 +400,7 @@ s32 func_15148BA4(TrailEffect *arg0) {
                 if (arg0->ground.active == 3) {
                     callback = motion->hitCallback3;
                     if (callback != 0 &&
-                        D_8008A450[callback](arg0, oldPosition.x, oldPosition.y,
+                        gTrailMotionWaterHitCallbacks[callback](arg0, oldPosition.x, oldPosition.y,
                                              oldPosition.z, arg0->ground.height,
                                              arg0->ground.points) == 0) {
                         return 0;
@@ -408,7 +408,7 @@ s32 func_15148BA4(TrailEffect *arg0) {
                 } else {
                     callback = motion->hitCallback;
                     if (callback != 0 &&
-                        D_8008A430[callback](arg0, oldPosition.x, oldPosition.y,
+                        gTrailMotionHitCallbacks[callback](arg0, oldPosition.x, oldPosition.y,
                                              oldPosition.z, arg0->ground.height,
                                              arg0->ground.points) == 0) {
                         return 0;
@@ -420,7 +420,7 @@ s32 func_15148BA4(TrailEffect *arg0) {
     return 1;
 }
 
-s32 func_15148DE0(TrailEffect *arg0) {
+s32 trail_motion_shrink(TrailEffect *arg0) {
     TrailMotion *motion;
     TrailMotionPoint *points;
     u16 step;
@@ -452,7 +452,7 @@ s32 func_15148DE0(TrailEffect *arg0) {
     }
     return 0;
 }
-s32 func_15148EF8(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 trail_motion_stop_on_hit(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3) {
     TrailMotion *motion;
 
     motion = arg0->data;
@@ -523,7 +523,7 @@ void func_15148F1C(u8 texture, f32 arg1, f32 arg2, f32 arg3, s32 arg4,
     trail_effect_create_with_motion((TrailEffectParams *)&primary, &secondary, 0, 1, 0, 0, 0, 0, 0, 0, 0,
                   &colors, 0, arg11, 1);
 }
-s32 func_151490C8(TrailEffect *arg0) {
+s32 trail_motion_fade(TrailEffect *arg0) {
     s32 var_v1;
     TrailMotion *motion;
 
@@ -539,7 +539,7 @@ s32 func_151490C8(TrailEffect *arg0) {
     }
     return 1;
 }
-void func_15149104(void *arg0) {
+void trail_motion_free(void *arg0) {
     trail_effect_free_later(arg0);
 }
 
@@ -560,33 +560,33 @@ s32 func_150DDFAC(TrailEffect *, s32, s32, s32, f32, void *);
 s32 func_150DE12C(TrailEffect *, s32, s32, s32, f32, void *);
 s32 func_150B37C8(TrailEffect *, s32, s32, s32, f32, s32);
 s32 func_151AC408(TrailEffect *, s32, s32, s32, f32, s32);
-s32 func_151DA938(TrailEffect *, s32, s32, s32, f32, s32);
+s32 liquid_trail_hit_ground(TrailEffect *, s32, s32, s32, f32, s32);
 s32 func_1518C69C(TrailEffect *, s32, s32, s32, f32, s32);
 s32 func_151AC550(TrailEffect *, s32, s32, s32, f32, s32);
 s32 func_15189FD0(s32, s32, s32, s32);
-s32 func_151DAA88(TrailEffect *, s32, s32, s32, f32, s32);
+s32 liquid_trail_hit_water(TrailEffect *, s32, s32, s32, f32, s32);
 
 /*
  * This unit's complete .data section, five callback tables at
  * 0x8008A3E0-0x8008A464 plus end-of-object padding to 0x8008A470.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-s32 (*D_8008A3E0[])() = {
+s32 (*gTrailMotionUpdateCallbacks[])() = {
     NULL,
-    (Game175250Callback)func_151488C4,
-    (Game175250Callback)func_15148AF4,
-    (Game175250Callback)func_15148BA4,
-    (Game175250Callback)func_15148DE0,
+    (Game175250Callback)trail_motion_grow,
+    (Game175250Callback)trail_motion_move,
+    (Game175250Callback)trail_motion_move_and_collide,
+    (Game175250Callback)trail_motion_shrink,
     (Game175250Callback)func_1518C0B8,
 };
-s32 (*D_8008A3F8[])() = {
+s32 (*gTrailMotionUpdateCallbacks2[])() = {
     NULL,
     (Game175250Callback)func_1518C540,
     (Game175250Callback)func_150AED9C,
     (Game175250Callback)func_150AF1C0,
     (Game175250Callback)func_150C251C,
     (Game175250Callback)func_150C1978,
-    (Game175250Callback)func_151490C8,
+    (Game175250Callback)trail_motion_fade,
     (Game175250Callback)func_150B378C,
     (Game175250Callback)func_151AC3CC,
     (Game175250Callback)func_151AADBC,
@@ -594,23 +594,23 @@ s32 (*D_8008A3F8[])() = {
     (Game175250Callback)func_150BDB3C,
     (Game175250Callback)func_1514B844,
 };
-s32 (*D_8008A42C[])() = {
+s32 (*gTrailMotionEndCallbacks[])() = {
     NULL,
 };
-s32 (*D_8008A430[])(void *, f32, f32, f32, f32, void *) = {
+s32 (*gTrailMotionHitCallbacks[])(void *, f32, f32, f32, f32, void *) = {
     NULL,
-    (Game175250HitCallback)func_15148EF8,
+    (Game175250HitCallback)trail_motion_stop_on_hit,
     (Game175250HitCallback)func_1518C57C,
     (Game175250HitCallback)func_150DDFAC,
     (Game175250HitCallback)func_150DE12C,
     (Game175250HitCallback)func_150B37C8,
     (Game175250HitCallback)func_151AC408,
-    (Game175250HitCallback)func_151DA938,
+    (Game175250HitCallback)liquid_trail_hit_ground,
 };
-s32 (*D_8008A450[])(void *, f32, f32, f32, f32, void *) = {
+s32 (*gTrailMotionWaterHitCallbacks[])(void *, f32, f32, f32, f32, void *) = {
     NULL,
     (Game175250HitCallback)func_1518C69C,
     (Game175250HitCallback)func_151AC550,
     (Game175250HitCallback)func_15189FD0,
-    (Game175250HitCallback)func_151DAA88,
+    (Game175250HitCallback)liquid_trail_hit_water,
 };

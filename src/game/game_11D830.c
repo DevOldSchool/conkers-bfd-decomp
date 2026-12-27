@@ -178,7 +178,7 @@ void func_150F0938(Actor *actor) {
                   0xFF, 0xFF, 0, -1, 0, 0, 0xFF, 1);
 }
 
-void func_15152B38(Game152B38Config *, u8, s32, void *);
+void colored_trail_emit(Game152B38Config *, u8, s32, void *);
 
 void func_150F0A24(void *arg0) {
     Game152B38Config packet;
@@ -235,7 +235,7 @@ void func_150F0A24(void *arg0) {
     packet.unk_71 = 0;
     packet.unk_72 = -1;
     packet.unk_73 = -1;
-    func_15152B38(&packet, 0xFF, 1, arg0);
+    colored_trail_emit(&packet, 0xFF, 1, arg0);
 }
 /* Payload of the sprites that func_150F0BEC makes; it begins like an EffectOwner. */
 typedef struct Game11D830SpawnTail {
@@ -617,8 +617,8 @@ f32 cosf(f32);
  */
 Game11D830Weights D_80088B00 = { { 720, 2000, 3000 } };
 
-/* The three kinds and their scales that func_150F1D10 gives to func_1515080C, then the two kinds and
- * their scales it gives to func_15152190.
+/* The three kinds and their scales that func_150F1D10 gives to model_effect_emit_each, then the two kinds and
+ * their scales it gives to model_effect_emit.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const s32 D_800A18C0[3] = { 189, 190, 191 };
@@ -709,9 +709,9 @@ void func_150F1CB0(Actor *arg0) {
     }
 }
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_15152190(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
-void func_1515080C(Game15080CConfig *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
-void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
+void model_effect_emit(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
+void model_effect_emit_each(Game15080CConfig *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
+void *model_effect_create_expanding(void *, f32, f32, f32, f32, u8, s32);
 void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
 void func_151D5514(void *, u8, s32);
 
@@ -738,7 +738,7 @@ void func_150F1D10(GameF1D10Actor *arg0, u8 arg1, s32 group) {
         sound_play((random_u32() & 8) + 0x2B6, 0x7FFF, 0, 0, 0,
                      (s32)position.x, (s32)position.y, (s32)position.z, 4000, 6000);
         func_151D3FF4(&position.x, arg1, group);
-        func_151541B8(&position, random_fraction() * 4.0f + 12.0f, 1.6409999f,
+        model_effect_create_expanding(&position, random_fraction() * 4.0f + 12.0f, 1.6409999f,
                      (f32)(random_u32() % 56U + 200), 0.0f, arg1, group);
         {
             Game15080CConfig first;
@@ -763,7 +763,7 @@ void func_150F1D10(GameF1D10Actor *arg0, u8 arg1, s32 group) {
             first.chance = 0.0f;
             first.unk_40 = 12;
             first.spinRange = 8.990001f;
-            func_1515080C(&first, D_800A18C0, D_800A18CC, 3, NULL, 0, 0, 1, -1, NULL, 0.0f, 0, 0, arg1, group);
+            model_effect_emit_each(&first, D_800A18C0, D_800A18CC, 3, NULL, 0, 0, 1, -1, NULL, 0.0f, 0, 0, arg1, group);
         }
         {
             Game152190Config second;
@@ -784,7 +784,7 @@ void func_150F1D10(GameF1D10Actor *arg0, u8 arg1, s32 group) {
             second.sizeBase = 0.503f;
             second.sizeRange = 0.256f;
             second.spinRange = 13.933001f;
-            func_15152190(&second, D_800A18D8, D_800A18E0, 2, 0.0f, 0, arg1, group);
+            model_effect_emit(&second, D_800A18D8, D_800A18E0, 2, 0.0f, 0, arg1, group);
         }
     }
 }

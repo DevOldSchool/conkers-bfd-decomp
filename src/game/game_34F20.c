@@ -173,7 +173,7 @@ void level_load(void) {
     gRumbleStopRequested = 0;
     effects_set_detail();
     model_resources_reset();
-    D_800DC9F0 = 0;
+    gFlareBeamCount = 0;
     D_800E0920 = 0;
     func_15008840();
     D_8003E384 = 1;

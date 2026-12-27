@@ -113,7 +113,7 @@ void func_15101288(SpriteEffect *arg0) {
 
     children = (Game12E540Children *)(((Game12E540SpritePayload *)(arg0 + 1))->parent + 1);
     children->unk_24 = NULL;
-    func_1513173C(arg0);
+    sprite_effect_free_later(arg0);
 }
 
 void func_151012B0(SpriteEffect *arg0) {
@@ -121,7 +121,7 @@ void func_151012B0(SpriteEffect *arg0) {
 
     children = (Game12E540Children *)(((Game12E540SpritePayload *)(arg0 + 1))->parent + 1);
     children->unk_24 = NULL;
-    func_1513175C(arg0);
+    sprite_effect_free(arg0);
 }
 
 void func_151012D8(FlareBeamEffect *arg0) {
@@ -129,7 +129,7 @@ void func_151012D8(FlareBeamEffect *arg0) {
 
     children = (Game12E540Children *)(*(BeamEffect **)(arg0 + 1) + 1);
     children->unk_30 = NULL;
-    func_151411A4(arg0);
+    flare_beam_free_later(arg0);
 }
 
 void func_15101300(FlareBeamEffect *arg0) {
@@ -137,26 +137,26 @@ void func_15101300(FlareBeamEffect *arg0) {
 
     children = (Game12E540Children *)(*(BeamEffect **)(arg0 + 1) + 1);
     children->unk_30 = NULL;
-    func_151411C4(arg0);
+    flare_beam_free(arg0);
 }
 void func_15101328(SpriteEffect *arg0) {
     Game12E540Children *children;
 
     children = (Game12E540Children *)(*(BeamEffect **)(arg0 + 1) + 1);
     children->unk_34 = NULL;
-    func_1513173C(arg0);
+    sprite_effect_free_later(arg0);
 }
 void func_15101350(SpriteEffect *arg0) {
     Game12E540Children *children;
 
     children = (Game12E540Children *)(*(BeamEffect **)(arg0 + 1) + 1);
     children->unk_34 = NULL;
-    func_1513175C(arg0);
+    sprite_effect_free(arg0);
 }
 void *memcpy(void *, const void *, u32);
 f32 sinf(f32);
 Vec3f *camera_get_position(s32);
-void func_15145548(Vec3f *, Vec3f *, Vec3f *, Vec3f *, f32 *);
+void segment_closest_point(Vec3f *, Vec3f *, Vec3f *, Vec3f *, f32 *);
 void double_buffer_get(void *, s16, s32, void **, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -464,7 +464,7 @@ Vtx_t *func_151019C4(Game12E540Beam *arg0, s16 arg1) {
             dir.z = p1.z - p0.z;
             len = state->maxLength;
         }
-        func_15145548(&p0, &dir, camera, &out, NULL);
+        segment_closest_point(&p0, &dir, camera, &out, NULL);
         dx = out.x - camera->x;
         dy = out.y - camera->y;
         dz = out.z - camera->z;

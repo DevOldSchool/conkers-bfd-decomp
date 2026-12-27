@@ -17,8 +17,8 @@ void func_15179DB0(u8 arg0) {
     f32 *phases[2];
     f32 *velocities[2];
 
-    buffers[1] = D_800DDE80[arg0].upVertices;
-    buffers[0] = D_800DDE80[arg0].downVertices;
+    buffers[1] = gCreatureFlockModels[arg0].upVertices;
+    buffers[0] = gCreatureFlockModels[arg0].downVertices;
     phases[0] = &D_8008D0B0[arg0].unk_20;
     phases[1] = &D_8008D0B0[arg0].unk_24;
     velocities[0] = &D_8008D0B0[arg0].unk_18;

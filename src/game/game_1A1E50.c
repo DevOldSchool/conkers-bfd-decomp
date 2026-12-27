@@ -20,7 +20,7 @@ void func_151749A0(s32 arg0, s32 arg1) {
     }
 }
 void func_15165F70(void);
-void func_15195FF0(s32, s32);
+void texture_scroll_update(s32, s32);
 void func_1510C8A8(void);
 void func_1517DE5C(void);
 void func_151880C0(void);
@@ -29,7 +29,7 @@ void level_update_scenery(s32 level, s32 arg1) {
     u8 callback;
 
     func_15165F70();
-    func_15195FF0((s32)gLevelDisplayLists[0], (s32)gLevelDisplayLists[1]);
+    texture_scroll_update((s32)gLevelDisplayLists[0], (s32)gLevelDisplayLists[1]);
     func_1510C8A8();
     callback = gSceneHeader->updateCallback;
     if (callback != 0) {

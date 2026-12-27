@@ -9,7 +9,7 @@
 
 void func_150F64B0(void *arg0) {
     func_150F6478(arg0);
-    func_151411C4(arg0);
+    flare_beam_free(arg0);
 }
 typedef struct Game123960Effect {
     Actor *actor;

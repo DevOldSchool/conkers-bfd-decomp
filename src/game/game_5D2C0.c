@@ -883,7 +883,7 @@ void sound_stop_dynamic(void *, void *, s32);
 s32 func_15033BDC();
 void func_15100180(void *);
 void func_151027E8(void *);
-void func_15147D64(void *, u8);
+void trail_effect_send_event(void *, u8);
 void func_151BD7F4(void *);
 void func_151D4668(void *);
 void func_151D747C(void *);
@@ -923,7 +923,7 @@ void func_15031C14(ActorAttachment *attachment) {
         case 0x5D:
             second.object = object;
             second.id = object->unique_id;
-            func_15147D64((s32 *)(s32)&second, 0x2E);
+            trail_effect_send_event((s32 *)(s32)&second, 0x2E);
             timed_effect_send_event((s32 *)(s32)&second, 0x2F);
             break;
         case 0x3D:

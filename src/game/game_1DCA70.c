@@ -143,7 +143,7 @@ void func_151AF6D4(Actor *arg0, s32 arg1, s32 arg2) {
     packet.unk_46 = 0;
     packet.unk_47 = 6;
     {
-        result = func_1513D668(
+        result = beam_effect_create_on_ground(
             &packet, (s32)colors, 0, 0x16, 0, 0,
             (arg0->facingAngle >> 8) - ((arg1 == 1) ? -10 : 10), 500.0f, 500.0f, 0,
             (s32)buffer, 1, 8, 0xFF, 0);

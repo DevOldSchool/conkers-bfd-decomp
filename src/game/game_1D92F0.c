@@ -113,7 +113,7 @@ s32 func_151AC078(s32 arg0, s32 arg1, f32 arg2, f32 y, f32 arg4,
         motion.unk_14 = y;
         spawn.position.x = arg2;
         spawn.position.z = arg4;
-        motion.texture = D_800AB3F4[arg13->kind];
+        motion.texture = gLiquidTrailTextures[arg13->kind];
         motion.intensity = 0xFF;
         colorFlag = D_800AB404[arg13->kind] != 0 ? 0x20 : 0;
         motion.flags = colorFlag | 8;
@@ -166,7 +166,7 @@ s32 func_151AC3CC(TrailEffect *arg0) {
     return 1;
 }
 u8 func_151D8E20(void);
-void func_151D9B8C(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
+void liquid_splat_create(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
 
 s32 func_151AC408(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3,
                   f32 arg4, s32 arg5) {
@@ -182,7 +182,7 @@ s32 func_151AC408(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3,
     position[2] = points[arg0->tail].position.z;
     effect = func_151D8E20();
     if (random_u32() & 1) {
-        func_151D9B8C(effect, motion->width * 6.0f, motion->alpha, arg5,
+        liquid_splat_create(effect, motion->width * 6.0f, motion->alpha, arg5,
                        position, (random_u32() % 41U) + 0x50, 1, 1, 0,
                        arg0->unk_0C, arg0->link.group);
     } else {

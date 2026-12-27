@@ -47,8 +47,8 @@ typedef struct Game1FF760Spray {
 void sound_play_at_actor_channel2(s32, void *, s32, s32, s32);
 void sound_stop_actor(void *);
 void collision_get_actor_ground(Game71820Hit *, void *);
-void func_1515080C(Game15080CConfig *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, s32, f32, u8, u8, u8, s32);
-void func_15152190(Game152190Config *, const s32 *, const f32 *, u32, f32, u8, u8, s32);
+void model_effect_emit_each(Game15080CConfig *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, s32, f32, u8, u8, u8, s32);
+void model_effect_emit(Game152190Config *, const s32 *, const f32 *, u32, f32, u8, u8, s32);
 void func_15151A38(Game1FF760Spray *, u8, s32);
 
 void func_151D22B0(Game1FF760Owner *arg0, u8 arg1, s32 group) {
@@ -62,7 +62,7 @@ void func_151D22B0(Game1FF760Owner *arg0, u8 arg1, s32 group) {
         sound_play_at_actor_channel2(0xAA, arg0, 0x7FFF, 0x3E8, 0xBB8);
         sound_stop_actor(arg0);
         radius = (arg0->xzScale + arg0->yScale) * 0.5f;
-        func_1515C244(arg0, &position, &upper, &lower);
+        actor_get_collision_cylinder(arg0, &position, &upper, &lower);
         collision_get_actor_ground(&hit, arg0);
         {
             Game15080CConfig burst;
@@ -86,7 +86,7 @@ void func_151D22B0(Game1FF760Owner *arg0, u8 arg1, s32 group) {
             burst.spinRange = 20.248001f;
             burst.chance = 1.0f;
             burst.unk_40 = 0xB;
-            func_1515080C(&burst, (s32 *)D_800AB0B0, (f32 *)D_800AB0E0, 0xC, NULL, 0, 0, 1, -1, (s32)&hit, 20.0f, 0, 0, arg1, group);
+            model_effect_emit_each(&burst, (s32 *)D_800AB0B0, (f32 *)D_800AB0E0, 0xC, NULL, 0, 0, 1, -1, (s32)&hit, 20.0f, 0, 0, arg1, group);
         }
         {
             Game152190Config debris;
@@ -107,7 +107,7 @@ void func_151D22B0(Game1FF760Owner *arg0, u8 arg1, s32 group) {
             debris.sizeBase = 0.10700001f;
             debris.sizeRange = 0.3f;
             debris.spinRange = 19.238f;
-            func_15152190(&debris, (s32 *)D_800AB110, (f32 *)D_800AB114, 1, 0.0f, 0, arg1, group);
+            model_effect_emit(&debris, (s32 *)D_800AB110, (f32 *)D_800AB114, 1, 0.0f, 0, arg1, group);
         }
         {
             Game1FF760Spray spray;

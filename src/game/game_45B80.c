@@ -52,7 +52,7 @@ void game_run_level(void) {
 }
 s32 func_10023440(OSMesgQueue *, OSMesg *, s32);
 void flare_sample_depth(void);
-void func_151412BC(void);
+void flare_beams_sample_depth(void);
 void memory_free(s32);
 void menu_update(void);
 void views_apply_field_of_view(void);
@@ -100,8 +100,8 @@ s32 game_update_message(void) {
     switch (*message) {
     case 2:
         flare_sample_depth();
-        if (D_800DC9F0 != 0) {
-            func_151412BC();
+        if (gFlareBeamCount != 0) {
+            flare_beams_sample_depth();
         }
         gPendingFrames--;
         if (gLevelChange != 0 && gPendingFrames == 0) {
@@ -301,14 +301,14 @@ void sound_update_filter(void);
 void random_set_seed(s32);
 void music_update(f32, f32, f32);
 OSContPad **controller_read(void);
-void func_15169040(s32, u8);
+void effect_send_event_to_all(s32, u8);
 
 void game_begin_frame(void) {
     gDisplayListHead = D_800BE9D8[gFrameBufferIndex];
     gPlayerControllers = controller_read();
     frame_update_time_step();
     if ((gPauseRequested != 0) && (gPaused == 0)) {
-        func_15169040(0, 0x47);
+        effect_send_event_to_all(0, 0x47);
     }
     rumble_update();
     controllers_schedule_read();
@@ -333,15 +333,15 @@ void race_update_cameras(void);
 void camera_update_all(void);
 void actors_update_late(void);
 void func_1501C860(void);
-void func_1516706C(void);
-void func_151671E8(void);
+void effect_call_frame_callbacks(void);
+void effect_call_second_callbacks(void);
 void func_1502BEE4(void);
 void zones_queue_reflections(void);
 void func_15113218(void);
 void func_1502C1A4(void);
 void func_15113C88(void);
 void func_150636F0(void);
-void func_15183D28(void);
+void creature_flock_update_models(void);
 void effect_call_first_callbacks(void);
 void vertex_effects_update(void);
 void wipes_update(void);
@@ -412,8 +412,8 @@ s32 level_update(void) {
     func_1511FC20(gFrameBufferIndex);
     motion_trails_update(0);
     if (gPaused == 0) {
-        func_1516706C();
-        func_151671E8();
+        effect_call_frame_callbacks();
+        effect_call_second_callbacks();
     }
     func_1502BEE4();
     if (gMultiplayer == 0) {
@@ -428,7 +428,7 @@ s32 level_update(void) {
         func_150636F0();
     }
     if (gPaused == 0) {
-        func_15183D28();
+        creature_flock_update_models();
         effect_call_first_callbacks();
         vertex_effects_update();
     }

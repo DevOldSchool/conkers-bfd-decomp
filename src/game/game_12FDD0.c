@@ -9,7 +9,7 @@
  */
 
 s32 func_1510F8CC(s32);
-void *func_1513C650(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32,
+void *quad_effect_create_on_triangle_with_lights(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32,
     u8, u8, s32, s32, s32, u8, s32);
 
 void *func_15102920(f32 arg0, u8 alpha, s32 arg2, f32 *arg3, s16 lifetime, u8 arg5, u8 arg6, s32 arg7, u8 arg8, s32 group) {
@@ -66,7 +66,7 @@ void *func_15102920(f32 arg0, u8 alpha, s32 arg2, f32 *arg3, s16 lifetime, u8 ar
         sp60 = 0;
         sp5C = 0;
     }
-    result = func_1513C650(&particle, 0, 0, arg2, arg3[0], arg3[1],
+    result = quad_effect_create_on_triangle_with_lights(&particle, 0, 0, arg2, arg3[0], arg3[1],
         arg3[2], arg0, arg0, random_u32() & 0xFF,
         (random_u32() & 1) + ((random_u32() & 1) * 2), sp60, sp5C, 0,
         arg8, group);

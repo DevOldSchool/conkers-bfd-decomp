@@ -192,7 +192,7 @@ typedef struct Game197120SpawnPacket {
 
 void collision_select_layer(s32);
 s32 collision_get_level_height(s32, s32, s32, s32 *);
-void func_15167AD8(void *, u8, s32);
+void animated_effect_create(void *, u8, s32);
 
 void func_1516A3F4(Game1944C0MovingEffect *arg0) {
     s32 current;
@@ -226,7 +226,7 @@ void func_1516A3F4(Game1944C0MovingEffect *arg0) {
             packet.field_10 = shade;
             packet.field_15 = color;
             packet.field_14 = 3;
-            func_15167AD8(&packet, arg0->unk_0C[0],
+            animated_effect_create(&packet, arg0->unk_0C[0],
                            arg0->link.group);
         }
     } else {

@@ -16,7 +16,7 @@ typedef struct GameEC420Head {
     f32 value;
 } GameEC420Head;
 
-/* Initial values of four small locals, one entry each: the model id and scale that func_150C01DC passes to the debris spawner func_15152190, and the scales that func_150C04C0 and func_150C0648 pass to func_15150400.
+/* Initial values of four small locals, one entry each: the model id and scale that func_150C01DC passes to the debris spawner model_effect_emit, and the scales that func_150C04C0 and func_150C0648 pass to func_15150400.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const GameEC420Word D_800A0100 = { 5 };
@@ -269,7 +269,7 @@ void func_150BF760(u8 *arg0) {
     if (gCutsceneState[0] != 1 || gCutsceneIndex[0] == 1) {
         func_1511B51C(arg0);
         if (((PlacedObject *)arg0)[1].unk_84.p == 0) {
-            ((PlacedObject *)arg0)[1].unk_84.p = func_15195FB0((PlacedObject *)arg0, D_80090298[8], 1, -1, 0, 0, -8);
+            ((PlacedObject *)arg0)[1].unk_84.p = texture_scroll_add_to_object((PlacedObject *)arg0, D_80090298[8], 1, -1, 0, 0, -8);
         }
         actor = actor_find_by_id(0x14);
         mode = ((PlacedObject *)arg0)->state & 3;
@@ -503,7 +503,7 @@ typedef struct GameEC420Spawn {
 } GameEC420Spawn;
 
 void func_15136C3C(Actor *, u8, u8, u8, u8, u8, u8, s32);
-void func_15153634(GameEC420Spawn *, u8, u8, s32);
+void sprite_effect_emit(GameEC420Spawn *, u8, u8, s32);
 
 void func_150BFFE0(Actor *arg0) {
     f32 position[3];
@@ -557,9 +557,9 @@ void func_150BFFE0(Actor *arg0) {
     spawn.field63 = 6;
     spawn.field64 = 1;
     spawn.field68 = 0.877551f;
-    func_15153634(&spawn, 0xFF, 0xFF, 1);
+    sprite_effect_emit(&spawn, 0xFF, 0xFF, 1);
 }
-void func_15152190(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
+void model_effect_emit(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
 
 s32 func_150C01DC(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     Vec3f position;
@@ -589,7 +589,7 @@ s32 func_150C01DC(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
         burst.sizeBase = 0.8f;
         burst.sizeRange = 1.2f;
         burst.spinRange = 15.299001f;
-        func_15152190(&burst, &word1, &word2, 1, 0.0f, 1, (s32) ((ModelEffect *)arg0)->unk_0C, (s32) ((ModelEffect *)arg0)->link.group);
+        model_effect_emit(&burst, &word1, &word2, 1, 0.0f, 1, (s32) ((ModelEffect *)arg0)->unk_0C, (s32) ((ModelEffect *)arg0)->link.group);
     }
     {
         GameEC420Spawn spawn;
@@ -635,7 +635,7 @@ s32 func_150C01DC(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
         spawn.field63 = 6;
         spawn.field64 = 1;
         spawn.field68 = 0.897767f;
-        func_15153634(&spawn, 0xFF, (s32) ((ModelEffect *)arg0)->unk_0C, (s32) ((ModelEffect *)arg0)->link.group);
+        sprite_effect_emit(&spawn, 0xFF, (s32) ((ModelEffect *)arg0)->unk_0C, (s32) ((ModelEffect *)arg0)->link.group);
     }
     return 0;
 }
@@ -751,7 +751,7 @@ typedef struct GameEC420CollisionPacket {
 } GameEC420CollisionPacket;
 
 f32 random_fraction(void);
-s32 func_15133B98(ModelEffect *, f32, f32, f32, f32, s32);
+s32 model_effect_bounce_until_slow(ModelEffect *, f32, f32, f32, f32, s32);
 
 s32 func_150C0648(ModelEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
     s32 enabled;
@@ -847,9 +847,9 @@ s32 func_150C0648(ModelEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32
             spawn.field54 = 0.006f;
             spawn.field58 = 0.0f;
             spawn.field68 = 0.9536f;
-            func_15153634(&spawn, 0xFF, arg0->unk_0C, arg0->link.group);
+            sprite_effect_emit(&spawn, 0xFF, arg0->unk_0C, arg0->link.group);
         }
         return 0;
     }
-    return func_15133B98(arg0, arg1, arg2, arg3, arg4, arg5);
+    return model_effect_bounce_until_slow(arg0, arg1, arg2, arg3, arg4, arg5);
 }

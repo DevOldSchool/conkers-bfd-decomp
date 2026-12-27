@@ -16,9 +16,9 @@
  */
 
 /* The model ids and scales of ten burst pieces, which func_150BE494 passes with their number, 10, to
- * func_1515080C. */
+ * model_effect_emit_each. */
 const s32 D_800A0010[10] = { 198, 199, 200, 199, 200, 201, 202, 203, 204, 205 };
 const f32 D_800A0038[10] = { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
-/* The model id and scale of the one debris kind, which it passes with their number, 1, to func_15152190. */
+/* The model id and scale of the one debris kind, which it passes with their number, 1, to model_effect_emit. */
 const s32 D_800A0060[1] = { 57 };
 const f32 D_800A0064[1] = { 1.0f };

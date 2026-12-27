@@ -786,7 +786,7 @@ void func_150DA50C(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
         }
     }
 }
-void func_15147D64(void *, u8);
+void trail_effect_send_event(void *, u8);
 
 void func_150DA5EC(Actor *arg0, f32 arg1) {
     struct {
@@ -798,7 +798,7 @@ void func_150DA5EC(Actor *arg0, f32 arg1) {
     packet.object = arg0;
     packet.type = arg0->unique_id;
     packet.value = arg1;
-    func_15147D64(&packet, 0x44);
+    trail_effect_send_event(&packet, 0x44);
 }
 void func_15131828(s32, s32, s32, s32);
 void vector_damp(void *, f32, s32);
@@ -816,9 +816,9 @@ s32 func_150DA628(s32 arg0, s32 arg1) {
 }
 f32 random_fraction(void);
 void func_150472C0(void *, void *);
-void func_15153C84(void *, void *, void *, u8, s32);
-void func_15153CCC(void *, void *, void *, u8, s32);
-void func_151D9B8C(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
+void liquid_trail_emit_from_surface(void *, void *, void *, u8, s32);
+void liquid_trail_emit_in_cone(void *, void *, void *, u8, s32);
+void liquid_splat_create(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 
 typedef struct Game105FC0SparkAux {
     u8 field0, field1, field2, field3;
@@ -957,7 +957,7 @@ void func_150DA67C(Game105FC0State *arg0, Game105FC0Hit *arg1, Vec3f *arg2) {
                     burst.a = burst.b = gVectorZero;
                     burst.range = 300.0f;
                     do {
-                        func_15153CCC(&burst, &config, out, arg0->unk_C, arg0->group);
+                        liquid_trail_emit_in_cone(&burst, &config, out, arg0->unk_C, arg0->group);
                         timer->unk_44 -= 1.0f;
                     } while (timer->unk_44 > 1.0f);
                 } else {
@@ -969,7 +969,7 @@ void func_150DA67C(Game105FC0State *arg0, Game105FC0Hit *arg1, Vec3f *arg2) {
                     spray.blob = arg1->blob;
                     spray.range = 300.0f;
                     do {
-                        func_15153C84(&spray, &config, out, arg0->unk_C, arg0->group);
+                        liquid_trail_emit_from_surface(&spray, &config, out, arg0->unk_C, arg0->group);
                         timer->unk_44 -= 1.0f;
                     } while (timer->unk_44 > 1.0f);
                 }
@@ -979,7 +979,7 @@ void func_150DA67C(Game105FC0State *arg0, Game105FC0Hit *arg1, Vec3f *arg2) {
             timer->unk_40 += (0.2f + random_fraction() * 0.104f) * gFrameTimeStep;
             if (timer->unk_40 > 1.0f) {
                 do {
-                    func_151D9B8C(3, random_fraction() * 30.0f + 15.0f,
+                    liquid_splat_create(3, random_fraction() * 30.0f + 15.0f,
                                   random_u32() % 101U + 0x64, &arg1->blob,
                                   &arg1->position.x, random_u32() % 81U + 0x3C,
                                   1, 1, 1, arg0->unk_C, arg0->group);

@@ -75,7 +75,7 @@ extern u8 D_800D9AF0;
 extern u8 D_800D9B18;
 extern LookAt D_800D9B90[2];
 extern u8 *gViewMatrices[2];
-extern s32 D_800DC9F0;
+extern s32 gFlareBeamCount;
 extern u8 gAmbientLightPriority;
 extern u8 gMenuScreen;
 

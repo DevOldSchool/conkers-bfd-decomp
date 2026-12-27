@@ -34,7 +34,7 @@ void func_1500C2F0(void *arg0, f32 arg1) {
     f32 low;
     f32 y;
 
-    count = func_1514462C(arg0) * arg1 * 2e-06f;
+    count = zone_get_volume(arg0) * arg1 * 2e-06f;
     if (count > 1.0f) {
         particle.unk_00 = 1.0f;
         particle.unk_04 = 1.0f;
@@ -130,7 +130,7 @@ void func_1500C8D0(Zone *arg0, f32 arg1) {
     f32 count;
     f32 inv;
 
-    count = func_1514462C(arg0) * arg1 * 2e-06f;
+    count = zone_get_volume(arg0) * arg1 * 2e-06f;
     if (count > 1.0f) {
         SpriteEffectParams packet;
         Game39750SparkExtra extra;
@@ -230,7 +230,7 @@ void func_1500CE4C(Zone *arg0, f32 arg1) {
     f32 count;
     f32 inv;
 
-    count = func_1514462C(arg0) * arg1 * 0.0000002f;
+    count = zone_get_volume(arg0) * arg1 * 0.0000002f;
     if (count > 1.0f) {
         BeamEffectParams effect;
         f32 extra[7];
@@ -306,7 +306,7 @@ void func_1500D3AC(void *arg0, f32 arg1) {
     f32 y;
     u32 ticks;
 
-    count = func_1514462C(arg0) * arg1 * 2e-07f;
+    count = zone_get_volume(arg0) * arg1 * 2e-07f;
     if (count > 1.0f) {
         particle.unk_00 = 1.0f;
         particle.unk_04 = 1.0f;
@@ -380,7 +380,7 @@ void func_1500D8C8(void *arg0, f32 arg1) {
     f32 low;
     f32 y;
 
-    count = func_1514462C(arg0) * arg1 * 2e-06f;
+    count = zone_get_volume(arg0) * arg1 * 2e-06f;
     if (count > 1.0f) {
         particle.unk_00 = 1.0f;
         particle.unk_04 = 1.0f;
@@ -461,7 +461,7 @@ void func_1500DE88(Zone *arg0, f32 arg1) {
     f32 count;
     f32 y;
 
-    count = func_1514462C(arg0) * arg1 * 2e-06f;
+    count = zone_get_volume(arg0) * arg1 * 2e-06f;
     if (count > 1.0f) {
         SpriteEffectParams packet;
         Game39750SparkExtra extra;

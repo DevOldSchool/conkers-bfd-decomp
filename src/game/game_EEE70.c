@@ -135,7 +135,7 @@ void func_150C1A40(Actor *owner, s32 arg1, s32 arg2) {
     }
 }
 
-void func_151429E0(u8, u8 *, u8 *, u8 *);
+void color_palette_random(u8, u8 *, u8 *, u8 *);
 void func_1518CA80();
 
 typedef struct GameEEE70EffectPacket {
@@ -162,8 +162,8 @@ s32 func_150C1E34(s32 arg0, s32 arg1, f32 arg2, f32 arg3,
     packet.values[6] = 0x96;
     packet.values[7] = 0x14;
     packet.values[8] = 0x258;
-    func_151429E0(0, &packet.colors[0], &packet.colors[1], &packet.colors[2]);
-    func_151429E0(0, &packet.colors[3], &packet.colors[4], &packet.colors[5]);
+    color_palette_random(0, &packet.colors[0], &packet.colors[1], &packet.colors[2]);
+    color_palette_random(0, &packet.colors[3], &packet.colors[4], &packet.colors[5]);
     packet.colors[6] = 0xFF;
     packet.colors[7] = 0xFF;
     packet.colors[8] = (random_u32() & 0xF) + 0xC;

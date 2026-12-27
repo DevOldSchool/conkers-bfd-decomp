@@ -83,7 +83,7 @@ typedef struct FlareNode {
 } FlareNode;
 
 /*
- * Flight and wing settings of one model at D_800DDE80; D_8008D0B0 holds 11 of them, D_8008D318
+ * Flight and wing settings of one model at gCreatureFlockModels; D_8008D0B0 holds 11 of them, D_8008D318
  * three more for the upward wing model.
  * The meaning of 0x18 to 0x28 depends on the function that moves the model's wings.
  */
@@ -949,7 +949,7 @@ typedef struct Game10BC70Pair {
     s32 value[2];
 } Game10BC70Pair;
 
-/* D_800AA7A8 and D_80089BAC: four numbers that func_151BE6CC of game_1EB6C0 and func_15136698 of blood copy to a
+/* D_800AA7A8 and D_80089BAC: four numbers that func_151BE6CC of game_1EB6C0 and ground_stain_create_growing of blood copy to a
  * local. */
 typedef struct Game1EB6C0Choices {
     s32 values[4];

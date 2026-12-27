@@ -592,12 +592,12 @@ SECTIONS
     .game_rodata_16ee20_3d4 0x800A5430 (INFO) : SUBALIGN(4) { *game_16EE20.o(.rodata.16ee20_3d4) }
     .game_rodata_16ee20_414 0x800A5470 (INFO) : SUBALIGN(4) { *game_16EE20.o(.rodata.16ee20_414) }
     .game_rodata_16ee20_41c 0x800A5624 (INFO) : SUBALIGN(4) { *game_16EE20.o(.rodata.16ee20_41c) }
-    /* func_1514306C table: docs/evidence/data-layout/automation_jump_tables.md. */
+    /* texture_get_image table: docs/evidence/data-layout/automation_jump_tables.md. */
     .game_rodata_16ee20_424 0x800A562C (INFO) : SUBALIGN(4) { *game_16EE20.o(.rodata.16ee20_424) }
     .game_rodata_16ee20_43c 0x800A5644 (INFO) : SUBALIGN(4) { *game_16EE20.o(.rodata.16ee20_43c) }
     .game_rodata_16ee20_440 0x800A5648 (INFO) : SUBALIGN(4) { *game_16EE20.o(.rodata.16ee20_440) }
     .game_rodata_16ee20_454 0x800A565C (INFO) : SUBALIGN(4) { *game_16EE20.o(.rodata.16ee20_454) }
-    /* Literals of func_15144598 to vector_is_in_world: docs/evidence/data-layout/game_rodata_literal_sub_pools.md. */
+    /* Literals of zone_get_area to vector_is_in_world: docs/evidence/data-layout/game_rodata_literal_sub_pools.md. */
     .game_rodata_16ee20_48c 0x800A5694 (INFO) : SUBALIGN(4) { *game_16EE20.o(.rodata.16ee20_48c) }
     .game_rodata_1c1150 0x800A8210 (INFO) : SUBALIGN(4) { *game_1C1150.o(.rodata) }
     /* func_15194408 table and literals: docs/evidence/data-layout/game_rodata_literal_sub_pools.md. */
@@ -1733,7 +1733,7 @@ ASSERT(SIZEOF(.game_rodata_1179b0) == 0x24,
        "game_1179B0 velocity literal extent changed")
 
 ASSERT(SIZEOF(.game_rodata_169510) == 0x724, "game_169510 table and literal extent changed")
-ASSERT(SIZEOF(.game_rodata_16dc80) == 0x30, "game_16DC80 corner colour table and func_151408A4 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_16dc80) == 0x30, "game_16DC80 corner colour table and flare_beam_build_vertices literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1b0740) == 0x74, "game_1B0740 table and literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1b1600) == 0x34, "game_1B1600 shadow literal extent changed")
 
@@ -1772,7 +1772,7 @@ ASSERT(SIZEOF(.game_rodata_135780) == 0x18, "game_135780 constant pool extent ch
 
 ASSERT(SIZEOF(.game_rodata_191c30) == 0x144, "game_191C30 constant pool extent changed")
 ASSERT(SIZEOF(.game_rodata_193130) == 0x4, "game_193130 constant pool extent changed")
-ASSERT(SIZEOF(.game_rodata_1944c0) == 0x8, "game_1944C0 func_15168118 literal extent changed")
+ASSERT(SIZEOF(.game_rodata_1944c0) == 0x8, "game_1944C0 moving_effect_draw literal extent changed")
 ASSERT(SIZEOF(.game_rodata_197120) == 0x1C, "game_197120 constant pool extent changed")
 
 ASSERT(SIZEOF(.game_rodata_1bb950) == 0x8, "game_1BB950 func_1518E73C literal extent changed")

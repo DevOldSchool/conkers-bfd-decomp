@@ -11,7 +11,7 @@
  * Candidates: an object of its own between game_1D9F10 and game_1DBB60. Those
  * two are adjacent in link order, and eight zero bytes separate the tables
  * from the literals of each.
- * Read by: game_1BDC20 (func_15190898, func_15191400).
+ * Read by: game_1BDC20 (body_drip_update, func_15191400).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 

@@ -9,7 +9,7 @@
  * Candidates: game_186080 or game_1861B0, the units linked next, neither of
  * which refers to them; or an object of its own.
  * Read by: no code. The five display lists of game_185560 (D_8008AE60 to
- * D_8008AF80, which func_151582C8 submits) load them with gsSPVertex.
+ * D_8008AF80, which display_list_effect_draw submits) load them with gsSPVertex.
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 

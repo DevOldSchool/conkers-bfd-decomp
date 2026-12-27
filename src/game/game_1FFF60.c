@@ -15,7 +15,7 @@ typedef struct {
 /* The resource id of the point set of each of 20 character models, which func_151D2AB0 loads from bank 9 by
  * the model number (the count is the highest number that reaches it, 19, and the space up to the next object:
  * game_1BC650 passes the model member of a fire record, 0 to 5 and 7 to 19 in the 19 records, and game_E2880 6),
- * and one effect kind, which func_151D343C copies to a local and passes as a list of length 1.
+ * and one effect kind, which particle_list_send_event copies to a local and passes as a list of length 1.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const u16 D_800AB140[20] = {
@@ -48,9 +48,9 @@ void func_151D2B4C(s32 arg0) {
     }
 }
 void *memcpy(void *, const void *, u32);
-void func_151D3308(ListedParticleEffect *);
+void particle_list_add(ListedParticleEffect *);
 
-void *func_151D2BA4(s32 arg0, void *arg1, s32 arg2, u8 arg3, s32 group) {
+void *listed_particle_create(s32 arg0, void *arg1, s32 arg2, u8 arg3, s32 group) {
     ListedParticleEffect *temp_v0;
     ListedParticleEffect *sp24;
 
@@ -61,7 +61,7 @@ void *func_151D2BA4(s32 arg0, void *arg1, s32 arg2, u8 arg3, s32 group) {
     sp24 = temp_v0;
     memcpy(&temp_v0->actor, (void *)arg0, 0x24);
     *(Vec3i *)&sp24->position = *(Vec3i *)arg1;
-    func_151D3308(sp24);
+    particle_list_add(sp24);
     return sp24;
 }
 typedef struct Game1FFF60Motion {
@@ -84,7 +84,7 @@ typedef struct Game1FFF60Motion {
 
 void matrix_transform_offset(const f32 *, f32 *, s32);
 
-void func_151D2C40(Game1FFF60Motion *arg0) {
+void listed_particle_update(Game1FFF60Motion *arg0) {
     s32 frame;
     Vec3i position;
     Actor *source;
@@ -101,26 +101,26 @@ void func_151D2C40(Game1FFF60Motion *arg0) {
         arg0->timer = (s16)(arg0->timer - gFrameTicks);
         if (arg0->timer < 0) {
             if (arg0->end_callback != -1) {
-                D_8008FC48[arg0->end_callback](arg0, &position);
+                gListedParticleEndCallbacks[arg0->end_callback](arg0, &position);
             }
             arg0->state = 0;
             effect_destroy(arg0);
             return;
         }
     }
-    if ((arg0->update_callback != -1) && (D_8008FC40[arg0->update_callback](arg0, &position) == 0)) {
+    if ((arg0->update_callback != -1) && (gListedParticleUpdateCallbacks[arg0->update_callback](arg0, &position) == 0)) {
         effect_destroy(arg0);
         return;
     }
     arg0->result = position;
 }
-void func_151D3354();
+void particle_list_remove();
 
 void func_151D2DAC(void *arg0) {
-    func_151D3354(arg0);
+    particle_list_remove(arg0);
 }
 
-void func_151D2DCC(ListedParticleEffect *arg0) {
+void listed_particle_free_later(ListedParticleEffect *arg0) {
     ListedParticleEffect *obj = arg0;
 
     func_151D2DAC(obj);
@@ -130,7 +130,7 @@ void func_151D2DCC(ListedParticleEffect *arg0) {
     effect_free_later(obj);
 }
 
-void func_151D2E14(ListedParticleEffect *arg0) {
+void listed_particle_free(ListedParticleEffect *arg0) {
     ListedParticleEffect *obj = arg0;
 
     func_151D2DAC(obj);
@@ -139,7 +139,7 @@ void func_151D2E14(ListedParticleEffect *arg0) {
     }
     effect_free(obj);
 }
-void func_151D2E5C(void *arg0, void *arg1, u8 arg2) {
+void listed_particle_event(void *arg0, void *arg1, u8 arg2) {
     s32 temp_v0;
     s32 temp_v1;
     s32 owner_id;
@@ -166,7 +166,7 @@ void func_151D2E5C(void *arg0, void *arg1, u8 arg2) {
         }
     }
 }
-void *func_151D2F00(void *arg0, s32 arg1, u8 arg2, s32 group) {
+void *particle_list_create(void *arg0, s32 arg1, u8 arg2, s32 group) {
     ParticleListEffect *temp_v0;
     ParticleListEffect *sp24;
 
@@ -183,7 +183,7 @@ void *func_151D2F00(void *arg0, s32 arg1, u8 arg2, s32 group) {
     return (void *)sp24;
 }
 
-void func_151D2F90(ParticleListEffect *arg0) {
+void particle_list_update(ParticleListEffect *arg0) {
     Actor *actor;
     s32 flags;
     u8 previousMode;
@@ -209,7 +209,7 @@ void func_151D2F90(ParticleListEffect *arg0) {
         if (arg0->timer < 0) {
             callback = arg0->expiredCallback;
             if (callback != -1) {
-                D_8008FC58[callback](arg0);
+                gParticleListExpiredCallbacks[callback](arg0);
             }
             effect_destroy(arg0);
             return;
@@ -218,22 +218,22 @@ void func_151D2F90(ParticleListEffect *arg0) {
     currentMode = arg0->flags & 2;
     if (previousMode != currentMode) {
         if (currentMode != 0) {
-            D_8008FC50[arg0->shownCallback](arg0);
+            gParticleListShownCallbacks[arg0->shownCallback](arg0);
         } else {
-            D_8008FC54[arg0->hiddenCallback](arg0);
+            gParticleListHiddenCallbacks[arg0->hiddenCallback](arg0);
         }
     }
     callback = arg0->updateCallback;
-    if (callback != -1 && D_8008FC4C[callback](arg0) == 0) {
+    if (callback != -1 && gParticleListUpdateCallbacks[callback](arg0) == 0) {
         effect_destroy(arg0);
     }
 }
 
-void func_151D3130(ParticleListEffect *arg0) {
+void particle_list_release(ParticleListEffect *arg0) {
     ListedParticleEffect *node;
     void (*fn)(s32);
 
-    fn = D_8008FC5C[arg0->callbackSet];
+    fn = gParticleListFreeCallbacks[arg0->callbackSet];
     if (fn != 0) {
         fn((s32)arg0);
     }
@@ -241,7 +241,7 @@ void func_151D3130(ParticleListEffect *arg0) {
     while (node != 0) {
         ListedParticleEffect *next = node->next;
         if (node->endCallback != -1) {
-            D_8008FC48[node->endCallback](node, &node->position);
+            gListedParticleEndCallbacks[node->endCallback](node, &node->position);
         }
         node->effect = 0;
         effect_destroy(node);
@@ -249,19 +249,19 @@ void func_151D3130(ParticleListEffect *arg0) {
     }
     actor_detach_effect(arg0, arg0->actor);
 }
-void func_151D3130(ParticleListEffect *arg0);
+void particle_list_release(ParticleListEffect *arg0);
 
-void func_151D31F4(void *arg0) {
-    func_151D3130(arg0);
+void particle_list_free_later(void *arg0) {
+    particle_list_release(arg0);
     effect_free_later(arg0);
 }
-void func_151D3220(void *arg0) {
-    func_151D3130(arg0);
+void particle_list_free(void *arg0) {
+    particle_list_release(arg0);
     effect_free(arg0);
 }
 void func_151D33FC(struct ParticleListEffect *, struct EffectEvent *);
 
-void func_151D324C(void *arg0, void *arg1, u8 arg2) {
+void particle_list_event(void *arg0, void *arg1, u8 arg2) {
     void (*callback)(void *, void *, u8);
 
     if (arg2 == 0) {
@@ -277,12 +277,12 @@ void func_151D324C(void *arg0, void *arg1, u8 arg2) {
             ((ParticleListEffect *)arg0)->actorKey = ((EffectEvent *)arg1)->unk_08;
         }
     }
-    callback = D_8008FC64[((ParticleListEffect *)arg0)->callbackSet];
+    callback = gParticleListEventCallbacks[((ParticleListEffect *)arg0)->callbackSet];
     if (callback != 0) {
         callback(arg0, arg1, arg2);
     }
 }
-void func_151D3308(ListedParticleEffect *particle) {
+void particle_list_add(ListedParticleEffect *particle) {
     ParticleListEffect *temp_v0;
     ListedParticleEffect *temp_v1;
 
@@ -319,7 +319,7 @@ struct Game1FFF60Node {
     Game1FFF60Node *prev;
 };
 
-void func_151D3354(Game1FFF60Node *arg0) {
+void particle_list_remove(Game1FFF60Node *arg0) {
     Game1FFF60List *list;
 
     if (arg0->list != NULL) {
@@ -338,7 +338,7 @@ void func_151D3354(Game1FFF60Node *arg0) {
     }
 }
 
-void func_151D33B8(ParticleListEffect *arg0) {
+void particle_list_destroy_particles(ParticleListEffect *arg0) {
     if (arg0->count > 0) {
         do {
             effect_destroy(arg0->head);
@@ -362,7 +362,7 @@ void func_151D33FC(ParticleListEffect *arg0, EffectEvent *arg1) {
 }
 extern void effect_send_event(s32 *arg0, s32 arg1, s32 arg2, u8 arg3);
 
-void func_151D343C(s32 arg0, u8 arg1) {
+void particle_list_send_event(s32 arg0, u8 arg1) {
     Game1FFF60DispatchDescriptor sp1C;
 
     sp1C = D_800AB168;
@@ -378,16 +378,16 @@ s32 func_1518FC44(void *, void *);
 void func_1518FC84(u8 *, f32 *);
 s32 func_1518F7C4(void *);
 void func_1518F89C(void *);
-void func_151D33B8(ParticleListEffect *);
+void particle_list_destroy_particles(ParticleListEffect *);
 void func_1518F858(void *);
 void func_151904BC(void *);
 void func_15190550(void *, void *, u8);
 
-s32 (*D_8008FC40[])(void *, void *) = { func_1518FC04, func_1518FC44 };
-void (*D_8008FC48[])(void *, void *) = { (void (*)(void *, void *))func_1518FC84 };
-s32 (*D_8008FC4C[])(void *) = { func_1518F7C4 };
-void (*D_8008FC50[])(void *) = { func_1518F89C };
-void (*D_8008FC54[])(void *) = { (void ( *)(void*))func_151D33B8 };
-void (*D_8008FC58[])(void *) = { func_1518F858 };
-void (*D_8008FC5C[])(s32) = { NULL, (void (*)(s32))func_151904BC };
-void (*D_8008FC64[])(void *, void *, u8) = { NULL, func_15190550 };
+s32 (*gListedParticleUpdateCallbacks[])(void *, void *) = { func_1518FC04, func_1518FC44 };
+void (*gListedParticleEndCallbacks[])(void *, void *) = { (void (*)(void *, void *))func_1518FC84 };
+s32 (*gParticleListUpdateCallbacks[])(void *) = { func_1518F7C4 };
+void (*gParticleListShownCallbacks[])(void *) = { func_1518F89C };
+void (*gParticleListHiddenCallbacks[])(void *) = { (void ( *)(void*))particle_list_destroy_particles };
+void (*gParticleListExpiredCallbacks[])(void *) = { func_1518F858 };
+void (*gParticleListFreeCallbacks[])(s32) = { NULL, (void (*)(s32))func_151904BC };
+void (*gParticleListEventCallbacks[])(void *, void *, u8) = { NULL, func_15190550 };

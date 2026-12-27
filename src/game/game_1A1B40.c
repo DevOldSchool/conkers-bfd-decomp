@@ -63,7 +63,7 @@ void func_15174690(s32 arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4, s32 arg5, s
         effect.blue = 0xFF;
         effect.alpha = 0xFF;
         effect.flags = 0;
-        func_15167D84(&effect, 0, 0, -1, arg7, group);
+        moving_effect_create(&effect, 0, 0, -1, arg7, group);
     }
 }
 

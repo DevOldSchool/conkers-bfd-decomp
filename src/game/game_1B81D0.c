@@ -38,7 +38,7 @@ typedef struct Game1B81D0Splash {
 
 f32 random_fraction(void);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
-void func_151429E0(u8, u8 *, u8 *, u8 *);
+void color_palette_random(u8, u8 *, u8 *, u8 *);
 void func_1518CA80();
 
 s32 func_1518AD20(Game1B81D0Splash *arg0) {
@@ -142,8 +142,8 @@ s32 func_1518AD20(Game1B81D0Splash *arg0) {
         ring.field22 = (random_u32() % 201) + 300;
         ring.field24 = 0;
         ring.field26 = 600;
-        func_151429E0(colour, &ring.color0[0], &ring.color0[1], &ring.color0[2]);
-        func_151429E0(colour, &ring.color1[0], &ring.color1[1], &ring.color1[2]);
+        color_palette_random(colour, &ring.color0[0], &ring.color0[1], &ring.color0[2]);
+        color_palette_random(colour, &ring.color1[0], &ring.color1[1], &ring.color1[2]);
         ring.brightness = 0xFF;
         ring.alpha = (255.0f < (s32)(arg0->scale * 511.0f)) ? 0xFF : (s32)(arg0->scale * 511.0f);
         ring.callback = 0xA;

@@ -32,7 +32,7 @@ typedef struct Game10C170Effect {
 
 void *memcpy(void *, const void *, u32);
 void *model_effect_create_with_params(ModelEffectParams *, s32, s32, void *, s32, u8, s32);
-void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
+void *model_effect_create_expanding(void *, f32, f32, f32, f32, u8, s32);
 void func_151A6F00(s16 *, u8, u8, s32);
 void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
 void func_151D5514(f32 *, u8, s32);
@@ -146,7 +146,7 @@ void func_150DECC0(f32 *arg0, u8 arg1, s32 group) {
         func_151D5334(arg0, 506.0f, 1013.0f, 0.0009871669f, 5, arg1, group);
         func_151D5514(arg0, arg1, group);
         func_151D3FF4(arg0, arg1, group);
-        func_151541B8(arg0, random_fraction() * 4.0f + 12.0f, 1.6409999f, random_u32() % 56U + 0xC8, 0.0f, arg1, group);
+        model_effect_create_expanding(arg0, random_fraction() * 4.0f + 12.0f, 1.6409999f, random_u32() % 56U + 0xC8, 0.0f, arg1, group);
         smoke.count = (random_u32() & 3) + 3;
         smoke.unk_10 = 0xBE;
         smoke.unk_18 = bias - 0x40;

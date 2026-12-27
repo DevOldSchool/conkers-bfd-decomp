@@ -27,7 +27,7 @@ void collision_get_actor_ground(void *, void *);
 f32 random_fraction(void);
 void *func_150E7FEC(f32, s32, void *, void *, s16, u8, u8, u8, u8, u8, u8, s32);
 void func_150E83AC(void *, s16, u8, s32);
-void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
+void *model_effect_create_expanding(void *, f32, f32, f32, f32, u8, s32);
 void func_15136C3C(Actor *, u8, u8, u8, u8, u8, u8, s32);
 void func_151D40D4(void *, s32, s32, s32, s32, s32, s32, s32);
 void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
@@ -69,7 +69,7 @@ void func_150E0870(Game10DD20Object *actor, u8 arg1, s32 group) {
         func_151D5514(&origin, arg1, group);
         func_151D3FF4(&origin.x, arg1, group);
         func_150E83AC(hitValid ? &impact : &origin, random_u32() % 62U + 0x78, arg1, group);
-        func_151541B8(&origin, random_fraction() * 4.0f + 12.0f, 1.6409999f,
+        model_effect_create_expanding(&origin, random_fraction() * 4.0f + 12.0f, 1.6409999f,
                       random_u32() % 56U + 200, 0.0f, arg1, group);
         func_15136C3C((Actor *)actor, 1, 1, 1, 1, 0, arg1, group);
         func_151D40D4(&origin, 0, (s32)actor, (s32)actor, 0, 0x16, 0x15, 0);

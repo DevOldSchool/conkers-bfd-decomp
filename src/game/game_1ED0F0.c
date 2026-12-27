@@ -242,7 +242,7 @@ void func_151C0418(Vec3f *arg0, u8 arg1, s32 group) {
                    (random_u32(arg0) % 121U) + 0x3C,
                    0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg1, group);
 }
-void *func_151541B8(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 arg5, s32 arg6);
+void *model_effect_create_expanding(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 arg5, s32 arg6);
 
 f32 random_fraction(void);
 
@@ -251,7 +251,7 @@ void func_151C04F8(f32 *arg0, u8 arg1, s32 group) {
 
     random.scale = random_fraction();
     random.duration = random_u32();
-    func_151541B8(arg0, (random.scale * 4.0f) + 14.0f, 1.1820899f,
+    model_effect_create_expanding(arg0, (random.scale * 4.0f) + 14.0f, 1.1820899f,
                   (f32)((random.duration % 56U) + 0xC8), 0.0f, arg1, group);
 }
 void func_151D5334(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5, s32 arg6);
@@ -336,12 +336,12 @@ void func_151C1798(Actor *arg0, f32 *arg1);
 s32 func_151C196C(Game1ED0F0Trace *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, Vec3f *arg4,
                   void *arg5, s32 arg6, Vec3f *arg7, f32 *arg8, Game1ED0F0TraceHit *arg9, s32 arg10);
 s32 func_151C110C(void *arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4, s32 arg5, s16 *arg6);
-f32 func_15144AA8(s32);
+f32 camera_get_view_yaw(s32);
 f32 cosf(f32);
 f32 sinf(f32);
 void func_15145740(void *, Vec3f *, Vec3f *, Vec3f *, f32);
 s32 func_151D5B6C(void *, void *, void *, s8, s32);
-void func_15145974(Vec3f *, f32 *, f32 *);
+void vector_to_yaw_pitch(Vec3f *, f32 *, f32 *);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 void *func_151B8908(ModelEffect *);
@@ -387,7 +387,7 @@ void func_151C0698(Actor *arg0, Actor *arg1, Game1ED0F0Query *arg2,
             } else if (arg0->extension->firstPersonView != 0) {
                 f32 angle;
 
-                angle = func_15144AA8(mount->viewIndex) * 0.017453292f;
+                angle = camera_get_view_yaw(mount->viewIndex) * 0.017453292f;
                 position.x = cosf(angle) * 25.0f + riderPosition->x;
                 position.y = riderPosition->y;
                 position.z = riderPosition->z - sinf(angle) * 25.0f;
@@ -472,7 +472,7 @@ void func_151C0698(Actor *arg0, Actor *arg1, Game1ED0F0Query *arg2,
         spawn.velocity.x = state.trace.normal.x * 200.0f;
         spawn.velocity.y = state.trace.normal.y * 200.0f;
         spawn.velocity.z = state.trace.normal.z * 200.0f;
-        func_15145974(&spawn.velocity, &spawn.rotation.y, &spawn.rotation.x);
+        vector_to_yaw_pitch(&spawn.velocity, &spawn.rotation.y, &spawn.rotation.x);
         spawn.rotation.z = 0.0f;
         spawn.rotationSpeed.x = 0.0f;
         spawn.rotationSpeed.y = 0.0f;
@@ -692,11 +692,11 @@ void func_151C1570(ModelEffect *arg0);
 
 void func_151C15FC(void *owner) {
     func_151C1570(owner);
-    func_15132570(owner);
+    model_effect_free_later(owner);
 }
 void func_151C1628(void *owner) {
     func_151C1570(owner);
-    func_1513259C(owner);
+    model_effect_free(owner);
 }
 void func_151D40D4(void *, s32, s32, s32, s32, s32, s32, s32);
 void func_151D42E8(void *, s32, s32, s32, s32);

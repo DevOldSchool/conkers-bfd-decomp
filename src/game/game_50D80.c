@@ -410,10 +410,10 @@ void func_150FAA40(u8, s32);
 void func_150FAD28(void);
 void func_1510A930(s32, s32, s32);
 void func_1510B458(s32, f32, f32);
-void func_15147D64(s32, u8);
-s32 func_1514D3B0(void *, s16, s32, s32);
+void trail_effect_send_event(s32, u8);
+s32 actor_control_attached_effects(void *, s16, s32, s32);
 void func_151645C4(u8);
-void func_15169040(s32, u8);
+void effect_send_event_to_all(s32, u8);
 void *func_1516D378(void *);
 void *func_1516D3C4(void *);
 void func_1517F488(s32, s32, s32, s32, s32, s32);
@@ -421,7 +421,7 @@ void func_1517F720(s32, s32, s32, s32, s32);
 s32 func_1518F51C(void *, u8, s16, s8, s8, s8, u8, s32, u8, s32);
 const u8 *func_1519003C(u8 *, s32 *);
 void func_15190518(void *);
-void func_15191B8C(void *, u8);
+void body_drip_send_event(void *, u8);
 s32 func_1519D030(void *, s32, s16, u8, u8, s32);
 void func_151A9390(u8, u8, void *, f32 *, f32, f32, s16, u8, s32);
 s32 func_151BE850(Vec3f *, f32, u8, u8, u8, s32, s32);
@@ -437,7 +437,7 @@ void actor_set_timed_expression(Actor *, u8, u8, u16, s32);
 void actor_set_default_expression(Actor *, s32);
 void func_150B7220(s32, s32, s32, s32);
 void *func_1516A7B0(u32, s32, s32, void (*)(TextDescriptor *, s32, s32), TextDescriptor *, s32);
-void *func_1518D1C0(void *, s16, s16, u8, u8, s32, const void *);
+void *joint_emitter_create_preset(void *, s16, s16, u8, u8, s32, const void *);
 
 /*
  * This unit's .data section runs from 0x80084110 to 0x8008415A plus end-of-object padding to
@@ -772,10 +772,10 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
                 func_150FAA40(0xFF, 1);
                 break;
             case 16:
-                func_15169040(0, 0x4E);
+                effect_send_event_to_all(0, 0x4E);
                 break;
             case 17:
-                func_15169040(0, 0x4F);
+                effect_send_event_to_all(0, 0x4F);
                 break;
             case 18:
                 func_151CD394(record->field5);
@@ -786,7 +786,7 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
             case 20:
                 if (actor != NULL) {
                     func_15190518(actor);
-                    func_1518F45C(0, 0x49);
+                    joint_emitter_send_event(0, 0x49);
                 } break;
             case 21:
                 timed_effect_send_event(NULL, record->field5 ? 0x55 : 0x56);
@@ -801,7 +801,7 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
 
                     ref.actor = actor;
                     ref.type = actor->unique_id;
-                    func_15191B8C(&ref, 0x50);
+                    body_drip_send_event(&ref, 0x50);
                 } break;
             }
         } else if (record->value == 0x6E) {
@@ -832,7 +832,7 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
                 } else {
                     volume = flag;
                 }
-                func_1518D1C0(actor, sounds[slot], time, 0, volume, 0, "Cutscene 1");
+                joint_emitter_create_preset(actor, sounds[slot], time, 0, volume, 0, "Cutscene 1");
             }
         } else if (record->value == 0x36) {
             if (record->field4 == 0) {
@@ -842,7 +842,7 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
 
                 ref.actor = actor;
                 ref.type = actor->unique_id;
-                func_15147D64((s32)&ref, 7);
+                trail_effect_send_event((s32)&ref, 7);
             }
         } else if (record->value == 0x30) {
             u8 anim;
@@ -867,7 +867,7 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
                 anim = 0xC;
                 break;
             }
-            func_1514D3B0(actor, 0xD, anim, 0);
+            actor_control_attached_effects(actor, 0xD, anim, 0);
         } else if (record->value == 0x46) {
             if (record->field4 != 0) {
                 func_150C5C74(actor);
@@ -1257,12 +1257,12 @@ void * func_15109410(void *, s16, s8, s8, f32, s32, u8, s32);
 s32 func_15109ED4(s32, s16, s8, s8, f32, s32, u8, s32);
 void * func_1510A344(void *, s16, u8, s32);
 void * func_15131EE4(void *, f32, u8, s32);
-void * func_15136698(f32, f32, u8, u8, s16, s32, void *, u8, u8, u8, s32);
+void * ground_stain_create_growing(f32, f32, u8, u8, s16, s32, void *, u8, u8, u8, s32);
 void func_15136A50(s32, s32, s32, s16, u8, s32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void func_15148F1C(u8, f32, f32, f32, s32, s32, s32, f32, s16, f32, f32, u8);
-s32 func_1514D4B8(s16, s16);
-void func_15167AD8(void *, u8, s32);
+s32 attached_effect_kind_includes(s16, s16);
+void animated_effect_create(void *, u8, s32);
 void func_1516D99C(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
 void func_1516E778(u32, s32, s32, u8, s32);
 void func_1516ED68(s32, s32, u8, s32);
@@ -1310,11 +1310,11 @@ void func_150F16DC(void *, u8, u8, u8, s32);
 void func_150FB324(void *, s32, s32);
 void *func_15107700(void *, s16, s16, s16, s32, f32, f32, s16, s16, s8 *, u8, s32);
 void *func_151356D4(f32 *, f32, f32, f32, u8, u8, s16, s16, s16, s16, u8, s32);
-void func_15136404(void *, f32, u8, s32);
+void blood_splat_around_actor(void *, f32, u8, s32);
 void func_15136C3C(void *, u8, u8, u8, u8, u8, u8, s32);
 void func_15138C80(void *, u8, s32);
-s32 func_1514654C(void *, void *, s32, const f32 **, f32 **, s32); /* extern */
-void func_15153F18(Game17CAF0AngleRanges *, Game153CCCConfig *, s32, u8, s32);
+s32 attachment_transform_points(void *, void *, s32, const f32 **, f32 **, s32); /* extern */
+void liquid_trail_emit(Game17CAF0AngleRanges *, Game153CCCConfig *, s32, u8, s32);
 void func_15193660(void *, u8, s32);
 void func_1519EA78(f32 *, u16, f32, u8, s32);
 void func_151A6F00(Game50D80Smoke *, u8, u8, s32);
@@ -1481,7 +1481,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             packet.unk10 = 0x5DC;
             packet.unk12 = -0xA;
             packet.unk14 = 0;
-            func_15167AD8(&packet, arg8, 1);
+            animated_effect_create(&packet, arg8, 1);
         } else if (arg0->id == 0x19) {
             s32 delta;
             void *handle;
@@ -1693,7 +1693,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                         packet.unk0A = 3;
                         break;
                     }
-                    func_15190770(&packet, 0, arg8, 1);
+                    body_drip_create(&packet, 0, arg8, 1);
                     break;
                 }
                 case 10:
@@ -1796,7 +1796,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                         found = 0;
                     }
                     if (found) {
-                        func_15136698((random_fraction() * 0.020000001f) + 0.09f, (random_fraction() * 0.00043999997f) + 0.00087999995f, (random_u32() % 101) + 0x9B, 0xFF, delta, (s32) hit.points, &target, !arg0->value, 1, arg8, 1);
+                        ground_stain_create_growing((random_fraction() * 0.020000001f) + 0.09f, (random_fraction() * 0.00043999997f) + 0.00087999995f, (random_u32() % 101) + 0x9B, 0xFF, delta, (s32) hit.points, &target, !arg0->value, 1, arg8, 1);
                     }
                     break;
                 }
@@ -1868,7 +1868,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                         func_1518F51C(arg5, list[arg0->value], delta, -1, -1, -1, 0, 0, arg8, 1);
                     }
                 } else {
-                    func_1518D1C0(arg5, arg0->variant, delta, 0, arg8, 1, "Cutscene 2");
+                    joint_emitter_create_preset(arg5, arg0->variant, delta, 0, arg8, 1, "Cutscene 2");
                 }
             }
         } else if (arg0->id == 0x53) {
@@ -1889,7 +1889,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                     packet.unk14 = delta;
                     packet.unk16 = 1;
                     packet.unk17 = 2;
-                    func_15134908(&packet, 0, arg8, 0);
+                    blood_trail_create(&packet, 0, arg8, 0);
                 }
             }
         } else if (arg0->id == 0x50) {
@@ -1959,7 +1959,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                     kind = 0xD;
                 }
                 for (link = ((Game50D80ActorView *) arg5)->links; link != NULL; link = link->next) {
-                    if (link->kind == kind || func_1514D4B8((*D_8008ABE8[kind])[2], link->kind) != 0) {
+                    if (link->kind == kind || attached_effect_kind_includes((*gAttachedEffectKinds[kind])[2], link->kind) != 0) {
                         link->target->effect = func_1519E970(delta, (s32) link->target, 0, (s32) &gCutsceneTrackStates[arg4][track].unk_30, (s32) &gCutsceneTrackStates[arg4][track].unk_20, arg8, 0);
                     }
                 }
@@ -1990,7 +1990,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             if (arg5 == NULL) {
                 return 1;
             }
-            func_15136404(arg5, 90.0f, arg8, 1);
+            blood_splat_around_actor(arg5, 90.0f, arg8, 1);
         } else if (arg0->id == 0x5F) {
             switch (arg0->mode) {
             case 0:
@@ -2033,7 +2033,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
 
                             source = &D_800AAA90.x;
                             dest = &pos.x;
-                            if (func_1514654C(arg5, node, 0, &source, &dest, 1) != 0) {
+                            if (attachment_transform_points(arg5, node, 0, &source, &dest, 1) != 0) {
                                 func_151C5588((s32) arg5, (s32) &pos, 0x46, arg8, 1);
                                 func_151C56A4(&pos, arg8, 1);
                             }
@@ -2329,7 +2329,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             config.unk_3C = 0x10;
             config.unk_3E = 0xF;
             config.unk_40 = 0;
-            func_15153F18(&angles, &config, 0, arg8, 1);
+            liquid_trail_emit(&angles, &config, 0, arg8, 1);
         } else if (arg0->id == 0x24) {
             Vec3f pos;
             s32 count;
@@ -2472,7 +2472,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             // RULE-EXCEPTION: empty test, the reference tests mode after the call and guards nothing; without it and the packet
             // scores 14620. rom-evidence: 0x15029A08 lb t9,4(s0); 0x15029A0C bnel t9,zero to the common return
             // RULE-EXCEPTION: unused local (ruling of 2026-12-25): the ROM
-            // leaves 0x1C bytes at sp+0x11C untouched, the size of the packet func_15134908 copies and id 0x53 fills, but
+            // leaves 0x1C bytes at sp+0x11C untouched, the size of the packet blood_trail_create copies and id 0x53 fills, but
             // does not show their type: an f32[7] also scores 0; without it the frame is 0x738 and scores 13875.
             if (arg0->mode == 0) {
                 Game50D80Packet584 packet;
@@ -2529,7 +2529,7 @@ void func_151D66F0(s32, s32);
 void func_1518894C(s32, s32, s32);
 void func_15188810(u8 *, s32, s32);
 void func_15188AD0(s32);
-void func_151557FC(s32, s32, f32);
+void action_marker_show(s32, s32, f32);
 void func_15155F90(void);
 s32 func_150238D8(Game50D80FadeOwner *, s32, u32 *, s32, s32, s32, s16 *);
 s32 func_15029BB8(Game50D80Record *arg0, s32 arg1, s32 arg2, s32 arg3, s32 owner, Actor *actor, void *arg6, f32 *arg7, s32 arg8, s32 arg9) {
@@ -2789,7 +2789,7 @@ s32 func_15029BB8(Game50D80Record *arg0, s32 arg1, s32 arg2, s32 arg3, s32 owner
                 Game50D80Record *rec57;
 
                 time57 = cutscene_find_event((u32)arg0, arg0->kind, arg1, (void **)&rec57, 1, arg0->value, 0, 0, 0, 0, owner) - arg3;
-                func_151557FC(0, time57, 0.0f);
+                action_marker_show(0, time57, 0.0f);
             } else if (arg9 != 0) {
                 gDebugActorIndex = 0;
                 func_15155F90();

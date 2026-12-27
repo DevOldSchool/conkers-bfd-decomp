@@ -10,16 +10,16 @@
  */
 
 
-void func_1518E4A0(JointEmitterEffect *arg0) {
-    func_1518E308((struct Game1BA670State *)arg0);
+void joint_emitter_release(JointEmitterEffect *arg0) {
+    joint_emitter_clear((struct Game1BA670State *)arg0);
     actor_detach_effect(arg0, arg0->actor);
 }
-void func_1518E4CC(void *arg0) {
-    func_1518E4A0(arg0);
+void joint_emitter_free_later(void *arg0) {
+    joint_emitter_release(arg0);
     effect_free_later(arg0);
 }
-void func_1518E4F8(void *arg0) {
-    func_1518E4A0(arg0);
+void joint_emitter_free(void *arg0) {
+    joint_emitter_release(arg0);
     effect_free(arg0);
 }
 
@@ -45,8 +45,8 @@ void func_1518E524(s8 *arg0, u8 *arg1, s8 *arg2, s8 *arg3, s8 *arg4, u8 *arg5, s
     *arg5 = 0xFF;
     *arg6 = 0x301;
 }
-/* Call context: func_151429E0: unique active project prototype */
-void func_151429E0(u8, u8 *, u8 *, u8 *);
+/* Call context: color_palette_random: unique active project prototype */
+void color_palette_random(u8, u8 *, u8 *, u8 *);
 
 void func_1518E5D8(s8 *arg0, u8 *arg1, u8 *arg2, u8 *arg3, u8 *arg4, u8 *arg5, s16 *arg6) {
     s32 var_v0;
@@ -60,20 +60,20 @@ void func_1518E5D8(s8 *arg0, u8 *arg1, u8 *arg2, u8 *arg3, u8 *arg4, u8 *arg5, s
     } else {
         var_v0 = 4;
     }
-    func_151429E0(var_v0, arg2, arg3, arg4);
+    color_palette_random(var_v0, arg2, arg3, arg4);
     *arg5 = 0xC8;
     *arg6 = 0x401;
 }
-void *func_1518D1C0(s32, s16, s16, u8, u8, s32, const void *);
+void *joint_emitter_create_preset(s32, s16, s16, u8, u8, s32, const void *);
 
 s32 effect_character_body_fire_to_smoke(JointEmitterEffect *arg0) {
-    func_1518D1C0((s32)arg0->actor, 3, 0, 0, arg0->unk_0C, arg0->link.group, D_800A7460);
+    joint_emitter_create_preset((s32)arg0->actor, 3, 0, 0, arg0->unk_0C, arg0->link.group, D_800A7460);
     arg0->timer = 0x80;
     arg0->callback = -1;
     return 0;
 }
 s32 effect_character_tail_fire_to_smoke(JointEmitterEffect *arg0) {
-    func_1518D1C0((s32)arg0->actor, 4, 0, 0, arg0->unk_0C, arg0->link.group, D_800A749C);
+    joint_emitter_create_preset((s32)arg0->actor, 4, 0, 0, arg0->unk_0C, arg0->link.group, D_800A749C);
     arg0->timer = 0x80;
     arg0->callback = -1;
     return 0;

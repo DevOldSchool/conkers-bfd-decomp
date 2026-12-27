@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
  */
 
-/* The five model ids and their size factors that func_150B0348 gives to func_15152190, which picks one pair at random for each particle.
+/* The five model ids and their size factors that func_150B0348 gives to model_effect_emit, which picks one pair at random for each particle.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const s32 D_8009F790[5] = { 6, 6, 6, 82, 82 };
@@ -357,7 +357,7 @@ typedef struct GameDC6B0Link {
 } GameDC6B0Link;
 
 void *model_effect_create_with_params(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
-void func_15145974(Vec3f *, f32 *, f32 *);
+void vector_to_yaw_pitch(Vec3f *, f32 *, f32 *);
 void *func_151B7328(void *, u8, u32, u8, s32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 
@@ -381,7 +381,7 @@ void func_150B0094(Vec3f *arg0, Vec3f *arg1, u8 arg2, s32 group) {
         packet.velocity.x = delta.x * 80.0f;
         packet.velocity.y = delta.y * 80.0f;
         packet.velocity.z = delta.z * 80.0f;
-        func_15145974(&packet.velocity, &packet.rotation.y, &packet.rotation.x);
+        vector_to_yaw_pitch(&packet.velocity, &packet.rotation.y, &packet.rotation.x);
         packet.scale.z = packet.scale.y = packet.scale.x = 1.0f;
         packet.rotation.z = 0.0f;
         packet.rotationSpeed = gVectorZero;
@@ -427,11 +427,11 @@ void func_150B02C0(ModelEffect *arg0) {
 
 void func_150B02F0(void *arg0) {
     func_150B02C0(arg0);
-    func_15132570(arg0);
+    model_effect_free_later(arg0);
 }
 void func_150B031C(void *arg0) {
     func_150B02C0(arg0);
-    func_1513259C(arg0);
+    model_effect_free(arg0);
 }
 typedef struct GameDC6B0Burst {
     s16 count, countRange;
@@ -454,8 +454,8 @@ typedef struct GameDC6B0Burst {
     f32 field68;
 } GameDC6B0Burst;
 
-void func_15153634(GameDC6B0Burst *, u8, u8, s32);
-void func_15152190(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
+void sprite_effect_emit(GameDC6B0Burst *, u8, u8, s32);
+void model_effect_emit(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
 
 void func_150B0348(Actor *arg0, s32 arg1, s32 group) {
     Vec3f position;
@@ -511,7 +511,7 @@ void func_150B0348(Actor *arg0, s32 arg1, s32 group) {
     burst.field54 = 0.008f;
     burst.field58 = 0.266f;
     burst.field68 = 0.938608f;
-    func_15153634(&burst, 255, *((u8 *) &arg1 + 3), group);
+    sprite_effect_emit(&burst, 255, *((u8 *) &arg1 + 3), group);
     emission.countBase = 36;
     emission.countRange = 10;
     emission.position = position;
@@ -528,7 +528,7 @@ void func_150B0348(Actor *arg0, s32 arg1, s32 group) {
     emission.sizeBase = 0.30200002f;
     emission.sizeRange = 0.31800002f;
     emission.spinRange = 9.687f;
-    func_15152190(&emission, D_8009F790, D_8009F7A4, 5, 65.0f, 0, *((u8 *) &arg1 + 3), group);
+    model_effect_emit(&emission, D_8009F790, D_8009F7A4, 5, 65.0f, 0, *((u8 *) &arg1 + 3), group);
 }
 
 /* Call context: placed_object_find_by_id: unique active project prototype */

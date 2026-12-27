@@ -25,7 +25,7 @@ void func_15116110(PlacedObject *arg0) {
         // scheduled after both shifts (andi at 0x15116140). Reading it from
         // packed, or dropping the cast, moves the andi before the shifts.
         low = (u16)arg0->settings.w & 0x7FFF;
-        arg0->unk_7C.p = func_15195FB0(arg0, low, packed >> 15, -1, 0, high, middle);
+        arg0->unk_7C.p = texture_scroll_add_to_object(arg0, low, packed >> 15, -1, 0, high, middle);
         arg0->settings.w = 0;
     }
 }

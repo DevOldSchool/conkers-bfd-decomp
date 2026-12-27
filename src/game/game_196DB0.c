@@ -41,7 +41,7 @@ void func_15169988(Game196DB0RenderEffect *arg0) {
 
     callback = arg0->callback;
     if (callback != 0) {
-        D_8008CA20[(s32)callback]();
+        gAnimatedEffectUpdateCallbacks[(s32)callback]();
     }
     frame = arg0->frame;
     frame += arg0->frameSpeed * (u32)gFrameTicks;

@@ -106,7 +106,7 @@ void func_150FED30(Actor *owner, s32 arg1, s32 group) {
     }
 }
 extern s32 actor_find_attachment(void *arg0, s32 arg1, s32 arg2);
-s32 func_1514654C(void *, s32, s32, void **, void **, s32);
+s32 attachment_transform_points(void *, s32, s32, void **, void **, s32);
 
 void func_150FEFD0(Actor *arg0, s16 arg1, Vec3f *arg2) {
     const Vec3f *sp34;
@@ -128,7 +128,7 @@ void func_150FEFD0(Actor *arg0, s16 arg1, Vec3f *arg2) {
     }
     sp34 = &D_800A2050;
     sp30 = arg2;
-    func_1514654C(arg0, result, 0, (void **)&sp34, (void **)&sp30, 1);
+    attachment_transform_points(arg0, result, 0, (void **)&sp34, (void **)&sp30, 1);
 }
 s32 func_150FF288(void *);
 void func_150FF2AC(void *, void *, void *, void *);
@@ -309,7 +309,7 @@ s32 func_150FF6E0(Vec3f *arg0, void *arg1, Vec3f *arg2, Vec3f *arg3,
     output[1] = arg2;
     output[2] = arg3;
     output[3] = arg4;
-    if (func_1514654C(arg5, arg6, 0, (void **)input, output, 0xA) != 0) {
+    if (attachment_transform_points(arg5, arg6, 0, (void **)input, output, 0xA) != 0) {
         arg3->x -= arg2->x;
         arg3->y -= arg2->y;
         arg3->z -= arg2->z;

@@ -22,7 +22,7 @@ typedef struct GameE1280State {
 } GameE1280State;
 
 void sound_stop_dynamic_at(s32, s16, s16, s16, s32);
-void func_15147D64(s32, u8);
+void trail_effect_send_event(s32, u8);
 
 void func_150B3DD0(void) {
     struct {
@@ -30,7 +30,7 @@ void func_150B3DD0(void) {
         u8 pad[3];
     } packet;
 
-    func_15147D64(0, 5);
+    trail_effect_send_event(0, 5);
     packet.value = 0;
     timed_effect_send_event(&packet.value, 0x18);
     packet.value = 2;

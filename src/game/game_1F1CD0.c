@@ -68,7 +68,7 @@ void func_151C4820(Game1F1CD0Actor *arg0) {
             sineY = sinf(phaseY);
             x = emission->x + sineX * emission->amplitudeX;
             y = emission->y + sineY * emission->amplitudeY;
-            func_151436B4(x, y, 5.0f, &direction.x);
+            vector_from_yaw_pitch(x, y, 5.0f, &direction.x);
             randomX = random_fraction();
             randomY = random_fraction();
             func_151C229C(&emission->position, &direction, 0, 0, 0, 0,

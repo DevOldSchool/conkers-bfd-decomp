@@ -12,15 +12,15 @@
  * last function loads the literal directly before the block, and an object's
  * tables stand before its literals. Not game_17CAF0: its own data starts
  * after the object end.
- * Read by: game_179F30 (func_1514D15C directly and through D_8008AB90; the
- * records through D_8008ABE8), game_50D80 (the records, through D_8008ABE8).
+ * Read by: game_179F30 (actor_create_start_effects directly and through D_8008AB90; the
+ * records through gAttachedEffectKinds), game_50D80 (the records, through gAttachedEffectKinds).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-/* Rows of action numbers for the 22 level slots, one array each: func_1514D15C calls
- * D_8008AA70[D_8008AB90[second][first]], and func_1514CA80 sets both indices. It gives rows 0, 1 and 7
+/* Rows of action numbers for the 22 level slots, one array each: actor_create_start_effects calls
+ * gActorStartEffectCallbacks[D_8008AB90[second][first]], and actor_get_start_effects sets both indices. It gives rows 0, 1 and 7
  * four, nine and two values of first, and every other row it reaches only 0. This one is row 3, for which
- * func_1514CA80 sets no first index, so it is not read; its count of one is the least it can be and rests
+ * actor_get_start_effects sets no first index, so it is not read; its count of one is the least it can be and rests
  * on the space (four bytes with alignment). */
 const u8 D_800A5E60[1] = { 0 };
 /* Row 0. */
@@ -51,14 +51,14 @@ const u8 D_800A5EBC[1] = { 57 };
 /* Action numbers by second (0 to 21), for an actor on a level that has a row; all are 0, which means no
  * action. */
 const u8 D_800A5EC0[22] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-/* Action numbers by third (0 to 27), which func_1514CA80 sets from the actor id. */
+/* Action numbers by third (0 to 27), which actor_get_start_effects sets from the actor id. */
 const u8 D_800A5ED8[28] = {
     10, 13, 17, 18, 19, 20, 22, 28, 29, 30, 36, 38,
     39, 41, 42, 43, 45, 46, 47, 48, 49, 50, 51, 52,
     53, 54, 55, 56,
 };
-/* One record for each of the 28 effect kinds, reached through D_8008ABE8, which lists them in kind order:
- * index of the query (D_8008AB64) and of the signal (D_8008AB58), then two parent kinds; -1 is none. Here
+/* One record for each of the 28 effect kinds, reached through gAttachedEffectKinds, which lists them in kind order:
+ * index of the query (gAttachedEffectControlCallbacks) and of the signal (gAttachedEffectDestroyCallbacks), then two parent kinds; -1 is none. Here
  * in address order: kinds 27 to 21, 8, 9, 10, 18, 11, 16, 17, 19, 20, 15, 12, 13, 14, 7, 6, 4, 3, 5, 2, 1
  * and 0. */
 const s16 D_800A5EF4[4] = { 7, 0, -1, -1 };

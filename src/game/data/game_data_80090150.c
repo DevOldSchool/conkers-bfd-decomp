@@ -112,7 +112,7 @@ s32 D_80090298[29] = {
 s32 D_8009030C = 0xD07;
 
 /* Texture ids read one by one: D_80090310 and D_80090314 by game_3E460, D_80090318 and D_8009031C by
- * game_3E5A0, D_80090320 by game_3BA70. Each goes to func_15195AA8 or func_15195FB0. */
+ * game_3E5A0, D_80090320 by game_3BA70. Each goes to texture_scroll_add or texture_scroll_add_to_object. */
 s32 D_80090310 = 0x3FC;
 s32 D_80090314 = 0x1A8;
 s32 D_80090318 = 0x182;
@@ -161,7 +161,7 @@ u32 D_80090400[5] = { 0xFD3, 0xFD4, 0xFD5, 0xFD6, 0xFD7 };
 TextureSource D_80090414 = { { (u32)D_80090400 }, 5, 0, 32, 32, 0, 3 };
 
 /* Named by D_8008CA4C. effects/characterflamethrower and game_108E90 also store D_80090514 in a descriptor
- * and game_111A00 D_80090520; func_15168118 of game_1944C0 compares a source with D_8009053C. */
+ * and game_111A00 D_80090520; moving_effect_draw of game_1944C0 compares a source with D_8009053C. */
 TextureSource D_80090420 = { { 0x52F }, 1, 0, 16, 16, 3, 1 };
 TextureSource D_8009042C = { { 0xB05 }, 1, 0, 32, 32, 0, 3 };
 TextureSource D_80090438 = { { 0xB06 }, 1, 0, 32, 32, 0, 3 };
@@ -269,7 +269,7 @@ u32 D_800907C0[5] = { 0x1034, 0x1035, 0x1036, 0x1037, 0x1038 };
 TextureSource D_800907D4 = { { (u32)D_800907AC }, 5, 0, 32, 32, 0, 3 };
 TextureSource D_800907E0 = { { (u32)D_800907C0 }, 5, 0, 32, 32, 0, 3 };
 
-/* Named by D_8008CA4C; func_15168118 compares a source with D_800907FC. */
+/* Named by D_8008CA4C; moving_effect_draw compares a source with D_800907FC. */
 TextureSource D_800907EC = { { 0x102E }, 1, 0, 16, 64, 0, 3 };
 u32 D_800907F8[1] = { 0x103C };
 TextureSource D_800907FC = { { (u32)D_800907F8 }, 1, 0, 32, 32, 4, 1 };
@@ -703,7 +703,7 @@ TextureSource gTextureSources[207] = {
     /* 206 */ { { (u32)D_80090B5C }, 1, 0, 32, 32, 0, 3 },
 };
 
-/* A resolved texture: func_1514306C of game_16EE20 reads its image word. The eight bytes after that word are
+/* A resolved texture: texture_get_image of game_16EE20 reads its image word. The eight bytes after that word are
  * not read; they have the form of the two records at D_800915A4. */
 ResolvedTexture D_80091514 = { 0x1C3D, 64, 16, 0, 3, 1, 0 };
 
@@ -718,15 +718,15 @@ u32 D_80091538[1] = { 0x1C5E }; /* [17] */
 u32 D_8009153C[5] = { 0x8FF, 0x900, 0x901, 0x902, 0x903 }; /* [19] */
 u32 D_80091550[5] = { 0x904, 0x905, 0x906, 0x907, 0x908 }; /* [20] */
 
-/* Texture ids that func_1514306C of game_16EE20 and func_1514803C of game_175250 index with a number from
+/* Texture ids that texture_get_image of game_16EE20 and trail_motion_draw of game_175250 index with a number from
  * effect data. Count by fit: 16 words reach D_800915A4. */
 s32 D_80091564[16] = {
     0x1C02, 0x7A3, 0x401, 0x105D, 0xE40, 0x186, 0x1C5F, 0xD3B, 0xB0A, 0xFD8,
     0xBA7, 0x102E, 0x4AA, 0x403, 0x53C, 0xE34,
 };
 
-/* Two resolved textures. func_1514803C of game_175250 stores an id of D_80091564 in D_800915A4 and draws it.
- * func_15197148 of effects/characterflamethrower copies D_800915B0, and func_1514306C reads its image word. */
+/* Two resolved textures. trail_motion_draw of game_175250 stores an id of D_80091564 in D_800915A4 and draws it.
+ * flame_jet_draw of effects/characterflamethrower copies D_800915B0, and texture_get_image reads its image word. */
 ResolvedTexture D_800915A4 = { 0, 16, 64, 0, 3, 1, 0 };
 ResolvedTexture D_800915B0 = { 0x916, 32, 32, 0, 3, 1, 0 };
 

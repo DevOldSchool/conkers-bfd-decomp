@@ -84,7 +84,7 @@ void func_15174BF0(s32 arg0, s32 group, s32 arg2, s32 arg3, s32 arg4, s32 arg5, 
             actor->fieldBC = 0.0f;
             actor->scale = (f32)(s32)(random_u32() & 0xFFFF) * 0.000030517578125f * arg7 + arg6;
             modelIndex = random_u32() & 1;
-            actor->model = D_800DDE80[modelIndex].downVertices;
+            actor->model = gCreatureFlockModels[modelIndex].downVertices;
             actor->modelIndex = modelIndex;
             if (index == 0) actor->sound = sound_start_at_position(0, 0xA2, 0x7D00, 0, 0, 0, x, arg3, z, 0x3E8, 0xFA0);
             else actor->sound = 0;
@@ -268,7 +268,7 @@ void func_15175390(s32 arg0, s32 group, s32 homeX, s32 homeY, s32 homeZ, s32 arg
                 else slot = 0;
             }
             slot += arg12;
-            actor->model = D_800DDE80[slot].downVertices;
+            actor->model = gCreatureFlockModels[slot].downVertices;
             actor->modelIndex = slot;
             actor->homeX = homeX;
             actor->homeY = homeY;
@@ -341,7 +341,7 @@ void func_15175958(Game174BF0Actor *actor) {
     f32 dz;
     u16 sound;
 
-    if (D_800DDE80[actor->modelIndex].resource == NULL || D_800DDF78[actor->modelIndex] == 0) {
+    if (gCreatureFlockModels[actor->modelIndex].resource == NULL || gCreatureFlockSetupLists[actor->modelIndex] == 0) {
         effect_destroy(actor);
         return;
     }
@@ -383,9 +383,9 @@ void func_15175958(Game174BF0Actor *actor) {
         }
         actor->opacity = alpha;
     }
-    models = &D_800DDE80[actor->modelIndex];
+    models = &gCreatureFlockModels[actor->modelIndex];
     state = &D_8008D0B0[actor->modelIndex];
-    D_800DDF68[actor->modelIndex] = 1;
+    gCreatureFlockModelStates[actor->modelIndex] = 1;
     sound = actor->sound;
     if (sound != 0) {
         if (sound_is_playing(sound) != 0) {
@@ -614,7 +614,7 @@ s32 math_approximate_distance(s32, s32, s32, s32);
 
 void func_1517685C(Game17685CActor *actor) {
     if (D_800DDF5C[actor->group] != 0) {
-        D_800DDF68[actor->model] = 1;
+        gCreatureFlockModelStates[actor->model] = 1;
         switch (actor->phase) {
         case 0: {
             s32 dist;
@@ -710,7 +710,7 @@ typedef struct Game176B84Actor {
 void creature_update_fade(Game176B84Actor *actor) {
     s32 alpha;
 
-    if (D_800DDE80[actor->slot].resource == NULL || D_800DDF78[actor->slot] == 0) {
+    if (gCreatureFlockModels[actor->slot].resource == NULL || gCreatureFlockSetupLists[actor->slot] == 0) {
         effect_destroy(actor);
         return;
     }
@@ -736,15 +736,15 @@ void creature_update_fade(Game176B84Actor *actor) {
         }
         actor->alpha = alpha;
     }
-    D_800DDF68[actor->slot] = 1;
+    gCreatureFlockModelStates[actor->slot] = 1;
     switch (actor->phase) {
     case 0:
         if (math_approximate_distance(gActors[0].x_position, gActors[0].z_position, actor->x, actor->z) < 0xC8) {
             actor->phase = 2;
             actor->delay = (f32)(random_u32() % actor->delayRange) + actor->delayBase;
-            actor->model = D_800DDE80[actor->slot].downVertices;
+            actor->model = gCreatureFlockModels[actor->slot].downVertices;
         } else {
-            actor->model = D_800DDE80[actor->slot].upVertices;
+            actor->model = gCreatureFlockModels[actor->slot].upVertices;
         }
         break;
     case 4:
@@ -773,7 +773,7 @@ void *func_15176DF0(u32 *gdl, Game174BF0Actor *state, s16 arg2) {
     s32 target;
 
     model = state->modelIndex;
-    if (D_800DDE80[model].resource == NULL || D_800DDF78[model] == 0) {
+    if (gCreatureFlockModels[model].resource == NULL || gCreatureFlockSetupLists[model] == 0) {
         return gdl;
     }
     matrix_rotate(first, 0.0f, state->yaw, 0.0f);
@@ -819,7 +819,7 @@ void *func_15176DF0(u32 *gdl, Game174BF0Actor *state, s16 arg2) {
         gdl = render_set_other_mode(gdl, 0x82CA0, 0x504A50, &loaded);
     }
     { u32 *g = gdl; gdl += 2; g[0] = 0xFB000000; g[1] = _SHIFTL(color[0], 24, 8) | _SHIFTL(color[1], 16, 8) | _SHIFTL(color[2], 8, 8) | _SHIFTL(state->opacity, 0, 8); }
-    { u32 *g = gdl; gdl += 2; g[0] = 0xDE000000; g[1] = (u32)D_800DDE80[state->modelIndex].displayList; }
+    { u32 *g = gdl; gdl += 2; g[0] = 0xDE000000; g[1] = (u32)gCreatureFlockModels[state->modelIndex].displayList; }
     return gdl;
 }
 typedef struct Game1770C8Packet {
@@ -846,8 +846,8 @@ void *func_151770C8(u32 *gdl, Game174BF0Actor *arg1, s16 arg2) {
             packet.m[3][2] = arg1->z;
             matrix_to_fixed(&packet, (s32)arg1->matrices[gFrameBufferIndex]);
             { u32 *g = gdl; gdl += 2; g[0] = 0xDA380003; g[1] = (u32)arg1->matrices[gFrameBufferIndex]; }
-            { u32 *g = gdl; gdl += 2; g[0] = 0xDB060004; g[1] = (u32)D_800DDE80[10].upVertices; }
-            { u32 *g = gdl; gdl += 2; g[0] = 0xDE000000; g[1] = (u32)D_800DDE80[10].displayList; }
+            { u32 *g = gdl; gdl += 2; g[0] = 0xDB060004; g[1] = (u32)gCreatureFlockModels[10].upVertices; }
+            { u32 *g = gdl; gdl += 2; g[0] = 0xDE000000; g[1] = (u32)gCreatureFlockModels[10].displayList; }
             break;
         case 1:
         case 2:
@@ -875,7 +875,7 @@ void func_1517725C(u8 arg0) {
     f32 cs;
 
     state = &D_8008D0B0[arg0];
-    model = D_800DDE80[arg0].downVertices;
+    model = gCreatureFlockModels[arg0].downVertices;
     radians = state->unk_24 * 0.017453292f;
     state->unk_18 = math_sin(radians) * state->amplitude;
     radians = state->unk_18 * 0.017453292f;

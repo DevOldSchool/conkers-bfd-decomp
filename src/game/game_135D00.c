@@ -30,7 +30,7 @@ typedef struct {
     LightSettings settings;
 } Game135D00LightWork;
 
-void *func_1513B5E0(MeshEffectParams *, u8, s32, u8, s32);
+void *mesh_effect_create(MeshEffectParams *, u8, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 
 void func_15108850(PointLight *arg0) {
@@ -63,7 +63,7 @@ void func_15108850(PointLight *arg0) {
     first.descriptor.unk_1C = 0x80;
     first.descriptor.unk_20 = 0x20;
     first.descriptor.kind = 1;
-    saved = func_1513B5E0(&first.descriptor, 1, 0x24, 0xFF, 1);
+    saved = mesh_effect_create(&first.descriptor, 1, 0x24, 0xFF, 1);
     if (saved != 0) {
         memcpy((u8 *)(saved + 1) + saved->verticesSize,
                       &first.parameters, 0x24);
@@ -110,7 +110,7 @@ void func_15108850(PointLight *arg0) {
         second.descriptor.unk_1C = 0x80;
         second.descriptor.unk_20 = 0x20;
         second.descriptor.kind = 1;
-        object = func_1513B5E0(&second.descriptor, 1, 0x24, 0xFF, 1);
+        object = mesh_effect_create(&second.descriptor, 1, 0x24, 0xFF, 1);
         if (object != 0) {
             memcpy((u8 *)(object + 1) + object->verticesSize,
                           &second.parameters, 0x24);

@@ -224,14 +224,14 @@ void func_151094FC(void *);
 void func_15109FB8(void *);
 void func_1510A40C(TimedEffect *);
 void func_15191D54(u8 *);
-void func_151621B8(TimedEffect *);
+void ambient_light_update_pulse(TimedEffect *);
 void func_150E114C(TimedEffect *);
 void func_150AF328(TimedEffect *);
 void func_151CE6D0(void *);
 void func_150EFB80(TimedEffect *);
 void func_1519CD64(void *);
 void func_150B54A8(TimedEffect *);
-void func_151A8CEC(void *);
+void scatter_effect_update(void *);
 void func_151082D0(void *);
 void func_150FC614(u8 *);
 void func_150E8470(TimedEffect *);
@@ -268,7 +268,7 @@ void func_150B6110(void *);
 void func_150D1B40(void *);
 void func_150D149C(void *);
 void func_150B1F90(void *);
-void func_151D9EB0(u8 *);
+void liquid_splat_update_drip(u8 *);
 void func_150AF7C4(void *);
 void func_150F1170(u8 *);
 void func_150FA1B8(void *);
@@ -360,7 +360,7 @@ void func_1510A870(TimedEffect *, EffectEvent *, u8);
 void func_1510A8CC(TimedEffect *, EffectEvent *, u8);
 void func_1519277C(s32, s32, u8);
 void func_151CD3CC(void *, s32 *, u8);
-void func_151A9024(void *, s32, u8);
+void scatter_effect_event(void *, s32, u8);
 void func_150B5840(u8 *, u8 *, u8);
 void func_151087FC(u8 *, u8, u8);
 void func_150FC818(TimedEffect *, EffectEvent *, u8);
@@ -375,7 +375,7 @@ void func_15105548(void *, s32 *, u8);
 void func_15105848(TimedEffect *, s32, u8);
 void func_151076A4(void *, s32, u8);
 void func_151D08F0(void *, u8 *, u8);
-void func_151419D0(void *, u8 *, u8);
+void timed_effect_actor_event(void *, u8 *, u8);
 void func_151BE0AC(void *, void *, u8);
 void func_150F63C0(s32, s32, u8);
 void func_151D4C38(u8 *, void *, u8);
@@ -466,14 +466,14 @@ Game1765E0Hook2 gTimedEffectTickCallbacks[] = {
     (Game1765E0Hook2)func_15109FB8,
     (Game1765E0Hook2)func_1510A40C,
     (Game1765E0Hook2)func_15191D54,
-    (Game1765E0Hook2)func_151621B8,
+    (Game1765E0Hook2)ambient_light_update_pulse,
     (Game1765E0Hook2)func_150E114C,
     (Game1765E0Hook2)func_150AF328,
     (Game1765E0Hook2)func_151CE6D0,
     (Game1765E0Hook2)func_150EFB80,
     (Game1765E0Hook2)func_1519CD64,
     (Game1765E0Hook2)func_150B54A8,
-    (Game1765E0Hook2)func_151A8CEC,
+    (Game1765E0Hook2)scatter_effect_update,
     (Game1765E0Hook2)func_151082D0,
     (Game1765E0Hook2)func_150FC614,
     (Game1765E0Hook2)func_150E8470,
@@ -510,7 +510,7 @@ Game1765E0Hook2 gTimedEffectTickCallbacks[] = {
     (Game1765E0Hook2)func_150D1B40,
     (Game1765E0Hook2)func_150D149C,
     (Game1765E0Hook2)func_150B1F90,
-    (Game1765E0Hook2)func_151D9EB0,
+    (Game1765E0Hook2)liquid_splat_update_drip,
     (Game1765E0Hook2)func_150AF7C4,
     (Game1765E0Hook2)func_150F1170,
     (Game1765E0Hook2)func_150FA1B8,
@@ -730,7 +730,7 @@ void (*gTimedEffectEventCallbacks[])(void *, void *, u8) = {
     NULL,
     NULL,
     NULL,
-    (Game1765E0Event)func_151A9024,
+    (Game1765E0Event)scatter_effect_event,
     (Game1765E0Event)func_150B5840,
     (Game1765E0Event)func_151087FC,
     (Game1765E0Event)func_150FC818,
@@ -746,7 +746,7 @@ void (*gTimedEffectEventCallbacks[])(void *, void *, u8) = {
     (Game1765E0Event)func_15105848,
     (Game1765E0Event)func_151076A4,
     (Game1765E0Event)func_151D08F0,
-    (Game1765E0Event)func_151419D0,
+    (Game1765E0Event)timed_effect_actor_event,
     func_151BE0AC,
     (Game1765E0Event)func_150F63C0,
     (Game1765E0Event)func_151D4C38,

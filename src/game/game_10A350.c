@@ -179,7 +179,7 @@ s32 func_150DCEA0(Game10A350Actor *arg0) {
                             packet.gravity = (s16)(random_fraction() * state->accelRange + state->accelBase);
                             packet.fade = (random_u32() % (u32)(state->fadeRange + 1)) + state->fadeBase;
                             packet.scaleX = packet.scaleY = (s32)(random_fraction() * state->sizeRange + state->sizeBase);
-                            if (func_15167D84(&packet, 0, 0, -1, arg0->fieldC, arg0->group) == NULL) {
+                            if (moving_effect_create(&packet, 0, 0, -1, arg0->fieldC, arg0->group) == NULL) {
                                 ok = 0;
                             }
                             state->spawnCount -= 1.0f;

@@ -19,9 +19,9 @@ void func_150F6478(u8 *arg0) {
 
 }
 /* Call context: func_150F6478: unique active project prototype */
-/* Call context: func_151411A4: unique active project prototype */
+/* Call context: flare_beam_free_later: unique active project prototype */
 
 void func_150F6484(void *arg0) {
     func_150F6478(arg0);
-    func_151411A4(arg0);
+    flare_beam_free_later(arg0);
 }

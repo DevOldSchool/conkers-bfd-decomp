@@ -35,7 +35,7 @@ void *func_151AE7B0(Actor *arg0, f32 arg1, s16 arg2, u8 arg3, s32 group) {
     if (arg0 == 0) {
         return 0;
     }
-    func_1516962C(0x28, arg0, 0x11);
+    effect_send_actor_event_to_type(0x28, arg0, 0x11);
     packet.field_00 = 0;
     packet.field_04 = 0;
     packet.field_08 = arg0->unique_id;
@@ -57,6 +57,6 @@ void *func_151AE7B0(Actor *arg0, f32 arg1, s16 arg2, u8 arg3, s32 group) {
     packet.field_2B = 6;
     packet.field_2C = -1;
     packet.field_2D = 5;
-    result = func_1513418C(&packet, 0, arg3, group);
+    result = blood_drip_create(&packet, 0, arg3, group);
     return result;
 }

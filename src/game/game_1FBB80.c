@@ -32,7 +32,7 @@ typedef struct Game1FBB80Object {
 s32 func_1504530C(void *, f32, void *);
 f32 random_fraction(void);
 void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
-void func_151432BC(void *, f32 *, f32 *, f32 *, f32 *);
+void zone_random_ground_point(void *, f32 *, f32 *, f32 *, f32 *);
 
 void func_151CE6D0(Game1FBB80Object *arg0) {
     Game1FBB80Effect *effect;
@@ -81,7 +81,7 @@ void func_151CE6D0(Game1FBB80Object *arg0) {
                 packet.unk_34.x = (random_fraction() * 121.0f + 23.0f) * 0.001f;
                 packet.width = random_fraction() * 25.0f + 10.0f;
                 packet.height = random_fraction() * 60.0f + 60.0f;
-                func_151432BC(effect->shape, &packet.position.x, &packet.position.z, &upperHeight, &packet.position.y);
+                zone_random_ground_point(effect->shape, &packet.position.x, &packet.position.z, &upperHeight, &packet.position.y);
                 if (func_1504530C(&packet.position.x, upperHeight, &effect->ground) != 0) {
                     packet.position.y = effect->ground.height;
                     packet.alpha = random_u32() % 101U + 0x9B;

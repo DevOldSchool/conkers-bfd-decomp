@@ -175,7 +175,7 @@ void func_150AE790(GameDBA60Emitter *arg0) {
                 particle.flags = 0;
                 particle.unk_2B = 0;
                 particle.unk_08 = 0;
-                func_15167D84(&particle, 0, 0, -1, arg0->field0C, arg0->group);
+                moving_effect_create(&particle, 0, 0, -1, arg0->field0C, arg0->group);
             }
         }
     }

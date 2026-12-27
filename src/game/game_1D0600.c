@@ -21,7 +21,7 @@ typedef struct Game1D0600Owner {
     s32 flags68;
 } Game1D0600Owner;
 
-void func_15152B38(Game152B38Config *, u8, s32, void *);
+void colored_trail_emit(Game152B38Config *, u8, s32, void *);
 
 void func_151A3150(Game1D0600Owner *arg0) {
     Game152B38Config descriptor;
@@ -83,5 +83,5 @@ void func_151A3150(Game1D0600Owner *arg0) {
     descriptor.unk_71 = 0;
     descriptor.unk_72 = -1;
     descriptor.unk_73 = -1;
-    func_15152B38(&descriptor, (s32) arg0->fieldC, (s32) arg0->group, arg0);
+    colored_trail_emit(&descriptor, (s32) arg0->fieldC, (s32) arg0->group, arg0);
 }

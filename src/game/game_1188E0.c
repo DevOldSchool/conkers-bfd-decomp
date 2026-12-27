@@ -154,7 +154,7 @@ f32 random_fraction(void);
 void func_150E83AC(void *, s16, u8, s32);
 void *func_15164F0C(u8, u8, void *, u8, s32);
 void func_151D5514(void *, u8, s32);
-void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
+void *model_effect_create_expanding(void *, f32, f32, f32, f32, u8, s32);
 void *model_effect_create_with_params(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 
@@ -163,7 +163,7 @@ void func_150EB8C4(void) {
     func_150E83AC((Vec3f *)&D_800A149C, (s16)(random_u32() % 62U + 120), 255, 1);
     func_151D5514((Vec3f *)&D_800A1490, 255, 1);
     func_151D3FF4((f32 *)&D_800A1490.x, 255, 1);
-    func_151541B8((Vec3f *)&D_800A1490, random_fraction() * 4.0f + 12.0f, 1.6409999f,
+    model_effect_create_expanding((Vec3f *)&D_800A1490, random_fraction() * 4.0f + 12.0f, 1.6409999f,
                  (f32)(random_u32() % 56U + 200), 0.0f, 255, 1);
     {
         ModelEffectParams packet;
@@ -239,7 +239,7 @@ void func_150EBC80(void *arg0, u8 arg1, s32 group) {
         func_151D3FF4(&position, arg1, group);
         func_151D5514(&position, arg1, group);
         random = random_fraction();
-        func_151541B8(&position, random * 4.0f + 12.0f, scale,
+        model_effect_create_expanding(&position, random * 4.0f + 12.0f, scale,
                      (f32)((random_u32() % 56U) + 0xC8), 0.0f, arg1, group);
         index++;
         position.y += step;

@@ -12,7 +12,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_reconciled_pointer_singleton_15bae0.md
  */
 
-s32 func_1514401C(u8, void *, void *, u8);
+s32 texture_animate_frame(u8, void *, void *, u8);
 /* This unit's complete .data section, 0x8008B050-0x8008B080: two display lists
  * that native code does not reference (the record at 0x8008C858 points at
  * them) and the update and action callback tables.
@@ -53,7 +53,7 @@ void func_1515BAE0(FlatQuadEffect *arg0) {
             }
         }
         if (arg0->frameSpeed != 0) {
-            var_v1 = func_1514401C(arg0->texture, &arg0->frameSpeed,
+            var_v1 = texture_animate_frame(arg0->texture, &arg0->frameSpeed,
                                    &arg0->frame, arg0->unk_12);
         }
     }

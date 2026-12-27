@@ -38,7 +38,7 @@ void func_150ECC00(void *, u8, s32);
 void func_150FAD78(void);
 void func_150FCFD4(Actor *, u8, s32);
 void func_150E0300(void);
-void func_151557FC(s32, s32, f32);
+void action_marker_show(s32, s32, f32);
 void *func_150F6DE4(void *);
 s32 collision_find_ground(Vec3f *, u16, f32, void *);
 void func_151BFE84(void *, void *, void *, s32, u8, s32);
@@ -106,7 +106,7 @@ s32 func_1509D180(s32 arg0, GameCA630Command *arg1) {
         func_150E0300();
         break;
     case 37:
-        func_151557FC(arg1->args[0] & 0xFFF, 0x78, arg1->args[1]);
+        action_marker_show(arg1->args[0] & 0xFFF, 0x78, arg1->args[1]);
         break;
     case 36: {
         void *object = actor_find_by_spawn_index(arg1->args[0] & 0xFFF);
@@ -340,8 +340,8 @@ typedef struct GameCA630ColorRequest {
 } GameCA630ColorRequest;
 
 struct CharacterFlamethrowerActor;
-void func_15197A7C(struct CharacterFlamethrowerActor *);
-void func_151403A8(void *, u8);
+void flame_jet_stop(struct CharacterFlamethrowerActor *);
+void beam_effect_send_event(void *, u8);
 void func_151645C4(s32);
 void effect_send_event_to_type(s32, s8 *, u8);
 void func_150DEC28(u8, s32);
@@ -358,18 +358,18 @@ s32 func_1509D8FC(s32 arg0, s32 arg1, GameCA630Input *arg2) {
     switch (arg0) {
     case 0x34:
         if (arg1 == 3) {
-            func_15197A7C(actor_find_by_spawn_index(arg2->object & 0xFFF));
+            flame_jet_stop(actor_find_by_spawn_index(arg2->object & 0xFFF));
             return;
         }
     default:
         return;
     case 0x32:
         if (arg1 == 2) {
-            func_151403A8(0, 0x53);
+            beam_effect_send_event(0, 0x53);
             return;
         }
         if (arg1 == 3) {
-            func_151403A8(0, 0x54);
+            beam_effect_send_event(0, 0x54);
             return;
         }
         return;
@@ -391,7 +391,7 @@ s32 func_1509D8FC(s32 arg0, s32 arg1, GameCA630Input *arg2) {
     case 0x1F:
         if (arg1 == 5) {
             first[0] = arg2->value;
-            func_151403A8(first, 0x36);
+            beam_effect_send_event(first, 0x36);
         }
         /* fallthrough */
     case 0x1E:
@@ -467,7 +467,7 @@ s32 func_1509DBBC(s32 arg0, s32 arg1, s32 *arg2) {
 
             for (outer = 0; outer < 2; outer++) {
                 for (inner = 0; inner < 3; inner++) {
-                    node = (GameCA630Node *)gEffectLists[outer][D_800A6060[inner]];
+                    node = (GameCA630Node *)gEffectLists[outer][gAnimatedModelEffectTypes[inner]];
                     while (node != 0) {
                         // RULE-EXCEPTION: once-used copy, the reference loads node->link.next before the kind test (0x1509DC70 lw v1,8(v0)); node = node->link.next after the test scores 1014 (frame 0x40 -> 0x38)
                         GameCA630Node *next = (GameCA630Node *)node->link.next;

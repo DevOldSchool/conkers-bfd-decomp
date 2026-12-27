@@ -163,7 +163,7 @@ typedef struct Game12CCF0Particle {
 } Game12CCF0Particle;
 
 void math_spherical_to_vector(s16, s16, f32, void *);
-void func_15145974(void *, f32 *, f32 *);
+void vector_to_yaw_pitch(void *, f32 *, f32 *);
 
 void func_150FFD84(f32 *arg0, f32 *arg1, u8 arg2, s32 group) {
     u32 random1;
@@ -204,7 +204,7 @@ void func_150FFD84(f32 *arg0, f32 *arg1, u8 arg2, s32 group) {
     packet.visibility = 0;
     packet.viewMask = 0xFF;
     packet.unk_24 = 1.0f;
-    func_15145974(arg1, &angles.y, &angles.x);
+    vector_to_yaw_pitch(arg1, &angles.y, &angles.x);
     angles.x = 0.0f;
     x = angles.y * 182.04445f;
     y = angles.x * 182.04445f;

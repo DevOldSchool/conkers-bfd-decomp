@@ -54,7 +54,7 @@ typedef struct {
     f32 field44;
 } GameEF410Spawn;
 
-void func_15150178(s16 *, f32 *, s32, u8, s32);
+void liquid_drop_emit(s16 *, f32 *, s32, u8, s32);
 void func_15151A38(f32 *, u8, s32);
 
 void func_150C1F60(u8 arg0) {
@@ -147,7 +147,7 @@ void func_150C1F60(u8 arg0) {
         spawn.field28 = 0.89400005f;
         spawn.field30 = 1152.0f;
         spawn.field34 = 848.0f;
-        func_15150178(&spawn.field00, spawn.position, 0, arg0, 1);
+        liquid_drop_emit(&spawn.field00, spawn.position, 0, arg0, 1);
     }
 }
 
@@ -305,7 +305,7 @@ s32 func_150C2558(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
 }
 
 
-void func_15150178(s16 *, f32 *, s32, u8, s32);
+void liquid_drop_emit(s16 *, f32 *, s32, u8, s32);
 
 s32 func_150C2700(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
@@ -336,7 +336,7 @@ s32 func_150C2700(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     spawn.field24 = -2.328f;
     spawn.field28 = 1.6630001f;
     spawn.field30 = 1655.0f;
-    func_15150178(&spawn.field00, spawn.position, 0, arg14, 1);
+    liquid_drop_emit(&spawn.field00, spawn.position, 0, arg14, 1);
     return 1;
 }
 
@@ -366,9 +366,9 @@ void func_150C2804(s32 arg0, s32 arg1, s32 arg2, s16 arg3, u8 arg4, s32 group) {
     sp1C.field_17 = 6;
     sp1C.field_18 = 3;
     sp1C.field_19 = -1;
-    func_15134908(&sp1C, 0, arg4, group);
+    blood_trail_create(&sp1C, 0, arg4, group);
 }
-void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, s32, u8, u8, u8, s32);
+void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, s32, u8, u8, u8, s32);
 
 void func_150C2898(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    f32 arg5, BloodTrailEffect *arg6) {
@@ -391,7 +391,7 @@ void func_150C2898(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
     sp50 = random_u32();
     sp54 = random_u32();
     random_float = random_fraction();
-    func_151D9014(sp6C, sp60, 6, (sp4C * 0.27f) + -0.31f,
+    liquid_drop_create(sp6C, sp60, 6, (sp4C * 0.27f) + -0.31f,
                    (sp50 & 0xF) + 0x19, (sp54 % 101U) + 0x9B,
                    (random_float * 119.0f) + 129.0f, 0, 1.0f, 1.0f,
                    1, 0, 1, 0, arg6->unk_0C,
@@ -482,7 +482,7 @@ void func_150C29F0(GameEF410Emitter *arg0) {
 }
 f32 math_atan2(f32, f32);
 Vec3f *camera_get_position(s32);
-f32 func_15144C8C(f32, f32);
+f32 angle_difference_radians(f32, f32);
 void *memcpy(void *, const void *, u32);
 void math_polar_to_xz(f32, f32, f32 *, f32 *);
 void func_150C2C00(GameEF410Emitter *arg0) {
@@ -517,7 +517,7 @@ void func_150C2C00(GameEF410Emitter *arg0) {
             packet.field44 = 0.7f;
             do {
                 angle = random_fraction() * 5.8659425f + 0.957204f;
-                if (func_15144C8C(math_atan2(vector->x, vector->z), angle) < 0.4f) {
+                if (angle_difference_radians(math_atan2(vector->x, vector->z), angle) < 0.4f) {
                     f32 firstScale;
                     f32 secondScale;
 
@@ -588,7 +588,7 @@ s32 func_150C308C(void *arg0) {
             flag = sp1F;
             magnitude = vector[0];
             if (0.4f <
-                func_15144C8C(math_atan2(magnitude,
+                angle_difference_radians(math_atan2(magnitude,
                                            vector[2]),
                               ((GameEF410Spawned *)arg0)->unk_160)) {
                 flag = 1;

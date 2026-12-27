@@ -287,6 +287,6 @@ void func_150B19E0(Actor *arg0) {
         particle.blue = 0;
         particle.alpha = 0xFF;
         particle.flags = 0;
-        func_15167D84(&particle, 0, 0, -1, 0xFF, 0);
+        moving_effect_create(&particle, 0, 0, -1, 0xFF, 0);
     }
 }

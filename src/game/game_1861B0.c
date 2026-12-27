@@ -9,7 +9,7 @@
 
 typedef struct Game58D2CRule { u32 before; u32 after; } Game58D2CRule;
 
-/* The 28 state-change rules of the actor state effect (masks of the old and the new states each applies to), and for each of five effect ids the number of the callback each rule runs, -1 for none (func_15158D2C). Then the one emitter preset that func_1515A974 (game_1865D0) uses.
+/* The 28 state-change rules of the actor state effect (masks of the old and the new states each applies to), and for each of five effect ids the number of the callback each rule runs, -1 for none (actor_state_effect_update). Then the one emitter preset that bubble_emitter_create_for_zone (game_1865D0) uses.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const Game58D2CRule D_800A6200[28] = {
@@ -73,7 +73,7 @@ const Game1865D0EmitterPreset D_800A636C[1] = {
 
 void func_1519F400(ActorStateEffect *arg0);
 
-void func_15158D00(ActorStateEffect *arg0) {
+void actor_state_effect_free(ActorStateEffect *arg0) {
     actor_detach_effect(arg0, arg0->actor);
     effect_free(arg0);
 }
@@ -83,7 +83,7 @@ s32 func_15159184(Actor *, u8);
 s32 func_15159230(void *, void *, u8);
 s32 func_151592B8(Actor *, u8);
 
-void func_15158D2C(ActorStateEffect *arg0) {
+void actor_state_effect_update(ActorStateEffect *arg0) {
     s32 index;
     u8 result4;
     u8 old0;
@@ -134,7 +134,7 @@ void func_15158D2C(ActorStateEffect *arg0) {
         }
     }
 }
-void func_15158FA4(ActorStateEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void actor_state_effect_event(ActorStateEffect *arg0, EffectEvent *arg1, u8 arg2) {
     s32 temp_v0;
 
     temp_v0 = arg2;

@@ -153,7 +153,7 @@ void player_die(Actor *, s32);
 void player_set_stat(s16, s16, s32);
 f32 random_fraction(void);
 void *func_150E7994(s16, f32, u8, s32);
-void func_15169040(s32, u8);
+void effect_send_event_to_all(s32, u8);
 
 void player_die(Actor *arg0, s32 arg1) {
     s32 slot;
@@ -190,7 +190,7 @@ void player_die(Actor *arg0, s32 arg1) {
 
                 descriptor.object = arg0;
                 descriptor.kind = arg0->unique_id;
-                func_15169040((s32)&descriptor, 3);
+                effect_send_event_to_all((s32)&descriptor, 3);
             }
             D_800D18A9 = 0;
             sound = -1;

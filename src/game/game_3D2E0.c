@@ -34,14 +34,14 @@ void func_1500FF9C(void) {
 }
 void *memcpy(void *, const void *, u32);
 void func_1500FE30(void);
-void func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);
+void texture_scroll_add(Gfx *, s32, s32, s32, s32, s32, s32, s32);
 
 void level_w1_dino_arena_init(void) {
     f32 first;
     TimedEffect *object;
 
-    func_15195AA8(gLevelDisplayLists[0], D_80090298[17], 1, -1, 0, 0, 0, -4);
-    func_15195AA8(D_800B0E04, D_80090298[17], 1, -1, 0, 1, 0, -4);
+    texture_scroll_add(gLevelDisplayLists[0], D_80090298[17], 1, -1, 0, 0, 0, -4);
+    texture_scroll_add(D_800B0E04, D_80090298[17], 1, -1, 0, 1, 0, -4);
     func_1500FE30();
     func_1500FF9C();
     first = 0.0f;

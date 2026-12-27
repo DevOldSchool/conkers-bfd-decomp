@@ -8,7 +8,7 @@
  */
 
 void *memcpy(void *, const void *, u32);
-void *func_15134DAC(void *, s32);
+void *blood_spray_create(void *, s32);
 
 typedef struct {
     u8 type;
@@ -65,7 +65,7 @@ s32 func_150E9FE0(Actor *arg0, s16 arg1, s32 arg2, s32 arg3) {
     descriptor.scale = 0.5f;
     *(f32 *) (copy + 0x8) = 0.2f;
     *(f32 *) (copy + 0xC) = 0.060000002f;
-    result = (s32) func_15134DAC(&descriptor, 0x10);
+    result = (s32) blood_spray_create(&descriptor, 0x10);
     if (result != 0) {
         memcpy((void *) (result + 0x80), copy, 0x10U);
     }

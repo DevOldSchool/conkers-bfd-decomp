@@ -175,7 +175,7 @@ s32 func_150CD17C(GameFA360Drifter *arg0) {
     if (drift->vy < 0.0f) {
         wave = sinf(drift->phase);
         angle = drift->phaseScale * wave + 1.5707964f;
-        func_151436B4(drift->swayRadius, angle, drift->swayAngle, arg0->sway);
+        vector_from_yaw_pitch(drift->swayRadius, angle, drift->swayAngle, arg0->sway);
         period = 6.2831855f;
         drift->swayAngle += drift->swaySpeed * gFrameTimeStep;
         drift->phase += drift->phaseSpeed * gFrameTimeStep;
@@ -284,7 +284,7 @@ typedef struct { f32 values[5]; } GameFA360Angles;
 
 f32 random_fraction(void);
 void math_polar_to_xz(f32, f32, f32 *, f32 *);
-void func_15152874(GameFA360Particle *, u8, s32);
+void fading_beam_emit(GameFA360Particle *, u8, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 /* This unit's complete .data section, 0x80088870-0x80088888 plus end-of-object
@@ -345,7 +345,7 @@ void func_150CD7F8(TimedEffect *arg0) {
                 particle.speedRange = 25.2f;
                 particle.scaleBase = -1.108f;
                 particle.scaleRange = 0.201f;
-                func_15152874(&particle, arg0->unk_0C, arg0->link.group);
+                fading_beam_emit(&particle, arg0->unk_0C, arg0->link.group);
             }
             *pending -= 1.0f;
         } while (*pending > 1.0f);

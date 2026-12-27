@@ -40,7 +40,7 @@ s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);
 f32 random_fraction(void);
 void *func_150E7FEC(f32, u8, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
 void func_150E83AC(void *, s16, u8, s32);
-void func_15153634(GameDC6B0Burst *, u8, u8, s32);
+void sprite_effect_emit(GameDC6B0Burst *, u8, u8, s32);
 
 void func_150D85AC(Actor *arg0) {
     f32 position[3];
@@ -113,7 +113,7 @@ void func_150D85AC(Actor *arg0) {
         packet.field63 = 6;
         packet.field64 = 1;
         packet.field68 = 0.905482f;
-        func_15153634(&packet, 255, 255, 1);
+        sprite_effect_emit(&packet, 255, 255, 1);
     }
 }
 s32 func_150D88AC(LightEffect *arg0) {

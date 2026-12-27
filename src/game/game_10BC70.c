@@ -35,7 +35,7 @@ typedef struct Game10BC70Emitter {
 void *memcpy(void *, const void *, u32);
 f32 random_fraction(void);
 void *beam_effect_create_with_colors(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
-void func_1514470C(Zone *, void *);
+void zone_random_point(Zone *, void *);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 
 void func_150DE7C0(Game10BC70Emitter *arg0) {
@@ -56,8 +56,8 @@ void func_150DE7C0(Game10BC70Emitter *arg0) {
     if (link->timer < 0) {
         kinds = D_800A0D00;
         packet.texture = *(kinds.value + (random_u32() & 1));
-        func_1514470C(link->source, &packet.position);
-        func_1514470C(link->target, &target);
+        zone_random_point(link->source, &packet.position);
+        zone_random_point(link->target, &target);
         delta.x = target.x - packet.position.x;
         delta.y = target.y - packet.position.y;
         delta.z = target.z - packet.position.z;
@@ -125,11 +125,11 @@ s32 func_150DEACC(BeamEffect *arg0) {
     }
     return 1;
 }
-s32 func_15140410(s32, s32, s32, s16);
+s32 beam_effect_build_axis_vertices(s32, s32, s32, s16);
 
 s32 func_150DEB58(s32 arg0, s16 arg1) {
     if (gCameras[gViewLastIndex].pitch < 5.0f) {
         return 0;
     }
-    return func_15140410(arg0, arg0 + 0x120, arg0 + 0x12C, arg1);
+    return beam_effect_build_axis_vertices(arg0, arg0 + 0x120, arg0 + 0x12C, arg1);
 }

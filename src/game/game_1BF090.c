@@ -224,7 +224,7 @@ void *func_1519203C(Vec3f *position, Vec3f *direction,
     spawn.callbackSet = 3;
     fragment.random[0] = random_u32() & 0xFF;
     fragment.random[1] = random_u32() & 0xFF;
-    spawn.texture = D_8008FCD0[((u8 *)&kind)[3]]();
+    spawn.texture = gLiquidDropTextureCallbacks[((u8 *)&kind)[3]]();
     spawn.halfHeight = scale;
     spawn.halfWidth = scale;
     fragment.scale = scale;
@@ -282,8 +282,8 @@ typedef struct Game1BF090Effect {
     Game1BF090Emitter emitter;
 } Game1BF090Effect;
 
-void func_151D9B8C(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
-void *func_151DA6F8(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
+void liquid_splat_create(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
+void *liquid_trail_create(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
 f32 random_fraction(void);
 
 s32 func_15192358(s32 arg0, s32 arg1) {
@@ -305,7 +305,7 @@ s32 func_15192358(s32 arg0, s32 arg1) {
         position.values[0] = ((Game1BF090Effect *)arg0)->position[0];
         position.values[1] = emitter->height + 2.0f;
         position.values[2] = ((Game1BF090Effect *)arg0)->position[2];
-        func_151D9B8C(emitter->kind, emitter->scale * 0.08308f,
+        liquid_splat_create(emitter->kind, emitter->scale * 0.08308f,
                       ((Game1BF090Effect *)arg0)->index, (s32)emitter->data, (f32 *)&position,
                       100, 0, 1, 0, ((Game1BF090Effect *)arg0)->mode,
                       ((Game1BF090Effect *)arg0)->group);
@@ -313,7 +313,7 @@ s32 func_15192358(s32 arg0, s32 arg1) {
         speed_random = random_fraction();
         size_random = random_fraction();
         factor = 0.001f;
-        func_151436B4(angle_random * 6.2831855f,
+        vector_from_yaw_pitch(angle_random * 6.2831855f,
                       (speed_random * 1000.0f + -1207.0f) * factor,
                       (size_random * 3557.0f + 5336.0f) * factor,
                       (f32 *)&direction);
@@ -321,7 +321,7 @@ s32 func_15192358(s32 arg0, s32 arg1) {
         duration_random = random_u32();
         count_random = random_u32();
         factor = 1.0f;
-        func_151DA6F8((f32 *)&position, (f32 *)&direction, size_random * 0.20600002f + 0.20600002f,
+        liquid_trail_create((f32 *)&position, (f32 *)&direction, size_random * 0.20600002f + 0.20600002f,
                       (s16)(duration_random % 21U + 35), ((Game1BF090Effect *)arg0)->index,
                       emitter->scale * 0.02495f, count_random % 7U + 5, 0,
                       factor, factor, 1, emitter->kind, 0, 0x10, 0xF, 0,

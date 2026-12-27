@@ -26,11 +26,11 @@ typedef struct { u8 pad00[0x14]; Vec3f position; } Game1DC150Actor;
 void collision_get_actor_ground(void *, void *);
 s32 collision_find_ground(void *, u16, f32, void *);
 f32 random_fraction(void);
-void func_15153F18(s16 *, void *, void *, u8, s32);
+void liquid_trail_emit(s16 *, void *, void *, u8, s32);
 // The definition in game_2062D0.c takes the fourth argument as `s32` and casts it to `void *`. The ROM passes an address
 // here and needs the pointer form: with `s32` and a cast the address is computed early and spilled (score 750).
-void func_151D9B8C(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
-void *func_15136698(f32, f32, u8, u8, s16, void *, void *, u8, u8, u8, s32);
+void liquid_splat_create(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
+void *ground_stain_create_growing(f32, f32, u8, u8, s16, void *, void *, u8, u8, u8, s32);
 
 void func_151AECA0(Game1DC150Actor *arg0, u8 arg1, s32 group) {
     Game1DC150Hit hit;
@@ -106,7 +106,7 @@ void func_151AECA0(Game1DC150Actor *arg0, u8 arg1, s32 group) {
     params.values[4] = 18.0f;
     params.values[5] = 11.8f;
     params.scale = 0.5f;
-    func_15153F18(angles, &params.position, &hit, 255, 1);
+    liquid_trail_emit(angles, &params.position, &hit, 255, 1);
     count = random_u32() % 6U + 7;
     top.y = arg0->position.y + 100.0f;
     if (count != 0) {
@@ -125,7 +125,7 @@ void func_151AECA0(Game1DC150Actor *arg0, u8 arg1, s32 group) {
             }
             pos.y += 10.0f;
             if (random_u32() & 1) {
-                func_151D9B8C(0, random_fraction() * 4.5f + 15.0f, random_fraction() * 100 + 155, hit.vertices, &pos.x, 100, 0, 1, 0, arg1, group);
+                liquid_splat_create(0, random_fraction() * 4.5f + 15.0f, random_fraction() * 100 + 155, hit.vertices, &pos.x, 100, 0, 1, 0, arg1, group);
             } else {
                 func_151DAB58(0, random_fraction() * 5.9f + 6.1f, random_fraction() * 100 + 155, &pos.x, 1, arg1, group);
             }
@@ -149,5 +149,5 @@ void func_151AECA0(Game1DC150Actor *arg0, u8 arg1, s32 group) {
         return;
     }
     base.y += 10.0f;
-    func_15136698((random_fraction() * 30.0f + 90.0f) * 0.001f, (random_fraction() * 103.0f + 103.0f) * 0.00001f, random_u32() % 101U + 0x9B, random_u32() % 101U + 0x64, random_u32() % 56U + 0x46, hit.vertices, &base, 0, 1, arg1, group);
+    ground_stain_create_growing((random_fraction() * 30.0f + 90.0f) * 0.001f, (random_fraction() * 103.0f + 103.0f) * 0.00001f, random_u32() % 101U + 0x9B, random_u32() % 101U + 0x64, random_u32() % 56U + 0x46, hit.vertices, &base, 0, 1, arg1, group);
 }

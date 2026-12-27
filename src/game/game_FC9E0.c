@@ -178,7 +178,7 @@ s32 func_150CF800(GameFC9E0Actor *arg0) {
             packet.view = gViewLastIndex;
             for (; i > 0; i--) {
                 packet.envAlpha = random_u32() % 101U + 0x9B;
-                packet.texture = D_8008FCD0[2]();
+                packet.texture = gLiquidDropTextureCallbacks[2]();
                 random = random_u32();
                 // RULE-EXCEPTION: int literal, the reference keeps 2.0f live in $f20 (0x150CF9DC lui $at,0x4000; mtc1 $at,$f20); 2.0f scores 2105 with frame 0x100
                 math_polar_to_xy((random % 65U) - 0xA0, random_fraction() * 2 + 2.5f, &motion.x, &motion.y);
@@ -217,5 +217,5 @@ void func_150CFC38(f32 arg0) {
     f32 sp1C;
 
     sp1C = arg0;
-    func_1515572C(&sp1C, 0x52);
+    screen_effect_send_event(&sp1C, 0x52);
 }

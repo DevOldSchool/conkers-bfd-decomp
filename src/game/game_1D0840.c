@@ -622,7 +622,7 @@ void func_151A4590(Actor *arg0, u8 arg1) {
         packet.d = 0;
         packet.object = arg0;
         packet.size = 3.0f;
-        func_1513418C((void *)&packet, 0, arg1, 0);
+        blood_drip_create((void *)&packet, 0, arg1, 0);
     }
 }
 f32 random_fraction(void);
@@ -805,7 +805,7 @@ typedef struct Game1D0840BurstPacket {
 } Game1D0840BurstPacket;
 
 void matrix_transform_offset(const f32 *, f32 *, s32);
-void func_15153634(Game1D0840BurstPacket *, u8, u8, s32);
+void sprite_effect_emit(Game1D0840BurstPacket *, u8, u8, s32);
 
 void func_151A4A38(TimedEffect *object) {
     Game1D0840EffectPacket *state;
@@ -876,7 +876,7 @@ void func_151A4A38(TimedEffect *object) {
             packet.field25 = 0xFF;
             packet.field60 = -1;
             packet.field61 = -1;
-            func_15153634(&packet, 0xFF, object->unk_0C, object->link.group);
+            sprite_effect_emit(&packet, 0xFF, object->unk_0C, object->link.group);
         }
     }
 }

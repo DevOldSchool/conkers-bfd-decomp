@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_state_lifecycle_groups.md
  */
 
-/* The 11 part numbers func_15183BA4 looks up, three lists of wing vertices, which func_15183D28 reaches through D_8008D3C0, and the list length of each of the seven parts.
+/* The 11 part numbers creature_flock_draw_setup looks up, three lists of wing vertices, which creature_flock_update_models reaches through D_8008D3C0, and the list length of each of the seven parts.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const u8 D_800A72D0[11] = { 10, 10, 21, 22, 23, 24, 20, 19, 68, 69, 19 };
@@ -25,7 +25,7 @@ void func_1517AA20(f32, s32, s32, s32, s32);
 void func_151838B0(s32);
 void func_15183974(s32);
 void func_151839F0(s32, s32);
-void func_15183ACC(s32);
+void creature_flock_load_model(s32);
 s32 func_15184118(Actor *);
 
 s32 creature_flock_spawn(s32 homeX, s32 homeY, s32 homeZ, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 range, s32 heightRange,
@@ -70,22 +70,22 @@ s32 creature_flock_spawn(s32 homeX, s32 homeY, s32 homeZ, s32 arg3, s32 arg4, s3
         func_15174FA4(arg3, i, homeX, homeY, homeZ, range * 4, arg6, 0, 0.8f, 0.5f);
         break;
     case 10:
-        func_15183ACC(7);
+        creature_flock_load_model(7);
         func_15174FA4(arg3, i, homeX, homeY, homeZ, range * 4, arg6, 1, 0.8f, 0.5f);
         break;
     case 11:
-        func_15183ACC(2);
-        func_15183ACC(3);
-        func_15183ACC(4);
-        func_15183ACC(5);
+        creature_flock_load_model(2);
+        creature_flock_load_model(3);
+        creature_flock_load_model(4);
+        creature_flock_load_model(5);
         func_15175390(arg3, i, homeX, homeY, homeZ, range, arg6, heightRange, minRange, 0x4D, 0x15, 3, 2, -1, 0, 0.8f, 0.5f,
                       arg10);
         break;
     case 5:
-        func_15183ACC(2);
-        func_15183ACC(3);
-        func_15183ACC(4);
-        func_15183ACC(5);
+        creature_flock_load_model(2);
+        creature_flock_load_model(3);
+        creature_flock_load_model(4);
+        creature_flock_load_model(5);
         func_15175390(arg3, i, homeX, homeY, homeZ, range, arg6, heightRange, minRange, 0x4D, 0x15, 3, 2, -1, 2, 0.8f, 0.5f,
                       arg10);
         break;
@@ -95,7 +95,7 @@ s32 creature_flock_spawn(s32 homeX, s32 homeY, s32 homeZ, s32 arg3, s32 arg4, s3
                       arg10);
         break;
     case 7:
-        func_15183ACC(6);
+        creature_flock_load_model(6);
         func_15175390(arg3, i, homeX, homeY, homeZ, range, arg6, heightRange, minRange, 0x4D, 0x14, 0, 6, 0, 2, 0.04f, 0.025f,
                       arg10);
         break;
@@ -108,73 +108,73 @@ s32 creature_flock_spawn(s32 homeX, s32 homeY, s32 homeZ, s32 arg3, s32 arg4, s3
     }
     return i;
 }
-void func_15183ACC(s32); /* extern */
+void creature_flock_load_model(s32); /* extern */
 void *asset_load_relocated(u32 *, s32, s32, s32, ...);
 
 /* Keep slot reads inline: a named pointer local changes IDO stack layout. */
 void func_151838B0(s32 arg0) {
     ModelResource *resource;
 
-    if (D_800DDE80[arg0].resource == NULL) {
-        func_15183ACC(arg0);
+    if (gCreatureFlockModels[arg0].resource == NULL) {
+        creature_flock_load_model(arg0);
     }
-    if (D_800DDE80[arg0 + 1].resource == NULL) {
+    if (gCreatureFlockModels[arg0 + 1].resource == NULL) {
         resource = asset_load_relocated(0, 0, 0, 2, 9, arg0 + 0xAE);
         if (resource != NULL) {
-            D_800DDE80[arg0 + 1].resource = resource;
-            D_800DDE80[arg0 + 1].upVertices = resource->upVertices;
-            D_800DDE80[arg0 + 1].downVertices = resource->downVertices;
-            D_800DDE80[arg0 + 1].textureList = NULL;
-            D_800DDE80[arg0 + 1].displayList = D_800DDE80[arg0].displayList;
+            gCreatureFlockModels[arg0 + 1].resource = resource;
+            gCreatureFlockModels[arg0 + 1].upVertices = resource->upVertices;
+            gCreatureFlockModels[arg0 + 1].downVertices = resource->downVertices;
+            gCreatureFlockModels[arg0 + 1].textureList = NULL;
+            gCreatureFlockModels[arg0 + 1].displayList = gCreatureFlockModels[arg0].displayList;
             D_800DDF69[arg0] = 1;
         }
     }
 }
 
 void func_15183974(s32 arg0) {
-    if (D_800DDE80[arg0].resource == NULL) {
-        func_15183ACC(arg0);
+    if (gCreatureFlockModels[arg0].resource == NULL) {
+        creature_flock_load_model(arg0);
     }
-    if (D_800DDE80[arg0 + 1].resource == NULL) {
-        func_15183ACC(arg0 + 1);
-        D_800DDE80[arg0 + 1].displayList = D_800DDE80[arg0].displayList;
+    if (gCreatureFlockModels[arg0 + 1].resource == NULL) {
+        creature_flock_load_model(arg0 + 1);
+        gCreatureFlockModels[arg0 + 1].displayList = gCreatureFlockModels[arg0].displayList;
     }
 }
 void func_151839F0(s32 arg0, s32 arg1) {
     ModelResource *resource;
 
-    if (D_800DDE80[arg0].resource == NULL) {
-        func_15183ACC(arg0);
+    if (gCreatureFlockModels[arg0].resource == NULL) {
+        creature_flock_load_model(arg0);
     }
-    if (D_800DDE80[arg0].resource != NULL) {
-        if (D_800DDE80[arg1].resource == NULL) {
+    if (gCreatureFlockModels[arg0].resource != NULL) {
+        if (gCreatureFlockModels[arg1].resource == NULL) {
             resource = asset_load_relocated(0, 0, 0, 2, 9, arg1 + 0xAD);
             if (resource != NULL) {
-                D_800DDE80[arg1].resource = resource;
-                D_800DDE80[arg1].upVertices = resource->upVertices;
-                D_800DDE80[arg1].downVertices = resource->downVertices;
-                D_800DDE80[arg1].displayList = resource->displayList;
-                D_800DDE80[arg1].textureList = NULL;
-                D_800DDF68[arg1] = 1;
+                gCreatureFlockModels[arg1].resource = resource;
+                gCreatureFlockModels[arg1].upVertices = resource->upVertices;
+                gCreatureFlockModels[arg1].downVertices = resource->downVertices;
+                gCreatureFlockModels[arg1].displayList = resource->displayList;
+                gCreatureFlockModels[arg1].textureList = NULL;
+                gCreatureFlockModelStates[arg1] = 1;
             }
         }
     }
 }
 void display_list_load_textures(s32, s32, s32, s32, void *);
 
-void func_15183ACC(s32 arg0) {
+void creature_flock_load_model(s32 arg0) {
     ModelResource *allocated;
 
-    if (D_800DDE80[arg0].resource == NULL) {
+    if (gCreatureFlockModels[arg0].resource == NULL) {
         allocated = asset_load_relocated(0, 0, 0, 2, 9, arg0 + 0xAD);
         if (allocated != NULL) {
-            D_800DDE80[arg0].resource = allocated;
-            D_800DDE80[arg0].upVertices = allocated->upVertices;
-            D_800DDE80[arg0].downVertices = allocated->downVertices;
-            D_800DDE80[arg0].displayList = allocated->displayList;
-            D_800DDF78[arg0] = (s32)allocated->setupDisplayList;
-            display_list_load_textures(D_800DDF78[arg0], 0, 1, 0x3E, &D_800DDE80[arg0].textureList);
-            D_800DDF68[arg0] = 1;
+            gCreatureFlockModels[arg0].resource = allocated;
+            gCreatureFlockModels[arg0].upVertices = allocated->upVertices;
+            gCreatureFlockModels[arg0].downVertices = allocated->downVertices;
+            gCreatureFlockModels[arg0].displayList = allocated->displayList;
+            gCreatureFlockSetupLists[arg0] = (s32)allocated->setupDisplayList;
+            display_list_load_textures(gCreatureFlockSetupLists[arg0], 0, 1, 0x3E, &gCreatureFlockModels[arg0].textureList);
+            gCreatureFlockModelStates[arg0] = 1;
         }
     }
 }
@@ -184,7 +184,7 @@ typedef struct Game1B0740Command {
     u32 w1;
 } Game1B0740Command;
 
-Game1B0740Command *func_15183BA4(Game1B0740Command *arg0, s32 arg1, s32 arg2, s32 arg3) {
+Game1B0740Command *creature_flock_draw_setup(Game1B0740Command *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 index = -1;
     s32 i;
 
@@ -194,17 +194,17 @@ Game1B0740Command *func_15183BA4(Game1B0740Command *arg0, s32 arg1, s32 arg2, s3
             break;
         }
     }
-    if (index != -1 && D_800DDF78[index] != 0) {
-        { Game1B0740Command *command = arg0++; command->w0 = 0xDE000000; command->w1 = D_800DDF78[index]; }
+    if (index != -1 && gCreatureFlockSetupLists[index] != 0) {
+        { Game1B0740Command *command = arg0++; command->w0 = 0xDE000000; command->w1 = gCreatureFlockSetupLists[index]; }
     }
     return arg0;
 }
 void memory_free(s32);
 
-void func_15183C28(s32 arg0) {
-    if (D_800DDE80[arg0].textureList != NULL) {
-        display_list_release_textures(D_800DDE80[arg0].textureList);
-        D_800DDE80[arg0].textureList = NULL;
+void creature_flock_release_model(s32 arg0) {
+    if (gCreatureFlockModels[arg0].textureList != NULL) {
+        display_list_release_textures(gCreatureFlockModels[arg0].textureList);
+        gCreatureFlockModels[arg0].textureList = NULL;
     }
     if (arg0 == 8) {
         if (D_800DDF71 != -2) {
@@ -220,24 +220,24 @@ void func_15183C28(s32 arg0) {
         }
     }
 free_slot:
-    if (D_800DDE80[arg0].resource != NULL) {
-        memory_free((s32)D_800DDE80[arg0].resource);
-        D_800DDE80[arg0].resource = NULL;
-        D_800DDF78[arg0] = 0;
+    if (gCreatureFlockModels[arg0].resource != NULL) {
+        memory_free((s32)gCreatureFlockModels[arg0].resource);
+        gCreatureFlockModels[arg0].resource = NULL;
+        gCreatureFlockSetupLists[arg0] = 0;
     }
 }
 void func_15165C80(f32 *, Vtx *, f32, f32 *, f32, f32, u8 *, u8);
 void func_1517725C(u8);
 void func_15179DB0(u8);
 
-void func_15183D28(void) {
+void creature_flock_update_models(void) {
     s32 i;
     s32 value;
     FlyerPreset *preset;
 
     for (i = 0; i < 11; i++) {
-        if (D_800DDF68[i] >= -1 && (D_800DDE80[i].resource == NULL || D_800DDF78[i] == 0)) {
-            D_800DDF68[i] = -2;
+        if (gCreatureFlockModelStates[i] >= -1 && (gCreatureFlockModels[i].resource == NULL || gCreatureFlockSetupLists[i] == 0)) {
+            gCreatureFlockModelStates[i] = -2;
         }
     }
     for (i = 0; i < 4; i++) {
@@ -250,40 +250,40 @@ void func_15183D28(void) {
         }
     }
     for (i = 0; i < 7; i++) {
-        if (D_800DDF68[i] == 1) {
+        if (gCreatureFlockModelStates[i] == 1) {
             preset = &D_8008D0B0[i];
-            func_15165C80(&preset->unk_18, D_800DDE80[i].downVertices, preset->radius, &preset->unk_24,
+            func_15165C80(&preset->unk_18, gCreatureFlockModels[i].downVertices, preset->radius, &preset->unk_24,
                           preset->amplitude, preset->minAngle, D_8008D3C0[i], D_800A72E8[i]);
         }
     }
     for (i = 2; i < 5; i++) {
-        if (D_800DDF68[i] == 1) {
+        if (gCreatureFlockModelStates[i] == 1) {
             preset = &D_8008D318[i - 2];
-            func_15165C80(&preset->unk_18, D_800DDE80[i].upVertices, preset->radius, &preset->unk_24,
+            func_15165C80(&preset->unk_18, gCreatureFlockModels[i].upVertices, preset->radius, &preset->unk_24,
                           preset->amplitude, preset->minAngle, D_8008D3C0[i], D_800A72E8[i]);
         }
     }
-    if (D_800DDF68[7] == 1) {
+    if (gCreatureFlockModelStates[7] == 1) {
         func_1517725C(7);
     }
     for (i = 0; i < 2; i++) {
-        if (D_800DDF68[i + 8] == 1) {
+        if (gCreatureFlockModelStates[i + 8] == 1) {
             func_15179DB0(i + 8);
         }
     }
-    if (D_800DDF68[7] == 1) {
-        D_800DDF68[10] = 1;
+    if (gCreatureFlockModelStates[7] == 1) {
+        gCreatureFlockModelStates[10] = 1;
     }
     for (i = 0; i < 11; i++) {
-        if (D_800DDF68[i] == -2 && D_800DDE80[i].resource != NULL) {
-            func_15183C28(i);
+        if (gCreatureFlockModelStates[i] == -2 && gCreatureFlockModels[i].resource != NULL) {
+            creature_flock_release_model(i);
         }
     }
     for (i = 0; i < 11; i++) {
-        if (D_800DDF68[i] > 0) {
-            D_800DDF68[i] = 0;
-        } else if (D_800DDF68[i] >= -1) {
-            D_800DDF68[i]--;
+        if (gCreatureFlockModelStates[i] > 0) {
+            gCreatureFlockModelStates[i] = 0;
+        } else if (gCreatureFlockModelStates[i] >= -1) {
+            gCreatureFlockModelStates[i]--;
         }
     }
 }

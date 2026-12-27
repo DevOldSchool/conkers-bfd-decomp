@@ -680,7 +680,7 @@ struct Actor {
     s32 unk2E8;
     s32 unk2EC;
     u8  pad2F0[0x4];
-    /* 0x2F4 */ void *attachedEffects;  // list head: actor_attach_effect adds, attached_effect_find finds, func_1514ED8C removes
+    /* 0x2F4 */ void *attachedEffects;  // list head: actor_attach_effect adds, attached_effect_find finds, attached_effect_remove removes
     u16 unk2F8;  // animation flags; wait animation?
     /* 0x2FA */ u8  visibleFlags;  // the actor is updated only while this is not 0: 1 a view may show it or a player is near path entry 0 (always for players), 0x80 kept on by a script
     u8  unk2FB;
@@ -1571,12 +1571,12 @@ typedef struct ModelResource {
     s32 upVerticesSize;
     Vtx *downVertices;
     s32 downVerticesSize;
-    /* 0x10 */ Gfx *setupDisplayList;  // func_15183BA4 calls it before the models are drawn
+    /* 0x10 */ Gfx *setupDisplayList;  // creature_flock_draw_setup calls it before the models are drawn
     /* 0x14 */ s32 setupDisplayListSize;
     Gfx *displayList;
     s32 displayListSize;
 } ModelResource;
-/* One of the 11 model slots at D_800DDE80. */
+/* One of the 11 model slots at gCreatureFlockModels. */
 typedef struct ModelSlot {
     ModelResource *resource;  // NULL when the slot is free
     Vtx *upVertices;

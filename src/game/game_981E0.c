@@ -300,7 +300,7 @@ void func_1506B3B8(void) {
 void func_1506B4EC(void) {
     func_1506B3B8();
 }
-void func_15141A7C(u8 *arg0, s32 arg1);
+void actor_start_ground_effect(u8 *arg0, s32 arg1);
 void func_1507C8E0();
 void func_1507F640(void);
 void camera_shake(Camera *arg0, s32 arg1, s32 arg2);
@@ -735,7 +735,7 @@ f32 math_atan2(f32, f32);
 void *memory_alloc(s32, s32, s32, s32);
 void bzero(void *, s32);
 void func_1506AC8C(void *, s32, s32);
-u8 *func_15158BD0(void *, u8, s32);
+u8 *actor_state_effect_create(void *, u8, s32);
 void sound_play_at_actor_channel2(s32, u8 *, u32, s32, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -1003,7 +1003,7 @@ void *func_1506C460(f32 arg0, f32 arg1, f32 arg2, f32 gravity, u8 arg4, s32 arg5
     {
         case 1:
             func_1506AC8C(actor, 1, 0);
-            actor_attach_effect((s32) func_15158BD0(actor, 1, 0), (s32) actor, 0x13);
+            actor_attach_effect((s32) actor_state_effect_create(actor, 1, 0), (s32) actor, 0x13);
             break;
 
         case 15:
@@ -1023,7 +1023,7 @@ void *func_1506C460(f32 arg0, f32 arg1, f32 arg2, f32 gravity, u8 arg4, s32 arg5
 
         case 0:
             func_1506AC8C(actor, 8, 0);
-            actor_attach_effect((s32) func_15158BD0(actor, 1, 0), (s32) actor, 0x13);
+            actor_attach_effect((s32) actor_state_effect_create(actor, 1, 0), (s32) actor, 0x13);
             break;
 
     }
@@ -1032,7 +1032,7 @@ void *func_1506C460(f32 arg0, f32 arg1, f32 arg2, f32 gravity, u8 arg4, s32 arg5
 }
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 f32 math_atan2(f32, f32);
-void func_15145974(void *, f32 *, f32 *);
+void vector_to_yaw_pitch(void *, f32 *, f32 *);
 void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 void *func_1506C460(f32, f32, f32, f32, u8, s32, f32, f32, f32 *, s32, s32);
 
@@ -1125,7 +1125,7 @@ void func_1506CE6C(void) {
         break;
     case 3:
         dist = 500.0f;
-        func_15145974(D_800CC5EC->unk_E8, &rotY, &rotX);
+        vector_to_yaw_pitch(D_800CC5EC->unk_E8, &rotY, &rotX);
         pos.x = D_800CC5EC->unk_DC[0];
         pos.y = D_800CC5EC->unk_DC[1];
         pos.z = D_800CC5EC->unk_DC[2];
@@ -2053,7 +2053,7 @@ typedef struct Game981E0FlameDescriptor {
     s16 field_11A; /* +0x11A */
 } Game981E0FlameDescriptor;
 
-void *func_151994B8(s32, Game981E0FlameDescriptor *, u8, s32);
+void *flamethrower_trail_create(s32, Game981E0FlameDescriptor *, u8, s32);
 
 void func_1506F1A8(s32 arg0) {
     Game981E0FlameDescriptor descriptor;
@@ -2147,12 +2147,12 @@ void func_1506F1A8(s32 arg0) {
     descriptor.field_114 = 0.308000028f;
     descriptor.field_118 = 20;
     descriptor.field_11A = 12;
-    func_151994B8(0, &descriptor, 0xFF, 0);
+    flamethrower_trail_create(0, &descriptor, 0xFF, 0);
 }
-void func_15197A7C();
+void flame_jet_stop();
 
 void func_1506F524(s32 arg0) {
-    func_15197A7C(gActorCurrent);
+    flame_jet_stop(gActorCurrent);
 }
 void func_1506F54C(s32 arg0) {
     Game981E0FlameDescriptor descriptor;
@@ -2246,7 +2246,7 @@ void func_1506F54C(s32 arg0) {
     descriptor.field_114 = 0.443000019f;
     descriptor.field_118 = 15;
     descriptor.field_11A = 17;
-    func_151994B8(0, &descriptor, 0xFF, 0);
+    flamethrower_trail_create(0, &descriptor, 0xFF, 0);
 }
 /* Call context: func_1519EF70: unique active project prototype */
 void func_1519EF70(s32, s32, s32);
@@ -2319,13 +2319,13 @@ void func_150B3AB0();
 void func_1506FC9C(s32 arg0) {
     func_150B3AB0(gActorCurrent, 0xFF);
 }
-void *func_15196438(void *arg0, s32 arg1, u8 arg2, s32 arg3);
+void *flame_jet_create(void *arg0, s32 arg1, u8 arg2, s32 arg3);
 
 void func_1506FCC8(s32 arg0) {
-    func_15196438(gActorCurrent, 6, 0xFF, 0);
+    flame_jet_create(gActorCurrent, 6, 0xFF, 0);
 }
 void func_1506FCFC(s32 arg0) {
-    func_15196438(gActorCurrent, 5, 0xFF, 0);
+    flame_jet_create(gActorCurrent, 5, 0xFF, 0);
 }
 f32 random_fraction(void);
 
@@ -2726,7 +2726,7 @@ void func_15070898(s32 arg0) {
     descriptor.field_114 = 0.376000017f;
     descriptor.field_118 = 0xA;
     descriptor.field_11A = 0x19;
-    func_151994B8(0, &descriptor, 0xFF, 0);
+    flamethrower_trail_create(0, &descriptor, 0xFF, 0);
 }
 void func_15199834();
 
@@ -2974,7 +2974,7 @@ void func_150717E0(s32 arg0) {
         /* Both callees take pointers, but the integer address (s32)&sp20 is
          * what IDO saves once and reloads for the second call; a plain &sp20
          * is recomputed per call (CURRENT 300). */
-        func_15131D4C((void *)(s32)&sp20, 0x43);
+        sprite_effect_send_event((void *)(s32)&sp20, 0x43);
         timed_effect_send_event((void *)(s32)&sp20, 0x43);
     }
 }
@@ -3052,7 +3052,7 @@ void func_15071A64(s32 arg0) {
     }
 }
 void func_151DC260(f32 *, void *, u8, u8, s32);
-void func_15152190(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
+void model_effect_emit(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
 
 void func_15071B18(s32 arg0) {
     Vec3f point;
@@ -3089,7 +3089,7 @@ void func_15071B18(s32 arg0) {
             config.sizeBase = 0.096f;
             config.sizeRange = 0.07f;
             config.spinRange = 21.892f;
-            func_15152190(&config, D_80099BEC, D_80099C04,
+            model_effect_emit(&config, D_80099BEC, D_80099C04,
                           6, 25.0f, 0, 0xFF, 1);
         }
     }
@@ -3124,7 +3124,7 @@ void actor_event_run_callback_on_child(void) {
     }
 }
 void func_15071DC8(void) {
-    func_15141A7C((u8 *)gActorCurrent, gActorEventParameter);
+    actor_start_ground_effect((u8 *)gActorCurrent, gActorEventParameter);
 }
 void func_15071DF4(void) {
     func_15192800(gActorCurrent, gActorEventParameter);
@@ -3656,7 +3656,7 @@ void func_150730D0(void) {
 u8 *actor_find_free(void);
 void guMtxL2F(void *, s32);
 void *light_alloc_array(s32);
-u8 *func_15158BD0(void *, u8, s32);
+u8 *actor_state_effect_create(void *, u8, s32);
 
 u8 *func_15073118(Actor *arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4,
                   f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 gravity, s32 arg10) {
@@ -3721,7 +3721,7 @@ u8 *func_15073118(Actor *arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4,
         actor->lightCounts[0] = 1;
     }
     actor->ambientLight = light_alloc_ambient();
-    actor_attach_effect((s32)func_15158BD0(actor, 1, 0), (s32)actor, 0x13);
+    actor_attach_effect((s32)actor_state_effect_create(actor, 1, 0), (s32)actor, 0x13);
     return (u8 *)actor;
 }
 s32 func_15037698(s32, s32, s32, f32, f32, f32, f32 *, f32, s32, s32);
@@ -4350,11 +4350,11 @@ void func_15074DEC(Actor *arg0, s32 arg1, s32 arg2) {
     arg0->unk2E8 = 1;
 }
 void func_1516FE1C(s32, s32, u8, s32);
-void *func_1518D1C0(void *, s16, s16, u8, u8, s32, const void *);
+void *joint_emitter_create_preset(void *, s16, s16, u8, u8, s32, const void *);
 
 void actor_impact_smoke_create(s32 arg0, void *owner, s32 arg2) {
     func_1516FE1C((Actor *)owner - gActors, 0xB4, 0xFF, 0);
-    func_1518D1C0(owner, 0xB, 0, 1, 0xFF, 0, "mvmt_imp_set_up_smoke");
+    joint_emitter_create_preset(owner, 0xB, 0, 1, 0xFF, 0, "mvmt_imp_set_up_smoke");
 }
 
 typedef struct Game981E0EventObject {
