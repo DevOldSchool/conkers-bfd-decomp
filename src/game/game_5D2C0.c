@@ -636,7 +636,7 @@ s32 func_15031070(ActorAttachment *arg0, Actor *arg1, s32 *arg2, s32 *arg3) {
 void func_1502CC34(Actor *, s32, s32, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *);
 void func_1502D54C(s32, void *);
 void func_1502D630(void *, s32 *, s32);
-void func_150832AC(u8 *);
+void func_150832AC(Actor *);
 s32 flat_asset_load(s32, s32 *, s32, s32);
 struct Game18A8F0LightOutput;
 Gfx *func_1515D914(Gfx *, s32, s32, s32, s32, u32, struct Game18A8F0LightOutput *, s32,
@@ -707,7 +707,7 @@ s32 attachment_draw(Game5D2C0Command *dl, ActorAttachment *arg1, Actor *arg2, s3
     if (enabled) {
         // RULE-EXCEPTION: value-neutral casts on the light, the reference keeps the loaded value at 0x50($sp) (0x150314A8, 0x150314C8); with pointer tests it stays in $v1 and gets no stack home
         if (arg2->viewLights[viewport] == NULL) {
-            func_150832AC((u8 *)arg2);
+            func_150832AC(arg2);
             created = 1;
         } else {
             created = 0;

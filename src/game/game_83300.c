@@ -414,7 +414,7 @@ void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
 u16 math_heading(f32, f32, s32);
 s32 func_15059B54(Actor *, u16);
 u8 actor_turn_towards(struct Game83300State585F0 *, u8, u16);
-void func_1504C9E4(void *, s8, u8);
+void func_1504C9E4(Actor *, s8, u8);
 void math_approach_xz(f32, f32, f32, f32 *, f32 *);
 void func_1505A3A8(f32, void *, f32, f32, u8);
 void func_15047390(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);

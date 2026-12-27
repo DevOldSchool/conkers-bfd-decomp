@@ -148,7 +148,7 @@ typedef struct Game79F10Motion {
     f32 unk_2C;
 } Game79F10Motion;
 
-void func_1506045C(void *, s32, s32, f32, s32);
+void func_1506045C(Actor *, s32, s32, f32, s32);
 void func_15051558(Actor *, f32, f32, u16);
 f32 fabsf(f32);
 f32 sqrtf(f32);
@@ -160,7 +160,7 @@ void func_1502EA50(Actor *);
 void func_1504BA38(void *);
 void func_1504BB88(Actor *);
 void func_1504C0E8(u8 *, s32, f32);
-void func_1504C9E4(void *, s8, u8);
+void func_1504C9E4(Actor *, s8, u8);
 void func_1504CA60(Actor *);
 void func_1505250C(void *, s32);
 void func_150585F0(u8 *, f32);
@@ -707,6 +707,9 @@ void player_update(Actor *arg0) {
                 arg0->speedPercent = 0x28;
             }
         } else {
+            // With action 0x1B and no override, heading can be uninitialized. On the mounted path the
+            // delay slot at 0x1504E178 reads sp+0x1BC before 0x1504E344 writes it. The earlier instruction
+            // at 0x1504CC28 stores prevHeading in the other half of this word.
             heading += gActorCameraYaw;
         }
         D_800CC27E = heading;
