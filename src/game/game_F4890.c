@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_singletons_continued.md
  */
 
-void sound_play_with_pan(s32, s32, s32, s32, s32);
+s32 sound_play_with_pan(s32, s32, s32, s32, s32);
 
 s32 func_150C73E0(ActorAttachment *arg0, Actor *arg1) {
     f32 brightness;

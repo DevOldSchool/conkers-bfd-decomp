@@ -145,7 +145,7 @@ void osInvalDCache(void *, s32);
 void osWritebackDCache(void *, s32);
 s32 func_10023440(OSMesgQueue *, OSMesg *, s32);
 s32 osPiStartDma(OSIoMesg *, s32, s32, u32, void *, u32, OSMesgQueue *);
-void sound_play_with_pan(s32, s32, s32, s32, s32);
+s32 sound_play_with_pan(s32, s32, s32, s32, s32);
 void hud_set_layout_position(s16, s16);
 s32 fade_covers_all_views(void);
 s32 func_151DDB94(s32);
@@ -772,7 +772,6 @@ void menu_update_options(void) {
         if (gCheatFlags & 0x800000) D_800BE9EC = 2;
     }
 }
-void sound_play_with_pan(s32, s32, s32, s32, s32);
 u8 chapter_load_tasks(s32, s32 *);
 void chapter_free_tasks(void);
 void chapter_start(void);
@@ -1064,7 +1063,6 @@ void menu_update_chapters(void) {
     }
 }
 
-void sound_play_with_pan(s32, s32, s32, s32, s32);
 void save_request_load(s32);
 void save_request_erase(s32);
 void task_reset_all(void);
@@ -1539,7 +1537,6 @@ void menu_update_join(void) {
     }
     gMenuState->buttons &= 0xFFDF;
 }
-void sound_play_with_pan(s32, s32, s32, s32, s32);
 void hud_set_layout_position(s16, s16);
 void match_start(void);
 void match_start_intro(void);
@@ -2741,7 +2738,6 @@ void player_pads_reset(void);
 
 
 
-void sound_play_with_pan(s32, s32, s32, s32, s32);
 void hud_set_layout_position(s16, s16);
 void hud_queue_time(s32, s32, s32, s32);
 void menu_return_to_title(void);
