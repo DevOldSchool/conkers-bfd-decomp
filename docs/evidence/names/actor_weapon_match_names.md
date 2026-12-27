@@ -234,7 +234,8 @@ of each one for the triangles it covers.
 ## Animation events
 
 `actor_run_animation_events` calls the handler of an event with
-`gActorEventParameter` set.
+`gActorEventParameter` set. The distances in the reasons of the channel 1 and 2 sounds
+count for actors without a camera; one with a camera plays the sound without them.
 
 | Was | Name | Why |
 | --- | --- | --- |
@@ -257,13 +258,13 @@ of each one for the triangles it covers.
 | `func_1506C460` | `thrown_object_create` | makes the object an actor throws, in interaction state 4; at most five exist |
 | `func_1506CE6C` | `actor_event_throw_object` | aims by joint, camera or aim pitch, then thrown_object_create with the speed of the event's mode |
 | `func_1506D2E8` | `actor_event_launch_missile` | frees an attached actor by id and sends it ahead with a rocket trail; Haybot Wars |
-| `func_1506D4F4` | `actor_event_freeze_animation` | restarts the current animation at speed 0.01 |
+| `func_1506D4F4` | `actor_event_freeze_animation` | sets the speed of the current animation to 0.01; its time is kept, so it does not start again |
 | `func_1506D538` | `actor_event_lose_life` | the player loses a life outside cutscenes |
 | `func_1506D570` | `actor_event_blink` | sets blinkTimer to 0 |
 | `func_1506D6B4` | `actor_event_set_underwater_expression` | sets one of two expressions by health if the actor is in deep water |
 | `func_1506D74C` | `actor_event_finish_climb_up` | moves the actor 70 up and forward onto the ledge and starts animation 0x0F |
 | `func_1506D934` | `actor_event_allow_restart` | sets the flag that lets actor_play_animation start the animation that already plays |
-| `func_1506D958` | `actor_event_set_child_flag` | sets bit 0 of unk101 of the attached actor with the event's id |
+| `func_1506D958` | `actor_event_set_child_flag` | on the attached actor whose unkAB is the event's low byte, clears bit 0 of unk101 (not drawn) and then sets the bits of the event's second byte |
 | `func_1506DA94` | `actor_event_ground_puff` | actor_create_ground_puff, once |
 | `func_1506DE04` | `actor_event_two_ground_puffs` | actor_create_ground_puff, twice |
 | `func_15174690` | `actor_create_ground_puff` | rising sprite just behind the feet of an actor that is not near water; also made on landing |
@@ -277,27 +278,27 @@ of each one for the triangles it covers.
 | `func_1506DE84` | `actor_event_ground_effect` | starts one of ten effects at the actor's feet |
 | `func_1506E0EC` | `actor_create_large_square_effect` | effects at four corners 270 away and along the sides between them |
 | `func_1506E2CC` | `actor_create_small_square_effect` | effects along the sides of a square 100 away |
-| `func_1506E5FC` | `actor_event_play_channel2_to_1800` | event sound on channel 2, heard between 300 and 1800 |
-| `func_1506E63C` | `actor_event_play_channel2_to_800` | event sound on channel 2, heard between 100 and 800 |
-| `func_1506E67C` | `actor_event_play_channel2_to_1300` | event sound on channel 2, heard between 190 and 1300 |
-| `func_1506E6BC` | `actor_event_play_channel2_to_3000` | event sound on channel 2, heard between 300 and 3000 |
-| `func_1506E6FC` | `actor_event_play_channel2_to_4000` | event sound on channel 2, heard between 700 and 4000 |
-| `func_1506E73C` | `actor_event_play_channel2_to_8000` | event sound on channel 2, heard between 3000 and 8000 |
-| `func_1506E77C` | `actor_event_play_channel2_quiet_to_1800` | the quieter channel 2 sound, 300 to 1800 |
-| `func_1506E7BC` | `actor_event_play_channel2_quiet_to_3000` | the quieter channel 2 sound, 300 to 3000 |
+| `func_1506E5FC` | `actor_event_play_channel2_to_1800` | event sound on channel 2, full volume within 300 and silent from 1800 |
+| `func_1506E63C` | `actor_event_play_channel2_to_800` | event sound on channel 2, full volume within 100 and silent from 800 |
+| `func_1506E67C` | `actor_event_play_channel2_to_1300` | event sound on channel 2, full volume within 190 and silent from 1300 |
+| `func_1506E6BC` | `actor_event_play_channel2_to_3000` | event sound on channel 2, full volume within 300 and silent from 3000 |
+| `func_1506E6FC` | `actor_event_play_channel2_to_4000` | event sound on channel 2, full volume within 700 and silent from 4000 |
+| `func_1506E73C` | `actor_event_play_channel2_to_8000` | event sound on channel 2, full volume within 3000 and silent from 8000 |
+| `func_1506E77C` | `actor_event_play_channel2_quiet_to_1800` | the quieter channel 2 sound, full volume within 300 and silent from 1800 |
+| `func_1506E7BC` | `actor_event_play_channel2_quiet_to_3000` | the quieter channel 2 sound, full volume within 300 and silent from 3000 |
 | `func_1506E7FC` | `actor_event_play_sound_on_ground` | actor_event_play_channel2_to_1800 if the actor is on the ground and has hit nothing |
-| `func_1506E848` | `actor_event_play_sound_if_silent` | channel 2 sound, 80 to 800, if that sound does not already play |
+| `func_1506E848` | `actor_event_play_sound_if_not_playing` | channel 2 sound, unless that sound already plays; full volume within 80, silent from 800 |
 | `func_1506E898` | `actor_event_play_voice` | plays the event's sound as a voice |
-| `func_1506E8D8` | `actor_event_play_channel1_to_1800` | event sound on channel 1, heard between 300 and 1800 |
-| `func_1506E918` | `actor_event_play_channel1_to_800` | event sound on channel 1, heard between 100 and 800 |
-| `func_1506E958` | `actor_event_play_channel1_to_1300` | event sound on channel 1, heard between 190 and 1300 |
-| `func_1506E998` | `actor_event_play_channel1_to_3000` | event sound on channel 1, heard between 300 and 3000 |
-| `func_1506E9D8` | `actor_event_play_channel1_to_4000` | event sound on channel 1, heard between 700 and 4000 |
-| `func_1506EA18` | `actor_event_play_channel1_to_8000` | event sound on channel 1, heard between 3000 and 8000 |
-| `func_1506EA58` | `actor_event_play_channel1_quiet_to_3000` | the quieter channel 1 sound, 300 to 3000 |
+| `func_1506E8D8` | `actor_event_play_channel1_to_1800` | event sound on channel 1, full volume within 300 and silent from 1800 |
+| `func_1506E918` | `actor_event_play_channel1_to_800` | event sound on channel 1, full volume within 100 and silent from 800 |
+| `func_1506E958` | `actor_event_play_channel1_to_1300` | event sound on channel 1, full volume within 190 and silent from 1300 |
+| `func_1506E998` | `actor_event_play_channel1_to_3000` | event sound on channel 1, full volume within 300 and silent from 3000 |
+| `func_1506E9D8` | `actor_event_play_channel1_to_4000` | event sound on channel 1, full volume within 700 and silent from 4000 |
+| `func_1506EA18` | `actor_event_play_channel1_to_8000` | event sound on channel 1, full volume within 3000 and silent from 8000 |
+| `func_1506EA58` | `actor_event_play_channel1_quiet_to_3000` | the quieter channel 1 sound, full volume within 300 and silent from 3000 |
 | `func_1506ECD0` | `actor_event_hold_last_frame` | sets bit 15 of the animation state's id, which keeps the last frame at the end |
 | `func_1506ED0C` | `actor_event_start_jump` | sets counter5 and jumpStage 1 |
-| `func_1506ED68` | `actor_event_cancel_jump` | clears jumpStage |
+| `func_1506ED68` | `actor_event_block_hover_and_slam` | sets unkA9 to 5, which refuses the slam, and jumpStage to 0, which allows no hover; the jump goes on |
 | `func_1506ED90` | `actor_event_set_script_time` | sets the time left of the script command |
 | `func_1506EE60` | `actor_event_motion_trail` | motion_trail_start, or motion_trail_stop with parameter 0 |
 | `func_1506EEAC` | `actor_event_hide_trail_parts` | motion_trail_set_hidden_parts |
@@ -310,10 +311,10 @@ of each one for the triangles it covers.
 | `func_15192800` | `actor_start_surface_effect` | calls the effect for the actor's kind and the ground material |
 | `func_15071F54` | `actor_event_finish_death` | player_finish_death with the event parameter as time |
 | `func_1507C8E0` | `player_finish_death` | sets deathStage 2 and the time until the next stage |
-| `func_15071FB0` | `actor_event_end_action_on_ground` | sets the time left of the action phase to 0 once the actor is on the ground |
+| `func_15071FB0` | `actor_event_end_action_phase_on_ground` | sets the time left of the action phase to 0 if the actor is on the ground |
 | `func_15072E7C` | `actor_event_set_action_time` | sets the time left of the action phase |
 | `func_15072E98` | `actor_event_scale_animation_speed` | multiplies the animation speed by the event's float |
-| `func_15072EC0` | `actor_event_end_action_when_slow` | ends the action phase once the animation speed is below the event's float |
+| `func_15072EC0` | `actor_event_end_action_phase_at_slow_animation` | sets the time left of the action phase to 0 if the animation speed is below the event's float |
 | `func_15071FDC` | `actor_event_throw_rider` | launches the player who stands on the actor's child, with the speeds in unk_2D8 |
 | `func_150723AC` | `actor_event_remove_actor` | removes the actor with the event's id |
 | `func_150723E0` | `actor_event_remove_attached_actor` | removes the actor with the event's id if it is attached to another |
@@ -329,9 +330,9 @@ of each one for the triangles it covers.
 | `func_15073C50` | `actor_event_fly_at_target_height` | sets the flight height to that of the script target plus the parameter |
 | `func_15073CB8` | `actor_event_release_fangy` | ends the script wait of Fangy, id 0x53, while its wanted animation is 0x1F |
 | `func_15073D74` | `actor_event_detach_actor` | detaches the actor with the event's id |
-| `func_15073DA4` | `actor_event_drop_object` | thrown_object_create at rest from one of two joints |
-| `func_15073E2C` | `actor_event_drop_object_row_11` | the same with row 11 of the joint list |
-| `func_15073EA4` | `actor_event_drop_object_row_12` | the same with row 12 of the joint list |
+| `func_15073DA4` | `actor_event_throw_object_row_2_or_18` | throws an object ahead at speed 150 with thrown_object_create, row 18 of D_80099AD8 if the event has a parameter and row 2 if not; both rows start at the same place of joint 9, and gravity begins after 60 ticks |
+| `func_15073E2C` | `actor_event_throw_object_row_11` | throws an object of row 11 at speed 80; flags 0xE aim it at player 0 with a random turn |
+| `func_15073EA4` | `actor_event_throw_object_row_12` | the same with row 12, at speed 60 |
 | `func_15073F78` | `actor_event_clear_action_flags` | clears bits of unk10B, the flags of the hit action |
 | `func_15073FA0` | `actor_event_spawn_projectile` | spawns the projectile actor with the event's id at the joint of the owner's gun |
 | `func_15074644` | `actor_event_set_action_stage` | sets actionStage |
@@ -347,7 +348,7 @@ of each one for the triangles it covers.
 
 ## Ends of animations
 
-`actor_play_animation` takes a number in `gAnimationEndCallbacks`. `animation_advance`
+`actor_play_animation` takes a number in `gAnimationEndCallbacks`. `func_1507BDB0`
 calls that function when the animation ends.
 
 | Was | Name | Why |
@@ -357,7 +358,7 @@ calls that function when the animation ends.
 | `func_1506AFE0` | `animation_end_play_48` | starts animation 0x48 |
 | `func_1506B020` | `animation_end_play_39` | starts animation 0x39 |
 | `func_1506B078` | `animation_end_play_d1` | starts animation 0xD1, faster the higher the actor is in the water |
-| `func_1506B198` | `animation_end_play_next_same_speed` | starts the animation with the next number at the same speed |
+| `func_1506B198` | `animation_end_play_next_and_hold` | the same as actor_event_next_animation, but the last argument 1 holds the last frame |
 | `func_1506B1E8` | `animation_end_play_3c` | starts animation 0x3C |
 | `func_1506B228` | `animation_end_play_54` | starts animation 0x54 |
 | `func_1506B268` | `animation_end_play_0f` | clears the run block and starts animation 0x0F |
@@ -379,7 +380,7 @@ calls that function when the animation ends.
 | `func_1506B984` | `animation_end_play_af` | starts animation 0xAF |
 | `func_1506B9AC` | `animation_end_clear_wanted` | sets wantedAnimation to 0 |
 | `func_1506B9C0` | `animation_end_learn_action` | sets the bit of the current context action in gKnownActions, then the idle animation |
-| `func_1506D898` | `animation_end_finish_climb_down` | moves the actor 80 down, starts animation 0x297 and clears climbFromTop |
+| `func_1506D898` | `animation_end_start_climb_down` | ends the step onto a climb zone from its top: moves the actor 80 down, starts the climb down animation 0x297 and clears climbFromTop |
 | `func_15071ED4` | `animation_end_play_59` | starts animation 0x59 |
 | `func_15071F14` | `animation_end_play_24` | starts animation 0x24 |
 | `func_15072918` | `animation_end_remove` | removes the actor |
@@ -404,8 +405,8 @@ attacker, the target and the action.
 | `func_15074E80` | `actor_impact_bite_and_grab` | blood of the bite and the player attached to joint 6 |
 | `func_15074EE8` | `actor_impact_grab_joint_7` | the player attached to joint 7 |
 | `func_15074FD4` | `actor_impact_grab` | the player attached to joint 6, or 0x14 for a Gargoyle, and the wound spray |
-| `func_15074F30` | `actor_impact_set_hit_script` | gives the attacker the script the hit rule left in the target |
-| `func_15074F48` | `actor_impact_throw_to_spot` | sends the target towards a fixed point, by its distance |
+| `func_15074F30` | `actor_impact_set_attacker_script` | gives the attacker the script that the hit rule left in the target |
+| `func_15074F48` | `actor_impact_throw_to_spot` | sends the target in the direction from the attacker to the point x -2641, z 3039, at 0.03 of that distance |
 | `func_15075050` | `actor_impact_recoil` | tips the attacker and makes it hop |
 | `func_150750C4` | `actor_impact_kill` | blood, then the target dies with cause 8 |
 | `func_151942B0` | `actor_impact_wound_spray` | actor_create_wound_spray, large |
@@ -418,14 +419,14 @@ These belong to `gActorScriptCommands`; see
 
 | Was | Name | Why |
 | --- | --- | --- |
-| `func_15075AAC` | `actor_script_move_unless_at_point` | begins a move, ended at once within 40 of the given path point |
+| `func_15075AAC` | `actor_script_move_unless_at_point` | begins a move to the current path point, ended at once if the x and z distances to path entry argument 1 add up to less than 40; in the other commands entry n + 1 is path point n |
 | `func_15075D38` | `actor_script_fly_at_target` | chase with mode 0xE, in which a flyer sets its upward speed to reach the target's height with it |
 | `func_15075D64` | `actor_script_go_to_player` | move with mode 0xC, towards the script target, which it sets to player 0; the sight checks go on |
 | `func_15075F40` | `actor_script_charge_target` | move with mode 3, towards the script target without the near and sight checks |
 | `func_15076220` | `actor_script_keep_beside_target` | orbit mode with bit 0 of moveFlags, in which the place is relative to the target's facing and the actor stops and faces it there |
 | `func_1507659C` | `actor_script_raise` | adds 100 times the argument to the height, or sets it to 1800 |
 | `func_15076768` | `actor_script_control_flame_jet` | stops the flame jet, or makes a ground effect under the actor |
-| `func_15076F40` | `actor_script_remove_mode_1` | actor_remove with mode 1 |
+| `func_15076F40` | `actor_script_remove_time_1000` | the same as actor_script_remove, with 1000 in unk21C in place of 10000 |
 | `func_15076FA8` | `actor_script_scatter` | moves the actor by a random offset, or sets a least speed |
 | `func_15077AA0` | `actor_script_set_hit_rules` | sets hitRuleSet |
 | `func_15077E9C` | `actor_script_play_voice` | plays the voice given by two arguments at the actor |
@@ -441,17 +442,17 @@ These belong to `gActorScriptCommands`; see
 | `func_15079F6C` | `actor_script_set_flight` | sets the flight height, its speed and the width in which a flyer keeps the height |
 | `func_15079FBC` | `actor_script_run_with_player` | runs in the player's direction at the player's speed while the player rides, else goes to another script |
 | `func_1507A808` | `actor_script_change_move_flags` | keeps the bits of moveFlags in the first argument and sets those in the second |
-| `func_1507B234` | `actor_script_play_channel1_to_1800` | sound of the next word on channel 1, heard between 300 and 1800 |
-| `func_1507B280` | `actor_script_play_channel1_to_3000` | sound on channel 1, heard between 300 and 3000 |
-| `func_1507B2CC` | `actor_script_play_channel2_to_1800` | sound on channel 2, heard between 300 and 1800 |
-| `func_1507B318` | `actor_script_play_channel2_to_3000` | sound on channel 2, heard between 300 and 3000 |
-| `func_1507B364` | `actor_script_play_channel1_to_4000` | sound on channel 1, heard between 700 and 4000 |
-| `func_1507B3B0` | `actor_script_play_channel2_to_4000` | sound on channel 2, heard between 700 and 4000 |
-| `func_1507B3FC` | `actor_script_play_channel1_to_8000` | sound on channel 1, heard between 3000 and 8000 |
-| `func_1507B448` | `actor_script_play_channel1_to_1300` | sound on channel 1, heard between 190 and 1300 |
-| `func_1507B494` | `actor_script_play_channel2_to_1300` | sound on channel 2, heard between 190 and 1300 |
-| `func_1507B4E0` | `actor_script_play_channel1_to_800` | sound on channel 1, heard between 100 and 800 |
-| `func_1507B52C` | `actor_script_play_channel2_to_800` | sound on channel 2, heard between 100 and 800 |
+| `func_1507B234` | `actor_script_play_channel1_to_1800` | sound of the next word on channel 1, full volume within 300 and silent from 1800 |
+| `func_1507B280` | `actor_script_play_channel1_to_3000` | sound on channel 1, full volume within 300 and silent from 3000 |
+| `func_1507B2CC` | `actor_script_play_channel2_to_1800` | sound on channel 2, full volume within 300 and silent from 1800 |
+| `func_1507B318` | `actor_script_play_channel2_to_3000` | sound on channel 2, full volume within 300 and silent from 3000 |
+| `func_1507B364` | `actor_script_play_channel1_to_4000` | sound on channel 1, full volume within 700 and silent from 4000 |
+| `func_1507B3B0` | `actor_script_play_channel2_to_4000` | sound on channel 2, full volume within 700 and silent from 4000 |
+| `func_1507B3FC` | `actor_script_play_channel1_to_8000` | sound on channel 1, full volume within 3000 and silent from 8000 |
+| `func_1507B448` | `actor_script_play_channel1_to_1300` | sound on channel 1, full volume within 190 and silent from 1300 |
+| `func_1507B494` | `actor_script_play_channel2_to_1300` | sound on channel 2, full volume within 190 and silent from 1300 |
+| `func_1507B4E0` | `actor_script_play_channel1_to_800` | sound on channel 1, full volume within 100 and silent from 800 |
+| `func_1507B52C` | `actor_script_play_channel2_to_800` | sound on channel 2, full volume within 100 and silent from 800 |
 | `func_1507BA48` | `actor_script_play_random_voice` | plays a voice sound from a range at the actor |
 | `func_15060A9C` | `actor_play_voice_sound` | plays a sound over the actor's others, or on its channel if it has one; full volume |
 | `func_15060B04` | `actor_play_voice_sound_at_volume` | the same with the volume given |
@@ -605,7 +606,7 @@ The entry of each racer is a record of `gRaceEntries`.
 | `func_15088270` | `race_entry_get_speed` | speed of an entry |
 | `func_150882B0` | `race_entry_get_lap` | lap of an entry |
 | `func_150882E4` | `race_entry_get_gap_by_rank` | finds the entry some ranks away and gives its index with the distance in progress |
-| `func_150883B0` | `race_entry_find_nearest_ahead` | actor nearest ahead of the entry or, by the sign of the second argument, behind it |
+| `func_150883B0` | `race_entry_find_nearest_in_direction` | nearest racer ahead of the entry, or behind it if the second argument is not negative |
 | `func_1508855C` | `race_entry_find_by_actor` | index of the entry of an actor |
 | `func_150885EC` | `race_entry_copy_progress` | copies an entry but keeps actor and state of the target |
 | `func_1508868C` | `race_entry_allocate_extra` | takes a free one of the extra entries for an actor |
@@ -644,16 +645,16 @@ The entry of each racer is a record of `gRaceEntries`.
 | `func_1508C5B8` | `bot_update_sight` | bot_test_sight for the next pairs |
 | `func_1508C9CC` | `bot_get_next_index` | next bot in turn that is in play |
 | `func_1508CA88` | `bot_get_next_player` | next player in turn |
-| `func_1508CAD8` | `bot_aim_at_target` | turns a bot and its aim to an actor or point, with lead at high skill |
+| `func_1508CAD8` | `bot_aim_at_target` | turns a bot and its aim to an actor; the fourth argument picks the position of that actor or its point at 0x1A4. Leads the target at skill 3 and above and in table 0xB9 |
 | `func_1508D850` | `bot_update_fire` | decides by distance, sight and skill if a bot fires |
 | `func_1508DA1C` | `match_items_init` | no one holds an item, every item has its first timer |
 | `func_1508DAEC` | `match_item_drop` | the player loses the held item, which stays there or goes back later |
 | `func_1508DC24` | `match_items_update` | gives out, moves and returns the items and changes the weapon of each player |
 | `func_1508E6D0` | `bot_get_action_range` | range in which a bot uses each weapon action |
 | `func_1508E780` | `player_action_get_attachment` | attachment for each weapon action, put on by script command 0x4B and taken off by 0x4C |
-| `func_1508E89C` | `player_take_over_bot` | a player who is out takes the actor of a bot: masks, items and actors are swapped |
+| `func_1508E89C` | `player_take_over_bot` | a player who is out takes the actor of a bot: the actors are swapped, the bot's lives, held item and other table values are copied to the player, and the bot gets the bit in gPlayersOutMask |
 | `func_1508EB90` | `player_run_script_command` | runs a script command on the actor of a player |
-| `D_800872E8` | `gBotFireChances` | chance to fire at each bot skill |
+| `D_800872E8` | `gBotAccuracyChances` | percent chance, by bot skill, to aim without error; a failed roll sets aimError, or the wanted aim side and drop |
 | `D_80087320` | `gBotFireDelays` | delay before a bot fires, by skill and distance |
 
 ## Display list check
@@ -666,9 +667,9 @@ Nothing calls this code in the retail game.
 | `func_150403C8` | `display_list_check_commands` | the walk itself, called again for lists inside the list |
 | `func_1504072C` | `display_list_test_address` | true if an address is not a multiple of 8 |
 | `func_15040754` | `display_list_test_vertex_command` | true if a vertex command has a wrong range or address |
-| `func_1504082C` | `display_list_test_triangle_command` | true if a triangle command has an odd vertex index |
+| `func_1504082C` | `display_list_test_triangle_command` | true if one of the three index bytes is odd; they hold the vertex index times two |
 | `func_150408CC` | `display_list_test_list_command` | true if a display list command has a wrong address |
-| `func_15040CC8` | `display_list_show_commands` | calls the handler of the commands around a wrong one |
+| `func_15040CC8` | `display_list_call_handlers_around` | calls the handler of each command from 20 before the given one to 9 after it; all handlers are empty and the result of the lookup at the end is dropped |
 | `D_800844B0` | `gDisplayListCheckCallbacks` | handler for each display list command; every handler is empty |
 | `D_800C6860` | `gDisplayListCheckSegments` | segment addresses found on the walk |
 
@@ -702,38 +703,41 @@ their names rest on the code alone:
 `actor_callback_flame_jet_6`, `actor_callback_gun_smoke_2`,
 `actor_callback_gun_smoke_3`, `actor_callback_shotgun`,
 `actor_callback_shotgun_far`, `actor_callback_small_casing`,
-`actor_callback_stop_flame_jet`, `actor_event_blink`, `actor_event_bounce`,
-`actor_event_cancel_jump`, `actor_event_clear_action_flags`,
-`actor_event_clear_disable_run`, `actor_event_drop_object`,
-`actor_event_end_action_on_ground`, `actor_event_end_action_when_slow`,
-`actor_event_fire_shot`, `actor_event_freeze_animation`,
-`actor_event_ground_puff`, `actor_event_lose_life`,
-`actor_event_play_channel1_to_1300`, `actor_event_play_channel2_quiet_to_3000`,
-`actor_event_play_channel2_to_8000`, `actor_event_play_sound_if_silent`,
+`actor_callback_stop_flame_jet`, `actor_event_blink`,
+`actor_event_block_hover_and_slam`, `actor_event_bounce`,
+`actor_event_clear_action_flags`, `actor_event_clear_disable_run`,
+`actor_event_end_action_phase_at_slow_animation`,
+`actor_event_end_action_phase_on_ground`, `actor_event_fire_shot`,
+`actor_event_freeze_animation`, `actor_event_ground_puff`,
+`actor_event_lose_life`, `actor_event_play_channel1_to_1300`,
+`actor_event_play_channel2_quiet_to_3000`, `actor_event_play_channel2_to_8000`,
+`actor_event_play_sound_if_not_playing`,
 `actor_event_play_surface_sound_above_water`, `actor_event_play_voice`,
 `actor_event_set_action_time`, `actor_event_set_child_flag`,
-`actor_event_turn_to_player`, `actor_event_two_ground_puffs`,
-`actor_impact_grab_joint_7`, `actor_impact_kill`, `actor_impact_set_hit_script`,
+`actor_event_throw_object_row_2_or_18`, `actor_event_turn_to_player`,
+`actor_event_two_ground_puffs`, `actor_impact_grab_joint_7`,
+`actor_impact_kill`, `actor_impact_set_attacker_script`,
 `actor_impact_throw_to_spot`, `actor_script_control_attached_effects`,
 `actor_script_keep_beside_target`, `actor_script_move_unless_at_point`,
 `actor_script_play_channel1_to_1300`, `actor_script_raise`,
-`actor_script_remove_mode_1`, `actor_script_scatter`, `animation_end_fade_out`,
-`animation_end_finish_climb_down`, `animation_end_finish_grenade_throw`,
+`actor_script_remove_time_1000`, `actor_script_scatter`,
+`animation_end_fade_out`, `animation_end_finish_grenade_throw`,
 `animation_end_finish_script_wait`, `animation_end_lose_life`,
 `animation_end_play_24`, `animation_end_play_39`, `animation_end_play_3c`,
 `animation_end_play_54`, `animation_end_play_af`, `animation_end_play_b6`,
 `animation_end_play_bf`, `animation_end_play_c5`, `animation_end_play_de`,
-`animation_end_play_next`, `animation_end_play_next_same_speed`,
-`animation_end_remove_mode_1`, `zone_light_start_flicker_row_10`,
-`zone_light_start_flicker_row_7`, `zone_light_start_swing_127`,
-`zone_light_start_swing_row_2`, `zone_light_start_swing_row_6`.
+`animation_end_play_next`, `animation_end_play_next_and_hold`,
+`animation_end_remove_mode_1`, `animation_end_start_climb_down`,
+`zone_light_start_flicker_row_10`, `zone_light_start_flicker_row_7`,
+`zone_light_start_swing_127`, `zone_light_start_swing_row_2`,
+`zone_light_start_swing_row_6`.
 
 Neither did these 39 other functions:
 `actor_find_by_player_index`, `actor_play_turn_to_player`,
 `actor_start_death_action`, `actors_swap`, `bot_add_danger_area`,
 `bot_aim_at_target`, `bot_get_next_player`, `bot_update_fire`,
-`display_list_check`, `display_list_check_commands`,
-`display_list_show_commands`, `display_list_test_address`,
+`display_list_call_handlers_around`, `display_list_check`,
+`display_list_check_commands`, `display_list_test_address`,
 `display_list_test_list_command`, `display_list_test_triangle_command`,
 `display_list_test_vertex_command`, `explosion_hit_actors_once`,
 `ground_sprite_place_with_sound`, `light_effect_create_at_pointers`,
@@ -744,7 +748,7 @@ Neither did these 39 other functions:
 `light_effect_update_tuned_range`, `light_move_to_object_point`,
 `path_find_exits_from_area`, `player_clear_team_kills`, `player_take_over_bot`,
 `race_entry_allocate_extra`, `race_entry_copy_progress`,
-`race_entry_find_nearest_ahead`, `race_entry_free_extra`,
+`race_entry_find_nearest_in_direction`, `race_entry_free_extra`,
 `race_entry_get_gap_by_rank`, `rocket_free`, `rocket_get_muzzle_position`,
 `shot_hit_first_actor`.
 
