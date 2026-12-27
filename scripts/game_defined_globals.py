@@ -5,8 +5,8 @@ IDO emits an uninitialised file-scope definition (`s8 D_800E0BE0[23];`) as a
 global symbol in the object's own .bss (`.globl` + `.lcomm`), and as1 shares
 one `lui` between accesses only when the symbol is defined in the unit. Some
 of these globals are defined by more than one unit, which the original link
-tolerated. This build has no GAME .bss layout: every `D_<address>` label is an
-absolute address. A reviewed manifest therefore names each such global, its
+tolerated. This build has no GAME .bss layout: every `D_<address>` label, and
+every name in config/symbols/game-us.txt, is an absolute address. A reviewed manifest therefore names each such global, its
 size and the units allowed to define it. The compile step weakens those
 definitions, and a generated linker script assigns the reviewed address, which
 replaces the weak definitions. See
@@ -95,6 +95,7 @@ def load(root: Path) -> dict:
 def manifest(root: Path = ROOT) -> dict[str, tuple[int, int, frozenset[str]]]:
     """Map each reviewed global to its address, size and defining units."""
     value = load(root)
+    recorded = recorded_names(root) if (root / SYMBOLS).is_file() else {}
     result: dict[str, tuple[int, int, frozenset[str]]] = {}
     previous_end = STORAGE_START
     for entry in value["globals"]:
@@ -102,11 +103,12 @@ def manifest(root: Path = ROOT) -> dict[str, tuple[int, int, frozenset[str]]]:
             raise ValueError("invalid GAME defined-global entry")
         name, size, units = entry.get("symbol"), entry.get("size"), entry.get("units")
         match = SYMBOL.fullmatch(name) if isinstance(name, str) else None
-        if match is None or name in result:
-            raise ValueError("a GAME defined global needs one address-bearing D_ name")
-        address = int(match[1], 16)
+        # A renamed global states no address: the link takes it from SYMBOLS.
+        address = int(match[1], 16) if match else recorded.get(name) if isinstance(name, str) else None
+        if address is None or name in result:
+            raise ValueError(f"a GAME defined global needs one D_<address> name or a name in {SYMBOLS}")
         if entry.get("address") != f"0x{address:08X}":
-            raise ValueError(f"{name}: the recorded address differs from the name")
+            raise ValueError(f"{name}: the manifest's address differs from the name's")
         if not isinstance(size, int) or isinstance(size, bool) or size <= 0:
             raise ValueError(f"{name}: invalid size")
         # Entries are sorted and disjoint, inside the startup-cleared interval.
