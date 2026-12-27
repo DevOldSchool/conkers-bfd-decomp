@@ -693,7 +693,7 @@ typedef struct Game64120Node {
 
 ActorAttachment *func_150319CC(s32, Actor *);
 s32 func_150380C0(f32 *, s32, s32, s32, f32, s32, f32 *, s32, s32, s32, s32);
-void func_1507E9E8(s32, s32);
+void func_1507E9E8(Actor *, s32);
 void *actor_find_by_id(u8);
 
 /*
@@ -873,10 +873,10 @@ void func_150379DC(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4, s3
         }
     }
     if (state == 1) {
-        func_1507E9E8((s32)record, result - 1);
+        func_1507E9E8(record, result - 1);
     } else if (state == 2) {
         if (gTargetPoints[bestIndex].unk_12 != 0) {
-            func_1507E9E8((s32)record, gTargetPoints[bestIndex].unk_12 - 1);
+            func_1507E9E8(record, gTargetPoints[bestIndex].unk_12 - 1);
         }
     } else if (state == 3) {
         // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test

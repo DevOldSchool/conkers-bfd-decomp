@@ -36,7 +36,9 @@ source becomes a 20-byte runtime sphere: XYZ truncate to signed halfwords;
 radius squared becomes a word; X plus/minus radius produce broad-phase bounds;
 the last two floats truncate to halfword parameters. `func_150379DC` checks
 those bounds and squared-distance containment. A nonzero final activation
-index calls `func_1507E9E8(index - 1)`. The other auxiliary field is preserved
+index calls `func_1507E9E8(&gActors[ownerIndex], index - 1)` at `0x1503806C`.
+The path for a targeted actor at `0x15038028` passes the same owner pointer.
+The US stub saves both argument words and returns. The other auxiliary field is preserved
 as `response_parameter`; its exact gameplay role is not inferred here.
 `func_1503DDD0` marks and removes runtime spheres. All six source floats are
 finite. The selected radius is always 300 and both auxiliary values are zero.
