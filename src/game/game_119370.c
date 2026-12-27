@@ -22,10 +22,10 @@ const Vec3f D_800A1530[2] = {
 };
 const u8 D_800A1548[2] = { 2, 4 };
 
-s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *,
+s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *,
                   void *, f32);
-void func_15145EA4(f32 **, f32 **, s32, s32);
-f32 func_150ADA68(void);
+void matrix_transform_offsets(f32 **, f32 **, s32, s32);
+f32 random_fraction(void);
 void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 s32 func_151C229C(f32 *, f32 *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8,
                   u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
@@ -64,7 +64,7 @@ s32 func_150EBEC0(Actor *arg0, s32 arg1, s32 arg2, s32 group) {
     inputs[1] = (f32 *)D_800A150C;
     outputs[0] = &start.x;
     outputs[1] = &direction.x;
-    func_15145EA4(inputs, outputs, (s32)&arg0->jointMatrices[2], 2);
+    matrix_transform_offsets(inputs, outputs, (s32)&arg0->jointMatrices[2], 2);
     direction.x -= start.x;
     direction.y -= start.y;
     direction.z -= start.z;
@@ -76,13 +76,13 @@ s32 func_150EBEC0(Actor *arg0, s32 arg1, s32 arg2, s32 group) {
         output = &position.x;
         scratch = (u32)&arg0->jointMatrices[D_800A1548[value]];
         bone = (u8 *)&D_800A1548[value];
-        func_15145EA4(&input, &output, scratch, 1);
-        if (func_150AC9C0(start.x, start.y, start.z, direction.x, direction.y, direction.z, NULL,
+        matrix_transform_offsets(&input, &output, scratch, 1);
+        if (collision_cast_ray(start.x, start.y, start.z, direction.x, direction.y, direction.z, NULL,
                           NULL, &hit.x, &hit.y, &hit.z, NULL, NULL, NULL, 0.0f) != 0) {
             void math_polar_to_xy(s16, f32, f32 *, f32 *);
 
-            random = func_150ADA20();
-            random1 = func_150ADA68();
+            random = random_u32();
+            random1 = random_fraction();
             math_polar_to_xy((s16)(random & 0xFF), random1 * 80.0f, &scatter[0], &scatter[1]);
             hit.x += scatter[0];
             hit.z += scatter[1];
@@ -93,9 +93,9 @@ s32 func_150EBEC0(Actor *arg0, s32 arg1, s32 arg2, s32 group) {
         } else {
             velocity = &direction;
         }
-        random1 = func_150ADA68();
-        random2 = func_150ADA68();
-        func_150ADA20();
+        random1 = random_fraction();
+        random2 = random_fraction();
+        random_u32();
         value = func_151C229C(&position.x, &velocity->x, 0, 0, 0, 0, 130.0f, 0.0076923077f,
                               random1 * 18.0f + 29.0f, random2 * 400.0f + 262.0f, 100.0f, 255,
                               arg0, 1, 1, 0, 0, 0, 1, 3, 0x1A, 0.0f, 255, -1, 0, ((u8 *)&arg2)[3],
@@ -105,20 +105,20 @@ s32 func_150EBEC0(Actor *arg0, s32 arg1, s32 arg2, s32 group) {
 
             light.flags = 3;
             light.updateCallback = -1;
-            light.timer = func_150ADA20() % 3U + 3;
+            light.timer = random_u32() % 3U + 3;
             light.callbackSet = 0;
             lightPosition[0] = position.x;
             lightPosition[1] = position.y;
             lightPosition[2] = position.z;
-            scratch = func_150ADA20() % 13U + 90;
+            scratch = random_u32() % 13U + 90;
             light_effect_create(&light, lightPosition, scratch, 255, 255, 255, 255, 0, 0,
                           ((u8 *)&arg2)[3], group);
         }
-        motion[1] = (func_150ADA68() * 2586.0f + 1758.0f) * 0.001f;
-        motion[0] = (func_150ADA68() * 1357.0f + 968.0f) * 0.1f;
-        scratch = func_150ADA20();
-        random = func_150ADA20();
-        random1 = func_150ADA68();
+        motion[1] = (random_fraction() * 2586.0f + 1758.0f) * 0.001f;
+        motion[0] = (random_fraction() * 1357.0f + 968.0f) * 0.1f;
+        scratch = random_u32();
+        random = random_u32();
+        random1 = random_fraction();
         func_15102B38((s32)arg0, *bone, (s32)((u8 *)D_800A1518 + ((u8 *)&arg1)[3] * 12),
                       (s32)((u8 *)D_800A1530 + ((u8 *)&arg1)[3] * 12), motion, scratch % 6U + 6,
                       random % 52U + 0xC1, random1 * 1077.0f + 4000.0f,

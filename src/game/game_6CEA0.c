@@ -29,7 +29,7 @@ void func_1503F9F0(s16 arg0, s16 *arg1, s16 *arg2) {
     s8 second;
     OSContPad *entry;
 
-    entry = D_800BE728[arg0];
+    entry = gPlayerControllers[arg0];
     D_80084484--;
     if (D_80084484 != 0) {
         *arg1 = 0;
@@ -72,11 +72,11 @@ void func_1503FB08(void) {
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 s32 strlen(const void *);
-void func_15017790(void);
+void task_reset_all(void);
 void func_150177F8(void);
-void *func_150417AC(void *, f32, f32, const void *, s32, s32, s32, s32, f32, f32, s32);
-void func_150428D4(const void *, s32 *, s32 *, s32 *);
-const char *func_1509CA10(s32);
+void *text_draw(void *, f32, f32, const void *, s32, s32, s32, s32, f32, f32, s32);
+void text_measure(const void *, s32 *, s32 *, s32 *);
+const char *task_get_name(s32);
 s32 func_1509CA78(s32);
 s32 func_1509CA98(s32);
 s32 func_1509CB68(void);
@@ -111,7 +111,7 @@ s32 func_1503FB40(Gfx **gdl, u16 cancel, u16 select) {
     y = 1;
     if (D_8008448C == 0 && (buttons & 0x20) && (buttons & 0x10)) {
         D_8008448C = 60;
-        func_15017790();
+        task_reset_all();
         func_150177F8();
     }
     if (D_8008448C != 0) {
@@ -136,7 +136,7 @@ s32 func_1503FB40(Gfx **gdl, u16 cancel, u16 select) {
         D_800C6850 += 1.25f * (D_80084488 * gFrameTicks);
         D_800C6850 = (D_800C6850 < -11.0f) ? -11.0f : (D_800C6850 > 11.0f) ? 11.0f : D_800C6850;
         if (fabsf(D_800C6850) >= 11.0f) {
-            if (D_800BE728[0]->button & 0x2000) {
+            if (gPlayerControllers[0]->button & 0x2000) {
                 step = 3;
             } else {
                 step = 1;
@@ -181,22 +181,22 @@ s32 func_1503FB40(Gfx **gdl, u16 cancel, u16 select) {
         taskOrLength = func_1509CA98(index + 1);
         if (D_8008448C != 0) {
             name = D_80098930;
-            func_150428D4(name, &width, &height, &spacing);
+            text_measure(name, &width, &height, &spacing);
         } else {
-            name = func_1509CA10(taskOrLength);
-            func_150428D4(name, &width, &height, &spacing);
+            name = task_get_name(taskOrLength);
+            text_measure(name, &width, &height, &spacing);
             if (gTaskDoneBits[taskOrLength >> 3] & (1 << (taskOrLength & 7))) {
                 if (index == D_80084498) {
-                    name = D_80084494 ? D_80098948 : func_1509CA10(taskOrLength);
-                    func_150428D4(name, &width, &selectedHeight, &spacing);
+                    name = D_80084494 ? D_80098948 : task_get_name(taskOrLength);
+                    text_measure(name, &width, &selectedHeight, &spacing);
                 } else {
-                    name = func_1509CA10(taskOrLength);
+                    name = task_get_name(taskOrLength);
                 }
             } else {
-                name = func_1509CA10(taskOrLength);
+                name = task_get_name(taskOrLength);
             }
         }
-        textX = D_800BE620 * 0.5f - (width >> 1);
+        textX = gScreenWidth * 0.5f - (width >> 1);
         textY = (f32)y + 1.0f + D_800C6850;
         if (func_1509CA78(taskOrLength) & 0x80000000) {
             s32 dotWidth;
@@ -204,12 +204,12 @@ s32 func_1503FB40(Gfx **gdl, u16 cancel, u16 select) {
             f32 dotX;
             f32 dotY;
 
-            func_150428D4(D_80098944, &dotWidth, &dotHeight, &spacing);
-            dotX = D_800BE620 * 0.5f - (dotWidth >> 1);
+            text_measure(D_80098944, &dotWidth, &dotHeight, &spacing);
+            dotX = gScreenWidth * 0.5f - (dotWidth >> 1);
             dotY = (f32)y + 1.0f + D_800C6850;
             /* The dot uses the previous row's alpha. */
             taskOrLength = strlen(D_80098944);
-            *gdl = func_150417AC(*gdl, dotX, dotY, D_80098944, 255, 255, 255, alpha,
+            *gdl = text_draw(*gdl, dotX, dotY, D_80098944, 255, 255, 255, alpha,
                                  4096.0f, 4096.0f, taskOrLength);
             y += dotHeight;
             textY += dotHeight;
@@ -226,11 +226,11 @@ s32 func_1503FB40(Gfx **gdl, u16 cancel, u16 select) {
         }
         if (D_8008448C == 0 && (index != D_80084498 || D_80084488 != 0)) {
             taskOrLength = strlen(name);
-            *gdl = func_150417AC(*gdl, textX, textY, name, 255, 255, 255, alpha,
+            *gdl = text_draw(*gdl, textX, textY, name, 255, 255, 255, alpha,
                                  4096.0f, 4096.0f, taskOrLength);
         } else {
             taskOrLength = strlen(name);
-            *gdl = func_150417AC(*gdl, textX, textY, name, 255, 0, 0, alpha,
+            *gdl = text_draw(*gdl, textX, textY, name, 255, 0, 0, alpha,
                                  4096.0f, 4096.0f, taskOrLength);
         }
         y += height;

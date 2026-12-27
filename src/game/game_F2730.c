@@ -7,7 +7,7 @@
  */
 
 s32 func_150C5280(void) {
-    if ((D_800C35EA[0] == 1) && ((D_800C35E8[0] == 0xB) || (D_800C35E8[0] == 0xC) || (D_800C35E8[0] == 0xD))) {
+    if ((gCutsceneState[0] == 1) && ((gCutsceneIndex[0] == 0xB) || (gCutsceneIndex[0] == 0xC) || (gCutsceneIndex[0] == 0xD))) {
         return 1;
     }
     return 0;

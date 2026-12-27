@@ -259,7 +259,7 @@ s32 player_get_stat(s16, s16);
 void bzero(void *, s32);
 void *memcpy(void *, const void *, u32);
 s32 func_15157010(s32, s32, f32, s32, s32, s32, s32, s32);
-f32 func_15047D60(f32);
+f32 sinf(f32);
 
 void func_151BF340(u8 arg0, s32 group) {
     Game1EC390Animation animation;
@@ -281,7 +281,7 @@ void func_151BF340(u8 arg0, s32 group) {
     animation.primary = NULL;
     bzero(animation.secondary, 8);
     animation.timer = 110.0f;
-    animation.amount = func_15047D60(1.9050001f);
+    animation.amount = sinf(1.9050001f);
     animation.flags = 0;
     object = timer_callback_object_create(300, -1, 0x60, -1, 0, 0x49, 0x18, arg0, group);
     if (object == NULL) {
@@ -382,40 +382,40 @@ void func_151BF340(u8 arg0, s32 group) {
             sprite.scaleT = 1.0f;
             if (digits[0] == 0) {
                 sprite.texture = kinds.values[digits[1]];
-                resources->secondary[0] = func_1515548C(&sprite, 0, 0, 0, 0, arg0, group);
+                resources->secondary[0] = screen_effect_create(&sprite, 0, 0, 0, 0, arg0, group);
                 resources->secondary[1] = NULL;
                 return;
             }
             for (i = 0; i < 2; i++) {
                 sprite.texture = kinds.values[digits[i]];
-                resources->secondary[i] = func_1515548C(&sprite, 0, 0, 0, 0, arg0, group);
+                resources->secondary[i] = screen_effect_create(&sprite, 0, 0, 0, 0, arg0, group);
             }
         }
     }
 }
 
-s32 func_1517EF00(s32);
-s32 func_15181CC8(s32);
+s32 fade_get_opacity(s32);
+s32 wipe_is_open(s32);
 
 void func_151BF81C(TimedEffect *arg0) {
     f32 amount;
     Game1EC390Animation *animation;
 
-    if (D_800BEAC1 != 0 || (animation = (Game1EC390Animation *)(arg0 + 1), D_800BEAC0 != 0)) {
+    if (gPauseRequested != 0 || (animation = (Game1EC390Animation *)(arg0 + 1), gPaused != 0)) {
         arg0->timer = -1;
         arg0->flags |= 1;
         return;
     }
     if (!(animation->flags & 1)) {
-        if (D_800C35EA[0] == 1) return;
-        if (func_15181CC8(0) == 0) return;
-        if (func_1517EF00(0) != 0 || D_800BE9B4 != 0) return;
+        if (gCutsceneState[0] == 1) return;
+        if (wipe_is_open(0) == 0) return;
+        if (fade_get_opacity(0) != 0 || gLevelStartKind != 0) return;
         animation->flags |= 1;
     }
     if (animation->timer < 20.570002f) {
-        amount = func_15047D60(animation->timer * 0.048614483f * 1.9050001f);
+        amount = sinf(animation->timer * 0.048614483f * 1.9050001f);
     } else if (89.42999f < animation->timer) {
-        amount = func_15047D60((110.0f - animation->timer) * 0.048614483f * 1.9050001f);
+        amount = sinf((110.0f - animation->timer) * 0.048614483f * 1.9050001f);
     } else {
         amount = animation->amount;
     }

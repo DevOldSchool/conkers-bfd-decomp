@@ -17,7 +17,7 @@ void func_150C09B0(s32 arg0, s32 arg1, u8 arg2) {
 }
 void func_150C09F0(void *arg0) {
     func_150C0A48(arg0);
-    func_15169804(arg0);
+    effect_free_later(arg0);
 }
 void func_150C0A1C(void *arg0) {
     func_150C0A48(arg0);
@@ -121,7 +121,7 @@ void *func_150C0AC0(AttachedEffectPacket *arg0, u8 arg1, s32 group) {
     allocated->unk_14 = 0;
     return allocated;
 }
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 void func_150C0C38(GameEDE60Emitter *arg0) {
     GameEDE60Emitter *self;
@@ -190,28 +190,28 @@ void func_150C0C38(GameEDE60Emitter *arg0) {
                 owner = arg0;
                 while (arg0->counter > 1.0f && self->last_index != -1) {
                     index = arg0->last_index;
-                    random = func_150ADA20() & 0xFF;
+                    random = random_u32() & 0xFF;
                     sinv = effect_cos_byte(random - 0x40);
                     cosv = effect_cos_byte(random);
-                    radius = func_150ADA68() * 33.0f + 40.0f;
+                    radius = random_fraction() * 33.0f + 40.0f;
                     packet.red2 = 0x52;
                     packet.green2 = 0x6B;
                     packet.blue2 = 0x97;
                     packet.red = 0x87;
                     packet.green = 0x6B;
                     packet.blue = 0x97;
-                    packet.alpha = func_150ADA20() % 121U + 0x50;
-                    packet.halfWidth = packet.halfHeight = func_150ADA68() * 17.0f + 67.0f;
+                    packet.alpha = random_u32() % 121U + 0x50;
+                    packet.halfWidth = packet.halfHeight = random_fraction() * 17.0f + 67.0f;
                     packet.position = position;
                     packet.offset.x = radius * sinv;
                     packet.offset.y = 0.0f;
                     packet.offset.z = radius * cosv;
                     packet.flags &= ~0xC0;
-                    flip = func_150ADA20() & 1 ? 0x80 : 0;
-                    packet.flags |= (func_150ADA20() & 1 ? 0x40 : 0) | flip;
-                    packet.timer = packet.unk_22 = func_150ADA20() % 22U + 0x46;
+                    flip = random_u32() & 1 ? 0x80 : 0;
+                    packet.flags |= (random_u32() & 1 ? 0x40 : 0) | flip;
+                    packet.timer = packet.unk_22 = random_u32() % 22U + 0x46;
                     packet.unk_24 = 1.035227f;
-                    arg0->entries[index].resource = func_15130280(&packet, 1, NULL, 4, arg0->field0C, arg0->group);
+                    arg0->entries[index].resource = sprite_effect_create_with_ground(&packet, 1, NULL, 4, arg0->field0C, arg0->group);
                     if (arg0->entries[index].resource != NULL) {
                         memcpy((SpriteEffect *)arg0->entries[index].resource + 1, &owner, 4);
                         arg0->last_index = arg0->entries[index].next_index;

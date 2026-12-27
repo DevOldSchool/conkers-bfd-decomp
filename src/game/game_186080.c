@@ -36,16 +36,16 @@ u8 *func_15158BD0(Actor *actor, u8 arg1, s32 arg2) {
     effect->unk_10 = 1;
     effect->unk_14 = 0;
     if (func_15159370(actor, (s8 *)&effect->id) == 0) {
-        func_1516979C(effect);
+        effect_free_now(effect);
         return 0;
     }
     effect->ground.flags = 0;
     return (u8 *)effect;
 }
-/* Call context: func_1514EDF0: unique active project prototype */
-/* Call context: func_15169804: unique active project prototype */
+/* Call context: actor_detach_effect: unique active project prototype */
+/* Call context: effect_free_later: unique active project prototype */
 
 void func_15158CD4(ActorStateEffect *arg0) {
-    func_1514EDF0(arg0, arg0->actor);
-    func_15169804(arg0);
+    actor_detach_effect(arg0, arg0->actor);
+    effect_free_later(arg0);
 }

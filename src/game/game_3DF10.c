@@ -10,8 +10,8 @@
 void *memcpy(void *, const void *, u32);
 u32 osGetCount(void);
 void func_150E8854(void);
-void func_1510F800(s32);
-void *func_1510FD20(s32, s32);
+void collision_select_layer(s32);
+void *spatial_tree_find_leaf(s32, s32);
 void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
 void *func_1513B5E0(MeshEffectParams *, u8, s32, u8, s32);
 
@@ -89,25 +89,25 @@ void level_w2_lab_init(void) {
         point = positions[i];
         particle.position = point;
         motion.position = point;
-        func_1510F800(0);
-        particle.visibility = func_1510FD20((s32) particle.position.x, (s32) particle.position.z);
+        collision_select_layer(0);
+        particle.visibility = spatial_tree_find_leaf((s32) particle.position.x, (s32) particle.position.z);
         ticks = osGetCount();
-        values[0] = 2.0f * ((f32) ((func_150ADA20() * ticks) & 0xFFFF) * 0.000015259022f) * 3.1415927f;
+        values[0] = 2.0f * ((f32) ((random_u32() * ticks) & 0xFFFF) * 0.000015259022f) * 3.1415927f;
         motion.phaseX = values[0];
         ticks = osGetCount();
-        values[1] = 2.0f * ((f32) ((func_150ADA20() * ticks) & 0xFFFF) * 0.000015259022f) * 3.1415927f;
+        values[1] = 2.0f * ((f32) ((random_u32() * ticks) & 0xFFFF) * 0.000015259022f) * 3.1415927f;
         motion.phaseZ = values[1];
         ticks = osGetCount();
-        values[4] = (f32) ((func_150ADA20() * ticks) & 0xFFFF) * 0.000015259022f * 3.8000002f + 2.0f;
+        values[4] = (f32) ((random_u32() * ticks) & 0xFFFF) * 0.000015259022f * 3.8000002f + 2.0f;
         motion.amplitudeX = values[4];
         ticks = osGetCount();
-        values[5] = (f32) ((func_150ADA20() * ticks) & 0xFFFF) * 0.000015259022f * 3.8000002f + 2.0f;
+        values[5] = (f32) ((random_u32() * ticks) & 0xFFFF) * 0.000015259022f * 3.8000002f + 2.0f;
         motion.amplitudeZ = values[5];
         ticks = osGetCount();
-        values[2] = (f32) ((func_150ADA20() * ticks) & 0xFFFF) * 0.000015259022f * 0.11000001f + 0.05f;
+        values[2] = (f32) ((random_u32() * ticks) & 0xFFFF) * 0.000015259022f * 0.11000001f + 0.05f;
         motion.speedX = values[2];
         ticks = osGetCount();
-        values[3] = (f32) ((func_150ADA20() * ticks) & 0xFFFF) * 0.000015259022f * 0.11000001f + 0.05f;
+        values[3] = (f32) ((random_u32() * ticks) & 0xFFFF) * 0.000015259022f * 0.11000001f + 0.05f;
         motion.speedZ = values[3];
         owner = func_15132A4C(&particle, 3, 255, 0x18, 255, 1);
         if (owner != 0) {

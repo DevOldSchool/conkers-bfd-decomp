@@ -7,8 +7,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_callback_table_runs.md
  */
 
-void func_15114D24(void *, s32, s32, s16, s32, s32);
-f32 func_15047D60(f32);
+void placed_object_play_sound(void *, s32, s32, s16, s32, s32);
+f32 sinf(f32);
 
 // settings: movement type in the high half, sound set (row of D_80089260) in the low half;
 // unk_7C.w: started, unk_80.w: mode, unk_84.f: angle at the start, or the swing phase for types 10 to 13
@@ -41,7 +41,7 @@ void func_1511E780(PlacedObject *arg0) {
         sfx = arg0->settings.w & 0xFFFF;
         sfx = D_80089260[sfx][cue];
         if (sfx > 0) {
-            func_15114D24(arg0, sfx, 0x5DC0, 0xC8, 0x9C4, 0);
+            placed_object_play_sound(arg0, sfx, 0x5DC0, 0xC8, 0x9C4, 0);
         }
     }
     speed *= (f32) gFrameTicks;
@@ -122,10 +122,10 @@ void func_1511E780(PlacedObject *arg0) {
         /* fallthrough */
     case 11:
         arg0->unk_84.f += 0.04f * (f32) gFrameTicks;
-        arg0->angleZ = func_15047D60(arg0->unk_84.f) * 10.0f;
+        arg0->angleZ = sinf(arg0->unk_84.f) * 10.0f;
         if (arg0->unk_84.f > 12.566371f) {
-            arg0->unk_84.f -= 12.566371f * ((func_150ADA20() & 4) + 1);
-            func_15114D24(arg0, 0x503, 0x1F40, 0x96, 0x258, 0);
+            arg0->unk_84.f -= 12.566371f * ((random_u32() & 4) + 1);
+            placed_object_play_sound(arg0, 0x503, 0x1F40, 0x96, 0x258, 0);
         }
         break;
     case 12:
@@ -133,7 +133,7 @@ void func_1511E780(PlacedObject *arg0) {
         /* fallthrough */
     case 13:
         arg0->unk_84.f += 0.04f * (f32) gFrameTicks;
-        arg0->angleZ = 180.0 - func_15047D60(arg0->unk_84.f) * 10.0f;
+        arg0->angleZ = 180.0 - sinf(arg0->unk_84.f) * 10.0f;
         break;
     }
     arg0->unk_7C.w = 1;

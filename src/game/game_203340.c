@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_type4b_framebuffer_groups.md
  */
 
-Gfx *func_151D5E90(Gfx *arg0, u16 *arg1, s32 arg2, s32 arg3) {
+Gfx *framebuffer_draw_copy(Gfx *arg0, u16 *arg1, s32 arg2, s32 arg3) {
     u32 width;
     u32 y;
     u32 height;
@@ -17,8 +17,8 @@ Gfx *func_151D5E90(Gfx *arg0, u16 *arg1, s32 arg2, s32 arg3) {
     u32 x;
     u32 cols;
 
-    width = D_800BE620;
-    height = D_800BE624;
+    width = gScreenWidth;
+    height = gScreenHeight;
     // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x88 that no instruction touches; without this local the frame is 0x90 not 0x98 (score 84), an unused declaration scores 26; copying arg2/arg3 or leaving address unread also scores 0 (interchangeable), the read copy follows func_151D6418
     address = arg1;
     gDPPipeSync(arg0++);
@@ -43,7 +43,7 @@ Gfx *func_151D5E90(Gfx *arg0, u16 *arg1, s32 arg2, s32 arg3) {
     return arg0;
 }
 
-void func_151D61B0(void *arg0) {
+void framebuffer_blur(void *arg0) {
     s32 height;
     s32 width;
     s32 y;
@@ -57,8 +57,8 @@ void func_151D61B0(void *arg0) {
     u16 *row;
     u16 *cursor;
 
-    width = D_800BE620;
-    height = D_800BE624;
+    width = gScreenWidth;
+    height = gScreenHeight;
     row = arg0;
     for (y = 0; y < height; y++) {
         cursor = row + 1;
@@ -91,8 +91,8 @@ Gfx *func_151D6418(Gfx *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 address;
     u32 stride;
 
-    width = D_800BE620;
-    height = D_800BE624;
+    width = gScreenWidth;
+    height = gScreenHeight;
     address = arg1;
     stride = width * 8;
     gDPSetPrimColor(arg0++, 0, 0, 255, 255, 255, arg3);
@@ -117,48 +117,48 @@ void func_151D66F0(s32 arg0, s32 arg1) {
         if (arg1 == 0) {
             arg0 = 0;
         }
-        D_800BE574 = arg0;
+        gMotionTrailAlpha = arg0;
         if (arg0 != 0) {
-            D_800BE575 = arg1;
+            gMotionTrailMode = arg1;
         } else {
-            D_800BE575 = 0;
+            gMotionTrailMode = 0;
         }
-        if ((arg0 == 0) && (D_800BE570 != 0)) {
-            memory_set_tag((void *)D_800BE570, 3);
-            D_800BE570 = 0;
+        if ((arg0 == 0) && (gMotionTrailBuffer != 0)) {
+            memory_set_tag((void *)gMotionTrailBuffer, 3);
+            gMotionTrailBuffer = 0;
         }
     }
 }
-Gfx *func_1501A680(Gfx *);
+Gfx *render_set_color_image(Gfx *);
 s32 memory_alloc(s32, s32, s32, s32);
 Gfx *func_151D6418(Gfx *, s32, s32, s32);
-Gfx *func_151D5E90(Gfx *, u16 *, s32, s32);
+Gfx *framebuffer_draw_copy(Gfx *, u16 *, s32, s32);
 
 
-Gfx *func_151D6778(Gfx *arg0) {
+Gfx *motion_trail_draw(Gfx *arg0) {
     u32 flags;
 
-    if (((u8)D_800BE574 == 0 && gLevel != LEVEL_W1_VOLCANO_RACE && gLevel != LEVEL_WMP_VOLCANO_RACE) || D_800BEAC0 != 0) {
+    if (((u8)gMotionTrailAlpha == 0 && gLevel != LEVEL_W1_VOLCANO_RACE && gLevel != LEVEL_WMP_VOLCANO_RACE) || gPaused != 0) {
         return arg0;
     }
-    flags = (u8)D_800BE574;
+    flags = (u8)gMotionTrailAlpha;
     if (flags != 0) {
         gDPPipeSync(arg0++);
-        if (D_800BE570 != 0) {
-            arg0 = func_151D6418(arg0, D_800BE570, 0, flags);
+        if (gMotionTrailBuffer != 0) {
+            arg0 = func_151D6418(arg0, gMotionTrailBuffer, 0, flags);
         } else {
-            D_800BE570 = memory_alloc(D_800BE620 * D_800BE624 * 2, 1, 3, 1);
-            if (D_800BE570 == 0) {
+            gMotionTrailBuffer = memory_alloc(gScreenWidth * gScreenHeight * 2, 1, 3, 1);
+            if (gMotionTrailBuffer == 0) {
                 return arg0;
             }
         }
-        gDPSetColorImage(arg0++, G_IM_FMT_RGBA, G_IM_SIZ_16b, D_800BE620, D_800BE570);
-        gDPSetScissor(arg0++, G_SC_NON_INTERLACE, 0, 0, D_800BE620, D_800BE624);
-        arg0 = func_151D5E90(arg0, D_8002AAE8[gFrameBufferIndex], 0, 4);
+        gDPSetColorImage(arg0++, G_IM_FMT_RGBA, G_IM_SIZ_16b, gScreenWidth, gMotionTrailBuffer);
+        gDPSetScissor(arg0++, G_SC_NON_INTERLACE, 0, 0, gScreenWidth, gScreenHeight);
+        arg0 = framebuffer_draw_copy(arg0, gFrameBuffers[gFrameBufferIndex], 0, 4);
         gDPSetOtherMode(arg0++, G_AD_DISABLE | G_CD_MAGICSQ | G_CK_NONE | G_TC_FILT | G_TF_BILERP | G_TT_NONE | G_TL_TILE | G_TD_CLAMP | G_TP_PERSP | G_CYC_1CYCLE | G_PM_NPRIMITIVE | 0xF,
             G_RM_ZB_OPA_SURF | G_RM_ZB_OPA_SURF2);
         gSPSetGeometryMode(arg0++, G_ZBUFFER | G_SHADE | G_CULL_BACK | G_LIGHTING | G_SHADING_SMOOTH);
-        arg0 = func_1501A680(arg0);
+        arg0 = render_set_color_image(arg0);
     }
     return arg0;
 }

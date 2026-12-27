@@ -7,10 +7,10 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  */
 
-void *func_10003C6C(s32, s32, s32, s32, s32);
+void *memory_alloc_block(s32, s32, s32, s32, s32);
 void *memcpy(void *, const void *, u32);
-f32 func_150ADA68(void);
-void func_1514373C(f32, f32, f32 *, f32 *);
+f32 random_fraction(void);
+void math_polar_to_xz(f32, f32, f32 *, f32 *);
 void func_15145DB4(void *, Vec3f *, Vec3f *, s32);
 
 void func_1518CD20(void *arg0, u8 arg1, s32 group) {
@@ -26,17 +26,17 @@ void func_1518CD20(void *arg0, u8 arg1, s32 group) {
     s32 flag;
     s32 flag2;
 
-    count = remaining = func_150ADA20() % 11U + 25;
+    count = remaining = random_u32() % 11U + 25;
     if (count > 0) {
-        points = func_10003C6C((count + 1) * sizeof(Vec3f), 3, 1, 0, 1);
-        transformed = func_10003C6C((count + 1) * sizeof(Vec3f), 3, 1, 0, 1);
+        points = memory_alloc_block((count + 1) * sizeof(Vec3f), 3, 1, 0, 1);
+        transformed = memory_alloc_block((count + 1) * sizeof(Vec3f), 3, 1, 0, 1);
         if (points == NULL || transformed == NULL) {
             return;
         }
         i = 0;
         if (count > 0) {
             do {
-                func_1514373C(func_150ADA68() * 3.1415927f + 3.1415927f, 114.0f, &points[i].x, &points[i].z);
+                math_polar_to_xz(random_fraction() * 3.1415927f + 3.1415927f, 114.0f, &points[i].x, &points[i].z);
                 points[i].x += 111.0f;
                 points[i].y = -90.0f;
                 i++;
@@ -79,12 +79,12 @@ void func_1518CD20(void *arg0, u8 arg1, s32 group) {
             f32 speed;
 
             spawn.flags &= ~0xC0;
-            if (func_150ADA20() & 1) {
+            if (random_u32() & 1) {
                 flag = 0x80;
             } else {
                 flag = 0;
             }
-            if (func_150ADA20() & 1) {
+            if (random_u32() & 1) {
                 flag2 = 0x40;
             } else {
                 flag2 = 0;
@@ -92,17 +92,17 @@ void func_1518CD20(void *arg0, u8 arg1, s32 group) {
             // RULE-EXCEPTION: once-used local, flags is or'ed separately before the motionFlags update (0x1518D020 or $t5,$v0,$s0); inline 29, unused declaration 20
             flags = flag2 | flag;
             spawn.flags |= flags;
-            speed = (func_150ADA68() * 202.0f + 250.0f) * 0.001f;
-            spawn.unk_22 = spawn.timer = func_150ADA20() % 26U + 25;
-            spawn.halfHeight = func_150ADA68() * 105.0f + 150.0f;
+            speed = (random_fraction() * 202.0f + 250.0f) * 0.001f;
+            spawn.unk_22 = spawn.timer = random_u32() % 26U + 25;
+            spawn.halfHeight = random_fraction() * 105.0f + 150.0f;
             spawn.halfWidth = spawn.halfHeight;
             spawn.position = transformed[i];
             spawn.velocity.x = (transformed[i].x - transformed[count].x) * speed;
             spawn.velocity.y = (transformed[i].y - transformed[count].y) * speed;
             spawn.velocity.z = (transformed[i].z - transformed[count].z) * speed;
-            spawn.gravity = (func_150ADA68() * 880.0f + 13.0f) * 0.001f;
-            spawn.alpha = func_150ADA20() % 176U + 80;
-            result = func_15130280(&spawn, 1, 0, 4, arg1, group);
+            spawn.gravity = (random_fraction() * 880.0f + 13.0f) * 0.001f;
+            spawn.alpha = random_u32() % 176U + 80;
+            result = sprite_effect_create_with_ground(&spawn, 1, 0, 4, arg1, group);
             if (result != NULL) {
                 memcpy(result + 0xA8, &extra, 4);
             }

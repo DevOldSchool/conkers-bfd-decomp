@@ -101,7 +101,7 @@ typedef struct Game13AE20Object {
     Game13AE20RenderState *map;
 } Game13AE20Object;
 
-s32 func_150A3FC4(f32, f32, s32, void *, f32 *);
+s32 collision_triangle_height(f32, f32, s32, void *, f32 *);
 s32 func_1510E388(s16 **arg0, s16 (*arg1)[3], f32 *arg2, f32 *arg3);
 void func_1510E7A4(s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 f32 sqrtf(f32);
@@ -163,7 +163,7 @@ void func_1510DA84(Game13AE20RenderState *arg0) {
             return;
         }
         floorData = object->map->floorData;
-        found = func_150A3FC4(object->x, object->z, 0, floorData, &ground);
+        found = collision_triangle_height(object->x, object->z, 0, floorData, &ground);
         if (found == 0) {
             func_1510E7A4(0, (s32)floorData, (s32)&ground, 0, 0, 0, object->x, object->y, object->z, object->y,
                           object->group + 1, 0, -10000.0f, object->y);
@@ -271,8 +271,8 @@ typedef struct Game13AE20Source {
     u8 unk_8B[1];
 } Game13AE20Source;
 
-void func_150A7D00(void *, f32, f32, f32);
-s32 func_1510D0EC(s32, s32 *, s32, s32);
+void matrix_translate_fixed(void *, f32, f32, f32);
+s32 flat_asset_load(s32, s32 *, s32, s32);
 
 Game13AE20Command *func_1510E120(Game13AE20Command *arg0, Game13AE20RenderState *arg1, s16 arg2) {
     s32 alpha;
@@ -284,11 +284,11 @@ Game13AE20Command *func_1510E120(Game13AE20Command *arg0, Game13AE20RenderState 
     s32 *cache = &D_800DD1B4;
 
     if (arg1->visible != 0) {
-        func_150A7D00(&arg1->matrices[gFrameBufferIndex], arg1->x, arg1->z, arg1->y);
+        matrix_translate_fixed(&arg1->matrices[gFrameBufferIndex], arg1->x, arg1->z, arg1->y);
         { Game13AE20Command *command = arg0++; command->first = 0xDA380003; command->second = (u32)&arg1->matrices[gFrameBufferIndex]; }
         if (D_800DD1B4 != arg1->texture) {
             *cache = arg1->texture;
-            address = func_1510D0EC(D_80091770[arg1->texture], 0, 0x3E, 0);
+            address = flat_asset_load(D_80091770[arg1->texture], 0, 0x3E, 0);
             { Game13AE20Command *command = arg0++; command->first = 0xE7000000; command->second = 0; }
             { Game13AE20Command *command = arg0++; command->first = 0xFD900000; command->second = address; }
             { Game13AE20Command *command = arg0++; command->first = 0xF3000000; command->second = 0x077FF000; }
@@ -298,7 +298,7 @@ Game13AE20Command *func_1510E120(Game13AE20Command *arg0, Game13AE20RenderState 
         alpha = arg1->alpha;
         switch (arg1->mode) {
         case 0:
-            opacity = func_1506196C((Actor *)arg1->source, arg2);
+            opacity = actor_get_view_opacity((Actor *)arg1->source, arg2);
             break;
         case 1:
             source = (Game13AE20Source *)arg1->source;

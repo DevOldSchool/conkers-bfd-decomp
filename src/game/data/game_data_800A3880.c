@@ -14,7 +14,7 @@
  */
 
 /* Bank 09 asset index of each model resource number. model_resource_load_by_lookup_selector passes the
- * entry to func_1502B6BC without a bounds check; the count is the extent. */
+ * entry to asset_load_relocated without a bounds check; the count is the extent. */
 const s32 D_800A3880[233] = {
     190, 191, 192, 193, 194, 195, 196, 198, 197, 417, 418, 419,
     348, 213, 228, 188, 189, 420, 421, 422, 423, 424, 425, 252,

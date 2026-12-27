@@ -8,8 +8,8 @@
  */
 
 void func_150A3444(s32, s16, s16, s16);
-f32 func_150AD780(f32);
-f32 func_150AD78C(f32);
+f32 math_cos(f32);
+f32 math_sin(f32);
 void func_151749A0(s32, s32);
 
 void level_w1_inside_safe_update(s32 arg0) {
@@ -26,8 +26,8 @@ void level_w1_inside_safe_update(s32 arg0) {
 
     source = placed_object_find_by_id(4);
     temp_fa0 = source->angleZ * 0.017453292f;
-    trig = func_150AD78C(temp_fa0);
-    temp_fv0 = func_150AD780(temp_fa0);
+    trig = math_sin(temp_fa0);
+    temp_fv0 = math_cos(temp_fa0);
     originX = -1.0f;
     originZ = 44.0f;
     temp_fv1 = 76.0f;

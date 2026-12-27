@@ -33,8 +33,8 @@ void func_151C2050(Game1C2050Owner *arg0, Vec3f *arg1,
     Game1C2050Player *player;
 
     if (arg0 != 0) {
-        if (D_800BE616 != 0 || (player = arg0->player) == 0) {
-            if (D_800B0DF0->music.tracks[0].id == 0x24 || D_800B0DF0->music.tracks[0].id == 0x13 || D_800B0DF0->music.tracks[0].id == 0x4D || D_800B0DF0->music.tracks[0].id == 0x85 || D_800B0DF0->music.tracks[0].id == 0x93) {
+        if (gMultiplayer != 0 || (player = arg0->player) == 0) {
+            if (gSceneHeader->music.tracks[0].id == 0x24 || gSceneHeader->music.tracks[0].id == 0x13 || gSceneHeader->music.tracks[0].id == 0x4D || gSceneHeader->music.tracks[0].id == 0x85 || gSceneHeader->music.tracks[0].id == 0x93) {
                 func_100114D0((s32)arg1->x, (s32)arg1->y, (s32)arg1->z,
                     0x7FFF, 0x3E8, 0x64, &pan, &volume, 0);
                 if ((u32)volume >= 0x1001U) {
@@ -43,7 +43,7 @@ void func_151C2050(Game1C2050Owner *arg0, Vec3f *arg1,
                 }
             }
         } else {
-            if (D_800B0DF0->music.tracks[0].id == 0x24 || D_800B0DF0->music.tracks[0].id == 0x13) {
+            if (gSceneHeader->music.tracks[0].id == 0x24 || gSceneHeader->music.tracks[0].id == 0x13) {
                 intensity = 255.0f - arg4 * 0.1f;
                 if (intensity > 16.0f) {
                     direction = func_1000B060(arg2->x, arg2->z, (u32)(player->angle * 40.743664f));
@@ -54,7 +54,7 @@ void func_151C2050(Game1C2050Owner *arg0, Vec3f *arg1,
     }
 }
 void *memcpy(void *, const void *, u32);
-void *func_1513D2F0(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void *beam_effect_create_with_colors(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 s32 func_151C4B0C(Game1F1F60Hit *, Game1F1F60Hit *, Vec3f *, Vec3f *, f32 *, f32, u8, Vec3f *,
                   Vec3f *, u8 *, u8, f32, void *, s8, u8, u8, s32, u8);
@@ -115,7 +115,7 @@ void *func_151C229C(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, vo
     ext.fieldA8 = arg23;
     ext.field9C = arg19;
     ext.fieldA4 = arg20;
-    ext.enabled = (func_150ADA20() & 0xFF) < arg16 ? 1 : 0;
+    ext.enabled = (random_u32() & 0xFF) < arg16 ? 1 : 0;
     ext.sound = 0;
     ext.listener = 0;
     if (arg2 != 0 && arg3 != NULL) {
@@ -183,7 +183,7 @@ void *func_151C229C(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, vo
     spawn.unk_46 = 0;
     spawn.unk_47 = 0;
     spawn.viewMask = viewMask;
-    result = func_1513D2F0(&spawn, (s32)D_800A4AA0, 0x16, 0, 0, 0x14, 0, 0, 0, arg24 + 0xB0, arg25, group);
+    result = beam_effect_create_with_colors(&spawn, (s32)gBeamDefaultColors, 0x16, 0, 0, 0x14, 0, 0, 0, arg24 + 0xB0, arg25, group);
     if (result != NULL) {
         u8 failed;
 
@@ -212,7 +212,7 @@ s32 func_1000A420(s32, s32, s32, f32, s32, s32, s32, s32, s32,
                   s32 *, s32 *, s32 *);
 s32 func_1000F3D0(u16);
 void func_1000F85C(u16, s16, s32);
-s32 func_10010F30(s32, u16, u8, s16, s32);
+s32 sound_play_with_pan(s32, u16, u8, s16, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 extern Game1C2734Sound D_8008FBE8[];
@@ -244,7 +244,7 @@ s8 func_151C2734(BeamEffect *arg0) {
         sound = 0;
         selected = NULL;
         if (state->sound == 0) {
-            random = func_150ADA20();
+            random = random_u32();
             for (index = 0; index <= gViewLastIndex; index++) {
                 selected = &gCameras[index];
                 dx = selected->position.x - arg0->position.x;
@@ -279,7 +279,7 @@ s8 func_151C2734(BeamEffect *arg0) {
                           arg0->position.x - selected->position.x, arg0->position.y - selected->position.y,
                           arg0->position.z - selected->position.z, 10000, 9999, &pan, &attenuation, NULL);
             if (sound != 0) {
-                state->sound = func_10010F30(sound, 0x6590, pan & 0x7F, 0, pan & 0x80);
+                state->sound = sound_play_with_pan(sound, 0x6590, pan & 0x7F, 0, pan & 0x80);
             } else {
                 func_1000F85C(state->sound, 4, pan & 0x7F);
                 func_1000F85C(state->sound, 0x100, pan & 0x80);
@@ -290,7 +290,7 @@ s8 func_151C2734(BeamEffect *arg0) {
 }
 void *memcpy(void *, const void *, u32);
 Vec3f *camera_get_position(s32);
-void func_151D5D60(void *, s16, s32, void **, u8 *);
+void double_buffer_get(void *, s16, s32, void **, u8 *);
 
 typedef struct Game1C2AD0Vertex {
     s16 x, y, z, flag;
@@ -313,7 +313,7 @@ void *func_151C2AD0(BeamEffect *arg0, s16 arg1) {
     u8 fresh;
     Vec3f *camera;
 
-    func_151D5D60(arg0->vertexBuffers, arg1, 0x40, (void **)&vertices, &fresh);
+    double_buffer_get(arg0->vertexBuffers, arg1, 0x40, (void **)&vertices, &fresh);
     base = vertices;
     if (vertices != NULL) {
         if (fresh != 0) {
@@ -410,7 +410,7 @@ void func_151C2EF0(s32 actor, s32 arg1, BeamEffect *arg2, s32 arg3, s32 arg4, s3
 
 s32 func_15102920(f32, u8, void *, void *, s16, u8, u8, s32, u8, s32);
 void func_15152B38(Game152B38Config *, u8, s32);
-f32 func_150ADA68();
+f32 random_fraction();
 
 void func_151C2F48(BeamEffect *arg0) {
     Game1EF500TrailExt *state;
@@ -418,18 +418,18 @@ void func_151C2F48(BeamEffect *arg0) {
     s32 coordinates[3];
 
     state = (Game1EF500TrailExt *)(arg0 + 1);
-    func_15102920(func_150ADA68() * 30.0f + 8.0f, 0xFF, state->path.surface, &state->path.hit,
-                 (func_150ADA20() % 46U) + 0x19, 1, 1, state->path.field_60,
+    func_15102920(random_fraction() * 30.0f + 8.0f, 0xFF, state->path.surface, &state->path.hit,
+                 (random_u32() % 46U) + 0x19, 1, 1, state->path.field_60,
                  arg0->unk_0C, arg0->link.group);
-    if (func_150ADA68() < 0.25300002f * D_800DCA24) {
+    if (random_fraction() < 0.25300002f * D_800DCA24) {
         light.flags = 3;
         light.updateCallback = -1;
-        light.timer = (func_150ADA20() % 7U) + 4;
+        light.timer = (random_u32() % 7U) + 4;
         light.callbackSet = 0;
         coordinates[0] = (s32)state->path.hit.x;
         coordinates[1] = (s32)state->path.hit.y;
         coordinates[2] = (s32)state->path.hit.z;
-        light_effect_create(&light, coordinates, (func_150ADA20() % 9U) + 0xC,
+        light_effect_create(&light, coordinates, (random_u32() % 9U) + 0xC,
                      0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg0->unk_0C, arg0->link.group);
         {
             Game152B38Config descriptor;
@@ -553,7 +553,7 @@ void func_151C329C(Vec3f *arg0, u8 arg1, s32 group) {
     spawn.modes = 0x4403;
     spawn.geometrySet = 0x200005;
     spawn.geometryClear = 0x20000;
-    spawn.timer = (func_150ADA20() % 7U) + 6;
+    spawn.timer = (random_u32() % 7U) + 6;
     spawn.frame = 0;
     spawn.frameSpeed = 0;
     spawn.red = 0xFF;
@@ -565,7 +565,7 @@ void func_151C329C(Vec3f *arg0, u8 arg1, s32 group) {
     spawn.blue2 = 0xFF;
     spawn.alpha = 0xFF;
     spawn.intensity = 0xFF;
-    spawn.halfWidth = spawn.halfHeight = func_150ADA68() * 196.0f + 106.0f;
+    spawn.halfWidth = spawn.halfHeight = random_fraction() * 196.0f + 106.0f;
     spawn.position = *arg0;
     spawn.fadeTime = 3;
     spawn.fadeRate = 0x55;
@@ -578,22 +578,22 @@ void func_151C329C(Vec3f *arg0, u8 arg1, s32 group) {
     spawn.velocity.z = 0.0f;
     spawn.gravity = 0.0f;
     spawn.unk_24 = 1.0f;
-    spawn.flags = 1 | ((func_150ADA20() & 1) ? 0x40 : 0) | ((func_150ADA20() & 1) ? 0x80 : 0) | 0x8000 | 0x4000 | 0x200;
+    spawn.flags = 1 | ((random_u32() & 1) ? 0x40 : 0) | ((random_u32() & 1) ? 0x80 : 0) | 0x8000 | 0x4000 | 0x200;
     spawn.unk_60 = 6;
     spawn.unk_61 = 6;
     spawn.updateCallback = -1;
     spawn.expiredCallback = -1;
     spawn.drawCallback = -1;
     spawn.callbackSet = 4;
-    func_15130280(&spawn, 1, 0, 0, arg1, group);
+    sprite_effect_create_with_ground(&spawn, 1, 0, 0, arg1, group);
     light.flags = 3;
     light.updateCallback = -1;
-    light.timer = (func_150ADA20() % 7U) + 6;
+    light.timer = (random_u32() % 7U) + 6;
     light.callbackSet = 0;
     coordinates[0] = (s32)arg0->x;
     coordinates[1] = (s32)arg0->y;
     coordinates[2] = (s32)arg0->z;
-    light_effect_create(&light, coordinates, (func_150ADA20() & 1) + 5,
+    light_effect_create(&light, coordinates, (random_u32() & 1) + 5,
                  0xFF, 0xFF, 0xFF, 0xFF, 0, 0, (s32)arg1, group);
 }
 void func_151C36D8(Vec3f *arg0, u8 arg1, s32 group) {
@@ -659,7 +659,7 @@ void func_151C36D8(Vec3f *arg0, u8 arg1, s32 group) {
     spawn.modes = 0x4403;
     spawn.geometrySet = 0x200005;
     spawn.geometryClear = 0x20000;
-    spawn.timer = (func_150ADA20() % 5U) + 4;
+    spawn.timer = (random_u32() % 5U) + 4;
     spawn.frame = 0;
     spawn.frameSpeed = 0;
     spawn.red = 0xFF;
@@ -671,7 +671,7 @@ void func_151C36D8(Vec3f *arg0, u8 arg1, s32 group) {
     spawn.blue2 = 0xFF;
     spawn.alpha = 0xFF;
     spawn.intensity = 0xFF;
-    spawn.halfWidth = spawn.halfHeight = func_150ADA68() * 60.0f + 80.0f;
+    spawn.halfWidth = spawn.halfHeight = random_fraction() * 60.0f + 80.0f;
     spawn.position = *arg0;
     spawn.fadeTime = 2;
     spawn.fadeRate = 0x7F;
@@ -684,22 +684,22 @@ void func_151C36D8(Vec3f *arg0, u8 arg1, s32 group) {
     spawn.velocity.z = 0.0f;
     spawn.gravity = 0.0f;
     spawn.unk_24 = 1.0f;
-    spawn.flags = 1 | ((func_150ADA20() & 1) ? 0x40 : 0) | ((func_150ADA20() & 1) ? 0x80 : 0) | 0x8000 | 0x4000 | 0x200;
+    spawn.flags = 1 | ((random_u32() & 1) ? 0x40 : 0) | ((random_u32() & 1) ? 0x80 : 0) | 0x8000 | 0x4000 | 0x200;
     spawn.unk_60 = 6;
     spawn.unk_61 = 6;
     spawn.updateCallback = -1;
     spawn.expiredCallback = -1;
     spawn.drawCallback = -1;
     spawn.callbackSet = 4;
-    func_15130280(&spawn, 1, 0, 0, arg1, group);
+    sprite_effect_create_with_ground(&spawn, 1, 0, 0, arg1, group);
     light.flags = 3;
     light.updateCallback = -1;
-    light.timer = (func_150ADA20() % 7U) + 6;
+    light.timer = (random_u32() % 7U) + 6;
     light.callbackSet = 0;
     coordinates[0] = (s32)arg0->x;
     coordinates[1] = (s32)arg0->y;
     coordinates[2] = (s32)arg0->z;
-    light_effect_create(&light, coordinates, (func_150ADA20() & 1) + 5,
+    light_effect_create(&light, coordinates, (random_u32() & 1) + 5,
                  0xFF, 0xFF, 0xFF, 0xFF, 0, 0, (s32)arg1, group);
 }
 typedef struct Game1EF500ImpactBurst {
@@ -758,20 +758,20 @@ void func_151C3B0C(BeamEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 
         arg2 = 0.0f;
         arg3 = 0.0f;
     }
-    if (func_150ADA68() < arg1) {
+    if (random_fraction() < arg1) {
         QuadEffectParams effect;
         f32 scale;
         const s32 kinds[6] = { 0x6F, 0x6F, 0x70, 0x70, 0x4F, 0x76 };
         u8 isLarge;
 
-        scale = func_150ADA68() * 15.0f + 15.0f;
+        scale = random_fraction() * 15.0f + 15.0f;
         effect.texture = kinds[type];
         effect.callbackSet = 0;
-        effect.flags = (D_800BE616 ? 0x20000 : 0) | 0xBF01;
-        effect.timer = (func_150ADA20() % 61U) + 0x3C;
+        effect.flags = (gMultiplayer ? 0x20000 : 0) | 0xBF01;
+        effect.timer = (random_u32() % 61U) + 0x3C;
         effect.frame = 0;
         effect.frameSpeed = 0;
-        effect.alpha = (func_150ADA20() % 56U) + 0xC8;
+        effect.alpha = (random_u32() % 56U) + 0xC8;
         isLarge = (type == 4);
         effect.intensity = 0xFF;
         effect.red = 0;
@@ -786,24 +786,24 @@ void func_151C3B0C(BeamEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 
         effect.fadeRate = 7;
         func_1513C650(&effect, 0, 0, (s32)state->path.surface,
                       state->path.hit.x, state->path.hit.y, state->path.hit.z,
-                      scale, scale, func_150ADA20() & 0xFF, 0, 0, 0, 0, arg0->unk_0C, arg0->link.group);
+                      scale, scale, random_u32() & 0xFF, 0, 0, 0, 0, arg0->unk_0C, arg0->link.group);
     }
-    if (func_150ADA68() < arg2) {
+    if (random_fraction() < arg2) {
         BeamEffectParams spawn;
         const s32 kinds[6] = { 0x6D, 0x6D, 0x6E, 0x6E, 0x6D, 0x6D };
 
         spawn.texture = kinds[type];
         spawn.callbackSet = 0;
         spawn.modes = 0x3B03;
-        spawn.timer = (func_150ADA20() % 6U) + 0xD;
+        spawn.timer = (random_u32() % 6U) + 0xD;
         spawn.frame = 0;
         spawn.frameSpeed = 0;
         spawn.red = 0xFF;
         spawn.green = 0xFF;
         spawn.blue = 0xFF;
         spawn.colorAlpha = 0xFF;
-        spawn.width = func_150ADA68() * 5.0f + 7.0f;
-        spawn.height = func_150ADA68() * 40.0f + 10.0f;
+        spawn.width = random_fraction() * 5.0f + 7.0f;
+        spawn.height = random_fraction() * 40.0f + 10.0f;
         spawn.position = state->path.hit;
         spawn.unk_28.x = state->path.hit.x - state->path.end.x;
         spawn.unk_28.y = state->path.hit.y - state->path.end.y;
@@ -811,8 +811,8 @@ void func_151C3B0C(BeamEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 
         spawn.unk_34.x = 1.27f;
         spawn.unk_34.y = 1.0f;
         spawn.unk_34.z = 56.82f;
-        spawn.flags = (D_800BE616 ? 0x40000000 : 0) | 0x08DC0009;
-        spawn.alpha = (func_150ADA20() % 76U) + 0xB4;
+        spawn.flags = (gMultiplayer ? 0x40000000 : 0) | 0x08DC0009;
+        spawn.alpha = (random_u32() % 76U) + 0xB4;
         spawn.intensity = 0xFF;
         spawn.unk_46 = 0;
         spawn.unk_47 = 7;
@@ -820,9 +820,9 @@ void func_151C3B0C(BeamEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 
         spawn.viewMask = arg7;
         spawn.fadeTime = 8;
         spawn.fadeRate = 0x1F;
-        func_1513D2F0(&spawn, (s32)D_800A4AA0, 0x22, 0, 0, 0x1C, 2, 0, 0, 0, arg0->unk_0C, arg0->link.group);
+        beam_effect_create_with_colors(&spawn, (s32)gBeamDefaultColors, 0x22, 0, 0, 0x1C, 2, 0, 0, 0, arg0->unk_0C, arg0->link.group);
     }
-    if (func_150ADA68() < arg3) {
+    if (random_fraction() < arg3) {
         Game1EF500ImpactBurst burst;
         const u8 bodyColors[6][3] = {
             { 0xB7, 0x77, 0x34 }, { 0xB7, 0x77, 0x34 }, { 0xAA, 0x52, 0x1E },
@@ -868,7 +868,7 @@ void func_151C3B0C(BeamEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 
         burst.speedRange = 17.0f;
         burst.field54 = 0.008f;
         burst.field58 = 0.261f;
-        burst.field5C = (D_800BE616 ? 0x800000 : 0) | 0x40E07;
+        burst.field5C = (gMultiplayer ? 0x800000 : 0) | 0x40E07;
         burst.field60 = 0x10;
         burst.field61 = -1;
         burst.field62 = 8;
@@ -877,7 +877,7 @@ void func_151C3B0C(BeamEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 
         burst.field68 = 0.870207f;
         func_15153634(&burst, priority, arg0->unk_0C, arg0->link.group);
     }
-    if (func_150ADA68() < arg4) {
+    if (random_fraction() < arg4) {
         LightSettings light;
         s32 coordinates[3];
         const u8 colors[2][3] = { { 0xFF, 0xFF, 0xFF }, { 0xFF, 0xA7, 0xA7 } };
@@ -885,13 +885,13 @@ void func_151C3B0C(BeamEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 
 
         light.flags = 3;
         light.updateCallback = -1;
-        light.timer = (func_150ADA20() % 6U) + 3;
+        light.timer = (random_u32() % 6U) + 3;
         light.callbackSet = 0;
         coordinates[0] = (s32)state->path.hit.x;
         coordinates[1] = (s32)state->path.hit.y;
         coordinates[2] = (s32)state->path.hit.z;
-        choice = func_150ADA20() & 1;
-        light_effect_create(&light, coordinates, (func_150ADA20() % 6U) + 0xA,
+        choice = random_u32() & 1;
+        light_effect_create(&light, coordinates, (random_u32() % 6U) + 0xA,
                       colors[choice][0], colors[choice][1], colors[choice][2], 0xFF, 0, 0,
                       arg0->unk_0C, arg0->link.group);
     }
@@ -1009,14 +1009,14 @@ void func_151C4644(Game1EF500TimedOwner *arg0) {
     if (arg0->emitter.timer < 0) {
         values[0] = emitter->field1C;
         values[1] = emitter->field20;
-        values[2] = func_150ADA68() * emitter->spread;
-        values[3] = func_150ADA68() * emitter->spread;
-        values[4] = func_150ADA68() * 6.2831855f;
-        values[5] = func_150ADA68() * 6.2831855f;
+        values[2] = random_fraction() * emitter->spread;
+        values[3] = random_fraction() * emitter->spread;
+        values[4] = random_fraction() * 6.2831855f;
+        values[5] = random_fraction() * 6.2831855f;
         values[6] = emitter->field28;
         values[7] = emitter->field28;
         values[8] = 0.0f;
-        values[9] = func_150ADA68() * emitter->jitter + emitter->base;
+        values[9] = random_fraction() * emitter->jitter + emitter->base;
         values[10] = 0.0f;
         values[11] = emitter->position[0];
         values[12] = emitter->position[1];
@@ -1024,12 +1024,12 @@ void func_151C4644(Game1EF500TimedOwner *arg0) {
         values[14] = emitter->field2C;
         values[15] = emitter->field30;
         values[16] = emitter->field34;
-        object = timer_callback_object_create((s16)((func_150ADA20() % (u32)(emitter->lifeRange + 1)) + emitter->minimumLife),
+        object = timer_callback_object_create((s16)((random_u32() % (u32)(emitter->lifeRange + 1)) + emitter->minimumLife),
                                -1, 0x2B, -1, 1, 0, 0x44, arg0->group, arg0->category);
         if (object != 0) {
             memcpy(object + 0x28, values, 0x44);
         }
-        emitter->timer = (func_150ADA20() % ((u32)emitter->delayRange + 1)) + emitter->minimumDelay;
+        emitter->timer = (random_u32() % ((u32)emitter->delayRange + 1)) + emitter->minimumDelay;
     }
 }
 

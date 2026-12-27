@@ -11,65 +11,65 @@ void guOrtho(void *, f32, f32, f32, f32, f32, f32, f32);
 
 
 void func_1510B070(s32 arg0) {
-    D_800D9B20 = (f32)D_800DD2F2;
-    D_800D9B1C = (f32)D_800DD2F4;
-    D_800D3670 = 100.0f - D_800D9B1C;
-    guOrtho(&D_800D9B28, -D_800BE628->field0C, D_800BE628->field0C,
-                  -D_800BE628->field10, D_800BE628->field10, 1.0f, 10000.0f, 1.0f);
+    gNearPlane = (f32)D_800DD2F2;
+    gFarPlane = (f32)D_800DD2F4;
+    D_800D3670 = 100.0f - gFarPlane;
+    guOrtho(&D_800D9B28, -gViews->field0C, gViews->field0C,
+                  -gViews->field10, gViews->field10, 1.0f, 10000.0f, 1.0f);
 }
-f32 func_15047C00(f32);
-f32 func_15047D60(f32);
+f32 cosf(f32);
+f32 sinf(f32);
 void func_1510B5F8(s32, void *, f32, f32, f32, f32, f32);
 
-void func_1510B128(s32 arg0, f32 arg1, f32 arg2, f32 scale, f32 arg4) {
+void view_set_field_of_view(s32 arg0, f32 arg1, f32 arg2, f32 scale, f32 arg4) {
     f32 field_of_view;
     f32 depth;
     u16 *normalization;
 
-    D_800BE628[arg0].value_x =
-        D_800BE628[arg0].scale_x + arg1 + D_800C3648;
-    D_800BE628[arg0].value_y =
-        D_800BE628[arg0].scale_y + arg2 + D_800C3648;
+    gViews[arg0].value_x =
+        gViews[arg0].scale_x + arg1 + D_800C3648;
+    gViews[arg0].value_y =
+        gViews[arg0].scale_y + arg2 + D_800C3648;
     {
         f32 angle;
         f32 cosine;
         f32 projection;
 
-        angle = D_800BE628[arg0].value_x * 0.008726646f;
-        cosine = func_15047C00(angle);
-        projection = (cosine * D_800BE628[arg0].field0C) / func_15047D60(angle);
-        D_800BE628[arg0].zoomedSpriteScaleX = D_800BE628[arg0].spriteScaleX * projection *
-                                                D_800BE628[arg0].tangentPerPixelX * scale;
-        angle = D_800BE628[arg0].value_y * 0.008726646f;
-        cosine = func_15047C00(angle);
-        projection = (cosine * D_800BE628[arg0].field10) / func_15047D60(angle);
-        D_800BE628[arg0].zoomedSpriteScaleY = D_800BE628[arg0].spriteScaleY * projection *
-                                                D_800BE628[arg0].tangentPerPixelY * scale;
+        angle = gViews[arg0].value_x * 0.008726646f;
+        cosine = cosf(angle);
+        projection = (cosine * gViews[arg0].field0C) / sinf(angle);
+        gViews[arg0].zoomedSpriteScaleX = gViews[arg0].spriteScaleX * projection *
+                                                gViews[arg0].tangentPerPixelX * scale;
+        angle = gViews[arg0].value_y * 0.008726646f;
+        cosine = cosf(angle);
+        projection = (cosine * gViews[arg0].field10) / sinf(angle);
+        gViews[arg0].zoomedSpriteScaleY = gViews[arg0].spriteScaleY * projection *
+                                                gViews[arg0].tangentPerPixelY * scale;
     }
     if (D_800C364C != 0.0f) {
         field_of_view = D_800C364C;
     } else if (arg4 != 0.0f) {
         field_of_view = arg4;
     } else {
-        field_of_view = D_800D9B20;
+        field_of_view = gNearPlane;
     }
     if (D_800C3650 != 0.0f) {
         depth = D_800C3650;
     } else {
-        depth = D_800D9B1C;
+        depth = gFarPlane;
     }
-    normalization = &D_800BE628[arg0].normalization;
+    normalization = &gViews[arg0].normalization;
     func_1510B5F8(arg0, normalization,
-                  D_800BE628[arg0].value_y,
-                  D_800BE628[arg0].value_x,
+                  gViews[arg0].value_y,
+                  gViews[arg0].value_x,
                   field_of_view, depth, scale);
 }
-void func_1510B128(s32, f32, f32, f32, f32);
+void view_set_field_of_view(s32, f32, f32, f32, f32);
 
 void func_1510B32C(s32 arg0, f32 arg1, f32 arg2, f32 scale) {
     f32 *temp_v0;
 
-    func_1510B128(arg0, arg1, arg2, scale, 0.0f);
+    view_set_field_of_view(arg0, arg1, arg2, scale, 0.0f);
     temp_v0 = ((f32 (*)[3])D_800D9AC0)[arg0];
     temp_v0[0] = scale;
     temp_v0[1] = arg1;
@@ -81,7 +81,7 @@ void func_1510B3B0(void) {
 
     for (i = 0; i <= gViewLastIndex; i++) {
         if (D_800D9AC0[i * 3] != -1.0f) {
-            func_1510B128(i, D_800D9AC0[i * 3 + 1], D_800D9AC0[i * 3 + 2], D_800D9AC0[i * 3], 0.0f);
+            view_set_field_of_view(i, D_800D9AC0[i * 3 + 1], D_800D9AC0[i * 3 + 2], D_800D9AC0[i * 3], 0.0f);
             D_800D9AC0[i * 3] = -1.0f;
         }
     }
@@ -93,13 +93,13 @@ void func_1510B458(s32 arg0, f32 near, f32 far) {
     f32 *temp_v0;
 
     if (near == 0.0f) {
-        near = D_800D9B20;
+        near = gNearPlane;
     }
     if (far == 0.0f) {
-        far = D_800D9B1C;
+        far = gFarPlane;
     }
-    func_1510B5F8(arg0, &D_800BE628[arg0].normalization, D_800BE628[arg0].value_y,
-        D_800BE628[arg0].value_x, near, far, D_800BE628[arg0].field84);
+    func_1510B5F8(arg0, &gViews[arg0].normalization, gViews[arg0].value_y,
+        gViews[arg0].value_x, near, far, gViews[arg0].field84);
     temp_v0 = ((f32 (*)[2])D_800D9AF8)[arg0];
     temp_v0[0] = near;
     temp_v0[1] = far;
@@ -112,20 +112,20 @@ void func_1510B51C(void) {
     for (index = 0; index <= gViewLastIndex; index++) {
         entry = &D_800D9AF8[index * 2];
         if (entry[0] != -1.0f) {
-            func_1510B5F8(index, &D_800BE628[index].normalization,
-                          D_800BE628[index].value_y,
-                          D_800BE628[index].value_x,
-                          entry[0], entry[1], D_800BE628[index].field84);
+            func_1510B5F8(index, &gViews[index].normalization,
+                          gViews[index].value_y,
+                          gViews[index].value_x,
+                          entry[0], entry[1], gViews[index].field84);
             entry[0] = -1.0f;
         }
     }
     D_800D9B18 = 0;
 }
-void func_150A7790(void *, s32);
+void matrix_to_fixed(void *, s32);
 void guPerspectiveF(void *, void *, f32, f32, f32, f32, f32);
 
 void func_1510B5F8(s32 arg0, void *perspNorm, f32 fovy, f32 aspect, f32 near, f32 far, f32 scale) {
-    guPerspectiveF(D_800BE628[arg0].matrix, perspNorm, fovy, aspect, near, far, scale);
-    func_150A7790(D_800BE628[arg0].matrix,
-                  (s32)&D_800BE628[arg0].matrices[gFrameBufferIndex]);
+    guPerspectiveF(gViews[arg0].matrix, perspNorm, fovy, aspect, near, far, scale);
+    matrix_to_fixed(gViews[arg0].matrix,
+                  (s32)&gViews[arg0].matrices[gFrameBufferIndex]);
 }

@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_selected_particle_resource_groups.md
  */
 
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 void func_150AEEB0(Actor *arg0, u8 arg1) {
     TrailEffectParams spawn;
@@ -42,24 +42,24 @@ void func_150AEEB0(Actor *arg0, u8 arg1) {
         motion.flags = 0x28;
         motion.alpha = 0xFF;
         do {
-            angle = func_150ADA20() & 0xFF;
-            pitch = -(func_150ADA20() % 21U + 0x28);
+            angle = random_u32() & 0xFF;
+            pitch = -(random_u32() % 21U + 0x28);
             sinPitch = effect_cos_byte(pitch);
             cosPitch = effect_cos_byte(pitch - 0x40);
             sinAngle = effect_cos_byte(angle);
             cosAngle = effect_cos_byte(angle - 0x40);
-            speed = func_150ADA68() * 5.0f + 10.0f;
+            speed = random_fraction() * 5.0f + 10.0f;
             spawn.position.x = arg0->x_position + 100.0f * cosAngle;
-            spawn.position.y = arg0->y_position + 15.0f * func_150ADA68();
+            spawn.position.y = arg0->y_position + 15.0f * random_fraction();
             spawn.position.z = arg0->z_position + 100.0f * sinAngle;
-            spawn.capacity = func_150ADA20() % 7U + 3;
-            spawn.timer = func_150ADA20() % 26U + 0x23;
-            motion.width = func_150ADA68() * 6.0f + 2.0f;
-            motion.gravity = func_150ADA68() + 1.0f;
+            spawn.capacity = random_u32() % 7U + 3;
+            spawn.timer = random_u32() % 26U + 0x23;
+            motion.width = random_fraction() * 6.0f + 2.0f;
+            motion.gravity = random_fraction() + 1.0f;
             motion.velocity.x = speed * sinPitch * cosAngle;
             motion.velocity.y = -speed * cosPitch;
             motion.velocity.z = speed * sinPitch * sinAngle;
-            if (func_15147DA0(&spawn, &motion, 0, 1, 3, 0, 0, 0, 0, 0, 0,
+            if (trail_effect_create_with_motion(&spawn, &motion, 0, 1, 3, 0, 0, 0, 0, 0, 0,
                              &options, 0, arg1, 0) == 0) {
                 active = 0;
             }

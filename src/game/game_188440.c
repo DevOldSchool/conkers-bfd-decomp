@@ -11,7 +11,7 @@
  */
 
 void *memcpy(void *, const void *, u32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 typedef struct GameAF90Packet {
     Vec3f position;
     f32 scale;
@@ -22,7 +22,7 @@ typedef struct GameAF90Packet {
 s32 func_1504697C(Vec3f *, u16, f32, Game71820Hit *);
 
 void func_1515AF90(s16 arg0) {
-    if (!(func_150ADA20() & 0xF)) {
+    if (!(random_u32() & 0xF)) {
         TimedEffect *result;
         GameAF90Packet packet;
         Vec3f *base;
@@ -42,10 +42,10 @@ void func_1515AF90(s16 arg0) {
         base = &gCameras[arg0].position;
         offset = gCameras[arg0].viewYaw * 0.7111111f;
         {
-            u32 roll = func_150ADA20();
+            u32 roll = random_u32();
 
             angle = (roll % 41U) + offset - 0x14;
-            radius = func_150ADA68() * 1903.0f + 107.0f;
+            radius = random_fraction() * 1903.0f + 107.0f;
             cosine = effect_cos_byte(angle);
             sine = effect_cos_byte(angle - 0x40);
             packet.position.x = base->x - radius * sine;
@@ -80,11 +80,11 @@ void func_1515AF90(s16 arg0) {
                 packet.position.y = lowerHeight;
             }
         }
-        // The reference calls func_150ADA68 and drops its result (0x1515B17C), then multiplies 195.0f by the 0.001f word at run time (0x1515B19C). Written as a random value with a range of zero, in the form of func_1515B674's values; a local that holds the scale after a bare call gives the same code.
-        packet.scale = (func_150ADA68() * 0.0f + 195.0f) * 0.001f;
+        // The reference calls random_fraction and drops its result (0x1515B17C), then multiplies 195.0f by the 0.001f word at run time (0x1515B19C). Written as a random value with a range of zero, in the form of func_1515B674's values; a local that holds the scale after a bare call gives the same code.
+        packet.scale = (random_fraction() * 0.0f + 195.0f) * 0.001f;
         packet.zero = 0.0f;
         if (valid) {
-            angle = (func_150ADA20() % 61U) + 5;
+            angle = (random_u32() % 61U) + 5;
             result = timer_callback_object_create_without_draw_callback(angle, -1, 0xC, 1, 7, 0x18, 0xFF, 0);
             if (result != NULL) {
                 memcpy(result + 1, &packet, sizeof(packet));
@@ -107,7 +107,7 @@ typedef struct {
 } GameB21CEmitter;
 
 void *memcpy(void *, const void *, u32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void *func_151303BC(SpriteEffectParams *, u8, s32);
 
 void func_1515B21C(TimedEffect *arg0) {
@@ -156,24 +156,24 @@ void func_1515B21C(TimedEffect *arg0) {
         motion.speed = 1.2f;
         motion.damping = 0.8333333f;
         motion.limit = emitter->limit;
-        if (func_150ADA20() & 1) particle.flags |= 0x40;
-        if (func_150ADA20() & 1) particle.flags |= 0x80;
+        if (random_u32() & 1) particle.flags |= 0x40;
+        if (random_u32() & 1) particle.flags |= 0x80;
         do {
-            particle.velocity.y = func_150ADA68() * 12.0f * 0.1f;
-            particle.timer = func_150ADA20() % 152U + 150;
-            particle.alpha = func_150ADA20() % 151U + 55;
-            particle.halfHeight = func_150ADA68() * 200.0f + 100.0f;
+            particle.velocity.y = random_fraction() * 12.0f * 0.1f;
+            particle.timer = random_u32() % 152U + 150;
+            particle.alpha = random_u32() % 151U + 55;
+            particle.halfHeight = random_fraction() * 200.0f + 100.0f;
             particle.halfWidth = particle.halfHeight;
             motion.size = particle.halfHeight;
-            motion.step0 = func_150ADA20() % 5U + 4;
-            motion.step1 = func_150ADA20() % 5U + 4;
-            motion.amount0 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
-            motion.amount1 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
-            motion.step2 = (func_150ADA20() & 3) + 2;
-            motion.step3 = (func_150ADA20() & 3) + 2;
-            motion.amount2 = (func_150ADA68() * 0.07f + 0.06f) * motion.size;
-            motion.amount3 = (func_150ADA68() * 0.07f + 0.06f) * motion.size;
-            particle.gravity = (func_150ADA68() * 1005.0f + 600.0f) * 0.001f;
+            motion.step0 = random_u32() % 5U + 4;
+            motion.step1 = random_u32() % 5U + 4;
+            motion.amount0 = (random_fraction() * 0.25f + 0.15f) * motion.size;
+            motion.amount1 = (random_fraction() * 0.25f + 0.15f) * motion.size;
+            motion.step2 = (random_u32() & 3) + 2;
+            motion.step3 = (random_u32() & 3) + 2;
+            motion.amount2 = (random_fraction() * 0.07f + 0.06f) * motion.size;
+            motion.amount3 = (random_fraction() * 0.07f + 0.06f) * motion.size;
+            particle.gravity = (random_fraction() * 1005.0f + 600.0f) * 0.001f;
             result = func_151303BC(&particle, 2, 0x28);
             if (result != 0) memcpy(result + 1, &motion, 0x28);
             emitter->count -= 1.0f;
@@ -206,7 +206,7 @@ void func_1515B62C(ScreenEffect *arg0, s16 *arg1, u8 arg2) {
 }
 void *memcpy(void *, const void *, u32);
 u8 func_151D8E20(void);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 void func_1515B674(s16 arg0) {
     s16 count;
@@ -214,7 +214,7 @@ void func_1515B674(s16 arg0) {
     ScreenEffect *result;
     Game188440Motion motion;
 
-    count = (func_150ADA20() % 1U) + 10;
+    count = (random_u32() % 1U) + 10;
     particle.flags = 0x19;
     particle.eventCallback = 1;
     particle.fadeTime = 20;
@@ -239,20 +239,20 @@ void func_1515B674(s16 arg0) {
     particle.renderFlags2 = 128;
     particle.renderFlags3 = 32;
     while (count--) {
-        motion.acceleration = (func_150ADA68() * 105.0f + 105.0f) * 0.001f;
-        motion.velocity = func_150ADA68() * 3008.0f * 0.001f;
-        motion.base = (func_150ADA68() * 1579.0f + 489.0f) * 0.01f;
+        motion.acceleration = (random_fraction() * 105.0f + 105.0f) * 0.001f;
+        motion.velocity = random_fraction() * 3008.0f * 0.001f;
+        motion.base = (random_fraction() * 1579.0f + 489.0f) * 0.01f;
         particle.halfWidth = motion.base;
         particle.halfHeight = motion.base;
-        motion.scale = (func_150ADA68() * 301.0f + 94.0f) * 0.01f;
-        particle.x = func_150ADA68() * 200.0f + -100.0f;
-        particle.y = func_150ADA68() * 148.0f + -100.0f;
+        motion.scale = (random_fraction() * 301.0f + 94.0f) * 0.01f;
+        particle.x = random_fraction() * 200.0f + -100.0f;
+        particle.y = random_fraction() * 148.0f + -100.0f;
         particle.texture = D_8008FD04[func_151D8E20()]();
-        particle.timer = (func_150ADA20() % 51U) + 50;
-        particle.env[3] = (func_150ADA20() % 101U) + 100;
-        if (func_150ADA20() & 1) particle.flags |= 2;
-        if (func_150ADA20() & 1) particle.flags |= 4;
-        result = func_1515548C(&particle, 2, 0, 0, 0x18, 255, 1);
+        particle.timer = (random_u32() % 51U) + 50;
+        particle.env[3] = (random_u32() % 101U) + 100;
+        if (random_u32() & 1) particle.flags |= 2;
+        if (random_u32() & 1) particle.flags |= 4;
+        result = screen_effect_create(&particle, 2, 0, 0, 0x18, 255, 1);
         if (result != 0) {
             memcpy(result + 1, &motion, 0x18);
         }

@@ -32,7 +32,7 @@ void func_15108120(Actor *arg0, u8 arg1, s32 group) {
         source.x = arg0->x_position;
         source.y = arg0->y_position + 30.0f;
         source.z = arg0->z_position;
-        r = (func_150ADA20() % 201U) + 0x1F4;
+        r = (random_u32() % 201U) + 0x1F4;
         func_150E83AC(&target, r, arg1, group);
     }
     packet.countBase = 0xF;

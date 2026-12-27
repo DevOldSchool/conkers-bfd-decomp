@@ -48,7 +48,7 @@ void func_150345E4(s32 arg0) {
         }
         switch (gActors[arg0].id) {
         case 4:
-            if (D_800BE616 == 0) {
+            if (gMultiplayer == 0) {
                 func_15036310(0, arg0, 9, 0);
                 func_15036310(0, arg0, 4, 0);
                 return;
@@ -99,7 +99,7 @@ void func_150347E8(void) {
     Actor *actor;
     Actor *end;
 
-    if (D_800BEAC0 == 0) {
+    if (gPaused == 0) {
         actor = gActors;
         end = &D_800D121C;
         do {

@@ -86,13 +86,13 @@ void func_150CF680(s16 arg0, u8 arg1, s32 group) {
     params.view = gViewLastIndex;
     params.scaleS = params.scaleT = 1.0f;
     params.offsetS = params.offsetT = 0.0f;
-    result = func_1515548C(&params, 0xC, 0, 0, 0x10, arg1, group);
+    result = screen_effect_create(&params, 0xC, 0, 0, 0x10, arg1, group);
     if (result != NULL) {
         memcpy(result + 1, &motion, sizeof(motion));
     }
 }
-f32 func_15047D60(f32);
-f32 func_150ADA68(void);
+f32 sinf(f32);
+f32 random_fraction(void);
 
 typedef struct GameFC9E0Position2 {
     f32 x, y;
@@ -148,7 +148,7 @@ s32 func_150CF800(GameFC9E0Actor *arg0) {
         if (phase >= 1.0f) {
             state->phase = 1.0f;
             state->flags &= 0xFFFE;
-            i = (func_150ADA20() & 3) + 2;
+            i = (random_u32() & 3) + 2;
             motion.height = arg0->position.y + 15.0f;
             packet.position = arg0->position;
             packet.fadeTime = 0xC;
@@ -177,20 +177,20 @@ s32 func_150CF800(GameFC9E0Actor *arg0) {
             packet.offsetS = 0.0f;
             packet.view = gViewLastIndex;
             for (; i > 0; i--) {
-                packet.envAlpha = func_150ADA20() % 101U + 0x9B;
+                packet.envAlpha = random_u32() % 101U + 0x9B;
                 packet.texture = D_8008FCD0[2]();
-                random = func_150ADA20();
+                random = random_u32();
                 // RULE-EXCEPTION: int literal, the reference keeps 2.0f live in $f20 (0x150CF9DC lui $at,0x4000; mtc1 $at,$f20); 2.0f scores 2105 with frame 0x100
-                math_polar_to_xy((random % 65U) - 0xA0, func_150ADA68() * 2 + 2.5f, &motion.x, &motion.y);
-                motion.z = func_150ADA68() * 0.333f + 0.404f;
-                packet.halfWidth = packet.halfHeight = func_150ADA68() * 1.79f + 1.6999999f;
-                packet.timer = func_150ADA20() % 26U + 0x1E;
-                flags = (func_150ADA20() & 1) ? 2 : 0;
+                math_polar_to_xy((random % 65U) - 0xA0, random_fraction() * 2 + 2.5f, &motion.x, &motion.y);
+                motion.z = random_fraction() * 0.333f + 0.404f;
+                packet.halfWidth = packet.halfHeight = random_fraction() * 1.79f + 1.6999999f;
+                packet.timer = random_u32() % 26U + 0x1E;
+                flags = (random_u32() & 1) ? 2 : 0;
                 // RULE-EXCEPTION: reuse, the reference keeps the raw random and the 4/0 flag in $s0 (0x150CFA38 or s0,v0; 0x150CFAE8 addiu s0,zero,4); a separate u32 local scores 1707 with frame 0x110
-                random = (func_150ADA20() & 1) ? 4 : 0;
+                random = (random_u32() & 1) ? 4 : 0;
                 // RULE-EXCEPTION: flag spelling, | 0x38 renumbers the temporaries from 0x150CFAF4 (or t9,t4,s1; ori t7,t9,0x38) and scores 60; | 8 | 0x30 and | 0x18 | 0x20 also 60
                 packet.flags = random | 1 | flags | 8 | 0x10 | 0x20;
-                result = func_1515548C(&packet, 0xD, 0, 0, 0x10, arg0->unk_C, arg0->group);
+                result = screen_effect_create(&packet, 0xD, 0, 0, 0x10, arg0->unk_C, arg0->group);
                 if (result != NULL) {
                     memcpy(result + 1, &motion, 0x10);
                 }
@@ -198,7 +198,7 @@ s32 func_150CF800(GameFC9E0Actor *arg0) {
             phase = state->phase;
         }
         arg0->position.x = state->originX + phase * state->deltaX;
-        arg0->position.y = func_15047D60(state->phase * 3.1415927f) * -17.5f + 72.0f;
+        arg0->position.y = sinf(state->phase * 3.1415927f) * -17.5f + 72.0f;
     }
     return 1;
 }

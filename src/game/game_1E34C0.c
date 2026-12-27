@@ -83,7 +83,7 @@ void *func_151B6010(Vec3f *arg0, Vec3f *arg1,
     }
     return result;
 }
-f32 func_15047D60(f32);
+f32 sinf(f32);
 s8 func_15133894(void *);
 
 void func_151B6254(ModelEffect *arg0) {
@@ -94,7 +94,7 @@ void func_151B6254(ModelEffect *arg0) {
         extra[0] -= 6.2831855f;
     }
     {
-        f32 wave = func_15047D60(extra[0]);
+        f32 wave = sinf(extra[0]);
         f32 value = wave * (0.061000004f * extra[1]) + extra[1];
 
         arg0->unk_1C = value;

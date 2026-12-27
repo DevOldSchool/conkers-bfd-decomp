@@ -8,15 +8,15 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_descriptor_callback_families.md
  */
 
-EventScript *func_1509B704(s16);
-void func_1501C730(s32, s32, s32, s32, s32);
+EventScript *task_find_script(s16);
+void level_request_change(s32, s32, s32, s32, s32);
 void func_151E4DC4(void);
 void func_151E53E8(s32);
-void func_151E8214(void);
+void credits_start(void);
 void bzero(void *, s32);
 s32 osGetCount(void);
-EventScript *func_1509B5AC(s32, s32);
-void func_150AE280(void);
+EventScript *task_start(s32, s32);
+void event_script_abandon(void);
 
 s32 task_command(s32 arg0, s32 arg1, s32 *arg2) {
     EventScript *node3;
@@ -31,7 +31,7 @@ s32 task_command(s32 arg0, s32 arg1, s32 *arg2) {
     case 2: {
         EventScript *node2;
 
-        node2 = func_1509B704((s16)arg0);
+        node2 = task_find_script((s16)arg0);
         bits = &gTaskDoneBits[arg0 >> 3];
         *bits &= 7 & (1 << (arg0 & 7));
         D_800D2F58 = 1;
@@ -52,49 +52,49 @@ s32 task_command(s32 arg0, s32 arg1, s32 *arg2) {
         D_800D2F58 = 1;
         D_800D2E43 = 1;
     case 3:
-        node3 = func_1509B704((s16)arg0);
+        node3 = task_find_script((s16)arg0);
         if (node3 == NULL) {
             return 0;
         }
         node3->key |= TASK_FLAG_PURGE;
         if (arg0 == D_800D2E48) {
-            func_150AE280();
+            event_script_abandon();
             return 0;
         }
         return 1;
     case 5:
-        node5 = func_1509B704((s16)arg0);
+        node5 = task_find_script((s16)arg0);
         if (node5 == NULL) {
             return 0;
         }
         bzero((u8 *)node5 + node5->bssOffset, node5->bssSize);
         return 0;
     case 4:
-        node4 = func_1509B704((s16)arg0);
+        node4 = task_find_script((s16)arg0);
         if (node4 != NULL) {
             node4->key |= TASK_FLAG_INIT;
             return 1;
         }
         break;
     case 6:
-        func_1509B5AC(arg0, 0);
+        task_start(arg0, 0);
         return 0;
     case 7:
-        if (D_800D3840 == 4) {
-            func_1501C730(2, arg2[2], arg2[3], 0, 0);
+        if (gEventArgumentCount == 4) {
+            level_request_change(2, arg2[2], arg2[3], 0, 0);
         }
         break;
     case 8:
-        if (D_800D3840 == 4) {
+        if (gEventArgumentCount == 4) {
             func_15172E7C(gActors, arg2[2] & 0xFFF, arg2[3] & 0xFFF);
         }
         break;
     case 9:
         D_800D2E69 = 1;
         if (arg2[2] != 0) {
-            D_800D2E60[arg2[3] >> 3] |= 1 << (arg2[3] & 7);
+            gKnownActions[arg2[3] >> 3] |= 1 << (arg2[3] & 7);
         } else {
-            D_800D2E60[arg2[3] >> 3] &= 7 & (1 << (arg2[3] & 7));
+            gKnownActions[arg2[3] >> 3] &= 7 & (1 << (arg2[3] & 7));
         }
         D_800D2E43 = 1;
         break;
@@ -102,7 +102,7 @@ s32 task_command(s32 arg0, s32 arg1, s32 *arg2) {
         func_151E53E8(arg2[2]);
         return 0;
     case 11:
-        node11 = func_1509B704((s16)arg0);
+        node11 = task_find_script((s16)arg0);
         bits = &gTaskDoneBits[arg0 >> 3];
         *bits |= 1 << (arg0 & 7);
         D_800D2F58 = 1;
@@ -112,7 +112,7 @@ s32 task_command(s32 arg0, s32 arg1, s32 *arg2) {
         }
         node11->key |= TASK_FLAG_PURGE;
         func_151E53E8(0);
-        func_150AE280();
+        event_script_abandon();
         return 0;
     case 12:
         if (arg2[2] < 0) {
@@ -129,7 +129,7 @@ s32 task_command(s32 arg0, s32 arg1, s32 *arg2) {
         D_800DDE38 = 1;
         break;
     case 14:
-        D_800E9D00 |= arg2[2];
+        gCheatFlags |= arg2[2];
         break;
     case 15:
         if (arg2[3] == 0) {
@@ -146,26 +146,26 @@ s32 task_command(s32 arg0, s32 arg1, s32 *arg2) {
         }
         break;
     case 17:
-        func_1517EE40(0, 0, 0, 0, 1, 0);
+        fade_start(0, 0, 0, 0, 1, 0);
         return 0;
     case 18:
         for (i = 0; i <= gViewLastIndex; i++) {
-            func_1517EE40(arg2[2], arg2[3], arg2[4], arg2[5], arg2[6], i);
+            fade_start(arg2[2], arg2[3], arg2[4], arg2[5], arg2[6], i);
         }
         break;
     case 19:
-        D_800BE3DF = arg2[2];
-        D_800BE3E0 = arg2[3] & 0xFF;
-        gNextLevel = D_800BE3DF;
+        gCheckpointLevel = arg2[2];
+        gCheckpointEntrance = arg2[3] & 0xFF;
+        gNextLevel = gCheckpointLevel;
         break;
     case 20:
-        func_151E8214();
+        credits_start();
         return 0;
     case 21:
         func_151E4DC4();
         return 0;
     case 22:
-        func_15042E3C((u8 *)"%d", arg2[2]);
+        hud_queue_layout_at_current_position((u8 *)"%d", arg2[2]);
         return 0;
     case 23:
         if (arg2[2] != 0) {
@@ -178,16 +178,16 @@ s32 task_command(s32 arg0, s32 arg1, s32 *arg2) {
     return 0;
 }
 
-EventScript *func_1509B704(s16);
+EventScript *task_find_script(s16);
 s32 func_151E5F64(s32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 s32 func_1509FE0C(s32 arg0, s32 arg1, s32 *arg2) {
     switch (arg1) {
     case 26:
         return gTaskDoneBits[arg0 >> 3] & (1 << (arg0 & 7));
     case 27:
-        return func_1509B704(arg0)->scene;
+        return task_find_script(arg0)->scene;
     case 28:
         return gLevel;
     case 29: {
@@ -197,15 +197,15 @@ s32 func_1509FE0C(s32 arg0, s32 arg1, s32 *arg2) {
 
         mask = 0;
         i = 0;
-        if (D_8008FD8C > 0) {
-            player = D_80087270;
+        if (gPlayerCountWithBots > 0) {
+            player = gPlayerAppearances;
             do {
                 if (*player != 10) {
                     mask |= 1 << i;
                 }
                 i++;
                 player++;
-            } while (i < D_8008FD8C);
+            } while (i < gPlayerCountWithBots);
         }
         // RULE-EXCEPTION: in-place update, masking mask before the return keeps the operand order of 0x1509FEE4 and $v0,$a0,$t9; return mask & ~D_800D18A0 scores 10
         mask &= ~D_800D18A0;
@@ -214,11 +214,11 @@ s32 func_1509FE0C(s32 arg0, s32 arg1, s32 *arg2) {
     case 30:
         return func_151E5F64(arg2[2]);
     case 31:
-        return D_800BE9F8;
+        return gPreviousLevel;
     case 32:
-        return D_800BE3DF;
+        return gCheckpointLevel;
     case 33:
-        return D_800BE3E0;
+        return gCheckpointEntrance;
     case 34: {
         s32 i;
         s32 total;
@@ -228,7 +228,7 @@ s32 func_1509FE0C(s32 arg0, s32 arg1, s32 *arg2) {
         for (i = 0; i < arg2[2]; i++) {
             total += arg2[i + 3];
         }
-        threshold = func_150ADA68() * total;
+        threshold = random_fraction() * total;
         total = 0;
         for (i = 0; i < arg2[2]; i++) {
             total += arg2[i + 3];
@@ -239,23 +239,23 @@ s32 func_1509FE0C(s32 arg0, s32 arg1, s32 *arg2) {
         return arg2[2] - 1;
     }
     case 35:
-        return D_8008FD90;
+        return gPlayerCount;
     case 36:
         return D_800E0BB1;
     case 37:
         return D_8008FDBC & 0x10;
     case 38:
-        return D_8008FD8C;
+        return gPlayerCountWithBots;
     case 39:
         return D_800BE930[arg2[2]];
     case 40:
         return D_800BE918[arg2[2]].button;
     case 41:
-        return D_800E0B94 == 2;
+        return gMenuScreen == 2;
     case 42:
-        return arg2[2] & D_800E9D00;
+        return arg2[2] & gCheatFlags;
     case 43: {
-        EventScript *node = func_1509B704(arg0);
+        EventScript *node = task_find_script(arg0);
 
         if (node != NULL) {
             return (node->key & TASK_FLAG_SUSPEND_BETWEEN_SECTIONS) == 0;
@@ -266,12 +266,12 @@ s32 func_1509FE0C(s32 arg0, s32 arg1, s32 *arg2) {
     case 44: {
         s32 value;
 
-        if (D_800D3840 == 3) {
+        if (gEventArgumentCount == 3) {
             value = arg2[2];
         } else {
             value = 0;
         }
-        return func_1517EFAC(value);
+        return fade_is_opaque(value);
     }
     case 45:
         return D_800D2E40;

@@ -33,7 +33,7 @@ s32 func_151D87E0(u8 arg0) {
 
     for (i = 0; i < 4; i++) {
         if (arg0 & (1 << i)) {
-            u8 temp_a0 = D_80084060[i];
+            u8 temp_a0 = gPlayerPads[i];
             if (temp_a0 >= 4) {
                 return 0;
             }
@@ -45,8 +45,8 @@ s32 func_151D87E0(u8 arg0) {
     return 0;
 }
 s32 func_151D87E0(u8);
-s32 func_15181CC8(s32);
-s32 func_1517EF00(s32);
+s32 wipe_is_open(s32);
+s32 fade_get_opacity(s32);
 void *memcpy(void *, const void *, u32);
 void func_1501C010(u8, u8);
 
@@ -54,13 +54,13 @@ void *func_151D8868(Game205C90EffectParams *arg0, s32 arg1, u8 arg2, s32 group) 
     u8 i;
     u8 *result;
 
-    if (D_800E0B94 != 0) {
+    if (gMenuScreen != 0) {
         return 0;
     }
     if (func_151D87E0(arg0->viewMask) == 0) {
         return 0;
     }
-    if (D_800BEAC0 != 0 || D_800BEAC1 != 0 || D_800BEAC2 != 0 || D_800BEAC3 != 0) {
+    if (gPaused != 0 || gPauseRequested != 0 || D_800BEAC2 != 0 || D_800BEAC3 != 0) {
         return 0;
     }
     {
@@ -68,7 +68,7 @@ void *func_151D8868(Game205C90EffectParams *arg0, s32 arg1, u8 arg2, s32 group) 
 
         for (slot = 0; slot <= gViewLastIndex; slot++) {
             if (arg0->viewMask & (1 << slot)) {
-                if (func_15181CC8(slot) == 0 || func_1517EF00(slot) != 0) {
+                if (wipe_is_open(slot) == 0 || fade_get_opacity(slot) != 0) {
                     return 0;
                 }
             }
@@ -136,7 +136,7 @@ void func_151D8B24(Game205C90Effect *arg0);
 
 void func_151D8B88(void *arg0) {
     func_151D8B24(arg0);
-    func_15169804(arg0);
+    effect_free_later(arg0);
 }
 void func_151D8BB4(void *arg0) {
     func_151D8B24(arg0);

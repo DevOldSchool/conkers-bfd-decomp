@@ -11,8 +11,8 @@ typedef struct GameCBDB0Query {
     s32 args[5];
 } GameCBDB0Query;
 
-s32 func_15086CBC(s32, f32 *, f32 *, f32 *);
-s32 func_15086D48(s32);
+s32 path_node_get_position(s32, f32 *, f32 *, f32 *);
+s32 path_node_find_index_by_id(s32);
 void func_15173C90(s32, s32, s32);
 void func_150E4928(PlacedObject *);
 
@@ -52,9 +52,9 @@ s32 func_1509E900(s32 objectId, s32 arg1, GameCBDB0Query *arg2) {
     case 12: {
         s32 index;
 
-        index = func_15086D48(args[2]);
+        index = path_node_find_index_by_id(args[2]);
         if (index != -1) {
-            func_15086CBC(index, &x, &y, &z);
+            path_node_get_position(index, &x, &y, &z);
             object->x = x;
             object->y = args[3] + (s16)y;
             object->z = z;

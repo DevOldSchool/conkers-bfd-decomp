@@ -22,9 +22,9 @@ const Vec3f D_800AA4E0[6] = {
 const f32 D_800AA528[6] = { 1.0f, 1.0f, 2.0f, 2.0f, 2.0f, 2.0f };
 
 void *memcpy(void *, const void *, u32);
-f32 func_150ADA68(void);
-void func_1510F800(s32);
-void *func_1510FD20(s32, s32);
+f32 random_fraction(void);
+void collision_select_layer(s32);
+void *spatial_tree_find_leaf(s32, s32);
 void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
 s32 func_151407D0(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
 
@@ -98,7 +98,7 @@ void func_151B8DB0(PointLight *arg0, u8 arg1, u8 arg2, s32 group) {
     osc.out = 0.0f;
     osc.amp = 17.316f;
     osc.targetAmp = 17.316f;
-    osc.phase = func_150ADA68() * 6.2831855f;
+    osc.phase = random_fraction() * 6.2831855f;
     osc.speed = 0.088f;
     osc.targetSpeed = 0.088f;
     particle.unk_00 = 1.0f;
@@ -124,8 +124,8 @@ void func_151B8DB0(PointLight *arg0, u8 arg1, u8 arg2, s32 group) {
     particle.rotationSpeedY = 0.0f;
     particle.rotationSpeedZ = 0.0f;
     particle.gravity = 0.0f;
-    func_1510F800(0);
-    particle.visibility = func_1510FD20((s32)particle.position.x, (s32)particle.position.z);
+    collision_select_layer(0);
+    particle.visibility = spatial_tree_find_leaf((s32)particle.position.x, (s32)particle.position.z);
     if (particle.visibility) {
         flags = 0x400;
     } else {
@@ -162,7 +162,7 @@ void func_151B8DB0(PointLight *arg0, u8 arg1, u8 arg2, s32 group) {
             desc.updateCallback = 7;
             desc.timer = 0x12C;
             desc.callbackSet = 0x12;
-            object = (Game1E6260Linked *)func_1516037C(&desc, arg0, 0xC, arg2, group);
+            object = (Game1E6260Linked *)light_effect_create_with_light(&desc, arg0, 0xC, arg2, group);
             if (object != 0) {
                 memcpy(&object->link, &link, sizeof(link));
                 // RULE-EXCEPTION: block, light/beam/target scoped after the link copy (0x151B9010 lw $t4,68($sp)); declared in the if body scores 120
@@ -233,8 +233,8 @@ void func_151B8DB0(PointLight *arg0, u8 arg1, u8 arg2, s32 group) {
     }
 }
 
-/* Call context: func_15047D60: unique active project prototype */
-f32 func_15047D60(f32);
+/* Call context: sinf: unique active project prototype */
+f32 sinf(f32);
 f32 math_wrap_two_pi(f32);                             /* extern */
 
 s32 func_151B9214(ModelEffect *arg0) {
@@ -243,7 +243,7 @@ s32 func_151B9214(ModelEffect *arg0) {
     s = (Osc151B9214 *)(arg0 + 1);
     s->phase += s->speed * gFrameTimeStep;
     s->phase = math_wrap_two_pi(s->phase);
-    s->out = func_15047D60(s->phase) * s->amp;
+    s->out = sinf(s->phase) * s->amp;
     if (s->timer > 0.0f) {
         s->timer -= gFrameTimeStep;
         s->speed += s->speedRate * gFrameTimeStep;

@@ -1500,20 +1500,24 @@ class RegisteredGameComparisonTests(unittest.TestCase):
             "func_15172C50", "func_15172CA8",
             "542153dd45050da6c8db54294eb8474bec9201ccf47014fe0f383c143b359d96", (88, 800, 16))
 
-    def test_active_address_named_initializer_with_materialized_raw_neighbor(self):
+    def test_active_real_initializer_with_renamed_raw_neighbor(self):
+        # The neighbor's C name is options_reset_invalid: only its work item and
+        # its raw assembly file still state the address.
         self.materialized_raw_neighbor(
             "func_151DD970", "func_151DD9E4",
             "929743bdc88074f03ccfb3da7921024a45eaf2cd8b9fda55ccd5446a4d36733e", (116, 560, 16))
 
     def materialized_raw_neighbor(self, symbol, neighbor, unit_digest, layout):
+        """Compare symbol while the work item neighbor stands as raw assembly."""
         root = diff.ROOT
+        _, neighbor_symbol, _ = diff.find_work_item_by_id(neighbor, "us")
         source, _ = diff.find_work_item(symbol, "us", overlay="game")
         relative = source.relative_to(root)
         original = source.read_bytes()
         content = source.read_text()
         if diff.work_item_is_deferred(symbol):
             content = diff.activate_deferred_candidate(content, source, symbol)
-        start, end = project_state.c_function_span(content, neighbor)
+        start, end = project_state.c_function_span(content, neighbor_symbol)
         content = content[:start] + project_state.global_asm_pragma(relative.as_posix(), neighbor) + "\n" + content[end:]
         with tempfile.TemporaryDirectory(dir=root / "build") as temporary:
             fixture = Path(temporary)
@@ -1548,11 +1552,11 @@ class RegisteredGameComparisonTests(unittest.TestCase):
             self.assertTrue((output / "candidate.bin").is_file(), self.no_proof)
             self.assertEqual(unit_digest, hashlib.sha256((output / "candidate.bin").read_bytes()).hexdigest())
             symbols, extent, alignment = layout_check.archived_object_layout((output / "mixed.o").read_bytes())
-            self.assertEqual(layout, (symbols[neighbor], extent, alignment))
+            self.assertEqual(layout, (symbols[neighbor_symbol], extent, alignment))
         self.assertEqual(original, source.read_bytes())
 
     def test_real_88_byte_initializer_with_address_aliases(self):
-        # D_800DD2C0+0x10 against D_800DD2D0; two neighbors read gActors and gLevel.
+        # gLevelEntrances+0x10 against D_800DD2D0; two neighbors read gActors and gLevel.
         self.real_initializer(
             "func_15172C50", 88, "276590b6fd1af72abb45e1b76d352b988397165f8e9a5e69598a41a213e8465a",
             800, "542153dd45050da6c8db54294eb8474bec9201ccf47014fe0f383c143b359d96")

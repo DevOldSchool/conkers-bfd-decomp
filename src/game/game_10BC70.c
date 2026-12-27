@@ -33,8 +33,8 @@ typedef struct Game10BC70Emitter {
 } Game10BC70Emitter;
 
 void *memcpy(void *, const void *, u32);
-f32 func_150ADA68(void);
-void *func_1513D2F0(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+f32 random_fraction(void);
+void *beam_effect_create_with_colors(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void func_1514470C(Zone *, void *);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 
@@ -55,14 +55,14 @@ void func_150DE7C0(Game10BC70Emitter *arg0) {
     link->timer -= gFrameTicks;
     if (link->timer < 0) {
         kinds = D_800A0D00;
-        packet.texture = *(kinds.value + (func_150ADA20() & 1));
+        packet.texture = *(kinds.value + (random_u32() & 1));
         func_1514470C(link->source, &packet.position);
         func_1514470C(link->target, &target);
         delta.x = target.x - packet.position.x;
         delta.y = target.y - packet.position.y;
         delta.z = target.z - packet.position.z;
         vector_normalize(&delta.x, &motion.velocity.x, &length, &unused);
-        speed = (func_150ADA68() * 30.0f) + 25.0f;
+        speed = (random_fraction() * 30.0f) + 25.0f;
         base = speed;
         if (packet.texture == 0xBF) {
             speed = base * 0.18f;
@@ -88,7 +88,7 @@ void func_150DE7C0(Game10BC70Emitter *arg0) {
         packet.green = 0xFF;
         packet.blue = 0xFF;
         packet.colorAlpha = 0xFF;
-        func_150ADA68();
+        random_fraction();
         packet.height = 706.0f;
         packet.width = 706.0f;
         packet.unk_28 = gVectorZero;
@@ -105,12 +105,12 @@ void func_150DE7C0(Game10BC70Emitter *arg0) {
         packet.unk_34.x = 1.0f;
         packet.unk_34.y = 1.0f;
         packet.unk_34.z = 1.0f;
-        result = func_1513D2F0(&packet, (s32)&D_800A4AA0, 0x28, 0, 0,
+        result = beam_effect_create_with_colors(&packet, (s32)&gBeamDefaultColors, 0x28, 0, 0,
                                0x26, 0, 3, 0xFF, 0x28, arg0->flags0C, arg0->flags01);
         if (result != 0) {
             memcpy(result + 1, &motion, sizeof(motion));
         }
-        link->timer = (func_150ADA20() % 201U) + 0xC8;
+        link->timer = (random_u32() % 201U) + 0xC8;
     }
 }
 

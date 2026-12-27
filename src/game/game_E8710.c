@@ -45,7 +45,7 @@ s32 func_150BB450(QuadEffect *arg0) {
     }
     return 1;
 }
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
 
 s32 func_150BB498(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 positionZ,
@@ -69,21 +69,21 @@ s32 func_150BB498(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 position
     packet.position.y = positionY;
     packet.position.z = positionZ;
     packet.unk_04 = 0.2f;
-    spBE = (func_150ADA20() % 13U) - 0x34;
+    spBE = (random_u32() % 13U) - 0x34;
     spB0 = effect_cos_byte((u8)(spBE - 0x40));
     spAC = effect_cos_byte((u8) spBE);
-    temp_fv1 = (func_150ADA68() * 9.0f) + 3.0f;
+    temp_fv1 = (random_fraction() * 9.0f) + 3.0f;
     temp_fa0 = temp_fv1 * spAC;
     packet.velocity.x = temp_fa0 * spB8;
     packet.velocity.y = -temp_fv1 * spB0;
     packet.velocity.z = temp_fa0 * spB4;
-    packet.rotationSpeed.x = func_150ADA68() * 50.0f + -25.0f;
+    packet.rotationSpeed.x = random_fraction() * 50.0f + -25.0f;
     packet.rotationSpeed.y = 0.0f;
-    packet.rotationSpeed.z = (func_150ADA68() * 50.0f) + -25.0f;
-    packet.timer = (func_150ADA20() % 68U) + 0x26;
-    packet.gravity = func_150ADA68() * -0.1f + -0.3f;
+    packet.rotationSpeed.z = (random_fraction() * 50.0f) + -25.0f;
+    packet.timer = (random_u32() % 68U) + 0x26;
+    packet.gravity = random_fraction() * -0.1f + -0.3f;
     packet.unk_00 = 1.0f;
-    temp_fv1 = (func_150ADA68() * 18.800001f) + 5.6f;
+    temp_fv1 = (random_fraction() * 18.800001f) + 5.6f;
     packet.modelIndex = 0x1F;
     packet.callbackSet = 0;
     packet.visibility = 0;

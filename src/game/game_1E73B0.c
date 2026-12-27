@@ -90,9 +90,9 @@ void *func_151B9F00(Actor *actor, u8 arg1, s32 group) {
         s32 actor_index = actor - gActors;
 
         if (actor_index < 2 && D_800E0BCE[actor_index] != 0) {
-            if (D_8008FD90 == 2) {
+            if (gPlayerCount == 2) {
                 request.viewMask = 0xFD;
-            } else if (D_8008FD90 == 4) {
+            } else if (gPlayerCount == 4) {
                 if (actor_index == 0) {
                     request.viewMask = 0xFB;
                 } else {
@@ -118,8 +118,8 @@ void *func_151B9F00(Actor *actor, u8 arg1, s32 group) {
     }
     return result;
 }
-void func_150A7790(void *, s32);
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void matrix_to_fixed(void *, s32);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void guMtxL2F(void *, s32);
 
 typedef struct Game1E73B0Point {
@@ -151,7 +151,7 @@ s32 func_151BA084(MeshEffect *actor, s16 viewport) {
     if ((source->hiddenViews & 0xF) == 0xF) {
         return 0;
     }
-    if (D_800BE616 != 0) {
+    if (gMultiplayer != 0) {
         if (source->camera != NULL && source->extension != NULL && source->extension->firstPersonView != 0 &&
             viewport == source->camera->viewIndex) {
             return 0;
@@ -164,7 +164,7 @@ s32 func_151BA084(MeshEffect *actor, s16 viewport) {
             return 0;
         }
     }
-    if (D_800C3E90 != 0) {
+    if (gActorMatricesFixed != 0) {
         guMtxL2F(matrix, (s32)&transforms[1]);
     } else {
         memcpy(matrix, &transforms[1], sizeof(matrix));
@@ -173,8 +173,8 @@ s32 func_151BA084(MeshEffect *actor, s16 viewport) {
     matrix[1][3] = 0.0f;
     matrix[2][3] = 0.0f;
     matrix[3][3] = 1.0f;
-    func_150A7790(matrix, (s32)actor->matrices[gFrameBufferIndex]);
-    memcpy(camera, D_800D9D10[viewport], sizeof(camera));
+    matrix_to_fixed(matrix, (s32)actor->matrices[gFrameBufferIndex]);
+    memcpy(camera, gViewProjectionMatrices[viewport], sizeof(camera));
     camera[0][3] = 0.0f;
     camera[1][3] = 0.0f;
     camera[2][3] = 0.0f;
@@ -185,8 +185,8 @@ s32 func_151BA084(MeshEffect *actor, s16 viewport) {
         Vec3f world;
         f32 originY;
 
-        func_150A7960(matrix, 0.0f, 67.0f, 159.0f, &world.x, &world.y, &world.z);
-        func_150A7960(camera, world.x, world.y, world.z, &view.x, &view.y, &view.z);
+        matrix_transform_point(matrix, 0.0f, 67.0f, 159.0f, &world.x, &world.y, &world.z);
+        matrix_transform_point(camera, world.x, world.y, world.z, &view.x, &view.y, &view.z);
         view.x *= 2.002f;
         view.y *= 2.002f;
         originX = (s32)(view.x / 1024.0f) * 1024.0f;
@@ -205,8 +205,8 @@ s32 func_151BA084(MeshEffect *actor, s16 viewport) {
                 x = point->x;
                 y = point->y;
                 z = point->z;
-                func_150A7960(matrix, x, y, z, &in.x, &in.y, &in.z);
-                func_150A7960(camera, in.x, in.y, in.z, &out.x, &out.y, &out.z);
+                matrix_transform_point(matrix, x, y, z, &in.x, &in.y, &in.z);
+                matrix_transform_point(camera, in.x, in.y, in.z, &out.x, &out.y, &out.z);
                 out.x *= 2.002f;
                 out.y *= 2.002f;
                 point->u = out.x - originX;
@@ -290,10 +290,10 @@ typedef struct Game1E73B0Particle {
     s32 field7C;
 } Game1E73B0Particle;
 
-void func_1503F404(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void actor_matrix_decompose(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1504715C(void *, void *);
-f32 func_150ADA68(void);
-void func_15143134(const f32 *, f32 *, s32);
+f32 random_fraction(void);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 void func_1514FCE8(s16 *, u8, s32);
 void *func_1513264C(void *, s32, s32, void *, s32, u8, s32);
 
@@ -329,7 +329,7 @@ void func_151BA518(Actor *arg0, u8 arg1, s32 group) {
     effect.field28 = 68.0f;
     effect.field2C = 609.0f;
     effect.field30 = 271.0f;
-    if (gViewLastIndex >= 2 || D_8008FD8C >= 8) {
+    if (gViewLastIndex >= 2 || gPlayerCountWithBots >= 8) {
         reduce = 1;
     } else {
         reduce = 0;
@@ -345,7 +345,7 @@ void func_151BA518(Actor *arg0, u8 arg1, s32 group) {
     effect.field40 = 0.76900005f;
     effect.field44 = -0.16900001f;
     effect.field48 = 0;
-    if (gViewLastIndex >= 2 || D_8008FD8C >= 8) {
+    if (gViewLastIndex >= 2 || gPlayerCountWithBots >= 8) {
         effect.field58 = -1;
     } else {
         effect.field58 = 0;
@@ -357,7 +357,7 @@ void func_151BA518(Actor *arg0, u8 arg1, s32 group) {
         {
             f32 unit;
 
-            func_1503F404(transform, (s32)&origin.x, (s32)&origin.y, (s32)&origin.z,
+            actor_matrix_decompose(transform, (s32)&origin.x, (s32)&origin.y, (s32)&origin.z,
                           (s32)&rotation.x, (s32)&rotation.y, (s32)&rotation.z,
                           (s32)&size.x, (s32)&size.y, (s32)&size.z);
             {
@@ -396,15 +396,15 @@ void func_151BA518(Actor *arg0, u8 arg1, s32 group) {
                     // named float (saved register $f28, one more named stack word, one fewer spill
                     // slot); the compiler only does that when unit is assigned after gravity is.
                     unit = 0.001f;
-                    speed = ((func_150ADA68() * 200.0f) + 83.0f) * unit;
-                    packet.timer = (func_150ADA20() % 36) + 30;
+                    speed = ((random_fraction() * 200.0f) + 83.0f) * unit;
+                    packet.timer = (random_u32() % 36) + 30;
                     packet.field56 = 0x27;
                     packet.field08 = packet.field0C = 0.75f;
-                    func_150ADA68();
+                    random_fraction();
                     gravity = -488.0f * unit;
                     packet.gravity = gravity;
-                    func_15143134((f32 *)&D_800AA590.x, &packet.position.x, transform);
-                    func_15143134((f32 *)&D_800AA59C.x, &packet.velocity.x, transform);
+                    matrix_transform_offset((f32 *)&D_800AA590.x, &packet.position.x, transform);
+                    matrix_transform_offset((f32 *)&D_800AA59C.x, &packet.velocity.x, transform);
                     packet.velocity.x -= packet.position.x;
                     packet.velocity.y -= packet.position.y;
                     packet.velocity.z -= packet.position.z;
@@ -413,20 +413,20 @@ void func_151BA518(Actor *arg0, u8 arg1, s32 group) {
                     packet.velocity.z *= speed;
                     packet.angles = rotation;
                     packet.angles.x += 109.0f;
-                    packet.rotationSpeed.x = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
-                    packet.rotationSpeed.z = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                    packet.rotationSpeed.x = ((random_fraction() * 28864.0f) + -14432.0f) * unit;
+                    packet.rotationSpeed.z = ((random_fraction() * 28864.0f) + -14432.0f) * unit;
                     func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, group);
 
                     unit = 0.001f;
 
-                    speed = ((func_150ADA68() * 200.0f) + 83.0f) * unit;
-                    packet.timer = (func_150ADA20() % 36) + 30;
+                    speed = ((random_fraction() * 200.0f) + 83.0f) * unit;
+                    packet.timer = (random_u32() % 36) + 30;
                     packet.field56 = 0x28;
                     packet.field08 = packet.field0C = 0.5f;
-                    func_150ADA68();
+                    random_fraction();
                     packet.gravity = gravity;
-                    func_15143134((f32 *)&D_800AA5A8.x, &packet.position.x, transform);
-                    func_15143134((f32 *)&D_800AA5B4[func_150ADA20() & 1].x, &packet.velocity.x, transform);
+                    matrix_transform_offset((f32 *)&D_800AA5A8.x, &packet.position.x, transform);
+                    matrix_transform_offset((f32 *)&D_800AA5B4[random_u32() & 1].x, &packet.velocity.x, transform);
                     packet.velocity.x -= packet.position.x;
                     packet.velocity.y -= packet.position.y;
                     packet.velocity.z -= packet.position.z;
@@ -434,21 +434,21 @@ void func_151BA518(Actor *arg0, u8 arg1, s32 group) {
                     packet.velocity.y *= speed;
                     packet.velocity.z *= speed;
                     packet.angles = rotation;
-                    packet.rotationSpeed.x = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
-                    packet.rotationSpeed.z = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                    packet.rotationSpeed.x = ((random_fraction() * 28864.0f) + -14432.0f) * unit;
+                    packet.rotationSpeed.z = ((random_fraction() * 28864.0f) + -14432.0f) * unit;
                     func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, group);
 
                     packet.field56 = 0x29;
                     for (i = 0; i != 4; i++) {
-                        if (func_150ADA20() & 1) {
+                        if (random_u32() & 1) {
                             unit = 0.001f;
-                            speed = ((func_150ADA68() * 200.0f) + 83.0f) * unit;
-                            packet.timer = (func_150ADA20() % 36) + 30;
+                            speed = ((random_fraction() * 200.0f) + 83.0f) * unit;
+                            packet.timer = (random_u32() % 36) + 30;
                             packet.field08 = packet.field0C = D_800AA62C[i];
-                            func_150ADA68();
+                            random_fraction();
                             packet.gravity = gravity;
-                            func_15143134((f32 *)&D_800AA5CC[i].x, &packet.position.x, transform);
-                            func_15143134((f32 *)&D_800AA5FC[i].x, &packet.velocity.x, transform);
+                            matrix_transform_offset((f32 *)&D_800AA5CC[i].x, &packet.position.x, transform);
+                            matrix_transform_offset((f32 *)&D_800AA5FC[i].x, &packet.velocity.x, transform);
                             packet.velocity.x -= packet.position.x;
                             packet.velocity.y -= packet.position.y;
                             packet.velocity.z -= packet.position.z;
@@ -456,23 +456,23 @@ void func_151BA518(Actor *arg0, u8 arg1, s32 group) {
                             packet.velocity.y *= speed;
                             packet.velocity.z *= speed;
                             packet.angles = rotation;
-                            packet.rotationSpeed.x = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
-                            packet.rotationSpeed.z = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                            packet.rotationSpeed.x = ((random_fraction() * 28864.0f) + -14432.0f) * unit;
+                            packet.rotationSpeed.z = ((random_fraction() * 28864.0f) + -14432.0f) * unit;
                             func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, group);
                         }
                     }
 
                     packet.field56 = 0x2B;
-                    func_15143134((f32 *)&D_800AA63C.x, &packet.position.x, transform);
+                    matrix_transform_offset((f32 *)&D_800AA63C.x, &packet.position.x, transform);
                     packet.field08 = packet.field0C = 0.551f;
                     for (j = 0; j != 2; j++) {
-                        if (func_150ADA20() & 1) {
+                        if (random_u32() & 1) {
                             unit = 0.001f;
-                            speed = ((func_150ADA68() * 200.0f) + 83.0f) * unit;
-                            packet.timer = (func_150ADA20() % 36) + 30;
-                            func_150ADA68();
+                            speed = ((random_fraction() * 200.0f) + 83.0f) * unit;
+                            packet.timer = (random_u32() % 36) + 30;
+                            random_fraction();
                             packet.gravity = gravity;
-                            func_15143134((f32 *)&D_800AA648[j].x, &packet.velocity.x, transform);
+                            matrix_transform_offset((f32 *)&D_800AA648[j].x, &packet.velocity.x, transform);
                             packet.velocity.x -= packet.position.x;
                             packet.velocity.y -= packet.position.y;
                             packet.velocity.z -= packet.position.z;
@@ -483,23 +483,23 @@ void func_151BA518(Actor *arg0, u8 arg1, s32 group) {
                             packet.angles.x += D_800AA660[j].x;
                             packet.angles.y += D_800AA660[j].y;
                             packet.angles.z += D_800AA660[j].z;
-                            packet.rotationSpeed.x = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
-                            packet.rotationSpeed.z = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                            packet.rotationSpeed.x = ((random_fraction() * 28864.0f) + -14432.0f) * unit;
+                            packet.rotationSpeed.z = ((random_fraction() * 28864.0f) + -14432.0f) * unit;
                             func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, group);
                         }
                     }
 
                     packet.field56 = 0x2C;
                     for (k = 0; k != 4; k++) {
-                        if (func_150ADA20() & 1) {
+                        if (random_u32() & 1) {
                             unit = 0.001f;
-                            speed = ((func_150ADA68() * 200.0f) + 83.0f) * unit;
-                            packet.timer = (func_150ADA20() % 36) + 30;
+                            speed = ((random_fraction() * 200.0f) + 83.0f) * unit;
+                            packet.timer = (random_u32() % 36) + 30;
                             packet.field08 = packet.field0C = D_800AA708[k];
-                            func_150ADA68();
+                            random_fraction();
                             packet.gravity = gravity;
-                            func_15143134((f32 *)&D_800AA678[k].x, &packet.position.x, transform);
-                            func_15143134((f32 *)&D_800AA6A8[k].x, &packet.velocity.x, transform);
+                            matrix_transform_offset((f32 *)&D_800AA678[k].x, &packet.position.x, transform);
+                            matrix_transform_offset((f32 *)&D_800AA6A8[k].x, &packet.velocity.x, transform);
                             packet.velocity.x -= packet.position.x;
                             packet.velocity.y -= packet.position.y;
                             packet.velocity.z -= packet.position.z;
@@ -510,8 +510,8 @@ void func_151BA518(Actor *arg0, u8 arg1, s32 group) {
                             packet.angles.x += D_800AA6D8[k].x;
                             packet.angles.y += D_800AA6D8[k].y;
                             packet.angles.z += D_800AA6D8[k].z;
-                            packet.rotationSpeed.x = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
-                            packet.rotationSpeed.z = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                            packet.rotationSpeed.x = ((random_fraction() * 28864.0f) + -14432.0f) * unit;
+                            packet.rotationSpeed.z = ((random_fraction() * 28864.0f) + -14432.0f) * unit;
                             func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, group);
                         }
                     }
@@ -545,7 +545,7 @@ void func_151BB044(Actor *arg0) {
                   0x2000, 0x320, 0xC8, (void *)&func_151BB0E0,
                   (s32)arg0, 0, 8, 0);
 }
-s32 func_1000F568(s32, s32);
+s32 sound_pick_variant(s32, s32);
 s32 func_10010154(u16, Actor *, s32, s16, u16);
 s32 func_10010894(Actor *);
 void sound_stop(u16);
@@ -587,7 +587,7 @@ s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
             if ((changed & 2) && (state & 2)) {
                 next = 0x4A5;
             } else {
-                next = func_1000F568(0x4A3, 4);
+                next = sound_pick_variant(0x4A3, 4);
             }
             if (func_10010894(owner) == 0) {
                 func_10010154(next, owner, 0x6D60, 0x12C, 0x708);
@@ -630,7 +630,7 @@ s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
                     level += 8;
                     if (level >= 0x100) {
                         level = 0xFF;
-                        timer = (func_150ADA20() & 0x200) + 0x12C;
+                        timer = (random_u32() & 0x200) + 0x12C;
                         rising = 0;
                     }
                 } else {
@@ -649,7 +649,7 @@ s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
                                       0x2EE0, 0x320, 0xC8,
                                       (void *)&func_151BB0E0, (s32) owner,
                                       state | 0x880, 8, 0);
-                        timer = (func_150ADA20() & 0x200) + 0x384;
+                        timer = (random_u32() & 0x200) + 0x384;
                     }
                 }
             }
@@ -687,13 +687,13 @@ typedef struct Game1E73B0Spray {
     f32 spinRange;
 } Game1E73B0Spray;
 
-s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *,
+s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *,
                   f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 s32 func_15145C90(s32);
 void func_1514FBFC(ParticleSurfaceEmitter *, u8, s32);
 void func_15151D6C(void *, void *, void *, u32, u8, s32);
 void func_15055A2C(s32, f32, f32, f32, s32);
-s32 func_15144E80(void *, void *, void *, void *);
+s32 triangle_get_normal(void *, void *, void *, void *);
 void func_151BBEE4(Vec3f *, u8, s32);
 void func_151BBFBC(s32, s32, u8, s32);
 void func_151C0644(void *, u8, s32);
@@ -717,12 +717,12 @@ void func_151BB61C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
         func_151C05F0(arg1, arg3, group);
         func_151C04F8(arg1, arg3, group);
         func_151BBEE4((Vec3f *)arg1, arg3, group);
-        if (func_150AC9C0(arg1[0], arg1[1], arg1[2], delta.x, delta.y, delta.z, NULL, surface.values,
+        if (collision_cast_ray(arg1[0], arg1[1], arg1[2], delta.x, delta.y, delta.z, NULL, surface.values,
                           &hit.x, &hit.y, &hit.z, NULL, &id, NULL, 0.0f) != 0) {
             if (func_15145C90(id) != 0) {
                 func_151BBFBC((s32)&surface, (s32)&hit, arg3, group);
             }
-            if (func_15144E80(&surface, &normal, &tangent, &facing) != 0 && facing.y < 0.0f) {
+            if (triangle_get_normal(&surface, &normal, &tangent, &facing) != 0 && facing.y < 0.0f) {
                 func_151C0644(&hit, arg3, group);
             }
             burst.axis.x = -delta.x;
@@ -791,7 +791,7 @@ typedef struct Game1E73B0Config {
 } Game1E73B0Config;
 
 void func_15055A2C(s32, f32, f32, f32, s32);
-s32 func_15144E80(void *, void *, void *, void *);
+s32 triangle_get_normal(void *, void *, void *, void *);
 void func_1514FCE8(s16 *, u8, s32);
 void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
 void func_151BBEE4(Vec3f *, u8, s32);
@@ -834,7 +834,7 @@ void func_151BBA9C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
         effect.field28 = 53.0f;
         effect.field2C = 203.0f;
         effect.field30 = 414.0f;
-        effect.field38 = 3 >> ((gViewLastIndex >= 2 || D_8008FD8C >= 8) ? 1 : 0);
+        effect.field38 = 3 >> ((gViewLastIndex >= 2 || gPlayerCountWithBots >= 8) ? 1 : 0);
         effect.field4C = 0x19;
         effect.field4E = 0xF;
         effect.field50 = 0x64;
@@ -845,7 +845,7 @@ void func_151BBA9C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
         effect.field40 = 0.87200004f;
         effect.field44 = -0.39800003f;
         effect.field48 = 0.36400002f;
-        if (gViewLastIndex >= 2 || D_8008FD8C >= 8) {
+        if (gViewLastIndex >= 2 || gPlayerCountWithBots >= 8) {
             effect.field58 = -1;
         } else {
             effect.field58 = 0;
@@ -860,7 +860,7 @@ void func_151BBA9C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
             hit.y = ground;
             hit.z = probe.z;
             func_151BBFBC((s32)contact, (s32)&hit, arg3, group);
-            if (func_15144E80(contact, &normal, &tangent, &facing) != 0 && facing.y < 0.0f) {
+            if (triangle_get_normal(contact, &normal, &tangent, &facing) != 0 && facing.y < 0.0f) {
                 func_151C0644(&hit, arg3, group);
             }
         }
@@ -908,17 +908,17 @@ void func_151BBEE4(Vec3f *arg0, u8 arg1, s32 group) {
 
     descriptor.flags = 3;
     descriptor.updateCallback = -1;
-    descriptor.timer = (func_150ADA20() & 0xF) + 5;
+    descriptor.timer = (random_u32() & 0xF) + 5;
     descriptor.callbackSet = 0;
     position[0] = (s32)arg0->x;
     position[1] = (s32)arg0->y;
     position[2] = (s32)arg0->z;
     light_effect_create(&descriptor, position,
-                  (func_150ADA20() % 21U) + 0x1E,
+                  (random_u32() % 21U) + 0x1E,
                   0xFF, 0x61, 0x36, 0xFF, 0, 0, arg1, group);
 }
 
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void *func_150E7FEC(f32, s32, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
 
 void func_151BBFBC(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
@@ -929,12 +929,12 @@ void func_151BBFBC(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
         s32 pad1;
     } locals;
 
-    locals.scale = func_150ADA68();
-    locals.random_value = func_150ADA20();
+    locals.scale = random_fraction();
+    locals.random_value = random_u32();
     func_150E7FEC((locals.scale * 75.0f) + 75.0f,
                   ((locals.random_value % 56U) + 0xC8) & 0xFF,
                   arg0, arg1,
-                  (func_150ADA20() % 205U) + 0x12B,
+                  (random_u32() % 205U) + 0x12B,
                   1, 1, 0, 0, 0, (s32)arg2, 0);
 }
 void func_151BC074(Actor *actor) {
@@ -982,7 +982,7 @@ typedef struct Game1E73B0Track {
     f32 field14, field18, field1C, field20;
 } Game1E73B0Track;
 
-void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+void *trail_effect_create(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
 /* The payload of a light with its owner after the 0x10 bytes that the light callback uses. */
 typedef struct Game1E73B0GlowPayload {
@@ -991,7 +991,7 @@ typedef struct Game1E73B0GlowPayload {
 } Game1E73B0GlowPayload;
 
 void func_151BC104(Game1E73B0Owner *owner, u8 arg1, s32 group) {
-    if (gViewLastIndex < 2 && D_8008FD8C < 5) {
+    if (gViewLastIndex < 2 && gPlayerCountWithBots < 5) {
         BloodTrailEffect *spark_result;
         Game1E73B0Spark spark;
         Game1E73B0Link sparkLink;
@@ -1038,7 +1038,7 @@ void func_151BC104(Game1E73B0Owner *owner, u8 arg1, s32 group) {
         track.field18 = 0.0f;
         track.field20 = -16384.0f;
         track.field1C = -16384.0f;
-        track_result = func_15147A80(&spawn, (void *)0x28, 0x14, 0xA, 0xA, 0xA, 0, 0, 0, arg1, group);
+        track_result = trail_effect_create(&spawn, (void *)0x28, 0x14, 0xA, 0xA, 0xA, 0, 0, 0, arg1, group);
         if (track_result != NULL) {
             memcpy(track_result->data, &track, 0x24);
         }

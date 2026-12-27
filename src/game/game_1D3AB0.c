@@ -22,8 +22,8 @@ typedef struct {
 } Game1D3AB0State;
 
 void func_1508B20C(f32, f32, f32, f32);
-f32 func_15144528(f32, f32, f32);
-f32 func_150ADA68(void);
+f32 math_wrap_range(f32, f32, f32);
+f32 random_fraction(void);
 void math_spherical_to_vector(s16, s16, f32, void *);
 
 s32 func_151A6600(u8 *arg0) {
@@ -37,11 +37,11 @@ s32 func_151A6600(u8 *arg0) {
         func_1508B20C(((BeamEffect *)arg0)->position.x, ((BeamEffect *)arg0)->position.y, ((BeamEffect *)arg0)->position.z, 500.0f);
     }
     state->angle += state->speed * gFrameTimeStep;
-    state->angle = func_15144528(state->angle, 2048.0f, 0.0f);
+    state->angle = math_wrap_range(state->angle, 2048.0f, 0.0f);
     state->phase += state->phaseRate * gFrameTicks;
     state->alpha = effect_cos_byte(state->phase - 0x40) * 63.0f + 192.0f;
     if (!func_151464B8(((BeamEffect *)arg0)->visibility)) {
-        state->pending += (0.393f + func_150ADA68() * 0.437f) * gFrameTimeStep;
+        state->pending += (0.393f + random_fraction() * 0.437f) * gFrameTimeStep;
         if (1.0f < state->pending) {
             packet.texture = 0x28;
             packet.modes = 0x2203;
@@ -71,19 +71,19 @@ s32 func_151A6600(u8 *arg0) {
             packet.drawCallback = -1;
             packet.callbackSet = 0;
             do {
-                first = func_150ADA20();
-                math_polar_to_xy((u8)first, state->trigger->halfWidth * func_150ADA68(), &packet.position.x, &packet.position.z);
+                first = random_u32();
+                math_polar_to_xy((u8)first, state->trigger->halfWidth * random_fraction(), &packet.position.x, &packet.position.z);
                 packet.position.x += state->trigger->x;
                 packet.position.y = state->trigger->y;
                 packet.position.z += state->trigger->z;
-                packet.timer = (func_150ADA20() & 0xF) + 0x19;
-                packet.alpha = func_150ADA20() % 101 + 100;
-                packet.halfWidth = packet.halfHeight = func_150ADA68() * 205.0f + 98.0f;
-                second = func_150ADA20();
-                first = func_150ADA20();
-                math_spherical_to_vector((u8)second, first % 35 - 0x40, func_150ADA68() * 10.0f + 10.0f, &packet.velocity);
-                packet.gravity = func_150ADA68() * 0.284f + -0.91f;
-                func_15130280(&packet, 1, 0, 0, arg0[0xC], arg0[1]);
+                packet.timer = (random_u32() & 0xF) + 0x19;
+                packet.alpha = random_u32() % 101 + 100;
+                packet.halfWidth = packet.halfHeight = random_fraction() * 205.0f + 98.0f;
+                second = random_u32();
+                first = random_u32();
+                math_spherical_to_vector((u8)second, first % 35 - 0x40, random_fraction() * 10.0f + 10.0f, &packet.velocity);
+                packet.gravity = random_fraction() * 0.284f + -0.91f;
+                sprite_effect_create_with_ground(&packet, 1, 0, 0, arg0[0xC], arg0[1]);
                 state->pending -= 1.0f;
     } while (1.0f < state->pending);
         }

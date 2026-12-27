@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_recovered_pointer_helper_groups_continued.md
  */
 
-f32 func_15047C00(f32);
+f32 cosf(f32);
 
 void func_151163C0(PlacedObject *object) {
     f32 heightScale;
@@ -24,8 +24,8 @@ void func_151163C0(PlacedObject *object) {
     swayScale = (f32)(u32)((object->settings.w >> 8) & 0xFF) * 1.40625f;
     previousHeight = object->y;
     previousSway = object->angleX;
-    object->yOffset = func_15047C00((f32)object->unk_7C.w * 0.0000958738f) * heightScale;
-    result = func_15047C00((f32)object->unk_80.w * 0.0000958738f) * swayScale;
+    object->yOffset = cosf((f32)object->unk_7C.w * 0.0000958738f) * heightScale;
+    result = cosf((f32)object->unk_80.w * 0.0000958738f) * swayScale;
     object->angleX = result;
     object->unk_7C.w += heightRate * gFrameTicks;
     object->unk_80.w += swayRate * gFrameTicks;

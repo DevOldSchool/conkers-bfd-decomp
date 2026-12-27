@@ -71,7 +71,7 @@ void func_1514795C(TrailEffect *arg0);
 void func_151478F4(void *arg0) {
     func_151478D0(arg0);
     func_1514795C(arg0);
-    func_15169804(arg0);
+    effect_free_later(arg0);
 }
 void func_15147928(void *arg0) {
     func_151478D0(arg0);
@@ -122,7 +122,7 @@ void func_15147A30(Game174BF0State *arg0) {
 }
 void *memcpy(void *, const void *, u32);
 void bzero(void *, s32);
-void *func_1515D480(s32);
+void *light_alloc_array(s32);
 
 typedef struct Game174BF0Packet {
     u32 words[9];
@@ -152,7 +152,7 @@ typedef struct Game174BF0Allocation {
     u8 pad9C[4];
 } Game174BF0Allocation;
 
-void *func_15147A80(TrailEffectParams *arg0, s32 arg1, s32 arg2, s32 arg3,
+void *trail_effect_create(TrailEffectParams *arg0, s32 arg1, s32 arg2, s32 arg3,
                    s32 arg4, s32 arg5, s32 arg6, s32 arg7,
                    Game174BF0Packet *arg8, u8 arg9, s32 group) {
     Game174BF0Allocation *allocation;
@@ -189,9 +189,9 @@ void *func_15147A80(TrailEffectParams *arg0, s32 arg1, s32 arg2, s32 arg3,
     allocation->list = NULL;
     if (arg6 != 0) {
         for (i = 0; i <= gViewLastIndex; i++) {
-            allocation->slots[i] = func_1515D480(arg6);
+            allocation->slots[i] = light_alloc_array(arg6);
         }
-        allocation->list = func_1515D440();
+        allocation->list = light_alloc_ambient();
     }
     allocation->position[0] = 0.0f;
     allocation->position[1] = 0.0f;

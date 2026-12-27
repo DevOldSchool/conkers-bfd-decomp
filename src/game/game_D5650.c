@@ -18,11 +18,11 @@
  */
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D5650/func_150A81A0.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D5650/func_150A81D0.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D5650/animation_build_matrices.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D5650/func_150A94DC.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D5650/func_150A9984.s")
-f32 func_150AD780(f32);
-f32 func_150AD78C(f32);
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D5650/matrix_array_to_fixed.s")
+f32 math_cos(f32);
+f32 math_sin(f32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D5650/func_150A9B0C.s")
 

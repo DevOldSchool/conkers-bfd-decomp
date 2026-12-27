@@ -73,7 +73,7 @@ typedef struct Game15D730CopyBlock {
 
 void *memcpy(void *, const void *, u32);
 
-void *func_15130280(SpriteEffectParams *arg0, u8 arg1, Game15D730CopyBlock *arg2,
+void *sprite_effect_create_with_ground(SpriteEffectParams *arg0, u8 arg1, Game15D730CopyBlock *arg2,
                    s32 arg3, u8 arg4, s32 group) {
     void *sp24;
     s32 var_a0;
@@ -105,14 +105,14 @@ void *func_15130280(SpriteEffectParams *arg0, u8 arg1, Game15D730CopyBlock *arg2
     return sp24;
 }
 
-void *func_15130374(SpriteEffectParams *arg0, u8 arg1, s32 arg2, u8 arg3, s32 group) {
-    return func_15130280(arg0, arg1, 0, arg2, arg3, group);
+void *sprite_effect_create(SpriteEffectParams *arg0, u8 arg1, s32 arg2, u8 arg3, s32 group) {
+    return sprite_effect_create_with_ground(arg0, arg1, 0, arg2, arg3, group);
 }
 
-void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
+void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 
 void *func_151303BC(SpriteEffectParams *arg0, u8 arg1, s32 arg2) {
-    return func_15130374(arg0, arg1, arg2, 0xFF, 0);
+    return sprite_effect_create(arg0, arg1, arg2, 0xFF, 0);
 }
 typedef struct Game15D730Particle {
     u8 pad0[0x1A];
@@ -205,7 +205,7 @@ void func_151303EC(Game15D730Particle *arg0) {
     if (!dead) {
         rate = arg0->rate20;
         if (rate != 0) {
-            frames = D_80090B60[arg0->anim2D].frames;
+            frames = gTextureSources[arg0->anim2D].frames;
             max = (frames << 16) - 1;
             arg0->frame1C += rate * gFrameTicks;
             if (max < arg0->frame1C) {
@@ -245,14 +245,14 @@ void func_151303EC(Game15D730Particle *arg0) {
         effect_destroy(arg0);
     }
 }
-s32 func_15144CEC(f32 *, f32 *, f32 *, f32 *, f32 *, u8);
+s32 view_project_point(f32 *, f32 *, f32 *, f32 *, f32 *, u8);
 void func_1513164C(s16 *, s16 *, s16 *, s16 *, s16 *, s16 *, s16 *, s16 *, Game15D730ColorState *);
 void func_1515E888(s32, s32, s32, s32, s32, u8 *, u32, s32);
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_prim_color(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
 Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
-s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
 Gfx *func_15130A9C(Gfx *gdl, Game15D730ColorState *arg1, s16 arg2) {
@@ -297,7 +297,7 @@ Gfx *func_15130A9C(Gfx *gdl, Game15D730ColorState *arg1, s16 arg2) {
         } else {
             position = arg1->position;
         }
-        if (func_15144CEC(&position.x, screen, &depth, &w, &scale, arg2) != 0) {
+        if (view_project_point(&position.x, screen, &depth, &w, &scale, arg2) != 0) {
             f32 sizeX;
             f32 sizeY;
             f32 xl;
@@ -305,7 +305,7 @@ Gfx *func_15130A9C(Gfx *gdl, Game15D730ColorState *arg1, s16 arg2) {
             f32 xh;
             f32 yh;
 
-            view = &D_800BE628[arg2];
+            view = &gViews[arg2];
             sizeX = arg1->width * scale * view->zoomedSpriteScaleX * 16.949001f;
             sizeY = arg1->height * scale * view->zoomedSpriteScaleY * 16.949001f;
             if (arg1->flags & 0x200000) {
@@ -347,9 +347,9 @@ Gfx *func_15130A9C(Gfx *gdl, Game15D730ColorState *arg1, s16 arg2) {
                     gDPPipeSync(gdl++);
                     flag = 0;
                 }
-                gDPSetPrimDepth(gdl++, (s32)((depth * scale * D_800BE628[arg2].viewports[gFrameBufferIndex].vp.vscale[2] +
-                                             D_800BE628[arg2].viewports[gFrameBufferIndex].vp.vtrans[2]) * 32.0f), 0);
-                info = &D_80090B60[arg1->textureIndex];
+                gDPSetPrimDepth(gdl++, (s32)((depth * scale * gViews[arg2].viewports[gFrameBufferIndex].vp.vscale[2] +
+                                             gViews[arg2].viewports[gFrameBufferIndex].vp.vtrans[2]) * 32.0f), 0);
+                info = &gTextureSources[arg1->textureIndex];
                 textureWidth = info->width;
                 textureHeight = info->height;
                 width = xh - xl;
@@ -391,10 +391,10 @@ Gfx *func_15130A9C(Gfx *gdl, Game15D730ColorState *arg1, s16 arg2) {
                 gdl = render_set_geometry_mode(gdl, arg1->geometry0, arg1->geometry1 | 0x10000 | 0x100000);
                 gdl = render_set_prim_color(gdl, 0, 0, red, green, blue, alpha, &flag);
                 gdl = render_set_env_color(gdl, envRed, envGreen, envBlue, envAlpha, &flag);
-                gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[arg1->textureIndex], arg1->texture1C, 2, 0, 0,
+                gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[arg1->textureIndex], arg1->texture1C, 2, 0, 0,
                                            arg1->textureIndex, 0, 0, &flag, (arg1->flags & 0x800000) ? 0x3E : 3);
-                gdl = render_set_other_mode(gdl, ((arg1->flags & 0x100) ? 0x100000 : 0) | D_800D2C9C | 0x2000 | 0xC00 | 0x80 | 0x20,
-                                    D_800A4AC8[preset][0] | D_800A4AC8[preset][1] | 4, &flag);
+                gdl = render_set_other_mode(gdl, ((arg1->flags & 0x100) ? 0x100000 : 0) | gTextureLutMode | 0x2000 | 0xC00 | 0x80 | 0x20,
+                                    gRenderModes[preset][0] | gRenderModes[preset][1] | 4, &flag);
                 gSPScisTextureRectangle(gdl++, (s32)xl, (s32)yl, (s32)xh, (s32)yh, 0, s, t, dsdx, dtdy);
             }
         }
@@ -544,14 +544,14 @@ s32 func_151316DC(SpriteEffect *arg0, s32 arg1) {
     func_15131918(&arg0->velocity, *(f32 *)(arg0 + 1));
     return 1;
 }
-void func_15131958(Vec3f *, f32);
+void vector_damp(Vec3f *, f32);
 
 s32 func_1513170C(SpriteEffect *arg0, s32 arg1) {
-    func_15131958(&arg0->velocity, *(f32 *)(arg0 + 1));
+    vector_damp(&arg0->velocity, *(f32 *)(arg0 + 1));
     return 1;
 }
 void func_1513173C(void *arg0) {
-    func_15169804(arg0);
+    effect_free_later(arg0);
 }
 void func_1513175C(void *arg0) {
     effect_free(arg0);
@@ -613,7 +613,7 @@ void func_15131918(Vec3f *arg0, f32 arg1) {
         } while (var_v0 > 0);
     }
 }
-void func_15131958(Vec3f *arg0, f32 arg1) {
+void vector_damp(Vec3f *arg0, f32 arg1) {
     s32 var_v0;
 
     var_v0 = gFrameTicks;
@@ -631,7 +631,7 @@ s32 func_151319C4(SpriteEffect *arg0, s32 arg1, void *arg2);
 void func_151319A4(SpriteEffect *arg0, s32 arg1) {
     func_151319C4(arg0, arg1, (u8 *)(arg0 + 1));
 }
-s32 func_1514672C(f32 *);
+s32 vector_is_in_world(f32 *);
 s32 func_15046C80(f32 *, u16, f32, void *);
 
 s32 func_151319C4(SpriteEffect *arg0, s32 arg1, void *arg2) {
@@ -647,7 +647,7 @@ s32 func_151319C4(SpriteEffect *arg0, s32 arg1, void *arg2) {
         position[0] = arg0->position.x;
         position[1] = *(f32 *)(arg1 + 4);
         position[2] = arg0->position.z;
-        if (func_1514672C(position) == 0) {
+        if (vector_is_in_world(position) == 0) {
             return 0;
         }
         if (func_15046C80(position, 0,
@@ -664,11 +664,11 @@ s32 func_151319C4(SpriteEffect *arg0, s32 arg1, void *arg2) {
     }
     return result;
 }
-/* Call context: func_15131958: unique active project prototype */
+/* Call context: vector_damp: unique active project prototype */
 /* Call context: func_151319C4: unique active project prototype */
 
 void func_15131AFC(SpriteEffect *arg0, s32 arg1) {
-    func_15131958(&arg0->velocity, ((Game15D730FallPayload *)(arg0 + 1))->damping);
+    vector_damp(&arg0->velocity, ((Game15D730FallPayload *)(arg0 + 1))->damping);
     func_151319C4(arg0, arg1, &((Game15D730FallPayload *)(arg0 + 1))->landing);
 }
 /* Call context: func_15131918: unique active project prototype */
@@ -770,7 +770,7 @@ s32 func_15131DEC(SpriteEffect *arg0, s32 arg1) {
     }
     return 1;
 }
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 void *func_15131EE4(void *arg0, f32 arg1, u8 arg2, s32 group) {
     SpriteEffectParams spawn;
@@ -781,8 +781,8 @@ void *func_15131EE4(void *arg0, f32 arg1, u8 arg2, s32 group) {
 
     fade.elapsed = 0.0f;
     fade.scale = 594.49f * arg1;
-    fade.duration = 2.0f * func_150ADA68() + 5.0f;
-    fade.brightness = func_150ADA68() * 15.0f + 240.0f;
+    fade.duration = 2.0f * random_fraction() + 5.0f;
+    fade.brightness = random_fraction() * 15.0f + 240.0f;
     fade.decay = fade.brightness / (fade.duration * fade.duration);
     spawn.alpha = (u8)(u32)fade.brightness;
     spawn.texture = 0x69;
@@ -805,8 +805,8 @@ void *func_15131EE4(void *arg0, f32 arg1, u8 arg2, s32 group) {
     spawn.fadeRate = 0xFF;
     spawn.unk_22 = 1;
     spawn.unk_24 = 1.0f;
-    firstFlag = (func_150ADA20() & 1) ? 0x40 : 0;
-    if (func_150ADA20() & 1) {
+    firstFlag = (random_u32() & 1) ? 0x40 : 0;
+    if (random_u32() & 1) {
         secondFlag = 0x80;
     } else {
         secondFlag = 0;
@@ -825,7 +825,7 @@ void *func_15131EE4(void *arg0, f32 arg1, u8 arg2, s32 group) {
     spawn.halfWidth = 0.0f;
     spawn.halfHeight = 0.0f;
     spawn.gravity = 0.0f;
-    result = func_15130280(&spawn, 1, 0, sizeof(fade), arg2, group);
+    result = sprite_effect_create_with_ground(&spawn, 1, 0, sizeof(fade), arg2, group);
     if (result != 0) {
         memcpy(result + 1, &fade, sizeof(fade));
     }

@@ -24,22 +24,22 @@ extern Game1A0790Output D_8008CC70[];
 void func_151732E0(s32 level) {
     s8 fogPreset;
 
-    if ((D_800B0DF0->unk_3C == D_800B0DF0->unk_40) && (D_800B0DF0->unk_3C == 0)) {
-        D_800B0DF0->unk_40 = 0x64;
+    if ((gSceneHeader->unk_3C == gSceneHeader->unk_40) && (gSceneHeader->unk_3C == 0)) {
+        gSceneHeader->unk_40 = 0x64;
     }
-    D_8008CC70[0].color[0] = D_800B0DF0->fogColor[0];
-    D_8008CC70[0].color[1] = D_800B0DF0->fogColor[1];
-    D_8008CC70[0].color[2] = D_800B0DF0->fogColor[2];
-    D_8008CC70[0].color[3] = D_800B0DF0->fogColor[3];
-    D_8008CC70[0].fogStart = D_800B0DF0->fogStart;
-    D_8008CC70[0].field6 = D_800B0DF0->unk_3C;
-    D_8008CC70[0].fogEnd = D_800B0DF0->fogEnd;
-    D_8008CC70[0].fieldA = D_800B0DF0->unk_40;
-    D_8008CC70[0].fieldC = D_800B0DF0->nearPlane;
-    D_8008CC70[0].fieldE = D_800B0DF0->farPlane;
-    if (D_800B0DF0->fogPreset != -1) {
+    D_8008CC70[0].color[0] = gSceneHeader->fogColor[0];
+    D_8008CC70[0].color[1] = gSceneHeader->fogColor[1];
+    D_8008CC70[0].color[2] = gSceneHeader->fogColor[2];
+    D_8008CC70[0].color[3] = gSceneHeader->fogColor[3];
+    D_8008CC70[0].fogStart = gSceneHeader->fogStart;
+    D_8008CC70[0].field6 = gSceneHeader->unk_3C;
+    D_8008CC70[0].fogEnd = gSceneHeader->fogEnd;
+    D_8008CC70[0].fieldA = gSceneHeader->unk_40;
+    D_8008CC70[0].fieldC = gSceneHeader->nearPlane;
+    D_8008CC70[0].fieldE = gSceneHeader->farPlane;
+    if (gSceneHeader->fogPreset != -1) {
         D_800DD2E0 = 1;
-        fogPreset = D_800B0DF0->fogPreset;
+        fogPreset = gSceneHeader->fogPreset;
         func_151733E4((s32)fogPreset, (s32)fogPreset, level, 0, -1);
         return;
     }
@@ -127,23 +127,23 @@ void func_151733E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     *field8 = (D_8008CC70[arg1].fogEnd - D_8008CC70[arg0].fogEnd) * arg3 / 4096 + D_8008CC70[arg0].fogEnd;
     *fieldA = (D_8008CC70[arg1].fieldA - D_8008CC70[arg0].fieldA) * arg3 / 4096 + D_8008CC70[arg0].fieldA;
     if (D_8008CC70[arg0].fieldC == -1) {
-        from = D_800B0DF0->nearPlane;
+        from = gSceneHeader->nearPlane;
     } else {
         from = D_8008CC70[arg0].fieldC;
     }
     if (D_8008CC70[arg1].fieldC == -1) {
-        to = D_800B0DF0->nearPlane;
+        to = gSceneHeader->nearPlane;
     } else {
         to = D_8008CC70[arg1].fieldC;
     }
     *fieldC = (to - from) * arg3 / 4096 + from;
     if (D_8008CC70[arg0].fieldE == -1) {
-        from = D_800B0DF0->farPlane;
+        from = gSceneHeader->farPlane;
     } else {
         from = D_8008CC70[arg0].fieldE;
     }
     if (D_8008CC70[arg1].fieldE == -1) {
-        to = D_800B0DF0->farPlane;
+        to = gSceneHeader->farPlane;
     } else {
         to = D_8008CC70[arg1].fieldE;
     }
@@ -152,7 +152,7 @@ void func_151733E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 
 
 void func_151738C4(s32 level) {
-    if (D_800B0DF0->fogPreset == -1) {
+    if (gSceneHeader->fogPreset == -1) {
         if (gCameras->specialFlags & 1) {
             func_151733E4(6, 6, level, 0, -1);
             D_800DBEA8[0] = D_800DD2E4[0];
@@ -161,14 +161,14 @@ void func_151738C4(s32 level) {
             return;
         }
         func_151733E4(0, 0, level, 0, -1);
-        D_800DBEA8[0] = D_800B0DF0->color[0];
-        D_800DBEA8[1] = D_800B0DF0->color[1];
-        D_800DBEA8[2] = D_800B0DF0->color[2];
+        D_800DBEA8[0] = gSceneHeader->color[0];
+        D_800DBEA8[1] = gSceneHeader->color[1];
+        D_800DBEA8[2] = gSceneHeader->color[2];
     }
 }
 
 s8 func_15173994(s32 arg0) {
-    return D_800B0DF0->fogPreset;
+    return gSceneHeader->fogPreset;
 }
 
 /*

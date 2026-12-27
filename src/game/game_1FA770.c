@@ -126,7 +126,7 @@ void func_151CD3CC(Game1FA770DispatchOwner *arg0, s32 *arg1, u8 arg2) {
     }
 }
 
-void *func_15147A80(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
 typedef struct Game1CD4C0Data {
     f32 values[18];
@@ -176,7 +176,7 @@ s32 func_151CD4C0(Game1CD4C0Source *arg0, u8 shade, s32 arg2, u8 arg3, s32 group
     data.shade = shade;
     spawn.unk_18 = 0;
     spawn.updateCallback3 = 7;
-    result = func_15147A80(&spawn, (void *)0x50, 0x1C, 9, 9, 9, 0, 0, 0, arg3, group);
+    result = trail_effect_create(&spawn, (void *)0x50, 0x1C, 9, 9, 9, 0, 0, 0, arg3, group);
     if (result != 0) {
         memcpy(result->data, &data, 0x50);
     }
@@ -242,9 +242,9 @@ s32 func_151CD674(TrailEffect *actor) {
     actor->unk_54 = actor->position;
     return 1;
 }
-/* Call context: func_15047D60: unique active project prototype */
-f32 func_15047D60(f32);
-f32 func_150ADA68();                                /* extern */
+/* Call context: sinf: unique active project prototype */
+f32 sinf(f32);
+f32 random_fraction();                                /* extern */
 f32 math_wrap_two_pi(f32);                             /* extern */
 
 typedef struct Game1FA770Position {
@@ -317,7 +317,7 @@ s32 func_151CD7BC(Game1FA770Trail *arg0) {
     owner->phaseAngle += owner->phaseSpin * gFrameTimeStep;
     owner->phaseAngle = math_wrap_two_pi(owner->phaseAngle);
     owner->steps += 0.273013f * gFrameTimeStep;
-    owner->targetAngle += (10220.0f + func_150ADA68() * 9434.0f) * 0.01f * gFrameTimeStep;
+    owner->targetAngle += (10220.0f + random_fraction() * 9434.0f) * 0.01f * gFrameTimeStep;
     while (owner->targetAngle >= 16384.0f) {
         owner->targetAngle -= 16384.0f;
     }
@@ -326,9 +326,9 @@ s32 func_151CD7BC(Game1FA770Trail *arg0) {
         y = owner->y + gFrameTimeStep;
         stepY = -(y * inv);
         position = owner->position;
-        dx = func_15047D60(owner->angleX) * owner->radiusX + arg0->position.x - owner->position.x;
-        dz = func_15047D60(owner->angleZ) * owner->radiusZ + arg0->position.z - owner->position.z;
-        dPhase = func_15047D60(owner->phaseAngle) * owner->phaseRadius + owner->phaseBase - owner->phase;
+        dx = sinf(owner->angleX) * owner->radiusX + arg0->position.x - owner->position.x;
+        dz = sinf(owner->angleZ) * owner->radiusZ + arg0->position.z - owner->position.z;
+        dPhase = sinf(owner->phaseAngle) * owner->phaseRadius + owner->phaseBase - owner->phase;
         dAngle = owner->targetAngle - owner->angle;
         phase = owner->phase;
         angle = owner->targetAngle;
@@ -422,8 +422,8 @@ s32 func_151CDB94(TrailEffect *arg0) {
     } while (i != arg0->head);
     return 1;
 }
-void func_151D5D60(void *, s16, s32, void **, u8 *);
-s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+void double_buffer_get(void *, s16, s32, void **, u8 *);
+s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
@@ -450,15 +450,15 @@ Gfx *func_151CDE20(Game1FA770Trail *trail, Gfx *gdl, s16 view) {
     f32 offsetX;
 
     if (trail->count >= 2) {
-        func_151D5D60(trail->buffers, view, (trail->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
+        double_buffer_get(trail->buffers, view, (trail->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
         if (vtx != NULL) {
             owner = trail->owner;
             points = trail->particles;
             changed = 1;
-            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[D_800AAEE0[owner->texture]], 0, 0, 0, 0, D_800AAEE0[owner->texture], 0, 0, &changed, 3);
+            gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[D_800AAEE0[owner->texture]], 0, 0, 0, 0, D_800AAEE0[owner->texture], 0, 0, &changed, 3);
             gdl = render_set_combine_mode(gdl, 0x4E, &changed);
             gdl = render_set_geometry_mode(gdl, 0x200005, 0x1F0600);
-            gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &changed);
+            gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, gRenderModes[3][0] | gRenderModes[3][1], &changed);
             if ((trail->flags & 2) != 0) {
                 if ((index = trail->head - 1) < 0) {
                     index = trail->capacity - 1;
@@ -475,8 +475,8 @@ Gfx *func_151CDE20(Game1FA770Trail *trail, Gfx *gdl, s16 view) {
                 first = points[previous].position;
             }
             next = points[index].position;
-            offsetZ = D_800DD1D8[view] * points[previous].phase;
-            offsetX = D_800DD1E8[view] * points[previous].phase;
+            offsetZ = gViewYawSin[view] * points[previous].phase;
+            offsetX = gViewYawCos[view] * points[previous].phase;
             vtx->ob[0] = first.x + offsetX;
             vtx->ob[1] = first.y;
             vtx->ob[2] = first.z - offsetZ;
@@ -500,8 +500,8 @@ Gfx *func_151CDE20(Game1FA770Trail *trail, Gfx *gdl, s16 view) {
             vtx->flag = 0;
             vtx++;
             do {
-                offsetZ = D_800DD1D8[view] * points[index].phase;
-                offsetX = D_800DD1E8[view] * points[index].phase;
+                offsetZ = gViewYawSin[view] * points[index].phase;
+                offsetX = gViewYawCos[view] * points[index].phase;
                 vtx->ob[0] = next.x + offsetX;
                 vtx->ob[1] = next.y;
                 vtx->ob[2] = next.z - offsetZ;

@@ -60,9 +60,9 @@ typedef struct GameE5E90Burst {
 
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void *memcpy(void *, const void *, u32);
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void func_150A8050(void *, f32, f32, f32);
-f32 func_150ADA68(void);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void matrix_rotate(void *, f32, f32, f32);
+f32 random_fraction(void);
 void *func_1513D594(BeamEffectParams *, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
 void func_15151A38(GameE5E90Burst *, u8, s32);
 
@@ -79,7 +79,7 @@ s32 func_150B89E0(GameE5E90Object *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
             descriptor.texture = 4;
             descriptor.callbackSet = 0;
             descriptor.modes = 0x3B02;
-            descriptor.timer = (func_150ADA20() % 31U) + 0x28;
+            descriptor.timer = (random_u32() % 31U) + 0x28;
             descriptor.frame = 0;
             descriptor.frameSpeed = 0;
             descriptor.red = 0xFF;
@@ -87,7 +87,7 @@ s32 func_150B89E0(GameE5E90Object *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
             descriptor.blue = 0xFF;
             descriptor.colorAlpha = 0xFF;
             descriptor.width = descriptor.height =
-                (func_150ADA68() * 25.0f + 25.0f) * 0.001f;
+                (random_fraction() * 25.0f + 25.0f) * 0.001f;
             descriptor.flags = 0x0C5C0001;
             descriptor.alpha = 0xFF;
             descriptor.intensity = 0xFF;
@@ -102,11 +102,11 @@ s32 func_150B89E0(GameE5E90Object *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
             descriptor.unk_34.z = 0.0f;
             descriptor.position.y = arg4;
             descriptor.position.z = arg3;
-            rate = (func_150ADA68() * 80.0f + 50.0f) * 1e-05f;
+            rate = (random_fraction() * 80.0f + 50.0f) * 1e-05f;
             descriptor.unk_50 = arg0->field128;
-            object = func_1513D594(&descriptor, (s32)D_800A4AA0, 0x18, 0, 0,
-                                   (func_150ADA20() & 1) * 2 + (func_150ADA20() & 1),
-                                   func_150ADA20() & 0xFF, 500.0f, 500.0f, 0,
+            object = func_1513D594(&descriptor, (s32)gBeamDefaultColors, 0x18, 0, 0,
+                                   (random_u32() & 1) * 2 + (random_u32() & 1),
+                                   random_u32() & 0xFF, 500.0f, 500.0f, 0,
                                    arg5, arg0->maxLights, arg0->mask, 0, 8,
                                    arg0->field0C, arg0->group);
             if (object != NULL) {
@@ -163,7 +163,7 @@ s32 func_150B89E0(GameE5E90Object *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
                 burst.field84 = arg0->field128;
                 func_15151A38(&burst, arg0->field0C, arg0->group);
             }
-            sound_play(D_80088734[func_150ADA20() & 1], 0x7D00, 0, 0, 0,
+            sound_play(D_80088734[random_u32() & 1], 0x7D00, 0, 0, 0,
                           arg0->origin.x, arg4 + 25.0f, arg0->origin.z, 1000, 4000);
             return 0;
         }
@@ -181,8 +181,8 @@ s32 func_150B89E0(GameE5E90Object *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
         arg0->field72 = 1;
         arg0->field78 = 1;
         arg0->flags &= ~0xFF;
-        func_150A8050(matrix, arg0->position.x, arg0->position.y, arg0->position.z);
-        func_150A7960(matrix, 0.0f, 0.0f, 200.0f, &arg0->position.x, &arg0->position.y,
+        matrix_rotate(matrix, arg0->position.x, arg0->position.y, arg0->position.z);
+        matrix_transform_point(matrix, 0.0f, 0.0f, 200.0f, &arg0->position.x, &arg0->position.y,
                       &arg0->position.z);
         arg0->position.x += arg0->origin.x;
         arg0->position.y += arg0->origin.y;
@@ -219,7 +219,7 @@ typedef struct GameE5E90Target {
 } GameE5E90Target;
 
 s32 func_150A3058(s32, s16, s16, s16);
-s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *,
+s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *,
                   s32 *, void *, f32);
 s32 func_15145C90(s32);
 void func_15151670(GameE5E90SurfaceBurst *, u8, s32);
@@ -243,7 +243,7 @@ s32 func_150B8F44(GameE5E90Object *arg0, GameE5E90Target *arg1, f32 arg2, f32 ar
             delta.x = arg0->origin.x - arg2;
             delta.y = arg0->origin.y - arg3;
             delta.z = arg0->origin.z - arg4;
-            if (func_150AC9C0(arg2, arg3, arg4, delta.x, delta.y, delta.z, NULL, surface.data,
+            if (collision_cast_ray(arg2, arg3, arg4, delta.x, delta.y, delta.z, NULL, surface.data,
                               &hit.x, &hit.y, &hit.z, NULL, &id, NULL, 0.0f) != 0) {
                 switch (func_15145C90(id)) {
                 case 0:
@@ -254,7 +254,7 @@ s32 func_150B8F44(GameE5E90Object *arg0, GameE5E90Target *arg1, f32 arg2, f32 ar
                     descriptor.texture = 4;
                     descriptor.callbackSet = 0;
                     descriptor.modes = 0x3B02;
-                    descriptor.timer = (func_150ADA20() % 31U) + 0x28;
+                    descriptor.timer = (random_u32() % 31U) + 0x28;
                     descriptor.frame = 0;
                     descriptor.frameSpeed = 0;
                     descriptor.red = 0xFF;
@@ -262,7 +262,7 @@ s32 func_150B8F44(GameE5E90Object *arg0, GameE5E90Target *arg1, f32 arg2, f32 ar
                     descriptor.blue = 0xFF;
                     descriptor.colorAlpha = 0xFF;
                     descriptor.width = descriptor.height =
-                        (func_150ADA68() * 25.0f + 25.0f) * 0.001f;
+                        (random_fraction() * 25.0f + 25.0f) * 0.001f;
                     descriptor.position = hit;
                     descriptor.flags = 0x0C5C0001;
                     descriptor.alpha = 0xFF;
@@ -275,11 +275,11 @@ s32 func_150B8F44(GameE5E90Object *arg0, GameE5E90Target *arg1, f32 arg2, f32 ar
                     descriptor.unk_34.x = 0.0f;
                     descriptor.unk_34.y = 0.0f;
                     descriptor.unk_34.z = 0.0f;
-                    rate = (func_150ADA68() * 80.0f + 50.0f) * 1e-05f;
+                    rate = (random_fraction() * 80.0f + 50.0f) * 1e-05f;
                     descriptor.unk_50 = arg0->field128;
-                    object = func_1513D594(&descriptor, (s32)D_800A4AA0, 0x18, 0, 0,
-                                           (func_150ADA20() & 1) * 2 + (func_150ADA20() & 1),
-                                           func_150ADA20() & 0xFF, 500.0f, 500.0f, 0,
+                    object = func_1513D594(&descriptor, (s32)gBeamDefaultColors, 0x18, 0, 0,
+                                           (random_u32() & 1) * 2 + (random_u32() & 1),
+                                           random_u32() & 0xFF, 500.0f, 500.0f, 0,
                                            (s32)&surface, arg0->maxLights, arg0->mask, 0, 8,
                                            arg0->field0C, arg0->group);
                     if (object != NULL) {
@@ -339,7 +339,7 @@ s32 func_150B8F44(GameE5E90Object *arg0, GameE5E90Target *arg1, f32 arg2, f32 ar
                 }
             }
         }
-        sound_play(D_80088734[func_150ADA20() & 1], 0x7D00, 0, 0, 0,
+        sound_play(D_80088734[random_u32() & 1], 0x7D00, 0, 0, 0,
                       arg0->origin.x, arg0->origin.y, arg0->origin.z, 1000, 4000);
         return 0;
     }

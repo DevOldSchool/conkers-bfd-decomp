@@ -400,7 +400,7 @@ s32 func_1514D15C(Actor *arg0) {
             effect_destroy(node);
         }
     } while (node != 0);
-    if (actorIndex == 0 && D_800BE616 == 0) {
+    if (actorIndex == 0 && gMultiplayer == 0) {
         func_15155780(actorIndex, 0xFF);
     }
     D_8008AA70[23](arg0);
@@ -532,12 +532,12 @@ void func_1514D564(Actor *arg0) {
     temp_v0 = func_150C5370(&tail.sp34, 0x14);
     if (temp_v0 != 0) {
         memcpy((void *)(temp_v0 + 0xC8), (void *)&head.sp1C, 0x14);
-        func_1514EC1C(temp_v0, (s32)arg0, 0x15);
+        actor_attach_effect(temp_v0, (s32)arg0, 0x15);
     }
 }
 /* Raw US callees establish pointer arguments and the stack byte parameters. */
 s32 func_15189FF0(BeamEffectParams *, void *, void *, u8, u8, u8, u8);
-PointLight *func_1515D5F8(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
+PointLight *point_light_create(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 
 void func_1514D64C(Actor *actor) {
     Game16DC80Inner flare;
@@ -587,7 +587,7 @@ void func_1514D64C(Actor *actor) {
     attachment.posB[2] = 75.0f;
     flare.size = 1.0f;
     allocated = func_15189FF0(&beam, &flare, &attachment, 2, 0U, 0U, 0U);
-    func_1514EC1C(allocated, (s32)actor, 9);
+    actor_attach_effect(allocated, (s32)actor, 9);
     beam.texture = 3;
     beam.frame = 0;
     beam.frameSpeed = 0;
@@ -630,7 +630,7 @@ void func_1514D64C(Actor *actor) {
     attachment.posB[2] = -140.0f;
     flare.size = 1.0f;
     allocated = func_15189FF0(&beam, &flare, &attachment, 2, 0U, 0U, 0U);
-    func_1514EC1C(allocated, (s32)actor, 0xA);
+    actor_attach_effect(allocated, (s32)actor, 0xA);
     func_15160A58(actor, 5, &attachment.posA, 2, 0x12C, 0x28, 0xFF, 0, 0, 0xFF, 0, 1, 0, 0, 0xFF, 1);
 }
 
@@ -666,13 +666,13 @@ void func_1514D978(s32 actor) {
     object = (s32) func_15158BD0(actor, 1, sizeof(packet));
     if (object != 0) {
         memcpy((void *)(object + 0x58), &packet, sizeof(packet));
-        func_1514EC1C(object, actor, 0x13);
+        actor_attach_effect(object, actor, 0x13);
     }
 }
 
 void func_1514D9F4(s32 actor) {
     func_1514D978(actor);
-    func_1514EC1C((s32) func_151ACA60((void *) actor, 20.0f, 0), actor, 0x14);
+    actor_attach_effect((s32) func_151ACA60((void *) actor, 20.0f, 0), actor, 0x14);
 }
 
 typedef struct Game179F30Packet {
@@ -698,7 +698,7 @@ void func_1514DA38(s32 actor) {
     object = (s32) func_15158BD0(actor, 1, sizeof(packet));
     if (object != 0) {
         memcpy((void *)(object + 0x58), &packet, sizeof(packet));
-        func_1514EC1C(object, actor, 0x13);
+        actor_attach_effect(object, actor, 0x13);
     }
 }
 
@@ -723,7 +723,7 @@ void func_1514DAA4(s32 actor) {
         object = (s32) func_15158BD0(actor, 1, sizeof(packet));
         if (object != 0) {
             memcpy((void *)(object + 0x58), &packet, sizeof(packet));
-            func_1514EC1C(object, actor, 0x13);
+            actor_attach_effect(object, actor, 0x13);
         }
     }
 }
@@ -733,7 +733,7 @@ void func_1514DB18(s32 actor) {
 
     temp_v0 = (s32) func_15158BD0(actor, 1, 0);
     if (temp_v0 != 0) {
-        func_1514EC1C(temp_v0, actor, 0x13);
+        actor_attach_effect(temp_v0, actor, 0x13);
     }
 }
 void func_1514DB58(s32 arg0) {
@@ -769,17 +769,17 @@ void func_1514DC98(Actor *arg0) {
 }
 void actor_request_attachment_actions_35_and_68(Actor *arg0);
 
-void *func_15083568(void *, s32, s32, s32);
+void *actor_add_attachment_set(void *, s32, s32, s32);
 
 /* Descriptive role: actor_request_attachment_actions_35_and_68.
  * Evidence: docs/evidence/assets/naming/model_resource_role_names.md.
  */
 void actor_request_attachment_actions_35_and_68(Actor *parentActor) {
     parentActor->hiddenJoints = 0x6000;
-    func_15083568(parentActor, ACTION_SELECTOR_35, 0x3F800000, 0);
-    func_15083568(parentActor, ACTION_SELECTOR_68, 0x3F800000, 0);
+    actor_add_attachment_set(parentActor, ACTION_SELECTOR_35, 0x3F800000, 0);
+    actor_add_attachment_set(parentActor, ACTION_SELECTOR_68, 0x3F800000, 0);
 }
-void *func_15083568(void *arg0, s32 arg1, s32 arg2, s32 arg3);
+void *actor_add_attachment_set(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 
 void func_1514DCF4(Actor *arg0) {
     ActorExtension *extension;
@@ -788,7 +788,7 @@ void func_1514DCF4(Actor *arg0) {
     if (extension != 0) {
         extension->unk94 = 1;
     }
-    func_15083568(arg0, 0x17, 0x3F800000, 0);
+    actor_add_attachment_set(arg0, 0x17, 0x3F800000, 0);
 }
 void func_1514DD2C(void *parentActor) {
     actor_request_attachment_actions_35_and_68(parentActor);
@@ -838,14 +838,14 @@ void func_1514DE94(Actor *actor) {
 
     func_15160CDC(actor, 0xC, (void *)&D_800A58AC, (void *)&D_800A58B8, 0.008333f,
                   2, 0x12C, 0xFF, 0xFF, 0xFF, 0xFF, 0, 1, 1, 0xFF, 1);
-    effect = func_15083568((void *)actor, 0x3C, 0x3F800000, 0);
-    if (D_800BE9B4 == 0) {
+    effect = actor_add_attachment_set((void *)actor, 0x3C, 0x3F800000, 0);
+    if (gLevelStartKind == 0) {
         ((ActorAttachment *)effect)->unk_38 = 0x960;
     }
     effect = func_15160A58((void *)actor, 0, (Vec3f *)&D_800A58C4, 2, 0x12C,
                            0xB, 0xFF, 0xFF, 0xFF, 2, 0, -1, 0, 0,
                            0xFF, 1);
-    func_1514EC1C((s32)effect, (s32)actor, 0x19);
+    actor_attach_effect((s32)effect, (s32)actor, 0x19);
 }
 /* Call context: func_15083FB0: unique active project prototype */
 
@@ -900,7 +900,7 @@ void func_1514E00C(Actor *actor) {
     attachment.posA[2] = 59.0f;
     attachment.posB[2] = 559.0f;
     flare.size = 1.0f;
-    func_1514EC1C(func_15189FF0(&beam, &flare, &attachment, 2, 0U, 0U, 0U), (s32)actor, 6);
+    actor_attach_effect(func_15189FF0(&beam, &flare, &attachment, 2, 0U, 0U, 0U), (s32)actor, 6);
     func_151D74B0(actor, 5, -1, 0xFF, 1);
 }
 
@@ -950,7 +950,7 @@ void func_1514E194(Actor *actor) {
     attachment.posA[2] = 59.0f;
     attachment.posB[2] = 559.0f;
     flare.size = 1.0f;
-    func_1514EC1C(func_15189FF0(&beam, &flare, &attachment, 2, 0U, 0U, 0U), (s32)actor, 6);
+    actor_attach_effect(func_15189FF0(&beam, &flare, &attachment, 2, 0U, 0U, 0U), (s32)actor, 6);
     func_151D74B0(actor, 5, -1, 0xFF, 1);
 }
 
@@ -1000,7 +1000,7 @@ void func_1514E31C(Actor *actor) {
     attachment.posA[2] = 100.0f;
     attachment.posB[2] = 600.0f;
     flare.size = 1.0f;
-    func_1514EC1C(func_15189FF0(&beam, &flare, &attachment, 2, 3U, 0U, 0U), (s32)actor, 7);
+    actor_attach_effect(func_15189FF0(&beam, &flare, &attachment, 2, 3U, 0U, 0U), (s32)actor, 7);
     {
         f32 effect_position[3];
 
@@ -1016,9 +1016,9 @@ void *func_1518D1C0(s32, s16, s16, u8, u8, s32, const void *);
 void func_1514E508(s32 owner) {
     s32 temp_v1;
 
-    func_1514EC1C((s32) func_1518D1C0(owner, 5, 0, 1, 0xFF, 1, "Charactereffect 0"), owner, 0xD);
+    actor_attach_effect((s32) func_1518D1C0(owner, 5, 0, 1, 0xFF, 1, "Charactereffect 0"), owner, 0xD);
     temp_v1 = owner + 0x14;
-    func_1514EC1C((s32) func_1515D5F8(-0x8000, temp_v1 >> 0x10, temp_v1 & 0xFFFF, 5, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0U), owner, 0x18);
+    actor_attach_effect((s32) point_light_create(-0x8000, temp_v1 >> 0x10, temp_v1 & 0xFFFF, 5, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0U), owner, 0x18);
 }
 
 
@@ -1027,9 +1027,9 @@ void *func_1518D1C0(s32, s16, s16, u8, u8, s32, const void *);
 void func_1514E5B8(s32 owner) {
     s32 temp_v1;
 
-    func_1514EC1C((s32) func_1518D1C0(owner, 5, 0, 1, 0xFF, 1, "Charactereffect -1"), owner, 0xD);
+    actor_attach_effect((s32) func_1518D1C0(owner, 5, 0, 1, 0xFF, 1, "Charactereffect -1"), owner, 0xD);
     temp_v1 = owner + 0x14;
-    func_1514EC1C((s32) func_1515D5F8(-0x8000, temp_v1 >> 0x10, temp_v1 & 0xFFFF, 5, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0U), owner, 0x18);
+    actor_attach_effect((s32) point_light_create(-0x8000, temp_v1 >> 0x10, temp_v1 & 0xFFFF, 5, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0U), owner, 0x18);
 }
 
 
@@ -1038,9 +1038,9 @@ void *func_1518D1C0(s32, s16, s16, u8, u8, s32, const void *);
 void func_1514E668(s32 owner) {
     s32 temp_v1;
 
-    func_1514EC1C((s32) func_1518D1C0(owner, 5, 0, 1, 0xFF, 1, "Charactereffect 1"), owner, 0xD);
+    actor_attach_effect((s32) func_1518D1C0(owner, 5, 0, 1, 0xFF, 1, "Charactereffect 1"), owner, 0xD);
     temp_v1 = owner + 0x14;
-    func_1514EC1C((s32) func_1515D5F8(-0x8000, temp_v1 >> 0x10, temp_v1 & 0xFFFF, 5, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0U), owner, 0x18);
+    actor_attach_effect((s32) point_light_create(-0x8000, temp_v1 >> 0x10, temp_v1 & 0xFFFF, 5, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0U), owner, 0x18);
 }
 
 
@@ -1049,9 +1049,9 @@ void *func_1518D1C0(s32, s16, s16, u8, u8, s32, const void *);
 void func_1514E718(s32 owner) {
     s32 temp_v1;
 
-    func_1514EC1C((s32) func_1518D1C0(owner, 5, 0, 1, 0xFF, 1, "Charactereffect 2"), owner, 0xE);
+    actor_attach_effect((s32) func_1518D1C0(owner, 5, 0, 1, 0xFF, 1, "Charactereffect 2"), owner, 0xE);
     temp_v1 = owner + 0x14;
-    func_1514EC1C((s32) func_1515D5F8(-0x8000, temp_v1 >> 0x10, temp_v1 & 0xFFFF, 5, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0U), owner, 0x18);
+    actor_attach_effect((s32) point_light_create(-0x8000, temp_v1 >> 0x10, temp_v1 & 0xFFFF, 5, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0U), owner, 0x18);
 }
 
 
@@ -1061,7 +1061,7 @@ void func_1514E7C8(s32 owner) {
     void *temp_v0;
 
     temp_v0 = func_1518D1C0(owner, 7, 0, 1, 0xFF, 1, "Charactereffect 3");
-    func_1514EC1C((s32)temp_v0, owner, 0xF);
+    actor_attach_effect((s32)temp_v0, owner, 0xF);
 }
 /* Attachment points and beam ends of the later effects.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
@@ -1225,7 +1225,7 @@ AttachedEffect *func_1514EBA4(void *arg0, s16 arg1, s32 arg2) {
     effect->kind = arg1;
     return effect;
 }
-s32 func_1514EC1C(s32 arg0, s32 arg1, s16 arg2) {
+s32 actor_attach_effect(s32 arg0, s32 arg1, s16 arg2) {
     AttachedEffect *var_t0;
     s16 temp_v0_2;
 
@@ -1250,7 +1250,7 @@ s32 func_1514EC1C(s32 arg0, s32 arg1, s16 arg2) {
     }
     return (s32)var_t0;
 }
-s32 func_1514ECE0(void *arg0, s16 arg1, void **arg2) {
+s32 attached_effect_find(void *arg0, s16 arg1, void **arg2) {
     s32 var_v1;
     AttachedEffect *var_v0;
     AttachedEffect *next;
@@ -1312,7 +1312,7 @@ s32 func_1514ED8C(AttachedEffect *arg0, Actor *arg1) {
 }
 /* Call context: func_1514ED8C: unique active project prototype */
 
-void func_1514EDF0(void *arg0, Actor *arg1) {
+void actor_detach_effect(void *arg0, Actor *arg1) {
     s32 temp_v0;
     AttachedEffect *var_s1;
 
@@ -1346,7 +1346,7 @@ void func_1514EE70(Actor *arg0) {
     sp20.field_5 = 0;
     sp20.field_6 = 0x12C;
     temp_v0 = func_1515BE50(&sp20, 0, 0xFF, 1);
-    func_1514EC1C((s32)temp_v0, (s32)arg0, 0x16);
+    actor_attach_effect((s32)temp_v0, (s32)arg0, 0x16);
 }
 
 typedef struct {
@@ -1384,7 +1384,7 @@ void func_1514EECC(Actor *arg0) {
     LightEffect *effect;
 
     effect = func_15160A58(arg0, 1, (Vec3f *)&D_800A5934, 2, 0x12C, 2, 0xFF, 0, 0, 0xFF, 0, 3, 0, 0, 0xFF, 1);
-    func_1514EC1C((s32)effect, (s32)arg0, 0x19);
+    actor_attach_effect((s32)effect, (s32)arg0, 0x19);
     {
         BeamEffectParams emitter;
         Game179F30EECCParticle particle;
@@ -1473,7 +1473,7 @@ void func_1514F194(void *actor) {
     func_151D0F60(actor, 1, 0xFF, 1);
     func_151D0F60(actor, 2, 0xFF, 1);
     func_151BB044(actor);
-    if (D_800BE616 == 0) {
+    if (gMultiplayer == 0) {
         func_151BC074(actor);
     }
     func_151BD2F8(actor, 0xFF, 1);
@@ -1483,7 +1483,7 @@ void func_1514F194(void *actor) {
     effect = func_15160A58(actor, 1, (Vec3f *)&D_800A5964, 2,
                             0x12C, 0xF, 0xFF, 0, 0, 0xFF, 1, -1, 0, 0, 0xFF, 1);
     if (effect != 0) {
-        func_1514EC1C((s32)effect, (s32)actor, 0x19);
+        actor_attach_effect((s32)effect, (s32)actor, 0x19);
     }
 }
 
@@ -1520,7 +1520,7 @@ void func_1514F44C(s32 owner) {
     void *temp_v0;
 
     temp_v0 = func_1518D1C0(owner, 5, 0, 1, 0xFF, 1, "Charactereffect frontend fire imp");
-    func_1514EC1C((s32)temp_v0, owner, 0xD);
+    actor_attach_effect((s32)temp_v0, owner, 0xD);
 }
 void func_1514F4A8(void *actor) {
     func_151D74B0(actor, 1, -1, 0xFF, 1);

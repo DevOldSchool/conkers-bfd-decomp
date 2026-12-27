@@ -27,7 +27,7 @@ typedef struct Game177B50Beam {
 } Game177B50Beam;
 
 void *memcpy(void *, const void *, u32);
-void func_151D5D60(void *, s16, s32, void **, u8 *);
+void double_buffer_get(void *, s16, s32, void **, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
@@ -44,7 +44,7 @@ void *func_1514A6A0(Game177B50Beam *arg0, s16 arg1) {
     f32 limit;
     u8 fresh;
 
-    func_151D5D60(arg0->buffers, arg1, 0x40, (void **)&vertices, &fresh);
+    double_buffer_get(arg0->buffers, arg1, 0x40, (void **)&vertices, &fresh);
     result = vertices;
     if (vertices != NULL) {
         if (fresh != 0) {
@@ -162,7 +162,7 @@ typedef struct {
 } Game177B50Particle;
 
 void *func_15149550(f32 *, u8, u8, u8, u8, s32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 void func_1514AB5C(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4,
                    f32 arg5, f32 arg6, f32 arg7, f32 arg8,
@@ -193,12 +193,12 @@ void func_1514AB5C(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4,
         particle.field40 = 0.045f;
         particle.field44 = 0.7f;
         do {
-            angle = func_150ADA20() & 0xFF;
+            angle = random_u32() & 0xFF;
             sine = effect_cos_byte(angle - 0x40);
             cosine = effect_cos_byte(angle);
-            radius = func_150ADA68() * arg3;
-            xScale = func_150ADA68() * arg6 + arg5;
-            yScale = func_150ADA68();
+            radius = random_fraction() * arg3;
+            xScale = random_fraction() * arg6 + arg5;
+            yScale = random_fraction();
             particle.position.x = radius * sine + arg0;
             particle.position.z = radius * cosine + arg2;
             particle.field0C = 22.6f * xScale;
@@ -207,7 +207,7 @@ void func_1514AB5C(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4,
             particle.field10 = 57.969f * yScale;
             particle.field18 = 42.714f * yScale;
             particle.field1C = 118.763f * yScale;
-            particle.field24 = func_150ADA20() % (u32)(arg10 + 1) + arg9;
+            particle.field24 = random_u32() % (u32)(arg10 + 1) + arg9;
             func_15149550(&particle.position.x, 0xA, 0, 0, 0xFF, 1);
             arg4 -= 1;
         } while (arg4 != 0);
@@ -235,17 +235,17 @@ void func_1514AD9C(Vec3f *arg0, s32 arg1, s32 group) {
     particle.field3C = 0.0f;
     particle.field40 = 0.080000006f;
     particle.field44 = 0.4f;
-    x_scale = (func_150ADA68() * 501.0f + 999.0f) * 0.001f;
-    random_y = func_150ADA68();
+    x_scale = (random_fraction() * 501.0f + 999.0f) * 0.001f;
+    random_y = random_fraction();
     particle.field0C = 22.6f * x_scale;
     particle.field14 = 13.786f * x_scale;
     y_scale = (random_y * 1007.0f + 1505.0f) * 0.001f;
     particle.field10 = 57.969f * y_scale;
     particle.field18 = 42.714f * y_scale;
     particle.field1C = 118.763f * y_scale;
-    particle.field24 = func_150ADA20() % 17U + 0x10;
-    particle.field38 = (func_150ADA68() * 347.0f + 50.0f) * 0.001f;
-    particle.field2C = func_150ADA20() % 156U + 0x64;
+    particle.field24 = random_u32() % 17U + 0x10;
+    particle.field38 = (random_fraction() * 347.0f + 50.0f) * 0.001f;
+    particle.field2C = random_u32() % 156U + 0x64;
     func_15149550(&particle.position.x, 10, 0, 0, ((u8 *)&arg1)[3], group);
 }
 
@@ -277,7 +277,7 @@ void func_1514B034(Vec3f *arg0, u8 arg1, s32 group) {
     f32 xScale;
     f32 yScale;
 
-    count = (func_150ADA68() * 20.0f + 29.0f) * 0.0001f * 5541.7695f;
+    count = (random_fraction() * 20.0f + 29.0f) * 0.0001f * 5541.7695f;
     if (count > 1.0f) {
         particle.field20 = 0x6231;
         particle.field22 = 0x1A4D;
@@ -294,22 +294,22 @@ void func_1514B034(Vec3f *arg0, u8 arg1, s32 group) {
         particle.field2A = 1;
         particle.field34 = 0x1C;
         do {
-            math_polar_to_xy((s16)(func_150ADA20() & 0xFF), func_150ADA68() * 42.0f,
+            math_polar_to_xy((s16)(random_u32() & 0xFF), random_fraction() * 42.0f,
                           &particle.position.x, &particle.position.z);
             particle.position.x += arg0->x;
             particle.position.z += arg0->z;
-            particle.field40 = (func_150ADA68() * 16.0f + 29.0f) * 0.001f;
-            particle.field44 = (func_150ADA68() * 600.0f + 400.0f) * 0.001f;
-            xScale = (func_150ADA68() * 1205.0f + 304.0f) * 0.001f;
-            yScale = (func_150ADA68() * 1006.0f + 504.0f) * 0.001f;
+            particle.field40 = (random_fraction() * 16.0f + 29.0f) * 0.001f;
+            particle.field44 = (random_fraction() * 600.0f + 400.0f) * 0.001f;
+            xScale = (random_fraction() * 1205.0f + 304.0f) * 0.001f;
+            yScale = (random_fraction() * 1006.0f + 504.0f) * 0.001f;
             particle.field0C = 22.6f * xScale;
             particle.field14 = 13.786f * xScale;
             particle.field10 = 57.969f * yScale;
             particle.field18 = 42.714f * yScale;
             particle.field1C = 118.763f * yScale;
-            particle.field24 = func_150ADA20() % 31U + 0x14;
-            particle.field38 = func_150ADA68() * 497.0f * 0.001f;
-            particle.field2C = func_150ADA20() % 156U + 0x64;
+            particle.field24 = random_u32() % 31U + 0x14;
+            particle.field38 = random_fraction() * 497.0f * 0.001f;
+            particle.field2C = random_u32() % 156U + 0x64;
             func_15149550(&particle.position.x, 10, 0, 0, arg1, group);
             count -= 1.0f;
         } while (count > 1.0f);
@@ -423,7 +423,7 @@ void func_1514B364(Vec3f *arg0, s32 arg1, u8 arg2, s32 group) {
             debris.callbacks[4] = 0;
             debris.callbacks[5] = 0;
             debris.blue = 0xFF;
-            debris.alpha = func_150ADA20() % 101U + 0x9B;
+            debris.alpha = random_u32() % 101U + 0x9B;
             func_15152F70(&debris, 0xFF);
             func_1514B034(&position, arg2, group);
             {
@@ -446,16 +446,16 @@ void func_1514B364(Vec3f *arg0, s32 arg1, u8 arg2, s32 group) {
                 packet.unk_34.z = 1.0f;
                 packet.flags = 0x400C0001;
                 packet.unk_34.x = 0.2f;
-                packet.alpha = func_150ADA20() % 101U + 0x64;
+                packet.alpha = random_u32() % 101U + 0x64;
                 packet.intensity = 0xFF;
                 packet.unk_46 = 0;
                 packet.unk_47 = 6;
-                packet.red = func_150ADA20() % 51U + 0xB4;
-                packet.green = func_150ADA20() % 101U;
-                packet.blue = func_150ADA20() % 1U;
+                packet.red = random_u32() % 51U + 0xB4;
+                packet.green = random_u32() % 101U;
+                packet.blue = random_u32() % 1U;
                 func_1513D668(&packet, 0, 0x12, 0x1D, 0,
-                              (func_150ADA20() & 1) + (func_150ADA20() & 1),
-                              func_150ADA20() & 0xFF, 100.0f, 100.0f, 0, arg1 + 4,
+                              (random_u32() & 1) + (random_u32() & 1),
+                              random_u32() & 0xFF, 100.0f, 100.0f, 0, arg1 + 4,
                               0, 0, arg2, group);
             }
         }
@@ -499,7 +499,7 @@ s32 func_1514B8B0(BeamEffect *arg0) {
     return 1;
 }
 void *memcpy(void *, const void *, u32);
-void *func_1513D2F0(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void *beam_effect_create_with_colors(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
 void *func_1514B8E4(Vec3f *arg0, f32 *arg1, s16 lifetime, u8 arg3,
                      Vec3f *arg4, f32 arg5, f32 arg6, f32 arg7,
@@ -567,9 +567,9 @@ void *func_1514B8E4(Vec3f *arg0, f32 *arg1, s16 lifetime, u8 arg3,
     particle.visibility = 0;
     particle.fadeTime = arg13;
     particle.fadeRate = arg14;
-    if (func_150ADA20() & 1) flag2 = 1;
+    if (random_u32() & 1) flag2 = 1;
     else flag2 = 0;
-    result = func_1513D2F0(&particle, (s32)D_800A4AA0, arg8, arg9, arg10,
+    result = beam_effect_create_with_colors(&particle, (s32)gBeamDefaultColors, arg8, arg9, arg10,
                            0x1C, flag2 | 2, 0, 0, arg15 + 0x50, arg16, group);
     if (result != NULL) {
         memcpy((u8 *)(result + 1), &motion, 0x50);
@@ -584,26 +584,26 @@ s32 func_1514BC08(BeamEffect *arg0, Game177B50Motion *arg1) {
 
     arg1->values[7] = arg1->values[7] - gFrameTimeStep;
     if (arg1->values[7] < 0.0f) {
-        arg1->values[7] = (f32) (func_150ADA68() * 4.0f);
-        arg1->values[4] = arg1->values[0] + arg1->values[2] * func_150ADA68();
+        arg1->values[7] = (f32) (random_fraction() * 4.0f);
+        arg1->values[4] = arg1->values[0] + arg1->values[2] * random_fraction();
     }
     width = arg0->width;
     arg0->width += (arg1->values[4] - width) * 0.35f;
     arg1->values[8] = arg1->values[8] - gFrameTimeStep;
     if (arg1->values[8] < 0.0f) {
-        arg1->values[8] = (f32) (func_150ADA68() * 9.0f);
-        if (func_150ADA20() & 1) {
-            arg1->values[5] = arg1->values[1] + arg1->values[3] * func_150ADA68();
+        arg1->values[8] = (f32) (random_fraction() * 9.0f);
+        if (random_u32() & 1) {
+            arg1->values[5] = arg1->values[1] + arg1->values[3] * random_fraction();
         } else {
-            arg1->values[5] = arg1->values[1] + arg1->values[6] * func_150ADA68();
+            arg1->values[5] = arg1->values[1] + arg1->values[6] * random_fraction();
         }
     }
     height = arg0->height;
     arg0->height += (arg1->values[5] - height) * 0.4f;
     arg1->values[12] = arg1->values[12] - gFrameTimeStep;
     if (arg1->values[12] < 0.0f) {
-        arg1->values[12] = (f32) (func_150ADA68() * 7.0f);
-        arg1->values[11] = arg1->values[9] + arg1->values[10] * func_150ADA68();
+        arg1->values[12] = (f32) (random_fraction() * 7.0f);
+        arg1->values[11] = arg1->values[9] + arg1->values[10] * random_fraction();
     }
     temp_fv0_3 = arg1->values[13];
     arg1->values[13] += (arg1->values[11] - temp_fv0_3) * 0.4f;

@@ -54,7 +54,7 @@ typedef struct {
     u8 tail14[0x44];
 } BeeCavernPayload;
 
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 void func_150BDF0C(TimedEffect *arg0) {
     BeeCavernEffectPacket *state = (BeeCavernEffectPacket *)(arg0 + 1);
@@ -64,10 +64,10 @@ void func_150BDF0C(TimedEffect *arg0) {
 
     ((BeeCavernEffectPacket *)(arg0 + 1))->field4 -= gFrameTicks;
     if (((BeeCavernEffectPacket *)(arg0 + 1))->field4 < 0) {
-        spawn.x = func_150ADA68() * DROP_X_RANGE + DROP_X_BASE;
+        spawn.x = random_fraction() * DROP_X_RANGE + DROP_X_BASE;
         spawn.y = DROP_START_Y;
-        spawn.halfWidth = func_150ADA68() * DROP_HALF_WIDTH_RANGE + DROP_HALF_WIDTH_BASE;
-        spawn.halfHeight = func_150ADA68() * DROP_HALF_HEIGHT_RANGE + DROP_HALF_HEIGHT_BASE;
+        spawn.halfWidth = random_fraction() * DROP_HALF_WIDTH_RANGE + DROP_HALF_WIDTH_BASE;
+        spawn.halfHeight = random_fraction() * DROP_HALF_HEIGHT_RANGE + DROP_HALF_HEIGHT_BASE;
         spawn.texture = 0xAB;
         spawn.timer = 1000;
         spawn.flags = 0x31;
@@ -77,7 +77,7 @@ void func_150BDF0C(TimedEffect *arg0) {
         spawn.env[0] = 0xFF;
         spawn.env[1] = 0xFF;
         spawn.env[2] = 0xFF;
-        spawn.env[3] = (u32)func_150ADA20() % DROP_ALPHA_COUNT + DROP_ALPHA_BASE;
+        spawn.env[3] = (u32)random_u32() % DROP_ALPHA_COUNT + DROP_ALPHA_BASE;
         spawn.prim[0] = 0xFF;
         spawn.prim[1] = 0xFF;
         spawn.prim[2] = 0xFF;
@@ -100,12 +100,12 @@ void func_150BDF0C(TimedEffect *arg0) {
         payload.owner = (void *)state->owner;
         payload.fieldD = 0;
         payload.fieldC = 0;
-        payload.field10 = func_150ADA68() * DROP_SPEED_RANGE + DROP_SPEED_BASE;
-        effect = func_1515548C(&spawn, 10, 0, 0, 0x58, arg0->unk_0C, 0);
+        payload.field10 = random_fraction() * DROP_SPEED_RANGE + DROP_SPEED_BASE;
+        effect = screen_effect_create(&spawn, 10, 0, 0, 0x58, arg0->unk_0C, 0);
         if (effect != 0) {
             memcpy(effect + 1, &payload, 0x58);
         }
-        state->field4 = (u32)func_150ADA20() % DROP_DELAY_COUNT + DROP_DELAY_BASE;
+        state->field4 = (u32)random_u32() % DROP_DELAY_COUNT + DROP_DELAY_BASE;
     }
 }
 

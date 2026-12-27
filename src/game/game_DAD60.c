@@ -11,4 +11,4 @@
  * Evidence: docs/evidence/boundaries/game/game_maintained_assembly.md
  */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_DAD60/func_150AD8B0.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_DAD60/vector_cross.s")

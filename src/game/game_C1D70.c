@@ -16,7 +16,7 @@ typedef struct GameC1D70Load {
 } GameC1D70Load;
 
 void func_1509499C(u8 *, u8 *);
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
 void func_150948C0(u8 *arg0, s32 arg1) {
     s16 *items[16];
@@ -27,7 +27,7 @@ void func_150948C0(u8 *arg0, s32 arg1) {
     for (index = 0; index < 16; index++) {
         if (items[index] != 0) {
             output = (f32 *)(arg1 + index * 0xC);
-            func_150A7960(D_800D2C20, items[index][0], items[index][1], items[index][2],
+            matrix_transform_point(D_800D2C20, items[index][0], items[index][1], items[index][2],
                           output, output + 1, output + 2);
         }
     }
@@ -53,9 +53,9 @@ void func_1509499C(u8 *arg0, u8 *arg1) {
         ((u8 **)arg1)[var_a3] = 0;
     }
 }
-/* Call context: func_15047D60: unique active project prototype */
-f32 func_15047D60(f32);
-f32 func_15047C00(f32);                             /* extern */
+/* Call context: sinf: unique active project prototype */
+f32 sinf(f32);
+f32 cosf(f32);                             /* extern */
 
 void func_15094AB8(Vtx *arg0, s16 (*arg1)[2], s32 arg2, f32 arg3, s32 arg4, s32 arg5) {
     f32 centerX;
@@ -64,8 +64,8 @@ void func_15094AB8(Vtx *arg0, s16 (*arg1)[2], s32 arg2, f32 arg3, s32 arg4, s32 
     f32 cosine;
     s32 i;
 
-    sine = func_15047D60(arg3 * 0.017453292f);
-    cosine = func_15047C00(arg3 * 0.017453292f);
+    sine = sinf(arg3 * 0.017453292f);
+    cosine = cosf(arg3 * 0.017453292f);
     centerX = (arg4 / 2) << 5;
     centerY = (arg5 / 2) << 5;
     for (i = 0; i < arg2; i++) {

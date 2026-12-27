@@ -15,13 +15,13 @@
 /* The default corner colours of an effect quad, the render-mode pairs, the colour-combiner arguments (a row per combine mode, read by render_set_combine_mode) and two lists of effect kinds. No code is shown to reach render mode 27.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const s16 D_800A4AA0[4][5] = {
+const s16 gBeamDefaultColors[4][5] = {
     { 255, 255, 255, 255, 0 },
     { 255, 255, 255, 255, 0 },
     { 255, 255, 255, 255, 0 },
     { 255, 255, 255, 255, 0 },
 };
-const s32 D_800A4AC8[28][2] = {
+const s32 gRenderModes[28][2] = {
     { 4213208, 1067480 },
     { 4213208, 1067480 },
     { 4214232, 4214232 },
@@ -183,7 +183,7 @@ void func_1513C060(QuadEffect *arg0) {
     if (expired == 0) {
         speed = arg0->frameSpeed;
         if (speed != 0) {
-            size = D_80090B60[arg0->texture].frames;
+            size = gTextureSources[arg0->texture].frames;
             boundary = (size << 16) - 1;
             arg0->frame += speed * gFrameTicks;
             if (boundary < arg0->frame) {
@@ -231,10 +231,10 @@ typedef struct Game169510CornerRow {
 
 void func_1513FFF4(void *, u8, u8);
 void func_151400D0(Vtx_t *, Game169510CornerRow *);
-void *func_1515D480(s32);
+void *light_alloc_array(s32);
 
 // arg0 and arg1 are pointers: arg0 is read through and copied with memcpy;
-// arg1 is null-tested, replaced by &D_800A4AA0 and passed to func_151400D0.
+// arg1 is null-tested, replaced by &gBeamDefaultColors and passed to func_151400D0.
 void *func_1513C350(QuadEffectParams *arg0, void *arg1, u8 updateCallback, u8 expiredCallback,
                      s32 arg4, s32 maxLights, s32 mask, void *arg7,
                      s32 arg8, s32 arg9, s32 group) {
@@ -244,7 +244,7 @@ void *func_1513C350(QuadEffectParams *arg0, void *arg1, u8 updateCallback, u8 ex
     u8 kind;
 
     if (arg1 == NULL) {
-        arg1 = &D_800A4AA0;
+        arg1 = &gBeamDefaultColors;
     }
     kind = (arg0->flags & 0x40000) ? 0x4A : 0x1B;
     effect = effect_create(kind, group, arg8 + 0xB0, 1,
@@ -268,9 +268,9 @@ void *func_1513C350(QuadEffectParams *arg0, void *arg1, u8 updateCallback, u8 ex
     effect->lights.ambient = 0;
     if (maxLights != 0) {
         for (index = 0; index <= gViewLastIndex; index++) {
-            effect->lights.lights[index] = func_1515D480(maxLights);
+            effect->lights.lights[index] = light_alloc_array(maxLights);
         }
-        effect->lights.ambient = func_1515D440();
+        effect->lights.ambient = light_alloc_ambient();
     }
     if (arg7 != 0) {
         effect->unk_A4 = *(Vec3f *)arg7;
@@ -305,7 +305,7 @@ void *func_1513C4EC(QuadEffectParams *arg0, s32 arg1, register u8 updateCallback
 }
 
 // arg1 is a pointer: it reaches func_1513C350 unchanged in a1 (jal at 0x1513C5F8), which
-// substitutes &D_800A4AA0 when it is null (0x1513C380..0x1513C38C) and hands it to
+// substitutes &gBeamDefaultColors when it is null (0x1513C380..0x1513C38C) and hands it to
 // func_151400D0 (0x1513C404), which reads through it; func_150CA150 passes a stack array.
 void *func_1513C5B0(QuadEffectParams *arg0, void *arg1, u8 updateCallback, u8 expiredCallback, f32 arg4,
     f32 arg5, f32 arg6, f32 width, f32 depth, u8 angle, u8 arg10,
@@ -386,7 +386,7 @@ void *func_1513C804(QuadEffectParams *arg0, s32 arg1, u8 updateCallback, u8 expi
 }
 void func_1513C8D4(void *arg0) {
     func_1513C92C(arg0);
-    func_15169804(arg0);
+    effect_free_later(arg0);
 }
 void func_1513C900(void *arg0) {
     func_1513C92C(arg0);
@@ -434,7 +434,7 @@ void func_1513CA48(u8 *arg0) {
 void func_1513CA6C(void *arg0) {
     func_1513CA48(arg0);
     func_1513CAD4(arg0);
-    func_15169804(arg0);
+    effect_free_later(arg0);
 }
 void func_1513CAA0(void *arg0) {
     func_1513CA48(arg0);
@@ -508,7 +508,7 @@ Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *render_set_prim_color(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
-s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 void func_151441A4(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
 void func_151442FC(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
@@ -554,15 +554,15 @@ Gfx *func_1513CBF0(Gfx *gdl, Game169510DrawOwner *owner, s16 viewport) {
         gdl = render_set_geometry_mode(gdl, ((owner->flags & 0x400) ? 0x20000 : 0) | geometry | 1, 0x600);
         texture = owner->texture;
         if (texture != 255) {
-            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[texture],
+            gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[texture],
                                      owner->frame, 2, 0, 0, texture, 0, 0,
                                      &changed, (owner->flags & 0x20000) ? 0x3E : 3);
         }
         gdl = render_set_env_color(gdl, red2, green2, blue2, alpha2, &changed);
         gdl = render_set_prim_color(gdl, 0, 0, red, green, blue, alpha, &changed);
         gdl = render_set_combine_mode(gdl, combineMode, &changed);
-        gdl = render_set_other_mode(gdl, ((owner->texture == 255) ? 0 : D_800D2C9C) | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20,
-                           D_800A4AC8[renderMode][0] | D_800A4AC8[renderMode][1], &changed);
+        gdl = render_set_other_mode(gdl, ((owner->texture == 255) ? 0 : gTextureLutMode) | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20,
+                           gRenderModes[renderMode][0] | gRenderModes[renderMode][1], &changed);
         gSPVertex(gdl++, owner->vertices, 4, 0);
         gSP1Triangle(gdl++, 0, 1, 2, 0);
         gSP1Triangle(gdl++, 0, 2, 3, 0);
@@ -614,7 +614,7 @@ void func_1513CFE4(BeamEffect *arg0) {
         if (expired == 0) {
             speed = arg0->frameSpeed;
             if (speed != 0) {
-                width = D_80090B60[arg0->texture].frames;
+                width = gTextureSources[arg0->texture].frames;
                 boundary = (width << 16) - 1;
                 arg0->frame += speed * gFrameTicks;
                 if (boundary < arg0->frame) {
@@ -676,7 +676,7 @@ typedef struct Game169510Effect {
 
 void bzero(void *, s32);
 
-void *func_1513D2F0(BeamEffectParams *arg0, void *arg1, u8 arg2, u8 arg3, u8 arg4,
+void *beam_effect_create_with_colors(BeamEffectParams *arg0, void *arg1, u8 arg2, u8 arg3, u8 arg4,
     u8 arg5, u8 arg6, s32 maxLights, s32 mask, s32 arg9, u8 arg10, s32 group) {
     Game169510Effect *effect;
     u8 *cursor;
@@ -730,19 +730,19 @@ void *func_1513D2F0(BeamEffectParams *arg0, void *arg1, u8 arg2, u8 arg3, u8 arg
     effect->attachment.ambient = 0;
     if (maxLights != 0) {
         for (index = 0; index <= gViewLastIndex; index++) {
-            effect->attachment.lights[index] = func_1515D480(maxLights);
+            effect->attachment.lights[index] = light_alloc_array(maxLights);
         }
-        effect->attachment.ambient = func_1515D440();
+        effect->attachment.ambient = light_alloc_ambient();
     }
     return effect;
 }
 
 void *func_1513D4B8(BeamEffectParams *arg0, void *arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, s32 arg7, u8 arg8, s32 group) {
-    return func_1513D2F0(arg0, arg1, arg2, arg3, arg4, arg5, arg6, 0, 0, arg7, arg8, group);
+    return beam_effect_create_with_colors(arg0, arg1, arg2, arg3, arg4, arg5, arg6, 0, 0, arg7, arg8, group);
 }
 
-void *func_1513D524(BeamEffectParams *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, s32 arg6, u8 arg7, s32 group) {
-    return func_1513D2F0(arg0, &D_800A4AA0, arg1, arg2, arg3, arg4, arg5,
+void *beam_effect_create(BeamEffectParams *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, s32 arg6, u8 arg7, s32 group) {
+    return beam_effect_create_with_colors(arg0, &gBeamDefaultColors, arg1, arg2, arg3, arg4, arg5,
                   0, 0, arg6, arg7, group);
 }
 s32 func_1513D6FC(void *, s16, f32, f32, s32, s32, s32);
@@ -755,9 +755,9 @@ void *func_1513D594(BeamEffectParams *arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4,
     BeamEffect *temp_v0;
 
     if (arg1 == 0) {
-        arg1 = (s32)&D_800A4AA0;
+        arg1 = (s32)&gBeamDefaultColors;
     }
-    temp_v0 = func_1513D2F0(arg0, (void *)arg1, arg2, arg3, arg4, 0xC, arg5,
+    temp_v0 = beam_effect_create_with_colors(arg0, (void *)arg1, arg2, arg3, arg4, 0xC, arg5,
                             maxLights, mask, arg14 + 0x18, arg15, group);
     sp3C = temp_v0;
     if ((temp_v0 != 0) &&
@@ -773,7 +773,7 @@ void *func_1513D668(BeamEffectParams *arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4,
                          arg7, arg8, arg9, arg10, 0, 0, (s32)arg11, arg12, (s32)arg13, group);
 }
 s32 func_1510E388(s16 **arg0, s16 (*arg1)[3], f32 *arg2, f32 *arg3);
-s32 func_15144E80(void *arg0, void *arg1, void *arg2, void *arg3);
+s32 triangle_get_normal(void *arg0, void *arg1, void *arg2, void *arg3);
 s32 vector_normalize(Vec3f *arg0, Vec3f *arg1, f32 *arg2, f32 *arg3);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -863,7 +863,7 @@ s32 func_1513D6FC(void *arg0, s16 angle, f32 arg2, f32 arg3, s32 arg4, s32 arg5,
 
         cosB = effect_cos_byte(angle - 0x40);
         sinB = effect_cos_byte(angle);
-        if (func_15144E80((void *)arg5, &u, &v, &w) == 0) {
+        if (triangle_get_normal((void *)arg5, &u, &v, &w) == 0) {
             return 0;
         }
         if (vector_normalize(&u, &u, &length, &inverse) == 0) {
@@ -966,7 +966,7 @@ Gfx *func_1513DB00(Gfx *gdl, Game169510Effect *owner, s16 viewport) {
         if (owner->descriptor.texture != 255) {
             s32 wrap = (owner->descriptor.flags & 0x200000) ? 0 : 2;
 
-            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[owner->descriptor.texture],
+            gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[owner->descriptor.texture],
                                        owner->descriptor.frame, wrap, 0, 0, owner->descriptor.texture, 0, 0,
                                        &changed, (owner->descriptor.flags & 0x40000000) ? 0x3E : 3);
         }
@@ -974,7 +974,7 @@ Gfx *func_1513DB00(Gfx *gdl, Game169510Effect *owner, s16 viewport) {
         gdl = render_set_prim_color(gdl, 0xF2, 0, red, green, blue, alpha, &changed);
         gdl = render_set_combine_mode(gdl, combineMode, &changed);
         cycleFlags = (owner->descriptor.flags & 0x20000000) ? 0x100000 : 0;
-        gdl = render_set_other_mode(gdl, cycleFlags | 0x80000 | ((owner->descriptor.texture == 255) ? 0 : D_800D2C9C) | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[renderMode][0] | D_800A4AC8[renderMode][1], &changed);
+        gdl = render_set_other_mode(gdl, cycleFlags | 0x80000 | ((owner->descriptor.texture == 255) ? 0 : gTextureLutMode) | 0x2000 | 0xC00 | 0x80 | 0x20, gRenderModes[renderMode][0] | gRenderModes[renderMode][1], &changed);
         gSPVertex(gdl++, vertices, 4, 0);
         gSP2Triangles(gdl++, 0, 1, 2, 0, 0, 2, 3, 0);
     }
@@ -1113,7 +1113,7 @@ s32 func_1513E2AC(Game169510DrawOwner *owner, s32 arg1, s32 arg2, f32 arg3, f32 
     cosA = effect_cos_byte(arg8 - 0x40);
     sinA = effect_cos_byte(arg8);
     if (arg2 != 0) {
-        if (func_15144E80((void *)arg2, &u, &v, NULL) == 0) {
+        if (triangle_get_normal((void *)arg2, &u, &v, NULL) == 0) {
             return 0;
         }
         vector_normalize(&u, &u, NULL, NULL);
@@ -1250,9 +1250,9 @@ typedef struct Game169510ScaledVertex {
     u8 other[8];
 } Game169510ScaledVertex;
 
-void func_151D5D60(void *, s16, s32, void **, u8 *);
-void func_150A8050(void *, f32, f32, f32);
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void double_buffer_get(void *, s16, s32, void **, u8 *);
+void matrix_rotate(void *, f32, f32, f32);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
 void *func_1513E83C(Game169510ScaledOwner *owner, s16 arg1) {
     f32 matrix[4][4];
@@ -1264,7 +1264,7 @@ void *func_1513E83C(Game169510ScaledOwner *owner, s16 arg1) {
     {
         u8 fresh;
 
-        func_151D5D60(owner->buffers, arg1, 0x40, (void **)&vertices, &fresh);
+        double_buffer_get(owner->buffers, arg1, 0x40, (void **)&vertices, &fresh);
         result = vertices;
         if (vertices != 0) {
             if (fresh != 0) {
@@ -1283,7 +1283,7 @@ void *func_1513E83C(Game169510ScaledOwner *owner, s16 arg1) {
     coords[2][1] = -owner->height;
     coords[3][0] = owner->width;
     coords[3][1] = -owner->height;
-    func_150A8050(matrix, owner->rx, owner->ry, owner->rz);
+    matrix_rotate(matrix, owner->rx, owner->ry, owner->rz);
     matrix[3][0] = owner->x;
     matrix[3][1] = owner->y;
     matrix[3][2] = owner->z;
@@ -1298,7 +1298,7 @@ void *func_1513E83C(Game169510ScaledOwner *owner, s16 arg1) {
     matrix[2][2] *= owner->sz;
     for (index = 0; index < 4; index++) {
         f32 *point = coords[index];
-        func_150A7960(matrix, point[0], point[1], 0.0f, &point[0], &point[1], &point[2]);
+        matrix_transform_point(matrix, point[0], point[1], 0.0f, &point[0], &point[1], &point[2]);
         vertices->x = (s32)point[0];
         vertices->y = (s32)point[1];
         vertices->z = (s32)point[2];
@@ -1315,7 +1315,7 @@ void *func_1513EAD8(void *arg0, s32 arg1, s16 arg2) {
     f32 heightDelta, heightScale, directionZ, directionX;
     u8 fresh;
 
-    func_151D5D60(((BeamEffect *)arg0)->vertexBuffers, arg2, 0x40, (void **)&vertices, &fresh);
+    double_buffer_get(((BeamEffect *)arg0)->vertexBuffers, arg2, 0x40, (void **)&vertices, &fresh);
     result = vertices;
     if (vertices != 0) {
         if (fresh != 0) {
@@ -1325,8 +1325,8 @@ void *func_1513EAD8(void *arg0, s32 arg1, s16 arg2) {
     } else {
         return 0;
     }
-    directionZ = D_800DD1D8[arg2] * ((Game169510ScaledOwner *)arg0)->width;
-    directionX = D_800DD1E8[arg2] * ((Game169510ScaledOwner *)arg0)->width;
+    directionZ = gViewYawSin[arg2] * ((Game169510ScaledOwner *)arg0)->width;
+    directionX = gViewYawCos[arg2] * ((Game169510ScaledOwner *)arg0)->width;
     heightScale = ((Game169510ScaledOwner *)arg0)->sy * ((Game169510ScaledOwner *)arg0)->height;
     heightDelta = ((Game169510ScaledOwner *)arg0)->height - heightScale;
     vertices[0].flag = 0;
@@ -1384,7 +1384,7 @@ void *func_1513EE14(Game169510ScaledOwner *owner, s16 arg1) {
     f32 points[4][3];
     u8 fresh;
 
-    func_151D5D60(owner->buffers, arg1, 0x40, (void **)&vertices, &fresh);
+    double_buffer_get(owner->buffers, arg1, 0x40, (void **)&vertices, &fresh);
     result = vertices;
     if (vertices != 0) {
         if (fresh != 0) {
@@ -1394,7 +1394,7 @@ void *func_1513EE14(Game169510ScaledOwner *owner, s16 arg1) {
     } else {
         return 0;
     }
-    func_150A8050(matrix, owner->rx, owner->ry, owner->rz);
+    matrix_rotate(matrix, owner->rx, owner->ry, owner->rz);
     matrix[3][0] = owner->x;
     matrix[3][1] = owner->y;
     matrix[3][2] = owner->z;
@@ -1406,10 +1406,10 @@ void *func_1513EE14(Game169510ScaledOwner *owner, s16 arg1) {
     corners[2][1] = -owner->height;
     corners[3][0] = owner->width;
     corners[3][1] = -owner->height;
-    func_150A7960(matrix, corners[0][0], corners[0][1], 0.0f, &points[0][0], &points[0][1], &points[0][2]);
-    func_150A7960(matrix, corners[1][0], corners[1][1], 0.0f, &points[1][0], &points[1][1], &points[1][2]);
-    func_150A7960(matrix, corners[2][0], corners[2][1], 0.0f, &points[2][0], &points[2][1], &points[2][2]);
-    func_150A7960(matrix, corners[3][0], corners[3][1], 0.0f, &points[3][0], &points[3][1], &points[3][2]);
+    matrix_transform_point(matrix, corners[0][0], corners[0][1], 0.0f, &points[0][0], &points[0][1], &points[0][2]);
+    matrix_transform_point(matrix, corners[1][0], corners[1][1], 0.0f, &points[1][0], &points[1][1], &points[1][2]);
+    matrix_transform_point(matrix, corners[2][0], corners[2][1], 0.0f, &points[2][0], &points[2][1], &points[2][2]);
+    matrix_transform_point(matrix, corners[3][0], corners[3][1], 0.0f, &points[3][0], &points[3][1], &points[3][2]);
     vertices->x = (s32)points[0][0];
     vertices->y = (s32)points[0][1];
     vertices->z = (s32)points[0][2];
@@ -1431,8 +1431,8 @@ void *func_1513EE14(Game169510ScaledOwner *owner, s16 arg1) {
     vertices->flag = 0;
     return result;
 }
-f32 func_15047C00(f32);
-f32 func_15047D60(f32);
+f32 cosf(f32);
+f32 sinf(f32);
 
 void *func_1513F114(Game169510ScaledOwner *owner, s16 arg1) {
     Game169510ScaledVertex *vertices;
@@ -1450,7 +1450,7 @@ void *func_1513F114(Game169510ScaledOwner *owner, s16 arg1) {
     f32 angle;
     u8 fresh;
 
-    func_151D5D60(owner->buffers, arg1, 0x40, (void **)&vertices, &fresh);
+    double_buffer_get(owner->buffers, arg1, 0x40, (void **)&vertices, &fresh);
     result = vertices;
     if (vertices != NULL) {
         if (fresh != 0) {
@@ -1460,8 +1460,8 @@ void *func_1513F114(Game169510ScaledOwner *owner, s16 arg1) {
     } else {
         return NULL;
     }
-    directionZ = D_800DD1D8[arg1];
-    directionX = D_800DD1E8[arg1];
+    directionZ = gViewYawSin[arg1];
+    directionX = gViewYawCos[arg1];
     lower = -(owner->sy * owner->height);
     upper = owner->height + lower;
     // RULE-EXCEPTION: interchangeable, temp holds the distance and later each corner offset; the reference has one f32 home fewer than separate distance/offset locals (natural 65, all homes shifted 4); folding the distance into cosine, lowerSine, upperSine or upperCosine also scores 0
@@ -1476,8 +1476,8 @@ void *func_1513F114(Game169510ScaledOwner *owner, s16 arg1) {
         angle = 1.5707964f;
     }
     angle *= sign;
-    sine = func_15047D60(angle);
-    cosine = func_15047C00(angle);
+    sine = sinf(angle);
+    cosine = cosf(angle);
     widthCosine = owner->width * cosine;
     widthSine = owner->width * sine;
     upperSine = upper * sine;
@@ -1617,7 +1617,7 @@ void func_1513FA70(void *owner, s16 arg1) {
     func_1513FAB4(owner, 1, &scale, arg1);
 }
 Vec3f *camera_get_position(s32);
-void func_150AD8B0(f32 *, f32 *, f32 *);
+void vector_cross(f32 *, f32 *, f32 *);
 
 void *func_1513FAB4(Game169510ScaledOwner *owner, u8 arg1, Game169510RibbonScale *scale, s16 arg3) {
     Game169510ScaledVertex *vertices;
@@ -1635,7 +1635,7 @@ void *func_1513FAB4(Game169510ScaledOwner *owner, u8 arg1, Game169510RibbonScale
     {
         u8 fresh;
 
-        func_151D5D60(owner->buffers, arg3, 0x40, (void **)&vertices, &fresh);
+        double_buffer_get(owner->buffers, arg3, 0x40, (void **)&vertices, &fresh);
         if ((result = vertices) != NULL) {
             if (fresh != 0) {
                 memcpy(owner->buffers[arg3], owner->templateData, 0x40);
@@ -1663,7 +1663,7 @@ void *func_1513FAB4(Game169510ScaledOwner *owner, u8 arg1, Game169510RibbonScale
     middle.x = center.x - camera->x;
     middle.y = center.y - camera->y;
     middle.z = center.z - camera->z;
-    func_150AD8B0(&delta.x, &middle.x, &offset.x);
+    vector_cross(&delta.x, &middle.x, &offset.x);
     lengthSq = offset.x * offset.x + offset.y * offset.y + offset.z * offset.z;
     if (lengthSq != 0.0f) {
         f32 inverse = width / sqrtf(lengthSq);
@@ -1737,7 +1737,7 @@ void func_1513FFF4(void *arg0, u8 arg1, u8 arg2) {
     if (arg1 == 0xFF) {
         return;
     }
-    p = &D_80090B60[arg1];
+    p = &gTextureSources[arg1];
     w = p->width - 1;
     h = p->height - 1;
     a = (arg2 & 1) ? (w << 6) : 0;
@@ -1799,9 +1799,9 @@ typedef struct Game169510Vertex {
     s16 x, y, z, flag;
     u8 other[8];
 } Game169510Vertex;
-void func_151D5D60(void *, s16, s32, void **, u8 *);
-void func_150A8050(void *, f32, f32, f32);
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void double_buffer_get(void *, s16, s32, void **, u8 *);
+void matrix_rotate(void *, f32, f32, f32);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
 void *func_15140190(Game169510RenderOwner *arg0, s16 arg1) {
     Game169510Vertex *vertices;
@@ -1813,7 +1813,7 @@ void *func_15140190(Game169510RenderOwner *arg0, s16 arg1) {
     {
         u8 fresh;
 
-        func_151D5D60(arg0->buffers, arg1, 0x40, (void **)&vertices, &fresh);
+        double_buffer_get(arg0->buffers, arg1, 0x40, (void **)&vertices, &fresh);
         result = vertices;
         if (vertices != 0) {
             if (fresh != 0) {
@@ -1836,13 +1836,13 @@ void *func_15140190(Game169510RenderOwner *arg0, s16 arg1) {
     coords[3][0] = arg0->width;
     coords[3][1] = -arg0->height;
     coords[3][2] = 0.0f;
-    func_150A8050(matrix, arg0->rx, arg0->ry, arg0->rz);
+    matrix_rotate(matrix, arg0->rx, arg0->ry, arg0->rz);
     matrix[3][0] = arg0->x;
     matrix[3][1] = arg0->y;
     matrix[3][2] = arg0->z;
     for (index = 0; index < 4; index++) {
         f32 *point = coords[index];
-        func_150A7960(matrix, point[0], point[1], 0.0f, &point[0], &point[1], &point[2]);
+        matrix_transform_point(matrix, point[0], point[1], 0.0f, &point[0], &point[1], &point[2]);
         vertices->x = (s32)point[0];
         vertices->y = (s32)point[1];
         vertices->z = (s32)point[2];
@@ -1868,7 +1868,7 @@ s32 func_15140410(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
     {
         u8 fresh;
 
-        func_151D5D60(((BeamEffect *)arg0)->vertexBuffers, arg3, 0x40, (void **)&vertices, &fresh);
+        double_buffer_get(((BeamEffect *)arg0)->vertexBuffers, arg3, 0x40, (void **)&vertices, &fresh);
         result = vertices;
         if (vertices != 0) {
             if (fresh != 0) {

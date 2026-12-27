@@ -12,7 +12,7 @@ typedef struct {
     f32 angleX, angleZ;     // degrees
     f32 phaseX, phaseZ;     // radians
     f32 height;             // y of the fixed end
-    s32 track;              // index into D_800C3958[0] whose y is the height, 999 for none
+    s32 track;              // index into gCutsceneTrackStates[0] whose y is the height, 999 for none
     u8 unk_18;
     u8 pad19[3];
     s32 timer;              // in 1/60 s: the track is let go when it runs out
@@ -75,7 +75,7 @@ void func_15108850(PointLight *arg0) {
             light.settings.updateCallback = 8;
             light.settings.timer = 300;
             light.settings.callbackSet = 0x13;
-            lamp = func_1516037C(&light.settings, arg0, 4, 0xFF, 1);
+            lamp = light_effect_create_with_light(&light.settings, arg0, 4, 0xFF, 1);
             if (lamp != 0) {
                 memcpy(lamp + 1, &light.owner, 4);
             }
@@ -118,8 +118,8 @@ void func_15108850(PointLight *arg0) {
     }
 }
 
-/* Call context: func_15047D60: unique active project prototype */
-f32 func_15047D60(f32);
+/* Call context: sinf: unique active project prototype */
+f32 sinf(f32);
 void func_15108B80(MeshEffect *);
 void func_15108BC0(MeshEffect *);
 f32 math_wrap_two_pi(f32);                             /* extern */
@@ -132,8 +132,8 @@ s32 func_15108AB4(MeshEffect *arg0) {
     temp_s0->phaseZ += 0.0783f * gFrameTimeStep;
     temp_s0->phaseX = math_wrap_two_pi(temp_s0->phaseX);
     temp_s0->phaseZ = math_wrap_two_pi(temp_s0->phaseZ);
-    temp_s0->angleX = func_15047D60(temp_s0->phaseX) * 7.1050005f;
-    temp_s0->angleZ = func_15047D60(temp_s0->phaseZ) * 7.1050005f;
+    temp_s0->angleX = sinf(temp_s0->phaseX) * 7.1050005f;
+    temp_s0->angleZ = sinf(temp_s0->phaseZ) * 7.1050005f;
     func_15108B80(arg0);
     func_15108BC0(arg0);
     return 1;
@@ -159,15 +159,15 @@ void func_15108BC0(MeshEffect *arg0) {
     track = temp_v0->track;
     if (track == 0x3E7) {
         temp_v0->height = 226.0f;
-    } else if (D_800C35EA[0] == 1) {
-        GameTrackState *entry = &D_800C3958[0][track];
+    } else if (gCutsceneState[0] == 1) {
+        GameTrackState *entry = &gCutsceneTrackStates[0][track];
 
         temp_v0->height = entry->y;
     } else {
         temp_v0->height = 226.0f;
     }
 }
-/* Call context: func_15047D60: unique active project prototype */
+/* Call context: sinf: unique active project prototype */
 
 s32 func_15108C38(MeshEffect *arg0) {
     Game135D00Parameters *temp_s0;
@@ -177,8 +177,8 @@ s32 func_15108C38(MeshEffect *arg0) {
     temp_s0->phaseZ = temp_s0->phaseZ + (0.0783f * gFrameTimeStep);
     temp_s0->phaseX = math_wrap_two_pi(temp_s0->phaseX);
     temp_s0->phaseZ = math_wrap_two_pi(temp_s0->phaseZ);
-    temp_s0->angleX = func_15047D60(temp_s0->phaseX) * 7.1050005f;
-    temp_s0->angleZ = func_15047D60(temp_s0->phaseZ) * 7.1050005f;
+    temp_s0->angleX = sinf(temp_s0->phaseX) * 7.1050005f;
+    temp_s0->angleZ = sinf(temp_s0->phaseZ) * 7.1050005f;
     func_15108B80(arg0);
     func_15108BC0(arg0);
     if (temp_s0->lit != 0) {
@@ -196,15 +196,15 @@ typedef struct Game135D00MatrixWork {
     s32 pad_3C;
 } Game135D00MatrixWork;
 
-void func_150A8050(f32 *, f32, f32, f32);
-void func_150A7790(void *, s32);
+void matrix_rotate(f32 *, f32, f32, f32);
+void matrix_to_fixed(void *, s32);
 
 s32 func_15108D24(MeshEffect *arg0, s32 arg1) {
     f32 matrix[16];
     Game135D00Parameters *source;
 
     source = (Game135D00Parameters *)((s32)arg0 + arg0->verticesSize + sizeof(MeshEffect));
-    func_150A8050(matrix, source->angleX, 0.0f,
+    matrix_rotate(matrix, source->angleX, 0.0f,
                   source->angleZ);
     matrix[13] = source->height;
     matrix[0] *= 0.157f;
@@ -216,12 +216,12 @@ s32 func_15108D24(MeshEffect *arg0, s32 arg1) {
     matrix[8] *= 0.157f;
     matrix[9] *= 0.157f;
     matrix[10] *= 0.157f;
-    func_150A7790(matrix, (s32)arg0->matrices[gFrameBufferIndex]);
+    matrix_to_fixed(matrix, (s32)arg0->matrices[gFrameBufferIndex]);
     return 1;
 }
 
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *,
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *,
                   f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 
 s32 func_15108E10(LightEffect *arg0) {
@@ -233,7 +233,7 @@ s32 func_15108E10(LightEffect *arg0) {
 
     base = *(MeshEffect **)(arg0 + 1);
     state = (Game135D00Parameters *)((u8 *)base + base->verticesSize + sizeof(MeshEffect));
-    func_150A8050(matrix, state->angleX, 0.0f, state->angleZ);
+    matrix_rotate(matrix, state->angleX, 0.0f, state->angleZ);
     matrix[13] = state->height;
     scale = 0.157f;
     matrix[0] *= scale;
@@ -245,14 +245,14 @@ s32 func_15108E10(LightEffect *arg0) {
     matrix[8] *= scale;
     matrix[9] *= scale;
     matrix[10] *= scale;
-    func_150A7960(matrix, 0.0f, -1108.0f, 0.0f, &point.x, &point.y, &point.z);
+    matrix_transform_point(matrix, 0.0f, -1108.0f, 0.0f, &point.x, &point.y, &point.z);
     {
         f32 difference = point.y - state->height;
         f32 height = state->height;
         s32 hit;
         Vec3f output;
 
-        hit = func_150AC9C0(0.0f, height, 0.0f, point.x, difference, point.z, NULL, NULL,
+        hit = collision_cast_ray(0.0f, height, 0.0f, point.x, difference, point.z, NULL, NULL,
                             &output.x, &output.y, &output.z, NULL, NULL, NULL, 0.0f);
         if (hit == 0) {
             output = point;
@@ -352,7 +352,7 @@ s32 func_15109120(MeshEffect *arg0, s16 arg1) {
     Vec3f output;
 
     state = (Game135D00Parameters *)((u8 *)arg0 + arg0->verticesSize + sizeof(MeshEffect));
-    func_150A8050(matrix, state->angleX, 0.0f, state->angleZ);
+    matrix_rotate(matrix, state->angleX, 0.0f, state->angleZ);
     matrix[13] = state->height;
     matrix[0] *= 0.157f;
     matrix[1] *= 0.157f;
@@ -363,7 +363,7 @@ s32 func_15109120(MeshEffect *arg0, s16 arg1) {
     matrix[8] *= 0.157f;
     matrix[9] *= 0.157f;
     matrix[10] *= 0.157f;
-    func_150A7790(matrix, (s32)arg0->matrices[gFrameBufferIndex]);
+    matrix_to_fixed(matrix, (s32)arg0->matrices[gFrameBufferIndex]);
     camera = camera_get_position(arg1);
     cameraX = camera->x;
     if (0.0001f < fabsf(cameraX) || 0.0001f < fabsf(camera->y)) {
@@ -383,7 +383,7 @@ s32 func_15109120(MeshEffect *arg0, s16 arg1) {
         x = vertex->x;
         y = vertex->y;
         z = vertex->z;
-        func_150A7960(matrix, x, y, z, &output.x, &output.y, &output.z);
+        matrix_transform_point(matrix, x, y, z, &output.x, &output.y, &output.z);
         textureT = output.y * 0.358f + 81.0f;
         textureS = (output.x * horizontalX + output.z * horizontalZ) * 0.21300001f + 26.0f;
         vertex->s = textureS * 32.0f;

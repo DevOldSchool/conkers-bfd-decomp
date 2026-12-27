@@ -20,18 +20,18 @@ void func_1501BB20(void) {
     if (D_80084064 != 0) {
         temp_ret = __ll_mul(25ULL, osClockRate);
         temp_ret = __ull_div(temp_ret, 1000000ULL);
-        osSetTimer(D_800BE6E0, temp_ret, 0ULL, &D_8003B218, (void *)6);
+        osSetTimer(D_800BE6E0, temp_ret, 0ULL, &gSchedulerQueue, (void *)6);
         D_80084064 = 0;
     }
 }
 s32 func_10023440(OSMesgQueue *, OSMesg *, s32);
 void osContGetReadData(OSContPad *);
-void func_1501C57C(void);
+void save_process_request(void);
 void func_151DD8C0(void);
 /* SDK message queue and per-channel Pak records; see PR/os_message.h and PR/os_pfs.h. */
 /* SDK OSContPad: a six-byte record, four controller channels. */
 
-OSContPad **func_1501BBB8(void) {
+OSContPad **controller_read(void) {
     s32 channel;
     s32 playerCount;
     s32 mode;
@@ -43,25 +43,25 @@ OSContPad **func_1501BBB8(void) {
     s8 x;
 
     for (i = 0; i < 4; i++) {
-        D_800BE718[i] = gControllerPads[i].button;
+        gControllerPrevious[i] = gControllerPads[i].button;
     }
-    func_10023440(&D_800BE900, &D_800BE990, 1);
+    func_10023440(&gSerialQueue, &D_800BE990, 1);
     osContGetReadData(pads);
-    func_1501C57C();
+    save_process_request();
     D_80084064 = 1;
-    D_800BE740 = 0;
+    gControllerConnectedMask = 0;
     for (i = 0; i < 4; i++) {
         if (pads[i].errno != 0) {
             pads[i].button = 0;
             pads[i].stick_x = 0;
             pads[i].stick_y = 0;
         } else {
-            D_800BE740 |= 1 << i;
+            gControllerConnectedMask |= 1 << i;
         }
     }
-    playerCount = (gLevel != LEVEL_FRONTEND) ? D_8008FD90 : 4;
+    playerCount = (gLevel != LEVEL_FRONTEND) ? gPlayerCount : 4;
     for (channel = 0; channel < 4; channel++) {
-        i = D_80084060[channel];
+        i = gPlayerPads[channel];
         if (i < 4 && channel < playerCount) {
             gControllerPads[channel].button = pads[i].button;
             gControllerPads[channel].stick_x = pads[i].stick_x;
@@ -92,7 +92,7 @@ OSContPad **func_1501BBB8(void) {
             D_800BE918[i].stick_y = 0;
         }
     }
-    if (D_800E0B94 == 2 || D_800E0B95 == 2) {
+    if (gMenuScreen == 2 || D_800E0B95 == 2) {
         mode = 1;
         func_151DD8C0();
     } else {
@@ -145,7 +145,7 @@ void func_1501C010(u8 arg0, u8 arg1) {
 void func_1501C0F0(u8 arg0, f32 arg1, f32 arg2) {
     u8 temp_v0;
 
-    temp_v0 = D_80084060[arg0];
+    temp_v0 = gPlayerPads[arg0];
     if ((temp_v0 < 4) && (D_800BE944[temp_v0] != 0)) {
         D_800BE93C[temp_v0] = 1;
         D_800BE950[temp_v0] = 0.0f;
@@ -156,7 +156,7 @@ void func_1501C0F0(u8 arg0, f32 arg1, f32 arg2) {
 }
 
 void func_1501C17C(u8 arg0) {
-    u8 temp_v0 = D_80084060[arg0];
+    u8 temp_v0 = gPlayerPads[arg0];
 
     if ((s32)temp_v0 < 4) {
         D_800BE93C[temp_v0] = 0;
@@ -166,13 +166,13 @@ s32 func_100057E0(OSMesgQueue *, OSPfs *, s32);
 s32 func_10005570(OSPfs *);
 s32 func_100056A0(OSPfs *);
 
-void func_1501C1B0(void) {
+void rumble_update(void) {
     s32 channel;
     u8 enabled;
 
     for (channel = 0; channel < 4; channel++) {
         if (D_800BE938 != 0) {
-            if (func_100057E0(&D_800BE900, &D_800BE760[channel], channel) == 0) {
+            if (func_100057E0(&gSerialQueue, &D_800BE760[channel], channel) == 0) {
                 if (D_800BE944[channel] == 0) {
                     D_800BE944[channel] = 1;
                     D_800BE93C[channel] = 0;
@@ -190,17 +190,17 @@ void func_1501C1B0(void) {
         }
         if (D_800BE944[channel] != 0) {
             if (D_800BEAC3 != 0 || D_800E0A00 != 0) {
-                func_100057E0(&D_800BE900, &D_800BE760[channel], channel);
+                func_100057E0(&gSerialQueue, &D_800BE760[channel], channel);
                 func_10005570(&D_800BE760[channel]);
                 D_800BE948[channel] = 0;
                 D_800BE93C[channel] = 0;
             }
-            if (D_800BEAC1 == 0 && D_800BEAC0 == 0 && D_800BEAC2 == 0 &&
+            if (gPauseRequested == 0 && gPaused == 0 && D_800BEAC2 == 0 &&
                 D_800BEAC3 == 0 && D_800E0A00 == 0) {
                 switch (D_800BE93C[channel]) {
                 case 0:
                     if (D_800BE940[channel] == 1) {
-                        func_100057E0(&D_800BE900, &D_800BE760[channel], channel);
+                        func_100057E0(&gSerialQueue, &D_800BE760[channel], channel);
                         func_10005570(&D_800BE760[channel]);
                         D_800BE948[channel] = 0;
                     }
@@ -242,27 +242,27 @@ void func_1501C53C(void) {
 void memory_free(s32);
 void func_150064E0(void);
 void func_15007168(void);
-s32 func_151DCFD8(s32);
-void func_15006590(s8);
-void func_15006BEC(s32);
+s32 eeprom_write_poll(s32);
+void save_load_record(s8);
+void save_write_slot(s32);
 void func_1500707C(s8);
 void func_1500727C(void);
 void func_15007360(void);
-void func_15007440(void);
-void func_15007558(void);
+void options_load(void);
+void options_save(void);
 u8 osEepromProbe(OSMesgQueue *);
 
-void func_1501C57C(void) {
-    func_151DCFD8(0);
-    if (D_80082BB4 != 0) {
+void save_process_request(void) {
+    eeprom_write_poll(0);
+    if (gSaveRequest != 0) {
         if (D_80084068 != 2) {
-            D_80084068 = osEepromProbe(&D_800BE900);
+            D_80084068 = osEepromProbe(&gSerialQueue);
         }
         if (D_80084068 != 2) {
             s32 count;
 
             // RULE-EXCEPTION: empty switch, the reference dispatches cases 1-7 through jtbl_80096964_game (0x1501C5E0..0x1501C5FC), all seven words 0x1501C604; without it scores 1035
-            switch (D_80082BB4) {
+            switch (gSaveRequest) {
                 case 1:
                 case 2:
                 case 3:
@@ -280,22 +280,22 @@ void func_1501C57C(void) {
                 }
                 count--;
             }
-            if (D_80082BB4 == 1) {
+            if (gSaveRequest == 1) {
                 func_150064E0();
-            } else if (D_80082BB4 == 4) {
+            } else if (gSaveRequest == 4) {
                 func_15007168();
             }
-            D_80082BB4 = 0;
+            gSaveRequest = 0;
         } else {
-            switch (D_80082BB4) {
+            switch (gSaveRequest) {
                 case 1:
-                    func_15006590(D_800BE3EC);
+                    save_load_record(gSaveRequestSlot);
                     break;
                 case 2:
-                    func_15006BEC(D_800BE3EC);
+                    save_write_slot(gSaveRequestSlot);
                     break;
                 case 3:
-                    func_1500707C(D_800BE3EC);
+                    func_1500707C(gSaveRequestSlot);
                     break;
                 case 4:
                     func_1500727C();
@@ -304,13 +304,13 @@ void func_1501C57C(void) {
                     func_15007360();
                     break;
                 case 6:
-                    func_15007440();
+                    options_load();
                     break;
                 case 7:
-                    func_15007558();
+                    options_save();
                     break;
             }
-            D_80082BB4 = 0;
+            gSaveRequest = 0;
             if (D_800BE3F0 != NULL) {
                 memory_free((s32)(D_800BE3F0 - 8));
                 D_800BE3F0 = NULL;
@@ -321,9 +321,9 @@ void func_1501C57C(void) {
 
 /*
  * This unit's .data section, 0x80084060-0x80084069 plus end-of-object padding to 0x80084070.
- * D_80084060 is also used by game_E7380, game_205C90 and game_20B0D0.
+ * gPlayerPads is also used by game_E7380, game_205C90 and game_20B0D0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-u8 D_80084060[4] = { 0, 1, 2, 3 };
+u8 gPlayerPads[4] = { 0, 1, 2, 3 };
 u8 D_80084064 = 1;
 u8 D_80084068 = 3;

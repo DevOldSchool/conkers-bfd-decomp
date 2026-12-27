@@ -15,12 +15,12 @@ typedef struct Game330E0State {
     s16 allowedPresets;
 } Game330E0State;
 
-void func_15124B18(void *arg0);
+void camera_apply_distance_preset(void *arg0);
 
 void level_w2_tunnels_camera_init(Game330E0State *arg0) {
     arg0->unk84 |= 0x100000;
     arg0->unk84 &= ~4;
     arg0->distancePreset = 2;
     arg0->allowedPresets = 5;
-    func_15124B18(arg0);
+    camera_apply_distance_preset(arg0);
 }

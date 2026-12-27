@@ -13,8 +13,8 @@ typedef struct Game357F0Region {
     f32 angle;
     u8 disabled, flags;
 } Game357F0Region;
-f32 func_15047C00(f32);
-f32 func_15047D60(f32);
+f32 cosf(f32);
+f32 sinf(f32);
 u32 osGetCount(void);
 
 void func_15008340(Game357F0Region *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
@@ -34,10 +34,10 @@ void func_15008340(Game357F0Region *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 *
             f32 offsetZ;
 
             angle2 = arg0->angle * 0.017453292f;
-            sine2 = func_15047D60(angle2);
-            cosine2 = func_15047C00(angle2);
-            offsetX = ((f32) ((osGetCount() * func_150ADA20()) & 0xFFFF)) * 0.000015259022f * (2.0f * (f32) arg0->radiusX) + (f32) -arg0->radiusX;
-            offsetZ = ((f32) ((osGetCount() * func_150ADA20()) & 0xFFFF)) * 0.000015259022f * (2.0f * (f32) arg0->radiusZ) + (f32) -arg0->radiusZ;
+            sine2 = sinf(angle2);
+            cosine2 = cosf(angle2);
+            offsetX = ((f32) ((osGetCount() * random_u32()) & 0xFFFF)) * 0.000015259022f * (2.0f * (f32) arg0->radiusX) + (f32) -arg0->radiusX;
+            offsetZ = ((f32) ((osGetCount() * random_u32()) & 0xFFFF)) * 0.000015259022f * (2.0f * (f32) arg0->radiusZ) + (f32) -arg0->radiusZ;
             *arg1 = (f32) arg0->x + (offsetX * cosine2 + offsetZ * sine2);
             *arg2 = (f32) arg0->z + (offsetZ * cosine2 - offsetX * sine2);
             *arg3 = (f32) arg0->y + (f32) arg0->radiusY;
@@ -51,10 +51,10 @@ void func_15008340(Game357F0Region *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 *
             f32 cosine0;
             f32 distance0;
 
-            angle0 = ((f32) ((osGetCount() * func_150ADA20()) & 0xFFFF)) * 0.000015259022f * 2.0f * 3.1415927f;
-            sine0 = func_15047D60(angle0);
-            cosine0 = func_15047C00(angle0);
-            distance0 = ((f32) ((osGetCount() * func_150ADA20()) & 0xFFFF)) * 0.000015259022f * (f32) arg0->radiusX;
+            angle0 = ((f32) ((osGetCount() * random_u32()) & 0xFFFF)) * 0.000015259022f * 2.0f * 3.1415927f;
+            sine0 = sinf(angle0);
+            cosine0 = cosf(angle0);
+            distance0 = ((f32) ((osGetCount() * random_u32()) & 0xFFFF)) * 0.000015259022f * (f32) arg0->radiusX;
             *arg1 = (f32) arg0->x + distance0 * cosine0;
             *arg2 = (f32) arg0->z - distance0 * sine0;
             *arg3 = (f32) arg0->y + (f32) arg0->radiusY;
@@ -68,10 +68,10 @@ void func_15008340(Game357F0Region *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 *
             f32 cosine1;
             f32 distance1;
 
-            angle1 = ((f32) ((osGetCount() * func_150ADA20()) & 0xFFFF)) * 0.000015259022f * 2.0f * 3.1415927f;
-            sine1 = func_15047D60(angle1);
-            cosine1 = func_15047C00(angle1);
-            distance1 = ((f32) ((osGetCount() * func_150ADA20()) & 0xFFFF)) * 0.000015259022f * (f32) arg0->radiusX;
+            angle1 = ((f32) ((osGetCount() * random_u32()) & 0xFFFF)) * 0.000015259022f * 2.0f * 3.1415927f;
+            sine1 = sinf(angle1);
+            cosine1 = cosf(angle1);
+            distance1 = ((f32) ((osGetCount() * random_u32()) & 0xFFFF)) * 0.000015259022f * (f32) arg0->radiusX;
             *arg1 = (f32) arg0->x + distance1 * cosine1;
             *arg2 = (f32) arg0->z - distance1 * sine1;
             *arg3 = (f32) arg0->y + (f32) arg0->radiusX;

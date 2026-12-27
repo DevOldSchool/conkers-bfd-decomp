@@ -38,11 +38,11 @@ typedef struct {
 } Game123FB0Actor;
 
 void func_1504917C(void *, void *);
-void func_15049688(void *, f32, void *, f32, f32, f32);
-f32 func_150AD900(f32 *, f32 *);
-f32 func_150AD930(void *);
-s32 func_1509BE40(s32, s32, s32, ...);
-s32 func_1509BFB0(s32, s32, s32, ...);
+void math_spring_angle_to_target(void *, f32, void *, f32, f32, f32);
+f32 vector_dot(f32 *, f32 *);
+f32 vector_magnitude(void *);
+s32 event_script_query(s32, s32, s32, ...);
+s32 event_script_command(s32, s32, s32, ...);
 
 #define LERP(a, b, t) (((b) - (a)) * (t) + (a))
 void level_w5_bank_camera_update(Game123FB0Actor *actor) {
@@ -56,23 +56,23 @@ void level_w5_bank_camera_update(Game123FB0Actor *actor) {
     f32 projection;
     f32 clamped;
 
-    if (func_1509BE40(1, 0x4003, 6, 0x2000) && actor->child->enabled) {
+    if (event_script_query(1, 0x4003, 6, 0x2000) && actor->child->enabled) {
         actor->flags |= 0xC0001000;
         vector_subtract(D_800A1B80, actor->position, offset);
         vector_subtract(D_800A1B80, D_800A1B8C, direction);
-        inverseLength = 1.0f / func_150AD930(direction);
+        inverseLength = 1.0f / vector_magnitude(direction);
         func_1504917C(direction, normalized);
-        projection = func_150AD900(normalized, offset) * inverseLength * 0.75f;
+        projection = vector_dot(normalized, offset) * inverseLength * 0.75f;
         if (projection < 0.0f) {
             blend = 0.0f;
         } else {
             clamped = (projection > 1.0f) ? 1.0f : projection;
             blend = clamped;
         }
-        if (func_1509BE40(4, 0x2000, 0xAC, 0x4040, 0x4041, 0x4042, 0x4043)) {
+        if (event_script_query(4, 0x2000, 0xAC, 0x4040, 0x4041, 0x4042, 0x4043)) {
             lateral = LERP(-900.0f, -900.0f, blend);
             actor->speed = 220.0f;
-        } else if (func_1509BE40(4, 0x2000, 0xAC, 0x4047, 0x4046, 0x4045, 0x4044)) {
+        } else if (event_script_query(4, 0x2000, 0xAC, 0x4047, 0x4046, 0x4045, 0x4044)) {
             lateral = LERP(900.0f, 900.0f, blend);
             actor->speed = 220.0f;
         } else {
@@ -80,9 +80,9 @@ void level_w5_bank_camera_update(Game123FB0Actor *actor) {
             lateral = LERP(0.0f, 0.0f, blend);
         }
         vertical = -20.0f;
-        func_1509BFB0(3, 0x4003, 3, (s32) lateral, (s32) vertical,
+        event_script_command(3, 0x4003, 3, (s32) lateral, (s32) vertical,
                       (s32) (6728.0f * blend + -5530.0f));
-        func_15049688(&actor->angle, func_15048FC8(D_800D9A50) - 180.0f,
+        math_spring_angle_to_target(&actor->angle, func_15048FC8(D_800D9A50) - 180.0f,
                       &actor->turnState, 8.0f, 10.0f, actor->turnRate);
         actor->scaledAngle = actor->angle * 0.017453292f;
         return;

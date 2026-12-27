@@ -54,19 +54,19 @@ void func_15101148(BeamEffect *arg0) {
 
     children = (Game12E540Children *)(arg0 + 1);
     if (children->unk_28 != NULL) {
-        func_1516979C(children->unk_28);
+        effect_free_now(children->unk_28);
     }
     if (children->unk_2C != NULL) {
-        func_1516979C(children->unk_2C);
+        effect_free_now(children->unk_2C);
     }
     if (children->unk_24 != NULL) {
-        func_1516979C(children->unk_24);
+        effect_free_now(children->unk_24);
     }
     if (children->unk_30 != NULL) {
-        func_1516979C(children->unk_30);
+        effect_free_now(children->unk_30);
     }
     if (children->unk_34 != NULL) {
-        func_1516979C(children->unk_34);
+        effect_free_now(children->unk_34);
     }
     func_1513CAA0(arg0);
 }
@@ -154,14 +154,14 @@ void func_15101350(SpriteEffect *arg0) {
     func_1513175C(arg0);
 }
 void *memcpy(void *, const void *, u32);
-f32 func_15047D60(f32);
+f32 sinf(f32);
 Vec3f *camera_get_position(s32);
 void func_15145548(Vec3f *, Vec3f *, Vec3f *, Vec3f *, f32 *);
-void func_151D5D60(void *, s16, s32, void **, u8 *);
+void double_buffer_get(void *, s16, s32, void **, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
-void func_15143134(const f32 *, f32 *, s32);
+s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 
 typedef struct Game12E540Link {
     u8 unk_0[0x34];
@@ -255,10 +255,10 @@ s8 func_15101378(Game12E540Beam *arg0) {
         result = 0;
     } else {
         valid = 1;
-        if (owner->jointMatrices != NULL && (D_800C35EA[0] != 1 || (owner->hiddenViews & 0xF) != 0xF)) {
+        if (owner->jointMatrices != NULL && (gCutsceneState[0] != 1 || (owner->hiddenViews & 0xF) != 0xF)) {
             f32 (*matrix)[4][4] = &owner->jointMatrices[state->joint];
 
-            func_15143134(&state->start.x, &arg0->start.x, (s32)matrix);
+            matrix_transform_offset(&state->start.x, &arg0->start.x, (s32)matrix);
             if (state->flags & 2) {
                 mode = ((Game1F1F60Hit *)owner->extension->unk_B0)->type;
                 if (mode != 0) {
@@ -283,11 +283,11 @@ s8 func_15101378(Game12E540Beam *arg0) {
                 Vec3f end;
                 s32 surface;
 
-                func_15143134(&state->end.x, &end.x, (s32)matrix);
+                matrix_transform_offset(&state->end.x, &end.x, (s32)matrix);
                 end.x -= arg0->start.x;
                 end.y -= arg0->start.y;
                 end.z -= arg0->start.z;
-                if (func_150AC9C0(arg0->start.x, arg0->start.y, arg0->start.z, end.x, end.y, end.z, &surface,
+                if (collision_cast_ray(arg0->start.x, arg0->start.y, arg0->start.z, end.x, end.y, end.z, &surface,
                                   hitData.data, &arg0->end.x, &arg0->end.y, &arg0->end.z, NULL, NULL, NULL, 0.0f) != 0) {
                     mode = 1;
                     delta.x = arg0->end.x - arg0->start.x;
@@ -436,7 +436,7 @@ Vtx_t *func_151019C4(Game12E540Beam *arg0, s16 arg1) {
     if (state->flags & 1) {
         f32 k;
 
-        func_151D5D60(arg0->buffers, arg1, sizeof(arg0->vertexTemplate), (void **)&vtx, &fresh);
+        double_buffer_get(arg0->buffers, arg1, sizeof(arg0->vertexTemplate), (void **)&vtx, &fresh);
         start = vtx;
         if (vtx != NULL) {
             if (fresh) {
@@ -483,7 +483,7 @@ Vtx_t *func_151019C4(Game12E540Beam *arg0, s16 arg1) {
             nz *= k;
         }
         {
-            f32 wave = func_15047D60(state->phase);
+            f32 wave = sinf(state->phase);
             f32 amp = state->unk_48 + state->unk_4C * wave;
 
             s = state->unk_58;

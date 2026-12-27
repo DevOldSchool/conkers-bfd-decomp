@@ -9,10 +9,10 @@
 FlareNode *func_1517E080(s32, s32);
 
 void func_15009150(s32 level) {
-    D_800DDD64 = NULL;
+    gFlares = NULL;
     D_800DDD61 = 0;
     D_800DD2D0 = 0;
-    if ((D_800DCDD0 != 0) && (D_8008CFFC[D_800B0DF0->flarePosition] != 0)) {
+    if ((D_800DCDD0 != 0) && (D_8008CFFC[gSceneHeader->flarePosition] != 0)) {
         func_1517E080(0, 0xFF)->flags = 3;
     }
 }

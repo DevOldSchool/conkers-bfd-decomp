@@ -8,8 +8,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_table_runs.md
  */
 
-void func_150A7790(void *, s32);
-void func_150A8050(void *, f32, f32, f32);
+void matrix_to_fixed(void *, s32);
+void matrix_rotate(void *, f32, f32, f32);
 
 s32 func_151B9310(s32 arg0, void *arg1) {
     struct {
@@ -17,7 +17,7 @@ s32 func_151B9310(s32 arg0, void *arg1) {
         f32 matrix[16];
     } work;
 
-    func_150A8050(work.matrix, 0.0f, 0.0f,
+    matrix_rotate(work.matrix, 0.0f, 0.0f,
                   *(f32 *)((ModelEffect *)arg1 + 1));
     work.matrix[12] = ((ModelEffect *)arg1)->position.x;
     work.matrix[13] = ((ModelEffect *)arg1)->position.y;
@@ -31,10 +31,10 @@ s32 func_151B9310(s32 arg0, void *arg1) {
     work.matrix[8] *= ((ModelEffect *)arg1)->unk_18;
     work.matrix[9] *= ((ModelEffect *)arg1)->unk_18;
     work.matrix[10] *= ((ModelEffect *)arg1)->unk_18;
-    func_150A7790(work.matrix, arg0);
+    matrix_to_fixed(work.matrix, arg0);
     return 1;
 }
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
 typedef struct Game1E67C0State {
     ModelEffect *source;
@@ -57,7 +57,7 @@ s32 func_151B9408(LightEffect *arg0) {
 
     state = (Game1E67C0State *)(arg0 + 1);
     source = state->source;
-    func_150A8050(work.matrix, 0.0f, 0.0f, *(f32 *)(source + 1));
+    matrix_rotate(work.matrix, 0.0f, 0.0f, *(f32 *)(source + 1));
     work.matrix[12] = source->position.x;
     work.matrix[13] = source->position.y;
     work.matrix[14] = source->position.z;
@@ -70,7 +70,7 @@ s32 func_151B9408(LightEffect *arg0) {
     work.matrix[8] *= source->unk_18;
     work.matrix[9] *= source->unk_18;
     work.matrix[10] *= source->unk_18;
-    func_150A7960(work.matrix, 0.0f, -150.0f, 0.0f, &work.x, &work.y, &work.z);
+    matrix_transform_point(work.matrix, 0.0f, -150.0f, 0.0f, &work.x, &work.y, &work.z);
     arg0->light->position[0] = (s16)(s32)work.x;
     arg0->light->position[1] = (s16)(s32)work.y;
     arg0->light->position[2] = (s16)(s32)work.z;

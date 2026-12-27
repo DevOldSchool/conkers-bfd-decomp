@@ -72,7 +72,7 @@ void func_151D275C(void *arg0) {
     }
 }
 typedef struct GameD2830Command { u32 word0, word1; } GameD2830Command;
-s32 func_1510D0EC(s32, s32 *, s32, s32);
+s32 flat_asset_load(s32, s32 *, s32, s32);
 
 void *func_151D2830(GameD2830Command *arg0, Game1FFB70Effect *arg1, s16 arg2) {
     s32 resource;
@@ -82,7 +82,7 @@ void *func_151D2830(GameD2830Command *arg0, Game1FFB70Effect *arg1, s16 arg2) {
     { GameD2830Command *command = arg0++; command->word0 = 0xE7000000; command->word1 = 0; }
     { GameD2830Command *command = arg0++; command->word0 = 0xFC12D225; command->word1 = 0xFFA7FFFF; }
     { GameD2830Command *command = arg0++; command->word0 = 0xEF002C3F; command->word1 = 0x00504244; }
-    resource = func_1510D0EC((s32)D_A48, 0, 3, 0);
+    resource = flat_asset_load((s32)D_A48, 0, 3, 0);
     { GameD2830Command *command = arg0++; command->word0 = 0xFD700000; command->word1 = resource; }
     { GameD2830Command *command = arg0++; command->word0 = 0xF5700000; command->word1 = 0x07018060; }
     { GameD2830Command *command = arg0++; command->word0 = 0xE6000000; command->word1 = 0; }

@@ -9,9 +9,9 @@
 
 
 s32 func_15178E50(s32 level) {
-    if (D_800B0DF0->unk_14 == 1) {
+    if (gSceneHeader->unk_14 == 1) {
         s32 value = (s32) gCameras->position.y;
-        if (D_800B0DF0->threshold < value) {
+        if (gSceneHeader->threshold < value) {
             return 1;
         }
     }

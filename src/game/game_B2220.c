@@ -24,9 +24,9 @@ typedef struct GameB21B0Inner {
     s8 unk_1B0;
 } GameB21B0Inner;
 
-f32 func_150ADA68(void);
-f32 func_15047C00(f32);
-f32 func_15047D60(f32);
+f32 random_fraction(void);
+f32 cosf(f32);
+f32 sinf(f32);
 
 s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, u8 *arg6, s32 *arg7, s32 *arg8, s32 arg9, s32 *arg10) {
     s32 update;
@@ -45,7 +45,7 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
         update = 0;
         D_800D18A8 = 0;
     }
-    if (D_800BE616 != 0 && D_8008FDD4->rules == 0 && D_800E0BE3 != 0) {
+    if (gMultiplayer != 0 && gMenuState->rules == 0 && D_800E0BE3 != 0) {
         update = 0;
     }
     if (arg0 != 0xFF) {
@@ -60,8 +60,8 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
     if (arg1 >= D_800D2128 || arg1 < 0) {
         arg1 = 0;
     }
-    if (D_800D212C != NULL) {
-        if (D_800BE616 != 0 && D_800D18A8 != 0) {
+    if (gRespawnPoints != NULL) {
+        if (gMultiplayer != 0 && D_800D18A8 != 0) {
             s32 count;
             s32 cur;
             s32 player;
@@ -88,17 +88,17 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
             for (j = 0; j < count; j++) {
                 if (cur != candidates[j]) {
                     minDist = 100000000.0f;
-                    for (player = 0; player < D_8008FD8C; player++) {
+                    for (player = 0; player < gPlayerCountWithBots; player++) {
                         if (team != gActors[player].team) {
-                            dx = gActors[player].x_position - D_800D212C[candidates[j]].x;
-                            dz = gActors[player].z_position - D_800D212C[candidates[j]].z;
+                            dx = gActors[player].x_position - gRespawnPoints[candidates[j]].x;
+                            dz = gActors[player].z_position - gRespawnPoints[candidates[j]].z;
                             dx = dx * dx + dz * dz;
                             if (dx < minDist) {
                                 minDist = dx;
                             }
                         }
                     }
-                    r = func_150ADA68() * 500.0f;
+                    r = random_fraction() * 500.0f;
                     minDist += r * r;
                     if (bestDist < minDist) {
                         best = j;
@@ -107,52 +107,52 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
                 }
             }
             inner = (GameB21B0Inner *)gActors[arg0].extension;
-            if (D_8008FDD4->rules != 0 || D_800E0BE3 == 0) {
+            if (gMenuState->rules != 0 || D_800E0BE3 == 0) {
                 arg1 = candidates[best];
             }
             inner->unk_1B0 = arg1;
             arg2 = 0;
         }
         spawn = arg1;
-        if (arg2 != 0 && D_800D212C[arg1].alternateSpawn != 0) {
-            spawn = D_800D212C[arg1].alternateSpawn;
+        if (arg2 != 0 && gRespawnPoints[arg1].alternateSpawn != 0) {
+            spawn = gRespawnPoints[arg1].alternateSpawn;
             if (spawn == -1 || spawn >= D_800D2128) {
                 spawn = arg1;
             }
             if (arg10 != NULL) {
-                if (D_800D212C[spawn].unk_15 >= 0) {
+                if (gRespawnPoints[spawn].unk_15 >= 0) {
                     *arg10 = 0;
-                } else if (D_800D212C[spawn].unk_15 == -1) {
+                } else if (gRespawnPoints[spawn].unk_15 == -1) {
                     *arg10 = 0;
                 } else {
                     *arg10 = 1;
                 }
             }
-        } else if (arg2 != 0 && D_800D212C[arg1].alternateSpawn == 0) {
+        } else if (arg2 != 0 && gRespawnPoints[arg1].alternateSpawn == 0) {
             D_800DDE38 = 2;
         }
-        arg4[0] = D_800D212C[spawn].cameraX;
-        arg4[1] = D_800D212C[spawn].cameraY;
-        arg4[2] = D_800D212C[spawn].cameraZ;
-        arg3[0] = D_800D212C[spawn].x;
-        arg3[1] = D_800D212C[spawn].y;
-        arg3[2] = D_800D212C[spawn].z;
-        *arg5 = D_800D212C[spawn].pitch;
-        *arg6 = D_800D212C[spawn].heading;
-        *arg7 = D_800D212C[spawn].unk_14;
-        // RULE-EXCEPTION: constant index, the reference keeps &D_800BE616 in $t1 (lui/addiu at 0x15084DAC, reloaded at 0x150850E4; lbu 0($t1) at 0x15084DB4, 0x15084EB4, 0x150852C0); with arg3[0] below it is rebuilt with lui/lbu at each of the three reads (745; 30 is the relocation-only baseline)
+        arg4[0] = gRespawnPoints[spawn].cameraX;
+        arg4[1] = gRespawnPoints[spawn].cameraY;
+        arg4[2] = gRespawnPoints[spawn].cameraZ;
+        arg3[0] = gRespawnPoints[spawn].x;
+        arg3[1] = gRespawnPoints[spawn].y;
+        arg3[2] = gRespawnPoints[spawn].z;
+        *arg5 = gRespawnPoints[spawn].pitch;
+        *arg6 = gRespawnPoints[spawn].heading;
+        *arg7 = gRespawnPoints[spawn].unk_14;
+        // RULE-EXCEPTION: constant index, the reference keeps &gMultiplayer in $t1 (lui/addiu at 0x15084DAC, reloaded at 0x150850E4; lbu 0($t1) at 0x15084DB4, 0x15084EB4, 0x150852C0); with arg3[0] below it is rebuilt with lui/lbu at each of the three reads (745; 30 is the relocation-only baseline)
         j = 0;
-        *arg8 =D_800D212C[spawn].unk_15;
-        if (D_800BE616 != 0 && D_800D18A8 == 0) {
+        *arg8 =gRespawnPoints[spawn].unk_15;
+        if (gMultiplayer != 0 && D_800D18A8 == 0) {
             f32 angle;
             f32 dist;
             f32 offset;
 
             angle = *arg6 * 3.1415927f * 0.0078125f;
-            dist = func_150ADA68() * 80.0f - 40.0f;
-            offset = func_15047D60(angle) * dist;
+            dist = random_fraction() * 80.0f - 40.0f;
+            offset = sinf(angle) * dist;
             arg3[j] += offset;
-            offset = func_15047C00(angle) * dist;
+            offset = cosf(angle) * dist;
             arg3[2] += offset;
         }
         if (arg0 != 0xFF && update != 0) {
@@ -169,8 +169,8 @@ u8 func_15085420(Actor *arg0) {
     return ((GameB21B0Inner *)arg0->extension)->field_11B;
 }
 f32 func_1506AD30(void *, f32, u8);
-void func_1507C3E0(void *, s16 *, s16 *, s16 *);
-void func_1505D6F0(u8 *, s32);
+void actor_get_size(void *, s16 *, s16 *, s16 *);
+void actor_collide_with_actors(u8 *, s32);
 void func_15005818(void *, void *, Vec3f *);
 void func_15169040(s32, u8);
 
@@ -189,12 +189,12 @@ void func_15085430(Actor *actor, s32 arg1, s32 arg2) {
     } descriptor;
 
     func_15084D70(actor->playerIndex, arg1, D_800D18A8, position, &spawn.x, &pitch, &facing, &kind, &group, arg2, NULL);
-    previous = D_800D154C;
+    previous = gActorCurrent;
     previousIndex = gDebugActorIndex;
-    D_800D154C = actor;
+    gActorCurrent = actor;
     gDebugActorIndex = actor - gActors;
     func_1506AD30(actor, 800.0f, 1);
-    D_800D154C = previous;
+    gActorCurrent = previous;
     gDebugActorIndex = previousIndex;
     actor->x_position = position[0];
     actor->y_position = position[1];
@@ -213,7 +213,7 @@ void func_15085430(Actor *actor, s32 arg1, s32 arg2) {
     actor->heightAboveGround = 0.0f;
     actor->groundY = actor->y_position;
     if (actor->extension != NULL) {
-        func_1507C3E0(actor, &((GameB21B0Inner *)actor->extension)->unk_114, &((GameB21B0Inner *)actor->extension)->unk_116, &((GameB21B0Inner *)actor->extension)->unk_118);
+        actor_get_size(actor, &((GameB21B0Inner *)actor->extension)->unk_114, &((GameB21B0Inner *)actor->extension)->unk_116, &((GameB21B0Inner *)actor->extension)->unk_118);
     }
     actor->fallStartY = actor->y_position;
     actor->unk2F8 &= ~0x10;
@@ -224,8 +224,8 @@ void func_15085430(Actor *actor, s32 arg1, s32 arg2) {
     actor->extraVelocity2Z = 0.0f;
     if (actor->playerIndex != 0xFF) {
         ((GameB21B0Inner *)actor->extension)->unk_23 = group;
-        if (D_800BE616 != 0 && D_800D18A8 != 0) {
-            func_1505D6F0((u8 *)actor, actor - gActors);
+        if (gMultiplayer != 0 && D_800D18A8 != 0) {
+            actor_collide_with_actors((u8 *)actor, actor - gActors);
         }
         if (actor->extension->currentAction == 0 && actor->extension->grenadeThrowStage != 4 && actor->extension->grenadeThrowStage != 7) {
             actor->counter5 = 0;
@@ -244,8 +244,8 @@ void func_15085430(Actor *actor, s32 arg1, s32 arg2) {
 /* Takes s16 player and selector and a full-word value: the prologue narrows a0/a1
  * (sll/sra at 0x15085714..0x15085724) but never a2, which cases 0/1/9 store as a word
  * (0x15085768, 0x15085784, 0x15085920) and cases 10/11 add or subtract as a word. */
-void func_15085710(s16 arg0, s16 arg1, s32 arg2) {
-    PlayerRecord *record = &D_800D2138.records[arg0];
+void player_set_stat(s16 arg0, s16 arg1, s32 arg2) {
+    PlayerRecord *record = &gPlayerState.records[arg0];
 
     if (arg0 >= 0xFF) {
         return;
@@ -290,7 +290,7 @@ void func_15085710(s16 arg0, s16 arg1, s32 arg2) {
         record->score = arg2;
         break;
     case 10:
-        if (D_800BE616 == 0 || D_800E0C20 == 0) {
+        if (gMultiplayer == 0 || D_800E0C20 == 0) {
             // RULE-EXCEPTION: block, its end keeps sw $t9,0xC($v0) out of the jr delay slot the reference leaves as nop (0x15085960, 0x15085968); record->score += arg2 without the block scores 320 (60 is the relocation-only baseline)
             s32 *score = &record->score;
 
@@ -335,7 +335,7 @@ void func_15085ABC(s16 arg0) {
     }
     for (i = 0; i < 4; i++) {
         if ((1 << i) & arg0) {
-            func_15085710(i, 5, gActors[i].health);
+            player_set_stat(i, 5, gActors[i].health);
         }
     }
 }

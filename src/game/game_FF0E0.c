@@ -18,9 +18,9 @@ typedef struct {
     u8 flags;               // 1: on
 } GameFF0E0Motion;
 
-void func_150A8050(void *, f32, f32, f32);
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
+void matrix_rotate(void *, f32, f32, f32);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 
 void func_150D1C30(u8 *arg0) {
     GameFF0E0Motion *state;
@@ -33,7 +33,7 @@ void func_150D1C30(u8 *arg0) {
         state->rotation[0] += state->velocity.x * gFrameTimeStep;
         state->rotation[1] += state->velocity.y * gFrameTimeStep;
         state->rotation[2] += state->velocity.z * gFrameTimeStep;
-        func_150A8050(matrix, state->rotation[0], state->rotation[1], state->rotation[2]);
+        matrix_rotate(matrix, state->rotation[0], state->rotation[1], state->rotation[2]);
         for (index = 0; index != 6; index++) {
             child = state->children[index];
             if (child != NULL) {
@@ -41,9 +41,9 @@ void func_150D1C30(u8 *arg0) {
                 f32 pointZ, pointY, pointX;
                 f32 fraction;
 
-                func_150A7960(matrix, D_800A08F0[index][0], D_800A08F0[index][1],
+                matrix_transform_point(matrix, D_800A08F0[index][0], D_800A08F0[index][1],
                               D_800A08F0[index][2], &targetX, &targetY, &targetZ);
-                if (func_150AC9C0(state->position[0], state->position[1], state->position[2],
+                if (collision_cast_ray(state->position[0], state->position[1], state->position[2],
                                   targetX, targetY, targetZ, NULL, NULL,
                                   &pointX, &pointY, &pointZ, &fraction, NULL, NULL, 0.0f)) {
                     child->light->disabled = 0;

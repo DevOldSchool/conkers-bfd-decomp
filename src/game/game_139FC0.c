@@ -77,7 +77,7 @@ Game139FC0Command *func_1510CDB8(Game139FC0Command *arg0, s32 arg1, s32 arg2, s3
     return arg0;
 }
 void *memory_alloc(s32, s32, s32, s32);
-s32 func_1510D0EC(s32, s32 *, s32, s32);
+s32 flat_asset_load(s32, s32 *, s32, s32);
 
 typedef struct Game139FC0Resource {
     s8 type;
@@ -120,7 +120,7 @@ s32 func_1510CE60(Game139FC0Resource *arg0, s32 arg1, s32 arg2, s32 arg3, s16 **
                 kind = resource & 0x0F000000;
                 resource &= 0xF03FFFFF;
                 if (kind == 0) {
-                    address = func_1510D0EC(resource, &size, arg3, arg2);
+                    address = flat_asset_load(resource, &size, arg3, arg2);
                     (arg0 + index)->value = address;
                     if (arg4 != NULL) {
                         bit = 1 << (resource & 7);
@@ -182,9 +182,9 @@ void memory_free(s32);
 void rom_read(s32, s32, s32, s32);
 void func_10006240(s32, void *, s32);
 u8 *flat_asset_rom_address(s32);
-u8 *func_10003C6C(s32, s32, s32, s32, s32);
+u8 *memory_alloc_block(s32, s32, s32, s32, s32);
 
-s32 func_1510D0EC(s32 resourceIndex, s32 *arg1, s32 arg2, s32 arg3) {
+s32 flat_asset_load(s32 resourceIndex, s32 *arg1, s32 arg2, s32 arg3) {
     s32 resourceSize;
     s32 romAddress;
     u8 *output;
@@ -201,7 +201,7 @@ s32 func_1510D0EC(s32 resourceIndex, s32 *arg1, s32 arg2, s32 arg3) {
     if (resourceIndex >= 0x1E52 || resourceIndex < 0) {
         return 0x80000000;
     }
-    resourceSize = D_80091D20[resourceIndex];
+    resourceSize = gFlatAssetSizes[resourceIndex];
     if (resourceSize == 0) {
         D_800B0E58[resourceIndex] = 0x80000000;
     } else if (D_800B0E58[resourceIndex] == -1) {
@@ -225,7 +225,7 @@ s32 func_1510D0EC(s32 resourceIndex, s32 *arg1, s32 arg2, s32 arg3) {
         if ((resourceSize + odd) & 1) {
             resourceSize++;
         }
-        buffer = func_10003C6C((resourceSize + odd + 15) & ~15, 1, 2, 1, 2);
+        buffer = memory_alloc_block((resourceSize + odd + 15) & ~15, 1, 2, 1, 2);
         if (buffer == NULL) {
             return 0x80000000;
         }
@@ -234,7 +234,7 @@ s32 func_1510D0EC(s32 resourceIndex, s32 *arg1, s32 arg2, s32 arg3) {
         // packed size, here and in the *arg1 block below; the reload at 0x1510D1E4 (lw $a0) needs it. Separate locals for both
         // uses score 283 (frame 0x58); passing D_800B87A0[resourceIndex] directly here scores 468.
         resourceSize = D_800B87A0[resourceIndex];
-        output = func_10003C6C(resourceSize, 1, 1, 0, 2);
+        output = memory_alloc_block(resourceSize, 1, 1, 0, 2);
         if (output == NULL) {
             memory_free((s32)buffer);
             return 0x80000000;
@@ -273,7 +273,7 @@ u8 *flat_asset_rom_address(s32 resourceIndex) {
     romAddress = D_1A37E0;
     sizeIndex = 0;
     while (sizeIndex < resourceIndex) {
-        romAddress += D_80091D20[sizeIndex];
+        romAddress += gFlatAssetSizes[sizeIndex];
         sizeIndex++;
     }
     return romAddress;
@@ -282,7 +282,7 @@ void memory_free(s32);
 void func_10006240(s32, void *, s32);
 void func_150AD770(void);
 
-void func_1510D404(void) {
+void flat_asset_release_unused(void) {
     s32 end;
     s32 start;
     s32 index;

@@ -8,19 +8,19 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_early_callback_state_groups.md
  */
 
-extern void func_15017790(void);
+extern void task_reset_all(void);
 
 void func_150064E0(void) {
     s32 index;
     u64 (*table)[69];
 
-    func_15017790();
-    table = (u64 (*)[69])&D_800C3A60;
+    task_reset_all();
+    table = (u64 (*)[69])&gCutscenesWatched;
     index = 0;
     do {
         (*table)[index++] = 0;
     } while (index < 69);
-    D_800BE3DF = LEVEL_W5_THRONE_ROOM;
+    gCheckpointLevel = LEVEL_W5_THRONE_ROOM;
     D_800BE3E8 = 0;
     D_800D2E45 = 1;
 }
@@ -31,7 +31,7 @@ typedef struct Game33990SaveBlock {
     u8 data[0x7E];
 } Game33990SaveBlock;
 
-extern Game33990SaveBlock D_800BE358;
+extern Game33990SaveBlock gSaveBuffer;
 s8 D_800BE3D8[4];
 
 /* One 8-byte EEPROM block. */
@@ -39,16 +39,16 @@ typedef struct Game33990EepromBlock {
     u8 bytes[8];
 } Game33990EepromBlock;
 
-s32 func_151DCEF0(OSMesgQueue *, u8, u8 *, s32);
+s32 eeprom_write_start(OSMesgQueue *, u8, u8 *, s32);
 s32 asset_load(u32 *, s32, ...);
 s32 player_get_stat(s16, s16);
 
 void osInvalDCache(void *, s32);
 void osWritebackDCache(void *, s32);
-void func_15085710(s16, s16, s32);
+void player_set_stat(s16, s16, s32);
 void osEepromLongRead(OSMesgQueue *, s32, s16 *, s32);
 
-void func_15006590(s32 arg0) {
+void save_load_record(s32 arg0) {
     u64 bit;
     u8 byte;
     s32 i;
@@ -70,10 +70,10 @@ void func_15006590(s32 arg0) {
     if (D_800BE3F0 == NULL) {
         D_800BE3F0 = (u8 *)(asset_load(NULL, 1, 7) + 8);
     }
-    save = &D_800BE358;
+    save = &gSaveBuffer;
     osWritebackDCache(save, 0x80);
     osInvalDCache(save, 0x80);
-    osEepromLongRead(&D_800BE900, (arg0 * 16 + 4) & 0xFF, (s16 *)save, 0x80);
+    osEepromLongRead(&gSerialQueue, (arg0 * 16 + 4) & 0xFF, (s16 *)save, 0x80);
     src = (u8 *)save;
     sum = 0xCC;
     i = 2;
@@ -82,7 +82,7 @@ void func_15006590(s32 arg0) {
         i++;
     } while (i < 0x80);
     src += 2;
-    if (D_800BE358.checksum != sum) {
+    if (gSaveBuffer.checksum != sum) {
         func_150064E0();
         if (D_800BE3DC >= 0 && D_80082BC0 != 0) {
             for (i = 0; i < 27; i++) {
@@ -103,13 +103,13 @@ void func_15006590(s32 arg0) {
         gTaskDoneBits[i] = *src++;
     }
     for (i = 0; i < 9; i++) {
-        D_800D2E60[i] = *src++;
+        gKnownActions[i] = *src++;
     }
-    D_800BE3DF = *src++;
-    D_800BE3E0 = *src++;
+    gCheckpointLevel = *src++;
+    gCheckpointEntrance = *src++;
     D_800BE3E4 = *src++ << 8;
     D_800BE3E4 |= *src++;
-    func_15085710(0, 9, D_800BE3E4);
+    player_set_stat(0, 9, D_800BE3E4);
     time = *src++ << 24;
     time |= *src++ << 16;
     time |= *src++ << 8;
@@ -118,11 +118,11 @@ void func_15006590(s32 arg0) {
     bits = *src++;
     mask = 0x80;
     for (i = 0; i < 69; i++) {
-        D_800C3A60[i] = 0;
+        gCutscenesWatched[i] = 0;
         bit = (u64)1 << (D_800BE3F0[i] - 1);
         for (j = 0; j < D_800BE3F0[i]; j++) {
             if (bits & mask) {
-                D_800C3A60[i] |= bit;
+                gCutscenesWatched[i] |= bit;
             }
             if (mask == 1) {
                 bits = *src++;
@@ -135,7 +135,7 @@ void func_15006590(s32 arg0) {
     }
     if (D_80082BC0 != 0 && slotIndex < 3) {
         D_800BE3D8[arg0] = slotIndex;
-        if (D_800BE3F8[slotIndex].index < value) {
+        if (gSaveSlots[slotIndex].index < value) {
             count = 0;
             for (i = 0; i < 27; i++) {
                 byte = gTaskDoneBits[i];
@@ -146,14 +146,14 @@ void func_15006590(s32 arg0) {
                     byte >>= 1;
                 }
             }
-            D_800BE3F8[slotIndex].time = D_800BE3E8;
-            D_800BE3F8[slotIndex].count = count;
-            D_800BE3F8[slotIndex].status = D_800BE3DF;
-            D_800BE3F8[slotIndex].score = D_800BE3E4;
-            D_800BE3F8[slotIndex].index = value;
-            D_800BE3F8[slotIndex].unk_0E = arg0;
-            if (D_800BE3F8[slotIndex].count >= D_800BE3DC) {
-                D_800BE3DC = D_800BE3F8[slotIndex].count;
+            gSaveSlots[slotIndex].time = D_800BE3E8;
+            gSaveSlots[slotIndex].count = count;
+            gSaveSlots[slotIndex].status = gCheckpointLevel;
+            gSaveSlots[slotIndex].score = D_800BE3E4;
+            gSaveSlots[slotIndex].index = value;
+            gSaveSlots[slotIndex].unk_0E = arg0;
+            if (gSaveSlots[slotIndex].count >= D_800BE3DC) {
+                D_800BE3DC = gSaveSlots[slotIndex].count;
                 if (D_800D2E68 & 0x20) {
                     D_800BE3DE = 1;
                 }
@@ -173,7 +173,7 @@ void func_15006590(s32 arg0) {
     }
 }
 
-void func_15006BEC(s32 slot) {
+void save_write_slot(s32 slot) {
     u64 mask;
     u16 checksum;
     s32 i;
@@ -187,12 +187,12 @@ void func_15006BEC(s32 slot) {
     u8 *clear;
     SlotRecord *record;
 
-    record = &D_800BE3F8[slot];
+    record = &gSaveSlots[slot];
     index = (record->index + 1) & 0x7FFFFFFF;
     bits = -1;
     for (i = 0; i < 3; i++) {
-        if (D_800BE3F8[i].index >= 0) {
-            bits &= ~(1 << D_800BE3F8[i].unk_0E);
+        if (gSaveSlots[i].index >= 0) {
+            bits &= ~(1 << gSaveSlots[i].unk_0E);
         }
     }
     copy = 0;
@@ -203,17 +203,17 @@ void func_15006BEC(s32 slot) {
     }
     record->unk_0E = copy;
     record->index = index;
-    if (D_8002AC5C == 0) {
+    if (gShuttingDown == 0) {
         // RULE-EXCEPTION: layout, the fill loop and its body must share a line (+20 when split).
-        for (i = 0; i < 8; i++) ((Game33990EepromBlock *)&D_800BE358)->bytes[i] = 0xFE;
+        for (i = 0; i < 8; i++) ((Game33990EepromBlock *)&gSaveBuffer)->bytes[i] = 0xFE;
         osWritebackDCacheAll();
-        osEepromWrite(&D_800BE900, copy * 16 + 0x13, (u8 *)&D_800BE358);
+        osEepromWrite(&gSerialQueue, copy * 16 + 0x13, (u8 *)&gSaveBuffer);
     }
     if (D_800BE3F0 == NULL) {
         D_800BE3F0 = (u8 *)(asset_load(NULL, 1, 7, copy) + 8);
     }
     /* The ROM builds the cursor from the buffer address as an integer, like func_1500707C. */
-    out = (u8 *)(u32)D_800BE358.data;
+    out = (u8 *)(u32)gSaveBuffer.data;
     out[0] = slot;
     out[1] = (index >> 24) & 0xFF;
     out[2] = (index >> 16) & 0xFF;
@@ -224,10 +224,10 @@ void func_15006BEC(s32 slot) {
         *out++ = gTaskDoneBits[i];
     }
     for (i = 0; i < 9; i++) {
-        *out++ = D_800D2E60[i];
+        *out++ = gKnownActions[i];
     }
-    *out++ = D_800BE3DF;
-    *out++ = D_800BE3E0;
+    *out++ = gCheckpointLevel;
+    *out++ = gCheckpointEntrance;
     D_800BE3E4 = player_get_stat(0, 6);
     out[0] = ((u32)D_800BE3E4 >> 8) & 0xFF;
     out[1] = D_800BE3E4 & 0xFF;
@@ -245,7 +245,7 @@ void func_15006BEC(s32 slot) {
     for (i = 0; i < 0x45; i++) {
         mask = (u64)1 << (D_800BE3F0[i] - 1);
         for (bits = 0; bits < D_800BE3F0[i]; bits++) {
-            if (D_800C3A60[i] & mask) {
+            if (gCutscenesWatched[i] & mask) {
                 byte |= bit;
             }
             if (bit == 1) {
@@ -260,11 +260,11 @@ void func_15006BEC(s32 slot) {
     }
     checksum = 0xCC;
     // RULE-EXCEPTION: layout, the checksum loop and its body must share a line (+330 when split).
-    for (i = 2; i < 0x80; i++) checksum += D_800BE358.data[i - 2] << (i & 3);
-    D_800BE358.checksum = checksum;
+    for (i = 2; i < 0x80; i++) checksum += gSaveBuffer.data[i - 2] << (i & 3);
+    gSaveBuffer.checksum = checksum;
     osWritebackDCacheAll();
-    if (D_8002AC5C == 0) {
-        result = func_151DCEF0(&D_800BE900, copy * 16 + 4, (u8 *)&D_800BE358, 0x80);
+    if (gShuttingDown == 0) {
+        result = eeprom_write_start(&gSerialQueue, copy * 16 + 4, (u8 *)&gSaveBuffer, 0x80);
     }
 }
 
@@ -277,22 +277,22 @@ void func_1500707C(s32 arg0) {
     s32 result;
     s32 status;
 
-    buffer = (u8 *)&D_800BE358;
+    buffer = (u8 *)&gSaveBuffer;
     for (i = 0; i < 8; i++) {
         buffer[i] = 0xFF;
     }
     osWritebackDCacheAll();
     flags = D_800BE3D8;
     i = 0;
-    if (D_8002AC5C == 0) {
+    if (gShuttingDown == 0) {
         do {
             id = i * 16 + 4;
             result = 0;
             status = 0;
             if (arg0 == *flags) {
                 next = id + 1;
-                result = osEepromWrite(&D_800BE900, id, buffer);
-                osEepromWrite(&D_800BE900, next, buffer);
+                result = osEepromWrite(&gSerialQueue, id, buffer);
+                osEepromWrite(&gSerialQueue, next, buffer);
                 status = result;
             }
             // RULE-EXCEPTION: empty test, the reference keeps the first call result in s1 across the second call (move s1,v0 at +0xa0) and never consumes it; result and status are read only here; without the test and status the move is dropped (score 210)
@@ -344,7 +344,7 @@ void func_1500727C(void) {
     s32 i;
     u16 sum;
 
-    osEepromLongRead(&D_800BE900, 0x44, (s16 *)D_800BE2F0, 0x70);
+    osEepromLongRead(&gSerialQueue, 0x44, (s16 *)D_800BE2F0, 0x70);
     sum = 0xCC;
     i = 2;
     do {
@@ -355,7 +355,7 @@ void func_1500727C(void) {
         func_15007168();
     }
 }
-s32 func_151DCEF0(OSMesgQueue *, u8, u8 *, s32);
+s32 eeprom_write_start(OSMesgQueue *, u8, u8 *, s32);
 
 void func_15007360(void) {
     s32 i;
@@ -369,24 +369,24 @@ void func_15007360(void) {
         i++;
     } while (i < 0x68);
     *(u16 *)D_800BE2F0 = sum;
-    if (D_8002AC5C == 0) {
-        result = func_151DCEF0(&D_800BE900, 0x44, D_800BE2F0, 0x70);
+    if (gShuttingDown == 0) {
+        result = eeprom_write_start(&gSerialQueue, 0x44, D_800BE2F0, 0x70);
     }
 }
-void func_151DD9E4(void);
+void options_reset_invalid(void);
 void func_151E7EF8(void);
 
-void func_15007440(void) {
+void options_load(void) {
     s32 i;
     u16 sum;
     s8 saved;
 
-    osEepromLongRead(&D_800BE900, 0, (s16 *)&D_800BE358, 0x20);
+    osEepromLongRead(&gSerialQueue, 0, (s16 *)&gSaveBuffer, 0x20);
     sum = 0xCC;
     // RULE-EXCEPTION: layout, the checksum loop and its body must share a line (90 when split).
-    for (i = 2; i < 0x1E; i++) sum += D_800BE358.data[i - 2] << (i & 3);
+    for (i = 2; i < 0x1E; i++) sum += gSaveBuffer.data[i - 2] << (i & 3);
     saved = D_800E0BE0[0x10];
-    if (D_800BE358.checksum != sum) {
+    if (gSaveBuffer.checksum != sum) {
         i = 0;
         do {
             D_800E0BE0[i] = -1;
@@ -395,31 +395,31 @@ void func_15007440(void) {
     } else {
         i = 0;
         do {
-            D_800E0BE0[i] = D_800BE358.data[i];
+            D_800E0BE0[i] = gSaveBuffer.data[i];
             i++;
         } while (i < 0x1C);
     }
     D_800E0BE0[0x10] = saved;
-    func_151DD9E4();
+    options_reset_invalid();
     func_151E7EF8();
     D_8008FE30 = 1;
 }
 
 
-void func_15007558(void) {
+void options_save(void) {
     s32 i;
     volatile s32 result; // volatile: the ROM stores this unused call result to its stack home at 0x18(sp)
     u16 sum;
 
     for (i = 0; i < 0x1C; i++) {
-        D_800BE358.data[i] = D_800E0BE0[i];
+        gSaveBuffer.data[i] = D_800E0BE0[i];
     }
     sum = 0xCC;
     // RULE-EXCEPTION: layout, the checksum loop and its body must share a line (+6 when split).
-    for (i = 2; i < 0x1E; i++) sum += D_800BE358.data[i - 2] << (i & 3);
-    D_800BE358.checksum = sum;
-    if (D_8002AC5C == 0) {
-        result = func_151DCEF0(&D_800BE900, 0, (u8 *)&D_800BE358, 0x20);
+    for (i = 2; i < 0x1E; i++) sum += gSaveBuffer.data[i - 2] << (i & 3);
+    gSaveBuffer.checksum = sum;
+    if (gShuttingDown == 0) {
+        result = eeprom_write_start(&gSerialQueue, 0, (u8 *)&gSaveBuffer, 0x20);
     }
 }
 void func_15007644(void) {
@@ -427,54 +427,54 @@ void func_15007644(void) {
 }
 
 void func_1500764C(void) {
-    D_80082BB4 = 6;
-    D_800BE3EC = 0;
+    gSaveRequest = 6;
+    gSaveRequestSlot = 0;
 }
-void func_15007668(void) {
-    D_80082BB4 = 7;
-    D_800BE3EC = 0;
+void options_request_save(void) {
+    gSaveRequest = 7;
+    gSaveRequestSlot = 0;
 }
 void func_15007684(void) {
-    D_80082BB4 = 4;
-    D_800BE3EC = 0;
+    gSaveRequest = 4;
+    gSaveRequestSlot = 0;
 }
 void func_150076A0(void) {
-    D_80082BB4 = 5;
-    D_800BE3EC = 0;
+    gSaveRequest = 5;
+    gSaveRequestSlot = 0;
 }
 void func_150064E0(void);
 
-void func_150076BC(s32 arg0) {
+void save_request_load(s32 arg0) {
     if (arg0 < 0) {
         func_150064E0();
     }
-    if ((arg0 >= 0) && (arg0 < 4) && (D_800BE616 == 0)) {
-        D_80082BB4 = 1;
-        D_800BE3EC = arg0;
+    if ((arg0 >= 0) && (arg0 < 4) && (gMultiplayer == 0)) {
+        gSaveRequest = 1;
+        gSaveRequestSlot = arg0;
     }
 }
-void func_15007718(s32 arg0) {
-    if ((arg0 >= 0) && (arg0 < 3) && (D_800BE616 == 0)) {
-        D_80082BB4 = 2;
-        D_800BE3EC = arg0;
+void save_request_write(s32 arg0) {
+    if ((arg0 >= 0) && (arg0 < 3) && (gMultiplayer == 0)) {
+        gSaveRequest = 2;
+        gSaveRequestSlot = arg0;
     }
 }
 void func_15007750(s32 arg0) {
     if ((arg0 >= 0) && (arg0 < 3)) {
-        D_80082BB4 = 3;
-        D_800BE3EC = arg0;
+        gSaveRequest = 3;
+        gSaveRequestSlot = arg0;
     }
 }
 
-void func_15007778(void) {
+void save_reset_state(void) {
     s32 i;
 
-    D_800BE3F8[0].index = -1;
-    D_800BE3F8[1].index = -1;
-    D_800BE3F8[2].index = -1;
-    D_800BE3F8[0].unk_0E = -1;
-    D_800BE3F8[1].unk_0E = -1;
-    D_800BE3F8[2].unk_0E = -1;
+    gSaveSlots[0].index = -1;
+    gSaveSlots[1].index = -1;
+    gSaveSlots[2].index = -1;
+    gSaveSlots[0].unk_0E = -1;
+    gSaveSlots[1].unk_0E = -1;
+    gSaveSlots[2].unk_0E = -1;
     D_800BE3DC = -1;
     D_800BE3DE = 0;
     D_80082BC0 = 1;
@@ -482,7 +482,7 @@ void func_15007778(void) {
         gTaskDoneBits[i] = 0;
     }
     for (i = 0; i < 9; i++) {
-        D_800D2E60[i] = 0;
+        gKnownActions[i] = 0;
     }
     i = 0;
     do {
@@ -492,12 +492,12 @@ void func_15007778(void) {
 
 /*
  * This unit's .data section, 0x80082BB0-0x80082BC1 plus end-of-object padding to 0x80082BD0.
- * D_80082BB4 is also read by game_48FD0, and D_80082BBC and D_80082BC0 by game_20B0D0.
+ * gSaveRequest is also read by game_48FD0, and D_80082BBC and D_80082BC0 by game_20B0D0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 /* Unreferenced by native code: the byte 0xFF and three zero bytes. */
 u8 D_80082BB0[4] = { 0xFF, 0, 0, 0 };
-s8 D_80082BB4 = 0;
+s8 gSaveRequest = 0;
 /* Unreferenced by native code: one zero word. */
 u8 D_80082BB8[4] = { 0 };
 MatchSettings *D_80082BBC = D_800BE2F2;

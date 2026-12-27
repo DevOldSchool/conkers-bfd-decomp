@@ -21,14 +21,14 @@ FlareNode *func_1517E080(s32 arg0, s32 intensity) {
     FlareNode **link;
     FlareNode *result;
 
-    node = D_800DDD64;
+    node = gFlares;
     if (node != 0) {
         while (node->next != 0) {
             node = node->next;
         }
         link = &node->next;
     } else {
-        link = &D_800DDD64;
+        link = &gFlares;
     }
     result = memory_alloc(sizeof(FlareNode), 1, 0, 1);
     if (result == 0) {
@@ -50,10 +50,10 @@ void memory_free(s32);
 void func_1517E134(FlareNode *arg0) {
     FlareNode *prev;
 
-    if (arg0 == D_800DDD64) {
-        D_800DDD64 = arg0->next;
+    if (arg0 == gFlares) {
+        gFlares = arg0->next;
     } else {
-        prev = D_800DDD64;
+        prev = gFlares;
         while (prev != 0 && prev->next != arg0) {
             prev = prev->next;
         }
@@ -65,20 +65,20 @@ void func_1517E134(FlareNode *arg0) {
     memory_free((s32)arg0);
 }
 
-void func_1517E1AC(void) {
+void flare_sample_depth(void) {
     f32 screenX;
     f32 screenY;
     FlareNode *var_v0;
 
-    var_v0 = D_800DDD64;
+    var_v0 = gFlares;
     if (var_v0 != 0) {
         do {
             screenX = var_v0->screenX;
-            if ((screenX >= 0.0f) && (screenX < (f32)D_800BE620)) {
+            if ((screenX >= 0.0f) && (screenX < (f32)gScreenWidth)) {
                 screenY = var_v0->screenY;
-                if ((screenY >= 0.0f) && (screenY < (f32)D_800BE624)) {
-                    var_v0->encodedDepth = D_800BE9C4[
-                        (s32)screenX + ((s32)screenY * D_800BE620)];
+                if ((screenY >= 0.0f) && (screenY < (f32)gScreenHeight)) {
+                    var_v0->encodedDepth = gDepthBuffer[
+                        (s32)screenX + ((s32)screenY * gScreenWidth)];
                 }
             }
             var_v0 = var_v0->next;
@@ -104,14 +104,14 @@ s32 func_1517E28C(s32 arg0, s32 level) {
     second = D_8008D008;
     third = D_8008D00C;
     D_800DDD60 = 0;
-    for (node = D_800DDD64; node != 0; node = node->next) {
+    for (node = gFlares; node != 0; node = node->next) {
         if (node->intensity != 0) {
             skip = 0;
             if (node->flags & 1) {
                 if (D_800DCDD0 == 0) {
                     skip = 1;
                 } else {
-                    position = D_8008CFFC[D_800B0DF0->flarePosition];
+                    position = D_8008CFFC[gSceneHeader->flarePosition];
                     if (func_1517EAAC(position[0], position[1], position[2], &node->screenX, &node->screenY) != 1) {
                         skip = 1;
                     }
@@ -178,8 +178,8 @@ s32 func_1517E4A8(s32 arg0, FlareNode *arg1, s32 arg2, s32 arg3, s32 arg4, s32 a
     f32 fx;
     f32 fy;
     Game1AB530Sprite sprite;
-    dx = glow->screenX - (f32)D_800BE620 * 0.5f;
-    dy = glow->screenY - (f32)D_800BE624 * 0.5f;
+    dx = glow->screenX - (f32)gScreenWidth * 0.5f;
+    dy = glow->screenY - (f32)gScreenHeight * 0.5f;
     if (arg6 != NULL) {
         if (arg5 == -1) {
             target = 0;
@@ -203,7 +203,7 @@ s32 func_1517E4A8(s32 arg0, FlareNode *arg1, s32 arg2, s32 arg3, s32 arg4, s32 a
         *arg6 = val;
     }
     dist = (((s32)dx * (s32)dx) + ((s32)dy * (s32)dy)) * arg4 / 10;
-    if (glow->screenX < 2.0f || (f32)(D_800BE620 - 2) <= glow->screenX || glow->screenY < 0.0f || (f32)D_800BE624 <= glow->screenY) {
+    if (glow->screenX < 2.0f || (f32)(gScreenWidth - 2) <= glow->screenX || glow->screenY < 0.0f || (f32)gScreenHeight <= glow->screenY) {
         val = 0;
     } else if (arg5 == -1) {
         val = 0;
@@ -277,7 +277,7 @@ Game1AB530DisplayCommand *func_1517EA4C(Game1AB530DisplayCommand *arg0) {
 #undef GAME1AB530_COMMAND
 
 void func_15110360(s32, void *, f32, f32, f32);
-void func_150A7A00(void *, f32, f32, f32, f32 *, f32 *, f32 *, f32 *);
+void matrix_transform_point_w(void *, f32, f32, f32, f32 *, f32 *, f32 *, f32 *);
 
 s32 func_1517EAAC(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4) {
     f32 scale;
@@ -296,9 +296,9 @@ s32 func_1517EAAC(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4) {
     yaw = -gCameras[gViewCurrent].viewYaw;
     roll = gCameras[gViewCurrent].roll;
     func_15110360(gViewCurrent, transform, pitch, yaw, roll);
-    cameraX = D_800BE628[gViewCurrent].field0C;
-    cameraY = D_800BE628[gViewCurrent].field10;
-    func_150A7A00(transform, arg0, arg1, arg2, &x, &y, &z, &w);
+    cameraX = gViews[gViewCurrent].field0C;
+    cameraY = gViews[gViewCurrent].field10;
+    matrix_transform_point_w(transform, arg0, arg1, arg2, &x, &y, &z, &w);
     if (w > 10.0f) {
         scale = 1.0f / w;
         x = x * cameraX * scale;
@@ -340,7 +340,7 @@ s32 func_1517EC1C(FlareNode *arg0, s32 *arg1) {
         encoding = &D_80089630[(s32)encoded >> 13];
         *arg1 = (u32)(encoding->base + ((((s32)encoded >> 2) & 0x7FF) << encoding->shift)) >> 3;
         ratio = projected / distance;
-        arg0->depth = (u32)((ratio * D_800BE628->viewports[gFrameBufferIndex].vp.vscale[2] + D_800BE628->viewports[gFrameBufferIndex].vp.vtrans[2]) * 32.0f);
+        arg0->depth = (u32)((ratio * gViews->viewports[gFrameBufferIndex].vp.vscale[2] + gViews->viewports[gFrameBufferIndex].vp.vtrans[2]) * 32.0f);
         return 1;
     }
     return 0;

@@ -6,8 +6,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  */
 
-f32 func_15047D60(f32);
-f32 func_15047C00(f32);
+f32 sinf(f32);
+f32 cosf(f32);
 
 void func_1512E4B0(Camera *state) {
     s16 angle;
@@ -24,7 +24,7 @@ void func_1512E4B0(Camera *state) {
     state->lookAt.z = temp_v0->z_position;
     angle = -temp_v0->unk2E4.h[0];
     angle += temp_v0->yaw * 10.0f;
-    state->position.x = state->lookAt.x - func_15047D60(((f32)angle * 3.1415927f) / 1800.0f) * 60.0f;
+    state->position.x = state->lookAt.x - sinf(((f32)angle * 3.1415927f) / 1800.0f) * 60.0f;
     state->position.y = state->lookAt.y;
-    state->position.z = state->lookAt.z - (func_15047C00(((f32)angle * 3.1415927f) / 1800.0f) * 60.0f);
+    state->position.z = state->lookAt.z - (cosf(((f32)angle * 3.1415927f) / 1800.0f) * 60.0f);
 }

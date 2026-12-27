@@ -63,7 +63,7 @@ void func_1511617C(PlacedObject *arg0) {
     arg0->y = (s16)(s32)(arg0->unk_7C.f + (f32)arg0->settings.w);
     arg0->velocityY = (s16)(arg0->y - sp1C[1]);
 }
-f32 func_15047C00(f32);                             /* extern */
+f32 cosf(f32);                             /* extern */
 
 void func_151162D4(PlacedObject *arg0) {
     f32 scale;
@@ -74,7 +74,7 @@ void func_151162D4(PlacedObject *arg0) {
     prev = (f32)arg0->y + arg0->yOffset;
     scale = (s16)(arg0->settings.w & 0xFFFF);
     step = (arg0->settings.w >> 16) & 0xFFFF;
-    offset = func_15047C00((f32)arg0->unk_7C.w * 0.0054931640625f) * scale;
+    offset = cosf((f32)arg0->unk_7C.w * 0.0054931640625f) * scale;
     arg0->yOffset = offset;
     arg0->unk_7C.w += step * gFrameTicks;
     arg0->velocityY = ((f32)arg0->y + offset) - prev;

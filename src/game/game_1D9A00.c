@@ -34,7 +34,7 @@ typedef struct Game1D9A00EmitterOwner {
     u8 kind;
 } Game1D9A00EmitterOwner;
 
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32,
                    u8, f32, f32, u8, s32, u8, u8, s32, s32);
@@ -59,14 +59,14 @@ s32 func_151AC61C(s32 arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4,
     position[1] = arg3;
     position[2] = arg4;
     math_spherical_to_vector((s16)arg8,
-        (s16)((func_150ADA20() % (u32)(config->angleRange + 1)) + config->angle),
-        func_150ADA68() * config->speedRange + config->speed, direction);
+        (s16)((random_u32() % (u32)(config->angleRange + 1)) + config->angle),
+        random_fraction() * config->speedRange + config->speed, direction);
     func_151D9014(position, direction, owner->kind,
-        func_150ADA68() * config->rateRange + config->rate,
-        (func_150ADA20() % (u32)(config->lifeRange + 1)) + config->life,
-        (func_150ADA20() % (u32)(config->alphaRange + 1)) + config->alpha,
-        func_150ADA68() * config->sizeRange + config->size,
-        func_150ADA68() < config->probability,
+        random_fraction() * config->rateRange + config->rate,
+        (random_u32() % (u32)(config->lifeRange + 1)) + config->life,
+        (random_u32() % (u32)(config->alphaRange + 1)) + config->alpha,
+        random_fraction() * config->sizeRange + config->size,
+        random_fraction() < config->probability,
         scale, scale, 1, owner->first, 1, 0, (u8)arg14, owner->second);
     return 1;
 }
@@ -90,7 +90,7 @@ typedef struct Game1D9A00Quad {
 } Game1D9A00Quad;
 
 void *memcpy(void *, const void *, u32);
-void func_151D5D60(void *, s16, s32, void **, u8 *);
+void double_buffer_get(void *, s16, s32, void **, u8 *);
 
 void *func_151AC810(Game1D9A00Quad *arg0, s16 arg1) {
     Game1D9A00Vertex *vertices;
@@ -101,7 +101,7 @@ void *func_151AC810(Game1D9A00Quad *arg0, s16 arg1) {
     f32 offsetX;
     u8 fresh;
 
-    func_151D5D60(arg0->buffers, arg1, 0x40, (void **)&vertices, &fresh);
+    double_buffer_get(arg0->buffers, arg1, 0x40, (void **)&vertices, &fresh);
     result = vertices;
     if (vertices != 0) {
         if (fresh != 0) {
@@ -113,8 +113,8 @@ void *func_151AC810(Game1D9A00Quad *arg0, s16 arg1) {
     }
     scale = arg0->scale * arg0->scaleMultiplier;
     height = arg0->height * arg0->heightMultiplier;
-    offsetZ = D_800DD1D8[arg1] * scale;
-    offsetX = D_800DD1E8[arg1] * scale;
+    offsetZ = gViewYawSin[arg1] * scale;
+    offsetX = gViewYawCos[arg1] * scale;
     vertices[0].flag = 0;
     vertices[1].flag = 0;
     vertices[2].flag = 0;

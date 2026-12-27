@@ -46,7 +46,7 @@ void level_w2_outside_molehole_camera_update(void *);
 
 /*
  * This unit's .data section, a 36-entry update table at 0x80089670-0x80089700
- * indexed by D_800B0DF0->cameraUpdateCallback (partial: the start is the nearest boundary).
+ * indexed by gSceneHeader->cameraUpdateCallback (partial: the start is the nearest boundary).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 Game15D6E0Update D_80089670[] = {
@@ -91,7 +91,7 @@ Game15D6E0Update D_80089670[] = {
 void func_15130230(void *arg0, void *arg1) {
     u8 cameraUpdateCallback;
 
-    cameraUpdateCallback = D_800B0DF0->cameraUpdateCallback;
+    cameraUpdateCallback = gSceneHeader->cameraUpdateCallback;
     if (cameraUpdateCallback != 0) {
         D_80089670[cameraUpdateCallback](arg0);
     }

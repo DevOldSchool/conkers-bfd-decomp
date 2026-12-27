@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
  */
 
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
 
 s32 func_150BB760(Actor *actor) {
@@ -68,36 +68,36 @@ s32 func_150BB760(Actor *actor) {
             f32 velocityZ;
             f32 size;
 
-            angle = func_150ADA20();
+            angle = random_u32();
             spreadSine = effect_cos_byte(angle);
             spreadCosine = effect_cos_byte(angle - 0x40);
-            distance = func_150ADA68() * width;
+            distance = random_fraction() * width;
             spreadX = spreadSine * distance;
             spreadZ = -spreadCosine * distance;
-            heading = (actor->moveAngle >> 8) - (func_150ADA20() & 0x3F) - 0x20;
+            heading = (actor->moveAngle >> 8) - (random_u32() & 0x3F) - 0x20;
             headingSine = effect_cos_byte(heading);
             headingCosine = effect_cos_byte(heading - 0x40);
-            speed = func_150ADA68() * 5.0f + 3.0f;
+            speed = random_fraction() * 5.0f + 3.0f;
             velocityX = headingCosine * speed;
             velocityZ = headingSine * speed;
-            size = func_150ADA68() * 0.05f + 0.01f;
-            distance = func_150ADA68() * 0.05f + 0.01f;
+            size = random_fraction() * 0.05f + 0.01f;
+            distance = random_fraction() * 0.05f + 0.01f;
             particle.unk_08 = size;
             particle.unk_0C = distance;
             particle.unk_00 = (size + distance) * 0.5f;
-            particle.rotation.x = func_150ADA68() * 360.0f;
-            particle.rotation.y = func_150ADA68() * 360.0f;
-            particle.rotation.z = func_150ADA68() * 360.0f;
+            particle.rotation.x = random_fraction() * 360.0f;
+            particle.rotation.y = random_fraction() * 360.0f;
+            particle.rotation.z = random_fraction() * 360.0f;
             particle.position.x = actor->x_position + spreadX;
-            particle.position.y = actor->y_position + func_150ADA68() * height + 4.0f;
+            particle.position.y = actor->y_position + random_fraction() * height + 4.0f;
             particle.position.z = actor->z_position + spreadZ;
             particle.velocity.x = velocityX + offsetX;
-            particle.velocity.y = func_150ADA68() * 5.0f + 3.0f;
+            particle.velocity.y = random_fraction() * 5.0f + 3.0f;
             particle.velocity.z = velocityZ + offsetZ;
-            particle.rotationSpeed.x = 25.0f - func_150ADA68() * 50.0f;
-            particle.rotationSpeed.y = 25.0f - func_150ADA68() * 50.0f;
-            particle.timer = (func_150ADA20() & 0x1F) + 0x3C;
-            particle.unk_04 = func_150ADA68() * 0.2f + 0.25f;
+            particle.rotationSpeed.x = 25.0f - random_fraction() * 50.0f;
+            particle.rotationSpeed.y = 25.0f - random_fraction() * 50.0f;
+            particle.timer = (random_u32() & 0x1F) + 0x3C;
+            particle.unk_04 = random_fraction() * 0.2f + 0.25f;
             func_15132A4C(&particle, 3, 0xFF, 0, 0xFF, 0);
         }
     }
@@ -146,8 +146,8 @@ s32 func_150BBB5C(Actor *arg0) {
     if (arg0 != NULL && arg0->interaction_state != 0) {
         width = arg0->collisionRadius;
         height = arg0->collisionHalfHeight;
-        count = (func_150ADA20() & 3) + 6;
-        total = (func_150ADA20() & 3) + 0xA;
+        count = (random_u32() & 3) + 6;
+        total = (random_u32() & 3) + 0xA;
         sine = effect_cos_byte(arg0->moveAngle >> 8);
         cosine = effect_cos_byte((arg0->moveAngle >> 8) + 0x40);
         offsetX = arg0->xz_velocity * sine * 0.5f;
@@ -213,34 +213,34 @@ s32 func_150BBB5C(Actor *arg0) {
             f32 sizeA;
             f32 sizeB;
 
-            angle = func_150ADA20();
+            angle = random_u32();
             spreadSine = effect_cos_byte(angle);
             spreadCosine = effect_cos_byte(angle - 0x40);
-            distance = func_150ADA68() * width;
+            distance = random_fraction() * width;
             spreadX = spreadSine * distance;
             spreadZ = -spreadCosine * distance;
-            heading = func_150ADA20();
+            heading = random_u32();
             headingSine = effect_cos_byte(heading);
             headingCosine = effect_cos_byte(heading - 0x40);
-            speed = func_150ADA68() * 4.0f + 2.0f;
+            speed = random_fraction() * 4.0f + 2.0f;
             velocityX = headingCosine * speed;
             velocityZ = headingSine * speed;
-            sizeA = func_150ADA68() * 0.03f + 0.03f;
-            sizeB = func_150ADA68() * 0.03f + 0.03f;
+            sizeA = random_fraction() * 0.03f + 0.03f;
+            sizeB = random_fraction() * 0.03f + 0.03f;
             particle.unk_08 = sizeA;
             particle.unk_0C = sizeB;
             particle.unk_00 = (sizeA + sizeB) * 0.5f;
-            particle.rotation.x = func_150ADA68() * 360.0f;
-            particle.rotation.y = func_150ADA68() * 360.0f;
-            particle.rotation.z = func_150ADA68() * 360.0f;
+            particle.rotation.x = random_fraction() * 360.0f;
+            particle.rotation.y = random_fraction() * 360.0f;
+            particle.rotation.z = random_fraction() * 360.0f;
             particle.position.x = arg0->x_position + spreadX;
-            particle.position.y = arg0->y_position + func_150ADA68() * height + 5.0f;
+            particle.position.y = arg0->y_position + random_fraction() * height + 5.0f;
             particle.position.z = arg0->z_position + spreadZ;
             particle.velocity.x = offsetX + velocityX;
-            particle.velocity.y = func_150ADA68() * 7.0f + 13.0f;
+            particle.velocity.y = random_fraction() * 7.0f + 13.0f;
             particle.velocity.z = offsetZ + velocityZ;
-            particle.rotationSpeed.x = 25.0f - func_150ADA68() * 50.0f;
-            particle.rotationSpeed.y = 25.0f - func_150ADA68() * 50.0f;
+            particle.rotationSpeed.x = 25.0f - random_fraction() * 50.0f;
+            particle.rotationSpeed.y = 25.0f - random_fraction() * 50.0f;
             func_15132A4C(&particle, 3, 0xFF, 0, 0xFF, 0);
             count--;
         }
@@ -253,25 +253,25 @@ s32 func_150BBB5C(Actor *arg0) {
             f32 sine2;
             f32 cosine2;
 
-            distance = func_150ADA68() * width;
-            speed = func_150ADA68() * 7.0f + 7.0f;
-            angle = func_150ADA20() & 0xFF;
+            distance = random_fraction() * width;
+            speed = random_fraction() * 7.0f + 7.0f;
+            angle = random_u32() & 0xFF;
             sine2 = effect_cos_byte(angle);
             cosine2 = effect_cos_byte(angle - 0x40);
             position[0] = arg0->x_position + sine2 * distance;
-            position[1] = arg0->y_position + func_150ADA68() * height + 5.0f;
+            position[1] = arg0->y_position + random_fraction() * height + 5.0f;
             position[2] = arg0->z_position - cosine2 * distance;
             velocity[0] = cosine2 * speed + offsetX;
-            velocity[1] = func_150ADA68() * 9.0f + 15.0f;
+            velocity[1] = random_fraction() * 9.0f + 15.0f;
             velocity[2] = sine2 * speed + offsetZ;
-            func_151DA6F8(position, velocity, 1.6f, (func_150ADA20() & 7) + 0x19,
-                          (func_150ADA20() & 0x7F) + 0x80,
-                          func_150ADA68() * 0.2f * width + 13.0f, (func_150ADA20() & 3) + 2, 0,
+            func_151DA6F8(position, velocity, 1.6f, (random_u32() & 7) + 0x19,
+                          (random_u32() & 0x7F) + 0x80,
+                          random_fraction() * 0.2f * width + 13.0f, (random_u32() & 3) + 2, 0,
                           1.0f, 1.0f, 1, 1, 0, 0x10, 0xF, 0, 0xFF, 0);
             total--;
         }
         particle.modelIndex = 0;
-        particle.timer = (func_150ADA20() & 0xF) + 0x10;
+        particle.timer = (random_u32() & 0xF) + 0x10;
         particle.unk_04 = 0.6f;
         particle.rotation.x = arg0->pitch;
         particle.rotation.y = arg0->yaw;
@@ -314,9 +314,9 @@ s32 func_150BBB5C(Actor *arg0) {
             f32 pitchCosine;
             f32 horizontal;
 
-            speed = arg0->y_scale * (func_150ADA68() * 30.0f) + 10.0f;
-            heading = func_150ADA20() & 0x7F;
-            pitch = -0x20 - (func_150ADA20() & 0x1F);
+            speed = arg0->y_scale * (random_fraction() * 30.0f) + 10.0f;
+            heading = random_u32() & 0x7F;
+            pitch = -0x20 - (random_u32() & 0x1F);
             headingSine = effect_cos_byte(heading);
             headingCosine = effect_cos_byte(heading - 0x40);
             pitchSine = effect_cos_byte(pitch);
@@ -325,8 +325,8 @@ s32 func_150BBB5C(Actor *arg0) {
             particle.velocity.x = horizontal * headingCosine + offsetX;
             particle.velocity.y = -speed * pitchCosine;
             particle.velocity.z = horizontal * headingSine + offsetZ;
-            particle.rotationSpeed.x = 30.0f - func_150ADA68() * 60.0f;
-            particle.rotationSpeed.y = 30.0f - func_150ADA68() * 60.0f;
+            particle.rotationSpeed.x = 30.0f - random_fraction() * 60.0f;
+            particle.rotationSpeed.y = 30.0f - random_fraction() * 60.0f;
             func_15132A4C(&particle, 3, 0xFF, 0, 0xFF, 0);
         }
         sound_play(0xAA, 0x6590, 0, 0, 0, arg0->x_position, arg0->y_position,
@@ -348,7 +348,7 @@ s32 func_150BC488(Actor *arg0) {
     }
     if (arg0 != NULL && *(s32 *)arg0 != 0) {
         width = arg0->collisionRadius;
-        count = (func_150ADA20() & 3) + 6;
+        count = (random_u32() & 3) + 6;
         particle.modelIndex = 1;
         particle.flags = 0x29E9;
         particle.callbackSet = 0;
@@ -391,43 +391,43 @@ s32 func_150BC488(Actor *arg0) {
             f32 sizeA;
             f32 sizeB;
 
-            angle = func_150ADA20();
+            angle = random_u32();
             spreadSine = effect_cos_byte(angle);
             spreadCosine = effect_cos_byte(angle - 0x40);
-            distance = func_150ADA68() * width;
+            distance = random_fraction() * width;
             spreadX = spreadSine * distance;
             spreadZ = -spreadCosine * distance;
-            heading = func_150ADA20();
+            heading = random_u32();
             headingSine = effect_cos_byte(heading);
             headingCosine = effect_cos_byte(heading - 0x40);
-            speed = func_150ADA68() * 4.0f + 4.0f;
+            speed = random_fraction() * 4.0f + 4.0f;
             velocityX = headingCosine * speed;
             velocityZ = headingSine * speed;
             velocityY = arg0->y_velocity * 0.05f;
-            sizeA = func_150ADA68() * 0.04f + 0.02f;
-            sizeB = func_150ADA68() * 0.04f + 0.02f;
+            sizeA = random_fraction() * 0.04f + 0.02f;
+            sizeB = random_fraction() * 0.04f + 0.02f;
             particle.unk_08 = sizeA;
             particle.unk_0C = sizeB;
             particle.unk_00 = (sizeA + sizeB) * 0.5f;
-            particle.rotation.x = func_150ADA68() * 360.0f;
-            particle.rotation.y = func_150ADA68() * 360.0f;
-            particle.rotation.z = func_150ADA68() * 360.0f;
+            particle.rotation.x = random_fraction() * 360.0f;
+            particle.rotation.y = random_fraction() * 360.0f;
+            particle.rotation.z = random_fraction() * 360.0f;
             particle.position.x = arg0->x_position + spreadX;
             particle.position.y = arg0->y_position;
             particle.position.z = arg0->z_position + spreadZ;
             particle.velocity.x = velocityX;
             particle.velocity.y = velocityY;
             particle.velocity.z = velocityZ;
-            particle.rotationSpeed.x = 25.0f - func_150ADA68() * 50.0f;
-            particle.rotationSpeed.y = 25.0f - func_150ADA68() * 50.0f;
-            particle.timer = (func_150ADA20() & 0x3F) + 0x64;
+            particle.rotationSpeed.x = 25.0f - random_fraction() * 50.0f;
+            particle.rotationSpeed.y = 25.0f - random_fraction() * 50.0f;
+            particle.timer = (random_u32() & 0x3F) + 0x64;
             if (func_15132A4C(&particle, 3, 0xFF, 0, 0xFF, 0) == NULL) {
                 ok = 0;
             }
             count--;
         }
         {
-            n = (func_150ADA20() & 3) + 2;
+            n = (random_u32() & 3) + 2;
             for (; n > 0; n--) {
                 f32 position[3];
                 f32 velocity[3];
@@ -436,28 +436,28 @@ s32 func_150BC488(Actor *arg0) {
                 f32 sine;
                 f32 cosine;
 
-                speed = func_150ADA68() * 7.0f + 7.0f;
-                angle = func_150ADA20() & 0xFF;
+                speed = random_fraction() * 7.0f + 7.0f;
+                angle = random_u32() & 0xFF;
                 sine = effect_cos_byte(angle);
                 cosine = effect_cos_byte(angle - 0x40);
                 position[0] = arg0->x_position;
-                position[1] = arg0->y_position + func_150ADA68() * 5.0f;
+                position[1] = arg0->y_position + random_fraction() * 5.0f;
                 position[2] = arg0->z_position;
                 velocity[0] = cosine * speed;
                 velocity[1] = 0.0f;
                 velocity[2] = sine * speed;
-                func_151DA6F8(position, velocity, 1.6f, (func_150ADA20() & 7) + 0x19,
-                              (func_150ADA20() & 0x7F) + 0x80,
-                              func_150ADA68() * 0.2f * width + 5.0f, (func_150ADA20() & 1) + 2, 0,
+                func_151DA6F8(position, velocity, 1.6f, (random_u32() & 7) + 0x19,
+                              (random_u32() & 0x7F) + 0x80,
+                              random_fraction() * 0.2f * width + 5.0f, (random_u32() & 1) + 2, 0,
                               1.0f, 1.0f, 1, 1, 0, 0x10, 0xF, 0, 0xFF, 0);
             }
         }
-        total = (func_150ADA20() & 1) + (func_150ADA20() & 1);
+        total = (random_u32() & 1) + (random_u32() & 1);
         if (total != 0) {
             s8 j;
 
             particle.modelIndex = 0;
-            particle.timer = (func_150ADA20() & 0xF) + 0x10;
+            particle.timer = (random_u32() & 0xF) + 0x10;
             particle.unk_04 = 0.6f;
             particle.rotation.x = arg0->pitch;
             particle.rotation.y = arg0->yaw;
@@ -500,9 +500,9 @@ s32 func_150BC488(Actor *arg0) {
                 f32 pitchCosine;
                 f32 horizontal;
 
-                speed = func_150ADA68() * 5.0f + 8.0f;
-                heading = func_150ADA20() & 0x7F;
-                pitch = 0x20 - (func_150ADA20() & 0x3F);
+                speed = random_fraction() * 5.0f + 8.0f;
+                heading = random_u32() & 0x7F;
+                pitch = 0x20 - (random_u32() & 0x3F);
                 headingSine = effect_cos_byte(heading);
                 headingCosine = effect_cos_byte(heading - 0x40);
                 pitchSine = effect_cos_byte(pitch);
@@ -511,8 +511,8 @@ s32 func_150BC488(Actor *arg0) {
                 particle.velocity.x = horizontal * headingCosine;
                 particle.velocity.y = -speed * pitchCosine;
                 particle.velocity.z = horizontal * headingSine;
-                particle.rotationSpeed.x = 30.0f - func_150ADA68() * 60.0f;
-                particle.rotationSpeed.y = 30.0f - func_150ADA68() * 60.0f;
+                particle.rotationSpeed.x = 30.0f - random_fraction() * 60.0f;
+                particle.rotationSpeed.y = 30.0f - random_fraction() * 60.0f;
                 func_15132A4C(&particle, 3, 0xFF, 0, 0xFF, 0);
             }
         }
@@ -531,7 +531,7 @@ s32 func_150BCBBC(Actor *arg0) {
     if (arg0 != NULL && arg0->interaction_state != 0) {
         width = arg0->collisionRadius;
         height = arg0->collisionHalfHeight;
-        count = func_150ADA20() & 1;
+        count = random_u32() & 1;
         particle.modelIndex = 1;
         particle.timer = 0x96;
         particle.flags = 0x29E9;
@@ -573,38 +573,38 @@ s32 func_150BCBBC(Actor *arg0) {
             f32 velocityX;
             f32 velocityZ;
 
-            angle = func_150ADA20();
+            angle = random_u32();
             spreadSine = effect_cos_byte(angle);
             spreadCosine = effect_cos_byte(angle - 0x40);
-            distance = func_150ADA68() * width;
+            distance = random_fraction() * width;
             spreadX = spreadSine * distance;
             spreadZ = -spreadCosine * distance;
-            distance = func_150ADA68() * 0.03f + 0.01f;
-            sizeA = func_150ADA68() * 0.03f + 0.01f;
-            if (func_150ADA20() & 1) {
-                heading = (u8)((arg0->moveAngle >> 8) + (s32)(8 - (func_150ADA20() & 0xF)));
+            distance = random_fraction() * 0.03f + 0.01f;
+            sizeA = random_fraction() * 0.03f + 0.01f;
+            if (random_u32() & 1) {
+                heading = (u8)((arg0->moveAngle >> 8) + (s32)(8 - (random_u32() & 0xF)));
             } else {
-                heading = (u8)((arg0->moveAngle >> 8) + (s32)(8 - (func_150ADA20() & 0xF)) - 0x80);
+                heading = (u8)((arg0->moveAngle >> 8) + (s32)(8 - (random_u32() & 0xF)) - 0x80);
             }
             headingSine = effect_cos_byte(heading);
             headingCosine = effect_cos_byte(heading - 0x40);
-            speed = func_150ADA68() * 5.0f + 3.0f;
+            speed = random_fraction() * 5.0f + 3.0f;
             velocityX = headingCosine * speed;
             velocityZ = headingSine * speed;
             particle.unk_08 = distance;
             particle.unk_0C = sizeA;
             particle.unk_00 = (distance + sizeA) * 0.5f;
-            particle.rotation.x = func_150ADA68() * 360.0f;
-            particle.rotation.y = func_150ADA68() * 360.0f;
-            particle.rotation.z = func_150ADA68() * 360.0f;
+            particle.rotation.x = random_fraction() * 360.0f;
+            particle.rotation.y = random_fraction() * 360.0f;
+            particle.rotation.z = random_fraction() * 360.0f;
             particle.position.x = arg0->x_position + spreadX;
-            particle.position.y = arg0->y_position + func_150ADA68() * height + 4.0f;
+            particle.position.y = arg0->y_position + random_fraction() * height + 4.0f;
             particle.position.z = arg0->z_position + spreadZ;
             particle.velocity.x = velocityX;
-            particle.velocity.y = func_150ADA68() * 5.0f + 3.0f;
+            particle.velocity.y = random_fraction() * 5.0f + 3.0f;
             particle.velocity.z = velocityZ;
-            particle.rotationSpeed.x = 25.0f - func_150ADA68() * 50.0f;
-            particle.rotationSpeed.y = 25.0f - func_150ADA68() * 50.0f;
+            particle.rotationSpeed.x = 25.0f - random_fraction() * 50.0f;
+            particle.rotationSpeed.y = 25.0f - random_fraction() * 50.0f;
             if (func_15132A4C(&particle, 3, 0xFF, 0, 0xFF, 0) == NULL) {
                 ok = 0;
             }
@@ -661,7 +661,7 @@ void func_150BD070(u8 owner, s32 list) {
         GameE8C10Spawn spark;
         s16 count;
 
-        count = (func_150ADA20() % 9) + 13;
+        count = (random_u32() % 9) + 13;
         spark.params.unk_00 = 1.0f;
         spark.params.unk_04 = 1.0f;
         spark.params.scale.x = 1.0f;
@@ -689,17 +689,17 @@ void func_150BD070(u8 owner, s32 list) {
         spark.params.fadeRate = 0x15;
         spark.params.soundHandle = 0;
         while (count > 0) {
-            spark.params.timer = (func_150ADA20() % 26) + 40;
-            spark.params.unk_08 = spark.params.unk_0C = (func_150ADA68() * 0.24700001f) + 0.20300001f;
-            spark.params.rotation.x = func_150ADA68() * 360.0f;
-            spark.params.rotation.y = func_150ADA68() * 360.0f;
-            spark.params.rotation.z = func_150ADA68() * 360.0f;
-            spark.params.rotationSpeed.x = (func_150ADA68() * 45.466003f) + -22.733002f;
-            spark.params.rotationSpeed.z = (func_150ADA68() * 45.466003f) + -22.733002f;
-            func_1514470C(zones[func_150ADA20() & 1], &spark.params.position);
-            math_spherical_to_vector((func_150ADA20() % 31) - 84, (func_150ADA20() % 26) - 45,
-                          (func_150ADA68() * 21.800001f) + 30.2f, &spark.params.velocity);
-            spark.params.gravity = (func_150ADA68() * 1.1290001f) + -1.909f;
+            spark.params.timer = (random_u32() % 26) + 40;
+            spark.params.unk_08 = spark.params.unk_0C = (random_fraction() * 0.24700001f) + 0.20300001f;
+            spark.params.rotation.x = random_fraction() * 360.0f;
+            spark.params.rotation.y = random_fraction() * 360.0f;
+            spark.params.rotation.z = random_fraction() * 360.0f;
+            spark.params.rotationSpeed.x = (random_fraction() * 45.466003f) + -22.733002f;
+            spark.params.rotationSpeed.z = (random_fraction() * 45.466003f) + -22.733002f;
+            func_1514470C(zones[random_u32() & 1], &spark.params.position);
+            math_spherical_to_vector((random_u32() % 31) - 84, (random_u32() % 26) - 45,
+                          (random_fraction() * 21.800001f) + 30.2f, &spark.params.velocity);
+            spark.params.gravity = (random_fraction() * 1.1290001f) + -1.909f;
             func_1513264C(&spark.params, 3, 0xFF, NULL, 0, owner, list);
             count--;
         }
@@ -710,7 +710,7 @@ void func_150BD070(u8 owner, s32 list) {
             Vec3f position;
             Vec3f origin;
 
-            count = (func_150ADA20() % 9) + 17;
+            count = (random_u32() % 9) + 17;
             smoke.geometrySet = 0x200005;
             smoke.geometryClear = 0;
             smoke.modes = 0x5103;
@@ -729,7 +729,7 @@ void func_150BD070(u8 owner, s32 list) {
             smoke.fadeRate = 7;
             smoke.unk_24 = 1.012537f;
             smoke.offset = gVectorZero;
-            smoke.flags = 7 | ((func_150ADA20() & 1) ? 0x40 : 0) | ((func_150ADA20() & 1) ? 0x80 : 0) | 0x8000 | 0x4000 | 0x800 | 0x400 | 0x200 | 0x20000 | 0x800000;
+            smoke.flags = 7 | ((random_u32() & 1) ? 0x40 : 0) | ((random_u32() & 1) ? 0x80 : 0) | 0x8000 | 0x4000 | 0x800 | 0x400 | 0x200 | 0x20000 | 0x800000;
             smoke.visibility = 0;
             smoke.unk_60 = 8;
             smoke.unk_61 = 6;
@@ -742,14 +742,14 @@ void func_150BD070(u8 owner, s32 list) {
             smoke.maxSize = 0.0f;
             scale = 0.917015f;
             while (count > 0) {
-                smoke.unk_22 = smoke.timer = (func_150ADA20() % 31) + 30;
-                smoke.alpha = (func_150ADA20() % 101) + 155;
-                smoke.halfWidth = smoke.halfHeight = (func_150ADA68() * 755.0f) + 1262.0f;
-                func_1514470C(zones[func_150ADA20() & 1], &smoke.position);
-                math_spherical_to_vector((func_150ADA20() % 41) - 89, (func_150ADA20() % 51) - 64,
-                              (func_150ADA68() * 45.600002f) + 18.800001f, &smoke.velocity);
-                smoke.gravity = (func_150ADA68() * 0.559f) + -0.777f;
-                object = func_15130280(&smoke, 1, NULL, 4, owner, list);
+                smoke.unk_22 = smoke.timer = (random_u32() % 31) + 30;
+                smoke.alpha = (random_u32() % 101) + 155;
+                smoke.halfWidth = smoke.halfHeight = (random_fraction() * 755.0f) + 1262.0f;
+                func_1514470C(zones[random_u32() & 1], &smoke.position);
+                math_spherical_to_vector((random_u32() % 41) - 89, (random_u32() % 51) - 64,
+                              (random_fraction() * 45.600002f) + 18.800001f, &smoke.velocity);
+                smoke.gravity = (random_fraction() * 0.559f) + -0.777f;
+                object = sprite_effect_create_with_ground(&smoke, 1, NULL, 4, owner, list);
                 if (object != NULL) {
                     memcpy(&object->scale, &scale, sizeof(scale));
                 }
@@ -766,8 +766,8 @@ void func_150BD070(u8 owner, s32 list) {
         }
     }
 }
-f32 func_150ADA68(void);
-void func_15143134(const f32 *, f32 *, s32);
+f32 random_fraction(void);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 void func_1514C470(f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, u8);
 
 void func_150BD740(Actor *arg0, u8 arg1, s32 arg2) {
@@ -787,16 +787,16 @@ void func_150BD740(Actor *arg0, u8 arg1, s32 arg2) {
     if (arg0 != 0) {
         if (arg0->jointMatrices != 0) {
             for (i = 0; i < 4; i++) {
-                func_15143134((f32 *)&D_8009FF40[i * 3], &pointsA[i * 3], (s32)arg0->jointMatrices);
-                func_15143134((f32 *)&D_8009FF70[i * 3], &pointsB[i * 3], (s32)arg0->jointMatrices);
-                func_15143134((f32 *)&D_8009FFA0[i * 3], &pointsC[i * 3], (s32)arg0->jointMatrices);
+                matrix_transform_offset((f32 *)&D_8009FF40[i * 3], &pointsA[i * 3], (s32)arg0->jointMatrices);
+                matrix_transform_offset((f32 *)&D_8009FF70[i * 3], &pointsB[i * 3], (s32)arg0->jointMatrices);
+                matrix_transform_offset((f32 *)&D_8009FFA0[i * 3], &pointsC[i * 3], (s32)arg0->jointMatrices);
             }
             direction0[0] = pointsC[6] - pointsB[6];
             direction0[1] = pointsC[7] - pointsB[7];
             direction0[2] = pointsC[8] - pointsB[8];
             start0 = &pointsA[6];
             end0 = &pointsA[9];
-            width0 = (func_150ADA68() * 6.0f) + 14.0f;
+            width0 = (random_fraction() * 6.0f) + 14.0f;
             func_1514C470(start0[0], start0[1], start0[2], end0[0], end0[1], end0[2],
                            width0, 0xD, 0, 0.0f, (s32)direction0, arg1);
             direction1[0] = pointsC[9] - pointsB[9];
@@ -804,13 +804,13 @@ void func_150BD740(Actor *arg0, u8 arg1, s32 arg2) {
             direction1[2] = pointsC[11] - pointsB[11];
             start1 = &pointsA[9];
             end1 = &pointsA[0];
-            width1 = (func_150ADA68() * 6.0f) + 14.0f;
+            width1 = (random_fraction() * 6.0f) + 14.0f;
             func_1514C470(start1[0], start1[1], start1[2], end1[0], end1[1], end1[2],
                            width1, 0xD, 0, 0.0f, (s32)direction1, arg1);
         }
     }
 }
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 s32 func_150BD954(s32 arg0, s32 arg1, f32 arg2, f32 y, f32 arg4,
                    f32 arg5, f32 arg6, f32 arg7, s32 arg8, s32 arg9,
@@ -840,16 +840,16 @@ s32 func_150BD954(s32 arg0, s32 arg1, f32 arg2, f32 y, f32 arg4,
     motion.flags = 8;
     params.position.z = arg4;
     direction = arg13;
-    scale = ((func_150ADA68() * 127.0f) + 85.0f) * 0.001f;
+    scale = ((random_fraction() * 127.0f) + 85.0f) * 0.001f;
     motion.velocity.x = direction[0] * scale;
     motion.velocity.y = direction[1] * scale;
     motion.velocity.z = direction[2] * scale;
-    motion.alpha = (func_150ADA20() % 86U) + 0xB4;
-    params.capacity = (func_150ADA20() & 3) + 3;
-    params.timer = (func_150ADA20() % 31U) + 0x27;
-    motion.width = ((func_150ADA68() * 602.0f) + 407.0f) * 0.01f;
-    motion.gravity = ((func_150ADA68() * 356.0f) + 1017.0f) * 0.001f;
-    func_15147DA0(&params, &motion, 0, 1, 0xB, 0, 0, 0, 0, 0, 0, &render, 0, arg14, 1);
+    motion.alpha = (random_u32() % 86U) + 0xB4;
+    params.capacity = (random_u32() & 3) + 3;
+    params.timer = (random_u32() % 31U) + 0x27;
+    motion.width = ((random_fraction() * 602.0f) + 407.0f) * 0.01f;
+    motion.gravity = ((random_fraction() * 356.0f) + 1017.0f) * 0.001f;
+    trail_effect_create_with_motion(&params, &motion, 0, 1, 0xB, 0, 0, 0, 0, 0, 0, &render, 0, arg14, 1);
     return 1;
 }
 s32 func_150BDB3C(TrailEffect *arg0) {

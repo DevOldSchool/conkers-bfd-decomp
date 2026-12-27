@@ -212,12 +212,12 @@ s32 func_150D01A0(GameFD1D0State *arg0) {
         fade = 0;
     }
     if (alpha) {
-        func_1504332C(0xCE, 0xC4, 0x61, alpha);
-        func_15042D94(0x92, 0xBE, 0x81, text->buffers[text->page]);
+        hud_set_primary_rgba(0xCE, 0xC4, 0x61, alpha);
+        hud_queue_layout_at(0x92, 0xBE, 0x81, text->buffers[text->page]);
     }
     if (fade) {
-        func_1504332C(0xCE, 0xC4, 0x61, fade);
-        func_15042D94(0x92, 0xBE, 0x81, text->buffers[text->page ^ 1]);
+        hud_set_primary_rgba(0xCE, 0xC4, 0x61, fade);
+        hud_queue_layout_at(0x92, 0xBE, 0x81, text->buffers[text->page ^ 1]);
     }
     return 1;
 }
@@ -266,8 +266,8 @@ s32 func_150D032C(GameFD1D0State *arg0) {
     text[4 + state->width] = 0x20;
     text[5 + state->width] = 0xBB;
     text[6 + state->width] = 0;
-    func_1504332C(0, 0xFF, 0, 0x96);
-    func_15042D94(0xF, 0xBE, 0x80, text);
+    hud_set_primary_rgba(0, 0xFF, 0, 0x96);
+    hud_queue_layout_at(0xF, 0xBE, 0x80, text);
     return 1;
 }
 void func_150D04C4(u8 arg0, u8 *arg1, s16 initialTimer, u8 arg3, s32 group) {
@@ -298,12 +298,12 @@ s32 func_150D0534(GameFD1D0State *arg0) {
         fade = 0;
     }
     if (alpha) {
-        func_1504332C(0xFF, 0xFF, 0xFF, alpha);
-        func_15042D94(0x14, 0x14, 0x80, text->buffers[text->page]);
+        hud_set_primary_rgba(0xFF, 0xFF, 0xFF, alpha);
+        hud_queue_layout_at(0x14, 0x14, 0x80, text->buffers[text->page]);
     }
     if (fade) {
-        func_1504332C(0xFF, 0xFF, 0xFF, fade);
-        func_15042D94(0x14, 0x14, 0x80, text->buffers[text->page ^ 1]);
+        hud_set_primary_rgba(0xFF, 0xFF, 0xFF, fade);
+        hud_queue_layout_at(0x14, 0x14, 0x80, text->buffers[text->page ^ 1]);
     }
     return 1;
 }

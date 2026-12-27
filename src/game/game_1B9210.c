@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_table_runs.md
  */
 
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 typedef struct {
     u8 unknown00[12];
@@ -89,11 +89,11 @@ void func_1518BD60(u8 *arg0) {
         model = emitter->model;
         if (model != NULL && model->interaction_state != 0 && model->jointMatrices != NULL && model->unique_id == emitter->unk_28) {
             if (emitter->timers[index] < 0) {
-                angle = func_150ADA20() % (u32)(emitter->angleRange + 1);
+                angle = random_u32() % (u32)(emitter->angleRange + 1);
                 sine = effect_cos_byte(angle);
                 cosine = effect_cos_byte(angle - 0x40);
-                speed = func_150ADA68() * emitter->speedRange + emitter->speedBase;
-                emitter->timers[index] = func_150ADA20() % 23U + 5;
+                speed = random_fraction() * emitter->speedRange + emitter->speedBase;
+                emitter->timers[index] = random_u32() % 23U + 5;
                 setup.field00 = 0;
                 setup.field04 = 1;
                 setup.field08 = 0x160600;
@@ -103,12 +103,12 @@ void func_1518BD60(u8 *arg0) {
                 setup.field18 = 0x20;
                 setup.field1C = 0;
                 setup.field1D = 9;
-                spawn.count = func_150ADA20() % (u32)(emitter->countRange + 1) + 3;
+                spawn.count = random_u32() % (u32)(emitter->countRange + 1) + 3;
                 spawn.kind = 1;
                 spawn.flags = 1;
-                spawn.lifetime = func_150ADA20() % 21U + 0x50;
+                spawn.lifetime = random_u32() % 21U + 0x50;
                 motion.color = emitter->color;
-                motion.vertical = func_150ADA68() * emitter->riseRange + emitter->riseBase;
+                motion.vertical = random_fraction() * emitter->riseRange + emitter->riseBase;
                 motion.zero = 0.0f;
                 motion.scale = 0.654f;
                 motion.x = speed * cosine;
@@ -116,7 +116,7 @@ void func_1518BD60(u8 *arg0) {
                 motion.flags = emitter->unk_2A | 8;
                 motion.alpha = 0xFF - ((emitter->model->groundMaterial >> 5) & 3) * 64;
                 motion.opacity = 0xFF;
-                trail = func_15147DA0(&spawn, &motion, spawn.count * 12 + 8, 5, 1, 0, 2, 1, 0, 0, 0, &setup, 0, emitter->unk_C, emitter->group);
+                trail = trail_effect_create_with_motion(&spawn, &motion, spawn.count * 12 + 8, 5, 1, 0, 2, 1, 0, 0, 0, &setup, 0, emitter->unk_C, emitter->group);
                 // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
                 // here, so its wording and position are a guess. The ROM only shows index, promoted to int, saved at
                 // 0x1518BE24 (or $s4,$s3,$zero) for the store at 0x1518C018 (sb $s4,0x4($v1)), so index is evaluated on every
@@ -292,7 +292,7 @@ s32 func_1518C57C(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     packet.field8C = (s32)points[arg0->tail].position.x;
     packet.field8E = (s32)arg4;
     packet.field90 = (s32)points[arg0->tail].position.z;
-    packet.field92 = packet.field94 = (func_150ADA20() % 21U) + 0x23;
+    packet.field92 = packet.field94 = (random_u32() % 21U) + 0x23;
     packet.fieldA2 = -1;
     packet.fieldA0 = 0x12;
     packet.field98 = 0xC;
@@ -305,7 +305,7 @@ s32 func_1518C57C(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
 }
 
 u8 func_151D8E20(void);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void func_151DBCBC(u8, f32, s16, s32, f32 *, u8, s32);
 
 s32 func_1518C69C(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
@@ -321,7 +321,7 @@ s32 func_1518C69C(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
     packet.field8C = (s32)points[arg0->tail].position.x;
     packet.field8E = (s32)arg4;
     packet.field90 = (s32)points[arg0->tail].position.z;
-    packet.field92 = packet.field94 = (func_150ADA20() % 21U) + 0x23;
+    packet.field92 = packet.field94 = (random_u32() % 21U) + 0x23;
     packet.fieldA2 = -1;
     packet.fieldA0 = 0x12;
     packet.field98 = 0xC;
@@ -338,7 +338,7 @@ s32 func_1518C69C(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
         position[1] = arg4;
         position[2] = points[arg0->tail].position.z;
         kind = func_151D8E20();
-        func_151DBCBC(kind, func_150ADA68() * 40.0f + 100.0f, 0xFF,
+        func_151DBCBC(kind, random_fraction() * 40.0f + 100.0f, 0xFF,
                       arg5, position, arg0->unk_0C, arg0->link.group);
     }
     return 1;

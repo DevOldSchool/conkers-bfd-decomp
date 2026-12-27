@@ -11,8 +11,8 @@ void func_100237C0(s32, OSMesgQueue *, s32);
 void func_15007644(void);
 
 void func_150061B0(void) {
-    func_10023790(&D_800BE900, D_800BE2D0, 8);
-    func_100237C0(5, &D_800BE900, D_800BE9E0);
+    func_10023790(&gSerialQueue, D_800BE2D0, 8);
+    func_100237C0(5, &gSerialQueue, D_800BE9E0);
     D_800BE730[0] = gControllerPads;
     D_800BE730[1] = &D_800BE74E;
     D_800BE730[2] = &D_800BE754;
@@ -25,12 +25,12 @@ s32 func_10027660(OSMesgQueue *, OSPfs *, s32);
 s32 func_100057E0(OSMesgQueue *, OSPfs *, s32);
 s32 func_10005570(OSPfs *);
 
-void func_15006234(void) {
+void controller_init(void) {
     s32 channel;
     s32 result;
     u8 present;
 
-    while (osContInit(&D_800BE900, &present, D_800BE2C0) != 0) {
+    while (osContInit(&gSerialQueue, &present, D_800BE2C0) != 0) {
     }
     D_800BE72C = 0;
     for (channel = 0; channel != 4; channel++) {
@@ -45,12 +45,12 @@ void func_15006234(void) {
         D_800BE720[channel] = 0;
         if (present & (1 << channel)) {
             if (!(D_800BE2C0[channel].errno & 8)) {
-                D_800BE740 |= 1 << channel;
+                gControllerConnectedMask |= 1 << channel;
                 D_800BE72C++;
                 if ((D_800BE2C0[channel].type & 4) && (D_800BE2C0[channel].status & 1)) {
-                    result = func_10027660(&D_800BE900, &D_800BE760[channel], channel);
+                    result = func_10027660(&gSerialQueue, &D_800BE760[channel], channel);
                     if (result == 10 || result == 11) {
-                        if (func_100057E0(&D_800BE900, &D_800BE760[channel], channel) == 0) {
+                        if (func_100057E0(&gSerialQueue, &D_800BE760[channel], channel) == 0) {
                             D_800BE944[channel] = 1;
                             func_10005570(&D_800BE760[channel]);
                         }

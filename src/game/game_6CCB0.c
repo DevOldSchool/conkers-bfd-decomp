@@ -6,15 +6,15 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_preserved_helper_groups.md
  */
 
-void func_1510F800(s32);
+void collision_select_layer(s32);
 
 s32 func_1503F800(void *arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4) {
     SpatialNode *node;
     s32 offset;
     s32 value;
 
-    func_1510F800(0);
-    node = D_800DBE48;
+    collision_select_layer(0);
+    node = gSpatialTree;
     while (node != NULL) {
         if ((node->x + node->size) >= arg1 && arg1 >= (node->x - node->size) &&
             (node->z + node->size) >= arg2 && arg2 >= (node->z - node->size)) {

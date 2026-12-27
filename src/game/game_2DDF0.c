@@ -11,7 +11,7 @@ void func_15000940(s32 arg0) {
     s32 j;
     s32 idx;
 
-    idx = D_800B0DF0->viewTint;
+    idx = gSceneHeader->viewTint;
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 3; j++) {
             D_800D9E70[i][j] = 0;

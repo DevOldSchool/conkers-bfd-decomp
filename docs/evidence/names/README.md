@@ -7,6 +7,7 @@
 | Names from the SDK and from ROM strings, and how the others were found | this page |
 | Functions and globals named from what the code does | [Function names](function_names.md) |
 | Functions that belong to one level | [Level functions](level_functions.md) |
+| Functions and globals of the engine systems, waiting for review | [System names](system_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and
@@ -306,7 +307,7 @@ assembly and older evidence pages still use the numbers.
 | `activity_ids.h` | `LOCKUP_*`, low byte of a main-code lockup | the same list of labels. Three numbers whose code fits the label are named |
 
 The units compare `gLevel` and `gNextLevel` with the level constants and pass them to
-`func_1501C730` and `func_1501D348`.
+`level_request_change` and `cutscene_start`.
 
 ## Tuning values
 
@@ -316,12 +317,14 @@ The units compare `gLevel` and `gNextLevel` with the level constants and pass th
 
 ## Names from what the code does
 
-The maintainer approved these on 2026-12-26. The commits hold the full lists.
+The maintainer approved these on 2026-12-26, except the engine systems, which
+wait for review. The commits hold the full lists.
 
 | Group | Applied | Rule |
 | --- | ---: | --- |
 | Level functions | 121 | the scene header of a level selects the function; see [Level functions](level_functions.md) |
 | Other functions and globals | 133 | the body, or a reviewed comment at the function; see [Function names](function_names.md) |
+| Engine systems | 560 | the body, the declaration and a sample of the uses, or a reviewed comment, and runs of the recompiled game; see [System names](system_names.md) |
 | Effect packets | 2,813 | the constructor copies the packet into a named effect at a fixed offset; table below |
 | Callback rows of the effects | 21 | which table the number indexes, and when the code calls it |
 | Shared members | 443 | same offset and width as a named member of the full record, or copied from or to one |
@@ -347,14 +350,14 @@ and its members carry the names of the effect's members. The one difference is
 
 | Effect | Constructor | Packet type | Copy |
 | --- | --- | --- | --- |
-| `SpriteEffect` | `func_15130280`, `func_15130374` | `SpriteEffectParams` | 0x70 bytes to `0x10` |
+| `SpriteEffect` | `sprite_effect_create_with_ground`, `sprite_effect_create` | `SpriteEffectParams` | 0x70 bytes to `0x10` |
 | `ModelEffect` | `func_1513264C`, `func_15132A4C` | `ModelEffectParams` | 0x7C bytes to `0x10` |
-| `BeamEffect` | `func_1513D2F0`, `func_1513D524`, `func_1513D594`, `func_151407D0` (`arg2`) | `BeamEffectParams` | 0x58 bytes to `0x18` |
+| `BeamEffect` | `beam_effect_create_with_colors`, `beam_effect_create`, `func_1513D594`, `func_151407D0` (`arg2`) | `BeamEffectParams` | 0x58 bytes to `0x18` |
 | `QuadEffect` | `func_1513C350`, `func_1513C650`, `func_1513C73C` | `QuadEffectParams` | 0x28 bytes to `0x18` |
-| `ScreenEffect` | `func_1515548C` | `ScreenEffectParams` | 0x58 bytes to `0x10` |
-| `TrailEffect` | `func_15147A80`, `func_15147DA0`, `func_1515C2F0` | `TrailEffectParams` | 0x1C bytes to `0x10` |
-| `TrailMotion` | `func_15147DA0` (`arg1`) | `TrailMotionParams` | 0x20 bytes to `0x0` |
-| `TrailMotion` render flags | `func_15147DA0` (`arg11`) | `TrailRenderParams` | 0x20 bytes to `0x28` |
+| `ScreenEffect` | `screen_effect_create` | `ScreenEffectParams` | 0x58 bytes to `0x10` |
+| `TrailEffect` | `trail_effect_create`, `trail_effect_create_with_motion`, `func_1515C2F0` | `TrailEffectParams` | 0x1C bytes to `0x10` |
+| `TrailMotion` | `trail_effect_create_with_motion` (`arg1`) | `TrailMotionParams` | 0x20 bytes to `0x0` |
+| `TrailMotion` render flags | `trail_effect_create_with_motion` (`arg11`) | `TrailRenderParams` | 0x20 bytes to `0x28` |
 | `Game1944C0MovingEffect` | `func_15167D84` | `Game1944C0MovingEffectParams` | 0x38 bytes to `0x10` |
 | `Game205C90Effect` | `func_151D8868` | `Game205C90EffectParams` | 8 bytes to `0xE` |
 | - | `func_15152190` | `Game152190Config` | each member is used as `rand % (range + 1) + base` |
@@ -401,7 +404,7 @@ others of this kind took the shared type once their locals were declared in
 another order.
 
 These units have a pending function and keep their own structs until it is
-settled. `func_1515548C` and `func_15167D84` are defined in two of them
+settled. `screen_effect_create` and `func_15167D84` are defined in two of them
 (`game_182140.c`, `game_1944C0.c`), so their prototypes still take `void *`.
 
 | Packet type | Units |
@@ -463,7 +466,7 @@ These members of ours are open too:
 | Member | Name | Reason |
 | --- | --- | --- |
 | `ActorExtension.unk38` | none | the debug ROM labels it `old_keys` (`0x1960B4`), but no US code reads it, and `previousButtons` is at `0x88` |
-| `Game79F10ActorState.unk_34` | none | `func_1504CB98` copies it to `wantedHeading` when the two are close, so it is a second heading; what sets it is not known |
+| `Game79F10ActorState.unk_34` | none | `player_update` copies it to `wantedHeading` when the two are close, so it is a second heading; what sets it is not known |
 
 ## Not decided
 
@@ -472,12 +475,6 @@ These members of ours are open too:
 
 ## Unclear, placeholder kept
 
-- `func_80003C6C`: the allocator behind `func_80003C40`; its fourth argument
-  selects one of two free lists, with no clue to what the lists are for.
-- `func_15169804`: moves an effect to type 1; what type 1 means is not known.
-- `D_800BE616`: set for eight level numbers. It behaves like a multiplayer flag.
-- `func_1513264C`, `func_15132A4C`, `func_1513C350`, `func_15130280`: effect
-  constructors. The packet is known (see above), the other arguments are not
+- `func_1513264C`, `func_15132A4C`, `func_1513C350`: effect constructors. The
+  packet is known (see above), the other arguments are not
   identified.
-- `func_151DCEF0`, `func_151DCFD8`: Rare's own EEPROM writer and its wait; the
-  SDK's `osEepromLongWrite` is another function.

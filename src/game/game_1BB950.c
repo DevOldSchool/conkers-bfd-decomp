@@ -12,11 +12,11 @@
 
 void func_1518E4A0(JointEmitterEffect *arg0) {
     func_1518E308((struct Game1BA670State *)arg0);
-    func_1514EDF0(arg0, arg0->actor);
+    actor_detach_effect(arg0, arg0->actor);
 }
 void func_1518E4CC(void *arg0) {
     func_1518E4A0(arg0);
-    func_15169804(arg0);
+    effect_free_later(arg0);
 }
 void func_1518E4F8(void *arg0) {
     func_1518E4A0(arg0);
@@ -27,10 +27,10 @@ void func_1518E524(s8 *arg0, u8 *arg1, s8 *arg2, s8 *arg3, s8 *arg4, u8 *arg5, s
     s32 temp_v1;
 
     *arg1 = 2;
-    if (func_150ADA20() & 1) {
+    if (random_u32() & 1) {
         *arg1 |= 1;
     }
-    temp_v1 = func_150ADA20() & 1;
+    temp_v1 = random_u32() & 1;
     switch (temp_v1) {                              /* irregular */
     case 0:
         *arg0 = 0x13;
@@ -51,11 +51,11 @@ void func_151429E0(u8, u8 *, u8 *, u8 *);
 void func_1518E5D8(s8 *arg0, u8 *arg1, u8 *arg2, u8 *arg3, u8 *arg4, u8 *arg5, s16 *arg6) {
     s32 var_v0;
 
-    if (func_150ADA20() & 1) {
+    if (random_u32() & 1) {
         *arg1 |= 1;
     }
     *arg0 = 0x16;
-    if (func_150ADA20() & 1) {
+    if (random_u32() & 1) {
         var_v0 = 3;
     } else {
         var_v0 = 4;
@@ -81,9 +81,9 @@ s32 effect_character_tail_fire_to_smoke(JointEmitterEffect *arg0) {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 /* Call context: memcpy: verified SDK alias memcpy=0x10022EC0 in config/game/us-sdk.ld; prototype and unsigned size_t in lib/ultralib/include/compiler/ido/memory.h */
-/* Call context: func_151D5D60: unique active project prototype */
+/* Call context: double_buffer_get: unique active project prototype */
 void *memcpy(void *, const void *, u32);
-void func_151D5D60(void *, s16, s32, void **, u8 *);
+void double_buffer_get(void *, s16, s32, void **, u8 *);
 
 typedef struct Game1BB950Strip {
     u8 unk_0[0x2C];
@@ -117,7 +117,7 @@ void *func_1518E73C(Game1BB950Strip *arg0, s16 arg1) {
         s32 sign;
         u8 fresh;
 
-        func_151D5D60(arg0->buffers, arg1, 0x40, (void **)&verts, &fresh);
+        double_buffer_get(arg0->buffers, arg1, 0x40, (void **)&verts, &fresh);
         // RULE-EXCEPTION: once-used copy, the reference stores the returned copy to its own slot (0x1518E77C sw $v0,0x70($sp)); returning verts scores 755 (frame 0x70)
         result = verts;
         if (verts != NULL) {
@@ -128,8 +128,8 @@ void *func_1518E73C(Game1BB950Strip *arg0, s16 arg1) {
         } else {
             return NULL;
         }
-        cosY = D_800DD1D8[arg1];
-        sinY = D_800DD1E8[arg1];
+        cosY = gViewYawSin[arg1];
+        sinY = gViewYawCos[arg1];
         sign = -1;
         dist = ((arg0->target.x - arg0->position.x) * sinY - cosY * (arg0->target.z - arg0->position.z)) * gFrameTimeStepInverse;
         if (dist < 0.0f) {

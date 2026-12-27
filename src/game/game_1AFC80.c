@@ -74,9 +74,9 @@ void func_151827D0(void) {
                 D_8008D050[D_800DDE54[bank]].timer = 0;
             }
             if (moving != 0 && D_8008D050[D_800DDE54[bank]].timer == 0) {
-                D_8008D050[D_800DDE54[bank]].timer = (func_150ADA20() & 0x3F) + 180;
+                D_8008D050[D_800DDE54[bank]].timer = (random_u32() & 0x3F) + 180;
                 if (D_800DDE54[bank] == 2 || D_800DDE54[bank] == 3) {
-                    sound_play((func_150ADA20() & 8) + 0x507, 0x5DC0U, 0, 0, 0,
+                    sound_play((random_u32() & 8) + 0x507, 0x5DC0U, 0, 0, 0,
                                   gActors[lastActor - 1].x_position, gActors[lastActor - 1].y_position, gActors[lastActor - 1].z_position, 300, 800);
                 } else {
                     sound_play(15, 0x5DC0U, 0, 0, 0,
@@ -92,8 +92,8 @@ void func_151827D0(void) {
         }
     }
 }
-void func_150A8050(void *, f32, f32, f32);
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void matrix_rotate(void *, f32, f32, f32);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 f32 func_15182F58(s32, s32);
 
 void func_15182C5C(PlacedObject *water) {
@@ -107,7 +107,7 @@ void func_15182C5C(PlacedObject *water) {
 
     bank = water->settings.w;
     vertices = water->vertices[gFrameBufferIndex];
-    func_150A8050(matrix, 0.0f, -D_8008D050[D_800DDE54[bank]].yaw, 0.0f);
+    matrix_rotate(matrix, 0.0f, -D_8008D050[D_800DDE54[bank]].yaw, 0.0f);
     for (i = 0; i < gPlacedObjects[D_8008D050[D_800DDE54[bank]].placement].vertexCount; i++) {
         position = func_15182F58(water->sourceVertices[i].v.ob[2], bank);
         sample = position;
@@ -120,7 +120,7 @@ void func_15182C5C(PlacedObject *water) {
         weighted[1] = D_800DDE60[bank][next].height * fraction;
         height = weighted[0] + weighted[1];
         height >>= 4;
-        func_150A7960(matrix, water->sourceVertices[i].v.ob[0], water->sourceVertices[i].v.ob[1] + height,
+        matrix_transform_point(matrix, water->sourceVertices[i].v.ob[0], water->sourceVertices[i].v.ob[1] + height,
                       water->sourceVertices[i].v.ob[2], &x, &y, &z);
         vertices[i].v.ob[0] = water->x + x;
         vertices[i].v.ob[1] = water->y + y;
@@ -139,8 +139,8 @@ f32 func_15182F58(s32 arg0, s32 arg1) {
     }
     return var_fv1;
 }
-void func_150A8050(void *, f32, f32, f32);
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void matrix_rotate(void *, f32, f32, f32);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
 s32 func_15182FDC(Actor *actor, s32 arg1, s32 arg2) {
     f32 deltaX;
@@ -170,8 +170,8 @@ s32 func_15182FDC(Actor *actor, s32 arg1, s32 arg2) {
     }
     deltaX = actor->x_position - originX;
     deltaZ = actor->z_position - originZ;
-    func_150A8050(matrix, 0.0f, D_8008D050[D_800DDE54[arg2]].yaw, 0.0f);
-    func_150A7960(matrix, deltaX, 0.0f, deltaZ, &localX, &localY, &localZ);
+    matrix_rotate(matrix, 0.0f, D_8008D050[D_800DDE54[arg2]].yaw, 0.0f);
+    matrix_transform_point(matrix, deltaX, 0.0f, deltaZ, &localX, &localY, &localZ);
     if (localZ > 0.0f || localZ < D_8008D050[D_800DDE54[arg2]].minZ || localX < 0.0f || D_8008D050[D_800DDE54[arg2]].maxX < localX) {
         return 0;
     }

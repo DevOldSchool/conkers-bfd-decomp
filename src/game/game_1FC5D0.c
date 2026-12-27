@@ -30,7 +30,7 @@ typedef struct {
     Game1FC5D0Config *config;
 } Game1FC5D0Actor;
 
-f32 func_15047D60(f32);
+f32 sinf(f32);
 
 s32 func_151CF120(Game1FC5D0Actor *arg0) {
     Game1FC5D0Config *config;
@@ -106,7 +106,7 @@ s32 func_151CF120(Game1FC5D0Actor *arg0) {
             index--;
             if (index < 0) index = arg0->capacity - 1;
             point = &points[index];
-            result = func_15047D60(phase);
+            result = sinf(phase);
             point->wave = result * amplitude;
             distance = point->distance;
             amplitude += distance * 0.037499998f;

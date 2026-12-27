@@ -11,5 +11,5 @@
  * Evidence: docs/evidence/boundaries/game/game_maintained_assembly.md
  */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D9E70/func_150AC9C0.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D9E70/collision_cast_ray.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D9E70/func_150AD364.s")

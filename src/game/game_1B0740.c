@@ -28,7 +28,7 @@ void func_151839F0(s32, s32);
 void func_15183ACC(s32);
 s32 func_15184118(Actor *);
 
-s32 func_15183290(s32 homeX, s32 homeY, s32 homeZ, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 range, s32 heightRange,
+s32 creature_flock_spawn(s32 homeX, s32 homeY, s32 homeZ, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 range, s32 heightRange,
                   s32 minRange, s32 arg10) {
     s32 i;
     Actor *target;
@@ -109,7 +109,7 @@ s32 func_15183290(s32 homeX, s32 homeY, s32 homeZ, s32 arg3, s32 arg4, s32 arg5,
     return i;
 }
 void func_15183ACC(s32); /* extern */
-void *func_1502B6BC(u32 *, s32, s32, s32, ...);
+void *asset_load_relocated(u32 *, s32, s32, s32, ...);
 
 /* Keep slot reads inline: a named pointer local changes IDO stack layout. */
 void func_151838B0(s32 arg0) {
@@ -119,7 +119,7 @@ void func_151838B0(s32 arg0) {
         func_15183ACC(arg0);
     }
     if (D_800DDE80[arg0 + 1].resource == NULL) {
-        resource = func_1502B6BC(0, 0, 0, 2, 9, arg0 + 0xAE);
+        resource = asset_load_relocated(0, 0, 0, 2, 9, arg0 + 0xAE);
         if (resource != NULL) {
             D_800DDE80[arg0 + 1].resource = resource;
             D_800DDE80[arg0 + 1].upVertices = resource->upVertices;
@@ -148,7 +148,7 @@ void func_151839F0(s32 arg0, s32 arg1) {
     }
     if (D_800DDE80[arg0].resource != NULL) {
         if (D_800DDE80[arg1].resource == NULL) {
-            resource = func_1502B6BC(0, 0, 0, 2, 9, arg1 + 0xAD);
+            resource = asset_load_relocated(0, 0, 0, 2, 9, arg1 + 0xAD);
             if (resource != NULL) {
                 D_800DDE80[arg1].resource = resource;
                 D_800DDE80[arg1].upVertices = resource->upVertices;
@@ -166,7 +166,7 @@ void func_15183ACC(s32 arg0) {
     ModelResource *allocated;
 
     if (D_800DDE80[arg0].resource == NULL) {
-        allocated = func_1502B6BC(0, 0, 0, 2, 9, arg0 + 0xAD);
+        allocated = asset_load_relocated(0, 0, 0, 2, 9, arg0 + 0xAD);
         if (allocated != NULL) {
             D_800DDE80[arg0].resource = allocated;
             D_800DDE80[arg0].upVertices = allocated->upVertices;

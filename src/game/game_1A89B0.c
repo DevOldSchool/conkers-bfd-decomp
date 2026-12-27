@@ -131,19 +131,19 @@ void func_1517B89C(s32 first, s32 last) {
         right = last;
         while (1) {
             if (D_8008CEB4 == 0) {
-                pivot = D_800DDD18[last].x;
-                while (D_800DDD18[left].x < pivot && left < last) left++;
-                while (pivot < D_800DDD18[right].x && first < right) right--;
+                pivot = gGroundSprites[last].x;
+                while (gGroundSprites[left].x < pivot && left < last) left++;
+                while (pivot < gGroundSprites[right].x && first < right) right--;
             } else {
-                pivot = D_800DDD18[last].z;
-                while (D_800DDD18[left].z < pivot && left < last) left++;
-                while (pivot < D_800DDD18[right].z && first < right) right--;
+                pivot = gGroundSprites[last].z;
+                while (gGroundSprites[left].z < pivot && left < last) left++;
+                while (pivot < gGroundSprites[right].z && first < right) right--;
             }
             if (left < right) {
                 {
-                    GroundSprite swap = D_800DDD18[left];
-                    D_800DDD18[left] = D_800DDD18[right];
-                    D_800DDD18[right] = swap;
+                    GroundSprite swap = gGroundSprites[left];
+                    gGroundSprites[left] = gGroundSprites[right];
+                    gGroundSprites[right] = swap;
                 }
                 left++;
                 right--;
@@ -152,28 +152,28 @@ void func_1517B89C(s32 first, s32 last) {
             }
         }
         {
-            GroundSprite pivotSwap = D_800DDD18[left];
-            D_800DDD18[left] = D_800DDD18[last];
-            D_800DDD18[last] = pivotSwap;
+            GroundSprite pivotSwap = gGroundSprites[left];
+            gGroundSprites[left] = gGroundSprites[last];
+            gGroundSprites[last] = pivotSwap;
             func_1517B89C(first, left - 1);
             func_1517B89C(left + 1, last);
         }
     }
 }
 void *memory_alloc(s32, s32, s32, s32);
-s32 func_10003C6C(s32, s32, s32, s32, s32);
+s32 memory_alloc_block(s32, s32, s32, s32, s32);
 void memory_set_tag(void *, s32);
 void rom_read(s32, s32, s32, s32);
-s32 func_150AD9A0(s32, s32, s32);
+s32 math_approximate_length(s32, s32, s32);
 void func_15170500(s32, s32, s32, s32, s32, u8, s32);
-f32 func_15047C00(f32);
-f32 func_15047D60(f32);
+f32 cosf(f32);
+f32 sinf(f32);
 
 #define IN_VIEW(i) \
-    ((axis == 0 && ((dir == 1 && (i) < D_800DDD20 && D_800DDD18[i].x < maxX) || \
-                    (dir == -1 && (i) >= 0 && minX < D_800DDD18[i].x))) || \
-     (axis != 0 && ((dir == 1 && (i) < D_800DDD20 && D_800DDD18[i].z < maxZ) || \
-                    (dir == -1 && (i) >= 0 && minZ < D_800DDD18[i].z))))
+    ((axis == 0 && ((dir == 1 && (i) < gGroundSpriteCount && gGroundSprites[i].x < maxX) || \
+                    (dir == -1 && (i) >= 0 && minX < gGroundSprites[i].x))) || \
+     (axis != 0 && ((dir == 1 && (i) < gGroundSpriteCount && gGroundSprites[i].z < maxZ) || \
+                    (dir == -1 && (i) >= 0 && minZ < gGroundSprites[i].z))))
 #define VTX(buffer) ((Vtx *)D_800DDD10[buffer])
 void func_1517BBAC(s32 x, s32 y, s32 z, s32 radius, f32 angle, s32 camX, s32 camY, s32 camZ) {
     s32 i;
@@ -210,7 +210,7 @@ void func_1517BBAC(s32 x, s32 y, s32 z, s32 radius, f32 angle, s32 camX, s32 cam
     // per line scores 28 more
     maxX = x + radius; minX = x - radius;
     maxZ = z + radius; minZ = z - radius;
-    high = D_800DDD20 - 1;
+    high = gGroundSpriteCount - 1;
     low = 0;
     mid = 0;
     if ((angle > 45.0f && angle < 135.0f) || (angle > 225.0f && angle < 315.0f)) {
@@ -223,43 +223,43 @@ void func_1517BBAC(s32 x, s32 y, s32 z, s32 radius, f32 angle, s32 camX, s32 cam
     }
     if (axis != D_8008CEB4) {
         D_8008CEB4 = axis;
-        func_1517B89C(0, D_800DDD20 - 1);
+        func_1517B89C(0, gGroundSpriteCount - 1);
     }
     while (low <= high) {
         mid = (low + high) / 2;
         if (axis == 0) {
             if (dir == 1) {
-                if (minX < D_800DDD18[mid].x) {
+                if (minX < gGroundSprites[mid].x) {
                     high = mid - 1;
-                } else if (D_800DDD18[mid].x < minX) {
+                } else if (gGroundSprites[mid].x < minX) {
                     low = mid + 1;
-                } else if (minX == D_800DDD18[mid].x) {
+                } else if (minX == gGroundSprites[mid].x) {
                     break;
                 }
             } else {
-                if (maxX < D_800DDD18[mid].x) {
+                if (maxX < gGroundSprites[mid].x) {
                     high = mid - 1;
-                } else if (D_800DDD18[mid].x < maxX) {
+                } else if (gGroundSprites[mid].x < maxX) {
                     low = mid + 1;
-                } else if (maxX == D_800DDD18[mid].x) {
+                } else if (maxX == gGroundSprites[mid].x) {
                     break;
                 }
             }
         } else {
             if (dir == 1) {
-                if (minZ < D_800DDD18[mid].z) {
+                if (minZ < gGroundSprites[mid].z) {
                     high = mid - 1;
-                } else if (D_800DDD18[mid].z < minZ) {
+                } else if (gGroundSprites[mid].z < minZ) {
                     low = mid + 1;
-                } else if (minZ == D_800DDD18[mid].z) {
+                } else if (minZ == gGroundSprites[mid].z) {
                     break;
                 }
             } else {
-                if (maxZ < D_800DDD18[mid].z) {
+                if (maxZ < gGroundSprites[mid].z) {
                     high = mid - 1;
-                } else if (D_800DDD18[mid].z < maxZ) {
+                } else if (gGroundSprites[mid].z < maxZ) {
                     low = mid + 1;
-                } else if (maxZ == D_800DDD18[mid].z) {
+                } else if (maxZ == gGroundSprites[mid].z) {
                     break;
                 }
             }
@@ -270,8 +270,8 @@ void func_1517BBAC(s32 x, s32 y, s32 z, s32 radius, f32 angle, s32 camX, s32 cam
     }
     i = mid;
     if (IN_VIEW(mid)) {
-        if (D_800DDD20 < D_800DDD0C) {
-            count = D_800DDD20;
+        if (gGroundSpriteCount < D_800DDD0C) {
+            count = gGroundSpriteCount;
         } else {
             count = D_800DDD0C;
         }
@@ -284,13 +284,13 @@ void func_1517BBAC(s32 x, s32 y, s32 z, s32 radius, f32 angle, s32 camX, s32 cam
         return;
     }
     for (count = 0; count < D_800DDD0C && IN_VIEW(i); i += dir) {
-        dist = func_150AD9A0(D_800DDD18[i].x - x, D_800DDD18[i].y - y, D_800DDD18[i].z - z);
+        dist = math_approximate_length(gGroundSprites[i].x - x, gGroundSprites[i].y - y, gGroundSprites[i].z - z);
         if (dist < radius) {
-            slot = D_800DDD18[i].type & 0xF;
+            slot = gGroundSprites[i].type & 0xF;
             if (dist < D_800DDC40[slot]) {
                 D_800DDC40[slot] = dist;
             }
-            camDist = func_150AD9A0(D_800DDD18[i].x - camX, D_800DDD18[i].y - camY, D_800DDD18[i].z - camZ);
+            camDist = math_approximate_length(gGroundSprites[i].x - camX, gGroundSprites[i].y - camY, gGroundSprites[i].z - camZ);
             if (camDist > 140) {
                 if (camDist < 240) {
                     dist = radius - (radius - dist) * (camDist - 140) / 100;
@@ -300,9 +300,9 @@ void func_1517BBAC(s32 x, s32 y, s32 z, s32 radius, f32 angle, s32 camX, s32 cam
                         s32 frame;
 
                         size = D_80095CE0[D_800DDBC0[slot]].frameSize * D_80095CE0[D_800DDBC0[slot]].frames;
-                        D_800DDA90[slot].buffer = func_10003C6C(D_800DDA90[slot].size, 1, 2, 1, 0);
+                        D_800DDA90[slot].buffer = memory_alloc_block(D_800DDA90[slot].size, 1, 2, 1, 0);
                         if (D_800DDA90[slot].buffer != 0) {
-                            D_800DD478[slot * 26] = func_10003C6C(size, 4, 1, 0, 0);
+                            D_800DD478[slot * 26] = memory_alloc_block(size, 4, 1, 0, 0);
                             if (D_800DD478[slot * 26] != 0) {
                                 rom_read((s32)D_800DDA90[slot].source, D_800DDA90[slot].buffer, D_800DDA90[slot].size, 1);
                                 D_800DDA90[slot].active = 1;
@@ -320,32 +320,32 @@ void func_1517BBAC(s32 x, s32 y, s32 z, s32 radius, f32 angle, s32 camX, s32 cam
                     memory_set_tag((void *)D_800DD478[slot * 26], 4);
                 }
                 v = &VTX(gFrameBufferIndex)[count << 2];
-                level = D_800DDC90[D_800DDD18[i].phase];
+                level = D_800DDC90[gGroundSprites[i].phase];
                 if (level < 0) {
                     level = 0;
                 }
                 if (D_800DD470[0] != 0) {
-                    if (func_150AD9A0(D_800DDD18[i].x - D_800DD470[0], D_800DDD18[i].y - D_800DD470[1],
-                                      D_800DDD18[i].z - D_800DD470[2]) < 80 && D_800DDBC0[slot] == 0) {
-                        if (D_800DDD18[i].touched != 0x21) {
-                            D_800DDD18[i].touched = 0x21;
-                            func_15170500(D_800DDD18[i].x, D_800DDD18[i].y + 0x44, D_800DDD18[i].z, 0, 0, 0xFF, 0);
+                    if (math_approximate_length(gGroundSprites[i].x - D_800DD470[0], gGroundSprites[i].y - D_800DD470[1],
+                                      gGroundSprites[i].z - D_800DD470[2]) < 80 && D_800DDBC0[slot] == 0) {
+                        if (gGroundSprites[i].touched != 0x21) {
+                            gGroundSprites[i].touched = 0x21;
+                            func_15170500(gGroundSprites[i].x, gGroundSprites[i].y + 0x44, gGroundSprites[i].z, 0, 0, 0xFF, 0);
                         }
                     }
                 }
-                if (D_800DDD18[i].touched > 0x20) {
-                    if (D_800DDD18[i].touched > 0x21) {
-                        D_800DDD18[i].touched--;
+                if (gGroundSprites[i].touched > 0x20) {
+                    if (gGroundSprites[i].touched > 0x21) {
+                        gGroundSprites[i].touched--;
                     }
-                    v[3].v.flag = D_800DDD18[i].height;
+                    v[3].v.flag = gGroundSprites[i].height;
                 } else {
                     if (dist < 48 && D_800DDBC0[slot] == 0) {
-                        D_800DDD18[i].touched = 0x22;
-                        func_15170500(D_800DDD18[i].x, D_800DDD18[i].y + 0x44, D_800DDD18[i].z, 0, 0, 0xFF, 0);
+                        gGroundSprites[i].touched = 0x22;
+                        func_15170500(gGroundSprites[i].x, gGroundSprites[i].y + 0x44, gGroundSprites[i].z, 0, 0, 0xFF, 0);
                     }
-                    v[3].v.flag = D_800DDD18[i].height;
+                    v[3].v.flag = gGroundSprites[i].height;
                 }
-                v[2].v.flag = D_800DDD18[i].width;
+                v[2].v.flag = gGroundSprites[i].width;
                 // RULE-EXCEPTION: variable reuse (ruling of 2026-12-25): dist holds the distance, then
                 // the alpha fade; the ROM computes it in place, subu $s6,$t9,$s6 at 0x1517C67C; a separate local grows the
                 // 0xD8 frame to 0xE0 and scores 12722.
@@ -354,21 +354,21 @@ void func_1517BBAC(s32 x, s32 y, s32 z, s32 radius, f32 angle, s32 camX, s32 cam
                     dist = 0xFF;
                 }
                 v[0].v.cn[3] = dist;
-                if (D_8008CEB8[D_8008CF00[D_800DDC80[slot]][D_800DDD18[i].variant].creator].update != NULL) {
-                    if (D_8008CEB8[D_8008CF00[D_800DDC80[slot]][D_800DDD18[i].variant].creator].update(&D_800DDD18[i], v, &level, &v[0].v.cn[3]) != 0) {
+                if (D_8008CEB8[D_8008CF00[D_800DDC80[slot]][gGroundSprites[i].variant].creator].update != NULL) {
+                    if (D_8008CEB8[D_8008CF00[D_800DDC80[slot]][gGroundSprites[i].variant].creator].update(&gGroundSprites[i], v, &level, &v[0].v.cn[3]) != 0) {
                         continue;
                     }
                 } else {
-                    v[0].v.ob[0] = D_800DDD18[i].x;
-                    v[0].v.ob[1] = D_800DDD18[i].y;
-                    v[0].v.ob[2] = D_800DDD18[i].z;
+                    v[0].v.ob[0] = gGroundSprites[i].x;
+                    v[0].v.ob[1] = gGroundSprites[i].y;
+                    v[0].v.ob[2] = gGroundSprites[i].z;
                 }
-                v[0].v.cn[0] = v[0].v.cn[1] = v[0].v.cn[2] = D_800DDD18[i].type | 0x9F;
+                v[0].v.cn[0] = v[0].v.cn[1] = v[0].v.cn[2] = gGroundSprites[i].type | 0x9F;
                 v[1].v.cn[0] = v[1].v.cn[1] = v[1].v.cn[2] = v[0].v.cn[0];
                 v[2].v.cn[0] = v[2].v.cn[1] = v[2].v.cn[2] = v[0].v.cn[0];
                 v[3].v.cn[0] = v[3].v.cn[1] = v[3].v.cn[2] = v[0].v.cn[0];
                 v[1].v.cn[3] = v[2].v.cn[3] = v[3].v.cn[3] = v[0].v.cn[3];
-                if (D_800DDD18[i].touched > 0x20) {
+                if (gGroundSprites[i].touched > 0x20) {
                     v[0].v.flag = D_800DDBE0[slot] + slot * 26;
                 } else {
                     v[0].v.flag = slot * 26 + (level >> 8);
@@ -382,7 +382,7 @@ void func_1517BBAC(s32 x, s32 y, s32 z, s32 radius, f32 angle, s32 camX, s32 cam
         }
     }
     D_800DDD58 = count;
-    if (D_800BEAC0 == 0) {
+    if (gPaused == 0) {
         for (i = 0; i < 15; i++) {
             limit = (D_800DDBD0[i] << 8) - 1;
             if (limit > 256) {
@@ -440,8 +440,8 @@ void func_1517BBAC(s32 x, s32 y, s32 z, s32 radius, f32 angle, s32 camX, s32 cam
         }
     }
     angle *= 0.01745329238f;
-    cosv = func_15047C00(angle) * 128.0f;
-    sinv = func_15047D60(angle);
+    cosv = cosf(angle) * 128.0f;
+    sinv = sinf(angle);
     for (i = 0; i < D_800DDD58; i++) {
         width = VTX(gFrameBufferIndex)[(i << 2) + 2].v.flag;
         x = VTX(gFrameBufferIndex)[i << 2].v.ob[0];
@@ -488,8 +488,8 @@ s32 func_1517D074(Gfx *gdl, s16 arg1, s16 arg2, s16 arg3, f32 angle, s32 radius,
     gSPClearGeometryMode(gdl++, G_CULL_BACK);
     gDPSetOtherMode(gdl++, 0x182C3F, 0x0C184B50);
     angle *= 0.01745329238f;
-    dx = func_15047C00(angle) * radius;
-    dz = func_15047D60(angle) * radius;
+    dx = cosf(angle) * radius;
+    dz = sinf(angle) * radius;
     v[0].v.ob[0] = v[3].v.ob[0] = arg1 + dx;
     v[1].v.ob[1] = arg2;
     v[0].v.ob[1] = v[1].v.ob[1];
@@ -576,7 +576,7 @@ void func_1517D7B0(Gfx **gdl, s32 arg1) {
         return;
     }
     *gdl = (Gfx *)func_1517D690((s32)*gdl, D_800DDD24);
-    if (D_800DDD20 == 0 || D_800DDD58 == 0) {
+    if (gGroundSpriteCount == 0 || D_800DDD58 == 0) {
         return;
     }
     k = 0;
@@ -637,7 +637,7 @@ void func_1517BBAC(s32, s32, s32, s32, f32, s32, s32, s32);
 void func_1517DE5C(void) {
     s32 i;
 
-    if (D_800DDD20 != 0) {
+    if (gGroundSpriteCount != 0) {
         for (i = 0; i < 15; i++) {
             D_800DDA90[i].active = 0;
         }

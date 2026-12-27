@@ -107,7 +107,7 @@ void func_15149318(u8 *arg0) {
 
 void func_1514933C(void *arg0) {
     func_15149318(arg0);
-    func_15169804(arg0);
+    effect_free_later(arg0);
 }
 void func_15149368(void *arg0) {
     func_15149318(arg0);

@@ -85,7 +85,8 @@ def materialize(
             if region is None or region["state"] == "matched":
                 continue
             regional_symbol = region["symbol"]
-            output = ROOT / project_state.nonmatching_asm_path(source, member["symbol"])
+            output = ROOT / project_state.nonmatching_asm_path(
+                source, project_state.assembly_file_symbol(member, profile))
             if region["state"] == "original_asm" and output.is_file():
                 expected.add(output)
                 if hashlib.sha256(output.read_bytes()).hexdigest() != region["evidence"]["assembly_sha256"]:

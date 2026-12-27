@@ -13,7 +13,7 @@
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-/* A point in a joint's space that func_150B60E0 of game_E2E00 passes to func_15143134. */
+/* A point in a joint's space that func_150B60E0 of game_E2E00 passes to matrix_transform_offset. */
 const Vec3f D_8009FC30 = { 0.0f, -205.0f, 0.0f };
 /* The position for each spawn kind of func_150B648C of game_E3900 (not read for kind 0, which the function
  * builds in code). The reader does not bound the kind; three rows are what fits up to the next table. */

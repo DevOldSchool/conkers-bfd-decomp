@@ -32,16 +32,16 @@ typedef struct Game334C0Child {
     u8 unk102;
 } Game334C0Child;
 
-void func_15124B18(void *);
+void camera_apply_distance_preset(void *);
 
 void level_w1_inside_safe_camera_init(Game334C0State *arg0) {
     if (arg0->child3D0->unk102 != 0) {
-        if (func_15123934(arg0, 8, 0, 0, CAMERA_SLOT_NORMAL) != 0) {
+        if (camera_save_mode(arg0, 8, 0, 0, CAMERA_SLOT_NORMAL) != 0) {
             arg0->flags |= 0x100000;
             arg0->flags &= ~4;
             arg0->distancePreset = 1;
             arg0->allowedPresets = 3;
-            func_15124B18(arg0);
+            camera_apply_distance_preset(arg0);
         }
         arg0->targetHeight = 143.0f;
         arg0->defaultHeight = 143.0f;
@@ -51,7 +51,7 @@ void level_w1_inside_safe_camera_init(Game334C0State *arg0) {
     }
 
     if (arg0->unk23E == 0x3B) {
-        if (func_15123934(arg0, 8, 0, 0, CAMERA_SLOT_NORMAL) != 0) {
+        if (camera_save_mode(arg0, 8, 0, 0, CAMERA_SLOT_NORMAL) != 0) {
             arg0->flags |= 0x100000;
             arg0->flags &= ~4;
             arg0->targetHeight = 155.0f;
@@ -61,12 +61,12 @@ void level_w1_inside_safe_camera_init(Game334C0State *arg0) {
             arg0->targetDistance = 178.0f;
         }
     } else {
-        func_151239CC(arg0, CAMERA_SLOT_NORMAL);
+        camera_restore_mode(arg0, CAMERA_SLOT_NORMAL);
     }
 }
 
 void level_w1_dog_fish_nursery_part1_camera_init(Game334C0State *arg0) {
     arg0->allowedPresets = 5;
     arg0->distancePreset = 2;
-    func_15124B18(arg0);
+    camera_apply_distance_preset(arg0);
 }

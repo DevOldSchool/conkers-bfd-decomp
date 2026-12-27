@@ -9,7 +9,7 @@
  */
 
 /* Raw 1502B7F0 consumes count-selected word varargs and returns its size word. */
-s32 func_1502B7F0(s32 *, s32, ...);
+s32 asset_load_path(s32 *, s32, ...);
 
 void func_15016850(void) {
     s32 i;
@@ -20,8 +20,8 @@ void func_15016850(void) {
 
     D_800BE590 = 0;
     table = NULL;
-    for (i = 0; i < D_800D2100; i++) {
-        id = D_800D20FC[i].kind;
+    for (i = 0; i < gSpawnRecordCount; i++) {
+        id = gSpawnRecords[i].kind;
         found = 0;
         for (j = 0; j < D_800BE590; j++) {
             if (id == D_800BE598[j]) {
@@ -33,7 +33,7 @@ void func_15016850(void) {
             continue;
         }
         if (id < 0xBB) {
-            func_1502B7F0((s32 *)&table, 2, 0x12, id);
+            asset_load_path((s32 *)&table, 2, 0x12, id);
         }
         if (table != NULL) {
             D_800BE5A8[D_800BE590] = table;
@@ -82,84 +82,84 @@ void func_150169A0(s32 level) {
         break;
     }
     size = end - start;
-    D_800D20FC = memory_alloc(func_1502B9B4(2, 0xE, level) + size, 1, 2, 0);
-    rom_read(start, (s32)D_800D20FC, size, 1);
-    D_800D2100 = size / sizeof(SpawnRecord);
-    D_800D2101 = D_800D2100;
-    D_800D2100 += func_1502B8E0((s32)&D_800D20FC[D_800D2100], 0, 2, 0xE, level) / sizeof(SpawnRecord);
+    gSpawnRecords = memory_alloc(func_1502B9B4(2, 0xE, level) + size, 1, 2, 0);
+    rom_read(start, (s32)gSpawnRecords, size, 1);
+    gSpawnRecordCount = size / sizeof(SpawnRecord);
+    D_800D2101 = gSpawnRecordCount;
+    gSpawnRecordCount += func_1502B8E0((s32)&gSpawnRecords[gSpawnRecordCount], 0, 2, 0xE, level) / sizeof(SpawnRecord);
     func_15017114(level);
-    count = D_800D2100;
-    D_800D210C = memory_alloc(count, 1, 0, 0);
+    count = gSpawnRecordCount;
+    gSpawnStates = memory_alloc(count, 1, 0, 0);
     size = count * 2;
     D_800D2110 = memory_alloc(size, 1, 0, 0);
-    bzero(D_800D210C, count);
+    bzero(gSpawnStates, count);
     bzero(D_800D2110, size);
     D_800D1548 = 0;
-    // RULE-EXCEPTION: block scope, the D_800D1548 store (0x15016B48 sw $zero) stays ahead of the D_8008FD8C
+    // RULE-EXCEPTION: block scope, the D_800D1548 store (0x15016B48 sw $zero) stays ahead of the gPlayerCountWithBots
     // loop-entry load only when the locals of this loop open a block here; at function scope they score 340
     {
         s32 i;
         Actor *player;
 
-        for (i = 0; i < D_8008FD8C; i++) {
+        for (i = 0; i < gPlayerCountWithBots; i++) {
             if ((1 << i) & gPlayerMask) {
                 kind = player_get_stat(i, 1);
-                D_800D20FC[i].inactive = 0;
+                gSpawnRecords[i].inactive = 0;
                 switch (kind) {
                 case 0:
                     if (gLevel == LEVEL_W5_BANK || gLevel == LEVEL_W5_BANK_END || gLevel == LEVEL_W5_END_ARENA) {
-                        D_800D20FC[i].kind = 0x96;
+                        gSpawnRecords[i].kind = 0x96;
                     } else {
-                        D_800D20FC[i].kind = 0;
+                        gSpawnRecords[i].kind = 0;
                     }
                     break;
                 case 16:
-                    D_800D20FC[i].kind = 0x96;
+                    gSpawnRecords[i].kind = 0x96;
                     break;
                 case 1:
-                    D_800D20FC[i].kind = 0x3B;
+                    gSpawnRecords[i].kind = 0x3B;
                     break;
                 case 2:
-                    D_800D20FC[i].kind = 0x98;
+                    gSpawnRecords[i].kind = 0x98;
                     break;
                 case 3:
-                    D_800D20FC[i].kind = 0x75;
+                    gSpawnRecords[i].kind = 0x75;
                     break;
                 case 4:
-                    D_800D20FC[i].kind = 0x80;
+                    gSpawnRecords[i].kind = 0x80;
                     break;
                 case 37:
-                    D_800D20FC[i].kind = 0xB0;
-                    D_800D20FC[i].yScale = 0.6f;
-                    D_800D20FC[i].xzScale = D_800D20FC[i].yScale;
+                    gSpawnRecords[i].kind = 0xB0;
+                    gSpawnRecords[i].yScale = 0.6f;
+                    gSpawnRecords[i].xzScale = gSpawnRecords[i].yScale;
                     break;
                 case 38:
-                    D_800D20FC[i].kind = 0xB1;
-                    D_800D20FC[i].yScale = 0.6f;
-                    D_800D20FC[i].xzScale = D_800D20FC[i].yScale;
+                    gSpawnRecords[i].kind = 0xB1;
+                    gSpawnRecords[i].yScale = 0.6f;
+                    gSpawnRecords[i].xzScale = gSpawnRecords[i].yScale;
                     break;
                 case 39:
-                    D_800D20FC[i].kind = 0xB2;
+                    gSpawnRecords[i].kind = 0xB2;
                     break;
                 case 40:
-                    D_800D20FC[i].kind = 0xB4;
+                    gSpawnRecords[i].kind = 0xB4;
                     break;
                 case 33:
-                    D_800D20FC[i].kind = 0x9F;
+                    gSpawnRecords[i].kind = 0x9F;
                     break;
                 case 34:
-                    D_800D20FC[i].kind = 0xA0;
+                    gSpawnRecords[i].kind = 0xA0;
                     break;
                 case 11:
-                    D_800D20FC[i].kind = 0x88;
+                    gSpawnRecords[i].kind = 0x88;
                     break;
                 case 35:
-                    D_800D20FC[i].kind = 0x9B;
-                    D_800D20FC[i].interactionState = 0x15;
+                    gSpawnRecords[i].kind = 0x9B;
+                    gSpawnRecords[i].interactionState = 0x15;
                     break;
                 case 36:
-                    D_800D20FC[i].kind = 0x9A;
-                    D_800D20FC[i].interactionState = 0x15;
+                    gSpawnRecords[i].kind = 0x9A;
+                    gSpawnRecords[i].interactionState = 0x15;
                     break;
                 case 17:
                 case 18:
@@ -173,77 +173,77 @@ void func_150169A0(s32 level) {
                 case 26:
                 case 27:
                 case 28:
-                    D_800D20FC[i].kind = 0x9C;
+                    gSpawnRecords[i].kind = 0x9C;
                     break;
                 case 29:
                 case 30:
                 case 31:
                 case 32:
-                    D_800D20FC[i].kind = 0x9D;
+                    gSpawnRecords[i].kind = 0x9D;
                     break;
                 case 12:
                 case 13:
                 case 14:
                 case 15:
-                    D_800D20FC[i].kind = 0x90;
-                    if (i < D_8008FD90) {
-                        D_800D20FC[i].interactionState = 1;
+                    gSpawnRecords[i].kind = 0x90;
+                    if (i < gPlayerCount) {
+                        gSpawnRecords[i].interactionState = 1;
                     } else {
-                        D_800D20FC[i].interactionState = 0xC;
+                        gSpawnRecords[i].interactionState = 0xC;
                     }
-                    D_800D20FC[i].flags |= 4;
-                    D_800D20FC[i].scriptKey = 0xD;
+                    gSpawnRecords[i].flags |= 4;
+                    gSpawnRecords[i].scriptKey = 0xD;
                     break;
                 case 8:
-                    D_800D20FC[i].kind = 0x77;
-                    D_800D20FC[i].interactionState = 0x1E;
-                    D_800D20FC[i].drawFlags = 0xAA;
-                    if (i >= D_8008FD90) {
-                        D_800D20FC[i].scriptKey = 3;
+                    gSpawnRecords[i].kind = 0x77;
+                    gSpawnRecords[i].interactionState = 0x1E;
+                    gSpawnRecords[i].drawFlags = 0xAA;
+                    if (i >= gPlayerCount) {
+                        gSpawnRecords[i].scriptKey = 3;
                     } else {
-                        D_800D20FC[i].scriptKey = 1;
+                        gSpawnRecords[i].scriptKey = 1;
                     }
-                    D_800D20FC[i].flags |= 0x180000;
-                    D_800D20FC[i].healthAndFlags |= 0x80;
+                    gSpawnRecords[i].flags |= 0x180000;
+                    gSpawnRecords[i].healthAndFlags |= 0x80;
                     break;
                 case 10:
-                    D_800D20FC[i].kind = 0x77;
-                    D_800D20FC[i].interactionState = 0x25;
-                    D_800D20FC[i].drawFlags = 0xA8;
-                    D_800D20FC[i].scriptKey = 3;
-                    D_800D20FC[i].flags |= 0x100000;
+                    gSpawnRecords[i].kind = 0x77;
+                    gSpawnRecords[i].interactionState = 0x25;
+                    gSpawnRecords[i].drawFlags = 0xA8;
+                    gSpawnRecords[i].scriptKey = 3;
+                    gSpawnRecords[i].flags |= 0x100000;
                     break;
                 case 9:
-                    D_800D20FC[i].kind = 0x53;
-                    D_800D20FC[i].interactionState = 0x1F;
-                    D_800D20FC[i].drawFlags = 0xA8;
-                    D_800D20FC[i].scriptKey = 2;
-                    D_800D20FC[i].xzScale = 0.7f;
-                    D_800D20FC[i].yScale = 0.7f;
-                    D_800D20FC[i].flags |= 1;
+                    gSpawnRecords[i].kind = 0x53;
+                    gSpawnRecords[i].interactionState = 0x1F;
+                    gSpawnRecords[i].drawFlags = 0xA8;
+                    gSpawnRecords[i].scriptKey = 2;
+                    gSpawnRecords[i].xzScale = 0.7f;
+                    gSpawnRecords[i].yScale = 0.7f;
+                    gSpawnRecords[i].flags |= 1;
                     break;
                 }
                 if (gLevel == LEVEL_WMP_VOLCANO_RACE || gLevel == LEVEL_W1_VOLCANO_RACE) {
-                    D_800D20FC[i].flags |= 0x4000000;
+                    gSpawnRecords[i].flags |= 0x4000000;
                 }
                 // RULE-EXCEPTION: value-neutral mask (ruling of 2026-12-25): the ROM has no AND, so
                 // the mask and its spelling are a guess (i >> 0, i ^ 0 and i / 1 give the same bytes), as in the
                 // masks accepted in game_144C70.c. The ROM computes i * 0x32C here (0x15016F80 sll $t8,$a2,2); without the mask
                 // the compiler moves the product above the player_get_stat call, which scores 4965.
                 player = &gActors[i & 0xFFFFFFFF];
-                D_800D20FC[i].x = player->x_position;
-                D_800D20FC[i].y = player->y_position;
-                D_800D20FC[i].z = player->z_position;
-                D_800D20FC[i].heading = player->moveAngle >> 8;
+                gSpawnRecords[i].x = player->x_position;
+                gSpawnRecords[i].y = player->y_position;
+                gSpawnRecords[i].z = player->z_position;
+                gSpawnRecords[i].heading = player->moveAngle >> 8;
             } else {
-                D_800D20FC[i].inactive = 1;
+                gSpawnRecords[i].inactive = 1;
             }
         }
     }
     func_15016850();
-    for (j = 0; j < D_800D2100; j++) {
-        if (D_800D20FC[j].id == 0) {
-            D_800D20FC[j].id = func_15083DA0();
+    for (j = 0; j < gSpawnRecordCount; j++) {
+        if (gSpawnRecords[j].id == 0) {
+            gSpawnRecords[j].id = func_15083DA0();
         }
     }
     func_1508295C(level, 1, 1);
@@ -262,21 +262,21 @@ void func_15017114(s32 arg0) {
     s32 count;
 
     data = 0;
-    count = D_800D2100;
-    D_800D2104 = memory_alloc(count * sizeof(*D_800D2104), 1, 0, 0);
-    D_800D2108 = memory_alloc(count * sizeof(*D_800D2108), 1, 0, 0);
-    bzero(D_800D2104, count * sizeof(*D_800D2104));
-    bzero(D_800D2108, count * sizeof(*D_800D2108));
-    for (index = 0; index < D_8008FD8C; index++) {
-        D_800D2104[index] = memory_alloc(0x10, 1, 2, 0);
-        bzero(D_800D2104[index], 0x10);
-        D_800D2108[index] = 2;
+    count = gSpawnRecordCount;
+    gSpawnPaths = memory_alloc(count * sizeof(*gSpawnPaths), 1, 0, 0);
+    gSpawnPathLengths = memory_alloc(count * sizeof(*gSpawnPathLengths), 1, 0, 0);
+    bzero(gSpawnPaths, count * sizeof(*gSpawnPaths));
+    bzero(gSpawnPathLengths, count * sizeof(*gSpawnPathLengths));
+    for (index = 0; index < gPlayerCountWithBots; index++) {
+        gSpawnPaths[index] = memory_alloc(0x10, 1, 2, 0);
+        bzero(gSpawnPaths[index], 0x10);
+        gSpawnPathLengths[index] = 2;
     }
-    if (func_1502B7F0(&data, 2, 0x10, arg0) != 0) {
-        for (index = D_800D2101; index < D_800D2100; index++) {
+    if (asset_load_path(&data, 2, 0x10, arg0) != 0) {
+        for (index = D_800D2101; index < gSpawnRecordCount; index++) {
             if (((Game43D00Entry *)data)[index - D_800D2101].offset != 0) {
-                D_800D2108[index] = ((Game43D00Entry *)data)[index - D_800D2101].kind;
-                D_800D2104[index] = (void *)(((Game43D00Entry *)data)[index - D_800D2101].offset + data);
+                gSpawnPathLengths[index] = ((Game43D00Entry *)data)[index - D_800D2101].kind;
+                gSpawnPaths[index] = (void *)(((Game43D00Entry *)data)[index - D_800D2101].offset + data);
             }
         }
     }

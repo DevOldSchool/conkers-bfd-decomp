@@ -17,14 +17,14 @@ void func_15040D9C(s32 arg0) {
     u16 *buffer;
 
     current = gFrameBufferIndex;
-    buffer = D_8002AAE8[current == 0];
+    buffer = gFrameBuffers[current == 0];
     for (y = 0; y != 8; y++) {
         for (x = 0; x != 8; x++) {
-            buffer[arg0 + x + D_800BE620 * (y + 0xE1) + 0xC8] = 0xF800;
-            buffer = D_8002AAE8[gFrameBufferIndex];
-            buffer[arg0 + x + D_800BE620 * (y + 0xE1) + 0xC8] = 0xF800;
-            buffer = D_800BE9C4;
-            buffer[arg0 + x + D_800BE620 * (y + 0xE1) + 0xC8] = 0;
+            buffer[arg0 + x + gScreenWidth * (y + 0xE1) + 0xC8] = 0xF800;
+            buffer = gFrameBuffers[gFrameBufferIndex];
+            buffer[arg0 + x + gScreenWidth * (y + 0xE1) + 0xC8] = 0xF800;
+            buffer = gDepthBuffer;
+            buffer[arg0 + x + gScreenWidth * (y + 0xE1) + 0xC8] = 0;
         }
     }
 }
@@ -36,12 +36,12 @@ void func_15040FCC(s32 arg0) {
     u16 *second;
     u16 *third;
 
-    first = D_8002AAE8[!gFrameBufferIndex];
-    second = D_8002AAE8[gFrameBufferIndex];
-    third = D_800BE9C4;
+    first = gFrameBuffers[!gFrameBufferIndex];
+    second = gFrameBuffers[gFrameBufferIndex];
+    third = gDepthBuffer;
     y = 0;
     for (x = 0; x < 8; x++) {
-        s32 index = arg0 + x + D_800BE620 * (y + 0xE1) + 0xC8;
+        s32 index = arg0 + x + gScreenWidth * (y + 0xE1) + 0xC8;
 
         first[index] = 0xF800;
         second[index] = 0xF800;
@@ -49,7 +49,7 @@ void func_15040FCC(s32 arg0) {
     }
     for (y = 1; y < 7; y++) {
         for (x = 0; x < 14; x += 7) {
-            s32 index = arg0 + x + D_800BE620 * (y + 0xE1) + 0xC8;
+            s32 index = arg0 + x + gScreenWidth * (y + 0xE1) + 0xC8;
 
             first[index] = 0xF800;
             second[index] = 0xF800;
@@ -58,7 +58,7 @@ void func_15040FCC(s32 arg0) {
     }
     for (y = 1; y < 7; y++) {
         for (x = 1; x < 7; x++) {
-            s32 index = arg0 + x + D_800BE620 * (y + 0xE1) + 0xC8;
+            s32 index = arg0 + x + gScreenWidth * (y + 0xE1) + 0xC8;
 
             first[index] = 0;
             second[index] = 0;
@@ -66,7 +66,7 @@ void func_15040FCC(s32 arg0) {
         }
     }
     for (x = 0; x < 8; x++) {
-        s32 index = arg0 + x + D_800BE620 * (y + 0xE1) + 0xC8;
+        s32 index = arg0 + x + gScreenWidth * (y + 0xE1) + 0xC8;
 
         first[index] = 0xF800;
         second[index] = 0xF800;

@@ -17,7 +17,7 @@
 struct Game15D730ColorState;
 
 Gfx *func_15130A9C(Gfx *, struct Game15D730ColorState *, s16);
-Gfx *func_1516B6BC(Gfx *, TextBoxEffect *, s16);
+Gfx *text_box_draw(Gfx *, TextBoxEffect *, s16);
 
 typedef void (*Game1944C0NodeCallback)(EffectLink *);
 typedef s32 (*Game1944C0DrawCallback)(s32, EffectLink *, s16);
@@ -27,7 +27,7 @@ typedef void (*Game1944C0EventCallback)(void *, void *, u8);
 typedef s32 (*Game1944C0PostCallback)(s32, s32, s16);
 typedef void (*Game1944C0DestroyCallback)(u8 *);
 
-/* One object type: the class table D_8008B4A8 has one record per type. */
+/* One object type: the class table gEffectTypes has one record per type. */
 typedef struct Game1944C0Class {
     Game1944C0NodeCallback callback0;   /* 0x00 */
     Game1944C0NodeCallback callback1;   /* 0x04 */
@@ -44,15 +44,15 @@ typedef struct Game1944C0Class {
     s8 mode;                            /* 0x30 */
 } Game1944C0Class;
 
-extern Game1944C0Class D_8008B4A8[];
+extern Game1944C0Class gEffectTypes[];
 
-void func_15167010(void) {
+void effect_call_init_callbacks(void) {
     Game1944C0Class *var_s0;
     Game1944C0Class *end;
     void (*func)(void);
     s32 pad;
 
-    var_s0 = D_8008B4A8;
+    var_s0 = gEffectTypes;
     end = (Game1944C0Class *)((u32)var_s0 + 101 * sizeof(Game1944C0Class));
     pad = 0;
 loop:
@@ -82,22 +82,22 @@ void func_1516706C(void) {
     } while (var_s0 != var_s1);
 }
 
-void func_151670C0(void) {
+void effect_call_first_callbacks(void) {
     EffectLink *node;
     s32 column;
     s32 row;
 
     for (row = 0; row < 2; row++) {
         for (column = 0; column < 0x65; column++) {
-            if (D_8008B4A8[column].callback0 != 0) {
+            if (gEffectTypes[column].callback0 != 0) {
                 node = gEffectLists[row][column];
-                D_800DD190++;
+                gEffectWalkDepth++;
                 while (node != 0) {
-                    D_800DD198[D_800DD190] = node->next;
-                    D_8008B4A8[column].callback0(node);
-                    node = D_800DD198[D_800DD190];
+                    gEffectWalkNext[gEffectWalkDepth] = node->next;
+                    gEffectTypes[column].callback0(node);
+                    node = gEffectWalkNext[gEffectWalkDepth];
                 }
-                D_800DD190--;
+                gEffectWalkDepth--;
             }
         }
     }
@@ -109,23 +109,23 @@ void func_151671E8(void) {
 
     for (row = 0; row < 2; row++) {
         for (column = 0; column < 0x65; column++) {
-            if (D_8008B4A8[column].callback1 != 0) {
+            if (gEffectTypes[column].callback1 != 0) {
                 node = gEffectLists[row][column];
-                D_800DD190++;
+                gEffectWalkDepth++;
                 while (node != 0) {
-                    D_800DD198[D_800DD190] = node->next;
-                    D_8008B4A8[column].callback1(node);
-                    node = D_800DD198[D_800DD190];
+                    gEffectWalkNext[gEffectWalkDepth] = node->next;
+                    gEffectTypes[column].callback1(node);
+                    node = gEffectWalkNext[gEffectWalkDepth];
                 }
-                D_800DD190--;
+                gEffectWalkDepth--;
             }
         }
     }
 }
-f32 func_15047D60(f32);
-f32 func_15047C00(f32);
+f32 sinf(f32);
+f32 cosf(f32);
 
-void func_15167310(void) {
+void effect_update_all(void) {
     EffectLink *node;
     s32 column;
     s32 row;
@@ -136,24 +136,24 @@ void func_15167310(void) {
 
         for (i = 0; i < gViewLastIndex + 1; i++) {
             angle = gCameras[i].viewYawRadians;
-            D_800DD1D8[i] = func_15047D60(angle);
-            D_800DD1E8[i] = func_15047C00(angle);
+            gViewYawSin[i] = sinf(angle);
+            gViewYawCos[i] = cosf(angle);
         }
         angle = gCameras->viewYawRadians;
-        D_800DD1D0[0] = func_15047D60(angle);
-        D_800DD1D0[1] = func_15047C00(angle);
+        D_800DD1D0[0] = sinf(angle);
+        D_800DD1D0[1] = cosf(angle);
     }
     for (column = 0; column < 0x68; column++) {
         for (row = 0; row < 2; row++) {
-            if (gEffectLists[row][column] != 0 && D_8008B4A8[column].update != 0) {
+            if (gEffectLists[row][column] != 0 && gEffectTypes[column].update != 0) {
                 node = gEffectLists[row][column];
-                D_800DD190++;
+                gEffectWalkDepth++;
                 while (node != 0) {
-                    D_800DD198[D_800DD190] = node->next;
-                    D_8008B4A8[column].update(node);
-                    node = D_800DD198[D_800DD190];
+                    gEffectWalkNext[gEffectWalkDepth] = node->next;
+                    gEffectTypes[column].update(node);
+                    node = gEffectWalkNext[gEffectWalkDepth];
                 }
-                D_800DD190--;
+                gEffectWalkDepth--;
             }
         }
     }
@@ -163,7 +163,7 @@ typedef struct Game74F8Command {
 } Game74F8Command;
 void func_15168F84(s32, s32 *, s32 *);
 
-s32 func_151674F8(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
+s32 effect_draw_layer(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
     s32 column;
     s32 start;
     s32 end;
@@ -179,15 +179,15 @@ s32 func_151674F8(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
     { Game74F8Command *command = (Game74F8Command *)arg0; arg0 += 8; command->w0 = 0xDA380003; command->w1 = (u32)&gMatrixIdentity; }
     func_15168F84(arg1, &start, &end);
     for (column = start; column < end; column++) {
-        if (D_8008B4A8[column].draw != NULL) {
+        if (gEffectTypes[column].draw != NULL) {
             head = &gEffectLists[arg3][column];
             if (*head != NULL) {
                 gLastActivity = (column & 0xFFFFFF) | 0x07000000;
                 overflowed = 0;
-                if (D_8008B4A8[column].mode == 0) {
+                if (gEffectTypes[column].mode == 0) {
                     mark0 = arg0;
                 }
-                if (D_8008B4A8[column].mode == 1) {
+                if (gEffectTypes[column].mode == 1) {
                     mark1 = arg0;
                 }
                 D_800D2DAB = 0;
@@ -212,52 +212,52 @@ s32 func_151674F8(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
                 D_800DD214 = 0;
                 gRenderOtherModeHigh = 0;
                 gRenderOtherModeLow = 0;
-                if (D_8008B4A8[column].startList != 0) {
-                    { Game74F8Command *command = (Game74F8Command *)arg0; arg0 += 8; command->w0 = 0xDE000000; command->w1 = (u32)D_8008B4A8[column].startList; }
+                if (gEffectTypes[column].startList != 0) {
+                    { Game74F8Command *command = (Game74F8Command *)arg0; arg0 += 8; command->w0 = 0xDE000000; command->w1 = (u32)gEffectTypes[column].startList; }
                 }
-                if (D_8008B4A8[column].pre != NULL) {
-                    arg0 = D_8008B4A8[column].pre(arg0, column, arg3, arg2);
+                if (gEffectTypes[column].pre != NULL) {
+                    arg0 = gEffectTypes[column].pre(arg0, column, arg3, arg2);
                 }
                 { Game74F8Command *command = (Game74F8Command *)arg0; arg0 += 8; command->w0 = 0xD9FDFFFF; command->w1 = 0; }
                 node = *head;
-                if (D_8008B4A8[column].mode == 1) {
-                    D_800DD190++;
+                if (gEffectTypes[column].mode == 1) {
+                    gEffectWalkDepth++;
                     while (node != NULL) {
-                        D_800DD198[D_800DD190] = node->next;
+                        gEffectWalkNext[gEffectWalkDepth] = node->next;
                         prev = arg0;
-                        arg0 = D_8008B4A8[column].draw(arg0, node, arg2);
-                        overflow = (D_800BEBA4 < (Gfx *)arg0 - D_800BE9C8[gFrameBufferIndex]) ? 1 : 0;
+                        arg0 = gEffectTypes[column].draw(arg0, node, arg2);
+                        overflow = (gDisplayListLimit < (Gfx *)arg0 - gDisplayLists[gFrameBufferIndex]) ? 1 : 0;
                         if (overflow != 0) {
                             overflowed = 1;
                             arg0 = prev;
                         }
-                        node = D_800DD198[D_800DD190];
+                        node = gEffectWalkNext[gEffectWalkDepth];
                     }
-                    D_800DD190--;
+                    gEffectWalkDepth--;
                 } else {
-                    D_800DD190++;
+                    gEffectWalkDepth++;
                     while (node != NULL) {
-                        D_800DD198[D_800DD190] = node->next;
-                        arg0 = D_8008B4A8[column].draw(arg0, node, arg2);
-                        node = D_800DD198[D_800DD190];
+                        gEffectWalkNext[gEffectWalkDepth] = node->next;
+                        arg0 = gEffectTypes[column].draw(arg0, node, arg2);
+                        node = gEffectWalkNext[gEffectWalkDepth];
                     }
-                    D_800DD190--;
+                    gEffectWalkDepth--;
                 }
-                if (D_8008B4A8[column].endList != 0) {
-                    { Game74F8Command *command = (Game74F8Command *)arg0; arg0 += 8; command->w0 = 0xDE000000; command->w1 = (u32)D_8008B4A8[column].endList; }
+                if (gEffectTypes[column].endList != 0) {
+                    { Game74F8Command *command = (Game74F8Command *)arg0; arg0 += 8; command->w0 = 0xDE000000; command->w1 = (u32)gEffectTypes[column].endList; }
                 }
-                if (D_8008B4A8[column].post != NULL) {
-                    arg0 = D_8008B4A8[column].post(arg0, column, arg2);
+                if (gEffectTypes[column].post != NULL) {
+                    arg0 = gEffectTypes[column].post(arg0, column, arg2);
                 }
                 if (overflowed != 0) {
-                    overflow = (D_800BEBA4 < (Gfx *)arg0 - D_800BE9C8[gFrameBufferIndex]) ? 1 : 0;
+                    overflow = (gDisplayListLimit < (Gfx *)arg0 - gDisplayLists[gFrameBufferIndex]) ? 1 : 0;
                     if (overflow != 0) {
                         command = (Game74F8Command *)arg0; arg0 += 8; command->w0 = 0xD9FFFFFF; command->w1 = 1;
                         return mark1;
                     }
                 }
-                if (D_8008B4A8[column].mode == 0) {
-                    overflow = (D_800BEBA4 < (Gfx *)arg0 - D_800BE9C8[gFrameBufferIndex]) ? 1 : 0;
+                if (gEffectTypes[column].mode == 0) {
+                    overflow = (gDisplayListLimit < (Gfx *)arg0 - gDisplayLists[gFrameBufferIndex]) ? 1 : 0;
                     if (overflow != 0) {
                         command = (Game74F8Command *)arg0; arg0 += 8; command->w0 = 0xD9FFFFFF; command->w1 = 1;
                         return mark0;
@@ -275,7 +275,7 @@ typedef struct Game1944C0AllocatedEffect {
     u8 field_C;
 } Game1944C0AllocatedEffect;
 
-Game1944C0AllocatedEffect *func_10003C6C(s32, s32, s32, s32, u8);
+Game1944C0AllocatedEffect *memory_alloc_block(s32, s32, s32, s32, u8);
 void effect_link(void *, s32);
 
 void *effect_create(s32 arg0, s32 group, s32 arg2, s32 arg3, u8 arg4, u8 arg5) {
@@ -283,7 +283,7 @@ void *effect_create(s32 arg0, s32 group, s32 arg2, s32 arg3, u8 arg4, u8 arg5) {
     Game1944C0AllocatedEffect *sp24;
     Game1944C0AllocatedEffect *result;
 
-    effect = func_10003C6C(arg2, 1, arg3, 0, arg5);
+    effect = memory_alloc_block(arg2, 1, arg3, 0, arg5);
     result = effect;
     if (effect != 0) {
         effect->link.group = group;
@@ -358,7 +358,7 @@ typedef struct {
 
 /* The definition in game_16EE20.c takes the texture record as s32. A pointer here matches the 0x10 field that func_15168118
  * passes; with an s32 parameter and a cast at the call that function scores 2184. */
-s32 func_15142E24(s32, TextureSource *, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+s32 render_load_texture(s32, TextureSource *, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 void *render_set_other_mode(void *, s32, s32, u8 *);
 void *func_15095760(void *, s16 *);
 
@@ -382,7 +382,7 @@ void func_15167C58(s32 arg0, Game1944C0RenderInput *arg1, s32 arg2) {
     value = 1;
     frame = arg1->frame;
     source = arg1->source;
-    object = (void *) func_15142E24(arg0, source, frame << 8, 2, 0x100, 0x100,
+    object = (void *) render_load_texture(arg0, source, frame << 8, 2, 0x100, 0x100,
                           source->image.table[frame >> 8], 5, (s32) vals.values,
                           (u8 *) &value, 3);
     vals.values[0] = arg1->values[0];
@@ -397,7 +397,7 @@ void func_15167C58(s32 arg0, Game1944C0RenderInput *arg1, s32 arg2) {
     } else if (arg1->field22 == 0xFF) {
         mode = 9;
     }
-    flags = D_800A4AC8[mode];
+    flags = gRenderModes[mode];
     object = render_set_other_mode(object, 0x2C00, flags[0] | flags[1] | 4, (u8 *) &value);
     func_15095760(object, vals.values);
 }
@@ -570,7 +570,7 @@ void *func_15168118(void *gdl, Game1944C0MovingEffect *arg1, s16 arg2) {
         } else {
             texture = ((u32 *)image)[arg1->frame >> 8];
         }
-        gdl = (void *)func_15142E24((s32)gdl, arg1->source, arg1->frame << 8, 2, 0x100, 0x100, texture, 5, (s32)&params, &changed, 3);
+        gdl = (void *)render_load_texture((s32)gdl, arg1->source, arg1->frame << 8, 2, 0x100, 0x100, texture, 5, (s32)&params, &changed, 3);
     }
     params.x = arg1->x;
     params.y = arg1->y;
@@ -616,27 +616,27 @@ void *func_15168118(void *gdl, Game1944C0MovingEffect *arg1, s16 arg2) {
         gdl = render_set_geometry_mode(gdl, G_ZBUFFER | G_SHADE, 0);
         gdl = render_set_combine_mode(gdl, kind, &changed);
         cycle = (arg1->flags & 0x200) ? G_CYC_2CYCLE : 0;
-        gdl = render_set_other_mode(gdl, cycle | D_800D2C9C | G_TF_BILERP | G_TC_FILT | G_CD_NOISE | G_AD_NOISE, D_800A4AC8[mode][0] | D_800A4AC8[mode][1] | 4, &changed);
+        gdl = render_set_other_mode(gdl, cycle | gTextureLutMode | G_TF_BILERP | G_TC_FILT | G_CD_NOISE | G_AD_NOISE, gRenderModes[mode][0] | gRenderModes[mode][1] | 4, &changed);
     } else {
         s32 type;
 
         type = arg1->source->format;
         if (type != 5) {
             gdl = render_set_combine_mode(gdl, 13, &changed);
-            gdl = render_set_other_mode(gdl, D_800D2C9C | G_TF_BILERP | G_TC_FILT | G_CD_NOISE | G_AD_NOISE,
-                                D_800A4AC8[3][0] | D_800A4AC8[3][1] | 4, &changed);
+            gdl = render_set_other_mode(gdl, gTextureLutMode | G_TF_BILERP | G_TC_FILT | G_CD_NOISE | G_AD_NOISE,
+                                gRenderModes[3][0] | gRenderModes[3][1] | 4, &changed);
         } else if (type == 3) {
             gdl = render_set_combine_mode(gdl, 14, &changed);
-            gdl = render_set_other_mode(gdl, D_800D2C9C | G_TF_BILERP | G_TC_FILT | G_CD_NOISE | G_AD_NOISE,
-                                D_800A4AC8[3][0] | D_800A4AC8[3][1] | 4, &changed);
+            gdl = render_set_other_mode(gdl, gTextureLutMode | G_TF_BILERP | G_TC_FILT | G_CD_NOISE | G_AD_NOISE,
+                                gRenderModes[3][0] | gRenderModes[3][1] | 4, &changed);
         } else if (arg1->flags & 0x10) {
             gdl = render_set_combine_mode(gdl, 13, &changed);
-            gdl = render_set_other_mode(gdl, D_800D2C9C | G_TF_BILERP | G_TC_FILT | G_CD_NOISE | G_AD_NOISE,
-                                D_800A4AC8[18][0] | D_800A4AC8[18][1] | 4, &changed);
+            gdl = render_set_other_mode(gdl, gTextureLutMode | G_TF_BILERP | G_TC_FILT | G_CD_NOISE | G_AD_NOISE,
+                                gRenderModes[18][0] | gRenderModes[18][1] | 4, &changed);
         } else {
             gdl = render_set_combine_mode(gdl, 15, &changed);
-            gdl = render_set_other_mode(gdl, G_CYC_2CYCLE | D_800D2C9C | G_TF_BILERP | G_TC_FILT | G_CD_NOISE | G_AD_NOISE,
-                                D_800A4AC8[17][0] | D_800A4AC8[17][1] | 4, &changed);
+            gdl = render_set_other_mode(gdl, G_CYC_2CYCLE | gTextureLutMode | G_TF_BILERP | G_TC_FILT | G_CD_NOISE | G_AD_NOISE,
+                                gRenderModes[17][0] | gRenderModes[17][1] | 4, &changed);
         }
     }
     green = arg1->green;
@@ -795,7 +795,7 @@ void func_15168870(Game168870State *arg0) {
     }
 }
 void func_15168A2C(void *arg0) {
-    func_15168B10(arg0, 0);
+    effect_move_to_list(arg0, 0);
 }
 void effect_unlink(void *arg0);
 
@@ -838,7 +838,7 @@ void effect_unlink(void *arg0) {
         next->next = node->next;
     }
 }
-void func_15168B10(void *arg0, s32 arg1) {
+void effect_move_to_list(void *arg0, s32 arg1) {
     effect_unlink(arg0);
     effect_link(arg0, arg1);
 }
@@ -1027,25 +1027,25 @@ void func_15169070(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
         EffectLink *node;
 
         for (row = 0; row < 2; row++) {
-            if (D_8008B4A8[column].event != 0) {
+            if (gEffectTypes[column].event != 0) {
                 node = gEffectLists[row][column];
-                D_800DD190++;
+                gEffectWalkDepth++;
                 while (node != 0) {
-                    D_800DD198[D_800DD190] = node->next;
+                    gEffectWalkNext[gEffectWalkDepth] = node->next;
                     func_1516968C(node, (u8 *)arg2, arg3);
-                    D_8008B4A8[column].event(node, (s8 *)arg2, arg3);
-                    node = D_800DD198[D_800DD190];
+                    gEffectTypes[column].event(node, (s8 *)arg2, arg3);
+                    node = gEffectWalkNext[gEffectWalkDepth];
                 }
-                D_800DD190--;
+                gEffectWalkDepth--;
             } else {
                 node = gEffectLists[row][column];
-                D_800DD190++;
+                gEffectWalkDepth++;
                 while (node != 0) {
-                    D_800DD198[D_800DD190] = node->next;
+                    gEffectWalkNext[gEffectWalkDepth] = node->next;
                     func_1516968C(node, (u8 *)arg2, arg3);
-                    node = D_800DD198[D_800DD190];
+                    node = gEffectWalkNext[gEffectWalkDepth];
                 }
-                D_800DD190--;
+                gEffectWalkDepth--;
             }
         }
     }
@@ -1061,31 +1061,31 @@ void effect_send_event(s32 *arg0, s32 arg1, u8 *arg2, u8 arg3) {
 
     for (i = 0; i < arg1; i++) {
         for (row = 0; row < 2; row++) {
-            if (D_8008B4A8[arg0[i]].event != 0) {
+            if (gEffectTypes[arg0[i]].event != 0) {
                 node = gEffectLists[row][arg0[i]];
-                D_800DD190++;
+                gEffectWalkDepth++;
                 while (node != 0) {
-                    D_800DD198[D_800DD190] = node->next;
+                    gEffectWalkNext[gEffectWalkDepth] = node->next;
                     func_1516968C(node, arg2, arg3);
-                    D_8008B4A8[arg0[i]].event(node, (s8 *)arg2, arg3);
-                    node = D_800DD198[D_800DD190];
+                    gEffectTypes[arg0[i]].event(node, (s8 *)arg2, arg3);
+                    node = gEffectWalkNext[gEffectWalkDepth];
                 }
-                D_800DD190--;
+                gEffectWalkDepth--;
             } else {
                 node = gEffectLists[row][arg0[i]];
-                D_800DD190++;
+                gEffectWalkDepth++;
                 while (node != 0) {
-                    D_800DD198[D_800DD190] = node->next;
+                    gEffectWalkNext[gEffectWalkDepth] = node->next;
                     func_1516968C(node, arg2, arg3);
-                    node = D_800DD198[D_800DD190];
+                    node = gEffectWalkNext[gEffectWalkDepth];
                 }
-                D_800DD190--;
+                gEffectWalkDepth--;
             }
         }
     }
 }
 
-void func_1516944C(s32 arg0, s8 *arg1, u8 arg2) {
+void effect_send_event_to_type(s32 arg0, s8 *arg1, u8 arg2) {
     EffectLink *node;
     s32 row;
 
@@ -1093,25 +1093,25 @@ void func_1516944C(s32 arg0, s8 *arg1, u8 arg2) {
         arg0 = 0x67;
     }
     for (row = 0; row < 2; row++) {
-        if (D_8008B4A8[arg0].event != 0) {
+        if (gEffectTypes[arg0].event != 0) {
             node = gEffectLists[row][arg0];
-            D_800DD190++;
+            gEffectWalkDepth++;
             while (node != 0) {
-                D_800DD198[D_800DD190] = node->next;
+                gEffectWalkNext[gEffectWalkDepth] = node->next;
                 func_1516968C(node, (u8 *)arg1, arg2);
-                D_8008B4A8[arg0].event(node, arg1, arg2);
-                node = D_800DD198[D_800DD190];
+                gEffectTypes[arg0].event(node, arg1, arg2);
+                node = gEffectWalkNext[gEffectWalkDepth];
             }
-            D_800DD190--;
+            gEffectWalkDepth--;
         } else {
             node = gEffectLists[row][arg0];
-            D_800DD190++;
+            gEffectWalkDepth++;
             while (node != 0) {
-                D_800DD198[D_800DD190] = node->next;
+                gEffectWalkNext[gEffectWalkDepth] = node->next;
                 func_1516968C(node, (u8 *)arg1, arg2);
-                node = D_800DD198[D_800DD190];
+                node = gEffectWalkNext[gEffectWalkDepth];
             }
-            D_800DD190--;
+            gEffectWalkDepth--;
         }
     }
 }
@@ -1122,15 +1122,15 @@ void func_151695F0(Actor *arg0, u8 arg1) {
     descriptor.kind = arg0->unique_id;
     func_15169040((s32) &descriptor, arg1);
 }
-/* Call context: func_1516944C: unique active project prototype */
-void func_1516944C(s32, s8 *, u8);
+/* Call context: effect_send_event_to_type: unique active project prototype */
+void effect_send_event_to_type(s32, s8 *, u8);
 
 void func_1516962C(s32 arg0, Actor *arg1, u8 arg2) {
     struct { void *object; u8 kind; } descriptor;
 
     descriptor.object = arg1;
     descriptor.kind = arg1->unique_id;
-    func_1516944C(arg0, (s8 *) &descriptor, arg2);
+    effect_send_event_to_type(arg0, (s8 *) &descriptor, arg2);
 }
 
 s32 func_15169668(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -1143,12 +1143,12 @@ void func_1516968C(void *arg0, u8 *arg1, u8 arg2) {
         effect_destroy(arg0);
     }
 }
-void func_151696DC(EffectLink *arg0) {
+void effect_leave_walks(EffectLink *arg0) {
     s32 i;
 
-    for (i = 0; i < D_800DD190; i = (s8)(i + 1)) {
-        if (arg0 == D_800DD198[i]) {
-            D_800DD198[i] = arg0->next;
+    for (i = 0; i < gEffectWalkDepth; i = (s8)(i + 1)) {
+        if (arg0 == gEffectWalkNext[i]) {
+            gEffectWalkNext[i] = arg0->next;
         }
     }
 }
@@ -1159,13 +1159,13 @@ typedef struct Game1944C0DestroyRecord {
 
 extern Game1944C0DestroyRecord D_8008B4D0[];
 extern Game1944C0DestroyRecord D_8008B4D4[];
-void func_151696DC(EffectLink *);
+void effect_leave_walks(EffectLink *);
 
 void effect_destroy(void *arg0) {
     Game1944C0DestroyCallback callback;
     u8 type;
 
-    func_151696DC(arg0);
+    effect_leave_walks(arg0);
     type = *(u8 *)arg0;
     if (type >= 2) {
         callback = D_8008B4D0[type].callback;
@@ -1173,14 +1173,14 @@ void effect_destroy(void *arg0) {
             callback(arg0);
             return;
         }
-        func_15169804(arg0);
+        effect_free_later(arg0);
     }
 }
 
-void func_1516979C(void *arg0) {
+void effect_free_now(void *arg0) {
     Game1944C0DestroyCallback callback;
 
-    func_151696DC(arg0);
+    effect_leave_walks(arg0);
     callback = D_8008B4D4[*(u8 *)arg0].callback;
     if (callback != 0) {
         callback(arg0);
@@ -1188,8 +1188,8 @@ void func_1516979C(void *arg0) {
     }
     effect_free(arg0);
 }
-void func_15169804(void *arg0) {
-    func_15168B10(arg0, 1);
+void effect_free_later(void *arg0) {
+    effect_move_to_list(arg0, 1);
 }
 void effect_unlink(void *arg0);
 void memory_free(void *arg0);
@@ -1235,7 +1235,7 @@ Gfx *func_150E28DC(Gfx *, struct Game10EF60Effect *, s16);
 Gfx *func_151067B8(Gfx *, u8 *, s16);
 Gfx *func_1513CBF0(Gfx *, struct Game169510DrawOwner *, s16);
 Gfx *func_1513DB00(Gfx *, struct Game169510Effect *, s16);
-Gfx *func_15154D80(Gfx *, struct ScreenEffect *, s16);
+Gfx *screen_effect_draw(Gfx *, struct ScreenEffect *, s16);
 Gfx *func_15155CFC(Gfx *, struct Game182C30Effect *, s16);
 Gfx *func_15157420(Gfx *, struct Game1844C0RenderActor *, s16);
 Gfx *func_15166268(Gfx *, u8 *, s32);
@@ -1298,7 +1298,7 @@ Gfx D_8008B498[] = {
     gsSPEndDisplayList(),
 };
 
-Game1944C0Class D_8008B4A8[104] = {
+Game1944C0Class gEffectTypes[104] = {
     /* 0 */ {
         (Game1944C0NodeCallback)effect_free, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
         NULL, NULL, -1,
@@ -1387,19 +1387,19 @@ Game1944C0Class D_8008B4A8[104] = {
         NULL, (Game1944C0PreCallback)func_15183BA4, NULL, NULL, NULL, NULL, NULL, NULL, 1,
     },
     /* 21 */ {
-        (Game1944C0NodeCallback)func_15176B84, NULL, (Game1944C0DrawCallback)func_15176DF0, NULL,
+        (Game1944C0NodeCallback)creature_update_fade, NULL, (Game1944C0DrawCallback)func_15176DF0, NULL,
         NULL, (Game1944C0PreCallback)func_15183BA4, NULL, NULL, NULL, NULL, NULL, NULL, 1,
     },
     /* 22 */ {
-        (Game1944C0NodeCallback)func_15176B84, NULL, (Game1944C0DrawCallback)func_15176DF0, NULL,
+        (Game1944C0NodeCallback)creature_update_fade, NULL, (Game1944C0DrawCallback)func_15176DF0, NULL,
         NULL, (Game1944C0PreCallback)func_15183BA4, NULL, NULL, NULL, NULL, NULL, NULL, 1,
     },
     /* 23 */ {
-        (Game1944C0NodeCallback)func_15176B84, NULL, (Game1944C0DrawCallback)func_15176DF0, NULL,
+        (Game1944C0NodeCallback)creature_update_fade, NULL, (Game1944C0DrawCallback)func_15176DF0, NULL,
         NULL, (Game1944C0PreCallback)func_15183BA4, NULL, NULL, NULL, NULL, NULL, NULL, 0,
     },
     /* 24 */ {
-        (Game1944C0NodeCallback)func_15176B84, NULL, (Game1944C0DrawCallback)func_15176DF0, NULL,
+        (Game1944C0NodeCallback)creature_update_fade, NULL, (Game1944C0DrawCallback)func_15176DF0, NULL,
         NULL, (Game1944C0PreCallback)func_15183BA4, NULL, NULL, NULL, NULL, NULL, NULL, 1,
     },
     /* 25 */ {
@@ -1553,8 +1553,8 @@ Game1944C0Class D_8008B4A8[104] = {
         NULL, NULL, -1,
     },
     /* 58 */ {
-        (Game1944C0NodeCallback)func_151787AC, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
-        (Game1944C0DestroyCallback)func_15178DA4, (Game1944C0DestroyCallback)func_15178DA4, 0,
+        (Game1944C0NodeCallback)swarm_update, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+        (Game1944C0DestroyCallback)swarm_destroy, (Game1944C0DestroyCallback)swarm_destroy, 0,
     },
     /* 59 */ {
         (Game1944C0NodeCallback)func_15167E0C, NULL, (Game1944C0DrawCallback)func_15178750, NULL,
@@ -1656,7 +1656,7 @@ Game1944C0Class D_8008B4A8[104] = {
         (Game1944C0DestroyCallback)func_15155EF8, (Game1944C0DestroyCallback)func_15155EF8, 0,
     },
     /* 81 */ {
-        (Game1944C0NodeCallback)func_1516AA70, NULL, (Game1944C0DrawCallback)func_1516B6BC, NULL,
+        (Game1944C0NodeCallback)func_1516AA70, NULL, (Game1944C0DrawCallback)text_box_draw, NULL,
         D_800873D0, NULL, NULL, NULL, NULL, D_80087408, NULL, NULL, -1,
     },
     /* 82 */ {
@@ -1685,7 +1685,7 @@ Game1944C0Class D_8008B4A8[104] = {
         (Game1944C0DestroyCallback)func_1513CB58, (Game1944C0DestroyCallback)func_1513CBA4, 1,
     },
     /* 87 */ {
-        (Game1944C0NodeCallback)func_15154C90, NULL, (Game1944C0DrawCallback)func_15154D80, NULL,
+        (Game1944C0NodeCallback)func_15154C90, NULL, (Game1944C0DrawCallback)screen_effect_draw, NULL,
         D_8008AC70, NULL, NULL, (Game1944C0EventCallback)func_15155564, NULL, D_8008AC98, NULL,
         NULL, 1,
     },
@@ -1711,7 +1711,7 @@ Game1944C0Class D_8008B4A8[104] = {
         NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, -1,
     },
     /* 93 */ {
-        (Game1944C0NodeCallback)func_15154C90, NULL, (Game1944C0DrawCallback)func_15154D80, NULL,
+        (Game1944C0NodeCallback)func_15154C90, NULL, (Game1944C0DrawCallback)screen_effect_draw, NULL,
         D_8008AC70, NULL, NULL, (Game1944C0EventCallback)func_15155564, NULL, D_8008AC98, NULL,
         NULL, 1,
     },

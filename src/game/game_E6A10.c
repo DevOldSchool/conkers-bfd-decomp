@@ -107,7 +107,7 @@ s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void *memcpy(void *, const void *, u32);
 s32 func_15046C80(f32 *, u16, f32, void *);
 void *actor_find_by_id(u8);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void *func_1513D594(BeamEffectParams *, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
 void func_15151A38(GameE6A10Burst *, u8, s32);
 
@@ -127,7 +127,7 @@ s32 func_150B963C(GameE6A10Splash *arg0) {
         distance = (arg0->origin.x - x) * (arg0->origin.x - x) + (arg0->origin.y - y) * (arg0->origin.y - y) +
                    (arg0->origin.z - z) * (arg0->origin.z - z);
         if (distance < arg0->radius * arg0->radius + 2500.0f) {
-            if (D_80088730->xz_velocity > 15.0f && (func_150ADA20() & 1)) {
+            if (D_80088730->xz_velocity > 15.0f && (random_u32() & 1)) {
                 f32 sine;
                 f32 cosine;
 
@@ -139,7 +139,7 @@ s32 func_150B963C(GameE6A10Splash *arg0) {
                 arg0->field75 = 1;
                 arg0->field78 = 0;
                 arg0->velocity.x = D_80088730->xz_velocity * sine * 1.3f;
-                arg0->velocity.y = func_150ADA68() * 15.0f + 10.0f;
+                arg0->velocity.y = random_fraction() * 15.0f + 10.0f;
                 arg0->velocity.z = D_80088730->xz_velocity * cosine * 1.3f;
                 arg0->field64 = 0x12C;
                 arg0->flags |= 0x80;
@@ -165,14 +165,14 @@ s32 func_150B963C(GameE6A10Splash *arg0) {
                     descriptor.texture = 4;
                     descriptor.callbackSet = 0;
                     descriptor.modes = 0x3B02;
-                    descriptor.timer = (func_150ADA20() % 31U) + 0x28;
+                    descriptor.timer = (random_u32() % 31U) + 0x28;
                     descriptor.frame = 0;
                     descriptor.frameSpeed = 0;
                     descriptor.red = 0xFF;
                     descriptor.green = 0xFF;
                     descriptor.blue = 0xFF;
                     descriptor.colorAlpha = 0xFF;
-                    descriptor.width = descriptor.height = (func_150ADA68() * 25.0f + 25.0f) * 0.001f;
+                    descriptor.width = descriptor.height = (random_fraction() * 25.0f + 25.0f) * 0.001f;
                     descriptor.position = probe;
                     descriptor.flags = 0x0C5C0001;
                     descriptor.alpha = 0xFF;
@@ -185,10 +185,10 @@ s32 func_150B963C(GameE6A10Splash *arg0) {
                     descriptor.unk_34.x = 0.0f;
                     descriptor.unk_34.y = 0.0f;
                     descriptor.unk_34.z = 0.0f;
-                    rate = (func_150ADA68() * 80.0f + 50.0f) * 0.00001f;
+                    rate = (random_fraction() * 80.0f + 50.0f) * 0.00001f;
                     descriptor.unk_50 = arg0->field128;
-                    object = func_1513D594(&descriptor, (s32)D_800A4AA0, 0x18, 0, 0,
-                                           (func_150ADA20() & 1) * 2 + (func_150ADA20() & 1), func_150ADA20() & 0xFF,
+                    object = func_1513D594(&descriptor, (s32)gBeamDefaultColors, 0x18, 0, 0,
+                                           (random_u32() & 1) * 2 + (random_u32() & 1), random_u32() & 0xFF,
                                            500.0f, 500.0f, 0, (s32)arg0->field114, arg0->maxLights,
                                            arg0->mask, 0, 8, arg0->field0C, arg0->group);
                     if (object != NULL) {
@@ -249,13 +249,13 @@ s32 func_150B963C(GameE6A10Splash *arg0) {
             return 0;
         }
     }
-    if (D_80088720 == NULL || D_80088720->interaction_state == 0 || D_80088720->unique_id != 1) {
-        D_80088720 = actor_find_by_id(1);
+    if (gConkerActor == NULL || gConkerActor->interaction_state == 0 || gConkerActor->unique_id != 1) {
+        gConkerActor = actor_find_by_id(1);
     }
-    if (D_80088720 != NULL) {
-        D_80088724.x = D_80088720->x_position;
-        D_80088724.y = D_80088720->y_position + 50.0f;
-        D_80088724.z = D_80088720->z_position;
+    if (gConkerActor != NULL) {
+        D_80088724.x = gConkerActor->x_position;
+        D_80088724.y = gConkerActor->y_position + 50.0f;
+        D_80088724.z = gConkerActor->z_position;
     }
     arg0->position.x += 0.2f * (D_80088724.x - arg0->position.x);
     arg0->position.y += 0.2f * (D_80088724.y - arg0->position.y);
@@ -307,9 +307,9 @@ void func_150B9D8C(Game1C0840Effect *arg0) {
         packet.blue = 0;
         packet.colorAlpha = 0xFF;
         packet.unk_18 = 0x30001;
-        random0 = func_150ADA20();
-        random1 = func_150ADA20();
-        random2 = func_150ADA20();
+        random0 = random_u32();
+        random1 = random_u32();
+        random2 = random_u32();
         func_1513C4EC(&packet, 0, 2, 0, (f32) arg0->packet.x,
             (f32) (arg0->packet.unk_96 + 2),
             (f32) arg0->packet.z, ((f32) arg0->packet.halfWidth), ((f32) arg0->packet.halfWidth),

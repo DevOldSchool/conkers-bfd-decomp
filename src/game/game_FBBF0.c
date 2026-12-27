@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_singletons.md
  */
 
-/* Script key that func_150CE740 gives an actor when a button is pressed, by button, then actor type and D_800BE616. Then rows by actor type: a script key and two attack settings; the fourth row is not read.
+/* Script key that func_150CE740 gives an actor when a button is pressed, by button, then actor type and gMultiplayer. Then rows by actor type: a script key and two attack settings; the fourth row is not read.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const u8 D_800A0810[8] = { 6, 1, 33, 34, 17, 17, 0, 0 };
@@ -24,9 +24,9 @@ typedef struct {
 
 s32 func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1505327C(u8 *, f32, f32, s32, s32);
-u16 func_1505A630(f32, f32, s32);
+u16 math_heading(f32, f32, s32);
 
-f32 func_1505A5CC(void *);                          /* extern */
+f32 controller_stick_magnitude(void *);                          /* extern */
 void func_15063168(void *);                        /* extern */
 
 void func_150CE740(Actor *arg0) {
@@ -42,30 +42,30 @@ void func_150CE740(Actor *arg0) {
     if (arg0->id == 0x21) {
         var_t0 = 1;
     }
-    if ((arg0->carriedActor != 0) || (D_800BE616 != 0)) {
+    if ((arg0->carriedActor != 0) || (gMultiplayer != 0)) {
         s8 var_v1;
 
         var_a1 = 0;
-        if (D_800BE616 != 0) {
+        if (gMultiplayer != 0) {
             if (arg0->extension->computerControlled != 0) {
                 func_1504C854(arg0);
             } else {
-                D_800CC288 = gControllerPressed[gDebugActorIndex];
+                gActorButtonsPressed = gControllerPressed[gDebugActorIndex];
             }
         } else {
-            D_800CC288 = D_800BE648[arg0->carriedActor];
+            gActorButtonsPressed = D_800BE648[arg0->carriedActor];
         }
-        if ((D_800CC288 & 0x8000) && (arg0->disable_jump == 0) && (arg0->heightAboveGround == 0.0f)) {
+        if ((gActorButtonsPressed & 0x8000) && (arg0->disable_jump == 0) && (arg0->heightAboveGround == 0.0f)) {
             var_a1 = 1;
         }
-        if ((D_800CC288 & 0x6000) && (arg0->heightAboveGround == 0.0f) && (((var_t0) && (arg0->disable_run != 0xFF)) || (arg0->disable_run == 0))) {
+        if ((gActorButtonsPressed & 0x6000) && (arg0->heightAboveGround == 0.0f) && (((var_t0) && (arg0->disable_run != 0xFF)) || (arg0->disable_run == 0))) {
             var_a1 = 2;
         }
         if (var_a1) {
             if (var_t0) {
                 var_a1 += 4;
             }
-            if (D_800BE616 != 0) {
+            if (gMultiplayer != 0) {
                 var_a1 += 2;
             }
             arg0->disable_run = 0xB4;
@@ -76,11 +76,11 @@ void func_150CE740(Actor *arg0) {
             }
         }
         arg0->owner = 0;
-        if ((arg0->disable_run == 0) && ((D_800BE616 == 0) || (arg0->extension->computerControlled == 0))) {
-            if (D_800BE616 != 0) {
-                D_800CC280 = gCameras[gDebugActorIndex].yaw * 182.04445f;
-                sp42 = func_1505A630(D_800CC284->stick_x, D_800CC284->stick_y, 0) + D_800CC280;
-                arg0->stickSpeed = func_1505A5CC(D_800CC284);
+        if ((arg0->disable_run == 0) && ((gMultiplayer == 0) || (arg0->extension->computerControlled == 0))) {
+            if (gMultiplayer != 0) {
+                gActorCameraYaw = gCameras[gDebugActorIndex].yaw * 182.04445f;
+                sp42 = math_heading(gActorPad->stick_x, gActorPad->stick_y, 0) + gActorCameraYaw;
+                arg0->stickSpeed = controller_stick_magnitude(gActorPad);
             } else {
                 arg0->stickSpeed = gActors[arg0->owner].stickSpeed * 1.75f;
                 sp42 = gActors[arg0->owner].extension->wantedHeading;
@@ -90,10 +90,10 @@ void func_150CE740(Actor *arg0) {
             }
             if (var_t0) {
                 if (arg0->stickSpeed < 5.0f) {
-                    sp42 = func_150ADA20();
-                    arg0->stickSpeed = (f32)(func_150ADA20() % 60U) + 20.0f;
+                    sp42 = random_u32();
+                    arg0->stickSpeed = (f32)(random_u32() % 60U) + 20.0f;
                 }
-                arg0->targetAngle = ((func_150ADA20() % 10000U) + sp42) - 0x1388;
+                arg0->targetAngle = ((random_u32() % 10000U) + sp42) - 0x1388;
                 arg0->stickSpeed = (arg0->stickSpeed * 0.5f) + 22.0f;
                 if (((((s32)(arg0->moveAngle - arg0->targetAngle) >> 8) - 0x50) & 0xFF) < 0x60) {
                     arg0->scriptCommand = 0;
@@ -127,7 +127,7 @@ void func_150CE740(Actor *arg0) {
             }
         }
     }
-    if ((D_800BE616 == 0) || (gDebugActorIndex >= D_8008FD8C) || (arg0->extension->deathStage == 0)) {
+    if ((gMultiplayer == 0) || (gDebugActorIndex >= gPlayerCountWithBots) || (arg0->extension->deathStage == 0)) {
         func_15052590(arg0);
     }
     if ((gActors[0].extension->jumpOnActor != 0) && ((arg0->scriptKey != D_800A0818[0][var_t0]) || (arg0->stunned != 0))) {
@@ -137,10 +137,10 @@ void func_150CE740(Actor *arg0) {
         gActors[0].immune = 0;
         arg0->scriptKey = 0x11;
     }
-    if (D_800BE616 == 0) {
+    if (gMultiplayer == 0) {
         if (arg0->scriptKey == D_800A0818[0][var_t0]) {
             func_15052F9C((u8 *)arg0, 156.0f, D_800A0818[2][var_t0], 4, 0, D_800A0818[1][var_t0], 0xFF, 0, 0, 0);
-        } else if ((D_800CC268 & 1) && (gActors[arg0->owner].parentIndexPlusOne == 0) && (arg0->taskAttributes & 0x400)) {
+        } else if ((gActorTouchMask & 1) && (gActors[arg0->owner].parentIndexPlusOne == 0) && (arg0->taskAttributes & 0x400)) {
             arg0->owner = 0;
             func_1505327C((u8 *)arg0, 50.0f, 3.0f, D_800A0818[0][var_t0], D_800A0818[2][var_t0]);
         }
@@ -163,7 +163,7 @@ void func_150CE740(Actor *arg0) {
         arg0->unk2E4.w += ((s16)((facingAngle - arg0->facingAngle) * 4) - (s16)arg0->unk2E4.w) / 8;
         arg0->unk2E8 += (-var_a0 - arg0->unk2E8) / 8;
     }
-    if ((D_800BE616 != 0) && (D_800CC268 != 0)) {
+    if ((gMultiplayer != 0) && (gActorTouchMask != 0)) {
         owner = (GameFBBF0State *)arg0->extension;
         if ((owner != NULL) && (owner->active1AC != 0)) {
             func_15063168(arg0);

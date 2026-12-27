@@ -152,9 +152,9 @@ void func_15103C14(s32 arg0, s32 arg1, u32 arg2, s32 arg3, s32 arg4) {
         if (actor != 0 && func_10010894(actor) == 0) {
             if (arg2 != 0) {
                 if (arg4 != 0) {
-                    arg0 += (func_150ADA20() % arg2) * 2;
+                    arg0 += (random_u32() % arg2) * 2;
                 } else {
-                    arg0 += func_150ADA20() % arg2;
+                    arg0 += random_u32() % arg2;
                 }
             }
             if ((s32)actor->camera != 0) {

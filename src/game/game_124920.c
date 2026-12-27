@@ -153,7 +153,7 @@ typedef struct GameF81BCSpawned {
     u8 unk_0[0x110];
     GameF81BCMotion motion;
 } GameF81BCSpawned;
-void *func_1513D2F0(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void func_1000F9D4(s32, s32, s32, s32);
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 void func_151D4DAC(void *, s32, void *, void *, void *, s32, s32, s32, s32);
@@ -256,7 +256,7 @@ s32 func_150F78B4(Game78B4Actor *arg0) {
                 motion.phase = 27.0f - state->phase;
                 packet.position = state->position;
                 packet.alpha = motion.phase * 6.4814816f;
-                result = func_1513D2F0(&packet, D_800A4AA0, 0x24, 0, 0, 0x21, 0, 0, 0, 0x2C,
+                result = beam_effect_create_with_colors(&packet, gBeamDefaultColors, 0x24, 0, 0, 0x21, 0, 0, 0, 0x2C,
                                        arg0->fieldC, arg0->group);
                 if (result != NULL) {
                     memcpy(&result->motion, &motion, sizeof(motion));
@@ -272,8 +272,8 @@ s32 func_150F78B4(Game78B4Actor *arg0) {
     }
     return alive;
 }
-/* Call context: func_15047D60: unique active project prototype */
-f32 func_15047D60(f32);
+/* Call context: sinf: unique active project prototype */
+f32 sinf(f32);
 f32 math_wrap_two_pi(f32);                     /* extern */
 
 s32 func_150F7E20(u8 *arg0) {
@@ -281,7 +281,7 @@ s32 func_150F7E20(u8 *arg0) {
     f32 value;
 
     ((BeamEffect *)arg0)->alpha = (u32)(((f32 *)((BeamEffect *)arg0 + 1))[6] * 6.4814816f);
-    value = state[9] + state[10] * func_15047D60(state[7]);
+    value = state[9] + state[10] * sinf(state[7]);
     ((BeamEffect *)arg0)->height = value;
     ((BeamEffect *)arg0)->width = value;
     state[7] = math_wrap_two_pi(state[8] * gFrameTimeStep + state[7]);
@@ -296,15 +296,15 @@ s32 func_15140410(s32, s32, s32, s16);
 void func_150F7F58(s32 arg0, s16 arg1) {
     func_15140410(arg0, arg0 + 0x110, arg0 + 0x11C, arg1);
 }
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
 
 void func_150F7F8C(void *arg0, u8 arg1, s32 group) {
     f32 temp_fa0;
     f32 sp28;
 
-    sp28 = func_150ADA68();
-    temp_fa0 = func_150ADA68() * 70.0f;
+    sp28 = random_fraction();
+    temp_fa0 = random_fraction() * 70.0f;
     func_151541B8(arg0, sp28 * 3.0f + 9.0f, 0.511905f,
                   temp_fa0 + 70.0f, 0.0f, arg1, group);
     func_151D3F14(arg0, arg1, group);
@@ -457,7 +457,7 @@ s32 func_150F81BC(GameF81BCOwner *arg0) {
                     motion.phase = 27.0f - state->remaining;
                     packet.position = state->position;
                     packet.alpha = motion.phase * 6.4814816f;
-                    spawned = func_1513D2F0(&packet, D_800A4AA0, 0x24, 0, 0, 0x21, 0, 0, 0, 0x2C, arg0->unk_C, arg0->group);
+                    spawned = beam_effect_create_with_colors(&packet, gBeamDefaultColors, 0x24, 0, 0, 0x21, 0, 0, 0, 0x2C, arg0->unk_C, arg0->group);
                     if (spawned != NULL) {
                         memcpy(&spawned->motion, &motion, sizeof(motion));
                     }

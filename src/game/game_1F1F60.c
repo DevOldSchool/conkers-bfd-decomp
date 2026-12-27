@@ -33,7 +33,7 @@ void func_151C4AB0(BeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
 }
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
-s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
+s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 void func_151C2050(void *, Vec3f *, Vec3f *, s32, f32);
 
 s32 func_151C4B0C(Game1F1F60Hit *arg0, Game1F1F60Hit *arg1, Vec3f *arg2, Vec3f *arg3, f32 *arg4, f32 arg5,
@@ -97,7 +97,7 @@ s32 func_151C4B0C(Game1F1F60Hit *arg0, Game1F1F60Hit *arg1, Vec3f *arg2, Vec3f *
                 return 0;
             }
             dist = arg1->dist;
-            found = func_150AC9C0(arg1->hit.x, arg1->hit.y, arg1->hit.z, arg1->end.x, arg1->end.y, arg1->end.z,
+            found = collision_cast_ray(arg1->hit.x, arg1->hit.y, arg1->hit.z, arg1->end.x, arg1->end.y, arg1->end.z,
                                   NULL, arg1->surface, &arg1->hit.x, &arg1->hit.y, &arg1->hit.z, &arg1->dist,
                                   &index, &arg1->field_60, 0.0f);
             if (found) {
@@ -105,7 +105,7 @@ s32 func_151C4B0C(Game1F1F60Hit *arg0, Game1F1F60Hit *arg1, Vec3f *arg2, Vec3f *
                 arg1->start = *arg2;
             }
         } else {
-            found = func_150AC9C0(arg2->x, arg2->y, arg2->z, arg1->end.x, arg1->end.y, arg1->end.z, NULL,
+            found = collision_cast_ray(arg2->x, arg2->y, arg2->z, arg1->end.x, arg1->end.y, arg1->end.z, NULL,
                                   arg1->surface, &arg1->hit.x, &arg1->hit.y, &arg1->hit.z, &arg1->dist, &index,
                                   &arg1->field_60, 0.0f);
         }

@@ -22,7 +22,7 @@ typedef struct {
 void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
 void func_151429E0(u8, u8 *, u8 *, u8 *);
 void func_1518CA80();
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 void func_1518B6B0(f32 arg0, f32 arg1, f32 arg2, u8 arg3, s32 group) {
     ModelEffectParams particle;
@@ -62,33 +62,33 @@ void func_1518B6B0(f32 arg0, f32 arg1, f32 arg2, u8 arg3, s32 group) {
     particle.unk_04 = 0.4f;
     particle.rotationSpeed.z = 0.0f;
     particle.gravity = -1.3f;
-    count = (func_150ADA20() & 7) + 3;
+    count = (random_u32() & 7) + 3;
     if (count > 0) {
         do {
-            scale = (func_150ADA68() * 0.7f) + 0.3f;
-            yaw = func_150ADA20() & 0xFF;
-            pitch = -0x10 - (func_150ADA20() & 0x1F);
-            speed = (func_150ADA68() * 10.0f) + 5.0f;
+            scale = (random_fraction() * 0.7f) + 0.3f;
+            yaw = random_u32() & 0xFF;
+            pitch = -0x10 - (random_u32() & 0x1F);
+            speed = (random_fraction() * 10.0f) + 5.0f;
             sinYaw = effect_cos_byte(yaw - 0x40);
             cosYaw = effect_cos_byte(yaw);
             sinPitch = effect_cos_byte(pitch - 0x40);
             cosPitch = effect_cos_byte(pitch);
-            spread = func_150ADA68() * 20.0f;
+            spread = random_fraction() * 20.0f;
             particle.position.x = (spread * sinYaw) + arg0;
             particle.position.y = arg1;
             particle.position.z = (spread * cosYaw) + arg2;
             particle.velocity.x = speed * cosPitch * sinYaw;
             particle.velocity.y = -speed * sinPitch;
             particle.velocity.z = speed * cosPitch * cosYaw;
-            particle.timer = (func_150ADA20() & 0x1F) + 0x14;
+            particle.timer = (random_u32() & 0x1F) + 0x14;
             particle.unk_00 = scale;
             particle.unk_08 = scale;
             particle.unk_0C = scale;
-            particle.rotation.x = func_150ADA68() * 360.0f;
-            particle.rotation.y = func_150ADA68() * 360.0f;
-            particle.rotation.z = func_150ADA68() * 360.0f;
-            particle.rotationSpeed.x = 25.0f - (func_150ADA68() * 50.0f);
-            particle.rotationSpeed.y = 25.0f - (func_150ADA68() * 50.0f);
+            particle.rotation.x = random_fraction() * 360.0f;
+            particle.rotation.y = random_fraction() * 360.0f;
+            particle.rotation.z = random_fraction() * 360.0f;
+            particle.rotationSpeed.x = 25.0f - (random_fraction() * 50.0f);
+            particle.rotationSpeed.y = 25.0f - (random_fraction() * 50.0f);
             func_15132A4C(&particle, 3, 0xFF, 0, arg3, group);
             count -= 1;
         } while (count != 0);
@@ -98,11 +98,11 @@ void func_1518B6B0(f32 arg0, f32 arg1, f32 arg2, u8 arg3, s32 group) {
     ring.x = arg0;
     ring.y = arg1;
     ring.z = arg2;
-    ring.delta_high = (func_150ADA20() & 0xF) + 0x32;
-    ring.delta_low = (func_150ADA20() & 0xF) + 0x32;
+    ring.delta_high = (random_u32() & 0xF) + 0x32;
+    ring.delta_low = (random_u32() & 0xF) + 0x32;
     ring.field1E = 0;
     ring.field20 = 0;
-    ring.field22 = (func_150ADA20() % 201U) + 0x12C;
+    ring.field22 = (random_u32() % 201U) + 0x12C;
     ring.field24 = 0;
     ring.field26 = 0x258;
     func_151429E0(1U, &ring.color0[0], &ring.color0[1], &ring.color0[2]);

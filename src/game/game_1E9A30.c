@@ -195,9 +195,9 @@ s32 func_151BC794(TrailEffect *arg0) {
 }
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-void func_151D5D60(void *, s16, s32, void **, u8 *);
+void double_buffer_get(void *, s16, s32, void **, u8 *);
 Vec3f *camera_get_position(s32);
-s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
@@ -223,16 +223,16 @@ Gfx *func_151BCA90(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
     s32 nextAlpha;
 
     if (arg0->count >= 2) {
-        func_151D5D60(arg0->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
+        double_buffer_get(arg0->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
         if (vtx != NULL) {
             records = arg0->points;
             camera = camera_get_position(arg2);
             flag = 1;
-            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[31], 0, 0, 0, 0, 0x1F, 0, 0, &flag, 3);
+            gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[31], 0, 0, 0, 0, 0x1F, 0, 0, &flag, 3);
             gdl = render_set_env_color(gdl, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
             gdl = render_set_combine_mode(gdl, 0x4E, &flag);
             gdl = render_set_geometry_mode(gdl, 0x200005, 0x1F0600);
-            gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &flag);
+            gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, gRenderModes[3][0] | gRenderModes[3][1], &flag);
             if (arg0->flags & 2) {
                 index = arg0->head - 1;
                 if (index < 0) {
@@ -487,8 +487,8 @@ typedef struct Game1E9A30Owner {
     u8 id;
 } Game1E9A30Owner;
 
-void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
-f32 func_150ADA68(void);
+void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
+f32 random_fraction(void);
 
 /* What follows the SpriteEffect that func_151BD43C makes. */
 typedef struct Game1E9A30Payload {
@@ -512,10 +512,10 @@ void func_151BD43C(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Blood
         particle.geometryClear = 0;
         particle.frame = 0;
         particle.frameSpeed = 0;
-        particle.gravity = (func_150ADA68() * 251.0f + 44.0f) * 0.001f;
+        particle.gravity = (random_fraction() * 251.0f + 44.0f) * 0.001f;
         particle.fadeTime = 0x14;
         particle.fadeRate = 0xC;
-        particle.flags = ((func_150ADA20() & 1) ? 0x40 : 0) | (((func_150ADA20() & 1) ? 0x80 : 0) | 7) | 0x8000 | 0x4000 | 0x1000 | 0x800 | 0x400 | 0x200;
+        particle.flags = ((random_u32() & 1) ? 0x40 : 0) | (((random_u32() & 1) ? 0x80 : 0) | 7) | 0x8000 | 0x4000 | 0x1000 | 0x800 | 0x400 | 0x200;
         particle.unk_60 = 3;
         particle.unk_61 = 3;
         particle.expiredCallback = -1;
@@ -531,10 +531,10 @@ void func_151BD43C(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Blood
         particle.blue2 = 0x5A;
         scale = 0.934719f;
         particle.unk_24 = 1.034358f;
-        particle.alpha = func_150ADA20() % 156U + 0x64;
+        particle.alpha = random_u32() % 156U + 0x64;
         particle.intensity = 0xFF;
-        particle.timer = func_150ADA20() % 18U + 0x19;
-        particle.halfWidth = particle.halfHeight = func_150ADA68() * 53.0f + 49.0f;
+        particle.timer = random_u32() % 18U + 0x19;
+        particle.halfWidth = particle.halfHeight = random_fraction() * 53.0f + 49.0f;
         particle.velocity.x = (arg1->x - arg0->x) * arg5->unk_74;
         particle.velocity.y = (arg1->y - arg0->y) * arg5->unk_74;
         particle.velocity.z = (arg1->z - arg0->z) * arg5->unk_74;
@@ -550,7 +550,7 @@ void func_151BD43C(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Blood
         particle.offset.x = arg5->actor->x_position;
         particle.offset.y = arg5->actor->y_position;
         particle.offset.z = arg5->actor->z_position;
-        spawned = func_15130374(&particle, 1, 0x10, arg5->unk_0C, arg5->link.group);
+        spawned = sprite_effect_create(&particle, 1, 0x10, arg5->unk_0C, arg5->link.group);
         if (spawned != NULL) {
             memcpy(&((Game1E9A30Payload *)(spawned + 1))->drag, &scale, 4);
             memcpy(&((Game1E9A30Payload *)(spawned + 1))->owner, &owner, 8);
@@ -590,7 +590,7 @@ void func_151BD7F4(Actor *arg0) {
     sp.sp1C = arg0->unique_id;
     func_151494E0(&sp, 0x3B);
 }
-void *func_1513D2F0(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 s32 func_151407D0(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
 
 typedef struct Game1E9A30BurstGlowShape {
@@ -692,8 +692,8 @@ void func_151BD828(Actor *owner, u8 arg1, s32 group) {
             sparkEffect.unk_47 = 7;
             sparkEffect.visibility = 0;
             for (spark.index = 0; spark.index < 2; spark.index++) {
-                data->sparks[spark.index] = func_1513D2F0(&sparkEffect, D_800A4AA0, 0, 0x25, 0, 0x1D,
-                    ((func_150ADA20() & 1) ? 2 : 0) + 1, 0, 0, 0x5C, arg1, group);
+                data->sparks[spark.index] = beam_effect_create_with_colors(&sparkEffect, gBeamDefaultColors, 0, 0x25, 0, 0x1D,
+                    ((random_u32() & 1) ? 2 : 0) + 1, 0, 0, 0x5C, arg1, group);
                 if (data->sparks[spark.index] != 0) {
                     memcpy(data->sparks[spark.index] + 1, &spark, sizeof(spark));
                 }
@@ -772,7 +772,7 @@ void func_151BD828(Actor *owner, u8 arg1, s32 group) {
     }
 }
 
-void func_15145EA4(f32 **, f32 **, s32, s32);
+void matrix_transform_offsets(f32 **, f32 **, s32, s32);
 
 void func_151BDD8C(TimedEffect *arg0) {
     Game127060BurstData *data = (Game127060BurstData *)(arg0 + 1);
@@ -797,7 +797,7 @@ void func_151BDD8C(TimedEffect *arg0) {
         outputs[1] = &starts[1];
         outputs[2] = &ends[0];
         outputs[3] = &ends[1];
-        func_15145EA4((f32 **)inputs, (f32 **)outputs, (s32)&owner->jointMatrices[1], 4);
+        matrix_transform_offsets((f32 **)inputs, (f32 **)outputs, (s32)&owner->jointMatrices[1], 4);
         for (i = 0; i < 2; i++) {
             if (data->sparks[i] != NULL) {
                 BeamEffect *sparkObject = data->sparks[i];
@@ -839,7 +839,7 @@ void func_151BDD8C(TimedEffect *arg0) {
                 if (data->sparks[i] != NULL) {
                     Game127060BurstSpark *spark = (Game127060BurstSpark *)(data->sparks[i] + 1);
 
-                    if (D_800BE728[(u8)player]->button & 0x8000) {
+                    if (gPlayerControllers[(u8)player]->button & 0x8000) {
                         spark->field48 = 6.0f;
                         spark->field4C = 21.0f;
                     } else {
@@ -850,7 +850,7 @@ void func_151BDD8C(TimedEffect *arg0) {
                 if (data->glows[i] != NULL) {
                     Game127060BurstGlow *glow = (Game127060BurstGlow *)(data->glows[i] + 1);
 
-                    if (D_800BE728[(u8)player]->button & 0x8000) {
+                    if (gPlayerControllers[(u8)player]->button & 0x8000) {
                         glow->field04 = 1.5f;
                     } else {
                         glow->field04 = 1.0f;

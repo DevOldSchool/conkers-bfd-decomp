@@ -66,9 +66,9 @@ void func_15049CB8(f32 matrix[4][4], f32 *result) {
         result[k + 1] = (matrix[i][k] + matrix[k][i]) * scale;
     }
 }
-/* Call context: func_15047D60: unique active project prototype */
+/* Call context: sinf: unique active project prototype */
 /* Call context: func_15048360: unique active project prototype */
-f32 func_15047D60(f32);
+f32 sinf(f32);
 f32 func_15048360(f32);
 
 void func_15049EDC(f32 *q0, f32 *q1, f32 t, f32 *out) {
@@ -93,9 +93,9 @@ void func_15049EDC(f32 *q0, f32 *q1, f32 t, f32 *out) {
         theta = func_15048360(dot);
         angleA = (1.0f - t) * theta;
         angleB = t * theta;
-        sinTheta = func_15047D60(theta);
-        scale0 = func_15047D60(angleA) / sinTheta;
-        scale1 = func_15047D60(angleB) / sinTheta;
+        sinTheta = sinf(theta);
+        scale0 = sinf(angleA) / sinTheta;
+        scale1 = sinf(angleB) / sinTheta;
         out[0] = scale0 * q0[0] + q1[0] * scale1;
         out[1] = scale0 * q0[1] + q1[1] * scale1;
         out[2] = scale0 * q0[2] + q1[2] * scale1;

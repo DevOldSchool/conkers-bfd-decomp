@@ -10,8 +10,8 @@
 
 void *memcpy(void *, const void *, u32);
 f32 func_15144598(Zone *);
-void func_1510F800(s32);
-void *func_1510FD20(s32, s32);
+void collision_select_layer(s32);
+void *spatial_tree_find_leaf(s32, s32);
 
 void *func_151A8B20(void *arg0, s16 arg1, s32 arg2, u8 arg3, s32 group) {
     ScatterEffect *result;
@@ -43,8 +43,8 @@ void *func_151A8B20(void *arg0, s16 arg1, s32 arg2, u8 arg3, s32 group) {
                 x = payload->x;
                 z = payload->z;
             }
-            func_1510F800(0);
-            payload->node = func_1510FD20((s32)x, (s32)z);
+            collision_select_layer(0);
+            payload->node = spatial_tree_find_leaf((s32)x, (s32)z);
         } else {
             payload->node = 0;
         }
@@ -56,7 +56,7 @@ void *func_151A8B20(void *arg0, s16 arg1, s32 arg2, u8 arg3, s32 group) {
     }
     return result;
 }
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 s32 func_15046C80(f32 *, u16, f32, void *);
 void func_151A8F1C(ScatterEffect *, f32 *, f32 *, f32 *);
 void func_151A8F6C(ScatterEffect *, f32 *, f32 *, f32 *);
@@ -79,7 +79,7 @@ void func_151A8CEC(ScatterEffect *arg0) {
     if (!(payload->flags & 1)) {
         return;
     }
-    payload->time += (payload->rate + func_150ADA68() * payload->randomRate) *
+    payload->time += (payload->rate + random_fraction() * payload->randomRate) *
                      gFrameTimeStep * payload->squaredRadius;
     if (payload->time > 1.0f) {
         generate = ((payload->flags & 2) && payload->owner != 0) ?
@@ -108,13 +108,13 @@ void func_151A8F1C(ScatterEffect *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     func_151432BC((s32)arg0->scatter.owner, arg1, arg1 + 2, arg2, arg3);
     arg1[1] = *arg2;
 }
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 void func_151A8F6C(ScatterEffect *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     ScatterState *state;
 
     state = &arg0->scatter;
-    math_polar_to_xy((s16)(func_150ADA20() & 0xFF), state->radius * func_150ADA68(),
+    math_polar_to_xy((s16)(random_u32() & 0xFF), state->radius * random_fraction(),
                   arg1, arg1 + 2);
     arg1[0] += state->x;
     arg1[2] += state->z;

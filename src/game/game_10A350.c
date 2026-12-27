@@ -12,7 +12,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_table_runs.md
  */
 
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 typedef struct Game10A350Record {
     Vec3f position;
@@ -117,8 +117,8 @@ s32 func_150DCEA0(Game10A350Actor *arg0) {
 
     state = arg0->state;
     records = arg0->records;
-    state->angleX += (func_150ADA20() % (u32)(state->angleXRange + 1)) * gFrameTicks;
-    state->angleZ += (func_150ADA20() % (u32)(state->angleZRange + 1)) * gFrameTicks;
+    state->angleX += (random_u32() % (u32)(state->angleXRange + 1)) * gFrameTicks;
+    state->angleZ += (random_u32() % (u32)(state->angleZRange + 1)) * gFrameTicks;
     state->count += state->rate * gFrameTimeStep;
     if (state->count > 0.99999f) {
         inverse = 1.0f / state->count;
@@ -164,11 +164,11 @@ s32 func_150DCEA0(Game10A350Actor *arg0) {
                         packet.y = (s16)arg0->position.y;
                         packet.lifetime = state->lifetime;
                         do {
-                            speed = func_150ADA68() * state->speedRange + state->speedBase;
-                            angle = func_150ADA20();
+                            speed = random_fraction() * state->speedRange + state->speedBase;
+                            angle = random_u32();
                             sine1 = effect_cos_byte(angle);
                             cosine1 = effect_cos_byte((u8)(angle - 0x40));
-                            angle2 = ((func_150ADA20() % (u32)(state->pitchRange + 1)) + state->pitchBase);
+                            angle2 = ((random_u32() % (u32)(state->pitchRange + 1)) + state->pitchBase);
                             sine2 = effect_cos_byte(angle2);
                             cosine2 = effect_cos_byte((u8)(angle2 - 0x40));
                             packet.x = (s16)(arg0->position.x + state->radius * cosine1);
@@ -176,9 +176,9 @@ s32 func_150DCEA0(Game10A350Actor *arg0) {
                             packet.vx = (s16)(speed * sine2 * cosine1);
                             packet.vy = (s16)(-speed * cosine2);
                             packet.vz = (s16)(speed * sine2 * sine1);
-                            packet.gravity = (s16)(func_150ADA68() * state->accelRange + state->accelBase);
-                            packet.fade = (func_150ADA20() % (u32)(state->fadeRange + 1)) + state->fadeBase;
-                            packet.scaleX = packet.scaleY = (s32)(func_150ADA68() * state->sizeRange + state->sizeBase);
+                            packet.gravity = (s16)(random_fraction() * state->accelRange + state->accelBase);
+                            packet.fade = (random_u32() % (u32)(state->fadeRange + 1)) + state->fadeBase;
+                            packet.scaleX = packet.scaleY = (s32)(random_fraction() * state->sizeRange + state->sizeBase);
                             if (func_15167D84(&packet, 0, 0, -1, arg0->fieldC, arg0->group) == NULL) {
                                 ok = 0;
                             }
@@ -192,11 +192,11 @@ s32 func_150DCEA0(Game10A350Actor *arg0) {
                     records[arg0->tail].position.y = arg0->position.y;
                     records[arg0->tail].position.z = z;
                     records[arg0->tail].speed = state->speed;
-                    state->widthAngle += func_150ADA20() % (u32)(state->widthAngleRange + 1);
+                    state->widthAngle += random_u32() % (u32)(state->widthAngleRange + 1);
                     records[arg0->tail].width = effect_cos_byte((u8)(state->widthAngle - 0x40)) * state->widthRange + state->widthBase;
                     records[arg0->tail].alpha = state->alpha;
                     records[arg0->tail].color = state->color;
-                    state->color += state->colorStep + (func_150ADA20() % (u32)(state->colorStepRange + 1));
+                    state->color += state->colorStep + (random_u32() % (u32)(state->colorStepRange + 1));
                     records[arg0->tail].speed += state->gravity * scale;
                     records[arg0->tail].position.y += records[arg0->tail].speed * scale;
                     arg0->tail++;
@@ -249,8 +249,8 @@ s32 func_150DCEA0(Game10A350Actor *arg0) {
     return 1;
 }
 void *memcpy(void *, const void *, u32);
-void func_151D5D60(void *, s16, s32, void **, u8 *);
-s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+void double_buffer_get(void *, s16, s32, void **, u8 *);
+s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
@@ -277,15 +277,15 @@ Gfx *func_150DD640(Game10A350Actor *arg0, Gfx *gdl, s16 arg2) {
     f32 scaleX;
 
     if (arg0->count >= 2) {
-        func_151D5D60(arg0->unk_84, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
+        double_buffer_get(arg0->unk_84, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
         if (vtx != NULL) {
             state = arg0->state;
             points = arg0->records;
             flag = 1;
             blend = state->modes & 0xF;
             combine = (state->modes & 0xF0) >> 4;
-            scaleZ = D_800DD1D8[arg2];
-            scaleX = D_800DD1E8[arg2];
+            scaleZ = gViewYawSin[arg2];
+            scaleX = gViewYawCos[arg2];
             if (state->orientation == 2) {
                 axis[0] = 1;
                 axis[1] = 0;
@@ -293,11 +293,11 @@ Gfx *func_150DD640(Game10A350Actor *arg0, Gfx *gdl, s16 arg2) {
                 axis[0] = 0;
                 axis[1] = 1;
             }
-            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)(D_80090B60 + state->textureIndex), 0, 0, 0, 0, state->textureIndex, 0, 0, &flag, 3);
+            gdl = (Gfx *)render_load_texture((s32)gdl, (s32)(gTextureSources + state->textureIndex), 0, 0, 0, 0, state->textureIndex, 0, 0, &flag, 3);
             gdl = render_set_env_color(gdl, state->ribbonColor, state->ribbonColor, state->ribbonColor, 0xFF, &flag);
             gdl = render_set_combine_mode(gdl, combine, &flag);
             gdl = render_set_geometry_mode(gdl, 1, 0x160600);
-            gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[blend][0] | D_800A4AC8[blend][1], &flag);
+            gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, gRenderModes[blend][0] | gRenderModes[blend][1], &flag);
             if (arg0->flags & 2) {
                 index = arg0->tail - 1;
                 if (index < 0) {
@@ -337,7 +337,7 @@ Gfx *func_150DD640(Game10A350Actor *arg0, Gfx *gdl, s16 arg2) {
             vtx->ob[1] = cur.y;
             vtx->ob[2] = cur.z + points[index].width * scaleZ;
             RIBBON_SET_TC(vtx, axis[0], curTexture << 6);
-            RIBBON_SET_TC(vtx, axis[1], (D_80090B60[state->textureIndex].width - 1) << 6);
+            RIBBON_SET_TC(vtx, axis[1], (gTextureSources[state->textureIndex].width - 1) << 6);
             vtx->cn[0] = 0xFF;
             vtx->cn[1] = 0xFF;
             vtx->cn[2] = 0xFF;
@@ -360,7 +360,7 @@ Gfx *func_150DD640(Game10A350Actor *arg0, Gfx *gdl, s16 arg2) {
                 vtx->ob[1] = next.y;
                 vtx->ob[2] = next.z + points[index].width * scaleZ;
                 RIBBON_SET_TC(vtx, axis[0], nextTexture << 6);
-                RIBBON_SET_TC(vtx, axis[1], (D_80090B60[state->textureIndex].width - 1) << 6);
+                RIBBON_SET_TC(vtx, axis[1], (gTextureSources[state->textureIndex].width - 1) << 6);
                 vtx->cn[0] = 0xFF;
                 vtx->cn[1] = 0xFF;
                 vtx->cn[2] = 0xFF;

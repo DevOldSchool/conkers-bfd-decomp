@@ -81,7 +81,7 @@ void func_1518804C(s32 arg0, f32 arg1) {
         D_800DF700[arg0].t = arg1;
     }
 }
-f32 func_15047D60(f32);
+f32 sinf(f32);
 s32 guRandom(void);
 
 void func_151880C0(void) {
@@ -92,7 +92,7 @@ void func_151880C0(void) {
         case 0:
             break;
         case 1:
-            D_800DF700[i].t = (func_15047D60(D_800DF700[i].a.f) + 1.0f) * 0.5f;
+            D_800DF700[i].t = (sinf(D_800DF700[i].a.f) + 1.0f) * 0.5f;
             D_800DF700[i].a.f += D_800DF700[i].rate * gFrameTimeStep;
             if (D_800DF700[i].a.f >= 6.2831855f) {
                 D_800DF700[i].a.f -= 6.2831855f;

@@ -17,12 +17,12 @@ typedef struct GameE0F60Position {
     s16 fieldE;
 } GameE0F60Position;
 
-void func_1512D748(Camera *, s32, s32);
-void func_15143134(const f32 *, f32 *, s32);
+void camera_shake(Camera *, s32, s32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 void func_1514C858(f32, f32, f32, f32, s16, s16, s16, s16, u8, s32, f32, s32, u8);
 void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
 
-/* The point func_150B3AB0 passes to func_15143134, which reads three floats.
+/* The point func_150B3AB0 passes to matrix_transform_offset, which reads three floats.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 static const f32 D_8009FBC0[3] = { 58.0f, -30.0f, 0.0f };
@@ -32,16 +32,16 @@ void func_150B3AB0(Actor *arg0, u8 arg1) {
     Game205C90EffectParams packet;
 
     if (arg0 != 0 && arg0->jointMatrices != NULL) {
-        func_1512D748(&gCameras[D_800BE9E8], 6, 1);
+        camera_shake(&gCameras[D_800BE9E8], 6, 1);
         position.fieldE = (arg0->facingAngle >> 8) + 0x40;
-        func_15143134(D_8009FBC0, &position.x, (s32)&arg0->jointMatrices[25]);
+        matrix_transform_offset(D_8009FBC0, &position.x, (s32)&arg0->jointMatrices[25]);
         func_1514C858(position.x, position.y, position.z, 10.0f,
                        position.fieldE, 0, 0xFF,
-                       (func_150ADA20() % 31U) + 0x28, 8, 0, 0.0f, 0,
+                       (random_u32() % 31U) + 0x28, 8, 0, 0.0f, 0,
                        arg1);
         packet.flags = 1;
-        packet.timer = (func_150ADA20() & 0xF) + 0xC;
-        packet.strength = (func_150ADA20() & 3) + 5;
+        packet.timer = (random_u32() & 0xF) + 0xC;
+        packet.strength = (random_u32() & 3) + 5;
         packet.updateCallback = -1;
         packet.viewMask = 1;
         func_151D8868(&packet, 0, arg1, 0);
@@ -67,7 +67,7 @@ typedef struct GameE0F60Particle {
 void func_151429E0(u8, u8 *, u8 *, u8 *);
 void *func_15156190(void *, u8, s32, u8, s32);
 void func_15156388();
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 s32 func_150B3C0C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                   s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
@@ -89,15 +89,15 @@ s32 func_150B3C0C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     particle.velocity[0] = temp_fv1 * sp6C;
     particle.velocity[1] = -10.0f * sp64;
     particle.velocity[2] = temp_fv1 * sp68;
-    particle.field18 = (func_150ADA68() * 1.9530001f) + 3.736f;
-    particle.field1C = (func_150ADA68() * 0.94000006f) + 2.223f;
+    particle.field18 = (random_fraction() * 1.9530001f) + 3.736f;
+    particle.field1C = (random_fraction() * 0.94000006f) + 2.223f;
     func_151429E0(8, &particle.color20[0], &particle.color20[1], &particle.color20[2]);
     func_151429E0(8, &particle.color24[0], &particle.color24[1], &particle.color24[2]);
     particle.color20[3] = 0xFF;
     particle.color24[3] = 0xFF;
     particle.flags = 9;
-    particle.lifetime = (func_150ADA20() & 0xF) + 0xF;
-    temp_fv1 = func_150ADA68();
+    particle.lifetime = (random_u32() & 0xF) + 0xF;
+    temp_fv1 = random_fraction();
     particle.sprite = 0x1601;
     particle.field34 = 0xFF;
     particle.field36 = 0xA;

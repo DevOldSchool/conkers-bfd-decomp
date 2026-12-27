@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_continued.md
  */
 
-void func_15145EA4(s32 *, s32 *, s32, s32);
+void matrix_transform_offsets(s32 *, s32 *, s32, s32);
 void *actor_find_attachment(void *, s32, s32);
 s32 func_1514654C(void *, s32, s32, void **, void **, s32);
 
@@ -44,7 +44,7 @@ s32 func_15102D90(void *arg0) {
         }
     } else {
         // matrixOffset is in bytes, 0x40 for each joint.
-        func_15145EA4((s32 *)sources, (s32 *)targets,
+        matrix_transform_offsets((s32 *)sources, (s32 *)targets,
                       (s32)owner->jointMatrices + link->matrixOffset, 2);
     }
     link->flags |= 1;
@@ -76,7 +76,7 @@ typedef struct Game130240Trail {
 void *memcpy(void *, const void *, u32);
 Vec3f *camera_get_position(s32);
 void func_15145548(void *, void *, void *, void *, f32 *);
-void func_151D5D60(void *, s16, s32, void **, u8 *);
+void double_buffer_get(void *, s16, s32, void **, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
@@ -99,7 +99,7 @@ void *func_15102EB8(Game130240Trail *trail, s16 arg1) {
     if (!(trail->ribbon.flags & 1)) {
         return NULL;
     }
-    func_151D5D60(trail->vertices, arg1, 0x40, (void **)&vertices, &fresh);
+    double_buffer_get(trail->vertices, arg1, 0x40, (void **)&vertices, &fresh);
     result = vertices;
     if (vertices != NULL) {
         if (fresh != 0) {
@@ -154,9 +154,9 @@ void *func_15102EB8(Game130240Trail *trail, s16 arg1) {
     return result;
 }
 
-void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
+void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 /* This unit's complete .data section, a four-entry kind table at
- * 0x80088BD0-0x80088BE0 indexed by func_150ADA20() & 3.
+ * 0x80088BD0-0x80088BE0 indexed by random_u32() & 3.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 s32 D_80088BD0[] = { 0x60, 0x61, 0x62, 0x63 };
@@ -169,7 +169,7 @@ void func_15103254(s32 arg0, s32 arg1, f32 arg2, Vec3f *arg3,
     s32 second;
     s32 first;
 
-    index = func_150ADA20() & 3;
+    index = random_u32() & 3;
     descriptor.texture = D_80088BD0[index];
     descriptor.modes = 0x2203;
     descriptor.geometrySet = 0x200005;
@@ -200,8 +200,8 @@ void func_15103254(s32 arg0, s32 arg1, f32 arg2, Vec3f *arg3,
     descriptor.velocity.z = 0.0f;
     descriptor.gravity = 0.0f;
     descriptor.unk_24 = 1.0f;
-    first = (func_150ADA20() & 1) ? 0x40 : 0;
-    if (func_150ADA20() & 1) {
+    first = (random_u32() & 1) ? 0x40 : 0;
+    if (random_u32() & 1) {
         second = 0x80;
     } else {
         second = 0;
@@ -214,5 +214,5 @@ void func_15103254(s32 arg0, s32 arg1, f32 arg2, Vec3f *arg3,
     descriptor.drawCallback = -1;
     descriptor.callbackSet = 0;
     descriptor.viewMask = ((u8 *)&arg4)[3];
-    func_15130374(&descriptor, 1, 0, arg5, group);
+    sprite_effect_create(&descriptor, 1, 0, arg5, group);
 }

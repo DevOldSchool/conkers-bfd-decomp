@@ -36,7 +36,7 @@ typedef struct Game117FC0Actor {
 } Game117FC0Actor;
 
 void *memcpy(void *, const void *, u32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
@@ -55,7 +55,7 @@ void func_150EAB10(Game117FC0Actor *arg0) {
     Game117FC0Emitter *emitter;
 
     emitter = &arg0->emitter;
-    emitter->values[12] += (emitter->values[10] + func_150ADA68() * emitter->values[11]) * gFrameTimeStep;
+    emitter->values[12] += (emitter->values[10] + random_fraction() * emitter->values[11]) * gFrameTimeStep;
     if (emitter->values[12] > 1.0f) {
         effect.hit.object = 0;
         effect.hit.flags = 0;
@@ -69,12 +69,12 @@ void func_150EAB10(Game117FC0Actor *arg0) {
         descriptor.timer = 0x12C;
         descriptor.callbackSet = 0;
         do {
-            speed = emitter->values[13] + emitter->values[14] * func_150ADA68();
+            speed = emitter->values[13] + emitter->values[14] * random_fraction();
             if (speed != 0.0f) {
-                random = func_150ADA68();
+                random = random_fraction();
                 start.x = emitter->values[0] + emitter->values[4] * random;
                 start.y = emitter->values[1] + emitter->values[5] * random;
-                random = func_150ADA68();
+                random = random_fraction();
                 end.x = emitter->values[2] + emitter->values[6] * random;
                 end.y = emitter->values[3] + emitter->values[7] * random;
                 effect.velocity.x = end.x - start.x;
@@ -84,7 +84,7 @@ void func_150EAB10(Game117FC0Actor *arg0) {
                     random = 1.0f / length;
                     effect.velocity.x *= random;
                     effect.velocity.y *= random;
-                    if (func_150ADA20() & 1) {
+                    if (random_u32() & 1) {
                         effect.position = start;
                     } else {
                         effect.position = end;

@@ -132,10 +132,10 @@ typedef struct GameE4928Vertex {
     u8 other[10];
 } GameE4928Vertex;
 
-s32 func_150A43E0(s32, s32, s32, void *);
-void func_150A44F0(s32, void *, s32);
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void func_1510F800(s32);
+s32 collision_find_placed_object_surfaces(s32, s32, s32, void *);
+void placed_object_build_vertices(s32, void *, s32);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void collision_select_layer(s32);
 s32 guRandom(void);
 void placed_object_build_transform(void *, void *);
 
@@ -163,8 +163,8 @@ void func_150E4928(PlacedObject *placedObject) {
     if (index < gPlacedObjectCount && index >= 0) {
         selectedIndex = index;
         count = 0;
-        func_1510F800(2);
-        func_150A44F0(1, &selectedIndex, 0);
+        collision_select_layer(2);
+        placed_object_build_vertices(1, &selectedIndex, 0);
         while (attempts != 0) {
             x = placedObject->x;
             z = placedObject->z;
@@ -172,13 +172,13 @@ void func_150E4928(PlacedObject *placedObject) {
                 x += (guRandom() % placedObject->width) * 2 - placedObject->width;
                 z += (guRandom() % placedObject->width) * 2 - placedObject->width;
             }
-            count = func_150A43E0(x, z, 1, &selectedIndex);
+            count = collision_find_placed_object_surfaces(x, z, 1, &selectedIndex);
             if (count != 0) {
                 bestHeight = -0x800000;
                 while (count--) {
-                    if (bestHeight < D_800D3300[count].height) {
-                        bestHeight = D_800D3300[count].height;
-                        selected = D_800D3300[count].tri;
+                    if (bestHeight < gSurfaceCandidates[count].height) {
+                        bestHeight = gSurfaceCandidates[count].height;
+                        selected = gSurfaceCandidates[count].tri;
                         height = (f32)bestHeight * 0.00390625f;
                     }
                 }
@@ -194,7 +194,7 @@ void func_150E4928(PlacedObject *placedObject) {
 
             if (placedObject->materials != NULL) {
                 // RULE-EXCEPTION: reuse, index holds the actor index and then the surface index (as in func_150E42F8); a separate surface local scores 152 (frame 0x128)
-                index = selected - D_800DBE3C;
+                index = selected - gCollisionTriangles;
                 material = placedObject->materials[index - placedObject->firstTriangle];
             } else {
                 material = placedObject->material;
@@ -212,7 +212,7 @@ void func_150E4928(PlacedObject *placedObject) {
                 offset += (u32)placedObject->vertices[gFrameBufferIndex];
                 vertices[2] = (GameE4928Vertex *)offset;
                 for (i = 0; i < 3; i++) {
-                    func_150A7960(matrix, vertices[i]->x, vertices[i]->y,
+                    matrix_transform_point(matrix, vertices[i]->x, vertices[i]->y,
                                   vertices[i]->z, &outX, &outY, &outZ);
                     transformed[i].x = outX;
                     transformed[i].y = outY;
@@ -262,7 +262,7 @@ typedef struct GameE4E04Triangle {
 } GameE4E04Triangle;
 
 void func_150440A0(void *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void func_15049350();
 void func_150E5558(f32, f32, f32, f32, f32, f32, s32, s32);
 f32 sqrtf(f32);
@@ -324,7 +324,7 @@ void func_150E4E04(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s
         nz /= length;
         if (arg6 != 0xFF && fabsf(ny) < 0.9f) {
             func_150440A0(matrix, 0.0f, 0.0f, 0.0f, nx, ny, nz, 0.0f, 1.0f, 0.0f);
-            func_150A7960(matrix, 0.0f, 0.0f, 1.0f, &D_800D9960[arg6].normal[0],
+            matrix_transform_point(matrix, 0.0f, 0.0f, 1.0f, &D_800D9960[arg6].normal[0],
                           &D_800D9960[arg6].normal[1], &D_800D9960[arg6].normal[2]);
         } else {
             noMatrix = 1;
@@ -378,7 +378,7 @@ void func_150E4E04(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s
     }
     while (count-- && ok) {
         f32 velocity;
-        velocity = func_150ADA68() * 957.0f + speed;
+        velocity = random_fraction() * 957.0f + speed;
         angle = guRandom() % 256;
         if (doubled != 0) {
             velocity += velocity;
@@ -389,7 +389,7 @@ void func_150E4E04(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s
             nz = math_cos_byte(angle);
         } else {
             scale = math_sin_byte(angle);
-            func_150A7960(matrix, scale * 0.5f, math_cos_byte(angle) * 0.5f, 1.0f,
+            matrix_transform_point(matrix, scale * 0.5f, math_cos_byte(angle) * 0.5f, 1.0f,
                           &nx, &ny, &nz);
         }
         x = 0.315f * nx;
@@ -401,8 +401,8 @@ void func_150E4E04(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s
         packet.vz = velocity * z;
         guRandom();
         packet.fade = 0xA;
-        packet.scaleX = func_150ADA68() * range + base;
-        packet.scaleY = func_150ADA68() * range + base;
+        packet.scaleX = random_fraction() * range + base;
+        packet.scaleY = random_fraction() * range + base;
         if (func_15167D84(&packet, 0, 0, -1, 0xFF, 0) == NULL) {
             ok = 0;
         }
@@ -413,7 +413,7 @@ void func_150E4E04(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s
 }
 void bzero(void *, s32);
 f32 math_atan2(f32, f32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 s32 guRandom(void);
 void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
 
@@ -460,15 +460,15 @@ void func_150E5558(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     }
     packet.timer = guRandom() % 60 + 60;
     packet.flags = 0x29E9;
-    fraction = func_150ADA68();
+    fraction = random_fraction();
     packet.gravity = -0.78f;
     yaw = fraction * 4.6f + 1.5f;
     packet.velocity.x = yaw * arg3;
     packet.velocity.y = -yaw * arg4;
     packet.velocity.z = yaw * arg5;
-    packet.rotationSpeed.x = func_150ADA68() * 6.0f + -3.0f;
-    packet.rotationSpeed.z = func_150ADA68() * 6.0f + -3.0f;
-    fraction = func_150ADA68() * 6.0f + -3.0f;
+    packet.rotationSpeed.x = random_fraction() * 6.0f + -3.0f;
+    packet.rotationSpeed.z = random_fraction() * 6.0f + -3.0f;
+    fraction = random_fraction() * 6.0f + -3.0f;
     packet.callbackSet = 0;
     packet.visibility = 0;
     packet.rotationSpeed.y = fraction;
@@ -513,9 +513,9 @@ typedef struct Game111670Motion {
 } Game111670Motion;
 
 void func_15048F58(void *, void *, void *);
-void func_15049148(void *, f32, void *);
-f32 func_150AD900(f32 *, f32 *);
-f32 func_150AD930(void *);
+void vector_scale(void *, f32, void *);
+f32 vector_dot(f32 *, f32 *);
+f32 vector_magnitude(void *);
 void func_15049350(Game111670Triangle);
 
 s32 func_150E5810(Game111670Motion *motion, s32 unused1, s32 unused2, s32 unused3,
@@ -548,14 +548,14 @@ s32 func_150E5810(Game111670Motion *motion, s32 unused1, s32 unused2, s32 unused
             normal.x = -D_800CC210;
             normal.y = -D_800CC214;
             normal.z = -D_800CC218;
-            mag = func_150AD930(&normal);
+            mag = vector_magnitude(&normal);
             if (mag > 0.00001f) {
-                func_15049148(&normal, 1.0f / mag, unit);
+                vector_scale(&normal, 1.0f / mag, unit);
                 velocity[0] = motion->velocity[0];
                 velocity[1] = motion->velocity[1];
                 velocity[2] = motion->velocity[2];
-                dot = func_150AD900(unit, velocity);
-                func_15049148(unit, 2.0f * dot, &normal);
+                dot = vector_dot(unit, velocity);
+                vector_scale(unit, 2.0f * dot, &normal);
                 func_15048F58(velocity, &normal, &normal);
                 bounce = motion->bounce;
                 motion->velocity[0] = bounce * normal.x * 0.8f;

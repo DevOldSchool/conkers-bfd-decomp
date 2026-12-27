@@ -12,10 +12,10 @@
 void func_15096970(void);
 void func_1509C120(void);
 void func_1509C3A0(void);
-EventScript *func_1509B5AC(s32, s32);
-s32 func_1509CBD4(s32);
+EventScript *task_start(s32, s32);
+s32 task_check_dependencies(s32);
 
-void func_1509B4A0(s16 arg0, s32 arg1) {
+void task_start_level_list(s16 arg0, s32 arg1) {
     s32 context;
     s32 index;
 
@@ -23,44 +23,44 @@ void func_1509B4A0(s16 arg0, s32 arg1) {
     gLastActivity = ACTIVITY_TASK;
     func_1509C120();
     func_15096970();
-    for (index = 0; index < D_800D2F3C; index++) {
-        if (func_1509CBD4(D_800D2F40[index]) == 0) {
+    for (index = 0; index < gLevelTaskCount; index++) {
+        if (task_check_dependencies(gLevelTasks[index]) == 0) {
             continue;
         }
-        func_1509B5AC(D_800D2F40[index], context);
+        task_start(gLevelTasks[index], context);
     }
     func_1509C3A0();
     gLastActivity = 0;
 }
-EventScript *func_1509B704(s16);                  /* extern */
+EventScript *task_find_script(s16);                  /* extern */
 
 void *func_1509B570(s32 arg0) {
     EventScript *node;
 
-    node = func_1509B704((s16)arg0);
+    node = task_find_script((s16)arg0);
     if (node != NULL) {
         return (u8 *)node + node->bssOffset;
     }
     return NULL;
 }
-EventScript *func_1509B8FC(s16);
-void func_1509B810(EventScript *);
-void func_150ADAF0(u16 *, s32);
+EventScript *event_script_load(s16);
+void event_script_insert(EventScript *);
+void event_script_run(u16 *, s32);
 void bzero(void *, u16);
 
-EventScript *func_1509B5AC(s32 arg0, s32 arg1) {
+EventScript *task_start(s32 arg0, s32 arg1) {
     EventScript *node;
 
-    node = func_1509B704((s16)arg0);
+    node = task_find_script((s16)arg0);
     if ((arg1 == 0) && (gTaskDoneBits[arg0 >> 3] & (1 << (arg0 & 7)))) {
         return NULL;
     }
     if (node == NULL) {
-        node = func_1509B8FC((s16)arg0);
-        func_1509B810(node);
+        node = event_script_load((s16)arg0);
+        event_script_insert(node);
         if (!(gTaskDoneBits[(s32)(node->key & 0xFFFF03FF) >> 3] & (1 << ((node->key & 0xFFFF03FF) & 7)))) {
             gLastActivity = ACTIVITY_TASK_EXECUTE;
-            func_150ADAF0(&node->key, 0);
+            event_script_run(&node->key, 0);
             gLastActivity = 0;
         }
         if ((arg1 == 0) || (node->key & TASK_FLAG_RUN_INIT_ONCE)) {
@@ -73,14 +73,14 @@ EventScript *func_1509B5AC(s32 arg0, s32 arg1) {
     }
     return node;
 }
-EventScript *func_1509B704(s16 arg0) {
+EventScript *task_find_script(s16 arg0) {
     s32 index;
     s32 mask;
     EventScript *node;
 
-    node = D_800D2F48.head;
+    node = gEventScripts.head;
     mask = 0xFFFF03FF;
-    for (index = 0; index < (s32) D_800D2F48.count; index++) {
+    for (index = 0; index < (s32) gEventScripts.count; index++) {
         if (arg0 == (node->key & mask)) {
             return node;
         }
@@ -91,27 +91,27 @@ EventScript *func_1509B704(s16 arg0) {
 void memory_free(s32);
 
 void func_1509B764(EventScript *arg0) {
-    if (D_800D2F48.count == 1) {
-        D_800D2F48.head = 0;
-        D_800D2F48.tail = 0;
+    if (gEventScripts.count == 1) {
+        gEventScripts.head = 0;
+        gEventScripts.tail = 0;
     } else {
-        if (arg0 == D_800D2F48.head) {
-            D_800D2F48.head = arg0->next;
+        if (arg0 == gEventScripts.head) {
+            gEventScripts.head = arg0->next;
             arg0->next->prev = 0;
         } else {
             arg0->prev->next = arg0->next;
         }
-        if (arg0 == D_800D2F48.tail) {
-            D_800D2F48.tail = arg0->prev;
+        if (arg0 == gEventScripts.tail) {
+            gEventScripts.tail = arg0->prev;
             arg0->prev->next = 0;
         } else {
             arg0->next->prev = arg0->prev;
         }
     }
     memory_free((s32)arg0);
-    D_800D2F48.count -= 1;
+    gEventScripts.count -= 1;
 }
-void func_1509B810(EventScript *script) {
+void event_script_insert(EventScript *script) {
     EventScript *temp_v0;
     EventScript *var_v0;
     s32 var_a3;
@@ -119,50 +119,50 @@ void func_1509B810(EventScript *script) {
     s32 key;
 
     mask = 0xFFFF03FF;
-    var_v0 = D_800D2F48.tail;
+    var_v0 = gEventScripts.tail;
     key = script->key & mask;
-    if (D_800D2F48.count == 0) {
-        D_800D2F48.head = script;
-        D_800D2F48.tail = script;
+    if (gEventScripts.count == 0) {
+        gEventScripts.head = script;
+        gEventScripts.tail = script;
         script->next = 0;
         script->prev = 0;
-        D_800D2F48.count += 1;
+        gEventScripts.count += 1;
         return;
     }
     var_a3 = 0;
-    if ((s32) D_800D2F48.count > 0) {
+    if ((s32) gEventScripts.count > 0) {
         do {
         var_a3 += 1;
         if ((var_v0->key & mask) < key) {
-            if (var_v0 == D_800D2F48.tail) {
+            if (var_v0 == gEventScripts.tail) {
                 script->prev = var_v0;
                 script->next = 0;
                 var_v0->next = script;
-                D_800D2F48.tail = script;
-                D_800D2F48.count += 1;
+                gEventScripts.tail = script;
+                gEventScripts.count += 1;
                 return;
             }
             script->prev = var_v0;
             script->next = var_v0->next;
             var_v0->next->prev = script;
             var_v0->next = script;
-            D_800D2F48.count += 1;
+            gEventScripts.count += 1;
             return;
         }
         var_v0 = var_v0->prev;
-        } while (var_a3 < (s32)D_800D2F48.count);
+        } while (var_a3 < (s32)gEventScripts.count);
     }
-    temp_v0 = D_800D2F48.head;
-    D_800D2F48.head = script;
+    temp_v0 = gEventScripts.head;
+    gEventScripts.head = script;
     script->prev = 0;
     script->next = temp_v0;
     temp_v0->prev = script;
-    D_800D2F48.count += 1;
+    gEventScripts.count += 1;
 }
 EventScript *asset_load(void *, s32, ...);
 void *func_1509B950(void *);
 
-EventScript *func_1509B8FC(s16 arg0) {
+EventScript *event_script_load(s16 arg0) {
     EventScript *temp_v0;
     s32 sp18;
 
@@ -206,8 +206,8 @@ void func_1509BA04(s32 arg0) {
     s32 mask;
     s32 original;
 
-    count = D_800D2F48.count;
-    node = D_800D2F48.head;
+    count = gEventScripts.count;
+    node = gEventScripts.head;
     if (D_800D2E69 != 0) {
         func_1509C228();
         D_800D2E69 = 0;
@@ -226,7 +226,7 @@ void func_1509BA04(s32 arg0) {
             } else if (arg0 != 0 || (original & TASK_FLAG_PURGE) ||
                        ((original & TASK_FLAG_PURGE_BETWEEN_SECTIONS) && gLevel != node->scene)) {
                 gLastActivity = ACTIVITY_TASK_EXECUTE | 1;
-                func_150ADAF0(&node->key, 3);
+                event_script_run(&node->key, 3);
                 gLastActivity = 0;
                 func_1509B764(node);
                 if (!(*(index + gTaskDoneBits) & mask)) {
@@ -241,25 +241,25 @@ void func_1509BA04(s32 arg0) {
     }
 }
 void func_15096D08(void);
-void func_1509B4A0(s16, s32);
-s32 func_1509BE40(s32, s32, s32, ...);
+void task_start_level_list(s16, s32);
+s32 event_script_query(s32, s32, s32, ...);
 
-void func_1509BBA0(s32 mode) {
+void task_run_scripts(s32 mode) {
     EventScript *node;
     u16 key;
     s32 marked;
     s32 index;
     s32 flags;
 
-    node = D_800D2F48.head;
+    node = gEventScripts.head;
     func_15096D08();
-    if ((D_800BE616 == 0) && (gLevel != LEVEL_W1_VOLCANO_RACE) &&
-        (func_1509BE40(0, 0x2000, 0x93) == 0) && (mode == 2)) {
+    if ((gMultiplayer == 0) && (gLevel != LEVEL_W1_VOLCANO_RACE) &&
+        (event_script_query(0, 0x2000, 0x93) == 0) && (mode == 2)) {
         return;
     }
     func_1509C228();
     index = 0;
-    if ((s32)D_800D2F48.count > 0) {
+    if ((s32)gEventScripts.count > 0) {
         do {
             key = node->key & 0x3FF;
             D_800D2E48 = key;
@@ -272,7 +272,7 @@ void func_1509BBA0(s32 mode) {
             if (mode == 4) {
                 if (gTaskDoneBits[key >> 3] & (1 << (key & 7))) {
                     gLastActivity = ACTIVITY_TASK_EXECUTE | 2;
-                    func_150ADAF0(&node->key, 4);
+                    event_script_run(&node->key, 4);
                     gLastActivity = 0;
                     gTaskStates[key] = 3;
                     node->key |= TASK_FLAG_PURGE;
@@ -282,7 +282,7 @@ void func_1509BBA0(s32 mode) {
             } else if (!(gTaskDoneBits[key >> 3] & (1 << (key & 7)))) {
                 if (flags & TASK_FLAG_INIT) {
                     gLastActivity = ACTIVITY_TASK_EXECUTE | 3;
-                    func_150ADAF0(&node->key, 1);
+                    event_script_run(&node->key, 1);
                     gLastActivity = 0;
                     marked = (flags = node->key &= 0xBFFF) & TASK_FLAG_PURGE;
                 }
@@ -293,7 +293,7 @@ void func_1509BBA0(s32 mode) {
                 if (!(flags & TASK_FLAG_SUSPEND_BETWEEN_SECTIONS) || (gLevel == node->scene)) {
                     if (mode == 2 || ((mode == 1) && !(flags & TASK_FLAG_RUN_INIT_ONCE))) {
                         gLastActivity = ACTIVITY_TASK_EXECUTE | 4;
-                        func_150ADAF0(&node->key, mode);
+                        event_script_run(&node->key, mode);
                         gLastActivity = 0;
                     }
                     if (mode == 2) {
@@ -308,11 +308,11 @@ void func_1509BBA0(s32 mode) {
             node = node->next;
 loop_tail:
             index++;
-        } while (index < (s32)D_800D2F48.count);
+        } while (index < (s32)gEventScripts.count);
     }
     if (D_800D2F58 != 0) {
         D_800D2F58 = 0;
-        func_1509B4A0(D_800BE9F2, 0);
+        task_start_level_list(D_800BE9F2, 0);
     }
     D_800D3858 = 0;
 }
@@ -320,7 +320,7 @@ s32 D_800D2F60[20];
 
 // descriptor and first are named parameters: the reference re-reads both with va_arg
 // and keeps first in the a2 home (sw t4,0x38(sp) at 0x1509BEA8, lw a1,0x38(sp) at 0x1509BF8C).
-s32 func_1509BE40(s32 count, s32 descriptor, s32 first, ...) {
+s32 event_script_query(s32 count, s32 descriptor, s32 first, ...) {
     s32 result;
     va_list args;
     s32 type;
@@ -330,7 +330,7 @@ s32 func_1509BE40(s32 count, s32 descriptor, s32 first, ...) {
     va_start(args, count); // RULE-EXCEPTION: va_start, the reference walks the list from count's home (addiu t6,sp,0x37 at 0x1509BE64); va_start(args, first) scores 2480, 3811 without the va_arg re-reads
     // RULE-EXCEPTION: reuse, the reference reads descriptor through the va_list (lw a3,0(v0) at 0x1509BE6C); a separate local scores 13
     descriptor = va_arg(args, s32);
-    old_count = D_800D3840;
+    old_count = gEventArgumentCount;
     type = ((descriptor & 0xF000) >> 12) - 1;
     descriptor &= 0xFFF;
     // RULE-EXCEPTION: reuse, the reference stores the value read here into the a2 home (sw t4,0x38(sp) at 0x1509BEA8); a separate local scores 45
@@ -341,9 +341,9 @@ s32 func_1509BE40(s32 count, s32 descriptor, s32 first, ...) {
         D_800D2F60[index + 2] = va_arg(args, s32);
     }
     va_end(args);
-    D_800D3840 = count + 2;
-    result = D_80088498[type](descriptor, first, D_800D2F60);
-    D_800D3840 = old_count;
+    gEventArgumentCount = count + 2;
+    result = gEventQueryHandlers[type](descriptor, first, D_800D2F60);
+    gEventArgumentCount = old_count;
     return result;
 }
 
@@ -351,7 +351,7 @@ s32 func_1509BE40(s32 count, s32 descriptor, s32 first, ...) {
 // and keeps first in the a2 home (sw t4,0x38(sp) at 0x1509C018, lw a1,0x38(sp) at 0x1509C0FC).
 // Returns the handler's result: the frame keeps its home at 0x2C, and callers level_w1_dino_arena_camera_update and
 // level_w2_tunnels_camera_update reproduce the ROM only with an s32 return (void changes 0x150C7E84 and 0x150E0E70).
-s32 func_1509BFB0(s32 count, s32 descriptor, s32 first, ...) {
+s32 event_script_command(s32 count, s32 descriptor, s32 first, ...) {
     s32 result;
     va_list args;
     s32 type;
@@ -361,7 +361,7 @@ s32 func_1509BFB0(s32 count, s32 descriptor, s32 first, ...) {
     va_start(args, count); // RULE-EXCEPTION: va_start, the reference walks the list from count's home (addiu t6,sp,0x37 at 0x1509BFD4); va_start(args, first) scores 2480
     // RULE-EXCEPTION: reuse, the reference reads descriptor through the va_list (lw a3,0(v0) at 0x1509BFDC); a separate local scores 13
     descriptor = va_arg(args, s32);
-    old_count = D_800D3840;
+    old_count = gEventArgumentCount;
     type = ((descriptor & 0xF000) >> 12) - 1;
     descriptor &= 0xFFF;
     // RULE-EXCEPTION: reuse, the reference stores the value read here into the a2 home (sw t4,0x38(sp) at 0x1509C018); a separate local scores 45
@@ -372,9 +372,9 @@ s32 func_1509BFB0(s32 count, s32 descriptor, s32 first, ...) {
         D_800D2F60[index + 2] = va_arg(args, s32);
     }
     va_end(args);
-    D_800D3840 = count + 2;
-    result = D_800884D4[type](descriptor, first, D_800D2F60);
-    D_800D3840 = old_count;
+    gEventArgumentCount = count + 2;
+    result = gEventCommandHandlers[type](descriptor, first, D_800D2F60);
+    gEventArgumentCount = old_count;
     return result;
 }
 
@@ -389,9 +389,9 @@ void func_1509C120(void) {
     void *entries[4];
     void *old;
 
-    n = func_150ADA20() & 3;
+    n = random_u32() & 3;
     old = gTaskDoneBits;
-    if (old == NULL || (func_150ADA20() & 4)) {
+    if (old == NULL || (random_u32() & 4)) {
         for (i = 0; i <= n; i++) {
             entries[i] = memory_alloc(0x1B, 0xFF, 2, 0);
         }
@@ -408,15 +408,15 @@ void func_1509C120(void) {
     }
 }
 
-s32 func_1509BFB0(s32, s32, s32, ...);
+s32 event_script_command(s32, s32, s32, ...);
 
 void func_1509C228(void) {
     if ((D_800D2E68 & 8) ||
         (gTaskDoneBits[TASK_LEAVE_POO_CABIN >> 3] & (1 << (TASK_LEAVE_POO_CABIN & 7)))) {
-        func_1509BFB0(2, 0x2000, 0x36, 0, 1);
+        event_script_command(2, 0x2000, 0x36, 0, 1);
         return;
     }
-    func_1509BFB0(2, 0x2000, 0x36, 1, 1);
+    event_script_command(2, 0x2000, 0x36, 1, 1);
 }
 
 s32 func_1509C2A4(void) {
@@ -429,9 +429,9 @@ s32 func_1509C2A4(void) {
 void func_1509C3A0(void) {
     if ((D_800D2E43 != 0) && (D_800D2E44 == 0) &&
         (func_1509C2A4() != 0)) {
-        D_800BE3DF = gNextLevel;
-        if (D_800C35C4 == 0) {
-            func_15007718(D_8008FDA8);
+        gCheckpointLevel = gNextLevel;
+        if (gPendingCutscene == 0) {
+            save_request_write(D_8008FDA8);
         }
         D_800D2E43 = 0;
     }

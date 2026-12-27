@@ -17,21 +17,21 @@ typedef struct {
     void *completionMessage;
 } SchedulerTask;
 
-SchedulerTask *D_8002AC50 = 0;
-SchedulerTask *D_8002AC54 = 0;
+SchedulerTask *gSchedulerGraphicsTask = 0;
+SchedulerTask *gSchedulerAudioTask = 0;
 SchedulerTask *D_8002AC58 = 0;
-u8 D_8002AC5C = 0;
+u8 gShuttingDown = 0;
 s8 D_8002AC60 = 1;
 s16 D_8002AC64 = 800;
 /* Unreferenced by native code; reproduces the ROM word inside this unit's extent. */
 s32 D_8002AC68 = -1;
-s8 D_8002AC6C = 0;
+s8 gAudioTimerPending = 0;
 void func_8515FDA0(s32);
 void osViSwapBuffer(void *);
 
-void func_80005020(void);
+void scheduler_finish_graphics_task(void);
 
-void func_80004DB0(void);
+void scheduler_start_next_graphics_task(void);
 void func_80004FE0(void);
 void osSpTaskLoad(OSTask *);
 void osSpTaskStartGo(OSTask *);
@@ -46,8 +46,8 @@ void func_800049E0(void *arg0) {
     SchedulerClient *client;
     u64 delay;
 
-    D_8003A581 = 0;
-    D_8003A582 = 0;
+    gAudioTaskRunning = 0;
+    gGraphicsTaskState = 0;
     D_8003A584 = 1;
     D_8003A583 = 0;
     *(s16 *)D_8003B240 = 1;
@@ -55,60 +55,60 @@ void func_800049E0(void *arg0) {
     arg0 = 0;
     D_8003A5C8 = 4;
     while (1) {
-        osRecvMesg(&D_8003B218, &message, 1);
+        osRecvMesg(&gSchedulerQueue, &message, 1);
         switch ((s32)message) {
         case 0:
-            client = D_8003B234;
+            client = gSchedulerClients;
             while (client != 0) {
                 if ((client->flags & 1) == 0) {
                     osSendMesg(client->queue, D_8003B240, 0);
                 }
                 client = client->next;
             }
-            if ((D_8003B238 != 0xFF) && (D_8003B238 < 0xFF)) {
-                D_8003B238++;
+            if ((gRetraceCount != 0xFF) && (gRetraceCount < 0xFF)) {
+                gRetraceCount++;
             }
             if (D_8003B23A != 0) {
                 D_8003B23A--;
             }
-            arg0 = (void *)(u32)D_8003A581;
-            if ((arg0 == 0) && (D_8002AC6C == 0)) {
-                if (osRecvMesg(&D_8003B200, (void **)&D_8002AC54, 0) == 0) {
+            arg0 = (void *)(u32)gAudioTaskRunning;
+            if ((arg0 == 0) && (gAudioTimerPending == 0)) {
+                if (osRecvMesg(&D_8003B200, (void **)&gSchedulerAudioTask, 0) == 0) {
                     delay = 200000;
-                    if ((D_8003A582 != 0) || ((osAiGetStatus() & 0x80000000U) == 0)) {
+                    if ((gGraphicsTaskState != 0) || ((osAiGetStatus() & 0x80000000U) == 0)) {
                         delay = 20000;
                     }
-                    osSetTimer(&D_8003A588, delay, 0, &D_8003B218, (void *)3);
-                    D_8002AC6C = 1;
+                    osSetTimer(&D_8003A588, delay, 0, &gSchedulerQueue, (void *)3);
+                    gAudioTimerPending = 1;
                 }
             }
-            if (D_8003A581 == 0) {
-                func_80004DB0();
+            if (gAudioTaskRunning == 0) {
+                scheduler_start_next_graphics_task();
             }
             arg0 = 0;
             break;
         case 2:
-            if (D_8003A582 == 3) {
-                if (osSpTaskYielded(&D_8002AC50->task) == 1) {
-                    osSpTaskLoad(&D_8002AC54->task);
-                    osSpTaskStartGo(&D_8002AC54->task);
-                    D_8003A581 = 1;
-                    D_8003A582 = 4;
+            if (gGraphicsTaskState == 3) {
+                if (osSpTaskYielded(&gSchedulerGraphicsTask->task) == 1) {
+                    osSpTaskLoad(&gSchedulerAudioTask->task);
+                    osSpTaskStartGo(&gSchedulerAudioTask->task);
+                    gAudioTaskRunning = 1;
+                    gGraphicsTaskState = 4;
                 } else {
-                    D_8003A582 = 1;
-                    osSpTaskLoad(&D_8002AC54->task);
-                    osSpTaskStartGo(&D_8002AC54->task);
-                    D_8003A581 = 1;
+                    gGraphicsTaskState = 1;
+                    osSpTaskLoad(&gSchedulerAudioTask->task);
+                    osSpTaskStartGo(&gSchedulerAudioTask->task);
+                    gAudioTaskRunning = 1;
                     D_8003A583 = 0;
                 }
-            } else if (D_8003A581 != 0) {
-                osSendMesg(D_8002AC54->completionQueue, D_8002AC54->completionMessage, 1);
-                D_8003A581 = 0;
-                if (D_8003A582 == 4) {
-                    osSpTaskLoad(&D_8002AC50->task);
-                    osSpTaskStartGo(&D_8002AC50->task);
+            } else if (gAudioTaskRunning != 0) {
+                osSendMesg(gSchedulerAudioTask->completionQueue, gSchedulerAudioTask->completionMessage, 1);
+                gAudioTaskRunning = 0;
+                if (gGraphicsTaskState == 4) {
+                    osSpTaskLoad(&gSchedulerGraphicsTask->task);
+                    osSpTaskStartGo(&gSchedulerGraphicsTask->task);
                     D_8003A580 = 1;
-                    D_8003A582 = 1;
+                    gGraphicsTaskState = 1;
                 }
             } else {
                 D_8003A583 = 0;
@@ -124,87 +124,87 @@ void func_800049E0(void *arg0) {
             }
             break;
         case 3:
-            D_8002AC6C = (s32)arg0;
+            gAudioTimerPending = (s32)arg0;
             if (D_8003A583 != 0) {
                 osSpTaskYield();
-                D_8003A582 = 3;
+                gGraphicsTaskState = 3;
             } else {
-                osSpTaskLoad(&D_8002AC54->task);
-                osSpTaskStartGo(&D_8002AC54->task);
-                D_8003A581 = 1;
+                osSpTaskLoad(&gSchedulerAudioTask->task);
+                osSpTaskStartGo(&gSchedulerAudioTask->task);
+                gAudioTaskRunning = 1;
             }
             break;
         case 6:
-            if (D_8002AC5C == 0) {
-                func_80024BC0(&D_800BE900);
+            if (gShuttingDown == 0) {
+                func_80024BC0(&gSerialQueue);
             }
             break;
         }
     }
 }
-void func_80004F00(void);
+void scheduler_start_graphics_task(void);
 void func_80004FE0(void);
 void *osViGetCurrentFramebuffer(void);
 void *osViGetNextFramebuffer(void);
 
-void func_80004DB0(void) {
-    if (D_8003A582 == 0) {
-        if (osRecvMesg(&D_8003B1E8, (void **)&D_8002AC50, 0) == 0) {
-            if ((osViGetCurrentFramebuffer() != D_8002AC50->framebuffer) &&
-                (osViGetNextFramebuffer() != D_8002AC50->framebuffer) &&
-                ((D_8003B23A == 0) || (D_8003B238 >= D_8003B239))) {
-                if ((D_8003B238 != 0xFF) &&
-                    ((D_8003B238 >= D_8003B239) || (D_8003B23A == 0))) {
-                    D_8003B239 = D_8003B238;
+void scheduler_start_next_graphics_task(void) {
+    if (gGraphicsTaskState == 0) {
+        if (osRecvMesg(&gGraphicsTaskQueue, (void **)&gSchedulerGraphicsTask, 0) == 0) {
+            if ((osViGetCurrentFramebuffer() != gSchedulerGraphicsTask->framebuffer) &&
+                (osViGetNextFramebuffer() != gSchedulerGraphicsTask->framebuffer) &&
+                ((D_8003B23A == 0) || (gRetraceCount >= D_8003B239))) {
+                if ((gRetraceCount != 0xFF) &&
+                    ((gRetraceCount >= D_8003B239) || (D_8003B23A == 0))) {
+                    D_8003B239 = gRetraceCount;
                 }
-                func_80004F00();
+                scheduler_start_graphics_task();
                 return;
             }
-            D_8003A582 = 2;
+            gGraphicsTaskState = 2;
         }
-    } else if (D_8003A582 == 2) {
-        if ((D_8003B23A == 0) || (D_8003B238 >= D_8003B239)) {
-            func_80004F00();
+    } else if (gGraphicsTaskState == 2) {
+        if ((D_8003B23A == 0) || (gRetraceCount >= D_8003B239)) {
+            scheduler_start_graphics_task();
         }
-    } else if (D_8003A582 == 6) {
+    } else if (gGraphicsTaskState == 6) {
         func_80004FE0();
     }
 }
 void osSpTaskLoad(OSTask *);
 void osSpTaskStartGo(OSTask *);
 
-void func_80004F00(void) {
-    if (D_8002AC5C == 0) {
-        osSpTaskLoad(&D_8002AC50->task);
-        osSpTaskStartGo(&D_8002AC50->task);
+void scheduler_start_graphics_task(void) {
+    if (gShuttingDown == 0) {
+        osSpTaskLoad(&gSchedulerGraphicsTask->task);
+        osSpTaskStartGo(&gSchedulerGraphicsTask->task);
         D_8003A580 = 0;
-        D_8002AC58 = D_8002AC50;
+        D_8002AC58 = gSchedulerGraphicsTask;
         D_8003A583 = 1;
         D_8003A584 = 0;
-        if ((D_8003B238 == 0xFF) || ((D_8003B238 >= 0xB) && ((D_8003B238 >= 0x15) || (D_800C35EA[0] != 1)))) {
-            D_8003B238 = 2;
+        if ((gRetraceCount == 0xFF) || ((gRetraceCount >= 0xB) && ((gRetraceCount >= 0x15) || (gCutsceneState[0] != 1)))) {
+            gRetraceCount = 2;
         }
-        gFrameTicks = D_8003B238;
-        D_8003B238 = 0;
-        D_8003A582 = 1;
+        gFrameTicks = gRetraceCount;
+        gRetraceCount = 0;
+        gGraphicsTaskState = 1;
         osSendMesg(D_8003B230, D_8003B240, 0);
     }
 }
 void func_80004FE0(void) {
-    if ((s32)D_8003B238 <= 0) {
-        D_8003A582 = 6;
+    if ((s32)gRetraceCount <= 0) {
+        gGraphicsTaskState = 6;
         return;
     }
-    func_80005020();
+    scheduler_finish_graphics_task();
 }
-void func_80005020(void) {
+void scheduler_finish_graphics_task(void) {
     void *framebuffer;
 
-    D_8003A582 = 0;
-    framebuffer = D_8002AC50->framebuffer;
-    if ((D_8002AC50->flags & 0x40) && (D_8002AC5C == 0)) {
+    gGraphicsTaskState = 0;
+    framebuffer = gSchedulerGraphicsTask->framebuffer;
+    if ((gSchedulerGraphicsTask->flags & 0x40) && (gShuttingDown == 0)) {
         func_8515FDA0((s32)framebuffer);
         osViSwapBuffer(framebuffer);
     }
-    osSendMesg(D_8002AC50->completionQueue, D_8002AC50->completionMessage, 1);
+    osSendMesg(gSchedulerGraphicsTask->completionQueue, gSchedulerGraphicsTask->completionMessage, 1);
 }
