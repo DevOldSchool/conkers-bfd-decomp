@@ -1399,7 +1399,7 @@ ASSERT(SIZEOF(.game_rodata_aeb40_5c) == 0x114, "game_AEB40 table at 8009CC40 ext
 ASSERT(SIZEOF(.game_rodata_aeb40_170) == 0x78, "game_AEB40 table at 8009CD54 extent changed")
 ASSERT(SIZEOF(.game_rodata_b4080_4) == 0xC, "game_B4080 race_entry_update float literal extent changed")
 ASSERT(SIZEOF(.game_rodata_b4080_10) == 0x10, "game_B4080 race_entry_update double and float literal extent changed")
-ASSERT(SIZEOF(.game_rodata_b4080_20) == 0x20, "game_B4080 race_entry_find_nearest_ahead to race_camera_update_path literal extent changed")
+ASSERT(SIZEOF(.game_rodata_b4080_20) == 0x20, "game_B4080 race_entry_find_nearest_in_direction to race_camera_update_path literal extent changed")
 ASSERT(SIZEOF(.game_rodata_b4080_0) == 0x4, "game_B4080 bot_table_update format string extent changed")
 ASSERT(SIZEOF(.game_rodata_b4080_40) == 0x20, "game_B4080 table at 8009DA24 extent changed")
 ASSERT(SIZEOF(.game_rodata_b4080_60) == 0x18, "game_B4080 func_15089F9C literal extent changed")

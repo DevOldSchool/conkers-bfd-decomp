@@ -32,7 +32,7 @@ typedef void (*Game6D800Handler)(void *);
 
 /*
  * This unit's .data from 0x800844B0: the 256-entry handler table indexed by a display-list
- * command's opcode byte, then the word display_list_show_commands passes to flat_asset_find_cached_index, with
+ * command's opcode byte, then the word display_list_call_handlers_around passes to flat_asset_find_cached_index, with
  * end-of-object padding to 0x800848C0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
@@ -143,7 +143,7 @@ void func_10007DA0(void);
 s32 display_list_test_vertex_command(u32 *);
 s32 display_list_test_triangle_command(u32 *);
 s32 display_list_test_list_command(s32 *);
-void display_list_show_commands(Gfx *);
+void display_list_call_handlers_around(Gfx *);
 
 void display_list_check_commands(Gfx *arg0, Gfx *arg1, Gfx *arg2) {
     Gfx *cmd;
@@ -165,14 +165,14 @@ void display_list_check_commands(Gfx *arg0, Gfx *arg1, Gfx *arg2) {
                 address += gDisplayListCheckSegments[segment];
                 address |= 0x80000000;
                 if (++D_800C68A1 == 20) {
-                    display_list_show_commands(cmd);
+                    display_list_call_handlers_around(cmd);
                     gLastActivity = 0xC00005B;
                     func_150AD770();
                 }
                 if (address > 0x80000000 && address < 0xA0000000 && !(address & 7)) {
                     display_list_check_commands((Gfx *) address, 0, cmd);
                 } else {
-                    display_list_show_commands(cmd);
+                    display_list_call_handlers_around(cmd);
                     gLastActivity = 0xC00005B;
                     func_150AD770();
                     gFrameBufferIndex = 1 - gFrameBufferIndex;
@@ -290,7 +290,7 @@ void display_list_check_commands(Gfx *arg0, Gfx *arg1, Gfx *arg2) {
                 break;
         }
         if (sync && D_800C68A0) {
-            display_list_show_commands(cmd);
+            display_list_call_handlers_around(cmd);
             D_800C68A0 = 0;
             gLastActivity = 0xC00005B;
             func_150AD770();
@@ -300,7 +300,7 @@ void display_list_check_commands(Gfx *arg0, Gfx *arg1, Gfx *arg2) {
         }
         if (pending) {
             pending = 0;
-            display_list_show_commands(cmd);
+            display_list_call_handlers_around(cmd);
             gLastActivity = 0xC00005B;
             func_150AD770();
             gFrameBufferIndex = 1 - gFrameBufferIndex;
@@ -581,7 +581,7 @@ void func_15040A78(Gfx *arg0, Gfx *arg1, Gfx *arg2) {
     }
 }
 
-void display_list_show_commands(Gfx *arg0) {
+void display_list_call_handlers_around(Gfx *arg0) {
     s32 i;
 
     for (i = 0; i < 16; i++) {

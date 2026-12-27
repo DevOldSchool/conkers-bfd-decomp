@@ -26,7 +26,7 @@ s16 D_800872C4[] = { -1, -1, 600, 240, 0 };
 s8 D_800872D0[] = { 80, 70, 60, 60, 45 };
 s8 D_800872D8[] = { 10, 20, 30, 60, 45 };
 s8 D_800872E0[] = { 120, 80, 40, 10, 0 };
-s8 gBotFireChances[] = { 10, 20, 50, 80, 100 };
+s8 gBotAccuracyChances[] = { 10, 20, 50, 80, 100 };
 s8 D_800872F0[] = { 30, 25, 20, 15, 15 };
 f32 D_800872F8[] = { 0.05f, 0.1f, 0.125f, 0.25f, 1.0f };
 /* Unreferenced by native code. */
@@ -706,7 +706,7 @@ s32 race_entry_get_gap_by_rank(s32 arg0, s32 arg1) {
     return 0x10;
 }
 
-void *race_entry_find_nearest_ahead(s32 arg0, s32 arg1, f32 *arg2, s32 *arg3) {
+void *race_entry_find_nearest_in_direction(s32 arg0, s32 arg1, f32 *arg2, s32 *arg3) {
     RaceEntry *entry;
     Actor *winner;
     f32 best;
@@ -1776,7 +1776,7 @@ s32 bot_table_update(void) {
                 if (timers29C[i] == 0) {
                     gBotTable->wantedAimSide[i] = 0;
                     gBotTable->wantedAimDrop[i] = 0;
-                    if (gBotFireChances[gBotSkill] < (s32)(random_fraction() * 100.0f)) {
+                    if (gBotAccuracyChances[gBotSkill] < (s32)(random_fraction() * 100.0f)) {
                         if (random_fraction() > 0.5f) {
                             gBotTable->wantedAimSide[i] = -50;
                         } else {
@@ -2834,7 +2834,7 @@ s32 bot_update_fire(s32 arg0) {
     }
     if (timers[arg0] == 0) {
         ((GameB4080TargetState *)self->extension)->active12A = 0;
-        if (gBotFireChances[gBotSkill] < (s32)(random_fraction() * 100.0f)) {
+        if (gBotAccuracyChances[gBotSkill] < (s32)(random_fraction() * 100.0f)) {
             ((GameB4080TargetState *)self->extension)->active12A = 1;
         }
     }

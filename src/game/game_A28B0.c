@@ -631,7 +631,7 @@ void actor_script_hop_randomly(void) {
 }
 /* Call context: actor_remove: unique active project prototype */
 
-void actor_script_remove_mode_1(void) {
+void actor_script_remove_time_1000(void) {
     gActorCurrent->unk21C = 0x3E8;
     actor_remove((u8 *) gActorCurrent, 1);
 }
@@ -2464,7 +2464,7 @@ void (*gActorScriptCommands[])(void) = {
     actor_script_next_path_point, func_150779A8, actor_script_skip_if_near, actor_script_go_to_player,
     func_1507BB20, actor_script_move_unless_at_point, actor_script_play_sound_with_volume, actor_script_patrol,
     func_15076E10, func_15076E48, actor_script_skip_by_available_action, actor_script_press_b,
-    actor_script_wait_until_ready, actor_script_hop_randomly, actor_script_press_buttons, actor_script_remove_mode_1,
+    actor_script_wait_until_ready, actor_script_hop_randomly, actor_script_press_buttons, actor_script_remove_time_1000,
     actor_script_set_root_offset, actor_script_scatter, actor_script_clear_task_attributes, actor_script_skip_if_target_slower,
     func_15077174, actor_script_set_float_weight, actor_script_go_to_target, actor_script_set_health,
     actor_script_jump_at_target, actor_script_set_script_of_actor, actor_script_skip_if_actor_stunned, func_1507735C,

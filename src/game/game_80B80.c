@@ -63,7 +63,7 @@ void func_15053894(u8 *arg0) {
 }
 s32 race_entry_find_by_actor(s32);
 void race_entry_update(s32, s32, f32);
-void *race_entry_find_nearest_ahead(s32, s32, f32 *, s32 *);
+void *race_entry_find_nearest_in_direction(s32, s32, f32 *, s32 *);
 s32 func_15104634(f32, f32, f32, f32 *);
 u16 math_heading(f32, f32, s32);
 s32 actor_turn_move_angle(void *, u16);
@@ -162,7 +162,7 @@ void func_150538CC(Actor *actor) {
             race_entry_update(index, 0, dist);
             actor->unk_328 = 1;
             if (actor->unk221 == -1) {
-                other = race_entry_find_nearest_ahead(index, dir, &blend, &tracking);
+                other = race_entry_find_nearest_in_direction(index, dir, &blend, &tracking);
                 if (actor->owner != 0 && other == &gActors[actor->owner - 1]) {
                     other = NULL;
                 }
