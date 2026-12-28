@@ -145,7 +145,7 @@ f32 sinf(f32);
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void matrix_multiply(void *, void *, void *);
 void matrix_translate(void *, f32, f32, f32);
-void func_15043F6C(void *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
+void matrix_scale_rotate_translate(void *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
@@ -238,7 +238,7 @@ void func_150BF21C(Game150BF21CObj *arg0) {
         spE4 = 0.0f;
     }
     matrix_translate(mtx1, 0.0f, spE4, 0.0f);
-    func_15043F6C(mtx2, arg0->x, arg0->y, arg0->z, arg0->sx, arg0->sy, arg0->sz, arg0->rx, arg0->ry, arg0->rz);
+    matrix_scale_rotate_translate(mtx2, arg0->x, arg0->y, arg0->z, arg0->sx, arg0->sy, arg0->sz, arg0->rx, arg0->ry, arg0->rz);
     matrix_multiply(mtx1, mtx2, mtx1);
     src = arg0->src;
     dst = arg0->dst[gFrameBufferIndex];

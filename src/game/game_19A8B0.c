@@ -59,7 +59,7 @@ void func_1516D400(void) {
     }
 }
 
-TriggerVolume *func_150448D0(s32, s32, s32, s32, s32, s32, s32, s16 *, s16 *);
+TriggerVolume *trigger_volume_create_following(s32, s32, s32, s32, s32, s32, s32, s16 *, s16 *);
 
 void func_1516D4E8(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, u8 arg7, u8 alpha, u8 arg9, u8 arg10, u8 arg11, u8 arg12, u8 velocityXHigh, u8 velocityXLow, u8 velocityZHigh, u8 velocityZLow, u8 xFraction, u8 zFraction, u8 arg19, u8 arg20, u8 arg21, u8 arg22, s16 scaleX, s16 scaleY, u8 active, s16 velocityY, s32 arg27, s32 action, u8 arg29, s32 group) {
     Game19A8B0Motion *result;
@@ -97,7 +97,7 @@ void func_1516D4E8(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, u8 arg5, u8 a
         result->unk_2E = arg21;
         result->unk_2F = arg22;
         if (action != 0) {
-            result->link = func_150448D0(-1, 0, action, 0x14, 0x14, 0x14, 0, &result->x, &result->scaleX);
+            result->link = trigger_volume_create_following(-1, 0, action, 0x14, 0x14, 0x14, 0, &result->x, &result->scaleX);
             return;
         }
         result->link = 0;

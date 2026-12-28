@@ -1129,7 +1129,7 @@ s32 blood_screen_splat_update(ScreenEffect *arg0) {
     }
     return inBounds;
 }
-s32 func_15046460(Vec3f *, u16, f32, Game71820Hit *);
+s32 collision_search_placed_object_ground(Vec3f *, u16, f32, Game71820Hit *);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *liquid_mist_create(u8, void *, f32 *, f32, f32, f32, f32, s16, u8, s16, s16, u8, u8, s32);
 void *liquid_trail_create(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
@@ -1159,7 +1159,7 @@ void blood_create_along_direction(f32 *arg0, f32 *arg1, f32 arg2, u8 arg3, s32 g
     position.x = arg0[0];
     position.y = 10000.0f;
     position.z = arg0[2];
-    if (func_15046460(&position, 0, arg0[1], &hit) != 0 && hit.active == 3) {
+    if (collision_search_placed_object_ground(&position, 0, arg0[1], &hit) != 0 && hit.active == 3) {
         drops = (random_u32() % 11) + 10;
         for (; drops > 0; drops--) {
             speed = ((random_fraction() * 67.0f) + 86.0f) * 0.001f;

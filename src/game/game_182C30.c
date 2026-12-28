@@ -147,7 +147,7 @@ void action_marker_update(Game182C30Effect *arg0) {
     }
 }
 void *sprite_draw_end(void *);
-void func_15043D90(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
+void matrix_scale_rotate_translate_fixed(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 
 Gfx *action_marker_draw(Gfx *gdl, Game182C30Effect *arg1, s16 arg2) {
     u8 state;
@@ -167,7 +167,7 @@ Gfx *action_marker_draw(Gfx *gdl, Game182C30Effect *arg1, s16 arg2) {
         }
         angle = gCameras[arg2].viewYaw;
         gdl = sprite_draw_end(gdl);
-        func_15043D90((s32)&arg1->matrices[gFrameBufferIndex],
+        matrix_scale_rotate_translate_fixed((s32)&arg1->matrices[gFrameBufferIndex],
             0.0f, angle, 0.0f, 2.25f, 2.25f, 2.25f,
             actor->x_position,
             (actor->y_position + 160.0f + height + arg1->field98) + math_sin_byte(arg1->field12) * 15.0f,

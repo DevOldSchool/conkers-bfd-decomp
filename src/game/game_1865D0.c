@@ -184,7 +184,7 @@ u8 func_1515942C(Actor *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5) 
 u8 bubble_update(SpriteEffect *, Vec3f *);
 u8 liquid_get_level_kind(void);
 void liquid_ripple_create(s32, f32, s16, s32, f32 *, u8, s32);
-s32 func_15046C00(f32 *, u16, f32, u8 *);
+s32 collision_find_ceiling(f32 *, u16, f32, u8 *);
 s32 vector_is_in_world(f32 *);
 
 typedef struct {
@@ -211,7 +211,7 @@ u8 bubble_update_and_surface(SpriteEffect *arg0, Vec3f *arg1) {
             if (vector_is_in_world(position) == 0) {
                 return 0;
             }
-            found = func_15046C00(position, 0, arg0->position.y, (u8 *)&arg0->ground);
+            found = collision_find_ceiling(position, 0, arg0->position.y, (u8 *)&arg0->ground);
             if (found != 0) {
                 position[1] = arg0->ground.height;
                 if (arg0->ground.active == 3) {
@@ -563,7 +563,7 @@ void *func_1515A238(f32 *arg0, f32 *arg1, f32 rotation, f32 speed,
         if (arg4 != 0) collision = *arg4;
         else ((Game71820Hit *)&collision)->flags = 0;
         if (vector_is_in_world(arg0) != 0) {
-            if (func_15046C00(arg0, 0, 19500.0, (u8 *)&collision) != 0) {
+            if (collision_find_ceiling(arg0, 0, 19500.0, (u8 *)&collision) != 0) {
                 arg4 = &collision;
                 motion.limit = *(f32 *)&collision;
             } else motion.limit = 10000.0f;
@@ -622,7 +622,7 @@ u8 func_1515A78C(SpriteEffect *arg0, Vec3f *arg1) {
         if (vector_is_in_world(position) == 0) {
             return 0;
         }
-        if (func_15046C00(position, 0, arg0->position.y, (u8 *)&arg0->ground) != 0) {
+        if (collision_find_ceiling(position, 0, arg0->position.y, (u8 *)&arg0->ground) != 0) {
             position[1] = arg0->ground.height;
             result = 0;
         }

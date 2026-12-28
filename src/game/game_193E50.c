@@ -13,7 +13,7 @@
  */
 
 void func_1517E05C(s32, s32, s32);
-void func_15043D90(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
+void matrix_scale_rotate_translate_fixed(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 void matrix_rotate_translate_fixed(s32, f32, f32, f32, f32, f32, f32);
 
 /* Type 0xD: three spinning quads. */
@@ -54,7 +54,7 @@ void func_151669A0(s32 arg0, s32 arg1, s32 arg2, f32 scale, u8 arg4, s32 group) 
         for (byte_offset = 0, cursor = (u8 *)object->matrices[0][0]; byte_offset != 0xC0;
              byte_offset += 0x40, cursor += 0x40) {
             if (scale != 1.0f) {
-                func_15043D90((s32)cursor, 0.0f, (f32)random_offset, 0.0f,
+                matrix_scale_rotate_translate_fixed((s32)cursor, 0.0f, (f32)random_offset, 0.0f,
                                scale, scale, scale, x, y, z);
             } else {
                 matrix_rotate_translate_fixed((s32)cursor, 0.0f, (f32)random_offset, 0.0f,

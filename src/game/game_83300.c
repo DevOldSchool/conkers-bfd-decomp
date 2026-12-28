@@ -418,7 +418,7 @@ void func_1504C9E4(Actor *, s8, u8);
 void math_approach_xz(f32, f32, f32, f32 *, f32 *);
 void actor_approach_speed(f32, void *, f32, f32, u8);
 void func_15047390(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
-s32 func_15049440(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
+s32 matrix_depth_in_bounds(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 
 void actor_run_script_movement(Actor *arg0) {
     f32 targetX;
@@ -686,7 +686,7 @@ void actor_run_script_movement(Actor *arg0) {
                                     aimY += arg0->y_position;
                                     func_15047390(matrix, arg0->x_position, arg0->y_position, arg0->z_position, aimX, aimY, aimZ,
                                                   0.0f, 1.0f, 0.0f);
-                                    if (func_15049440(matrix, D_800CC2E4, D_800CC2E8, D_800CC2EC, 80.0f, 80.0f,
+                                    if (matrix_depth_in_bounds(matrix, D_800CC2E4, D_800CC2E8, D_800CC2EC, 80.0f, 80.0f,
                                                       0.0f, 4000.0f, 320.0f, 320.0f) != 0) {
                                         found = 1;
                                     }

@@ -86,7 +86,7 @@ void func_150C6870(ActorStateEffect *arg0) {
         ((GameF3BA0Payload *)(arg0 + 1))->drips = (BloodDripEffect *)func_150C68C4((void *)temp_a2, arg0);
     }
 }
-s32 func_15045800(f32 *, u16, f32, void *);
+s32 collision_find_second_list_ground(f32 *, u16, f32, void *);
 void *memcpy(void *, const void *, u32);
 
 typedef struct GameF3BA0SpawnPacket {
@@ -129,7 +129,7 @@ s32 func_150C68C4(Actor *owner, ActorStateEffect *arg1) {
         coordinates[0] = owner->x_position;
         coordinates[1] = owner->y_position + 5000.0f;
         coordinates[2] = owner->z_position;
-        if (func_15045800(coordinates, 0, owner->y_position - 100.0f,
+        if (collision_find_second_list_ground(coordinates, 0, owner->y_position - 100.0f,
                           &arg1->ground) != 0) {
             ray.result = arg1->ground.height;
         } else {
@@ -308,7 +308,7 @@ s32 func_150C6D90(void *owner) {
     query.coordinates[0] = position.coordinates[0];
     query.coordinates[1] = position.coordinates[1] + 200.0f;
     query.coordinates[2] = position.coordinates[2];
-    if (func_15045800(query.coordinates, 0, position.coordinates[1] - 200.0f,
+    if (collision_find_second_list_ground(query.coordinates, 0, position.coordinates[1] - 200.0f,
                       &((ActorStateEffect *)owner)->ground) != 0) {
         color = liquid_get_level_kind();
         query.coordinates[1] = *(f32 *)(&((ActorStateEffect *)owner)->ground);

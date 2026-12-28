@@ -7,11 +7,11 @@
 
 /*
  * This unit's .data from 0x80085EC0 to 0x80085FD0: the three interpolation tables of
- * func_150485E0, one per input range (0-0x7800 in steps of 0x200, 0x7800-0x7FE0 in steps
+ * math_acos_magnitude, one per input range (0-0x7800 in steps of 0x200, 0x7800-0x7FE0 in steps
  * of 0x20, 0x7FE0-0x8000 in steps of 8), each including both end points.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-u16 D_80085EC0[61] = {
+u16 gMathAcosCoarse[61] = {
     0x8000, 0x7EBA, 0x7D74, 0x7C2D, 0x7AE7, 0x79A0, 0x7859, 0x7711,
     0x75C9, 0x7480, 0x7337, 0x71EC, 0x70A1, 0x6F55, 0x6E07, 0x6CB8,
     0x6B68, 0x6A17, 0x68C4, 0x6770, 0x661A, 0x64C1, 0x6367, 0x620B,
@@ -21,7 +21,7 @@ u16 D_80085EC0[61] = {
     0x3AE5, 0x38F1, 0x36EF, 0x34DC, 0x32B7, 0x307D, 0x2E2B, 0x2BBD,
     0x292E, 0x2678, 0x2391, 0x206C, 0x1CF6,
 };
-u16 D_80085F3C[64] = {
+u16 gMathAcosFine[64] = {
     0x1CF6, 0x1CBB, 0x1C80, 0x1C45, 0x1C08, 0x1BCC, 0x1B8F, 0x1B51,
     0x1B13, 0x1AD4, 0x1A95, 0x1A55, 0x1A14, 0x19D3, 0x1992, 0x194F,
     0x190C, 0x18C9, 0x1884, 0x183F, 0x17F9, 0x17B3, 0x176B, 0x1723,
@@ -31,54 +31,54 @@ u16 D_80085F3C[64] = {
     0x0E6C, 0x0DF7, 0x0D7D, 0x0D00, 0x0C7D, 0x0BF4, 0x0B66, 0x0AD0,
     0x0A31, 0x0989, 0x08D3, 0x080E, 0x0734, 0x063D, 0x0518, 0x039A,
 };
-u16 D_80085FBC[5] = { 0x039A, 0x031E, 0x028C, 0x01CD, 0x0000 };
+u16 gMathAcosEnd[5] = { 0x039A, 0x031E, 0x028C, 0x01CD, 0x0000 };
 
-s32 func_150485E0(s32 arg0) {
-    s32 var_a1;
-    s32 var_v1;
-    u16 *var_a2;
+s32 math_acos_magnitude(s32 magnitude) {
+    s32 indexShift;
+    s32 fractionMask;
+    u16 *table;
     s32 temp_a3;
-    u16 *temp_t0;
-    u16 temp_t1;
+    u16 *samples;
+    u16 nextAngle;
 
-    var_v1 = 7;
-    if (arg0 >= 0x7FE0) {
-        var_a1 = 3;
-        var_a2 = D_80085FBC;
-        arg0 -= 0x7FE0;
+    fractionMask = 7;
+    if (magnitude >= 0x7FE0) {
+        indexShift = 3;
+        table = gMathAcosEnd;
+        magnitude -= 0x7FE0;
     } else {
-        var_v1 = 0x1FF;
-        if (arg0 >= 0x7800) {
-            var_v1 = 0x1F;
-            var_a1 = 5;
-            var_a2 = D_80085F3C;
-            arg0 -= 0x7800;
+        fractionMask = 0x1FF;
+        if (magnitude >= 0x7800) {
+            fractionMask = 0x1F;
+            indexShift = 5;
+            table = gMathAcosFine;
+            magnitude -= 0x7800;
         } else {
             temp_a3 = 9;
-            var_a1 = temp_a3;
-            var_a2 = D_80085EC0;
+            indexShift = temp_a3;
+            table = gMathAcosCoarse;
         }
     }
-    temp_t0 = (u16 *)((u8 *)var_a2 + ((arg0 >> var_a1) * 2));
-    temp_a3 = temp_t0[0];
-    temp_t1 = temp_t0[1];
-    return temp_a3 - (((s32)(temp_a3 - temp_t1) * (arg0 & var_v1)) >> var_a1);
+    samples = (u16 *)((u8 *)table + ((magnitude >> indexShift) * 2));
+    temp_a3 = samples[0];
+    nextAngle = samples[1];
+    return temp_a3 - (((s32)(temp_a3 - nextAngle) * (magnitude & fractionMask)) >> indexShift);
 }
-u32 func_15048664(s16 arg0) {
+u32 math_acos_fixed(s16 cosine) {
     register s32 result;
 
-    result = arg0 >= 0 ? arg0 : -arg0;
-    result = func_150485E0(result);
-    if (arg0 < 0) {
+    result = cosine >= 0 ? cosine : -cosine;
+    result = math_acos_magnitude(result);
+    if (cosine < 0) {
         result = 0xFFFF - result;
     }
     return result & 0xFFFF;
 }
-s32 func_150486B8(s16 arg0) {
+s32 math_asin_fixed(s16 sine) {
     register s32 result;
 
-    result = arg0 >= 0 ? arg0 : -arg0;
-    result = func_150485E0(result);
-    result = arg0 >= 0 ? 0x7FFF - result : result - 0x8000;
+    result = sine >= 0 ? sine : -sine;
+    result = math_acos_magnitude(result);
+    result = sine >= 0 ? 0x7FFF - result : result - 0x8000;
     return (s16)result;
 }

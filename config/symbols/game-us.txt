@@ -4581,3 +4581,77 @@ gTaskListScrollOffsetY = 0x800C6850;
 event_init_spring = 0x1509DF20; // type:func
 gEventSpringValues = 0x800D2FD8;
 gEventSpringVelocities = 0x800D2FC0;
+
+// Angles, transforms and collision. Evidence: docs/evidence/names/math_collision_names.md
+// Angles and interpolation.
+math_acos_clamped = 0x15048360; // type:func
+math_asin_clamped = 0x15048408; // type:func
+gMathAcosCoarse = 0x80085EC0;
+gMathAcosFine = 0x80085F3C;
+gMathAcosEnd = 0x80085FBC;
+math_acos_magnitude = 0x150485E0; // type:func
+math_acos_fixed = 0x15048664; // type:func
+math_asin_fixed = 0x150486B8; // type:func
+gMathAsinTable = 0x80098E00;
+math_asin_lookup = 0x150487E0; // type:func
+math_asin_byte = 0x15048864; // type:func
+math_asin_interpolated = 0x150488C8; // type:func
+math_angle_difference_int = 0x15048AD0; // type:func
+math_catmull_rom_with_derivative = 0x150498A4; // type:func
+math_pow = 0x1504A400; // type:func
+math_tan = 0x1504A5E0; // type:func
+// Rational arcsine.
+gMathAsinMaxInput = 0x80085FD0;
+gMathAsinMinInput = 0x80085FD4;
+gMathAsinQuarterPi = 0x80085FD8;
+gMathAsinHalfPi = 0x80085FDC;
+gMathAsinNegQuarterPi = 0x80085FE0;
+gMathAsinNegHalfPi = 0x80085FE4;
+gMathAsinRootThreshold = 0x80085FE8;
+gMathAsinNumerator = 0x80099020;
+gMathAsinDenominator = 0x80099038;
+gMathAsinEndNumerator = 0x8009904C;
+gMathAsinEndDenominator = 0x8009905C;
+// Matrices and quaternions.
+matrix_scale_rotate_translate_fixed = 0x15043D90; // type:func
+matrix_scale_rotate_translate = 0x15043F6C; // type:func
+matrix_look_at_transform = 0x150440A0; // type:func
+matrix_depth_in_bounds = 0x15049440; // type:func
+matrix_invert_affine = 0x150499A0; // type:func
+quaternion_align_sign = 0x15049C40; // type:func
+gQuaternionNextAxis = 0x80085FF0;
+quaternion_from_matrix = 0x15049CB8; // type:func
+quaternion_slerp = 0x15049EDC; // type:func
+quaternion_to_matrix = 0x1504A140; // type:func
+matrix_scale = 0x150A7CB0; // type:func
+// Trigger volumes.
+trigger_volume_create_following = 0x150448D0; // type:func
+trigger_volume_append = 0x15044964; // type:func
+trigger_volume_test_player = 0x15044B78; // type:func
+trigger_volume_test_following = 0x15044CE4; // type:func
+trigger_volume_apply_area_attack = 0x15044D40; // type:func
+trigger_volume_hit_player_5 = 0x15044DA0; // type:func
+trigger_volume_hit_player_4 = 0x15044DE8; // type:func
+trigger_volume_hit_player_64 = 0x15044E40; // type:func
+trigger_volume_hit_player_1 = 0x15044E88; // type:func
+// Vertical surface queries.
+collision_transform_triangle = 0x1504452C; // type:func
+collision_search_level_ceiling = 0x15044ED0; // type:func
+collision_search_level_ground = 0x150450CC; // type:func
+collision_find_level_ceiling = 0x1504530C; // type:func
+collision_search_actor_ceiling = 0x15045384; // type:func
+collision_search_actor_ground = 0x1504554C; // type:func
+collision_search_second_list_ground = 0x15045780; // type:func
+collision_find_second_list_ground = 0x15045800; // type:func
+collision_scan_first_list_ceiling = 0x15045880; // type:func
+collision_scan_first_list_ground = 0x15045AE4; // type:func
+collision_scan_second_list_ceiling = 0x15045D48; // type:func
+collision_scan_second_list_ground = 0x15045F8C; // type:func
+collision_search_placed_object_ceiling = 0x150461D0; // type:func
+collision_search_placed_object_ground = 0x15046460; // type:func
+collision_search_ceiling = 0x150466F8; // type:func
+collision_find_ceiling = 0x15046C00; // type:func
+collision_search_ground_with_actors = 0x15046D00; // type:func
+collision_find_ground_with_actors = 0x15046F84; // type:func
+collision_test_known_ceiling_triangle = 0x150470B0; // type:func
+collision_hit_from_ray = 0x150472C0; // type:func

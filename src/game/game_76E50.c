@@ -5,7 +5,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  */
 
-void func_150499A0(f32 input[4][4], f32 output[4][4]) {
+void matrix_invert_affine(f32 input[4][4], f32 output[4][4]) {
     f32 det;
 
     // Accumulating from 0.0f is needed: starting det with the first product scores 75.

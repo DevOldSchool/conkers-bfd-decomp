@@ -318,7 +318,7 @@ typedef struct Game1CC440TrailPoint {
     Game1CC440Velocity velocity;
 } Game1CC440TrailPoint;
 
-s32 func_15045800(Vec3f *, u16, f32, void *);
+s32 collision_find_second_list_ground(Vec3f *, u16, f32, void *);
 
 s32 func_1519F4F0(TrailEffect *arg0) {
     Game1CC440TrailPoint *base;
@@ -350,7 +350,7 @@ s32 func_1519F4F0(TrailEffect *arg0) {
                 probe.y = point->y + 30.0f;
                 probe.z = point->z;
                 if (20000.0f < fabsf(probe.x) || 20000.0f < fabsf(probe.z)) expired = 1;
-                else if (func_15045800(&probe, 0, point->y - 30.0f, &arg0->ground) != 0) {
+                else if (collision_find_second_list_ground(&probe, 0, point->y - 30.0f, &arg0->ground) != 0) {
                     point->y = arg0->ground.height;
                 } else expired = 1;
             }
@@ -530,7 +530,7 @@ s32 wake_trail_update(Game1CC440State *arg0) {
             probe.z = point->z;
             if (20000.0f < fabsf(probe.x) || 20000.0f < fabsf(probe.z)) {
                 valid = 0;
-            } else if (func_15045800(&probe, 0, probe.y - 200.0f, &arg0->ground) != 0) {
+            } else if (collision_find_second_list_ground(&probe, 0, probe.y - 200.0f, &arg0->ground) != 0) {
                 point->y = arg0->ground;
             } else {
                 valid = 0;

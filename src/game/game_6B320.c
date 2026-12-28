@@ -166,7 +166,7 @@ void bcopy(void *, void *, s32);
 void matrix_decompose(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void matrix_multiply(void *, void *, void *);
 
-void func_150499A0(void *, void *);
+void matrix_invert_affine(void *, void *);
 f32 sqrtf(f32);
 #pragma intrinsic (sqrtf)
 
@@ -189,7 +189,7 @@ void func_1503E3C4(s32 arg0, s32 arg1, s32 arg2, DetachedPart *arg3, s32 arg4) {
         var_v0 = D_80084454[gDetachedParts[arg0].kind][arg1];
     }
     if (var_v0 != -1) {
-        func_150499A0(temp_s1->jointMatrices[var_v0], inverse);
+        matrix_invert_affine(temp_s1->jointMatrices[var_v0], inverse);
         matrix[1][3] = 0.0f;
         matrix[0][3] = 0.0f;
         matrix[2][3] = 0.0f;
@@ -224,7 +224,7 @@ void func_1503E3C4(s32 arg0, s32 arg1, s32 arg2, DetachedPart *arg3, s32 arg4) {
 f32 math_atan2(f32, f32);
 /* Used-input contract: raw callers set only f12; the matched callee
  * overwrites its other reconstructed parameter before every read. */
-f32 func_150487E0(f32);
+f32 math_asin_lookup(f32);
 void vector_scale(void *, f32, void *);
 f32 math_cos(f32);
 void vector_cross(f32 *, f32 *, f32 *);
@@ -274,7 +274,7 @@ void matrix_decompose(u8 *arg0, s32 arg1, s32 arg2, s32 arg3,
             matrix[i][2] = -matrix[i][2];
         }
     }
-    angle_y = func_150487E0(-matrix[0][2]);
+    angle_y = math_asin_lookup(-matrix[0][2]);
     if (math_cos(angle_y) != 0.0f) {
         angle_x = math_atan2(matrix[1][2], matrix[2][2]);
         angle_z = math_atan2(matrix[0][1], matrix[0][0]);
@@ -292,7 +292,7 @@ void matrix_decompose(u8 *arg0, s32 arg1, s32 arg2, s32 arg3,
 void matrix_scale_translate(void *, f32, f32, f32, f32, f32, f32);
 void matrix_multiply(void *, void *, void *);
 
-void func_150A7CB0(void *, f32, f32, f32);
+void matrix_scale(void *, f32, f32, f32);
 void matrix_translate(void *, f32, f32, f32);
 void matrix_rotate(void *, f32, f32, f32);
 
@@ -318,11 +318,15 @@ void func_1503E82C(s32 arg0) {
                 matrix_multiply(matrix, gActors[arg0].jointMatrices[parentIndex], matrix);
                 matrix_rotate(bone, gDetachedParts[arg0].parts[i].rot[0], gDetachedParts[arg0].parts[i].rot[1], gDetachedParts[arg0].parts[i].rot[2]);
                 matrix_multiply(bone, matrix, bone);
-                func_150A7CB0(matrix, gDetachedParts[arg0].parts[i].scale[0], gDetachedParts[arg0].parts[i].scale[1], gDetachedParts[arg0].parts[i].scale[2]);
+                matrix_scale(matrix, gDetachedParts[arg0].parts[i].scale[0],
+                             gDetachedParts[arg0].parts[i].scale[1],
+                             gDetachedParts[arg0].parts[i].scale[2]);
                 matrix_multiply(matrix, bone, bone);
             } else {
                 matrix_rotate(bone, gDetachedParts[arg0].parts[i].rot[0], gDetachedParts[arg0].parts[i].rot[1], gDetachedParts[arg0].parts[i].rot[2]);
-                matrix_scale_translate(bone, gDetachedParts[arg0].parts[i].scale[0], gDetachedParts[arg0].parts[i].scale[1], gDetachedParts[arg0].parts[i].scale[2], gDetachedParts[arg0].parts[i].pos[0], gDetachedParts[arg0].parts[i].pos[1], gDetachedParts[arg0].parts[i].pos[2]);
+                matrix_scale_translate(bone, gDetachedParts[arg0].parts[i].scale[0],
+                             gDetachedParts[arg0].parts[i].scale[1],
+                             gDetachedParts[arg0].parts[i].scale[2], gDetachedParts[arg0].parts[i].pos[0], gDetachedParts[arg0].parts[i].pos[1], gDetachedParts[arg0].parts[i].pos[2]);
             }
         }
     }

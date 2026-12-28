@@ -13,64 +13,65 @@ void matrix_rotate(void *, f32, f32, f32);
 
 typedef struct {
     f32 m[4][4];
-} Game71240Work;
+} TransformMatrix;
 
-void func_15043D90(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9) {
-    Game71240Work sp18;
+void matrix_scale_rotate_translate_fixed(s32 fixedMatrix, f32 angleX, f32 angleY, f32 angleZ, f32 scaleX,
+                                         f32 scaleY, f32 scaleZ, f32 x, f32 y, f32 z) {
+    TransformMatrix matrix;
 
-    matrix_rotate(&sp18, arg1, arg2, arg3);
-    sp18.m[3][0] = arg7;
-    sp18.m[3][1] = arg8;
-    sp18.m[3][2] = arg9;
-    sp18.m[0][0] *= arg4;
-    sp18.m[0][1] *= arg4;
-    sp18.m[0][2] *= arg4;
-    sp18.m[1][0] *= arg5;
-    sp18.m[1][1] *= arg5;
-    sp18.m[1][2] *= arg5;
-    sp18.m[2][0] *= arg6;
-    sp18.m[2][1] *= arg6;
-    sp18.m[2][2] *= arg6;
-    matrix_to_fixed(&sp18, arg0);
+    matrix_rotate(&matrix, angleX, angleY, angleZ);
+    matrix.m[3][0] = x;
+    matrix.m[3][1] = y;
+    matrix.m[3][2] = z;
+    matrix.m[0][0] *= scaleX;
+    matrix.m[0][1] *= scaleX;
+    matrix.m[0][2] *= scaleX;
+    matrix.m[1][0] *= scaleY;
+    matrix.m[1][1] *= scaleY;
+    matrix.m[1][2] *= scaleY;
+    matrix.m[2][0] *= scaleZ;
+    matrix.m[2][1] *= scaleZ;
+    matrix.m[2][2] *= scaleZ;
+    matrix_to_fixed(&matrix, fixedMatrix);
 }
 void matrix_rotate(void *, f32, f32, f32);
 void matrix_to_fixed(void *, s32);
 
-void matrix_rotate_translate_fixed(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
-    Game71240Work sp18;
+void matrix_rotate_translate_fixed(s32 fixedMatrix, f32 angleX, f32 angleY, f32 angleZ, f32 x, f32 y, f32 z) {
+    TransformMatrix matrix;
 
-    matrix_rotate(&sp18, arg1, arg2, arg3);
-    sp18.m[3][0] = arg4;
-    sp18.m[3][1] = arg5;
-    sp18.m[3][2] = arg6;
-    matrix_to_fixed(&sp18, arg0);
+    matrix_rotate(&matrix, angleX, angleY, angleZ);
+    matrix.m[3][0] = x;
+    matrix.m[3][1] = y;
+    matrix.m[3][2] = z;
+    matrix_to_fixed(&matrix, fixedMatrix);
 }
-void matrix_scale_translate(Game71240Work *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
-    arg0->m[3][0] = arg4;
-    arg0->m[3][1] = arg5;
-    arg0->m[3][2] = arg6;
-    arg0->m[0][0] = arg0->m[0][0] * arg1;
-    arg0->m[0][1] = arg0->m[0][1] * arg1;
-    arg0->m[0][2] = arg0->m[0][2] * arg1;
-    arg0->m[1][0] = arg0->m[1][0] * arg2;
-    arg0->m[1][1] = arg0->m[1][1] * arg2;
-    arg0->m[1][2] = arg0->m[1][2] * arg2;
-    arg0->m[2][0] = arg0->m[2][0] * arg3;
-    arg0->m[2][1] = arg0->m[2][1] * arg3;
-    arg0->m[2][2] = arg0->m[2][2] * arg3;
+void matrix_scale_translate(TransformMatrix *matrix, f32 scaleX, f32 scaleY, f32 scaleZ, f32 x, f32 y, f32 z) {
+    matrix->m[3][0] = x;
+    matrix->m[3][1] = y;
+    matrix->m[3][2] = z;
+    matrix->m[0][0] = matrix->m[0][0] * scaleX;
+    matrix->m[0][1] = matrix->m[0][1] * scaleX;
+    matrix->m[0][2] = matrix->m[0][2] * scaleX;
+    matrix->m[1][0] = matrix->m[1][0] * scaleY;
+    matrix->m[1][1] = matrix->m[1][1] * scaleY;
+    matrix->m[1][2] = matrix->m[1][2] * scaleY;
+    matrix->m[2][0] = matrix->m[2][0] * scaleZ;
+    matrix->m[2][1] = matrix->m[2][1] * scaleZ;
+    matrix->m[2][2] = matrix->m[2][2] * scaleZ;
 }
 void func_150A9B0C(void *, f32, f32, f32, f32, f32, f32);
 
-void func_15043F6C(Game71240Work *arg0, f32 arg1, f32 arg2, f32 arg3,
-                   f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9) {
-    func_150A9B0C(arg0, arg1, arg2, arg3, arg4, arg5, arg6);
-    arg0->m[3][0] = arg7;
-    arg0->m[3][1] = arg8;
-    arg0->m[3][2] = arg9;
-    arg0->m[0][3] = 0.0f;
-    arg0->m[1][3] = 0.0f;
-    arg0->m[2][3] = 0.0f;
-    arg0->m[3][3] = 1.0f;
+void matrix_scale_rotate_translate(TransformMatrix *matrix, f32 angleX, f32 angleY, f32 angleZ,
+                   f32 scaleX, f32 scaleY, f32 scaleZ, f32 x, f32 y, f32 z) {
+    func_150A9B0C(matrix, angleX, angleY, angleZ, scaleX, scaleY, scaleZ);
+    matrix->m[3][0] = x;
+    matrix->m[3][1] = y;
+    matrix->m[3][2] = z;
+    matrix->m[0][3] = 0.0f;
+    matrix->m[1][3] = 0.0f;
+    matrix->m[2][3] = 0.0f;
+    matrix->m[3][3] = 1.0f;
 }
 
 typedef struct Game71240TransformSource {
@@ -84,63 +85,63 @@ typedef struct Game71240TransformSource {
     s16 dz;
 } Game71240TransformSource;
 
-void matrix_fixed_get_translation(Vec3f *arg0, Game71240TransformSource *arg1) {
-    arg0->x = (f32)arg1->x;
-    arg0->y = (f32)arg1->y;
-    arg0->z = (f32)arg1->z;
-    arg0->x = arg0->x + ((f32)arg1->dx * 0.000015258789f);
-    arg0->y = arg0->y + ((f32)arg1->dy * 0.000015258789f);
-    arg0->z = arg0->z + ((f32)arg1->dz * 0.000015258789f);
+void matrix_fixed_get_translation(Vec3f *translation, Game71240TransformSource *source) {
+    translation->x = (f32)source->x;
+    translation->y = (f32)source->y;
+    translation->z = (f32)source->z;
+    translation->x = translation->x + ((f32)source->dx * 0.000015258789f);
+    translation->y = translation->y + ((f32)source->dy * 0.000015258789f);
+    translation->z = translation->z + ((f32)source->dz * 0.000015258789f);
 }
 f32 func_10026530(f32);
 
-void func_150440A0(Game71240Work *arg0, f32 arg1, f32 arg2, f32 arg3,
-                   f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9) {
+void matrix_look_at_transform(TransformMatrix *matrix, f32 eyeX, f32 eyeY, f32 eyeZ,
+                   f32 targetX, f32 targetY, f32 targetZ, f32 upX, f32 upY, f32 upZ) {
     f32 x;
     f32 y;
     f32 z;
-    f32 side_x;
-    f32 side_y;
-    f32 side_z;
-    f32 inv_len;
+    f32 sideX;
+    f32 sideY;
+    f32 sideZ;
+    f32 invLength;
 
-    x = arg4 - arg1;
-    y = arg5 - arg2;
-    z = arg6 - arg3;
-    inv_len = -1.0f / func_10026530((x * x) + (y * y) + (z * z));
-    x *= inv_len;
-    y *= inv_len;
-    z *= inv_len;
-    side_x = (arg8 * z) - (arg9 * y);
-    side_y = (arg9 * x) - (arg7 * z);
-    side_z = (arg7 * y) - (arg8 * x);
-    inv_len = 1.0f / func_10026530((side_x * side_x) +
-                                   (side_y * side_y) +
-                                   (side_z * side_z));
-    side_x *= inv_len;
-    side_y *= inv_len;
-    side_z *= inv_len;
-    arg7 = (y * side_z) - (z * side_y);
-    arg8 = (z * side_x) - (x * side_z);
-    arg9 = (x * side_y) - (y * side_x);
-    inv_len = 1.0f / func_10026530((arg7 * arg7) + (arg8 * arg8) + (arg9 * arg9));
-    arg7 *= inv_len;
-    arg8 *= inv_len;
-    arg9 *= inv_len;
-    arg0->m[0][0] = side_x;
-    arg0->m[1][0] = arg7;
-    arg0->m[2][0] = x;
-    arg0->m[3][0] = arg1;
-    arg0->m[0][1] = side_y;
-    arg0->m[1][1] = arg8;
-    arg0->m[2][1] = y;
-    arg0->m[3][1] = arg2;
-    arg0->m[0][2] = side_z;
-    arg0->m[1][2] = arg9;
-    arg0->m[2][2] = z;
-    arg0->m[3][2] = arg3;
-    arg0->m[0][3] = 0.0f;
-    arg0->m[1][3] = 0.0f;
-    arg0->m[2][3] = 0.0f;
-    arg0->m[3][3] = 1.0f;
+    x = targetX - eyeX;
+    y = targetY - eyeY;
+    z = targetZ - eyeZ;
+    invLength = -1.0f / func_10026530((x * x) + (y * y) + (z * z));
+    x *= invLength;
+    y *= invLength;
+    z *= invLength;
+    sideX = (upY * z) - (upZ * y);
+    sideY = (upZ * x) - (upX * z);
+    sideZ = (upX * y) - (upY * x);
+    invLength = 1.0f / func_10026530((sideX * sideX) +
+                                   (sideY * sideY) +
+                                   (sideZ * sideZ));
+    sideX *= invLength;
+    sideY *= invLength;
+    sideZ *= invLength;
+    upX = (y * sideZ) - (z * sideY);
+    upY = (z * sideX) - (x * sideZ);
+    upZ = (x * sideY) - (y * sideX);
+    invLength = 1.0f / func_10026530((upX * upX) + (upY * upY) + (upZ * upZ));
+    upX *= invLength;
+    upY *= invLength;
+    upZ *= invLength;
+    matrix->m[0][0] = sideX;
+    matrix->m[1][0] = upX;
+    matrix->m[2][0] = x;
+    matrix->m[3][0] = eyeX;
+    matrix->m[0][1] = sideY;
+    matrix->m[1][1] = upY;
+    matrix->m[2][1] = y;
+    matrix->m[3][1] = eyeY;
+    matrix->m[0][2] = sideZ;
+    matrix->m[1][2] = upZ;
+    matrix->m[2][2] = z;
+    matrix->m[3][2] = eyeZ;
+    matrix->m[0][3] = 0.0f;
+    matrix->m[1][3] = 0.0f;
+    matrix->m[2][3] = 0.0f;
+    matrix->m[3][3] = 1.0f;
 }

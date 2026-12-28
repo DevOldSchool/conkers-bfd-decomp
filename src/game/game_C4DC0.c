@@ -129,7 +129,7 @@ void hud_attach_layout_to_object(s32, s32);
 void hud_set_layout_position(s16, s16);
 f32 cosf(f32);
 f32 sinf(f32);
-s32 func_15048AD0(s32, s32);
+s32 math_angle_difference_int(s32, s32);
 void func_1504BAF0(void *);
 s32 func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
 void actor_attach_to_carrier(void *, s32);
@@ -868,7 +868,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
             arg2[6] = lo ^ hi;
             arg2[7] = hi;
         }
-        dist = func_15048AD0((f32)arg2[6], (f32)arg2[7]);
+        dist = math_angle_difference_int((f32)arg2[6], (f32)arg2[7]);
         dist = arg2[6] + random_u32() % dist;
         range = arg2[4] + random_u32() % (arg2[5] - arg2[4]);
         angle = dist * 0.017453292f;

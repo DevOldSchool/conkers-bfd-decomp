@@ -261,7 +261,7 @@ void bcopy(void *, void *, s32);
 s32 race_entry_advance(RaceEntry *, f32);
 void race_entry_get_curve(RaceEntry *, f32 *, f32 *, f32 *);
 f32 math_catmull_rom(f32 *, s32, f32);
-f32 func_150498A4(f32 *, s32, f32, f32 *);
+f32 math_catmull_rom_with_derivative(f32 *, s32, f32, f32 *);
 s32 race_entry_give_to_script(RaceEntry *, Actor *, s32);
 f32 cosf(f32);
 f32 sinf(f32);
@@ -338,8 +338,8 @@ void race_entry_update(s32 arg0, s32 arg1, f32 arg2) {
                 dz = zs[2] - zs[1];
                 length = sqrtf(dx * dx + dz * dz);
             }
-            startX = func_150498A4(xs, 0, entry->phase, &dx);
-            startZ = func_150498A4(zs, 0, entry->phase, &dz);
+            startX = math_catmull_rom_with_derivative(xs, 0, entry->phase, &dx);
+            startZ = math_catmull_rom_with_derivative(zs, 0, entry->phase, &dz);
             inverse = -1.0f / sqrtf(dx * dx + dz * dz);
             dx *= inverse;
             dz *= inverse;
@@ -1005,7 +1005,7 @@ s32 race_entry_advance(RaceEntry *entry, f32 arg1) {
 s32 race_entry_advance(RaceEntry *, f32);
 void race_entry_get_curve(RaceEntry *, f32 *, f32 *, f32 *);
 f32 math_catmull_rom(f32 *, s32, f32);
-f32 func_150498A4(f32 *, s32, f32, f32 *);
+f32 math_catmull_rom_with_derivative(f32 *, s32, f32, f32 *);
 f32 math_wrap_degrees(f32);
 
 void race_place_player_on_track(Actor *arg0) {
@@ -1048,9 +1048,9 @@ void race_place_player_on_track(Actor *arg0) {
         } while (again != 0);
         entry->phase = 0.0f;
         race_entry_get_curve(entry, xs, ys, zs);
-        arg0->x_position = func_150498A4(xs, 0, entry->phase, &x_derivative);
+        arg0->x_position = math_catmull_rom_with_derivative(xs, 0, entry->phase, &x_derivative);
         arg0->y_position = math_catmull_rom(ys, 0, entry->phase);
-        arg0->z_position = func_150498A4(zs, 0, entry->phase, &z_derivative);
+        arg0->z_position = math_catmull_rom_with_derivative(zs, 0, entry->phase, &z_derivative);
         angle = math_wrap_degrees((f32)(math_heading(entry->directionZ, entry->directionX, 0) + 0x8000) * 0.005493164f);
         arg0->yaw = angle;
         rotation = (s32)(short)(s32)(angle * 182.04445f) - 0x4000;

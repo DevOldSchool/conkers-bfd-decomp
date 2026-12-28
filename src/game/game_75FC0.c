@@ -8,31 +8,31 @@
  */
 
 /* Numerator and denominator coefficients of the two rational approximations.
- * The last word of D_8009905C is zero and no code reads it; the unit's literals
+ * The last word of gMathAsinEndDenominator is zero and no code reads it; the unit's literals
  * follow it directly.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const f32 D_80099020[6] = { 0.0f, 3.619551f, -6.46686f, 3.510708f, -0.564392f, 0.005872f };
-const f32 D_80099038[5] = { 21.717304f, -48.572906f, 37.104923f, -11.031849f, 1.0f };
-const f32 D_8009904C[4] = { 0.0f, -3.184574f, 3.210297f, -0.607724f };
-const f32 D_8009905C[5] = { -19.107447f, 27.86013f, -11.065337f, 1.0f, 0.0f };
+const f32 gMathAsinNumerator[6] = { 0.0f, 3.619551f, -6.46686f, 3.510708f, -0.564392f, 0.005872f };
+const f32 gMathAsinDenominator[5] = { 21.717304f, -48.572906f, 37.104923f, -11.031849f, 1.0f };
+const f32 gMathAsinEndNumerator[4] = { 0.0f, -3.184574f, 3.210297f, -0.607724f };
+const f32 gMathAsinEndDenominator[5] = { -19.107447f, 27.86013f, -11.065337f, 1.0f, 0.0f };
 
 void matrix_decompose(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void matrix_multiply(void *, void *, void *);
 void matrix_identity(void *);
 void matrix_rotate(void *, f32, f32, f32);
 
-void matrix_invert_rigid(u8 *arg0, void *arg1) {
+void matrix_invert_rigid(u8 *matrix, void *inverse) {
     struct {
-        u8 sp34[0x40];
-        u8 sp74[0x40];
-        u8 spB4[0x40];
-        u8 spF4[0x40];
-        u8 sp134[0x40];
-        u8 sp174[0x40];
-        f32 sp1B4;
-        f32 sp1B8;
-        f32 sp1BC;
+        u8 inverseZY[0x40];
+        u8 inverseZ[0x40];
+        u8 identity[0x40];
+        u8 rotationZ[0x40];
+        u8 rotationY[0x40];
+        u8 rotationX[0x40];
+        f32 angleZ;
+        f32 angleY;
+        f32 angleX;
         f32 sp1C0;
         f32 sp1C4;
         f32 sp1C8;
@@ -41,40 +41,40 @@ void matrix_invert_rigid(u8 *arg0, void *arg1) {
         f32 sp1D4;
     } locals;
 
-    matrix_decompose(arg0, (s32)&locals.sp1D4, (s32)&locals.sp1D0,
-                  (s32)&locals.sp1CC, (s32)&locals.sp1BC,
-                  (s32)&locals.sp1B8, (s32)&locals.sp1B4,
+    matrix_decompose(matrix, (s32)&locals.sp1D4, (s32)&locals.sp1D0,
+                  (s32)&locals.sp1CC, (s32)&locals.angleX,
+                  (s32)&locals.angleY, (s32)&locals.angleZ,
                   (s32)&locals.sp1C8, (s32)&locals.sp1C4,
                   (s32)&locals.sp1C0);
-    matrix_identity(locals.spB4);
-    *(f32 *)(locals.spB4 + 0x30) = -locals.sp1D4;
-    *(f32 *)(locals.spB4 + 0x34) = -locals.sp1D0;
-    *(f32 *)(locals.spB4 + 0x38) = -locals.sp1CC;
-    matrix_rotate(locals.sp174, -locals.sp1BC, 0.0f, 0.0f);
-    matrix_rotate(locals.sp134, 0.0f, -locals.sp1B8, 0.0f);
-    matrix_rotate(locals.spF4, 0.0f, 0.0f, -locals.sp1B4);
-    matrix_multiply(locals.spB4, locals.spF4, locals.sp74);
-    matrix_multiply(locals.sp74, locals.sp134, locals.sp34);
-    matrix_multiply(locals.sp34, locals.sp174, arg1);
+    matrix_identity(locals.identity);
+    *(f32 *)(locals.identity + 0x30) = -locals.sp1D4;
+    *(f32 *)(locals.identity + 0x34) = -locals.sp1D0;
+    *(f32 *)(locals.identity + 0x38) = -locals.sp1CC;
+    matrix_rotate(locals.rotationX, -locals.angleX, 0.0f, 0.0f);
+    matrix_rotate(locals.rotationY, 0.0f, -locals.angleY, 0.0f);
+    matrix_rotate(locals.rotationZ, 0.0f, 0.0f, -locals.angleZ);
+    matrix_multiply(locals.identity, locals.rotationZ, locals.inverseZ);
+    matrix_multiply(locals.inverseZ, locals.rotationY, locals.inverseZY);
+    matrix_multiply(locals.inverseZY, locals.rotationX, inverse);
 }
 /*
  * This unit's .data from 0x80085FD0 to 0x80085FF0: the constants of math_asin's
  * arcsine: +-1, +-pi/4, +-pi/2 and the sqrt(3)/2 range split.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-f32 D_80085FD0 = 1.0f;
-f32 D_80085FD4 = -1.0f;
-f32 D_80085FD8 = 0.785398f;
-f32 D_80085FDC = 1.570796f;
-f32 D_80085FE0 = -0.785398f;
-f32 D_80085FE4 = -1.570796f;
-f32 D_80085FE8 = 0.866025f;
+f32 gMathAsinMaxInput = 1.0f;
+f32 gMathAsinMinInput = -1.0f;
+f32 gMathAsinQuarterPi = 0.785398f;
+f32 gMathAsinHalfPi = 1.570796f;
+f32 gMathAsinNegQuarterPi = -0.785398f;
+f32 gMathAsinNegHalfPi = -1.570796f;
+f32 gMathAsinRootThreshold = 0.866025f;
 f32 fabsf(f32);
 f32 sqrtf(f32);
 #pragma intrinsic(fabsf)
 #pragma intrinsic(sqrtf)
 
-f32 math_asin(f32 arg0) {
+f32 math_asin(f32 sine) {
     s32 word;
     s32 exponent;
     f32 square;
@@ -84,81 +84,91 @@ f32 math_asin(f32 arg0) {
     f32 root;
     f32 correction;
 
-    word = *(s32 *)&arg0;
+    word = *(s32 *)&sine;
     exponent = (word >> 23) & 0xFF;
     if (exponent < 126) {
         if (exponent >= 99) {
-            square = arg0 * arg0;
-            numerator = ((((D_80099020[5] * square + D_80099020[4]) * square + D_80099020[3]) * square + D_80099020[2]) * square + D_80099020[1]);
-            denominator = ((((square + D_80099038[3]) * square + D_80099038[2]) * square + D_80099038[1]) * square + D_80099038[0]);
-            return ((square * numerator) * arg0) / denominator + arg0;
+            square = sine * sine;
+            numerator = ((((gMathAsinNumerator[5] * square + gMathAsinNumerator[4]) * square
+                         + gMathAsinNumerator[3]) * square + gMathAsinNumerator[2]) * square
+                         + gMathAsinNumerator[1]);
+            denominator = ((((square + gMathAsinDenominator[3]) * square
+                           + gMathAsinDenominator[2]) * square + gMathAsinDenominator[1]) * square
+                           + gMathAsinDenominator[0]);
+            return ((square * numerator) * sine) / denominator + sine;
         }
-        return arg0;
+        return sine;
     }
     if (exponent < 127) {
-        square = fabsf(arg0);
-        if (square < D_80085FE8) {
-            square = arg0 * arg0;
-            reduced = (square + square) - D_80085FD0;
+        square = fabsf(sine);
+        if (square < gMathAsinRootThreshold) {
+            square = sine * sine;
+            reduced = (square + square) - gMathAsinMaxInput;
             square = reduced * reduced;
-            numerator = ((((D_80099020[5] * square + D_80099020[4]) * square + D_80099020[3]) * square + D_80099020[2]) * square + D_80099020[1]);
-            denominator = ((((square + D_80099038[3]) * square + D_80099038[2]) * square + D_80099038[1]) * square + D_80099038[0]);
+            numerator = ((((gMathAsinNumerator[5] * square + gMathAsinNumerator[4]) * square
+                         + gMathAsinNumerator[3]) * square + gMathAsinNumerator[2]) * square
+                         + gMathAsinNumerator[1]);
+            denominator = ((((square + gMathAsinDenominator[3]) * square
+                           + gMathAsinDenominator[2]) * square + gMathAsinDenominator[1]) * square
+                           + gMathAsinDenominator[0]);
             correction = ((square * numerator) * reduced) / denominator + reduced;
             if (word > 0) {
-                return 0.5f * correction + D_80085FD8;
+                return 0.5f * correction + gMathAsinQuarterPi;
             }
-            return D_80085FE0 - 0.5f * correction;
+            return gMathAsinNegQuarterPi - 0.5f * correction;
         }
-        reduced = (D_80085FD0 - square) * 0.5f;
+        reduced = (gMathAsinMaxInput - square) * 0.5f;
         root = sqrtf(reduced);
-        numerator = ((D_8009904C[3] * reduced + D_8009904C[2]) * reduced + D_8009904C[1]);
-        denominator = ((reduced + D_8009905C[2]) * reduced + D_8009905C[1]) * reduced + D_8009905C[0];
+        numerator = ((gMathAsinEndNumerator[3] * reduced + gMathAsinEndNumerator[2]) * reduced
+                     + gMathAsinEndNumerator[1]);
+        denominator = ((reduced + gMathAsinEndDenominator[2]) * reduced
+                       + gMathAsinEndDenominator[1]) * reduced + gMathAsinEndDenominator[0];
         correction = ((reduced * numerator) * root) / denominator + root;
         if (word > 0) {
-            return D_80085FDC - (correction + correction);
+            return gMathAsinHalfPi - (correction + correction);
         }
-        return (correction + correction) + D_80085FE4;
+        return (correction + correction) + gMathAsinNegHalfPi;
     }
-    if (arg0 != arg0) {
+    if (sine != sine) {
         return 0.0f;
     }
-    if (arg0 == D_80085FD0) {
-        return D_80085FDC;
+    if (sine == gMathAsinMaxInput) {
+        return gMathAsinHalfPi;
     }
-    if (arg0 == D_80085FD4) {
-        return D_80085FE4;
+    if (sine == gMathAsinMinInput) {
+        return gMathAsinNegHalfPi;
     }
     return 0.0f;
 }
-void vector_add(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2) {
-    arg2->x = arg0->x + arg1->x;
-    arg2->y = arg0->y + arg1->y;
-    arg2->z = arg0->z + arg1->z;
+void vector_add(Vec3f *left, Vec3f *right, Vec3f *sum) {
+    sum->x = left->x + right->x;
+    sum->y = left->y + right->y;
+    sum->z = left->z + right->z;
 }
-void vector_subtract_second(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2) {
-    arg2->x = (arg0->x - arg1->x);
-    arg2->y = (arg0->y - arg1->y);
-    arg2->z = (arg0->z - arg1->z);
+void vector_subtract_second(Vec3f *left, Vec3f *right, Vec3f *difference) {
+    difference->x = (left->x - right->x);
+    difference->y = (left->y - right->y);
+    difference->z = (left->z - right->z);
 }
-void vector_subtract(void *arg0, void *arg1, void *arg2) {
-    ((Vec3f *)arg2)->x = ((Vec3f *)arg1)->x - ((Vec3f *)arg0)->x;
-    ((Vec3f *)arg2)->y = ((Vec3f *)arg1)->y - ((Vec3f *)arg0)->y;
-    ((Vec3f *)arg2)->z = ((Vec3f *)arg1)->z - ((Vec3f *)arg0)->z;
+void vector_subtract(void *start, void *end, void *difference) {
+    ((Vec3f *)difference)->x = ((Vec3f *)end)->x - ((Vec3f *)start)->x;
+    ((Vec3f *)difference)->y = ((Vec3f *)end)->y - ((Vec3f *)start)->y;
+    ((Vec3f *)difference)->z = ((Vec3f *)end)->z - ((Vec3f *)start)->z;
 }
 
 
-f32 vector_get_yaw_degrees(f32 *arg0) {
+f32 vector_get_yaw_degrees(f32 *vector) {
     f32 z;
     f32 length;
     f32 angle;
-    z = arg0[2];
-    length = sqrtf((arg0[0] * arg0[0]) + (z * z));
+    z = vector[2];
+    length = sqrtf((vector[0] * vector[0]) + (z * z));
     if (length == 0.0f) {
         return 0.0f;
     }
-    angle = (-arg0[0]) / length;
+    angle = (-vector[0]) / length;
     angle = math_asin(angle);
-    if (arg0[2] > 0.0f) {
+    if (vector[2] > 0.0f) {
         angle = 270.0f - (angle * 57.295776f);
     } else {
         angle = (angle * 57.295776f) + 90.0f;
@@ -170,56 +180,56 @@ f32 vector_get_yaw_degrees(f32 *arg0) {
     return angle;
 }
 
-f32 func_15048864(f32, f32);                        /* extern */
+f32 math_asin_byte(f32, f32);                        /* extern */
 
-s32 vector_get_yaw_byte(void *arg0) {
+s32 vector_get_yaw_byte(void *vector) {
     f32 temp_fa0;
-    f32 temp_fa1;
-    f32 temp_fv1;
-    s32 temp_ft3;
-    s32 var_v1;
+    f32 x;
+    f32 z;
+    s32 baseAngle;
+    s32 yaw;
 
-    temp_fa1 = ((Vec3f *)arg0)->x;
-    temp_fv1 = ((Vec3f *)arg0)->z;
-    temp_fa0 = sqrtf((temp_fa1 * temp_fa1) + (temp_fv1 * temp_fv1));
+    x = ((Vec3f *)vector)->x;
+    z = ((Vec3f *)vector)->z;
+    temp_fa0 = sqrtf((x * x) + (z * z));
     if (temp_fa0 == 0.0f) {
         return 0;
     }
-    temp_fa0 = temp_fa1 / temp_fa0;
-    temp_ft3 = (s32) func_15048864(temp_fa0, temp_fa1);
-    var_v1 = temp_ft3;
-    if (((Vec3f *)arg0)->z > 0.0f) {
-        if (temp_ft3 < 0x40) {
-            var_v1 = 0x80 - temp_ft3;
+    temp_fa0 = x / temp_fa0;
+    baseAngle = (s32) math_asin_byte(temp_fa0, x);
+    yaw = baseAngle;
+    if (((Vec3f *)vector)->z > 0.0f) {
+        if (baseAngle < 0x40) {
+            yaw = 0x80 - baseAngle;
         } else {
-            var_v1 = 0x180 - temp_ft3;
+            yaw = 0x180 - baseAngle;
         }
     }
-    return var_v1;
+    return yaw;
 }
-void vector_scale(void *arg0, f32 arg1, void *arg2) {
-    ((Vec3f *)arg2)->x = (f32) (((Vec3f *)arg0)->x * arg1);
-    ((Vec3f *)arg2)->y = (f32) (((Vec3f *)arg0)->y * arg1);
-    ((Vec3f *)arg2)->z = (f32) (((Vec3f *)arg0)->z * arg1);
+void vector_scale(void *vector, f32 scale, void *result) {
+    ((Vec3f *)result)->x = (f32) (((Vec3f *)vector)->x * scale);
+    ((Vec3f *)result)->y = (f32) (((Vec3f *)vector)->y * scale);
+    ((Vec3f *)result)->z = (f32) (((Vec3f *)vector)->z * scale);
 }
 f32 vector_magnitude();                                /* extern */
 
-void vector_normalize_or_zero(void *arg0, void *arg1) {
-    f32 temp_fv0;
-    f32 var_fv1;
+void vector_normalize_or_zero(void *vector, void *result) {
+    f32 length;
+    f32 inverseLength;
 
-    temp_fv0 = vector_magnitude();
-    var_fv1 = temp_fv0;
-    if (temp_fv0 != 0.0f) {
-        var_fv1 = 1.0f / temp_fv0;
+    length = vector_magnitude();
+    inverseLength = length;
+    if (length != 0.0f) {
+        inverseLength = 1.0f / length;
     }
-    ((Vec3f *)arg1)->x = (f32) (((Vec3f *)arg0)->x * var_fv1);
-    ((Vec3f *)arg1)->y = (f32) (((Vec3f *)arg0)->y * var_fv1);
-    ((Vec3f *)arg1)->z = (f32) (((Vec3f *)arg0)->z * var_fv1);
+    ((Vec3f *)result)->x = (f32) (((Vec3f *)vector)->x * inverseLength);
+    ((Vec3f *)result)->y = (f32) (((Vec3f *)vector)->y * inverseLength);
+    ((Vec3f *)result)->z = (f32) (((Vec3f *)vector)->z * inverseLength);
 }
-void vector_get_direction(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2) {
-    arg2->x = arg1->x - arg0->x;
-    arg2->y = arg1->y - arg0->y;
-    arg2->z = arg1->z - arg0->z;
-    vector_normalize_or_zero(arg2, arg2);
+void vector_get_direction(Vec3f *start, Vec3f *end, Vec3f *direction) {
+    direction->x = end->x - start->x;
+    direction->y = end->y - start->y;
+    direction->z = end->z - start->z;
+    vector_normalize_or_zero(direction, direction);
 }

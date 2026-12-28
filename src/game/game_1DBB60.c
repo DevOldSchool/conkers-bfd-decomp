@@ -7,7 +7,7 @@
  */
 
 void sound_start_at_actor(s32, s32, s32, s32, s32, void *);
-s32 func_15045800(f32 *, u16, f32, void *);
+s32 collision_find_second_list_ground(f32 *, u16, f32, void *);
 void surface_splash_create(f32 *, void *, s32, s32, s32);
 
 void func_151AE6B0(ActorStateEffect *arg0) {
@@ -26,7 +26,7 @@ void func_151AE6B0(ActorStateEffect *arg0) {
             position[1] = object->y_position + 150.0f;
         }
         position[2] = object->z_position;
-        if (func_15045800(position, 0, position[1] - 300.0f, &arg0->ground) != 0) {
+        if (collision_find_second_list_ground(position, 0, position[1] - 300.0f, &arg0->ground) != 0) {
             position[1] = arg0->ground.height;
             surface_splash_create(position, &arg0->ground, 5, arg0->unk_0C,
                           arg0->link.group);

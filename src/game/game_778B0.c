@@ -8,34 +8,34 @@
 f32 func_1504A2B0(f32, f32);
 f32 func_1504A620(f32);
 
-f32 func_1504A400(f32 arg0, f32 arg1) {
+f32 math_pow(f32 value, f32 exponent) {
     f32 base;
     f32 result;
 
-    if ((arg0 != 0.0f) && (arg1 == 0.0f)) {
+    if ((value != 0.0f) && (exponent == 0.0f)) {
         return 1.0f;
     }
-    if (arg0 == 0.0f) {
+    if (value == 0.0f) {
         return 0.0f;
     }
-    if (((arg0 == 0.0f) && (arg1 == 0.0f)) ||
-        ((arg0 < 0.0f) && (arg1 != (f32) (s32) arg1))) {
+    if (((value == 0.0f) && (exponent == 0.0f)) ||
+        ((value < 0.0f) && (exponent != (f32) (s32) exponent))) {
         return 0.0f;
     }
-    if (arg1 != (f32) (s32) arg1) {
-        arg0 = func_1504A2B0(func_1504A620(arg0) * arg1, arg1);
-    } else if (arg1 > 0.0f) {
-        base = arg0;
-        arg1--;
-        while (arg1--) {
-            arg0 *= base;
+    if (exponent != (f32) (s32) exponent) {
+        value = func_1504A2B0(func_1504A620(value) * exponent, exponent);
+    } else if (exponent > 0.0f) {
+        base = value;
+        exponent--;
+        while (exponent--) {
+            value *= base;
         }
     } else {
         result = 1.0f;
-        while (arg1++) {
-            result /= arg0;
+        while (exponent++) {
+            result /= value;
         }
-        arg0 = result;
+        value = result;
     }
-    return arg0;
+    return value;
 }

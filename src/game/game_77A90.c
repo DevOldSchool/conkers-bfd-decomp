@@ -8,9 +8,9 @@
 f32 cosf(f32 arg0);
 f32 sinf(f32 arg0);
 
-f32 func_1504A5E0(f32 arg0) {
+f32 math_tan(f32 angle) {
     f32 result;
 
-    result = sinf(arg0);
-    return result / cosf(arg0);
+    result = sinf(angle);
+    return result / cosf(angle);
 }

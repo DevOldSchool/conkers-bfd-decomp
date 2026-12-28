@@ -1033,10 +1033,10 @@ void func_15038468(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5)
 void bcopy(void *, void *, s32);
 s32 func_15021DB8(f32 *, f32 *, f32 *, f32 *, s32, s32);
 void func_15039ED0(s32, f32 *, f32 *, f32 *, f32 *, f32, f32, s32, s32);
-void func_15049C40(void *, void *);
-void func_15049CB8(f32 matrix[4][4], f32 *result);
-void func_15049EDC(f32 *q0, f32 *q1, f32 t, f32 *out);
-void func_1504A140(f32 *q, f32 m[4][4]);
+void quaternion_align_sign(void *, void *);
+void quaternion_from_matrix(f32 matrix[4][4], f32 *result);
+void quaternion_slerp(f32 *q0, f32 *q1, f32 t, f32 *out);
+void quaternion_to_matrix(f32 *q, f32 m[4][4]);
 void matrix_multiply(void *, void *, void *);
 void matrix_rotate(void *, f32, f32, f32);
 
@@ -1386,11 +1386,11 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
                 rotC[j][i] = result[j][i] * inv;
             }
         }
-        func_15049CB8(rotC, quatB);
-        func_15049CB8(rotA, quatA);
-        func_15049C40(quatB, quatA);
-        func_15049EDC(quatB, quatA, factor, quatC);
-        func_1504A140(quatC, result);
+        quaternion_from_matrix(rotC, quatB);
+        quaternion_from_matrix(rotA, quatA);
+        quaternion_align_sign(quatB, quatA);
+        quaternion_slerp(quatB, quatA, factor, quatC);
+        quaternion_to_matrix(quatC, result);
     } else {
         scale[0] = 1.0f;
         scale[1] = 1.0f;
@@ -1704,7 +1704,7 @@ void func_1503A60C(void) {
 }
 
 void matrix_identity(void *);
-void func_150A7CB0(void *, f32, f32, f32);
+void matrix_scale(void *, f32, f32, f32);
 void matrix_multiply(void *, void *, void *);
 void bcopy(void *, void *, s32);
 
@@ -1745,7 +1745,7 @@ void func_1503A678(void) {
     original[1] = (*motion)[3][1];
     original[2] = (*motion)[3][2];
     matrix_identity(transform);
-    func_150A7CB0(transform, scale[0], scale[1], scale[2]);
+    matrix_scale(transform, scale[0], scale[1], scale[2]);
     matrix_multiply(motion, transform, transformed);
     bcopy(transformed, motion, 0x40);
     (*motion)[3][0] = original[0];

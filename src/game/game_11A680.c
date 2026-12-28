@@ -36,7 +36,7 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 f32 cosf(f32);
 f32 sinf(f32);
-f32 func_15048408(f32);
+f32 math_asin_clamped(f32);
 f32 math_atan2(f32, f32);
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void guMtxL2F(void *, s32);
@@ -108,7 +108,7 @@ f32 func_150ED298(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5)
             result = distance - time;
         }
     } else {
-        result = (func_15048408(sqrtf(-2.0f * height * gravity) * 0.0067453627f) * 57.295776f - arg1) * 1000.0f;
+        result = (math_asin_clamped(sqrtf(-2.0f * height * gravity) * 0.0067453627f) * 57.295776f - arg1) * 1000.0f;
     }
     return result;
 }

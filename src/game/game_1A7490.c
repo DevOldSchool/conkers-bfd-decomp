@@ -123,7 +123,7 @@ s32 func_1517A394(s32 arg0) {
 }
 s32 func_1510AEE0(f32 *, f32, f32, f32, f32, f32, f32, f32, f32 *, f32 *);
 s32 func_1517A9A8(s32, s32);
-void func_15043D90(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
+void matrix_scale_rotate_translate_fixed(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 void *render_set_other_mode(void *, s32, s32, u8 *);
 
 void *func_1517A3A0(u32 *gdl, void *arg1, s16 view) {
@@ -144,7 +144,7 @@ void *func_1517A3A0(u32 *gdl, void *arg1, s16 view) {
         effect->phaseB2 |= 1 << view;
     }
     gdl = (u32 *)func_1517A9A8((s32)gdl, effect->field9F);
-    func_15043D90((s32)(effect->matrices[gFrameBufferIndex]),
+    matrix_scale_rotate_translate_fixed((s32)(effect->matrices[gFrameBufferIndex]),
                   effect->pos96, effect->pos98, effect->pos9A,
                   effect->fieldA8, effect->fieldA8, effect->fieldA8,
                   effect->pos90, effect->pos92, effect->pos94);

@@ -371,7 +371,7 @@ void matrix_rotate_translate_fixed(s32, f32, f32, f32, f32, f32, f32);
 void matrix_scale_translate(void *, f32, f32, f32, f32, f32, f32);
 void matrix_to_fixed(void *, s32);
 void matrix_multiply(void *, void *, void *);
-void func_150A7CB0(void *, f32, f32, f32);
+void matrix_scale(void *, f32, f32, f32);
 void matrix_rotate(void *, f32, f32, f32);
 
 Gfx *hud_draw_health(Gfx *dl, s32 mode) {
@@ -442,7 +442,7 @@ Gfx *hud_draw_health(Gfx *dl, s32 mode) {
         if (mode == 0) {
             scale = gHealthPieceScales[i];
         }
-        func_150A7CB0(mtx, scale, scale, scale);
+        matrix_scale(mtx, scale, scale, scale);
         mtx[3][0] = gHealthPieceOffsets[i][0];
         mtx[3][1] = gHealthPieceOffsets[i][1];
         mtx[3][2] = gHealthPieceOffsets[i][2];
@@ -759,7 +759,7 @@ void air_gauge_update(void) {
         gAirGauge.angleX += gAirGauge.angleXSpeed;
     }
 }
-void func_15043D90(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
+void matrix_scale_rotate_translate_fixed(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 
 Gfx *air_gauge_draw(Gfx *dl) {
     s32 address0, address1, address2, address3;
@@ -783,7 +783,7 @@ Gfx *air_gauge_draw(Gfx *dl) {
     }
     y = -11.0f + gAirGauge.angleY;
     x = -1.0f - gAirGauge.angleX;
-    func_15043D90((s32)&gAirGauge.matrices[gFrameBufferIndex], x, y, 0.0f,
+    matrix_scale_rotate_translate_fixed((s32)&gAirGauge.matrices[gFrameBufferIndex], x, y, 0.0f,
                   scale, scale, scale, 667.0f, 152.0f, -1668.0f);
     gSPMatrix(dl++, &gAirGauge.matrices[gFrameBufferIndex], G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     gDPSetFogColor(dl++, 0, 0, 0, 0xFF);

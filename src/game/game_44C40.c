@@ -113,7 +113,7 @@ void zones_load(s32 level) {
 
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void matrix_multiply(void *, void *, void *);
-void func_150A7CB0(void *, f32, f32, f32);
+void matrix_scale(void *, f32, f32, f32);
 void matrix_translate(void *, f32, f32, f32);
 void matrix_rotate(void *, f32, f32, f32);
 
@@ -203,17 +203,17 @@ void zone_compute_bounds(Zone *zone, VolumeBounds *bounds) {
         break;
     case 0:
         matrix_translate(rotation, 0.0f, 1.0f, 0.0f);
-        func_150A7CB0(transform, zone->halfWidth, zone->height * 0.5f, zone->halfWidth);
+        matrix_scale(transform, zone->halfWidth, zone->height * 0.5f, zone->halfWidth);
         matrix_multiply(rotation, transform, transform);
         matrix_rotate(rotation, zone->pitch, zone->yaw, 0.0f);
         matrix_multiply(transform, rotation, transform);
         break;
     case 1:
-        func_150A7CB0(transform, zone->halfWidth, zone->halfWidth, zone->halfWidth);
+        matrix_scale(transform, zone->halfWidth, zone->halfWidth, zone->halfWidth);
         break;
     case 2:
         matrix_translate(rotation, 0.0f, 1.0f, 0.0f);
-        func_150A7CB0(transform, zone->halfWidth, zone->height * 0.5f, zone->halfDepth);
+        matrix_scale(transform, zone->halfWidth, zone->height * 0.5f, zone->halfDepth);
         matrix_multiply(rotation, transform, transform);
         matrix_rotate(rotation, zone->pitch, zone->yaw, 0.0f);
         matrix_multiply(transform, rotation, transform);

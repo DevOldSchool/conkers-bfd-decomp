@@ -85,7 +85,7 @@ f32 math_atan2(f32, f32);
 void matrix_to_fixed(void *, s32);
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void matrix_multiply(void *, void *, void *);
-void func_150A7CB0(void *, f32, f32, f32);
+void matrix_scale(void *, f32, f32, f32);
 f32 vector_magnitude(void *);
 s32 math_approximate_length(s32, s32, s32);
 extern ShadowViewMatrix gShadowViewMatrices[];
@@ -276,7 +276,7 @@ f32 shadow_prepare_projection(s32 actorIndex, s32 slot, f32 extentX, f32 extentY
                 scale *= 0.5f;
             }
         } while (done == 0);
-        func_150A7CB0(scaleMatrix, 0.5f, 0.5f, 1.0f);
+        matrix_scale(scaleMatrix, 0.5f, 0.5f, 1.0f);
         matrix_multiply(projection, scaleMatrix, projection);
         matrix_to_fixed(projection, (s32)(gShadowProjectionMatrices + (slot << 7) + (gFrameBufferIndex << 6)));
     } else {

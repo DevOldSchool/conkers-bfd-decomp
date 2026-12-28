@@ -319,7 +319,7 @@ Gfx *lights_write_commands(Gfx *, const struct Game18A8F0LightOutput *, u8, u8, 
 s32 player_get_stat(s16, s16);
 void matrix_to_fixed(void *, s32);
 void matrix_identity_fixed(void *);
-void func_150A7CB0(Game13F9D0Matrix *, f32, f32, f32);
+void matrix_scale(Game13F9D0Matrix *, f32, f32, f32);
 void func_150442C0(f32 [4][4], f32, f32, f32);
 void placed_object_build_transform(Game13F9D0Transform *, PlacedObject *);
 
@@ -363,7 +363,7 @@ void func_15113218(void) {
                     // RULE-EXCEPTION: frame, the reference reserves three homes 0x64..0x6C below translation that no instruction touches; without this block local the frame is 0xD0 not 0xD8 (score 199), one function-scope dest scores 291
                     s32 dest;
 
-                    func_150A7CB0((Game13F9D0Matrix *)&matrix, motion->scaleX, motion->scaleY, motion->scaleZ);
+                    matrix_scale((Game13F9D0Matrix *)&matrix, motion->scaleX, motion->scaleY, motion->scaleZ);
                     matrix.position_x = actor->x_position;
                     matrix.position_y = actor->y_position;
                     matrix.position_z = actor->z_position;
@@ -376,7 +376,7 @@ void func_15113218(void) {
                     translation[0] = translation[2] = 0.0f;
                     translation[1] = actor->unk90;
                     parent = actor->jointMatrices[0];
-                    func_150A7CB0((Game13F9D0Matrix *)&matrix, motion->scaleX, motion->scaleY, motion->scaleZ);
+                    matrix_scale((Game13F9D0Matrix *)&matrix, motion->scaleX, motion->scaleY, motion->scaleZ);
                     matrix.position_x = parent[3][0];
                     matrix.position_y = parent[3][1];
                     matrix.position_z = parent[3][2];
@@ -750,7 +750,7 @@ void placed_object_build_orientation(Game13F9D0Transform *orientation, PlacedObj
     matrix_rotate(&xzRotation, placedObject->angleX, 0.0f, placedObject->angleZ);
     matrix_multiply(&xzRotation, orientation, orientation);
 }
-void func_150A7CB0(Game13F9D0Matrix *, f32, f32, f32);
+void matrix_scale(Game13F9D0Matrix *, f32, f32, f32);
 
 /* Semantic role: placed_object_build_transform.
  * Add the vertical offset to Y; pass the placement scale floats to the scale matrix.
@@ -764,7 +764,7 @@ void placed_object_build_transform(Game13F9D0Transform *transform,
     transform->position_x = (f32)placedObject->x;
     transform->position_y = (f32)placedObject->y + placedObject->yOffset;
     transform->position_z = (f32)placedObject->z;
-    func_150A7CB0(&scaleMatrix, placedObject->scaleX, placedObject->scaleY, placedObject->scaleZ);
+    matrix_scale(&scaleMatrix, placedObject->scaleX, placedObject->scaleY, placedObject->scaleZ);
     matrix_multiply(&scaleMatrix, transform, transform);
 }
 /* Semantic role: placed_object_find_by_id.

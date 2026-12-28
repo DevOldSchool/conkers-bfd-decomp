@@ -7,7 +7,7 @@
  */
 
 void func_15047390(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
-s32 func_15049440(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
+s32 matrix_depth_in_bounds(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 s32 area_attack_apply(f32, f32, s32, s32, s32, u16, s32, s32);
 f32 sqrtf(f32);
 __pragma(1, sqrtf);
@@ -40,7 +40,7 @@ s32 shot_hit_first_actor(Actor *arg0, f32 arg1, f32 arg2, f32 arg3,
     for (index = 0; index != 25; index++, actor++) {
         if (actor->interaction_state != 0 && index != arg7 && actor->health != 0 &&
             actor->immune == 0 && index != ownerIndex) {
-            distance = func_15049440(matrix, actor->x_position, actor->y_position + (f32)actor->hitCenterY,
+            distance = matrix_depth_in_bounds(matrix, actor->x_position, actor->y_position + (f32)actor->hitCenterY,
                                     actor->z_position, (f32)actor->hitRadius,
                                     (f32)actor->hitHalfHeight, 0.0f, length, 10.0f, 10.0f);
             if (distance != 0 && (best == -1 || distance < bestDistance)) {

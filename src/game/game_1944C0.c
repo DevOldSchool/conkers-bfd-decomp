@@ -909,14 +909,14 @@ void func_15168BE4(Game1944C0State *arg0, u8 arg1, s32 group) {
 typedef struct Game1944C0Command {
     u32 w0, w1;
 } Game1944C0Command;
-void func_15043D90(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
+void matrix_scale_rotate_translate_fixed(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 
 void *func_15168C4C(Game1944C0Command *gdl, Game1944C0RenderState *arg1, s32 arg2) {
     Game1944C0Command *result;
     s32 texture;
     u8 loaded;
 
-    func_15043D90((s32)arg1->matrices[gFrameBufferIndex], arg1->field9C, arg1->fieldA0, arg1->fieldA4,
+    matrix_scale_rotate_translate_fixed((s32)arg1->matrices[gFrameBufferIndex], arg1->field9C, arg1->fieldA0, arg1->fieldA4,
                    arg1->valuesC0[0], arg1->valuesC0[1], arg1->valuesC0[2],
                    arg1->values90[0], arg1->values90[1], arg1->values90[2]);
     { Game1944C0Command *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }

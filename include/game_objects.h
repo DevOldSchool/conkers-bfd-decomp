@@ -288,7 +288,7 @@ typedef struct LevelPointLink {
     Zone *point;
 } LevelPointLink;
 
-/* Box around a point that acts on the player; list gTriggerVolumes, 0x20 bytes, func_150448D0 makes it. */
+/* Box around a point that acts on the player; list gTriggerVolumes, 0x20 bytes, trigger_volume_create_following makes it. */
 typedef struct TriggerVolume {
     struct TriggerVolume *next;
     s16 timer;  // -1 for no limit
@@ -304,7 +304,7 @@ typedef struct TriggerVolume {
     s16 height;
     u8  yaw;
     u8  pad17;
-    s16 *source;  // position to follow, for func_15044CE4
+    s16 *source;  // position to follow, for trigger_volume_test_following
     s16 *sourceSize;
 } TriggerVolume;
 

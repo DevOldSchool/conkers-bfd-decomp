@@ -14,7 +14,7 @@
  */
 const u8 D_800A8F70[4] = { 5, 10, 19, 23 };
 
-s32 func_15045800(Vec3f *, u16, f32, void *);
+s32 collision_find_second_list_ground(Vec3f *, u16, f32, void *);
 void surface_splash_create(Vec3f *, void *, s32, s32, s32);
 
 void func_151A99D0(ActorStateEffect *arg0) {
@@ -31,7 +31,7 @@ void func_151A99D0(ActorStateEffect *arg0) {
             position.y = object->y_position + 150.0f;
         }
         position.z = object->z_position;
-        if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
+        if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
             position.y = arg0->ground.height;
             surface_splash_create(&position, &arg0->ground, 3, arg0->unk_0C,
                           arg0->link.group);
@@ -57,7 +57,7 @@ void func_151A9AA4(ActorStateEffect *arg0) {
             position.y = object->y_position + 150.0f;
         }
         position.z = object->z_position;
-        if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
+        if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
             position.y = arg0->ground.height;
             surface_splash_create(&position, &arg0->ground, 3, arg0->unk_0C,
                           arg0->link.group);
@@ -83,7 +83,7 @@ void func_151A9BA0(ActorStateEffect *arg0) {
             position.y = object->y_position + 150.0f;
         }
         position.z = object->z_position;
-        if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
+        if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
             position.y = arg0->ground.height;
             surface_splash_create(&position, &arg0->ground, 1, arg0->unk_0C,
                           arg0->link.group);
@@ -114,7 +114,7 @@ void func_151A9CA0(ActorStateEffect *arg0) {
             position.y = object->y_position + 150.0f;
         }
         position.z = object->z_position;
-        if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
+        if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
             position.y = arg0->ground.height;
             surface_splash_create(&position, &arg0->ground, 1,
                           arg0->unk_0C,
@@ -142,7 +142,7 @@ void func_151A9DC0(ActorStateEffect *arg0) {
             position.y = object->y_position + 150.0f;
         }
         position.z = object->z_position;
-        if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
+        if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
             position.y = arg0->ground.height;
             surface_splash_create(&position, &arg0->ground, 2, arg0->unk_0C,
                           arg0->link.group);
@@ -168,7 +168,7 @@ void func_151A9EC0(ActorStateEffect *arg0) {
             position.y = object->y_position + 150.0f;
         }
         position.z = object->z_position;
-        if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
+        if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
             position.y = arg0->ground.height;
             surface_splash_create(&position, &arg0->ground, 2, arg0->unk_0C,
                           arg0->link.group);
@@ -193,7 +193,7 @@ void func_151A9FC8(ActorStateEffect *arg0) {
             position.y = object->y_position + 150.0f;
         }
         position.z = object->z_position;
-        if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
+        if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
             position.y = arg0->ground.height;
             surface_splash_create(&position, &arg0->ground, 4, arg0->unk_0C,
                           arg0->link.group);
@@ -215,7 +215,7 @@ void func_151AA09C(ActorStateEffect *arg0) {
             position.y = object->y_position + 150.0f;
         }
         position.z = object->z_position;
-        if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
+        if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
             position.y = arg0->ground.height;
             surface_splash_create(&position, &arg0->ground, 4, arg0->unk_0C,
                           arg0->link.group);
@@ -683,7 +683,7 @@ void func_151AADF8(ActorStateEffect *effect) {
             position.y = object->y_position + 150.0f;
         }
         position.z = object->z_position;
-        if (func_15045800(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
+        if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
             color = liquid_get_level_kind();
             position.y = effect->ground.height;
             scale = random_fraction() * 30.0f + 50.0f;
@@ -785,7 +785,7 @@ void func_151AB1C4(ActorStateEffect *arg0) {
             position.y = object->y_position + 150.0f;
         }
         position.z = object->z_position;
-        if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
+        if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
             position.y = arg0->ground.height;
             surface_splash_create(&position, &arg0->ground, 3, arg0->unk_0C,
                           arg0->link.group);
