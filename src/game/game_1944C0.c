@@ -1247,7 +1247,7 @@ extern Gfx D_80088848[];
 extern Gfx D_800889E0[];
 extern Gfx D_80088BE0[];
 extern Gfx D_80088C00[];
-extern Gfx D_800890C0[];
+extern Gfx gGroundShadowSetupDisplayList[];
 extern Gfx D_80089700[];
 extern Gfx D_80089730[];
 extern Gfx D_80089BC0[];
@@ -1626,8 +1626,9 @@ Game1944C0Class gEffectTypes[104] = {
         (Game1944C0DestroyCallback)quad_effect_call_free_later, (Game1944C0DestroyCallback)quad_effect_call_free, 1,
     },
     /* 75 */ {
-        (Game1944C0NodeCallback)func_1510DA84, NULL, (Game1944C0DrawCallback)func_1510E120, NULL,
-        D_800890C0, NULL, NULL, NULL, (Game1944C0PostCallback)func_1510E634, NULL, NULL, NULL, 1,
+        (Game1944C0NodeCallback)ground_shadow_update, NULL, (Game1944C0DrawCallback)ground_shadow_draw, NULL,
+        gGroundShadowSetupDisplayList, NULL, NULL, NULL, (Game1944C0PostCallback)ground_shadow_restore_matrix,
+            NULL, NULL, NULL, 1,
     },
     /* 76 */ {
         (Game1944C0NodeCallback)animated_model_effect_update, NULL, (Game1944C0DrawCallback)animated_model_effect_draw, NULL,

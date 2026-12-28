@@ -2077,7 +2077,7 @@ typedef struct Game18A094Inner {
 } Game18A094Inner;
 
 /* Bank-01 model header: seven relocated offset/size regions, data follows. */
-typedef struct Game6A3D0StreamHeader {
+typedef struct ModelStreamHeader {
     void *vertices;
     u32 vertexSize;
     Gfx **displayLists;
@@ -2092,6 +2092,6 @@ typedef struct Game6A3D0StreamHeader {
     u32 altDisplayListSize;
     s32 data_address;
     u32 length;
-} Game6A3D0StreamHeader;
+} ModelStreamHeader;
 
 #endif

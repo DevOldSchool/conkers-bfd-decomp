@@ -11,11 +11,11 @@ void bzero(void *, s32);
 void func_15004F30(void) {
     bzero(gModelVertices, 0x2EC);
     bzero(gModelDescriptors, 0x2EC);
-    bzero(D_800D1F80, 0xBB);
+    bzero(gModelVertexReferences, 0xBB);
     bzero(gModelReleaseTimers, 0xBB);
     bzero(gModelAnimationRoutes, 0x2EC);
-    bzero(D_800C5A90, 0x176);
+    bzero(gModelAnimationRouteCounts, 0x176);
     bzero(gModelVertexBatches, 0x2EC);
     bzero(D_800C6070, 0x2EC);
-    bzero(D_800C6360, 0x2EC);
+    bzero(gModelSavedTextureCoords, 0x2EC);
 }

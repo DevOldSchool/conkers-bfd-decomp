@@ -31,9 +31,9 @@ void func_1517ABB0(void) {
         const Game1A8060Config *config = &D_800A7230[group];
         if (D_800DD460[group] != NULL) {
             s32 set;
-            s32 setCount = D_800C4310[config->set];
-            // RULE-EXCEPTION: refreshed bound copy, reference reloads the set count at the set-loop tail (lhu v0 at 0x1517ACAC) and keeps the group index (move s6,zero at 0x1517ABF4); testing D_800C4310[config->set] directly scores 1040
-            for (set = 0; set < setCount; set++, setCount = D_800C4310[config->set]) {
+            s32 setCount = gModelVertexOffsetCounts[config->set];
+            // RULE-EXCEPTION: refreshed bound copy, reference reloads the set count at the set-loop tail (lhu v0 at 0x1517ACAC) and keeps the group index (move s6,zero at 0x1517ABF4); testing gModelVertexOffsetCounts[config->set] directly scores 1040
+            for (set = 0; set < setCount; set++, setCount = gModelVertexOffsetCounts[config->set]) {
                 s32 slot;
                 s32 slotCount = config->slots;
                 // RULE-EXCEPTION: refreshed bound copy, reference reloads config->slots only after a store or call (lbu a1,1(s3) at 0x1517AC6C and 0x1517AC8C); testing config->slots directly scores 2370
@@ -84,7 +84,7 @@ s32 func_1517AD00(s32 arg0, s32 arg1, s32 arg2) {
     if (index != 0) {
         index = 0;
         type = kind;
-        if (gActors[arg2].unk_28C[index][gFrameBufferIndex] == 0 || gModelVertices[type] == 0) {
+        if (gActors[arg2].representationVertices[index][gFrameBufferIndex] == 0 || gModelVertices[type] == 0) {
             if (arg0 == blend->cur) {
                 if (gPaused == 0) {
                     blend->blend += blend->rate * gFrameTicks;
@@ -110,7 +110,7 @@ s32 func_1517AD00(s32 arg0, s32 arg1, s32 arg2) {
     if (gModelVertices[type] == 0) {
         return -1;
     }
-    if (gActors[arg2].unk_28C[index][gFrameBufferIndex] == 0) {
+    if (gActors[arg2].representationVertices[index][gFrameBufferIndex] == 0) {
         return -1;
     }
     if (arg0 == blend->cur && blend->hold == 0) {
@@ -132,12 +132,12 @@ s32 func_1517AD00(s32 arg0, s32 arg1, s32 arg2) {
     if (D_800DD460[group] == NULL) {
         s32 failed;
 
-        D_800DD460[group] = memory_alloc(D_800C4310[config->set] * 4, 1, 0, 2);
+        D_800DD460[group] = memory_alloc(gModelVertexOffsetCounts[config->set] * 4, 1, 0, 2);
         if (D_800DD460[group] == NULL) {
             return -1;
         }
         failed = 0;
-        for (i = 0; i < D_800C4310[config->set]; i++) {
+        for (i = 0; i < gModelVertexOffsetCounts[config->set]; i++) {
             D_800DD460[group][i] = memory_alloc(config->slots * sizeof(BlendResource), 1, 0, 2);
             if (D_800DD460[group][i] != NULL) {
                 bzero(D_800DD460[group][i], config->slots * sizeof(BlendResource));
@@ -146,7 +146,7 @@ s32 func_1517AD00(s32 arg0, s32 arg1, s32 arg2) {
             }
         }
         if (failed) {
-            for (i = 0; i < D_800C4310[config->set]; i++) {
+            for (i = 0; i < gModelVertexOffsetCounts[config->set]; i++) {
                 if (D_800DD460[group][i] != NULL) {
                     memory_free((s32)D_800DD460[group][i]);
                 }
@@ -160,8 +160,8 @@ s32 func_1517AD00(s32 arg0, s32 arg1, s32 arg2) {
     if (blend->blend > 1.0f) {
         blend->blend = 1.0f;
     }
-    vtxBase = gActors[arg2].unk_28C[index][gFrameBufferIndex];
-    for (j = 0; j < D_800C4310[config->set]; j++) {
+    vtxBase = gActors[arg2].representationVertices[index][gFrameBufferIndex];
+    for (j = 0; j < gModelVertexOffsetCounts[config->set]; j++) {
         if (D_800DD460[group][j][blend->cur].resource == 0) {
             D_800DD460[group][j][blend->cur].resource = asset_load(&size, 4, 0x13, group, j, blend->cur);
             if (D_800DD460[group][j][blend->cur].resource == 0) {
@@ -180,7 +180,7 @@ s32 func_1517AD00(s32 arg0, s32 arg1, s32 arg2) {
         D_800DD460[group][j][blend->prev].timer = 3;
         a = (s16 (*)[3])D_800DD460[group][j][blend->prev].resource;
         b = (s16 (*)[3])D_800DD460[group][j][blend->cur].resource;
-        vtx = &vtxBase[D_800C4020[type][j]];
+        vtx = &vtxBase[gModelVertexOffsets[type][j]];
         for (i = 0; i < config->vertexCounts[j]; i++) {
             vtx[i].v.ob[0] = a[i][0] + ((f32)b[i][0] - a[i][0]) * blend->blend;
             vtx[i].v.ob[1] = a[i][1] + ((f32)b[i][1] - a[i][1]) * blend->blend;

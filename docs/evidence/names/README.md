@@ -19,6 +19,7 @@
 | Cutscenes, event playback and text boxes, waiting for review | [Cutscene and text names](cutscene_text_names.md) |
 | Detached parts, attachments and beams, waiting for review | [Model attachment names](model_attachment_names.md) |
 | Actor poses, head tracking and model lifetime, waiting for review | [Actor pose names](actor_pose_names.md) |
+| Model resources, render effects and zone lighting, waiting for review | [Model resource names](model_resource_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

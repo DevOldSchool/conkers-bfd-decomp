@@ -30,7 +30,7 @@
  *   the next object ("count by fit" below): D_80090204, D_80090214, the
  *   five three-frame tables D_800909A0, D_800909A8, D_800909AC, D_800909B0
  *   and D_800909B4, gTextureSources[189] to [206] with their frame tables
- *   D_80090B18 to D_80090B5C, D_80091564 and D_80091770.
+ *   D_80090B18 to D_80090B5C, D_80091564 and gGroundShadowTextureIds.
  * - 156 bytes are read by no code ("not read" below) and are defined because
  *   they lie inside the run: D_8009025C, D_80090268, five words of
  *   gSharedTextureIds, D_8009030C, D_80090394, D_800903A0, D_800907AC to
@@ -779,9 +779,9 @@ TextureSource D_80091750 = { { (u32)D_8009174C }, 1, 0, 32, 16, 0, 2 };
 u32 D_8009175C[2] = { 0x67B, 0x67C };
 TextureSource D_80091764 = { { (u32)D_8009175C }, 2, 0, 16, 16, 0, 2 };
 
-/* Texture ids that func_1510E120 of game_13AE20 indexes with a byte of its object. Count by fit: three words
+/* Texture ids that ground_shadow_draw of game_13AE20 indexes with a byte of its object. Count by fit: three words
  * reach D_8009177C. */
-s32 D_80091770[3] = { 0x11A9, 0x1062, 0x443 };
+s32 gGroundShadowTextureIds[3] = { 0x11A9, 0x1062, 0x443 };
 
 /* A list of 15 texture ids, named by 21 records of D_80089324, the table game_1478C0 reads. */
 s32 D_8009177C[15] = {

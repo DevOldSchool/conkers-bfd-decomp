@@ -772,7 +772,7 @@ void *beam_effect_create_on_ground(BeamEffectParams *arg0, s32 arg1, u8 arg2, u8
     return beam_effect_create_on_ground_with_lights(arg0, arg1, arg2, arg3, (s32)arg4, (s32)arg5, (s32)angle,
                          arg7, arg8, arg9, arg10, 0, 0, (s32)arg11, arg12, (s32)arg13, group);
 }
-s32 func_1510E388(s16 **arg0, s16 (*arg1)[3], f32 *arg2, f32 *arg3);
+s32 collision_triangle_slopes(s16 **arg0, s16 (*arg1)[3], f32 *arg2, f32 *arg3);
 s32 triangle_get_normal(void *arg0, void *arg1, void *arg2, void *arg3);
 s32 vector_normalize(Vec3f *arg0, Vec3f *arg1, f32 *arg2, f32 *arg3);
 f32 sqrtf(f32);
@@ -807,7 +807,7 @@ s32 func_1513D6FC(void *arg0, s16 angle, f32 arg2, f32 arg3, s32 arg4, s32 arg5,
         z1 = arg3 * sinA;
         x1 = arg3 * cosA;
         z2 = -(arg2 * cosA);
-        if (func_1510E388((s16 **)arg4, (s16 (*)[3])arg5, &slopeX, &slopeZ) == 0) {
+        if (collision_triangle_slopes((s16 **)arg4, (s16 (*)[3])arg5, &slopeX, &slopeZ) == 0) {
             return 0;
         }
         dyz1 = z1 * slopeZ;
@@ -1149,7 +1149,7 @@ s32 quad_effect_set_triangle_vertices(Game169510DrawOwner *owner, s32 arg1, s32 
         vtx[3].v.ob[2] = arg5 - az - bz;
         return 1;
     } else {
-        if (func_1510E388((s16 **)arg1, (s16 (*)[3])arg2, &slopeX, &slopeZ) == 0) {
+        if (collision_triangle_slopes((s16 **)arg1, (s16 (*)[3])arg2, &slopeX, &slopeZ) == 0) {
             return 0;
         }
         ws = arg6 * sinA;

@@ -33,11 +33,11 @@ void func_150AF200(s32 arg0, s32 arg1) {
 }
 extern void ground_vapor_create_near_camera(void *arg0, f32 arg1, f32 arg2);
 
-void func_150AF2E0(void *arg0, Zone *arg1) {
-    s32 temp_v0;
+void zone_create_ground_vapor(void *actor, Zone *zone) {
+    s32 bottom;
 
-    temp_v0 = arg1->y;
-    ground_vapor_create_near_camera(arg0, (f32)(arg1->y + arg1->height), (f32)temp_v0);
+    bottom = zone->y;
+    ground_vapor_create_near_camera(actor, (f32)(zone->y + zone->height), (f32)bottom);
 }
 typedef struct GameAF328Extension {
     u8 field0, field1, field2, field3;

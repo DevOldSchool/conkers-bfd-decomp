@@ -475,7 +475,7 @@ void func_150A49F4(s32);
 void collision_select_layer(s32 arg0) {
     func_150A49F4(arg0);
 }
-s32 func_1510E388(s16 **, s16 (*arg1)[3], f32 *, f32 *);
+s32 collision_triangle_slopes(s16 **, s16 (*arg1)[3], f32 *, f32 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
@@ -485,7 +485,7 @@ void func_1510F820(void *arg0, void *arg1, f32 *arg2, f32 *arg3, s32 arg4,
     f32 sp20;
     f32 length;
 
-    func_1510E388(arg0, arg1, &sp24, &sp20);
+    collision_triangle_slopes(arg0, arg1, &sp24, &sp20);
     length = sqrtf((sp24 * sp24) + (sp20 * sp20));
     *arg5 = sp24;
     *arg6 = sp20;

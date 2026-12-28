@@ -202,7 +202,7 @@ void actor_prepare_all_for_draw(void) {
 
 
 s32 cutscene_controls_actor(void *);
-void *func_1510D970(s32, s32, s32, s32, s32);
+void *ground_shadow_create(s32, s32, s32, s32, s32);
 
 void actor_update_ground_shadows(void) {
     s32 index;
@@ -241,7 +241,7 @@ void actor_update_ground_shadows(void) {
                         kind = 0;
                         flag = 0;
                     }
-                    effect = func_1510D970(0, (s32)actor, kind, 0, flag);
+                    effect = ground_shadow_create(0, (s32)actor, kind, 0, flag);
                     actor->groundShadow = effect;
                 }
             } else {
@@ -514,7 +514,7 @@ void actor_get_draw_colors(Actor *actor, s32 viewport, s32 arg2, s32 *color, s32
  * See docs/evidence/assets/naming/actor_model_display_list_semantics.md.
  */
 #define SHL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
-s32 func_1503DA9C(void *, s32, s32, s32);
+s32 actor_prepare_representation_model(void *, s32, s32, s32);
 void *actor_set_texture_segments(Game58F80Command *, s32);
 void *actor_emit_tile_sizes(Game58F80Command *, s32);
 void model_refresh_release_timer(void *);
@@ -546,11 +546,11 @@ void *actor_draw_model(Game58F80Command *dl, s32 arg1, void *viewport, s32 arg3,
     } else {
         lod = actor->representationIndex;
     }
-    if (func_1503DA9C(actor, model, lod, (arg6 == 3) ? 0 : 1) != 0) {
+    if (actor_prepare_representation_model(actor, model, lod, (arg6 == 3) ? 0 : 1) != 0) {
         return dl;
     }
     view = gFrameBufferIndex;
-    if (actor->unk_28C[lod][view] == NULL) {
+    if (actor->representationVertices[lod][view] == NULL) {
         return dl;
     }
     if (arg7 != 0) {
@@ -560,7 +560,8 @@ void *actor_draw_model(Game58F80Command *dl, s32 arg1, void *viewport, s32 arg3,
     }
     dl = actor_emit_tile_sizes(actor_set_texture_segments(dl, arg1), arg1);
     { Game58F80Command *g = dl++; g->first = 0xDB06000C; g->second = arg3; }
-    { Game58F80Command *g = dl++; g->first = 0xDB060004; g->second = (s32)actor->unk_28C[lod][view] - 0x38; }
+    { Game58F80Command *g = dl++; g->first = 0xDB060004; g->second =
+        (s32)actor->representationVertices[lod][view] - 0x38; }
     actor_get_draw_colors(actor, (s32)viewport, arg4, arg5, &primR, &primG, &primB, &envR, &envG, &envB, &fogR,
                           &fogG, &fogB, &fogA);
     if (arg6 == 5) {
@@ -852,7 +853,7 @@ s32 model_get_joint_count(s32 arg0) {
 }
 
 s32 model_load_bank01_resources(s32, s32, void *, s32, s32);
-s32 func_150838EC(u8 *, s32, s32, f32);
+s32 actor_allocate_animation(u8 *, s32, s32, f32);
 void func_15033FE0(GameCommand *, s32);
 void animation_build_matrices(s32 *, s32, void *, s32, s32, s16 *, s32, s32);
 
@@ -879,7 +880,8 @@ void actor_build_joint_matrices(f32 *rootMatrix, s32 actorIndex) {
             return;
         }
     }
-    if (gActors[actorIndex].animation == NULL && func_150838EC((u8 *)&gActors[actorIndex], 0, 0, 1.0f) != 0) {
+    if (gActors[actorIndex].animation == NULL && actor_allocate_animation((u8 *)&gActors[actorIndex], 0, 0,
+        1.0f) != 0) {
         return;
     }
     if (gModelJointCounts[model] >= 2 && gActors[actorIndex].animation == NULL) {
@@ -1728,7 +1730,7 @@ void actor_apply_representation_override(Actor *actor) {
         gCutsceneActorsOnly = 0;
     }
     if (old != gModelAnimationRoutes[selection]) {
-        if (actor->animationId.uh >= D_800C5A90[selection]) {
+        if (actor->animationId.uh >= gModelAnimationRouteCounts[selection]) {
             actor->animationId.uh = 0xFFFF;
             actor_play_animation(actor, 0, 1.0f, 0.0f, 0.0f, 0.0f, 0);
         } else {

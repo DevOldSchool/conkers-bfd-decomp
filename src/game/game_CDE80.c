@@ -658,7 +658,7 @@ void func_150E7290(s32, s32, s32);
 void zone_fire_tracer(void *, s32, void *, u8);
 void sound_play_at_actor(s32, void *, s32, s32, s32);
 void tripwire_beams_check_actor(void *, s32);
-void func_1515F270(void *, void *);
+void zone_dispatch_action(void *, void *);
 void func_151CE51C(void *, void *);
 
 void zone_apply_actor_effect(Zone *event, Actor *actor, s32 slot, s64 prevBits) {
@@ -674,7 +674,7 @@ void zone_apply_actor_effect(Zone *event, Actor *actor, s32 slot, s64 prevBits) 
         break;
     case 2:
         if (slot != 0xFF) {
-            color = D_800D9EB8[slot];
+            color = gViewTintOverrides[slot];
             color[0] = event->unk_18.w;
             color[1] = event->unk_1C.w;
             color[2] = event->unk_20;
@@ -710,7 +710,7 @@ void zone_apply_actor_effect(Zone *event, Actor *actor, s32 slot, s64 prevBits) 
         tripwire_beams_check_actor(actor, (s32)event);
         break;
     case 9:
-        func_1515F270(actor, event);
+        zone_dispatch_action(actor, event);
         break;
     case 10:
         func_151CE51C(actor, event);

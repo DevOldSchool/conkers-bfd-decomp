@@ -51,8 +51,8 @@ void level_w1_bronto_cavern_init(void) {
     if (result != NULL) {
         memcpy(result + 1, &spark, 0x10);
     }
-    D_800DCD94 = gAmbientLightColor[0];
-    D_800DCD98 = gAmbientLightColor[1];
-    D_800DCD9C = gAmbientLightColor[2];
-    D_800DCDA0 = 0.0f;
+    gZoneAmbientRed = gAmbientLightColor[0];
+    gZoneAmbientGreen = gAmbientLightColor[1];
+    gZoneAmbientBlue = gAmbientLightColor[2];
+    gZoneAmbientPhase = 0.0f;
 }

@@ -430,7 +430,7 @@ Gfx *placed_object_draw_all(Gfx *arg0, s32 arg1, s16 arg2) {
 s32 func_1511FC2C(s32, f32, f32, f32, f32, s32);
 s32 func_1511FC44(s32, f32, f32, f32, s32);
 s32 render_set_tint_colors(s32, s32, s32, s32);
-s32 func_1510D8C0(s32, PlacedObject *);
+s32 placed_object_emit_texture_segments(s32, PlacedObject *);
 s32 level_w1_poo_boss_draw(s32);
 s32 func_150A50C0(s32, s32, u8 *, s32, s32, s32);
 
@@ -478,7 +478,7 @@ s32 placed_object_draw(s32 arg0, PlacedObject *arg1, s32 arg2, s32 arg3, s32 arg
         { Game13F9D0Command *command = (Game13F9D0Command *)arg0; arg0 += 8; command->word0 = 0xD9BFFFFF; command->word1 = 0; }
     }
     { Game13F9D0Command *command = (Game13F9D0Command *)arg0; arg0 += 8; command->word0 = 0xD9FFFFFF; command->word1 = 0x20000; }
-    arg0 = func_1510D8C0(render_set_tint_colors(arg0, 0xFF, alpha, arg3), arg1);
+    arg0 = placed_object_emit_texture_segments(render_set_tint_colors(arg0, 0xFF, alpha, arg3), arg1);
     if (arg5 == 0) {
         { Game13F9D0Command *command = (Game13F9D0Command *)arg0; arg0 += 8; command->word0 = 0xD9FFFFFF; command->word1 = 0x110000; }
     }
@@ -503,7 +503,7 @@ s32 placed_object_draw(s32 arg0, PlacedObject *arg1, s32 arg2, s32 arg3, s32 arg
 }
 s32 cutscene_has_object_track(s32, s32);
 s32 player_get_stat(s16, s16);
-void *func_1510D970(s32, s32, s32, s32, s32);
+void *ground_shadow_create(s32, s32, s32, s32, s32);
 
 void func_15113C88(void) {
     s32 player;
@@ -534,7 +534,7 @@ void func_15113C88(void) {
         }
         if (active != 0) {
             if (entry->shadow == 0) {
-                entry->shadow = func_1510D970(1, (s32)entry, 0, 1, 0);
+                entry->shadow = ground_shadow_create(1, (s32)entry, 0, 1, 0);
             }
         } else {
             callback = entry->shadow;

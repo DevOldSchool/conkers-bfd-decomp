@@ -735,7 +735,7 @@ void *memory_alloc(s32, s32, s32, s32);
 s32 shadow_collect_placed_object_receivers(s32, s32, s32, s32, s32, s32, s32);
 void memory_free(void *);
 void *memcpy(void *, const void *, u32);
-s32 func_1503DA9C(Actor *, s32, s32, s32);
+s32 actor_prepare_representation_model(Actor *, s32, s32, s32);
 u8 actor_get_override_or_last_automatic_model(Actor *, s32 *);
 
 /* Rare's packed four-triangle command (0x10): twelve 5-bit vertex indices, the third split across the words. */
@@ -827,7 +827,7 @@ Gfx *shadow_draw_all(Gfx *gdl, s32 view) {
         }
         if (gActors[i].automaticRepresentationCount != 0) {
             model = actor_get_override_or_last_automatic_model(&gActors[i], &kind);
-            func_1503DA9C(&gActors[i], model, kind, 0);
+            actor_prepare_representation_model(&gActors[i], model, kind, 0);
         } else {
             model = gActors[i].id;
             kind = 0;

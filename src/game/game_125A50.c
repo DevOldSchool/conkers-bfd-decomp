@@ -92,10 +92,10 @@ void actor_impact_white_sparks(s32 arg0, Game125A50Position *arg1, s32 arg2) {
     }
 }
 
-void func_150F884C(s32 arg0, s32 arg1) {
+void zone_send_timed_effect_event(s32 actor, s32 zone) {
     s32 sp18[2];
 
-    sp18[0] = arg1;
+    sp18[0] = zone;
     timed_effect_send_event(&sp18[0], 0x3F);
 }
 typedef struct Game125A50Item {

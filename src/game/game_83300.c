@@ -3630,12 +3630,12 @@ void actor_play_animation(Actor *arg0, u16 arg1, f32 animationSpeed, f32 arg3, f
         }
     }
     // RULE-EXCEPTION: reread, the reference reloads id (lbu $v1,0x4($a0) at 0x1505E67C/0x1505E6B4) instead of using index; index here scores 2316
-    if (arg0->id != 0xFF && (count = D_800C5A90[arg0->id]) != 0) {
+    if (arg0->id != 0xFF && (count = gModelAnimationRouteCounts[arg0->id]) != 0) {
         // RULE-EXCEPTION: redundant test, the reference tests count again (beqz $v0 at 0x1505E6E8); without it scores 570
         if (arg0->animation != NULL && count != 0 && arg1 < count) {
             if (gModelAnimationRoutes[index] == NULL) {
                 actor_reset_animation(arg0);
-            } else if (arg1 < D_800C5A90[index]) {
+            } else if (arg1 < gModelAnimationRouteCounts[index]) {
                 // RULE-EXCEPTION: reuse, record holds the table base and then the entry (addu $a1,$v0,$t7 at 0x1505E748 reuses the base register); a separate base pointer scores 20
                 record = gModelAnimationRoutes[index];
                 if (record->descriptor != 0x3E7) {
@@ -4689,7 +4689,7 @@ typedef struct Game83300CleanupActor {
 
 s32 actor_destroy_attached_effects(void *);
 void effect_send_actor_event_to_all(void *, u8);
-void func_15084558(void *);
+void actor_release_model_resources(void *);
 void actor_remove_children(s32, s32);
 void func_1504AF10(void *, s32, s32);
 void detached_parts_release(s32);
@@ -4706,7 +4706,7 @@ void actor_remove(u8 *arg0, s32 arg1) {
     actor_destroy_attached_effects(arg0);
     effect_send_actor_event_to_all(arg0, 0);
     if (((Game83300CleanupActor *)arg0)->kind != 2 && ((Game83300CleanupActor *)arg0)->kind != 3) {
-        func_15084558(arg0);
+        actor_release_model_resources(arg0);
         actor_remove_children((s32)arg0, arg1);
     }
     if (arg1 == 1) {
@@ -5093,9 +5093,9 @@ void actors_scroll_textures(void) {
                     D_800CC298.jitter = random_u32() % 5 - 2;
                 }
                 model_scroll_texture(kind, 4, -4, D_800CC298.jitter, 0, 0);
-                if (D_800C4020[kind] != NULL) {
-                    actors_scroll_model_texture(kind, D_800C4020[kind][0], 0x37, 0, D_800CC298.slowSpin, 2, 1);
-                    actors_scroll_model_texture(kind, D_800C4020[kind][1], 0x27, 0x37, D_800CC298.spin, 1, 0);
+                if (gModelVertexOffsets[kind] != NULL) {
+                    actors_scroll_model_texture(kind, gModelVertexOffsets[kind][0], 0x37, 0, D_800CC298.slowSpin, 2, 1);
+                    actors_scroll_model_texture(kind, gModelVertexOffsets[kind][1], 0x27, 0x37, D_800CC298.spin, 1, 0);
                 }
                 D_800CC298.spin += -4.0f * gFrameTicks;
                 if (D_800CC298.spin <= 0.0f) {
@@ -5518,7 +5518,7 @@ void actors_scroll_model_texture(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg
     s32 width;
     s32 height;
 
-    if (D_800C6360[arg0] != 0) {
+    if (gModelSavedTextureCoords[arg0] != 0) {
         for (i = 0; i != 0x19; i++) {
             if (gActors[i].interaction_state == 0) {
                 continue;
@@ -5535,10 +5535,10 @@ void actors_scroll_model_texture(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg
                 width *= 2;
                 height *= 2;
             }
-            target = gActors[i].unk_28C[0][gFrameBufferIndex];
+            target = gActors[i].representationVertices[0][gFrameBufferIndex];
             if (target != 0) {
                 target += arg1;
-                func_15094AB8(target, D_800C6360[arg0] + arg3, arg2,
+                func_15094AB8(target, gModelSavedTextureCoords[arg0] + arg3, arg2,
                               (f32)arg4, height, width);
             }
         }
@@ -5551,13 +5551,13 @@ void actor_scroll_texture(Actor *arg0, s32 arg1, s32 arg2,
     s32 offset;
     s32 i;
 
-    target = arg0->unk_28C[arg0->representationIndex][gFrameBufferIndex];
-    source = arg0->unk_28C[arg0->representationIndex][!gFrameBufferIndex];
+    target = arg0->representationVertices[arg0->representationIndex][gFrameBufferIndex];
+    source = arg0->representationVertices[arg0->representationIndex][!gFrameBufferIndex];
     if (target == 0) {
         return;
     }
     if (arg1 != -1) {
-        offset = D_800C4020[arg0->id][arg1] * sizeof(Vtx);
+        offset = gModelVertexOffsets[arg0->id][arg1] * sizeof(Vtx);
         target = (Vtx *)((u8 *)target + offset);
         source = (Vtx *)((u8 *)source + offset);
     }

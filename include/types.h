@@ -663,7 +663,7 @@ struct Actor {
     s8  unk287;
     /* 0x288 */ u8  soundTableIndex;  // index in D_800BE5A8
     u8  pad289[0x3];
-    /* 0x28C */ void *unk_28C[7][2]; // vertex buffers, one per frame, for each entry of representationModels
+    /* 0x28C */ void *representationVertices[7][2]; // vertex buffers, one per frame, for each entry of representationModels
     /* 0x2C4 */ u8  *representationModels;  // model ids
     /* 0x2C8 */ u8  automaticRepresentationCount;  // entries the distance to the view can select
     /* 0x2C9 */ u8  representationCount;  // all entries
@@ -1287,7 +1287,7 @@ typedef struct PlacedObject {
     u16 range;  // draw distance, 0 for the default
     /* 0x92 */ u8  contactForAllActors;  // 0 calls contact only for actors with a player index
     u8  unk_93;
-    /* 0x94 */ void *shadow;  // effect made by func_1510D970, NULL for none
+    /* 0x94 */ void *shadow;  // effect made by ground_shadow_create, NULL for none
     s32 unk_98;
     s32 unk_9C;
 } PlacedObject;
@@ -1337,7 +1337,7 @@ typedef struct SceneHeader {
     u8  unk_20;
     u8  flags;
     u8  unk_22[0x7];
-    /* 0x29 */ u8  viewTint;  // index into D_800A2CD0: rate, amplitude and base of a pulsing tint, applied while bit 0 of the view's specialFlags is set
+    /* 0x29 */ u8  viewTint;  // gViewTintPresets index, active while bit 0 of specialFlags is set
     u8  unk_2A;
     /* 0x2B */ u8  microcode;  // set of graphics microcode that microcode_load loads from D_80084078
     SceneMusic music;
@@ -1366,7 +1366,7 @@ typedef struct PathNode {
 } PathNode;
 
 /* Per-model defaults, gModelDescriptors[model]: bank 0x11's first relocated pointer,
- * 0x10 bytes into its block (func_15084558 steps back to free it). */
+ * 0x10 bytes into its block (actor_release_model_resources steps back to free it). */
 typedef struct ModelDescriptor {
     /* 0x00 */ s16 boxHeight;  // from the origin of matrix boxMatrix to the top along its second axis, times y_scale
     /* 0x02 */ s16 shadowSize;  // times xz_scale, 0 for no shadow
@@ -1421,9 +1421,9 @@ typedef struct ModelTexture {
     /* 0xA */ u16 height;
 } ModelTexture;
 
-/* 8-byte animation route, gModelAnimationRoutes[model][D_800C5A90[model]]; a route whose
+/* 8-byte animation route, gModelAnimationRoutes[model][gModelAnimationRouteCounts[model]]; a route whose
  * descriptor is 0x3E7 ends the table (animation_routes_relocate_event_offsets). A 0x10-byte header precedes
- * the table (func_1503D660): script entries, a second pointer, animation
+ * the table (model_load_animation_routes): script entries, a second pointer, animation
  * records and the records' byte size. */
 typedef struct AnimationRoute {
     /* 0x0 */ u16 descriptor;  // bank 02 segment of the animation; 999 ends the table, 0x7530 and up plays none

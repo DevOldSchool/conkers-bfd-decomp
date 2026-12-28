@@ -634,7 +634,7 @@ typedef struct Game1C1150Actor {
 } Game1C1150Actor;
 
 u8 *actor_find_free(void);
-s32 func_150838EC(u8 *, s32, s32, f32);
+s32 actor_allocate_animation(u8 *, s32, s32, f32);
 void func_150D10E4(u8 *, u8);
 
 void func_151951E0(Game1C1150Actor *arg0) {
@@ -676,7 +676,7 @@ void func_151951E0(Game1C1150Actor *arg0) {
     child->yaw = (arg0->moveAngle + 0x4000) * 0.005493164f;
     child->unk_F8 = arg0->unk_F8;
     child->hiddenJoints |= 0x0FFF0000;
-    func_150838EC((u8 *)child, arg0->animationId, 0, arg0->animationSpeed);
+    actor_allocate_animation((u8 *)child, arg0->animationId, 0, arg0->animationSpeed);
     func_150D10E4((u8 *)arg0, 0);
     func_150D10E4((u8 *)child, 1);
 }

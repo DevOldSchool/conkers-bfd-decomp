@@ -403,7 +403,7 @@ void func_151895CC(MotionTrail *arg0) {
     memory_set_tag(arg0->buffer, 2, arg0);
 }
 s32 actor_draw(s32, s32, s32, s32, s32);
-s32 func_1503DA9C(void *, s32, s32, s32);
+s32 actor_prepare_representation_model(void *, s32, s32, s32);
 u8 actor_get_override_or_last_automatic_model(void *, s32 *);
 
 s32 func_151895F4(s32 gdl, void *arg1, s16 viewport) {
@@ -429,7 +429,7 @@ s32 func_151895F4(s32 gdl, void *arg1, s16 viewport) {
         return gdl;
     }
     model = actor_get_override_or_last_automatic_model(item->owner.actor, &output);
-    func_1503DA9C(item->owner.actor, model, output, 1);
+    actor_prepare_representation_model(item->owner.actor, model, output, 1);
     scale = item->length;
     step = item->fade;
     rate = model_get_joint_count(item->owner.actor->id);

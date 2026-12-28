@@ -120,10 +120,10 @@ void flat_assets_reset(void) {
     D_800D9F58 = 0xFFFF;
     D_800D9F5C = -1;
     if ((gLevel != LEVEL_W1_BARN_INSIDE) && (gLevel != LEVEL_W1_VOLCANO_RACE)) {
-        D_800D9F60 = 0;
+        gFlatAssetScanRestricted = 0;
         return;
     }
-    D_800D9F60 = 1;
+    gFlatAssetScanRestricted = 1;
 }
 /*
  * Stored size of each of the 0x1E52 assets at D_1A37E0, in order. They are

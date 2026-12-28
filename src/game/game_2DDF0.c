@@ -14,12 +14,12 @@ void views_reset_tint(s32 arg0) {
     idx = gSceneHeader->viewTint;
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 3; j++) {
-            D_800D9E70[i][j] = 0;
-            D_800D9E88[i][j] = D_800A2CE8[D_800A2CD0[idx][0]][j];
-            D_800D9E98[i][j] = D_800A2CEC[D_800A2CD0[idx][1]][j];
-            D_800D9EB4[j] = D_800A2D04[D_800A2CD0[idx][2]][j];
-            D_800D9EA8[i][j] = D_800D9EB4[j];
-            D_800D9EB8[i][j] = 0;
+            gViewTintPhases[i][j] = 0;
+            gViewTintRates[i][j] = gViewTintRatePresets[gViewTintPresets[idx][0]][j];
+            gViewTintAmplitudes[i][j] = gViewTintAmplitudePresets[gViewTintPresets[idx][1]][j];
+            gViewTintBase[j] = gViewTintBasePresets[gViewTintPresets[idx][2]][j];
+            gViewTintCurrent[i][j] = gViewTintBase[j];
+            gViewTintOverrides[i][j] = 0;
         }
     }
 }

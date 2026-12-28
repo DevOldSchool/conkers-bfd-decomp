@@ -29,7 +29,7 @@ s32 func_1511A410(s8 *arg0, s32 *arg1) {
 }
 s32 func_1511A410(s8 *, s32 *);
 s32 flat_asset_load(s32, s32 *, s32, s32);
-void func_1510D874(s32, s32, s32, s32, s32);
+void placed_object_add_texture_binding(s32, s32, s32, s32, s32);
 
 void func_1511A494(PlacedObject *arg0, void *arg1, void *arg2) {
     s32 i;
@@ -101,7 +101,7 @@ void func_1511A494(PlacedObject *arg0, void *arg1, void *arg2) {
     if (upper != 0) {
         secondary = loadedOffset + address - 0x20;
     }
-    func_1510D874((s32)arg0, address, secondary, 4, 5);
+    placed_object_add_texture_binding((s32)arg0, address, secondary, 4, 5);
     *(s32 *)arg2 = (direction << 16) | position;
 }
 void func_15116110(PlacedObject *);

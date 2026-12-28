@@ -60,7 +60,7 @@ void view_update_scale(s32 arg0) {
     gViewScaleY = gViews[arg0].base_y + (((gViews[arg0].value_y / gViews[arg0].scale_y) - 1.0f) * -1.0f);
 }
 
-void func_1510CB10(s32);
+void view_update_tint(s32);
 Gfx *render_set_tint_colors(Gfx *, s32, s32, s32);
 Gfx *func_151733D8(Gfx *, s32);
 Gfx *level_w1_dino_arena_draw(Gfx *);
@@ -94,7 +94,7 @@ Gfx *level_draw(Gfx *gdl, s16 viewport) {
     gdl = (Gfx *)view_load_matrices((Game138B40Command *)gdl, viewport);
     gSPLookAtX(gdl++, &D_800D9B90[gFrameBufferIndex].l[0]);
     gSPLight(gdl++, &D_800D9B90[gFrameBufferIndex].l[1], 1);
-    func_1510CB10(viewport);
+    view_update_tint(viewport);
     gdl = render_set_tint_colors(gdl, 0xFF, 0xFF, viewport);
     gdl = func_151733D8(gdl, 1);
     gSPMatrix(gdl++, &gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);

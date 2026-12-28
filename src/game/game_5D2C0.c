@@ -639,13 +639,13 @@ void actor_get_draw_colors(Actor *, s32, s32, s32 *, s32 *, s32 *, s32 *, s32 *,
                            s32 *, s32 *);
 void actor_get_draw_rgb(s32, void *);
 void actor_set_fog_alpha(void *, s32 *, s32);
-void func_150832AC(Actor *);
+void actor_allocate_view_lights(Actor *);
 s32 flat_asset_load(s32, s32 *, s32, s32);
 struct Game18A8F0LightOutput;
 Gfx *lights_draw_nearest(Gfx *, s32, s32, s32, s32, u32, struct Game18A8F0LightOutput *, s32,
                    Ambient *, u8 *, s32, u8 *, s32, PointLight **);
 Gfx *lights_write_commands(Gfx *, const struct Game18A8F0LightOutput *, u8, u8, const Ambient *);
-Game5D2C0Command *func_15035D6C(Game5D2C0Command *, ActorAttachment *, s32, s32, s32);
+Game5D2C0Command *attachment_draw_reflections(Game5D2C0Command *, ActorAttachment *, s32, s32, s32);
 
 s32 attachment_draw(Game5D2C0Command *dl, ActorAttachment *arg1, Actor *arg2, s32 viewport, s32 arg4) {
     s32 matrix;
@@ -711,7 +711,7 @@ s32 attachment_draw(Game5D2C0Command *dl, ActorAttachment *arg1, Actor *arg2, s3
     if (enabled) {
         // RULE-EXCEPTION: value-neutral casts on the light, the reference keeps the loaded value at 0x50($sp) (0x150314A8, 0x150314C8); with pointer tests it stays in $v1 and gets no stack home
         if (arg2->viewLights[viewport] == NULL) {
-            func_150832AC(arg2);
+            actor_allocate_view_lights(arg2);
             created = 1;
         } else {
             created = 0;
@@ -756,7 +756,7 @@ s32 attachment_draw(Game5D2C0Command *dl, ActorAttachment *arg1, Actor *arg2, s3
         }
     } else {
         { Game5D2C0Command *g = dl++; g->w0 = 0xD9FFFFFF; g->w1 = 0x200; }
-        dl = func_15035D6C(dl, arg1, envR, envG, envB);
+        dl = attachment_draw_reflections(dl, arg1, envR, envG, envB);
     }
     exceeded = (gDisplayListLimit < (Gfx *)dl - gDisplayLists[gFrameBufferIndex]) ? 1 : 0;
     if (exceeded) {

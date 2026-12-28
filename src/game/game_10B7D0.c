@@ -69,7 +69,7 @@ typedef struct GameDE458State {
 } GameDE458State;
 
 s32 flat_asset_load(s32, s32 *, s32, s32);
-void func_1510D874(s32, s32, s32, s32, s32);
+void placed_object_add_texture_binding(s32, s32, s32, s32, s32);
 
 void func_150DE458(void *arg0) {
     GameDE458State *state = arg0;
@@ -120,7 +120,7 @@ void func_150DE458(void *arg0) {
         cursor = D_80090204 + state->kind;
         for (i = 0; i < 2; i++) {
             result = flat_asset_load((*cursor)[i], &size, 3, 0);
-            func_1510D874((s32)state, result, size + result - 0x200, i * 2 + 4, i * 2 + 5);
+            placed_object_add_texture_binding((s32)state, result, size + result - 0x200, i * 2 + 4, i * 2 + 5);
         }
     }
 }

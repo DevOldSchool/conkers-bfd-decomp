@@ -285,7 +285,7 @@ Gfx *func_151720C4(Gfx *gdl, Game19F150Object *arg1, s32 arg2) {
     }
     return gdl;
 }
-s32 func_1510E388(s16 **, s16 (*)[3], f32 *, f32 *);
+s32 collision_triangle_slopes(s16 **, s16 (*)[3], f32 *, f32 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
@@ -316,7 +316,7 @@ s32 func_151725FC(Vtx_t *vtx, s32 surface, f32 posX, f32 posY, f32 posZ, f32 yaw
     if (half == 0) {
         half = 1;
     }
-    found = func_1510E388((s16 **)surface, NULL, &slopeX, &slopeZ);
+    found = collision_triangle_slopes((s16 **)surface, NULL, &slopeX, &slopeZ);
     if (found == 0) {
         return 0;
     }

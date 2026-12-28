@@ -8,28 +8,29 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_resource_helper_groups.md
  */
 
-/* Five lists of model numbers that share one route, which func_1503D510 and func_1503D5F0 reach through
- * D_80084410, and the length of each list.
+/* Each group shares one animation route table. The first entry selects the asset.
+ * gModelRouteGroupSizes gives the list lengths in gModelRouteGroups order.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const u8 D_80098860[20] = { 0, 1, 2, 3, 4, 59, 130, 136, 144, 150, 152, 156, 157, 159, 160, 176, 177, 178, 117, 180 };
-const u8 D_80098874[3] = { 21, 24, 30 };
-const u8 D_80098878[2] = { 58, 61 };
-const u8 D_8009887C[5] = { 90, 116, 116, 95, 141 };
-const u8 D_80098884[4] = { 5, 173, 174, 175 };
-const u8 D_80098888[5] = { 20, 3, 2, 5, 4 };
+const u8 gModelRouteGroup0[20] = { 0, 1, 2, 3, 4, 59, 130, 136, 144, 150, 152, 156, 157, 159, 160, 176, 177, 178,
+    117, 180 };
+const u8 gModelRouteGroup1[3] = { 21, 24, 30 };
+const u8 gModelRouteGroup2[2] = { 58, 61 };
+const u8 gModelRouteGroup3[5] = { 90, 116, 116, 95, 141 };
+const u8 gModelRouteGroup4[4] = { 5, 173, 174, 175 };
+const u8 gModelRouteGroupSizes[5] = { 20, 3, 2, 5, 4 };
 
 s32 *asset_load_relocated(u32 *, s32, s32, s32, ...);
-void func_1503D368(s8 *, s32);
+void model_relocate_display_list(s8 *, s32);
 s32 model_build_vertex_batches(s32);
 s32 model_load_descriptor_flat_textures(s32);
 void display_list_load_textures(s32, s32, s32, s32, void *);
-void func_1503D984(s32);
-s32 func_1503D804(s32);
+void model_count_display_list_triangles(s32);
+s32 model_save_texture_coordinates(s32);
 s32 model_load_bank11_defaults(s32, void *);
-s32 func_1503D660(s32, s32);
+s32 model_load_animation_routes(s32, s32);
 void memory_free(s32);
-void func_1503DD1C(s32);
+void model_release_flat_textures(s32);
 
 /* Only the flags word of the caller's render node is read here. */
 typedef struct Game6A3D0Node {
@@ -44,7 +45,7 @@ void asset_relocate_untagged_offset(s32 *, s32);
  * See docs/evidence/assets/naming/actor_representation_asset_semantics.md.
  */
 s32 model_load_bank01_resources(s32 model, s32 arg1, void *arg2, s32 arg3, s32 arg4) {
-    Game6A3D0StreamHeader *header;
+    ModelStreamHeader *header;
     s32 i;
     u32 size;
     u32 count;
@@ -60,30 +61,30 @@ s32 model_load_bank01_resources(s32 model, s32 arg1, void *arg2, s32 arg3, s32 a
     if (gModelVertices[model] != 0) {
         return 0;
     }
-    header = (Game6A3D0StreamHeader *)asset_load_relocated(&size, 7, 0, 2, 1, model);
+    header = (ModelStreamHeader *)asset_load_relocated(&size, 7, 0, 2, 1, model);
     if (header == NULL) {
         return 1;
     }
     gModelVertices[model] = (Vtx *)(header + 1);
-    D_800C4020[model] = header->vertices;
+    gModelVertexOffsets[model] = header->vertices;
     gModelDisplayLists[model] = header->displayLists;
     gModelAltDisplayLists[model] = header->altDisplayLists;
     gModelJoints[model] = header->joints;
     gModelTextures[model] = header->textures;
-    D_800C5048[model] = header->normals;
-    D_800C4310[model] = header->vertexSize >> 2;
+    gModelNormals[model] = header->normals;
+    gModelVertexOffsetCounts[model] = header->vertexSize >> 2;
     // RULE-EXCEPTION: reuse, count holds the data end then the alt list count; both share home 0x68(sp) (sw 0x1503D09C, sw 0x1503D140); a separate local scores 1927
-    count = D_800C4020[model] != NULL ? (u32)D_800C4020[model] : (u32)gModelDisplayLists[model];
+    count = gModelVertexOffsets[model] != NULL ? (u32)gModelVertexOffsets[model] : (u32)gModelDisplayLists[model];
     D_800C57A0[model] = (count - (u32)header - 0x38) >> 4;
     gModelDisplayListCounts[model] = header->displayListSize >> 2;
     for (i = 0; i < gModelDisplayListCounts[model]; i++) {
         asset_relocate_untagged_offset((s32 *)&gModelDisplayLists[model][i], (s32)header);
-        func_1503D368((s8 *)gModelDisplayLists[model][i], (s32)header);
+        model_relocate_display_list((s8 *)gModelDisplayLists[model][i], (s32)header);
     }
     count = header->altDisplayListSize >> 2;
     for (i = 0; i < count; i++) {
         asset_relocate_untagged_offset((s32 *)&gModelAltDisplayLists[model][i], (s32)header);
-        func_1503D368((s8 *)gModelAltDisplayLists[model][i], (s32)header);
+        model_relocate_display_list((s8 *)gModelAltDisplayLists[model][i], (s32)header);
     }
     gModelTextureCounts[model] = header->textureSize / sizeof(ModelTexture);
     gModelJointCounts[model] = header->jointSize >> 4;
@@ -96,8 +97,8 @@ s32 model_load_bank01_resources(s32 model, s32 arg1, void *arg2, s32 arg3, s32 a
         }
     }
     if (result == 0) {
-        func_1503D984(model);
-        result |= func_1503D804(model);
+        model_count_display_list_triangles(model);
+        result |= model_save_texture_coordinates(model);
     }
     if (result == 0 && ((arg2 != NULL && (((Game6A3D0Node *)arg2)->flags & 0x4000)) || (arg4 & 1))) {
         if (model_build_vertex_batches(model) != 0) {
@@ -107,15 +108,15 @@ s32 model_load_bank01_resources(s32 model, s32 arg1, void *arg2, s32 arg3, s32 a
     if (result == 0) {
         result |= model_load_bank11_defaults(model, NULL);
         if (result == 0) {
-            result |= func_1503D660(model, 0);
+            result |= model_load_animation_routes(model, 0);
         }
     }
     if (result != 0) {
         // RULE-EXCEPTION: value-neutral cast, the reference loads, tests and passes one copy in $a0 (0x1503D2B0-0x1503D2BC); without it a move $a0,$v0 is added
-        if ((s32)D_800C6360[model] != 0) {
-            memory_free((s32)D_800C6360[model]);
+        if ((s32)gModelSavedTextureCoords[model] != 0) {
+            memory_free((s32)gModelSavedTextureCoords[model]);
         }
-        func_1503DD1C(model);
+        model_release_flat_textures(model);
         if (gModelVertexBatches[model] != 0) {
             memory_free((s32)gModelVertexBatches[model]);
             gModelVertexBatches[model] = 0;
@@ -125,20 +126,20 @@ s32 model_load_bank01_resources(s32 model, s32 arg1, void *arg2, s32 arg3, s32 a
             D_800C6070[model] = 0;
         }
         if (gModelVertices[model] != 0) {
-            memory_free((s32)((Game6A3D0StreamHeader *)gModelVertices[model] - 1));
+            memory_free((s32)((ModelStreamHeader *)gModelVertices[model] - 1));
             gModelVertices[model] = 0;
         }
     }
     return result;
 }
 
-void func_1503D368(s8 *arg0, s32 baseAddress) {
+void model_relocate_display_list(s8 *commands, s32 baseAddress) {
     s32 i;
     s8 *entry;
 
-    if (arg0 != NULL) {
-        for (i = 0; arg0[i << 3] != -0x21; i++) {
-            entry = &arg0[i << 3];
+    if (commands != NULL) {
+        for (i = 0; commands[i << 3] != -0x21; i++) {
+            entry = &commands[i << 3];
             switch (entry[0]) {
             case 1:
                 asset_relocate_untagged_offset((s32 *)&entry[4], baseAddress);
@@ -164,16 +165,16 @@ void asset_relocate_untagged_offset(s32 *offsetSlot, s32 baseAddress) {
         *offsetSlot = offset + baseAddress;
     }
 }
-void func_1503D45C(s32 *arg0, s32 arg1) {
-    s32 var_v0;
+void animation_routes_relocate_pairs(s32 *pair, s32 baseAddress) {
+    s32 offset;
 
-    var_v0 = *arg0;
-    if (var_v0 != 0) {
+    offset = *pair;
+    if (offset != 0) {
         do {
-            *arg0 = var_v0 + arg1;
-            var_v0 = arg0[2];
-            arg0 = arg0 + 2;
-        } while (var_v0 != 0);
+            *pair = offset + baseAddress;
+            offset = pair[2];
+            pair = pair + 2;
+        } while (offset != 0);
     }
 }
 
@@ -194,20 +195,20 @@ void animation_routes_relocate_event_offsets(AnimationRoute *routeRecord, s32 mo
             routeRecord++;
         } while (routeRecord->descriptor != 0x3E7);
     }
-    D_800C5A90[modelIndex] = (s16)(routeRecord - routeBase);
+    gModelAnimationRouteCounts[modelIndex] = (s16)(routeRecord - routeBase);
 }
 
-void func_1503D510(s32 arg0) {
+void model_share_animation_routes(s32 modelIndex) {
     s32 i;
     s32 j;
     s32 k;
 
     for (i = 0; i < 5; i++) {
-        for (j = 0; j < D_80098888[i]; j++) {
-            if (arg0 == D_80084410[i][j]) {
-                for (k = 0; k < D_80098888[i]; k++) {
-                    gModelAnimationRoutes[D_80084410[i][k]] = gModelAnimationRoutes[arg0];
-                    D_800C5A90[D_80084410[i][k]] = D_800C5A90[arg0];
+        for (j = 0; j < gModelRouteGroupSizes[i]; j++) {
+            if (modelIndex == gModelRouteGroups[i][j]) {
+                for (k = 0; k < gModelRouteGroupSizes[i]; k++) {
+                    gModelAnimationRoutes[gModelRouteGroups[i][k]] = gModelAnimationRoutes[modelIndex];
+                    gModelAnimationRouteCounts[gModelRouteGroups[i][k]] = gModelAnimationRouteCounts[modelIndex];
                 }
                 return;
             }
@@ -215,18 +216,18 @@ void func_1503D510(s32 arg0) {
     }
 }
 
-s32 func_1503D5F0(s32 arg0) {
+s32 model_get_animation_route_source(s32 modelIndex) {
     s32 i;
     s32 j;
 
     for (i = 0; i < 5; i++) {
-        for (j = 0; j < D_80098888[i]; j++) {
-            if (arg0 == D_80084410[i][j]) {
-                return *D_80084410[i];
+        for (j = 0; j < gModelRouteGroupSizes[i]; j++) {
+            if (modelIndex == gModelRouteGroups[i][j]) {
+                return *gModelRouteGroups[i];
             }
         }
     }
-    return arg0;
+    return modelIndex;
 }
 typedef struct Game6A3D0Resource {
     u8 *field0;
@@ -236,11 +237,11 @@ typedef struct Game6A3D0Resource {
 } Game6A3D0Resource;
 
 Game6A3D0Resource *asset_load(u32 *, s32, ...);
-void func_1503D45C(s32 *, s32);
+void animation_routes_relocate_pairs(s32 *, s32);
 void animation_routes_relocate_event_offsets(AnimationRoute *, s32);
-void func_1503D510(s32);
+void model_share_animation_routes(s32);
 
-s32 func_1503D660(s32 modelIndex, s32 arg1) {
+s32 model_load_animation_routes(s32 modelIndex, s32 arg1) {
     u32 size;
     void ***slot;
     void **data;
@@ -249,18 +250,18 @@ s32 func_1503D660(s32 modelIndex, s32 arg1) {
     if (*slot != 0) {
         return 0;
     }
-    data = (void **)func_1503D5F0(modelIndex);
+    data = (void **)model_get_animation_route_source(modelIndex);
     data = (void **)asset_load(&size, 2, 0xF, data);
     if (data == 0) {
         *slot = 0;
-        D_800C5A90[modelIndex] = 0;
-        func_1503D510(modelIndex);
+        gModelAnimationRouteCounts[modelIndex] = 0;
+        model_share_animation_routes(modelIndex);
         return 4;
     }
     *slot = data;
     if ((*slot)[0] != 0) {
         (*slot)[0] = (u8 *)*slot + (s32)(*slot)[0];
-        func_1503D45C((*slot)[0], (u8 *)*slot + 0x10);
+        animation_routes_relocate_pairs((*slot)[0], (u8 *)*slot + 0x10);
     }
     if ((*slot)[1] != 0) {
         (*slot)[1] = (u8 *)*slot + (s32)(*slot)[1];
@@ -270,7 +271,7 @@ s32 func_1503D660(s32 modelIndex, s32 arg1) {
     }
     *slot = (void **)((u8 *)*slot + 0x10);
     animation_routes_relocate_event_offsets((AnimationRoute *)*slot, modelIndex);
-    func_1503D510(modelIndex);
+    model_share_animation_routes(modelIndex);
     return 0;
 }
 s32 *asset_load_relocated(u32 *, s32, s32, s32, ...);
@@ -298,7 +299,7 @@ s32 model_load_bank11_defaults(s32 arg0, void *arg1) {
 }
 void *memory_alloc(s32, s32, s32, s32);
 
-s32 func_1503D804(s32 arg0) {
+s32 model_save_texture_coordinates(s32 arg0) {
     s32 count;
     s32 selected = -1;
     Vtx *source;
@@ -313,17 +314,17 @@ s32 func_1503D804(s32 arg0) {
     if (count == 0) {
         return 0;
     }
-    if (D_800C6360[arg0] != 0) {
+    if (gModelSavedTextureCoords[arg0] != 0) {
         return 0;
     }
     source = gModelVertices[arg0];
     if (selected != -1) {
-        source += *(s32 *)((u8 *)D_800C4020[arg0] + selected * 4);
+        source += *(s32 *)((u8 *)gModelVertexOffsets[arg0] + selected * 4);
     }
-    if ((D_800C6360[arg0] = memory_alloc(count * sizeof(s16 [2]), 1, 0, 2)) == 0) {
+    if ((gModelSavedTextureCoords[arg0] = memory_alloc(count * sizeof(s16 [2]), 1, 0, 2)) == 0) {
         return 1;
     }
-    destination = D_800C6360[arg0];
+    destination = gModelSavedTextureCoords[arg0];
     for (arg0 = 0; arg0 < count; arg0++) {
         destination[arg0][0] = source[arg0].v.tc[0];
         destination[arg0][1] = source[arg0].v.tc[1];
@@ -334,7 +335,7 @@ s32 func_1503D804(s32 arg0) {
 /* Display-list layers per model; the binary keeps this loop (a1 steps by 4 to 4). */
 #define GAME6A3D0_DL_LAYERS 1
 
-void func_1503D984(s32 model) {
+void model_count_display_list_triangles(s32 model) {
     s32 count;
     s32 i;
     s32 j;
@@ -357,49 +358,50 @@ void func_1503D984(s32 model) {
     D_800C5918[model] = count;
 }
 
-s32 func_1503DA3C(s32 arg0, s32 arg1) {
-    Vtx *temp_v0;
-    s32 temp_v0_2;
-    u8 var_v1;
-    Game6A3D0StreamHeader *temp_v1;
+s32 model_get_data_byte(s32 modelIndex, s32 byteIndex) {
+    Vtx *vertices;
+    s32 dataAddress;
+    u8 value;
+    ModelStreamHeader *header;
 
-    temp_v0 = gModelVertices[arg0];
-    temp_v1 = (Game6A3D0StreamHeader *)temp_v0 - 1;
-    if (temp_v0 == 0) {
+    vertices = gModelVertices[modelIndex];
+    header = (ModelStreamHeader *)vertices - 1;
+    if (vertices == 0) {
         return 0xFF;
     }
-    if (temp_v1->length < ((u32)arg1 + 1U)) {
+    if (header->length < ((u32)byteIndex + 1U)) {
         return 0xFF;
     }
-    temp_v0_2 = temp_v1->data_address;
-    if (temp_v0_2 != 0) {
-        var_v1 = *((u8 *)temp_v0_2 + arg1);
+    dataAddress = header->data_address;
+    if (dataAddress != 0) {
+        value = *((u8 *)dataAddress + byteIndex);
     } else {
-        var_v1 = 0xFF;
+        value = 0xFF;
     }
-    return var_v1;
+    return value;
 }
 s32 model_load_bank01_resources(s32, s32, void *, s32, s32);
 s32 model_build_vertex_batches(s32);
 s32 model_load_descriptor_flat_textures(s32);
-s32 func_15084044(void *, s32);
+s32 actor_prepare_representation_vertices(void *, s32);
 void display_list_load_textures(s32, s32, s32, s32, void *);
 
-s32 func_1503DA9C(Actor *arg0, s32 model, s32 arg2, s32 arg3) {
+s32 actor_prepare_representation_model(Actor *actor, s32 model, s32 representation, s32 loadTextures) {
     u8 *node;
     s32 i;
     s32 result;
     Gfx *dl;
 
-    node = (u8 *)arg0->spawnRecord;
+    node = (u8 *)actor->spawnRecord;
     if (gModelVertices[model] == 0) {
-        result = model_load_bank01_resources(model, 0, node, arg3, arg0->unk_AC);
+        result = model_load_bank01_resources(model, 0, node, loadTextures, actor->unk_AC);
     } else {
         result = 0;
-        if (((node != 0 && (((SpawnRecord *)node)->flags & 0x4000)) || (arg0->unk_AC & 1)) && gModelVertexBatches[model] == 0) {
+        if (((node != 0 && (((SpawnRecord *)node)->flags & 0x4000)) || (actor->unk_AC & 1)) &&
+            gModelVertexBatches[model] == 0) {
             model_build_vertex_batches(model);
         }
-        if (arg3 != 0 && gModelTextureCounts[model] != 0 && gModelTextures[model]->address < 0x10000000U) {
+        if (loadTextures != 0 && gModelTextureCounts[model] != 0 && gModelTextures[model]->address < 0x10000000U) {
             result = model_load_descriptor_flat_textures(model);
             for (i = 0; i < gModelDisplayListCounts[model]; i++) {
                 dl = gModelDisplayLists[model][i];
@@ -408,29 +410,29 @@ s32 func_1503DA9C(Actor *arg0, s32 model, s32 arg2, s32 arg3) {
         }
     }
     if (result == 0) {
-        result = func_15084044(arg0, arg2);
+        result = actor_prepare_representation_vertices(actor, representation);
     }
     return result;
 }
 extern s32 flat_asset_load(s32, s32 *, s32, s32);
-extern void func_1510D7AC(s32 arg0);
+extern void flat_asset_release_immediate(s32 arg0);
 
 /* Semantic role: model_load_descriptor_flat_textures.
  * Twelve-byte descriptors supply flat IDs at +4 and receive loaded bases at +0.
  * See docs/evidence/assets/naming/actor_representation_asset_semantics.md.
  */
-s32 model_load_descriptor_flat_textures(s32 arg0) {
+s32 model_load_descriptor_flat_textures(s32 modelIndex) {
     ModelTexture *entry;
     u16 *count;
     ModelTexture **table;
     s32 flags;
     s32 i;
 
-    count = &gModelTextureCounts[arg0];
+    count = &gModelTextureCounts[modelIndex];
     flags = 0;
     i = 0;
     if (*count > 0) {
-        table = &gModelTextures[arg0];
+        table = &gModelTextures[modelIndex];
         entry = *table;
         do {
             (*table)[i].address = flat_asset_load(entry->textureId, 0, 0x3E, 1);
@@ -445,17 +447,17 @@ s32 model_load_descriptor_flat_textures(s32 arg0) {
     return flags;
 }
 
-void func_1503DD1C(s32 arg0) {
+void model_release_flat_textures(s32 modelIndex) {
     ModelTexture *entry;
     s32 key;
     s32 i;
 
-    for (i = 0; i < gModelTextureCounts[arg0]; i++) {
-        entry = &gModelTextures[arg0][i];
+    for (i = 0; i < gModelTextureCounts[modelIndex]; i++) {
+        entry = &gModelTextures[modelIndex][i];
         if (entry->address != (s32)0x80000000) {
             if (entry->textureId != entry->address) {
                 key = entry->textureId;
-                func_1510D7AC(key);
+                flat_asset_release_immediate(key);
             }
         }
     }
@@ -463,8 +465,10 @@ void func_1503DD1C(s32 arg0) {
 
 /*
  * This unit's .data section, 0x80084410-0x80084424 plus end-of-object padding to 0x80084430:
- * the five model groups func_1503D510 and func_1503D5F0 scan, each a byte list in this
- * unit's .rodata whose length is the matching entry of D_80098888.
+ * the five model groups model_share_animation_routes and model_get_animation_route_source scan,
+     each a byte list in this
+ * unit's .rodata whose length is the matching entry of gModelRouteGroupSizes.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-const u8 *D_80084410[] = { D_80098860, D_80098874, D_80098878, D_8009887C, D_80098884 };
+const u8 *gModelRouteGroups[] = { gModelRouteGroup0, gModelRouteGroup1, gModelRouteGroup2, gModelRouteGroup3,
+    gModelRouteGroup4 };

@@ -56,7 +56,7 @@ typedef struct GameF21D0ScrollState {
 void *memory_alloc(s32, s32, s32, s32);
 s32 func_1511A410(s8 *, s32 *);
 s32 flat_asset_load(s32, s32 *, s32, s32);
-void func_1510D874(s32, s32, s32, s32, s32);
+void placed_object_add_texture_binding(s32, s32, s32, s32, s32);
 
 void func_150C4E9C(PlacedObject *arg0) {
     u8 *resource;
@@ -132,7 +132,7 @@ void func_150C4E9C(PlacedObject *arg0) {
     if (state->enabled != 0) {
         adjustment = limit + result - 0x200;
     }
-    func_1510D874((s32)arg0, result, adjustment, 4, 5);
+    placed_object_add_texture_binding((s32)arg0, result, adjustment, 4, 5);
 }
 
 void func_150C522C(void) {

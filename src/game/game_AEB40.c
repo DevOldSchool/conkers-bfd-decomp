@@ -565,13 +565,13 @@ void actor_fade(Actor *, u8, u8, u8, u8);
 s32 player_get_team(s32);
 void actor_apply_character_defaults(Actor *, s32, SpawnRecord *);
 void actor_assign_model(s32, s32, s32);
-s32 func_150838EC(Actor *, s32, s32, f32);
-s32 func_1503DA9C(Actor *, s32, s32, s32);
+s32 actor_allocate_animation(Actor *, s32, s32, f32);
+s32 actor_prepare_representation_model(Actor *, s32, s32, s32);
 s32 actor_add_attachment_set(s32, s32, f32, s32);
 s32 player_get_stat(s16, s16);
 struct GameAEB40CommandState;
 void func_15083384(struct GameAEB40CommandState *, s32);
-void func_150832AC(Actor *);
+void actor_allocate_view_lights(Actor *);
 s32 func_15084CB0(s32);
 s32 actor_create_start_effects(Actor *);
 void func_15084C30(Actor *);
@@ -704,12 +704,12 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
         actor_assign_model(index, model, 1);
     }
     if (model != 0xFF) {
-        func_150838EC(actor, 0, 0, 1.0f);
+        actor_allocate_animation(actor, 0, 0, 1.0f);
     } else {
         actor->drawType = 3;
     }
     if (actor->noShoveFlags & 0x4000) {
-        func_1503DA9C(actor, actor->id, 0, 0);
+        actor_prepare_representation_model(actor, actor->id, 0, 0);
     }
     if (spawnRecord->attachmentSet) {
         actor_add_attachment_set((s32)actor, spawnRecord->attachmentSet, 1.0f, 0);
@@ -721,7 +721,7 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
         func_15083384((struct GameAEB40CommandState *)actor, player_get_stat(index, 1));
     }
     if (((actor->drawFlags & 0xC) == 8) || ((actor->drawFlags & 0xC) == 0xC)) {
-        func_150832AC(actor);
+        actor_allocate_view_lights(actor);
     } else {
         actor->ambientLight = 0;
     }
@@ -772,27 +772,27 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
 }
 void *light_alloc_array(s32);                              /* extern */
 
-void func_150832AC(Actor *arg0) {
+void actor_allocate_view_lights(Actor *actor) {
     SpawnRecord *obj;
     s32 i;
     u8 maxLights;
     s32 mode;
 
-    obj = arg0->spawnRecord;
+    obj = actor->spawnRecord;
     if (obj != NULL) {
         maxLights = obj->maxLights;
         if (maxLights == 0) {
-            mode = (arg0->playerIndex == 0) ? 5 : 3;
+            mode = (actor->playerIndex == 0) ? 5 : 3;
         } else {
             mode = maxLights;
         }
         for (i = 0; i <= gViewLastIndex; i++) {
-            arg0->viewLights[i] = light_alloc_array(mode);
+            actor->viewLights[i] = light_alloc_array(mode);
         }
-        if (arg0->viewLights[i - 1] != NULL) {
-            arg0->lightCounts[0] = mode;
+        if (actor->viewLights[i - 1] != NULL) {
+            actor->lightCounts[0] = mode;
         }
-        arg0->ambientLight = light_alloc_ambient();
+        actor->ambientLight = light_alloc_ambient();
     }
 }
 typedef struct GameAEB40CommandState {
@@ -979,7 +979,7 @@ void actor_assign_model(s32 arg0, s32 arg1, s32 arg2) {
         state->drawType = p->unk_12;
     }
     state->animationModel = actor_get_animation_model_representative(state);
-    if (D_800C5A90[state->animationModel] != 0) {
+    if (gModelAnimationRouteCounts[state->animationModel] != 0) {
         state->unk_58 = (u8 *)func_1502B020(0, 2, 2, state->animationModel);
     }
 }
@@ -989,22 +989,22 @@ void actor_play_animation(Actor *, u16, f32, f32, f32, f32, s32);
 
 /* arg1 is a word that actor_play_animation's u16 parameter narrows (0x1508398C lhu $a1,0x2E($sp)): actor_spawn_child passes it
  * unnarrowed (0x15083D60 lw $a1,0x54($sp)). arg3 is the f32 scale actor_play_animation takes. */
-s32 func_150838EC(Actor *arg0, s32 arg1, s32 arg2, f32 animationSpeed) {
+s32 actor_allocate_animation(Actor *actor, s32 animationId, s32 arg2, f32 animationSpeed) {
     u8 index;
 
-    index = arg0->id;
+    index = actor->id;
     if (gModelAnimationRoutes[index] == 0) {
         return 0;
     }
-    if (D_800C5A90[index] == 0) {
+    if (gModelAnimationRouteCounts[index] == 0) {
         return 0;
     }
-    arg0->animation = memory_alloc(0x3E0, 1, 2, 0);
-    if (arg0->animation == NULL) {
+    actor->animation = memory_alloc(0x3E0, 1, 2, 0);
+    if (actor->animation == NULL) {
         return 1;
     }
-    bzero(arg0->animation, 0x40);
-    actor_play_animation(arg0, arg1, animationSpeed, 0.0f, 0.0f, 0.0f, arg2);
+    bzero(actor->animation, 0x40);
+    actor_play_animation(actor, animationId, animationSpeed, 0.0f, 0.0f, 0.0f, arg2);
     return 0;
 }
 
@@ -1053,7 +1053,7 @@ void actor_apply_character_defaults(Actor *actor, s32 modelIndex, SpawnRecord *s
         }
     }
 }
-s32 func_1503D660(s32, s32);
+s32 model_load_animation_routes(s32, s32);
 s32 model_load_bank11_defaults(s32, s32);
 u8 *actor_find_free(void);
 void func_150615DC(void *);
@@ -1069,7 +1069,7 @@ s32 actor_spawn_child(s32 arg0, s32 parentJoint, s32 modelIndex, s32 arg3,
 
     parent = (Actor *)arg0;
     model_load_bank11_defaults(modelIndex, 0);
-    func_1503D660(modelIndex, 0);
+    model_load_animation_routes(modelIndex, 0);
     actor = (Actor *)actor_find_free();
     actor->unique_id = 0xFF - (actor - gActors);
     actor->unkAB = arg3;
@@ -1130,7 +1130,7 @@ s32 actor_spawn_child(s32 arg0, s32 parentJoint, s32 modelIndex, s32 arg3,
     }
     actor_apply_character_defaults(actor, modelIndex, 0);
     actor_assign_model(actor - gActors, modelIndex, 1);
-    func_150838EC(actor, arg7, mode, animationSpeed);
+    actor_allocate_animation(actor, arg7, mode, animationSpeed);
     if (restore != 0) {
         gCutsceneActorsOnly = 1;
     }
@@ -1213,7 +1213,7 @@ s32 actor_slot_from_spawn_index(s32 spawnIndex) {
 void memory_free(s32);
 void bcopy(void *, void *, s32);
 
-s32 func_15084044(Actor *arg0, s32 arg1) {
+s32 actor_prepare_representation_vertices(Actor *actor, s32 representation) {
     SpawnRecord *config;
     s32 mode;
     s32 size;
@@ -1222,18 +1222,19 @@ s32 func_15084044(Actor *arg0, s32 arg1) {
     u8 model;
     s32 failed;
 
-    parent = arg0->parentIndexPlusOne;
+    parent = actor->parentIndexPlusOne;
     if (parent != 0) {
         config = gActors[parent - 1].spawnRecord;
     } else {
-        config = arg0->spawnRecord;
+        config = actor->spawnRecord;
     }
-    model = arg0->representationModels[arg1];
+    model = actor->representationModels[representation];
     mode = (config != NULL) ? config->drawFlags & 3 : 0;
     if (model == 0) {
         mode = 2;
     }
-    if (arg0->unk_28C[arg1][0] != 0 && arg0->unk_28C[arg1][1] != 0) {
+    if (actor->representationVertices[representation][0] != 0 &&
+        actor->representationVertices[representation][1] != 0) {
         return 0;
     }
     if (gModelVertices[model] == NULL) {
@@ -1241,106 +1242,113 @@ s32 func_15084044(Actor *arg0, s32 arg1) {
     }
     failed = 0;
     if (mode == 0) {
-        arg0->unk_28C[arg1][0] = arg0->unk_28C[arg1][1] = gModelVertices[model];
-        D_800D1F80[model] += 2;
+        actor->representationVertices[representation][0] =
+            actor->representationVertices[representation][1] = gModelVertices[model];
+        gModelVertexReferences[model] += 2;
     } else if (mode == 1) {
-        if (arg0->unk_28C[arg1][0] == 0 || arg0->unk_28C[arg1][0] == gModelVertices[model]) {
-            if (D_800D1F80[model] != 0) {
+        if (actor->representationVertices[representation][0] == 0 ||
+            actor->representationVertices[representation][0] == gModelVertices[model]) {
+            if (gModelVertexReferences[model] != 0) {
                 size = D_800C57A0[model] * 0x10;
-                arg0->unk_28C[arg1][0] = memory_alloc(size, 1, 2, 2);
-                if (arg0->unk_28C[arg1][0] == 0) {
+                actor->representationVertices[representation][0] = memory_alloc(size, 1, 2, 2);
+                if (actor->representationVertices[representation][0] == 0) {
                     failed = 1;
                 } else {
-                    if (arg0->unk_28C[arg1][0] != 0) {
-                        // RULE-EXCEPTION: register-only cast, unk_28C is already void *; the (s32) round trip keeps its loads in $a3 (0x150841B0 lw $a3,0x28C($s4)), without it they go straight to $a1 (36 instruction diff lines)
-                        bcopy(gModelVertices[model], (void *)(s32)arg0->unk_28C[arg1][0], size);
+                    if (actor->representationVertices[representation][0] != 0) {
+                        // RULE-EXCEPTION: register-only cast, representationVertices is already void *; the (s32) round trip keeps its loads in $a3 (0x150841B0 lw $a3,0x28C($s4)), without it they go straight to $a1 (36 instruction diff lines)
+                        bcopy(gModelVertices[model], (void *)(s32)actor->representationVertices[representation][0],
+                              size);
                     } else {
-                        arg0->unk_28C[arg1][0] = gModelVertices[model];
+                        actor->representationVertices[representation][0] = gModelVertices[model];
                     }
                 }
             } else {
-                arg0->unk_28C[arg1][0] = arg0->unk_28C[arg1][1] = gModelVertices[model];
-                D_800D1F80[model] += 2;
+                actor->representationVertices[representation][0] =
+                    actor->representationVertices[representation][1] = gModelVertices[model];
+                gModelVertexReferences[model] += 2;
             }
         }
-        arg0->unk_28C[arg1][1] = arg0->unk_28C[arg1][0];
+        actor->representationVertices[representation][1] = actor->representationVertices[representation][0];
     } else if (mode == 2) {
         for (i = 0; i < 2; i++) {
-            if (arg0->unk_28C[arg1][i] == 0 || arg0->unk_28C[arg1][i] == gModelVertices[model] ||
-                (i == 1 && arg0->unk_28C[arg1][0] == arg0->unk_28C[arg1][1])) {
-                if (D_800D1F80[model] != 0) {
+            if (actor->representationVertices[representation][i] == 0 ||
+                actor->representationVertices[representation][i] == gModelVertices[model] ||
+                (i == 1 && actor->representationVertices[representation][0] ==
+                    actor->representationVertices[representation][1])) {
+                if (gModelVertexReferences[model] != 0) {
                     size = D_800C57A0[model] * 0x10;
-                    arg0->unk_28C[arg1][i] = memory_alloc(size, 1, 2, 2);
-                    if (arg0->unk_28C[arg1][i] == 0) {
+                    actor->representationVertices[representation][i] = memory_alloc(size, 1, 2, 2);
+                    if (actor->representationVertices[representation][i] == 0) {
                         failed = 1;
                         if (i == 1) {
-                            if (arg0->unk_28C[arg1][0] != gModelVertices[model]) {
-                                memory_free((s32)arg0->unk_28C[arg1][0]);
+                            if (actor->representationVertices[representation][0] != gModelVertices[model]) {
+                                memory_free((s32)actor->representationVertices[representation][0]);
                             } else {
-                                D_800D1F80[model] -= 1;
+                                gModelVertexReferences[model] -= 1;
                             }
-                            arg0->unk_28C[arg1][0] = 0;
+                            actor->representationVertices[representation][0] = 0;
                         }
                         break;
                     }
-                    if (arg0->unk_28C[arg1][i] != 0) {
+                    if (actor->representationVertices[representation][i] != 0) {
                         // RULE-EXCEPTION: register-only cast, as in the mode 1 copy above; it keeps the loads in $v0 (0x150842D4 lw $v0,0x28C($s0); 0x150842E0 move $a1,$v0), without it 12 instruction diff lines
-                        bcopy(gModelVertices[model], (void *)(s32)arg0->unk_28C[arg1][i], size);
+                        bcopy(gModelVertices[model], (void *)(s32)actor->representationVertices[representation][i],
+                              size);
                     } else {
-                        arg0->unk_28C[arg1][i] = gModelVertices[model];
+                        actor->representationVertices[representation][i] = gModelVertices[model];
                     }
                 } else {
-                    arg0->unk_28C[arg1][i] = gModelVertices[model];
-                    D_800D1F80[model] += 1;
+                    actor->representationVertices[representation][i] = gModelVertices[model];
+                    gModelVertexReferences[model] += 1;
                 }
             }
         }
     }
     return failed;
 }
-void func_150843AC(Actor *, s32);
+void actor_release_representation_vertices(Actor *, s32);
 
-void func_1508434C(Actor *arg0) {
+void actor_release_all_representation_vertices(Actor *actor) {
     s32 index;
     s32 count;
 
-    count = arg0->representationCount;
+    count = actor->representationCount;
     if (count == 0) {
         count = 1;
     }
     index = 0;
     if (count > 0) {
         do {
-            func_150843AC(arg0, index);
+            actor_release_representation_vertices(actor, index);
             index += 1;
         } while (index != count);
     }
 }
 void memory_set_tag(s32, s32);
 
-void func_150843AC(Actor *arg0, s32 arg1) {
+void actor_release_representation_vertices(Actor *actor, s32 representation) {
     s32 i;
     s32 resource;
     u8 resource_index;
 
-    if ((arg0->unk_28C[arg1][0] != NULL) ||
-        (arg0->unk_28C[arg1][1] != NULL)) {
-        resource_index = arg0->representationModels[arg1];
+    if ((actor->representationVertices[representation][0] != NULL) ||
+        (actor->representationVertices[representation][1] != NULL)) {
+        resource_index = actor->representationModels[representation];
         for (i = 0; i < 2; i++) {
-            resource = (s32)arg0->unk_28C[arg1][i];
+            resource = (s32)actor->representationVertices[representation][i];
             if (resource == 0) {
                 continue;
             }
             if (resource != (s32)gModelVertices[resource_index]) {
                 memory_set_tag(resource, 3);
             } else {
-                D_800D1F80[resource_index] -= 1;
+                gModelVertexReferences[resource_index] -= 1;
             }
-            arg0->unk_28C[arg1][i] = NULL;
+            actor->representationVertices[representation][i] = NULL;
         }
     }
 }
-s32 func_1503D660(s32, s32);
+s32 model_load_animation_routes(s32, s32);
 s32 model_load_bank11_defaults(s32, s32);
 
 /* Semantic role: actor_load_representation_resources.
@@ -1373,7 +1381,7 @@ void actor_load_representation_resources(u8 *spawnRecord, s32 arg1, s32 arg2) {
         if (modelCount > 0) {
             do {
                 model_load_bank11_defaults(*modelEntry, arg2);
-                func_1503D660(*modelEntry, arg2);
+                model_load_animation_routes(*modelEntry, arg2);
                 modelOffset++;
                 modelEntry++;
             } while (modelOffset != modelCount);
@@ -1390,7 +1398,7 @@ typedef struct GameAEB40ModelHeader {
     /* 0xC */ s32 expressionBytes;
 } GameAEB40ModelHeader;
 
-void func_15084558(Actor *arg0) {
+void actor_release_model_resources(Actor *actor) {
     Actor *other;
     u8 *entries;
     u8 n;
@@ -1408,12 +1416,12 @@ void func_15084558(Actor *arg0) {
     AnimationRoute *route;
     GameAEB40ModelHeader *defaults;
 
-    model = arg0->id;
+    model = actor->id;
     if (model != 0xFF && gModelVertices[model] != NULL) {
-        count = arg0->representationCount;
-        list = arg0->representationModels;
-        func_1508434C(arg0);
-        self = arg0 - gActors;
+        count = actor->representationCount;
+        list = actor->representationModels;
+        actor_release_all_representation_vertices(actor);
+        self = actor - gActors;
         for (i = 0; i < count; i++) {
             freeShared = 1;
             freeRoute = 1;
@@ -1475,9 +1483,9 @@ void func_15084558(Actor *arg0) {
                         D_800C6070[model] = NULL;
                     }
                     // RULE-EXCEPTION: value-neutral cast, the reference loads, tests and passes one copy in $a0 (0x15084948-0x15084954); without it a move $a0,$v0 is added
-                    if ((s32)D_800C6360[model] != 0) {
-                        memory_free((s32)D_800C6360[model]);
-                        D_800C6360[model] = NULL;
+                    if ((s32)gModelSavedTextureCoords[model] != 0) {
+                        memory_free((s32)gModelSavedTextureCoords[model]);
+                        gModelSavedTextureCoords[model] = NULL;
                     }
                 }
             }
@@ -1520,7 +1528,7 @@ u8 actor_get_override_or_last_automatic_model(Actor *arg0, s32 *arg1) {
     return arg0->representationModels[index];
 }
 void memory_free(s32);
-void func_1510D720(s32);
+void flat_asset_release_delayed(s32);
 
 void model_update_release_timers(void) {
     s32 i;
@@ -1540,12 +1548,12 @@ void model_update_release_timers(void) {
                 if (actor->interaction_state != 0) {
                     for (j = 0; j < actor->representationCount; j++) {
                         for (k = 0; k < 2; k++) {
-                            if (actor->unk_28C[j][k] == gModelVertices[i]) {
-                                actor->unk_28C[j][k] = NULL;
+                            if (actor->representationVertices[j][k] == gModelVertices[i]) {
+                                actor->representationVertices[j][k] = NULL;
                             }
                         }
                         if (i == actor->representationModels[j]) {
-                            func_150843AC(actor, j);
+                            actor_release_representation_vertices(actor, j);
                         }
                     }
                 }
@@ -1553,11 +1561,11 @@ void model_update_release_timers(void) {
             entry = gModelTextures[i];
             for (k = 0; k < gModelTextureCounts[i]; k++) {
                 if (entry[k].address >= 0x10000000U) {
-                    func_1510D720(entry[k].textureId);
+                    flat_asset_release_delayed(entry[k].textureId);
                 }
             }
-            memory_free((s32)((Game6A3D0StreamHeader *)gModelVertices[i] - 1));
-            D_800D1F80[i] = 0;
+            memory_free((s32)((ModelStreamHeader *)gModelVertices[i] - 1));
+            gModelVertexReferences[i] = 0;
             gModelVertices[i] = NULL;
         }
         gModelReleaseTimers[i]--;
