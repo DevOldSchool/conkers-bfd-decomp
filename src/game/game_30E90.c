@@ -67,7 +67,7 @@ void placed_objects_load(s32 level, s32 arg1) {
     LevelModel *sharedModel;
     u32 callbackId;
 
-    D_800DBF88 = 0xFF;
+    gPlacedObjectMeshIndex = 0xFF;
     entries = NULL;
     extraEntries = NULL;
     flagged = 0;
@@ -291,12 +291,12 @@ void placed_objects_load(s32 level, s32 arg1) {
             }
         }
     }
-    D_800DBEE0 = memory_alloc(gPlacedObjectCount * 0x40, 1, 2, 0);
-    D_800DBEE4 = memory_alloc(gPlacedObjectCount * 0x40, 1, 2, 0);
+    gPlacedObjectMatrixBuffer0 = memory_alloc(gPlacedObjectCount * 0x40, 1, 2, 0);
+    gPlacedObjectMatrixBuffer1 = memory_alloc(gPlacedObjectCount * 0x40, 1, 2, 0);
     gPlacedObjectVertices = memory_alloc(gPlacedObjectCount * 4, 1, 0, 0);
     D_800DBEFC = memory_alloc(gPlacedObjectCount, 1, 0, 0);
     for (index = 0; index < 4; index++) {
-        D_800DBED0[index] = memory_alloc(gPlacedObjectCount * 4, 1, 0, 0);
+        gPlacedObjectDrawLists[index] = memory_alloc(gPlacedObjectCount * 4, 1, 0, 0);
     }
     gPlacedObjectContactMasks = memory_alloc(gPlacedObjectCount * 4, 1, 0, 0);
     for (index = 0; index < gPlacedObjectCount; index++) {
@@ -309,10 +309,10 @@ void placed_objects_load(s32 level, s32 arg1) {
     }
 }
 
-void func_15004574(void) {
-    if (D_800DBF88 != 0xFF) {
-        D_800DBF8C = (s32)gPlacedObjects[D_800DBF88].commands;
-        D_800DBF90 = (s32)gPlacedObjects[D_800DBF88].sourceVertices;
+void placed_object_cache_mesh_pointers(void) {
+    if (gPlacedObjectMeshIndex != 0xFF) {
+        gPlacedObjectCachedCommands = (s32)gPlacedObjects[gPlacedObjectMeshIndex].commands;
+        gPlacedObjectCachedSourceVertices = (s32)gPlacedObjects[gPlacedObjectMeshIndex].sourceVertices;
     }
 }
 
@@ -325,7 +325,7 @@ void matrix_to_fixed(void *, s32);
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void matrix_identity(void *);
 void placed_object_build_transform(void *, void *);
-void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
+void collision_query_ground_in_range(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 void collision_select_layer(s32);
 void func_151150B0(PlacedObject *);
 void texture_scroll_update_vertices(PlacedObject *);
@@ -354,10 +354,10 @@ void placed_objects_init(s32 level) {
         }
         if (!(object->flags70 & 1)) {
             placed_object_build_transform(matrix, object);
-            matrix_to_fixed(matrix, (s32)(*D_80089250[gFrameBufferIndex] + (index << 6)));
+            matrix_to_fixed(matrix, (s32)(*gPlacedObjectMatrixBufferRefs[gFrameBufferIndex] + (index << 6)));
             other = gFrameBufferIndex == 0;
-            bcopy(*D_80089250[gFrameBufferIndex] + (index << 6),
-                         *D_80089250[other] + (index << 6), 0x40);
+            bcopy(*gPlacedObjectMatrixBufferRefs[gFrameBufferIndex] + (index << 6),
+                         *gPlacedObjectMatrixBufferRefs[other] + (index << 6), 0x40);
         }
         if (object->update == func_151150B0) {
             object->update = NULL;
@@ -387,7 +387,7 @@ void placed_objects_init(s32 level) {
             continue;
         }
         if ((object->viewMask & 0x20) == 0x20) {
-            func_1510E7A4((s32)&hit, 0, &height, 0, (s32)&flags, 0,
+            collision_query_ground_in_range((s32)&hit, 0, &height, 0, (s32)&flags, 0,
                           object->x, object->y, object->z, object->y,
                           index + 1, 0, -10000.0f, 20000.0f);
             object->unk_80.w = hit;

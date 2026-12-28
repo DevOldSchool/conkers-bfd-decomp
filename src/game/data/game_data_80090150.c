@@ -789,10 +789,10 @@ s32 gPlacedObjectBounceTextures[15] = {
     0x1C16, 0x1C17, 0x1C18, 0x1C19, 0x1C1A,
 };
 
-/* A texture id that func_1500FF9C of game_3D2E0 and game_139410 pass on. */
-s32 D_800917B8 = 0x14C;
+/* A texture id that level_dino_arena_init_texture_orbit of game_3D2E0 and game_139410 pass on. */
+s32 gDinoArenaOrbitTextureId = 0x14C;
 
-/* Not read: the seven ids that follow D_800917B8 in number. */
+/* Not read: the seven ids that follow gDinoArenaOrbitTextureId in number. */
 s32 D_800917BC[7] = { 0x14D, 0x14E, 0x14F, 0x150, 0x151, 0x152, 0x153 };
 
 /* A list of three texture ids, named by gPlacedObjectTextureSequences[16] and [17]. */

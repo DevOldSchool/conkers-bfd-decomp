@@ -134,7 +134,7 @@ void camera_init(Camera *view, u32 index, s16 resource, s32 mode) {
 
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
+void collision_query_ground_in_range(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 void camera_update_pitch(void *);
 void camera_update_yaw(void *);
 void camera_push_command(void *, s32, void *);
@@ -149,7 +149,8 @@ void camera_place_at(Camera *view, Actor *actor, Vec3f *position) {
     view->position.z = position->z;
     view->unk_27C = view->position;
     view->previousPosition = view->position;
-    func_1510E7A4((s32)&view->floorTriangle, (s32)&view->floorVertices, &view->baseY, (s32)&view->waterY,
+    collision_query_ground_in_range((s32)&view->floorTriangle, (s32)&view->floorVertices, &view->baseY,
+                                    (s32)&view->waterY,
                   (s32)&view->attributes, 0, view->position.x, view->position.y, view->position.z,
                   view->position.y, 0, 0, -10000.0f, view->position.y);
     view->unk358 = view->baseY;

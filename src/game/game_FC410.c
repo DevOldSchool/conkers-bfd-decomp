@@ -10,7 +10,7 @@
 void zone_set_position(s32, s16, s16, s16);
 f32 math_cos(f32);
 f32 math_sin(f32);
-void func_151749A0(s32, s32);
+void level_texture_advance_frame(s32, s32);
 
 void level_w1_inside_safe_update(s32 arg0) {
     PlacedObject *source;
@@ -40,5 +40,5 @@ void level_w1_inside_safe_update(s32 arg0) {
                   screen_x,
                   (s16)(s32)((temp_fv1 * trig) + (temp_fa0_2 * temp_fv0) + originZ),
                   (s16)(s32)z);
-    func_151749A0(5, 3);
+    level_texture_advance_frame(5, 3);
 }

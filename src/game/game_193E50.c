@@ -12,7 +12,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_display_transition_groups.md
  */
 
-void func_1517E05C(s32, s32, s32);
+void ground_sprites_set_touch_point(s32, s32, s32);
 void matrix_scale_rotate_translate_fixed(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 void matrix_rotate_translate_fixed(s32, f32, f32, f32, f32, f32, f32);
 
@@ -63,7 +63,7 @@ void func_151669A0(s32 arg0, s32 arg1, s32 arg2, f32 scale, u8 arg4, s32 group) 
             random_offset += random_u32() & 0x3F;
             random_offset += 0x5A;
         }
-        func_1517E05C(arg0, arg1, arg2);
+        ground_sprites_set_touch_point(arg0, arg1, arg2);
     }
 }
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);

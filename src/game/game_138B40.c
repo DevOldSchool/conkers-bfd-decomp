@@ -135,14 +135,14 @@ Gfx *level_draw(Gfx *gdl, s16 viewport) {
                     } else {
                         gSPDisplayList(gdl++, gLevelDisplayLists[0]);
                     }
-                    if (D_800B0E04 != NULL) {
+                    if (gLevelSecondaryDisplayList != NULL) {
                         gDPPipeSync(gdl++);
                         gdl = render_set_tint_colors(gdl, 0xFF, 0xFF, viewport);
                         gdl = func_151733D8(gdl, 1);
                         if (gLevel == LEVEL_W1_POO_BOSS) {
                             gdl = level_w1_poo_boss_draw(gdl);
                         }
-                        gSPDisplayList(gdl++, D_800B0E04);
+                        gSPDisplayList(gdl++, gLevelSecondaryDisplayList);
                     }
                     D_800BEBA0 = 0;
                     if (player->depthRowValid != 0 && (player->availableModes & 8)) {

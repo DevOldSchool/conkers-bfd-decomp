@@ -21,7 +21,7 @@ void level_wmp_heist_update(s32 arg0) {
     sp44 = D_80088BC0;
     if (arg0 == 0) {
         var_s1 = D_800BE500;
-        D_800DD405 += 1;
+        gLevelTextureFrame += 1;
         var_s2 = 0;
         do {
             var_s0 = *var_s1 != 0 ? 0x46 : 0x23;
@@ -54,7 +54,7 @@ Game12D7F0Command *level_wmp_heist_draw(Game12D7F0Command *arg0) {
     u8 *selector;
     s32 command;
 
-    phase = D_800DD405 >> 2;
+    phase = gLevelTextureFrame >> 2;
     value = flat_asset_load(D_80090324[phase % 3], workspace, 3, 0);
     { Game12D7F0Command *slot = arg0++; slot->w0 = 0xDB060008; slot->w1 = value; }
     value = flat_asset_load(D_80090324[(phase + 1) % 3], workspace, 3, 0);

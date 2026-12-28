@@ -39,7 +39,7 @@ void vector_scale(void *, f32, void *);
 void vector_normalize_or_zero(void *, void *);
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 s32 collision_triangle_height(f32, f32, s32, void *, f32 *);
-void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
+void collision_query_ground_in_range(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 void camera_update_special_flags(u8 *);
 void camera_ease_control_yaw(void *);
 f32 sqrtf(f32);
@@ -101,7 +101,7 @@ void camera_move_fixed(Camera *actor) {
         if (actor->snapUpdates != 0 || (actor->availableModes & 0x400000U) != 0 ||
             collision_triangle_height(actor->position.x, actor->position.z,
                          actor->floorTriangle, &actor->floorVertices, &actor->unk35C) == 0) {
-            func_1510E7A4(0, 0, &surface, (s32)&actor->waterY, (s32)&actor->attributes, 0,
+            collision_query_ground_in_range(0, 0, &surface, (s32)&actor->waterY, (s32)&actor->attributes, 0,
                          actor->position.x, actor->position.y, actor->position.z, actor->position.y,
                          0, 0, -10000.0f, actor->position.y);
             if (actor->waterYOverride != -10000.0f) actor->waterY = actor->waterYOverride;

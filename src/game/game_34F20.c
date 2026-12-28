@@ -36,13 +36,13 @@ void game_start_at_level(s16 arg0, s16 arg1, s16 arg2) {
     gLoadScreenWhite = 0;
 }
 void func_150006E0(s32);
-void func_15000AC0(void);
-void func_15002F40(s32);
+void level_texture_orbit_reset(void);
+void collision_set_actor_floor_margin(s32);
 void level_load_header(s32);
 void collision_load_level(s32);
 void collision_build_trees(void);
 void func_150039B0(s32);
-void func_15004574(void);
+void placed_object_cache_mesh_pointers(void);
 void func_15004D50(void);
 void detached_parts_reset(void);
 void actor_matrices_alloc(void);
@@ -200,7 +200,7 @@ void level_load(void) {
         gHealthPiecesTarget = gHealthPiecesShown = 3;
         player_set_stat(0, 5, 3);
     }
-    func_15002F40(gLevel);
+    collision_set_actor_floor_margin(gLevel);
     rumble_stop_all();
     display_list_alloc();
     actors_reset();
@@ -209,7 +209,7 @@ void level_load(void) {
     views_init(D_800BE9E8, 1);
     shared_model_reset();
     fades_reset();
-    func_15000AC0();
+    level_texture_orbit_reset();
     func_15012780();
     ground_sprites_reset();
     func_15044370();
@@ -222,7 +222,7 @@ void level_load(void) {
     func_1502AAF8(gLevel);
     level_load_model(gLevel);
     placed_objects_load(gLevel, 1);
-    func_15004574();
+    placed_object_cache_mesh_pointers();
     placed_object_reset_door_groups();
     collision_load_level(gLevel);
     collision_build_trees();

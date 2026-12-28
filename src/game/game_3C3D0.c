@@ -23,7 +23,7 @@ void level_w1_bronto_cavern_init(void) {
     Game3C3D0Spark spark;
 
     texture_scroll_add(gLevelDisplayLists[0], gSharedTextureIds[8], 1, -1, 0, 0, 0, -8);
-    texture_scroll_add(D_800B0E04, gSharedTextureIds[8], 1, -1, 0, 1, 0, -8);
+    texture_scroll_add(gLevelSecondaryDisplayList, gSharedTextureIds[8], 1, -1, 0, 1, 0, -8);
     spark.x = 9776.0f;
     spark.y = -1770.0f;
     spark.z = -1278.0f;

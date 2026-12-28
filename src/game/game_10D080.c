@@ -26,7 +26,7 @@ void *level_w2_harbour_draw(Game10D080Command *arg0) {
 
     for (i = 0, segment = 2; i != 3; i++, segment++) {
         if (func_150DF8C0(i) != 0) {
-            result = D_800DD405;
+            result = gLevelTextureFrame;
             source = D_80090324[result + 9];
         } else {
             source = D_80090324[8];

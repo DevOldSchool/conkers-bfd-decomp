@@ -139,7 +139,7 @@ typedef struct Game150BF21CObj {
 } Game150BF21CObj;
 
 void placed_object_play_sound(void *, s32, s32, s16, s32, s32);
-void func_15114F04(s32, s32, s32);
+void placed_object_set_sound_volume_and_pitch(s32, s32, s32);
 f32 cosf(f32);
 f32 sinf(f32);
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
@@ -217,7 +217,7 @@ void placed_object_update_cavern_mesh_motion(Game150BF21CObj *object) {
                 if (object->unk74 == 0) {
                     placed_object_play_sound(object, 0xB9, 0x3E80, 0x3E8, 0xFA0, 0);
                 }
-                func_15114F04((s32)object, 0x3E80, vel * 500.0f);
+                placed_object_set_sound_volume_and_pitch((s32)object, 0x3E80, vel * 500.0f);
             } else {
                 spE4 = object->target;
                 if (vel < 0.0f) {

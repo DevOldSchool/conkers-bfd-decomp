@@ -29,7 +29,7 @@ class ProjectStateTests(unittest.TestCase):
         us_record = entry["regions"]["us"]
 
         self.assertEqual(entry["overlay"], "game")
-        self.assertEqual(us_record["symbol"], "func_15000AC0")
+        self.assertEqual(us_record["symbol"], "level_texture_orbit_reset")
         self.assertEqual(us_record["vram"], "0x15000AC0")
         self.assertEqual(us_record["state"], "matched")
         self.assertEqual(us_record["evidence"]["current_differences"], 0)

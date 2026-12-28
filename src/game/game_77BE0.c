@@ -316,7 +316,7 @@ void actor_update_water_current(s32);
 void actor_play_sound(s32, void *);
 void player_die(void *, s32);
 f32 func_1505210C(void *, f32, f32, f32 *, f32);
-void func_1510F820(void *, void *, f32 *, f32 *, f32 *, f32 *, f32 *);
+void collision_get_slope_direction(void *, void *, f32 *, f32 *, f32 *, f32 *, f32 *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
@@ -459,7 +459,8 @@ f32 func_1504B0FC(Actor *arg0, f32 arg1) {
             target = -20.0f;
         }
         if (arg0->heightAboveGround < 40.0f) {
-            func_1510F820(arg0->groundTriangle, arg0->unk18C, &normalX, &normalZ, &length, &x, &pitch);
+            collision_get_slope_direction(arg0->groundTriangle, arg0->groundVertices, &normalX, &normalZ, &length,
+                                          &x, &pitch);
             // RULE-EXCEPTION: dead store, the reference stores the result to x's home (0x1504B7F0 swc1 $fv0,0x4C($sp))
             x = func_1505210C(arg0, x, pitch, &pitch, 180.0f);
             if (pitch < arg0->pitch) {

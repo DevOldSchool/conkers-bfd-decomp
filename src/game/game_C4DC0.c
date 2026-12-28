@@ -156,7 +156,7 @@ void player_set_stat(s16, s16, s32);
 s32 player_get_stat(s16, s16);
 s32 path_node_get_position(s32, f32 *, f32 *, f32 *);
 s32 path_node_find_index_by_id(s32);
-void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
+void collision_query_ground_in_range(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 void func_1514DE94(Actor *);
 void player_respawn_at_entrance(void *, s32);
 void *func_1518BA90(void *, u8, s32);
@@ -596,7 +596,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
             z = arg2[5] + (arg2[5] - z);
         }
         y = gCameras->position.y;
-        func_1510E7A4(0, 0, &y, 0, 0, 0, x, y, z, y, 0, 0, -10000.0f, 20000.0f);
+        collision_query_ground_in_range(0, 0, &y, 0, 0, 0, x, y, z, y, 0, 0, -10000.0f, 20000.0f);
         actor->x_position = x;
         actor->y_position = arg2[6] + y;
         actor->z_position = z;

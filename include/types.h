@@ -516,10 +516,10 @@ struct Actor {
     /* 0x17C */ f32 ceilingY;  // lowest downward-facing surface above the actor, 20000 if none
     /* 0x180 */ f32 groundY;  // height of the ground below the actor, -10000 if none
     /* 0x184 */ u32 groundMaterial;  // material word of the ground triangle; the low five bits are the type
-    /* 0x188 */ void *groundTriangle;  // collision triangle below the actor; NULL when its corners were copied to unk18C, as func_1510E950 always does for actors
-    /* 0x18C */ s16 unk18C[3][3];  // corners of the ground triangle: x, y, z each
+    /* 0x188 */ void *groundTriangle;  // NULL when the query copies the corners into groundVertices
+    /* 0x18C */ s16 groundVertices[3][3];  // corners of the ground triangle: x, y, z each
     /* 0x19E */ u16 groundTriangleIndex;  // index of the ground triangle in the level's list, or in the list of the model stood on for layer 3
-    u16 unk_1A0;
+    /* 0x1A0 */ u16 groundObjectIndexPlusOne;  // layer 2 placement index plus one, zero for none
     /* 0x1A2 */ u16 groundLayer;  // collision layer the ground was found on, 0 to 3
     s16 unk_1A4;
     s16 unk1A6;
@@ -889,7 +889,7 @@ struct Camera {
     /* 0x630 */ f32 autoRotateVelocity;  // velocity of yaw while camera_move_face_point turns the camera
     /* 0x634 */ u8  pad634[0xC];
     /* 0x640 */ s32 attributes;
-    /* 0x644 */ s32 floorTriangle;  // collision triangle below the camera; always 0, as func_1510E950 clears it when the corners go to floorVertices
+    /* 0x644 */ s32 floorTriangle;  // cleared when the query copies the corners into floorVertices
     /* 0x648 */ s32 floorVertices;  // the 3 corners of floorTriangle, 9 s16; this is the first word
     /* 0x64C */ u8  pad64C[0x10];
     /* 0x65C */ f32 pitchOffsetVelocity;

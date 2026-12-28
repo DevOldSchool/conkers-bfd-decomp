@@ -16,7 +16,7 @@
 
 /* The ground sprite textures, indexed by the resource id of a level's list at gGroundSpriteChoices. No reader bounds the
  * index; 69 rows are what stands before the zero bytes, and a 70th row of zeros in their place is possible. */
-const GroundSpriteTexture D_80095CE0[69] = {
+const GroundSpriteTexture gGroundSpriteTextureInfo[69] = {
     { 57, 6, 3520, 30, 70, 32, 0 },
     { 9, 5, 2560, 24, 48, 32, 0 },
     { 3, 5, 2560, 18, 36, 32, 0 },

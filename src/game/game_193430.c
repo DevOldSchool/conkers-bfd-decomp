@@ -13,7 +13,7 @@
 
 f32 sinf(f32);
 f32 cosf(f32);
-void func_1517E05C(s32, s32, s32);
+void ground_sprites_set_touch_point(s32, s32, s32);
 
 typedef struct Game193430Vertex {
     s16 position[3];
@@ -98,9 +98,9 @@ void func_15165F80(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
     effect->z = arg3;
     effect->field_96 = arg4;
     effect->field_94 = arg6;
-    func_1517E05C(arg1, arg2, arg3);
+    ground_sprites_set_touch_point(arg1, arg2, arg3);
 }
-void func_1517E05C(s32, s32, s32);
+void ground_sprites_set_touch_point(s32, s32, s32);
 
 void func_15166118(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
                    s32 arg5, s32 arg6, s32 arg7, u8 arg8, s32 group) {
@@ -130,7 +130,7 @@ void func_15166118(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
         effect->field_94 = arg7;
         effect->field_A0 = arg0;
         effect->field_A1 = arg1;
-        func_1517E05C(arg2, arg3, arg4);
+        ground_sprites_set_touch_point(arg2, arg3, arg4);
     }
 }
 

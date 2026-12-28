@@ -431,7 +431,7 @@ D_80097C6C = 0x80097C6C; // size:0x3
 D_80097C70 = 0x80097C70; // size:0x3
 
 // game_1A89B0's ground sprite creators, GroundSpriteCreator[6]
-// (src/game/game_1A89B0.c). func_1517BBAC of that unit also addresses the
+// (src/game/game_1A89B0.c). ground_sprites_build_visible of that unit also addresses the
 // update member of the first one directly; without the size the reference
 // splits the table there.
 gGroundSpriteMethods = 0x8008CEB8; // size:0x48
@@ -525,7 +525,7 @@ D_80091948 = 0x80091948; // size:0xC
 //   gTrailEffectTypes, gTimedEffectTypes, gAnimatedModelEffectTypes, gSurfaceSplashRipples, and the two after them
 //   below), which are the padding of
 //   the file's section, not part of the object;
-// - an array that pointers or code enter past its start: D_80095CE0 (code
+// - an array that pointers or code enter past its start: gGroundSpriteTextureInfo (code
 //   reads members of an entry by their own addresses), D_800A74D8 (19
 //   pointers of D_8008D630), gSurfaceSplashSelections (code reads the second and fourth
 //   byte of a row), D_8009FC8C (code reads the low half of each word),
@@ -602,7 +602,7 @@ gMatchDefaultCharacters = 0x8008FEC4; // size:0x20
 D_8008FEE4 = 0x8008FEE4; // size:0x8
 gPauseCooldown = 0x8008FEEC; // size:0x1
 D_80095CC4 = 0x80095CC4; // size:0xF
-D_80095CE0 = 0x80095CE0; // size:0x2B2
+gGroundSpriteTextureInfo = 0x80095CE0; // size:0x2B2
 D_8009FC84 = 0x8009FC84; // size:0x6
 D_8009FC8C = 0x8009FC8C; // size:0xC
 D_800A0938 = 0x800A0938; // size:0x12
@@ -5332,3 +5332,128 @@ placed_object_remove = 0x15114B94; // type:func
 placed_object_emit_health_pickup_effects = 0x151D69B4; // type:func
 gSceneGroupCount = 0x80087380;
 gSceneGroups = 0x800D23C0;
+
+// Placement rendering and scenery. Evidence: docs/evidence/names/placement_render_names.md
+// Placed object transforms and contacts.
+placed_objects_build_draw_matrices = 0x15113218; // type:func
+placed_objects_update_shadows = 0x15113C88; // type:func
+matrix_translate_local = 0x150442C0; // type:func
+placed_object_move_point = 0x15114348; // type:func
+placed_object_carry_actor = 0x1511473C; // type:func
+placed_object_update_sound_position = 0x15114CC4; // type:func
+placed_object_set_sound_volume_and_pitch = 0x15114F04; // type:func
+collision_check_layer_pointers = 0x15114F44; // type:func
+aim_track_first_actor = 0x15112520; // type:func
+gAimFirstActorDistanceSquared = 0x800DBEC0;
+sAimTurnSoundDelay = 0x80089234;
+gPlacedObjectDrawListRefs = 0x80089240;
+gPlacedObjectDrawLists = 0x800DBED0;
+gPlacedObjectDrawListView1 = 0x800DBED4;
+gPlacedObjectDrawListView2 = 0x800DBED8;
+gPlacedObjectDrawListView3 = 0x800DBEDC;
+gPlacedObjectMatrixBufferRefs = 0x80089250;
+gPlacedObjectMatrixBuffer0 = 0x800DBEE0;
+gPlacedObjectMatrixBuffer1 = 0x800DBEE4;
+placed_object_cache_mesh_pointers = 0x15004574; // type:func
+gPlacedObjectMeshIndex = 0x800DBF88;
+gPlacedObjectCachedCommands = 0x800DBF8C;
+gPlacedObjectCachedSourceVertices = 0x800DBF90;
+placed_object_mark_vertex_group = 0x151194D4; // type:func
+placed_object_init_vertex_groups = 0x151196D4; // type:func
+// Motion trail history.
+motion_trail_start_for_object = 0x1518894C; // type:func
+motion_trail_append = 0x15188A58; // type:func
+motion_trail_remove_actor = 0x15188AD0; // type:func
+motion_trail_sample_actor = 0x15188E48; // type:func
+motion_trail_sample_object = 0x15188F84; // type:func
+motion_trails_limit_actor_step = 0x15189118; // type:func
+motion_trail_release_actor_buffer = 0x151895A4; // type:func
+motion_trail_release_object_buffer = 0x151895CC; // type:func
+motion_trail_draw_actor = 0x151895F4; // type:func
+motion_trail_draw_object = 0x151897A4; // type:func
+gMotionTrailSampleCallbacks = 0x8008D580;
+gMotionTrailReleaseCallbacks = 0x8008D588;
+gActorMotionTrailMatrices = 0x800DF7C0;
+gActorMotionTrailAlpha = 0x800DF7C4;
+// Visibility and surface queries.
+visibility_load_level = 0x150025FC; // type:func
+gVisibilityRowBytes = 0x800DBE28;
+gVisibilityNodeCount = 0x800DBE2A;
+gVisibilityRowCount = 0x800DBE2C;
+visibility_cull_point_xz = 0x1503F800; // type:func
+visibility_cull_actor = 0x1503F904; // type:func
+camera_reset_distance_preset = 0x15005EA0; // type:func
+view_draw_second_level_pass = 0x15018F08; // type:func
+collision_set_actor_floor_margin = 0x15002F40; // type:func
+gCollisionActorFloorMargin = 0x800DBE64;
+collision_candidate_has_nonnegative_normal_y = 0x1510E670; // type:func
+collision_query_ground_in_range = 0x1510E7A4; // type:func
+collision_query_ground_default = 0x1510E82C; // type:func
+collision_query_ground_with_fallback_mode = 0x1510E8BC; // type:func
+collision_query_surfaces = 0x1510E950; // type:func
+collision_get_placed_object_height = 0x1510F648; // type:func
+collision_collect_overlapping_leaves = 0x1510F720; // type:func
+collision_get_slope_direction = 0x1510F820; // type:func
+gCollisionHighestCandidateY = 0x800DBE54;
+gCollisionCeilingY = 0x800DBE58;
+gCollisionGroundObjectIndexPlusOne = 0x800DBE60;
+gCollisionQueryX = 0x800DBE68;
+gCollisionQueryY = 0x800DBE6C;
+gCollisionQueryZ = 0x800DBE70;
+// Scenery textures.
+texture_swings_init = 0x1500FE30; // type:func
+level_dino_arena_init_texture_orbit = 0x1500FF9C; // type:func
+level_texture_orbit_reset = 0x15000AC0; // type:func
+display_list_find_texture_vertex_span = 0x1510BF60; // type:func
+level_texture_orbit_create = 0x1510C4AC; // type:func
+level_texture_orbit_update = 0x1510C8A8; // type:func
+level_texture_advance_frame = 0x151749A0; // type:func
+gLevelSecondaryDisplayList = 0x800B0E04;
+gDinoArenaOrbitTextureId = 0x800917B8;
+gLevelTextureOrbits = 0x800D9E60;
+gLevelTextureOrbitCount = 0x800D9E64;
+gLevelTextureFrame = 0x800DD405;
+gLevelTextureFrameTicks = 0x800DD406;
+// Ground sprite selection and drawing.
+ground_sprites_reset_vertex_buffers = 0x1500BE40; // type:func
+ground_sprites_place_rising = 0x1500B8F4; // type:func
+ground_sprites_place_held_frame = 0x1500BAB8; // type:func
+ground_sprites_place_arcing = 0x1500BC7C; // type:func
+ground_sprite_update_height = 0x1517B500; // type:func
+ground_sprite_update_rising = 0x1517B6E8; // type:func
+ground_sprite_update_held_frame = 0x1517B7A8; // type:func
+ground_sprite_update_arcing = 0x1517B7F8; // type:func
+ground_sprites_sort_by_axis = 0x1517B89C; // type:func
+ground_sprites_build_visible = 0x1517BBAC; // type:func
+ground_sprites_unpack_textures = 0x1517CFC4; // type:func
+ground_sprite_draw_billboard = 0x1517D074; // type:func
+ground_sprite_queue_billboard = 0x1517D578; // type:func
+ground_sprite_queue_for_view = 0x1517D5FC; // type:func
+ground_sprites_update_visible = 0x1517DE5C; // type:func
+ground_sprites_set_touch_point = 0x1517E05C; // type:func
+gGroundSpriteBillboardCount = 0x8008CEB0;
+gGroundSpriteSortAxis = 0x8008CEB4;
+gGroundSpriteVariantChoices = 0x8008CF00;
+gGroundSpriteSetupDL = 0x8008CFA0;
+gGroundSpriteTouchPoint = 0x800DD470;
+gGroundSpriteFrameAddresses = 0x800DD478;
+gGroundSpriteTexCoordLimits = 0x800DDB80;
+gGroundSpriteTextureIds = 0x800DDBC0;
+gGroundSpriteAnimationLengths = 0x800DDBD0;
+gGroundSpriteTouchedFrames = 0x800DDBE0;
+gGroundSpriteTwoPhaseMask = 0x800DDC00;
+gGroundSpriteBounceMask = 0x800DDC04;
+gGroundSpriteRandomDirectionMask = 0x800DDC08;
+gGroundSpriteReverseBits = 0x800DDC10;
+gGroundSpriteNearestDistances = 0x800DDC40;
+gGroundSpriteChoiceRows = 0x800DDC80;
+gGroundSpritePhases = 0x800DDC90;
+gGroundSpriteDrawCapacity = 0x800DDD0C;
+gGroundSpriteVertexBuffers = 0x800DDD10;
+gGroundSpriteBillboardPhase = 0x800DDD1C;
+gGroundSpriteBillboardTextureBase = 0x800DDD24;
+gGroundSpriteBillboards = 0x800DDD28;
+gGroundSpriteDrawCount = 0x800DDD58;
+gGroundSpriteDimensions = 0x800BE438;
+gGroundSpriteTriangleCounts = 0x800BE478;
+gGroundSpriteDrawPasses = 0x800DDBF0;

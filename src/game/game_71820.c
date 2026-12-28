@@ -423,9 +423,9 @@ s32 collision_search_level_ground(Vec3f *position, f32 minY, Game71820Hit *hit) 
     hit->height = -10000.0f;
     best = -1;
     collision_select_layer(0);
-    D_800DBE68 = position->x;
-    D_800DBE6C = position->y;
-    D_800DBE70 = position->z;
+    gCollisionQueryX = position->x;
+    gCollisionQueryY = position->y;
+    gCollisionQueryZ = position->z;
     D_800DBE74 = minY;
     count = collision_find_level_surfaces((s32)position->x, (s32)position->z);
     scanIndex = 0;

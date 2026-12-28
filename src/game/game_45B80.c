@@ -75,13 +75,13 @@ void *menu_draw(void *);
 Gfx *hud_draw_queued_layouts(Gfx *);
 void actors_hide_joints(void);
 void actor_matrices_to_fixed(void);
-void func_15189118(s32);
+void motion_trails_limit_actor_step(s32);
 void model_update_release_timers(void);
 void cameras_update_snap_frames(void);
 void rom_wait_reads(void);
 void flat_asset_release_unused(void);
 void placed_object_free_vertices(void);
-void func_1517CFC4(void);
+void ground_sprites_unpack_textures(void);
 void display_list_submit(s32, s32);
 void music_set_paused(s32);
 void sound_set_paused(s32);
@@ -179,7 +179,7 @@ s32 game_update_message(void) {
                     }
                     actors_hide_joints();
                     actor_matrices_to_fixed();
-                    func_15189118(0);
+                    motion_trails_limit_actor_step(0);
                     model_update_release_timers();
                     cameras_update_snap_frames();
                     { Gfx *command = gDisplayListHead++; command->words.w0 = 0xE9000000; command->words.w1 = 0; }
@@ -187,7 +187,7 @@ s32 game_update_message(void) {
                     rom_wait_reads();
                     flat_asset_release_unused();
                     placed_object_free_vertices();
-                    func_1517CFC4();
+                    ground_sprites_unpack_textures();
                     display_list_submit(0, 1);
                     gLevelStartKind = 0;
                     if (gPaused != 0) {
@@ -263,16 +263,16 @@ s32 view_draw_above_water(s32 arg0, s16 arg1) {
     return (s32)level_draw_first_callback(arg0, gLevel, arg1);
 }
 
-s32 func_15018F08(s32 arg0, s16 arg1) {
+s32 view_draw_second_level_pass(s32 gdl, s16 view) {
     s32 value;
 
-    value = (s32) level_draw_second_callback(arg0, gLevel, arg1);
-    arg0 = value;
-    value = effect_draw_layer(value, 1, arg1, 0);
-    arg0 = value;
-    arg0 = effect_draw_layer(value, 1, arg1, 1);
-    ground_sprites_draw(&arg0, 2);
-    return arg0;
+    value = (s32) level_draw_second_callback(gdl, gLevel, view);
+    gdl = value;
+    value = effect_draw_layer(value, 1, view, 0);
+    gdl = value;
+    gdl = effect_draw_layer(value, 1, view, 1);
+    ground_sprites_draw(&gdl, 2);
+    return gdl;
 }
 s32 fade_is_finished(s32);
 void fade_update(s32);
@@ -337,9 +337,9 @@ void effect_call_frame_callbacks(void);
 void effect_call_second_callbacks(void);
 void actor_prepare_all_for_draw(void);
 void zones_queue_reflections(void);
-void func_15113218(void);
+void placed_objects_build_draw_matrices(void);
 void actor_update_ground_shadows(void);
-void func_15113C88(void);
+void placed_objects_update_shadows(void);
 void func_150636F0(void);
 void creature_flock_update_models(void);
 void effect_call_first_callbacks(void);
@@ -419,11 +419,11 @@ s32 level_update(void) {
     if (gMultiplayer == 0) {
         zones_queue_reflections();
     }
-    func_15113218();
+    placed_objects_build_draw_matrices();
     motion_trails_update(1);
     func_151738C4(gLevel);
     actor_update_ground_shadows();
-    func_15113C88();
+    placed_objects_update_shadows();
     if (D_800CC2B0 != 0) {
         func_150636F0();
     }
@@ -512,9 +512,11 @@ Gfx *view_draw_scene(Gfx *arg0, s16 view) {
     arg0 = actor_draw_queued_models(actor_draw_all(view_set_scissor(shadow_draw_all(effect_draw_layer(effect_draw_layer((s32)arg0, 6, view, 0), 6, view, 1), view), view, 0, 0, 0, 0), 1, view), view);
     { Gfx *command = arg0++; command->words.w0 = 0xDA380003; command->words.w1 = (u32)&gMatrixIdentity; }
     if (sp2C->specialFlags & 1) {
-        arg0 = (Gfx *)func_15018F08((s32)placed_object_draw_all((Gfx *)view_draw_above_water((s32)arg0, view), 0, view), view);
+        arg0 = (Gfx *)view_draw_second_level_pass(
+            (s32)placed_object_draw_all((Gfx *)view_draw_above_water((s32)arg0, view), 0, view), view);
     } else {
-        arg0 = (Gfx *)view_draw_above_water((s32)placed_object_draw_all((Gfx *)func_15018F08((s32)arg0, view), 0, view), view);
+        arg0 = (Gfx *)view_draw_above_water(
+            (s32)placed_object_draw_all((Gfx *)view_draw_second_level_pass((s32)arg0, view), 0, view), view);
     }
     return (Gfx *)effect_draw_layer(effect_draw_layer(actor_draw_all(motion_trails_draw(motion_trails_draw(arg0, 0, view), 1, view), 2, view), 2, view, 0), 2, view, 1);
 }

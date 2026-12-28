@@ -8,7 +8,7 @@
 
 void collision_select_layer(s32);
 
-s32 func_1503F800(void *arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4) {
+s32 visibility_cull_point_xz(void *arg0, s16 x, s16 z, s32 view, s32 arg4) {
     SpatialNode *node;
     s32 offset;
     s32 value;
@@ -16,9 +16,9 @@ s32 func_1503F800(void *arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4) {
     collision_select_layer(0);
     node = gSpatialTree;
     while (node != NULL) {
-        if ((node->x + node->size) >= arg1 && arg1 >= (node->x - node->size) &&
-            (node->z + node->size) >= arg2 && arg2 >= (node->z - node->size)) {
-            if (!(node->flags & (1 << arg3))) {
+        if ((node->x + node->size) >= x && x >= (node->x - node->size) &&
+            (node->z + node->size) >= z && z >= (node->z - node->size)) {
+            if (!(node->flags & (1 << view))) {
                 return 1;
             }
             value = node->childOffset;
@@ -38,11 +38,11 @@ s32 func_1503F800(void *arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4) {
     }
     return 1;
 }
-extern s32 func_1503F800(void *, s16, s16, s32, s32);
+extern s32 visibility_cull_point_xz(void *, s16, s16, s32, s32);
 
-s32 func_1503F904(Actor *arg0, s32 arg1, s32 arg2) {
-    return func_1503F800(arg0->pad320, (s16)arg0->x_position,
-                         (s16)arg0->z_position, arg1, 1);
+s32 visibility_cull_actor(Actor *actor, s32 view, s32 arg2) {
+    return visibility_cull_point_xz(actor->pad320, (s16)actor->x_position,
+                         (s16)actor->z_position, view, 1);
 }
 
 void func_1503F964(void) {

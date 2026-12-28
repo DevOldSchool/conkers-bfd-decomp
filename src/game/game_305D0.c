@@ -704,15 +704,15 @@ void collision_load_level(s32 level) {
 void collision_tree_alloc(void);
 void collision_tree_build(s32, s16 *, s16 *);
 void collision_tree_build_single(s32);
-void func_150025FC(void);
+void visibility_load_level(void);
 
 void collision_build_trees(void) {
     collision_tree_alloc();
-    collision_tree_build(0, &D_800DBE2A, &D_800DBE2C);
+    collision_tree_build(0, &gVisibilityNodeCount, &gVisibilityRowCount);
     collision_tree_build(1, 0, 0);
     collision_tree_build_single(2);
     collision_select_layer(0);
-    func_150025FC();
+    visibility_load_level();
     D_800DBE62 = 1;
 }
 /* Descriptive role: flat_asset_find_cached_index.

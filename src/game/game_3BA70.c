@@ -132,7 +132,7 @@ s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 
 void level_the_windmill_init(void) {
     texture_scroll_add(gLevelDisplayLists[0], gSharedTextureIds[20], 0, -1, 0, 0, 0, -6);
-    texture_scroll_add(D_800B0E04, gSharedTextureIds[20], 0, -1, 0, 1, 0, -6);
+    texture_scroll_add(gLevelSecondaryDisplayList, gSharedTextureIds[20], 0, -1, 0, 1, 0, -6);
     // RULE-EXCEPTION: block, descriptor is block-scoped after the two texture_scroll_add calls (tier B); at function scope, or with the calls inside the block, mtc1 $zero,$f0 at 0x1500E934 moves below the field stores and scores 885
     {
         Game3BA70Descriptor descriptor;
@@ -170,5 +170,5 @@ void texture_scroll_add(Gfx *, s32, s32, s32, s32, s32, s32, s32);
 
 void level_w1_bee_cavern_init(void) {
     texture_scroll_add(gLevelDisplayLists[0], D_80090320, 0, -1, 0, 0, 0, -8);
-    texture_scroll_add(D_800B0E04, D_80090320, 0, -1, 0, 1, 0, -8);
+    texture_scroll_add(gLevelSecondaryDisplayList, D_80090320, 0, -1, 0, 1, 0, -8);
 }

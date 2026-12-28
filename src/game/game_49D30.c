@@ -1504,7 +1504,7 @@ typedef struct Game49D30Prop {
 
 s32 cutscene_find_camera_track(s32, s32);
 void camera_process_commands(void *);
-void func_1517D5FC(s16, s16, s16, s32, s32, s32);
+void ground_sprite_queue_for_view(s16, s16, s16, s32, s32, s32);
 
 void cutscene_apply_tracks(s32 sceneSlot) {
     s32 i;
@@ -1688,7 +1688,7 @@ void cutscene_apply_tracks(s32 sceneSlot) {
                 color[2] = gCutsceneTrackChannels[sceneSlot][i].index;
             } else if (gCutsceneTrackChannels[sceneSlot][i].kind == 5) {
                 if (TRACK(sceneSlot, i).unk_34 >= 1.0f) {
-                    func_1517D5FC(TRACK(sceneSlot, i).x, TRACK(sceneSlot, i).y,
+                    ground_sprite_queue_for_view(TRACK(sceneSlot, i).x, TRACK(sceneSlot, i).y,
                                   TRACK(sceneSlot, i).z, 0, TRACK(sceneSlot, i).unk_18,
                                   TRACK(sceneSlot, i).unk_1C);
                 }
@@ -1754,7 +1754,7 @@ typedef struct Game49D30PlacedActor {
     f32 *speedOut;
 } Game49D30PlacedActor;
 
-void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
+void collision_query_ground_in_range(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 void actor_fade(Actor *, u8, u8, u8, u8);
 
 void cutscene_move_actor(void *arg0, s32 arg1, s32 arg2) {
@@ -1811,7 +1811,7 @@ void cutscene_move_actor(void *arg0, s32 arg1, s32 arg2) {
             actor->field54 = 0.0f;
             actor->rootOffsetY = 0;
             D_800D35DC = slot + 1;
-            func_1510E7A4((s32)actor->field188, (s32)actor->field18C, &ground, (s32)&actor->floorY,
+            collision_query_ground_in_range((s32)actor->field188, (s32)actor->field18C, &ground, (s32)&actor->floorY,
                           (s32)actor->field184, (s32)actor->field1A2, actor->x, actor->y, actor->z, actor->y, 0,
                           (s32)actor, -10000.0f, ((Game49D30PlacedActor *)arg0)->y);
             D_800D35DC = 0;

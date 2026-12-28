@@ -24,9 +24,9 @@ void level_w1_training_camera_init(Game33320State *arg0) {
     camera_apply_distance_preset(arg0);
     arg0->snapUpdates = 1;
 }
-void func_15005EA0(Game33320State *arg0) {
-    arg0->distancePreset = 1;
-    arg0->allowedPresets = 0xF;
-    camera_apply_distance_preset(arg0);
-    arg0->angleOffsetPreset = 1;
+void camera_reset_distance_preset(Game33320State *camera) {
+    camera->distancePreset = 1;
+    camera->allowedPresets = 0xF;
+    camera_apply_distance_preset(camera);
+    camera->angleOffsetPreset = 1;
 }

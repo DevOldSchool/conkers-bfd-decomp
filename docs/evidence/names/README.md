@@ -22,6 +22,7 @@
 | Model resources, render effects and zone lighting, waiting for review | [Model resource names](model_resource_names.md) |
 | Liquid effects and actor transitions, waiting for review | [Liquid effect names](liquid_effect_names.md) |
 | Placed objects and wave surfaces, waiting for review | [Placed object names](placed_object_names.md) |
+| Placement rendering and scenery, waiting for review | [Placement render names](placement_render_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

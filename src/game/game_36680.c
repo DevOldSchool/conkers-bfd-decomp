@@ -576,11 +576,11 @@ void zone_ambient_start_effect(s32 arg0) {
 void bzero(void *, s32);
 s32 func_1502B8E0(void *, s32, s32, ...);
 
-void ground_sprites_load_choices(s32 arg0) {
+void ground_sprites_load_choices(s32 level) {
     bzero(gGroundSpriteChoices, sizeof(gGroundSpriteChoices));
-    func_1502B8E0(gGroundSpriteChoices, sizeof(gGroundSpriteChoices), 3, 0xC, arg0, 0xA);
+    func_1502B8E0(gGroundSpriteChoices, sizeof(gGroundSpriteChoices), 3, 0xC, level, 0xA);
     bzero(gGroundSpriteTextures, sizeof(gGroundSpriteTextures));
-    bzero(D_800DD478, sizeof(D_800DD478));
+    bzero(gGroundSpriteFrameAddresses, sizeof(gGroundSpriteFrameAddresses));
 }
 typedef struct Game36680ResourceChoice {
     u16 id;
@@ -602,129 +602,130 @@ void ground_sprites_find_textures(void) {
         gGroundSpriteTextures[i].size = 0;
         gGroundSpriteTextures[i].active = 0;
         id = ((Game36680ResourceChoice *)gGroundSpriteChoices)[i].id;
-        if (id != 0xFF && (D_800BE478[i] != 0 || ((Game36680ResourceChoice *)gGroundSpriteChoices)[i].id == 0x3B)) {
+        if (id != 0xFF && (gGroundSpriteTriangleCounts[i] != 0 ||
+            ((Game36680ResourceChoice *)gGroundSpriteChoices)[i].id == 0x3B)) {
             gGroundSpriteTextures[i].source = func_1502B020(&size, 2, 0, id);
             gGroundSpriteTextures[i].size = (size + 15) & ~15;
-            length = D_80095CE0[id].frameSize;
+            length = gGroundSpriteTextureInfo[id].frameSize;
             if (size == 0 || length == 0) {
                 length = 0;
                 gGroundSpriteTextures[i].source = NULL;
             }
-            D_800DDB80[i][0] = (D_80095CE0[id].textureWidth << 5) - 1;
-            D_800DDB80[i][1] = ((length / D_80095CE0[id].textureWidth) << 6) / 5 - 1;
+            gGroundSpriteTexCoordLimits[i][0] = (gGroundSpriteTextureInfo[id].textureWidth << 5) - 1;
+            gGroundSpriteTexCoordLimits[i][1] = ((length / gGroundSpriteTextureInfo[id].textureWidth) << 6) / 5 - 1;
         }
     }
 }
 
-void ground_sprite_type_init(s32 arg0, s32 arg1, s32 arg2) {
+void ground_sprite_type_init(s32 slot, s32 textureId, s32 selector) {
     const GroundSpriteTexture *info;
     u8 *cursor;
     s32 flags;
 
-    if (arg1 != 255) {
-        cursor = &D_800DDBD0[arg0];
-        info = &D_80095CE0[arg1];
+    if (textureId != 255) {
+        cursor = &gGroundSpriteAnimationLengths[slot];
+        info = &gGroundSpriteTextureInfo[textureId];
         *cursor = info->frames;
         flags = info->flags;
         if (flags & 0x10) {
             *cursor -= 1;
-            D_800DDBE0[arg0] = *cursor;
+            gGroundSpriteTouchedFrames[slot] = *cursor;
         } else {
-            D_800DDBE0[arg0] = 0;
+            gGroundSpriteTouchedFrames[slot] = 0;
         }
         if (flags & 0x80) {
-            D_800DDBF0[arg0] = 2;
+            gGroundSpriteDrawPasses[slot] = 2;
         } else {
-            D_800DDBF0[arg0] = 1;
+            gGroundSpriteDrawPasses[slot] = 1;
         }
-        cursor = (u8 *)D_800BE438[arg0];
+        cursor = (u8 *)gGroundSpriteDimensions[slot];
         ((s16 *)cursor)[0] = info->width;
         ((s16 *)cursor)[1] = info->height;
-        D_800DDBC0[arg0] = arg1;
-        D_800DDC80[arg0] = arg2 & 0xFF7F;
-        if (arg2 & 0x80) {
-            D_800DDC00 |= 1 << arg0;
+        gGroundSpriteTextureIds[slot] = textureId;
+        gGroundSpriteChoiceRows[slot] = selector & 0xFF7F;
+        if (selector & 0x80) {
+            gGroundSpriteTwoPhaseMask |= 1 << slot;
         }
         if (flags & 1) {
-            D_800DDC04 |= 1 << arg0;
+            gGroundSpriteBounceMask |= 1 << slot;
         }
         if (flags & 8) {
-            D_800DDC08 |= 1 << arg0;
+            gGroundSpriteRandomDirectionMask |= 1 << slot;
         }
     } else {
-        D_800DDBD0[arg0] = 0;
+        gGroundSpriteAnimationLengths[slot] = 0;
     }
-    arg1 = D_80095CC4[arg0];
-    D_800BE478[arg0] = 0;
-    cursor = D_800DDC20[arg0];
-    cursor[0] = arg1;
-    cursor[1] = arg1;
+    textureId = D_80095CC4[slot];
+    gGroundSpriteTriangleCounts[slot] = 0;
+    cursor = D_800DDC20[slot];
+    cursor[0] = textureId;
+    cursor[1] = textureId;
 }
 s32 guRandom(void);
 
-u32 ground_sprite_add(u32 arg0, s32 arg1, s32 arg2, s16 arg3, s16 arg4,
-                  s16 arg5, s32 arg6, u8 arg7, s32 arg8) {
+u32 ground_sprite_add(u32 spriteIndex, s32 slot, s32 shade, s16 x, s16 y,
+                  s16 z, s32 scaleRange, u8 variant, s32 phaseSeed) {
     s16 scale;
 
-    if (arg0 >= gSceneHeader->maxGroundSprites - 1) {
+    if (spriteIndex >= gSceneHeader->maxGroundSprites - 1) {
         return gSceneHeader->maxGroundSprites - 1;
     }
-    gGroundSprites[arg0].x = arg3;
-    gGroundSprites[arg0].y = arg4;
-    gGroundSprites[arg0].z = arg5;
-    if (D_800DDBD0[arg1] >= 2) {
-        if ((1 << arg1) & D_800DDC00) {
-            gGroundSprites[arg0].phase = (arg1 << 2) + (arg8 & 1);
+    gGroundSprites[spriteIndex].x = x;
+    gGroundSprites[spriteIndex].y = y;
+    gGroundSprites[spriteIndex].z = z;
+    if (gGroundSpriteAnimationLengths[slot] >= 2) {
+        if ((1 << slot) & gGroundSpriteTwoPhaseMask) {
+            gGroundSprites[spriteIndex].phase = (slot << 2) + (phaseSeed & 1);
         } else {
-            // RULE-EXCEPTION: operand order, 0x1500AFE8 addu $t6,$t3,$t5 adds arg0 & 3 first; (arg1 << 2) + (arg0 & 3) scores 400
-            gGroundSprites[arg0].phase = (arg0 & 3) + (arg1 << 2);
+            // RULE-EXCEPTION: operand order, 0x1500AFE8 addu $t6,$t3,$t5 adds spriteIndex & 3 first; (slot << 2) + (spriteIndex & 3) scores 400
+            gGroundSprites[spriteIndex].phase = (spriteIndex & 3) + (slot << 2);
         }
     } else {
-        gGroundSprites[arg0].phase = 0x3C;
+        gGroundSprites[spriteIndex].phase = 0x3C;
     }
-    gGroundSprites[arg0].type = (arg2 << 5) | arg1;
-    gGroundSprites[arg0].variant = arg7;
-    gGroundSprites[arg0].texture = D_800DDBC0[arg1];
-    if (arg6 != 0) {
-        // RULE-EXCEPTION: redundant + arg6 - arg6, reference performs it (0x1500B07C addu $t2,$t8,$a3; 0x1500B084 subu $a0,$t2,$a3); without it scores 4635
-        scale = guRandom() % arg6 + arg6 - arg6 + 0x100;
-        gGroundSprites[arg0].width = (D_800BE438[arg1][0] * scale) >> 10;
-        if (D_80095CE0[D_800DDBC0[arg1]].flags & 4) {
-            scale = scale + (guRandom() % arg6) * 4;
+    gGroundSprites[spriteIndex].type = (shade << 5) | slot;
+    gGroundSprites[spriteIndex].variant = variant;
+    gGroundSprites[spriteIndex].texture = gGroundSpriteTextureIds[slot];
+    if (scaleRange != 0) {
+        // RULE-EXCEPTION: redundant + scaleRange - scaleRange, reference performs it (0x1500B07C addu $t2,$t8,$a3; 0x1500B084 subu $a0,$t2,$a3); without it scores 4635
+        scale = guRandom() % scaleRange + scaleRange - scaleRange + 0x100;
+        gGroundSprites[spriteIndex].width = (gGroundSpriteDimensions[slot][0] * scale) >> 10;
+        if (gGroundSpriteTextureInfo[gGroundSpriteTextureIds[slot]].flags & 4) {
+            scale = scale + (guRandom() % scaleRange) * 4;
         }
-        gGroundSprites[arg0].height = (D_800BE438[arg1][1] * scale) >> 10;
+        gGroundSprites[spriteIndex].height = (gGroundSpriteDimensions[slot][1] * scale) >> 10;
     } else {
-        gGroundSprites[arg0].width = D_800BE438[arg1][0] >> 2;
-        gGroundSprites[arg0].height = D_800BE438[arg1][1] >> 2;
+        gGroundSprites[spriteIndex].width = gGroundSpriteDimensions[slot][0] >> 2;
+        gGroundSprites[spriteIndex].height = gGroundSpriteDimensions[slot][1] >> 2;
     }
-    return arg0 + 1;
+    return spriteIndex + 1;
 }
 u32 ground_sprite_add(u32, s32, s32, s16, s16, s16, s32, u8, s32);
 
 #define LERP(a, b, t) ((a) + (t) * (f32)((b) - (a)))
 #define FLERP(a, b, t) ((a) + (t) * ((b) - (a)))
-u32 ground_sprites_scatter_on_triangle(s16 arg0, u8 arg1, s32 arg2, s32 arg3, u32 arg4, s16 **arg5) {
+u32 ground_sprites_scatter_on_triangle(s16 count, u8 variant, s32 slot, s32 shade, u32 nextIndex, s16 **vertices) {
     const f32 *weights;
     s32 n;
     s32 index;
     u32 result;
 
     index = 0;
-    n = arg0;
+    n = count;
     if (n != 0) {
         weights = gGroundSpriteScatterWeights[0];
         do {
-            result = ground_sprite_add(arg4, arg2, arg3,
-                (s16)FLERP(LERP(arg5[0][0], arg5[1][0], weights[0]), arg5[2][0], weights[1]),
-                FLERP(LERP(arg5[0][1], arg5[1][1], weights[0]), arg5[2][1], weights[1]),
-                FLERP(LERP(arg5[0][2], arg5[1][2], weights[0]), arg5[2][2], weights[1]),
-                128, arg1, arg4);
+            result = ground_sprite_add(nextIndex, slot, shade,
+                (s16)FLERP(LERP(vertices[0][0], vertices[1][0], weights[0]), vertices[2][0], weights[1]),
+                FLERP(LERP(vertices[0][1], vertices[1][1], weights[0]), vertices[2][1], weights[1]),
+                FLERP(LERP(vertices[0][2], vertices[1][2], weights[0]), vertices[2][2], weights[1]),
+                128, variant, nextIndex);
             index++;
             weights += 2;
-            arg4 = result;
+            nextIndex = result;
         } while (index != n);
     }
-    return arg4;
+    return nextIndex;
 }
 
 typedef struct {
@@ -733,7 +734,7 @@ typedef struct {
 
 void func_15049350(Game36680Triangle);
 
-u32 ground_sprites_place_pattern(s16 arg0, s32 arg1, s32 arg2, s32 arg3, u32 arg4, s16 **arg5) {
+u32 ground_sprites_place_pattern(s16 pattern, s32 variant, s32 slot, s32 shade, u32 nextIndex, s16 **vertices) {
     f32 centerX;
     f32 centerY;
     f32 centerZ;
@@ -747,134 +748,134 @@ u32 ground_sprites_place_pattern(s16 arg0, s32 arg1, s32 arg2, s32 arg3, u32 arg
     centerY = 0.0f;
     centerZ = 0.0f;
     for (index = 0; index < 3; index++) {
-        triangle.points[index].x = arg5[index][0];
-        triangle.points[index].y = arg5[index][1];
-        triangle.points[index].z = arg5[index][2];
+        triangle.points[index].x = vertices[index][0];
+        triangle.points[index].y = vertices[index][1];
+        triangle.points[index].z = vertices[index][2];
         centerX += triangle.points[index].x / 3.0f;
         centerY += triangle.points[index].y / 3.0f;
         centerZ += triangle.points[index].z / 3.0f;
     }
     func_15049350(triangle);
-    for (index = 1; index <= gGroundSpritePatterns[arg0][0] * 2;) {
-        x = gGroundSpritePatterns[arg0][index++] + centerX;
-        z = gGroundSpritePatterns[arg0][index++] + centerZ;
+    for (index = 1; index <= gGroundSpritePatterns[pattern][0] * 2;) {
+        x = gGroundSpritePatterns[pattern][index++] + centerX;
+        z = gGroundSpritePatterns[pattern][index++] + centerZ;
         if (D_800CC214 != 0.0f) {
             y = (D_800CC21C - D_800CC210 * x - D_800CC218 * z) / D_800CC214;
         } else {
             y = centerY;
         }
-        arg4 = ground_sprite_add(arg4, arg2, arg3, (s16)(s32)x, (s32)y, (s32)z,
-                            0x80, ((u8 *)&arg1)[3], (s32)D_800BE430 >> arg2);
+        nextIndex = ground_sprite_add(nextIndex, slot, shade, (s16)(s32)x, (s32)y, (s32)z,
+                            0x80, ((u8 *)&variant)[3], (s32)D_800BE430 >> slot);
     }
-    D_800BE430 ^= 1 << arg2;
-    return arg4;
+    D_800BE430 ^= 1 << slot;
+    return nextIndex;
 }
 
-u32 ground_sprite_place_with_sound(s16 arg0, u8 arg1, s32 arg2, s32 arg3, u32 arg4, s16 **arg5) {
+u32 ground_sprite_place_with_sound(s16 soundDistance, u8 variant, s32 slot, s32 shade, u32 nextIndex, s16 **vertices) {
     u16 distance;
     s32 x;
     s32 y;
     s32 z;
 
-    distance = arg0;
-    x = (arg5[0][0] + arg5[1][0] + arg5[2][0]) / 3;
-    y = (arg5[0][1] + arg5[1][1] + arg5[2][1]) / 3;
-    z = (arg5[0][2] + arg5[1][2] + arg5[2][2]) / 3;
-    arg4 = ground_sprite_add(arg4, arg2, arg3, (s16)x, (s16)y, (s16)z, 0x80, arg1, arg4);
-    if ((f32)(u16)arg0 > 62.5f) {
+    distance = soundDistance;
+    x = (vertices[0][0] + vertices[1][0] + vertices[2][0]) / 3;
+    y = (vertices[0][1] + vertices[1][1] + vertices[2][1]) / 3;
+    z = (vertices[0][2] + vertices[1][2] + vertices[2][2]) / 3;
+    nextIndex = ground_sprite_add(nextIndex, slot, shade, (s16)x, (s16)y, (s16)z, 0x80, variant, nextIndex);
+    if ((f32)(u16)soundDistance > 62.5f) {
         distance = 62;
     }
     sound_start_dynamic(0x4D, (s16)x, (s16)y, (s16)z, 0x8000, distance, distance >> 3, 0, 0, 0, 0, 0);
-    return arg4;
+    return nextIndex;
 }
-void func_1500B8F4(s16 arg0, u8 arg1, s32 arg2, s32 arg3, u32 arg4, s16 **arg5) {
+void ground_sprites_place_rising(s16 count, u8 variant, s32 slot, s32 shade, u32 nextIndex, s16 **vertices) {
     const f32 *weights;
     s32 n;
     s32 index;
     u32 result;
 
     index = 0;
-    n = arg0;
+    n = count;
     if (n != 0) {
         weights = gGroundSpriteScatterWeights[0];
         do {
-            result = ground_sprite_add(arg4, arg2, arg3,
-                (s16)FLERP(LERP(arg5[0][0], arg5[1][0], weights[0]), arg5[2][0], weights[1]),
-                FLERP(LERP(arg5[0][1], arg5[1][1], weights[0]), arg5[2][1], weights[1]),
-                FLERP(LERP(arg5[0][2], arg5[1][2], weights[0]), arg5[2][2], weights[1]),
-                0, arg1, arg4);
+            result = ground_sprite_add(nextIndex, slot, shade,
+                (s16)FLERP(LERP(vertices[0][0], vertices[1][0], weights[0]), vertices[2][0], weights[1]),
+                FLERP(LERP(vertices[0][1], vertices[1][1], weights[0]), vertices[2][1], weights[1]),
+                FLERP(LERP(vertices[0][2], vertices[1][2], weights[0]), vertices[2][2], weights[1]),
+                0, variant, nextIndex);
             index++;
             weights += 2;
-            arg4 = result;
+            nextIndex = result;
         } while (index != n);
     }
-    D_800DDBD0[arg2] = 0x57;
+    gGroundSpriteAnimationLengths[slot] = 0x57;
 }
-void func_1500BAB8(s16 arg0, u8 arg1, s32 arg2, s32 arg3, u32 arg4, s16 **arg5) {
+void ground_sprites_place_held_frame(s16 count, u8 variant, s32 slot, s32 shade, u32 nextIndex, s16 **vertices) {
     const f32 *weights;
     s32 n;
     s32 index;
     u32 result;
 
     index = 0;
-    n = arg0;
+    n = count;
     if (n != 0) {
         weights = gGroundSpriteScatterWeights[0];
         do {
-            result = ground_sprite_add(arg4, arg2, arg3,
-                (s16)FLERP(LERP(arg5[0][0], arg5[1][0], weights[0]), arg5[2][0], weights[1]),
-                FLERP(LERP(arg5[0][1], arg5[1][1], weights[0]), arg5[2][1], weights[1]),
-                FLERP(LERP(arg5[0][2], arg5[1][2], weights[0]), arg5[2][2], weights[1]),
-                0, arg1, arg4);
+            result = ground_sprite_add(nextIndex, slot, shade,
+                (s16)FLERP(LERP(vertices[0][0], vertices[1][0], weights[0]), vertices[2][0], weights[1]),
+                FLERP(LERP(vertices[0][1], vertices[1][1], weights[0]), vertices[2][1], weights[1]),
+                FLERP(LERP(vertices[0][2], vertices[1][2], weights[0]), vertices[2][2], weights[1]),
+                0, variant, nextIndex);
             index++;
             weights += 2;
-            arg4 = result;
+            nextIndex = result;
         } while (index != n);
     }
-    D_800DDBD0[arg2] = 8;
+    gGroundSpriteAnimationLengths[slot] = 8;
 }
 
-void func_1500BC7C(s16 arg0, u8 arg1, s32 arg2, s32 arg3, u32 arg4, s16 **arg5) {
+void ground_sprites_place_arcing(s16 count, u8 variant, s32 slot, s32 shade, u32 nextIndex, s16 **vertices) {
     const f32 *weights;
     s32 n;
     s32 index;
     u32 result;
 
     index = 0;
-    n = arg0;
+    n = count;
     if (n != 0) {
         weights = gGroundSpriteScatterWeights[0];
         do {
-            result = ground_sprite_add(arg4, arg2, arg3,
-                (s16)FLERP(LERP(arg5[0][0], arg5[1][0], weights[0]), arg5[2][0], weights[1]),
-                FLERP(LERP(arg5[0][1], arg5[1][1], weights[0]), arg5[2][1], weights[1]),
-                FLERP(LERP(arg5[0][2], arg5[1][2], weights[0]), arg5[2][2], weights[1]),
-                0, arg1, arg4);
+            result = ground_sprite_add(nextIndex, slot, shade,
+                (s16)FLERP(LERP(vertices[0][0], vertices[1][0], weights[0]), vertices[2][0], weights[1]),
+                FLERP(LERP(vertices[0][1], vertices[1][1], weights[0]), vertices[2][1], weights[1]),
+                FLERP(LERP(vertices[0][2], vertices[1][2], weights[0]), vertices[2][2], weights[1]),
+                0, variant, nextIndex);
             index++;
             weights += 2;
-            arg4 = result;
+            nextIndex = result;
         } while (index != n);
     }
-    D_800DDBD0[arg2] = 0x21;
+    gGroundSpriteAnimationLengths[slot] = 0x21;
 }
 
-void func_1500BE40(s32 arg0) {
-    D_800DDD10[0] = 0;
-    D_800DDD10[1] = 0;
-    D_800DDD0C = 0x6E;
+void ground_sprites_reset_vertex_buffers(s32 arg0) {
+    gGroundSpriteVertexBuffers[0] = 0;
+    gGroundSpriteVertexBuffers[1] = 0;
+    gGroundSpriteDrawCapacity = 0x6E;
 }
-/* Call context: func_1500BE40: unique active project prototype */
+/* Call context: ground_sprites_reset_vertex_buffers: unique active project prototype */
 
 void ground_sprites_reset(void) {
-    D_800DDD1C = 0;
-    D_8008CEB0 = 0;
-    D_800DDC04 = D_800DDC00 = D_800DDC08 = 0;
+    gGroundSpriteBillboardPhase = 0;
+    gGroundSpriteBillboardCount = 0;
+    gGroundSpriteBounceMask = gGroundSpriteTwoPhaseMask = gGroundSpriteRandomDirectionMask = 0;
     gGroundSpriteCount = 0;
-    func_1500BE40(0);
+    ground_sprites_reset_vertex_buffers(0);
 }
 void ground_sprite_type_init(s32, s32, s32);
 void collision_select_layer(s32);
-void func_1517B89C(s32, s32);
+void ground_sprites_sort_by_axis(s32, s32);
 
 void ground_sprites_create(void) {
     s32 i;
@@ -901,27 +902,29 @@ void ground_sprites_create(void) {
                 if (packed & 0xF0000) {
                     resource = ((packed >> 16) & 15) - 1;
                     variant = (packed >> 20) & 7;
-                    gGroundSpriteCount = gGroundSpriteMethods[D_8008CF00[D_800DDC80[resource]][variant].creator].create(
-                        D_8008CF00[D_800DDC80[resource]][variant].value, (u8)variant, resource, ((packed >> 5) & 3) ^ 3,
+                    gGroundSpriteCount = gGroundSpriteMethods[
+                        gGroundSpriteVariantChoices[gGroundSpriteChoiceRows[resource]][variant].creator].create(
+                        gGroundSpriteVariantChoices[gGroundSpriteChoiceRows[resource]][variant].value, (u8)variant,
+                        resource, ((packed >> 5) & 3) ^ 3,
                         gGroundSpriteCount, &gCollisionTriangles[i][0]);
-                    D_800BE478[resource]++;
+                    gGroundSpriteTriangleCounts[resource]++;
                 }
             }
         }
         for (i = 0; i < gGroundSpriteCount; i++) {
             gGroundSprites[i].touched = 0;
         }
-        D_8008CEB4 = 0;
-        func_1517B89C(0, gGroundSpriteCount - 1);
-        for (i = 0, phase = D_800DDC90; i != 60; i++, phase++) {
+        gGroundSpriteSortAxis = 0;
+        ground_sprites_sort_by_axis(0, gGroundSpriteCount - 1);
+        for (i = 0, phase = gGroundSpritePhases; i != 60; i++, phase++) {
             resource = i >> 2;
-            frames = &D_800DDBD0[resource];
+            frames = &gGroundSpriteAnimationLengths[resource];
             if (*frames != 0) {
                 *phase = (guRandom() % *frames) << 8;
             } else {
                 *phase = 0;
             }
-            D_800DDC10[resource] = guRandom();
+            gGroundSpriteReverseBits[resource] = guRandom();
         }
     }
 }

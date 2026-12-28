@@ -81,7 +81,7 @@ Game19F150Object *func_15171CA0(s16, u16, u8, s32, s32, s32, u8, s32);
 s32 func_151725FC(Vtx_t *, s32, f32, f32, f32, f32, s32, u8);
 f32 cosf(f32);
 f32 sinf(f32);
-void func_1510E82C(s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, u16, s32);
+void collision_query_ground_default(s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, u16, s32);
 
 void func_15171F04(f32 positionX, f32 positionY, f32 positionZ, s32 surface,
                    s16 arg4, u16 arg5, u8 arg6, s32 arg7, s32 arg8,
@@ -400,7 +400,7 @@ s32 func_15172B20(s32 vtx, f32 positionX, f32 arg2, f32 positionZ, f32 yaw,
     scale = (f32)arg5;
     positionX += scale * cosv;
     positionZ += scale * sp50;
-    func_1510E82C((s32)&sp40, 0, (s32)&sp44, 0, (s32)&sp48, 0,
+    collision_query_ground_default((s32)&sp40, 0, (s32)&sp44, 0, (s32)&sp48, 0,
                   positionX, arg2, positionZ, arg2, 0, 0);
     if (sp40 == 0) {
         return 0;

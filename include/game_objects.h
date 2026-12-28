@@ -157,19 +157,19 @@ typedef struct GroundSprite {
     s16 y;
     s16 z;
     u8  type;           // slot in the lower four bits, shade in bits 5 and 6
-    u8  phase;          // index into D_800DDC90
-    u8  texture;        // index into D_80095CE0
+    u8  phase;          // index into gGroundSpritePhases
+    u8  texture;        // index into gGroundSpriteTextureInfo
     u8  pad09;
-    u8  variant;        // second index into D_8008CF00
-    u8  touched;        // 0, or 0x22 and then 0x21 once something came near; shows the frame in D_800DDBE0
+    u8  variant;        // second index into gGroundSpriteVariantChoices
+    u8  touched;        // 0, or 0x22 and then 0x21 once something came near; shows the frame in gGroundSpriteTouchedFrames
     s8  width;          // half the width, divided by 4
     s8  height;         // divided by 4
 } GroundSprite;
 
-/* A ground sprite texture, D_80095CE0 holds them. */
+/* A ground sprite texture, gGroundSpriteTextureInfo holds them. */
 typedef struct GroundSpriteTexture {
     u8  flags;
-    u8  frames;         // code also reads it by its own address, 0x80095CE1, as D_80095CE0[0].frames
+    u8  frames;         // code also reads it by its own address, 0x80095CE1, as gGroundSpriteTextureInfo[0].frames
     u16 frameSize;      // in bytes
     s16 width;          // half the width of the sprite
     s16 height;         // negative when the sprite hangs down
@@ -177,11 +177,12 @@ typedef struct GroundSpriteTexture {
     u8  unk_09;         // 5 for two textures, otherwise 0
 } GroundSpriteTexture;
 
-/* Source of the texture in one of the 15 slots at gGroundSpriteTextures; D_800DD478 points to the unpacked frames. */
+/* Source of the texture in one of the 15 slots at gGroundSpriteTextures; gGroundSpriteFrameAddresses points to
+ * the unpacked frames. */
 typedef struct GroundSpriteResource {
     void *source;       // ROM address, NULL when the slot is not used
     s32 size;
-    s32 buffer;         // compressed copy waiting for func_1517CFC4 to unpack it, otherwise 0
+    s32 buffer;         // compressed copy waiting for ground_sprites_unpack_textures to unpack it, otherwise 0
     u8  active;         // drawn in this frame
     u8  pad0D[3];
 } GroundSpriteResource;
@@ -193,7 +194,7 @@ typedef struct GroundSpriteCreator {
     s32 unk_08;
 } GroundSpriteCreator;
 
-/* Creator and its first argument for one variant, D_8008CF00 holds eight per row. */
+/* Creator and its first argument for one variant, gGroundSpriteVariantChoices holds eight per row. */
 typedef struct GroundSpriteChoice {
     s16 creator;        // index into gGroundSpriteMethods
     s16 value;          // number of sprites; row of gGroundSpritePatterns (ground_sprites_place_pattern); sound distance (ground_sprite_place_with_sound)
@@ -570,7 +571,7 @@ typedef struct RaceEntry {
 
 /*
  * One motion trail in the lists at gMotionTrails: the last few matrices of an actor (type 0) or of a placed object
- * (type 1), drawn again with falling alpha. func_1518894C allocates the object kind without unk_14.
+ * (type 1), drawn again with falling alpha. motion_trail_start_for_object allocates the object kind without unk_14.
  */
 typedef struct MotionTrail {
     u8 type;
@@ -845,7 +846,7 @@ typedef struct ParticleBurstConfig {
     s16 lifeRange;
 } ParticleBurstConfig;
 
-/* One entry of the per-view lists D_80089240: a placed object to draw. */
+/* One entry of the per-view lists gPlacedObjectDrawListRefs: a placed object to draw. */
 typedef struct PlacedDrawEntry {
     u16 index;          // into gPlacedObjects
     u16 viewDepth;      // |z| in view space from view_test_box; placed_object_draw is given it and does not read it

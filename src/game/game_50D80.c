@@ -2610,9 +2610,9 @@ void actor_remove(u8 *, s32);
 void func_150F5420(s32, s32, s32, s32);
 void func_15178EFC(s32);
 void func_151D66F0(s32, s32);
-void func_1518894C(s32, s32, s32);
+void motion_trail_start_for_object(s32, s32, s32);
 void motion_trail_start(u8 *, s32, s32);
-void func_15188AD0(s32);
+void motion_trail_remove_actor(s32);
 void action_marker_show(s32, s32, f32);
 void func_15155F90(void);
 s32 cutscene_update_sound_fade(CutsceneSoundSource *, s32, u32 *, s32, s32, s32, s16 *);
@@ -2873,7 +2873,7 @@ s32 cutscene_handle_skip_aware_event(CutsceneEventRecord *event, s32 track, s32 
                                          0, owner) - eventTime;
             if (trackObject != NULL) {
                 if (event->unk_4 == 0) {
-                    func_1518894C((s32)trackObject, time2D, event->unk_5);
+                    motion_trail_start_for_object((s32)trackObject, time2D, event->unk_5);
                 // RULE-EXCEPTION: empty test, the reference tests skipping and guards nothing; without it scores 1330
                 } else if (skipping != 0) { // rom-evidence: 0x1502A788 lw t6,0xF4(sp); 0x1502A7A4 beql t6,zero to the common return
                 }
@@ -2881,7 +2881,7 @@ s32 cutscene_handle_skip_aware_event(CutsceneEventRecord *event, s32 track, s32 
                 if (event->unk_4 == 0) {
                     motion_trail_start((u8 *)actor, time2D, event->unk_5);
                 } else if (skipping != 0) {
-                    func_15188AD0((s32)actor);
+                    motion_trail_remove_actor((s32)actor);
                 }
             }
         } else if (event->value == 0x57) {

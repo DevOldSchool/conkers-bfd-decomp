@@ -1087,8 +1087,9 @@ void actor_update_stunned(u8 *arg0, f32 arg1) {
 
 void cutscene_move_actor(void *, s32, s32);
 s32 collision_triangle_height(f32, f32, s32, void *, f32 *);
-f32 func_1510F648(f32, f32, f32);
-void func_1510E8BC(void *, s16 (*)[3], f32 *, f32 *, s32 *, s16 *, f32, f32, f32, f32, u16, Actor *, f32, f32, s32);
+f32 collision_get_placed_object_height(f32, f32, f32);
+void collision_query_ground_with_fallback_mode(void *, s16 (*)[3], f32 *, f32 *, s32 *, s16 *, f32, f32, f32, f32,
+                                               u16, Actor *, f32, f32, s32);
 s32 actor_collide_with_triangles(f32, f32, f32, void *, s32, s32);
 void func_150B9ED0(void *, f32, f32, u8, s32);
 s32 actor_find_target_in_front(Actor *, u16 *, u8, u8, u8);
@@ -1121,13 +1122,14 @@ void actor_update_ground(Actor *actor, f32 arg1) {
         value = gActors[slot].noShoveFlags;
         value &= 2;
     }
-    if (value == 0 || collision_triangle_height(actor->x_position, actor->z_position, (s32)actor->groundTriangle, actor->unk18C, &height) == 0) {
-        func_1510E8BC(&actor->groundTriangle, actor->unk18C, &height,
+    if (value == 0 || collision_triangle_height(actor->x_position, actor->z_position, (s32)actor->groundTriangle,
+        actor->groundVertices, &height) == 0) {
+        collision_query_ground_with_fallback_mode(&actor->groundTriangle, actor->groundVertices, &height,
                       (actor->noShoveFlags & 8) ? &actor->waterY : NULL, (s32 *)&actor->groundMaterial,
                       (s16 *)&actor->groundLayer, actor->x_position, actor->y_position, actor->z_position, arg1, 0, actor,
                       -10000.0f, actor->y_position, actor->noShoveFlags & 0x4000000);
     } else if (actor->noShoveFlags & 8) {
-        actor->waterY = func_1510F648(actor->x_position, actor->y_position, actor->z_position);
+        actor->waterY = collision_get_placed_object_height(actor->x_position, actor->y_position, actor->z_position);
     }
     {
         s32 flags = actor->noShoveFlags;
@@ -1189,8 +1191,10 @@ void actor_update_ground(Actor *actor, f32 arg1) {
                     }
                 }
                 if (!(actor->noShoveFlags & 2) ||
-                    collision_triangle_height(actor->x_position, actor->z_position, (s32)actor->groundTriangle, actor->unk18C, &height) == 0) {
-                    func_1510E8BC(&actor->groundTriangle, actor->unk18C, &height, &actor->waterY,
+                    collision_triangle_height(actor->x_position, actor->z_position, (s32)actor->groundTriangle,
+                                              actor->groundVertices, &height) == 0) {
+                    collision_query_ground_with_fallback_mode(&actor->groundTriangle, actor->groundVertices,
+                                                    &height, &actor->waterY,
                                   (s32 *)&actor->groundMaterial, (s16 *)&actor->groundLayer, actor->x_position, actor->y_position, actor->z_position, arg1, 0,
                                   actor, -10000.0f, actor->y_position, actor->noShoveFlags & 0x4000000);
                 }
@@ -1715,9 +1719,9 @@ void actor_move(Actor *arg0) {
         arg0->heightAboveGround <= 0.0f && arg0->in_water == 0 &&
         !(arg0->moveFlags & 8)) {
         for (i = 0; i < 3; i++) {
-            triangle.vertices[i].values[0] = arg0->unk18C[i][0];
-            triangle.vertices[i].values[1] = arg0->unk18C[i][1];
-            triangle.vertices[i].values[2] = arg0->unk18C[i][2];
+            triangle.vertices[i].values[0] = arg0->groundVertices[i][0];
+            triangle.vertices[i].values[1] = arg0->groundVertices[i][1];
+            triangle.vertices[i].values[2] = arg0->groundVertices[i][2];
         }
         func_15049350(triangle);
         if (D_800CC214 != 0.0f) {
@@ -3976,15 +3980,15 @@ void actor_reset(Actor *arg0) {
     arg0->ambientColor[0] = 0xFF;
     arg0->ambientColor[1] = 0xFF;
     arg0->ambientColor[2] = 0xFF;
-    arg0->unk18C[0][0] = 0;
-    arg0->unk18C[0][1] = 0;
-    arg0->unk18C[0][2] = 0;
-    arg0->unk18C[1][0] = 0;
-    arg0->unk18C[1][1] = 0;
-    arg0->unk18C[1][2] = 0xA;
-    arg0->unk18C[2][0] = 0xA;
-    arg0->unk18C[2][1] = 0;
-    arg0->unk18C[2][2] = 0;
+    arg0->groundVertices[0][0] = 0;
+    arg0->groundVertices[0][1] = 0;
+    arg0->groundVertices[0][2] = 0;
+    arg0->groundVertices[1][0] = 0;
+    arg0->groundVertices[1][1] = 0;
+    arg0->groundVertices[1][2] = 0xA;
+    arg0->groundVertices[2][0] = 0xA;
+    arg0->groundVertices[2][1] = 0;
+    arg0->groundVertices[2][2] = 0;
 }
 
 void func_15052408(void *);
@@ -4698,7 +4702,7 @@ void memory_set_tag(s32, s32);
 void sound_stop_actor_sounds(u8 *);
 s32 actor_remove_all_attachments(void *);
 void actor_detach_riders(Actor *);
-void func_15188AD0(s32);
+void motion_trail_remove_actor(s32);
 
 void actor_remove(u8 *arg0, s32 arg1) {
     u8 i;
@@ -4774,7 +4778,7 @@ void actor_remove(u8 *arg0, s32 arg1) {
     sound_stop_actor_sounds(arg0);
     actor_remove_all_attachments(arg0);
     actor_detach_riders((Actor *)arg0);
-    func_15188AD0((s32)arg0);
+    motion_trail_remove_actor((s32)arg0);
     if (((Game83300CleanupActor *)arg0)->child != NULL) {
         memory_free((s32)((Game83300CleanupActor *)arg0)->child);
     }

@@ -29,7 +29,7 @@ void placed_object_start_texture_scroll(PlacedObject *object) {
         object->settings.w = 0;
     }
 }
-f32 func_1510F648(f32, f32, f32);                   /* extern */
+f32 collision_get_placed_object_height(f32, f32, f32);                   /* extern */
 
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -44,7 +44,7 @@ void placed_object_follow_surface_height(PlacedObject *object) {
 
     previousY = object->y;
     previousHeights[1] = previousY;
-    surfaceY = func_1510F648((f32)object->x, (f32) previousY, (f32)object->z);
+    surfaceY = collision_get_placed_object_height((f32)object->x, (f32) previousY, (f32)object->z);
     object->unk_7C.f = surfaceY;
     if (fabsf(surfaceY - (f32)object->y) > 200.0f) {
         object->settings.w = 0;

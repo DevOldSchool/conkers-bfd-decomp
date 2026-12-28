@@ -852,7 +852,7 @@ typedef struct Game144C70VertexState {
     s32 active;
 } Game144C70VertexState;
 
-void func_151194D4(void *arg0, void *arg1, s32 arg2, s32 group) {
+void placed_object_mark_vertex_group(void *mesh, void *seed, s32 thresholdSquared, s32 group) {
     Gfx *cmd;
     u32 word;
     u32 base;
@@ -862,7 +862,7 @@ void func_151194D4(void *arg0, void *arg1, s32 arg2, s32 group) {
     Game144C70Vertex *v;
     s32 z, x;
 
-    cmd = ((Game144C70VertexState *)arg0)->commands;
+    cmd = ((Game144C70VertexState *)mesh)->commands;
     while (*(s8 *)cmd != -0x21) {
         switch (*(s8 *)cmd) {
         case 1:
@@ -872,8 +872,9 @@ void func_151194D4(void *arg0, void *arg1, s32 arg2, s32 group) {
             word = cmd->words.w1;
             found = 0;
             for (bits = word, i = 0; i < 3; i++) {
-                v = &((Game144C70VertexState *)arg0)->vertices[(bits & 0xFF) / 10 + base];
-                if (((Game144C70Vertex *)arg1)->x == v->x && ((Game144C70Vertex *)arg1)->y == v->y && ((Game144C70Vertex *)arg1)->z == v->z) {
+                v = &((Game144C70VertexState *)mesh)->vertices[(bits & 0xFF) / 10 + base];
+                if (((Game144C70Vertex *)seed)->x == v->x && ((Game144C70Vertex *)seed)->y == v->y &&
+                    ((Game144C70Vertex *)seed)->z == v->z) {
                     found = 1;
                     v->group = group;
                 } else {
@@ -882,13 +883,13 @@ void func_151194D4(void *arg0, void *arg1, s32 arg2, s32 group) {
             }
             if (found) {
                 for (bits = word, i = 0; i != 3; i++) {
-                    v = &((Game144C70VertexState *)arg0)->vertices[(bits & 0xFF) / 10 + base];
+                    v = &((Game144C70VertexState *)mesh)->vertices[(bits & 0xFF) / 10 + base];
                     if (v->group == 0) {
                         x = v->x;
                         z = v->z;
-                        if (arg2 < z * z + x * x) {
+                        if (thresholdSquared < z * z + x * x) {
                             v->group = group;
-                            func_151194D4(arg0, v, arg2, group);
+                            placed_object_mark_vertex_group(mesh, v, thresholdSquared, group);
                         }
                     }
                     bits >>= 8;
@@ -899,10 +900,10 @@ void func_151194D4(void *arg0, void *arg1, s32 arg2, s32 group) {
         cmd++;
     }
 }
-void func_151194D4(void *, void *, s32, s32);
+void placed_object_mark_vertex_group(void *, void *, s32, s32);
 f32 math_atan2(f32, f32);
 
-void func_151196D4(Game144C70VertexState *arg0) {
+void placed_object_init_vertex_groups(Game144C70VertexState *mesh) {
     Game144C70Vertex *vertex;
     Game144C70Vertex *base;
     s32 threshold;
@@ -917,14 +918,14 @@ void func_151196D4(Game144C70VertexState *arg0) {
     f32 scale, cosine, sine;
     f32 originalZ;
 
-    vertex = arg0->vertices;
+    vertex = mesh->vertices;
     threshold = 100;
-    if (arg0->kind == 0x21 || arg0->kind == 0x22) {
+    if (mesh->kind == 0x21 || mesh->kind == 0x22) {
         threshold = 400;
     }
-    arg0->active = 1;
+    mesh->active = 1;
     group = 0;
-    for (index = 0; index < arg0->count; index++, vertex++) {
+    for (index = 0; index < mesh->count; index++, vertex++) {
         if (vertex->group == 0) {
             z = vertex->z;
             // RULE-EXCEPTION: reuse, distance holds vertex->x before the squared sum (0x15119774 addu $v0,$t8,$t9 sums into the register that held x); a separate x local scores 155
@@ -933,18 +934,18 @@ void func_151196D4(Game144C70VertexState *arg0) {
             if (threshold < distance) {
                 group++;
                 vertex->group = group;
-                func_151194D4(arg0, vertex, threshold, group);
+                placed_object_mark_vertex_group(mesh, vertex, threshold, group);
             }
         }
     }
     if (group != 0) {
         scale = 40.743664f;
         do {
-            base = arg0->vertices;
+            base = mesh->vertices;
             sumX = 0;
             sumZ = 0;
             vertex = base;
-            for (index = 0; index < arg0->count; index++, vertex++) {
+            for (index = 0; index < mesh->count; index++, vertex++) {
                 if (group == vertex->group) {
                     sumX += vertex->x;
                     sumZ += vertex->z;
@@ -957,7 +958,7 @@ void func_151196D4(Game144C70VertexState *arg0) {
                     inverse = -angle;
                     cosine = math_sin_byte(inverse);
                     sine = math_cos_byte(inverse);
-                    for (index = 0; index < arg0->count; index++, vertex++) {
+                    for (index = 0; index < mesh->count; index++, vertex++) {
                         if (group == vertex->group) {
                             vertex->group = (((group - 1) & 3) << 8) | angle;
                             originalZ = vertex->z;
@@ -1009,7 +1010,7 @@ void placed_object_animate_vertex_transform(Game144C70VertexState *object) {
     scaleZ = object->scaleZ;
     offset = object->unk4 * 0.7111111f;
     if (object->active == 0) {
-        func_151196D4(object);
+        placed_object_init_vertex_groups(object);
     }
     if (object->timer >= 0x400) {
         object->phase += ((f32)(object->timer - 0x400) - object->phase) * 0.1f * gFrameTimeStep;

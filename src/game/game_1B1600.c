@@ -654,7 +654,7 @@ s32 shadow_clip_polygon(ShadowClipVertex *verts, s32 count, s32 maxVerts, Vtx *o
 }
 void collision_select_layer(s32);
 void bzero(void *, s32);
-s32 func_1510F720(s32, s32, s32, void **);
+s32 collision_collect_overlapping_leaves(s32, s32, s32, void **);
 s32 func_150A5B90(u32 *, s32, s32, s32);
 
 s32 shadow_collect_level_receivers(s32 centerX, s32 centerZ, s32 radius, s32 output, s32 viewMatrix, s32 outputLimit) {
@@ -668,7 +668,7 @@ s32 shadow_collect_level_receivers(s32 centerX, s32 centerZ, s32 radius, s32 out
 
     maximum = 0;
     collision_select_layer(0);
-    count = func_1510F720(centerX, centerZ, radius, items);
+    count = collision_collect_overlapping_leaves(centerX, centerZ, radius, items);
     if (count != 0) {
         bzero(bits, 0x2EC);
         while (count != 0) {

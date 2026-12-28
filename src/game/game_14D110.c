@@ -261,7 +261,7 @@ void vector_get_direction(void *, void *, void *);
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 void math_spring_angle_to_target(f32 *, f32, f32 *, f32, f32, f32);
 void actor_fade(Actor *, u8, u8, u8, u8);
-void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
+void collision_query_ground_in_range(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 void camera_check_aim_release(Camera *);
 void camera_update_distance(void *);
 void camera_update_angles(void *);
@@ -281,7 +281,7 @@ void camera_move_aim(Camera *arg0) {
 
     kind = arg0->actorContext;
     special = D_800D1940 == 0x42 && kind == 0x1A;
-    func_1510E7A4(0, 0, &height, (s32)&arg0->waterY, 0, 0, arg0->position.x, arg0->position.y,
+    collision_query_ground_in_range(0, 0, &height, (s32)&arg0->waterY, 0, 0, arg0->position.x, arg0->position.y,
                   arg0->position.z, arg0->position.y, 0, 0, -10000.0f, arg0->position.y);
     arg0->actorExtension->aimState = arg0->aiming;
     arg0->distance = sqrtf((arg0->position.x - arg0->lookAt.x) * (arg0->position.x - arg0->lookAt.x) +

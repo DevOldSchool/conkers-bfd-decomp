@@ -471,8 +471,8 @@ s32 actor_draw(s32 gdl, s32 arg1, s32 viewport, s32 arg3, s32 arg4) {
         opacity = 0xFF;
     }
     if (arg3 == 4) {
-        opacity = (opacity * D_800DF7C4) >> 8;
-        model = D_800DF7C0;
+        opacity = (opacity * gActorMotionTrailAlpha) >> 8;
+        model = gActorMotionTrailMatrices;
     } else {
         model = (s32)gActors[arg1].jointMatrices;
     }
@@ -1097,7 +1097,7 @@ void actor_matrices_to_fixed(void) {
 
 void func_1502E9FC(s32, s32);
 s32 view_test_box(void *, void *, f32, f32, f32, f32, f32, f32);
-s32 func_1503F904(void *, s32, s32);
+s32 visibility_cull_actor(void *, s32, s32);
 void actor_fade(Actor *, u8, u8, u8, u8);
 
 void actor_update_visibility(s32 arg0) {
@@ -1205,7 +1205,7 @@ void actor_update_visibility(s32 arg0) {
                 state = -1;
             }
             if ((actor->noShoveFlags & 0x800000) && state != 8 && gCutsceneState[0] != 1) {
-                if (func_1503F904(actor, i, prev) != 0) {
+                if (visibility_cull_actor(actor, i, prev) != 0) {
                     failed = 1;
                 }
             }

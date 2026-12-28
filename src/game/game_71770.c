@@ -5,8 +5,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_single_function_units_up_to_256_bytes.md
  */
 
-void func_150442C0(f32 arg0[4][4], f32 arg1, f32 arg2, f32 arg3) {
-    arg0[3][0] += (arg1 * arg0[0][0]) + (arg2 * arg0[1][0]) + (arg3 * arg0[2][0]);
-    arg0[3][1] += (arg1 * arg0[0][1]) + (arg2 * arg0[1][1]) + (arg3 * arg0[2][1]);
-    arg0[3][2] += (arg1 * arg0[0][2]) + (arg2 * arg0[1][2]) + (arg3 * arg0[2][2]);
+void matrix_translate_local(f32 matrix[4][4], f32 x, f32 y, f32 z) {
+    matrix[3][0] += (x * matrix[0][0]) + (y * matrix[1][0]) + (z * matrix[2][0]);
+    matrix[3][1] += (x * matrix[0][1]) + (y * matrix[1][1]) + (z * matrix[2][1]);
+    matrix[3][2] += (x * matrix[0][2]) + (y * matrix[1][2]) + (z * matrix[2][2]);
 }
