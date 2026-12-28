@@ -100,26 +100,26 @@ void blood_drip_emit_sparks(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f3
 
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-void func_150E05F8(PlacedObject *arg0) {
-    f32 temp_fa0;
-    f32 temp_fa1;
-    f32 temp_fv0;
-    f32 temp_fv1;
-    s32 var_v0;
+void placed_object_fade_by_camera_distance(PlacedObject *object) {
+    f32 dx;
+    f32 dy;
+    f32 distance;
+    f32 dz;
+    s32 alpha;
     f32 fadeEnd = 3850.0f;
 
-    temp_fv1 = gCameras->position.z - (f32)arg0->z;
-    temp_fa0 = gCameras->position.x - (f32)arg0->x;
-    temp_fa1 = gCameras->position.y - (f32)arg0->y;
-    temp_fv0 = sqrtf((temp_fv1 * temp_fv1) + ((temp_fa0 * temp_fa0) + (temp_fa1 * temp_fa1)));
-    if (temp_fv0 <= 2570.0f) {
-        var_v0 = 0xFF;
-    } else if (temp_fv0 >= fadeEnd) {
-        var_v0 = 0;
+    dz = gCameras->position.z - (f32)object->z;
+    dx = gCameras->position.x - (f32)object->x;
+    dy = gCameras->position.y - (f32)object->y;
+    distance = sqrtf((dz * dz) + ((dx * dx) + (dy * dy)));
+    if (distance <= 2570.0f) {
+        alpha = 0xFF;
+    } else if (distance >= fadeEnd) {
+        alpha = 0;
     } else {
-        var_v0 = 255 - (temp_fv0 - 2570.0f) * (1 / (fadeEnd - 2570.0f)) * 255.0f;
+        alpha = 255 - (distance - 2570.0f) * (1 / (fadeEnd - 2570.0f)) * 255.0f;
     }
-    arg0->alpha = var_v0;
+    object->alpha = alpha;
 }
 void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 void matrix_transform_offsets(s32 *, s32 *, s32, s32);

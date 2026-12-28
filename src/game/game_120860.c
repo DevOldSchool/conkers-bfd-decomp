@@ -14,12 +14,12 @@ typedef struct Game120860Flags {
     u8 flag : 1;
 } Game120860Flags;
 
-void func_150F33B0(Game120860Flags *arg0) {
+void placed_object_set_flag_by_camera_z(Game120860Flags *object) {
     if (gCameras->position.z < -2000.0f) {
-        arg0->flag = 0;
+        object->flag = 0;
         return;
     }
-    arg0->flag = 1;
+    object->flag = 1;
 }
 
 void func_150F33F8(s32 arg0) {

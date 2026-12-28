@@ -14,7 +14,7 @@
 /* This unit's .data section, 0x800872A0-0x80087384 plus end-of-object padding
  * to 0x80087390, in address order. The definitions after match_items_update's
  * counter follow that function below. Other units declare gRaceEntries,
- * D_80087358 and D_80087380 extern.
+ * D_80087358 and gSceneGroupCount extern.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 RaceEntry *gRaceEntries = NULL;
@@ -3222,7 +3222,7 @@ u8 D_80087358[] = {
 };
 /* Unreferenced by native code; two zero words. */
 s32 D_80087378[] = { 0, 0 };
-s32 D_80087380 = 0;
+s32 gSceneGroupCount = 0;
 void func_1508E6C8(void) {
 
 }
@@ -3421,19 +3421,19 @@ typedef struct GameB4080Group {
     u16 entries[8];
 } GameB4080Group;
 
-s32 func_1508ECC0(u16 arg0, u16 arg1, u16 arg2) {
+s32 scene_group_find_other_member(u16 kind, u16 index, u16 otherKind) {
     u32 i;
     u32 j;
     u32 k;
     u16 key;
 
-    key = (arg0 << 12) + arg1;
-    for (i = 0; i < D_80087380; i++) {
-        for (j = 0; j < ((GameB4080Group *)D_800D23C0)[i].count; j++) {
-            if (key == ((GameB4080Group *)D_800D23C0)[i].entries[j]) {
-                for (k = 0; k < ((GameB4080Group *)D_800D23C0)[i].count; k++) {
-                    if (arg2 == (((GameB4080Group *)D_800D23C0)[i].entries[k] >> 12) && k != j) {
-                        return ((GameB4080Group *)D_800D23C0)[i].entries[k] & 0xFFF;
+    key = (kind << 12) + index;
+    for (i = 0; i < gSceneGroupCount; i++) {
+        for (j = 0; j < ((GameB4080Group *)gSceneGroups)[i].count; j++) {
+            if (key == ((GameB4080Group *)gSceneGroups)[i].entries[j]) {
+                for (k = 0; k < ((GameB4080Group *)gSceneGroups)[i].count; k++) {
+                    if (otherKind == (((GameB4080Group *)gSceneGroups)[i].entries[k] >> 12) && k != j) {
+                        return ((GameB4080Group *)gSceneGroups)[i].entries[k] & 0xFFF;
                     }
                 }
                 return -1;
@@ -3443,42 +3443,42 @@ s32 func_1508ECC0(u16 arg0, u16 arg1, u16 arg2) {
     return -1;
 }
 
-void func_1508EDBC(u32 arg0) {
-    s32 temp_v0;
+void scene_group_clear_header(u32 groupIndex) {
+    s32 offset;
 
-    if (arg0 < (u32) D_80087380) {
-        temp_v0 = arg0 * 0x18;
-        *(s16 *)((u8 *)D_800D23C0 + temp_v0 + 2) = 0;
-        *(s32 *)((u8 *)D_800D23C0 + temp_v0 + 4) = 0;
-        *(s16 *)((u8 *)D_800D23C0 + temp_v0) = 0;
+    if (groupIndex < (u32) gSceneGroupCount) {
+        offset = groupIndex * 0x18;
+        *(s16 *)((u8 *)gSceneGroups + offset + 2) = 0;
+        *(s32 *)((u8 *)gSceneGroups + offset + 4) = 0;
+        *(s16 *)((u8 *)gSceneGroups + offset) = 0;
     }
 }
 void target_point_remove(s32);
-void func_15114B94(u32);
+void placed_object_remove(u32);
 
 
-void func_1508EE0C(u16 arg0, u16 arg1) {
+void scene_group_remove_by_member(u16 kind, u16 index) {
     u32 i;
     u32 j;
     s32 operand;
     u16 key;
 
-    key = (arg0 << 12) + arg1;
-    for (i = 0; i < D_80087380; i++) {
-        for (j = 0; j < ((GameB4080Group *)D_800D23C0)[i].count; j++) {
-            if (((GameB4080Group *)D_800D23C0)[i].entries[j] == key) {
-                for (j = 0; j < ((GameB4080Group *)D_800D23C0)[i].count; j++) {
-                    operand = ((GameB4080Group *)D_800D23C0)[i].entries[j] & 0xFFF;
-                    switch (((GameB4080Group *)D_800D23C0)[i].entries[j] >> 12) {
+    key = (kind << 12) + index;
+    for (i = 0; i < gSceneGroupCount; i++) {
+        for (j = 0; j < ((GameB4080Group *)gSceneGroups)[i].count; j++) {
+            if (((GameB4080Group *)gSceneGroups)[i].entries[j] == key) {
+                for (j = 0; j < ((GameB4080Group *)gSceneGroups)[i].count; j++) {
+                    operand = ((GameB4080Group *)gSceneGroups)[i].entries[j] & 0xFFF;
+                    switch (((GameB4080Group *)gSceneGroups)[i].entries[j] >> 12) {
                     case 2:
-                        func_15114B94(operand);
+                        placed_object_remove(operand);
                         break;
                     case 3:
                         target_point_remove(operand);
                         break;
                     }
                 }
-                func_1508EDBC(i);
+                scene_group_clear_header(i);
                 return;
             }
         }

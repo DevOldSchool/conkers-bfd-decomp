@@ -27,7 +27,7 @@
  * same file and for one of another.
  * Limits of the evidence:
  * - 420 bytes have their type from a reader and their count only by fit up to
- *   the next object ("count by fit" below): D_80090204, D_80090214, the
+ *   the next object ("count by fit" below): gPlacedObjectTexturePairs, D_80090214, the
  *   five three-frame tables D_800909A0, D_800909A8, D_800909AC, D_800909B0
  *   and D_800909B4, gTextureSources[189] to [206] with their frame tables
  *   D_80090B18 to D_80090B5C, D_80091564 and gGroundShadowTextureIds.
@@ -65,10 +65,9 @@ s32 D_800901C4[11] = {
  * before their records. */
 u32 D_800901F0[5] = { 0x909, 0x90B, 0x90C, 0x90D, 0x90E };
 
-/* Two texture ids for each kind of the object of game_10B7D0: func_150DE458 takes the row state->kind and
- * passes both ids to flat_asset_load. Count by fit: two rows reach D_80090214, and the reader does not bound
- * the kind. */
-s32 D_80090204[2][2] = { { 0x692, 0x693 }, { 0x694, 0x695 } };
+/* In game_10B7D0, placed_object_bind_rotating_texture_pairs uses state->kind to select a row
+ * and passes both IDs to flat_asset_load. Two rows fit up to D_80090214. The index is unchecked. */
+s32 gPlacedObjectTexturePairs[2][2] = { { 0x692, 0x693 }, { 0x694, 0x695 } };
 
 /* Texture ids that cutscene_handle_control_event of game_50D80 indexes with a byte of its record and stores in a bone's
  * textures. Count by fit: five words reach D_80090228, and the index comes from data. */
@@ -120,7 +119,8 @@ s32 D_8009031C = 0x127;
 s32 D_80090320 = 0xB09;
 
 /* One object of 13 texture ids. level_wmp_heist_draw of game_12D7F0 reads elements 0 to 4 and level_w2_harbour_draw of
- * game_10D080 elements 8 to 12, both from the object's address. Elements 5 to 7 are a list of D_80089324,
+ * game_10D080 elements 8 to 12, both from the object's address. Elements 5 to 7 are a list of
+ * gPlacedObjectTextureSequences,
  * the table game_1478C0 reads. */
 s32 D_80090324[13] = {
     0x60B, 0x60C, 0x60D, 0x16C, 0xC7D, 0x102, 0x103, 0x104, 0x766, 0x767,
@@ -780,11 +780,11 @@ u32 D_8009175C[2] = { 0x67B, 0x67C };
 TextureSource D_80091764 = { { (u32)D_8009175C }, 2, 0, 16, 16, 0, 2 };
 
 /* Texture ids that ground_shadow_draw of game_13AE20 indexes with a byte of its object. Count by fit: three words
- * reach D_8009177C. */
+ * reach gPlacedObjectBounceTextures. */
 s32 gGroundShadowTextureIds[3] = { 0x11A9, 0x1062, 0x443 };
 
-/* A list of 15 texture ids, named by 21 records of D_80089324, the table game_1478C0 reads. */
-s32 D_8009177C[15] = {
+/* A list of 15 texture ids, named by 21 records of gPlacedObjectTextureSequences, the table game_1478C0 reads. */
+s32 gPlacedObjectBounceTextures[15] = {
     0x1C14, 0x1C1B, 0x1C1C, 0x1C1D, 0x1C1E, 0x1C1F, 0x1C20, 0x1C21, 0x1C22, 0x1C15,
     0x1C16, 0x1C17, 0x1C18, 0x1C19, 0x1C1A,
 };
@@ -795,8 +795,8 @@ s32 D_800917B8 = 0x14C;
 /* Not read: the seven ids that follow D_800917B8 in number. */
 s32 D_800917BC[7] = { 0x14D, 0x14E, 0x14F, 0x150, 0x151, 0x152, 0x153 };
 
-/* A list of three texture ids, named by D_80089324[16] and [17]. */
-s32 D_800917D8[3] = { 0xFF, 0x100, 0x101 };
+/* A list of three texture ids, named by gPlacedObjectTextureSequences[16] and [17]. */
+s32 gPlacedObjectLoopTextures[3] = { 0xFF, 0x100, 0x101 };
 
 /* Frame tables of two gTextureSources entries. */
 u32 D_800917E4[1] = { 0xE20 }; /* [3] */

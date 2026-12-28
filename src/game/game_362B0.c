@@ -8,22 +8,22 @@
 
 void *memory_alloc(s32, s32, s32, s32);
 
-void func_15008E00(void) {
-    D_800DDE50 = 0;
+void wave_surface_reset(void) {
+    gWaveSurfaceBankCount = 0;
 }
-void func_15008E10(s32 preset) {
+void wave_surface_add_bank(s32 preset) {
     s32 i;
 
-    D_800DDE54[(u8)D_800DDE50] = preset;
-    D_800DDE60[(u8)D_800DDE50] = memory_alloc(40 * sizeof(WaveSurfaceSample), 1, 0, 0);
+    gWaveSurfacePresetIndices[(u8)gWaveSurfaceBankCount] = preset;
+    gWaveSurfaceSamples[(u8)gWaveSurfaceBankCount] = memory_alloc(40 * sizeof(WaveSurfaceSample), 1, 0, 0);
     for (i = 0; i < 40; i++) {
-        D_800DDE60[(u8)D_800DDE50][i].acceleration = 0.0f;
-        D_800DDE60[(u8)D_800DDE50][i].height =
-            D_800DDE60[(u8)D_800DDE50][i].velocity =
-                D_800DDE60[(u8)D_800DDE50][i].acceleration;
+        gWaveSurfaceSamples[(u8)gWaveSurfaceBankCount][i].acceleration = 0.0f;
+        gWaveSurfaceSamples[(u8)gWaveSurfaceBankCount][i].height =
+            gWaveSurfaceSamples[(u8)gWaveSurfaceBankCount][i].velocity =
+                gWaveSurfaceSamples[(u8)gWaveSurfaceBankCount][i].acceleration;
     }
-    D_800DDE60[(u8)D_800DDE50][39].height =
-        (f32)D_8008D050[preset].edgeHeight;
-    D_8008D050[preset].timer = 0;
-    D_800DDE50 = (u8)D_800DDE50 + 1;
+    gWaveSurfaceSamples[(u8)gWaveSurfaceBankCount][39].height =
+        (f32)gWaveSurfacePresets[preset].edgeHeight;
+    gWaveSurfacePresets[preset].timer = 0;
+    gWaveSurfaceBankCount = (u8)gWaveSurfaceBankCount + 1;
 }

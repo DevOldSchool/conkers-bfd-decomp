@@ -52,7 +52,7 @@ typedef struct VolumeBounds {
     s16 maxZ;
 } VolumeBounds;
 
-/* One of the 40 samples of a wave surface, D_800DDE60 holds one list per surface. */
+/* One of the 40 samples of a wave surface, gWaveSurfaceSamples holds one list per surface. */
 typedef struct WaveSurfaceSample {
     f32 acceleration;
     f32 velocity;
@@ -962,27 +962,27 @@ typedef struct Game10CD70Indices {
     u8 values[3];
 } Game10CD70Indices;
 
-/* D_80089320, D_80089324 and D_80089444: tables of the placed-object code from game_143DE0 to game_1483E0: the bank
- * and frame count of a morph animation (func_15116EA4), a texture sequence (func_1511A494) and a scroll record
- * (func_1511D394). */
-typedef struct Game143DE0MorphAnim {
+/* Placed-object tables shared with the data unit at 0x80089320.
+ * The morph updater reads a bank and frame count. Texture animation selects a sequence by
+ * level and model. The linked scroll callback selects a preset from the object's flags. */
+typedef struct PlacedObjectMorphAnimation {
     u8 bank;
     u8 frames;
-} Game143DE0MorphAnim;
+} PlacedObjectMorphAnimation;
 
-typedef struct Game1478C0Sequence {
+typedef struct PlacedObjectTextureSequence {
     s32 *entries;
     u8 count, kind;
     s8 world;
     u8 stride, bounce;
     u8 pad9[3];
-} Game1478C0Sequence;
+} PlacedObjectTextureSequence;
 
 typedef struct Game1483E0SoundSet {
     u16 id[3];
 } Game1483E0SoundSet;
 
-typedef struct Game1483E0ScrollEntry {
+typedef struct PlacedObjectScrollPreset {
     f32 rate;
     f32 step;
     u16 base;
@@ -993,6 +993,6 @@ typedef struct Game1483E0ScrollEntry {
     u8 speed;
     u8 counter;
     u8 unk_12[2];
-} Game1483E0ScrollEntry;
+} PlacedObjectScrollPreset;
 
 #endif

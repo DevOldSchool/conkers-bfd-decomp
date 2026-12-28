@@ -170,11 +170,11 @@ extern const u8 D_800A094C[6][3];
 extern const Game126BD0LookupRecord D_800A1C40[4];
 extern char D_80087414[20];
 extern Game10CD70Indices D_80088984;
-extern Game143DE0MorphAnim D_80089320[2];
-extern Game1478C0Sequence D_80089324[24];
-extern Game1483E0ScrollEntry D_80089444[2];
-extern s32 D_8009177C[15];
-extern s32 D_800917D8[3];
+extern PlacedObjectMorphAnimation gPlacedObjectMorphAnimations[2];
+extern PlacedObjectTextureSequence gPlacedObjectTextureSequences[24];
+extern PlacedObjectScrollPreset gPlacedObjectScrollPresets[2];
+extern s32 gPlacedObjectBounceTextures[15];
+extern s32 gPlacedObjectLoopTextures[3];
 extern f32 D_800859C8[4];
 extern u8 D_800859D8[8];
 extern s32 (*D_8008845C[15])(s32, s32 *); /* game_data_80088420.c; only game_DAFA0.s reads it */
@@ -532,7 +532,7 @@ extern f32 *D_8008CFFC[];
 extern u8 D_8008D010[][6];
 
 /* src/game/game_1AFC80.c */
-extern WaveSurfacePreset D_8008D050[];
+extern WaveSurfacePreset gWaveSurfacePresets[];
 
 /* src/game/game_1B0740.c */
 extern FlyerPreset D_8008D0B0[11];
@@ -720,7 +720,7 @@ extern u8 D_8008729C;
 
 /* src/game/game_B4080.c */
 extern RaceEntry *gRaceEntries;
-extern s32 D_80087380;
+extern s32 gSceneGroupCount;
 
 /* src/game/game_BC510.c */
 extern u8 gWeaponIconRows[];
@@ -1094,8 +1094,8 @@ extern void (*D_80088A2C[2])(Vec3f *, s32);
 extern u8 D_80088B10;
 extern PlacedObjectBehavior D_80088C90[89];
 extern u8 D_80089123;
-extern s16 D_80089260[16][6];
-extern s16 D_80089262[][6];
+extern s16 gPlacedObjectMotionSounds[16][6];
+extern s16 gPlacedObjectMotionSoundsFromClosing[][6];
 extern s32 gCameraFrameCount;
 extern u8 D_800895D0[9][10];
 extern s32 (*D_8008A084[12])();
@@ -1167,7 +1167,7 @@ extern s32 D_80090150[7];
 extern s32 D_8009016C[6];
 extern s32 D_80090184[16];
 extern s32 D_800901C4[11];
-extern s32 D_80090204[2][2];
+extern s32 gPlacedObjectTexturePairs[2][2];
 extern s32 D_80090214[5];
 extern s32 D_80090228;
 extern s32 D_8009022C;
@@ -1790,7 +1790,7 @@ extern const u8 gViewTintPresets[7][3];
 extern const u8 gViewTintRatePresets[1][3];
 extern const u8 gViewTintAmplitudePresets[7][3];
 extern const u8 gViewTintBasePresets[7][3];
-extern const u8 D_800A2F70[17];
+extern const u8 gPlacedObjectRotationPairs[17];
 extern const Game1483E0SoundSet D_800A2F84;
 extern const f32 gCameraDistancePresets[4][2];
 extern const s32 D_800A3880[233];
@@ -2576,7 +2576,7 @@ extern f32 D_800D23A0;
 extern f32 D_800D23A4;
 extern s8 gRaceReversed;
 extern BotTable *gBotTable;
-extern void *D_800D23C0;
+extern void *gSceneGroups;
 extern u8 gHudPerspective[];
 extern f32 gHealthPieceScales[6];
 extern Vec3f gHealthDisplayPosition;
@@ -2814,7 +2814,7 @@ extern s32 gPlacedObjectExtraCount;
 extern s32 D_800DBF9C;
 extern s32 D_800DBFA0;
 extern s32 D_800DBFA4;
-extern s32 D_800DBFC0;
+extern s32 gPlacedObjectDoorCount;
 extern u8 gCameraSnapFrames[4];
 extern u8 D_800DBFF5;
 extern u8 D_800DBFF6[];
@@ -3004,9 +3004,9 @@ extern u8 D_800DDE40;
 extern f32 *D_800DDE44;
 extern f32 *D_800DDE48;
 extern f32 *D_800DDE4C;
-extern u8 D_800DDE50;
-extern u8 D_800DDE54[];
-extern WaveSurfaceSample *D_800DDE60[];
+extern u8 gWaveSurfaceBankCount;
+extern u8 gWaveSurfacePresetIndices[];
+extern WaveSurfaceSample *gWaveSurfaceSamples[];
 extern ModelSlot gCreatureFlockModels[11];
 extern s32 D_800DDF14;
 extern void *D_800DDF20;

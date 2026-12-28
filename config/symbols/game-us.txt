@@ -328,7 +328,7 @@ D_80099AC4 = 0x80099AC4; // size:0x13
 // Two tables of game_142560 that game_1483E0 reads (src/game/game_142560.c):
 // the code also names the second byte of the first, and padding follows both.
 // See docs/evidence/data-layout/game_142560_float_constants.md.
-D_800A2F70 = 0x800A2F70; // size:0x11
+gPlacedObjectRotationPairs = 0x800A2F70; // size:0x11
 D_800A2F84 = 0x800A2F84; // size:0x6
 
 // Two data-only files and the odd-sized model groups of game_B21B0; padding
@@ -474,7 +474,7 @@ D_800A5FCC = 0x800A5FCC; // size:0x8
 //   D_80090264, D_8009026C, D_80090270), elements of gSharedTextureIds and entries
 //   and members of the record table D_80090B60 by their own addresses, and
 //   the width of the records D_8009055C and D_8009057C; a pointer
-//   of D_80089324 enters D_80090324 at its sixth element.
+//   of gPlacedObjectTextureSequences enters D_80090324 at its sixth element.
 // - No code and no pointer names D_8009025C, D_80090268, D_8009030C,
 //   D_80090394, D_800903A0, D_800907D4, D_800907E0 and D_800917BC, so the
 //   reference has no symbol there and the object before each would run over
@@ -5195,3 +5195,140 @@ trail_motion_fade_by_eight = 0x151AC3CC; // type:func
 trail_motion_fade_by_sixteen = 0x151AADBC; // type:func
 surface_splash_trail_hit_ground = 0x151AC408; // type:func
 surface_splash_trail_hit_water = 0x151AC550; // type:func
+
+// Placed objects and wave surfaces. Evidence: docs/evidence/names/placed_object_names.md
+// State changes, lifts and doors.
+placed_object_update_lift = 0x150BFA7C; // type:func
+placed_object_contact_lift = 0x15117D3C; // type:func
+placed_object_update_sliding_door = 0x1511B07C; // type:func
+placed_object_contact_door = 0x151193AC; // type:func
+placed_object_lower_on_contact = 0x151152A8; // type:func
+placed_object_shake_and_drop = 0x15115368; // type:func
+placed_object_update_boiler_lift = 0x1511BEBC; // type:func
+placed_object_step_vertical_platform = 0x151155C0; // type:func
+placed_object_move_with_progress_byte = 0x1511575C; // type:func
+placed_object_update_vertical_door = 0x151193F4; // type:func
+placed_object_swing_to_right_angle = 0x1511DBC4; // type:func
+placed_object_move_on_activation = 0x15116984; // type:func
+placed_object_contact_activate_motion = 0x15116930; // type:func
+placed_object_activate_pair_fd_fe = 0x150CF0A0; // type:func
+placed_object_update_y_door_mode_3 = 0x1511898C; // type:func
+placed_object_update_four_panel_door = 0x1511F4D0; // type:func
+placed_object_raise_and_hide = 0x1511EC50; // type:func
+placed_object_slide_paired_z = 0x1511ED84; // type:func
+placed_object_update_motion_with_sound = 0x1511E780; // type:func
+placed_object_move_between_points = 0x151179BC; // type:func
+placed_object_update_drop_and_return = 0x151177C0; // type:func
+placed_object_move_to_target = 0x151169B4; // type:func
+placed_object_update_proximity_hinge = 0x15117F3C; // type:func
+placed_object_update_y_door_mode_0 = 0x1511896C; // type:func
+placed_object_update_z_door = 0x15118F24; // type:func
+placed_object_update_y_door = 0x151189AC; // type:func
+placed_object_reset_door_groups = 0x1511F980; // type:func
+placed_object_sync_door_group = 0x1511F990; // type:func
+placed_object_move_to_target_half_step = 0x15116BAC; // type:func
+placed_object_transform_hinge_point = 0x15117DA4; // type:func
+gPlacedObjectDoorCount = 0x800DBFC0;
+gPlacedObjectDoorGroups = 0x800DBFC8;
+gPlacedObjectMotionSounds = 0x80089260;
+gPlacedObjectMotionSoundsFromClosing = 0x80089262;
+// Rotation, contact and following.
+placed_object_spin_y = 0x1511515C; // type:func
+placed_object_spin_x = 0x151151FC; // type:func
+placed_object_spin_z = 0x151150BC; // type:func
+placed_object_tilt_x_from_contact = 0x15115F68; // type:func
+placed_object_contact_tilt = 0x15115EDC; // type:func
+placed_object_rock_xz = 0x1511C548; // type:func
+placed_object_rebound_x = 0x15117770; // type:func
+placed_object_update_cog_drive = 0x150C7870; // type:func
+placed_object_counterrotate_cog = 0x150C78E0; // type:func
+placed_object_rotate_cog = 0x150C7930; // type:func
+placed_object_update_x_spin_wave = 0x150C4D20; // type:func
+placed_object_update_sway = 0x1511DF6C; // type:func
+placed_object_spring_x = 0x151174F0; // type:func
+placed_object_update_proximity_tilt = 0x150EB614; // type:func
+placed_object_update_harbour_yaw = 0x150DFCA8; // type:func
+placed_object_update_frontend_clock = 0x1510AA44; // type:func
+placed_object_update_frontend_pendulum = 0x1510ADD8; // type:func
+placed_object_update_canyon_bob = 0x150DE6D8; // type:func
+placed_object_update_paddock_spinner = 0x150BE210; // type:func
+placed_object_update_jitter_tilt = 0x1511AF30; // type:func
+placed_object_interpolate_packed_path = 0x150BE2E8; // type:func
+placed_object_bob_and_sway = 0x151163C0; // type:func
+placed_object_spin_in_state_3 = 0x150EA944; // type:func
+placed_object_follow_transformed_point = 0x1511F31C; // type:func
+placed_object_follow_camera_arc = 0x1511EF40; // type:func
+placed_object_approach_spin_rates = 0x15116D7C; // type:func
+placed_object_spring_z = 0x151174A0; // type:func
+placed_object_spring_y = 0x151174C8; // type:func
+placed_object_copy_position_by_id = 0x1511F92C; // type:func
+placed_object_follow_actor_12 = 0x150C7D7C; // type:func
+placed_object_add_contact_offset = 0x15115E0C; // type:func
+placed_object_update_spinner = 0x1511650C; // type:func
+placed_object_actor_spin_push = 0x15116888; // type:func
+placed_object_step_spring_angle = 0x151172D8; // type:func
+placed_object_step_rebound_angle = 0x15117518; // type:func
+placed_object_rebound_z = 0x15117798; // type:func
+placed_object_face_camera_y = 0x1511BE5C; // type:func
+// Visibility and vertical offsets.
+placed_object_alpha_from_pulse = 0x1511BA24; // type:func
+placed_object_update_health_pickup = 0x15119FC0; // type:func
+placed_object_update_group_visibility = 0x1511C638; // type:func
+placed_object_bob_y = 0x151162D4; // type:func
+placed_object_follow_surface_height = 0x1511617C; // type:func
+placed_object_delayed_fade_out = 0x1511F3E8; // type:func
+placed_object_bob_and_sink = 0x1511F788; // type:func
+placed_object_contact_start_sink = 0x1511F768; // type:func
+placed_object_set_flag_by_camera_z = 0x150F33B0; // type:func
+placed_object_fade_by_camera_distance = 0x150E05F8; // type:func
+// Texture bindings and vertex motion.
+placed_object_update_cavern_rotation_and_scroll = 0x150BF760; // type:func
+placed_object_update_cavern_mesh_motion = 0x150BF21C; // type:func
+placed_object_scroll_relative_to_actor = 0x1511BDF4; // type:func
+placed_object_rotate_mesh_from_neighbors = 0x1511B7D4; // type:func
+placed_object_update_flame_mesh = 0x1511CB44; // type:func
+placed_object_update_linked_scroll = 0x1511D394; // type:func
+placed_object_animate_wavy_texture = 0x1511D7BC; // type:func
+placed_object_bind_rotating_texture_pairs = 0x150DE458; // type:func
+placed_object_animate_scrolling_texture = 0x1511A6FC; // type:func
+placed_object_update_linked_angle_bits = 0x150C7C90; // type:func
+placed_object_scroll_with_cog_speed = 0x150C7968; // type:func
+placed_object_animate_deformed_texture = 0x1511A838; // type:func
+placed_object_scroll_bound_texture = 0x150C4E9C; // type:func
+placed_object_animate_bobbing_texture = 0x1511A738; // type:func
+placed_object_start_texture_scroll = 0x15116110; // type:func
+placed_object_rotate_texture = 0x1511D9E4; // type:func
+placed_object_interpolate_morph_frames = 0x15116EA4; // type:func
+placed_object_animate_vertex_transform = 0x15119938; // type:func
+placed_object_find_texture_commands = 0x1511A410; // type:func
+placed_object_animate_texture = 0x1511A494; // type:func
+placed_object_offset_texture_coords = 0x1511BB04; // type:func
+texture_scroll_update_vertices = 0x15116058; // type:func
+texture_rotate_coordinates = 0x15094AB8; // type:func
+gPlacedObjectMorphAnimations = 0x80089320;
+gPlacedObjectTextureSequences = 0x80089324;
+gPlacedObjectScrollPresets = 0x80089444;
+gPlacedObjectBounceTextures = 0x8009177C;
+gPlacedObjectLoopTextures = 0x800917D8;
+gPlacedObjectTexturePairs = 0x80090204;
+// Wave surfaces.
+wave_surface_update_vertices = 0x15182C5C; // type:func
+wave_surface_reset = 0x15008E00; // type:func
+wave_surface_add_bank = 0x15008E10; // type:func
+wave_surface_update = 0x151827D0; // type:func
+wave_surface_sample_position = 0x15182F58; // type:func
+wave_surface_actor_push = 0x15182FDC; // type:func
+gWaveSurfaceBankCount = 0x800DDE50;
+gWaveSurfacePresetIndices = 0x800DDE54;
+gWaveSurfaceSamples = 0x800DDE60;
+gWaveSurfacePresets = 0x8008D050;
+// Scene groups and pickup effects.
+scene_groups_load = 0x15017578; // type:func
+scene_groups_rebase_objects = 0x150174C0; // type:func
+scene_group_find_other_member = 0x1508ECC0; // type:func
+scene_group_clear_header = 0x1508EDBC; // type:func
+scene_group_remove_by_member = 0x1508EE0C; // type:func
+placed_object_remove = 0x15114B94; // type:func
+placed_object_emit_health_pickup_effects = 0x151D69B4; // type:func
+gSceneGroupCount = 0x80087380;
+gSceneGroups = 0x800D23C0;

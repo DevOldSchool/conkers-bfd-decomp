@@ -149,7 +149,7 @@ void matrix_scale_rotate_translate(void *, f32, f32, f32, f32, f32, f32, f32, f3
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-void func_150BF21C(Game150BF21CObj *arg0) {
+void placed_object_update_cavern_mesh_motion(Game150BF21CObj *object) {
     Game150BF21CVtx *dst;
     Game150BF21CVtx *src;
     f32 diff;
@@ -165,7 +165,7 @@ void func_150BF21C(Game150BF21CObj *arg0) {
     s32 i;
     s32 skip;
     step = 0.05f;
-    spE4 = arg0->pos;
+    spE4 = object->pos;
     scale = 0.0f;
     rate = step;
     if (gCutsceneState[0] == 0) {
@@ -176,23 +176,23 @@ void func_150BF21C(Game150BF21CObj *arg0) {
         skip = 1;
     }
     if (gLevelStartKind != 0) {
-        spE4 = arg0->target;
-        arg0->pos = spE4;
+        spE4 = object->target;
+        object->pos = spE4;
     }
     if (skip == 0) {
-        diff = arg0->target - spE4;
+        diff = object->target - spE4;
         if (diff == 0.0f) {
-            arg0->phase += step;
-            arg0->vel = 0.0f;
+            object->phase += step;
+            object->vel = 0.0f;
             scale = ((spE4 / 1500.0f) + 1.0f) * gFrameTimeStep;
             if (scale < 0.0f) {
                 scale = 0.0f;
             }
-            placed_object_play_sound(arg0, -1, 0x7D00, 0x1F4, 0x7D0, 0);
+            placed_object_play_sound(object, -1, 0x7D00, 0x1F4, 0x7D0, 0);
         } else {
             rate = 0.2f;
-            arg0->phase = 0.0f;
-            vel = arg0->vel;
+            object->phase = 0.0f;
+            vel = object->vel;
             if (diff < 0.0f) {
                 if (vel > -60.0f) {
                     vel -= 5.0f;
@@ -201,48 +201,49 @@ void func_150BF21C(Game150BF21CObj *arg0) {
                 if (vel < 6.0f) {
                     vel += 0.5f;
                 }
-                placed_object_play_sound(arg0, 0xB9, 0x7D00, 0x1F4, 0x7D0, 1);
+                placed_object_play_sound(object, 0xB9, 0x7D00, 0x1F4, 0x7D0, 1);
             }
-            arg0->vel = vel;
+            object->vel = vel;
             if (fabsf(vel) < fabsf(diff)) {
                 spE4 += vel * gFrameTimeStep;
                 if (vel < -25.0f) {
-                    arg0->unk124 = -10.0f;
+                    object->unk124 = -10.0f;
                 } else {
-                    arg0->unk124 = vel * 0.4f;
+                    object->unk124 = vel * 0.4f;
                 }
-                arg0->unkDC = 0x7D00;
-                arg0->flags &= ~3;
-                arg0->flags |= 2;
-                if (arg0->unk74 == 0) {
-                    placed_object_play_sound(arg0, 0xB9, 0x3E80, 0x3E8, 0xFA0, 0);
+                object->unkDC = 0x7D00;
+                object->flags &= ~3;
+                object->flags |= 2;
+                if (object->unk74 == 0) {
+                    placed_object_play_sound(object, 0xB9, 0x3E80, 0x3E8, 0xFA0, 0);
                 }
-                func_15114F04((s32)arg0, 0x3E80, vel * 500.0f);
+                func_15114F04((s32)object, 0x3E80, vel * 500.0f);
             } else {
-                spE4 = arg0->target;
+                spE4 = object->target;
                 if (vel < 0.0f) {
-                    arg0->unkDC = 0x80;
+                    object->unkDC = 0x80;
                 }
-                arg0->unk124 = 0.0f;
-                arg0->flags &= ~3;
-                arg0->flags |= 3;
-                placed_object_play_sound(arg0, -1, 0, 0, 0, 0);
+                object->unk124 = 0.0f;
+                object->flags &= ~3;
+                object->flags |= 3;
+                placed_object_play_sound(object, -1, 0, 0, 0, 0);
             }
-            arg0->pos = spE4;
-            arg0->vel = vel;
+            object->pos = spE4;
+            object->vel = vel;
         }
-        arg0->x += (scale * 3.0f * sinf(arg0->phase) - arg0->x) * rate;
-        arg0->y += (scale * 4.0f * sinf(arg0->phase * 1.1f) - arg0->y) * rate;
-        arg0->z += (scale * 3.0f * cosf(arg0->phase) - arg0->z) * rate;
+        object->x += (scale * 3.0f * sinf(object->phase) - object->x) * rate;
+        object->y += (scale * 4.0f * sinf(object->phase * 1.1f) - object->y) * rate;
+        object->z += (scale * 3.0f * cosf(object->phase) - object->z) * rate;
     } else {
         spE4 = 0.0f;
     }
     matrix_translate(mtx1, 0.0f, spE4, 0.0f);
-    matrix_scale_rotate_translate(mtx2, arg0->x, arg0->y, arg0->z, arg0->sx, arg0->sy, arg0->sz, arg0->rx, arg0->ry, arg0->rz);
+    matrix_scale_rotate_translate(mtx2, object->x, object->y, object->z, object->sx, object->sy, object->sz,
+                                  object->rx, object->ry, object->rz);
     matrix_multiply(mtx1, mtx2, mtx1);
-    src = arg0->src;
-    dst = arg0->dst[gFrameBufferIndex];
-    for (i = 0; i < arg0->count; i++) {
+    src = object->src;
+    dst = object->dst[gFrameBufferIndex];
+    for (i = 0; i < object->count; i++) {
         matrix_transform_point(mtx1, src->x, src->y, src->z, &spE8, &spE4, &spE0);
         dst->x = spE8;
         dst->y = spE4;
@@ -259,7 +260,7 @@ void func_1511B51C(void *);
 
 /* This object also turns the next object of the list. */
 
-void func_150BF760(u8 *arg0) {
+void placed_object_update_cavern_rotation_and_scroll(u8 *object) {
     Actor *actor;
     struct197 *motion;
     s32 mode;
@@ -267,21 +268,21 @@ void func_150BF760(u8 *arg0) {
     f32 ratio = 0.0f;
 
     if (gCutsceneState[0] != 1 || gCutsceneIndex[0] == 1) {
-        func_1511B51C(arg0);
-        if (((PlacedObject *)arg0)[1].unk_84.p == 0) {
-            ((PlacedObject *)arg0)[1].unk_84.p = texture_scroll_add_to_object((PlacedObject *)arg0,
+        func_1511B51C(object);
+        if (((PlacedObject *)object)[1].unk_84.p == 0) {
+            ((PlacedObject *)object)[1].unk_84.p = texture_scroll_add_to_object((PlacedObject *)object,
                 gSharedTextureIds[8], 1, -1, 0, 0, -8);
         }
         actor = actor_find_by_id(0x14);
-        mode = ((PlacedObject *)arg0)->state & 3;
+        mode = ((PlacedObject *)object)->state & 3;
         if (actor != 0) {
             motion = actor->animation;
             ratio = motion->animationTime / (motion->duration - 2.0f);
         }
-        ((PlacedObject *)arg0)[1].angleZ = 0.0f;
+        ((PlacedObject *)object)[1].angleZ = 0.0f;
         if (mode == 2) {
             if (ratio <= 0.75f) {
-                ((PlacedObject *)arg0)[1].angleZ = -sinf(ratio * 3.1415927f * 1.3333333f) * 10.0f;
+                ((PlacedObject *)object)[1].angleZ = -sinf(ratio * 3.1415927f * 1.3333333f) * 10.0f;
             }
             if (actor == 0) {
                 index = spawn_find_index_by_id(0x14);
@@ -299,14 +300,14 @@ void func_150BF760(u8 *arg0) {
             }
         } else if (mode == 0) {
             if (ratio >= 0.25f) {
-                ((PlacedObject *)arg0)[1].angleZ = sinf(ratio * 4.1887894f - 4.1887894f) * 10.0f;
+                ((PlacedObject *)object)[1].angleZ = sinf(ratio * 4.1887894f - 4.1887894f) * 10.0f;
             }
             if (actor != 0 && ratio >= 1.0f) {
                 actor_remove((u8 *)actor, 0);
             }
         } else if (mode == 1) {
             if (ratio >= 0.25f) {
-                ((PlacedObject *)arg0)[1].angleZ = sinf(ratio * 4.1887894f - 4.1887894f) * 10.0f;
+                ((PlacedObject *)object)[1].angleZ = sinf(ratio * 4.1887894f - 4.1887894f) * 10.0f;
             }
             if (actor == 0) {
                 index = spawn_find_index_by_id(0x14);
@@ -323,7 +324,7 @@ void func_150BF760(u8 *arg0) {
     }
 }
 
-void func_1508EE0C(u16, u16);
+void scene_group_remove_by_member(u16, u16);
 void *camera_shake_effect_create(u8, u8, void *, u8, s32);
 void func_1518B6B0(f32, f32, f32, u8, s32);
 void func_1518CD20(void *, u8, s32);
@@ -332,7 +333,7 @@ s32 guRandom(void);
 
 /* Move the platform and keep its paired section at the same displacement.
  * unk_7C is the origin height with bit 31 set, unk_80 the offset or timer, unk_84 the effect flag. */
-void func_150BFA7C(PlacedObject *lift) {
+void placed_object_update_lift(PlacedObject *lift) {
     s16 rest;
     s16 level;
     s16 bottom;
@@ -438,8 +439,8 @@ void func_150BFA7C(PlacedObject *lift) {
                 if (kind == 2) {
                     lift->disabled = 1;
                     lift[1].disabled = 1;
-                    func_1508EE0C(2, lift - gPlacedObjects);
-                    func_1508EE0C(2, &lift[1] - gPlacedObjects);
+                    scene_group_remove_by_member(2, lift - gPlacedObjects);
+                    scene_group_remove_by_member(2, &lift[1] - gPlacedObjects);
                 }
             }
         }

@@ -66,11 +66,11 @@ void func_1511A7C0(Game147C70State *arg0) {
 void *memory_alloc(s32, s32, s32, s32);
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void placed_object_build_transform(void *, void *);
-void func_1511A494(void *, void *, void *);
+void placed_object_animate_texture(void *, void *, void *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_1511A838(Game147C70State *placedObject) {
+void placed_object_animate_deformed_texture(Game147C70State *placedObject) {
     s32 i;
     s32 j;
     f32 matrix[16];
@@ -208,5 +208,5 @@ void func_1511A838(Game147C70State *placedObject) {
     shift[2] += 3;
     shift[3] += 4;
     placedObject->packed84 = shift[0] | (shift[1] << 8) | (shift[2] << 16) | (shift[3] << 24);
-    func_1511A494(placedObject, &output->field_20, &output->field_24);
+    placed_object_animate_texture(placedObject, &output->field_20, &output->field_24);
 }

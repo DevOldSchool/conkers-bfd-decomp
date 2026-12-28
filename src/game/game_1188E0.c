@@ -71,12 +71,12 @@ s32 func_150EB484(Vec3f *arg0, f32 *arg1, void *arg2) {
     return 0;
 }
 f32 math_angle_difference(f32, f32);
-void func_15117770(PlacedObject *);
+void placed_object_rebound_x(PlacedObject *);
 f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(sqrtf, fabsf)
 
-void func_150EB614(PlacedObject *arg0) {
+void placed_object_update_proximity_tilt(PlacedObject *object) {
     f32 velocity;
     f32 dx;
     f32 target;
@@ -90,7 +90,7 @@ void func_150EB614(PlacedObject *arg0) {
     f32 distance, delta, magnitude;
     s32 flags;
 
-    state = arg0;
+    state = object;
     flags = state->state;
     if ((flags & 3) != 3) {
         if ((flags & 3) != 2) {
@@ -142,7 +142,7 @@ void func_150EB614(PlacedObject *arg0) {
             return;
         }
         before = state->angleX;
-        func_15117770(arg0);
+        placed_object_rebound_x(object);
         if (before == state->angleX) {
             state->state &= 0xFFFC;
             state->state |= 3;

@@ -8,32 +8,32 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_extended.md
  */
 
-void func_15116930(PlacedObject *arg0, Actor *arg1) {
+void placed_object_contact_activate_motion(PlacedObject *object, Actor *actor) {
     u8 flags;
 
-    if (arg0->flags & 4) {
-        flags = arg0->state;
+    if (object->flags & 4) {
+        flags = object->state;
         if (!(flags & 3) && !(flags & 4)) {
-            if (arg1->extension->unk57 == 1) {
-                arg0->state = flags & 0xFFFC;
-                arg0->state |= 2;
+            if (actor->extension->unk57 == 1) {
+                object->state = flags & 0xFFFC;
+                object->state |= 2;
             }
         }
     }
 }
 
-void func_151169B4(PlacedObject *);
+void placed_object_move_to_target(PlacedObject *);
 
-void func_15116984(PlacedObject *arg0) {
-    if (arg0->state & 2) {
-        func_151169B4(arg0);
+void placed_object_move_on_activation(PlacedObject *object) {
+    if (object->state & 2) {
+        placed_object_move_to_target(object);
     }
 }
 void placed_object_play_sound(s32, s32, s32, s16, s32, s32);
 
-void func_15116BAC(PlacedObject *);
+void placed_object_move_to_target_half_step(PlacedObject *);
 
-void func_151169B4(PlacedObject *arg0) {
+void placed_object_move_to_target(PlacedObject *object) {
     s32 step;
     s32 index;
     s32 i;
@@ -42,24 +42,24 @@ void func_151169B4(PlacedObject *arg0) {
     s32 *target;
     s16 sound;
 
-    index = arg0->settings.w >> 10;
-    if (arg0->x != arg0->unk_7C.w ||
-        arg0->y != arg0->unk_80.w ||
-        arg0->z != arg0->unk_84.w) {
-        if (index != 0 && D_80089260[index][4] != 0) {
-            func_15116BAC(arg0);
+    index = object->settings.w >> 10;
+    if (object->x != object->unk_7C.w ||
+        object->y != object->unk_80.w ||
+        object->z != object->unk_84.w) {
+        if (index != 0 && gPlacedObjectMotionSounds[index][4] != 0) {
+            placed_object_move_to_target_half_step(object);
             return;
         }
-        step = arg0->settings.w & 0xFFFF03FF;
-        if (index != 0 && arg0->sound == 0) {
-            sound = D_80089260[index][0];
+        step = object->settings.w & 0xFFFF03FF;
+        if (index != 0 && object->sound == 0) {
+            sound = gPlacedObjectMotionSounds[index][0];
             if (sound != 0) {
-                placed_object_play_sound((s32)arg0, sound, 0x5DC0, 0x7D0, 0xFA0, 0);
+                placed_object_play_sound((s32)object, sound, 0x5DC0, 0x7D0, 0xFA0, 0);
             }
         }
-        current = &arg0->x;
-        target = &arg0->unk_7C.w;
-        previous = &arg0->velocityX;
+        current = &object->x;
+        target = &object->unk_7C.w;
+        previous = &object->velocityX;
         step = (step * gFrameTicks) >> 1;
         for (i = 0; i < 3; i++) {
             previous[i] = current[i];
@@ -80,19 +80,19 @@ void func_151169B4(PlacedObject *arg0) {
         }
         return;
     }
-    arg0->velocityX = arg0->velocityY = arg0->velocityZ = 0;
-    if (arg0->sound != 0) {
+    object->velocityX = object->velocityY = object->velocityZ = 0;
+    if (object->sound != 0) {
         if (index != 0) {
-            sound = D_80089260[index][2];
+            sound = gPlacedObjectMotionSounds[index][2];
             if (sound != 0) {
-                placed_object_play_sound((s32)arg0, sound, 0x5DC0, 0x7D0, 0xFA0, 4);
+                placed_object_play_sound((s32)object, sound, 0x5DC0, 0x7D0, 0xFA0, 4);
             }
         }
-        arg0->sound = 0;
+        object->sound = 0;
     }
 }
 
-void func_15116BAC(PlacedObject *arg0) {
+void placed_object_move_to_target_half_step(PlacedObject *object) {
     s32 rate;
     s32 step;
     s32 soundIndex;
@@ -104,17 +104,17 @@ void func_15116BAC(PlacedObject *arg0) {
     s32 distance;
     s32 maximum;
 
-    soundIndex = arg0->settings.w >> 10;
+    soundIndex = object->settings.w >> 10;
     played = 0;
     maximum = 0;
-    rate = arg0->settings.w & 0xFFFF03FF;
-    if (soundIndex != 0 && arg0->sound == 0 && D_80089260[soundIndex][0] != 0) {
-        placed_object_play_sound((s32)arg0, D_80089260[soundIndex][0], 0x5DC0, 0x7D0, 0xFA0, 0);
+    rate = object->settings.w & 0xFFFF03FF;
+    if (soundIndex != 0 && object->sound == 0 && gPlacedObjectMotionSounds[soundIndex][0] != 0) {
+        placed_object_play_sound((s32)object, gPlacedObjectMotionSounds[soundIndex][0], 0x5DC0, 0x7D0, 0xFA0, 0);
         played = 1;
     }
-    current = &arg0->x;
-    target = &arg0->unk_7C.w;
-    delta = &arg0->velocityX;
+    current = &object->x;
+    target = &object->unk_7C.w;
+    delta = &object->velocityX;
     step = (rate * gFrameTicks) >> 1;
     for (i = 0; i < 3; i++) {
         delta[i] = current[i];
@@ -138,20 +138,20 @@ void func_15116BAC(PlacedObject *arg0) {
         }
         delta[i] = current[i] - delta[i];
     }
-    if (soundIndex != 0 && D_80089260[soundIndex][4] != 0) {
-        maximum -= (D_80089260[soundIndex][5] * rate) >> 1;
+    if (soundIndex != 0 && gPlacedObjectMotionSounds[soundIndex][4] != 0) {
+        maximum -= (gPlacedObjectMotionSounds[soundIndex][5] * rate) >> 1;
         if (maximum <= 0 && (-step < maximum || played != 0)) {
-            placed_object_play_sound((s32)arg0, D_80089260[soundIndex][4], 0x5DC0, 0x7D0, 0xFA0, 0);
+            placed_object_play_sound((s32)object, gPlacedObjectMotionSounds[soundIndex][4], 0x5DC0, 0x7D0, 0xFA0, 0);
         }
     }
 }
 
-void func_15116D7C(PlacedObject *arg0) {
-    f32 step = arg0->settings.w * 0.00390625f;
+void placed_object_approach_spin_rates(PlacedObject *object) {
+    f32 step = object->settings.w * 0.00390625f;
     f32 rate = gFrameTicks;
-    f32 *vel = &arg0->spinX;
-    f32 *target = &arg0->unk_7C.f;
-    f32 *rot = &arg0->angleX;
+    f32 *vel = &object->spinX;
+    f32 *target = &object->unk_7C.f;
+    f32 *rot = &object->angleX;
     s32 i;
 
     for (i = 0; i < 3; i++) {
@@ -176,32 +176,32 @@ void func_15116D7C(PlacedObject *arg0) {
         }
     }
 }
-typedef struct Game143DE0MorphVertex {
+typedef struct PlacedObjectMorphVertex {
     s16 x;
     s16 y;
     s16 z;
     u8 unk_06[0xA];
-} Game143DE0MorphVertex;
+} PlacedObjectMorphVertex;
 
-typedef struct Game143DE0Morph {
+typedef struct PlacedObjectMorph {
     u8 unk_00[0x10];
     s16 unk_10;
     s16 unk_12;
     s16 unk_14;
     u8 unk_16[0xA];
-    Game143DE0MorphVertex *vertices[2];
+    PlacedObjectMorphVertex *vertices[2];
     u8 unk_28[0x14];
     s32 animation;
     u8 unk_40[0x3C];
     s32 target;
     s32 buffer;
     s32 current;
-} Game143DE0Morph;
+} PlacedObjectMorph;
 
 s32 memory_alloc(s32, s32, s32, s32);
 void rom_read(s32, s32, s32, s32);
 
-void func_15116EA4(Game143DE0Morph *arg0) {
+void placed_object_interpolate_morph_frames(PlacedObjectMorph *object) {
     s32 size;
     u16 id;
     u8 bank;
@@ -217,15 +217,15 @@ void func_15116EA4(Game143DE0Morph *arg0) {
     s32 step;
     s32 i;
 
-    id = arg0->animation;
-    bank = D_80089320[id].bank;
-    current = arg0->current;
-    frames = D_80089320[id].frames;
+    id = object->animation;
+    bank = gPlacedObjectMorphAnimations[id].bank;
+    current = object->current;
+    frames = gPlacedObjectMorphAnimations[id].frames;
     size = D_8002AAD0[bank].end - D_8002AAD0[bank].start;
-    step = arg0->animation >> 16;
-    if (arg0->buffer == 0) {
-        arg0->buffer = memory_alloc(size, 1, 2, 0);
-        rom_read(D_8002AAD0[bank].start, arg0->buffer, size, 1);
+    step = object->animation >> 16;
+    if (object->buffer == 0) {
+        object->buffer = memory_alloc(size, 1, 2, 0);
+        rom_read(D_8002AAD0[bank].start, object->buffer, size, 1);
     }
     position = frames * (current * 0.000015259022f);
     frame = position;
@@ -236,38 +236,41 @@ void func_15116EA4(Game143DE0Morph *arg0) {
     }
     frameSize = (size / frames) & ~1;
     count = (u32)frameSize / 6;
-    from = (s16 *)(arg0->buffer + frame * frameSize);
+    from = (s16 *)(object->buffer + frame * frameSize);
     if (frames != frame + 1) {
-        to = (s16 *)(arg0->buffer + (frame + 1) * frameSize);
+        to = (s16 *)(object->buffer + (frame + 1) * frameSize);
     } else {
         to = from;
     }
     for (i = 0; i < count; i++) {
-        arg0->vertices[gFrameBufferIndex][i].x = arg0->unk_10 + ((f32)from[i * 3] + ((f32)to[i * 3] - (f32)from[i * 3]) * fraction);
-        arg0->vertices[gFrameBufferIndex][i].z = arg0->unk_12 + ((f32)from[i * 3 + 2] + ((f32)to[i * 3 + 2] - (f32)from[i * 3 + 2]) * fraction);
-        arg0->vertices[gFrameBufferIndex][i].y = arg0->unk_14 + ((f32)from[i * 3 + 1] + ((f32)to[i * 3 + 1] - (f32)from[i * 3 + 1]) * fraction);
+        object->vertices[gFrameBufferIndex][i].x = object->unk_10 + ((f32)from[i * 3] + ((f32)to[i * 3] -
+            (f32)from[i * 3]) * fraction);
+        object->vertices[gFrameBufferIndex][i].z = object->unk_12 + ((f32)from[i * 3 + 2] + ((f32)to[i * 3 + 2] -
+            (f32)from[i * 3 + 2]) * fraction);
+        object->vertices[gFrameBufferIndex][i].y = object->unk_14 + ((f32)from[i * 3 + 1] + ((f32)to[i * 3 + 1] -
+            (f32)from[i * 3 + 1]) * fraction);
     }
-    if (arg0->target < current) {
+    if (object->target < current) {
         current -= step;
-        if (current < arg0->target) {
-            current = arg0->target;
+        if (current < object->target) {
+            current = object->target;
         }
-    } else if (current < arg0->target) {
+    } else if (current < object->target) {
         current += step;
-        if (arg0->target < current) {
-            current = arg0->target;
+        if (object->target < current) {
+            current = object->target;
         }
     }
-    arg0->current = current;
+    object->current = current;
 }
-typedef struct Game143DE0Motion {
-    u8 pad0[0x3C];
+typedef struct PlacedObjectAngularSpring {
+    u8 unk_00[0x3C];
     s32 packedTarget;
-    u8 pad40[0x3C];
+    u8 unk_40[0x3C];
     f32 damping;
     f32 acceleration;
     f32 velocity;
-} Game143DE0Motion;
+} PlacedObjectAngularSpring;
 
 
 
@@ -276,7 +279,7 @@ void placed_object_play_sound(s32, s32, s32, s16, s32, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-f32 func_151172D8(Game143DE0Motion *arg0, f32 angle) {
+f32 placed_object_step_spring_angle(PlacedObjectAngularSpring *motion, f32 angle) {
     f32 velocity;
     f32 delta;
     f32 target;
@@ -284,14 +287,15 @@ f32 func_151172D8(Game143DE0Motion *arg0, f32 angle) {
     f32 damping;
     f32 acceleration;
 
-    damping = arg0->damping;
-    acceleration = arg0->acceleration;
-    velocity = arg0->velocity;
-    target = (f32)((arg0->packedTarget << 22) >> 22);
+    damping = motion->damping;
+    acceleration = motion->acceleration;
+    velocity = motion->velocity;
+    target = (f32)((motion->packedTarget << 22) >> 22);
     if (angle != target || velocity != 0.0f) {
-        if (velocity == 0.0f && (arg0->packedTarget >> 10) != 0) {
-            if (D_80089260[arg0->packedTarget >> 10][0] != 0) {
-                placed_object_play_sound((s32)arg0, D_80089260[arg0->packedTarget >> 10][0], 0x5DC0, 0xC8, 0x9C4, 0);
+        if (velocity == 0.0f && (motion->packedTarget >> 10) != 0) {
+            if (gPlacedObjectMotionSounds[motion->packedTarget >> 10][0] != 0) {
+                placed_object_play_sound((s32)motion, gPlacedObjectMotionSounds[motion->packedTarget >> 10][0],
+                                         0x5DC0, 0xC8, 0x9C4, 0);
             }
         }
         angle += velocity * (f32)gFrameTicks;
@@ -311,7 +315,7 @@ f32 func_151172D8(Game143DE0Motion *arg0, f32 angle) {
         } else if (angle >= 360.0f) {
             angle -= 360.0f;
         }
-        arg0->velocity = velocity;
+        motion->velocity = velocity;
     }
     return angle;
 }
@@ -323,7 +327,7 @@ f32 func_151172D8(Game143DE0Motion *arg0, f32 angle) {
  * game_14BC30 read. No reader bounds the row; 16 rows are what fits.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-s16 D_80089260[16][6] = {
+s16 gPlacedObjectMotionSounds[16][6] = {
     { 0, 0, 0, 0, 0, 0 }, { 1205, 1206, 0, 1207, 0, 0 },
     { 1208, 1208, 1209, 1209, 0, 0 }, { 1217, 1218, -1, 1219, 0, 0 },
     { 865, 865, 1217, 1217, 0, 0 }, { 1212, 1212, 0, 0, 1213, 30 },

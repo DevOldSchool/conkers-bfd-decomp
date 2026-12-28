@@ -12,44 +12,44 @@
  * game_1483E0 in front of the literals of game_142560: the bytes show one original object mapped as those
  * 14 units, of which this is part of the .data.
  * Candidates: that one object. The unit boundaries are not changed here.
- * Read by: game_143DE0 (D_80089320), game_1478C0 (D_80089324), game_1483E0 (D_80089444).
+ * Read by: game_143DE0 (gPlacedObjectMorphAnimations), game_1478C0 (gPlacedObjectTextureSequences),
+ * game_1483E0 (gPlacedObjectScrollPresets).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-/* func_15116EA4 takes the bank and the frame count of a morph animation by a number it does not bound; two
- * entries, both zero, are the space before the next table. */
-Game143DE0MorphAnim D_80089320[2] = { { 0, 0 }, { 0, 0 } };
-/* The texture sequences that func_1511A494 searches in a loop over 24. The frame lists they name are in
- * game_data_80090150.c. */
-Game1478C0Sequence D_80089324[24] = {
-    { D_8009177C, 15, 11, LEVEL_W1_TRAINING, 1, 1, { 0 } },
-    { D_8009177C, 15, 10, LEVEL_W1_TRAINING, 1, 1, { 0 } },
-    { D_8009177C, 15, 12, LEVEL_W1_TRAINING, 1, 1, { 0 } },
-    { D_8009177C, 15, 7, LEVEL_THE_WINDMILL, 1, 1, { 0 } },
-    { D_8009177C, 15, 9, LEVEL_THE_WINDMILL, 1, 1, { 0 } },
-    { D_8009177C, 15, 12, LEVEL_THE_WINDMILL, 1, 1, { 0 } },
-    { D_8009177C, 15, 13, LEVEL_THE_WINDMILL, 1, 1, { 0 } },
-    { D_8009177C, 15, 7, LEVEL_W1_WINDMILL_EXPLODED, 1, 1, { 0 } },
-    { D_8009177C, 15, 9, LEVEL_W1_WINDMILL_EXPLODED, 1, 1, { 0 } },
-    { D_8009177C, 15, 11, LEVEL_W1_WINDMILL_EXPLODED, 1, 1, { 0 } },
-    { D_8009177C, 15, 7, LEVEL_W1_DOG_FISH, 1, 1, { 0 } },
-    { D_8009177C, 15, 4, LEVEL_W1_DOG_FISH, 1, 1, { 0 } },
-    { D_8009177C, 15, 5, LEVEL_W1_DOG_FISH, 1, 1, { 0 } },
-    { D_8009177C, 15, 6, LEVEL_W1_DOG_FISH, 1, 1, { 0 } },
-    { D_8009177C, 15, 9, LEVEL_W1_DOG_FISH, 2, 1, { 0 } },
-    { D_8009177C, 15, 10, LEVEL_W1_DOG_FISH, 1, 1, { 0 } },
-    { D_800917D8, 3, 9, LEVEL_W1_DOG_FISH_NURSERY_PART1, 6, 0, { 0 } },
-    { D_800917D8, 3, 9, LEVEL_W1_INSIDE_SAFE, 6, 0, { 0 } },
-    { D_8009177C, 15, 9, LEVEL_W3_HORROR_INTRO, 1, 1, { 0 } },
-    { D_8009177C, 15, 10, LEVEL_W3_HORROR_INTRO, 1, 1, { 0 } },
-    { D_8009177C, 15, 11, LEVEL_W3_HORROR_INTRO, 1, 1, { 0 } },
-    { D_8009177C, 15, 12, LEVEL_W3_HORROR_INTRO, 1, 1, { 0 } },
-    { D_8009177C, 15, 13, LEVEL_W3_HORROR_INTRO, 1, 1, { 0 } },
+/* placed_object_interpolate_morph_frames reads a bank and frame count by an unchecked index.
+ * Two entries, both zero, fit before the next table. */
+PlacedObjectMorphAnimation gPlacedObjectMorphAnimations[2] = { { 0, 0 }, { 0, 0 } };
+/* placed_object_animate_texture searches all 24 rows. The frame lists are in game_data_80090150.c. */
+PlacedObjectTextureSequence gPlacedObjectTextureSequences[24] = {
+    { gPlacedObjectBounceTextures, 15, 11, LEVEL_W1_TRAINING, 1, 1, { 0 } },
+    { gPlacedObjectBounceTextures, 15, 10, LEVEL_W1_TRAINING, 1, 1, { 0 } },
+    { gPlacedObjectBounceTextures, 15, 12, LEVEL_W1_TRAINING, 1, 1, { 0 } },
+    { gPlacedObjectBounceTextures, 15, 7, LEVEL_THE_WINDMILL, 1, 1, { 0 } },
+    { gPlacedObjectBounceTextures, 15, 9, LEVEL_THE_WINDMILL, 1, 1, { 0 } },
+    { gPlacedObjectBounceTextures, 15, 12, LEVEL_THE_WINDMILL, 1, 1, { 0 } },
+    { gPlacedObjectBounceTextures, 15, 13, LEVEL_THE_WINDMILL, 1, 1, { 0 } },
+    { gPlacedObjectBounceTextures, 15, 7, LEVEL_W1_WINDMILL_EXPLODED, 1, 1, { 0 } },
+    { gPlacedObjectBounceTextures, 15, 9, LEVEL_W1_WINDMILL_EXPLODED, 1, 1, { 0 } },
+    { gPlacedObjectBounceTextures, 15, 11, LEVEL_W1_WINDMILL_EXPLODED, 1, 1, { 0 } },
+    { gPlacedObjectBounceTextures, 15, 7, LEVEL_W1_DOG_FISH, 1, 1, { 0 } },
+    { gPlacedObjectBounceTextures, 15, 4, LEVEL_W1_DOG_FISH, 1, 1, { 0 } },
+    { gPlacedObjectBounceTextures, 15, 5, LEVEL_W1_DOG_FISH, 1, 1, { 0 } },
+    { gPlacedObjectBounceTextures, 15, 6, LEVEL_W1_DOG_FISH, 1, 1, { 0 } },
+    { gPlacedObjectBounceTextures, 15, 9, LEVEL_W1_DOG_FISH, 2, 1, { 0 } },
+    { gPlacedObjectBounceTextures, 15, 10, LEVEL_W1_DOG_FISH, 1, 1, { 0 } },
+    { gPlacedObjectLoopTextures, 3, 9, LEVEL_W1_DOG_FISH_NURSERY_PART1, 6, 0, { 0 } },
+    { gPlacedObjectLoopTextures, 3, 9, LEVEL_W1_INSIDE_SAFE, 6, 0, { 0 } },
+    { gPlacedObjectBounceTextures, 15, 9, LEVEL_W3_HORROR_INTRO, 1, 1, { 0 } },
+    { gPlacedObjectBounceTextures, 15, 10, LEVEL_W3_HORROR_INTRO, 1, 1, { 0 } },
+    { gPlacedObjectBounceTextures, 15, 11, LEVEL_W3_HORROR_INTRO, 1, 1, { 0 } },
+    { gPlacedObjectBounceTextures, 15, 12, LEVEL_W3_HORROR_INTRO, 1, 1, { 0 } },
+    { gPlacedObjectBounceTextures, 15, 13, LEVEL_W3_HORROR_INTRO, 1, 1, { 0 } },
     { &D_80090324[5], 3, 255, LEVEL_W1_DOG_FISH_NURSERY_PART1, 3, 0, { 0 } },
 };
-/* func_1511D394 takes the scroll record of a byte it does not bound, and counts in it; two records are the
- * space before the matrix at 0x80089470. */
-Game1483E0ScrollEntry D_80089444[2] = {
+/* placed_object_update_linked_scroll uses an unchecked byte as the index and updates the counter.
+ * Two records fit before the matrix at 0x80089470. */
+PlacedObjectScrollPreset gPlacedObjectScrollPresets[2] = {
     { 0.67f, 0.026f, 73, 794, 230, 0, 25, 0, 0, { 0 } },
     { 0.67f, 0.026f, 73, 794, 230, 0, 25, 128, 0, { 0 } },
 };

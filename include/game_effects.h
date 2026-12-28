@@ -2047,7 +2047,8 @@ typedef struct CharacterFlamethrowerListNode {
     struct CharacterFlamethrowerListNode *previous;
 } CharacterFlamethrowerListNode;
 
-/* A panel of the list at gTextureScrollTail; texture_scroll_create makes it. An object with the update of func_150C7968 keeps one in unk_7C. */
+/* texture_scroll_create makes a panel in the list at gTextureScrollTail.
+ * placed_object_scroll_with_cog_speed keeps one in unk_7C. */
 typedef struct CharacterFlamethrowerPanel {
     CharacterFlamethrowerListNode links;
     s16 identity;

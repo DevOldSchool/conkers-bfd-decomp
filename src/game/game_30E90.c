@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  */
 
-typedef struct Game30E90Entry {
+typedef struct ObjectPlacementRecord {
     s16 x;
     s16 y;
     s16 z;
@@ -19,7 +19,7 @@ typedef struct Game30E90Entry {
         u32 id;
         void *function;
     } callback;
-    s32 unk_18;
+    s32 settings;
     u8 unk_1C[0x4];
     f32 scaleX;
     f32 scaleY;
@@ -33,12 +33,12 @@ typedef struct Game30E90Entry {
     u8 disabled;
     u8 unk_35[0x3];
     s32 material;
-    u8 unk_3C;
+    u8 flags70;
     u8 unk_3D;
     u16 effectFlags;
     u16 range;
     u8 unk_42[0x2];
-} Game30E90Entry;
+} ObjectPlacementRecord;
 
 void *memory_alloc(s32, s32, s32, s32);
 s32 asset_load_relocated(u32 *, s32, s32 *, s32, ...);
@@ -55,10 +55,10 @@ void placed_objects_load(s32 level, s32 arg1) {
     s32 type;
     s32 status;
     PlacedObject *object;
-    Game30E90Entry *entries;
-    Game30E90Entry *extraEntries;
+    ObjectPlacementRecord *entries;
+    ObjectPlacementRecord *extraEntries;
     LevelModel *model;
-    Game30E90Entry *list;
+    ObjectPlacementRecord *list;
     s32 match;
     s32 size;
     s8 flagged;
@@ -73,9 +73,10 @@ void placed_objects_load(s32 level, s32 arg1) {
     flagged = 0;
     D_800BE2A0 = D_800BE2A2 = D_800BE2A4 = 0;
     size = asset_load_path((s32 *)&entries, 2, 0xB, level);
-    gPlacedObjectLevelCount = size / sizeof(Game30E90Entry);
+    gPlacedObjectLevelCount = size / sizeof(ObjectPlacementRecord);
     gPlacedObjectCount = gPlacedObjectLevelCount;
-    gPlacedObjectExtraCount = (u32)asset_load_path((s32 *)&extraEntries, 3, 0xC, level, 2) / sizeof(Game30E90Entry);
+    gPlacedObjectExtraCount = (u32)asset_load_path((s32 *)&extraEntries, 3, 0xC, level,
+        2) / sizeof(ObjectPlacementRecord);
     gPlacedObjectCount += gPlacedObjectExtraCount;
     gPlacedObjects = memory_alloc(gPlacedObjectCount * sizeof(PlacedObject), 1, 2, 0);
     if (gPlacedObjects == NULL) {
@@ -102,10 +103,10 @@ void placed_objects_load(s32 level, s32 arg1) {
         object->scaleY = list[index].scaleY;
         object->scaleZ = list[index].scaleZ;
         object->commands = (Gfx *)list[index].commands;
-        object->flags70 = list[index].unk_3C & 0xFFF7;
+        object->flags70 = list[index].flags70 & 0xFFF7;
         object->fadeRange = 0;
         object->disabled = list[index].disabled;
-        object->settings.w = list[index].unk_18;
+        object->settings.w = list[index].settings;
         // RULE-EXCEPTION: compiler-deleted statement, this read numbers the list[index].type load before the
         // (s16)0.0f conversion so the conversion spills to 0x54(sp) (+0x184, +0x310, +0x324); 22 without it
         type = list[index].type;
@@ -327,8 +328,8 @@ void placed_object_build_transform(void *, void *);
 void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 void collision_select_layer(s32);
 void func_151150B0(PlacedObject *);
-void func_15116058(PlacedObject *);
-void func_15116110(PlacedObject *);
+void texture_scroll_update_vertices(PlacedObject *);
+void placed_object_start_texture_scroll(PlacedObject *);
 
 void placed_objects_init(s32 level) {
     s32 index;
@@ -347,8 +348,8 @@ void placed_objects_init(s32 level) {
     for (index = 0; index < gPlacedObjectCount; index++) {
         object = &gPlacedObjects[index];
         if (object->update == NULL ||
-            object->update == func_15116058 ||
-            object->update == func_15116110) {
+            object->update == texture_scroll_update_vertices ||
+            object->update == placed_object_start_texture_scroll) {
             object->transformSource = 3;
         }
         if (!(object->flags70 & 1)) {

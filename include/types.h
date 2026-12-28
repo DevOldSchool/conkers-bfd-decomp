@@ -1262,7 +1262,7 @@ typedef struct PlacedObject {
     u16 sound;
     u8  unk_76[0x2];
     void (*contact)(struct PlacedObject *, Actor *);
-    // the halfwords of all three are read by lh in func_150BE2E8, 0x150BE2F4 to 0x150BE31C
+    // the halfwords of all three are read by lh in placed_object_interpolate_packed_path, 0x150BE2F4 to 0x150BE31C
     union {
         s32 w;
         f32 f;

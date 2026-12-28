@@ -144,62 +144,62 @@ s32 func_150BE1C4(void *arg0) {
     }
     return 1;
 }
-void func_1511650C(void *, s32, s32, f32);
+void placed_object_update_spinner(void *, s32, s32, f32);
 void sound_stop(u16);
 
-void func_150BE210(PlacedObject *arg0) {
+void placed_object_update_paddock_spinner(PlacedObject *object) {
 
-    if ((arg0->state & 3) != 3) {
-        func_1511650C(arg0, 1, 0x62C, 500.0f);
-        if (arg0->flags & 4) {
-            arg0->unk_84.f += arg0->spinY;
-        } else if (arg0->unk_84.f > 270.0f) {
-            arg0->unk_84.f = 270.0f;
+    if ((object->state & 3) != 3) {
+        placed_object_update_spinner(object, 1, 0x62C, 500.0f);
+        if (object->flags & 4) {
+            object->unk_84.f += object->spinY;
+        } else if (object->unk_84.f > 270.0f) {
+            object->unk_84.f = 270.0f;
         }
-        if (arg0->unk_84.f > 360.0f) {
-            arg0->state &= 0xFFFC;
-            arg0->state |= 3;
-            arg0->spinY = 0.0f;
-            sound_stop(arg0->sound);
-            arg0->sound = 0;
+        if (object->unk_84.f > 360.0f) {
+            object->state &= 0xFFFC;
+            object->state |= 3;
+            object->spinY = 0.0f;
+            sound_stop(object->sound);
+            object->sound = 0;
         }
     }
 }
 
-void func_150BE2E8(PlacedObject *arg0) {
-    f32 temp_fa0;
-    f32 temp_fs0;
-    f32 temp_fv0;
-    f32 temp_fv1;
-    f32 var_fs1;
-    f32 dest_x;
-    f32 dest_y;
-    f32 dest_z;
+void placed_object_interpolate_packed_path(PlacedObject *object) {
+    f32 startZ;
+    f32 speed;
+    f32 startX;
+    f32 startY;
+    f32 progress;
+    f32 destX;
+    f32 destY;
+    f32 destZ;
     f32 x;
     f32 y;
     f32 z;
 
-    temp_fv0 = (f32) arg0->unk_7C.h[0];
-    temp_fv1 = (f32) arg0->unk_7C.h[1];
-    temp_fa0 = (f32) arg0->unk_80.h[0];
-    dest_x = (f32) arg0->unk_80.h[1];
-    dest_y = (f32) arg0->unk_84.h[0];
-    dest_z = (f32) arg0->unk_84.h[1];
-    temp_fs0 = (f32) arg0->settings.h[0] * 0.000061035156f;
-    var_fs1 = (f32) arg0->settings.h[1] * 0.000061035156f;
-    temp_fs0 -= temp_fs0 * 0.128f;
-    var_fs1 += temp_fs0 * (f32) gFrameTicks;
-    x = ((dest_x - temp_fv0) * var_fs1) + temp_fv0;
-    y = ((dest_y - temp_fv1) * var_fs1) + temp_fv1;
-    z = ((dest_z - temp_fa0) * var_fs1) + temp_fa0;
-    arg0->x = (s16) (s32) x;
-    arg0->y = (s16) (s32) y;
-    arg0->z = (s16) (s32) z;
-    if (var_fs1 > 1.0f) {
-        var_fs1 = 1.0f;
+    startX = (f32) object->unk_7C.h[0];
+    startY = (f32) object->unk_7C.h[1];
+    startZ = (f32) object->unk_80.h[0];
+    destX = (f32) object->unk_80.h[1];
+    destY = (f32) object->unk_84.h[0];
+    destZ = (f32) object->unk_84.h[1];
+    speed = (f32) object->settings.h[0] * 0.000061035156f;
+    progress = (f32) object->settings.h[1] * 0.000061035156f;
+    speed -= speed * 0.128f;
+    progress += speed * (f32) gFrameTicks;
+    x = ((destX - startX) * progress) + startX;
+    y = ((destY - startY) * progress) + startY;
+    z = ((destZ - startZ) * progress) + startZ;
+    object->x = (s16) (s32) x;
+    object->y = (s16) (s32) y;
+    object->z = (s16) (s32) z;
+    if (progress > 1.0f) {
+        progress = 1.0f;
     }
-    arg0->settings.h[0] = (s16) (s32) (temp_fs0 * 16384.0f);
-    arg0->settings.h[1] = (s16) (s32) (var_fs1 * 16384.0f);
+    object->settings.h[0] = (s16) (s32) (speed * 16384.0f);
+    object->settings.h[1] = (s16) (s32) (progress * 16384.0f);
 }
 
 void *func_150BE438(void *arg0, s32 arg1) {

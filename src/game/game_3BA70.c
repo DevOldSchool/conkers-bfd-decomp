@@ -105,15 +105,15 @@ void effects_set_detail(void) {
         return;
     }
 }
-/* Call context: func_15008E00: unique active project prototype */
-/* Call context: func_15008E10: unique active project prototype */
-void func_15008E00(void);
-void func_15008E10(s32);
+/* Call context: wave_surface_reset: unique active project prototype */
+/* Call context: wave_surface_add_bank: unique active project prototype */
+void wave_surface_reset(void);
+void wave_surface_add_bank(s32);
 
 void level_w1_training_init(void) {
-    func_15008E00();
-    func_15008E10(0);
-    func_15008E10(1);
+    wave_surface_reset();
+    wave_surface_add_bank(0);
+    wave_surface_add_bank(1);
 }
 typedef struct Game3BA70Descriptor {
     s16 angle, field2, field4, field6;

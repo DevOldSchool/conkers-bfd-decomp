@@ -5509,7 +5509,7 @@ void model_scroll_texture(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 
         table[arg1].words.w0 = word;
     }
 }
-void func_15094AB8(Vtx *, s16 (*)[2], s32, f32, s32, s32);
+void texture_rotate_coordinates(Vtx *, s16 (*)[2], s32, f32, s32, s32);
 
 void actors_scroll_model_texture(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
                    s32 arg5, s32 arg6) {
@@ -5538,7 +5538,7 @@ void actors_scroll_model_texture(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg
             target = gActors[i].representationVertices[0][gFrameBufferIndex];
             if (target != 0) {
                 target += arg1;
-                func_15094AB8(target, gModelSavedTextureCoords[arg0] + arg3, arg2,
+                texture_rotate_coordinates(target, gModelSavedTextureCoords[arg0] + arg3, arg2,
                               (f32)arg4, height, width);
             }
         }

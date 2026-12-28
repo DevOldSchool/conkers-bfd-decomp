@@ -575,10 +575,10 @@ void placed_objects_update(s32 arg0) {
             actor->update(actor);
         }
     }
-    for (i = 0; i < D_80087380; i++) {
-        if ((((Game13F9D0Group *)D_800D23C0)[i].entries[0] >> 12) == 2) {
-            for (j = 0; j < ((Game13F9D0Group *)D_800D23C0)[i].count; j++) {
-                value = ((Game13F9D0Group *)D_800D23C0)[i].entries[j];
+    for (i = 0; i < gSceneGroupCount; i++) {
+        if ((((Game13F9D0Group *)gSceneGroups)[i].entries[0] >> 12) == 2) {
+            for (j = 0; j < ((Game13F9D0Group *)gSceneGroups)[i].count; j++) {
+                value = ((Game13F9D0Group *)gSceneGroups)[i].entries[j];
                 if ((value >> 12) == 2) {
                     actor = &gPlacedObjects[value & 0xFFF];
                     if (((actor->viewMask & 0x40) == 0x40) && (actor->disabled == 0)) {
@@ -825,27 +825,27 @@ void placed_object_free_vertices(void) {
     }
 }
 
-void func_15114B94(u32 arg0) {
+void placed_object_remove(u32 index) {
     u32 threshold;
 
-    if (arg0 < gPlacedObjectCount) {
-        if (gPlacedObjects[arg0].shadow != NULL) {
-            effect_destroy(gPlacedObjects[arg0].shadow);
-            gPlacedObjects[arg0].shadow = NULL;
+    if (index < gPlacedObjectCount) {
+        if (gPlacedObjects[index].shadow != NULL) {
+            effect_destroy(gPlacedObjects[index].shadow);
+            gPlacedObjects[index].shadow = NULL;
         }
-        gPlacedObjects[arg0].flags70 |= 8;
-        gPlacedObjects[arg0].disabled = 1;
+        gPlacedObjects[index].flags70 |= 8;
+        gPlacedObjects[index].disabled = 1;
     }
-    arg0 = gPlacedObjectCount - 1;
+    index = gPlacedObjectCount - 1;
     threshold = gPlacedObjectCount - gPlacedObjectExtraCount;
-    while (gPlacedObjectCount != 0 && (gPlacedObjects[arg0].flags70 & 8)) {
-        if (arg0 >= threshold && gPlacedObjectExtraCount != 0) {
+    while (gPlacedObjectCount != 0 && (gPlacedObjects[index].flags70 & 8)) {
+        if (index >= threshold && gPlacedObjectExtraCount != 0) {
             gPlacedObjectExtraCount--;
         } else {
             threshold--;
         }
         gPlacedObjectCount--;
-        arg0--;
+        index--;
     }
 }
 s32 func_15114CC4(void *arg0, s32 arg1, s32 *arg2, s32 arg3) {
