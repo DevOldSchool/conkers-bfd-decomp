@@ -10,21 +10,21 @@ extern void voice_play(s32 arg0, s32 arg1, s32 arg2);
 extern void func_151F2D6C(s32 arg0, s32 arg1);
 extern void func_151F2BA8(void);
 
-s32 func_1509E640(s32 arg0, s32 arg1, s32 *arg2) {
-    switch (arg1) {
+s32 event_command_voice(s32 voice, s32 command, s32 *args) {
+    switch (command) {
     case 0: {
-        s32 var_a1 = 0x7FFF;
+        s32 volume = 0x7FFF;
         if (gEventArgumentCount >= 3) {
-            var_a1 = arg2[2];
+            volume = args[2];
         }
-        voice_play(arg0, var_a1, 0x40);
+        voice_play(voice, volume, 0x40);
         return 1;
     }
     case 1:
         if (gEventArgumentCount == 4) {
-            func_151F2D6C(arg2[2], arg2[3]);
+            func_151F2D6C(args[2], args[3]);
         } else {
-            func_151F2D6C(arg2[2], 0);
+            func_151F2D6C(args[2], 0);
         }
         return 1;
     case 2:
@@ -36,8 +36,8 @@ s32 func_1509E640(s32 arg0, s32 arg1, s32 *arg2) {
 }
 s32 func_151F2CDC();                                /* extern */
 
-s32 func_1509E6F0(s32 arg0, s32 arg1, s32 *arg2) {
-    if (arg1 == 3) {
+s32 event_query_voice(s32 voice, s32 query, s32 *args) {
+    if (query == 3) {
         return func_151F2CDC() == 1;
     }
     return 0;

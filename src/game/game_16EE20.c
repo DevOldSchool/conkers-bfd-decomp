@@ -460,14 +460,14 @@ void ground_decal_create(u8 arg0, Game71820Hit *arg1, f32 arg2, u8 arg3,
                    arg4[0], arg1->height, arg4[2],
                    scale, scale, arg3, arg5 == 2 ? 1 : 0, 3, 1, 0, 0xFF, 1);
 }
-u32 func_150A2AEC(u32, s32, s32 *, s32);
+u32 zone_find_first_actor_hit(u32, s32, s32 *, s32);
 
 s32 func_151420F8(s32 arg0) {
     typedef struct { s32 words[6]; } Copy6;
     Copy6 sp18;
 
     sp18 = *(Copy6 *)D_800A5200;
-    if (func_150A2AEC((arg0 - (s32)gActors) / 0x32C, 6, sp18.words, arg0) == -1) {
+    if (zone_find_first_actor_hit((arg0 - (s32)gActors) / 0x32C, 6, sp18.words, arg0) == -1) {
         return 0;
     }
     return 1;

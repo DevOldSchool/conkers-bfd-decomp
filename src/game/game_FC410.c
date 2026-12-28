@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_singletons_final.md
  */
 
-void func_150A3444(s32, s16, s16, s16);
+void zone_set_position(s32, s16, s16, s16);
 f32 math_cos(f32);
 f32 math_sin(f32);
 void func_151749A0(s32, s32);
@@ -36,7 +36,7 @@ void level_w1_inside_safe_update(s32 arg0) {
     temp_fv1 -= originX;
     temp_fa0_2 -= originZ;
     screen_x = (s16)(s32)(((temp_fv1 * temp_fv0) - (temp_fa0_2 * trig)) + originX);
-    func_150A3444(2,
+    zone_set_position(2,
                   screen_x,
                   (s16)(s32)((temp_fv1 * trig) + (temp_fa0_2 * temp_fv0) + originZ),
                   (s16)(s32)z);

@@ -36,7 +36,7 @@ const u8 D_800A094C[6][3] = {
     { 255, 255, 0 },
     { 255, 255, 0 },
 };
-/* Three placements; func_1509D8FC of game_CA630 sends the row a level script names, 0 to 2, to the effect. */
+/* Three placements; event_command_effect of game_CA630 sends the row a level script names, 0 to 2, to the effect. */
 const GameFF0E0Placement D_800A0960[3] = {
     { { 0.91200006f, 2.4320002f, -1.064f }, 0.00129f },
     { { 1.2160001f, 5.6250005f, -0.76000005f }, 0.012363f },

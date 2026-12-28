@@ -112,7 +112,7 @@ void camera_point_views_update(void) {
         }
     }
 }
-s32 func_15084000(s32);
+s32 actor_slot_from_spawn_index(s32);
 void camera_enter_aim(void *, s32);
 void camera_set_second_actor(void *, s32);
 void camera_update_floor(void *);
@@ -249,10 +249,10 @@ s32 event_command_camera(s32 arg0, s32 arg1, s32 *arg2) {
         }
         return 0;
     case 18:
-        camera_enter_aim(actor, func_15084000(arg2[2] & 0xFFF));
+        camera_enter_aim(actor, actor_slot_from_spawn_index(arg2[2] & 0xFFF));
         break;
     case 19:
-        camera_set_second_actor(actor, func_15084000(arg2[2] & 0xFFF));
+        camera_set_second_actor(actor, actor_slot_from_spawn_index(arg2[2] & 0xFFF));
         break;
     case 20:
         actor->targetFovOffsetX = (f32)arg2[2] * (1.0f / 65536.0f);

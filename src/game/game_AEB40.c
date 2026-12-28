@@ -1201,12 +1201,12 @@ s32 actor_find_index_by_id(u8 arg0) {
 }
 extern s32 *actor_find_by_spawn_index(s32 arg0);
 
-s32 func_15084000(s32 arg0) {
-    s32 *temp_v0;
+s32 actor_slot_from_spawn_index(s32 spawnIndex) {
+    s32 *actor;
 
-    temp_v0 = actor_find_by_spawn_index(arg0);
-    if (temp_v0 != 0) {
-        return (s32) ((u8 *) temp_v0 - (u8 *) gActors) / 0x32C;
+    actor = actor_find_by_spawn_index(spawnIndex);
+    if (actor != 0) {
+        return (s32) ((u8 *) actor - (u8 *) gActors) / 0x32C;
     }
     return -1;
 }

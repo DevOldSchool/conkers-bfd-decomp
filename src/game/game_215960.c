@@ -791,7 +791,7 @@ Game215960Command *hud_draw_match(Game215960Command *, s32, s32);
 void ui_release_model_resources(void *);
 void flat_asset_release(s32);
 s32 event_script_query(s32, s32, s32, ...);
-void *func_1509B570(s32);
+void *task_get_script_bss(s32);
 Game215960Command *hud_draw_health(Game215960Command *, s32);
 void guOrtho(void *, f32, f32, f32, f32, f32, f32, f32);
 Game1ED90CObject *ui_model_create(s32, s32, s32, f32);
@@ -881,7 +881,7 @@ Game215960Command *hud_draw(Game215960Command *gdl) {
             Game215960Progress *progress;
             s32 stage;
 
-            progress = func_1509B570(0x83);
+            progress = task_get_script_bss(0x83);
             if (progress != NULL) {
                 stage = progress->stage;
                 if (stage == 0) {

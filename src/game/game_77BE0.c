@@ -79,7 +79,7 @@ void func_15080C64(void);
 void spawns_update(s32, s32, s32);
 void player_set_stat(s16, s16, s32);
 void zone_check_actor(void *);
-void func_150A278C(void *);
+void zone_check_actor_warps(void *);
 
 void actors_update(void) {
     s32 i;
@@ -154,7 +154,7 @@ void actors_update(void) {
         if (p->playerIndex != 0xFF) {
             zone_check_actor(p);
         } else if (p->noShoveFlags & 0x400000) {
-            func_150A278C(p);
+            zone_check_actor_warps(p);
         }
         p->old_x_position = p->x_position;
         p->old_y_position = p->y_position;

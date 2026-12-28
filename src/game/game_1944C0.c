@@ -1553,7 +1553,7 @@ Game1944C0Class gEffectTypes[104] = {
         (Game1944C0DestroyCallback)swarm_destroy, (Game1944C0DestroyCallback)swarm_destroy, 0,
     },
     /* 59 */ {
-        (Game1944C0NodeCallback)moving_effect_update, NULL, (Game1944C0DrawCallback)func_15178750, NULL,
+        (Game1944C0NodeCallback)moving_effect_update, NULL, (Game1944C0DrawCallback)swarm_draw_member, NULL,
         D_800873D0, (Game1944C0PreCallback)func_15169668, NULL, NULL, NULL, NULL, NULL, NULL, 1,
     },
     /* 60 */ {
@@ -1756,7 +1756,7 @@ void (*gMovingEffectUpdateCallbacks[22])(void) = {
     (Game1944C0EffectCallback)func_15168B44,
     NULL, NULL,
     (Game1944C0EffectCallback)func_15174920,
-    (Game1944C0EffectCallback)func_15178268,
+    (Game1944C0EffectCallback)swarm_update_member,
     (Game1944C0EffectCallback)func_1516A3F4,
     NULL,
     (Game1944C0EffectCallback)func_1518CCA8,

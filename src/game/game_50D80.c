@@ -1274,7 +1274,7 @@ void func_15170EC4(s32, u8, s32);
 void func_151711C4(u8 *);
 void func_15171600(void *, u8, s32);
 void func_15171BF4(u8 *, u8);
-void func_15177F90(u8, s32, u8, s32, s32, s32, s32, s32, s32, s32, s32);
+void swarm_create(u8, s32, u8, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1518B264(void *, f32, f32, s32, u8);
 void func_1518B2A8(f32 *, f32, f32, s32, u16, s32, u8);
 void func_1518B6B0(f32, f32, f32, u8, s32);
@@ -1493,7 +1493,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                 if (count == 0) {
                     count = 0xC;
                 }
-                func_15177F90(count, (s32) arg7, 0xFF, arg7->x, arg7->y, arg7->z, 0, delta, arg8, 0, arg0->value);
+                swarm_create(count, (s32) arg7, 0xFF, arg7->x, arg7->y, arg7->z, 0, delta, arg8, 0, arg0->value);
             }
         } else if (arg0->id == 0x1A) {
             switch (arg0->mode) {

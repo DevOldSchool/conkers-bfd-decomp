@@ -1366,7 +1366,7 @@ typedef struct Game1483E0SwayBoss {
 } Game1483E0SwayBoss;
 
 void bzero(void *, s32);
-void *func_1509B570(s32);
+void *task_get_script_bss(s32);
 void *actor_find_attachment(void *, s32, s32);
 void actor_get_size(void *, s16 *, s16 *, s16 *);
 void func_151D6970(s32, s32);
@@ -1405,7 +1405,7 @@ void func_1511DF6C(PlacedObject *arg0) {
     case 0x54:
         attack = 0x17;
         if (gLevel == LEVEL_WMP_MAIN_WAR) {
-            Game1483E0SwayBoss *boss = func_1509B570(0xBA);
+            Game1483E0SwayBoss *boss = task_get_script_bss(0xBA);
 
             if (boss != NULL) {
                 // RULE-EXCEPTION: once-used copy, health lives in $v1 (0x1511E03C lw $v1,0x1FE4($v0); 0x1511E040 bgtz $v1); testing boss->health directly scores 1320

@@ -15,12 +15,12 @@ void multiplayer_update_flag(s16, s32);
 void player_state_init(s16, s16);
 void player_reset_health_display(void);
 void tasks_init(void);
-void func_1503FB08(void);
+void task_list_reset_motion(void);
 void bots_reset(void);
 
 void game_start_at_level(s16 arg0, s16 arg1, s16 arg2) {
     gLevelStartKind = 2;
-    func_1503FB08();
+    task_list_reset_motion();
     gLevel = gNextLevel = arg2;
     level_reset_entrances(gLevelEntrances[0]);
     cutscene_clear_pending();

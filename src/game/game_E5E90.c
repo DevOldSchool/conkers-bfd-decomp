@@ -218,7 +218,7 @@ typedef struct GameE5E90Target {
     Vec3f position;
 } GameE5E90Target;
 
-s32 func_150A3058(s32, s16, s16, s16);
+s32 zone_point_in_neutral_subtype(s32, s16, s16, s16);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *,
                   s32 *, void *, f32);
 s32 func_15145C90(s32);
@@ -231,7 +231,7 @@ s32 func_150B8F44(GameE5E90Object *arg0, GameE5E90Target *arg1, f32 arg2, f32 ar
 
     height = arg0->timer - fabsf(arg0->velocity.y);
     if (height > 6.0f) {
-        if (func_150A3058(1, arg1->position.x, arg1->position.y, arg1->position.z) == 0) {
+        if (zone_point_in_neutral_subtype(1, arg1->position.x, arg1->position.y, arg1->position.z) == 0) {
             Vec3f delta;
             Vec3f hit;
             GameE5E90Surface surface;

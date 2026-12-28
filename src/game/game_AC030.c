@@ -770,7 +770,7 @@ typedef struct GameAC030TargetGroups {
     s32 entries[3];
 } GameAC030TargetGroups;
 
-Zone *func_150A3194(s32, s32, s32, s32, s32);
+Zone *zone_find_at_point(s32, s32, s32, s32, s32);
 s32 func_15037698(s32, s32, s32, f32, f32, f32, f32 *, f32, s32, s32);
 extern GameAC030TargetGroups D_80086C50;
 
@@ -789,11 +789,11 @@ s32 func_1507FFD8(void *arg0) {
     s32 id;
     GameAC030Target *target;
 
-    found = func_150A3194(4, 5, (s32)((GameAC030Position *)arg0)->position[0],
+    found = zone_find_at_point(4, 5, (s32)((GameAC030Position *)arg0)->position[0],
                           (s32)((GameAC030Position *)arg0)->position[1],
                           (s32)((GameAC030Position *)arg0)->position[2]);
     if (found == NULL) {
-        found = func_150A3194(4, 11, (s32)((GameAC030Position *)arg0)->position[0],
+        found = zone_find_at_point(4, 11, (s32)((GameAC030Position *)arg0)->position[0],
                               (s32)((GameAC030Position *)arg0)->position[1],
                               (s32)((GameAC030Position *)arg0)->position[2]);
     }

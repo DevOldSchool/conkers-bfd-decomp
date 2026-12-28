@@ -11,62 +11,62 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_parser_actor_state_groups.md
  */
 
-/* Three strings of the task list, in ROM order, which is not the order of their use: the line func_1503FB40
+/* Three strings of the task list, in ROM order, which is not the order of their use: the line task_list_update_and_draw
  * shows while all tasks are reset, the dot it draws beside a task (used at three places, stored once), and the
  * prompt of the selected task.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const char D_80098930[] = "RESETTING ALL TASKS";
-const char D_80098944[] = ".";
-const char D_80098948[] = "RESET TO PLAY !";
+const char gTaskListResettingText[] = "RESETTING ALL TASKS";
+const char gTaskListDot[] = ".";
+const char gTaskListResetPrompt[] = "RESET TO PLAY !";
 
 s16 D_80084480 = 0;
 
-void func_1503F9F0(s16 arg0, s16 *arg1, s16 *arg2) {
+void task_list_read_stick(s16 controller, s16 *stickX, s16 *stickY) {
     /* The unit's .data half-word at 0x80084484 (evidence: docs/evidence/data-layout/game_unit_data.md). */
-    static s16 D_80084484 = 5;
+    static s16 sTaskListStickCountdown = 5;
     s8 first;
     s8 second;
     OSContPad *entry;
 
-    entry = gPlayerControllers[arg0];
-    D_80084484--;
-    if (D_80084484 != 0) {
-        *arg1 = 0;
-        *arg2 = 0;
+    entry = gPlayerControllers[controller];
+    sTaskListStickCountdown--;
+    if (sTaskListStickCountdown != 0) {
+        *stickX = 0;
+        *stickY = 0;
         return;
     }
     first = entry->stick_x;
-    D_80084484 = 5;
+    sTaskListStickCountdown = 5;
     if ((first < -0x14) || (first > 0x14)) {
-        *arg1 = first;
+        *stickX = first;
     } else {
-        *arg1 = 0;
+        *stickX = 0;
     }
     second = entry->stick_y;
     if ((second < -0x14) || (second > 0x14)) {
-        *arg2 = second;
+        *stickY = second;
     } else {
-        *arg2 = 0;
+        *stickY = 0;
     }
     entry->stick_x = 0;
     entry->stick_y = 0;
-    *arg1 = (*arg1 < -1) ? -1 : (*arg1 > 1) ? 1 : *arg1;
-    *arg2 = (*arg2 < -1) ? -1 : (*arg2 > 1) ? 1 : *arg2;
+    *stickX = (*stickX < -1) ? -1 : (*stickX > 1) ? 1 : *stickX;
+    *stickY = (*stickY < -1) ? -1 : (*stickY > 1) ? 1 : *stickY;
 }
-s32 D_80084488 = 0;
-s32 D_8008448C = 0;
-s8 D_80084490 = 0;
-u8 D_80084494 = 0;
-u8 D_80084498 = 0;
-char D_8008449C[] = "ERROR";
+s32 gTaskListScrollDirection = 0;
+s32 gTaskListResetTicks = 0;
+s8 gTaskListBlinkTicks = 0;
+u8 gTaskListShowResetPrompt = 0;
+u8 gTaskListSelectedRow = 0;
+char gTaskListErrorText[] = "ERROR";
 
-void func_1503FB08(void) {
-    D_80084488 = 0;
-    D_800C6850 = 0.0f;
-    D_8008448C = 0;
-    D_80084490 = 0x1E;
-    D_80084494 = 0;
+void task_list_reset_motion(void) {
+    gTaskListScrollDirection = 0;
+    gTaskListScrollOffsetY = 0.0f;
+    gTaskListResetTicks = 0;
+    gTaskListBlinkTicks = 0x1E;
+    gTaskListShowResetPrompt = 0;
 }
 
 f32 fabsf(f32);
@@ -77,12 +77,12 @@ void tasks_init(void);
 void *text_draw(void *, f32, f32, const void *, s32, s32, s32, s32, f32, f32, s32);
 void text_measure(const void *, s32 *, s32 *, s32 *);
 const char *task_get_name(s32);
-s32 func_1509CA78(s32);
-s32 func_1509CA98(s32);
-s32 func_1509CB68(void);
+s32 task_get_packed_id(s32);
+s32 task_find_by_list_number(s32);
+s32 task_count_named(void);
 
 /* Scroll the task menu and return the selected task, -1 on cancel or -2 while open. */
-s32 func_1503FB40(Gfx **gdl, u16 cancel, u16 select) {
+s32 task_list_update_and_draw(Gfx **gdl, u16 cancel, u16 select) {
     u16 buttons;
     u8 visible;
     u8 step;
@@ -105,69 +105,69 @@ s32 func_1503FB40(Gfx **gdl, u16 cancel, u16 select) {
     line = 0;
     width = 0;
     height = 0;
-    count = func_1509CB68();
+    count = task_count_named();
     gSPDisplayList((*gdl)++, D_800859A0);
     visible = count < 19 ? count : 19;
     y = 1;
-    if (D_8008448C == 0 && (buttons & 0x20) && (buttons & 0x10)) {
-        D_8008448C = 60;
+    if (gTaskListResetTicks == 0 && (buttons & 0x20) && (buttons & 0x10)) {
+        gTaskListResetTicks = 60;
         task_reset_all();
         tasks_init();
     }
-    if (D_8008448C != 0) {
+    if (gTaskListResetTicks != 0) {
         buttons = 0;
-        D_8008448C -= gFrameTicks;
-        if (D_8008448C <= 0) {
-            D_8008448C = 0;
+        gTaskListResetTicks -= gFrameTicks;
+        if (gTaskListResetTicks <= 0) {
+            gTaskListResetTicks = 0;
         }
     }
     /* The selection test looks up the byte and bit separately in the US code. */
     if (buttons & select) {
-        selected = func_1509CA98(D_80084498 + 1);
-        if (!(gTaskDoneBits[selected >> 3] & (1 << (func_1509CA98(D_80084498 + 1) & 7)))) {
-            return func_1509CA98(D_80084498 + 1);
+        selected = task_find_by_list_number(gTaskListSelectedRow + 1);
+        if (!(gTaskDoneBits[selected >> 3] & (1 << (task_find_by_list_number(gTaskListSelectedRow + 1) & 7)))) {
+            return task_find_by_list_number(gTaskListSelectedRow + 1);
         }
     }
     if ((buttons & cancel) || (buttons & 0x4000)) {
         return -1;
     }
-    func_1503F9F0(0, &stickX, &stickY);
-    if (D_80084488 != 0) {
-        D_800C6850 += 1.25f * (D_80084488 * gFrameTicks);
-        D_800C6850 = (D_800C6850 < -11.0f) ? -11.0f : (D_800C6850 > 11.0f) ? 11.0f : D_800C6850;
-        if (fabsf(D_800C6850) >= 11.0f) {
+    task_list_read_stick(0, &stickX, &stickY);
+    if (gTaskListScrollDirection != 0) {
+        gTaskListScrollOffsetY += 1.25f * (gTaskListScrollDirection * gFrameTicks);
+        gTaskListScrollOffsetY = (gTaskListScrollOffsetY < -11.0f) ? -11.0f : (gTaskListScrollOffsetY > 11.0f) ? 11.0f : gTaskListScrollOffsetY;
+        if (fabsf(gTaskListScrollOffsetY) >= 11.0f) {
             if (gPlayerControllers[0]->button & 0x2000) {
                 step = 3;
             } else {
                 step = 1;
             }
-            if (D_80084488 == 1) {
-                D_80084498 -= step;
-                if (D_80084498 > count) {
-                    D_80084498 += count;
+            if (gTaskListScrollDirection == 1) {
+                gTaskListSelectedRow -= step;
+                if (gTaskListSelectedRow > count) {
+                    gTaskListSelectedRow += count;
                 }
-            } else if (D_80084488 == -1) {
-                D_80084498 = (D_80084498 + step) % count;
+            } else if (gTaskListScrollDirection == -1) {
+                gTaskListSelectedRow = (gTaskListSelectedRow + step) % count;
             }
-            D_80084488 = 0;
-            D_800C6850 = 0.0f;
+            gTaskListScrollDirection = 0;
+            gTaskListScrollOffsetY = 0.0f;
         }
     } else if ((buttons & 4) || stickY == -1) {
-        D_80084488 = -1;
-        D_800C6850 = 0.0f;
+        gTaskListScrollDirection = -1;
+        gTaskListScrollOffsetY = 0.0f;
     } else if ((buttons & 8) || stickY == 1) {
-        D_80084488 = 1;
-        D_800C6850 = 0.0f;
+        gTaskListScrollDirection = 1;
+        gTaskListScrollOffsetY = 0.0f;
     }
     /* Keep the byte wrap when the first row precedes the start of the list. */
-    index = D_80084498 - (u8)((visible - 1) >> 1);
+    index = gTaskListSelectedRow - (u8)((visible - 1) >> 1);
     if (index > count) {
         index += count;
     }
-    D_80084490 -= gFrameTicks;
-    if (D_80084490 <= 0) {
-        D_80084490 = 30;
-        D_80084494 ^= 1;
+    gTaskListBlinkTicks -= gFrameTicks;
+    if (gTaskListBlinkTicks <= 0) {
+        gTaskListBlinkTicks = 30;
+        gTaskListShowResetPrompt ^= 1;
     }
     do {
         /* Once the task flags are read, this slot holds the string length.
@@ -178,16 +178,16 @@ s32 func_1503FB40(Gfx **gdl, u16 cancel, u16 select) {
         s32 selectedHeight;
         f32 textY;
 
-        taskOrLength = func_1509CA98(index + 1);
-        if (D_8008448C != 0) {
-            name = D_80098930;
+        taskOrLength = task_find_by_list_number(index + 1);
+        if (gTaskListResetTicks != 0) {
+            name = gTaskListResettingText;
             text_measure(name, &width, &height, &spacing);
         } else {
             name = task_get_name(taskOrLength);
             text_measure(name, &width, &height, &spacing);
             if (gTaskDoneBits[taskOrLength >> 3] & (1 << (taskOrLength & 7))) {
-                if (index == D_80084498) {
-                    name = D_80084494 ? D_80098948 : task_get_name(taskOrLength);
+                if (index == gTaskListSelectedRow) {
+                    name = gTaskListShowResetPrompt ? gTaskListResetPrompt : task_get_name(taskOrLength);
                     text_measure(name, &width, &selectedHeight, &spacing);
                 } else {
                     name = task_get_name(taskOrLength);
@@ -197,19 +197,19 @@ s32 func_1503FB40(Gfx **gdl, u16 cancel, u16 select) {
             }
         }
         textX = gScreenWidth * 0.5f - (width >> 1);
-        textY = (f32)y + 1.0f + D_800C6850;
-        if (func_1509CA78(taskOrLength) & 0x80000000) {
+        textY = (f32)y + 1.0f + gTaskListScrollOffsetY;
+        if (task_get_packed_id(taskOrLength) & 0x80000000) {
             s32 dotWidth;
             s32 dotHeight;
             f32 dotX;
             f32 dotY;
 
-            text_measure(D_80098944, &dotWidth, &dotHeight, &spacing);
+            text_measure(gTaskListDot, &dotWidth, &dotHeight, &spacing);
             dotX = gScreenWidth * 0.5f - (dotWidth >> 1);
-            dotY = (f32)y + 1.0f + D_800C6850;
+            dotY = (f32)y + 1.0f + gTaskListScrollOffsetY;
             /* The dot uses the previous row's alpha. */
-            taskOrLength = strlen(D_80098944);
-            *gdl = text_draw(*gdl, dotX, dotY, D_80098944, 255, 255, 255, alpha,
+            taskOrLength = strlen(gTaskListDot);
+            *gdl = text_draw(*gdl, dotX, dotY, gTaskListDot, 255, 255, 255, alpha,
                                  4096.0f, 4096.0f, taskOrLength);
             y += dotHeight;
             textY += dotHeight;
@@ -222,9 +222,9 @@ s32 func_1503FB40(Gfx **gdl, u16 cancel, u16 select) {
             alpha = 255;
         }
         if (name == NULL) {
-            name = D_8008449C;
+            name = gTaskListErrorText;
         }
-        if (D_8008448C == 0 && (index != D_80084498 || D_80084488 != 0)) {
+        if (gTaskListResetTicks == 0 && (index != gTaskListSelectedRow || gTaskListScrollDirection != 0)) {
             taskOrLength = strlen(name);
             *gdl = text_draw(*gdl, textX, textY, name, 255, 255, 255, alpha,
                                  4096.0f, 4096.0f, taskOrLength);

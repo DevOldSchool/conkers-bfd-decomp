@@ -289,7 +289,7 @@ void view_begin_frame(s16 arg0) {
     }
     func_1501B640(arg0);
     D_800D3674 = (sp24->pitch < 0.0f) ? -0x3E8 : 0x1388;
-    func_15172D80(arg0);
+    player_update_warp(arg0);
     gLastActivity = 0;
 }
 void frame_update_time_step(void);
@@ -614,7 +614,7 @@ Gfx *screen_draw_hud(Gfx *arg0) {
     }
     return hud_draw_queued_layouts(hud_draw_screen(view_set_scissor(arg0, 0xFF, 0, 0, 0, 0)));
 }
-void func_150A019C(void);
+void event_counters_update(void);
 
 void frame_update_time_step(void) {
     static f32 history[10]; /* 0x800BE5E8 */
@@ -681,5 +681,5 @@ void frame_update_time_step(void) {
             D_800BE9BC = 0.0f;
         }
     }
-    func_150A019C();
+    event_counters_update();
 }

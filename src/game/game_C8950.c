@@ -34,10 +34,10 @@ void task_start_level_list(s16 arg0, s32 arg1) {
 }
 EventScript *task_find_script(s16);                  /* extern */
 
-void *func_1509B570(s32 arg0) {
+void *task_get_script_bss(s32 taskId) {
     EventScript *node;
 
-    node = task_find_script((s16)arg0);
+    node = task_find_script((s16)taskId);
     if (node != NULL) {
         return (u8 *)node + node->bssOffset;
     }
@@ -90,25 +90,25 @@ EventScript *task_find_script(s16 arg0) {
 }
 void memory_free(s32);
 
-void func_1509B764(EventScript *arg0) {
+void event_script_unlink(EventScript *script) {
     if (gEventScripts.count == 1) {
         gEventScripts.head = 0;
         gEventScripts.tail = 0;
     } else {
-        if (arg0 == gEventScripts.head) {
-            gEventScripts.head = arg0->next;
-            arg0->next->prev = 0;
+        if (script == gEventScripts.head) {
+            gEventScripts.head = script->next;
+            script->next->prev = 0;
         } else {
-            arg0->prev->next = arg0->next;
+            script->prev->next = script->next;
         }
-        if (arg0 == gEventScripts.tail) {
-            gEventScripts.tail = arg0->prev;
-            arg0->prev->next = 0;
+        if (script == gEventScripts.tail) {
+            gEventScripts.tail = script->prev;
+            script->prev->next = 0;
         } else {
-            arg0->next->prev = arg0->prev;
+            script->next->prev = script->prev;
         }
     }
-    memory_free((s32)arg0);
+    memory_free((s32)script);
     gEventScripts.count -= 1;
 }
 void event_script_insert(EventScript *script) {
@@ -160,7 +160,7 @@ void event_script_insert(EventScript *script) {
     gEventScripts.count += 1;
 }
 EventScript *asset_load(void *, s32, ...);
-void *func_1509B950(void *);
+void *event_script_allocate_with_bss(void *);
 
 EventScript *event_script_load(s16 arg0) {
     EventScript *temp_v0;
@@ -169,13 +169,13 @@ EventScript *event_script_load(s16 arg0) {
     temp_v0 = asset_load(&sp18, 2, 0x14, arg0);
     temp_v0->key |= arg0;
     temp_v0->scene = gLevel;
-    return func_1509B950(temp_v0);
+    return event_script_allocate_with_bss(temp_v0);
 }
 void *memory_alloc(s32, s32, s32, s32);
 void bcopy(void *, void *, s32);
 void bzero(void *, u16);
 
-void *func_1509B950(void *arg) {
+void *event_script_allocate_with_bss(void *arg) {
     EventScript *arg0 = arg;
     EventScript *new;
     s32 align;
@@ -221,14 +221,14 @@ void event_scripts_update(s32 arg0) {
             mask = 1 << (key & 7);
             next = node->next;
             if ((*(index + gTaskDoneBits) & mask) && arg0 == 0) {
-                func_1509B764(node);
+                event_script_unlink(node);
                 gTaskStates[key] = 3;
             } else if (arg0 != 0 || (original & TASK_FLAG_PURGE) ||
                        ((original & TASK_FLAG_PURGE_BETWEEN_SECTIONS) && gLevel != node->scene)) {
                 gLastActivity = ACTIVITY_TASK_EXECUTE | 1;
                 event_script_run(&node->key, 3);
                 gLastActivity = 0;
-                func_1509B764(node);
+                event_script_unlink(node);
                 if (!(*(index + gTaskDoneBits) & mask)) {
                     gTaskStates[key] = 0;
                 } else {

@@ -16,7 +16,7 @@ s32 path_node_find_index_by_id(s32);
 void func_15173C90(s32, s32, s32);
 void func_150E4928(PlacedObject *);
 
-s32 func_1509E900(s32 objectId, s32 arg1, GameCBDB0Query *arg2) {
+s32 event_command_placed_object(s32 objectId, s32 arg1, GameCBDB0Query *arg2) {
     PlacedObject *object;
     f32 x;
     f32 y;
@@ -159,11 +159,11 @@ s32 func_1509E900(s32 objectId, s32 arg1, GameCBDB0Query *arg2) {
     return 0;
 }
 
-s32 func_15084000(s32);
+s32 actor_slot_from_spawn_index(s32);
 s32 placed_object_first_actor_mask_index(PlacedObject *);
 s32 placed_object_test_actor_mask(PlacedObject *, s32);
 
-s32 func_1509ED74(s32 objectId, s32 arg1, GameCBDB0Query *arg2) {
+s32 event_query_placed_object(s32 objectId, s32 arg1, GameCBDB0Query *arg2) {
     PlacedObject *object;
     s32 i;
     s32 result;
@@ -176,7 +176,7 @@ s32 func_1509ED74(s32 objectId, s32 arg1, GameCBDB0Query *arg2) {
     case 19:
         return placed_object_test_actor_mask(object, -1);
     case 20:
-        return placed_object_test_actor_mask(object, func_15084000(arg2->args[2] & 0xFFFF0FFF));
+        return placed_object_test_actor_mask(object, actor_slot_from_spawn_index(arg2->args[2] & 0xFFFF0FFF));
     case 21:
         for (i = 0; i < 25; i++) {
             if (gActors[i].interaction_state == arg2->args[2] && placed_object_test_actor_mask(object, i) != 0) {

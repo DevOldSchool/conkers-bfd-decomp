@@ -53,7 +53,7 @@ void distant_blast_create(void);
 void func_151D26C0(s16);
 void func_150D5A6C(void *, u8, s32);
 
-s32 func_1509D180(s32 arg0, GameCA630Command *arg1) {
+s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
     s32 result = 0;
 
     switch (arg0) {
@@ -264,7 +264,7 @@ void func_150E35DC(s32);
 void func_150EB8C4(void);
 void func_150F9720(u8);
 
-s32 func_1509D780(s32 arg0, s32 *arg1) {
+s32 event_dispatch_effect_native_4(s32 arg0, s32 *arg1) {
     Actor *temp_v0;
 
     switch (arg0) {
@@ -337,7 +337,7 @@ void func_151645C4(s32);
 void effect_send_event_to_type(s32, s8 *, u8);
 void func_150DEC28(u8, s32);
 
-s32 func_1509D8FC(s32 arg0, s32 arg1, GameCA630Input *arg2) {
+s32 event_command_effect(s32 arg0, s32 arg1, GameCA630Input *arg2) {
     s32 index;
     s8 first[4];
     s8 second[4];
@@ -444,7 +444,7 @@ s32 func_1509D8FC(s32 arg0, s32 arg1, GameCA630Input *arg2) {
     }
 }
 
-s32 func_1509DBBC(s32 arg0, s32 arg1, s32 *arg2) {
+s32 event_query_effect(s32 arg0, s32 arg1, s32 *arg2) {
     s32 sp3C = 0;
     s32 sp38 = 0;
     s32 sp34 = 0;

@@ -10,10 +10,10 @@
  * defined there because a second unit, game_CA630, reads it too, and the rule for a table in its only
  * reader asks for one reader. game_CA630 links far earlier and cannot own it.
  * Candidates: game_1844C0, or an object of its own.
- * Read by: game_1844C0 (animated_model_effect_send_event), game_CA630 (func_1509DBBC).
+ * Read by: game_1844C0 (animated_model_effect_send_event), game_CA630 (event_query_effect).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-/* Three effect kinds: animated_model_effect_send_event passes the list with its length, 3, to effect_send_event, and func_1509DBBC
+/* Three effect kinds: animated_model_effect_send_event passes the list with its length, 3, to effect_send_event, and event_query_effect
  * walks the effect lists of all three. */
 const s32 gAnimatedModelEffectTypes[3] = { 54, 76, 91 };

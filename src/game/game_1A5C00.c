@@ -34,20 +34,20 @@ typedef struct Game1A5C00Emitter {
     u8 active;
 } Game1A5C00Emitter;
 
-/* The effect that func_15178750 draws: its emitter says which views see it. */
+/* The effect that swarm_draw_member draws: its emitter says which views see it. */
 typedef struct Game1A5C00Particle {
     u8 unk_00[0x14];
     Game1A5C00Emitter *emitter;
 } Game1A5C00Particle;
 
-s32 func_15178750(s32 gdl, Game1A5C00Particle *arg1, s16 arg2) {
-    s32 temp_t0;
+s32 swarm_draw_member(s32 gdl, Game1A5C00Particle *member, s16 view) {
+    s32 viewBit;
     Game1A5C00Emitter *emitter;
 
-    emitter = arg1->emitter;
-    temp_t0 = 1 << arg2;
-    if (emitter->mask & temp_t0) {
-        return moving_effect_draw(gdl, arg1, arg2);
+    emitter = member->emitter;
+    viewBit = 1 << view;
+    if (emitter->mask & viewBit) {
+        return moving_effect_draw(gdl, member, view);
     }
     return gdl;
 }
@@ -164,7 +164,7 @@ void *swarm_find_by_id(u8 arg0) {
     Game1A5C00Emitter *var_v1;
     u8 target;
 
-    var_v1 = D_800DCF38;
+    var_v1 = gSwarmEmitterHead;
     target = arg0;
     while (var_v1 != 0) {
         if (var_v1->id == target) {
@@ -200,26 +200,26 @@ void swarm_move_to(u8 arg0, s32 arg1, s32 arg2, s32 arg3, s16 offsetY) {
     }
 }
 
-s32 func_15178C9C(u8 arg0, s32 arg1) {
-    s32 temp_ft2;
-    s32 temp_ft3;
-    s32 temp_ft4;
-    Actor *temp_a2;
-    Game1A5C00Emitter *temp_v0;
+s32 swarm_distance_to_actor(u8 swarmId, s32 actorIndex) {
+    s32 dz;
+    s32 dy;
+    s32 dx;
+    Actor *actor;
+    Game1A5C00Emitter *emitter;
 
-    temp_v0 = swarm_find_by_id(arg0);
-    if (temp_v0 != 0) {
-        temp_a2 = &gActors[arg1];
-        temp_ft4 = (s32)(temp_a2->x_position -
-                             (f32)temp_v0->x);
-        temp_ft3 = (s32)(temp_a2->y_position -
-                             (f32)temp_v0->y);
-        temp_ft2 = (s32)(temp_a2->z_position -
-                             (f32)temp_v0->z);
-        temp_ft4 *= temp_ft4;
-        temp_ft3 *= temp_ft3;
-        temp_ft2 *= temp_ft2;
-        return (s32)sqrtf((f32)(temp_ft4 + temp_ft3 + temp_ft2));
+    emitter = swarm_find_by_id(swarmId);
+    if (emitter != 0) {
+        actor = &gActors[actorIndex];
+        dx = (s32)(actor->x_position -
+                             (f32)emitter->x);
+        dy = (s32)(actor->y_position -
+                             (f32)emitter->y);
+        dz = (s32)(actor->z_position -
+                             (f32)emitter->z);
+        dx *= dx;
+        dy *= dy;
+        dz *= dz;
+        return (s32)sqrtf((f32)(dx + dy + dz));
     }
     return 1;
 }
@@ -254,6 +254,6 @@ void swarm_destroy(Game1A5C00Owner *arg0) {
 }
 void *swarm_find_by_id(u8);
 
-void func_15178E14(u8 arg0) {
-    swarm_destroy(swarm_find_by_id(arg0));
+void swarm_destroy_by_id(u8 swarmId) {
+    swarm_destroy(swarm_find_by_id(swarmId));
 }

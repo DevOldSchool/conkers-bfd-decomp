@@ -1586,7 +1586,7 @@ typedef struct Game1D6570Choices {
 } Game1D6570Choices;
 
 /* D_800A0960: where and how large the six-beam light effect of game_FF0E0 stands; a level script sends one row to
- * the effect as message 0x32 (func_1509D8FC of game_CA630), and rotating_lights_event copies it. */
+ * the effect as message 0x32 (event_command_effect of game_CA630), and rotating_lights_event copies it. */
 typedef struct GameFF0E0Placement {
     Vec3f position;
     f32 scale;

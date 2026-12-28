@@ -2264,7 +2264,7 @@ void match_start(void) {
 }
 void task_reset_all(void);
 void func_1509CC94();
-void func_1509CDDC(s32);
+void task_propagate_related_completion(s32);
 u8 chapter_load_tasks(s32, s32 *);
 void chapter_free_tasks(void);
 u16 task_get_level(s32);
@@ -2288,7 +2288,7 @@ void chapter_start(void) {
     }
     task_reset_all();
     func_1509CC94(sp28);
-    func_1509CDDC(sp28);
+    task_propagate_related_completion(sp28);
     gNextLevel = task_get_level(sp28);
     player_set_stat(0, 9, sp24);
     gStoryScore = sp24;

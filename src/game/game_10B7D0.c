@@ -23,8 +23,8 @@ typedef struct {
     u8 bytes[8];
 } Game10B7D0Lookup8;
 
-void func_150A2864(u32, s32);
-s32 func_150A32B4(Zone *, s32, s32, s32);
+void zone_set_disabled(u32, s32);
+s32 zone_contains_point(Zone *, s32, s32, s32);
 extern Game10B7D0Lookup8 D_80088950;
 extern Game10B7D0Lookup8 D_80088958;
 
@@ -37,12 +37,12 @@ void func_150DE32C(s32 arg0, s32 groundY, s32 arg2) {
     ids = D_80088950;
     actions = D_80088958;
     for (i = 0; i < 8; i++) {
-        if (func_150A32B4(&gZones[ids.bytes[i]], arg0, groundY, arg2) != 0) {
+        if (zone_contains_point(&gZones[ids.bytes[i]], arg0, groundY, arg2) != 0) {
             if (actions.bytes[i] != 0) {
                 object = placed_object_find_by_id(actions.bytes[i]);
                 object->state = (object->state & ~3) | 3;
             } else {
-                func_150A2864(ids.bytes[i], 1);
+                zone_set_disabled(ids.bytes[i], 1);
             }
         }
     }

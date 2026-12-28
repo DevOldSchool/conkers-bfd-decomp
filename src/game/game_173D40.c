@@ -34,7 +34,7 @@ s32 func_15146890(f32 *arg0, Actor *arg1, s32 arg2, u8 arg3) {
     return collision_find_ground(position, 0, arg0[1] - 50.0f, (void *)arg2);
 }
 s32 func_151420F8();
-u32 func_150A2AEC(u32, s32, s32 *, s32);
+u32 zone_find_first_actor_hit(u32, s32, s32 *, s32);
 
 s32 func_15146970(u32 arg0, void *arg1) {
     switch (arg0) {
@@ -63,7 +63,7 @@ s32 func_15146970(u32 arg0, void *arg1) {
     case 6: {
         const s32 ids[5] = { 0x401D, 0x401E, 0x401F, 0x4020, 0x4021 };
 
-        if (func_150A2AEC((Actor *)arg1 - gActors, 5, (s32 *)ids,
+        if (zone_find_first_actor_hit((Actor *)arg1 - gActors, 5, (s32 *)ids,
                           (s32)arg1) == -1) {
             return -1;
         }

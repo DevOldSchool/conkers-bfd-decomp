@@ -11,7 +11,7 @@
  * game_138B40, game_139410, game_139FC0, game_13AAE0 and game_13ABD0. None of them reads it and none of
  * the ten between has placed .data. The one-end rule of 2026-12-12 gives the range to neither neighbour.
  * Read by: game_30E90 (placed_objects_load indexes it with the handler id of a level placement record) and
- * game_CBDB0 (func_1509E900, case 10, indexes it with a script argument). Both link far earlier and
+ * game_CBDB0 (event_command_placed_object, case 10, indexes it with a script argument). Both link far earlier and
  * cannot own it. Neither tests the index against a count.
  * Count: 89 by fit. 87 elements are proven: the largest handler id in the ROM's placement records is 86
  * (727 records of the 54 bank-0B lists and 511 bank-0C child records; 69 different ids). Elements 87 and

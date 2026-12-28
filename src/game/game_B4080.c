@@ -58,15 +58,15 @@ f32 path_nodes_get_distance(s32 arg0, s32 arg1) {
 void func_15086C68(void) {
 
 }
-Zone *func_150A3194(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+Zone *zone_find_at_point(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
-// Returns func_150A3194's result: v0 stays live after the jal at 0x15086CA4 and
+// Returns zone_find_at_point's result: v0 stays live after the jal at 0x15086CA4 and
 // func_15086098 tests it at 0x1508611C and passes it on at 0x15086120.
 Zone *path_node_find_zone(s32 arg0) {
     s32 z;
 
     z = gPathNodes[arg0].pos[2];
-    return func_150A3194(3, 0xB, gPathNodes[arg0].pos[0], gPathNodes[arg0].pos[1], z);
+    return zone_find_at_point(3, 0xB, gPathNodes[arg0].pos[0], gPathNodes[arg0].pos[1], z);
 }
 
 s32 path_node_get_position(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
@@ -1354,7 +1354,7 @@ void race_camera_update_path(RaceEntry *arg0, void *arg1, s32 arg2) {
 void bots_reset(void) {
     gBotTable = NULL;
 }
-void *func_1509B570(s32);
+void *task_get_script_bss(s32);
 void bot_init_enemy_weights(void);
 
 s32 bot_table_init(void) {
@@ -1364,7 +1364,7 @@ s32 bot_table_init(void) {
     void *resource;
 
     id = D_800D2E48;
-    resource = func_1509B570(id);
+    resource = task_get_script_bss(id);
     if (resource == NULL) return 0;
     switch (id) {
     case 0xB9:
@@ -3320,7 +3320,7 @@ s32 player_action_get_attachment(s32 arg0) {
 void player_set_stat(s16, s16, s32);
 void actors_swap(Actor *, Actor *);
 
-/* Resource returned by func_1509B570 for the current scene: per-slot actor links. */
+/* Resource returned by task_get_script_bss for the current scene: per-slot actor links. */
 typedef struct GameB4080SlotLinks {
     u8 unk_0[0x24B8];
     s32 unk_24B8[9];
@@ -3371,7 +3371,7 @@ s32 player_take_over_bot(s32 arg0, s32 arg1) {
             actors_swap(&gActors[arg1], actor);
             if (gLevel == LEVEL_WMP_RAPTOR && actor->carriedActor >= 0x64) {
                 other = actor->carriedActor - 0x64;
-                links = func_1509B570(D_800D2E48);
+                links = task_get_script_bss(D_800D2E48);
                 if (links != NULL) {
                     s32 index = actor - gActors;
                     s32 slot;

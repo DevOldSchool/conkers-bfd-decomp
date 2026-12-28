@@ -32,7 +32,7 @@ s32 func_150EB430(Vec3f *arg0, Vec3f *arg1, void *arg2) {
     sp1C[2] = arg0->z + temp_a3->z;
     return func_150EB484(arg0, sp1C, arg2);
 }
-void func_150A2864(u32, s32);
+void zone_set_disabled(u32, s32);
 void *actor_find_by_id(u8);
 s32 func_150A34B0();
 void func_150EBC80(void *, u8, s32);
@@ -52,7 +52,7 @@ s32 func_150EB484(Vec3f *arg0, f32 *arg1, void *arg2) {
         for (i = 0; i < 4; i++) {
             id = D_80088AA0[i];
             if (func_150A34B0(&gZones[id], arg0, arg1, arg2) != 0) {
-                func_150A2864(id, 1);
+                zone_set_disabled(id, 1);
                 spawned->unk2E8 = i + 1;
                 func_150EBC80(&gZones[id], 0xFF, 1);
                 return 1;

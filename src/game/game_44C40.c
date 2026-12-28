@@ -9,7 +9,7 @@
 void bzero(void *, s32);
 void event_scripts_update(s32);
 void task_move_done_bits(void);
-void func_150A00F0(void);
+void event_counters_reset(void);
 
 void task_reset_all(void) {
     task_move_done_bits();
@@ -22,7 +22,7 @@ void task_reset_all(void) {
 void tasks_init(void) {
     event_scripts_update(1);
     bzero(&gEventScripts, 0xC);
-    func_150A00F0();
+    event_counters_reset();
     gCameraSceneReturnYaw = 999.0f;
     D_800D2E41 = 0xA;
     D_800D2E42 = 6;
@@ -68,8 +68,8 @@ void zones_load(s32 level) {
     count = gZoneCount / sizeof(Zone);
     gZoneCount = count;
     zones_build_bounds(gZones, count);
-    D_800D3274 = 0;
-    D_800D3270 = 0;
+    gZoneCameraFlagCount = 0;
+    gZoneCameraFlagZones = 0;
     index = 0;
     if (gZoneCount != 0) {
         offset = 0;
@@ -77,9 +77,9 @@ void zones_load(s32 level) {
             index++;
             entry = (Zone *)((u8 *)gZones + offset);
             if ((entry->kindAndShape >> 2) == ZONE_KIND_CHARACTER_FLAGS && (entry->subType == 2 || entry->subType == 0 || entry->subType == 6)) {
-                D_800D3274++;
+                gZoneCameraFlagCount++;
             }
-            // RULE-EXCEPTION: direct read beside its copy, the reference loads entry->kindAndShape again after the D_800D3274 store (0x15017A08 lbu $a0,0x15($v1)); assigning type before the first test scores 650 and testing without the local scores 20
+            // RULE-EXCEPTION: direct read beside its copy, the reference loads entry->kindAndShape again after the gZoneCameraFlagCount store (0x15017A08 lbu $a0,0x15($v1)); assigning type before the first test scores 650 and testing without the local scores 20
             type = entry->kindAndShape >> 2;
             if (type == ZONE_KIND_SOUND || type == ZONE_KIND_TUNE_CHANNEL) {
                 entry->unk_20 = 0;
@@ -87,10 +87,10 @@ void zones_load(s32 level) {
             offset += sizeof(Zone);
         } while (index < gZoneCount);
     }
-    if (D_800D3274 != 0) {
-        D_800D3270 = memory_alloc(D_800D3274 * 4, 1, 0, 0);
-        if (D_800D3270 != NULL) {
-            Zone **out = D_800D3270;
+    if (gZoneCameraFlagCount != 0) {
+        gZoneCameraFlagZones = memory_alloc(gZoneCameraFlagCount * 4, 1, 0, 0);
+        if (gZoneCameraFlagZones != NULL) {
+            Zone **out = gZoneCameraFlagZones;
 
             index = 0;
             if (gZoneCount != 0) {
@@ -107,8 +107,8 @@ void zones_load(s32 level) {
             }
         }
     }
-    bzero(D_800D30F0, 0x180);
-    bzero(D_800D30D0, 0x20);
+    bzero(gZoneActorHitMasks, 0x180);
+    bzero(gZoneCachedBoundsPlusOne, 0x20);
 }
 
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
@@ -117,8 +117,8 @@ void func_150A7CB0(void *, f32, f32, f32);
 void matrix_translate(void *, f32, f32, f32);
 void matrix_rotate(void *, f32, f32, f32);
 
-void func_150A0D14(Zone *);
-void func_15017FA4(Zone *arg0, VolumeBounds *arg1);
+void zone_cache_rotation(Zone *);
+void zone_compute_bounds(Zone *arg0, VolumeBounds *arg1);
 void zones_build_bounds(Zone *arg0, s32 arg1) {
     s32 i;
     s32 j;
@@ -131,27 +131,27 @@ void zones_build_bounds(Zone *arg0, s32 arg1) {
 
     gZoneBounds = memory_alloc(arg1 * sizeof(VolumeBounds), 1, 1, 0);
     for (i = 0; i < arg1; i++) {
-        func_150A0D14(arg0 + i);
-        func_15017FA4(arg0 + i, &gZoneBounds[i]);
+        zone_cache_rotation(arg0 + i);
+        zone_compute_bounds(arg0 + i, &gZoneBounds[i]);
     }
-    bzero(D_800D30A0, 0x18);
+    bzero(gZoneAlwaysTestMask, 0x18);
     for (i = 0; i < arg1; i++) {
         entry = arg0 + i;
         if (((entry->kindAndShape & 3) == 3 || (entry->flags & 8)) && !(entry->flags & 4)) {
-            D_800D30A0[i >> 6] |= (u64)1 << (i & 0x3F);
+            gZoneAlwaysTestMask[i >> 6] |= (u64)1 << (i & 0x3F);
         }
     }
-    bzero(D_800D30B8, 0x18);
+    bzero(gZoneBoundedMask, 0x18);
     for (i = 0; i < arg1; i++) {
         entry = arg0 + i;
         if ((entry->kindAndShape & 3) != 3 && !(entry->flags & 8) && !(entry->flags & 4)) {
-            D_800D30B8[i >> 6] |= (u64)1 << (i & 0x3F);
+            gZoneBoundedMask[i >> 6] |= (u64)1 << (i & 0x3F);
         }
     }
-    outerBits = D_800D30B8;
+    outerBits = gZoneBoundedMask;
     outerMask = 1;
     for (i = 0; i < arg1; i++) {
-        innerBits = D_800D30B8;
+        innerBits = gZoneBoundedMask;
         gZoneBounds[i].count = 0;
         if (*outerBits & outerMask) {
             innerMask = 1;
@@ -185,7 +185,7 @@ void zones_build_bounds(Zone *arg0, s32 arg1) {
     }
 }
 
-void func_15017FA4(Zone *arg0, VolumeBounds *arg1) {
+void zone_compute_bounds(Zone *zone, VolumeBounds *bounds) {
     s32 i;
     s32 shape;
     s32 invalid;
@@ -196,26 +196,26 @@ void func_15017FA4(Zone *arg0, VolumeBounds *arg1) {
     f32 x, y, z;
 
     invalid = 0;
-    shape = arg0->kindAndShape & 3;
+    shape = zone->kindAndShape & 3;
     switch (shape) {
     default:
         invalid = 1;
         break;
     case 0:
         matrix_translate(rotation, 0.0f, 1.0f, 0.0f);
-        func_150A7CB0(transform, arg0->halfWidth, arg0->height * 0.5f, arg0->halfWidth);
+        func_150A7CB0(transform, zone->halfWidth, zone->height * 0.5f, zone->halfWidth);
         matrix_multiply(rotation, transform, transform);
-        matrix_rotate(rotation, arg0->pitch, arg0->yaw, 0.0f);
+        matrix_rotate(rotation, zone->pitch, zone->yaw, 0.0f);
         matrix_multiply(transform, rotation, transform);
         break;
     case 1:
-        func_150A7CB0(transform, arg0->halfWidth, arg0->halfWidth, arg0->halfWidth);
+        func_150A7CB0(transform, zone->halfWidth, zone->halfWidth, zone->halfWidth);
         break;
     case 2:
         matrix_translate(rotation, 0.0f, 1.0f, 0.0f);
-        func_150A7CB0(transform, arg0->halfWidth, arg0->height * 0.5f, arg0->halfDepth);
+        func_150A7CB0(transform, zone->halfWidth, zone->height * 0.5f, zone->halfDepth);
         matrix_multiply(rotation, transform, transform);
-        matrix_rotate(rotation, arg0->pitch, arg0->yaw, 0.0f);
+        matrix_rotate(rotation, zone->pitch, zone->yaw, 0.0f);
         matrix_multiply(transform, rotation, transform);
         break;
     }
@@ -260,10 +260,10 @@ void func_15017FA4(Zone *arg0, VolumeBounds *arg1) {
             }
         }
     }
-    arg1->minX = arg0->x + minX;
-    arg1->maxX = arg0->x + maxX;
-    arg1->minY = arg0->y + minY;
-    arg1->maxY = arg0->y + maxY;
-    arg1->minZ = arg0->z + minZ;
-    arg1->maxZ = arg0->z + maxZ;
+    bounds->minX = zone->x + minX;
+    bounds->maxX = zone->x + maxX;
+    bounds->minY = zone->y + minY;
+    bounds->maxY = zone->y + maxY;
+    bounds->minZ = zone->z + minZ;
+    bounds->maxZ = zone->z + maxZ;
 }
