@@ -10,75 +10,77 @@
 
 typedef struct {
     u8 values[5];
-} Func151D8F30Bytes;
+} LiquidDropTextureQuint;
 
 typedef struct {
-    u8 field0;
-    u8 field1;
-    u8 field2;
-} Func151D8E6CBytes;
+    u8 texture0;
+    u8 texture1;
+    u8 texture2;
+} LiquidDropTextureTriple;
 
 typedef struct {
-    u32 field_0;
-    u32 field_4;
-    u32 field_8;
-    u32 field_C;
-    u32 field_10;
-    u32 field_14;
-    u32 field_18;
-} Game2062D0Septuple;
+    u32 texture0;
+    u32 texture1;
+    u32 texture2;
+    u32 texture3;
+    u32 texture4;
+    u32 texture5;
+    u32 texture6;
+} LiquidSplatTextureSeptuple;
 
 typedef struct {
-    u32 field_0;
-    u32 field_4;
-    u32 field_8;
-} Game2062D0Triple;
+    u32 texture0;
+    u32 texture1;
+    u32 texture2;
+} LiquidSplatTextureTriple;
 
-typedef struct Game2062D0Pair {
+typedef struct LiquidSplatTexturePair {
     s32 values[2];
-} Game2062D0Pair;
+} LiquidSplatTexturePair;
 
-typedef struct Game2062D0Quint {
-    u32 field_0;
-    u32 field_4;
-    u32 field_8;
-    u32 field_C;
-    u32 field_10;
-} Game2062D0Quint;
+typedef struct LiquidSplatTextureQuint {
+    u32 texture0;
+    u32 texture1;
+    u32 texture2;
+    u32 texture3;
+    u32 texture4;
+} LiquidSplatTextureQuint;
 
 typedef union {
     struct {
-        u32 field_0;
-        u32 field_4;
-        u32 field_8;
-        u32 field_C;
+        u32 texture0;
+        u32 texture1;
+        u32 texture2;
+        u32 texture3;
     } fields;
     u64 alignment;
-} Game2062D0Quad;
+} LiquidSplatTextureQuad;
 
-/* Tables of the 13 debris and splash materials, by material number (texture, flags, mode and RGB colour), and between them the short lists of texture numbers from which the texture pickers func_151D8E6C to func_151D9B34 choose at random. D_800AB3C8 is a list of one, like its sibling lists. D_800AB3E8 is the up vector of liquid_splat_create.
+/* The material tables are indexed by liquid kind. Drop lists store bytes.
+ * Splat lists store words, even the single texture for kind 10.
+ * The splat normal test uses the direction (0, -1, 0).
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const u8 gLiquidHitTextures[13] = { 119, 118, 29, 147, 91, 45, 103, 149, 119, 159, 179, 118, 97 };
-const u8 D_800AB330[13] = { 1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0 };
-const Func151D8E6CBytes D_800AB340 = { 88, 64, 62 };
-const Func151D8F30Bytes D_800AB344 = { { 46, 48, 45, 51, 52 } };
-const u8 D_800AB34C[4] = { 96, 97, 98, 99 };
-const Game2062D0Septuple D_800AB350 = { 0, 1, 2, 58, 59, 60, 61 };
-const Game2062D0Triple D_800AB36C = { 15, 16, 17 };
-const Game2062D0Triple D_800AB378 = { 143, 144, 145 };
-const Game2062D0Pair D_800AB384 = { { 29, 30 } };
-const Game2062D0Pair D_800AB38C = { { 8, 9 } };
-const Game2062D0Quint D_800AB394 = { 49, 50, 51, 13, 14 };
-const Game2062D0Triple D_800AB3A8 = { 150, 151, 152 };
-const Game2062D0Pair D_800AB3B4 = { { 27, 28 } };
-const Game2062D0Triple D_800AB3BC = { 160, 161, 162 };
-const s32 D_800AB3C8[1] = { 179 };
-const Game2062D0Triple D_800AB3CC = { 185, 186, 187 };
-const Game2062D0Quad D_800AB3D8 = { { 96, 97, 98, 99 } };
-const Vec3f D_800AB3E8 = { 0.0f, -1.0f, 0.0f };
+const u8 gLiquidModeFlags[13] = { 1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0 };
+const LiquidDropTextureTriple gLiquidDropTexturesKind0 = { 88, 64, 62 };
+const LiquidDropTextureQuint gLiquidDropTexturesKind5 = { { 46, 48, 45, 51, 52 } };
+const u8 gLiquidDropTexturesKind12[4] = { 96, 97, 98, 99 };
+const LiquidSplatTextureSeptuple gLiquidSplatTexturesKind0 = { 0, 1, 2, 58, 59, 60, 61 };
+const LiquidSplatTextureTriple gLiquidSplatTexturesKind3 = { 15, 16, 17 };
+const LiquidSplatTextureTriple gLiquidSplatTexturesKind1 = { 143, 144, 145 };
+const LiquidSplatTexturePair gLiquidSplatTexturesKind2 = { { 29, 30 } };
+const LiquidSplatTexturePair gLiquidSplatTexturesKind4 = { { 8, 9 } };
+const LiquidSplatTextureQuint gLiquidSplatTexturesKind5 = { 49, 50, 51, 13, 14 };
+const LiquidSplatTextureTriple gLiquidSplatTexturesKind6 = { 150, 151, 152 };
+const LiquidSplatTexturePair gLiquidSplatTexturesKinds7And8 = { { 27, 28 } };
+const LiquidSplatTextureTriple gLiquidSplatTexturesKind9 = { 160, 161, 162 };
+const s32 gLiquidSplatTexturesKind10[1] = { 179 };
+const LiquidSplatTextureTriple gLiquidSplatTexturesKind11 = { 185, 186, 187 };
+const LiquidSplatTextureQuad gLiquidSplatTexturesKind12 = { { 96, 97, 98, 99 } };
+const Vec3f gLiquidSplatDownVector = { 0.0f, -1.0f, 0.0f };
 const u8 gLiquidTrailTextures[13] = { 13, 0, 9, 6, 4, 5, 11, 12, 12, 14, 15, 8, 10 };
-const u8 D_800AB404[13] = { 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0 };
+const u8 gLiquidColorFlags[13] = { 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0 };
 const u8 gLiquidRippleColors[13][3] = {
     { 255, 255, 255 },
     { 255, 255, 255 },
@@ -104,75 +106,75 @@ u8 liquid_get_level_kind(void) {
     return gLevelLiquidKind;
 }
 
-u8 func_151D8E6C(void) {
-    Func151D8E6CBytes sp1C;
+u8 liquid_pick_drop_texture_kind_0(void) {
+    LiquidDropTextureTriple textures;
 
-    sp1C = D_800AB340;
-    return ((u8 *)&sp1C)[random_u32() % 3U];
+    textures = gLiquidDropTexturesKind0;
+    return ((u8 *)&textures)[random_u32() % 3U];
 }
-s32 func_151D8EB0(void) {
+s32 liquid_pick_drop_texture_kind_1(void) {
     return 0x75;
 }
-s32 func_151D8EBC(void) {
+s32 liquid_pick_drop_texture_kind_2(void) {
     return 0x1D;
 }
 
-s32 func_151D8EC8(void) {
-    s32 var_v1;
+s32 liquid_pick_drop_texture_kind_3(void) {
+    s32 texture;
 
     if (random_u32() & 1) {
-        var_v1 = 0x11;
+        texture = 0x11;
     } else {
-        var_v1 = 0x93;
+        texture = 0x93;
     }
-    return var_v1 & 0xFF;
+    return texture & 0xFF;
 }
-s32 func_151D8EFC(void) {
-    s32 var_v1;
+s32 liquid_pick_drop_texture_kind_4(void) {
+    s32 texture;
 
     if (random_u32() & 1) {
-        var_v1 = 0x5A;
+        texture = 0x5A;
     } else {
-        var_v1 = 0x5B;
+        texture = 0x5B;
     }
-    return var_v1 & 0xFF;
+    return texture & 0xFF;
 }
-u8 func_151D8F30(void) {
-    Func151D8F30Bytes sp20;
+u8 liquid_pick_drop_texture_kind_5(void) {
+    LiquidDropTextureQuint textures;
     u32 index;
 
-    sp20 = D_800AB344;
+    textures = gLiquidDropTexturesKind5;
     index = random_u32() % 5U;
-    return sp20.values[index];
+    return textures.values[index];
 }
 
-s32 func_151D8F7C(void) {
-    s32 var_v1;
+s32 liquid_pick_drop_texture_kind_6(void) {
+    s32 texture;
 
     if (random_u32() & 1) {
-        var_v1 = 0x66;
+        texture = 0x66;
     } else {
-        var_v1 = 0x67;
+        texture = 0x67;
     }
-    return var_v1 & 0xFF;
+    return texture & 0xFF;
 }
-s32 func_151D8FB0(void) {
+s32 liquid_pick_drop_texture_kinds_7_8(void) {
     return 0x95;
 }
-s32 func_151D8FBC(void) {
+s32 liquid_pick_drop_texture_kind_9(void) {
     return 0x9F;
 }
-s32 func_151D8FC8(void) {
+s32 liquid_pick_drop_texture_kind_10(void) {
     return 0xB3;
 }
-s32 func_151D8FD4(void) {
+s32 liquid_pick_drop_texture_kind_11(void) {
     return 0x75;
 }
-s32 func_151D8FE0(void) {
-    s32 sp1C;
+s32 liquid_pick_drop_texture_kind_12(void) {
+    s32 textures;
 
-    sp1C = *(s32 *)D_800AB34C;
-    return ((u8 *)&sp1C)[random_u32() & 3];
+    textures = *(s32 *)gLiquidDropTexturesKind12;
+    return ((u8 *)&textures)[random_u32() & 3];
 }
 typedef struct Game1D9014Motion {
     f32 size;
@@ -187,7 +189,7 @@ typedef struct Game1D9014Motion {
 void *memcpy(void *, const void *, u32);
 f32 random_fraction(void);
 
-void *liquid_drop_create(f32 *arg0, f32 *arg1, u8 arg2, f32 gravity,
+void *liquid_drop_create(f32 *position, f32 *velocity, u8 kind, f32 gravity,
                    s16 arg4, u8 alpha, f32 halfHeight, u8 arg7, f32 scaleX,
                    f32 scaleY, u8 arg10, void *arg11, u8 arg12, u8 arg13,
                    u8 arg14, s32 group) {
@@ -201,7 +203,7 @@ void *liquid_drop_create(f32 *arg0, f32 *arg1, u8 arg2, f32 gravity,
     s32 random1;
     s32 mask;
 
-    packet.texture = gLiquidDropTextureCallbacks[arg2]();
+    packet.texture = gLiquidDropTextureCallbacks[kind]();
     if (arg10 != 0) mode = 0x44;
     else mode = 0x22;
     packet.modes = (mode << 8) + 3;
@@ -218,9 +220,9 @@ void *liquid_drop_create(f32 *arg0, f32 *arg1, u8 arg2, f32 gravity,
     packet.blue2 = 0;
     packet.alpha = alpha;
     packet.intensity = 0xFF;
-    packet.position = *(Vec3f *)arg0;
+    packet.position = *(Vec3f *)position;
     packet.offset = gVectorZero;
-    packet.velocity = *(Vec3f *)arg1;
+    packet.velocity = *(Vec3f *)velocity;
     packet.unk_22 = 1;
     packet.gravity = gravity;
     packet.unk_24 = 1.0f;
@@ -232,7 +234,7 @@ void *liquid_drop_create(f32 *arg0, f32 *arg1, u8 arg2, f32 gravity,
     else random2 = 0;
     if (arg4 == -0x63) timed = 0;
     else timed = 1;
-    if (D_800AB330[arg2] != 0) mode = 0x800000;
+    if (gLiquidModeFlags[kind] != 0) mode = 0x800000;
     else mode = 0;
     // RULE-EXCEPTION: split flag bits, the reference ORs each bit as its own constant; 6 | 0xC200 scores 300, 4 | 2 with 0xC200 scores 270
     packet.flags = mode | timed | 4 | 2 | random2 | random1 | 0x8000 | 0x4000 | 0x200 | mask;
@@ -269,7 +271,7 @@ void *liquid_drop_create(f32 *arg0, f32 *arg1, u8 arg2, f32 gravity,
     motion.amplitudeX = (random_fraction() * 0.25f + 0.2f) * motion.size;
     motion.amplitudeY = (random_fraction() * 0.25f + 0.2f) * motion.size;
     motion.scaleX = scaleX;
-    motion.kind = arg2;
+    motion.kind = kind;
     motion.scaleY = scaleY;
     // RULE-EXCEPTION: layout, both motion bit tests share a line; split over lines, li $v1,1 at 0x151D9354 moves before lbu $t4,0xFF($sp) (scores 60)
     if (arg12 != 0) timed = 0; else timed = 1; if (arg13 != 0) mode = 2; else mode = 0;
@@ -366,94 +368,94 @@ s32 liquid_drop_land(SpriteEffect *actor, Vec3f *arg1) {
     return active;
 }
 
-u8 func_151D97A8(void) {
-    Game2062D0Septuple sp1C;
+u8 liquid_pick_splat_texture_kind_0(void) {
+    LiquidSplatTextureSeptuple textures;
 
-    sp1C = D_800AB350;
-    return *((u8 *)&sp1C + ((random_u32() % 7U) * 4) + 3);
+    textures = gLiquidSplatTexturesKind0;
+    return *((u8 *)&textures + ((random_u32() % 7U) * 4) + 3);
 }
 
-u8 func_151D9820(void) {
-    Game2062D0Triple sp1C;
+u8 liquid_pick_splat_texture_kind_3(void) {
+    LiquidSplatTextureTriple textures;
 
-    sp1C = D_800AB36C;
-    return *((u8 *)&sp1C + ((random_u32() % 3U) * 4) + 3);
+    textures = gLiquidSplatTexturesKind3;
+    return *((u8 *)&textures + ((random_u32() % 3U) * 4) + 3);
 }
-u8 func_151D9878(void) {
-    Game2062D0Triple sp1C;
+u8 liquid_pick_splat_texture_kind_1(void) {
+    LiquidSplatTextureTriple textures;
 
-    sp1C = D_800AB378;
-    return *((u8 *)&sp1C + ((random_u32() % 3U) * 4) + 3);
+    textures = gLiquidSplatTexturesKind1;
+    return *((u8 *)&textures + ((random_u32() % 3U) * 4) + 3);
 }
 
-u8 func_151D98D0(void) {
-    Game2062D0Pair sp20;
+u8 liquid_pick_splat_texture_kind_2(void) {
+    LiquidSplatTexturePair textures;
     u32 index;
 
-    sp20 = D_800AB384;
+    textures = gLiquidSplatTexturesKind2;
     index = random_u32() % 2U;
-    return *((u8 *)&sp20 + (index * 4) + 3);
+    return *((u8 *)&textures + (index * 4) + 3);
 }
 
-u8 func_151D9918(void) {
-    Game2062D0Pair sp20;
+u8 liquid_pick_splat_texture_kind_4(void) {
+    LiquidSplatTexturePair textures;
     u32 index;
 
-    sp20 = D_800AB38C;
+    textures = gLiquidSplatTexturesKind4;
     index = random_u32() % 2U;
-    return *((u8 *)&sp20 + (index * 4) + 3);
+    return *((u8 *)&textures + (index * 4) + 3);
 }
 
-u8 func_151D9960(void) {
-    Game2062D0Quint sp1C;
+u8 liquid_pick_splat_texture_kind_5(void) {
+    LiquidSplatTextureQuint textures;
 
-    sp1C = D_800AB394;
-    return *((u8 *)&sp1C + ((random_u32() % 5U) * 4) + 3);
+    textures = gLiquidSplatTexturesKind5;
+    return *((u8 *)&textures + ((random_u32() % 5U) * 4) + 3);
 }
-u8 func_151D99C8(void) {
-    Game2062D0Triple sp1C;
+u8 liquid_pick_splat_texture_kind_6(void) {
+    LiquidSplatTextureTriple textures;
 
-    sp1C = D_800AB3A8;
-    return *((u8 *)&sp1C + ((random_u32() % 3U) * 4) + 3);
+    textures = gLiquidSplatTexturesKind6;
+    return *((u8 *)&textures + ((random_u32() % 3U) * 4) + 3);
 }
 
-u8 func_151D9A20(void) {
-    Game2062D0Pair sp20;
+u8 liquid_pick_splat_texture_kinds_7_8(void) {
+    LiquidSplatTexturePair textures;
     u32 index;
 
-    sp20 = D_800AB3B4;
+    textures = gLiquidSplatTexturesKinds7And8;
     index = random_u32() % 2U;
-    return *((u8 *)&sp20 + (index * 4) + 3);
+    return *((u8 *)&textures + (index * 4) + 3);
 }
-u8 func_151D9A68(void) {
-    Game2062D0Triple sp1C;
+u8 liquid_pick_splat_texture_kind_9(void) {
+    LiquidSplatTextureTriple textures;
 
-    sp1C = D_800AB3BC;
-    return *((u8 *)&sp1C + ((random_u32() % 3U) * 4) + 3);
+    textures = gLiquidSplatTexturesKind9;
+    return *((u8 *)&textures + ((random_u32() % 3U) * 4) + 3);
 }
-typedef union Game2062D0Word {
+typedef union LiquidSplatTextureWord {
     s32 value;
     u8 bytes[4];
-} Game2062D0Word;
+} LiquidSplatTextureWord;
 
-u8 func_151D9AC0(void) {
-    Game2062D0Word word;
+u8 liquid_pick_splat_texture_kind_10(void) {
+    LiquidSplatTextureWord word;
 
-    word.value = D_800AB3C8[0];
+    word.value = gLiquidSplatTexturesKind10[0];
     return word.bytes[3];
 }
-u8 func_151D9ADC(void) {
-    Game2062D0Triple sp1C;
+u8 liquid_pick_splat_texture_kind_11(void) {
+    LiquidSplatTextureTriple textures;
 
-    sp1C = D_800AB3CC;
-    return *((u8 *)&sp1C + ((random_u32() % 3U) * 4) + 3);
+    textures = gLiquidSplatTexturesKind11;
+    return *((u8 *)&textures + ((random_u32() % 3U) * 4) + 3);
 }
-u8 func_151D9B34(void) {
-    Game2062D0Quad sp20;
+u8 liquid_pick_splat_texture_kind_12(void) {
+    LiquidSplatTextureQuad textures;
     s32 pad;
 
-    sp20 = D_800AB3D8;
-    return *((u8 *)&sp20 + ((random_u32() & 3) * 4) + 3);
+    textures = gLiquidSplatTexturesKind12;
+    return *((u8 *)&textures + ((random_u32() & 3) * 4) + 3);
 }
 typedef struct {
     s16 timer;
@@ -468,7 +470,7 @@ f32 vec3f_dot(Vec3f *, Vec3f *);
 s32 triangle_get_normal(void *, void *, void *, void *);
 s32 vector_normalize(Vec3f *, Vec3f *, f32 *, f32 *);
 
-void liquid_splat_create(u8 arg0, f32 arg1, u8 color, s32 arg3, f32 *arg4,
+void liquid_splat_create(u8 kind, f32 size, u8 color, s32 triangle, f32 *position,
                    s16 arg5, u8 arg6, u8 arg7, u8 arg8, u8 arg9, s32 group) {
     QuadEffectParams particle;
     s32 timed;
@@ -483,9 +485,9 @@ void liquid_splat_create(u8 arg0, f32 arg1, u8 color, s32 arg3, f32 *arg4,
 
     particle.fadeTime = 32;
     particle.fadeRate = 7;
-    particle.texture = gLiquidSplatTextureCallbacks[arg0]();
+    particle.texture = gLiquidSplatTextureCallbacks[kind]();
     timed = arg5 == -1 ? 0 : 1;
-    mode = D_800AB330[arg0] != 0 ? 0x20000 : 0;
+    mode = gLiquidModeFlags[kind] != 0 ? 0x20000 : 0;
     particle.flags = mode | timed | 0x8000 | 0x4000 | 0x2000 | 0x1000 | 0x400 | 0x200 | 0x100;
     if (arg5 == -1) particle.timer = 300;
     else particle.timer = arg5;
@@ -512,21 +514,21 @@ void liquid_splat_create(u8 arg0, f32 arg1, u8 color, s32 arg3, f32 *arg4,
     // RULE-EXCEPTION: reuse, timed and mode then hold the fade and alpha arguments; separate fade/alpha locals keep the frame at 0xe0 not 0xd8 (score 468); reusing lifetime/enabled also scores 0
     timed = arg7 ? 3 : 0;
     mode = arg7 ? 255 : 0;
-    if (quad_effect_create_on_triangle_with_lights(&particle, 0, 0, arg3, arg4[0], arg4[1], arg4[2],
-                      arg1, arg1, random1 & 255, ((random3 & 1) * 2) + (random2 & 1),
+    if (quad_effect_create_on_triangle_with_lights(&particle, 0, 0, triangle, position[0], position[1], position[2],
+                      size, size, random1 & 255, ((random3 & 1) * 2) + (random2 & 1),
                       timed, mode, 0, arg9, group) != NULL && arg8 &&
-        triangle_get_normal((void *)arg3, &first, &second, &normal) != 0) {
-        up = D_800AB3E8;
+        triangle_get_normal((void *)triangle, &first, &second, &normal) != 0) {
+        up = gLiquidSplatDownVector;
         vector_normalize(&normal, &normal, NULL, NULL);
         if (vec3f_dot(&normal, &up) < -0.5f) {
             u8 *object;
 
             secondary.timer = 0;
-            secondary.size = arg1 * 4.5f;
-            secondary.direction = *(Vec3f *)arg4;
+            secondary.size = size * 4.5f;
+            secondary.direction = *(Vec3f *)position;
             secondary.color = color;
             secondary.mode = arg7;
-            secondary.kind = arg0;
+            secondary.kind = kind;
             lifetime = arg5 == -1 ? 300 : arg5;
             enabled = arg5 == -1 ? 0 : 1;
             object = timer_callback_object_create(lifetime, -1, 0x4A, -1, enabled, 0, 0x18, arg9, group);
@@ -559,12 +561,12 @@ void liquid_splat_update_drip(TimedEffect *arg0) {
 void liquid_ripple_create(u8, f32, s16, s32, f32 *, u8, s32);
 void *liquid_splash_create_flat(u8, f32, f32, u8, s16, s32, f32 *, s32, s32);
 
-void liquid_splash_create(u8 arg0, f32 arg1, u8 alpha, s32 arg3, f32 *arg4,
+void liquid_splash_create(u8 kind, f32 size, u8 alpha, s32 triangle, f32 *position,
                    u8 arg5, s32 group) {
-    liquid_ripple_create(arg0, arg1 * 0.5f, alpha, arg3, arg4, arg5, group);
-    if ((arg0 != 5) && (arg0 != 2)) {
-        liquid_splash_create_flat(arg0, arg1 * 0.0003f, 1.01f, alpha, 0x64,
-                      arg3, arg4, arg5, group);
+    liquid_ripple_create(kind, size * 0.5f, alpha, triangle, position, arg5, group);
+    if ((kind != 5) && (kind != 2)) {
+        liquid_splash_create_flat(kind, size * 0.0003f, 1.01f, alpha, 0x64,
+                      triangle, position, arg5, group);
     }
 }
 typedef struct Game1DA368Motion {
@@ -581,21 +583,22 @@ typedef struct Game1DA368Payload {
     Game1DA368Motion motion;
 } Game1DA368Payload;
 
-void *liquid_splash_create_flat(u8 arg0, f32 arg1, f32 decay, u8 arg3, s16 duration, s32 arg5, f32 *arg6, s32 arg7, s32 arg8) {
+void *liquid_splash_create_flat(u8 kind, f32 size, f32 decay, u8 alpha, s16 duration, s32 triangle, f32 *position,
+                                s32 arg7, s32 arg8) {
     BeamEffect *result;
     BeamEffectParams packet;
     Game1DA368Motion motion;
 
     motion.angle0 = 0;
     motion.angle1 = 0;
-    motion.center = arg1;
+    motion.center = size;
     motion.speed0 = random_u32() % 5U + 2;
     motion.speed1 = random_u32() % 5U + 2;
     motion.amplitude0 = (random_fraction() * 0.2f + 0.1f) * motion.center;
     motion.amplitude1 = (random_fraction() * 0.2f + 0.1f) * motion.center;
-    motion.kind = arg0;
+    motion.kind = kind;
     motion.phase = 0.0f;
-    packet.texture = gLiquidSplatTextureCallbacks[arg0]();
+    packet.texture = gLiquidSplatTextureCallbacks[kind]();
     packet.modes = 3;
     packet.frame = 0;
     packet.frameSpeed = 0;
@@ -603,8 +606,8 @@ void *liquid_splash_create_flat(u8 arg0, f32 arg1, f32 decay, u8 arg3, s16 durat
     packet.green = 0;
     packet.blue = 0;
     packet.colorAlpha = 0xFF;
-    packet.width = packet.height = arg1;
-    packet.position = *(Vec3f *)arg6;
+    packet.width = packet.height = size;
+    packet.position = *(Vec3f *)position;
     packet.flags = 0x0CDC0008;
     packet.unk_34.x = 1.0f;
     packet.unk_34.y = 1.0f;
@@ -632,7 +635,7 @@ void *liquid_splash_create_flat(u8 arg0, f32 arg1, f32 decay, u8 arg3, s16 durat
             packet.fadeRate = 0xFF / duration;
         }
     }
-    packet.alpha = arg3;
+    packet.alpha = alpha;
     packet.intensity = 0xFF;
     packet.callbackSet = 0;
     packet.unk_46 = 4;
@@ -641,7 +644,7 @@ void *liquid_splash_create_flat(u8 arg0, f32 arg1, f32 decay, u8 arg3, s16 durat
     packet.viewMask = 0xFF;
     packet.unk_50 = 0;
     result = beam_effect_create_on_ground(&packet, 0, 0xE, 0x13, 0, (random_u32() & 1) + (random_u32() & 1),
-                           random_u32() & 0xFF, 500.0f, 500.0f, 0, arg5, 0, 0x1C, 0xFF, 0);
+                           random_u32() & 0xFF, 500.0f, 500.0f, 0, triangle, 0, 0x1C, 0xFF, 0);
     if (result != NULL) {
         memcpy(&((Game1DA368Payload *)(result + 1))->motion, &motion, 0x1C);
     }
@@ -723,9 +726,9 @@ typedef struct {
 
 void *memcpy(void *, const void *, u32);
 
-void *liquid_trail_create(Vec3f *arg0, Vec3f *arg1,
-                    f32 scale, s16 arg3, u8 arg4, f32 magnitude, s32 arg6,
-                    u8 arg7, f32 scaleX, f32 scaleY, u8 arg10, u8 arg11,
+void *liquid_trail_create(Vec3f *position, Vec3f *velocity,
+                    f32 scale, s16 arg3, u8 arg4, f32 magnitude, s32 capacity,
+                    u8 arg7, f32 scaleX, f32 scaleY, u8 arg10, u8 kind,
                     s32 arg12, s16 arg13, s16 arg14, s32 arg15,
                     u8 arg16, s32 group) {
     TrailEffect *result;
@@ -738,21 +741,21 @@ void *liquid_trail_create(Vec3f *arg0, Vec3f *arg1,
     s32 flagB;
     TrailRenderParams preset;
 
-    descriptor.capacity = arg6;
-    descriptor.position = *arg0;
+    descriptor.capacity = capacity;
+    descriptor.position = *position;
     descriptor.timer = arg3 + 0x10;
     descriptor.flags = 0x35;
     descriptor.callbackSet = 1;
     descriptor.updateCallback3 = -1;
     descriptor.unk_18 = arg15;
     config.width = magnitude;
-    config.velocity = *arg1;
+    config.velocity = *velocity;
     config.gravity = scale;
     config.unk_14 = -10000.0f;
-    flagA = D_800AB404[arg11] != 0 ? 0x20 : 0;
-    flagB = D_800AB330[arg11] != 0 ? 0x80 : 0;
+    flagA = gLiquidColorFlags[kind] != 0 ? 0x20 : 0;
+    flagB = gLiquidModeFlags[kind] != 0 ? 0x80 : 0;
     config.flags = flagB | 8 | flagA | 0x40;
-    config.texture = gLiquidTrailTextures[arg11];
+    config.texture = gLiquidTrailTextures[kind];
     config.intensity = 0xFF;
     config.alpha = arg4;
     config.fadeOutStart = arg13;
@@ -765,7 +768,7 @@ void *liquid_trail_create(Vec3f *arg0, Vec3f *arg1,
         mode0 = 0;
         mode1 = 0;
     }
-    extension.kind = arg11;
+    extension.kind = kind;
     extension.scaleX = scaleX;
     extension.scaleY = scaleY;
     {
@@ -856,7 +859,7 @@ typedef struct Game1DAB58Extension {
 
 void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
-void liquid_splash_sprite_create(u8 arg0, f32 arg1, u8 alpha, f32 *arg3, s32 arg4, u8 arg5, s32 group) {
+void liquid_splash_sprite_create(u8 kind, f32 size, u8 alpha, f32 *position, s32 arg4, u8 arg5, s32 group) {
     s32 resource;
     BeamEffectParams packet;
     Game1DAB58Extension extension;
@@ -864,7 +867,7 @@ void liquid_splash_sprite_create(u8 arg0, f32 arg1, u8 alpha, f32 *arg3, s32 arg
     s32 flags;
     register BeamEffect *effect;
 
-    packet.texture = gLiquidDropTextureCallbacks[arg0]();
+    packet.texture = gLiquidDropTextureCallbacks[kind]();
     if (((u8 *)&arg4)[3] != 0) {
         mode = 0x3B;
     } else {
@@ -878,8 +881,8 @@ void liquid_splash_sprite_create(u8 arg0, f32 arg1, u8 alpha, f32 *arg3, s32 arg
     packet.colorAlpha = 0xFF;
     packet.alpha = alpha;
     packet.intensity = 0xFF;
-    packet.position = *(Vec3f *)arg3;
-    if (D_800AB330[arg0] != 0) {
+    packet.position = *(Vec3f *)position;
+    if (gLiquidModeFlags[kind] != 0) {
         mode = 0x40000000;
     } else {
         mode = 0;
@@ -893,8 +896,8 @@ void liquid_splash_sprite_create(u8 arg0, f32 arg1, u8 alpha, f32 *arg3, s32 arg
     packet.unk_34.z = 1.0f;
     packet.frame = 0;
     packet.frameSpeed = 0;
-    packet.height = arg1;
-    packet.width = arg1;
+    packet.height = size;
+    packet.width = size;
     packet.unk_46 = 0;
     packet.unk_47 = 7;
     extension.phase = 0;
@@ -994,111 +997,111 @@ void *liquid_splash_sprite_build_vertices(Game2062D0QuadMesh *arg0, s16 arg1) {
     vertices[1].z = vertices[2].z = (s32)(arg0->z + offsetZ);
     return result;
 }
-void func_151DB004(void *arg0) {
-    ((SpriteEffectParams *)arg0)->red = (s8) ((random_u32() % 56U) + 0x50);
-    ((SpriteEffectParams *)arg0)->green = 0;
-    ((SpriteEffectParams *)arg0)->blue = 0;
-    ((SpriteEffectParams *)arg0)->red2 = (s8) ((random_u32(arg0) % 46U) + 0xB4);
-    ((SpriteEffectParams *)arg0)->green2 = 0;
-    ((SpriteEffectParams *)arg0)->blue2 = 0;
+void liquid_set_mist_color_kind_0(void *packet) {
+    ((SpriteEffectParams *)packet)->red = (s8) ((random_u32() % 56U) + 0x50);
+    ((SpriteEffectParams *)packet)->green = 0;
+    ((SpriteEffectParams *)packet)->blue = 0;
+    ((SpriteEffectParams *)packet)->red2 = (s8) ((random_u32(packet) % 46U) + 0xB4);
+    ((SpriteEffectParams *)packet)->green2 = 0;
+    ((SpriteEffectParams *)packet)->blue2 = 0;
 }
-void func_151DB068(SpriteEffectParams *arg0) {
-    u8 temp_v1;
-    u8 temp_v1_2;
+void liquid_set_mist_color_kinds_1_11(SpriteEffectParams *packet) {
+    u8 yellow;
+    u8 yellow2;
 
-    temp_v1 = (random_u32() % 56U) + 0x64;
-    arg0->green = temp_v1;
-    arg0->red = temp_v1;
-    arg0->blue = 0;
-    temp_v1_2 = (random_u32(arg0) % 46U) + 0xB4;
-    arg0->green2 = temp_v1_2;
-    arg0->red2 = temp_v1_2;
-    arg0->blue2 = 0;
+    yellow = (random_u32() % 56U) + 0x64;
+    packet->green = yellow;
+    packet->red = yellow;
+    packet->blue = 0;
+    yellow2 = (random_u32(packet) % 46U) + 0xB4;
+    packet->green2 = yellow2;
+    packet->red2 = yellow2;
+    packet->blue2 = 0;
 }
-void func_151DB0CC(void *arg0) {
-    ((SpriteEffectParams *)arg0)->red = (s8) ((random_u32() % 56U) + 0x50);
-    ((SpriteEffectParams *)arg0)->green = (s8) ((random_u32() % 56U) + 0x50);
-    ((SpriteEffectParams *)arg0)->blue = 0;
-    ((SpriteEffectParams *)arg0)->red2 = (s8) ((random_u32() % 46U) + 0xB4);
-    ((SpriteEffectParams *)arg0)->green2 = (s8) ((random_u32() % 46U) + 0xB4);
-    ((SpriteEffectParams *)arg0)->blue2 = 0;
+void liquid_set_mist_color_kind_2(void *packet) {
+    ((SpriteEffectParams *)packet)->red = (s8) ((random_u32() % 56U) + 0x50);
+    ((SpriteEffectParams *)packet)->green = (s8) ((random_u32() % 56U) + 0x50);
+    ((SpriteEffectParams *)packet)->blue = 0;
+    ((SpriteEffectParams *)packet)->red2 = (s8) ((random_u32() % 46U) + 0xB4);
+    ((SpriteEffectParams *)packet)->green2 = (s8) ((random_u32() % 46U) + 0xB4);
+    ((SpriteEffectParams *)packet)->blue2 = 0;
 }
-void func_151DB15C(void *arg0) {
-    ((SpriteEffectParams *)arg0)->red = (s8) ((random_u32() % 56U) + 0x50);
-    ((SpriteEffectParams *)arg0)->green = (s8) ((random_u32() % 56U) + 0x50);
-    ((SpriteEffectParams *)arg0)->blue = 0;
-    ((SpriteEffectParams *)arg0)->red2 = (s8) ((random_u32() % 46U) + 0xB4);
-    ((SpriteEffectParams *)arg0)->green2 = (s8) ((random_u32() % 46U) + 0xB4);
-    ((SpriteEffectParams *)arg0)->blue2 = 0;
+void liquid_set_mist_color_kind_3(void *packet) {
+    ((SpriteEffectParams *)packet)->red = (s8) ((random_u32() % 56U) + 0x50);
+    ((SpriteEffectParams *)packet)->green = (s8) ((random_u32() % 56U) + 0x50);
+    ((SpriteEffectParams *)packet)->blue = 0;
+    ((SpriteEffectParams *)packet)->red2 = (s8) ((random_u32() % 46U) + 0xB4);
+    ((SpriteEffectParams *)packet)->green2 = (s8) ((random_u32() % 46U) + 0xB4);
+    ((SpriteEffectParams *)packet)->blue2 = 0;
 }
-void func_151DB1EC(void *arg0) {
-    ((SpriteEffectParams *)arg0)->red = (s8) ((random_u32() % 56U) + 0x50);
-    ((SpriteEffectParams *)arg0)->green = (s8) ((random_u32() % 56U) + 0x50);
-    ((SpriteEffectParams *)arg0)->blue = 0;
-    ((SpriteEffectParams *)arg0)->red2 = (s8) ((random_u32() % 46U) + 0xB4);
-    ((SpriteEffectParams *)arg0)->green2 = (s8) ((random_u32() % 46U) + 0xB4);
-    ((SpriteEffectParams *)arg0)->blue2 = 0;
+void liquid_set_mist_color_kind_4(void *packet) {
+    ((SpriteEffectParams *)packet)->red = (s8) ((random_u32() % 56U) + 0x50);
+    ((SpriteEffectParams *)packet)->green = (s8) ((random_u32() % 56U) + 0x50);
+    ((SpriteEffectParams *)packet)->blue = 0;
+    ((SpriteEffectParams *)packet)->red2 = (s8) ((random_u32() % 46U) + 0xB4);
+    ((SpriteEffectParams *)packet)->green2 = (s8) ((random_u32() % 46U) + 0xB4);
+    ((SpriteEffectParams *)packet)->blue2 = 0;
 }
-void func_151DB27C(void *arg0) {
-    ((SpriteEffectParams *)arg0)->red = 0xFF;
-    ((SpriteEffectParams *)arg0)->green = 0xFF;
-    ((SpriteEffectParams *)arg0)->blue = 0xFF;
-    ((SpriteEffectParams *)arg0)->red2 = 0xB4;
-    ((SpriteEffectParams *)arg0)->green2 = 0xC8;
-    ((SpriteEffectParams *)arg0)->blue2 = 0xC8;
+void liquid_set_mist_color_kind_5(void *packet) {
+    ((SpriteEffectParams *)packet)->red = 0xFF;
+    ((SpriteEffectParams *)packet)->green = 0xFF;
+    ((SpriteEffectParams *)packet)->blue = 0xFF;
+    ((SpriteEffectParams *)packet)->red2 = 0xB4;
+    ((SpriteEffectParams *)packet)->green2 = 0xC8;
+    ((SpriteEffectParams *)packet)->blue2 = 0xC8;
 }
-void func_151DB2A8(void *arg0) {
-    ((SpriteEffectParams *)arg0)->red = 0;
-    ((SpriteEffectParams *)arg0)->green = 0xC8;
-    ((SpriteEffectParams *)arg0)->blue = 0;
-    ((SpriteEffectParams *)arg0)->red2 = 0;
-    ((SpriteEffectParams *)arg0)->green2 = 0xC8;
-    ((SpriteEffectParams *)arg0)->blue2 = 0;
+void liquid_set_mist_color_kind_6(void *packet) {
+    ((SpriteEffectParams *)packet)->red = 0;
+    ((SpriteEffectParams *)packet)->green = 0xC8;
+    ((SpriteEffectParams *)packet)->blue = 0;
+    ((SpriteEffectParams *)packet)->red2 = 0;
+    ((SpriteEffectParams *)packet)->green2 = 0xC8;
+    ((SpriteEffectParams *)packet)->blue2 = 0;
 }
-void func_151DB2CC(void *arg0) {
-    ((SpriteEffectParams *)arg0)->red = 0;
-    ((SpriteEffectParams *)arg0)->green = (s8) ((random_u32() % 56U) + 0x50);
-    ((SpriteEffectParams *)arg0)->blue = 0;
-    ((SpriteEffectParams *)arg0)->red2 = 0;
-    ((SpriteEffectParams *)arg0)->green2 = (s8) ((random_u32(arg0) % 46U) + 0xB4);
-    ((SpriteEffectParams *)arg0)->blue2 = 0;
+void liquid_set_mist_color_kind_7(void *packet) {
+    ((SpriteEffectParams *)packet)->red = 0;
+    ((SpriteEffectParams *)packet)->green = (s8) ((random_u32() % 56U) + 0x50);
+    ((SpriteEffectParams *)packet)->blue = 0;
+    ((SpriteEffectParams *)packet)->red2 = 0;
+    ((SpriteEffectParams *)packet)->green2 = (s8) ((random_u32(packet) % 46U) + 0xB4);
+    ((SpriteEffectParams *)packet)->blue2 = 0;
 }
-void func_151DB330(void *arg0) {
-    ((SpriteEffectParams *)arg0)->red = (s8) ((random_u32() % 21U) + 0x5F);
-    ((SpriteEffectParams *)arg0)->green = (s8) ((random_u32() % 21U) + 0x5F);
-    ((SpriteEffectParams *)arg0)->blue = (s8) ((random_u32() % 11U) + 0x2D);
-    ((SpriteEffectParams *)arg0)->red2 = (s8) ((random_u32() & 0xF) + 0x3A);
-    ((SpriteEffectParams *)arg0)->green2 = (s8) ((random_u32() & 0xF) + 0x3C);
-    ((SpriteEffectParams *)arg0)->blue2 = (s8) ((random_u32() % 11U) + 0x19);
+void liquid_set_mist_color_kind_8(void *packet) {
+    ((SpriteEffectParams *)packet)->red = (s8) ((random_u32() % 21U) + 0x5F);
+    ((SpriteEffectParams *)packet)->green = (s8) ((random_u32() % 21U) + 0x5F);
+    ((SpriteEffectParams *)packet)->blue = (s8) ((random_u32() % 11U) + 0x2D);
+    ((SpriteEffectParams *)packet)->red2 = (s8) ((random_u32() & 0xF) + 0x3A);
+    ((SpriteEffectParams *)packet)->green2 = (s8) ((random_u32() & 0xF) + 0x3C);
+    ((SpriteEffectParams *)packet)->blue2 = (s8) ((random_u32() % 11U) + 0x19);
 }
-void func_151DB3D8(SpriteEffectParams *arg0) {
-    u8 temp_v1;
-    u8 temp_v1_2;
+void liquid_set_mist_color_kind_9(SpriteEffectParams *packet) {
+    u8 cyan;
+    u8 cyan2;
 
-    arg0->red = 0;
-    temp_v1 = (random_u32() % 56U) + 0x50;
-    arg0->blue = temp_v1;
-    arg0->green = temp_v1;
-    arg0->red2 = 0;
-    temp_v1_2 = (random_u32(arg0) % 46U) + 0xB4;
-    arg0->blue2 = temp_v1_2;
-    arg0->green2 = temp_v1_2;
+    packet->red = 0;
+    cyan = (random_u32() % 56U) + 0x50;
+    packet->blue = cyan;
+    packet->green = cyan;
+    packet->red2 = 0;
+    cyan2 = (random_u32(packet) % 46U) + 0xB4;
+    packet->blue2 = cyan2;
+    packet->green2 = cyan2;
 }
-void func_151DB43C(void *arg0) {
-    ((SpriteEffectParams *)arg0)->red = (s8) ((random_u32() % 56U) + 0x50);
-    ((SpriteEffectParams *)arg0)->green = 0;
-    ((SpriteEffectParams *)arg0)->blue = (s8) ((random_u32() % 56U) + 0x50);
-    ((SpriteEffectParams *)arg0)->red2 = (s8) ((random_u32() % 46U) + 0xB4);
-    ((SpriteEffectParams *)arg0)->green2 = 0;
-    ((SpriteEffectParams *)arg0)->blue2 = (s8) ((random_u32() % 46U) + 0xB4);
+void liquid_set_mist_color_kind_10(void *packet) {
+    ((SpriteEffectParams *)packet)->red = (s8) ((random_u32() % 56U) + 0x50);
+    ((SpriteEffectParams *)packet)->green = 0;
+    ((SpriteEffectParams *)packet)->blue = (s8) ((random_u32() % 56U) + 0x50);
+    ((SpriteEffectParams *)packet)->red2 = (s8) ((random_u32() % 46U) + 0xB4);
+    ((SpriteEffectParams *)packet)->green2 = 0;
+    ((SpriteEffectParams *)packet)->blue2 = (s8) ((random_u32() % 46U) + 0xB4);
 }
-void func_151DB4CC(void *arg0) {
-    ((SpriteEffectParams *)arg0)->red = (s8) ((random_u32() % 56U) + 0xC8);
-    ((SpriteEffectParams *)arg0)->green = (s8) ((random_u32() % 56U) + 0xC8);
-    ((SpriteEffectParams *)arg0)->blue = (s8) ((random_u32() % 56U) + 0xC8);
-    ((SpriteEffectParams *)arg0)->red2 = (s8) ((random_u32() % 56U) + 0xC8);
-    ((SpriteEffectParams *)arg0)->green2 = (s8) ((random_u32() % 56U) + 0xC8);
-    ((SpriteEffectParams *)arg0)->blue2 = (s8) ((random_u32() % 56U) + 0xC8);
+void liquid_set_mist_color_kind_12(void *packet) {
+    ((SpriteEffectParams *)packet)->red = (s8) ((random_u32() % 56U) + 0xC8);
+    ((SpriteEffectParams *)packet)->green = (s8) ((random_u32() % 56U) + 0xC8);
+    ((SpriteEffectParams *)packet)->blue = (s8) ((random_u32() % 56U) + 0xC8);
+    ((SpriteEffectParams *)packet)->red2 = (s8) ((random_u32() % 56U) + 0xC8);
+    ((SpriteEffectParams *)packet)->green2 = (s8) ((random_u32() % 56U) + 0xC8);
+    ((SpriteEffectParams *)packet)->blue2 = (s8) ((random_u32() % 56U) + 0xC8);
 }
 
 
@@ -1117,7 +1120,7 @@ typedef struct Game1DB5D0Effect {
     Game1DB5D0Extension extension;
 } Game1DB5D0Effect;
 
-void *liquid_mist_create(u8 arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 arg4,
+void *liquid_mist_create(u8 kind, f32 *position, f32 *velocity, f32 arg3, f32 arg4,
                     f32 scale, f32 gravity, s16 timer, u8 alpha, s16 fadeTime,
                     s16 fadeRate, u8 arg11, u8 arg12, s32 group) {
     SpriteEffectParams packet;
@@ -1148,7 +1151,7 @@ void *liquid_mist_create(u8 arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 arg4,
         extension.stepZ = 0;
         extension.amplitude = gVectorZero;
     }
-    gLiquidMistColorCallbacks[arg0](&packet);
+    gLiquidMistColorCallbacks[kind](&packet);
     packet.texture = 0x6C;
     packet.modes = 0x5103;
     packet.geometrySet = 0x200005;
@@ -1165,9 +1168,9 @@ void *liquid_mist_create(u8 arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 arg4,
     packet.intensity = 255;
     packet.halfHeight = arg3;
     packet.halfWidth = arg3;
-    packet.position = *(Vec3f *)arg1;
+    packet.position = *(Vec3f *)position;
     packet.offset = gVectorZero;
-    packet.velocity = *(Vec3f *)arg2;
+    packet.velocity = *(Vec3f *)velocity;
     packet.gravity = gravity;
     packet.fadeTime = fadeTime;
     packet.fadeRate = fadeRate;
@@ -1312,7 +1315,7 @@ void ground_point_create_splat(f32 *arg0, s32 arg1, u8 *arg2, u8 arg3, s32 group
 
 void *quad_effect_create_flat(QuadEffectParams *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
 
-void liquid_ripple_create(u8 arg0, f32 arg1, s16 alpha, s32 arg3, f32 *arg4, u8 arg5, s32 group) {
+void liquid_ripple_create(u8 kind, f32 arg1, s16 alpha, s32 triangle, f32 *position, u8 arg5, s32 group) {
     QuadEffectParams packet;
 
     packet.texture = 0x38;
@@ -1322,9 +1325,9 @@ void liquid_ripple_create(u8 arg0, f32 arg1, s16 alpha, s32 arg3, f32 *arg4, u8 
     packet.frame = 0;
     packet.alpha = alpha;
     packet.intensity = 0xFF;
-    packet.red = gLiquidRippleColors[arg0][0];
-    packet.green = gLiquidRippleColors[arg0][1];
-    packet.blue = gLiquidRippleColors[arg0][2];
+    packet.red = gLiquidRippleColors[kind][0];
+    packet.green = gLiquidRippleColors[kind][1];
+    packet.blue = gLiquidRippleColors[kind][2];
     packet.colorAlpha = 0xFF;
     packet.unk_18 = 0x440001;
     packet.callbackSet = 0;
@@ -1334,20 +1337,20 @@ void liquid_ripple_create(u8 arg0, f32 arg1, s16 alpha, s32 arg3, f32 *arg4, u8 
     packet.fadeRate = 0xFF;
     packet.viewMask = 0xFF;
     packet.unk_1C = 0;
-    if (arg3 != 0) {
-        quad_effect_create_on_triangle(&packet, 0, 0, arg3,
-                       arg4[0], arg4[1], arg4[2], arg1, arg1,
+    if (triangle != 0) {
+        quad_effect_create_on_triangle(&packet, 0, 0, triangle,
+                       position[0], position[1], position[2], arg1, arg1,
                        random_u32() & 0xFF, (random_u32() & 1) + ((random_u32() & 1) * 2),
                        0, arg5, group);
         return;
     }
-    quad_effect_create_flat(&packet, 0, 0, 0, arg4[0], arg4[1], arg4[2],
+    quad_effect_create_flat(&packet, 0, 0, 0, position[0], position[1], position[2],
                    arg1, arg1, 0, 0, 0, arg5, group);
 }
 
 
 
-void liquid_ripple_create_on_ground(u8 arg0, f32 arg1, f32 magnitude, s16 duration, s32 *arg4,
+void liquid_ripple_create_on_ground(u8 kind, f32 arg1, f32 magnitude, s16 duration, s32 *arg4,
                     s32 arg5, u8 arg6, u8 arg7, u8 arg8, s32 group) {
     BeamEffectParams packet;
 
@@ -1356,9 +1359,9 @@ void liquid_ripple_create_on_ground(u8 arg0, f32 arg1, f32 magnitude, s16 durati
     packet.timer = duration;
     packet.frame = 0;
     packet.frameSpeed = 0x4000;
-    packet.red = gLiquidRippleColors[arg0][0];
-    packet.green = gLiquidRippleColors[arg0][1];
-    packet.blue = gLiquidRippleColors[arg0][2];
+    packet.red = gLiquidRippleColors[kind][0];
+    packet.green = gLiquidRippleColors[kind][1];
+    packet.blue = gLiquidRippleColors[kind][2];
     packet.colorAlpha = 0xFF;
     packet.width = 1.0f;
     packet.height = 1.0f;
@@ -1386,14 +1389,14 @@ void liquid_ripple_create_on_ground(u8 arg0, f32 arg1, f32 magnitude, s16 durati
                    0, 0, arg8, group);
 }
 
-void liquid_hit_sprite_create(Vec3f *arg0, f32 arg1, u8 alpha,
-                   s16 timer, u8 arg4, u8 arg5, s32 group) {
+void liquid_hit_sprite_create(Vec3f *position, f32 arg1, u8 alpha,
+                   s16 timer, u8 kind, u8 arg5, s32 group) {
     SpriteEffectParams packet;
     s32 random2;
     s32 flags;
     s32 random1;
 
-    packet.texture = gLiquidHitTextures[arg4];
+    packet.texture = gLiquidHitTextures[kind];
     packet.modes = 0x4403;
     packet.geometrySet = 0x200005;
     packet.geometryClear = 0x9F0600;
@@ -1411,7 +1414,7 @@ void liquid_hit_sprite_create(Vec3f *arg0, f32 arg1, u8 alpha,
     packet.intensity = 0xFF;
     packet.halfHeight = arg1;
     packet.halfWidth = arg1;
-    packet.position = *arg0;
+    packet.position = *position;
     packet.offset = gVectorZero;
     packet.velocity = gVectorZero;
     packet.fadeTime = 4;
@@ -1421,7 +1424,7 @@ void liquid_hit_sprite_create(Vec3f *arg0, f32 arg1, u8 alpha,
     packet.unk_24 = 1.0f;
     random1 = (random_u32() & 1) ? 0x80 : 0;
     random2 = (random_u32() & 1) ? 0x40 : 0;
-    flags = (D_800AB330[arg4] != 0) ? 0x800000 : 0;
+    flags = (gLiquidModeFlags[kind] != 0) ? 0x800000 : 0;
     packet.flags = flags | 1 | random2 | random1 | 0x8000 | 0x4000 | 0x200 | 0x10000;
     packet.unk_60 = 6;
     packet.unk_61 = 8;
@@ -1593,47 +1596,47 @@ void liquid_wound_spray_create_small(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s3
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 s32 (*gLiquidDropTextureCallbacks[])(void) = {
-    (s32 (*)(void))func_151D8E6C,
-    func_151D8EB0,
-    func_151D8EBC,
-    func_151D8EC8,
-    func_151D8EFC,
-    (s32 (*)(void))func_151D8F30,
-    func_151D8F7C,
-    func_151D8FB0,
-    func_151D8FB0,
-    func_151D8FBC,
-    func_151D8FC8,
-    func_151D8FD4,
-    func_151D8FE0,
+    (s32 (*)(void))liquid_pick_drop_texture_kind_0,
+    liquid_pick_drop_texture_kind_1,
+    liquid_pick_drop_texture_kind_2,
+    liquid_pick_drop_texture_kind_3,
+    liquid_pick_drop_texture_kind_4,
+    (s32 (*)(void))liquid_pick_drop_texture_kind_5,
+    liquid_pick_drop_texture_kind_6,
+    liquid_pick_drop_texture_kinds_7_8,
+    liquid_pick_drop_texture_kinds_7_8,
+    liquid_pick_drop_texture_kind_9,
+    liquid_pick_drop_texture_kind_10,
+    liquid_pick_drop_texture_kind_11,
+    liquid_pick_drop_texture_kind_12,
 };
 s32 (*gLiquidSplatTextureCallbacks[])(void) = {
-    (s32 (*)(void))func_151D97A8,
-    (s32 (*)(void))func_151D9878,
-    (s32 (*)(void))func_151D98D0,
-    (s32 (*)(void))func_151D9820,
-    (s32 (*)(void))func_151D9918,
-    (s32 (*)(void))func_151D9960,
-    (s32 (*)(void))func_151D99C8,
-    (s32 (*)(void))func_151D9A20,
-    (s32 (*)(void))func_151D9A20,
-    (s32 (*)(void))func_151D9A68,
-    (s32 (*)(void))func_151D9AC0,
-    (s32 (*)(void))func_151D9ADC,
-    (s32 (*)(void))func_151D9B34,
+    (s32 (*)(void))liquid_pick_splat_texture_kind_0,
+    (s32 (*)(void))liquid_pick_splat_texture_kind_1,
+    (s32 (*)(void))liquid_pick_splat_texture_kind_2,
+    (s32 (*)(void))liquid_pick_splat_texture_kind_3,
+    (s32 (*)(void))liquid_pick_splat_texture_kind_4,
+    (s32 (*)(void))liquid_pick_splat_texture_kind_5,
+    (s32 (*)(void))liquid_pick_splat_texture_kind_6,
+    (s32 (*)(void))liquid_pick_splat_texture_kinds_7_8,
+    (s32 (*)(void))liquid_pick_splat_texture_kinds_7_8,
+    (s32 (*)(void))liquid_pick_splat_texture_kind_9,
+    (s32 (*)(void))liquid_pick_splat_texture_kind_10,
+    (s32 (*)(void))liquid_pick_splat_texture_kind_11,
+    (s32 (*)(void))liquid_pick_splat_texture_kind_12,
 };
 void (*gLiquidMistColorCallbacks[])(void *) = {
-    func_151DB004,
-    (void ( *)(void*))func_151DB068,
-    func_151DB0CC,
-    func_151DB15C,
-    func_151DB1EC,
-    func_151DB27C,
-    func_151DB2A8,
-    func_151DB2CC,
-    func_151DB330,
-    (void ( *)(void*))func_151DB3D8,
-    func_151DB43C,
-    (void ( *)(void*))func_151DB068,
-    func_151DB4CC,
+    liquid_set_mist_color_kind_0,
+    (void ( *)(void*))liquid_set_mist_color_kinds_1_11,
+    liquid_set_mist_color_kind_2,
+    liquid_set_mist_color_kind_3,
+    liquid_set_mist_color_kind_4,
+    liquid_set_mist_color_kind_5,
+    liquid_set_mist_color_kind_6,
+    liquid_set_mist_color_kind_7,
+    liquid_set_mist_color_kind_8,
+    (void ( *)(void*))liquid_set_mist_color_kind_9,
+    liquid_set_mist_color_kind_10,
+    (void ( *)(void*))liquid_set_mist_color_kinds_1_11,
+    liquid_set_mist_color_kind_12,
 };

@@ -257,7 +257,7 @@ void player_ground_vapor_update(s32);
 void electric_arc_emitter_update(void *);
 void electric_rectangle_update(TimedEffect *);
 void electric_arc_chain_update(u8 *);
-void func_1515AB88(TimedEffect *);
+void bubble_emitter_update(TimedEffect *);
 void twin_jets_update(void *);
 void gun_smoke_update(void *);
 void follow_trail_update(void *);
@@ -499,7 +499,7 @@ Game1765E0Hook2 gTimedEffectTickCallbacks[] = {
     (Game1765E0Hook2)electric_arc_emitter_update,
     (Game1765E0Hook2)electric_rectangle_update,
     (Game1765E0Hook2)electric_arc_chain_update,
-    (Game1765E0Hook2)func_1515AB88,
+    (Game1765E0Hook2)bubble_emitter_update,
     (Game1765E0Hook2)twin_jets_update,
     (Game1765E0Hook2)gun_smoke_update,
     (Game1765E0Hook2)follow_trail_update,

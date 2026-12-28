@@ -145,12 +145,12 @@ extern const Game1BC650DispatchDescriptor D_800A74D4;
 extern const Game1BC650Record D_800A74D8[19];
 extern const u8 D_80095CA4[32];
 extern const Game40490EmitterTemplate gFlameEmitterTemplates[6];
-extern const Game1D92F0Selection D_800A9020[6];
-extern const Game1D92F0Range D_800A9040[5];
-extern const Game1D92F0ParticleStyle D_800A9068[5];
-extern const Game1D92F0Range D_800A9158[5];
-extern const Game1D9A00EmitterConfig D_800A9180[5];
-extern const Game1D92F0Impact D_800A925C[1];
+extern const SurfaceSplashSelection gSurfaceSplashSelections[6];
+extern const SurfaceSplashRange gSurfaceSplashTrailRanges[5];
+extern const SurfaceSplashTrailStyle gSurfaceSplashTrailStyles[5];
+extern const SurfaceSplashRange gSurfaceSplashDropRanges[5];
+extern const SurfaceSplashDropStyle gSurfaceSplashDropStyles[5];
+extern const SurfaceSplashRipple gSurfaceSplashRipples[1];
 extern Game1BDA00Callback D_8008D684[2];
 extern Game1D5FD0TestCallback gScatterEffectTestCallbacks[1];
 extern Game1D6510Callback D_8008F984[8];
@@ -307,7 +307,7 @@ extern const u8 D_16004878[2];
 /* src/game/effects/blood.c */
 extern const s32 *D_80089A20[];
 extern void (*gBloodDripEmitCallbacks[])(f32, f32, f32, f32, f32, f32, void *);
-extern s32 (*D_80089AA0[])(void *);
+extern s32 (*gBloodDripUpdateCallbacks[])(void *);
 extern void (*gBloodDripFreeLaterCallbacks[])(void);
 extern void (*gBloodDripFreeCallbacks[])(void);
 extern void (*gBloodTrailEmitCallbacks[])(f32, f32, f32, f32, f32, f32, void *);
@@ -494,8 +494,8 @@ extern void (*gScreenEffectEventCallbacks[])(void *, s32, u8);
 extern s32 (*gDisplayListEffectUpdateCallbacks[])(void *);
 
 /* src/game/game_1861B0.c */
-extern void (*D_8008AFD0[])(ActorStateEffect *);
-extern s8 *D_8008B02C[];
+extern void (*gActorStateEffectCallbacks[])(ActorStateEffect *);
+extern s8 *gActorStateEffectProfiles[];
 
 /* src/game/game_1897A0.c */
 extern s32 (*D_8008B080[])(void *);
@@ -738,7 +738,7 @@ extern void (*gTetherLineFreeCallbacks[])(void *);
 extern void (*gTetherLineEventCallbacks[])(void *, void *, u8);
 
 /* src/game/game_F3270.c */
-extern Vec3f D_800887D0;
+extern Vec3f gActorStateMark8Anchor;
 
 /* src/game/game_F52B0.c */
 extern s32 D_80088800;
@@ -1938,12 +1938,12 @@ extern const s16 D_800A5FC4[4];
 extern const s16 D_800A5FCC[4];
 extern const u8 D_800A5FE0[15];
 extern const s32 gAnimatedModelEffectTypes[3];
-extern const s8 D_800A62E0[28];
-extern const s8 D_800A62FC[28];
-extern const s8 D_800A6318[28];
-extern const s8 D_800A6334[28];
-extern const s8 D_800A6350[28];
-extern const Game1865D0EmitterPreset D_800A636C[1];
+extern const s8 gActorStateProfile0[28];
+extern const s8 gActorStateProfile1[28];
+extern const s8 gActorStateProfile2[28];
+extern const s8 gActorStateProfile3[28];
+extern const s8 gActorStateProfile4[28];
+extern const BubbleZoneEmitterPreset gBubbleZoneEmitterPresets[1];
 extern const f32 D_800A66B4[3];
 extern const f32 D_800A66C0[9];
 extern const f32 D_800A670C[3][3];
@@ -2027,7 +2027,7 @@ extern f32 D_800A8DA0;
 extern f32 D_800A8DA4;
 extern f32 D_800A8DA8;
 extern f32 D_800A8DAC;
-extern const u8 D_800A8F70[4];
+extern const u8 gActorFootRippleJoints[4];
 extern f32 D_800A8FF4;
 extern const Vec3f D_800AA320;
 extern const Vec3f D_800AA32C;
@@ -2101,14 +2101,14 @@ extern const u8 D_800AB254[5];
 extern const f32 D_800AB280[7][3];
 extern const u8 D_800AB2D4[7];
 extern const s32 D_800AB300[1];
-extern const u8 D_800AB310[13];
+extern const u8 gLiquidDripBeamTextures[13];
 extern const u8 gLiquidHitTextures[13];
-extern const u8 D_800AB330[13];
-extern const u8 D_800AB34C[4];
-extern const s32 D_800AB3C8[1];
-extern const Vec3f D_800AB3E8;
+extern const u8 gLiquidModeFlags[13];
+extern const u8 gLiquidDropTexturesKind12[4];
+extern const s32 gLiquidSplatTexturesKind10[1];
+extern const Vec3f gLiquidSplatDownVector;
 extern const u8 gLiquidTrailTextures[13];
-extern const u8 D_800AB404[13];
+extern const u8 gLiquidColorFlags[13];
 extern const u8 gLiquidRippleColors[13][3];
 extern const s32 D_800AB550[1];
 extern const f32 D_800AB554[1];

@@ -69,7 +69,7 @@ typedef struct Game1179B0BurstMotion {
     f32 amount2, amount3, sourceScale;
 } Game1179B0BurstMotion;
 
-void *func_151303BC(SpriteEffectParams *, u8, s32);
+void *sprite_effect_create_default(SpriteEffectParams *, u8, s32);
 
 void func_150EA5CC(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
                   f32 arg4, f32 arg5) {
@@ -129,6 +129,6 @@ void func_150EA5CC(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     motion.amount2 = (random_fraction() * 0.1f + 0.08f) * motion.size;
     motion.amount3 = (random_fraction() * 0.1f + 0.08f) * motion.size;
     burst.gravity = (random_fraction() * 60.0f + 21.0f) * 0.001f;
-    spawned = func_151303BC(&burst, 2, 0x28);
+    spawned = sprite_effect_create_default(&burst, 2, 0x28);
     if (spawned != NULL) memcpy(spawned + 1, &motion, 0x28);
 }

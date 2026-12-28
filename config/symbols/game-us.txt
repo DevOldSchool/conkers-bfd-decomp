@@ -461,7 +461,7 @@ D_800A5EB4 = 0x800A5EB4; // size:0x1
 D_800A5EB8 = 0x800A5EB8; // size:0x1
 D_800A5EBC = 0x800A5EBC; // size:0x1
 D_800A5EC0 = 0x800A5EC0; // size:0x16
-D_800AB310 = 0x800AB310; // size:0xD
+gLiquidDripBeamTextures = 0x800AB310; // size:0xD
 
 // The last effect kind record (in address order) of game_data_800A5E60.c,
 // s16[4]; the twelve bytes after it up to 0x800A5FE0 are the padding of the
@@ -522,12 +522,12 @@ D_80091948 = 0x80091948; // size:0xC
 //   bytes after it;
 // - the last object of a file that is placed with the zero bytes up to the
 //   next 16-byte address (D_80087280, D_80087414, D_8008D684, gGroundPointCallbacks,
-//   gTrailEffectTypes, gTimedEffectTypes, gAnimatedModelEffectTypes, D_800A925C, and the two after them
+//   gTrailEffectTypes, gTimedEffectTypes, gAnimatedModelEffectTypes, gSurfaceSplashRipples, and the two after them
 //   below), which are the padding of
 //   the file's section, not part of the object;
 // - an array that pointers or code enter past its start: D_80095CE0 (code
 //   reads members of an entry by their own addresses), D_800A74D8 (19
-//   pointers of D_8008D630), D_800A9020 (code reads the second and fourth
+//   pointers of D_8008D630), gSurfaceSplashSelections (code reads the second and fourth
 //   byte of a row), D_8009FC8C (code reads the low half of each word),
 //   D_8008FE44, D_8008FE54, D_8008FE6C and D_8008FE84 (code reads elements by
 //   their own addresses) and gMatchDefaultCharacters (code names its last byte, 0x8008FEE3,
@@ -636,8 +636,8 @@ D_800A7B04 = 0x800A7B04; // size:0x1
 D_800A7B08 = 0x800A7B08; // size:0x1
 D_800A7B0C = 0x800A7B0C; // size:0x1
 D_800A7B10 = 0x800A7B10; // size:0x1
-D_800A9020 = 0x800A9020; // size:0x1E
-D_800A925C = 0x800A925C; // size:0xC
+gSurfaceSplashSelections = 0x800A9020; // size:0x1E
+gSurfaceSplashRipples = 0x800A925C; // size:0xC
 
 // Objects no code reads (docs/evidence/data-layout/game_unread_data.md): the
 // disassembly alone has no symbol for them. Sizes are those of the definitions.
@@ -5045,3 +5045,153 @@ gZoneAmbientRed = 0x800DCD94;
 gZoneAmbientGreen = 0x800DCD98;
 gZoneAmbientBlue = 0x800DCD9C;
 gZoneAmbientPhase = 0x800DCDA0;
+
+// Liquid effects and actor transitions. Evidence: docs/evidence/names/liquid_effect_names.md
+// Level and shared liquid data.
+level_default_liquid_kind = 0x15012720; // type:func
+gLiquidModeFlags = 0x800AB330;
+gLiquidColorFlags = 0x800AB404;
+gLiquidSplatDownVector = 0x800AB3E8;
+// Drop textures.
+liquid_pick_drop_texture_kind_0 = 0x151D8E6C; // type:func
+gLiquidDropTexturesKind0 = 0x800AB340;
+liquid_pick_drop_texture_kind_1 = 0x151D8EB0; // type:func
+liquid_pick_drop_texture_kind_2 = 0x151D8EBC; // type:func
+liquid_pick_drop_texture_kind_3 = 0x151D8EC8; // type:func
+liquid_pick_drop_texture_kind_4 = 0x151D8EFC; // type:func
+liquid_pick_drop_texture_kind_5 = 0x151D8F30; // type:func
+gLiquidDropTexturesKind5 = 0x800AB344;
+liquid_pick_drop_texture_kind_6 = 0x151D8F7C; // type:func
+liquid_pick_drop_texture_kinds_7_8 = 0x151D8FB0; // type:func
+liquid_pick_drop_texture_kind_9 = 0x151D8FBC; // type:func
+liquid_pick_drop_texture_kind_10 = 0x151D8FC8; // type:func
+liquid_pick_drop_texture_kind_11 = 0x151D8FD4; // type:func
+liquid_pick_drop_texture_kind_12 = 0x151D8FE0; // type:func
+gLiquidDropTexturesKind12 = 0x800AB34C;
+// Splat textures.
+liquid_pick_splat_texture_kind_0 = 0x151D97A8; // type:func
+gLiquidSplatTexturesKind0 = 0x800AB350;
+liquid_pick_splat_texture_kind_1 = 0x151D9878; // type:func
+gLiquidSplatTexturesKind1 = 0x800AB378;
+liquid_pick_splat_texture_kind_2 = 0x151D98D0; // type:func
+gLiquidSplatTexturesKind2 = 0x800AB384;
+liquid_pick_splat_texture_kind_3 = 0x151D9820; // type:func
+gLiquidSplatTexturesKind3 = 0x800AB36C;
+liquid_pick_splat_texture_kind_4 = 0x151D9918; // type:func
+gLiquidSplatTexturesKind4 = 0x800AB38C;
+liquid_pick_splat_texture_kind_5 = 0x151D9960; // type:func
+gLiquidSplatTexturesKind5 = 0x800AB394;
+liquid_pick_splat_texture_kind_6 = 0x151D99C8; // type:func
+gLiquidSplatTexturesKind6 = 0x800AB3A8;
+liquid_pick_splat_texture_kinds_7_8 = 0x151D9A20; // type:func
+gLiquidSplatTexturesKinds7And8 = 0x800AB3B4;
+liquid_pick_splat_texture_kind_9 = 0x151D9A68; // type:func
+gLiquidSplatTexturesKind9 = 0x800AB3BC;
+liquid_pick_splat_texture_kind_10 = 0x151D9AC0; // type:func
+gLiquidSplatTexturesKind10 = 0x800AB3C8;
+liquid_pick_splat_texture_kind_11 = 0x151D9ADC; // type:func
+gLiquidSplatTexturesKind11 = 0x800AB3CC;
+liquid_pick_splat_texture_kind_12 = 0x151D9B34; // type:func
+gLiquidSplatTexturesKind12 = 0x800AB3D8;
+// Mist colors.
+liquid_set_mist_color_kind_0 = 0x151DB004; // type:func
+liquid_set_mist_color_kinds_1_11 = 0x151DB068; // type:func
+liquid_set_mist_color_kind_2 = 0x151DB0CC; // type:func
+liquid_set_mist_color_kind_3 = 0x151DB15C; // type:func
+liquid_set_mist_color_kind_4 = 0x151DB1EC; // type:func
+liquid_set_mist_color_kind_5 = 0x151DB27C; // type:func
+liquid_set_mist_color_kind_6 = 0x151DB2A8; // type:func
+liquid_set_mist_color_kind_7 = 0x151DB2CC; // type:func
+liquid_set_mist_color_kind_8 = 0x151DB330; // type:func
+liquid_set_mist_color_kind_9 = 0x151DB3D8; // type:func
+liquid_set_mist_color_kind_10 = 0x151DB43C; // type:func
+liquid_set_mist_color_kind_12 = 0x151DB4CC; // type:func
+// Actor state and transition tables.
+actor_state_effect_is_out_of_water = 0x15159084; // type:func
+actor_state_effect_is_deep_water = 0x15159120; // type:func
+actor_state_effect_is_near_surface = 0x15159184; // type:func
+actor_state_effect_motion_state = 0x15159230; // type:func
+actor_state_effect_contact_state = 0x151592B8; // type:func
+gActorStateAnimationIds = 0x8008B040;
+actor_state_effect_select_profile = 0x15159370; // type:func
+actor_state_effect_matches = 0x1515942C; // type:func
+actor_state_effect_get_ground = 0x1515A920; // type:func
+gActorStateTransitionRules = 0x800A6200;
+gActorStateEffectCallbacks = 0x8008AFD0;
+gActorStateEffectProfiles = 0x8008B02C;
+gActorStateProfile0 = 0x800A62E0;
+gActorStateProfile1 = 0x800A62FC;
+gActorStateProfile2 = 0x800A6318;
+gActorStateProfile3 = 0x800A6334;
+gActorStateProfile4 = 0x800A6350;
+// Water entry and exit.
+actor_state_splash_ground_to_shallow = 0x151A99D0; // type:func
+actor_state_splash_ground_to_deep = 0x151A9AA4; // type:func
+actor_state_splash_air_to_shallow = 0x151A9BA0; // type:func
+actor_state_splash_air_to_deep = 0x151A9CA0; // type:func
+actor_state_splash_animation_to_shallow = 0x151A9DC0; // type:func
+actor_state_splash_animation_to_deep = 0x151A9EC0; // type:func
+actor_state_splash_leave_shallow = 0x151A9FC8; // type:func
+actor_state_splash_leave_deep = 0x151AA09C; // type:func
+actor_state_start_wake_at_surface = 0x151AA17C; // type:func
+actor_state_stop_wake_off_surface = 0x151AA1D0; // type:func
+actor_state_stop_wake_when_still = 0x151AA1F0; // type:func
+actor_state_start_wake_on_motion = 0x151AA210; // type:func
+actor_state_splash_submerge = 0x151AB1C4; // type:func
+actor_state_request_exit_timer = 0x151AB828; // type:func
+actor_state_create_body_drip = 0x151AB854; // type:func
+actor_state_splash_profile_1 = 0x151AE6B0; // type:func
+actor_state_create_drip_on_ground_flag = 0x151AA264; // type:func
+body_drip_stop_for_actor = 0x151ABE00; // type:func
+// Bubbles, blood drips and surface marks.
+gBubbleZoneEmitterPresets = 0x800A636C;
+bubble_column_particle_update = 0x1515A11C; // type:func
+bubble_create_with_ground = 0x1515A238; // type:func
+bubble_update_wobble = 0x1515A60C; // type:func
+bubble_update_wobble_and_surface = 0x1515A78C; // type:func
+bubble_emitter_update = 0x1515AB88; // type:func
+gBloodDripUpdateCallbacks = 0x80089AA0;
+actor_state_request_submerged_effects = 0x151AAABC; // type:func
+actor_state_request_surface_mark = 0x151AADF8; // type:func
+actor_state_create_submerged_drips = 0x151AB2C4; // type:func
+blood_drip_emit_submerged_bubbles = 0x151AB3A4; // type:func
+blood_drip_update_submerged = 0x151AB6B8; // type:func
+blood_drip_free_later_submerged = 0x151AB788; // type:func
+blood_drip_free_submerged = 0x151AB7D8; // type:func
+actor_state_request_mark_8 = 0x150C5DC0; // type:func
+actor_state_create_mark_8 = 0x150C6460; // type:func
+actor_state_update_mark_8 = 0x150C5E0C; // type:func
+actor_state_detach_mark_8 = 0x150C5EFC; // type:func
+actor_state_request_drips_4 = 0x150C5F40; // type:func
+actor_state_create_drips_4 = 0x150C5F94; // type:func
+blood_drip_emit_bubbles_4 = 0x150C60D8; // type:func
+blood_drip_update_emitter_4 = 0x150C63EC; // type:func
+blood_drip_free_later_emitter_4 = 0x150C6410; // type:func
+blood_drip_free_emitter_4 = 0x150C6438; // type:func
+gActorStateMark8Anchor = 0x800887D0;
+actor_state_request_mark_9 = 0x150C66F0; // type:func
+actor_state_create_mark_9 = 0x150C6D90; // type:func
+actor_state_update_mark_9 = 0x150C673C; // type:func
+actor_state_detach_mark_9 = 0x150C682C; // type:func
+actor_state_request_drips_5 = 0x150C6870; // type:func
+actor_state_create_drips_5 = 0x150C68C4; // type:func
+blood_drip_emit_bubbles_5 = 0x150C6A08; // type:func
+blood_drip_update_emitter_5 = 0x150C6D1C; // type:func
+blood_drip_free_later_emitter_5 = 0x150C6D40; // type:func
+blood_drip_free_emitter_5 = 0x150C6D68; // type:func
+gActorStateMark9Anchor = 0x800887E0;
+actor_state_update_surface_mark = 0x151AB090; // type:func
+actor_state_detach_surface_mark = 0x151AB180; // type:func
+sprite_effect_create_default = 0x151303BC; // type:func
+gActorFootRippleJoints = 0x800A8F70;
+// Surface splash bursts.
+gSurfaceSplashTrailRanges = 0x800A9040;
+gSurfaceSplashTrailStyles = 0x800A9068;
+gSurfaceSplashDropRanges = 0x800A9158;
+gSurfaceSplashDropStyles = 0x800A9180;
+surface_splash_emit_trail = 0x151AC078; // type:func
+surface_splash_emit_drop = 0x151AC61C; // type:func
+trail_motion_fade_by_eight = 0x151AC3CC; // type:func
+trail_motion_fade_by_sixteen = 0x151AADBC; // type:func
+surface_splash_trail_hit_ground = 0x151AC408; // type:func
+surface_splash_trail_hit_water = 0x151AC550; // type:func

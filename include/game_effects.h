@@ -395,7 +395,7 @@ typedef struct ActorStateEffect {
     s32 unk_14;
     struct Actor *actor;
     u8 actorKey;            // the actor's unique_id
-    u8 id;                  // row of D_8008B02C
+    u8 id;                  // row of gActorStateEffectProfiles
     u8 unk_1E[2];
     Vec3f position;         // the actor's, as of the last update
     u8 state[5];
@@ -1318,9 +1318,10 @@ typedef struct Game1EC390Kinds {
     s32 values[10];
 } Game1EC390Kinds;
 
-/* D_800A636C: the emitter preset of bubble_emitter_create_for_zone, 0x34 bytes. rate and randomRate go to the emitter descriptor; the
- * rest is copied to its payload, which scatter_effect_emit_smoke_source and func_1515AB88 read. */
-typedef struct Game1865D0EmitterPreset {
+/* bubble_emitter_create_for_zone copies rate and randomRate to the descriptor.
+ * The rest of this 0x34-byte preset goes to the payload read by
+ * scatter_effect_emit_smoke_source and bubble_emitter_update. */
+typedef struct BubbleZoneEmitterPreset {
     f32 rate;
     f32 randomRate;
     s16 lifeBase;       // duration of the timed effect that emits the particles
@@ -1337,7 +1338,7 @@ typedef struct Game1865D0EmitterPreset {
     u8 alphaRange;
     u8 color[3];
     u8 pad31[3];        // zero, copied but not read
-} Game1865D0EmitterPreset;
+} BubbleZoneEmitterPreset;
 
 /* What a bounce does; the last argument of the gSpriteEffectLandingCallbacks callbacks. */
 typedef struct Game15D730Bounce {
@@ -1490,24 +1491,24 @@ typedef struct Game40490EmitterTemplate {
     u8 pad35[3];
 } Game40490EmitterTemplate;
 
-/* D_800A9020 to D_800A925C: the surface impact tables that surface_splash_create and func_151AC078 (game_1D92F0) and
- * func_151AC61C (game_1D9A00) read. A selection row names a row in each of the other tables, -1 for none. */
-typedef struct Game1D92F0Selection {
-    s8 first, firstStyle, second, secondStyle, third;
-} Game1D92F0Selection;
+/* Each splash kind selects a trail burst, a drop burst and a ripple.
+ * A negative index disables that part of the splash. */
+typedef struct SurfaceSplashSelection {
+    s8 trailRange, trailStyle, dropRange, dropStyle, ripple;
+} SurfaceSplashSelection;
 
-typedef struct Game1D92F0Range {
+typedef struct SurfaceSplashRange {
     f32 radius;
     s16 base;
     u16 range;
-} Game1D92F0Range;
+} SurfaceSplashRange;
 
-typedef struct Game1D92F0Impact {
+typedef struct SurfaceSplashRipple {
     f32 scale;
     s16 duration;
     u8 pad6[2];
     f32 magnitude;
-} Game1D92F0Impact;
+} SurfaceSplashRipple;
 
 typedef struct {
     u8 alphaBase, alphaRange;
@@ -1519,10 +1520,10 @@ typedef struct {
     s16 lifeBase;
     u16 lifeRange;
     f32 sizeBase, sizeRange, growthBase, growthRange, chance;
-} Game1D92F0ParticleStyle;
+} SurfaceSplashTrailStyle;
 
-typedef struct Game1D9A00EmitterConfig {
-    u8 unk_00[4];       // 00 0A 00 19 in every row of D_800A9180; no code reads it. It may be two s16, 10 and 25.
+typedef struct SurfaceSplashDropStyle {
+    u8 unk_00[4];       // 00 0A 00 19 in every row of gSurfaceSplashDropStyles; no code reads it. It may be two s16, 10 and 25.
     s16 angle;
     u16 angleRange;
     f32 speed;
@@ -1537,7 +1538,7 @@ typedef struct Game1D9A00EmitterConfig {
     f32 rate;
     f32 rateRange;
     f32 probability;
-} Game1D9A00EmitterConfig;
+} SurfaceSplashDropStyle;
 
 /* D_8008F9A4, D_8008F9AC and the records at D_800A8DF0: the particle emitter presets of game_1D6570. func_151A9390
  * copies the emitter record of a preset into the new effect, and func_151A9634 reads the copy. */

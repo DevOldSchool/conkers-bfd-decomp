@@ -7,12 +7,14 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_recovered_pointer_helper_groups.md
  */
 
-typedef struct Game58D2CRule { u32 before; u32 after; } Game58D2CRule;
+typedef struct ActorStateTransitionRule { u32 before; u32 after; } ActorStateTransitionRule;
 
-/* The 28 state-change rules of the actor state effect (masks of the old and the new states each applies to), and for each of five effect ids the number of the callback each rule runs, -1 for none (actor_state_effect_update). Then the one emitter preset that bubble_emitter_create_for_zone (game_1865D0) uses.
+/* Each transition has a before mask and an after mask. Each of the five
+ * profiles selects a callback per transition, with -1 disabling the rule.
+ * The final record is the preset used by bubble_emitter_create_for_zone.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Game58D2CRule D_800A6200[28] = {
+const ActorStateTransitionRule gActorStateTransitionRules[28] = {
     { 0x21FFA, 0x3FFC9 },
     { 0x3FFFF, 0x3FFC9 },
     { 0x21FFA, 0x3FFD1 },
@@ -42,32 +44,32 @@ const Game58D2CRule D_800A6200[28] = {
     { 0x3FFF9, 0x3FFFA },
     { 0x3FFD1, 0x3FFEF },
 };
-const s8 D_800A62E0[28] = {
+const s8 gActorStateProfile0[28] = {
     0, 8, 1, -1, 2, 3, 4, 5, 6, 7, 9, 10,
     -1, -1, -1, -1, -1, -1, -1, 13, -1, -1, 11, 12,
     14, 15, 16, 21,
 };
-const s8 D_800A62FC[28] = {
+const s8 gActorStateProfile1[28] = {
     22, -1, 22, -1, 22, 22, -1, -1, -1, -1, -1, -1,
     -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
     -1, -1, -1, -1,
 };
-const s8 D_800A6318[28] = {
+const s8 gActorStateProfile2[28] = {
     -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
     -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
     -1, -1, -1, -1,
 };
-const s8 D_800A6334[28] = {
+const s8 gActorStateProfile3[28] = {
     -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
     -1, -1, -1, -1, -1, -1, -1, 18, -1, -1, -1, -1,
     17, -1, -1, -1,
 };
-const s8 D_800A6350[28] = {
+const s8 gActorStateProfile4[28] = {
     -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
     -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
     -1, -1, -1, -1,
 };
-const Game1865D0EmitterPreset D_800A636C[1] = {
+const BubbleZoneEmitterPreset gBubbleZoneEmitterPresets[1] = {
     { 3.7e-07f, 1.12e-06f, 20, 90, 0.15f, 0.37f, 60.0f, 88.0f, 0.079f, 0.12900001f, 7.0f, 0.14285715f, 60, 140, { 163, 216, 0 }, { 0 } },
 };
 
@@ -77,164 +79,166 @@ void actor_state_effect_free(ActorStateEffect *arg0) {
     actor_detach_effect(arg0, arg0->actor);
     effect_free(arg0);
 }
-s32 func_15159084(Actor *, u8);
-s32 func_15159120(Actor *, u8);
-s32 func_15159184(Actor *, u8);
-s32 func_15159230(void *, void *, u8);
-s32 func_151592B8(Actor *, u8);
+s32 actor_state_effect_is_out_of_water(Actor *, u8);
+s32 actor_state_effect_is_deep_water(Actor *, u8);
+s32 actor_state_effect_is_near_surface(Actor *, u8);
+s32 actor_state_effect_motion_state(void *, void *, u8);
+s32 actor_state_effect_contact_state(Actor *, u8);
 
-void actor_state_effect_update(ActorStateEffect *arg0) {
+void actor_state_effect_update(ActorStateEffect *effect) {
     s32 index;
-    u8 result4;
-    u8 old0;
-    u8 old1;
-    u8 old2;
-    u8 old3;
-    u8 old4;
+    u8 contact;
+    u8 oldOutOfWater;
+    u8 oldDepth;
+    u8 oldSurface;
+    u8 oldMotion;
+    u8 oldContact;
     u32 after;
     s8 callback;
-    Game58D2CRule *rule;
+    ActorStateTransitionRule *rule;
 
-    old0 = arg0->state[0];
-    old1 = arg0->state[1];
-    old2 = arg0->state[2];
-    old3 = arg0->state[3];
-    old4 = arg0->state[4];
-    if ((arg0->state[0] = func_15159084(arg0->actor, arg0->id)) == 0) {
-        arg0->state[1] = func_15159120(arg0->actor, arg0->id);
+    oldOutOfWater = effect->state[0];
+    oldDepth = effect->state[1];
+    oldSurface = effect->state[2];
+    oldMotion = effect->state[3];
+    oldContact = effect->state[4];
+    if ((effect->state[0] = actor_state_effect_is_out_of_water(effect->actor, effect->id)) == 0) {
+        effect->state[1] = actor_state_effect_is_deep_water(effect->actor, effect->id);
     } else {
-        arg0->state[1] = 2;
+        effect->state[1] = 2;
     }
-    if (arg0->state[0] == 0) {
-        if (arg0->state[1] == 0) {
-            arg0->state[2] = 1;
+    if (effect->state[0] == 0) {
+        if (effect->state[1] == 0) {
+            effect->state[2] = 1;
         } else {
-            arg0->state[2] = func_15159184(arg0->actor, arg0->id);
+            effect->state[2] = actor_state_effect_is_near_surface(effect->actor, effect->id);
         }
     } else {
-        arg0->state[2] = 0;
+        effect->state[2] = 0;
     }
-    arg0->state[3] = func_15159230(arg0->actor, &arg0->position, arg0->state[3]);
-    arg0->position.x = arg0->actor->x_position;
-    arg0->position.y = arg0->actor->y_position;
-    arg0->position.z = arg0->actor->z_position;
-    arg0->state[4] = result4 = func_151592B8(arg0->actor, arg0->id);
-    if (arg0->flags & 1) {
-        after = (1 << (arg0->state[1] + 3)) | (1 << (arg0->state[2] + 6)) | (1 << (arg0->state[3] + 9)) | (1 << arg0->state[0]) | (1 << (result4 + 13));
+    effect->state[3] = actor_state_effect_motion_state(effect->actor, &effect->position, effect->state[3]);
+    effect->position.x = effect->actor->x_position;
+    effect->position.y = effect->actor->y_position;
+    effect->position.z = effect->actor->z_position;
+    effect->state[4] = contact = actor_state_effect_contact_state(effect->actor, effect->id);
+    if (effect->flags & 1) {
+        after = (1 << (effect->state[1] + 3)) | (1 << (effect->state[2] + 6)) | (1 << (effect->state[3] + 9)) |
+            (1 << effect->state[0]) | (1 << (contact + 13));
         for (index = 0; index != 28; index++) {
-            callback = D_8008B02C[arg0->id][index];
-            rule = &D_800A6200[index];
+            callback = gActorStateEffectProfiles[effect->id][index];
+            rule = &gActorStateTransitionRules[index];
             if (callback != -1) {
-                u32 before = (1 << old0) | (1 << (old1 + 3)) | (1 << (old2 + 6)) | (1 << (old3 + 9)) |
-                             (1 << (old4 + 13));
+                u32 before = (1 << oldOutOfWater) | (1 << (oldDepth + 3)) | (1 << (oldSurface + 6)) |
+                    (1 << (oldMotion + 9)) | (1 << (oldContact + 13));
                 if (rule->before == (rule->before | before) && rule->after == (rule->after | after)) {
-                    D_8008AFD0[callback](arg0);
+                    gActorStateEffectCallbacks[callback](effect);
                 }
             }
         }
     }
 }
-void actor_state_effect_event(ActorStateEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    s32 temp_v0;
+void actor_state_effect_event(ActorStateEffect *effect, EffectEvent *event, u8 eventId) {
+    s32 eventOrAddress;
 
-    temp_v0 = arg2;
-    if (temp_v0 == 0) {
-        if ((arg1->subject.actor == arg0->actor) ||
-            (arg1->unk_04.key == arg0->actorKey)) {
-            effect_destroy(arg0);
+    eventOrAddress = eventId;
+    if (eventOrAddress == 0) {
+        if ((event->subject.actor == effect->actor) ||
+            (event->unk_04.key == effect->actorKey)) {
+            effect_destroy(effect);
         }
-    } else if (temp_v0 == 0x2D) {
-        temp_v0 = arg1->subject.address;
-        if (temp_v0 == (s32)arg0->actor) {
-            arg0->actor = arg1->unk_04.actor;
-            arg0->actorKey = arg1->unk_09;
-        } else if (arg0->actor == arg1->unk_04.actor) {
-            ActorStateEffect *dst = arg0;
+    } else if (eventOrAddress == 0x2D) {
+        eventOrAddress = event->subject.address;
+        if (eventOrAddress == (s32)effect->actor) {
+            effect->actor = event->unk_04.actor;
+            effect->actorKey = event->unk_09;
+        } else if (effect->actor == event->unk_04.actor) {
+            ActorStateEffect *dst = effect;
 
-            dst->actor = (Actor *)temp_v0;
-            dst->actorKey = arg1->unk_08;
+            dst->actor = (Actor *)eventOrAddress;
+            dst->actorKey = event->unk_08;
         }
-    } else if (temp_v0 == 4) {
-        if ((arg1->subject.actor == arg0->actor) ||
-            (arg1->unk_04.key == arg0->actorKey)) {
-            wake_trails_stop(arg0);
+    } else if (eventOrAddress == 4) {
+        if ((event->subject.actor == effect->actor) ||
+            (event->unk_04.key == effect->actorKey)) {
+            wake_trails_stop(effect);
         }
     }
 }
 
-s32 func_15159084(Actor *arg0, u8 arg1) {
-    s32 flags;
-    s32 result;
+s32 actor_state_effect_is_out_of_water(Actor *actor, u8 profile) {
+    s32 materialFlags;
+    s32 outOfWater;
 
-    flags = arg0->groundMaterial & 0x1F;
-    if ((arg1 == 2) || (arg1 == 3)) {
-        result = 0;
+    materialFlags = actor->groundMaterial & 0x1F;
+    if ((profile == 2) || (profile == 3)) {
+        outOfWater = 0;
     } else {
-        if ((-10000.0f == arg0->waterY) && !(flags & 0xA)) {
-            result = 1;
-        } else if ((arg0->waterY < arg0->y_position) || (arg0->unk137 != 0)) {
-            result = 1;
+        if ((-10000.0f == actor->waterY) && !(materialFlags & 0xA)) {
+            outOfWater = 1;
+        } else if ((actor->waterY < actor->y_position) || (actor->unk137 != 0)) {
+            outOfWater = 1;
         } else {
-            result = 0;
+            outOfWater = 0;
         }
     }
-    return result;
+    return outOfWater;
 }
 
 /*
  * This unit's complete .data section, 0x8008AFD0-0x8008B040.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-void func_151A99D0(ActorStateEffect *);
-void func_151A9AA4(ActorStateEffect *);
-void func_151A9BA0(ActorStateEffect *);
-void func_151A9CA0(ActorStateEffect *);
-void func_151A9DC0(ActorStateEffect *);
-void func_151A9EC0(ActorStateEffect *);
-void func_151A9FC8(ActorStateEffect *);
-void func_151AA09C(ActorStateEffect *);
+void actor_state_splash_ground_to_shallow(ActorStateEffect *);
+void actor_state_splash_ground_to_deep(ActorStateEffect *);
+void actor_state_splash_air_to_shallow(ActorStateEffect *);
+void actor_state_splash_air_to_deep(ActorStateEffect *);
+void actor_state_splash_animation_to_shallow(ActorStateEffect *);
+void actor_state_splash_animation_to_deep(ActorStateEffect *);
+void actor_state_splash_leave_shallow(ActorStateEffect *);
+void actor_state_splash_leave_deep(ActorStateEffect *);
 void func_151AA170(s32);
-void func_151AA17C(ActorStateEffect *);
-void func_151AA1D0(void);
-void func_151AA1F0(void);
-void func_151AA210(ActorStateEffect *);
-void func_151AAABC(ActorStateEffect *);
-void func_151AADF8(ActorStateEffect *);
-void func_151AB1C4(ActorStateEffect *);
-void func_151AB828(ActorStateEffect *);
-void func_150C5DC0(ActorStateEffect *);
-void func_150C5F40(ActorStateEffect *);
-void func_150C66F0(ActorStateEffect *);
-void func_150C6870(ActorStateEffect *);
-void func_151AB854(ActorStateEffect *);
-void func_151AE6B0(ActorStateEffect *);
+void actor_state_start_wake_at_surface(ActorStateEffect *);
+void actor_state_stop_wake_off_surface(void);
+void actor_state_stop_wake_when_still(void);
+void actor_state_start_wake_on_motion(ActorStateEffect *);
+void actor_state_request_submerged_effects(ActorStateEffect *);
+void actor_state_request_surface_mark(ActorStateEffect *);
+void actor_state_splash_submerge(ActorStateEffect *);
+void actor_state_request_exit_timer(ActorStateEffect *);
+void actor_state_request_mark_8(ActorStateEffect *);
+void actor_state_request_drips_4(ActorStateEffect *);
+void actor_state_request_mark_9(ActorStateEffect *);
+void actor_state_request_drips_5(ActorStateEffect *);
+void actor_state_create_body_drip(ActorStateEffect *);
+void actor_state_splash_profile_1(ActorStateEffect *);
 
-void (*D_8008AFD0[])(ActorStateEffect *) = {
-    func_151A99D0,
-    func_151A9AA4,
-    func_151A9BA0,
-    func_151A9CA0,
-    func_151A9DC0,
-    func_151A9EC0,
-    func_151A9FC8,
-    func_151AA09C,
+void (*gActorStateEffectCallbacks[])(ActorStateEffect *) = {
+    actor_state_splash_ground_to_shallow,
+    actor_state_splash_ground_to_deep,
+    actor_state_splash_air_to_shallow,
+    actor_state_splash_air_to_deep,
+    actor_state_splash_animation_to_shallow,
+    actor_state_splash_animation_to_deep,
+    actor_state_splash_leave_shallow,
+    actor_state_splash_leave_deep,
     (void (*)(ActorStateEffect *))func_151AA170,
-    func_151AA17C,
-    (void (*)(ActorStateEffect *))func_151AA1D0,
-    (void (*)(ActorStateEffect *))func_151AA1F0,
-    func_151AA210,
-    func_151AAABC,
-    func_151AADF8,
-    func_151AB1C4,
-    func_151AB828,
-    func_150C5DC0,
-    func_150C5F40,
-    func_150C66F0,
-    func_150C6870,
-    (void (*)(ActorStateEffect *))func_151AB854,
-    func_151AE6B0,
+    actor_state_start_wake_at_surface,
+    (void (*)(ActorStateEffect *))actor_state_stop_wake_off_surface,
+    (void (*)(ActorStateEffect *))actor_state_stop_wake_when_still,
+    actor_state_start_wake_on_motion,
+    actor_state_request_submerged_effects,
+    actor_state_request_surface_mark,
+    actor_state_splash_submerge,
+    actor_state_request_exit_timer,
+    actor_state_request_mark_8,
+    actor_state_request_drips_4,
+    actor_state_request_mark_9,
+    actor_state_request_drips_5,
+    (void (*)(ActorStateEffect *))actor_state_create_body_drip,
+    actor_state_splash_profile_1,
 };
 
-s8 *D_8008B02C[] = {
-    (s8 *)D_800A62E0, (s8 *)D_800A62FC, (s8 *)D_800A6318, (s8 *)D_800A6334, (s8 *)D_800A6350,
+s8 *gActorStateEffectProfiles[] = {
+    (s8 *)gActorStateProfile0, (s8 *)gActorStateProfile1, (s8 *)gActorStateProfile2, (s8 *)gActorStateProfile3,
+        (s8 *)gActorStateProfile4,
 };

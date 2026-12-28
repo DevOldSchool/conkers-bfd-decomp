@@ -266,7 +266,7 @@ void func_1507EFA0(s32 arg0, u8 *arg1) {
     }
 }
 void *actor_find_attachment(void *, s32, s32);
-u8 func_1515942C(void *, s16, s16, s16, s16, s16);
+u8 actor_state_effect_matches(void *, s16, s16, s16, s16, s16);
 s32 func_1507FFD8(void *);
 s32 func_1507F4C0(s32);
 void func_1507FF94(Actor *);
@@ -306,7 +306,7 @@ void func_1507EFD0(void) {
         func_1507EB80(candidates, &count, id);
     } else if (gActorCurrent->health < 2) {
         func_1507EB80(candidates, &count, 0);
-    } else if (func_1515942C(&gActors[gDebugActorIndex], 0, 0, -1, -1, -1) != 0) {
+    } else if (actor_state_effect_matches(&gActors[gDebugActorIndex], 0, 0, -1, -1, -1) != 0) {
         func_1507EB80(candidates, &count, 0);
     } else if (state->timer >= func_1507F4C0(state->field_C)) {
         func_1507EEF4();

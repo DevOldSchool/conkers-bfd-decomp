@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_small_units_3D6F0_3FC30.md
  */
 
-s32 func_15012720(void) {
+s32 level_default_liquid_kind(void) {
     switch (gLevel) {
         case LEVEL_W1_BULL_PADDOCK:
         case LEVEL_W1_POO_CABIN:

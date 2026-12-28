@@ -40,7 +40,7 @@ void effects_init_level(s32 level) {
     gZoneDriftingModelEmitterStarted = 0;
     gTextureSwings = NULL;
     {
-        s8 result = func_15012720();
+        s8 result = level_default_liquid_kind();
 
         gLevelLiquidKind = result;
     }

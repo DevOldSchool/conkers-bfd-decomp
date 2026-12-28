@@ -84,7 +84,7 @@ typedef struct {
     u8 pad24[4];
 } Game117490Extra;
 
-void *func_151303BC(SpriteEffectParams *, u8, s32);
+void *sprite_effect_create_default(SpriteEffectParams *, u8, s32);
 f32 random_fraction(void);
 
 typedef struct Game117490Owner { u8 pad[0x74]; f32 scale; } Game117490Owner;
@@ -147,7 +147,7 @@ void func_150EA11C(Vec3f *arg0, Vec3f *arg1,
     extra.values1[0] = (random_fraction() * 0.1f + 0.08f) * extra.scale;
     extra.values1[1] = (random_fraction() * 0.1f + 0.08f) * extra.scale;
     particle.gravity = (random_fraction() * 70.0f + 73.0f) * 0.001f;
-    result = func_151303BC(&particle, 2U, 0x28);
+    result = sprite_effect_create_default(&particle, 2U, 0x28);
     if (result != 0) {
         memcpy(result + 1, &extra, 0x28U);
     }

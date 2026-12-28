@@ -8,178 +8,180 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families.md
  */
 
-s32 func_15159120(Actor *arg0, u8 arg1) {
-    s32 var_v1;
+s32 actor_state_effect_is_deep_water(Actor *actor, u8 profile) {
+    s32 deep;
 
-    if ((arg1 == 2) || (arg1 == 3)) {
-        var_v1 = 1;
+    if ((profile == 2) || (profile == 3)) {
+        deep = 1;
     } else {
-        if (arg0->groundY < (arg0->waterY - 35.0f)) {
-            var_v1 = 1;
+        if (actor->groundY < (actor->waterY - 35.0f)) {
+            deep = 1;
         } else {
-            var_v1 = 0;
+            deep = 0;
         }
     }
-    return var_v1;
+    return deep;
 }
 
-s32 func_15159184(Actor *arg0, u8 arg1) {
-    s32 var_v1;
+s32 actor_state_effect_is_near_surface(Actor *actor, u8 profile) {
+    s32 nearSurface;
 
-    if ((arg1 == 2) || (arg1 == 3)) {
+    if ((profile == 2) || (profile == 3)) {
         if (gCutsceneState[0] != 1) {
-            var_v1 = 0;
-        } else if ((arg0->waterY - 75.0f) < arg0->y_position) {
-            var_v1 = 1;
+            nearSurface = 0;
+        } else if ((actor->waterY - 75.0f) < actor->y_position) {
+            nearSurface = 1;
         } else {
-            var_v1 = 0;
+            nearSurface = 0;
         }
     } else {
-        if ((arg0->waterY - 75.0f) < arg0->y_position) {
-            var_v1 = 1;
+        if ((actor->waterY - 75.0f) < actor->y_position) {
+            nearSurface = 1;
         } else {
-            var_v1 = 0;
+            nearSurface = 0;
         }
     }
-    return var_v1;
+    return nearSurface;
 }
-s32 func_15159230(Actor *arg0, Vec3f *arg1, u8 arg2) {
-    s32 var_v1;
+s32 actor_state_effect_motion_state(Actor *actor, Vec3f *previousPosition, u8 previousMotion) {
+    s32 motion;
 
-    if ((arg0->x_position != arg1->x) || (arg0->y_position != arg1->y) || (arg0->z_position != arg1->z)) {
-        if ((arg2 == 1) || (arg2 == 2)) {
-            var_v1 = 2;
+    if ((actor->x_position != previousPosition->x) || (actor->y_position != previousPosition->y) ||
+        (actor->z_position != previousPosition->z)) {
+        if ((previousMotion == 1) || (previousMotion == 2)) {
+            motion = 2;
         } else {
-            var_v1 = 1;
+            motion = 1;
         }
     } else {
-        var_v1 = 0;
+        motion = 0;
     }
-    return var_v1;
+    return motion;
 }
 /* This unit's complete .data section, one half-word at 0x8008B040 plus
  * alignment to 0x8008B050.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-u16 D_8008B040 = 0x3B3C;
+u16 gActorStateAnimationIds = 0x3B3C;
 
-s32 func_151592B8(Actor *arg0, u8 arg1) {
-    s32 var_v1;
-    s32 var_v0;
-    union { u16 value; u8 bytes[2]; } data;
+s32 actor_state_effect_contact_state(Actor *actor, u8 profile) {
+    s32 indexOrState;
+    s32 animationMatch;
+    union { u16 value; u8 bytes[2]; } animations;
 
-    if (arg1 == 0) {
-        var_v0 = 0;
-        data.value = D_8008B040;
-        var_v1 = 1;
+    if (profile == 0) {
+        animationMatch = 0;
+        animations.value = gActorStateAnimationIds;
+        indexOrState = 1;
         do {
-            if (arg0->animationId.uh == data.bytes[var_v1--]) {
-                var_v0 = 1;
+            if (actor->animationId.uh == animations.bytes[indexOrState--]) {
+                animationMatch = 1;
             }
-        } while ((var_v0 == 0) && (var_v1 >= 0));
+        } while ((animationMatch == 0) && (indexOrState >= 0));
     } else {
-        var_v0 = 0;
+        animationMatch = 0;
     }
-    if (var_v0 != 0) {
-        var_v1 = 3;
-    } else if (arg0->in_water != 0) {
-        var_v1 = 2;
-    } else if (arg0->heightAboveGround != 0.0f) {
-        var_v1 = 1;
+    if (animationMatch != 0) {
+        indexOrState = 3;
+    } else if (actor->in_water != 0) {
+        indexOrState = 2;
+    } else if (actor->heightAboveGround != 0.0f) {
+        indexOrState = 1;
     } else {
-        var_v1 = 4;
+        indexOrState = 4;
     }
-    return var_v1;
+    return indexOrState;
 }
 
-s32 func_15159370(Actor *arg0, s8 *arg1) {
-    u8 var_v1;
-    u8 temp_v0;
-    u8 temp_v0_2;
+s32 actor_state_effect_select_profile(Actor *actor, s8 *outProfile) {
+    u8 selected;
+    u8 drawType;
+    u8 actorId;
 
-    var_v1 = 0;
+    selected = 0;
     if (gMultiplayer != 0) {
-        *(u8 *)arg1 = 0;
-        var_v1 = 1;
+        *(u8 *)outProfile = 0;
+        selected = 1;
     }
-    if (arg0->unique_id == 1) {
-        *(u8 *)arg1 = 0;
-        var_v1 = 1;
+    if (actor->unique_id == 1) {
+        *(u8 *)outProfile = 0;
+        selected = 1;
     }
-    temp_v0 = arg0->drawType;
-    if ((temp_v0 == 5) || (temp_v0 == 2)) {
-        *(u8 *)arg1 = 1;
-        var_v1 = 1;
+    drawType = actor->drawType;
+    if ((drawType == 5) || (drawType == 2)) {
+        *(u8 *)outProfile = 1;
+        selected = 1;
     }
-    temp_v0_2 = arg0->id;
-    switch (temp_v0_2) {
+    actorId = actor->id;
+    switch (actorId) {
     case 8:
-        *(u8 *)arg1 = 2;
-        var_v1 = 1;
+        *(u8 *)outProfile = 2;
+        selected = 1;
         break;
     case 10:
-        *(u8 *)arg1 = 3;
-        var_v1 = 1;
+        *(u8 *)outProfile = 3;
+        selected = 1;
         break;
     case 41:
     case 42:
-        *(u8 *)arg1 = 4;
-        var_v1 = 1;
+        *(u8 *)outProfile = 4;
+        selected = 1;
         break;
     }
-    return var_v1;
+    return selected;
 }
 /* Call context: attached_effect_find: unique active declaration in the allowed source */
 s32 attached_effect_find();
 
-u8 func_1515942C(Actor *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5) {
+u8 actor_state_effect_matches(Actor *actor, s16 outOfWater, s16 depth, s16 nearSurface, s16 motion, s16 contact) {
     s32 actual;
-    AttachedEffect *sp38;
-    u8 var_t2;
-    s32 temp_v0;
-    s32 var_a0;
-    s32 var_a2;
-    s32 var_a3;
-    s32 var_t0;
-    s32 var_t1;
-    ActorStateEffect *temp_a1;
+    AttachedEffect *attachment;
+    u8 matches;
+    s32 allowed;
+    s32 contactMask;
+    s32 depthMask;
+    s32 waterMask;
+    s32 surfaceMask;
+    s32 motionMask;
+    ActorStateEffect *effect;
 
-    var_t2 = 0;
-    if (attached_effect_find(arg0->attachedEffects, 0x13, &sp38) == 0) {
+    matches = 0;
+    if (attached_effect_find(actor->attachedEffects, 0x13, &attachment) == 0) {
         return 0U;
     }
-    temp_a1 = sp38->object;
-    if (arg4 == -1) {
-        var_t1 = 0x1E00;
+    effect = attachment->object;
+    if (motion == -1) {
+        motionMask = 0x1E00;
     } else {
-        var_t1 = 1 << (arg4 + 9);
+        motionMask = 1 << (motion + 9);
     }
-    if ((s16) arg3 == -1) {
-        var_t0 = 0x1C0;
+    if ((s16) nearSurface == -1) {
+        surfaceMask = 0x1C0;
     } else {
-        var_t0 = 1 << ((s16) arg3 + 6);
+        surfaceMask = 1 << ((s16) nearSurface + 6);
     }
-    if (arg2 == -1) {
-        var_a2 = 0x38;
+    if (depth == -1) {
+        depthMask = 0x38;
     } else {
-        var_a2 = 1 << (arg2 + 3);
+        depthMask = 1 << (depth + 3);
     }
-    if (arg1 == -1) {
-        var_a3 = 7;
+    if (outOfWater == -1) {
+        waterMask = 7;
     } else {
-        var_a3 = 1 << arg1;
+        waterMask = 1 << outOfWater;
     }
-    if (arg5 == -1) {
-        var_a0 = 0x3E000;
+    if (contact == -1) {
+        contactMask = 0x3E000;
     } else {
-        var_a0 = 1 << (arg5 + 0xD);
+        contactMask = 1 << (contact + 0xD);
     }
-    actual = (1 << (temp_a1->state[1] + 3)) | (1 << (temp_a1->state[2] + 6)) | (1 << (temp_a1->state[3] + 9)) | (1 << (temp_a1->state[4] + 0xD)) | (1 << temp_a1->state[0]);
-    temp_v0 = var_a0 | var_a3 | var_a2 | var_t0 | var_t1;
-    if (temp_v0 == (temp_v0 | actual)) {
-        var_t2 = 1;
+    actual = (1 << (effect->state[1] + 3)) | (1 << (effect->state[2] + 6)) | (1 << (effect->state[3] + 9)) |
+        (1 << (effect->state[4] + 0xD)) | (1 << effect->state[0]);
+    allowed = contactMask | waterMask | depthMask | surfaceMask | motionMask;
+    if (allowed == (allowed | actual)) {
+        matches = 1;
     }
-    return var_t2;
+    return matches;
 }
 u8 bubble_update(SpriteEffect *, Vec3f *);
 u8 liquid_get_level_kind(void);
@@ -194,7 +196,7 @@ typedef struct {
     f32 amount0, amount1, speed, damping;
     u8 phase2, phase3, step2, step3;
     f32 amount2, amount3, limit;
-} Game1865D0ParticleMotion;
+} BubbleParticleMotion;
 
 u8 bubble_update_and_surface(SpriteEffect *arg0, Vec3f *arg1) {
     u8 result;
@@ -215,7 +217,8 @@ u8 bubble_update_and_surface(SpriteEffect *arg0, Vec3f *arg1) {
             if (found != 0) {
                 position[1] = arg0->ground.height;
                 if (arg0->ground.active == 3) {
-                    liquid_ripple_create(liquid_get_level_kind() & 0xFF, ((Game1865D0ParticleMotion *)(arg0 + 1))->size * 0.2f,
+                    liquid_ripple_create(liquid_get_level_kind() & 0xFF,
+                                         ((BubbleParticleMotion *)(arg0 + 1))->size * 0.2f,
                                   0xFF, (s32)arg0->ground.points, position,
                                   arg0->unk_0C, arg0->link.group);
                 }
@@ -230,7 +233,7 @@ u8 bubble_update_and_surface(SpriteEffect *arg0, Vec3f *arg1) {
 /* Call context: effect_cos_byte: unique active project prototype */
 
 u8 bubble_update(SpriteEffect *arg0, Vec3f *arg1) {
-    Game1865D0ParticleMotion *motion = (Game1865D0ParticleMotion *)(arg0 + 1);
+    BubbleParticleMotion *motion = (BubbleParticleMotion *)(arg0 + 1);
     f32 cosA;
     f32 cosB;
     u8 result;
@@ -263,13 +266,13 @@ u8 bubble_update(SpriteEffect *arg0, Vec3f *arg1) {
 }
 
 f32 random_fraction(void);
-void *func_151303BC(SpriteEffectParams *, u8, s32);
+void *sprite_effect_create_default(SpriteEffectParams *, u8, s32);
 void *memcpy(void *, const void *, u32);
 
 void *bubble_create(f32 *arg0, f32 *arg1, u8 arg2, u8 arg3) {
     SpriteEffectParams particle;
     SpriteEffect *result;
-    Game1865D0ParticleMotion motion;
+    BubbleParticleMotion motion;
 
     particle.texture = 0x2F;
     particle.modes = 0xC01;
@@ -322,7 +325,7 @@ void *bubble_create(f32 *arg0, f32 *arg1, u8 arg2, u8 arg3) {
     motion.amount2 = (random_fraction() * 0.1f + 0.08f) * motion.size;
     motion.amount3 = (random_fraction() * 0.1f + 0.08f) * motion.size;
     particle.gravity = (random_fraction() * 254.0f + 108.0f) * 0.001f;
-    result = func_151303BC(&particle, 2, 0x28);
+    result = sprite_effect_create_default(&particle, 2, 0x28);
     if (result != NULL) {
         memcpy(result + 1, &motion, 0x28);
     }
@@ -349,7 +352,7 @@ typedef struct {
     f32 amount0, amount1;
     Vec3f offset;
     f32 angle, spin;
-} Game159C08Motion;
+} BubbleColumnMotion;
 
 f32 sinf(f32);
 f32 cosf(f32);
@@ -360,7 +363,7 @@ s32 camera_is_within_distance(u8, f32, void *);
 void bubble_column_update(TimedEffect *arg0) {
     f32 *emitter;
     SpriteEffectParams particle;
-    Game159C08Motion motion;
+    BubbleColumnMotion motion;
 
     emitter = (f32 *)(arg0 + 1);
     if (!camera_is_within_distance(D_800BE9EB, 3000.0f, emitter)) {
@@ -445,7 +448,7 @@ void bubble_column_update(TimedEffect *arg0) {
                 motion.step1 = (random_u32() % 5U) + 4;
                 motion.amount0 = (random_fraction() * 0.25f + 0.15f) * motion.size;
                 motion.amount1 = (random_fraction() * 0.25f + 0.15f) * motion.size;
-                result = func_151303BC(&particle, 2, 0x24);
+                result = sprite_effect_create_default(&particle, 2, 0x24);
                 if (result != NULL) {
                     memcpy(result + 1, &motion, 0x24);
                 }
@@ -460,8 +463,8 @@ void bubble_column_update(TimedEffect *arg0) {
 f32 sinf(f32);
 f32 math_wrap_two_pi(f32);                             /* extern */
 
-s32 func_1515A11C(SpriteEffect *arg0, s32 arg1) {
-    Game159C08Motion *motion = (Game159C08Motion *)(arg0 + 1);
+s32 bubble_column_particle_update(SpriteEffect *sprite, s32 arg1) {
+    BubbleColumnMotion *motion = (BubbleColumnMotion *)(sprite + 1);
     f32 cosA;
     f32 cosB;
 
@@ -469,17 +472,17 @@ s32 func_1515A11C(SpriteEffect *arg0, s32 arg1) {
     motion->phase1 += motion->step1 * gFrameTicks;
     cosA = effect_cos_byte(motion->phase0 - 0x40);
     cosB = effect_cos_byte(motion->phase1 - 0x40);
-    arg0->halfWidth = motion->size + motion->amount0 * cosA;
-    arg0->halfHeight = motion->size + motion->amount1 * cosB;
+    sprite->halfWidth = motion->size + motion->amount0 * cosA;
+    sprite->halfHeight = motion->size + motion->amount1 * cosB;
     {
         f32 angle;
 
         motion->angle += motion->spin * gFrameTimeStep;
         motion->angle = math_wrap_two_pi(motion->angle);
         angle = sinf(motion->angle);
-        arg0->offset.x = motion->offset.x * angle;
-        arg0->offset.y = motion->offset.y * angle;
-        arg0->offset.z = motion->offset.z * angle;
+        sprite->offset.x = motion->offset.x * angle;
+        sprite->offset.y = motion->offset.y * angle;
+        sprite->offset.z = motion->offset.z * angle;
     }
     return 1;
 }
@@ -490,17 +493,17 @@ typedef struct {
     f32 amount0, amount1;
     u8 phase2, phase3, step2, step3;
     f32 amount2, amount3, speed, limit;
-} Game1865D0A238Motion;
+} BubbleWobbleMotion;
 
-typedef struct Game1865D0A238Collision { u32 words[9]; } Game1865D0A238Collision;
+typedef struct BubbleGround { u32 words[9]; } BubbleGround;
 
-void *func_1515A238(f32 *arg0, f32 *arg1, f32 rotation, f32 speed,
-                    Game1865D0A238Collision *arg4, f32 arg5,
-                    s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 group) {
+void *bubble_create_with_ground(f32 *position, f32 *velocity, f32 gravity, f32 speed,
+                    BubbleGround *ground, f32 size,
+                    s32 life, s32 alpha, s32 checkSurface, s32 arg9, s32 group) {
     SpriteEffect *result;
     SpriteEffectParams particle;
-    Game1865D0A238Motion motion;
-    Game1865D0A238Collision collision;
+    BubbleWobbleMotion motion;
+    BubbleGround collision;
     f32 amount;
     s32 first;
 
@@ -525,19 +528,19 @@ void *func_1515A238(f32 *arg0, f32 *arg1, f32 rotation, f32 speed,
     particle.flags = ((random_u32() & 1) ? 0x80 : 0) | 0x1007 | first | 0x8000 | 0x4000;
     particle.unk_60 = 6;
     particle.unk_61 = 8;
-    if (((u8 *)&arg8)[3] != 0) particle.updateCallback = 0x15;
+    if (((u8 *)&checkSurface)[3] != 0) particle.updateCallback = 0x15;
     else particle.updateCallback = 0x14;
     particle.expiredCallback = -1;
     *(s8 *)&particle.drawCallback = -1;
-    particle.position = *(Vec3f *)arg0;
+    particle.position = *(Vec3f *)position;
     particle.offset.x = 0.0f;
     particle.offset.y = 0.0f;
     particle.offset.z = 0.0f;
     particle.fadeTime = 1;
     particle.fadeRate = 0xFF;
-    motion.size = arg5;
-    particle.halfWidth = arg5;
-    particle.halfHeight = arg5;
+    motion.size = size;
+    particle.halfWidth = size;
+    particle.halfHeight = size;
     motion.phase0 = random_u32() & 0xFF;
     motion.phase1 = random_u32() & 0xFF;
     motion.step0 = random_u32() % 5U + 4;
@@ -551,25 +554,25 @@ void *func_1515A238(f32 *arg0, f32 *arg1, f32 rotation, f32 speed,
     motion.step3 = random_u32() % 5U + 4;
     motion.amount2 = (random_fraction() * 0.1f + 0.08f) * motion.size;
     motion.amount3 = (random_fraction() * 0.1f + 0.08f) * motion.size;
-    particle.velocity = *(Vec3f *)arg1;
+    particle.velocity = *(Vec3f *)velocity;
     particle.callbackSet = 0;
-    particle.timer = ((s16 *)&arg6)[1];
-    particle.alpha = ((u8 *)&arg7)[3];
-    particle.gravity = rotation;
+    particle.timer = ((s16 *)&life)[1];
+    particle.alpha = ((u8 *)&alpha)[3];
+    particle.gravity = gravity;
     motion.speed = speed;
-    if (arg1[0] != 0 || arg1[2] != 0) {
+    if (velocity[0] != 0 || velocity[2] != 0) {
         motion.limit = -99999.9f;
     } else {
-        if (arg4 != 0) collision = *arg4;
+        if (ground != 0) collision = *ground;
         else ((Game71820Hit *)&collision)->flags = 0;
-        if (vector_is_in_world(arg0) != 0) {
-            if (collision_find_ceiling(arg0, 0, 19500.0, (u8 *)&collision) != 0) {
-                arg4 = &collision;
+        if (vector_is_in_world(position) != 0) {
+            if (collision_find_ceiling(position, 0, 19500.0, (u8 *)&collision) != 0) {
+                ground = &collision;
                 motion.limit = *(f32 *)&collision;
             } else motion.limit = 10000.0f;
         } else motion.limit = 10000.0f;
     }
-    result = sprite_effect_create_with_ground(&particle, 2, (struct Game15D730CopyBlock *)arg4,
+    result = sprite_effect_create_with_ground(&particle, 2, (struct Game15D730CopyBlock *)ground,
                            0x24, ((u8 *)&arg9)[3], group);
     if (result != 0) {
         memcpy(result + 1, &motion, 0x24);
@@ -578,83 +581,83 @@ void *func_1515A238(f32 *arg0, f32 *arg1, f32 rotation, f32 speed,
 }
 /* Call context: effect_cos_byte: unique active project prototype */
 
-s32 func_1515A60C(SpriteEffect *arg0, Vec3f *arg1) {
+s32 bubble_update_wobble(SpriteEffect *sprite, Vec3f *arg1) {
     s32 var_v0;
-    Game1865D0A238Motion *temp_s1;
+    BubbleWobbleMotion *motion;
 
-    temp_s1 = (Game1865D0A238Motion *)(arg0 + 1);
-    arg0->halfWidth = temp_s1->size + temp_s1->amount0 * effect_cos_byte(temp_s1->phase0 - 0x40);
-    arg0->halfHeight = temp_s1->size + temp_s1->amount1 * effect_cos_byte(temp_s1->phase1 - 0x40);
-    arg0->offset.x = temp_s1->amount2 * effect_cos_byte(temp_s1->phase2 - 0x40);
-    arg0->offset.z = temp_s1->amount3 * effect_cos_byte(temp_s1->phase3 - 0x40);
-    temp_s1->phase0 += temp_s1->step0 * gFrameTicks;
-    temp_s1->phase1 += temp_s1->step1 * gFrameTicks;
-    temp_s1->phase2 += temp_s1->step2 * gFrameTicks;
-    temp_s1->phase3 += temp_s1->step3 * gFrameTicks;
+    motion = (BubbleWobbleMotion *)(sprite + 1);
+    sprite->halfWidth = motion->size + motion->amount0 * effect_cos_byte(motion->phase0 - 0x40);
+    sprite->halfHeight = motion->size + motion->amount1 * effect_cos_byte(motion->phase1 - 0x40);
+    sprite->offset.x = motion->amount2 * effect_cos_byte(motion->phase2 - 0x40);
+    sprite->offset.z = motion->amount3 * effect_cos_byte(motion->phase3 - 0x40);
+    motion->phase0 += motion->step0 * gFrameTicks;
+    motion->phase1 += motion->step1 * gFrameTicks;
+    motion->phase2 += motion->step2 * gFrameTicks;
+    motion->phase3 += motion->step3 * gFrameTicks;
     var_v0 = gFrameTicks;
     if (var_v0 > 0) {
         do {
             var_v0 -= 1;
-            arg0->velocity.x *= temp_s1->speed;
-            arg0->velocity.y *= temp_s1->speed;
-            arg0->velocity.z *= temp_s1->speed;
+            sprite->velocity.x *= motion->speed;
+            sprite->velocity.y *= motion->speed;
+            sprite->velocity.z *= motion->speed;
         } while (var_v0 > 0);
     }
     return 1;
 }
-s32 func_1515A60C(SpriteEffect *, Vec3f *);
+s32 bubble_update_wobble(SpriteEffect *, Vec3f *);
 f32 random_fraction(void);
 
-u8 func_1515A78C(SpriteEffect *arg0, Vec3f *arg1) {
-    Game1865D0A238Motion *motion = (Game1865D0A238Motion *)(arg0 + 1);
+u8 bubble_update_wobble_and_surface(SpriteEffect *sprite, Vec3f *previousPosition) {
+    BubbleWobbleMotion *motion = (BubbleWobbleMotion *)(sprite + 1);
     u8 result;
     f32 position[3];
 
     result = 1;
-    func_1515A60C(arg0, arg1);
-    if (arg0->velocity.y < 0.0f) {
+    bubble_update_wobble(sprite, previousPosition);
+    if (sprite->velocity.y < 0.0f) {
         return 1;
     }
-    position[0] = arg0->position.x + arg0->offset.x;
-    position[1] = arg1->y;
-    position[2] = arg0->position.z + arg0->offset.z;
+    position[0] = sprite->position.x + sprite->offset.x;
+    position[1] = previousPosition->y;
+    position[2] = sprite->position.z + sprite->offset.z;
     if (-99999.9f == motion->limit) {
         if (vector_is_in_world(position) == 0) {
             return 0;
         }
-        if (collision_find_ceiling(position, 0, arg0->position.y, (u8 *)&arg0->ground) != 0) {
-            position[1] = arg0->ground.height;
+        if (collision_find_ceiling(position, 0, sprite->position.y, (u8 *)&sprite->ground) != 0) {
+            position[1] = sprite->ground.height;
             result = 0;
         }
-    } else if (motion->limit <= arg0->position.y) {
+    } else if (motion->limit <= sprite->position.y) {
         position[1] = motion->limit;
         result = 0;
     }
-    if (result == 0 && random_fraction() < 0.2f && arg0->ground.active == 3) {
+    if (result == 0 && random_fraction() < 0.2f && sprite->ground.active == 3) {
         liquid_ripple_create(liquid_get_level_kind() & 0xFF, motion->size * 0.2f,
-                      arg0->alpha, (s32)arg0->ground.points, position,
-                      arg0->unk_0C, arg0->link.group);
+                      sprite->alpha, (s32)sprite->ground.points, position,
+                      sprite->unk_0C, sprite->link.group);
     }
     return result;
 }
 s32 attached_effect_find();
 
-s32 func_1515A920(Actor *arg0, s32 *arg1) {
-    AttachedEffect *sp1C;
-    s32 temp_v1;
+s32 actor_state_effect_get_ground(Actor *actor, s32 *outGround) {
+    AttachedEffect *attachment;
+    s32 effectAddress;
 
-    if (attached_effect_find(arg0->attachedEffects, 0x13, &sp1C, arg0) == 0) {
+    if (attached_effect_find(actor->attachedEffects, 0x13, &attachment, actor) == 0) {
         return 0;
     }
-    temp_v1 = (s32)sp1C->object;
-    *arg1 = temp_v1 + 0x34;
+    effectAddress = (s32)attachment->object;
+    *outGround = effectAddress + 0x34;
     return 1;
 }
-typedef struct Game1865D0A974Payload {
+typedef struct BubbleZonePayload {
     u8 bytes[0x2C];
-} Game1865D0A974Payload;
+} BubbleZonePayload;
 
-typedef struct Game1865D0A974Descriptor {
+typedef struct BubbleZoneDescriptor {
     s8 field00;
     u8 pad01[3];
     void *owner;
@@ -669,13 +672,13 @@ typedef struct Game1865D0A974Descriptor {
     s8 field25;
     u8 field26;
     u8 pad27;
-} Game1865D0A974Descriptor;
+} BubbleZoneDescriptor;
 
-typedef struct Game1865D0A974Locals {
-    Game1865D0A974Payload payload;
+typedef struct BubbleZoneLocals {
+    BubbleZonePayload payload;
     u8 pad2C[8];
-    Game1865D0A974Descriptor descriptor;
-} Game1865D0A974Locals;
+    BubbleZoneDescriptor descriptor;
+} BubbleZoneLocals;
 
 void *scatter_effect_create(void *, s16, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
@@ -684,17 +687,17 @@ void *memcpy(void *, const void *, u32);
 void bubble_emitter_create_for_zone(Zone *zone, s32 arg1) {
     typedef struct { u8 bytes[4]; } Byte4;
     typedef struct { s32 words[10]; } Copy40;
-    Game1865D0A974Descriptor descriptor;
-    const Game1865D0EmitterPreset *temp_v0;
+    BubbleZoneDescriptor descriptor;
+    const BubbleZoneEmitterPreset *temp_v0;
     ScatterEffect *result;
-    Game1865D0A974Payload payload;
+    BubbleZonePayload payload;
     u8 temp_v1;
 
     temp_v1 = zone->unk_1C.ub[3];
     if (temp_v1 > 0) {
         return;
     }
-    temp_v0 = &D_800A636C[temp_v1];
+    temp_v0 = &gBubbleZoneEmitterPresets[temp_v1];
     descriptor.field00 = 0xF;
     descriptor.owner = zone;
     descriptor.rate = temp_v0->rate;
@@ -759,7 +762,7 @@ void scatter_effect_emit_smoke_source(Game1865D0Arg *arg0, Game1865D0Copy12 *arg
         memcpy(result + 1, &spawn, 0x3C);
     }
 }
-typedef struct Game1865D0AB88State {
+typedef struct BubbleEmitterState {
     f32 pending;
     Vec3f position;
     f32 limit;
@@ -769,16 +772,16 @@ typedef struct Game1865D0AB88State {
     f32 speed, damping;
     u8 alphaBase, alphaRange;
     u8 color[3];
-} Game1865D0AB88State;
+} BubbleEmitterState;
 
 
-void func_1515AB88(TimedEffect *arg0) {
+void bubble_emitter_update(TimedEffect *emitter) {
     SpriteEffect *result;
     SpriteEffectParams packet;
-    Game1865D0ParticleMotion motion;
-    Game1865D0AB88State *state;
+    BubbleParticleMotion motion;
+    BubbleEmitterState *state;
 
-    state = (Game1865D0AB88State *)(arg0 + 1);
+    state = (BubbleEmitterState *)(emitter + 1);
     state->pending += (state->rateBase + random_fraction() * state->rateRange) * gFrameTimeStep;
     if (state->pending > 1.0f) {
         s32 first;
@@ -840,7 +843,7 @@ void func_1515AB88(TimedEffect *arg0) {
                 first = 0;
             }
             packet.flags = ((random_u32() & 1) ? 0x80 : 0) | 6 | first | 0x1000 | 0x2000 | 0x4000 | 0x8000;
-            result = sprite_effect_create_with_ground(&packet, 2, NULL, 0x28, arg0->unk_0C, arg0->link.group);
+            result = sprite_effect_create_with_ground(&packet, 2, NULL, 0x28, emitter->unk_0C, emitter->link.group);
             if (result != NULL) {
                 memcpy(result + 1, &motion, sizeof(motion));
             }

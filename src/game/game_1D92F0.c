@@ -8,72 +8,72 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
 
-typedef struct Game1D92F0Surface {
+typedef struct SurfaceSplashGround {
     u8 pad0[4];
     f32 normal[3];
     u8 pad10[0xC];
     u8 flags;
-} Game1D92F0Surface;
+} SurfaceSplashGround;
 
-typedef struct Game1D92F0Payload {
-    Game1D92F0Surface *surface;
-    s32 allocatorArg;
+typedef struct SurfaceSplashPayload {
+    SurfaceSplashGround *surface;
+    s32 group;
     u8 kind;
-} Game1D92F0Payload;
+} SurfaceSplashPayload;
 
 u8 liquid_get_level_kind(void);
 void arc_run_point_callback(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, void *, u8);
 void liquid_ripple_create_on_ground(u8, f32, f32, s16, void *, void *, u8, u8, u8, s32);
 
-void surface_splash_create(Vec3f *arg0, Game1D92F0Surface *surface,
-                   s32 arg2, s32 arg3, s32 group) {
-    const Game1D92F0Selection *selection;
+void surface_splash_create(Vec3f *position, SurfaceSplashGround *surface,
+                   s32 splashKind, s32 arg3, s32 group) {
+    const SurfaceSplashSelection *selection;
     u8 kind;
 
     kind = liquid_get_level_kind();
     if (surface != 0) {
-        selection = &D_800A9020[arg2];
-        if (selection->first != -1) {
-            Game1D92F0Payload firstPayload;
+        selection = &gSurfaceSplashSelections[splashKind];
+        if (selection->trailRange != -1) {
+            SurfaceSplashPayload trailPayload;
 
-            firstPayload.surface = surface;
-            firstPayload.allocatorArg = group;
-            firstPayload.kind = kind;
+            trailPayload.surface = surface;
+            trailPayload.group = group;
+            trailPayload.kind = kind;
             {
-                const Game1D92F0Range *first = &D_800A9040[selection->first];
+                const SurfaceSplashRange *trailRange = &gSurfaceSplashTrailRanges[selection->trailRange];
 
-                arc_run_point_callback(arg0->x, arg0->y, arg0->z, first->radius, 0, 0xFF,
-                             (random_u32() % (u32)(first->range + 1)) + first->base,
-                             0xB, arg2, 0.0f, &firstPayload, ((u8 *)&arg3)[3]);
+                arc_run_point_callback(position->x, position->y, position->z, trailRange->radius, 0, 0xFF,
+                             (random_u32() % (u32)(trailRange->range + 1)) + trailRange->base,
+                             0xB, splashKind, 0.0f, &trailPayload, ((u8 *)&arg3)[3]);
             }
         }
-        if (selection->second != -1) {
-            Game1D92F0Payload secondPayload;
+        if (selection->dropRange != -1) {
+            SurfaceSplashPayload dropPayload;
 
-            secondPayload.surface = surface;
-            secondPayload.allocatorArg = group;
-            secondPayload.kind = kind;
+            dropPayload.surface = surface;
+            dropPayload.group = group;
+            dropPayload.kind = kind;
             {
-                const Game1D92F0Range *second = &D_800A9158[selection->second];
+                const SurfaceSplashRange *dropRange = &gSurfaceSplashDropRanges[selection->dropRange];
 
-                arc_run_point_callback(arg0->x, arg0->y, arg0->z, second->radius, 0, 0xFF,
-                             (random_u32() % (u32)(second->range + 1)) + second->base,
-                             0xC, arg2, 0.0f, &secondPayload, ((u8 *)&arg3)[3]);
+                arc_run_point_callback(position->x, position->y, position->z, dropRange->radius, 0, 0xFF,
+                             (random_u32() % (u32)(dropRange->range + 1)) + dropRange->base,
+                             0xC, splashKind, 0.0f, &dropPayload, ((u8 *)&arg3)[3]);
             }
         }
-        if ((selection->third != -1) && (surface->flags & 1)) {
-            const Game1D92F0Impact *impact = &D_800A925C[selection->third];
+        if ((selection->ripple != -1) && (surface->flags & 1)) {
+            const SurfaceSplashRipple *ripple = &gSurfaceSplashRipples[selection->ripple];
 
-            liquid_ripple_create_on_ground(kind, impact->scale, impact->magnitude, impact->duration,
-                         arg0, surface->normal, 0x96, 0, ((u8 *)&arg3)[3], group);
+            liquid_ripple_create_on_ground(kind, ripple->scale, ripple->magnitude, ripple->duration,
+                         position, surface->normal, 0x96, 0, ((u8 *)&arg3)[3], group);
         }
     }
 }
 f32 random_fraction(void);
 
-s32 func_151AC078(s32 arg0, s32 arg1, f32 arg2, f32 y, f32 arg4,
-                   s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
-                   s32 arg10, s32 arg11, s32 arg12, Game1D92F0Payload *arg13,
+s32 surface_splash_emit_trail(s32 arg0, s32 arg1, f32 x, f32 y, f32 z,
+                   s32 arg5, s32 arg6, s32 arg7, s32 yaw, s32 arg9,
+                   s32 arg10, s32 splashKind, s32 arg12, SurfaceSplashPayload *payload,
                    s32 arg14) {
     TrailEffectParams spawn;
     TrailMotionParams motion;
@@ -88,16 +88,16 @@ s32 func_151AC078(s32 arg0, s32 arg1, f32 arg2, f32 y, f32 arg4,
     f32 sinePitch;
     f32 cosinePitch;
     u32 random;
-    s32 firstFlag;
-    s32 secondFlag;
-    const Game1D92F0ParticleStyle *style;
+    s32 hitCallback;
+    s32 waterHitCallback;
+    const SurfaceSplashTrailStyle *style;
 
     {
         s32 colorFlag;
 
-        style = &D_800A9068[D_800A9020[arg11].firstStyle];
-        sineYaw = effect_cos_byte(((u8 *)&arg8)[3]);
-        cosineYaw = effect_cos_byte(arg8 - 0x40);
+        style = &gSurfaceSplashTrailStyles[gSurfaceSplashSelections[splashKind].trailStyle];
+        sineYaw = effect_cos_byte(((u8 *)&yaw)[3]);
+        cosineYaw = effect_cos_byte(yaw - 0x40);
         flags.renderFlags = 0;
         flags.geometrySet = 1;
         flags.geometryClear = 0x160600;
@@ -111,21 +111,21 @@ s32 func_151AC078(s32 arg0, s32 arg1, f32 arg2, f32 y, f32 arg4,
         spawn.flags = 1;
         spawn.position.y = y;
         motion.unk_14 = y;
-        spawn.position.x = arg2;
-        spawn.position.z = arg4;
-        motion.texture = gLiquidTrailTextures[arg13->kind];
+        spawn.position.x = x;
+        spawn.position.z = z;
+        motion.texture = gLiquidTrailTextures[payload->kind];
         motion.intensity = 0xFF;
-        colorFlag = D_800AB404[arg13->kind] != 0 ? 0x20 : 0;
+        colorFlag = gLiquidColorFlags[payload->kind] != 0 ? 0x20 : 0;
         motion.flags = colorFlag | 8;
     }
     roll = random_fraction();
     if (roll < style->chance) {
         motion.flags |= 3;
-        firstFlag = 6;
-        secondFlag = 2;
+        hitCallback = 6;
+        waterHitCallback = 2;
     } else {
-        firstFlag = 0;
-        secondFlag = 0;
+        hitCallback = 0;
+        waterHitCallback = 0;
         motion.flags &= 0xFFFC;
     }
     random = random_u32();
@@ -146,49 +146,49 @@ s32 func_151AC078(s32 arg0, s32 arg1, f32 arg2, f32 y, f32 arg4,
     spawn.timer = random % (u32)(style->lifeRange + 1) + style->lifeBase;
     motion.width = random_fraction() * style->sizeRange + style->sizeBase;
     motion.gravity = random_fraction() * style->growthRange + style->growthBase;
-    trail_effect_create_with_motion(&spawn, &motion, 0, 1, 8, 0, firstFlag, secondFlag, 0, 0, 0,
-                  &flags, (s32)arg13->surface, ((u8 *)&arg14)[3], arg13->allocatorArg);
+    trail_effect_create_with_motion(&spawn, &motion, 0, 1, 8, 0, hitCallback, waterHitCallback, 0, 0, 0,
+                  &flags, (s32)payload->surface, ((u8 *)&arg14)[3], payload->group);
     return 1;
 }
-s32 func_151AC3CC(TrailEffect *arg0) {
-    s32 var_v1;
+s32 trail_motion_fade_by_eight(TrailEffect *trail) {
+    s32 alphaLimit;
     TrailMotion *motion;
 
-    motion = arg0->data;
-    var_v1 = arg0->timer;
-    var_v1 *= 8;
-    if (var_v1 >= 0x100) {
-        var_v1 = 0xFF;
+    motion = trail->data;
+    alphaLimit = trail->timer;
+    alphaLimit *= 8;
+    if (alphaLimit >= 0x100) {
+        alphaLimit = 0xFF;
     }
-    if (var_v1 < motion->alpha) {
-        motion->alpha = var_v1;
+    if (alphaLimit < motion->alpha) {
+        motion->alpha = alphaLimit;
     }
     return 1;
 }
 u8 liquid_get_level_kind(void);
 void liquid_splat_create(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
 
-s32 func_151AC408(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3,
-                  f32 arg4, s32 arg5) {
+s32 surface_splash_trail_hit_ground(TrailEffect *trail, s32 arg1, s32 arg2, s32 arg3,
+                  f32 hitHeight, s32 triangle) {
     TrailMotionPoint *points;
     TrailMotion *motion;
     f32 position[3];
     u8 effect;
 
-    points = arg0->points;
-    motion = arg0->data;
-    position[0] = points[arg0->tail].position.x;
-    position[1] = arg4;
-    position[2] = points[arg0->tail].position.z;
+    points = trail->points;
+    motion = trail->data;
+    position[0] = points[trail->tail].position.x;
+    position[1] = hitHeight;
+    position[2] = points[trail->tail].position.z;
     effect = liquid_get_level_kind();
     if (random_u32() & 1) {
-        liquid_splat_create(effect, motion->width * 6.0f, motion->alpha, arg5,
+        liquid_splat_create(effect, motion->width * 6.0f, motion->alpha, triangle,
                        position, (random_u32() % 41U) + 0x50, 1, 1, 0,
-                       arg0->unk_0C, arg0->link.group);
+                       trail->unk_0C, trail->link.group);
     } else {
         liquid_splash_sprite_create(effect, motion->width * 1.5f, motion->alpha,
-                       position, 1, arg0->unk_0C,
-                       arg0->link.group);
+                       position, 1, trail->unk_0C,
+                       trail->link.group);
     }
     motion->update = 4;
     return 1;

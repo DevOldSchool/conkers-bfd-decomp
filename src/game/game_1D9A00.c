@@ -10,29 +10,29 @@
 u8 liquid_get_level_kind(void);
 void liquid_ripple_create(s32, f32, s16, s32, f32 *, u8, s32);
 
-s32 func_151AC550(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
-                  s32 arg5) {
+s32 surface_splash_trail_hit_water(TrailEffect *trail, s32 arg1, s32 arg2, s32 arg3, f32 hitHeight,
+                  s32 triangle) {
     TrailMotion *motion;
     TrailMotionPoint *points;
     f32 values[3];
 
-    motion = arg0->data;
-    points = arg0->points;
-    values[0] = points[arg0->tail].position.x;
-    values[1] = arg4;
-    values[2] = points[arg0->tail].position.z;
+    motion = trail->data;
+    points = trail->points;
+    values[0] = points[trail->tail].position.x;
+    values[1] = hitHeight;
+    values[2] = points[trail->tail].position.z;
     liquid_ripple_create(liquid_get_level_kind() & 0xFF,
                   motion->width * 7.0f,
-                  motion->alpha, arg5, values,
-                  arg0->unk_0C, arg0->link.group);
+                  motion->alpha, triangle, values,
+                  trail->unk_0C, trail->link.group);
     motion->update = 4;
     return 1;
 }
-typedef struct Game1D9A00EmitterOwner {
-    s32 first;
-    s32 second;
+typedef struct SurfaceSplashDropPayload {
+    s32 surface;
+    s32 group;
     u8 kind;
-} Game1D9A00EmitterOwner;
+} SurfaceSplashDropPayload;
 
 f32 random_fraction(void);
 void math_spherical_to_vector(s16, s16, f32, void *);
@@ -40,25 +40,25 @@ void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, u8, f32,
                    u8, f32, f32, u8, s32, u8, u8, s32, s32);
 
 /* gArcPointCallbacks[12] points here; its existing callback declaration fixes the slots. */
-s32 func_151AC61C(s32 arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4,
-                   f32 arg5, f32 arg6, f32 arg7, s32 arg8, s32 arg9,
-                   f32 arg10, s32 arg11, f32 arg12, Game1D9A00EmitterOwner *arg13,
+s32 surface_splash_emit_drop(s32 arg0, s16 arg1, f32 x, f32 y, f32 z,
+                   f32 arg5, f32 arg6, f32 arg7, s32 yaw, s32 arg9,
+                   f32 arg10, s32 splashKind, f32 arg12, SurfaceSplashDropPayload *payload,
                    s32 arg14) {
-    Game1D9A00EmitterOwner *owner;
+    SurfaceSplashDropPayload *owner;
     f32 scale;
     const s8 *entry;
     f32 position[3];
     f32 direction[3];
-    const Game1D9A00EmitterConfig *config;
+    const SurfaceSplashDropStyle *config;
 
-    owner = arg13;
+    owner = payload;
     scale = 1.0f;
-    entry = &D_800A9020[arg11].secondStyle;
-    config = &D_800A9180[*entry];
-    position[0] = arg2;
-    position[1] = arg3;
-    position[2] = arg4;
-    math_spherical_to_vector((s16)arg8,
+    entry = &gSurfaceSplashSelections[splashKind].dropStyle;
+    config = &gSurfaceSplashDropStyles[*entry];
+    position[0] = x;
+    position[1] = y;
+    position[2] = z;
+    math_spherical_to_vector((s16)yaw,
         (s16)((random_u32() % (u32)(config->angleRange + 1)) + config->angle),
         random_fraction() * config->speedRange + config->speed, direction);
     liquid_drop_create(position, direction, owner->kind,
@@ -67,7 +67,7 @@ s32 func_151AC61C(s32 arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4,
         (random_u32() % (u32)(config->alphaRange + 1)) + config->alpha,
         random_fraction() * config->sizeRange + config->size,
         random_fraction() < config->probability,
-        scale, scale, 1, owner->first, 1, 0, (u8)arg14, owner->second);
+        scale, scale, 1, owner->surface, 1, 0, (u8)arg14, owner->group);
     return 1;
 }
 

@@ -1965,16 +1965,16 @@ s32 func_150BA35C(void *);
 s32 func_150AEDD8(void *);
 s32 func_150DE2A4(void *);
 s32 func_150BB450(void *);
-s8 func_151AB090(QuadEffect *);
-s8 func_150C5E0C(QuadEffect *);
-s8 func_150C673C(QuadEffect *);
+s8 actor_state_update_surface_mark(QuadEffect *);
+s8 actor_state_update_mark_8(QuadEffect *);
+s8 actor_state_update_mark_9(QuadEffect *);
 s32 func_150CB7CC(QuadEffect *);
 s32 func_151AFBD4(QuadEffect *);
 s32 func_150CA9D0(QuadEffect *);
 s32 quad_effect_fade_out(void *);
-s32 func_151AB180(void *);
-s32 func_150C5EFC(void *);
-s32 func_150C682C(void *);
+s32 actor_state_detach_surface_mark(void *);
+s32 actor_state_detach_mark_8(void *);
+s32 actor_state_detach_mark_9(void *);
 s32 flare_beam_update_on_joint(void *);
 s32 func_150B9560(BeamEffect *);
 s32 func_150BA37C(void *);
@@ -2130,9 +2130,9 @@ s32 (*gQuadEffectUpdateCallbacks[])(u8 *) = {
     (Game169510Callback)func_150AEDD8,
     (Game169510Callback)func_150DE2A4,
     (Game169510Callback)func_150BB450,
-    (Game169510Callback)func_151AB090,
-    (Game169510Callback)func_150C5E0C,
-    (Game169510Callback)func_150C673C,
+    (Game169510Callback)actor_state_update_surface_mark,
+    (Game169510Callback)actor_state_update_mark_8,
+    (Game169510Callback)actor_state_update_mark_9,
     (Game169510Callback)func_150CB7CC,
     (Game169510Callback)func_151AFBD4,
     (Game169510Callback)func_150CA9D0,
@@ -2140,9 +2140,9 @@ s32 (*gQuadEffectUpdateCallbacks[])(u8 *) = {
 };
 s32 (*gQuadEffectExpiredCallbacks[])(u8 *) = {
     NULL,
-    (Game169510Callback)func_151AB180,
-    (Game169510Callback)func_150C5EFC,
-    (Game169510Callback)func_150C682C,
+    (Game169510Callback)actor_state_detach_surface_mark,
+    (Game169510Callback)actor_state_detach_mark_8,
+    (Game169510Callback)actor_state_detach_mark_9,
 };
 s32 (*gBeamEffectUpdateCallbacks[])(void *) = {
     NULL,

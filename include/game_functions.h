@@ -242,7 +242,7 @@ s32 func_150FDDA0(void *, u8, s32);
 s32 func_150FE320(void *, u8, s32);
 void save_request_write(s32);
 s32 flat_asset_find_cached_index(s32);
-s32 func_15012720(void);
+s32 level_default_liquid_kind(void);
 void actor_spark_bursts_create(struct Game3C230Actor *, s32, s32);
 void actor_init_look_state(struct ActorLookOwner *);
 void matrix_fixed_get_translation(Vec3f *, struct Game71240TransformSource *);
@@ -274,7 +274,7 @@ void matrix_build_fixed_scaled(void *, f32, f32, f32, f32, f32, f32, f32, f32, f
 s32 func_1514BC08(struct BeamEffect *, struct Game177B50Motion *);
 struct Game182C30Effect *action_marker_create(s32, s32);
 void func_15157DEC(struct AnimatedModelEffect *, struct Game1844C0Transform *);
-s32 func_1515A920(Actor *, s32 *);
+s32 actor_state_effect_get_ground(Actor *, s32 *);
 s32 func_1515C0F8(struct Game1890A0State *, u8 **);
 s32 zone_create_colored_trail_emitter(Zone *);
 struct PointLight *func_1515D5AC(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);

@@ -170,7 +170,7 @@ typedef struct GameDC6B0SmokeMotion {
     f32 x, y, speed, angle;
 } GameDC6B0SmokeMotion;
 
-u8 func_151D8E6C(void);
+u8 liquid_pick_drop_texture_kind_0(void);
 
 void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
     ScreenEffect *result;
@@ -232,7 +232,7 @@ void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
         spark.x = random_fraction() * 280.0f + -140.0f;
         spark.y = random_fraction() * 200.0f + -100.0f;
         spark.halfWidth = spark.halfHeight = 2.0f * random_fraction() + 1.0f;
-        spark.texture = func_151D8E6C();
+        spark.texture = liquid_pick_drop_texture_kind_0();
         spark.timer = random_u32() % 7U + 5;
         if (arg0->maxLifetime < spark.timer) {
             spark.timer = arg0->maxLifetime;

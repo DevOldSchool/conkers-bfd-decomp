@@ -8,82 +8,83 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_paired_owner_streams.md
  */
 
-s32 func_150C6D90();                                  /* extern */
+s32 actor_state_create_mark_9();                                  /* extern */
 
 typedef struct {
     u8 pad0[4];
-    u8 unk4;
+    u8 request;
     u8 pad5[3];
-    f32 unk8;
-    f32 unkC;
-    f32 unk10;
-    s16 unk14;
-    s16 unk16;
-    s16 unk18;
+    f32 base;
+    f32 range;
+    f32 targetSpeed;
+    s16 timer;
+    s16 basePeriod;
+    s16 periodRange;
     u8 pad1A[2];
-    f32 unk1C;
-} GameF3BA0Timer;
+    f32 interpolation;
+} ActorMark9Timer;
 
-/* What func_150C66F0 and func_150C6870 keep in the state of an actor. */
-typedef struct GameF3BA0Payload {
+/* What actor_state_request_mark_9 and actor_state_request_drips_5 keep in the state of an actor. */
+typedef struct ActorMark9Effects {
     u8 unk_00[0x14];
-    QuadEffect *mark;       // from func_150C6D90
-    BloodDripEffect *drips; // from func_150C68C4
-} GameF3BA0Payload;
+    QuadEffect *mark;       // from actor_state_create_mark_9
+    BloodDripEffect *drips; // from actor_state_create_drips_5
+} ActorMark9Effects;
 
-void func_150C66F0(ActorStateEffect *arg0) {
-    if (*(s32 *)&((GameF3BA0Payload *)(arg0 + 1))->mark != 0) {
-        GameF3BA0Timer *timer = (GameF3BA0Timer *)(((GameF3BA0Payload *)(arg0 + 1))->mark + 1);
+void actor_state_request_mark_9(ActorStateEffect *effect) {
+    if (*(s32 *)&((ActorMark9Effects *)(effect + 1))->mark != 0) {
+        ActorMark9Timer *timer = (ActorMark9Timer *)(((ActorMark9Effects *)(effect + 1))->mark + 1);
 
-        timer->unk4 = 1;
+        timer->request = 1;
     } else {
-        ((GameF3BA0Payload *)(arg0 + 1))->mark = (QuadEffect *)func_150C6D90();
+        ((ActorMark9Effects *)(effect + 1))->mark = (QuadEffect *)actor_state_create_mark_9();
     }
 }
 
 f32 random_fraction();                                /* extern */
 
-s8 func_150C673C(QuadEffect *arg0) {
-    s8 var_a2;
-    GameF3BA0Timer *timer;
+s8 actor_state_update_mark_9(QuadEffect *mark) {
+    s8 requested;
+    ActorMark9Timer *timer;
 
-    var_a2 = 1;
-    timer = (GameF3BA0Timer *)(arg0 + 1);
-    if (timer->unk4 == 0) {
-        var_a2 = 0;
+    requested = 1;
+    timer = (ActorMark9Timer *)(mark + 1);
+    if (timer->request == 0) {
+        requested = 0;
     }
-    timer->unk4 = 0;
-    timer->unk14 = timer->unk14 - gFrameTicks;
-    if (timer->unk14 < 0) {
-        timer->unk14 = timer->unk16 + (random_u32() % (u32) (timer->unk18 + 1));
-        timer->unk10 = timer->unk8 + (timer->unkC * random_fraction());
+    timer->request = 0;
+    timer->timer = timer->timer - gFrameTicks;
+    if (timer->timer < 0) {
+        timer->timer = timer->basePeriod + (random_u32() % (u32) (timer->periodRange + 1));
+        timer->targetSpeed = timer->base + (timer->range * random_fraction());
     }
-    arg0->frameSpeed += (s32)((timer->unk10 - (f32)arg0->frameSpeed) * timer->unk1C);
-    return var_a2;
+    mark->frameSpeed += (s32)((timer->targetSpeed - (f32)mark->frameSpeed) * timer->interpolation);
+    return requested;
 }
 
-s32 func_150C682C(QuadEffect *arg0) {
-    u8 (*temp_v0)[0x58];
+s32 actor_state_detach_mark_9(QuadEffect *mark) {
+    u8 (*owner)[0x58];
 
-    temp_v0 = *(void **)(arg0 + 1);
-    *(s32 *)((++temp_v0)[0] + 0x14) = 0;
-    *(void **)(arg0 + 1) = 0;
-    arg0->flags |= 2;
-    quad_effect_set_callbacks(arg0, 0, 0);
+    owner = *(void **)(mark + 1);
+    *(s32 *)((++owner)[0] + 0x14) = 0;
+    *(void **)(mark + 1) = 0;
+    mark->flags |= 2;
+    quad_effect_set_callbacks(mark, 0, 0);
     return 0;
 }
-s32 func_150C68C4(Actor *, struct ActorStateEffect *);
+s32 actor_state_create_drips_5(Actor *, struct ActorStateEffect *);
 
-void func_150C6870(ActorStateEffect *arg0) {
+void actor_state_request_drips_5(ActorStateEffect *effect) {
     s32 temp_a2;
 
-    temp_a2 = (s32)arg0->actor;
-    if (*(BloodDripEffect *volatile *)&((GameF3BA0Payload *)(arg0 + 1))->drips != 0) { // volatile: the ROM loads the pointer twice, lw at 0x150C687C (test) and 0x150C688C (use); one load scores 420
-        GameF3BA0Timer *timer = (GameF3BA0Timer *)(((GameF3BA0Payload *)(arg0 + 1))->drips + 1);
+    temp_a2 = (s32)effect->actor;
+    if (*(BloodDripEffect *volatile *)&((ActorMark9Effects *)(effect + 1))->drips != 0) { // volatile: the ROM loads the pointer twice, lw at 0x150C687C (test) and 0x150C688C (use); one load scores 420
+        ActorMark9Timer *timer = (ActorMark9Timer *)(((ActorMark9Effects *)(effect + 1))->drips + 1);
 
-        timer->unk4 = 1;
+        timer->request = 1;
     } else {
-        ((GameF3BA0Payload *)(arg0 + 1))->drips = (BloodDripEffect *)func_150C68C4((void *)temp_a2, arg0);
+        ((ActorMark9Effects *)(effect + 1))->drips = (BloodDripEffect *)actor_state_create_drips_5((void *)temp_a2,
+            effect);
     }
 }
 s32 collision_find_second_list_ground(f32 *, u16, f32, void *);
@@ -116,7 +117,7 @@ typedef struct GameF3BA0RayPacket {
     f32 result;
 } GameF3BA0RayPacket;
 
-s32 func_150C68C4(Actor *owner, ActorStateEffect *arg1) {
+s32 actor_state_create_drips_5(Actor *owner, ActorStateEffect *stateEffect) {
     GameF3BA0SpawnPacket packet;
     GameF3BA0RayPacket ray;
     void *spawned;
@@ -124,14 +125,14 @@ s32 func_150C68C4(Actor *owner, ActorStateEffect *arg1) {
     {
         f32 coordinates[3];
 
-        ray.source = arg1;
+        ray.source = stateEffect;
         ray.flag = 1;
         coordinates[0] = owner->x_position;
         coordinates[1] = owner->y_position + 5000.0f;
         coordinates[2] = owner->z_position;
         if (collision_find_second_list_ground(coordinates, 0, owner->y_position - 100.0f,
-                          &arg1->ground) != 0) {
-            ray.result = arg1->ground.height;
+                          &stateEffect->ground) != 0) {
+            ray.result = stateEffect->ground.height;
         } else {
             ray.result = owner->y_position + 5000.0f;
         }
@@ -165,10 +166,10 @@ typedef struct GameF3BA0BurstMotion {
     f32 amount2, amount3, sourceScale;
 } GameF3BA0BurstMotion;
 
-void *func_151303BC(SpriteEffectParams *, u8, s32);
+void *sprite_effect_create_default(SpriteEffectParams *, u8, s32);
 
-void func_150C6A08(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
-                  f32 arg4, f32 arg5, BloodDripEffect *arg6) {
+void blood_drip_emit_bubbles_5(f32 x, f32 y, f32 z, f32 arg3,
+                  f32 arg4, f32 arg5, BloodDripEffect *drip) {
     SpriteEffectParams burst;
     SpriteEffect *spawned;
     GameF3BA0BurstMotion motion;
@@ -193,15 +194,15 @@ void func_150C6A08(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     burst.unk_61 = 5;
     burst.updateCallback = 4;
     burst.expiredCallback = -1;
-    burst.position.x = arg0;
-    burst.position.y = arg1;
+    burst.position.x = x;
+    burst.position.y = y;
     burst.offset.x = 0.0f;
     burst.offset.y = 0.0f;
     burst.offset.z = 0.0f;
     burst.fadeTime = 30;
     burst.fadeRate = 8;
-    burst.position.z = arg2;
-    motion.sourceScale = ((GameF3BA0RayPacket *)(arg6 + 1))->result;
+    burst.position.z = z;
+    motion.sourceScale = ((GameF3BA0RayPacket *)(drip + 1))->result;
     motion.speed = 4.0f;
     motion.damping = 0.25f;
     motion.mode0 = 0;
@@ -225,40 +226,40 @@ void func_150C6A08(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     motion.amount2 = (random_fraction() * 0.1f + 0.08f) * motion.size;
     motion.amount3 = (random_fraction() * 0.1f + 0.08f) * motion.size;
     burst.gravity = (random_fraction() * 60.0f + 21.0f) * 0.001f;
-    spawned = func_151303BC(&burst, 2, 0x28);
+    spawned = sprite_effect_create_default(&burst, 2, 0x28);
     if (spawned != NULL) memcpy(spawned + 1, &motion, 0x28);
 }
-s32 func_150C6D1C(BloodDripEffect *arg0) {
-    s32 var_v1;
+s32 blood_drip_update_emitter_5(BloodDripEffect *drip) {
+    s32 requested;
 
-    var_v1 = 1;
-    if (((GameF3BA0RayPacket *)(arg0 + 1))->flag == 0) {
-        var_v1 = 0;
+    requested = 1;
+    if (((GameF3BA0RayPacket *)(drip + 1))->flag == 0) {
+        requested = 0;
     }
-    ((GameF3BA0RayPacket *)(arg0 + 1))->flag = 0U;
-    return var_v1;
+    ((GameF3BA0RayPacket *)(drip + 1))->flag = 0U;
+    return requested;
 }
 
-void func_150C6D40(BloodDripEffect *arg0) {
-    GameF3BA0Payload *temp_v0;
+void blood_drip_free_later_emitter_5(BloodDripEffect *drip) {
+    ActorMark9Effects *payload;
 
-    temp_v0 = (GameF3BA0Payload *)(*(ActorStateEffect **)(arg0 + 1) + 1);
-    temp_v0->drips = 0;
-    blood_drip_free_later(arg0);
+    payload = (ActorMark9Effects *)(*(ActorStateEffect **)(drip + 1) + 1);
+    payload->drips = 0;
+    blood_drip_free_later(drip);
 }
 
-void func_150C6D68(BloodDripEffect *arg0) {
-    GameF3BA0Payload *temp_v0;
+void blood_drip_free_emitter_5(BloodDripEffect *drip) {
+    ActorMark9Effects *payload;
 
-    temp_v0 = (GameF3BA0Payload *)(*(ActorStateEffect **)(arg0 + 1) + 1);
-    temp_v0->drips = 0;
-    blood_drip_free(arg0);
+    payload = (ActorMark9Effects *)(*(ActorStateEffect **)(drip + 1) + 1);
+    payload->drips = 0;
+    blood_drip_free(drip);
 }
 typedef struct GameF3BA0Vector {
     f32 coordinates[3];
 } GameF3BA0Vector;
 
-typedef struct GameF3BA0ParticleState {
+typedef struct ActorMark9State {
     void *owner;
     u8 request;
     f32 base;
@@ -268,7 +269,7 @@ typedef struct GameF3BA0ParticleState {
     s16 basePeriod;
     s16 periodRange;
     f32 interpolation;
-} GameF3BA0ParticleState;
+} ActorMark9State;
 
 void matrix_transform_offset(const f32 *, f32 *, s32);
 u8 liquid_get_level_kind(void);
@@ -276,9 +277,9 @@ u8 liquid_get_level_kind(void);
  * end-of-object padding to 0x800887F0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-GameF3BA0Vector D_800887E0 = { { 0.0f, 0.0f, 0.0f } };
+GameF3BA0Vector gActorStateMark9Anchor = { { 0.0f, 0.0f, 0.0f } };
 
-s32 func_150C6D90(void *owner) {
+s32 actor_state_create_mark_9(void *owner) {
     void *result;
     GameF3BA0Vector position;
     Actor *actor;
@@ -286,7 +287,7 @@ s32 func_150C6D90(void *owner) {
     result = 0;
     actor = ((ActorStateEffect *)owner)->actor;
     if (actor->jointMatrices) {
-        GameF3BA0Vector anchor = D_800887E0;
+        GameF3BA0Vector anchor = gActorStateMark9Anchor;
 
         matrix_transform_offset(anchor.coordinates, position.coordinates,
                       (s32)actor->jointMatrices);
@@ -298,7 +299,7 @@ s32 func_150C6D90(void *owner) {
     {
     GameF3BA0Vector query;
     QuadEffectParams descriptor;
-    GameF3BA0ParticleState state;
+    ActorMark9State state;
     f32 scale;
     u8 color;
     QuadEffect *particle;
