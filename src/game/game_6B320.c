@@ -7,63 +7,65 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_state_lifecycle_groups.md
  */
 
-typedef struct Game6B320MaskPair {
+typedef struct DetachedPartMaskPair {
     u32 first;
     u32 second;
-} Game6B320MaskPair;
+} DetachedPartMaskPair;
 
-/* Tables for the three kinds of detached body parts: the parent of each part (reached through D_80084454), the part masks of the three groups of kind 2 (through D_8008446C), and the part counts.
+/* The parent table and part count are selected by kind. Only kind 2 has
+ * group masks. Each group can select parts in both 32-bit words.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const s8 D_80098890[31] = {
+const s8 gDetachedPartParentsKind1[31] = {
     -2, -2, -2, -1, -1, 4, 5, 6, 4, 8, 4, 10,
     4, 4, -2, -2, -2, -2, 3, 18, 19, 20, -1, 22,
     23, -1, 25, 26, -1, 28, 29,
 };
-const s8 D_800988B0[27] = {
+const s8 gDetachedPartParentsKind0[27] = {
     -2, -1, -1, 2, 3, -1, 5, 6, -1, 8, 9, -1,
     11, 12, -1, -1, -1, 16, -1, 18, -1, 20, -1, 22,
     23, 24, 25,
 };
-const s8 D_800988CC[45] = {
+const s8 gDetachedPartParentsKind2[45] = {
     -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2,
     -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2,
     -2, -1, 25, 26, 25, 28, 25, 30, -2, -2, -2, -2,
     -1, 36, 37, 36, 39, 36, 41, -2, -1,
 };
-const Game6B320MaskPair D_800988FC[3] = { { 0xFE000000, 0 }, { 0, 0x7F0 }, { 0, 0x1000 } };
-const u8 D_80098914[3] = { 27, 31, 45 };
+const DetachedPartMaskPair gDetachedPartMasksKind2[3] = { { 0xFE000000, 0 }, { 0, 0x7F0 }, { 0, 0x1000 } };
+const u8 gDetachedPartCounts[3] = { 27, 31, 45 };
 
-extern Game6B320MaskPair *D_8008446C[];
+extern DetachedPartMaskPair *gDetachedPartGroupMasks[];
 void detached_parts_add(s32, s32, s32, s32);
 
-void actor_detach_parts(void *arg0, s32 arg1, s32 arg2) {
-    s32 temp_a0;
+void actor_detach_parts(void *actor, s32 kind, s32 group) {
+    s32 actorIndex;
 
-    temp_a0 = (Actor *)arg0 - gActors;
-    if (arg2 != -1) {
-        detached_parts_add(temp_a0, arg1, (&D_8008446C[arg1][arg2])->first, (&D_8008446C[arg1][arg2])->second);
+    actorIndex = (Actor *)actor - gActors;
+    if (group != -1) {
+        detached_parts_add(actorIndex, kind, (&gDetachedPartGroupMasks[kind][group])->first,
+                           (&gDetachedPartGroupMasks[kind][group])->second);
         return;
     }
-    detached_parts_add(temp_a0, arg1, -1, -1);
+    detached_parts_add(actorIndex, kind, -1, -1);
 }
 
-void detached_parts_add(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void detached_parts_add(s32 actorIndex, s32 kind, s32 firstMask, s32 secondMask) {
     DetachedPartSlot *slot;
 
-    slot = &gDetachedParts[arg0];
-    slot->mask[0] |= arg2;
-    slot->mask[1] |= arg3;
-    slot->kind = arg1;
+    slot = &gDetachedParts[actorIndex];
+    slot->mask[0] |= firstMask;
+    slot->mask[1] |= secondMask;
+    slot->kind = kind;
     slot->state = 2;
 }
 void *memory_alloc(s32, s32, s32, s32);
-s32 func_1503E1F4(s32, s32);
-void func_1503E3C4(s32, s32, s32, DetachedPart *, s32);
-void func_1503EA54(s32);
-void func_1503E82C(s32);
+s32 detached_parts_is_selected(s32, s32);
+void detached_part_capture_transform(s32, s32, s32, DetachedPart *, s32);
+void detached_parts_integrate(s32);
+void detached_parts_apply_matrices(s32);
 
-void func_1503DF48(s32 arg0) {
+void detached_parts_update(s32 actorIndex) {
     DetachedPartSlot *slot;
     DetachedPart *allocated;
     DetachedPart *particle;
@@ -73,10 +75,10 @@ void func_1503DF48(s32 arg0) {
     s32 count;
     s32 i;
 
-    slot = &gDetachedParts[arg0];
+    slot = &gDetachedParts[actorIndex];
     state = slot->state;
     if (state == 2) {
-        actor = &gActors[arg0];
+        actor = &gActors[actorIndex];
         actor->hiddenViews |= 0x80;
         state = 3;
         if (actor->jointMatrices == 0) {
@@ -84,7 +86,7 @@ void func_1503DF48(s32 arg0) {
         }
     }
     if (state == 3) {
-        count = D_80098914[slot->kind];
+        count = gDetachedPartCounts[slot->kind];
         if (slot->parts == 0) {
             allocated = memory_alloc(count * sizeof(DetachedPart), 1, 0, 0);
             if (allocated == 0) {
@@ -95,40 +97,40 @@ void func_1503DF48(s32 arg0) {
                 allocated[i].active = 0;
             }
         }
-        list = D_80084454[slot->kind];
+        list = gDetachedPartParents[slot->kind];
         for (i = 0; i < count; i++) {
             if (list[i] == -2) {
                 continue;
             }
             particle = &slot->parts[i];
-            if (func_1503E1F4(i, arg0) == 0 || particle->active != 0) {
+            if (detached_parts_is_selected(i, actorIndex) == 0 || particle->active != 0) {
                 continue;
             }
-            func_1503E3C4(arg0, i, 0, particle, 0);
-            D_80084430[slot->kind](particle, arg0);
+            detached_part_capture_transform(actorIndex, i, 0, particle, 0);
+            gDetachedPartLaunchers[slot->kind](particle, actorIndex);
             particle->active = 1;
         }
-        D_8008443C[slot->kind](arg0);
+        gDetachedPartsStartHandlers[slot->kind](actorIndex);
         state = 1;
         slot->state = 1;
     }
     if (state == 1) {
-        D_80084448[slot->kind](arg0);
+        gDetachedPartsUpdateHandlers[slot->kind](actorIndex);
         if (slot->state != 0) {
-            func_1503EA54(arg0);
-            func_1503E82C(arg0);
+            detached_parts_integrate(actorIndex);
+            detached_parts_apply_matrices(actorIndex);
         }
     }
 }
 /* mask[0] and mask[1] of gDetachedParts[0]; the code addresses them by their own symbols */
 
-s32 func_1503E1F4(s32 arg0, s32 arg1) {
-    if (arg0 < 0x20) {
-        if (D_800C6664[arg1][0] & (1U << arg0)) {
+s32 detached_parts_is_selected(s32 partIndex, s32 actorIndex) {
+    if (partIndex < 0x20) {
+        if (gDetachedPartsFirstMask[actorIndex][0] & (1U << partIndex)) {
             return 1;
         }
     } else {
-        if (D_800C6668[arg1][0] & (1U << arg0)) {
+        if (gDetachedPartsSecondMask[actorIndex][0] & (1U << partIndex)) {
             return 1;
         }
     }
@@ -136,27 +138,27 @@ s32 func_1503E1F4(s32 arg0, s32 arg1) {
 }
 void memory_free(s32);
 
-void func_1503E260(s32 arg0) {
+void detached_parts_release(s32 actorIndex) {
     s32 i;
     u8 *list;
     s32 count;
 
-    if (gDetachedParts[arg0].state != 0) {
-        list = D_80084460[gDetachedParts[arg0].kind];
+    if (gDetachedParts[actorIndex].state != 0) {
+        list = gDetachedPartHideMaps[gDetachedParts[actorIndex].kind];
         if (list != 0) {
-            count = D_80098914[gDetachedParts[arg0].kind];
+            count = gDetachedPartCounts[gDetachedParts[actorIndex].kind];
             for (i = 0; i < count; i++) {
-                if (list[i] != 0xFF && func_1503E1F4(i, arg0) != 0) {
-                    gActors[arg0].hiddenParts |= 1 << list[i];
+                if (list[i] != 0xFF && detached_parts_is_selected(i, actorIndex) != 0) {
+                    gActors[actorIndex].hiddenParts |= 1 << list[i];
                 }
             }
         }
-        gDetachedParts[arg0].state = 0;
-        if (gDetachedParts[arg0].parts != 0) {
-            memory_free((s32)gDetachedParts[arg0].parts);
+        gDetachedParts[actorIndex].state = 0;
+        if (gDetachedParts[actorIndex].parts != 0) {
+            memory_free((s32)gDetachedParts[actorIndex].parts);
         }
-        gDetachedParts[arg0].parts = 0;
-        gActors[arg0].hiddenViews &= 0xFF7F;
+        gDetachedParts[actorIndex].parts = 0;
+        gActors[actorIndex].hiddenViews &= 0xFF7F;
     }
 }
 /* Call context: bcopy: unique active project prototype */
@@ -170,56 +172,57 @@ void matrix_invert_affine(void *, void *);
 f32 sqrtf(f32);
 #pragma intrinsic (sqrtf)
 
-void func_1503E3C4(s32 arg0, s32 arg1, s32 arg2, DetachedPart *arg3, s32 arg4) {
-    s8 var_v0;
+void detached_part_capture_transform(s32 actorIndex, s32 partIndex, s32 jointOffset, DetachedPart *part,
+                                     s32 ignoreParent) {
+    s8 parentIndex;
     f32 matrix[4][4];
     f32 inverse[4][4];
-    f32 temp_fa0;
-    f32 temp_fa1;
-    f32 temp_ft4;
+    f32 dx;
+    f32 dy;
+    f32 dz;
     f32 temp_fv0;
     f32 var_fv1;
-    Actor *temp_s1;
+    Actor *actor;
 
-    temp_s1 = &gActors[arg0];
-    bcopy(&temp_s1->jointMatrices[arg1 + arg2], matrix, 0x40);
-    if (arg4 != 0) {
-        var_v0 = -1;
+    actor = &gActors[actorIndex];
+    bcopy(&actor->jointMatrices[partIndex + jointOffset], matrix, 0x40);
+    if (ignoreParent != 0) {
+        parentIndex = -1;
     } else {
-        var_v0 = D_80084454[gDetachedParts[arg0].kind][arg1];
+        parentIndex = gDetachedPartParents[gDetachedParts[actorIndex].kind][partIndex];
     }
-    if (var_v0 != -1) {
-        matrix_invert_affine(temp_s1->jointMatrices[var_v0], inverse);
+    if (parentIndex != -1) {
+        matrix_invert_affine(actor->jointMatrices[parentIndex], inverse);
         matrix[1][3] = 0.0f;
         matrix[0][3] = 0.0f;
         matrix[2][3] = 0.0f;
         matrix[3][3] = 1.0f;
         matrix_multiply((u8 *)matrix, inverse, (u8 *)matrix);
     }
-    matrix_decompose((u8 *)matrix, (s32)&arg3->startPos[0], (s32)&arg3->startPos[1], (s32)&arg3->startPos[2],
-                  (s32)&arg3->startRot[0], (s32)&arg3->startRot[1], (s32)&arg3->startRot[2],
-                  (s32)&arg3->startScale[0], (s32)&arg3->startScale[1], (s32)&arg3->startScale[2]);
-    arg3->pos[1] = arg3->startPos[1];
-    arg3->pos[2] = arg3->startPos[2];
-    arg3->rot[0] = arg3->startRot[0];
-    temp_fv0 = arg3->startPos[0];
-    arg3->rot[1] = arg3->startRot[1];
-    arg3->pos[0] = temp_fv0;
-    arg3->rot[2] = arg3->startRot[2];
-    arg3->scale[0] = arg3->startScale[0];
-    arg3->scale[1] = arg3->startScale[1];
-    arg3->scale[2] = arg3->startScale[2];
-    temp_fa0 = temp_fv0 - temp_s1->x_position;
-    temp_fa1 = (arg3->pos[1] - temp_s1->y_position) - 30.0f;
-    temp_ft4 = arg3->pos[2] - temp_s1->z_position;
-    var_fv1 = sqrtf((temp_fa0 * temp_fa0) + (temp_fa1 * temp_fa1) + (temp_ft4 * temp_ft4));
+    matrix_decompose((u8 *)matrix, (s32)&part->startPos[0], (s32)&part->startPos[1], (s32)&part->startPos[2],
+                  (s32)&part->startRot[0], (s32)&part->startRot[1], (s32)&part->startRot[2],
+                  (s32)&part->startScale[0], (s32)&part->startScale[1], (s32)&part->startScale[2]);
+    part->pos[1] = part->startPos[1];
+    part->pos[2] = part->startPos[2];
+    part->rot[0] = part->startRot[0];
+    temp_fv0 = part->startPos[0];
+    part->rot[1] = part->startRot[1];
+    part->pos[0] = temp_fv0;
+    part->rot[2] = part->startRot[2];
+    part->scale[0] = part->startScale[0];
+    part->scale[1] = part->startScale[1];
+    part->scale[2] = part->startScale[2];
+    dx = temp_fv0 - actor->x_position;
+    dy = (part->pos[1] - actor->y_position) - 30.0f;
+    dz = part->pos[2] - actor->z_position;
+    var_fv1 = sqrtf((dx * dx) + (dy * dy) + (dz * dz));
     if (var_fv1 == 0.0f) {
         var_fv1 = 1.0f;
     }
     var_fv1 = 1.0f / var_fv1;
-    arg3->velocity[0] = temp_fa0 * var_fv1;
-    arg3->velocity[1] = temp_fa1 * var_fv1;
-    arg3->velocity[2] = temp_ft4 * var_fv1;
+    part->velocity[0] = dx * var_fv1;
+    part->velocity[1] = dy * var_fv1;
+    part->velocity[2] = dz * var_fv1;
 }
 f32 math_atan2(f32, f32);
 /* Used-input contract: raw callers set only f12; the matched callee
@@ -296,7 +299,7 @@ void matrix_scale(void *, f32, f32, f32);
 void matrix_translate(void *, f32, f32, f32);
 void matrix_rotate(void *, f32, f32, f32);
 
-void func_1503E82C(s32 arg0) {
+void detached_parts_apply_matrices(s32 actorIndex) {
     s32 count;
     s32 i;
     s8 *list;
@@ -304,49 +307,56 @@ void func_1503E82C(s32 arg0) {
     f32 (*bone)[4];
     f32 matrix[4][4];
 
-    if (gActors[arg0].jointMatrices != 0) {
-        count = D_80098914[gDetachedParts[arg0].kind];
-        list = D_80084454[gDetachedParts[arg0].kind];
+    if (gActors[actorIndex].jointMatrices != 0) {
+        count = gDetachedPartCounts[gDetachedParts[actorIndex].kind];
+        list = gDetachedPartParents[gDetachedParts[actorIndex].kind];
         for (i = 0; i < count; i++) {
-            if ((list[i] == -2) || (gDetachedParts[arg0].parts[i].active == 0)) {
+            if ((list[i] == -2) || (gDetachedParts[actorIndex].parts[i].active == 0)) {
                 continue;
             }
-            bone = gActors[arg0].jointMatrices[i];
-            parentIndex = D_80084454[gDetachedParts[arg0].kind][i];
+            bone = gActors[actorIndex].jointMatrices[i];
+            parentIndex = gDetachedPartParents[gDetachedParts[actorIndex].kind][i];
             if (parentIndex != -1) {
-                matrix_translate(matrix, gDetachedParts[arg0].parts[i].pos[0], gDetachedParts[arg0].parts[i].pos[1], gDetachedParts[arg0].parts[i].pos[2]);
-                matrix_multiply(matrix, gActors[arg0].jointMatrices[parentIndex], matrix);
-                matrix_rotate(bone, gDetachedParts[arg0].parts[i].rot[0], gDetachedParts[arg0].parts[i].rot[1], gDetachedParts[arg0].parts[i].rot[2]);
+                matrix_translate(matrix, gDetachedParts[actorIndex].parts[i].pos[0],
+                                 gDetachedParts[actorIndex].parts[i].pos[1],
+                                 gDetachedParts[actorIndex].parts[i].pos[2]);
+                matrix_multiply(matrix, gActors[actorIndex].jointMatrices[parentIndex], matrix);
+                matrix_rotate(bone, gDetachedParts[actorIndex].parts[i].rot[0],
+                              gDetachedParts[actorIndex].parts[i].rot[1], gDetachedParts[actorIndex].parts[i].rot[2]);
                 matrix_multiply(bone, matrix, bone);
-                matrix_scale(matrix, gDetachedParts[arg0].parts[i].scale[0],
-                             gDetachedParts[arg0].parts[i].scale[1],
-                             gDetachedParts[arg0].parts[i].scale[2]);
+                matrix_scale(matrix, gDetachedParts[actorIndex].parts[i].scale[0],
+                             gDetachedParts[actorIndex].parts[i].scale[1],
+                             gDetachedParts[actorIndex].parts[i].scale[2]);
                 matrix_multiply(matrix, bone, bone);
             } else {
-                matrix_rotate(bone, gDetachedParts[arg0].parts[i].rot[0], gDetachedParts[arg0].parts[i].rot[1], gDetachedParts[arg0].parts[i].rot[2]);
-                matrix_scale_translate(bone, gDetachedParts[arg0].parts[i].scale[0],
-                             gDetachedParts[arg0].parts[i].scale[1],
-                             gDetachedParts[arg0].parts[i].scale[2], gDetachedParts[arg0].parts[i].pos[0], gDetachedParts[arg0].parts[i].pos[1], gDetachedParts[arg0].parts[i].pos[2]);
+                matrix_rotate(bone, gDetachedParts[actorIndex].parts[i].rot[0],
+                              gDetachedParts[actorIndex].parts[i].rot[1], gDetachedParts[actorIndex].parts[i].rot[2]);
+                matrix_scale_translate(bone, gDetachedParts[actorIndex].parts[i].scale[0],
+                             gDetachedParts[actorIndex].parts[i].scale[1],
+                             gDetachedParts[actorIndex].parts[i].scale[2],
+                                 gDetachedParts[actorIndex].parts[i].pos[0],
+                                 gDetachedParts[actorIndex].parts[i].pos[1],
+                                 gDetachedParts[actorIndex].parts[i].pos[2]);
             }
         }
     }
 }
-void func_1503EA54(s32 arg0) {
+void detached_parts_integrate(s32 actorIndex) {
     s32 count;
     s32 i;
     f32 dt;
     DetachedPart *p;
 
-    count = D_80098914[gDetachedParts[arg0].kind];
+    count = gDetachedPartCounts[gDetachedParts[actorIndex].kind];
     dt = gFrameTicks;
     for (i = 0; i < count; i++) {
-        if (gDetachedParts[arg0].parts[i].active == 0) {
+        if (gDetachedParts[actorIndex].parts[i].active == 0) {
             continue;
         }
-        if (D_80084454[gDetachedParts[arg0].kind][i] != -1) {
+        if (gDetachedPartParents[gDetachedParts[actorIndex].kind][i] != -1) {
             continue;
         }
-        p = &gDetachedParts[arg0].parts[i];
+        p = &gDetachedParts[actorIndex].parts[i];
         p->pos[0] += p->velocity[0] * dt;
         p->pos[1] += p->velocity[1] * dt;
         p->pos[2] += p->velocity[2] * dt;
@@ -360,35 +370,35 @@ void func_1503EA54(s32 arg0) {
 void func_1503EB70(void) {
 }
 
-void func_1503EB78(DetachedPart *arg0, f32 arg1, f32 arg2, s32 arg3) {
+void detached_part_randomize_motion(DetachedPart *part, f32 horizontalFactor, f32 verticalFactor, s32 alternateMask) {
     s32 i;
     f32 scale[3];
     s32 mask;
     s32 base;
 
-    if (arg3 != 0) {
+    if (alternateMask != 0) {
         mask = 0x80;
         base = 0x7F;
     } else {
         mask = 0xFF;
         base = 0;
     }
-    arg1 *= 0.02745098f;
-    arg2 *= 0.02745098f;
-    scale[0] = scale[2] = arg1;
-    scale[1] = arg2;
+    horizontalFactor *= 0.02745098f;
+    verticalFactor *= 0.02745098f;
+    scale[0] = scale[2] = horizontalFactor;
+    scale[1] = verticalFactor;
     for (i = 0; i < 3; i++) {
-        arg0->velocity[i] *= (f32)(s32)((random_u32() & mask) + base) * scale[i] + 2.0f;
+        part->velocity[i] *= (f32)(s32)((random_u32() & mask) + base) * scale[i] + 2.0f;
     }
     for (i = 0; i < 3; i++) {
-        arg0->spin[i] = (f32)(s32)((random_u32() & 0xFF) - 0x80) * 0.03125f;
+        part->spin[i] = (f32)(s32)((random_u32() & 0xFF) - 0x80) * 0.03125f;
     }
-    arg0->gravity = -0.3f;
+    part->gravity = -0.3f;
 }
 void collision_select_layer(s32);
 s32 collision_get_level_height(s32, s32, s32, s32 *);
 
-void func_1503ECA0(s32 arg0) {
+void detached_parts_bounce(s32 actorIndex) {
     DetachedPart *entity;
     DetachedPartSlot *slot;
     f32 smallScale;
@@ -401,9 +411,9 @@ void func_1503ECA0(s32 arg0) {
     s32 count;
 
     collision_select_layer(0);
-    slot = &gDetachedParts[arg0];
+    slot = &gDetachedParts[actorIndex];
     index = 0;
-    count = D_80098914[slot->kind];
+    count = gDetachedPartCounts[slot->kind];
     offset = 0;
     if (count > 0) {
         smallScale = 0.4f;
@@ -412,7 +422,7 @@ void func_1503ECA0(s32 arg0) {
             entity = slot->parts;
             if (((DetachedPart *)((u8 *)slot->parts + offset))->active != 0) {
                 particle = (DetachedPart *)((u8 *)entity + offset);
-                if (D_80084454[slot->kind][index] == -1 && particle->gravity != 0.0f) {
+                if (gDetachedPartParents[slot->kind][index] == -1 && particle->gravity != 0.0f) {
                     floor = collision_get_level_height((s32)particle->pos[0], (s32)particle->pos[1],
                                           (s32)particle->pos[2], 0) + 5;
                     if (particle->pos[1] < floor) {
@@ -446,116 +456,117 @@ void func_1503EEB8(void) {
 
 }
 void actor_remove(u8 *, s32);
-void func_1503ECA0(s32);
+void detached_parts_bounce(s32);
 
-void func_1503EEC0(s32 arg0) {
-    DetachedPartSlot *temp_v1;
+void detached_parts_update_until_actor_removal(s32 actorIndex) {
+    DetachedPartSlot *slot;
     s32 timer;
 
-    func_1503ECA0(arg0);
-    temp_v1 = &gDetachedParts[arg0];
-    timer = temp_v1->timer;
+    detached_parts_bounce(actorIndex);
+    slot = &gDetachedParts[actorIndex];
+    timer = slot->timer;
     timer -= gFrameTicks;
-    temp_v1->timer = timer;
+    slot->timer = timer;
     if (timer <= 0) {
-        actor_remove((u8 *)&gActors[arg0], 1);
+        actor_remove((u8 *)&gActors[actorIndex], 1);
     }
 }
-s32 func_1503EF4C(s32 arg0, s32 arg1, s32 arg2) {
-    Game6B320MaskPair *base;
+s32 detached_parts_test_group(s32 kind, s32 group, s32 actorIndex) {
+    DetachedPartMaskPair *base;
     u32 tmp1;
-    u32 *tmp2;
-    Game6B320MaskPair *pair;
+    u32 *secondMask;
+    DetachedPartMaskPair *pair;
     u32 first;
 
-    base = D_8008446C[arg0];
-    pair = (Game6B320MaskPair *)((u8 *)base + (arg1 * sizeof(*pair)));
+    base = gDetachedPartGroupMasks[kind];
+    pair = (DetachedPartMaskPair *)((u8 *)base + (group * sizeof(*pair)));
     first = pair->first;
-    tmp2 = D_800C6668[arg2];
-    if ((first == 0 || D_800C6664[arg2][0] & (tmp1 = first)) && (((*pair).second == 0) || *tmp2 & (*pair).second)) {
+    secondMask = gDetachedPartsSecondMask[actorIndex];
+    if ((first == 0 || gDetachedPartsFirstMask[actorIndex][0] & (tmp1 = first)) && (((*pair).second == 0) ||
+        *secondMask & (*pair).second)) {
         return 1;
     }
     return 0;
 }
 
-void func_1503EFC4(s32 arg0) {
+void detached_parts_start_kind_0(s32 actorIndex) {
     DetachedPartSlot *slot;
     s32 count;
     s32 i;
 
-    slot = &gDetachedParts[arg0];
+    slot = &gDetachedParts[actorIndex];
     slot->timer = 0x78;
-    count = D_80098914[slot->kind];
+    count = gDetachedPartCounts[slot->kind];
     for (i = 0; i < count; i++) {
         slot->parts[i].velocity[1] =
             (f32)((s32)(random_u32() % 20U) - 5);
     }
 }
-/* Call context: func_1503EB78: unique active project prototype */
-void func_1503EB78(DetachedPart *, f32, f32, s32);
+/* Call context: detached_part_randomize_motion: unique active project prototype */
+void detached_part_randomize_motion(DetachedPart *, f32, f32, s32);
 
-void func_1503F078(void *arg0, s32 arg1) {
-    func_1503EB78(arg0, 2.0f, 2.0f, 0);
+void detached_part_launch_kind_0(void *part, s32 actorIndex) {
+    detached_part_randomize_motion(part, 2.0f, 2.0f, 0);
 }
-void func_1503EB78(DetachedPart *arg0, f32 arg1, f32 arg2, s32 arg3);
+void detached_part_randomize_motion(DetachedPart *arg0, f32 arg1, f32 arg2, s32 arg3);
 
-void func_1503F0AC(void *arg0, u8 arg1) {
-    func_1503EB78(arg0, 1.0f, 2.0f, 1);
+void detached_part_launch_kind_1(void *part, u8 actorIndex) {
+    detached_part_randomize_motion(part, 1.0f, 2.0f, 1);
 }
-/* Call context: func_1503EB78: unique active project prototype */
+/* Call context: detached_part_randomize_motion: unique active project prototype */
 
-void func_1503F0D8(void *arg0, s32 arg1) {
-    func_1503EB78(arg0, 2.06f, 3.0f, 1);
+void detached_part_launch_kind_2(void *part, s32 actorIndex) {
+    detached_part_randomize_motion(part, 2.06f, 3.0f, 1);
 }
-void func_1503F108(s32 arg0) {
-    gDetachedParts[arg0].timer = 0x8C;
-    gActors[arg0].hiddenParts = 6;
-    gDetachedParts[arg0].parts[4].velocity[1] = 10.0f;
+void detached_parts_start_kind_1(s32 actorIndex) {
+    gDetachedParts[actorIndex].timer = 0x8C;
+    gActors[actorIndex].hiddenParts = 6;
+    gDetachedParts[actorIndex].parts[4].velocity[1] = 10.0f;
 }
-s32 func_1503EF4C(s32, s32, s32);
+s32 detached_parts_test_group(s32, s32, s32);
 
-void func_1503F16C(s32 arg0) {
+void detached_parts_start_kind_2(s32 actorIndex) {
     Actor *entity;
 
-    *(s16 *)((u8 *)&D_800C666C + arg0 * 0x10) = 0x12C;
-    if (func_1503EF4C(2, 0, arg0) != 0) {
-        entity = &gActors[arg0];
+    *(s16 *)((u8 *)&gDetachedPartsTimer + actorIndex * 0x10) = 0x12C;
+    if (detached_parts_test_group(2, 0, actorIndex) != 0) {
+        entity = &gActors[actorIndex];
         entity->hiddenParts |= 0x40;
         entity->hiddenParts &= ~0x200;
     }
-    if (func_1503EF4C(2, 1, arg0) != 0) {
-        entity = &gActors[arg0];
+    if (detached_parts_test_group(2, 1, actorIndex) != 0) {
+        entity = &gActors[actorIndex];
         entity->hiddenParts |= 0x80;
         entity->hiddenParts &= ~0x100;
     }
-    if (func_1503EF4C(2, 2, arg0) != 0) {
-        entity = &gActors[arg0];
+    if (detached_parts_test_group(2, 2, actorIndex) != 0) {
+        entity = &gActors[actorIndex];
         entity->hiddenParts &= ~0x400;
     }
 }
-void func_1503E260(s32);
+void detached_parts_release(s32);
 
-void func_1503F2B0(s32 arg0) {
+void detached_parts_update_until_release(s32 actorIndex) {
     DetachedPartSlot *slot;
     Actor *entity;
 
-    func_1503ECA0(arg0);
-    slot = &gDetachedParts[arg0];
+    detached_parts_bounce(actorIndex);
+    slot = &gDetachedParts[actorIndex];
     slot->timer -= gFrameTicks;
     if (slot->timer > 0) {
         return;
     }
-    func_1503E260(arg0);
-    if (func_1503EF4C(2, 0, arg0) != 0) {
-        entity = &gActors[arg0];
+    detached_parts_release(actorIndex);
+    if (detached_parts_test_group(2, 0, actorIndex) != 0) {
+        entity = &gActors[actorIndex];
         entity->hiddenParts |= 8;
     }
-    if (func_1503EF4C(2, 1, arg0) != 0) {
-        entity = &gActors[arg0];
+    if (detached_parts_test_group(2, 1, actorIndex) != 0) {
+        entity = &gActors[actorIndex];
         entity->hiddenParts |= 4;
     }
-    if (func_1503EF4C(2, 2, arg0) != 0) {
-        entity = &gActors[arg0];
+    if (detached_parts_test_group(2, 2, actorIndex) != 0) {
+        entity = &gActors[actorIndex];
         entity->hiddenParts |= 2;
     }
 }
@@ -581,11 +592,14 @@ void actor_matrix_decompose(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
  * unit's .rodata.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-void (*D_80084430[])(void *, s32) = {
-    func_1503F078, (void (*)(void *, s32))func_1503F0AC, func_1503F0D8,
+void (*gDetachedPartLaunchers[])(void *, s32) = {
+    detached_part_launch_kind_0, (void (*)(void *, s32))detached_part_launch_kind_1, detached_part_launch_kind_2,
 };
-void (*D_8008443C[])(s32) = { func_1503EFC4, func_1503F108, func_1503F16C };
-void (*D_80084448[])(s32) = { func_1503EEC0, func_1503EEC0, func_1503F2B0 };
-s8 *D_80084454[] = { (s8 *)D_800988B0, (s8 *)D_80098890, (s8 *)D_800988CC };
-u8 *D_80084460[] = { NULL, NULL, NULL };
-Game6B320MaskPair *D_8008446C[] = { NULL, NULL, (Game6B320MaskPair *)D_800988FC };
+void (*gDetachedPartsStartHandlers[])(s32) = { detached_parts_start_kind_0, detached_parts_start_kind_1,
+    detached_parts_start_kind_2 };
+void (*gDetachedPartsUpdateHandlers[])(s32) = { detached_parts_update_until_actor_removal,
+    detached_parts_update_until_actor_removal, detached_parts_update_until_release };
+s8 *gDetachedPartParents[] = { (s8 *)gDetachedPartParentsKind0, (s8 *)gDetachedPartParentsKind1,
+    (s8 *)gDetachedPartParentsKind2 };
+u8 *gDetachedPartHideMaps[] = { NULL, NULL, NULL };
+DetachedPartMaskPair *gDetachedPartGroupMasks[] = { NULL, NULL, (DetachedPartMaskPair *)gDetachedPartMasksKind2 };

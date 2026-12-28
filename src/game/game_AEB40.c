@@ -416,7 +416,7 @@ s32 func_15081E78(Actor *arg0, HitAEB40 *arg1, u32 arg2) {
             spawn.roll = 0.0f;
             spawn.xz_scale = actor->xz_scale;
             spawn.y_scale = actor->y_scale;
-            func_150335C8(&spawn, actor, effect2, arg1->joint, 1, 0);
+            attachment_create_from_actor_transform(&spawn, actor, effect2, arg1->joint, 1, 0);
             if (arg1->field_58 == 10) {
                 sound = 0x20;
             }
@@ -916,7 +916,7 @@ s32 actor_add_attachment_set(s32 arg0, s32 arg1, f32 animationSpeed, s32 lifetim
     return result;
 }
 
-void func_150302F0(void *, s32);
+void actor_remove_attachments_by_id(void *, s32);
 Actor *actor_find_active_by_id(s32);
 void actor_remove(Actor *, s32);
 
@@ -926,7 +926,7 @@ void actor_remove_attachment_set(Actor *arg0, s32 arg1) {
     GameAEB40EntryList *temp_s2;
     s32 first;
 
-    func_150302F0(arg0, arg1);
+    actor_remove_attachments_by_id(arg0, arg1);
     arg1 -= 1;
     temp_s2 = &gAttachmentSets[arg1];
     first = (s32)temp_s2->entries;

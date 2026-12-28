@@ -16,7 +16,7 @@
  *   0x80090148 are variables that nothing reads, not padding.
  * - It is one or several objects that hold only data. Such an object can
  *   begin at any 16-byte address inside the block at which an object starts
- *   (97 of the 404 do), outside D_80090298, D_80090324 and gTextureSources.
+ *   (97 of the 404 do), outside gSharedTextureIds, D_80090324 and gTextureSources.
  * The bytes do not decide, and nothing shows a boundary inside the block: no
  * zero byte in it is padding between objects. The file is one file because the range is one
  * run, not because one object is proven.
@@ -33,12 +33,12 @@
  *   D_80090B18 to D_80090B5C, D_80091564 and D_80091770.
  * - 156 bytes are read by no code ("not read" below) and are defined because
  *   they lie inside the run: D_8009025C, D_80090268, five words of
- *   D_80090298, D_8009030C, D_80090394, D_800903A0, D_800907AC to
+ *   gSharedTextureIds, D_8009030C, D_80090394, D_800903A0, D_800907AC to
  *   D_800907E0, D_800917BC and the last eight bytes of D_80091514.
  * - A word that code reads by its own address mostly compiles the same as a
  *   variable and as an array element with a constant index, so the id words
  *   and lists up to D_80090358 are split where the readers name them. The
- *   code decides three cases: D_80090298 and D_80090324 are one object each
+ *   code decides three cases: gSharedTextureIds and D_80090324 are one object each
  *   (units load their address and read at offsets), and the five words that
  *   air_gauge_update reads in D_80090258 to D_80090270 are variables (see the
  *   comment there).
@@ -74,7 +74,7 @@ s32 D_80090204[2][2] = { { 0x692, 0x693 }, { 0x694, 0x695 } };
  * textures. Count by fit: five words reach D_80090228, and the index comes from data. */
 s32 D_80090214[5] = { 0x1063, 0x1065, 0x1064, 0x1066, 0x1C0C };
 
-/* Two texture ids that func_15031A50 of game_5D2C0 stores in textures[0]. */
+/* Two texture ids that attachment_apply_actor_effects of game_5D2C0 stores in textures[0]. */
 s32 D_80090228 = 0x1C0D;
 s32 D_8009022C = 0x1C0E;
 
@@ -95,20 +95,20 @@ s32 D_80090268 = 0x797; /* not read */
 s32 D_8009026C = 0xE41;
 s32 D_80090270 = 0xE49;
 
-/* The texture ids of nine frames: func_150F56B0 of game_122B60 indexes them with a frame it computes as 0 to
+/* The texture ids of nine frames: attachment_update_texture_frame of game_122B60 indexes them with a frame it computes as 0 to
  * 8. */
-s32 D_80090274[9] = { 0xCB2, 0xCB3, 0xCB4, 0xCB5, 0xCB6, 0xCB7, 0xCB8, 0xCB9, 0xCBA };
+s32 gAttachmentTextureFrames[9] = { 0xCB2, 0xCB3, 0xCB4, 0xCB5, 0xCB6, 0xCB7, 0xCB8, 0xCB9, 0xCBA };
 
 /* One object of 29 texture ids. game_3D5C0, game_105760 and game_1AC2F0 load its address and read at offsets
  * up to 0x70. game_3C3D0, game_3C6C0, game_EC420, game_5D2C0, game_1483E0, game_3D2E0, game_3D6F0,
  * game_3F120, game_3BA70 and game_3D780 read single elements. Elements 0, 18, 22, 23 and 24 are not read. */
-s32 D_80090298[29] = {
+s32 gSharedTextureIds[29] = {
     0xF59, 0x7B0, 0x1141, 0x113E, 0x113F, 0x1140, 0x548, 0x547, 0x102D, 0xA54,
     0xA55, 0xA56, 0x7A4, 0x7A5, 0xECF, 0xED0, 0x730, 0x14B, 0x14C, 0x154,
     0x1FA, 0xFDD, 0x101C, 0x10A1, 0x10A0, 0x609, 0x60A, 0x1C23, 0xCB1,
 };
 
-/* Not read: one texture id between the last element of D_80090298 and D_80090310. */
+/* Not read: one texture id between the last element of gSharedTextureIds and D_80090310. */
 s32 D_8009030C = 0xD07;
 
 /* Texture ids read one by one: D_80090310 and D_80090314 by game_3E460, D_80090318 and D_8009031C by

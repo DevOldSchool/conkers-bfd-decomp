@@ -1590,7 +1590,7 @@ Game215960Command *image_draw_blocks(Game215960Command *arg0, TextureSource *arg
 
 s32 memory_alloc(s32, s32, s32, s32);
 void memory_free(s32);
-s32 func_1503F62C(s32, s32, Game215960Command ***, u8 *, void **, void **, AttachedModel **);
+s32 attached_model_create(s32, s32, Game215960Command ***, u8 *, void **, void **, AttachedModel **);
 void matrix_identity(void *);
 
 Game1ED90CObject *ui_model_create(s32 arg0, s32 animationSet, s32 arg2, f32 animationSpeed) {
@@ -1609,8 +1609,8 @@ Game1ED90CObject *ui_model_create(s32 arg0, s32 animationSet, s32 arg2, f32 anim
         return NULL;
     }
     object->flags = 1;
-    if (func_1503F62C(arg0, animationSet, &object->original, &object->count, &object->field1C, &object->field20,
-                      &object->actor) != 0) {
+    if (attached_model_create(arg0, animationSet, &object->original, &object->count, &object->field1C,
+                              &object->field20, &object->actor) != 0) {
         memory_free((s32)object);
         return NULL;
     }
@@ -1620,7 +1620,7 @@ Game1ED90CObject *ui_model_create(s32 arg0, s32 animationSet, s32 arg2, f32 anim
     matrix_identity(matrix1);
     object->actor->parentMatrix[0] = matrix0;
     object->actor->parentMatrix[1] = matrix1;
-    func_1503F5B8(object->actor, 1, arg2, animationSpeed, 0.0f, 0);
+    attached_model_start_animation(object->actor, 1, arg2, animationSpeed, 0.0f, 0);
     for (i = 0; i < object->count; i++) {
         size = 0;
         src = object->original[i];
@@ -1667,14 +1667,14 @@ void ui_release_model_resources(void *uiModel) {
     s32 displayListIndex;
 
     if (uiModel != 0) {
-        func_1503F7B8(((Game1ED90CObject *)uiModel)->actor);
+        attached_model_release(((Game1ED90CObject *)uiModel)->actor);
         memory_set_tag(uiModel, 4);
         for (displayListIndex = 0; displayListIndex < ((Game1ED90CObject *)uiModel)->count; displayListIndex++) {
             memory_set_tag(((Game1ED90CObject *)uiModel)->copies[displayListIndex], 4);
         }
     }
 }
-void func_1503F4B0(AttachedModel *);
+void attached_model_build_matrices(AttachedModel *);
 
 /* This unit's .data continues from 0x80090110 to 0x80090150 (maintainer ruling
  * 2026-12-12, one end fixed): the two display lists ui_model_draw calls around
@@ -1712,7 +1712,7 @@ Gfx *ui_model_draw(Gfx *arg0, Game1ED90CObject *arg1,
     *(f32 *)((u8 *)arg1 + (gFrameBufferIndex << 6) + 0x28) = arg4;
     *(f32 *)((u8 *)arg1 + (gFrameBufferIndex << 6) + 0x3C) = arg4;
     *(f32 *)((u8 *)arg1 + (gFrameBufferIndex << 6) + 0x50) = arg4;
-    func_1503F4B0(arg1->actor);
+    attached_model_build_matrices(arg1->actor);
     { Gfx *command = arg0++; command->words.w0 = 0xDA380003; command->words.w1 = (u32)&gMatrixIdentity; }
     { Gfx *command = arg0++; command->words.w0 = 0xDA380007; command->words.w1 = (u32)gHudProjection; }
     { Gfx *command = arg0++; command->words.w0 = 0xDE000000; command->words.w1 = (u32)D_80090110; }

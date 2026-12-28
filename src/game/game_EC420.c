@@ -269,7 +269,8 @@ void func_150BF760(u8 *arg0) {
     if (gCutsceneState[0] != 1 || gCutsceneIndex[0] == 1) {
         func_1511B51C(arg0);
         if (((PlacedObject *)arg0)[1].unk_84.p == 0) {
-            ((PlacedObject *)arg0)[1].unk_84.p = texture_scroll_add_to_object((PlacedObject *)arg0, D_80090298[8], 1, -1, 0, 0, -8);
+            ((PlacedObject *)arg0)[1].unk_84.p = texture_scroll_add_to_object((PlacedObject *)arg0,
+                gSharedTextureIds[8], 1, -1, 0, 0, -8);
         }
         actor = actor_find_by_id(0x14);
         mode = ((PlacedObject *)arg0)->state & 3;

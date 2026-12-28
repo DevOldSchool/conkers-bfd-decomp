@@ -2920,13 +2920,13 @@ typedef struct GameB4080Marker {
 
 void func_1502EA0C(Actor *, s32, s32, s32, s32, s32);
 void func_1502EA50(Actor *);
-void func_15030158(ActorAttachment *, s32);
-s32 func_15033E28(Actor *, ActorAttachment **);
+void attachment_destroy(ActorAttachment *, s32);
+s32 actor_collect_attachments(Actor *, ActorAttachment **);
 void actor_remove(Actor *, s32);
 void func_15080620(s32, s32, s32, s32);
 s32 actor_add_attachment_set(Actor *, s32, f32, s32);
 s32 player_action_get_attachment(s32);
-void func_151027E8(Actor *);
+void beam_effect_send_owner_event(Actor *);
 
 /* Per-frame multiplayer update: refreshes each player's carried-item effects, then
  * the item markers' delay, respawn and pickup timers. */
@@ -3051,7 +3051,7 @@ s32 match_items_update(void) {
 
             sound = player_action_get_attachment(next);
             found = 0;
-            count = func_15033E28(actor, list);
+            count = actor_collect_attachments(actor, list);
             if (count == 0 && actor->extension->actionStage == 2 && sound != 0x55 && sound != 0x2E) {
                 actor_add_attachment_set(actor, sound, 1.0f, 0);
                 if (sound == 0x1D) {
@@ -3066,7 +3066,7 @@ s32 match_items_update(void) {
                             list[j]->id != 0x2A && list[j]->id != 0x22 && list[j]->id != 0x2D &&
                             list[j]->id != 0x72 && list[j]->id != 0x73 && list[j]->id != 0x76 &&
                             list[j]->id != 0x77 && list[j]->id != 0x78 && list[j]->id != 7) {
-                            func_15030158(list[j], 0);
+                            attachment_destroy(list[j], 0);
                             actor->extension->actionStage = 0;
                         } else if (sound == list[j]->id) {
                             found = 1;
@@ -3084,7 +3084,7 @@ s32 match_items_update(void) {
                             list[j]->id != 0x64 && list[j]->id != 0x2D && list[j]->id != 0x72 &&
                             list[j]->id != 0x73 && list[j]->id != 0x76 && list[j]->id != 0x77 &&
                             list[j]->id != 0x78 && list[j]->id != 7) {
-                            func_15030158(list[j], 0);
+                            attachment_destroy(list[j], 0);
                             actor->extension->actionStage = 0;
                         }
                     }
@@ -3103,7 +3103,7 @@ s32 match_items_update(void) {
                     if (other->id != 0x6E) {
                         continue;
                     }
-                    func_151027E8(other);
+                    beam_effect_send_owner_event(other);
                     actor_remove(other, 0);
                     break;
                 }

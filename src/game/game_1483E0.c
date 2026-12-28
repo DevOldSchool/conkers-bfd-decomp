@@ -932,7 +932,7 @@ void func_1511CB44(Game1483E0Flame *arg0) {
             }
         }
         if (mode == 1) {
-            state->panel = texture_scroll_add_to_object((PlacedObject *)arg0, D_80090298[16], 0, 0, 0, 0, 8);
+            state->panel = texture_scroll_add_to_object((PlacedObject *)arg0, gSharedTextureIds[16], 0, 0, 0, 0, 8);
         }
     }
     dst = arg0->buffers[gFrameBufferIndex];

@@ -24,7 +24,7 @@ void func_15052F58(s32 arg0, s32 scriptKey) {
     temp_v0->scriptCommand = 0;
     temp_v0->scriptKey = scriptKey;
 }
-ActorAttachment *func_15033E84(Actor *);
+ActorAttachment *actor_first_attachment(Actor *);
 void actor_event_play_channel2_to_1800(void);
 s32 actor_add_attachment_set(s32, s32, f32, s32);
 void actor_remove(u8 *, s32);
@@ -40,7 +40,7 @@ s32 func_15052F9C(Actor *arg0, f32 arg1, s32 parentJoint, s32 arg3, s32 arg4,
     removeOwner = 0;
     subtype = -1;
     if (arg0->id == 0x48) {
-        info = func_15033E84(arg0);
+        info = actor_first_attachment(arg0);
         if (info != NULL) {
             subtype = info->id;
         }

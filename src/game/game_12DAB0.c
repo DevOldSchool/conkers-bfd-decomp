@@ -135,9 +135,9 @@ s32 flare_beam_effect_create(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8
  * effects; each child receives a link back to the beam. A lifetime of -1 means "no
  * lifetime" and is replaced with 300.
  */
-Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, u8 style,
-                              s16 lifetime, u8 red, u8 green, u8 blue, f32 arg8, f32 arg9,
-                              f32 arg10, f32 arg11, u8 aimed, u8 arg13, s32 group) {
+Game12DAB0Beam *beam_effect_create_for_actor(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, u8 style,
+                                             s16 lifetime, u8 red, u8 green, u8 blue, f32 arg8, f32 arg9,
+                                             f32 arg10, f32 arg11, u8 aimed, u8 arg13, s32 group) {
     Game12DAB0Beam *beam;
     BeamEffectParams descriptor;
     Game12DAB0BeamState state;

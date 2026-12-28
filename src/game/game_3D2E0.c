@@ -40,8 +40,8 @@ void level_w1_dino_arena_init(void) {
     f32 first;
     TimedEffect *object;
 
-    texture_scroll_add(gLevelDisplayLists[0], D_80090298[17], 1, -1, 0, 0, 0, -4);
-    texture_scroll_add(D_800B0E04, D_80090298[17], 1, -1, 0, 1, 0, -4);
+    texture_scroll_add(gLevelDisplayLists[0], gSharedTextureIds[17], 1, -1, 0, 0, 0, -4);
+    texture_scroll_add(D_800B0E04, gSharedTextureIds[17], 1, -1, 0, 1, 0, -4);
     func_1500FE30();
     func_1500FF9C();
     first = 0.0f;

@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_subranges.md
  */
 
-s32 func_150DFDD0(ActorAttachment *arg0, Actor *arg1) {
+s32 attachment_update_timed_tile(ActorAttachment *attachment, Actor *actor) {
     f32 timer;
     f32 intensity;
     s32 index;
@@ -15,21 +15,21 @@ s32 func_150DFDD0(ActorAttachment *arg0, Actor *arg1) {
     s8 *commands;
     u32 word;
 
-    if (arg1->unk2EC != 0) {
-        arg0->hiddenParts = 2;
-        arg1->unk_2D8[0] = arg1->unk_2D8[0] - gFrameTimeStep;
-        timer = arg1->unk_2D8[0];
+    if (actor->unk2EC != 0) {
+        attachment->hiddenParts = 2;
+        actor->unk_2D8[0] = actor->unk_2D8[0] - gFrameTimeStep;
+        timer = actor->unk_2D8[0];
         if (timer < 0.0f) {
-            arg1->unk2EC = 0;
+            actor->unk2EC = 0;
             return 1;
         }
-        intensity = 1.0f - (arg1->unk_2D8[1] * timer);
+        intensity = 1.0f - (actor->unk_2D8[1] * timer);
     } else {
         intensity = 0.0f;
-        arg0->hiddenParts = 0;
+        attachment->hiddenParts = 0;
     }
 
-    commands = (s8 *)*arg0->displayLists;
+    commands = (s8 *)*attachment->displayLists;
     if (commands != 0) {
         index = 0;
         while (commands[index << 3] != -0xE) {

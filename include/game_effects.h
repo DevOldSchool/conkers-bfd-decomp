@@ -1045,7 +1045,7 @@ typedef struct AnimatedModelEffect {
     s8 unk_14;
     u8 unk_15;
     s16 timer;
-    s32 modelId;            // func_1503F62C loads it, shared_model_release releases it
+    s32 modelId;            // attached_model_create loads it, shared_model_release releases it
     s32 animationSet;
     s32 unk_20;
     s32 unk_24;
@@ -1081,7 +1081,7 @@ typedef struct AnimatedModelEffect {
     u8 unk_70;
     u8 unk_71[3];
     void *unk_74;
-    void *unk_78;           // func_1503F62C fills it in
+    void *unk_78;           // attached_model_create fills it in
     f32 matrices[2][16];    // by gFrameBufferIndex
     EffectLights lights;
     u8 unk_11C[4];
@@ -1942,7 +1942,7 @@ typedef struct Game11C2B0Link {
     f32 inverse;
 } Game11C2B0Link;
 
-/* The payload of the glow at the end of the beam that func_15100600 makes; `parent` is that beam. */
+/* The payload of the glow at the end of the beam that beam_effect_create_for_actor makes; `parent` is that beam. */
 typedef struct Game12E540Hit {
     s16 data[9];
 } Game12E540Hit;

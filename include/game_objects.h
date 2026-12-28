@@ -199,7 +199,7 @@ typedef struct GroundSpriteChoice {
     s16 value;          // number of sprites; row of gGroundSpritePatterns (ground_sprites_place_pattern); sound distance (ground_sprite_place_with_sound)
 } GroundSpriteChoice;
 
-/* Placement of an ActorAttachment on its joint; func_15030D54 allocates it. */
+/* Placement of an ActorAttachment on its joint; attachment_set_placement allocates it. */
 typedef struct AttachmentPlacement {
     f32 x;
     f32 y;
@@ -209,7 +209,7 @@ typedef struct AttachmentPlacement {
     /* 0x14 */ f32 angleZ;
 } AttachmentPlacement;
 
-/* Skinned model of an ActorAttachment, 0x3F8 bytes; func_1503F62C allocates it. */
+/* Skinned model of an ActorAttachment, 0x3F8 bytes; attached_model_create allocates it. */
 typedef struct AttachedModel {
     struct197 animation;
     f32 *parentMatrix[2];  // one per frame, in both arrays
@@ -228,9 +228,9 @@ typedef struct ActorAttachment {
     u8  joint;
     u8  opacity;
     u8  flags;
-    /* 0x5 */ u8  matrixReady;  // set by func_15030468, the node is not drawn before
+    /* 0x5 */ u8  matrixReady;  // set by attachment_update_all, the node is not drawn before
     u8  id;
-    u8  callback;  // index into D_800841C0, 0 for none
+    u8  callback;  // index into gAttachmentCallbacks, 0 for none
     u8  ownsVertices;
     u8  loaded;
     u16 animations[3];  // the node goes when the actor plays none of these

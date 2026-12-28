@@ -545,7 +545,7 @@ Gfx *air_bubbles_draw(Gfx *dl) {
 }
 
 void bcopy(void *, void *, s32);
-s32 func_1502FE10(s32, void *, void *, void **, void *, s32, s32);
+s32 shared_model_acquire(s32, void *, void *, void **, void *, s32, s32);
 s32 asset_load_path(void **, s32, ...);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -630,7 +630,7 @@ void air_gauge_update(void) {
         }
     }
     if (gAirGauge.displayList == 0) {
-        func_1502FE10(0xB9, &header, &sp73, (void **)&vertices, &sp68, (s32)&sp64, (s32)&sp60);
+        shared_model_acquire(0xB9, &header, &sp73, (void **)&vertices, &sp68, (s32)&sp64, (s32)&sp60);
         gAirGauge.displayList = *header;
         count = ((u32)header - (u32)vertices) / sizeof(Vtx);
         gAirGauge.count = count;

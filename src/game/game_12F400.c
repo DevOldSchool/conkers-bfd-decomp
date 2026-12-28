@@ -167,12 +167,12 @@ typedef struct Game12F400Object {
     Game12F400Inner *inner;
 } Game12F400Object;
 
-s32 func_15100600(void *, void *, void *, u8, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32);
+s32 beam_effect_create_for_actor(void *, void *, void *, u8, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32);
 
-s32 func_151026BC(Game12F400Object *owner, s16 lifetime, u8 arg2, u8 aimed, u8 arg4, s32 group) {
+s32 beam_effect_create_preset(Game12F400Object *owner, s16 lifetime, u8 preset, u8 aimed, u8 arg4, s32 group) {
     s32 offset;
-    s32 var_t0;
-    s32 var_v1;
+    s32 green;
+    s32 red;
 
     if (owner == 0) {
         return 0;
@@ -181,43 +181,43 @@ s32 func_151026BC(Game12F400Object *owner, s16 lifetime, u8 arg2, u8 aimed, u8 a
     case 0x58:
     case 0x5B:
     case 0x80:
-        var_v1 = 0x32;
-        var_t0 = 0xFF;
+        red = 0x32;
+        green = 0xFF;
         break;
     case 0x5A:
     case 0x5F:
     case 0x74:
     case 0x75:
     case 0x7A:
-        var_v1 = 0xFF;
-        var_t0 = 0;
+        red = 0xFF;
+        green = 0;
         break;
     default:
         if (owner->inner->field78 == 0x3B) {
-            var_v1 = 0xFF;
-            var_t0 = 0;
+            red = 0xFF;
+            green = 0;
         } else {
-            var_v1 = 0x32;
-            var_t0 = 0xFF;
+            red = 0x32;
+            green = 0xFF;
         }
         break;
     }
-    offset = arg2 * 0xC;
-    return func_15100600(owner, (u8 *)D_800A21A0 + offset, (u8 *)D_800A21F4 + offset, D_800A2248[arg2],
-                         lifetime, var_v1, var_t0, 0, 20.0f, (f32) 20, 4.0f, 0.08f,
-                         aimed, arg4, group);
+    offset = preset * 0xC;
+    return beam_effect_create_for_actor(owner, (u8 *)gBeamPresetStarts + offset, (u8 *)gBeamPresetEnds + offset,
+                                        gBeamPresetStyles[preset], lifetime, red, green, 0, 20.0f, (f32) 20,
+                                        4.0f, 0.08f, aimed, arg4, group);
 }
 void beam_effect_send_event();
 
-void func_151027E8(Actor *arg0) {
+void beam_effect_send_owner_event(Actor *owner) {
     struct {
         void *sp18;
         u8 sp1C;
     } sp;
 
-    sp.sp18 = arg0;
-    sp.sp1C = arg0->unique_id;
-    beam_effect_send_event(&sp.sp18, 0x1A, arg0);
+    sp.sp18 = owner;
+    sp.sp1C = owner->unique_id;
+    beam_effect_send_event(&sp.sp18, 0x1A, owner);
 }
 typedef struct Game12F400DeepState {
     u8 pad0[0x197];

@@ -4692,11 +4692,11 @@ void effect_send_actor_event_to_all(void *, u8);
 void func_15084558(void *);
 void actor_remove_children(s32, s32);
 void func_1504AF10(void *, s32, s32);
-void func_1503E260(s32);
+void detached_parts_release(s32);
 void memory_free(s32);
 void memory_set_tag(s32, s32);
 void sound_stop_actor_sounds(u8 *);
-s32 func_150303E4(void *);
+s32 actor_remove_all_attachments(void *);
 void actor_detach_riders(Actor *);
 void func_15188AD0(s32);
 
@@ -4711,7 +4711,7 @@ void actor_remove(u8 *arg0, s32 arg1) {
     }
     if (arg1 == 1) {
         func_1504AF10(arg0, 1, 0);
-        func_1503E260((Actor *)arg0 - gActors);
+        detached_parts_release((Actor *)arg0 - gActors);
     }
     if (((Game83300CleanupActor *)arg0)->slot != 0xFF) {
         if (arg1 != 2) {
@@ -4772,7 +4772,7 @@ void actor_remove(u8 *arg0, s32 arg1) {
         memory_free(((Game83300CleanupActor *)arg0)->child->allocation);
     }
     sound_stop_actor_sounds(arg0);
-    func_150303E4(arg0);
+    actor_remove_all_attachments(arg0);
     actor_detach_riders((Actor *)arg0);
     func_15188AD0((s32)arg0);
     if (((Game83300CleanupActor *)arg0)->child != NULL) {
@@ -5330,7 +5330,7 @@ void func_150627D4(Actor *arg0) {
 /* Whole actor copies (Actor, 0x32C) and bank arithmetic (this view, 0x9A0) prove the strides. */
 
 void effect_send_actors_swapped_event(void *, void *);
-void func_15033EC4(s32, s32);
+void attachment_swap_actor_ids(s32, s32);
 void func_150615DC(void *);
 
 void actors_swap(Actor *arg0, Actor *arg1) {
@@ -5360,7 +5360,7 @@ void actors_swap(Actor *arg0, Actor *arg1) {
     arg1->spawnRecord = header;
     gCameras[secondIndex].actorExtension = arg1->extension;
     arg1->extension->firstPersonView = 0;
-    func_15033EC4(arg1->unique_id, arg0->unique_id);
+    attachment_swap_actor_ids(arg1->unique_id, arg0->unique_id);
     if (arg1->groundShadow != NULL) {
         effect_destroy(arg1->groundShadow);
         arg1->groundShadow = NULL;

@@ -514,7 +514,7 @@ Game1AC2F0FillCommand *wipe_draw(Game1AC2F0FillCommand *gdl, s32 arg1) {
         GAME1AC2F0_COMMAND(gdl, 0xE7000000, 0);
         GAME1AC2F0_COMMAND(gdl, 0xFCFFFFFF, 0xFFFFF3F9);
         GAME1AC2F0_COMMAND(gdl, 0xD7000002, 0xFFFFFFFF);
-        GAME1AC2F0_COMMAND(gdl, 0xFD900000, flat_asset_load(D_80090298[1], NULL, 3, 0));
+        GAME1AC2F0_COMMAND(gdl, 0xFD900000, flat_asset_load(gSharedTextureIds[1], NULL, 3, 0));
         GAME1AC2F0_COMMAND(gdl, 0xF5900000, 0x07000000);
         GAME1AC2F0_COMMAND(gdl, 0xF3000000, 0x077FF000);
         GAME1AC2F0_COMMAND(gdl, 0xF5881000, 0x00098260);
@@ -524,7 +524,7 @@ Game1AC2F0FillCommand *wipe_draw(Game1AC2F0FillCommand *gdl, s32 arg1) {
         gdl = func_1517FB9C(gdl, radius, 0x40, 0, 0, arg1);
         if (D_800DDE1C[arg1] != 0) {
             GAME1AC2F0_COMMAND(gdl, 0xE7000000, 0);
-            GAME1AC2F0_COMMAND(gdl, 0xFD700000, flat_asset_load(D_80090298[2], NULL, 3, 0));
+            GAME1AC2F0_COMMAND(gdl, 0xFD700000, flat_asset_load(gSharedTextureIds[2], NULL, 3, 0));
             GAME1AC2F0_COMMAND(gdl, 0xF5700000, 0x07000000);
             GAME1AC2F0_COMMAND(gdl, 0xF3000000, 0x077FF000);
             GAME1AC2F0_COMMAND(gdl, 0xF5681000, 0x00098260);
@@ -532,7 +532,8 @@ Game1AC2F0FillCommand *wipe_draw(Game1AC2F0FillCommand *gdl, s32 arg1) {
             gdl = func_1517FB9C(gdl, radius / 2, 0x40, 0, 0, arg1);
             if (D_800DDE1C[arg1] == 2) {
                 GAME1AC2F0_COMMAND(gdl, 0xFCFFFFFF, 0xFFFCF279);
-                GAME1AC2F0_COMMAND(gdl, 0xFD100000, flat_asset_load(D_80090298[D_800DDD78[arg1] + 3], NULL, 3, 0));
+                GAME1AC2F0_COMMAND(gdl, 0xFD100000, flat_asset_load(gSharedTextureIds[D_800DDD78[arg1] + 3], NULL,
+                                   3, 0));
                 GAME1AC2F0_COMMAND(gdl, 0xF5100000, 0x07000000);
                 GAME1AC2F0_COMMAND(gdl, 0xF3000000, 0x073FF000);
                 GAME1AC2F0_COMMAND(gdl, 0xF5101000, 0x00094250);
@@ -857,7 +858,7 @@ Gfx *func_15181EE0(Gfx *gdl) {
     gSPTexture(gdl++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
     gDPSetOtherMode(gdl++, 0x2CFF, 0x5011C4);
     gDPSetCombine(gdl++, 0xFFFFFF, 0xFFFFF3F9);
-    gDPSetTextureImage(gdl++, G_IM_FMT_I, G_IM_SIZ_16b, 1, flat_asset_load(D_80090298[12], NULL, 3, 0));
+    gDPSetTextureImage(gdl++, G_IM_FMT_I, G_IM_SIZ_16b, 1, flat_asset_load(gSharedTextureIds[12], NULL, 3, 0));
     gDPSetTile(gdl++, G_IM_FMT_I, G_IM_SIZ_16b, 0, 0, G_TX_LOADTILE, 0, 0, 0, 0, 0, 0, 0);
     gDPLoadBlock(gdl++, G_TX_LOADTILE, 0, 0, 0x7FF, 0);
     gDPSetTile(gdl++, G_IM_FMT_I, G_IM_SIZ_4b, 8, 0, G_TX_RENDERTILE, 0, G_TX_CLAMP, 7, G_TX_NOLOD, G_TX_CLAMP, 7, G_TX_NOLOD);
@@ -871,7 +872,7 @@ Gfx *func_15181EE0(Gfx *gdl) {
     x2 = right;
     y2 = upper + 30;
     gSPScisTextureRectangle(gdl++, x1 << 2, y1 << 2, x2 << 2, y2 << 2, G_TX_RENDERTILE, 0, 0, dsdx, dtdy);
-    gDPSetTextureImage(gdl++, G_IM_FMT_I, G_IM_SIZ_16b, 1, flat_asset_load(D_80090298[13], NULL, 3, 0));
+    gDPSetTextureImage(gdl++, G_IM_FMT_I, G_IM_SIZ_16b, 1, flat_asset_load(gSharedTextureIds[13], NULL, 3, 0));
     gDPSetTile(gdl++, G_IM_FMT_I, G_IM_SIZ_16b, 0, 0, G_TX_LOADTILE, 0, 0, 0, 0, 0, 0, 0);
     gDPLoadBlock(gdl++, G_TX_LOADTILE, 0, 0, 0x7FF, 0);
     gDPSetTile(gdl++, G_IM_FMT_I, G_IM_SIZ_4b, 8, 0, G_TX_RENDERTILE, 0, G_TX_CLAMP, 7, G_TX_NOLOD, G_TX_CLAMP, 7, G_TX_NOLOD);

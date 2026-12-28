@@ -3948,7 +3948,7 @@ void actor_event_set_bounce_factor(void) {
 void actor_event_clear_action_flags(void) {
     gActorCurrent->unk10B = (u8) (gActorCurrent->unk10B & ~gActorEventParameter);
 }
-s32 func_15033BDC(void *, s32, s32 *, s32, s32, s32, s16 *);
+s32 attachment_update_dynamic_sound(void *, s32, s32 *, s32, s32, s32, s16 *);
 s32 D_1000EE70(void *, s32, s32 *, s32, s32, s32 *, s32);
 void sound_change_dynamic_owner(void *, void *, void *, void *, void *, s32);
 void func_150F16DC(void *, u8, u8, u8, s32);
@@ -4060,7 +4060,8 @@ void actor_event_spawn_projectile(void) {
         }
         if (model != NULL) {
             gActors[index].unk8E = model->unk_3C;
-            sound_change_dynamic_owner(func_15033BDC, model, gActorCurrent, D_1000EE70, &gActors[index], gActors[index].unique_id);
+            sound_change_dynamic_owner(attachment_update_dynamic_sound, model, gActorCurrent, D_1000EE70,
+                                       &gActors[index], gActors[index].unique_id);
         }
         actor = gActorCurrent;
     }
@@ -4337,7 +4338,7 @@ void actor_impact_thrown_object(Actor *arg0, Actor *arg1, s32 arg2) {
             } else {
                 effect = 0x51;
             }
-            func_150335C8(arg0, arg1, effect, 0xC, 1, 0);
+            attachment_create_from_actor_transform(arg0, arg1, effect, 0xC, 1, 0);
         }
         arg0->health = 0;
     }

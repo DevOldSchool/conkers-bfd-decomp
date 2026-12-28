@@ -12,7 +12,7 @@
  * runs are padded as an object of their own is, so they do not belong to the
  * object that holds game_5D2C0's literals, nor to game_61490's.
  * Candidates: the tail of game_5D2C0, if a second object starts at one of the
- * three functions after func_150333A8 that begin on a 16-byte address
+ * three functions after attachment_hide_near_water that begin on a 16-byte address
  * (0x15033440, 0x15033E00, 0x15033F70; none of the fifteen functions there
  * reads .rodata, so such a seam can be neither shown nor excluded), or an
  * object without code. No unit is linked between game_5D2C0 and game_61490.

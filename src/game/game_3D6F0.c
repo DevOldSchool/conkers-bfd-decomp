@@ -10,6 +10,6 @@
 void texture_scroll_add(Gfx *, s32, s32, s32, s32, s32, s32, s32);
 
 void level_w1_volcano_race_init(void) {
-    texture_scroll_add(gLevelDisplayLists[0], D_80090298[19], 0, -1, 0, 0, 0, 4);
-    texture_scroll_add(D_800B0E04, D_80090298[19], 0, -1, 0, 1, 0, 4);
+    texture_scroll_add(gLevelDisplayLists[0], gSharedTextureIds[19], 0, -1, 0, 0, 0, 4);
+    texture_scroll_add(D_800B0E04, gSharedTextureIds[19], 0, -1, 0, 1, 0, 4);
 }

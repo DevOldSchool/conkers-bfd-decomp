@@ -370,7 +370,7 @@ D_8009CDE0 = 0x8009CDE0; // size:0x6
 D_8009CDE8 = 0x8009CDE8; // size:0x2
 D_8009CDEC = 0x8009CDEC; // size:0x3
 D_8009D910 = 0x8009D910; // size:0x5
-D_800A2248 = 0x800A2248; // size:0x7
+gBeamPresetStyles = 0x800A2248; // size:0x7
 
 // The joint remap lists of the data-only file game_data_80097B70.c (51 byte
 // arrays of odd size, padding after each left out) and their pointer list,
@@ -471,7 +471,7 @@ D_800A5FCC = 0x800A5FCC; // size:0x8
 // Objects of the data-only file game_data_80090150.c (texture ids and texture
 // records) whose extent the reference would otherwise read differently.
 // - Code reads the low half of five id words at +2 (D_80090258, D_80090260,
-//   D_80090264, D_8009026C, D_80090270), elements of D_80090298 and entries
+//   D_80090264, D_8009026C, D_80090270), elements of gSharedTextureIds and entries
 //   and members of the record table D_80090B60 by their own addresses, and
 //   the width of the records D_8009055C and D_8009057C; a pointer
 //   of D_80089324 enters D_80090324 at its sixth element.
@@ -490,7 +490,7 @@ D_80090264 = 0x80090264; // size:0x4
 D_80090268 = 0x80090268; // size:0x4
 D_8009026C = 0x8009026C; // size:0x4
 D_80090270 = 0x80090270; // size:0x4
-D_80090298 = 0x80090298; // size:0x74
+gSharedTextureIds = 0x80090298; // size:0x74
 D_8009030C = 0x8009030C; // size:0x4
 D_80090324 = 0x80090324; // size:0x34
 D_80090394 = 0x80090394; // size:0xC
@@ -4773,3 +4773,93 @@ text_box_request_advance = 0x1516D378; // type:func
 text_box_request_instant_advance = 0x1516D3C4; // type:func
 gTextBoxPrimaryBank = 0x800DD254;
 gTextBoxSecondaryBank = 0x800DD258;
+
+// Detached parts, model attachments and beams. Evidence: docs/evidence/names/model_attachment_names.md
+// Detached part motion.
+detached_parts_update = 0x1503DF48; // type:func
+detached_parts_is_selected = 0x1503E1F4; // type:func
+detached_parts_release = 0x1503E260; // type:func
+detached_part_capture_transform = 0x1503E3C4; // type:func
+detached_parts_apply_matrices = 0x1503E82C; // type:func
+detached_parts_integrate = 0x1503EA54; // type:func
+detached_part_randomize_motion = 0x1503EB78; // type:func
+detached_parts_bounce = 0x1503ECA0; // type:func
+detached_parts_update_until_actor_removal = 0x1503EEC0; // type:func
+detached_parts_test_group = 0x1503EF4C; // type:func
+detached_parts_start_kind_0 = 0x1503EFC4; // type:func
+detached_part_launch_kind_0 = 0x1503F078; // type:func
+detached_part_launch_kind_1 = 0x1503F0AC; // type:func
+detached_part_launch_kind_2 = 0x1503F0D8; // type:func
+detached_parts_start_kind_1 = 0x1503F108; // type:func
+detached_parts_start_kind_2 = 0x1503F16C; // type:func
+detached_parts_update_until_release = 0x1503F2B0; // type:func
+gDetachedPartLaunchers = 0x80084430;
+gDetachedPartsStartHandlers = 0x8008443C;
+gDetachedPartsUpdateHandlers = 0x80084448;
+gDetachedPartParents = 0x80084454;
+gDetachedPartHideMaps = 0x80084460;
+gDetachedPartGroupMasks = 0x8008446C;
+gDetachedPartParentsKind1 = 0x80098890;
+gDetachedPartParentsKind0 = 0x800988B0;
+gDetachedPartParentsKind2 = 0x800988CC;
+gDetachedPartMasksKind2 = 0x800988FC;
+gDetachedPartCounts = 0x80098914;
+gDetachedPartsFirstMask = 0x800C6664;
+gDetachedPartsSecondMask = 0x800C6668;
+gDetachedPartsTimer = 0x800C666C;
+// Attachment lifetime and transforms.
+shared_model_acquire = 0x1502FE10; // type:func
+attachment_load_model = 0x1502FFD8; // type:func
+attachment_destroy = 0x15030158; // type:func
+actor_remove_attachments_by_id = 0x150302F0; // type:func
+actor_remove_attachment_by_index = 0x15030310; // type:func
+actor_remove_all_attachments = 0x150303E4; // type:func
+attachment_update_all = 0x15030468; // type:func
+attachment_set_placement = 0x15030D54; // type:func
+attachment_resolve_matrices = 0x15031070; // type:func
+actor_set_attachment_opacity = 0x1503192C; // type:func
+attachment_find_by_id = 0x150319CC; // type:func
+attachment_apply_actor_effects = 0x15031A50; // type:func
+attachment_clear_actor_effects = 0x15031C14; // type:func
+attachment_create_from_actor_transform = 0x150335C8; // type:func
+attachment_update_dynamic_sound = 0x15033BDC; // type:func
+actor_collect_attachments = 0x15033E28; // type:func
+actor_first_attachment = 0x15033E84; // type:func
+attachment_swap_actor_ids = 0x15033EC4; // type:func
+attached_model_build_matrices = 0x1503F4B0; // type:func
+attached_model_start_animation = 0x1503F5B8; // type:func
+attached_model_create = 0x1503F62C; // type:func
+attached_model_release = 0x1503F7B8; // type:func
+gAttachmentCallbacks = 0x800841C0;
+gAttachmentTextureFrames = 0x80090274;
+// Attachment callbacks.
+attachment_update_texture_and_tile = 0x150D82BC; // type:func
+attachment_cycle_texture = 0x15031E2C; // type:func
+attachment_animate_fourth_tile = 0x15031E7C; // type:func
+attachment_update_texture_frame = 0x150F56B0; // type:func
+attachment_select_animation = 0x15031FC8; // type:func
+attachment_play_until_animation_end = 0x1503327C; // type:func
+attachment_expire_on_dry_ground = 0x15033328; // type:func
+attachment_update_light_brightness = 0x150C73E0; // type:func
+attachment_sync_animation_time = 0x150331B8; // type:func
+attachment_throw_sprite = 0x150C8730; // type:func
+attachment_update_joint_and_spin = 0x15033440; // type:func
+attachment_update_timed_tile = 0x150DFDD0; // type:func
+attachment_scroll_tile = 0x150334B8; // type:func
+attachment_check_allowed_animation = 0x1503378C; // type:func
+attachment_toggle_texture = 0x150337E4; // type:func
+attachment_update_beam = 0x15033838; // type:func
+attachment_scroll_tile_and_update_sound = 0x150339C8; // type:func
+attachment_update_fuse_sound = 0x15033AD8; // type:func
+attachment_ramp_tile_offset = 0x150D83D8; // type:func
+attachment_expire_on_draw_type_3 = 0x15033E00; // type:func
+attachment_animate_first_tile = 0x150F5A54; // type:func
+attachment_hide_near_water = 0x150333A8; // type:func
+attachment_check_action_9 = 0x15033F0C; // type:func
+attachment_check_actions_12_and_22 = 0x15033F70; // type:func
+// Beam presets.
+beam_effect_create_for_actor = 0x15100600; // type:func
+beam_effect_create_preset = 0x151026BC; // type:func
+beam_effect_send_owner_event = 0x151027E8; // type:func
+gBeamPresetStarts = 0x800A21A0;
+gBeamPresetEnds = 0x800A21F4;

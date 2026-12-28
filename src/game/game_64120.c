@@ -691,7 +691,7 @@ typedef struct Game64120Node {
     Vec3f unk_98;
 } Game64120Node;
 
-ActorAttachment *func_150319CC(s32, Actor *);
+ActorAttachment *attachment_find_by_id(s32, Actor *);
 s32 func_150380C0(f32 *, s32, s32, s32, f32, s32, f32 *, s32, s32, s32, s32);
 void func_1507E9E8(Actor *, s32);
 void *actor_find_by_id(u8);
@@ -758,7 +758,7 @@ void func_150379DC(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4, s3
         Vec3f target;
         Actor *model;
 
-        if ((actor = func_150319CC(0x1F, record)) != NULL && (inner = actor->model) != NULL &&
+        if ((actor = attachment_find_by_id(0x1F, record)) != NULL && (inner = actor->model) != NULL &&
             inner->matricesReady != 0 && (source = (struct Game71240TransformSource *)inner->matrices[gFrameBufferIndex]) != NULL &&
             (model = actor_find_by_id(actor->actorId)) != NULL) {
             if (model->drawType == 5) {

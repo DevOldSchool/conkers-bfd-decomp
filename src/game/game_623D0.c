@@ -185,7 +185,7 @@ typedef struct Game623D0Entry {
 } Game623D0Entry;
 
 void func_1502D54C(s32, void *);
-s32 func_15031070(ActorAttachment *, Actor *, s32 *, s32 *);
+s32 attachment_resolve_matrices(ActorAttachment *, Actor *, s32 *, s32 *);
 s32 math_approximate_length(s32, s32, s32);
 s32 memory_alloc(s32, s32, s32, s32);
 
@@ -295,7 +295,7 @@ void actor_reflection_queue(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch,
         entry->fieldB = 1;
         entry->actorId = (gActors + index)->unique_id;
         entry->attachmentId = part->id;
-        if (!func_15031070(part, actor, &matrix, &parentMatrix)) {
+        if (!attachment_resolve_matrices(part, actor, &matrix, &parentMatrix)) {
             part = next;
             continue;
         }

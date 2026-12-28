@@ -2370,7 +2370,7 @@ void effect_send_actors_swapped_event(Actor *arg0, Actor *arg1) {
     sp1C.field9 = arg1->unique_id;
     effect_send_event_to_all((s32) &sp1C, 0x2D);
 }
-s32 func_15031070(ActorAttachment *, Actor *, s32 *, s32 *);
+s32 attachment_resolve_matrices(ActorAttachment *, Actor *, s32 *, s32 *);
 ActorAttachment *actor_find_attachment(Actor *, s32, s32);
 void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 
@@ -2399,7 +2399,7 @@ s32 attachment_transform_points(Actor *arg0, ActorAttachment *arg1, s32 arg2,
         if (parent == 0) {
             return 0;
         }
-        if (func_15031070(parent, arg0, &selected, &auxiliary) == 0) {
+        if (attachment_resolve_matrices(parent, arg0, &selected, &auxiliary) == 0) {
             return 0;
         }
         if (parent->model != 0) {

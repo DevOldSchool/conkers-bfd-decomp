@@ -68,7 +68,7 @@ void func_1502F264(s32);
 void actor_apply_representation_override(Actor *);
 void func_1503A08C(void *);
 void func_1503A830(void *);
-void func_1503DF48(s32);
+void detached_parts_update(s32);
 void actor_build_vertices(void *);
 s32 func_1517AD00(s32, s32, s32);
 void func_1502EEF4(s32);
@@ -103,7 +103,7 @@ void func_1502BD84(Actor *actor, s32 arg1) {
         func_1503A830(actor);
     }
     if (D_800C666F[arg1 * 0x10] != 0) {
-        func_1503DF48(arg1);
+        detached_parts_update(arg1);
     }
     if (actor->interaction_state == 0) {
         return;
@@ -126,7 +126,7 @@ void func_1503F964(void);
 void func_1502BD84(Actor *, s32);
 void func_1502F3C8(void);
 void func_1502F948(Actor *);
-void func_15030468(void);
+void attachment_update_all(void);
 void func_1507C22C(s32);
 
 void func_1502BEE4(void) {
@@ -192,7 +192,7 @@ void func_1502BEE4(void) {
             func_1502F948(actor);
         }
     }
-    func_15030468();
+    attachment_update_all();
     if (gPaused == 0) {
         func_1507C22C(0);
     }

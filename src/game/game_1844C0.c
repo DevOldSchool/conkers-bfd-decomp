@@ -20,7 +20,7 @@ void matrix_identity();
 
 void *memcpy(void *, const void *, u32);
 /* Raw callee forwards full-width a0 and stores full-width a1. */
-s32 func_1503F62C(s32, s32, void *, void *, void **, void *, struct AttachedModel **);
+s32 attached_model_create(s32, s32, void *, void *, void **, void *, struct AttachedModel **);
 void *light_alloc_array(s32);
 
 s32 animated_model_effect_create(s32 arg0, s32 arg1, f32 animationSpeed, s32 maxLights, s32 mask, s32 arg5, s32 arg6, s32 group) {
@@ -43,14 +43,15 @@ s32 animated_model_effect_create(s32 arg0, s32 arg1, f32 animationSpeed, s32 max
         return 0;
     }
     memcpy(&temp_v0->flags, (u8 *) arg0, 0x58);
-    func_1503F62C(temp_v0->modelId, temp_v0->animationSet, &temp_v0->unk_6C, &temp_v0->unk_70, &temp_v0->unk_74, &temp_v0->unk_78, &temp_v0->model);
+    attached_model_create(temp_v0->modelId, temp_v0->animationSet, &temp_v0->unk_6C, &temp_v0->unk_70,
+                          &temp_v0->unk_74, &temp_v0->unk_78, &temp_v0->model);
     temp_s0 = temp_v0->matrices[0];
     matrix_identity(temp_s0);
     temp_s1 = temp_v0->matrices[1];
     matrix_identity(temp_s1);
     temp_v0->model->parentMatrix[0] = temp_s0;
     temp_v0->model->parentMatrix[1] = temp_s1;
-    func_1503F5B8(temp_v0->model, 1, arg1, animationSpeed, 0.0f, 0);
+    attached_model_start_animation(temp_v0->model, 1, arg1, animationSpeed, 0.0f, 0);
     temp_v0->lights.maxLights = maxLights;
     temp_v0->lights.mask = mask;
     temp_v0->lights.count = 0;
@@ -86,16 +87,16 @@ extern void shared_model_release(s32 arg0);
 void animated_model_effect_free_later(AnimatedModelEffect *arg0) {
     animated_model_effect_release_lights(arg0);
     shared_model_release(arg0->modelId);
-    func_1503F7B8(arg0->model);
+    attached_model_release(arg0->model);
     effect_free_later(arg0);
 }
 void animated_model_effect_free(AnimatedModelEffect *arg0) {
     animated_model_effect_release_lights(arg0);
     shared_model_release(arg0->modelId);
-    func_1503F7B8(arg0->model);
+    attached_model_release(arg0->model);
     effect_free(arg0);
 }
-void func_1503F4B0(void *);
+void attached_model_build_matrices(void *);
 
 
 void animated_model_effect_update(AnimatedModelEffect *effect) {
@@ -124,7 +125,7 @@ void animated_model_effect_update(AnimatedModelEffect *effect) {
         }
     }
     if (!stopped) {
-        func_1503F4B0(effect->model);
+        attached_model_build_matrices(effect->model);
     }
     if (!stopped && (effect->flags & 0x20)) {
         s16 timer = effect->timer;
