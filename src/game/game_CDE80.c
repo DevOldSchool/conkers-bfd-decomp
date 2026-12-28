@@ -391,9 +391,9 @@ void zone_check_actor(Actor *actor) {
                         break;
                     case 8:
                         if (gZones[i].unk_18.w != 0) {
-                            D_800DF0E1 |= 1 << slotIndex;
+                            gShadowReducedProjectionMask |= 1 << slotIndex;
                         } else {
-                            D_800DF0E0 |= 1 << slotIndex;
+                            gShadowExcludedActors |= 1 << slotIndex;
                         }
                         break;
                     case 9:

@@ -14,21 +14,66 @@
  * Implements every member of this source unit.
  */
 
-/* Command handlers named in gDisplayListCheckCallbacks, defined below. */
-void func_150407A0(void);
-void func_15040748(s32), func_150407A8(s32), func_150407B4(s32), func_150407C0(s32), func_150407CC(s32),
-    func_150407D8(s32), func_150407E4(s32), func_150407F0(s32), func_150407FC(s32), func_15040808(s32),
-    func_15040814(s32), func_15040820(s32), func_1504086C(s32), func_15040878(s32), func_15040884(s32),
-    func_15040890(s32), func_1504089C(s32), func_150408A8(s32), func_150408B4(s32), func_150408C0(s32),
-    func_150408F0(s32), func_150408FC(s32), func_15040908(s32), func_15040914(s32), func_15040920(s32),
-    func_1504092C(s32), func_15040938(s32), func_15040944(s32), func_15040950(s32), func_1504095C(s32),
-    func_15040968(s32), func_15040974(s32), func_15040980(s32), func_1504098C(s32), func_15040998(s32),
-    func_150409A4(s32), func_150409B0(s32), func_150409BC(s32), func_150409C8(s32), func_150409D4(s32),
-    func_150409E0(s32), func_150409EC(s32), func_150409F8(s32), func_15040A04(s32), func_15040A10(s32),
-    func_15040A1C(s32), func_15040A28(s32), func_15040A34(s32), func_15040A40(s32), func_15040A54(s32),
-    func_15040A60(s32), func_15040A6C(s32), func_15040D60(s32), func_15040D6C(s32), func_15040D78(s32);
+/* The US handlers are stubs. Their names identify slots in gDisplayListCheckCallbacks.
+ * See docs/evidence/names/display_list_shadow_names.md for the opcode map. */
+void display_list_handle_vtx(void);
+void display_list_handle_default(s32);
+void display_list_handle_modify_vtx(s32);
+void display_list_handle_cull_dl(s32);
+void display_list_handle_branch_z(s32);
+void display_list_handle_line3d(s32);
+void display_list_handle_rdp_half_1(s32);
+void display_list_handle_rdp_half_2(s32);
+void display_list_handle_set_key_gb(s32);
+void display_list_handle_set_key_r(s32);
+void display_list_handle_quad(s32);
+void display_list_handle_tri2(s32);
+void display_list_handle_tri4(s32);
+void display_list_handle_tri1(s32);
+void display_list_handle_load_tlut(s32);
+void display_list_handle_load_tile(s32);
+void display_list_handle_rdp_tile_sync(s32);
+void display_list_handle_rdp_full_sync(s32);
+void display_list_handle_rdp_pipe_sync(s32);
+void display_list_handle_rdp_load_sync(s32);
+void display_list_handle_set_combine(s32);
+void display_list_handle_dl(s32);
+void display_list_handle_set_other_mode_h(s32);
+void display_list_handle_set_other_mode_l(s32);
+void display_list_handle_set_convert(s32);
+void display_list_handle_set_scissor(s32);
+void display_list_handle_noop(s32);
+void display_list_handle_sp_noop(s32);
+void display_list_handle_set_cimg(s32);
+void display_list_handle_set_zimg(s32);
+void display_list_handle_set_timg(s32);
+void display_list_handle_set_env_color(s32);
+void display_list_handle_set_prim_color(s32);
+void display_list_handle_set_blend_color(s32);
+void display_list_handle_set_fog_color(s32);
+void display_list_handle_special_3(s32);
+void display_list_handle_special_2(s32);
+void display_list_handle_special_1(s32);
+void display_list_handle_dma_io(s32);
+void display_list_handle_set_fill_color(s32);
+void display_list_handle_fill_rect(s32);
+void display_list_handle_tex_rect(s32);
+void display_list_handle_tex_rect_flip(s32);
+void display_list_handle_load_block(s32);
+void display_list_handle_set_tile(s32);
+void display_list_handle_set_tile_size(s32);
+void display_list_handle_end_dl(s32);
+void display_list_handle_pop_mtx(s32);
+void display_list_handle_mtx(s32);
+void display_list_handle_geometry_mode(s32);
+void display_list_handle_load_ucode(s32);
+void display_list_handle_move_mem(s32);
+void display_list_handle_move_word(s32);
+void display_list_handle_set_prim_depth(s32);
+void display_list_handle_texture(s32);
+void display_list_handle_rdp_set_other_mode(s32);
 
-typedef void (*Game6D800Handler)(void *);
+typedef void (*DisplayListCheckHandler)(void *);
 
 /*
  * This unit's .data from 0x800844B0: the 256-entry handler table indexed by a display-list
@@ -36,107 +81,277 @@ typedef void (*Game6D800Handler)(void *);
  * end-of-object padding to 0x800848C0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game6D800Handler gDisplayListCheckCallbacks[256] = {
-    (Game6D800Handler)func_1504092C, (Game6D800Handler)func_150407A0, (Game6D800Handler)func_150407A8,
-    (Game6D800Handler)func_150407B4, (Game6D800Handler)func_150407C0, (Game6D800Handler)func_1504086C,
-    (Game6D800Handler)func_15040814, (Game6D800Handler)func_15040808, (Game6D800Handler)func_150407CC,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040820, (Game6D800Handler)func_15040820,
-    (Game6D800Handler)func_15040820, (Game6D800Handler)func_15040820, (Game6D800Handler)func_15040820,
-    (Game6D800Handler)func_15040820, (Game6D800Handler)func_15040820, (Game6D800Handler)func_15040820,
-    (Game6D800Handler)func_15040820, (Game6D800Handler)func_15040820, (Game6D800Handler)func_15040820,
-    (Game6D800Handler)func_15040820, (Game6D800Handler)func_15040820, (Game6D800Handler)func_15040820,
-    (Game6D800Handler)func_15040820, (Game6D800Handler)func_15040820, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040748,
-    (Game6D800Handler)func_15040748, (Game6D800Handler)func_15040998, (Game6D800Handler)func_150409A4,
-    (Game6D800Handler)func_150409B0, (Game6D800Handler)func_150409BC, (Game6D800Handler)func_15040D6C,
-    (Game6D800Handler)func_15040A28, (Game6D800Handler)func_15040A40, (Game6D800Handler)func_15040A34,
-    (Game6D800Handler)func_15040A6C, (Game6D800Handler)func_15040A60, (Game6D800Handler)func_15040A54,
-    (Game6D800Handler)func_150408F0, (Game6D800Handler)func_15040A1C, (Game6D800Handler)func_15040938,
-    (Game6D800Handler)func_150407D8, (Game6D800Handler)func_15040908, (Game6D800Handler)func_150408FC,
-    (Game6D800Handler)func_150409E0, (Game6D800Handler)func_150409EC, (Game6D800Handler)func_150408B4,
-    (Game6D800Handler)func_150408A8, (Game6D800Handler)func_15040890, (Game6D800Handler)func_1504089C,
-    (Game6D800Handler)func_150407F0, (Game6D800Handler)func_150407FC, (Game6D800Handler)func_15040914,
-    (Game6D800Handler)func_15040920, (Game6D800Handler)func_15040D60, (Game6D800Handler)func_15040D78,
-    (Game6D800Handler)func_15040878, (Game6D800Handler)func_150407E4, (Game6D800Handler)func_15040A10,
-    (Game6D800Handler)func_150409F8, (Game6D800Handler)func_15040884, (Game6D800Handler)func_15040A04,
-    (Game6D800Handler)func_150409D4, (Game6D800Handler)func_150409C8, (Game6D800Handler)func_1504098C,
-    (Game6D800Handler)func_15040980, (Game6D800Handler)func_15040974, (Game6D800Handler)func_15040968,
-    (Game6D800Handler)func_150408C0, (Game6D800Handler)func_1504095C, (Game6D800Handler)func_15040950,
-    (Game6D800Handler)func_15040944,
+DisplayListCheckHandler gDisplayListCheckCallbacks[256] = {
+    /* 0x00 */ (DisplayListCheckHandler)display_list_handle_noop,
+    /* 0x01 */ (DisplayListCheckHandler)display_list_handle_vtx,
+    /* 0x02 */ (DisplayListCheckHandler)display_list_handle_modify_vtx,
+    /* 0x03 */ (DisplayListCheckHandler)display_list_handle_cull_dl,
+    /* 0x04 */ (DisplayListCheckHandler)display_list_handle_branch_z,
+    /* 0x05 */ (DisplayListCheckHandler)display_list_handle_tri1,
+    /* 0x06 */ (DisplayListCheckHandler)display_list_handle_tri2,
+    /* 0x07 */ (DisplayListCheckHandler)display_list_handle_quad,
+    /* 0x08 */ (DisplayListCheckHandler)display_list_handle_line3d,
+    /* 0x09 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x0A */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x0B */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x0C */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x0D */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x0E */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x0F */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x10 */ (DisplayListCheckHandler)display_list_handle_tri4,
+    /* 0x11 */ (DisplayListCheckHandler)display_list_handle_tri4,
+    /* 0x12 */ (DisplayListCheckHandler)display_list_handle_tri4,
+    /* 0x13 */ (DisplayListCheckHandler)display_list_handle_tri4,
+    /* 0x14 */ (DisplayListCheckHandler)display_list_handle_tri4,
+    /* 0x15 */ (DisplayListCheckHandler)display_list_handle_tri4,
+    /* 0x16 */ (DisplayListCheckHandler)display_list_handle_tri4,
+    /* 0x17 */ (DisplayListCheckHandler)display_list_handle_tri4,
+    /* 0x18 */ (DisplayListCheckHandler)display_list_handle_tri4,
+    /* 0x19 */ (DisplayListCheckHandler)display_list_handle_tri4,
+    /* 0x1A */ (DisplayListCheckHandler)display_list_handle_tri4,
+    /* 0x1B */ (DisplayListCheckHandler)display_list_handle_tri4,
+    /* 0x1C */ (DisplayListCheckHandler)display_list_handle_tri4,
+    /* 0x1D */ (DisplayListCheckHandler)display_list_handle_tri4,
+    /* 0x1E */ (DisplayListCheckHandler)display_list_handle_tri4,
+    /* 0x1F */ (DisplayListCheckHandler)display_list_handle_tri4,
+    /* 0x20 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x21 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x22 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x23 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x24 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x25 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x26 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x27 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x28 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x29 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x2A */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x2B */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x2C */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x2D */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x2E */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x2F */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x30 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x31 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x32 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x33 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x34 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x35 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x36 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x37 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x38 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x39 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x3A */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x3B */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x3C */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x3D */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x3E */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x3F */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x40 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x41 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x42 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x43 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x44 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x45 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x46 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x47 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x48 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x49 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x4A */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x4B */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x4C */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x4D */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x4E */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x4F */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x50 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x51 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x52 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x53 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x54 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x55 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x56 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x57 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x58 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x59 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x5A */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x5B */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x5C */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x5D */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x5E */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x5F */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x60 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x61 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x62 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x63 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x64 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x65 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x66 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x67 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x68 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x69 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x6A */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x6B */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x6C */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x6D */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x6E */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x6F */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x70 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x71 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x72 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x73 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x74 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x75 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x76 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x77 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x78 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x79 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x7A */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x7B */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x7C */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x7D */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x7E */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x7F */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x80 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x81 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x82 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x83 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x84 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x85 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x86 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x87 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x88 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x89 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x8A */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x8B */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x8C */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x8D */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x8E */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x8F */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x90 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x91 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x92 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x93 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x94 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x95 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x96 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x97 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x98 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x99 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x9A */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x9B */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x9C */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x9D */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x9E */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0x9F */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xA0 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xA1 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xA2 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xA3 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xA4 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xA5 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xA6 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xA7 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xA8 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xA9 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xAA */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xAB */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xAC */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xAD */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xAE */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xAF */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xB0 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xB1 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xB2 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xB3 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xB4 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xB5 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xB6 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xB7 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xB8 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xB9 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xBA */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xBB */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xBC */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xBD */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xBE */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xBF */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xC0 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xC1 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xC2 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xC3 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xC4 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xC5 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xC6 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xC7 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xC8 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xC9 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xCA */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xCB */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xCC */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xCD */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xCE */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xCF */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xD0 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xD1 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xD2 */ (DisplayListCheckHandler)display_list_handle_default,
+    /* 0xD3 */ (DisplayListCheckHandler)display_list_handle_special_3,
+    /* 0xD4 */ (DisplayListCheckHandler)display_list_handle_special_2,
+    /* 0xD5 */ (DisplayListCheckHandler)display_list_handle_special_1,
+    /* 0xD6 */ (DisplayListCheckHandler)display_list_handle_dma_io,
+    /* 0xD7 */ (DisplayListCheckHandler)display_list_handle_texture,
+    /* 0xD8 */ (DisplayListCheckHandler)display_list_handle_pop_mtx,
+    /* 0xD9 */ (DisplayListCheckHandler)display_list_handle_geometry_mode,
+    /* 0xDA */ (DisplayListCheckHandler)display_list_handle_mtx,
+    /* 0xDB */ (DisplayListCheckHandler)display_list_handle_move_word,
+    /* 0xDC */ (DisplayListCheckHandler)display_list_handle_move_mem,
+    /* 0xDD */ (DisplayListCheckHandler)display_list_handle_load_ucode,
+    /* 0xDE */ (DisplayListCheckHandler)display_list_handle_dl,
+    /* 0xDF */ (DisplayListCheckHandler)display_list_handle_end_dl,
+    /* 0xE0 */ (DisplayListCheckHandler)display_list_handle_sp_noop,
+    /* 0xE1 */ (DisplayListCheckHandler)display_list_handle_rdp_half_1,
+    /* 0xE2 */ (DisplayListCheckHandler)display_list_handle_set_other_mode_l,
+    /* 0xE3 */ (DisplayListCheckHandler)display_list_handle_set_other_mode_h,
+    /* 0xE4 */ (DisplayListCheckHandler)display_list_handle_tex_rect,
+    /* 0xE5 */ (DisplayListCheckHandler)display_list_handle_tex_rect_flip,
+    /* 0xE6 */ (DisplayListCheckHandler)display_list_handle_rdp_load_sync,
+    /* 0xE7 */ (DisplayListCheckHandler)display_list_handle_rdp_pipe_sync,
+    /* 0xE8 */ (DisplayListCheckHandler)display_list_handle_rdp_tile_sync,
+    /* 0xE9 */ (DisplayListCheckHandler)display_list_handle_rdp_full_sync,
+    /* 0xEA */ (DisplayListCheckHandler)display_list_handle_set_key_gb,
+    /* 0xEB */ (DisplayListCheckHandler)display_list_handle_set_key_r,
+    /* 0xEC */ (DisplayListCheckHandler)display_list_handle_set_convert,
+    /* 0xED */ (DisplayListCheckHandler)display_list_handle_set_scissor,
+    /* 0xEE */ (DisplayListCheckHandler)display_list_handle_set_prim_depth,
+    /* 0xEF */ (DisplayListCheckHandler)display_list_handle_rdp_set_other_mode,
+    /* 0xF0 */ (DisplayListCheckHandler)display_list_handle_load_tlut,
+    /* 0xF1 */ (DisplayListCheckHandler)display_list_handle_rdp_half_2,
+    /* 0xF2 */ (DisplayListCheckHandler)display_list_handle_set_tile_size,
+    /* 0xF3 */ (DisplayListCheckHandler)display_list_handle_load_block,
+    /* 0xF4 */ (DisplayListCheckHandler)display_list_handle_load_tile,
+    /* 0xF5 */ (DisplayListCheckHandler)display_list_handle_set_tile,
+    /* 0xF6 */ (DisplayListCheckHandler)display_list_handle_fill_rect,
+    /* 0xF7 */ (DisplayListCheckHandler)display_list_handle_set_fill_color,
+    /* 0xF8 */ (DisplayListCheckHandler)display_list_handle_set_fog_color,
+    /* 0xF9 */ (DisplayListCheckHandler)display_list_handle_set_blend_color,
+    /* 0xFA */ (DisplayListCheckHandler)display_list_handle_set_prim_color,
+    /* 0xFB */ (DisplayListCheckHandler)display_list_handle_set_env_color,
+    /* 0xFC */ (DisplayListCheckHandler)display_list_handle_set_combine,
+    /* 0xFD */ (DisplayListCheckHandler)display_list_handle_set_timg,
+    /* 0xFE */ (DisplayListCheckHandler)display_list_handle_set_zimg,
+    /* 0xFF */ (DisplayListCheckHandler)display_list_handle_set_cimg,
 };
-s32 D_800848B0[] = { 0 };
+s32 gDisplayListCheckTextureImage[] = { 0 };
 void display_list_check_commands(Gfx *, Gfx *, Gfx *);
 
-void display_list_check(Gfx *arg0, Gfx *arg1) {
+void display_list_check(Gfx *start, Gfx *end) {
     s32 i;
 
-    D_800C68A0 = D_800848B0[0] = 0;
-    D_800C68A1 = 0;
+    gDisplayListCheckPipeSyncPending = gDisplayListCheckTextureImage[0] = 0;
+    gDisplayListCheckDepth = 0;
     for (i = 0; i < 16; i++) {
         gDisplayListCheckSegments[i] = -1;
     }
     gDisplayListCheckSegments[0] = 0;
-    display_list_check_commands(arg0, arg1, 0);
+    display_list_check_commands(start, end, 0);
 }
 void func_150AD770(void);
 void func_10007DA0(void);
@@ -145,26 +360,26 @@ s32 display_list_test_triangle_command(u32 *);
 s32 display_list_test_list_command(s32 *);
 void display_list_call_handlers_around(Gfx *);
 
-void display_list_check_commands(Gfx *arg0, Gfx *arg1, Gfx *arg2) {
+void display_list_check_commands(Gfx *start, Gfx *end, Gfx *caller) {
     Gfx *cmd;
-    s32 sync;
+    s32 requiresSync;
     u32 address;
-    s32 pending;
+    s32 invalidCommand;
     u32 segment;
 
-    pending = 0;
-    cmd = arg0;
-    while ((arg1 == 0 && cmd->dma.cmd != (s8) G_ENDDL) || (arg1 != 0 && cmd < arg1)) {
-        sync = 0;
+    invalidCommand = 0;
+    cmd = start;
+    while ((end == 0 && cmd->dma.cmd != (s8) G_ENDDL) || (end != 0 && cmd < end)) {
+        requiresSync = 0;
         switch (cmd->dma.cmd) {
             case (s8) G_DL:
                 address = cmd->words.w1;
-                pending = display_list_test_list_command((s32 *) cmd);
+                invalidCommand = display_list_test_list_command((s32 *) cmd);
                 segment = (address >> 24) & 0xF;
                 address &= 0xFFFFFF;
                 address += gDisplayListCheckSegments[segment];
                 address |= 0x80000000;
-                if (++D_800C68A1 == 20) {
+                if (++gDisplayListCheckDepth == 20) {
                     display_list_call_handlers_around(cmd);
                     gLastActivity = 0xC00005B;
                     func_150AD770();
@@ -179,8 +394,8 @@ void display_list_check_commands(Gfx *arg0, Gfx *arg1, Gfx *arg2) {
                     func_10007DA0();
                     gFrameBufferIndex = 1 - gFrameBufferIndex;
                 }
-                if (D_800C68A1 > 0) {
-                    D_800C68A1--;
+                if (gDisplayListCheckDepth > 0) {
+                    gDisplayListCheckDepth--;
                 } else {
                     gLastActivity = 0xC00005B;
                     func_150AD770();
@@ -190,7 +405,7 @@ void display_list_check_commands(Gfx *arg0, Gfx *arg1, Gfx *arg2) {
                 }
                 break;
             case (s8) G_RDPPIPESYNC:
-                D_800C68A0 = 0;
+                gDisplayListCheckPipeSyncPending = 0;
                 break;
             case -0x1C:
             case -0x1B:
@@ -213,20 +428,20 @@ void display_list_check_commands(Gfx *arg0, Gfx *arg1, Gfx *arg2) {
             case 29:
             case 30:
             case 31:
-                D_800C68A0 = 1;
+                gDisplayListCheckPipeSyncPending = 1;
                 break;
             case 5:
-                pending = display_list_test_triangle_command(&cmd->words.w0);
-                D_800C68A0 = 1;
+                invalidCommand = display_list_test_triangle_command(&cmd->words.w0);
+                gDisplayListCheckPipeSyncPending = 1;
                 break;
             case 1:
-                pending = display_list_test_vertex_command(&cmd->words.w0);
+                invalidCommand = display_list_test_vertex_command(&cmd->words.w0);
                 break;
             case (s8) G_SETTIMG:
-                D_800848B0[0] = cmd->words.w1;
+                gDisplayListCheckTextureImage[0] = cmd->words.w1;
                 break;
             case -0x01:
-                sync = 1;
+                requiresSync = 1;
                 break;
             case -0x1E:
             case -0x1D:
@@ -239,11 +454,11 @@ void display_list_check_commands(Gfx *arg0, Gfx *arg1, Gfx *arg2) {
             case -0x05:
             case -0x04:
             case -0x02:
-                sync = 1;
+                requiresSync = 1;
                 break;
             case -0x16:
             case -0x15:
-                sync = 1;
+                requiresSync = 1;
                 break;
             case (s8) G_MOVEWORD: {
                 u32 index = (cmd->words.w0 >> 16) & 0xFF;
@@ -289,17 +504,17 @@ void display_list_check_commands(Gfx *arg0, Gfx *arg1, Gfx *arg2) {
                 func_150AD770();
                 break;
         }
-        if (sync && D_800C68A0) {
+        if (requiresSync && gDisplayListCheckPipeSyncPending) {
             display_list_call_handlers_around(cmd);
-            D_800C68A0 = 0;
+            gDisplayListCheckPipeSyncPending = 0;
             gLastActivity = 0xC00005B;
             func_150AD770();
             gFrameBufferIndex = 1 - gFrameBufferIndex;
             func_10007DA0();
             gFrameBufferIndex = 1 - gFrameBufferIndex;
         }
-        if (pending) {
-            pending = 0;
+        if (invalidCommand) {
+            invalidCommand = 0;
             display_list_call_handlers_around(cmd);
             gLastActivity = 0xC00005B;
             func_150AD770();
@@ -310,178 +525,178 @@ void display_list_check_commands(Gfx *arg0, Gfx *arg1, Gfx *arg2) {
         cmd++;
     }
 }
-s32 display_list_test_address(s32 arg0) {
-    if (arg0 & 7) {
+s32 display_list_test_address(s32 address) {
+    if (address & 7) {
         return 1;
     }
     return 0;
 }
-void func_15040748(s32 arg0) {
+void display_list_handle_default(s32 commandAddress) {
 
 }
-s32 display_list_test_vertex_command(u32 *arg0) {
-    s32 a = (arg0[0] >> 1) & 0x7F;
-    s32 b = (arg0[0] >> 12) & 0xFF;
-    a -= b;
-    if (a < 0) {
+s32 display_list_test_vertex_command(u32 *words) {
+    s32 firstVertex = (words[0] >> 1) & 0x7F;
+    s32 vertexCount = (words[0] >> 12) & 0xFF;
+    firstVertex -= vertexCount;
+    if (firstVertex < 0) {
         return 1;
     }
-    return display_list_test_address(arg0[1]);
+    return display_list_test_address(words[1]);
 }
-void func_150407A0(void) {
+void display_list_handle_vtx(void) {
 
 }
-void func_150407A8(s32 arg0) {
+void display_list_handle_modify_vtx(s32 commandAddress) {
 }
-void func_150407B4(s32 arg0) {
+void display_list_handle_cull_dl(s32 commandAddress) {
 }
-void func_150407C0(s32 arg0) {
+void display_list_handle_branch_z(s32 commandAddress) {
 }
-void func_150407CC(s32 arg0) {
+void display_list_handle_line3d(s32 commandAddress) {
 }
-void func_150407D8(s32 arg0) {
+void display_list_handle_rdp_half_1(s32 commandAddress) {
 }
-void func_150407E4(s32 arg0) {
+void display_list_handle_rdp_half_2(s32 commandAddress) {
 }
-void func_150407F0(s32 arg0) {
+void display_list_handle_set_key_gb(s32 commandAddress) {
 }
-void func_150407FC(s32 arg0) {
+void display_list_handle_set_key_r(s32 commandAddress) {
 }
-void func_15040808(s32 arg0) {
+void display_list_handle_quad(s32 commandAddress) {
 }
-void func_15040814(s32 arg0) {
+void display_list_handle_tri2(s32 commandAddress) {
 }
-void func_15040820(s32 arg0) {
+void display_list_handle_tri4(s32 commandAddress) {
 }
-s32 display_list_test_triangle_command(u32 *arg0) {
-    u32 hi = (*arg0 >> 16) & 0xFF;
-    u32 mid = (*arg0 >> 8) & 0xFF;
-    u32 lo = *arg0 & 0xFF;
+s32 display_list_test_triangle_command(u32 *words) {
+    u32 hi = (*words >> 16) & 0xFF;
+    u32 mid = (*words >> 8) & 0xFF;
+    u32 lo = *words & 0xFF;
 
     if ((hi & 1) || (mid & 1) || (lo & 1)) {
         return 1;
     }
     return 0;
 }
-void func_1504086C(s32 arg0) {
+void display_list_handle_tri1(s32 commandAddress) {
 }
-void func_15040878(s32 arg0) {
+void display_list_handle_load_tlut(s32 commandAddress) {
 }
-void func_15040884(s32 arg0) {
+void display_list_handle_load_tile(s32 commandAddress) {
 }
-void func_15040890(s32 arg0) {
+void display_list_handle_rdp_tile_sync(s32 commandAddress) {
 }
-void func_1504089C(s32 arg0) {
+void display_list_handle_rdp_full_sync(s32 commandAddress) {
 }
-void func_150408A8(s32 arg0) {
+void display_list_handle_rdp_pipe_sync(s32 commandAddress) {
 }
-void func_150408B4(s32 arg0) {
+void display_list_handle_rdp_load_sync(s32 commandAddress) {
 }
-void func_150408C0(s32 arg0) {
+void display_list_handle_set_combine(s32 commandAddress) {
 }
-s32 display_list_test_list_command(s32 *arg0) {
-    return display_list_test_address(arg0[1]);
+s32 display_list_test_list_command(s32 *words) {
+    return display_list_test_address(words[1]);
 }
-void func_150408F0(s32 arg0) {
+void display_list_handle_dl(s32 commandAddress) {
 }
-void func_150408FC(s32 arg0) {
+void display_list_handle_set_other_mode_h(s32 commandAddress) {
 
 }
-void func_15040908(s32 arg0) {
+void display_list_handle_set_other_mode_l(s32 commandAddress) {
 
 }
-void func_15040914(s32 arg0) {
+void display_list_handle_set_convert(s32 commandAddress) {
 
 }
-void func_15040920(s32 arg0) {
+void display_list_handle_set_scissor(s32 commandAddress) {
 
 }
-void func_1504092C(s32 arg0) {
+void display_list_handle_noop(s32 commandAddress) {
 
 }
-void func_15040938(s32 arg0) {
+void display_list_handle_sp_noop(s32 commandAddress) {
 
 }
-void func_15040944(s32 arg0) {
+void display_list_handle_set_cimg(s32 commandAddress) {
 
 }
-void func_15040950(s32 arg0) {
+void display_list_handle_set_zimg(s32 commandAddress) {
 
 }
-void func_1504095C(s32 arg0) {
+void display_list_handle_set_timg(s32 commandAddress) {
 
 }
-void func_15040968(s32 arg0) {
+void display_list_handle_set_env_color(s32 commandAddress) {
 
 }
-void func_15040974(s32 arg0) {
+void display_list_handle_set_prim_color(s32 commandAddress) {
 
 }
-void func_15040980(s32 arg0) {
+void display_list_handle_set_blend_color(s32 commandAddress) {
 
 }
-void func_1504098C(s32 arg0) {
+void display_list_handle_set_fog_color(s32 commandAddress) {
 
 }
-void func_15040998(s32 arg0) {
+void display_list_handle_special_3(s32 commandAddress) {
 
 }
-void func_150409A4(s32 arg0) {
+void display_list_handle_special_2(s32 commandAddress) {
 
 }
-void func_150409B0(s32 arg0) {
+void display_list_handle_special_1(s32 commandAddress) {
 
 }
-void func_150409BC(s32 arg0) {
+void display_list_handle_dma_io(s32 commandAddress) {
 
 }
-void func_150409C8(s32 arg0) {
+void display_list_handle_set_fill_color(s32 commandAddress) {
 
 }
-void func_150409D4(s32 arg0) {
+void display_list_handle_fill_rect(s32 commandAddress) {
 
 }
-void func_150409E0(s32 arg0) {
+void display_list_handle_tex_rect(s32 commandAddress) {
 
 }
-void func_150409EC(s32 arg0) {
+void display_list_handle_tex_rect_flip(s32 commandAddress) {
 
 }
-void func_150409F8(s32 arg0) {
+void display_list_handle_load_block(s32 commandAddress) {
 
 }
-void func_15040A04(s32 arg0) {
+void display_list_handle_set_tile(s32 commandAddress) {
 
 }
-void func_15040A10(s32 arg0) {
+void display_list_handle_set_tile_size(s32 commandAddress) {
 
 }
-void func_15040A1C(s32 arg0) {
+void display_list_handle_end_dl(s32 commandAddress) {
 
 }
-void func_15040A28(s32 arg0) {
+void display_list_handle_pop_mtx(s32 commandAddress) {
 
 }
-void func_15040A34(s32 arg0) {
+void display_list_handle_mtx(s32 commandAddress) {
 
 }
-void func_15040A40(s32 arg0) {
+void display_list_handle_geometry_mode(s32 commandAddress) {
 
 }
 void func_15040A4C(void) {
 
 }
-void func_15040A54(s32 arg0) {
+void display_list_handle_load_ucode(s32 commandAddress) {
 
 }
-void func_15040A60(s32 arg0) {
+void display_list_handle_move_mem(s32 commandAddress) {
 
 }
-void func_15040A6C(s32 arg0) {
+void display_list_handle_move_word(s32 commandAddress) {
 
 }
 
-void func_15040A78(Gfx *arg0, Gfx *arg1, Gfx *arg2) {
+void display_list_call_handlers_in_range(Gfx *listStart, Gfx *firstCommand, Gfx *lastCommand) {
     Gfx *cmd;
     Gfx *stack[20];
     u8 opcode;
@@ -502,17 +717,17 @@ void func_15040A78(Gfx *arg0, Gfx *arg1, Gfx *arg2) {
     for (i = 0; i < 16; i++) { gDisplayListCheckSegments[i] = -1; }
     gDisplayListCheckSegments[0] = 0;
     active = 0;
-    cmd = arg0;
+    cmd = listStart;
     // G_DL can move cmd to another display list. Compare the addresses across lists.
-    while ((u32)arg2 >= (u32)cmd || depth > 0) {
-        if (cmd == arg1) {
+    while ((u32)lastCommand >= (u32)cmd || depth > 0) {
+        if (cmd == firstCommand) {
             active = 1;
         }
         opcode = cmd->dma.cmd;
         if (active) {
             gDisplayListCheckCallbacks[opcode](cmd);
         }
-        if (cmd == arg2) {
+        if (cmd == lastCommand) {
             active = 0;
         }
         switch (opcode) {
@@ -581,25 +796,25 @@ void func_15040A78(Gfx *arg0, Gfx *arg1, Gfx *arg2) {
     }
 }
 
-void display_list_call_handlers_around(Gfx *arg0) {
+void display_list_call_handlers_around(Gfx *command) {
     s32 i;
 
     for (i = 0; i < 16; i++) {
     }
     for (i = -20; i < 10; i++) {
-        gDisplayListCheckCallbacks[*(u8 *)&arg0[i]](&arg0[i]);
+        gDisplayListCheckCallbacks[*(u8 *)&command[i]](&command[i]);
     }
-    if (D_800848B0[0] != 0) {
+    if (gDisplayListCheckTextureImage[0] != 0) {
         // RULE-EXCEPTION: interchangeable dead re-assignment (v0 is discarded), a later write of i keeps the loop exit slti $at,$s0,0xA at 0x15040D24; a bare call or a separate local scores 837 (li $s2,10; bnel); i = 0 with a mixed [i]/[0] index also scores 0
-        i = flat_asset_find_cached_index(D_800848B0[0]);
+        i = flat_asset_find_cached_index(gDisplayListCheckTextureImage[0]);
     }
 }
-void func_15040D60(s32 arg0) {
+void display_list_handle_set_prim_depth(s32 commandAddress) {
 
 }
-void func_15040D6C(s32 arg0) {
+void display_list_handle_texture(s32 commandAddress) {
 
 }
-void func_15040D78(s32 arg0) {
+void display_list_handle_rdp_set_other_mode(s32 commandAddress) {
 
 }
