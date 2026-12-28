@@ -185,12 +185,34 @@ stack pointer accounts for the eight-byte difference between the debug frame
 The last four vectors go to debug `0x151B9460` at `0x151B2758`. Its US counterpart
 [func_151B6010](../../../src/game/game_1E34C0.c) copies those arguments into
 the model effect. The types in retail remain inferred. Removing the six vectors
-alone gives a `0x118` frame and score 3603. Keeping them gives `CURRENT (0)`.
+alone, with the twenty tests kept, gave a `0x118` frame and score 3603.
 
 Removing just the twenty empty tests raises the frame to `0x178` and the score
 to 7472. The uopt listing shows the priority of the last two incoming values
 rising from 1.05 to 2.10 as their live ranges shrink from 20 blocks to 10.
-The extra debug path does not establish any of the twenty tests in US.
+
+On 2026-12-28 the debug path itself replaced the twenty tests. It is the other arm
+of the ground stain. Debug leaves the stain when the actor has health left or the
+game is multiplayer. Otherwise it draws a blood quad behind the actor and throws two
+models. With that condition the source compiles to the 728 words at `0x151B1E20`
+apart from linked addresses and two member offsets. All 28 float literals are equal
+and the 53 calls correspond one to one.
+
+US never runs the arm. The compiler has to see it and delete it, because its blocks
+still count when saved registers are priced. The tested condition decides the score:
+
+| Condition before the stain | Score |
+|---|---:|
+| No other arm | 7472 |
+| `if (1)` | 6064 |
+| `health != 0 \|\| gMultiplayer != 0 \|\| 1` | 298 |
+| The same with a third loaded value | 80 |
+| `arg0 == NULL \|\| health != 0 \|\| gMultiplayer != 0 \|\| 1` | 0 |
+
+The arm, its six vectors and the two debug terms have evidence. The final 1 and the
+`NULL` test are guesses: something turned the arm off, and one more term that loads
+nothing is needed. The [ruling of 2026-12-28](../../code-rules.md#ruling-of-2026-12-28)
+accepted the function on the debug evidence.
 
 ## The matrix case in func_15040A78
 
@@ -345,7 +367,7 @@ Any row with either flag remains a candidate, even with a score of zero.
 | [`func_1518BD60`](../../../src/game/game_1B9210.c#L73) | R17, NOTE | 11 | 470 | Widening the joint number keeps the link index in `$s4` but moves the copy before the timer branch and uses `$s4` in the position calculation. |
 | [`func_1519FE6C`](../../../src/game/game_1CC440.c#L578) | R17, NOTE | 5 | 4438 | Reading the texture at the strip boundary preserves the initial three vertices but changes the code. |
 | [`func_151A1010`](../../../src/game/game_1CE2F0.c#L37) | NOTE | 24 | 50 | Taking the outer scale directly reverses five multiply operands. The unsequenced argument accesses remain. |
-| [`func_151AECA0`](../../../src/game/game_1DC150.c#L35) | R17, NOTE | 6 | 7472 | Six vectors with all twenty tests removed grow the frame to `0x178`. |
+| [`func_151AECA0`](../../../src/game/game_1DC150.c#L25) | NOTE | 6 | 7472 | Six vectors with all twenty tests removed grow the frame to `0x178`. The deleted debug path replaced the tests, and the ruling of 2026-12-28 accepted it. |
 | [`func_151B7328`](../../../src/game/game_1E37D0.c#L627) | R17, NOTE | 16 | 15 | Copying into the stored payload pointer changes three instructions at `0x151B73FC`. Initializing the flag also scores 15. |
 | [`func_151BB0E0`](../../../src/game/game_1E73B0.c#L537) | R17, NOTE | 8 | 182 | Treating the two motion states as bits leaves the same swap of `$v1` and `$t0` as a register declaration. |
 | [`func_151E3344`](../../../src/game/game_20B0D0.c#L2353) | NOTE | 3 | 2238 | A separate selected option changes the ranking of the cursor and index. |
