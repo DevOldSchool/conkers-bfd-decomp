@@ -42,7 +42,7 @@ s32 camera_point_view_update(s32 arg0) {
 
     switch (((GameC3E20Command *)&gCameraPointViews)[arg0].state) {
     case 1: {
-        CameraPacket *packet = &D_800C3600;
+        CameraPacket *packet = &gCutsceneCameraPacket;
         Camera *actor;
 
         actor = &gCameras[((GameC3E20Command *)&gCameraPointViews)[arg0].actor];
@@ -176,7 +176,7 @@ s32 event_command_camera(s32 arg0, s32 arg1, s32 *arg2) {
         actor->angleOffsetPreset = arg2[2];
         return 1;
     case 10: {
-        CameraPacket *packet = &D_800C3600;
+        CameraPacket *packet = &gCutsceneCameraPacket;
         CameraPoint *pose = gCameraPoints;
         pose = &pose[arg2[2] & 0xFFF];
         gCameraPointViewActive = 1;

@@ -1652,7 +1652,7 @@ Game1944C0Class gEffectTypes[104] = {
         (Game1944C0DestroyCallback)action_marker_free, (Game1944C0DestroyCallback)action_marker_free, 0,
     },
     /* 81 */ {
-        (Game1944C0NodeCallback)func_1516AA70, NULL, (Game1944C0DrawCallback)text_box_draw, NULL,
+        (Game1944C0NodeCallback)text_box_update, NULL, (Game1944C0DrawCallback)text_box_draw, NULL,
         D_800873D0, NULL, NULL, NULL, NULL, D_80087408, NULL, NULL, -1,
     },
     /* 82 */ {

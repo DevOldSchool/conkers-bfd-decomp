@@ -186,7 +186,7 @@ void menu_update_in_play(void) {
             blocked = 1;
         }
     }
-    if ((gCutsceneState[0] == 1) && (D_800C3683 != 0)) {
+    if ((gCutsceneState[0] == 1) && (gCutsceneBlockPause != 0)) {
         blocked = 1;
     }
     if (gPauseCooldown > 0) {
@@ -2892,7 +2892,7 @@ void menu_update_results(void) {
             gPlayerCountWithBots = 1;
             gPlayerCount = 1;
         }
-    } else if (gMenuButtonsPressed != 0 || D_800C3C8C == 2) {
+    } else if (gMenuButtonsPressed != 0 || gCutsceneEndHoldState == 2) {
         gHudFade = 0;
         gMenuStep = 2;
     }

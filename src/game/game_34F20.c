@@ -335,17 +335,17 @@ void cutscene_init_level(s32 level) {
 
     gCutsceneActorsOnly = 0;
     gCutsceneIsGeneric = 0;
-    D_800C3670 = 0;
+    gCutsceneAssumeWatched = 0;
     cutscene_reset_slot(0);
     cutscene_reset_slot(1);
-    D_800C3663 = 0;
+    gCutsceneOriginSet = 0;
     for (i = 0; i < 3; i++) {
-        D_800C3CA0[i].owner = 0;
-        D_800C3CA0[i].descriptor.count = 0;
+        gCutsceneTextSlots[i].owner = 0;
+        gCutsceneTextSlots[i].descriptor.count = 0;
     }
     D_800C3681 = 0;
     D_800C3682 = 0;
-    D_800C3683 = 0;
+    gCutsceneBlockPause = 0;
 }
 
 void cutscene_start(s32, s32, s32, s32, s32);
@@ -354,10 +354,10 @@ void cutscene_start_pending(void) {
     s32 index = gPendingCutscene - 1;
 
     if (gPendingCutscene != 0) {
-        if (D_800C35C5 == 0) {
+        if (gCutscenePendingFreshStart == 0) {
             gCutsceneState[0] = 2;
         }
         gPendingCutscene = 0;
-        cutscene_start(gLevel, index, 0, D_800C3C90, D_800C3C94);
+        cutscene_start(gLevel, index, 0, gCutsceneSetupIndex, gCutsceneSetupArgument);
     }
 }

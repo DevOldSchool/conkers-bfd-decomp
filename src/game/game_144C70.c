@@ -538,7 +538,7 @@ void func_15173C60(s32, s32);
 void func_15173C90(s32, s32, s32);
 void pulse_track_set_level(s32, f32);
 void func_1511F990(void *, s32);
-s32 func_15022B08(s32, s32);
+s32 cutscene_has_object_track(s32, s32);
 void func_1000E75C(s32);
 void placed_object_play_sound(void *, s32, s32, s16, s32, s32);
 f32 fabsf(f32);
@@ -649,7 +649,7 @@ void func_151189AC(PlacedObject *arg0, s32 arg1) {
     }
     arg0->unk_84.f = speed;
     if (gLevelStartKind != 0 || angle != arg0->angleY) {
-        if (gCutsceneState[0] == 1 && func_15022B08(arg0 - gPlacedObjects, 0) != 0) {
+        if (gCutsceneState[0] == 1 && cutscene_has_object_track(arg0 - gPlacedObjects, 0) != 0) {
             angle = arg0->angleY;
         } else {
             arg0->angleY = angle;

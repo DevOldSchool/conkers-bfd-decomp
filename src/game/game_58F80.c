@@ -219,7 +219,7 @@ void func_1502C1A4(void) {
             if (actor->drawType != 3 && flag != 0xFF &&
                 actor->unk123 == 0 && (actor->drawFlags & 0x10) != 0x10 &&
                 actor->shadowSize != 0 && actor->parentIndexPlusOne == 0 &&
-                (gCutsceneActorsOnly == 0 || D_800C3656[0] != 0 || cutscene_controls_actor(actor) != 0) &&
+                (gCutsceneActorsOnly == 0 || gCutsceneDrawAllActors[0] != 0 || cutscene_controls_actor(actor) != 0) &&
                 (actor->unk88 == 0 || actor->rootOffsetY >= -150)) {
                 index = 0;
                 if (gViewLastIndex >= 0) {
@@ -439,7 +439,7 @@ s32 actor_draw(s32 gdl, s32 arg1, s32 viewport, s32 arg3, s32 arg4) {
     s32 exceeded;
 
     original = gdl;
-    if (gCutsceneActorsOnly != 0 && D_800C3656[0] == 0 &&
+    if (gCutsceneActorsOnly != 0 && gCutsceneDrawAllActors[0] == 0 &&
         cutscene_controls_actor((&gActors[arg1])) == 0) {
         return gdl;
     }
@@ -1123,7 +1123,7 @@ void actor_update_visibility(s32 arg0) {
     }
     prev = actor->hiddenViews;
     actor->hiddenViews |= 0xF;
-    if (gCutsceneActorsOnly != 0 && D_800C3656[0] == 0 && cutscene_controls_actor(actor) == 0) {
+    if (gCutsceneActorsOnly != 0 && gCutsceneDrawAllActors[0] == 0 && cutscene_controls_actor(actor) == 0) {
         return;
     }
     if (actor->playerIndex != 0xFF && !(gPlayerMask & (1 << actor->playerIndex))) {
@@ -1145,7 +1145,7 @@ void actor_update_visibility(s32 arg0) {
     limit = (f32)((*slot)->height + actor->rootOffsetY) * actor->y_scale;
     actor->scaledRadius = width;
     range = actor->drawDistance;
-    if (gCutsceneState[0] == 1 && D_800C3660[0] == 0) {
+    if (gCutsceneState[0] == 1 && gCutsceneUseActorDrawDistance[0] == 0) {
         range = 0;
     }
     max = 0;

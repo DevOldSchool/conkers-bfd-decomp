@@ -1196,7 +1196,7 @@ typedef struct ParticleListEffect {
  * What a class's event callback (func(effect, event, code)) receives. Codes 0,
  * 4, 0x1A and 0x2A carry an object and, in unk_04, its key: with code 0 the
  * object is going away and most effects that belong to it end. Code 0x49 carries
- * the same, except that func_1502460C sends it with no event at all. Code 0x2D
+ * the same, except that cutscene_handle_control_event sends it with no event at all. Code 0x2D
  * carries two objects that trade places, with their keys in unk_08 and unk_09.
  * Other codes may use another layout.
  */

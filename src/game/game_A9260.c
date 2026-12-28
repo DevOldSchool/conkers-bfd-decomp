@@ -70,7 +70,7 @@ void func_1507BDB0(GameA9260Anim *arg0, f32 arg1, Actor *arg2, s32 arg3) {
         gActorCurrent = arg2;
     }
     changed = 0;
-    if (arg2 != NULL && (gCutsceneState[arg3] != 1 || D_800C365E[arg3] != 0)) {
+    if (arg2 != NULL && (gCutsceneState[arg3] != 1 || gCutsceneAllowAnimationEvents[arg3] != 0)) {
         result = actor_run_animation_events(gActorCurrent, time, 0);
         if (result != 0.0f) {
             time = result;
@@ -163,7 +163,8 @@ void func_1507C22C(s32 arg0) {
         if (entry->interaction_state == 0) continue;
         if (entry->taskAttributes & 0x200) continue;
         if ((arg0 != 0) && (entry->drawType != 4)) continue;
-        if ((gCutsceneActorsOnly != 0) && (D_800C3654[0] == 0) && (cutscene_controls_actor(entry) == 0)) continue;
+        if ((gCutsceneActorsOnly != 0) && (gCutsceneUpdateAllActors[0] == 0) &&
+            (cutscene_controls_actor(entry) == 0)) continue;
         animation = (s32)entry->animation;
         if ((animation != 0) && (entry->visibleFlags != 0)) {
             func_1507BDB0((GameA9260Anim *)animation, entry->timeScale, entry, arg0);

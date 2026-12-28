@@ -179,8 +179,8 @@ void actors_update(void) {
             D_80086004[gSceneHeader->actorPreUpdateCallback](p);
         }
         if (!(p->taskAttributes & 0x200)) {
-            if (D_80086014[p->interaction_state] != NULL) {
-                D_80086014[p->interaction_state](p);
+            if (gActorStateCallbacks[p->interaction_state] != NULL) {
+                gActorStateCallbacks[p->interaction_state](p);
             }
         }
         if (p->interaction_state != 0) {
@@ -1006,7 +1006,7 @@ void func_150F34F4(Actor *);
 s32 D_80086000 = 0;
 void (*D_80086004[2])(void *) = { NULL, (void (*)(void *))level_w1_raptor_nest_actor_pre_update };
 void (*D_8008600C[2])(void *) = { NULL, (void (*)(void *))level_w1_raptor_nest_actor_post_update };
-Game77BE0StateCallback D_80086014[43] = {
+Game77BE0StateCallback gActorStateCallbacks[43] = {
     NULL, player_update, func_15052590, (Game77BE0StateCallback)func_15053894,
     func_150538CC, (Game77BE0StateCallback)func_150548D8, (Game77BE0StateCallback)func_15052458, func_150B12FC,
     func_1505371C, (Game77BE0StateCallback)func_150B1484, func_150B19E0, (Game77BE0StateCallback)func_150B17DC,

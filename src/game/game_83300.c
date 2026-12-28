@@ -3622,7 +3622,7 @@ void actor_play_animation(Actor *arg0, u16 arg1, f32 animationSpeed, f32 arg3, f
 
     index = arg0->id;
     if (gCutsceneActorsOnly != 0) {
-        if (D_800C3654[0] == 0) {
+        if (gCutsceneUpdateAllActors[0] == 0) {
             return;
         }
         if (cutscene_controls_actor(arg0) != 0) {

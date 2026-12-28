@@ -744,7 +744,7 @@ play:
             gLevel = LEVEL_GENERIC_CUTSCENES;
             gCutsceneIsGeneric = 1;
             cutscene_start(LEVEL_GENERIC_CUTSCENES, sp3C, 0, 0, 0);
-            D_800C3670 = 1;
+            gCutsceneAssumeWatched = 1;
             gLevel = sp64;
         }
     }

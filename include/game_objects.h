@@ -308,7 +308,7 @@ typedef struct TriggerVolume {
     s16 *sourceSize;
 } TriggerVolume;
 
-/* Text box to show; bank entries hold it, and callers of func_1516A7B0 fill their own. */
+/* Text box to show; bank entries hold it, and callers of text_box_create fill their own. */
 typedef struct TextDescriptor {
     u32 flags;
     union {
@@ -341,29 +341,29 @@ typedef struct ModelExpression {
     u8 texture[2];          // 0 for the model's own
 } ModelExpression;
 
-/* Type 0x51: the box that func_1516A7B0 makes for a TextDescriptor. */
+/* Type 0x51: the box that text_box_create makes for a TextDescriptor. */
 typedef struct TextBoxEffect {
     EffectLink link;
     u8 unk_0C;
-    u8 unk_D;
+    u8 textSource;
     u8 unk_E;
     u8 unk_F;
     TextDescriptor *config;
     u8 unk_14;
     u8 state;               // 0 when done
     s16 countdownStart;
-    s16 unk_18;
-    u8 unk_1A;
+    s16 fadeTicks;
+    u8 alpha;
     u8 unk_1B[3];
     u8 unk_1E;
     u8 initialised;
-    s8 unk_20;              // current string, counts up to config->count
+    s8 messageIndex;        // current string, counts up to config->count
     u8 unk_21[3];
     u8 *text;
-    f32 unk_28;
-    f32 unk_2C;
-    f32 unk_30;
-    f32 unk_34;
+    f32 scale;
+    f32 scaleRate;
+    f32 textHalfWidth;
+    f32 textHalfHeight;
     f32 width;
     f32 height;
     f32 outX;
@@ -383,7 +383,7 @@ typedef struct TextBoxEffect {
 
 typedef void (*TextCallback)(TextDescriptor *, s32, s32);
 
-/* Entry of the text banks D_800DD254 and D_800DD258. */
+/* Entry of the text banks gTextBoxPrimaryBank and gTextBoxSecondaryBank. */
 typedef struct TextBankEntry {
     union {
         TextDescriptor *descriptor;
@@ -453,7 +453,7 @@ typedef struct GameTrackState {
 
 /* What one track of a path set drives; gCutsceneTrackChannels holds one array per set. */
 typedef struct GameTrackChannel {
-    u16 kind;  // 0 none of these, 1 camera, 2 actor, 3 prop, 4 light, 5 see cutscene_apply_tracks, 6 and 7 move the whole set, see func_15022BA4
+    u16 kind;  // 0 none of these, 1 camera, 2 actor, 3 prop, 4 light, 5 see cutscene_apply_tracks, 6 and 7 move the whole set, see cutscene_transform_paths
     u8  index;  // actor or prop number; kind 1 looks at: 0 nothing, 1 a track, 2 an actor, 3 a prop; kind 6: 0 an actor, 1 a prop
     s8  target;  // number of that track, actor or prop
     s16 offsetY;  // kind 1: added to the y of the target
@@ -470,12 +470,12 @@ typedef struct ModelVertexBatch {
     u32 matrix;  // index of the model matrix
 } ModelVertexBatch;
 
-/* One of the three text boxes a path set can open at D_800C3CA0. */
+/* One of the three text boxes a path set can open at gCutsceneTextSlots. */
 typedef struct TextSlot {
     s16 owner;  // number of the track that opened it plus 1, 0 when free
     u8  pad02[2];
     TextDescriptor descriptor;
-    void *box;  // returned by func_1516A7B0
+    void *box;  // returned by text_box_create
 } TextSlot;
 
 /* A text with the sound codes to play with it, from asset section 0x1A. */

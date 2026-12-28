@@ -113,12 +113,12 @@ void func_1511A6FC(PlacedObject *arg0) {
     }
     func_1511A494(arg0, &arg0->unk_80, &arg0->unk_84);
 }
-s32 func_15022B08(s32, s32);
+s32 cutscene_has_object_track(s32, s32);
 void func_151162D4(PlacedObject *);
 
 void func_1511A738(PlacedObject *arg0) {
     if ((gCutsceneState[0] == 1) &&
-        (func_15022B08(arg0 - gPlacedObjects, 0) != 0)) {
+        (cutscene_has_object_track(arg0 - gPlacedObjects, 0) != 0)) {
         arg0->unk_7C.w = 0;
         arg0->yOffset = 0.0f;
     }

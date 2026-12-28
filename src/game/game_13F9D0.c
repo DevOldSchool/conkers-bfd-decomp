@@ -165,7 +165,7 @@ s32 D_80089238[2] = { 0, 0 };
 /* Per-view draw-list pointers and the two per-frame matrix pointers. */
 PlacedDrawEntry **D_80089240[4] = { &D_800DBED0[0], &D_800DBED4, &D_800DBED8, &D_800DBEDC };
 u8 **D_80089250[2] = { &D_800DBEE0, &D_800DBEE4 };
-s32 func_15022B08(s32, s32);
+s32 cutscene_has_object_track(s32, s32);
 s32 func_1503F800(void *, s16, s16, s32, s32);
 s32 player_get_stat(s16, s16);
 s32 view_test_box(void *, void *, f32, f32, f32, f32, f32, f32);
@@ -208,10 +208,11 @@ void placed_object_update_visibility(s32 arg0) {
                 if (entry->disabled == 1 || (entry->flags70 & 8) || !(entry->flags & 1) || entry->alpha == 0) {
                     continue;
                 }
-                if (D_800C3658[arg0] == 0 && gCutsceneState[arg0] == 1 && func_15022B08(index, arg0) == 0) {
+                if (gCutsceneDrawAllObjects[arg0] == 0 && gCutsceneState[arg0] == 1 &&
+                    cutscene_has_object_track(index, arg0) == 0) {
                     continue;
                 }
-                if (gCutsceneState[arg0] != 1 || func_15022B08(index, arg0) == 0) {
+                if (gCutsceneState[arg0] != 1 || cutscene_has_object_track(index, arg0) == 0) {
                     if ((entry->effectFlags & 0x100) && func_1503F800(&entry->unk_98, entry->x, entry->z, view, 0) != 0) {
                         continue;
                     }
@@ -500,7 +501,7 @@ s32 placed_object_draw(s32 arg0, PlacedObject *arg1, s32 arg2, s32 arg3, s32 arg
     }
     return arg0;
 }
-s32 func_15022B08(s32, s32);
+s32 cutscene_has_object_track(s32, s32);
 s32 player_get_stat(s16, s16);
 void *func_1510D970(s32, s32, s32, s32, s32);
 
@@ -524,7 +525,8 @@ void func_15113C88(void) {
         }
         if ((entry->flags70 & 8) || (entry->hasShadow == 0) || ((entry->flags & 0x10) == 0x10) ||
             (blocked != 0) ||
-            ((D_800C3658[0] == 0) && (gCutsceneState[0] == 1) && (func_15022B08(index, 0) == 0)) ||
+            ((gCutsceneDrawAllObjects[0] == 0) && (gCutsceneState[0] == 1) && (cutscene_has_object_track(index,
+                0) == 0)) ||
             !(entry->flags & 1)) {
             active = 0;
         } else {

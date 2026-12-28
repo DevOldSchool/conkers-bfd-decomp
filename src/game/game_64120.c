@@ -1031,7 +1031,7 @@ void func_15038468(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5)
 
 
 void bcopy(void *, void *, s32);
-s32 func_15021DB8(f32 *, f32 *, f32 *, f32 *, s32, s32);
+s32 cutscene_get_actor_look(f32 *, f32 *, f32 *, f32 *, s32, s32);
 void func_15039ED0(s32, f32 *, f32 *, f32 *, f32 *, f32, f32, s32, s32);
 void quaternion_align_sign(void *, void *);
 void quaternion_from_matrix(f32 matrix[4][4], f32 *result);
@@ -1100,7 +1100,7 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
     if (D_800C3FFA == 0) {
         record->lookYaw = 0;
     }
-    found = func_15021DB8(&yaw, &pitch, &roll, arg2, arg3, 0);
+    found = cutscene_get_actor_look(&yaw, &pitch, &roll, arg2, arg3, 0);
     if (found) {
         foundAngles[0] = yaw;
         foundAngles[1] = pitch;
@@ -1765,7 +1765,7 @@ void func_1503A7F0(void) {
 }
 
 
-s32 func_15022024(f32 *, f32 *, s32, s32);
+s32 cutscene_get_actor_tile_angles(f32 *, f32 *, s32, s32);
 
 ActorAttachment *actor_find_attachment(Actor *, s32, s32);
 
@@ -2050,7 +2050,7 @@ void func_1503A830(Actor *record) {
             yaw[0] = pitch[0] = 0.0f;
         }
     }
-    if (record->unk282 == 0 && func_15022024(yaw, pitch, record - gActors, 0) != 0) {
+    if (record->unk282 == 0 && cutscene_get_actor_tile_angles(yaw, pitch, record - gActors, 0) != 0) {
         clamp = TRUE;
         mirror = FALSE;
         hold = FALSE;

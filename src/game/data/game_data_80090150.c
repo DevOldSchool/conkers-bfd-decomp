@@ -70,7 +70,7 @@ u32 D_800901F0[5] = { 0x909, 0x90B, 0x90C, 0x90D, 0x90E };
  * the kind. */
 s32 D_80090204[2][2] = { { 0x692, 0x693 }, { 0x694, 0x695 } };
 
-/* Texture ids that func_1502460C of game_50D80 indexes with a byte of its record and stores in a bone's
+/* Texture ids that cutscene_handle_control_event of game_50D80 indexes with a byte of its record and stores in a bone's
  * textures. Count by fit: five words reach D_80090228, and the index comes from data. */
 s32 D_80090214[5] = { 0x1063, 0x1065, 0x1064, 0x1066, 0x1C0C };
 

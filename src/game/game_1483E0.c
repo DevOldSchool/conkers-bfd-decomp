@@ -42,7 +42,7 @@ void func_1511AF30(PlacedObject *arg0) {
     arg0->angleX = arg0->unk_7C.f + arg0->unk_80.f;
 }
 
-s32 func_15022B08(s32, s32);
+s32 cutscene_has_object_track(s32, s32);
 void func_1511F990(void *, s32);
 void placed_object_play_sound(void *, s32, s32, s16, s32, s32);
 void sound_stop(u16);
@@ -65,7 +65,7 @@ void func_1511B07C(PlacedObject *arg0) {
     strict = 0;
     sound = 0;
     if (gCutsceneState[0] == 1) {
-        if (func_15022B08(arg0 - gPlacedObjects, 0) != 0) {
+        if (cutscene_has_object_track(arg0 - gPlacedObjects, 0) != 0) {
             return;
         }
     }

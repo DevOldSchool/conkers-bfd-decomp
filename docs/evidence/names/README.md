@@ -16,6 +16,7 @@
 | Display-list callbacks and projected shadows, waiting for review | [Display-list and shadow names](display_list_shadow_names.md) |
 | Event handlers, zones, warps and tasks, waiting for review | [Event, zone and task names](event_zone_task_names.md) |
 | Angles, transforms, trigger volumes and collision, waiting for review | [Math and collision names](math_collision_names.md) |
+| Cutscenes, event playback and text boxes, waiting for review | [Cutscene and text names](cutscene_text_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

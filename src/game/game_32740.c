@@ -173,8 +173,8 @@ void camera_place_at(Camera *view, Actor *actor, Vec3f *position) {
     view->specialFlags |= 4;
     if (gLevel != LEVEL_WFRONTEND_TABLE && gCutsceneState[0] != 1) {
         camera_push_command(view, 5, NULL);
-        D_800C3600.returnYaw = view->yaw;
-        camera_push_command(view, 8, &D_800C3600);
+        gCutsceneCameraPacket.returnYaw = view->yaw;
+        camera_push_command(view, 8, &gCutsceneCameraPacket);
         camera_push_command(view, 6, NULL);
     }
 }

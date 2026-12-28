@@ -120,7 +120,7 @@ s32 strlen(const void *);
 void bcopy(void *, void *, s32);
 void *memory_alloc(s32, s32, s32, s32);
 void *asset_load_relocated(u32 *, s32, s32 *, s32, ...);
-void *func_1516A7B0(u32, s32, s32, TextCallback, TextDescriptor *, s32);
+void *text_box_create(u32, s32, s32, TextCallback, TextDescriptor *, s32);
 
 void func_15080828(s32 arg0) {
     void *text;
@@ -201,7 +201,7 @@ void func_15080828(s32 arg0) {
         D_800D1988 = 78.0f;
         D_800D198C = 48.0f;
         D_800D1990 = 9.0f;
-        D_800D1950 = func_1516A7B0(0, 0, 0, func_150807F4, &D_800D1958, 0);
+        D_800D1950 = text_box_create(0, 0, 0, func_150807F4, &D_800D1958, 0);
         ((TextBoxEffect *)D_800D1950)->unk_14 = 0;
     }
 }
@@ -211,7 +211,7 @@ void func_151F2D6C(s32, s32);
 
 void func_15080BE8(void) {
     D_800D1941 = 0;
-    func_1516D2E0((void *)D_800D1950);
+    text_box_destroy((void *)D_800D1950);
     memory_free((s32)D_800D1944);
     if (D_800D1948 != NULL) {
         memory_free((s32)D_800D1948);

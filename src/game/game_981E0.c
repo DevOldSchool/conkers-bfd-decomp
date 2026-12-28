@@ -133,7 +133,7 @@ f32 actor_run_animation_events(Game6AD30Actor *arg0, f32 arg1, u8 arg2) {
             gActorEventParameter = arg0->events[arg0->index].parameter;
             gActorEventParameterFloat = *(f32 *)&gActorEventParameter;
             token = arg0->state->token;
-            if (gCutsceneState[0] == 0 || D_800C365E[0] != 0) {
+            if (gCutsceneState[0] == 0 || gCutsceneAllowAnimationEvents[0] != 0) {
                 id = arg0->events[arg0->index].id;
                 if (arg2) {
                     s32 i;

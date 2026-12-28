@@ -104,7 +104,7 @@ void camera_process_commands(Camera *camera) {
                         gCameraSceneReturnYaw = 999.0f;
                     }
                     camera_restore_mode(camera, CAMERA_SLOT_CUTSCENE);
-                    if (D_800C3672 != 0) {
+                    if (gCutsceneWasSkipped != 0) {
                         camera->blend.endYaw = 999.0f;
                         camera->blend.duration = 0;
                         camera->blend.stage = 0;
@@ -165,7 +165,7 @@ void camera_process_commands(Camera *camera) {
                     } else {
                         camera->controller = gPlayerControllers[camera->viewIndex];
                         camera->pressedButtons = gControllerPressed[camera->viewIndex];
-                        camera_start_blend(camera, D_800C367C, D_800C3678);
+                        camera_start_blend(camera, gCutsceneBlendDuration, gCutsceneBlendYaw);
                         camera->snapUpdates = 0;
                     }
                 }
@@ -258,7 +258,7 @@ void camera_process_commands(Camera *camera) {
                     camera->addedPitch = 0.0f;
                 }
                 if (gCutsceneState[shot->unk_4] == 1) {
-                    D_800C3648 = shot->fovOffset;
+                    gCutsceneFovOffset = shot->fovOffset;
                     view_set_field_of_view(camera->viewIndex, camera->fovOffsetX, camera->fovOffsetY, 1.0f, 0.0f);
                 }
                 if (gCameraSnapFrames[0] != 0) {

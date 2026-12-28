@@ -39387,7 +39387,7 @@
           },
           "size_bytes": 148,
           "state": "matched",
-          "symbol": "func_1501CDC0",
+          "symbol": "cutscene_clear_event_selections",
           "vram": "0x1501CDC0"
         }
       },
@@ -39405,7 +39405,7 @@
           },
           "size_bytes": 420,
           "state": "matched",
-          "symbol": "func_1501CE54",
+          "symbol": "cutscene_compute_length",
           "vram": "0x1501CE54"
         }
       },
@@ -39423,7 +39423,7 @@
           },
           "size_bytes": 76,
           "state": "matched",
-          "symbol": "func_1501CFF8",
+          "symbol": "cutscene_count_event_records",
           "vram": "0x1501CFF8"
         }
       },
@@ -39531,7 +39531,7 @@
           },
           "size_bytes": 876,
           "state": "matched",
-          "symbol": "func_1501DAAC",
+          "symbol": "cutscene_read_start_events",
           "vram": "0x1501DAAC"
         }
       },
@@ -39549,7 +39549,7 @@
           },
           "size_bytes": 236,
           "state": "matched",
-          "symbol": "func_1501DE18",
+          "symbol": "cutscene_skip_to_end",
           "vram": "0x1501DE18"
         }
       },
@@ -39675,7 +39675,7 @@
           },
           "size_bytes": 224,
           "state": "matched",
-          "symbol": "func_1501E73C",
+          "symbol": "cutscene_restore_actor_expressions",
           "vram": "0x1501E73C"
         }
       },
@@ -39711,7 +39711,7 @@
           },
           "size_bytes": 544,
           "state": "matched",
-          "symbol": "func_1501EA18",
+          "symbol": "cutscene_restore_camera_and_objects",
           "vram": "0x1501EA18"
         }
       },
@@ -39747,7 +39747,7 @@
           },
           "size_bytes": 1376,
           "state": "matched",
-          "symbol": "func_1501F72C",
+          "symbol": "cutscene_sample_path_segment",
           "vram": "0x1501F72C"
         }
       },
@@ -39765,7 +39765,7 @@
           },
           "size_bytes": 476,
           "state": "matched",
-          "symbol": "func_1501FC8C",
+          "symbol": "cutscene_get_path_position",
           "vram": "0x1501FC8C"
         }
       },
@@ -39783,7 +39783,7 @@
           },
           "size_bytes": 384,
           "state": "matched",
-          "symbol": "func_1501FE68",
+          "symbol": "cutscene_get_path_yaw",
           "vram": "0x1501FE68"
         }
       },
@@ -39801,7 +39801,7 @@
           },
           "size_bytes": 928,
           "state": "matched",
-          "symbol": "func_1501FFE8",
+          "symbol": "cutscene_get_control_points",
           "vram": "0x1501FFE8"
         }
       },
@@ -39819,7 +39819,7 @@
           },
           "size_bytes": 1264,
           "state": "matched",
-          "symbol": "func_15020388",
+          "symbol": "cutscene_measure_path",
           "vram": "0x15020388"
         }
       },
@@ -39837,7 +39837,7 @@
           },
           "size_bytes": 1612,
           "state": "matched",
-          "symbol": "func_15020878",
+          "symbol": "cutscene_cache_path_segment",
           "vram": "0x15020878"
         }
       },
@@ -39891,7 +39891,7 @@
           },
           "size_bytes": 620,
           "state": "matched",
-          "symbol": "func_15021DB8",
+          "symbol": "cutscene_get_actor_look",
           "vram": "0x15021DB8"
         }
       },
@@ -39909,7 +39909,7 @@
           },
           "size_bytes": 364,
           "state": "matched",
-          "symbol": "func_15022024",
+          "symbol": "cutscene_get_actor_tile_angles",
           "vram": "0x15022024"
         }
       },
@@ -39945,7 +39945,7 @@
           },
           "size_bytes": 76,
           "state": "matched",
-          "symbol": "func_150221E8",
+          "symbol": "cutscene_save_origin",
           "vram": "0x150221E8"
         }
       },
@@ -39963,7 +39963,7 @@
           },
           "size_bytes": 20,
           "state": "matched",
-          "symbol": "func_15022234",
+          "symbol": "cutscene_clear_spawned_actors",
           "vram": "0x15022234"
         }
       },
@@ -39981,7 +39981,7 @@
           },
           "size_bytes": 20,
           "state": "matched",
-          "symbol": "func_15022248",
+          "symbol": "cutscene_clear_enabled_objects",
           "vram": "0x15022248"
         }
       },
@@ -39999,7 +39999,7 @@
           },
           "size_bytes": 132,
           "state": "matched",
-          "symbol": "func_1502225C",
+          "symbol": "cutscene_record_spawned_actor",
           "vram": "0x1502225C"
         }
       },
@@ -40017,7 +40017,7 @@
           },
           "size_bytes": 184,
           "state": "matched",
-          "symbol": "func_150222E0",
+          "symbol": "cutscene_init_actor_expression",
           "vram": "0x150222E0"
         }
       },
@@ -40035,7 +40035,7 @@
           },
           "size_bytes": 400,
           "state": "matched",
-          "symbol": "func_15022398",
+          "symbol": "cutscene_prepare_actor_track",
           "vram": "0x15022398"
         }
       },
@@ -40053,7 +40053,7 @@
           },
           "size_bytes": 280,
           "state": "matched",
-          "symbol": "func_15022528",
+          "symbol": "cutscene_move_track_actors",
           "vram": "0x15022528"
         }
       },
@@ -40071,7 +40071,7 @@
           },
           "size_bytes": 124,
           "state": "matched",
-          "symbol": "func_15022640",
+          "symbol": "cutscene_record_enabled_object",
           "vram": "0x15022640"
         }
       },
@@ -40089,7 +40089,7 @@
           },
           "size_bytes": 152,
           "state": "matched",
-          "symbol": "func_150226BC",
+          "symbol": "cutscene_enable_track_object",
           "vram": "0x150226BC"
         }
       },
@@ -40107,7 +40107,7 @@
           },
           "size_bytes": 104,
           "state": "matched",
-          "symbol": "func_15022754",
+          "symbol": "cutscene_enable_track_objects",
           "vram": "0x15022754"
         }
       },
@@ -40125,7 +40125,7 @@
           },
           "size_bytes": 140,
           "state": "matched",
-          "symbol": "func_150227BC",
+          "symbol": "cutscene_restore_disabled_objects",
           "vram": "0x150227BC"
         }
       },
@@ -40143,7 +40143,7 @@
           },
           "size_bytes": 156,
           "state": "matched",
-          "symbol": "func_15022848",
+          "symbol": "cutscene_prepare_track_actors",
           "vram": "0x15022848"
         }
       },
@@ -40161,7 +40161,7 @@
           },
           "size_bytes": 180,
           "state": "matched",
-          "symbol": "func_150228E4",
+          "symbol": "cutscene_remove_spawned_actors",
           "vram": "0x150228E4"
         }
       },
@@ -40179,7 +40179,7 @@
           },
           "size_bytes": 76,
           "state": "matched",
-          "symbol": "func_15022998",
+          "symbol": "cutscene_run_actor_state_callback",
           "vram": "0x15022998"
         }
       },
@@ -40215,7 +40215,7 @@
           },
           "size_bytes": 156,
           "state": "matched",
-          "symbol": "func_15022B08",
+          "symbol": "cutscene_has_object_track",
           "vram": "0x15022B08"
         }
       },
@@ -40233,7 +40233,7 @@
           },
           "size_bytes": 1728,
           "state": "matched",
-          "symbol": "func_15022BA4",
+          "symbol": "cutscene_transform_paths",
           "vram": "0x15022BA4"
         }
       },
@@ -40251,7 +40251,7 @@
           },
           "size_bytes": 344,
           "state": "matched",
-          "symbol": "func_15023264",
+          "symbol": "cutscene_find_camera_track",
           "vram": "0x15023264"
         }
       },
@@ -40269,7 +40269,7 @@
           },
           "size_bytes": 40,
           "state": "matched",
-          "symbol": "func_150233BC",
+          "symbol": "cutscene_clear_text_slots",
           "vram": "0x150233BC"
         }
       },
@@ -40287,7 +40287,7 @@
           },
           "size_bytes": 92,
           "state": "matched",
-          "symbol": "func_150233E4",
+          "symbol": "cutscene_destroy_text_boxes",
           "vram": "0x150233E4"
         }
       },
@@ -40305,7 +40305,7 @@
           },
           "size_bytes": 100,
           "state": "matched",
-          "symbol": "func_15023440",
+          "symbol": "cutscene_release_text_slot",
           "vram": "0x15023440"
         }
       },
@@ -40323,7 +40323,7 @@
           },
           "size_bytes": 312,
           "state": "matched",
-          "symbol": "func_150234A4",
+          "symbol": "cutscene_acquire_text_slot",
           "vram": "0x150234A4"
         }
       },
@@ -40341,7 +40341,7 @@
           },
           "size_bytes": 432,
           "state": "matched",
-          "symbol": "func_150235DC",
+          "symbol": "cutscene_restore_player",
           "vram": "0x150235DC"
         }
       },
@@ -40395,7 +40395,7 @@
           },
           "size_bytes": 728,
           "state": "matched",
-          "symbol": "func_150238D8",
+          "symbol": "cutscene_update_sound_fade",
           "vram": "0x150238D8"
         }
       },
@@ -40431,7 +40431,7 @@
           },
           "size_bytes": 848,
           "state": "matched",
-          "symbol": "func_15023DE0",
+          "symbol": "cutscene_find_surrounding_events",
           "vram": "0x15023DE0"
         }
       },
@@ -40449,7 +40449,7 @@
           },
           "size_bytes": 132,
           "state": "matched",
-          "symbol": "func_15024130",
+          "symbol": "cutscene_dispatch_queued_events",
           "vram": "0x15024130"
         }
       },
@@ -40467,7 +40467,7 @@
           },
           "size_bytes": 324,
           "state": "matched",
-          "symbol": "func_150241B4",
+          "symbol": "cutscene_queue_event",
           "vram": "0x150241B4"
         }
       },
@@ -40503,7 +40503,7 @@
           },
           "size_bytes": 8128,
           "state": "matched",
-          "symbol": "func_1502460C",
+          "symbol": "cutscene_handle_control_event",
           "vram": "0x1502460C"
         }
       },
@@ -40521,7 +40521,7 @@
           },
           "size_bytes": 13804,
           "state": "matched",
-          "symbol": "func_150265CC",
+          "symbol": "cutscene_handle_playback_event",
           "vram": "0x150265CC"
         }
       },
@@ -40539,7 +40539,7 @@
           },
           "size_bytes": 3304,
           "state": "matched",
-          "symbol": "func_15029BB8",
+          "symbol": "cutscene_handle_skip_aware_event",
           "vram": "0x15029BB8"
         }
       },
@@ -40557,7 +40557,7 @@
           },
           "size_bytes": 592,
           "state": "matched",
-          "symbol": "func_1502A8A0",
+          "symbol": "cutscene_dispatch_event",
           "vram": "0x1502A8A0"
         }
       },
@@ -67197,7 +67197,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "func_1516A770",
+          "symbol": "text_box_split_messages",
           "vram": "0x1516A770"
         }
       },
@@ -67215,7 +67215,7 @@
           },
           "size_bytes": 704,
           "state": "matched",
-          "symbol": "func_1516A7B0",
+          "symbol": "text_box_create",
           "vram": "0x1516A7B0"
         }
       },
@@ -72855,7 +72855,7 @@
           },
           "size_bytes": 96,
           "state": "matched",
-          "symbol": "func_15023870",
+          "symbol": "cutscene_bind_spawn_to_track_five",
           "vram": "0x15023870"
         }
       },
@@ -90411,7 +90411,7 @@
           },
           "size_bytes": 3148,
           "state": "matched",
-          "symbol": "func_1516AA70",
+          "symbol": "text_box_update",
           "vram": "0x1516AA70"
         }
       },
@@ -90447,7 +90447,7 @@
           },
           "size_bytes": 188,
           "state": "matched",
-          "symbol": "func_1516C878",
+          "symbol": "text_box_get_message",
           "vram": "0x1516C878"
         }
       },
@@ -90465,7 +90465,7 @@
           },
           "size_bytes": 804,
           "state": "matched",
-          "symbol": "func_1516C934",
+          "symbol": "text_box_draw_lines",
           "vram": "0x1516C934"
         }
       },
@@ -90483,7 +90483,7 @@
           },
           "size_bytes": 1140,
           "state": "matched",
-          "symbol": "func_1516CC58",
+          "symbol": "text_box_update_position",
           "vram": "0x1516CC58"
         }
       },
@@ -90501,7 +90501,7 @@
           },
           "size_bytes": 524,
           "state": "matched",
-          "symbol": "func_1516D0CC",
+          "symbol": "text_box_clamp_to_view",
           "vram": "0x1516D0CC"
         }
       },
@@ -90537,7 +90537,7 @@
           },
           "size_bytes": 72,
           "state": "matched",
-          "symbol": "func_1516D2E0",
+          "symbol": "text_box_destroy",
           "vram": "0x1516D2E0"
         }
       },
@@ -90555,7 +90555,7 @@
           },
           "size_bytes": 80,
           "state": "matched",
-          "symbol": "func_1516D328",
+          "symbol": "text_box_request_close",
           "vram": "0x1516D328"
         }
       },
@@ -90573,7 +90573,7 @@
           },
           "size_bytes": 76,
           "state": "matched",
-          "symbol": "func_1516D378",
+          "symbol": "text_box_request_advance",
           "vram": "0x1516D378"
         }
       },
@@ -90591,7 +90591,7 @@
           },
           "size_bytes": 60,
           "state": "matched",
-          "symbol": "func_1516D3C4",
+          "symbol": "text_box_request_instant_advance",
           "vram": "0x1516D3C4"
         }
       },

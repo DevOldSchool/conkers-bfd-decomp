@@ -9,10 +9,10 @@
 
 /* Call context: cutscene_start: unique active project prototype */
 /* Call context: cutscene_set_origin: unique active declaration in the allowed source */
-/* Call context: func_150221E8: unique active declaration in the allowed source */
+/* Call context: cutscene_save_origin: unique active declaration in the allowed source */
 void cutscene_start(s32, s32, s32, s32, s32);
 void cutscene_set_origin(s16, s16, s16, f32);
-void func_150221E8(s16, s16, s16, f32);
+void cutscene_save_origin(s16, s16, s16, f32);
 void cutscene_set_origin_to_actor(s32, s32);
 
 s32 event_command_cutscene(s32 arg0, s32 arg1, s32 *arg2) {
@@ -71,13 +71,13 @@ s32 event_command_cutscene(s32 arg0, s32 arg1, s32 *arg2) {
     case 2: {
         s32 value;
 
-        // RULE-EXCEPTION: once-used copy, gLevel loads into $v1 at 0x1509C694 before the D_800C35C2 store; a direct read scores 415
+        // RULE-EXCEPTION: once-used copy, gLevel loads into $v1 at 0x1509C694 before the gCutsceneNextIndexPlusOne store; a direct read scores 415
         value = gLevel;
-        D_800C35C2 = arg0 + 1;
-        D_800C35C3 = value;
-        D_800C3C99 = 1;
+        gCutsceneNextIndexPlusOne = arg0 + 1;
+        gCutsceneNextLevel = value;
+        gCutsceneSkipChain = 1;
         if (gEventArgumentCount == 6) {
-            func_150221E8(arg2[2], arg2[3], arg2[4], arg2[5] * (1.0f / 65536.0f));
+            cutscene_save_origin(arg2[2], arg2[3], arg2[4], arg2[5] * (1.0f / 65536.0f));
         } else if (gEventArgumentCount == 3) {
             s32 id;
 
@@ -85,16 +85,16 @@ s32 event_command_cutscene(s32 arg0, s32 arg1, s32 *arg2) {
             if ((id & 0xF000) == 0x2000) {
                 cutscene_set_origin_to_actor(id, 1);
             } else {
-                D_800C35C3 = id;
+                gCutsceneNextLevel = id;
             }
         }
         break;
     }
     case 5:
-        D_800C35C2 = arg0 + 1;
-        D_800C35C3 = LEVEL_GENERIC_CUTSCENES;
+        gCutsceneNextIndexPlusOne = arg0 + 1;
+        gCutsceneNextLevel = LEVEL_GENERIC_CUTSCENES;
         if (gEventArgumentCount == 6) {
-            func_150221E8(arg2[2], arg2[3], arg2[4], arg2[5] * (1.0f / 65536.0f));
+            cutscene_save_origin(arg2[2], arg2[3], arg2[4], arg2[5] * (1.0f / 65536.0f));
         }
         break;
     case 6:
@@ -113,12 +113,12 @@ s32 event_query_cutscene(s32 arg0, s32 arg1, s32 *arg2) {
         if (gCutsceneState[0] == 0) {
             return 1;
         }
-        if (arg0 == D_800C3C98) {
+        if (arg0 == gCutsceneInitialIndex) {
             return 0;
         }
         return 1;
     case 2:
-        if ((gCutsceneState[0] == 1) && (arg0 == D_800C3C98)) {
+        if ((gCutsceneState[0] == 1) && (arg0 == gCutsceneInitialIndex)) {
             return 1;
         }
         return 0;
@@ -130,7 +130,7 @@ s32 event_query_cutscene(s32 arg0, s32 arg1, s32 *arg2) {
     case 4:
         return gCutsceneState[0] != 1;
     case 5:
-        return D_800C3672;
+        return gCutsceneWasSkipped;
     case 6:
         if ((gCutsceneState[0] == 1) && (arg0 == gCutsceneIndex[0])) {
             return 1;
@@ -139,9 +139,9 @@ s32 event_query_cutscene(s32 arg0, s32 arg1, s32 *arg2) {
     }
 }
 /* Call context: cutscene_set_origin: unique active project prototype */
-/* Call context: func_150221E8: unique active project prototype */
+/* Call context: cutscene_save_origin: unique active project prototype */
 void cutscene_set_origin(s16, s16, s16, f32);
-void func_150221E8(s16, s16, s16, f32);
+void cutscene_save_origin(s16, s16, s16, f32);
 s32 *actor_find_by_spawn_index(s32);
 
 void cutscene_set_origin_to_actor(s32 arg0, s32 arg1) {
@@ -156,7 +156,8 @@ void cutscene_set_origin_to_actor(s32 arg0, s32 arg1) {
             var_fv0 = gCameras->yaw;
         }
         if (arg1 != 0) {
-            func_150221E8((s16)(s32)temp_v0->x_position, (s16)(s32)temp_v0->y_position, (s16)(s32)temp_v0->z_position, var_fv0 + 180.0f);
+            cutscene_save_origin((s16)(s32)temp_v0->x_position, (s16)(s32)temp_v0->y_position,
+                                 (s16)(s32)temp_v0->z_position, var_fv0 + 180.0f);
             return;
         }
         cutscene_set_origin((s16)(s32)temp_v0->x_position, (s16)(s32)temp_v0->y_position, (s16)(s32)temp_v0->z_position, var_fv0 + 180.0f);

@@ -27,9 +27,9 @@ void view_set_field_of_view(s32 arg0, f32 arg1, f32 arg2, f32 scale, f32 arg4) {
     u16 *normalization;
 
     gViews[arg0].value_x =
-        gViews[arg0].scale_x + arg1 + D_800C3648;
+        gViews[arg0].scale_x + arg1 + gCutsceneFovOffset;
     gViews[arg0].value_y =
-        gViews[arg0].scale_y + arg2 + D_800C3648;
+        gViews[arg0].scale_y + arg2 + gCutsceneFovOffset;
     {
         f32 angle;
         f32 cosine;
@@ -46,15 +46,15 @@ void view_set_field_of_view(s32 arg0, f32 arg1, f32 arg2, f32 scale, f32 arg4) {
         gViews[arg0].zoomedSpriteScaleY = gViews[arg0].spriteScaleY * projection *
                                                 gViews[arg0].tangentPerPixelY * scale;
     }
-    if (D_800C364C != 0.0f) {
-        field_of_view = D_800C364C;
+    if (gCutsceneNearPlane != 0.0f) {
+        field_of_view = gCutsceneNearPlane;
     } else if (arg4 != 0.0f) {
         field_of_view = arg4;
     } else {
         field_of_view = gNearPlane;
     }
-    if (D_800C3650 != 0.0f) {
-        depth = D_800C3650;
+    if (gCutsceneFarPlane != 0.0f) {
+        depth = gCutsceneFarPlane;
     } else {
         depth = gFarPlane;
     }
