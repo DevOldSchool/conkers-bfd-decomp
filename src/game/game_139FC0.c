@@ -188,7 +188,7 @@ u8 *memory_alloc_block(s32, s32, s32, s32, s32);
 s32 flat_asset_load(s32 resourceIndex, s32 *arg1, s32 arg2, s32 arg3) {
     s32 resourceSize;
     s32 romAddress;
-    u8 *output;
+    u32 outputAddress;
     s32 odd;
     u8 *buffer;
     s32 decoderState;
@@ -235,16 +235,16 @@ s32 flat_asset_load(s32 resourceIndex, s32 *arg1, s32 arg2, s32 arg3) {
         // packed size, here and in the *arg1 block below; the reload at 0x1510D1E4 (lw $a0) needs it. Separate locals for both
         // uses score 283 (frame 0x58); passing gFlatAssetUnpackedSizes[resourceIndex] directly here scores 468.
         resourceSize = gFlatAssetUnpackedSizes[resourceIndex];
-        output = memory_alloc_block(resourceSize, 1, 1, 0, 2);
-        if (output == NULL) {
+        outputAddress = (u32)memory_alloc_block(resourceSize, 1, 1, 0, 2);
+        if (outputAddress == 0) {
             memory_free((s32)buffer);
             return 0x80000000;
         }
-        func_10006240(buffer + odd, output, (void *)D_8003809C);
+        func_10006240(buffer + odd, (void *)outputAddress, (void *)D_8003809C);
         memory_free((s32)buffer);
-        // RULE-EXCEPTION: pointer read through its address, output is stored at 0x1510D2A0 and reloaded at 0x1510D2C0 and
-        // 0x1510D2D4; (s32)output scores 400
-        gFlatAssetData[resourceIndex] = *(s32 *)&output;
+        // RULE-EXCEPTION: the address is stored at 0x1510D2A0 and reloaded at 0x1510D2C0 and 0x1510D2D4.
+        // gFlatAssetData stores the signed word. A direct (s32)outputAddress scores 400.
+        gFlatAssetData[resourceIndex] = *(s32 *)&outputAddress;
         D_800D9F68[resourceIndex] = 0;
     }
     if (arg1 != NULL) {

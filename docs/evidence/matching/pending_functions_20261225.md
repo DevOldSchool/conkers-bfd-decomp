@@ -5,7 +5,8 @@ A record of the attempts on the 44 functions left `MATCH-PENDING` by the
 matches the ROM; the question is whether C without the marked trick gives the same
 bytes. None passed. Seven have new ROM evidence, and the
 [ruling of 2026-12-26](../../code-rules.md#ruling-of-2026-12-26) accepted three of
-them, so 41 stay pending.
+them, which left 41 pending. The [ruling of 2026-12-28](../../code-rules.md#ruling-of-2026-12-28)
+later accepted `func_15168118` and `func_15099C14`.
 
 ## Method
 

@@ -148,7 +148,7 @@ Gfx *screen_effect_draw(Gfx *gdl, ScreenEffect *sprite, s16 player) {
     s = 0;
     t = 0;
     if (sprite->flags & 2) {
-        s = (gTextureSources[sprite->texture].width - 1) << 5;
+        s = (gTextureSources[sprite->texture].width - 1U) << 5;
         dsdx = -dsdx & 0xFFFF;
     }
     if (sprite->flags & 4) {
@@ -159,7 +159,7 @@ Gfx *screen_effect_draw(Gfx *gdl, ScreenEffect *sprite, s16 player) {
         // the ternary and if/else forms of the same test, give the same bytes.
         if ((u32) gTextureSources[sprite->texture].height < 0) {
         }
-        t = (gTextureSources[sprite->texture].height - 1) << 5;
+        t = (gTextureSources[sprite->texture].height - 1U) << 5;
         dtdy = -dtdy & 0xFFFF;
     }
     if (sprite->flags & 0x100) {

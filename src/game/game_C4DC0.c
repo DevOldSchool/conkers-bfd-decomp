@@ -1416,15 +1416,15 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
                 count++;
             }
         }
-        // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): n holds the loop bound then the
-        // returned node; the ROM keeps both in t0 and stores both to the one home sp+0x13C (sw at 0x1509A8E4 and
-        // 0x1509A958); a separate local scores 713.
+        // RULE-EXCEPTION: variable reuse (ruling of 2026-12-28): n holds the loop bound, then the result. The ROM keeps both
+        // in $t0 and saves both to the one home sp+0x13C: the bound at 0x1509A8E4, the result while it is still -1 at
+        // 0x1509A958 and 0x1509A9A8. A separate local scores 472.
         n = -1;
         if (count != 0) {
-            node = func_15086098(obj->x_position, obj->y_position, obj->z_position, count, extra, list, &extra);
+            node = func_15086098(obj->x_position, obj->y_position, obj->z_position, count, extra, list, (u8 *)&extra);
             D_80087298 = 0xFF;
             if (node != 0xFF) {
-                func_15086364(node, count, extra, list, &extra);
+                func_15086364(node, count, extra, list, (u8 *)&extra);
             }
             if (D_80087298 != 0xFF) {
                 n = gPathNodes[D_80087298].id;
@@ -1615,14 +1615,10 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         s32 i;
         u32 dist;
         u32 dz;
-        s32 id;
         Actor *target;
 
         if (points != NULL && count != 0) {
-            // RULE-EXCEPTION: frame, the ROM frame (0x1E0) has one more home below best (sp+0xCC) that no instruction
-            // touches, so it does not show which value owns it; 712 with the mask in the call.
-            id = arg2[2] & 0xFFFF0FFF;
-            target = (Actor *)actor_find_by_spawn_index(id);
+            target = (Actor *)actor_find_by_spawn_index(arg2[2] & 0xFFFF0FFF);
             x = target->x_position;
             z = target->z_position;
             maxDist = 100000000;
@@ -1636,9 +1632,9 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
                 }
             }
             for (i = 0; i < count; i++, points++) {
-                // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): dist holds the x delta
-                // then the squared distance; both are in v1 (0x1509B054, 0x1509B06C), which is register evidence only;
-                // a separate x delta scores 380 at best.
+                // RULE-EXCEPTION: variable reuse (ruling of 2026-12-28): dist holds the x delta, then the squared distance.
+                // Both are in $v1 (0x1509B054, 0x1509B06C), which is register evidence only. respawn_choose_point and
+                // bot_update_sight reuse their x delta the same way. A local for the delta alone scores 12357 here.
                 dist = (u32)points->x - x;
                 dz = (u32)points->z - z;
                 dist = dz * dz + dist * dist;
@@ -1655,8 +1651,8 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xE9:
         return ((struct GameC4DC0Owner *)obj->extension)->unk_51;
     case 0xEA: {
-        // RULE-EXCEPTION: frame, the ROM frame (0x1E0) has room for two more locals here that no instruction touches;
-        // 895 with arg2[2] and arg2[3] in the call.
+        // RULE-EXCEPTION: argument order, US loads type and count at 0x1509B1F4 and 0x1509B1F8
+        // before passing obj in the call delay slot. Reading both in the call moves obj first.
         s32 type = arg2[2];
         s32 count = arg2[3];
         ActorAttachment *anim = actor_find_attachment(obj, type, count);
@@ -1669,8 +1665,9 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xEB: {
         s32 x = arg2[2];
         s32 z = arg2[3];
+        s32 resultX;
+        s32 resultZ;
         f32 radius = arg2[4];
-        f32 length;
         Vec3f *d;
         Vec3f delta;
         f32 distSq;
@@ -1684,19 +1681,16 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         d->z = obj->z_position - z;
         distSq = d->z * d->z + d->x * d->x;
         if (distSq <= radius * radius) {
-            x = obj->x_position;
-            z = obj->z_position;
+            resultX = obj->x_position;
+            resultZ = obj->z_position;
         } else {
-            // RULE-EXCEPTION: frame, the ROM frame (0x1E0) has one more home above delta that no instruction touches, so
-            // it does not show which value owns it; 712 with sqrtf() in the division.
-            length = sqrtf(distSq);
-            scale = radius / length;
+            scale = radius / sqrtf(distSq);
             d->x *= scale;
             d->z *= scale;
-            x = d->x + x;
-            z = d->z + z;
+            resultX = d->x + x;
+            resultZ = d->z + z;
         }
-        return ((u32)x << 16) | (z & 0xFFFF);
+        return ((u32)resultX << 16) | (resultZ & 0xFFFF);
     }
     case 0xEC:
         return obj->extension->climbZone;

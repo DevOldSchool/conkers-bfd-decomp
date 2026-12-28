@@ -19,7 +19,7 @@ The five changes remove five R17 findings and three marked exceptions.
 Two other changes replace guesses about the table index in `func_15168118`
 and the frame in `func_151AECA0`. The notes for `func_15040A78` and
 `func_1509D180` now describe the relevant instructions more precisely.
-All four remain pending.
+All four remained pending after this pass.
 
 ## Visible sprites in func_1502C408
 
@@ -151,7 +151,8 @@ Deleting the first selection still moves the threshold load from `$v1`
 at `0x1516813C` to `$at` at `0x1516817C` (score 1410). These instructions
 show which index the draw uses. They cannot prove the original source
 contained two selections. The first result is overwritten, so the function
-remains `MATCH-PENDING` for a separate ruling.
+stayed `MATCH-PENDING` until the
+[ruling of 2026-12-28](../../code-rules.md#ruling-of-2026-12-28) accepted it.
 
 ## Why six vectors fit func_151AECA0
 
@@ -237,7 +238,9 @@ The ECTS index groups this code under `0x1508A8E0`. Check the prologue
 at `0x15095684`, the sequence of calls and the stores in this case. A
 shared stack slot supports reuse of `n` but cannot prove the source used
 one variable. The other cases, including the distance calculation in
-case `0xE7`, still have independent questions.
+case `0xE7`, still had independent questions. The
+[ruling of 2026-12-28](../../code-rules.md#ruling-of-2026-12-28) accepted both
+reused variables.
 
 ## Other comparisons across builds
 
@@ -335,7 +338,7 @@ Any row with either flag remains a candidate, even with a score of zero.
 | [`func_15145740`](../../../src/game/game_16EE20.c#L1994) | NOTE | 4 | 3780 | Moving the signed pitch conversion out of the test still changes the code. |
 | [`func_15154D80`](../../../src/game/game_182140.c#L67) | R17, NOTE | 23 | 40 | Keeping the gradients in the visible arm leaves width and height tied at priority 0.75. Their registers still swap. |
 | [`func_1515D914`](../../../src/game/game_18A8F0.c#L154) | R17, NOTE | 6 | 235 | Separate channel levels change allocation. Removing the two guards and simplifying dispatch together scores 850. |
-| [`func_15168118`](../../../src/game/game_1944C0.c#L531) | NOTE | 23 | 0 | The unused lookup now selects the current frame. The compiler deletes the lookup, so it still needs a ruling. |
+| [`func_15168118`](../../../src/game/game_1944C0.c#L531) | NOTE | 23 | 0 | The unused lookup now selects the current frame. The compiler deletes the lookup, so it needed a ruling, given on 2026-12-28. |
 | [`func_1516C934`](../../../src/game/game_197F20.c#L474) | R17, NOTE | 8 | 113 | Scoping the byte lookup after the capacity check restores the float registers. The index and text box still trade `$s2` and `$s3`. The entry test remains. |
 | [`func_151700D8`](../../../src/game/game_19A8B0.c#L1051) | R17, NOTE | 7 | 1634 | Indexing both endpoints in the interpolation loop still drops the reload and spill at `0x15170334` and `0x15170348`. |
 | [`func_151733D8`](../../../src/game/game_1A0790.c#L55) | R17, NOTE | 2 | 60 | One return puts the move before `jr` and leaves a nop in its delay slot. A named cursor produces the same result. |
