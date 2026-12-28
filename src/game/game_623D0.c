@@ -184,7 +184,7 @@ typedef struct Game623D0Entry {
     u8 fieldB; /* set for attachments */
 } Game623D0Entry;
 
-void func_1502D54C(s32, void *);
+void actor_get_draw_rgb(s32, void *);
 s32 attachment_resolve_matrices(ActorAttachment *, Actor *, s32 *, s32 *);
 s32 math_approximate_length(s32, s32, s32);
 s32 memory_alloc(s32, s32, s32, s32);
@@ -228,7 +228,7 @@ void actor_reflection_queue(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch,
         return;
     }
     bones = model_get_joint_count(actor->id);
-    if ((u32)(gActorMatrixCount << 6) < (u32)(gActorMatrixNext + bones) - D_800C3E8C) {
+    if ((u32)(gActorMatrixCount << 6) < (u32)(gActorMatrixNext + bones) - gActorMatrixBufferStart) {
         return;
     }
 
@@ -254,7 +254,7 @@ void actor_reflection_queue(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch,
         return;
     }
     entry->word = (s32)gActorMatrixNext;
-    func_1502D54C(index, color);
+    actor_get_draw_rgb(index, color);
     entry->field5 = color[0];
     entry->field6 = color[1];
     entry->field7 = color[2];

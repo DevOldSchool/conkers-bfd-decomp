@@ -899,9 +899,9 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     }
     case 0x77:
-        D_800C3FF4[0] = arg2[2];
-        D_800C3FF4[1] = arg2[3];
-        D_800C3FF4[2] = arg2[4];
+        gActorLookScriptPoint[0] = arg2[2];
+        gActorLookScriptPoint[1] = arg2[3];
+        gActorLookScriptPoint[2] = arg2[4];
         break;
     case 0x78:
         switch (arg2[2]) {

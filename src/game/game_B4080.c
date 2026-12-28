@@ -2918,8 +2918,8 @@ typedef struct GameB4080Marker {
     s32 owner;
 } GameB4080Marker;
 
-void func_1502EA0C(Actor *, s32, s32, s32, s32, s32);
-void func_1502EA50(Actor *);
+void actor_start_pulsing_tint(Actor *, s32, s32, s32, s32, s32);
+void actor_end_pulsing_tint(Actor *);
 void attachment_destroy(ActorAttachment *, s32);
 s32 actor_collect_attachments(Actor *, ActorAttachment **);
 void actor_remove(Actor *, s32);
@@ -3021,7 +3021,7 @@ s32 match_items_update(void) {
             }
             if (gBotTable->tableId == 0xB8) {
                 if (prev == 0x80) {
-                    func_1502EA50(actor);
+                    actor_end_pulsing_tint(actor);
                     actor->immune = 0;
                 }
                 actor->extension->unk128 = next;
@@ -3029,7 +3029,7 @@ s32 match_items_update(void) {
                     ((GameB4080PlayerState *)actor->extension)->field12C = 600;
                 } else if (next == 0x80) {
                     ((GameB4080PlayerState *)actor->extension)->field12C = 1800;
-                    func_1502EA0C(actor, 0, 0, 0xFF, 0xBF, 4);
+                    actor_start_pulsing_tint(actor, 0, 0, 0xFF, 0xBF, 4);
                 } else if (next == 0x10) {
                     ((GameB4080PlayerState *)actor->extension)->field12C = 3;
                 }
@@ -3453,7 +3453,7 @@ void func_1508EDBC(u32 arg0) {
         *(s16 *)((u8 *)D_800D23C0 + temp_v0) = 0;
     }
 }
-void func_1503DDD0(s32);
+void target_point_remove(s32);
 void func_15114B94(u32);
 
 
@@ -3474,7 +3474,7 @@ void func_1508EE0C(u16 arg0, u16 arg1) {
                         func_15114B94(operand);
                         break;
                     case 3:
-                        func_1503DDD0(operand);
+                        target_point_remove(operand);
                         break;
                     }
                 }

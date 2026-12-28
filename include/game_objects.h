@@ -486,7 +486,8 @@ typedef struct TextResource {
     u32 codeBytes;
 } TextResource;
 
-/* A point of the level that func_150379DC can pick as a target; target_points_load builds the array at gTargetPoints, D_800C6654 entries. */
+/* target_points_load fills gTargetPoints with gTargetPointCount level targets.
+ * actor_look_select_target skips flagged entries. */
 typedef struct TargetPoint {
     s16 x;
     s16 y;

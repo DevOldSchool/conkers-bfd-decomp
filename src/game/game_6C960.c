@@ -12,7 +12,7 @@ void animation_start(Actor *, AnimationRoute *, struct197 *, s32, s32, s32, s32,
 
 void *memory_alloc(s32, s32, s32, s32);
 void memory_free(s32);
-void func_1502D824(void *, void *, s32);
+void animation_read_frame_data(void *, void *, s32);
 void animation_build_matrices(void *, void *, void *, s32, s32, s16 *, s32, s32);
 void matrix_array_to_fixed(void *, u16);
 void func_1507BDB0(s32, f32, void *, s32);
@@ -33,7 +33,7 @@ void attached_model_build_matrices(AttachedModel *model) {
     if (model->parentMatrix[gFrameBufferIndex] != 0) {
         temp_v0 = memory_alloc(0x320, 1, 2, 2);
         locals.allocation = temp_v0;
-        func_1502D824(model, 0, (s32)temp_v0);
+        animation_read_frame_data(model, 0, (s32)temp_v0);
         locals.value = 0x1000;
         temp_v0 = model->parentMatrix[gFrameBufferIndex];
         locals.matrices = model->matrices[gFrameBufferIndex];

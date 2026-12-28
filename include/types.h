@@ -547,7 +547,7 @@ struct Actor {
     /* 0x1D1 */ s8  aimPitch;  // 200/65536 turn per unit, positive is down
     u16 pad1D2;
     /* 0x1D4 */ f32 (*jointMatrices)[4][4];  // one 4x4 matrix per joint, NULL while not drawn; actor_matrices_to_fixed turns them into fixed-point Mtx in place
-    f32 (*unk_1D8)[4][4];  // copy of jointMatrices that func_1502F948 makes, as many matrices
+    /* 0x1D8 */ f32 (*savedJointMatrices)[4][4];  // previous pose for moving platforms
     u8  unk_1DC;  // 0xFF at the start
     /* 0x1DD */ u8  ambientColor[3];  // red, green, blue; ambient light of the last draw, smoothed over time
     u8  unk_1E0[3];
@@ -646,7 +646,7 @@ struct Actor {
     u8  unk_25B;
     s32 taskAttributes;
     /* 0x260 */ void *morphBlend;  // blend between two vertex sets of the model: amount, rate and the two set numbers, 12 bytes; NULL for most models
-    void *hitVertices;  // world vertices of the actor's collision triangles, NULL for none; func_1502F948 copies the joint matrices only when there are some
+    void *hitVertices;  // world vertices of the collision triangles, NULL for none
     void *hitTriangleBounds;  // four s16 for each of those triangles: lowest x, lowest z, highest x, highest z (actor_build_vertices)
     void *hitTriangleHeights;  // two s16 for each of those triangles: lowest y, highest y (actor_build_vertices)
     /* 0x270 */ f32 scaledRadius;  // model radius times xz_scale
@@ -1389,7 +1389,7 @@ typedef struct ModelDescriptor {
     /* 0x20 */ s16 hitRadius;  // radius of the volume that hits are tested against, times xz_scale
     /* 0x22 */ s16 hitHalfHeight;  // times y_scale
     /* 0x24 */ s16 hitCenterY;  // above y_position, times y_scale
-    /* 0x26 */ u8 boxMatrix;  // index of the matrix whose origin and axes place the face made by func_1503A08C
+    /* 0x26 */ u8 boxMatrix;  // index of the matrix whose origin and axes place the face made by actor_update_model_box_points
     /* 0x27 */ u8 unk_27; /* matrix index */
     /* 0x28 */ u8 flags;
     /* 0x29 */ u8 jointTable;  // 1-based index into D_80084230, a list of joint and value pairs; 0 for none
@@ -1411,7 +1411,7 @@ typedef struct ModelDescriptor {
     /* 0x3E */ u16 minDrawDistance;  // times xz_scale, not drawn in a closer view; 0 uses collisionRadius, 1 for no limit
 } ModelDescriptor;
 
-/* 0xC-byte texture entry of a bank-01 model, D_800C5338[model][D_800C5628[model]].
+/* 0xC-byte texture entry of a bank-01 model, gModelTextures[model][gModelTextureCounts[model]].
  * model_load_descriptor_flat_textures loads each textureId and stores the result in address; values
  * below 0x10000000 have not been loaded yet. */
 typedef struct ModelTexture {

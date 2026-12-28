@@ -771,7 +771,7 @@ typedef struct GameAC030TargetGroups {
 } GameAC030TargetGroups;
 
 Zone *zone_find_at_point(s32, s32, s32, s32, s32);
-s32 func_15037698(s32, s32, s32, f32, f32, f32, f32 *, f32, s32, s32);
+s32 actor_look_accept_target(s32, s32, s32, f32, f32, f32, f32 *, f32, s32, s32);
 extern GameAC030TargetGroups D_80086C50;
 
 s32 func_1507FFD8(void *arg0) {
@@ -814,8 +814,8 @@ s32 func_1507FFD8(void *arg0) {
                     squared += (z - ((GameAC030Position *)arg0)->position[2]) *
                                (z - ((GameAC030Position *)arg0)->position[2]);
                     if (squared < limit &&
-                        func_15037698((Actor *)arg0 - gActors, 0, 0, x, y, z,
-                                      output, 90.0f, 0, 0) != 0) {
+                        actor_look_accept_target((Actor *)arg0 - gActors, 0, 0, x, y, z, output, 90.0f, 0,
+                                                 0) != 0) {
                         return 1;
                     }
                     target = (GameAC030Target *)target->link.next;

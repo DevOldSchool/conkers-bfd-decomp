@@ -35,10 +35,10 @@ Game13D350ViewWord *func_1510FEA0(Game13D350ViewWord *arg0, s32 level) {
     f32 y;
     f32 z;
 
-    D_800D9B68[0][0] = 0;
+    gViewPrimitiveColors[0][0] = 0;
     D_800D9B69 = 0;
     D_800D9B6A = 0;
-    D_800D9B78[0][0] = 0;
+    gViewEnvironmentColors[0][0] = 0;
     D_800D9B79 = 0;
     D_800D9B7A = 0;
     D_800D9B6B = 0;

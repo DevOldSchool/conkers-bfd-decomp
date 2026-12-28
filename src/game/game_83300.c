@@ -5319,12 +5319,12 @@ void actor_remove_children(s32 arg0, s32 arg1) {
     }
 }
 void func_1503B840(void *arg0);
-void func_15039CC8(void *arg0);
+void actor_look_check_suppression(void *arg0);
 
 void func_150627D4(Actor *arg0) {
     arg0->unk2FB = 0;
     func_1503B840(arg0);
-    func_15039CC8(arg0);
+    actor_look_check_suppression(arg0);
 }
 
 /* Whole actor copies (Actor, 0x32C) and bank arithmetic (this view, 0x9A0) prove the strides. */
@@ -5529,8 +5529,8 @@ void actors_scroll_model_texture(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg
             if (gActors[i].visibleFlags == 0) {
                 continue;
             }
-            width = D_800C5338[arg0][arg5].width;
-            height = D_800C5338[arg0][arg5].height;
+            width = gModelTextures[arg0][arg5].width;
+            height = gModelTextures[arg0][arg5].height;
             if (arg6 != 0) {
                 width *= 2;
                 height *= 2;

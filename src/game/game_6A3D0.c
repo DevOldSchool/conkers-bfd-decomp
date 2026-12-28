@@ -68,8 +68,8 @@ s32 model_load_bank01_resources(s32 model, s32 arg1, void *arg2, s32 arg3, s32 a
     D_800C4020[model] = header->vertices;
     gModelDisplayLists[model] = header->displayLists;
     gModelAltDisplayLists[model] = header->altDisplayLists;
-    D_800C4BE0[model] = header->joints;
-    D_800C5338[model] = header->textures;
+    gModelJoints[model] = header->joints;
+    gModelTextures[model] = header->textures;
     D_800C5048[model] = header->normals;
     D_800C4310[model] = header->vertexSize >> 2;
     // RULE-EXCEPTION: reuse, count holds the data end then the alt list count; both share home 0x68(sp) (sw 0x1503D09C, sw 0x1503D140); a separate local scores 1927
@@ -85,7 +85,7 @@ s32 model_load_bank01_resources(s32 model, s32 arg1, void *arg2, s32 arg3, s32 a
         asset_relocate_untagged_offset((s32 *)&gModelAltDisplayLists[model][i], (s32)header);
         func_1503D368((s8 *)gModelAltDisplayLists[model][i], (s32)header);
     }
-    D_800C5628[model] = header->textureSize / sizeof(ModelTexture);
+    gModelTextureCounts[model] = header->textureSize / sizeof(ModelTexture);
     gModelJointCounts[model] = header->jointSize >> 4;
     if (arg3 != 0) {
         result |= model_load_descriptor_flat_textures(model);
@@ -399,7 +399,7 @@ s32 func_1503DA9C(Actor *arg0, s32 model, s32 arg2, s32 arg3) {
         if (((node != 0 && (((SpawnRecord *)node)->flags & 0x4000)) || (arg0->unk_AC & 1)) && gModelVertexBatches[model] == 0) {
             model_build_vertex_batches(model);
         }
-        if (arg3 != 0 && D_800C5628[model] != 0 && D_800C5338[model]->address < 0x10000000U) {
+        if (arg3 != 0 && gModelTextureCounts[model] != 0 && gModelTextures[model]->address < 0x10000000U) {
             result = model_load_descriptor_flat_textures(model);
             for (i = 0; i < gModelDisplayListCounts[model]; i++) {
                 dl = gModelDisplayLists[model][i];
@@ -426,11 +426,11 @@ s32 model_load_descriptor_flat_textures(s32 arg0) {
     s32 flags;
     s32 i;
 
-    count = &D_800C5628[arg0];
+    count = &gModelTextureCounts[arg0];
     flags = 0;
     i = 0;
     if (*count > 0) {
-        table = &D_800C5338[arg0];
+        table = &gModelTextures[arg0];
         entry = *table;
         do {
             (*table)[i].address = flat_asset_load(entry->textureId, 0, 0x3E, 1);
@@ -450,8 +450,8 @@ void func_1503DD1C(s32 arg0) {
     s32 key;
     s32 i;
 
-    for (i = 0; i < D_800C5628[arg0]; i++) {
-        entry = &D_800C5338[arg0][i];
+    for (i = 0; i < gModelTextureCounts[arg0]; i++) {
+        entry = &gModelTextures[arg0][i];
         if (entry->address != (s32)0x80000000) {
             if (entry->textureId != entry->address) {
                 key = entry->textureId;

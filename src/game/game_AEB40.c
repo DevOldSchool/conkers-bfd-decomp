@@ -743,7 +743,7 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
             count = 1;
         }
         for (i = 0; i < count; i++) {
-            D_800D2040[actor->representationModels[i]] = 0xFF;
+            gModelReleaseTimers[actor->representationModels[i]] = 0xFF;
         }
     }
     if (gLevel == LEVEL_FRONTEND) {
@@ -1049,7 +1049,7 @@ void actor_apply_character_defaults(Actor *actor, s32 modelIndex, SpawnRecord *s
         actor->representationCount =
             actor->automaticRepresentationCount + defaults->extraLinkedCount;
         if (defaults->jointTable != 0) {
-            func_15036C70((struct Game64120InitState *)actor);
+            actor_init_look_state((struct ActorLookOwner *)actor);
         }
     }
 }
@@ -1522,7 +1522,7 @@ u8 actor_get_override_or_last_automatic_model(Actor *arg0, s32 *arg1) {
 void memory_free(s32);
 void func_1510D720(s32);
 
-void func_15084A18(void) {
+void model_update_release_timers(void) {
     s32 i;
     s32 n;
     s32 j;
@@ -1531,10 +1531,10 @@ void func_15084A18(void) {
     Actor *actor;
 
     for (i = 0; i < 0xBB; i++) {
-        if (D_800D2040[i] == 0xFF || D_800D2040[i] == 0) {
+        if (gModelReleaseTimers[i] == 0xFF || gModelReleaseTimers[i] == 0) {
             continue;
         }
-        if (D_800D2040[i] == 1 && gModelVertices[i] != NULL && gModelVertexBatches[i] == 0) {
+        if (gModelReleaseTimers[i] == 1 && gModelVertices[i] != NULL && gModelVertexBatches[i] == 0) {
             for (n = 0; n < 0x19; n++) {
                 actor = &gActors[n];
                 if (actor->interaction_state != 0) {
@@ -1550,8 +1550,8 @@ void func_15084A18(void) {
                     }
                 }
             }
-            entry = D_800C5338[i];
-            for (k = 0; k < D_800C5628[i]; k++) {
+            entry = gModelTextures[i];
+            for (k = 0; k < gModelTextureCounts[i]; k++) {
                 if (entry[k].address >= 0x10000000U) {
                     func_1510D720(entry[k].textureId);
                 }
@@ -1560,7 +1560,7 @@ void func_15084A18(void) {
             D_800D1F80[i] = 0;
             gModelVertices[i] = NULL;
         }
-        D_800D2040[i]--;
+        gModelReleaseTimers[i]--;
     }
 }
 

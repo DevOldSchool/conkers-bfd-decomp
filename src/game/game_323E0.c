@@ -12,7 +12,7 @@ void func_15004F30(void) {
     bzero(gModelVertices, 0x2EC);
     bzero(gModelDescriptors, 0x2EC);
     bzero(D_800D1F80, 0xBB);
-    bzero(D_800D2040, 0xBB);
+    bzero(gModelReleaseTimers, 0xBB);
     bzero(gModelAnimationRoutes, 0x2EC);
     bzero(D_800C5A90, 0x176);
     bzero(gModelVertexBatches, 0x2EC);

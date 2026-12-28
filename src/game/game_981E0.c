@@ -3723,7 +3723,7 @@ u8 *thrown_sprite_create(Actor *arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4,
     actor_attach_effect((s32)actor_state_effect_create(actor, 1, 0), (s32)actor, 0x13);
     return (u8 *)actor;
 }
-s32 func_15037698(s32, s32, s32, f32, f32, f32, f32 *, f32, s32, s32);
+s32 actor_look_accept_target(s32, s32, s32, f32, f32, f32, f32 *, f32, s32, s32);
 f32 math_atan2(f32, f32);
 u8 *thrown_sprite_create(Actor *, s32, s32, f32, f32, f32, f32, f32, f32, f32, s32);
 f32 sqrtf(f32);
@@ -3748,9 +3748,8 @@ void actor_event_throw_sprite(void) {
 
         hit = 0;
         target = gActorCurrent->camera;
-        if (func_15037698(gActorCurrent - gActors, 0x17, 0x17,
-                          target->position.x, target->position.y, target->position.z,
-                          aimPosition, 30.0f, 0, 0) != 0 &&
+        if (actor_look_accept_target(gActorCurrent - gActors, 0x17, 0x17, target->position.x,
+                                     target->position.y, target->position.z, aimPosition, 30.0f, 0, 0) != 0 &&
             random_u32() % 1000 < 200) {
             hit = 1;
         }

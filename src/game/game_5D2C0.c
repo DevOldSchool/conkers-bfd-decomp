@@ -635,9 +635,10 @@ s32 attachment_resolve_matrices(ActorAttachment *attachment, Actor *actor, s32 *
     return 1;
 }
 #define SHL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
-void func_1502CC34(Actor *, s32, s32, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *);
-void func_1502D54C(s32, void *);
-void func_1502D630(void *, s32 *, s32);
+void actor_get_draw_colors(Actor *, s32, s32, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *,
+                           s32 *, s32 *);
+void actor_get_draw_rgb(s32, void *);
+void actor_set_fog_alpha(void *, s32 *, s32);
 void func_150832AC(Actor *);
 s32 flat_asset_load(s32, s32 *, s32, s32);
 struct Game18A8F0LightOutput;
@@ -684,13 +685,14 @@ s32 attachment_draw(Game5D2C0Command *dl, ActorAttachment *arg1, Actor *arg2, s3
     if (attachment_resolve_matrices(arg1, arg2, &matrix, &parent) == 0) {
         return (s32)dl;
     }
-    func_1502D54C(arg2 - gActors, color);
+    actor_get_draw_rgb(arg2 - gActors, color);
     if (gSceneHeader->fogEnd != 0) {
-        func_1502D630((u8 *)&gActors[arg2 - gActors], color, viewport);
+        actor_set_fog_alpha((u8 *)&gActors[arg2 - gActors], color, viewport);
     } else {
         color[3] = 0xFF;
     }
-    func_1502CC34(arg2, viewport, alpha, color, &primR, &primG, &primB, &envR, &envG, &envB, &fogR, &fogG, &fogB, &fogA);
+    actor_get_draw_colors(arg2, viewport, alpha, color, &primR, &primG, &primB, &envR, &envG, &envB, &fogR,
+                          &fogG, &fogB, &fogA);
     enabled = 1;
     fogMode = gSceneHeader->fogEnd;
     kind = arg2->drawFlags & 0xC;

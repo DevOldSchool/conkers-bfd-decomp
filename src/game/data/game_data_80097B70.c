@@ -19,7 +19,7 @@
  * Count: the largest jointTable among the 186 models of bank 0x11 is 51; nine
  * values (1, 4, 7, 8, 15, 17, 19, 29, 34) occur in no model, so nine of the
  * lists are selected by no model in the ROM.
- * Read by: game_58F80 (func_1502DB84 takes D_80084230[jointTable - 1] for a
+ * Read by: game_58F80 (actor_build_joint_matrices takes D_80084230[jointTable - 1] for a
  * model whose jointTable is not 0; the address the code builds is the list
  * minus one word, 0x8008422C, the last padding word of game_5D2C0's .data).
  * Evidence: docs/evidence/data-layout/game_data_files.md

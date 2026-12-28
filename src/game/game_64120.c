@@ -9,30 +9,30 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_connected_controller_groups.md
  */
 
-/* One row of look-at limits, in degrees. func_15039A78 and func_15039ED0 read all six words as floats. */
-typedef struct Game64120Entry {
-    f32 unk_00; /* largest yaw */
-    f32 unk_04; /* smallest yaw */
-    f32 unk_08; /* largest pitch */
-    f32 unk_0C; /* smallest pitch */
-    f32 unk_10; /* yaw margin: past unk_00 + unk_10 or unk_04 - unk_10 the old angles are kept */
-    f32 unk_14; /* pitch margin, used in the same way */
-} Game64120Entry;
+/* One row of look-at limits, in degrees. actor_look_clamp_default and actor_look_clamp_angles read all six words as floats. */
+typedef struct ActorLookLimits {
+    f32 maxYaw;
+    f32 minYaw;
+    f32 maxPitch;
+    f32 minPitch;
+    f32 yawMargin;   /* Beyond this margin both previous angles are kept. */
+    f32 pitchMargin; /* Beyond this margin only the previous pitch is kept. */
+} ActorLookLimits;
 
-typedef struct Game64120Rate {
+typedef struct ActorLookTurnRate {
     f32 yawBlend;
     f32 pitchBlend;
     f32 yawStep;
     f32 pitchStep;
-} Game64120Rate;
+} ActorLookTurnRate;
 
-/* The look-at (head turning) tables. func_15039CC8 takes a model type's group from D_80097E7C (group
- * number + 1, 0 for none) and looks for the model's animation in that group's list: D_80084380 points
- * to the 24 lists and D_80098050 gives their lengths. D_80098068 holds the yaw and pitch limits that
- * func_15036F34 and func_15039A54 select by row, D_800981A0 the turn rates of func_15038620.
+/* The look-at (head turning) tables. actor_look_check_suppression takes a model type's group from gActorLookGroupsByType (group
+ * number + 1, 0 for none) and looks for the model's animation in that group's list: gActorLookAnimationLists points
+ * to the 24 lists and gActorLookAnimationCounts gives their lengths. gActorLookLimits holds the yaw and pitch limits that
+ * func_15036F34 and actor_look_get_limits select by row, gActorLookTurnRates the turn rates of actor_look_update_joint.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const u16 D_80097D90[117] = {
+const u16 gActorLookAnimationsGroup11[117] = {
     22, 235, 13, 415, 14, 8, 240, 48, 114, 239, 88, 241,
     242, 89, 245, 20, 19, 7, 62, 61, 65, 37, 44, 169,
     36, 173, 46, 45, 105, 47, 369, 371, 372, 378, 370, 246,
@@ -44,7 +44,7 @@ const u16 D_80097D90[117] = {
     442, 443, 444, 459, 460, 526, 527, 602, 603, 598, 607, 461,
     462, 463, 464, 623, 624, 625, 626, 627, 628,
 };
-const u8 D_80097E7C[187] = {
+const u8 gActorLookGroupsByType[187] = {
     12, 12, 12, 12, 12, 0, 0, 0, 0, 0, 0, 2,
     1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 6, 18, 2, 0,
@@ -62,31 +62,33 @@ const u8 D_80097E7C[187] = {
     0, 0, 0, 0, 0, 0, 0, 12, 12, 12, 2, 12,
     0, 0, 0, 0, 0, 0, 0,
 };
-const u16 D_80097F38[7] = { 4, 5, 6, 7, 9, 10, 11 };
-const u16 D_80097F48[5] = { 1, 3, 4, 5, 6 };
-const u16 D_80097F54[1] = { 1 };
-const u16 D_80097F58[6] = { 0, 1, 2, 3, 4, 5 };
-const u16 D_80097F64[7] = { 0, 1, 2, 3, 4, 5, 6 };
-const u16 D_80097F74[11] = { 1, 5, 6, 7, 8, 9, 10, 11, 12, 13, 2 };
-const u16 D_80097F8C[6] = { 1, 2, 5, 6, 8, 9 };
-const u16 D_80097F98[3] = { 2, 3, 5 };
-const u16 D_80097FA0[4] = { 0, 2, 5, 34 };
-const u16 D_80097FA8[6] = { 2, 3, 6, 7, 8, 9 };
-const u16 D_80097FB4[24] = { 2, 3, 6, 7, 8, 9, 12, 14, 17, 18, 19, 25, 11, 13, 16, 21, 29, 28, 34, 31, 4, 5, 13, 16 };
-const u16 D_80097FE4[4] = { 0, 3, 4, 5 };
-const u16 D_80097FEC[1] = { 21 };
-const u16 D_80097FF0[6] = { 0, 6, 9, 10, 11, 24 };
-const u16 D_80097FFC[1] = { 15 };
-const u16 D_80098000[6] = { 13, 14, 16, 22, 18, 30 };
-const u16 D_8009800C[1] = { 15 };
-const u16 D_80098010[18] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19 };
-const u16 D_80098034[1] = { 37 };
-const u16 D_80098038[2] = { 8, 9 };
-const u16 D_8009803C[2] = { 59, 60 };
-const u16 D_80098040[4] = { 11, 19, 21, 20 };
-const u16 D_80098048[4] = { 26, 0, 0, 0 };
-const u8 D_80098050[24] = { 6, 3, 4, 6, 24, 4, 1, 6, 1, 6, 1, 117, 18, 10, 7, 1, 2, 7, 5, 1, 6, 4, 2, 4 };
-const Game64120Entry D_80098068[13] = {
+const u16 gActorLookAnimationsGroup17[7] = { 4, 5, 6, 7, 9, 10, 11 };
+const u16 gActorLookAnimationsGroup18[5] = { 1, 3, 4, 5, 6 };
+const u16 gActorLookAnimationsGroup19[1] = { 1 };
+const u16 gActorLookAnimationsGroup20[6] = { 0, 1, 2, 3, 4, 5 };
+const u16 gActorLookAnimationsGroup14[7] = { 0, 1, 2, 3, 4, 5, 6 };
+const u16 gActorLookAnimationsGroup13[11] = { 1, 5, 6, 7, 8, 9, 10, 11, 12, 13, 2 };
+const u16 gActorLookAnimationsGroup0[6] = { 1, 2, 5, 6, 8, 9 };
+const u16 gActorLookAnimationsGroup1[3] = { 2, 3, 5 };
+const u16 gActorLookAnimationsGroup2[4] = { 0, 2, 5, 34 };
+const u16 gActorLookAnimationsGroup3[6] = { 2, 3, 6, 7, 8, 9 };
+const u16 gActorLookAnimationsGroup4[24] = { 2, 3, 6, 7, 8, 9, 12, 14, 17, 18, 19, 25, 11, 13, 16, 21, 29, 28, 34,
+    31, 4, 5, 13, 16 };
+const u16 gActorLookAnimationsGroup5[4] = { 0, 3, 4, 5 };
+const u16 gActorLookAnimationsGroup6[1] = { 21 };
+const u16 gActorLookAnimationsGroup7[6] = { 0, 6, 9, 10, 11, 24 };
+const u16 gActorLookAnimationsGroup8[1] = { 15 };
+const u16 gActorLookAnimationsGroup9[6] = { 13, 14, 16, 22, 18, 30 };
+const u16 gActorLookAnimationsGroup10[1] = { 15 };
+const u16 gActorLookAnimationsGroup12[18] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19 };
+const u16 gActorLookAnimationsGroup15[1] = { 37 };
+const u16 gActorLookAnimationsGroup16[2] = { 8, 9 };
+const u16 gActorLookAnimationsGroup22[2] = { 59, 60 };
+const u16 gActorLookAnimationsGroup21[4] = { 11, 19, 21, 20 };
+const u16 gActorLookAnimationsGroup23[4] = { 26, 0, 0, 0 };
+const u8 gActorLookAnimationCounts[24] = { 6, 3, 4, 6, 24, 4, 1, 6, 1, 6, 1, 117, 18, 10, 7, 1, 2, 7, 5, 1, 6, 4,
+    2, 4 };
+const ActorLookLimits gActorLookLimits[13] = {
     { 70.0f, -70.0f, 47.0f, -47.0f, 30.0f, 43.0f },
     { 68.0f, -80.0f, 47.0f, -47.0f, 30.0f, 43.0f },
     { 70.0f, -70.0f, 30.0f, -10.0f, 20.0f, 60.0f },
@@ -101,7 +103,7 @@ const Game64120Entry D_80098068[13] = {
     { 180.0f, -180.0f, 90.0f, -90.0f, 0.0f, 0.0f },
     { 35.0f, -35.0f, 90.0f, -90.0f, 45.0f, 45.0f },
 };
-const Game64120Rate D_800981A0[11] = {
+const ActorLookTurnRate gActorLookTurnRates[11] = {
     { 0.1f, 0.1f, 0.6f, 0.6f },
     { 0.4f, 0.4f, 1.5f, 1.5f },
     { 0.35f, 0.35f, 0.5f, 0.5f },
@@ -115,9 +117,9 @@ const Game64120Rate D_800981A0[11] = {
     { 0.0f, 0.0f, 0.0f, 0.0f },
 };
 
-typedef struct Game64120InitBlock {
-    f32 first[3];
-    f32 second[3];
+typedef struct ActorLookState {
+    f32 yaw[3];
+    f32 pitch[3];
     f32 yawSpeed[3];
     f32 pitchSpeed[3];
     u8 field30[3];
@@ -127,12 +129,12 @@ typedef struct Game64120InitBlock {
     s16 field3A[3];
     s16 field40[3];
     u8 pad46[2];
-} Game64120InitBlock;
+} ActorLookState;
 
-typedef struct Game64120InitState {
+typedef struct ActorLookOwner {
     u8 pad0[0x324];
-    Game64120InitBlock *block;
-} Game64120InitState;
+    ActorLookState *block;
+} ActorLookOwner;
 
 void *memory_alloc(s32, s32, s32, s32);
 void bzero(void *, s32);
@@ -148,26 +150,26 @@ typedef struct Game64120Link {
     Vec3f unk_740;
 } Game64120Link;
 
-void func_15036C70(Game64120InitState *arg0) {
+void actor_init_look_state(ActorLookOwner *actor) {
     s32 i;
-    Game64120InitBlock *block;
+    ActorLookState *block;
 
     block = memory_alloc(sizeof(*block), 1, 0, 0);
-    arg0->block = block;
+    actor->block = block;
     bzero(block, sizeof(*block));
     for (i = 0; i < 3; i++) {
-        arg0->block->first[i] = -99999.0f;
-        arg0->block->second[i] = -99999.0f;
+        actor->block->yaw[i] = -99999.0f;
+        actor->block->pitch[i] = -99999.0f;
     }
 }
-void func_150379DC(f32 *, s32, s32, s32, f32, s32, s32);
-void func_15038620(s32, s32, f32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-f32 D_800C3FE8[3];
+void actor_look_select_target(f32 *, s32, s32, s32, f32, s32, s32);
+void actor_look_update_joint(s32, s32, f32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+f32 gActorLookTarget[3];
 
 void func_15036CE8(void) {
     Actor *record;
     s32 first;
-    Game64120InitBlock *block;
+    ActorLookState *block;
     f32 value;
     s32 kind;
     s32 alpha;
@@ -199,19 +201,19 @@ void func_15036CE8(void) {
         case 0xB1:
         case 0xB2:
         case 0xB4:
-            if (D_800C3FFA == 0) {
-                D_800C3FFA = 1;
+            if (gActorLookSlot == 0) {
+                gActorLookSlot = 1;
                 return;
             }
             break;
         }
-        if (gCutsceneState[0] == 1 && D_800C3FFA == 0) {
-            D_800C3FFA = 1;
+        if (gCutsceneState[0] == 1 && gActorLookSlot == 0) {
+            gActorLookSlot = 1;
             return;
         }
         first = 0;
         last = 1;
-        if (D_800C3FFA == 0) {
+        if (gActorLookSlot == 0) {
             mode = 7;
             last = 0;
             first = 1;
@@ -220,8 +222,8 @@ void func_15036CE8(void) {
                 block->field40[0] = 0x40;
             } else {
                 value = -99999.0f;
-                if (value == block->first[0]) {
-                    D_800C3FFA = 1;
+                if (value == block->yaw[0]) {
+                    gActorLookSlot = 1;
                     return;
                 }
             }
@@ -230,23 +232,24 @@ void func_15036CE8(void) {
             // RULE-EXCEPTION: compiler-deleted, dead store; value is not read on this path, but the constant fill for the stores below then follows the mode load (0x15036E38 addiu $v1,$zero,0xC between lui $at and 0x15036E3C lwc1 $fv0); without it the fill precedes it (score 200)
             value = -99999.0f;
         }
-        if (D_800C3FFA == 0 && !(gActorCurrent->unk2F8 & 0x100)) {
-            D_800C3FE8[0] = -99999.0f;
-            D_800C3FE8[1] = -99999.0f;
-            D_800C3FE8[2] = -99999.0f;
+        if (gActorLookSlot == 0 && !(gActorCurrent->unk2F8 & 0x100)) {
+            gActorLookTarget[0] = -99999.0f;
+            gActorLookTarget[1] = -99999.0f;
+            gActorLookTarget[2] = -99999.0f;
         } else {
-            func_150379DC(D_800C3FE8, mode, 0, gDebugActorIndex, range, alpha, 0);
+            actor_look_select_target(gActorLookTarget, mode, 0, gDebugActorIndex, range, alpha, 0);
         }
-        func_15038620(mode, 0, D_800C3FE8, gDebugActorIndex, first, 0,
-                       D_800C3FFA, 3, 0, 0, 0, last, 0);
-        D_800C3FFA++;
+        actor_look_update_joint(mode, 0, gActorLookTarget, gDebugActorIndex, first, 0, gActorLookSlot, 3, 0, 0,
+                                0, last, 0);
+        gActorLookSlot++;
     }
 }
-void func_1503B708(f32 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
-                   s32 arg5, f32 *arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10);
+void actor_look_select_actor_target(f32 *output, s32 originJoint, s32 basisJoint, s32 ownerIndex, f32 yawRange,
+                                    s32 preferredType, f32 *bestDistance, s32 bypass, s32 playersOnly,
+                                    s32 extendRange, s32 axisMode);
 
 void func_15036F34(void) {
-    const Game64120Entry *e;
+    const ActorLookLimits *e;
     s32 modeA;
     s32 speed;
     s32 entry;
@@ -313,7 +316,7 @@ void func_15036F34(void) {
         modeB = 3;
         break;
     case 0x86:
-        if (D_800C3FFA == 0) {
+        if (gActorLookSlot == 0) {
             modeA = 4;
             modeB = 3;
             speed = 10;
@@ -323,7 +326,7 @@ void func_15036F34(void) {
         }
         break;
     case 0x99:
-        if (D_800C3FFA == 0) {
+        if (gActorLookSlot == 0) {
             modeA = 4;
             modeB = 3;
             speed = 10;
@@ -333,7 +336,7 @@ void func_15036F34(void) {
         }
         break;
     case 0x11:
-        if (D_800C3FFA == 0) {
+        if (gActorLookSlot == 0) {
             modeA = 4;
             modeB = 3;
             speed = 10;
@@ -343,7 +346,7 @@ void func_15036F34(void) {
         }
         break;
     case 0x14:
-        if (D_800C3FFA == 0) {
+        if (gActorLookSlot == 0) {
             modeA = 4;
             modeB = 3;
             speed = 10;
@@ -361,7 +364,7 @@ void func_15036F34(void) {
         modeB = 0x18;
         break;
     case 0x7B:
-        if (D_800C3FFA == 0) {
+        if (gActorLookSlot == 0) {
             modeA = 3;
             modeB = 2;
         } else {
@@ -382,7 +385,7 @@ void func_15036F34(void) {
             default:
                 reset = 1;
             }
-            if (D_800C3FFA == 1) {
+            if (gActorLookSlot == 1) {
                 modeA = 0x16;
                 modeB = 0x16;
                 blend = 2;
@@ -456,7 +459,7 @@ void func_15036F34(void) {
         modeB = 1;
         break;
     case 0x4B:
-        if (D_800C3FFA == 0) {
+        if (gActorLookSlot == 0) {
             modeA = 0x2B;
             modeB = 4;
             speed = 6;
@@ -491,7 +494,7 @@ void func_15036F34(void) {
         modeB = 3;
         break;
     case 0x28:
-        if (D_800C3FFA == 0) {
+        if (gActorLookSlot == 0) {
             modeA = 2;
             modeB = 0;
             style = 1;
@@ -559,7 +562,7 @@ void func_15036F34(void) {
     case 0xAD:
     case 0xAE:
     case 0xAF:
-        if (D_800C3FFA == 0) {
+        if (gActorLookSlot == 0) {
             modeA = 1;
             modeB = 0;
             speed = 2;
@@ -573,10 +576,10 @@ void func_15036F34(void) {
         style = 2;
         entry = 8;
         track = 1;
-        if (D_800C3FFA == 0) {
+        if (gActorLookSlot == 0) {
             modeA = 1;
             modeB = 0;
-        } else if (D_800C3FFA == 1) {
+        } else if (gActorLookSlot == 1) {
             modeA = 3;
             modeB = 0;
         } else {
@@ -589,23 +592,23 @@ void func_15036F34(void) {
         return;
     }
     if (reset) {
-        D_800C3FE8[0] = -99999.0f;
-        D_800C3FE8[1] = -99999.0f;
-        D_800C3FE8[2] = -99999.0f;
-    } else if (D_800C3FFA == 0 || force) {
-        e = &D_80098068[entry - 1];
-        func_1503B708(D_800C3FE8, modeA, modeB, gDebugActorIndex, e->unk_10 + e->unk_00,
-                      alpha, &range, smooth, lock, track, blend);
-        D_800C3FE8[1] += yOffset;
+        gActorLookTarget[0] = -99999.0f;
+        gActorLookTarget[1] = -99999.0f;
+        gActorLookTarget[2] = -99999.0f;
+    } else if (gActorLookSlot == 0 || force) {
+        e = &gActorLookLimits[entry - 1];
+        actor_look_select_actor_target(gActorLookTarget, modeA, modeB, gDebugActorIndex,
+                                       e->yawMargin + e->maxYaw, alpha, &range, smooth, lock, track, blend);
+        gActorLookTarget[1] += yOffset;
     }
-    func_15038620(modeA, modeB, D_800C3FE8, gDebugActorIndex, entry, speed, D_800C3FFA, style, smooth,
-                  snap, 0, hold, blend);
-    D_800C3FFA++;
+    actor_look_update_joint(modeA, modeB, gActorLookTarget, gDebugActorIndex, entry, speed, gActorLookSlot,
+                            style, smooth, snap, 0, hold, blend);
+    gActorLookSlot++;
 }
-void func_15038468(f32 *, f32 *, f32, f32, f32, s32);
+void actor_look_direction_angles(f32 *, f32 *, f32, f32, f32, s32);
 
-s32 func_15037698(s32 arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4,
-                   f32 arg5, f32 *arg6, f32 arg7, s32 arg8, s32 arg9) {
+s32 actor_look_accept_target(s32 actorIndex, s32 originJoint, s32 basisJoint, f32 pointX, f32 pointY,
+                             f32 pointZ, f32 *output, f32 yawRange, s32 bypass, s32 axisMode) {
     f32 (*first)[4];
     f32 (*second)[4];
     f32 delta[3];
@@ -617,68 +620,68 @@ s32 func_15037698(s32 arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4,
     f32 elevation;
     Actor *record;
 
-    if (arg8 != 0) {
-        arg6[0] = arg3;
-        arg6[1] = arg4;
-        arg6[2] = arg5;
+    if (bypass != 0) {
+        output[0] = pointX;
+        output[1] = pointY;
+        output[2] = pointZ;
         return 1;
     }
-    record = &gActors[arg0];
+    record = &gActors[actorIndex];
     if (record->jointMatrices == NULL) {
         return 0;
     }
-    first = record->jointMatrices[arg1];
-    second = record->jointMatrices[arg2];
+    first = record->jointMatrices[originJoint];
+    second = record->jointMatrices[basisJoint];
     first[0][3] = second[0][3] = second[1][3] = second[2][3] = 0.0f;
     first[1][3] = first[2][3] = 0.0f;
     first[3][3] = second[3][3] = 1.0f;
     basis[0] = first[1][0];
     basis[1] = first[1][1];
     basis[2] = first[1][2];
-    delta[0] = arg3 - first[3][0];
-    delta[1] = arg4 - first[3][1];
-    delta[2] = arg5 - first[3][2];
+    delta[0] = pointX - first[3][0];
+    delta[1] = pointY - first[3][1];
+    delta[2] = pointZ - first[3][2];
     x = delta[0] * second[0][0] + delta[1] * second[0][1] + delta[2] * second[0][2];
     y = delta[0] * second[1][0] + delta[1] * second[1][1] + delta[2] * second[1][2];
     z = delta[0] * second[2][0] + delta[1] * second[2][1] + delta[2] * second[2][2];
-    func_15038468(&angle, &elevation, x, y, z, arg9);
-    if (angle < arg7 && -arg7 < angle) {
-        arg6[0] = arg3;
-        arg6[1] = arg4;
-        arg6[2] = arg5;
+    actor_look_direction_angles(&angle, &elevation, x, y, z, axisMode);
+    if (angle < yawRange && -yawRange < angle) {
+        output[0] = pointX;
+        output[1] = pointY;
+        output[2] = pointZ;
         return 1;
     }
     return 0;
 }
 
-s32 func_15037880(s32 arg0, f32 *arg1) {
-    Actor *temp_v0;
-    f32 temp_fv0;
-    f32 temp_fv1;
-    s32 temp_t8;
+s32 actor_look_apply_override(s32 actorIndex, f32 *output) {
+    Actor *actor;
+    f32 dx;
+    f32 dz;
+    s32 mode;
 
-    temp_v0 = &gActors[arg0];
-    temp_t8 = temp_v0->unk2F8 & 7;
-    if (temp_t8 == 1) {
-        arg1[0] = gCameras->position.x;
-        arg1[1] = gCameras->position.y;
-        arg1[2] = gCameras->position.z;
+    actor = &gActors[actorIndex];
+    mode = actor->unk2F8 & 7;
+    if (mode == 1) {
+        output[0] = gCameras->position.x;
+        output[1] = gCameras->position.y;
+        output[2] = gCameras->position.z;
         return 1;
     }
-    if (temp_t8 == 2) {
-        if (temp_v0->drawType == 4) {
-            temp_fv0 = temp_v0->x_position - (f32)D_800C3FF4[0];
-            temp_fv1 = temp_v0->z_position - (f32)D_800C3FF4[2];
-            if (62500.0f < ((temp_fv0 * temp_fv0) + (temp_fv1 * temp_fv1))) {
+    if (mode == 2) {
+        if (actor->drawType == 4) {
+            dx = actor->x_position - (f32)gActorLookScriptPoint[0];
+            dz = actor->z_position - (f32)gActorLookScriptPoint[2];
+            if (62500.0f < ((dx * dx) + (dz * dz))) {
                 return 1;
             }
         }
-        arg1[0] = (f32)D_800C3FF4[0];
-        arg1[1] = (f32)D_800C3FF4[1];
-        arg1[2] = (f32)D_800C3FF4[2];
+        output[0] = (f32)gActorLookScriptPoint[0];
+        output[1] = (f32)gActorLookScriptPoint[1];
+        output[2] = (f32)gActorLookScriptPoint[2];
         return 1;
     }
-    if (temp_t8 == 3) {
+    if (mode == 3) {
         return 1;
     }
     return 0;
@@ -692,25 +695,31 @@ typedef struct Game64120Node {
 } Game64120Node;
 
 ActorAttachment *attachment_find_by_id(s32, Actor *);
-s32 func_150380C0(f32 *, s32, s32, s32, f32, s32, f32 *, s32, s32, s32, s32);
+s32 actor_look_find_candidate(f32 *, s32, s32, s32, f32, s32, f32 *, s32, s32, s32, s32);
 void func_1507E9E8(Actor *, s32);
 void *actor_find_by_id(u8);
 
 /*
  * This unit's .data section, 0x80084380-0x80084409 plus end-of-object padding to 0x80084410:
- * the 24 animation-id lists func_15039CC8 selects by group (u16 arrays in this unit's
- * .rodata, D_80098050 holds their lengths), the eight-word initializer func_150379DC copies
- * into its frame, the ring index func_150379DC keeps, and the motion offsets func_1503A678
- * selects by D_800C3FFA.
+ * the 24 animation-id lists actor_look_check_suppression selects by group (u16 arrays in this unit's
+ * .rodata, gActorLookAnimationCounts holds their lengths), the eight-word initializer actor_look_select_target copies
+ * into its frame, the ring index actor_look_select_target keeps, and the motion offsets func_1503A678
+ * selects by gActorLookSlot.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-const u16 *D_80084380[] = {
-    D_80097F8C, D_80097F98, D_80097FA0, D_80097FA8, D_80097FB4, D_80097FE4, D_80097FEC, D_80097FF0,
-    D_80097FFC, D_80098000, D_8009800C, D_80097D90, D_80098010, D_80097F74, D_80097F64, D_80098034,
-    D_80098038, D_80097F38, D_80097F48, D_80097F54, D_80097F58, D_80098040, D_8009803C, D_80098048,
+const u16 *gActorLookAnimationLists[] = {
+    gActorLookAnimationsGroup0, gActorLookAnimationsGroup1, gActorLookAnimationsGroup2, gActorLookAnimationsGroup3,
+        gActorLookAnimationsGroup4, gActorLookAnimationsGroup5, gActorLookAnimationsGroup6, gActorLookAnimationsGroup7,
+    gActorLookAnimationsGroup8, gActorLookAnimationsGroup9, gActorLookAnimationsGroup10,
+        gActorLookAnimationsGroup11, gActorLookAnimationsGroup12, gActorLookAnimationsGroup13,
+        gActorLookAnimationsGroup14, gActorLookAnimationsGroup15,
+    gActorLookAnimationsGroup16, gActorLookAnimationsGroup17, gActorLookAnimationsGroup18,
+        gActorLookAnimationsGroup19, gActorLookAnimationsGroup20, gActorLookAnimationsGroup21,
+        gActorLookAnimationsGroup22, gActorLookAnimationsGroup23,
 };
 
-void func_150379DC(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4, s32 preferredType, s32 arg6) {
+void actor_look_select_target(f32 *output, s32 originJoint, s32 basisJoint, s32 ownerIndex, f32 yawRange,
+                              s32 preferredType, s32 axisMode) {
     static u32 sIndex = 0;
     Actor *record;
     s32 result;
@@ -731,9 +740,9 @@ void func_150379DC(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4, s3
     output[0] = -99999.0f;
     output[1] = -99999.0f;
     output[2] = -99999.0f;
-    D_800C3FD0[0] = -99999.0f;
-    D_800C3FD0[1] = -99999.0f;
-    D_800C3FD0[2] = -99999.0f;
+    gActorLookForwardPoint[0] = -99999.0f;
+    gActorLookForwardPoint[1] = -99999.0f;
+    gActorLookForwardPoint[2] = -99999.0f;
     if (gCutsceneState[0] == 1 || gCutsceneState[1] == 1) {
         return;
     }
@@ -748,7 +757,7 @@ void func_150379DC(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4, s3
         output[2] = lockPos.z;
         return;
     }
-    if (func_15037880(ownerIndex, output) != 0) {
+    if (actor_look_apply_override(ownerIndex, output) != 0) {
         return;
     }
     if (ownerIndex == 0 && gActors[ownerIndex].animationId.uh == 0x81) {
@@ -768,7 +777,8 @@ void func_150379DC(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4, s3
             } else {
                 matrix_fixed_get_translation(&target, source);
             }
-            if (func_15037698(ownerIndex, arg1, arg2, target.x, target.y, target.z, output, arg4, 0, arg6) != 0) {
+            if (actor_look_accept_target(ownerIndex, originJoint, basisJoint, target.x, target.y, target.z,
+                                         output, yawRange, 0, axisMode) != 0) {
                 return;
             }
         }
@@ -776,14 +786,15 @@ void func_150379DC(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4, s3
     height = gActors[ownerIndex].x_position;
     state = 0;
     best = 1600000000.0f;
-    result = func_150380C0(output, arg1, arg2, ownerIndex, arg4, preferredType, &best, 0, 0, 0, arg6);
+    result = actor_look_find_candidate(output, originJoint, basisJoint, ownerIndex, yawRange, preferredType,
+                                       &best, 0, 0, 0, axisMode);
     if (result != 0 && best != 1600000000.0f) {
         state = 1;
     }
-    if (sIndex >= D_800C6654) {
+    if (sIndex >= gTargetPointCount) {
         sIndex = 0;
     }
-    if (D_800C6654 != 0) {
+    if (gTargetPointCount != 0) {
         i = sIndex;
         bestIndex = -1;
         do {
@@ -801,13 +812,14 @@ void func_150379DC(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4, s3
                 dx = height - x;
                 dist = dx * dx + dz + dy;
                 if (dist < radius && dist < best &&
-                    func_15037698(ownerIndex, arg1, arg2, x, y + 50.0f, z, output, arg4, 0, arg6) != 0) {
+                    actor_look_accept_target(ownerIndex, originJoint, basisJoint, x, y + 50.0f, z, output,
+                                             yawRange, 0, axisMode) != 0) {
                     bestIndex = i;
                     best = dist;
                 }
             }
             i++;
-            if (i == D_800C6654) {
+            if (i == gTargetPointCount) {
                 i = 0;
             }
         } while (i != sIndex);
@@ -863,7 +875,8 @@ void func_150379DC(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4, s3
                         dx = height - x;
                         dist = dx * dx + dz + dy;
                         if (dist < range && dist < best &&
-                            func_15037698(ownerIndex, arg1, arg2, x, y, z, output, arg4, 0, arg6) != 0) {
+                            actor_look_accept_target(ownerIndex, originJoint, basisJoint, x, y, z, output,
+                                                     yawRange, 0, axisMode) != 0) {
                             state = 3;
                             best = dist;
                         }
@@ -885,11 +898,11 @@ void func_150379DC(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4, s3
         // The ROM sets state to 3 (0x15037FD8 addiu $s7,$zero,3) and never tests for it, so a state 3 arm did exist.
     }
 }
-s32 func_15037698(s32, s32, s32, f32, f32, f32, f32 *, f32, s32, s32);
+s32 actor_look_accept_target(s32, s32, s32, f32, f32, f32, f32 *, f32, s32, s32);
 
-s32 func_150380C0(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4,
-                   s32 preferredType, f32 *bestDistance, s32 arg7,
-                   s32 arg8, s32 arg9, s32 arg10) {
+s32 actor_look_find_candidate(f32 *output, s32 originJoint, s32 basisJoint, s32 ownerIndex, f32 yawRange,
+                              s32 preferredType, f32 *bestDistance, s32 bypass, s32 playersOnly,
+                              s32 extendRange, s32 axisMode) {
     s32 index;
     f32 distance;
     f32 dx;
@@ -920,7 +933,7 @@ s32 func_150380C0(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4,
     if (type == 0x2D) {
         excludedType = 0x2C;
     }
-    if (arg9 == 0) {
+    if (extendRange == 0) {
         radius = gActors[ownerIndex].sightRange * 8;
         // RULE-EXCEPTION: in-place update, the reference squares the converted radius in its own register (0x150381B8 mul.s $ft4,$ft4,$ft4); (f32)(r * 8) * (f32)(r * 8) scores 25
         radius *= radius;
@@ -949,7 +962,7 @@ s32 func_150380C0(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4,
         if (excludedType == gActors[index].id) {
             continue;
         }
-        if ((arg8 != 0 || (gActors[ownerIndex].unk2F8 & 7) == 4) && gActors[index].playerIndex == 0xFF) {
+        if ((playersOnly != 0 || (gActors[ownerIndex].unk2F8 & 7) == 4) && gActors[index].playerIndex == 0xFF) {
             continue;
         }
         if ((gActors[ownerIndex].unk2F8 & 7) == 5 && gActors[index].playerIndex != 0xFF) {
@@ -967,8 +980,9 @@ s32 func_150380C0(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4,
             distance = 0.0f;
         }
         if ((distance < radius && distance < *bestDistance) || preferredType == gActors[index].id) {
-            if (func_15037698(ownerIndex, arg1, arg2, gActors[index].unk_1A4, gActors[index].unk_1AA, gActors[index].unk_1A8,
-                              output, arg4, arg7, arg10) != 0) {
+            if (actor_look_accept_target(ownerIndex, originJoint, basisJoint, gActors[index].unk_1A4,
+                                         gActors[index].unk_1AA, gActors[index].unk_1A8, output, yawRange,
+                                         bypass, axisMode) != 0) {
                 *bestDistance = distance;
                 found = index;
                 if (preferredType == gActors[index].id) {
@@ -990,49 +1004,49 @@ f32 math_atan2(f32, f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_15038468(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
+void actor_look_direction_angles(f32 *yaw, f32 *pitch, f32 x, f32 y, f32 z, s32 axisMode) {
     f32 var_fv0;
     f32 factor;
 
-    switch (arg5) {                                 /* irregular */
+    switch (axisMode) {                                 /* irregular */
     case 0:
-        *arg0 = math_atan2(arg2, arg4);
-        var_fv0 = math_atan2(arg3, sqrtf((arg2 * arg2) + (arg4 * arg4)));
-        *arg1 = var_fv0;
+        *yaw = math_atan2(x, z);
+        var_fv0 = math_atan2(y, sqrtf((x * x) + (z * z)));
+        *pitch = var_fv0;
         break;
     case 1:
-        *arg0 = math_atan2(-arg4, arg2);
-        var_fv0 = math_atan2(arg3, sqrtf((arg2 * arg2) + (arg4 * arg4)));
-        *arg1 = var_fv0;
+        *yaw = math_atan2(-z, x);
+        var_fv0 = math_atan2(y, sqrtf((x * x) + (z * z)));
+        *pitch = var_fv0;
         break;
     case 2:
-        *arg0 = math_atan2(arg4, -arg2);
-        var_fv0 = math_atan2(arg3, sqrtf((arg2 * arg2) + (arg4 * arg4)));
-        *arg1 = var_fv0;
+        *yaw = math_atan2(z, -x);
+        var_fv0 = math_atan2(y, sqrtf((x * x) + (z * z)));
+        *pitch = var_fv0;
         break;
     case 3:
-        *arg0 = math_atan2(arg4, -arg3);
-        var_fv0 = math_atan2(-arg2, sqrtf((arg3 * arg3) + (arg4 * arg4)));
-        *arg1 = var_fv0;
+        *yaw = math_atan2(z, -y);
+        var_fv0 = math_atan2(-x, sqrtf((y * y) + (z * z)));
+        *pitch = var_fv0;
         break;
     }
     factor = 57.295776f;
-    *arg0 *= factor;
-    *arg1 *= factor;
-    var_fv0 = *arg0;
+    *yaw *= factor;
+    *pitch *= factor;
+    var_fv0 = *yaw;
     if (var_fv0 > 180.0f) {
-        *arg0 = var_fv0 - 360.0f;
+        *yaw = var_fv0 - 360.0f;
     }
-    var_fv0 = *arg1;
+    var_fv0 = *pitch;
     if (var_fv0 > 180.0f) {
-        *arg1 = var_fv0 - 360.0f;
+        *pitch = var_fv0 - 360.0f;
     }
 }
 
 
 void bcopy(void *, void *, s32);
 s32 cutscene_get_actor_look(f32 *, f32 *, f32 *, f32 *, s32, s32);
-void func_15039ED0(s32, f32 *, f32 *, f32 *, f32 *, f32, f32, s32, s32);
+void actor_look_clamp_angles(s32, f32 *, f32 *, f32 *, f32 *, f32, f32, s32, s32);
 void quaternion_align_sign(void *, void *);
 void quaternion_from_matrix(f32 matrix[4][4], f32 *result);
 void quaternion_slerp(f32 *q0, f32 *q1, f32 t, f32 *out);
@@ -1043,8 +1057,9 @@ void matrix_rotate(void *, f32, f32, f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6,
-                   s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11, s32 arg12) {
+void actor_look_update_joint(s32 originJoint, s32 basisJoint, f32 *targetPoint, s32 actorIndex, s32 limitRow,
+                             s32 rateRow, s32 slot, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11,
+                             s32 axisMode) {
     f32 (*m0)[4];
     f32 (*m1)[4];
     f32 result[4][4];
@@ -1083,13 +1098,13 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
     // RULE-EXCEPTION: frame-only pointer local (ruling of 2026-12-25): the ROM frame of 0x268 holds one more
     // local word that no instruction touches, so its name and type are a guess and another used one-word local also fits;
     // without it the frame is 0x260 (score 2301).
-    const Game64120Rate *rate;
-    Game64120InitBlock *block;
+    const ActorLookTurnRate *rate;
+    ActorLookState *block;
     f32 quatB[4];
     f32 quatA[4];
     f32 quatC[4];
 
-    record = &gActors[arg3];
+    record = &gActors[actorIndex];
     block = record->lookJoints;
     if (block == NULL) {
         return;
@@ -1097,68 +1112,68 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
     yaw = 0.0f;
     pitch = 0.0f;
     roll = 0.0f;
-    if (D_800C3FFA == 0) {
+    if (gActorLookSlot == 0) {
         record->lookYaw = 0;
     }
-    found = cutscene_get_actor_look(&yaw, &pitch, &roll, arg2, arg3, 0);
+    found = cutscene_get_actor_look(&yaw, &pitch, &roll, targetPoint, actorIndex, 0);
     if (found) {
         foundAngles[0] = yaw;
         foundAngles[1] = pitch;
     }
     blendMode = 0;
-    D_800C3FDC = 0;
+    gActorLookAnglesReady = 0;
     // RULE-EXCEPTION: integer zeros for floats (ruling of 2026-12-25): the ROM makes a separate zero for each of
     // these (0x150386E0 and 0x150386E4 mtc1 $zero) although $f18 already holds 0.0f; with 0.0f the score is 3825.
     clampPitch = 0;
     clampYaw = 0;
-    if (arg2[0] == -99999.0f && arg2[1] == -99999.0f && arg2[2] == -99999.0f) {
+    if (targetPoint[0] == -99999.0f && targetPoint[1] == -99999.0f && targetPoint[2] == -99999.0f) {
         unset = 1;
     } else {
         unset = 0;
     }
-    if (unset && !found && block->field30[arg6] == 0) {
-        block->yawSpeed[arg6] = 0.0f;
-        block->pitchSpeed[arg6] = 0.0f;
-        block->field33[arg6] = 10;
-        block->first[arg6] = -99999.0f;
-        block->second[arg6] = -99999.0f;
-        block->field3A[arg6] = 0;
-        block->field40[arg6] = 0;
+    if (unset && !found && block->field30[slot] == 0) {
+        block->yawSpeed[slot] = 0.0f;
+        block->pitchSpeed[slot] = 0.0f;
+        block->field33[slot] = 10;
+        block->yaw[slot] = -99999.0f;
+        block->pitch[slot] = -99999.0f;
+        block->field3A[slot] = 0;
+        block->field40[slot] = 0;
         return;
     }
     flag = record->unk2FB & 4;
     if (!found && flag) {
-        if (block->field36[arg6] == 0) {
-            block->field33[arg6] = 10;
+        if (block->field36[slot] == 0) {
+            block->field33[slot] = 10;
         }
-        if (block->field33[arg6] == 0) {
-            block->yawSpeed[arg6] = 0.0f;
-            block->pitchSpeed[arg6] = 0.0f;
-            block->first[arg6] = -99999.0f;
-            block->second[arg6] = -99999.0f;
-            block->field3A[arg6] = 0;
-            block->field40[arg6] = 0;
+        if (block->field33[slot] == 0) {
+            block->yawSpeed[slot] = 0.0f;
+            block->pitchSpeed[slot] = 0.0f;
+            block->yaw[slot] = -99999.0f;
+            block->pitch[slot] = -99999.0f;
+            block->field3A[slot] = 0;
+            block->field40[slot] = 0;
             return;
         }
     }
     fade = 0;
-    block->field36[arg6] = flag;
-    if (block->field33[arg6] < 2) {
-        if (block->field30[arg6] > 0) {
+    block->field36[slot] = flag;
+    if (block->field33[slot] < 2) {
+        if (block->field30[slot] > 0) {
             if (gPaused == 0 && gFrameTimeDivisor == 0) {
-                block->field30[arg6]--;
+                block->field30[slot]--;
             }
-            if (block->field30[arg6] == 0) {
+            if (block->field30[slot] == 0) {
                 fade = 1;
             }
         }
     }
-    if (!unset && block->field30[arg6] && block->field30[arg6] < 10) {
-        block->field33[arg6] = (10 - block->field30[arg6]) * 10 / 10.0f;
-        block->field30[arg6] = 0;
+    if (!unset && block->field30[slot] && block->field30[slot] < 10) {
+        block->field33[slot] = (10 - block->field30[slot]) * 10 / 10.0f;
+        block->field30[slot] = 0;
     }
     up[1] = 0.0f;
-    switch (arg12) {
+    switch (axisMode) {
     case 0:
         up[0] = 0.0f;
         up[2] = 1.0f;
@@ -1177,8 +1192,8 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
         up[1] = -1.0f;
         break;
     }
-    m0 = record->jointMatrices[arg0];
-    m1 = record->jointMatrices[arg1];
+    m0 = record->jointMatrices[originJoint];
+    m1 = record->jointMatrices[basisJoint];
     m1[0][3] = m1[1][3] = m1[2][3] = 0.0f;
     m0[0][3] = m0[1][3] = m0[2][3] = 0.0f;
     m1[3][3] = 1.0f;
@@ -1190,7 +1205,7 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
         x = dir[0] * m1[0][0] + dir[1] * m1[0][1] + dir[2] * m1[0][2];
         y = dir[0] * m1[1][0] + dir[1] * m1[1][1] + dir[2] * m1[1][2];
         z = dir[0] * m1[2][0] + dir[1] * m1[2][1] + dir[2] * m1[2][2];
-        func_15038468(&yaw, &pitch, x, y, z, arg12);
+        actor_look_direction_angles(&yaw, &pitch, x, y, z, axisMode);
     }
     if (yaw > 180.0f) {
         yaw -= 360.0f;
@@ -1198,49 +1213,49 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
     if (pitch > 180.0f) {
         pitch -= 360.0f;
     }
-    if (block->first[arg6] == -99999.0f) {
-        block->first[arg6] = yaw;
-        block->second[arg6] = pitch;
-        block->yawSpeed[arg6] = 0.0f;
-        block->pitchSpeed[arg6] = 0.0f;
+    if (block->yaw[slot] == -99999.0f) {
+        block->yaw[slot] = yaw;
+        block->pitch[slot] = pitch;
+        block->yawSpeed[slot] = 0.0f;
+        block->pitchSpeed[slot] = 0.0f;
     }
-    if (D_800C3FFA == 0) {
+    if (gActorLookSlot == 0) {
         record->lookYaw = (s32)(yaw * 0.7111111f);
     }
     origYaw = yaw;
     origPitch = pitch;
     if ((fade && !found) || gLevelStartKind != 0) {
-        func_15039ED0(arg4, &yaw, &pitch, &clampYaw, &clampPitch, origYaw, origPitch, arg3, arg6);
-        block->yawSpeed[arg6] = 0.0f;
-        block->pitchSpeed[arg6] = 0.0f;
-        // RULE-EXCEPTION: compiler-deleted dead store (ruling of 2026-12-25): second[arg6] = pitch is overwritten
-        // below and leaves nothing in the ROM; the ROM does keep the equally dead first[arg6] = yaw at 0x15038CF8, which
+        actor_look_clamp_angles(limitRow, &yaw, &pitch, &clampYaw, &clampPitch, origYaw, origPitch, actorIndex, slot);
+        block->yawSpeed[slot] = 0.0f;
+        block->pitchSpeed[slot] = 0.0f;
+        // RULE-EXCEPTION: compiler-deleted dead store (ruling of 2026-12-25): second[slot] = pitch is overwritten
+        // below and leaves nothing in the ROM; the ROM does keep the equally dead first[slot] = yaw at 0x15038CF8, which
         // 0x15038D04 overwrites. Without the second[] store the first[] store disappears too (score 9317).
-        block->first[arg6] = yaw;
-        block->second[arg6] = pitch;
-        block->field33[arg6] = 10;
-        block->first[arg6] = -99999.0f;
-        block->second[arg6] = -99999.0f;
+        block->yaw[slot] = yaw;
+        block->pitch[slot] = pitch;
+        block->field33[slot] = 10;
+        block->yaw[slot] = -99999.0f;
+        block->pitch[slot] = -99999.0f;
         return;
     }
-    dir[0] = arg2[0] - m0[3][0];
-    dir[1] = arg2[1] - m0[3][1];
-    dir[2] = arg2[2] - m0[3][2];
+    dir[0] = targetPoint[0] - m0[3][0];
+    dir[1] = targetPoint[1] - m0[3][1];
+    dir[2] = targetPoint[2] - m0[3][2];
     if (!unset || found) {
         if (!found) {
             x = dir[0] * m1[0][0] + dir[1] * m1[0][1] + dir[2] * m1[0][2];
             y = dir[0] * m1[1][0] + dir[1] * m1[1][1] + dir[2] * m1[1][2];
             z = dir[0] * m1[2][0] + dir[1] * m1[2][1] + dir[2] * m1[2][2];
-            func_15038468(&yaw, &pitch, x, y, z, arg12);
+            actor_look_direction_angles(&yaw, &pitch, x, y, z, axisMode);
             if (yaw > 0.0f) {
                 yaw -= arg10;
             } else if (yaw < 0.0f) {
                 yaw += arg10;
             }
         } else {
-            D_800C3FDC = 1;
-            D_800C3FE0 = yaw;
-            D_800C3FE4 = pitch;
+            gActorLookAnglesReady = 1;
+            gActorLookYaw = yaw;
+            gActorLookPitch = pitch;
         }
         target = gActors[gDebugActorIndex].camera;
         if (target != NULL && target->movementMode == 0x100 && (yaw > 100.0f || yaw < -100.0f)) {
@@ -1250,13 +1265,14 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
             x = dir[0] * m1[0][0] + dir[1] * m1[0][1] + dir[2] * m1[0][2];
             y = dir[0] * m1[1][0] + dir[1] * m1[1][1] + dir[2] * m1[1][2];
             z = dir[0] * m1[2][0] + dir[1] * m1[2][1] + dir[2] * m1[2][2];
-            func_15038468(&yaw, &pitch, x, y, z, arg12);
+            actor_look_direction_angles(&yaw, &pitch, x, y, z, axisMode);
         }
-        D_800C3FD0[0] = m0[3][0] + dir[0] * 100.0f;
-        D_800C3FD0[1] = m0[3][1] + dir[1] * 100.0f;
-        D_800C3FD0[2] = m0[3][2] + dir[2] * 100.0f;
+        gActorLookForwardPoint[0] = m0[3][0] + dir[0] * 100.0f;
+        gActorLookForwardPoint[1] = m0[3][1] + dir[1] * 100.0f;
+        gActorLookForwardPoint[2] = m0[3][2] + dir[2] * 100.0f;
         if (arg8 == 0) {
-            func_15039ED0(arg4, &yaw, &pitch, &clampYaw, &clampPitch, origYaw, origPitch, arg3, arg6);
+            actor_look_clamp_angles(limitRow, &yaw, &pitch, &clampYaw, &clampPitch, origYaw, origPitch,
+                                    actorIndex, slot);
         }
     } else {
         yaw = origYaw;
@@ -1266,7 +1282,7 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
         f32 deltaYaw;
         f32 deltaPitch;
 
-        rate = &D_800981A0[arg5];
+        rate = &gActorLookTurnRates[rateRow];
         rateX = rate->yawBlend;
         rateY = rate->pitchBlend;
         limitX = rate->yawStep;
@@ -1275,16 +1291,16 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
             rateY = rateX = 1.0f;
             limitY = limitX = 5.0f;
         }
-        if (block->field33[arg6] > 0) {
+        if (block->field33[slot] > 0) {
             blendMode = 2;
-            factor = 10 - block->field33[arg6];
+            factor = 10 - block->field33[slot];
             factor /= 10.0f;
             if (!flag) {
                 factor = 1.0f - factor;
             }
-        } else if (block->field30[arg6] && block->field30[arg6] < 10) {
+        } else if (block->field30[slot] && block->field30[slot] < 10) {
             blendMode = 1;
-            factor = 10 - block->field30[arg6];
+            factor = 10 - block->field30[slot];
             factor /= 10.0f;
         } else {
             // RULE-EXCEPTION: compiler-deleted same-value store (ruling of 2026-12-25): blendMode is already 0 here
@@ -1296,37 +1312,37 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
             rateY += (1.0f - rateY) * factor;
         }
         if (arg8 != 0) {
-            if (yaw > 90.0f && block->first[arg6] < -90.0f) {
-                block->first[arg6] += 360.0f;
-            } else if (yaw < -90.0f && block->first[arg6] > 90.0f) {
-                block->first[arg6] -= 360.0f;
+            if (yaw > 90.0f && block->yaw[slot] < -90.0f) {
+                block->yaw[slot] += 360.0f;
+            } else if (yaw < -90.0f && block->yaw[slot] > 90.0f) {
+                block->yaw[slot] -= 360.0f;
             }
         }
-        deltaYaw = (yaw - block->first[arg6]) * rateX;
-        deltaPitch = (pitch - block->second[arg6]) * rateY;
+        deltaYaw = (yaw - block->yaw[slot]) * rateX;
+        deltaPitch = (pitch - block->pitch[slot]) * rateY;
         if (blendMode) {
-            yaw = block->first[arg6] + deltaYaw;
-            pitch = block->second[arg6] + deltaPitch;
+            yaw = block->yaw[slot] + deltaYaw;
+            pitch = block->pitch[slot] + deltaPitch;
         } else {
-            if (fabsf(deltaYaw) < fabsf(block->yawSpeed[arg6]) + limitX) {
-                block->yawSpeed[arg6] = deltaYaw;
+            if (fabsf(deltaYaw) < fabsf(block->yawSpeed[slot]) + limitX) {
+                block->yawSpeed[slot] = deltaYaw;
             } else {
-                block->yawSpeed[arg6] += limitX * (deltaYaw < 0 ? -1 : 1);
+                block->yawSpeed[slot] += limitX * (deltaYaw < 0 ? -1 : 1);
             }
-            if (fabsf(deltaPitch) < fabsf(block->pitchSpeed[arg6]) + limitY) {
-                block->pitchSpeed[arg6] = deltaPitch;
+            if (fabsf(deltaPitch) < fabsf(block->pitchSpeed[slot]) + limitY) {
+                block->pitchSpeed[slot] = deltaPitch;
             } else {
-                block->pitchSpeed[arg6] += limitY * (deltaPitch < 0 ? -1 : 1);
+                block->pitchSpeed[slot] += limitY * (deltaPitch < 0 ? -1 : 1);
             }
-            yaw = block->first[arg6] + block->yawSpeed[arg6];
-            pitch = block->second[arg6] + block->pitchSpeed[arg6];
+            yaw = block->yaw[slot] + block->yawSpeed[slot];
+            pitch = block->pitch[slot] + block->pitchSpeed[slot];
         }
         if (arg8 == 0) {
-            func_15039ED0(arg4, &yaw, &pitch, NULL, NULL, origYaw, origPitch, arg3, arg6);
+            actor_look_clamp_angles(limitRow, &yaw, &pitch, NULL, NULL, origYaw, origPitch, actorIndex, slot);
         }
     } else {
-        yaw = block->first[arg6];
-        pitch = block->second[arg6];
+        yaw = block->yaw[slot];
+        pitch = block->pitch[slot];
     }
     if (!(arg7 & 1)) {
         yaw = origYaw;
@@ -1339,12 +1355,12 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
         yaw = foundAngles[0];
         pitch = foundAngles[1];
     }
-    if (D_800C3FFA == 0) {
+    if (gActorLookSlot == 0) {
         record->lookYaw = (s32)(yaw * 0.7111111f);
     }
-    totalYaw = block->field3A[arg6] + yaw;
-    totalPitch = block->field40[arg6] + pitch;
-    switch (arg12) {
+    totalYaw = block->field3A[slot] + yaw;
+    totalPitch = block->field40[slot] + pitch;
+    switch (axisMode) {
     case 0:
         matrix_rotate(rotA, 0.0f, 0.0f, roll);
         matrix_rotate(rotC, -totalPitch, totalYaw, 0.0f);
@@ -1419,63 +1435,67 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
             }
         }
     }
-    block->first[arg6] = yaw;
-    block->second[arg6] = pitch;
-    if (gPaused == 0 && gFrameTimeDivisor == 0 && block->field33[arg6] > 0) {
-        block->field33[arg6]--;
+    block->yaw[slot] = yaw;
+    block->pitch[slot] = pitch;
+    if (gPaused == 0 && gFrameTimeDivisor == 0 && block->field33[slot] > 0) {
+        block->field33[slot]--;
     }
     if (!unset) {
-        block->field30[arg6] = 40;
+        block->field30[slot] = 40;
     }
     step = gFrameTicks * 10;
-    if (step < (block->field3A[arg6] < 0 ? -block->field3A[arg6] : block->field3A[arg6])) {
-        block->field3A[arg6] -= step * (block->field3A[arg6] < 0 ? -1 : 1);
+    if (step < (block->field3A[slot] < 0 ? -block->field3A[slot] : block->field3A[slot])) {
+        block->field3A[slot] -= step * (block->field3A[slot] < 0 ? -1 : 1);
     } else {
-        block->field3A[arg6] = 0;
+        block->field3A[slot] = 0;
     }
-    if (step < (block->field40[arg6] < 0 ? -block->field40[arg6] : block->field40[arg6])) {
-        block->field40[arg6] -= step * (block->field40[arg6] < 0 ? -1 : 1);
+    if (step < (block->field40[slot] < 0 ? -block->field40[slot] : block->field40[slot])) {
+        block->field40[slot] -= step * (block->field40[slot] < 0 ? -1 : 1);
     } else {
-        block->field40[arg6] = 0;
+        block->field40[slot] = 0;
     }
 }
 
-const Game64120Entry *func_15039A54(s32 arg0, s32 arg1) {
-    return &D_80098068[arg1];
+const ActorLookLimits *actor_look_get_limits(s32 actorIndex, s32 row) {
+    return &gActorLookLimits[row];
 }
 
-void func_15039A78(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 arg4, f32 arg5, s32 arg6) {
-    const Game64120Entry *b;
-    Camera *obj;
+void actor_look_clamp_default(f32 *yaw, f32 *pitch, f32 *rawYaw, f32 *rawPitch, f32 previousYaw,
+                              f32 previousPitch, s32 actorIndex) {
+    const ActorLookLimits *limits;
+    Camera *camera;
 
-    obj = *(Camera **)((u8 *)&D_800CC5E8 + arg6 * 0x32C);
-    b = func_15039A54(arg6, 0);
-    if ((obj != NULL) && (obj->movementMode != 0x100)) {
-        if (((b->unk_00 + b->unk_10) < *arg0) || (*arg0 < (b->unk_04 - b->unk_10))) {
-            *arg0 = arg4;
-            *arg1 = arg5;
-            if (arg2 != NULL) {
-                *arg2 = *arg0;
-                *arg3 = *arg1;
+    camera = *(Camera **)((u8 *)&gActorCameraField + actorIndex * 0x32C);
+    limits = actor_look_get_limits(actorIndex, 0);
+    if ((camera != NULL) && (camera->movementMode != 0x100)) {
+        if (((limits->maxYaw + limits->yawMargin) < *yaw) || (*yaw < (limits->minYaw - limits->yawMargin))) {
+            *yaw = previousYaw;
+            *pitch = previousPitch;
+            if (rawYaw != NULL) {
+                *rawYaw = *yaw;
+                *rawPitch = *pitch;
             }
         } else {
-            if (arg2 != NULL) {
-                *arg2 = *arg0;
-                *arg3 = *arg1;
+            if (rawYaw != NULL) {
+                *rawYaw = *yaw;
+                *rawPitch = *pitch;
             }
-            *arg0 = (*arg0 < b->unk_04) ? b->unk_04 : ((b->unk_00 < *arg0) ? b->unk_00 : *arg0);
-            if (((b->unk_08 + b->unk_14) < *arg1) || (*arg1 < (b->unk_0C - b->unk_14))) {
-                *arg1 = arg5;
+            *yaw = (*yaw < limits->minYaw) ? limits->minYaw : ((limits->maxYaw < *yaw) ? limits->maxYaw : *yaw);
+            if (((limits->maxPitch + limits->pitchMargin) < *pitch) ||
+                (*pitch < (limits->minPitch - limits->pitchMargin))) {
+                *pitch = previousPitch;
             } else {
-                *arg1 = (*arg1 < b->unk_0C) ? b->unk_0C : ((b->unk_08 < *arg1) ? b->unk_08 : *arg1);
+                *pitch = (*pitch < limits->minPitch) ? limits->minPitch : ((limits->maxPitch <
+                    *pitch) ? limits->maxPitch : *pitch);
             }
         }
     } else {
-        *arg0 = (*arg0 < b->unk_04) ? b->unk_04 : ((b->unk_00 < *arg0) ? b->unk_00 : *arg0);
-        *arg1 = (*arg1 < b->unk_0C) ? b->unk_0C : ((b->unk_08 < *arg1) ? b->unk_08 : *arg1);
+        *yaw = (*yaw < limits->minYaw) ? limits->minYaw : ((limits->maxYaw < *yaw) ? limits->maxYaw : *yaw);
+        *pitch = (*pitch < limits->minPitch) ? limits->minPitch : ((limits->maxPitch <
+            *pitch) ? limits->maxPitch : *pitch);
     }
 }
-typedef struct Game64120ControllerView {
+typedef struct ActorLookControlView {
     s32 kind;
     u8 type;
     u8 pad05[0x37];
@@ -1491,11 +1511,11 @@ typedef struct Game64120ControllerView {
     u8 pad2FC[0x20];
     u8 *extra31C;
     u8 pad320[4];
-    Game64120InitBlock *block324;
-} Game64120ControllerView;
+    ActorLookState *block324;
+} ActorLookControlView;
 
-void func_15039CC8(Game64120ControllerView *object) {
-    Game64120InitBlock *block;
+void actor_look_check_suppression(ActorLookControlView *object) {
+    ActorLookState *block;
     s32 type;
     s32 group;
     s32 count;
@@ -1513,11 +1533,11 @@ void func_15039CC8(Game64120ControllerView *object) {
                 block->field36[index] = 4;
             }
         }
-        group = D_80097E7C[type];
+        group = gActorLookGroupsByType[type];
         if (group != 0) {
             group--;
-            animations = D_80084380[group];
-            count = D_80098050[group];
+            animations = gActorLookAnimationLists[group];
+            count = gActorLookAnimationCounts[group];
             for (index = 0; index < count; index++) {
                 if (object->animation == animations[index]) {
                     object->flags2FB |= 4;
@@ -1537,41 +1557,43 @@ void func_15039CC8(Game64120ControllerView *object) {
         }
     }
 }
-void func_15039A78(f32 *, f32 *, f32 *, f32 *, f32, f32, s32);
+void actor_look_clamp_default(f32 *, f32 *, f32 *, f32 *, f32, f32, s32);
 
-void func_15039ED0(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3,
-                   f32 *arg4, f32 arg5, f32 arg6, s32 arg7, s32 arg8) {
-    const Game64120Entry *b;
+void actor_look_clamp_angles(s32 row, f32 *yaw, f32 *pitch, f32 *rawYaw, f32 *rawPitch, f32 previousYaw,
+                             f32 previousPitch, s32 actorIndex, s32 slot) {
+    const ActorLookLimits *limits;
 
-    if (arg0 == 0) {
-        func_15039A78(arg1, arg2, arg3, arg4, arg5, arg6, arg7);
+    if (row == 0) {
+        actor_look_clamp_default(yaw, pitch, rawYaw, rawPitch, previousYaw, previousPitch, actorIndex);
         return;
     }
-    b = func_15039A54(arg7, arg0);
-    if (((b->unk_00 + b->unk_10) < *arg1) || (*arg1 < (b->unk_04 - b->unk_10))) {
-        *arg1 = arg5;
-        *arg2 = arg6;
-        if (arg3 != NULL) {
-            *arg3 = *arg1;
-            *arg4 = *arg2;
+    limits = actor_look_get_limits(actorIndex, row);
+    if (((limits->maxYaw + limits->yawMargin) < *yaw) || (*yaw < (limits->minYaw - limits->yawMargin))) {
+        *yaw = previousYaw;
+        *pitch = previousPitch;
+        if (rawYaw != NULL) {
+            *rawYaw = *yaw;
+            *rawPitch = *pitch;
         }
     } else {
-        if (arg3 != NULL) {
-            *arg3 = *arg1;
-            *arg4 = *arg2;
+        if (rawYaw != NULL) {
+            *rawYaw = *yaw;
+            *rawPitch = *pitch;
         }
-        *arg1 = (*arg1 < b->unk_04) ? b->unk_04 : ((b->unk_00 < *arg1) ? b->unk_00 : *arg1);
-        if (((b->unk_08 + b->unk_14) < *arg2) || (*arg2 < (b->unk_0C - b->unk_14))) {
-            *arg2 = arg6;
+        *yaw = (*yaw < limits->minYaw) ? limits->minYaw : ((limits->maxYaw < *yaw) ? limits->maxYaw : *yaw);
+        if (((limits->maxPitch + limits->pitchMargin) < *pitch) ||
+            (*pitch < (limits->minPitch - limits->pitchMargin))) {
+            *pitch = previousPitch;
         } else {
-            *arg2 = (*arg2 < b->unk_0C) ? b->unk_0C : ((b->unk_08 < *arg2) ? b->unk_08 : *arg2);
+            *pitch = (*pitch < limits->minPitch) ? limits->minPitch : ((limits->maxPitch <
+                *pitch) ? limits->maxPitch : *pitch);
         }
     }
 }
 s32 model_load_bank11_defaults(s32 arg0, void *arg1);
 void actor_get_size(void *, s16 *, s16 *, s16 *);
 
-void func_1503A08C(Actor *actor) {
+void actor_update_model_box_points(Actor *actor) {
     f32 inv;
     f32 (*v)[4][4];
     f32 x;
@@ -1726,7 +1748,7 @@ void func_1503A678(void) {
     factor = gActors[gDebugActorIndex].unk_20A;
     factor *= 0.015625f;
     factor += 1.0f;
-    if (D_800C3FFA == 0) {
+    if (gActorLookSlot == 0) {
         scale[0] = factor;
         scale[1] = 1.0f;
         scale[2] = factor;
@@ -1736,7 +1758,7 @@ void func_1503A678(void) {
         scale[1] = 1.0f;
         scale[2] = inverse;
     }
-    motion = gActors[gDebugActorIndex].jointMatrices + D_80084404[D_800C3FFA];
+    motion = gActors[gDebugActorIndex].jointMatrices + gActorLookMotionJoints[gActorLookSlot];
     (*motion)[3][3] = 1.0f;
     (*motion)[0][3] = 0.0f;
     (*motion)[1][3] = 0.0f;
@@ -1751,16 +1773,16 @@ void func_1503A678(void) {
     (*motion)[3][0] = original[0];
     (*motion)[3][1] = original[1];
     (*motion)[3][2] = original[2];
-    D_800C3FFA++;
+    gActorLookSlot++;
 }
 
 void func_1503A7F0(void) {
     s32 saved;
 
-    saved = D_800C3FFA;
-    D_800C3FFA = 0;
+    saved = gActorLookSlot;
+    gActorLookSlot = 0;
     func_15036F34();
-    D_800C3FFA = saved;
+    gActorLookSlot = saved;
     func_1503A678();
 }
 
@@ -1779,7 +1801,7 @@ ActorAttachment *actor_find_attachment(Actor *, s32, s32);
         }                                                   \
     }
 
-void func_1503A830(Actor *record) {
+void actor_update_look_tile_offsets(Actor *record) {
     s32 type;
     s32 joint;
     s32 mode;
@@ -1812,9 +1834,9 @@ void func_1503A830(Actor *record) {
     if (record->jointMatrices == NULL) {
         return;
     }
-    D_800C3FE8[0] = D_800C3FD0[0];
-    D_800C3FE8[1] = D_800C3FD0[1];
-    D_800C3FE8[2] = D_800C3FD0[2];
+    gActorLookTarget[0] = gActorLookForwardPoint[0];
+    gActorLookTarget[1] = gActorLookForwardPoint[1];
+    gActorLookTarget[2] = gActorLookForwardPoint[2];
     type = record->id;
     step = 8;
     mode = 0x100;
@@ -1864,7 +1886,7 @@ void func_1503A830(Actor *record) {
         return;
     }
     if (findTarget) {
-        func_150379DC(D_800C3FE8, joint, joint, record - gActors, 90.0f, mode, 0);
+        actor_look_select_target(gActorLookTarget, joint, joint, record - gActors, 90.0f, mode, 0);
     }
     motion = gActors[record - gActors].jointMatrices + joint;
     (*motion)[3][3] = 1.0f;
@@ -1941,7 +1963,7 @@ void func_1503A830(Actor *record) {
 
                 if (matrix != NULL) {
                     matrix += 2;
-                    matrix_fixed_get_translation((Vec3f *)D_800C3FE8, (struct Game71240TransformSource *)matrix);
+                    matrix_fixed_get_translation((Vec3f *)gActorLookTarget, (struct Game71240TransformSource *)matrix);
                     track = FALSE;
                 }
             }
@@ -1952,9 +1974,9 @@ void func_1503A830(Actor *record) {
 
                 if (target != NULL) {
                     target += record->unk278;
-                    D_800C3FE8[0] = (*target)[3][0];
-                    D_800C3FE8[1] = (*target)[3][1];
-                    D_800C3FE8[2] = (*target)[3][2];
+                    gActorLookTarget[0] = (*target)[3][0];
+                    gActorLookTarget[1] = (*target)[3][1];
+                    gActorLookTarget[2] = (*target)[3][2];
                 }
             }
         } else if (record->tileMotion == 4) {
@@ -2019,16 +2041,16 @@ void func_1503A830(Actor *record) {
     }
     if (aim) {
         if (!(record->unk2FB & 4) || !track) {
-            if (D_800C3FE8[0] != -99999.0f || D_800C3FE8[1] != -99999.0f ||
-                D_800C3FE8[2] != -99999.0f) {
-                if (D_800C3FDC != 0) {
-                    D_800C3FDC = 0;
-                    yaw[0] = D_800C3FE0;
-                    pitch[0] = D_800C3FE4;
+            if (gActorLookTarget[0] != -99999.0f || gActorLookTarget[1] != -99999.0f ||
+                gActorLookTarget[2] != -99999.0f) {
+                if (gActorLookAnglesReady != 0) {
+                    gActorLookAnglesReady = 0;
+                    yaw[0] = gActorLookYaw;
+                    pitch[0] = gActorLookPitch;
                 } else {
-                    diff[0] = D_800C3FE8[0] - (*motion)[3][0];
-                    diff[1] = D_800C3FE8[1] - (*motion)[3][1];
-                    diff[2] = D_800C3FE8[2] - (*motion)[3][2];
+                    diff[0] = gActorLookTarget[0] - (*motion)[3][0];
+                    diff[1] = gActorLookTarget[1] - (*motion)[3][1];
+                    diff[2] = gActorLookTarget[2] - (*motion)[3][2];
                     localX = diff[0] * (*motion)[0][0] + diff[1] * (*motion)[0][1] + diff[2] * (*motion)[0][2];
                     localY = diff[0] * (*motion)[1][0] + diff[1] * (*motion)[1][1] + diff[2] * (*motion)[1][2];
                     localZ = diff[0] * (*motion)[2][0] + diff[1] * (*motion)[2][1] + diff[2] * (*motion)[2][2];
@@ -2112,15 +2134,16 @@ void func_1503A830(Actor *record) {
         record->tileOffsets[3] += record->unk287;
     }
 }
-s32 func_15037880(s32, f32 *);
-s32 func_150380C0(f32 *, s32, s32, s32, f32, s32, f32 *, s32, s32, s32, s32);
+s32 actor_look_apply_override(s32, f32 *);
+s32 actor_look_find_candidate(f32 *, s32, s32, s32, f32, s32, f32 *, s32, s32, s32, s32);
 
-void func_1503B708(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4,
-                   s32 preferredType, f32 *bestDistance, s32 arg7, s32 arg8, s32 arg9, s32 arg10) {
+void actor_look_select_actor_target(f32 *output, s32 originJoint, s32 basisJoint, s32 ownerIndex, f32 yawRange,
+                                    s32 preferredType, f32 *bestDistance, s32 bypass, s32 playersOnly,
+                                    s32 extendRange, s32 axisMode) {
     f32 *scratch;
     f32 value;
 
-    scratch = D_800C3FD0;
+    scratch = gActorLookForwardPoint;
     value = -99999.0f;
     output[0] = value;
     output[1] = value;
@@ -2128,10 +2151,10 @@ void func_1503B708(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4,
     scratch[0] = value;
     scratch[1] = value;
     scratch[2] = value;
-    if (func_15037880(ownerIndex, output) == 0) {
-        func_150380C0(output, arg1, arg2, ownerIndex, arg4, preferredType, bestDistance, arg7,
-                      arg8, arg9, arg10);
+    if (actor_look_apply_override(ownerIndex, output) == 0) {
+        actor_look_find_candidate(output, originJoint, basisJoint, ownerIndex, yawRange, preferredType,
+                                  bestDistance, bypass, playersOnly, extendRange, axisMode);
     }
 }
 
-u8 D_80084404[5] = { 1, 4, 14, 18, 22 };
+u8 gActorLookMotionJoints[5] = { 1, 4, 14, 18, 22 };

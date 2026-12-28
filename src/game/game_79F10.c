@@ -155,8 +155,8 @@ f32 sqrtf(f32);
 #pragma intrinsic(fabsf, sqrtf)
 s32 sound_pick_variant(s32, s32);
 void cutscene_move_actor(void *, s32, s32);
-void func_1502EA0C(Actor *, s32, s32, s32, s32, s32);
-void func_1502EA50(Actor *);
+void actor_start_pulsing_tint(Actor *, s32, s32, s32, s32, s32);
+void actor_end_pulsing_tint(Actor *);
 void func_1504BA38(void *);
 void func_1504BB88(Actor *);
 void func_1504C0E8(u8 *, s32, f32);
@@ -303,11 +303,11 @@ void player_update(Actor *arg0) {
         if (gFrameSteps < arg0->extension->unk_1B1) {
             arg0->extension->unk_1B1 -= gFrameSteps;
             if (arg0->unk_A4 != 4) {
-                func_1502EA0C(arg0, 0xFF, 0xFF, 0xFF, 0xBF, 4);
+                actor_start_pulsing_tint(arg0, 0xFF, 0xFF, 0xFF, 0xBF, 4);
             }
         } else if (arg0->unk_A4 == 4) {
             arg0->extension->unk_1B1 = 0;
-            func_1502EA50(arg0);
+            actor_end_pulsing_tint(arg0);
         }
         if (((gLevel == LEVEL_WMP_MAIN_WAR) || (gLevel == LEVEL_WMP_BEACH_WAR) || (gLevel == LEVEL_WMP_TUNNELS) || (gLevel == LEVEL_WMP_HEIST) || (gLevel == LEVEL_WMP_RAPTOR)) &&
             (gActorButtonsPressed & 4) && !(gActorButtonsPressed & 0xC000) && ((s32) arg0->heightAboveGround == 0) && (arg0->y_velocity < 0.0f) &&

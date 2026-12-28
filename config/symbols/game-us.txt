@@ -374,7 +374,7 @@ gBeamPresetStyles = 0x800A2248; // size:0x7
 
 // The joint remap lists of the data-only file game_data_80097B70.c (51 byte
 // arrays of odd size, padding after each left out) and their pointer list,
-// which no code names by its own address: func_1502DB84 of game_58F80 indexes
+// which no code names by its own address: actor_build_joint_matrices of game_58F80 indexes
 // it from the word before it. The sizes are those of the definitions. See
 // docs/evidence/data-layout/game_data_files.md.
 D_80084230 = 0x80084230; // size:0xCC
@@ -4863,3 +4863,100 @@ beam_effect_create_preset = 0x151026BC; // type:func
 beam_effect_send_owner_event = 0x151027E8; // type:func
 gBeamPresetStarts = 0x800A21A0;
 gBeamPresetEnds = 0x800A21F4;
+
+// Actor pose, head tracking, tints and model lifetime. Evidence: docs/evidence/names/actor_pose_names.md
+// Look targets and joint motion.
+actor_init_look_state = 0x15036C70; // type:func
+actor_look_accept_target = 0x15037698; // type:func
+actor_look_apply_override = 0x15037880; // type:func
+actor_look_select_target = 0x150379DC; // type:func
+actor_look_find_candidate = 0x150380C0; // type:func
+actor_look_direction_angles = 0x15038468; // type:func
+actor_look_update_joint = 0x15038620; // type:func
+actor_look_get_limits = 0x15039A54; // type:func
+actor_look_clamp_default = 0x15039A78; // type:func
+actor_look_check_suppression = 0x15039CC8; // type:func
+actor_look_clamp_angles = 0x15039ED0; // type:func
+actor_update_model_box_points = 0x1503A08C; // type:func
+actor_update_look_tile_offsets = 0x1503A830; // type:func
+actor_look_select_actor_target = 0x1503B708; // type:func
+target_point_remove = 0x1503DDD0; // type:func
+gTargetPointCount = 0x800C6654;
+gActorLookForwardPoint = 0x800C3FD0;
+gActorLookAnglesReady = 0x800C3FDC;
+gActorLookYaw = 0x800C3FE0;
+gActorLookPitch = 0x800C3FE4;
+gActorLookTarget = 0x800C3FE8;
+gActorLookScriptPoint = 0x800C3FF4;
+gActorLookSlot = 0x800C3FFA;
+gActorCameraField = 0x800CC5E8;
+gActorLookMotionJoints = 0x80084404;
+// Animation lists and turn limits.
+gActorLookGroupsByType = 0x80097E7C;
+gActorLookAnimationLists = 0x80084380;
+gActorLookAnimationCounts = 0x80098050;
+gActorLookLimits = 0x80098068;
+gActorLookTurnRates = 0x800981A0;
+gActorLookAnimationsGroup0 = 0x80097F8C;
+gActorLookAnimationsGroup1 = 0x80097F98;
+gActorLookAnimationsGroup2 = 0x80097FA0;
+gActorLookAnimationsGroup3 = 0x80097FA8;
+gActorLookAnimationsGroup4 = 0x80097FB4;
+gActorLookAnimationsGroup5 = 0x80097FE4;
+gActorLookAnimationsGroup6 = 0x80097FEC;
+gActorLookAnimationsGroup7 = 0x80097FF0;
+gActorLookAnimationsGroup8 = 0x80097FFC;
+gActorLookAnimationsGroup9 = 0x80098000;
+gActorLookAnimationsGroup10 = 0x8009800C;
+gActorLookAnimationsGroup11 = 0x80097D90;
+gActorLookAnimationsGroup12 = 0x80098010;
+gActorLookAnimationsGroup13 = 0x80097F74;
+gActorLookAnimationsGroup14 = 0x80097F64;
+gActorLookAnimationsGroup15 = 0x80098034;
+gActorLookAnimationsGroup16 = 0x80098038;
+gActorLookAnimationsGroup17 = 0x80097F38;
+gActorLookAnimationsGroup18 = 0x80097F48;
+gActorLookAnimationsGroup19 = 0x80097F54;
+gActorLookAnimationsGroup20 = 0x80097F58;
+gActorLookAnimationsGroup21 = 0x80098040;
+gActorLookAnimationsGroup22 = 0x8009803C;
+gActorLookAnimationsGroup23 = 0x80098048;
+// Actor render preparation.
+actor_prepare_for_draw = 0x1502BD84; // type:func
+actor_prepare_all_for_draw = 0x1502BEE4; // type:func
+actor_update_ground_shadows = 0x1502C1A4; // type:func
+actor_get_sprite_texture = 0x1502C3BC; // type:func
+actor_advance_sprite_frame = 0x1502C608; // type:func
+actor_get_draw_colors = 0x1502CC34; // type:func
+actor_get_draw_rgb = 0x1502D54C; // type:func
+actor_set_fog_alpha = 0x1502D630; // type:func
+animation_read_frame_data = 0x1502D824; // type:func
+actor_build_joint_matrices = 0x1502DB84; // type:func
+actor_build_pose = 0x1502DF38; // type:func
+actor_get_blink_step = 0x1502EE8C; // type:func
+actor_update_blink_codes = 0x1502EEF4; // type:func
+actor_set_texture_segments = 0x1502F01C; // type:func
+actor_follow_parent = 0x1502F264; // type:func
+actor_update_platform_riders = 0x1502F3C8; // type:func
+actor_apply_platform_motion = 0x1502F490; // type:func
+actor_save_platform_matrices = 0x1502F948; // type:func
+actor_emit_tile_sizes = 0x1502F9FC; // type:func
+gActorPlatformMask = 0x800C3E74;
+gActorMatrixBufferStart = 0x800C3E8C;
+gDetachedPartsState = 0x800C666F;
+gActorBlinkControl = 0x800CC33A;
+gActorSpriteTextureIndex = 0x800CC406;
+gViewPrimitiveColors = 0x800D9B68;
+gViewEnvironmentColors = 0x800D9B78;
+// Tint modes.
+actor_start_pulsing_tint = 0x1502EA0C; // type:func
+actor_end_pulsing_tint = 0x1502EA50; // type:func
+actor_start_decreasing_black_tint = 0x1502EA60; // type:func
+actor_start_increasing_black_tint = 0x1502EA7C; // type:func
+// Model resources.
+model_refresh_release_timer = 0x1502FD70; // type:func
+model_update_release_timers = 0x15084A18; // type:func
+gModelJoints = 0x800C4BE0;
+gModelTextures = 0x800C5338;
+gModelTextureCounts = 0x800C5628;
+gModelReleaseTimers = 0x800D2040;

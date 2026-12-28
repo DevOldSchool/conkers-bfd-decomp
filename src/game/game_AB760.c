@@ -283,7 +283,7 @@ s32 actor_get_expression_count(Actor *actor) {
     }
     return 0;
 }
-/* Both calls in func_150379DC pass &gActors[ownerIndex] and a zero-based
+/* Both calls in actor_look_select_target pass &gActors[ownerIndex] and a zero-based
  * index. The US stub saves the two words but never reads them back. */
 void func_1507E9E8(Actor *owner, s32 index) {
 }

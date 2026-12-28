@@ -47,15 +47,15 @@ void func_1510CB10(s32 arg0) {
             wave = D_800D9E98[arg0][index] * math_cos_byte(D_800D9E70[arg0][index] >> 4);
             adjustment = (s32)wave + value - 127;
             if (adjustment >= 0) {
-                D_800D9B68[arg0][index] += adjustment;
+                gViewPrimitiveColors[arg0][index] += adjustment;
             } else {
-                D_800D9B78[arg0][index] -= adjustment;
+                gViewEnvironmentColors[arg0][index] -= adjustment;
             }
-            if (D_800D9B68[arg0][index] >= 128) {
-                D_800D9B68[arg0][index] = 127;
+            if (gViewPrimitiveColors[arg0][index] >= 128) {
+                gViewPrimitiveColors[arg0][index] = 127;
             }
-            if (D_800D9B78[arg0][index] >= 128) {
-                D_800D9B78[arg0][index] = 127;
+            if (gViewEnvironmentColors[arg0][index] >= 128) {
+                gViewEnvironmentColors[arg0][index] = 127;
             }
             D_800D9E70[arg0][index] += D_800D9E88[arg0][index];
             D_800D9E70[arg0][index] &= 0xFFF;
@@ -72,8 +72,13 @@ typedef struct Game139FC0Command {
 } Game139FC0Command;
 
 Game139FC0Command *render_set_tint_colors(Game139FC0Command *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    { Game139FC0Command *command = arg0++; command->w0 = _SHIFTL(0xFA, 24, 8) | _SHIFTL(0xF2, 8, 8) | _SHIFTL(0, 0, 8); command->w1 = _SHIFTL(D_800D9B68[arg3][0], 24, 8) | _SHIFTL(D_800D9B68[arg3][1], 16, 8) | _SHIFTL(D_800D9B68[arg3][2], 8, 8) | _SHIFTL(arg1, 0, 8); }
-    { Game139FC0Command *command = arg0++; command->w0 = _SHIFTL(0xFB, 24, 8); command->w1 = _SHIFTL(D_800D9B78[arg3][0], 24, 8) | _SHIFTL(D_800D9B78[arg3][1], 16, 8) | _SHIFTL(D_800D9B78[arg3][2], 8, 8) | _SHIFTL(arg2, 0, 8); }
+    { Game139FC0Command *command = arg0++; command->w0 = _SHIFTL(0xFA, 24, 8) | _SHIFTL(0xF2, 8, 8) | _SHIFTL(0, 0,
+        8); command->w1 = _SHIFTL(gViewPrimitiveColors[arg3][0], 24, 8) | _SHIFTL(gViewPrimitiveColors[arg3][1],
+        16, 8) | _SHIFTL(gViewPrimitiveColors[arg3][2], 8, 8) | _SHIFTL(arg1, 0, 8); }
+    { Game139FC0Command *command = arg0++; command->w0 = _SHIFTL(0xFB, 24,
+        8); command->w1 = _SHIFTL(gViewEnvironmentColors[arg3][0], 24,
+        8) | _SHIFTL(gViewEnvironmentColors[arg3][1], 16, 8) | _SHIFTL(gViewEnvironmentColors[arg3][2], 8,
+        8) | _SHIFTL(arg2, 0, 8); }
     return arg0;
 }
 void *memory_alloc(s32, s32, s32, s32);

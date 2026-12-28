@@ -76,7 +76,7 @@ Gfx *hud_draw_queued_layouts(Gfx *);
 void actors_hide_joints(void);
 void actor_matrices_to_fixed(void);
 void func_15189118(s32);
-void func_15084A18(void);
+void model_update_release_timers(void);
 void cameras_update_snap_frames(void);
 void rom_wait_reads(void);
 void flat_asset_release_unused(void);
@@ -180,7 +180,7 @@ s32 game_update_message(void) {
                     actors_hide_joints();
                     actor_matrices_to_fixed();
                     func_15189118(0);
-                    func_15084A18();
+                    model_update_release_timers();
                     cameras_update_snap_frames();
                     { Gfx *command = gDisplayListHead++; command->words.w0 = 0xE9000000; command->words.w1 = 0; }
                     { Gfx *command = gDisplayListHead++; command->words.w0 = 0xDF000000; command->words.w1 = 0; }
@@ -335,10 +335,10 @@ void actors_update_late(void);
 void func_1501C860(void);
 void effect_call_frame_callbacks(void);
 void effect_call_second_callbacks(void);
-void func_1502BEE4(void);
+void actor_prepare_all_for_draw(void);
 void zones_queue_reflections(void);
 void func_15113218(void);
-void func_1502C1A4(void);
+void actor_update_ground_shadows(void);
 void func_15113C88(void);
 void func_150636F0(void);
 void creature_flock_update_models(void);
@@ -415,14 +415,14 @@ s32 level_update(void) {
         effect_call_frame_callbacks();
         effect_call_second_callbacks();
     }
-    func_1502BEE4();
+    actor_prepare_all_for_draw();
     if (gMultiplayer == 0) {
         zones_queue_reflections();
     }
     func_15113218();
     motion_trails_update(1);
     func_151738C4(gLevel);
-    func_1502C1A4();
+    actor_update_ground_shadows();
     func_15113C88();
     if (D_800CC2B0 != 0) {
         func_150636F0();

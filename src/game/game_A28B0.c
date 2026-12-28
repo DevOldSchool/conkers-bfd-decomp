@@ -686,11 +686,11 @@ void actor_script_play_sound_with_volume(void) {
         sound_play_at_actor_overlap(value, gActorCurrent, shiftedByte, 0x1F4, 0x9C4);
     }
 }
-/* Call context: func_1502EA60: unique active project prototype */
-/* Call context: func_1502EA7C: unique active project prototype */
+/* Call context: actor_start_decreasing_black_tint: unique active project prototype */
+/* Call context: actor_start_increasing_black_tint: unique active project prototype */
 /* Call context: actor_fade: unique active project prototype */
-void func_1502EA60(Actor *, s32);
-void func_1502EA7C(Actor *, s32);
+void actor_start_decreasing_black_tint(Actor *, s32);
+void actor_start_increasing_black_tint(Actor *, s32);
 
 void actor_script_fade(void) {
     u8 first;
@@ -709,10 +709,10 @@ void actor_script_fade(void) {
         return;
     }
     if (gActorScriptArgument2 == 0) {
-        func_1502EA60(gActorCurrent, (s32) gActorScriptArgument0);
+        actor_start_decreasing_black_tint(gActorCurrent, (s32) gActorScriptArgument0);
         return;
     }
-    func_1502EA7C(gActorCurrent, (s32) gActorScriptArgument0);
+    actor_start_increasing_black_tint(gActorCurrent, (s32) gActorScriptArgument0);
 }
 void actor_script_set_health(void) {
     switch (gActorScriptArgument1) {                           /* irregular */
