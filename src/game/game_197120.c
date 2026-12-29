@@ -8,12 +8,12 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_callback_clusters.md
  */
 
-typedef struct Game197120Debris {
-    u8 pad0;
+typedef struct ModelFragmentEffect {
+    u8 unk_0;
     u8 group;
-    u8 pad2[0xA];
-    u8 field_C;
-    u8 padD[0x83];
+    u8 unk_2[0xA];
+    u8 eventKey;
+    u8 unk_D[0x83];
     f32 x;      /* 0x90 */
     f32 y;      /* 0x94 */
     f32 z;      /* 0x98 */
@@ -26,37 +26,37 @@ typedef struct Game197120Debris {
     f32 spinX;  /* 0xB4 */
     f32 spinY;  /* 0xB8 */
     f32 spinZ;  /* 0xBC */
-    u8 padC0[4];
+    u8 unk_C0[4];
     f32 scale;  /* 0xC4 */
-    u8 padC8[4];
+    u8 unk_C8[4];
     s32 timer;  /* 0xCC */
-    u8 padD0[4];
+    u8 unk_D0[4];
     f32 baseScale; /* 0xD4 */
     f32 friction;  /* 0xD8 */
     f32 bounce;    /* 0xDC */
     f32 spinDamp;  /* 0xE0 */
-    u8 padE4;
+    u8 unk_E4;
     u8 alpha;      /* 0xE5 */
-    u8 padE6;
+    u8 unk_E6;
     u8 phase;      /* 0xE7 */
     u8 flags;      /* 0xE8 */
     u8 floorOffset; /* 0xE9 */
-    u8 sound;      /* 0xEA */
-    u8 kind;       /* 0xEB */
+    u8 modelId;      /* 0xEA */
+    u8 impactKind;       /* 0xEB */
     s8 state;      /* 0xEC */
-} Game197120Debris;
+} ModelFragmentEffect;
 
 f32 math_atan2(f32, f32);
 void particle_sprite_scatter_upward(s32, s32, s32, s32, f32, u8, s32);
-void func_15171200(s32, s32, f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, u8, s32);
-void func_151718F0(f32, f32, f32, f32, s32, f32, s32, s32, u8, s32);
+void model_fragment_scatter(s32, s32, f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, u8, s32);
+void particle_sprite_emit_horizontal_ring(f32, f32, f32, f32, s32, f32, s32, s32, u8, s32);
 void shared_model_release(s32);
 void collision_select_layer(s32);
 s32 collision_get_level_height(s32, s32, s32, s32 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_15169C70(Game197120Debris *arg0) {
+void model_fragment_update(ModelFragmentEffect *fragment) {
     f32 dt;
     f32 floor;
     f32 vx;
@@ -66,191 +66,196 @@ void func_15169C70(Game197120Debris *arg0) {
     s32 height;
 
     dt = (f32)gFrameTicks;
-    arg0->x += arg0->velX * dt;
-    arg0->z += arg0->velZ * dt;
-    arg0->rotX += arg0->spinX * dt;
-    arg0->rotY += arg0->spinY * dt;
-    arg0->rotZ += arg0->spinZ * dt;
-    arg0->velY += -0.5f * dt;
-    arg0->y += arg0->velY * dt;
-    if (arg0->flags & 1) {
-        arg0->phase += gFrameTicks * 8;
-        arg0->scale = ((math_sin_byte(arg0->phase) * 0.4f) + 1.0f) * arg0->baseScale;
+    fragment->x += fragment->velX * dt;
+    fragment->z += fragment->velZ * dt;
+    fragment->rotX += fragment->spinX * dt;
+    fragment->rotY += fragment->spinY * dt;
+    fragment->rotZ += fragment->spinZ * dt;
+    fragment->velY += -0.5f * dt;
+    fragment->y += fragment->velY * dt;
+    if (fragment->flags & 1) {
+        fragment->phase += gFrameTicks * 8;
+        fragment->scale = ((math_sin_byte(fragment->phase) * 0.4f) + 1.0f) * fragment->baseScale;
     }
-    if (arg0->flags & 2) {
-        arg0->rotY = math_atan2(arg0->velX, arg0->velZ) * 57.295776f;
-        vx = arg0->velX;
-        vz = arg0->velZ;
-        arg0->rotX = math_atan2(-arg0->velY, sqrtf((vx * vx) + (vz * vz))) * 57.295776f;
+    if (fragment->flags & 2) {
+        fragment->rotY = math_atan2(fragment->velX, fragment->velZ) * 57.295776f;
+        vx = fragment->velX;
+        vz = fragment->velZ;
+        fragment->rotX = math_atan2(-fragment->velY, sqrtf((vx * vx) + (vz * vz))) * 57.295776f;
     }
     collision_select_layer(0);
-    height = collision_get_level_height((s32)arg0->x, (s32)arg0->y, (s32)arg0->z, 0) + arg0->floorOffset;
+    height = collision_get_level_height((s32)fragment->x, (s32)fragment->y, (s32)fragment->z,
+                                        0) + fragment->floorOffset;
     floor = height;
-    if ((arg0->y < floor) && (arg0->velY < 0.0f)) {
-        arg0->y = floor;
-        if (arg0->kind == 1) {
-            func_15171200(4, 0xB, arg0->x, arg0->y, arg0->z, arg0->velY * arg0->bounce,
-                          0.5f, 1.0f, 60.0f, 2, 0xFF, -0.4f, arg0->field_C, arg0->group);
-            func_151718F0(arg0->x, (arg0->y - (f32)(u32)arg0->floorOffset) + 30.0f, arg0->z,
-                          50.0f, 0x28, 0.0030517578f, 0, 0x14, arg0->field_C, arg0->group);
-            func_151718F0(arg0->x, (arg0->y - (f32)(u32)arg0->floorOffset) + 15.0f, arg0->z,
-                          30.0f, 0x28, 0.0030517578f, 0, 0xA, arg0->field_C, arg0->group);
-            shared_model_release(arg0->sound);
-            effect_destroy(arg0);
+    if ((fragment->y < floor) && (fragment->velY < 0.0f)) {
+        fragment->y = floor;
+        if (fragment->impactKind == 1) {
+            model_fragment_scatter(4, 0xB, fragment->x, fragment->y, fragment->z, fragment->velY * fragment->bounce,
+                          0.5f, 1.0f, 60.0f, 2, 0xFF, -0.4f, fragment->eventKey, fragment->group);
+            particle_sprite_emit_horizontal_ring(fragment->x,
+                (fragment->y - (f32)(u32)fragment->floorOffset) + 30.0f, fragment->z,
+                          50.0f, 0x28, 0.0030517578f, 0, 0x14, fragment->eventKey, fragment->group);
+            particle_sprite_emit_horizontal_ring(fragment->x,
+                (fragment->y - (f32)(u32)fragment->floorOffset) + 15.0f, fragment->z,
+                          30.0f, 0x28, 0.0030517578f, 0, 0xA, fragment->eventKey, fragment->group);
+            shared_model_release(fragment->modelId);
+            effect_destroy(fragment);
             return;
         }
-        if (arg0->kind == 4) {
-            func_15171200(3, 0xB, arg0->x, arg0->y, arg0->z, arg0->velY * arg0->bounce,
-                          0.5f, 0.7f, 40.0f, 2, 0x3C, -0.5f, arg0->field_C, arg0->group);
-            shared_model_release(arg0->sound);
-            effect_destroy(arg0);
+        if (fragment->impactKind == 4) {
+            model_fragment_scatter(3, 0xB, fragment->x, fragment->y, fragment->z, fragment->velY * fragment->bounce,
+                          0.5f, 0.7f, 40.0f, 2, 0x3C, -0.5f, fragment->eventKey, fragment->group);
+            shared_model_release(fragment->modelId);
+            effect_destroy(fragment);
             return;
         }
-        if (arg0->kind == 3) {
-            func_15171200(2, 0xCB, arg0->x, arg0->y, arg0->z, 6.0f,
-                          0.5f, 1.0f, 60.0f, 5, 0x3C, -0.7f, arg0->field_C, arg0->group);
-            particle_sprite_scatter_upward(arg0->x, arg0->y + 10.0f, arg0->z, 4, arg0->velY * 200.0f,
-                          arg0->field_C, arg0->group);
-            shared_model_release(arg0->sound);
-            effect_destroy(arg0);
+        if (fragment->impactKind == 3) {
+            model_fragment_scatter(2, 0xCB, fragment->x, fragment->y, fragment->z, 6.0f,
+                          0.5f, 1.0f, 60.0f, 5, 0x3C, -0.7f, fragment->eventKey, fragment->group);
+            particle_sprite_scatter_upward(fragment->x, fragment->y + 10.0f, fragment->z, 4, fragment->velY * 200.0f,
+                          fragment->eventKey, fragment->group);
+            shared_model_release(fragment->modelId);
+            effect_destroy(fragment);
             return;
         }
-        if (arg0->kind == 6) {
-            arg0->velZ = 0.0f;
-            arg0->velY = 0.0f;
-            arg0->velX = 0.0f;
-            arg0->spinZ = 0.0f;
-            arg0->spinY = 0.0f;
-            arg0->spinX = 0.0f;
-            arg0->bounce = 0.0f;
-            arg0->kind = 0;
-            arg0->timer = 0x3C;
+        if (fragment->impactKind == 6) {
+            fragment->velZ = 0.0f;
+            fragment->velY = 0.0f;
+            fragment->velX = 0.0f;
+            fragment->spinZ = 0.0f;
+            fragment->spinY = 0.0f;
+            fragment->spinX = 0.0f;
+            fragment->bounce = 0.0f;
+            fragment->impactKind = 0;
+            fragment->timer = 0x3C;
             return;
         }
-        if (arg0->kind == 8) {
-            shared_model_release(arg0->sound);
-            effect_destroy(arg0);
+        if (fragment->impactKind == 8) {
+            shared_model_release(fragment->modelId);
+            effect_destroy(fragment);
             return;
         }
-        arg0->velX *= arg0->friction;
-        arg0->velZ *= arg0->friction;
-        arg0->velY *= arg0->bounce;
-        if (arg0->velY < 2.0f) {
-            arg0->velX = 0;
-            arg0->velY = 0;
-            arg0->velZ = 0;
-            arg0->spinX = 0;
-            arg0->spinY = 0;
-            arg0->spinZ = 0;
+        fragment->velX *= fragment->friction;
+        fragment->velZ *= fragment->friction;
+        fragment->velY *= fragment->bounce;
+        if (fragment->velY < 2.0f) {
+            fragment->velX = 0;
+            fragment->velY = 0;
+            fragment->velZ = 0;
+            fragment->spinX = 0;
+            fragment->spinY = 0;
+            fragment->spinZ = 0;
         } else {
-            func_151718F0(arg0->x, (arg0->y - (f32)(u32)arg0->floorOffset) + 15.0f, arg0->z,
-                          20.0f, 0x32, 0.00045776367f, 0, 4, arg0->field_C, arg0->group);
-            if (arg0->kind == 2) {
+            particle_sprite_emit_horizontal_ring(fragment->x,
+                (fragment->y - (f32)(u32)fragment->floorOffset) + 15.0f, fragment->z,
+                          20.0f, 0x32, 0.00045776367f, 0, 4, fragment->eventKey, fragment->group);
+            if (fragment->impactKind == 2) {
                 if (random_u32() & 0x8000) {
-                    arg0->spinX = ((f32)((s32)random_u32() >> 16) * 0.00015258789f) + 40.0f;
+                    fragment->spinX = ((f32)((s32)random_u32() >> 16) * 0.00015258789f) + 40.0f;
                 }
-            } else if (arg0->kind == 5) {
-                particle_sprite_scatter_upward(arg0->x, arg0->y + 10.0f, arg0->z, 4, arg0->velY * 200.0f,
-                              arg0->field_C, arg0->group);
+            } else if (fragment->impactKind == 5) {
+                particle_sprite_scatter_upward(fragment->x, fragment->y + 10.0f, fragment->z, 4,
+                    fragment->velY * 200.0f,
+                              fragment->eventKey, fragment->group);
             }
         }
-        arg0->spinX *= arg0->spinDamp;
-        arg0->spinZ *= arg0->spinDamp;
+        fragment->spinX *= fragment->spinDamp;
+        fragment->spinZ *= fragment->spinDamp;
     }
-    timer = arg0->timer;
+    timer = fragment->timer;
     if (timer != 0) {
         timer -= gFrameTicks;
         if (timer <= 0) {
-            arg0->state = 2;
+            fragment->state = 2;
             timer = 1;
-            alpha = arg0->alpha;
+            alpha = fragment->alpha;
             alpha -= gFrameTicks * 4;
             if (alpha <= 0) {
-                shared_model_release(arg0->sound);
-                effect_destroy(arg0);
+                shared_model_release(fragment->modelId);
+                effect_destroy(fragment);
                 return;
             }
-            arg0->alpha = alpha;
+            fragment->alpha = alpha;
         }
-        arg0->timer = timer;
+        fragment->timer = timer;
     }
 }
-typedef struct Game197120SpawnPacket {
+typedef struct GroundSplashParams {
     s32 resource;
-    s16 field_4;
-    s16 field_6;
-    s16 field_8;
-    s16 field_A;
-    s16 field_C;
-    s16 field_E;
-    s16 field_10;
-    s8 field_12;
-    u8 pad_13;
-    s8 field_14;
-    u8 field_15;
-} Game197120SpawnPacket;
+    s16 frame;
+    s16 step;
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 scaleX;
+    s16 scaleY;
+    s8 fade;
+    u8 unk_13;
+    s8 callback;
+    u8 sizeFactor;
+} GroundSplashParams;
 
 void collision_select_layer(s32);
 s32 collision_get_level_height(s32, s32, s32, s32 *);
 void animated_effect_create(void *, u8, s32);
 
-void func_1516A3F4(MovingEffect *arg0) {
-    s32 current;
-    s32 limit;
-    s32 shade;
-    Game197120SpawnPacket packet;
-    u8 color;
+void moving_effect_check_ground_splash(MovingEffect *effect) {
+    s32 floorY;
+    s32 contactY;
+    s32 scale;
+    GroundSplashParams packet;
+    u8 sizeFactor;
 
-    current = arg0->unk_14;
-    limit = arg0->y + arg0->unk_2A;
-    if (current >= limit) {
+    floorY = effect->unk_14;
+    contactY = effect->y + effect->unk_2A;
+    if (floorY >= contactY) {
         collision_select_layer(0);
-        arg0->unk_14 = collision_get_level_height(arg0->x,
-                                arg0->y,
-                                arg0->z, 0);
-        current = arg0->unk_14;
+        effect->unk_14 = collision_get_level_height(effect->x,
+                                effect->y,
+                                effect->z, 0);
+        floorY = effect->unk_14;
     }
-    if (current >= limit) {
-        arg0->lifetime = 0;
-        if ((limit - current) < 0x32) {
-            packet.resource = D_8008CADC;
-            packet.field_4 = 0;
-            packet.field_6 = 0x100;
-            packet.field_8 = arg0->x;
-            packet.field_A = arg0->unk_14 + 0xA;
-            packet.field_C = arg0->z;
-            color = arg0->unk_3B;
-            shade = ((s32)(color << 12) / 5100) + 0xCC;
-            packet.field_12 = 0;
-            packet.field_E = shade;
-            packet.field_10 = shade;
-            packet.field_15 = color;
-            packet.field_14 = 3;
-            animated_effect_create(&packet, arg0->unk_0C[0],
-                           arg0->link.group);
+    if (floorY >= contactY) {
+        effect->lifetime = 0;
+        if ((contactY - floorY) < 0x32) {
+            packet.resource = gEffectTextureSource36;
+            packet.frame = 0;
+            packet.step = 0x100;
+            packet.x = effect->x;
+            packet.y = effect->unk_14 + 0xA;
+            packet.z = effect->z;
+            sizeFactor = effect->unk_3B;
+            scale = ((s32)(sizeFactor << 12) / 5100) + 0xCC;
+            packet.fade = 0;
+            packet.scaleX = scale;
+            packet.scaleY = scale;
+            packet.sizeFactor = sizeFactor;
+            packet.callback = 3;
+            animated_effect_create(&packet, effect->unk_0C[0],
+                           effect->link.group);
         }
     } else {
-        arg0->vx = (s32)((f32)arg0->vx * 0.98f);
-        arg0->vz = (s32)((f32)arg0->vz * 0.98f);
+        effect->vx = (s32)((f32)effect->vx * 0.98f);
+        effect->vz = (s32)((f32)effect->vz * 0.98f);
     }
 }
 void decal_create(f32, f32, f32, s16, u16, u8, f32, s32, s32, s32, s32, s32, u8, s32);
 
-void func_1516A538(u8 *arg0) {
-    u32 angle;
-    u32 type;
-    s32 alpha;
+void ground_splash_emit_decal(u8 *splash) {
+    u32 yaw;
+    u32 textureOffset;
+    s32 sizeFactor;
 
-    if (((Game1944C0AnimatedEffect *)arg0)->frame >= 0x300) {
-        type = random_u32(arg0) % 3U;
-        alpha = ((Game1944C0AnimatedEffect *)arg0)->unk_25;
-        angle = random_u32(arg0) % 360U;
-        decal_create((f32)((Game1944C0AnimatedEffect *)arg0)->x,
-                      (f32)(((Game1944C0AnimatedEffect *)arg0)->y - 0xA),
-                      (f32)((Game1944C0AnimatedEffect *)arg0)->z, 0x64, 0,
-                      type + 0x20, (f32)angle, 0,
-                      ((alpha * 0x19) / 0xFF) + 0x19, 0, 0x100, 0,
-                      arg0[0xC], arg0[1]);
+    if (((Game1944C0AnimatedEffect *)splash)->frame >= 0x300) {
+        textureOffset = random_u32(splash) % 3U;
+        sizeFactor = ((Game1944C0AnimatedEffect *)splash)->unk_25;
+        yaw = random_u32(splash) % 360U;
+        decal_create((f32)((Game1944C0AnimatedEffect *)splash)->x,
+                      (f32)(((Game1944C0AnimatedEffect *)splash)->y - 0xA),
+                      (f32)((Game1944C0AnimatedEffect *)splash)->z, 0x64, 0,
+                      textureOffset + 0x20, (f32)yaw, 0,
+                      ((sizeFactor * 0x19) / 0xFF) + 0x19, 0, 0x100, 0,
+                      splash[0xC], splash[1]);
     }
 }
 void particle_sprite_scale_velocity_xz(s32, s32);

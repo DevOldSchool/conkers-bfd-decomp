@@ -1214,24 +1214,24 @@ typedef struct Game50D80Smoke {
     u8 unk_5A[2];
 } Game50D80Smoke;
 
-typedef struct Game50D80LinkTarget {
-    u8 pad0[0x30];
+typedef struct CutsceneAttachmentTarget {
+    u8 unk_0[0x30];
     void *effect;
-} Game50D80LinkTarget;
+} CutsceneAttachmentTarget;
 
-typedef struct Game50D80Link {
-    u8 pad0[0x10];
-    Game50D80LinkTarget *target;
-    struct Game50D80Link *next;
-    u8 pad18[4];
+typedef struct CutsceneAttachmentLink {
+    u8 unk_0[0x10];
+    CutsceneAttachmentTarget *target;
+    struct CutsceneAttachmentLink *next;
+    u8 unk_18[4];
     s16 kind;
-} Game50D80Link;
+} CutsceneAttachmentLink;
 
 /* Actor view: attachedEffects as the list of effect links */
-typedef struct Game50D80ActorView {
-    u8 pad0[0x2F4];
-    Game50D80Link *links;
-} Game50D80ActorView;
+typedef struct CutsceneAttachmentActor {
+    u8 unk_0[0x2F4];
+    CutsceneAttachmentLink *links;
+} CutsceneAttachmentActor;
 
 void voice_play(s32, s32, s32);
 void * memcpy(void *, const void *, u32);
@@ -1290,10 +1290,10 @@ void particle_emitter_create_ground_single(s32, s32, u8, s32);
 void particle_emitter_create_ground_pair(s32, s32, s32, s32, u8, s32);
 void particle_emitter_create_with_sound(s32, s32, s32, s32, u8, s32, u8, s32, s32, u8, s32, s32, s32, s32, s32, u8,
                                         s32);
-void func_15170B90(s32, s32, s32, s32, u8, s32);
-void func_15170EC4(s32, u8, s32);
-void func_151711C4(u8 *);
-void func_15171600(void *, u8, s32);
+void placed_object_emit_fragments(s32, s32, s32, s32, u8, s32);
+void placed_object_break_for_level(s32, u8, s32);
+void cutscene_remove_track_actor(u8 *);
+void placed_object_emit_edge_particles(void *, u8, s32);
 void cutscene_emit_actor_burst(u8 *, u8);
 void swarm_create(u8, s32, u8, s32, s32, s32, s32, s32, s32, s32, s32);
 void falling_fragments_create_model_4(void *, f32, f32, s32, u8);
@@ -1301,9 +1301,9 @@ void falling_fragments_create(f32 *, f32, f32, s32, u16, s32, u8);
 void fragment_burst_create(f32, f32, f32, u8, s32);
 s32 actor_start_liquid_stream(Actor *, s16, u8, s32);
 s32 actor_side_dust_create(void *, s16, u8, s32);
-void * func_1519E970(s16, s32, u8, s32, s32, u8, s32);
-void func_1519EB8C(f32 *, u16, s16, u8, s32);
-void func_1519ED84(f32 *, s32, s16, u8, s32);
+void * cutscene_attachment_timer_create(s16, s32, u8, s32, s32, u8, s32);
+void cutscene_track_model_create(f32 *, u16, s16, u8, s32);
+void cutscene_track_beam_create(f32 *, s32, s16, u8, s32);
 void ground_bits_ring_create(Actor *, s16, u8, s32);
 void missile_effects_create(Actor *, u8);
 void actor_create_blood_from_row(void *, u8, u8, s32);
@@ -1337,7 +1337,7 @@ void actor_create_head_burst(void *, u8, s32);
 s32 attachment_transform_points(void *, void *, s32, const f32 **, f32 **, s32); /* extern */
 void liquid_trail_emit(LiquidTrailAngles *, LiquidTrailEmission *, s32, u8, s32);
 void actor_create_joint_10_pieces(void *, u8, s32);
-void func_1519EA78(f32 *, u16, f32, u8, s32);
+void cutscene_emit_model_burst(f32 *, u16, f32, u8, s32);
 void explosion_emit_debris(Game50D80Smoke *, u8, u8, s32);
 void *bite_blood_create(void *, u8 *, s16, u8, s32);
 void spark_burst_create(f32 *, u8, s32);
@@ -1345,20 +1345,20 @@ void *twin_gun_fire(void *, u8, u8, void *, s16, u8, s32);
 void actor_death_model_25_burst(void *, u8, s32);
 void liquid_trail_emit_upward(f32 *, s32, u8, u8, s32);
 
-typedef struct Game50D80Packet6D4 {
-    s32 unk00;
-    s16 unk04;
-    s16 unk06;
-    s16 unk08;
-    s16 unk0A;
-    s16 unk0C;
-    s16 unk0E;
-    s16 unk10;
-    s8 unk12;
-    u8 pad13[0x1];
-    s8 unk14;
-    u8 pad15[0x3];
-} Game50D80Packet6D4;
+typedef struct CutsceneAnimatedTextureParams {
+    s32 source;
+    s16 frame;
+    s16 step;
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 scaleX;
+    s16 scaleY;
+    s8 fade;
+    u8 unk_13[0x1];
+    s8 callback;
+    u8 unk_15[0x3];
+} CutsceneAnimatedTextureParams;
 
 typedef struct Game50D80Packet584 {
     void * unk00;
@@ -1373,7 +1373,7 @@ typedef struct Game50D80Packet584 {
     s8 unk_19;
 } Game50D80Packet584;
 
-/* object read by func_15170B90: s16 origin at 0x10, flag written at 0x6E */
+/* object read by placed_object_emit_fragments: s16 origin at 0x10, flag written at 0x6E */
 typedef struct Game50D80ShardOrigin {
     u8 pad0[0x10];
     s16 x;
@@ -1503,18 +1503,18 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                               (s32) trackPosition, sceneIndex, 0);
             }
         } else if (command->id == 0xC) {
-            Game50D80Packet6D4 packet;
+            CutsceneAnimatedTextureParams packet;
 
-            packet.unk00 = D_8008CA50;
-            packet.unk04 = 0;
-            packet.unk06 = 0x100;
-            packet.unk08 = trackPosition->x;
-            packet.unk0A = trackPosition->y + command->mode;
-            packet.unk0C = trackPosition->z;
-            packet.unk0E = 0x5DC;
-            packet.unk10 = 0x5DC;
-            packet.unk12 = -0xA;
-            packet.unk14 = 0;
+            packet.source = gEffectTextureSource1;
+            packet.frame = 0;
+            packet.step = 0x100;
+            packet.x = trackPosition->x;
+            packet.y = trackPosition->y + command->mode;
+            packet.z = trackPosition->z;
+            packet.scaleX = 0x5DC;
+            packet.scaleY = 0x5DC;
+            packet.fade = -0xA;
+            packet.callback = 0;
             animated_effect_create(&packet, sceneIndex, 1);
         } else if (command->id == 0x19) {
             s32 delta;
@@ -1777,7 +1777,8 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                     if (sound >= 0xE9) {
                         sound = 0;
                     }
-                    func_1519EB8C(&gCutsceneTrackStates[sceneSlot][track].x, sound, delta, sceneIndex, 1);
+                    cutscene_track_model_create(&gCutsceneTrackStates[sceneSlot][track].x, sound, delta, sceneIndex,
+                        1);
                     break;
                 }
                 case 15:
@@ -1822,7 +1823,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                     if (sound >= 0xCF) {
                         sound = 0;
                     }
-                    func_1519ED84(&gCutsceneTrackStates[sceneSlot][track].x, sound, delta, sceneIndex, 1);
+                    cutscene_track_beam_create(&gCutsceneTrackStates[sceneSlot][track].x, sound, delta, sceneIndex, 1);
                     break;
                 }
                 case 23:
@@ -2022,7 +2023,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             void *handle;
             u8 mode;
             u8 kind;
-            Game50D80Link *link;
+            CutsceneAttachmentLink *link;
 
             delta = cutscene_find_event((u32) command, command->type, track, &handle, 1, command->id, 0, 0, 0, 0,
                                         sceneSlot) - eventTime;
@@ -2037,9 +2038,9 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                 if (mode == 0) {
                     kind = 0xD;
                 }
-                for (link = ((Game50D80ActorView *) trackActor)->links; link != NULL; link = link->next) {
+                for (link = ((CutsceneAttachmentActor *) trackActor)->links; link != NULL; link = link->next) {
                     if (link->kind == kind || attached_effect_kind_includes((*gAttachedEffectKinds[kind])[2], link->kind) != 0) {
-                        link->target->effect = func_1519E970(delta, (s32) link->target, 0,
+                        link->target->effect = cutscene_attachment_timer_create(delta, (s32) link->target, 0,
                                                         (s32) &gCutsceneTrackStates[sceneSlot][track].unk_30,
                                                         (s32) &gCutsceneTrackStates[sceneSlot][track].unk_20,
                                                         sceneIndex, 0);
@@ -2244,7 +2245,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                 } else {
                     scale = 1.0f;
                 }
-                func_1519EA78(&pos.x, sound, scale, sceneIndex, 1);
+                cutscene_emit_model_burst(&pos.x, sound, scale, sceneIndex, 1);
                 break;
             }
             case 15:
@@ -2314,7 +2315,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                 origin.x = gCutsceneTrackStates[sceneSlot][track].x;
                 origin.y = gCutsceneTrackStates[sceneSlot][track].y + 50.0f;
                 origin.z = gCutsceneTrackStates[sceneSlot][track].z;
-                func_15170B90((s32) &origin, 1, 1, 2, sceneIndex, 0);
+                placed_object_emit_fragments((s32) &origin, 1, 1, 2, sceneIndex, 0);
                 break;
             }
             case 21:
@@ -2542,15 +2543,15 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             falling_fragments_create(&trackPosition->x, spreadRadius, scale, count, 0x1E, 0x64, sceneIndex);
         } else if (command->id == 0x28) {
             if (trackObject != NULL) {
-                func_15171600(trackObject, sceneIndex, 0);
+                placed_object_emit_edge_particles(trackObject, sceneIndex, 0);
             } else if (trackActor != NULL) {
                 cutscene_emit_actor_burst((u8 *) trackActor, sceneIndex);
             }
         } else if (command->id == 0x29) {
             if (trackObject != NULL) {
-                func_15170EC4((s32) trackObject, sceneIndex, 0);
+                placed_object_break_for_level((s32) trackObject, sceneIndex, 0);
             } else if (trackActor != NULL) {
-                func_151711C4((u8 *) trackActor);
+                cutscene_remove_track_actor((u8 *) trackActor);
             }
         // RULE-EXCEPTION: empty test, the reference compares id with 0x2A and returns handled; without it scores 405
         } else if (command->id == 0x2A) { // rom-evidence: 0x15029994 li at,42; 0x15029998 beq v0,at to the common return

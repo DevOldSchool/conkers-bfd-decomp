@@ -875,7 +875,7 @@ s32 liquid_drop_update(s32, s32);
 s32 liquid_drop_land(SpriteEffect *, Vec3f *);
 s32 aimed_stream_mist_update(s32, s32);
 s32 actor_glow_update(SpriteEffect *, s32);
-void func_150C1198(SpriteEffect *);
+void ground_sprite_emitter_recycle_slot(SpriteEffect *);
 s32 actor_beam_start_sprite_visible(void *, s16);
 s32 actor_beam_end_sprite_visible(void *, s32);
 s32 func_15104620(s32, s32);
@@ -958,7 +958,7 @@ Game15D730Update gSpriteEffectUpdateCallbacks[] = {
     (Game15D730Update)sprite_effect_update_cutscene_flash,
 };
 Game15D730Kill gSpriteEffectExpiredCallbacks[] = {
-    (Game15D730Kill)func_150C1198,
+    (Game15D730Kill)ground_sprite_emitter_recycle_slot,
 };
 Game15D730Spawn gSpriteEffectDrawCallbacks[] = {
     (Game15D730Spawn)actor_beam_start_sprite_visible,

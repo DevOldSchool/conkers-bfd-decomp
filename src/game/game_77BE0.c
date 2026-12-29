@@ -1007,9 +1007,9 @@ void func_150B1484(u8 *);
 void func_150B17DC(u8 *);
 void func_150B19E0(Actor *);
 void func_150BDB70(Actor *);
-void func_150C3230(Actor *);
-void func_150C3574(u8 *);
-void func_150C3994(u8 *);
+void actor_update_timed_attachment(Actor *);
+void actor_update_rolling(u8 *);
+void actor_update_spinning_projectile(u8 *);
 void func_150CE740(Actor *);
 void actor_update_split_half(struct SplitBodyMotion *);
 void level_w1_raptor_nest_actor_pre_update(s32);
@@ -1029,12 +1029,13 @@ ActorStateCallback gActorStateCallbacks[43] = {
     thrown_object_update, (ActorStateCallback)func_150548D8, (ActorStateCallback)func_15052458, func_150B12FC,
     actor_update_fade_yaw, (ActorStateCallback)func_150B1484, func_150B19E0, (ActorStateCallback)func_150B17DC,
     actor_update_flight, actor_update_death_effect_yaw, NULL, actor_refresh_immunity_and_pose,
-    func_150B10F0, actor_update_scripted_movement, platform_start_parent_script, (ActorStateCallback)func_150C3994,
-    (ActorStateCallback)func_150C3994, func_150F34F4, NULL, NULL,
-    (ActorStateCallback)func_150C3574, (ActorStateCallback)actor_remove_if_dead, func_150E0BE0,
+    func_150B10F0, actor_update_scripted_movement, platform_start_parent_script,
+        (ActorStateCallback)actor_update_spinning_projectile,
+    (ActorStateCallback)actor_update_spinning_projectile, func_150F34F4, NULL, NULL,
+    (ActorStateCallback)actor_update_rolling, (ActorStateCallback)actor_remove_if_dead, func_150E0BE0,
      actor_remove_at_animation_end,
     actor_update_anvil_or_crossbow, NULL, tank_update, func_150CE740,
     actor_update_transport, projectile_update_motion_and_hits, NULL, actor_update_immune_scripted_movement,
-    func_150BDB70, actor_update_immune_aim_view, func_150C3230, actor_update_corpse,
+    func_150BDB70, actor_update_immune_aim_view, actor_update_timed_attachment, actor_update_corpse,
     (ActorStateCallback)actor_update_split_half, player_update_shrinking_death, actor_update_sinking_death,
 };

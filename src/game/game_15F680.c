@@ -975,7 +975,7 @@ s32 model_effect_move_and_test_mark_height(void *);
 s32 model_effect_update_pulse(u8 *);
 s32 slow_bullet_update(void *);
 s32 cutscene_slow_bullet_update(void *);
-s32 func_1519ED24(void *);
+s32 cutscene_track_model_update(void *);
 s32 func_150F48D0(void *);
 s32 model_effect_update_animation_e9(ModelEffect *);
 s32 dog_fish_life_model_update(ModelEffect *);
@@ -1037,7 +1037,7 @@ ModelEffectUpdateCallback gModelEffectUpdateCallbacks[] = {
     (ModelEffectUpdateCallback)model_effect_update_pulse,
     (ModelEffectUpdateCallback)slow_bullet_update,
     (ModelEffectUpdateCallback)cutscene_slow_bullet_update,
-    (ModelEffectUpdateCallback)func_1519ED24,
+    (ModelEffectUpdateCallback)cutscene_track_model_update,
     (ModelEffectUpdateCallback)func_150F48D0,
     (ModelEffectUpdateCallback)model_effect_update_animation_e9,
     (ModelEffectUpdateCallback)dog_fish_life_model_update,

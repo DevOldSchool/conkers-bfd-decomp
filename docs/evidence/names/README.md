@@ -181,6 +181,13 @@
 | Graphics tasks and RSP microcode, waiting for review | [RSP boot symbols, frame completion messages, task buffers and the microcode cache](graphics_task_microcode_names.md) |
 | Flat asset references and level scratch memory, waiting for review | [Texture ownership, release ranges, pending decode records and visibility marks](flat_asset_cache_names.md) |
 | Collision layers and per-view visibility rows, waiting for review | [Segmented vertices, bounds arrays, spatial leaves and compressed visibility](collision_layer_and_row_names.md) |
+| Ground sprite emitter and slot recycling, waiting for review | [Effect 0x25, owner events and the sprite expiry callback](ground_sprite_emitter_names.md) |
+| Projectile motion and distant flame callbacks, waiting for review | [Actor states 19, 20, 24 and 38, tile scrolling and the distant flame finish](projectile_motion_and_flame_names.md) |
+| Placed object fragments and impact sprites, waiting for review | [Shared model fragments, scripted object breaks, ground splashes and decals](placed_object_fragments_names.md) |
+| Cutscene track effects and attachment timers, waiting for review | [Animated texture packets and track-backed model, beam and timer state](cutscene_track_effect_names.md) |
+| Beam vertex and motion callbacks, waiting for review | [Upright quads, timed size targets, fading and segment motion](beam_vertex_and_motion_names.md) |
+| Joint trail particles and shutdown, waiting for review | [Joint offsets, particle width, end fades and owner events](joint_trail_particle_names.md) |
+| Wake trail points and attachment slots, waiting for review | [Trail geometry, two independent restart slots and owner events](wake_trail_points_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

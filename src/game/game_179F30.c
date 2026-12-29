@@ -1548,20 +1548,20 @@ typedef struct Game179F30Actor {
     u8 type;
 } Game179F30Actor;
 
-void *func_150C0AC0(AttachedEffectPacket *, u8, s32);
+void *ground_sprite_emitter_create(GroundSpriteEmitterParams *, u8, s32);
 
 void actor_start_effect_type_25(Actor *actor) {
-    AttachedEffectPacket packet;
+    GroundSpriteEmitterParams packet;
 
-    packet.field_0 = 0;
+    packet.source = 0;
     packet.actor = actor;
-    packet.field_4 = 0.0f;
-    packet.type = actor->unique_id;
-    packet.field_10 = 0.35f;
-    packet.field_14 = 0x14;
-    packet.field_16 = 0x12C;
-    packet.field_18 = 4;
-    func_150C0AC0(&packet, 0xFF, 1);
+    packet.unk_4 = 0.0f;
+    packet.targetId = actor->unique_id;
+    packet.rate = 0.35f;
+    packet.capacity = 0x14;
+    packet.timer = 0x12C;
+    packet.flags = 4;
+    ground_sprite_emitter_create(&packet, 0xFF, 1);
 }
 
 typedef void (*ActorStartEffectCallback)(void *);

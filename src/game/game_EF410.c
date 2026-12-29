@@ -8,11 +8,11 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  */
 
-typedef struct GameEF410Spawned {
+typedef struct DistantFlame {
     BeamEffect beam;
     u8 unk_110[0x50];
-    f32 unk_160;
-} GameEF410Spawned;
+    f32 angle;
+} DistantFlame;
 
 typedef struct CutsceneTrailBurst {
     f32 positionAndMotion[9];
@@ -422,20 +422,20 @@ typedef struct DiscFlameParams {
     f32 growthRate;
 } DiscFlameParams;
 
-typedef struct GameEF410Emitter {
-    u8 pad0;
+typedef struct DiscFlameEmitter {
+    u8 unk_0;
     u8 group;
-    u8 pad2[0xA];
-    u8 fieldC;
-    u8 padD;
-    s16 timerE;
-    u8 pad10[0x18];
-    f32 field28[4];
-} GameEF410Emitter;
+    u8 unk_2[0xA];
+    u8 eventKey;
+    u8 unk_D;
+    s16 timer;
+    u8 unk_10[0x18];
+    f32 positionOrTime[4];
+} DiscFlameEmitter;
 
 void *flame_create(f32 *, u8, u8, u8, u8, s32);
 
-void disc_flame_emitter_expire(GameEF410Emitter *arg0) {
+void disc_flame_emitter_expire(DiscFlameEmitter *emitter) {
     f32 *position;
     DiscFlameParams packet;
     f32 firstScale;
@@ -448,7 +448,7 @@ void disc_flame_emitter_expire(GameEF410Emitter *arg0) {
     angle = random_u32() & 0xFF;
     waveX = effect_cos_byte(angle - 0x40);
     waveZ = effect_cos_byte(angle);
-    position = arg0->field28;
+    position = emitter->positionOrTime;
     radius = position[2] * random_fraction();
     packet.maxFrameSpeed = 0x6231; packet.minFrameSpeed = 0x1A4D;
     packet.color[0] = 0;
@@ -477,23 +477,23 @@ void disc_flame_emitter_expire(GameEF410Emitter *arg0) {
     packet.maxHeight = 57.969f * secondScale;
     packet.minHeight = 42.714f * secondScale;
     packet.peakHeight = 118.763f * secondScale;
-    flame_create(packet.position, 0xA, 1, 0, arg0->fieldC, arg0->group);
-    arg0->timerE = (random_u32() % 51U) + 25;
+    flame_create(packet.position, 0xA, 1, 0, emitter->eventKey, emitter->group);
+    emitter->timer = (random_u32() % 51U) + 25;
 }
 f32 math_atan2(f32, f32);
 Vec3f *camera_get_position(s32);
 f32 angle_difference_radians(f32, f32);
 void *memcpy(void *, const void *, u32);
 void math_polar_to_xz(f32, f32, f32 *, f32 *);
-void distant_flame_emitter_update(GameEF410Emitter *arg0) {
+void distant_flame_emitter_update(DiscFlameEmitter *emitter) {
     f32 *timer;
     Vec3f *vector;
-    GameEF410Spawned *created;
+    DistantFlame *created;
     DiscFlameParams packet;
     f32 distance;
     f32 angle;
 
-    timer = &arg0->field28[0];
+    timer = &emitter->positionOrTime[0];
     *timer += random_fraction() * 20.0f * 1.0e-09f * gFrameTimeStep * 36447764.0f;
     if (*timer > 1.0f) {
         vector = camera_get_position(gViewCurrent);
@@ -533,9 +533,9 @@ void distant_flame_emitter_update(GameEF410Emitter *arg0) {
                     packet.timer = random_u32() % 151U + 50;
                     packet.accelerationY = random_fraction() * 500.0f * 0.001f;
                     packet.alpha = random_u32() % 156U + 100;
-                    created = flame_create(packet.position, 10, 1, 0, arg0->fieldC, arg0->group);
+                    created = flame_create(packet.position, 10, 1, 0, emitter->eventKey, emitter->group);
                     if (created != 0) {
-                        memcpy(&created->unk_160, &angle, 4U);
+                        memcpy(&created->angle, &angle, 4U);
                     }
                 }
                 *timer -= 1.0f;
@@ -549,87 +549,94 @@ void distant_flame_emitter_update(GameEF410Emitter *arg0) {
 }
 
 
-typedef struct T150C { u8 pad0[0x2C]; f32 unk2C, unk30, unk34, unk38; u8 pad3C[0x10]; f32 unk4C, unk50; u8 pad54[0xFC]; f32 unk150; } T150C;
+typedef struct DistantFlameMotion {
+    u8 unk_0[0x2C];
+    f32 width, height, unk_34, y;
+    u8 unk_3C[0x10];
+    f32 accelerationY, velocityY;
+    u8 unk_54[0xFC];
+    f32 shrinkRate;
+} DistantFlameMotion;
 
-s32 func_150C2FCC(T150C *arg0) {
+s32 distant_flame_shrink_and_move(DistantFlameMotion *flame) {
     f32 *dt = &gFrameTimeStep;
 
-    arg0->unk2C = arg0->unk2C - (arg0->unk2C * arg0->unk150);
-    arg0->unk30 = arg0->unk30 - (arg0->unk30 * arg0->unk150);
-    arg0->unk38 += (arg0->unk50 * *dt) + (((0.5f * arg0->unk4C) * *dt) * *dt);
-    arg0->unk50 += arg0->unk4C * *dt;
-    if ((arg0->unk2C < 10.0f) || (arg0->unk30 < 10.0f)) {
+    flame->width = flame->width - (flame->width * flame->shrinkRate);
+    flame->height = flame->height - (flame->height * flame->shrinkRate);
+    flame->y += (flame->velocityY * *dt) + (((0.5f * flame->accelerationY) * *dt) * *dt);
+    flame->velocityY += flame->accelerationY * *dt;
+    if ((flame->width < 10.0f) || (flame->height < 10.0f)) {
         return 0;
     }
     return 1;
 }
 
-s32 func_150C308C(void *arg0) {
-    u8 flag;
+s32 distant_flame_check_view(void *flame) {
+    u8 shortenTimer;
     f32 tmp1;
-    u8 sp1F;
-    f32 x;
-    f32 z;
+    u8 clearFlag;
+    f32 cameraX;
+    f32 cameraZ;
     f32 magnitude;
-    f32 *vector;
+    f32 *position;
 
-    flag = 0;
-    if (((BeamEffect *)arg0)->timer >= 6) {
-        sp1F = 0;
-        vector = (f32 *)camera_get_position(gViewCurrent);
-        x = vector[0];
-        tmp1 = vector[2];
-        z = (magnitude = tmp1);
-        tmp1 = x;
-        magnitude = tmp1 * tmp1 + magnitude * z;
+    shortenTimer = 0;
+    if (((BeamEffect *)flame)->timer >= 6) {
+        clearFlag = 0;
+        position = (f32 *)camera_get_position(gViewCurrent);
+        cameraX = position[0];
+        tmp1 = position[2];
+        cameraZ = (magnitude = tmp1);
+        tmp1 = cameraX;
+        magnitude = tmp1 * tmp1 + magnitude * cameraZ;
         if (magnitude < 2500000.0f) {
-            flag = 1;
+            shortenTimer = 1;
         } else {
-            flag = sp1F;
-            magnitude = vector[0];
+            shortenTimer = clearFlag;
+            magnitude = position[0];
             if (0.4f <
                 angle_difference_radians(math_atan2(magnitude,
-                                           vector[2]),
-                              ((GameEF410Spawned *)arg0)->unk_160)) {
-                flag = 1;
+                                           position[2]),
+                              ((DistantFlame *)flame)->angle)) {
+                shortenTimer = 1;
             }
         }
     }
-    if (flag != 0) {
-        ((BeamEffect *)arg0)->timer = 5;
+    if (shortenTimer != 0) {
+        ((BeamEffect *)flame)->timer = 5;
     }
     return 1;
 }
-Gfx *func_150C3160(Gfx *gdl, Actor *arg1)
+Gfx *actor_scroll_tile_four(Gfx *gdl, Actor *actor)
 {
-  s32 new_var2;
-  f32 t;
-  s32 v1;
-  s32 new_var;
-  s32 a0;
-  s32 d;
-  d = arg1->unk2E8;
-  if (d != 0)
+  s32 tileEndS;
+  f32 progress;
+  s32 tileStartS;
+  s32 scrollS;
+  s32 scrollT;
+  s32 duration;
+  duration = actor->unk2E8;
+  if (duration != 0)
   {
-    t = ((f32)arg1->unk2E4.w) / ((f32) d);
+    progress = ((f32)actor->unk2E4.w) / ((f32) duration);
   }
   else
   {
-    t = 1.0f;
+    progress = 1.0f;
   }
-  t = 1.0f - t;
-  new_var = (s32) ((500.0f * t) + 2.0f);
-  a0 = 2 - arg1->unk2EC;
-  v1 = new_var;
-  arg1->unk2EC = v1 / 3;
-  while (a0 < 0)
+  progress = 1.0f - progress;
+  scrollS = (s32) ((500.0f * progress) + 2.0f);
+  scrollT = 2 - actor->unk2EC;
+  tileStartS = scrollS;
+  actor->unk2EC = tileStartS / 3;
+  while (scrollT < 0)
   {
-    a0 += 0x40;
+    scrollT += 0x40;
   }
 
- { Gfx *_g = (Gfx *) (gdl++); _g->words.w0 = ((0xF2 << 24) | ((v1 & 0xFFF) << 12)) | (a0 & 0xFFF);
-    new_var2 = 0x1FE;
-    _g->words.w1 = ((4 << 24) | (new_var2 << 12)) | 0x3E;
+ { Gfx *_g = (Gfx *) (gdl++); _g->words.w0 = ((0xF2 << 24) | ((tileStartS & 0xFFF) << 12)) | (scrollT & 0xFFF);
+    tileEndS = 0x1FE;
+    _g->words.w1 = ((4 << 24) | (tileEndS << 12)) | 0x3E;
   }
   return gdl;
 }
@@ -643,18 +650,18 @@ void bot_add_danger_area(f32, f32, f32, f32);
 void actor_remove(u8 *, s32);
 void actor_dispatch_projectile_effect(void *, s32, void *);
 
-typedef struct GameEF410Release {
+typedef struct TimedProjectileRelease {
     void *owner;
     Vec3f position;
     s32 index;
-} GameEF410Release;
+} TimedProjectileRelease;
 
-void func_150C3230(Actor *actor) {
+void actor_update_timed_attachment(Actor *actor) {
     u32 index;
     s32 mode;
     Actor *linked;
     s32 reason;
-    GameEF410Release release;
+    TimedProjectileRelease release;
 
     actor->noShoveFlags |= 0x04000000;
     if (actor->unk222 != 0 && actor->parentIndexPlusOne == 0) {
@@ -747,116 +754,116 @@ void sound_set_actor_channel2_volume(u8 *, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_150C3574(Actor *arg0) {
-    f32 speed;
-    f32 dist;
-    f32 x;
-    f32 rate;
-    f32 z;
+void actor_update_rolling(Actor *actor) {
+    f32 brakeRate;
+    f32 travelSpeed;
+    f32 velocityX;
+    f32 rollRate;
+    f32 velocityZ;
     u16 angle;
-    u16 heading;
+    u16 turnHeading;
     s32 volume;
 
-    speed = 0.25f;
-    rate = 0.5f;
-    arg0->counter2 = 10;
-    if (arg0->id == 0x25) {
-        math_approach_xz(0.0f, 0.0f, 0.15f, &arg0->extraVelocityX, &arg0->extraVelocityZ);
-        speed = 0.1f;
-        if (arg0->unk87 & 1) {
-            arg0->unk224 = arg0->y_position;
+    brakeRate = 0.25f;
+    rollRate = 0.5f;
+    actor->counter2 = 10;
+    if (actor->id == 0x25) {
+        math_approach_xz(0.0f, 0.0f, 0.15f, &actor->extraVelocityX, &actor->extraVelocityZ);
+        brakeRate = 0.1f;
+        if (actor->unk87 & 1) {
+            actor->unk224 = actor->y_position;
         }
-        arg0->shadowSize = 0;
+        actor->shadowSize = 0;
     }
-    actor_approach_speed(0.0f, arg0, 2.0f, speed, 0);
-    arg0->gravity = 3.0f;
-    if (arg0->id == 0x10) {
-        rate = 0.375f;
+    actor_approach_speed(0.0f, actor, 2.0f, brakeRate, 0);
+    actor->gravity = 3.0f;
+    if (actor->id == 0x10) {
+        rollRate = 0.375f;
     }
-    if (arg0->id == 0xAC) {
-        rate = 1.5f;
+    if (actor->id == 0xAC) {
+        rollRate = 1.5f;
     }
-    rate *= 0.75f;
-    actor_run_script_movement((u8 *)arg0);
-    if (arg0->carrierActor != 0) {
-        actor_update_carried((u8 *)arg0);
+    rollRate *= 0.75f;
+    actor_run_script_movement((u8 *)actor);
+    if (actor->carrierActor != 0) {
+        actor_update_carried((u8 *)actor);
     }
-    actor_update_physics((u8 *)arg0);
-    arg0->unk_BC = (arg0->x_position - arg0->old_x_position) * gFrameTimeStepInverse;
-    x = arg0->unk_BC;
-    arg0->unk148 = (arg0->z_position - arg0->old_z_position) * gFrameTimeStepInverse;
-    z = arg0->unk148;
-    dist = sqrtf(x * x + z * z);
-    if ((dist + 4.0f) * 2.0f < arg0->xz_velocity) {
-        arg0->xz_velocity = dist * 2.0f;
+    actor_update_physics((u8 *)actor);
+    actor->unk_BC = (actor->x_position - actor->old_x_position) * gFrameTimeStepInverse;
+    velocityX = actor->unk_BC;
+    actor->unk148 = (actor->z_position - actor->old_z_position) * gFrameTimeStepInverse;
+    velocityZ = actor->unk148;
+    travelSpeed = sqrtf(velocityX * velocityX + velocityZ * velocityZ);
+    if ((travelSpeed + 4.0f) * 2.0f < actor->xz_velocity) {
+        actor->xz_velocity = travelSpeed * 2.0f;
     }
-    if (arg0->unk87 == 4) {
+    if (actor->unk87 == 4) {
         gActorEventParameter = 0xFF020133;
         gActorCurrent = gActors;
         actor_event_play_channel1_to_1800();
-        gActorCurrent = arg0;
-        arg0->extraVelocityX = arg0->unk_BC;
-        arg0->extraVelocityZ = arg0->unk148;
-        arg0->xz_velocity = 0.0f;
+        gActorCurrent = actor;
+        actor->extraVelocityX = actor->unk_BC;
+        actor->extraVelocityZ = actor->unk148;
+        actor->xz_velocity = 0.0f;
     }
-    arg0->unk87 *= 2;
-    if (dist > 0.5f && arg0->carrierActor == 0) {
-        arg0->targetAngle = math_heading(arg0->x_position - arg0->old_x_position,
-                                              arg0->old_z_position - arg0->z_position, 0);
+    actor->unk87 *= 2;
+    if (travelSpeed > 0.5f && actor->carrierActor == 0) {
+        actor->targetAngle = math_heading(actor->x_position - actor->old_x_position,
+                                              actor->old_z_position - actor->z_position, 0);
     }
-    angle = arg0->targetAngle;
-    if ((arg0->facingAngle - angle - 0x4000) & 0x8000) {
-        heading = angle;
+    angle = actor->targetAngle;
+    if ((actor->facingAngle - angle - 0x4000) & 0x8000) {
+        turnHeading = angle;
     } else {
-        heading = angle ^ 0x8000;
+        turnHeading = angle ^ 0x8000;
     }
-    actor_turn_towards((u8 *)arg0, 2, heading);
-    if (arg0->heightAboveGround > 30.0f) {
-        arg0->stickSpeed *= 0.9f;
+    actor_turn_towards((u8 *)actor, 2, turnHeading);
+    if (actor->heightAboveGround > 30.0f) {
+        actor->stickSpeed *= 0.9f;
     } else {
-        arg0->stickSpeed = dist * 2.0f;
+        actor->stickSpeed = travelSpeed * 2.0f;
     }
-    if (arg0->carrierActor != 0) {
-        arg0->stickSpeed = 0.0f;
+    if (actor->carrierActor != 0) {
+        actor->stickSpeed = 0.0f;
     }
-    actor_pitch_by_travel_direction(arg0, arg0->targetAngle, arg0->stickSpeed,
-                  (2.0f - arg0->xz_scale) * rate);
-    if (arg0->stickSpeed < 0.2f) {
-        sound_stop_actor_channel2((s32)arg0);
-    } else if (sound_actor_channel2_is_playing((u8 *)arg0) == 0) {
-        if (arg0->id == 0xAC) {
+    actor_pitch_by_travel_direction(actor, actor->targetAngle, actor->stickSpeed,
+                  (2.0f - actor->xz_scale) * rollRate);
+    if (actor->stickSpeed < 0.2f) {
+        sound_stop_actor_channel2((s32)actor);
+    } else if (sound_actor_channel2_is_playing((u8 *)actor) == 0) {
+        if (actor->id == 0xAC) {
             gActorEventParameter = 0x630;
-        } else if (arg0->id == 0x25) {
+        } else if (actor->id == 0x25) {
             gActorEventParameter = 0x67A;
         } else {
             gActorEventParameter = 0x62A;
         }
         actor_event_play_channel2_to_1800();
     } else {
-        volume = arg0->stickSpeed * 2500.0f;
+        volume = actor->stickSpeed * 2500.0f;
         if (volume > 0x6D60) {
             volume = 0x6D60;
         }
-        if (arg0->id == 0x25) {
+        if (actor->id == 0x25) {
             volume >>= 1;
         }
-        sound_set_actor_channel2_volume((u8 *)arg0, volume);
+        sound_set_actor_channel2_volume((u8 *)actor, volume);
     }
-    if (arg0->stickSpeed < 0.2f) {
-        sound_stop_actor_channel2((s32)arg0);
+    if (actor->stickSpeed < 0.2f) {
+        sound_stop_actor_channel2((s32)actor);
     }
 }
 void actor_update_physics(u8 *);
 void actor_remove(u8 *, s32);
 void actor_dispatch_projectile_effect(void *, s32, void *);
-void func_150C1660(f32, f32, f32, u8);
-void func_150C3D5C(Actor *);
+void projectile_emit_trail_arc(f32, f32, f32, u8);
+void projectile_emit_impact(Actor *);
 void motion_trail_start(u8 *, s32, s32);
 void radial_sprite_emitter_create(s32, s32, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s32, u8, s32);
 s32 sound_play_at_actor(s32, void *, u32, s16, s32);
 void sound_play_at_actor_overlap(u16, void *, s32, s32, s32);
 
-void func_150C3994(Actor *actor) {
+void actor_update_spinning_projectile(Actor *actor) {
     if (actor->interaction_state == 0x14) {
         if (actor->unk2E4.w == 0) {
             radial_sprite_emitter_create(0x2F, 1, actor->x_position, actor->y_position + 30.0f,
@@ -877,7 +884,7 @@ void func_150C3994(Actor *actor) {
             radial_sprite_emitter_create(0x2F, 1, actor->x_position, actor->y_position + 30.0f,
                           actor->z_position, 0x898, 0x500, 0x320, 0x2BC, 0xC00, 0xC00, 0x14, 1,
                           0, 0xFF, 0);
-            func_150C1660(actor->x_position, actor->y_position + 30.0f,
+            projectile_emit_trail_arc(actor->x_position, actor->y_position + 30.0f,
                           actor->z_position, 0xFF);
             actor_dispatch_projectile_effect(actor, 6, NULL);
         } else {
@@ -898,7 +905,7 @@ void func_150C3994(Actor *actor) {
     actor->unk148 *= 0.96f;
     if ((actor->heightAboveGround == 0.0f && actor->counter5 >= 21 && actor->rootOffsetY == 0) ||
         actor->hasHit != 0 || actor->health == 0) {
-        func_150C3D5C(actor);
+        projectile_emit_impact(actor);
         sound_play_at_actor_overlap(0x93, actor, 0x7D00, 0xC8, 0x9C4);
         actor_remove((u8 *)actor, 1);
     }
@@ -909,21 +916,21 @@ s32 func_150C3D48(s32 arg0) {
 void memory_free(void *);
 void func_151EF040(s32, s32 *);
 void particle_sprite_scatter_upward(s32, s32, s32, s32, f32, u8, s32);
-void func_15171200(s32, s32, f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, u8, s32);
+void model_fragment_scatter(s32, s32, f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, u8, s32);
 void particle_emitter_create(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
                              s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
                              s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
 
-void func_150C3D5C(Actor *arg0) {
+void projectile_emit_impact(Actor *actor) {
     s32 check;
     void (*readCode)(s32, s32 *);
     u32 *code;
     LightSettings light;
     s32 position[3];
 
-    radial_sprite_emitter_create(0x2F, 1, (s16)(s32)arg0->x_position,
-                  (s16)(s32)arg0->y_position,
-                  (s16)(s32)arg0->z_position, 0x578, 0x500, 0x320,
+    radial_sprite_emitter_create(0x2F, 1, (s16)(s32)actor->x_position,
+                  (s16)(s32)actor->y_position,
+                  (s16)(s32)actor->z_position, 0x578, 0x500, 0x320,
                   0x4B0, 0x200, 0x200, 0x1E, 1, 0, 255, 0);
     check = 0xC23459B8;
     readCode = func_151EF040;
@@ -933,15 +940,15 @@ void func_150C3D5C(Actor *arg0) {
         code[0] = 0x03E00008;
         code[1] = 0;
     }
-    func_15171200(3, 0xCB, arg0->x_position, arg0->y_position,
-                   arg0->z_position, 10.0f, 1.0f, 2.0f, 60.0f, 3,
+    model_fragment_scatter(3, 0xCB, actor->x_position, actor->y_position,
+                   actor->z_position, 10.0f, 1.0f, 2.0f, 60.0f, 3,
                    60, -0.7f, 255, 0);
-    particle_sprite_scatter_upward((s32)arg0->x_position,
-                   (s32)(arg0->y_position + 20.0f),
-                   (s32)arg0->z_position, 10, 2000.0f, 255, 0);
-    particle_emitter_create((s16)(s32)arg0->x_position,
-                   (s16)(s32)arg0->y_position,
-                   (s16)(s32)arg0->z_position,
+    particle_sprite_scatter_upward((s32)actor->x_position,
+                   (s32)(actor->y_position + 20.0f),
+                   (s32)actor->z_position, 10, 2000.0f, 255, 0);
+    particle_emitter_create((s16)(s32)actor->x_position,
+                   (s16)(s32)actor->y_position,
+                   (s16)(s32)actor->z_position,
                    0xD, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 255, 0, 0, 0,
                    20, 20, 2, 0, 0, 0, 0, 0x51, 0x51, 0x51, 0x51, 10, 1,
                    0, 255, 10, 0x578, 0x190, 1, 1, 0, 1, 0, 0, 0, 0, 0, 255, 0);
@@ -949,9 +956,9 @@ void func_150C3D5C(Actor *arg0) {
     light.updateCallback = -1;
     light.timer = random_u32() % 11U + 10;
     light.callbackSet = 0;
-    position[0] = arg0->x_position;
-    position[1] = arg0->y_position;
-    position[2] = arg0->z_position;
+    position[0] = actor->x_position;
+    position[1] = actor->y_position;
+    position[2] = actor->z_position;
     light_effect_create(&light, position, random_u32() % 52U + 40,
                    255, 255, 90, 255, 0, 0, 255, 1);
 }

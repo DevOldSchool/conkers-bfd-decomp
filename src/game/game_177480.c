@@ -11,192 +11,193 @@
 void *memcpy(void *, const void *, u32);
 void double_buffer_get(void *, s16, s32, void **, u8 *);
 
-typedef struct Game177480Vertex {
+typedef struct UprightBeamVertex {
     s16 x, y, z, flag;
-    u8 other[8];
-} Game177480Vertex;
+    u8 unk_8[8];
+} UprightBeamVertex;
 
-typedef struct Game177480Owner {
-    u8 pad0[0x2C];
-    f32 scale;
+typedef struct UprightBeamQuad {
+    u8 unk_0[0x2C];
+    f32 width;
     f32 height;
     f32 x, y, z;
-    u8 pad40[0x80];
+    u8 unk_40[0x80];
     u8 templateData[0x40];
     u8 *buffers[1];
-} Game177480Owner;
+} UprightBeamQuad;
 
-void *func_15149FD0(Game177480Owner *arg0, s16 arg1) {
-    Game177480Vertex *vertices;
+void *beam_build_upright_quad(UprightBeamQuad *quad, s16 view) {
+    UprightBeamVertex *vertices;
     void *result;
     f32 offsetZ;
     f32 offsetX;
     u8 fresh;
 
-    double_buffer_get(arg0->buffers, arg1, 0x40, (void **)&vertices, &fresh);
+    double_buffer_get(quad->buffers, view, 0x40, (void **)&vertices, &fresh);
     result = vertices;
     if (vertices != 0) {
         if (fresh != 0) {
-            memcpy(arg0->buffers[arg1], arg0->templateData, 0x40);
-            memcpy(arg0->buffers[arg1] + 0x40, arg0->templateData, 0x40);
+            memcpy(quad->buffers[view], quad->templateData, 0x40);
+            memcpy(quad->buffers[view] + 0x40, quad->templateData, 0x40);
         }
     } else {
         return 0;
     }
-    offsetZ = gViewYawSin[arg1] * arg0->scale;
-    offsetX = gViewYawCos[arg1] * arg0->scale;
+    offsetZ = gViewYawSin[view] * quad->width;
+    offsetX = gViewYawCos[view] * quad->width;
     vertices[0].flag = 0;
     vertices[1].flag = 0;
     vertices[2].flag = 0;
     vertices[3].flag = 0;
-    vertices[0].x = vertices[3].x = (s32)(arg0->x + offsetX);
-    vertices[0].y = vertices[1].y = (s32)arg0->y;
-    vertices[0].z = vertices[3].z = (s32)(arg0->z - offsetZ);
-    vertices[1].x = vertices[2].x = (s32)(arg0->x - offsetX);
-    vertices[2].y = vertices[3].y = (s32)(arg0->y + arg0->height);
-    vertices[1].z = vertices[2].z = (s32)(arg0->z + offsetZ);
+    vertices[0].x = vertices[3].x = (s32)(quad->x + offsetX);
+    vertices[0].y = vertices[1].y = (s32)quad->y;
+    vertices[0].z = vertices[3].z = (s32)(quad->z - offsetZ);
+    vertices[1].x = vertices[2].x = (s32)(quad->x - offsetX);
+    vertices[2].y = vertices[3].y = (s32)(quad->y + quad->height);
+    vertices[1].z = vertices[2].z = (s32)(quad->z + offsetZ);
     return result;
 }
 f32 random_fraction();                                /* extern */
 
-typedef struct Game177480Interpolation {
-    f32 high0, low0, target0;
-    f32 split1, low1, high1, target1;
-    s16 timer0, timer1;
-    u8 pad20[0x14];
-    f32 unk_34;
-    f32 high2, low2, target2;
-    s16 timer2;
-    s16 unk_46, unk_48;
-} Game177480Interpolation;
+typedef struct BeamFlickerState {
+    f32 maxWidth, minWidth, targetWidth;
+    f32 splitHeight, minHeight, maxHeight, targetHeight;
+    s16 widthTimer, heightTimer;
+    u8 unk_20[0x14];
+    f32 shrinkRate;
+    f32 maxFrameSpeed, minFrameSpeed, targetFrameSpeed;
+    s16 frameSpeedTimer;
+    s16 fadeThreshold, alphaPerTick;
+} BeamFlickerState;
 
-typedef struct Game177480InterpolationOwner {
-    u8 pad0[0x24];
-    s32 integer;
-    u8 pad28[4];
-    f32 scale, height;
-    u8 pad34[0xDC];
-    Game177480Interpolation state;
-} Game177480InterpolationOwner;
+typedef struct FlickeringBeam {
+    u8 unk_0[0x24];
+    s32 frameSpeed;
+    u8 unk_28[4];
+    f32 width, height;
+    u8 unk_34[0xDC];
+    BeamFlickerState state;
+} FlickeringBeam;
 
-s32 func_1514A19C(Game177480InterpolationOwner *arg0) {
-    Game177480Interpolation *state = &arg0->state;
+s32 beam_flicker_size_and_frame_speed(FlickeringBeam *beam) {
+    BeamFlickerState *state = &beam->state;
 
-    state->timer1 -= gFrameTicks;
-    if (state->timer1 < 0) {
-        state->timer1 = random_u32() % 6U;
+    state->heightTimer -= gFrameTicks;
+    if (state->heightTimer < 0) {
+        state->heightTimer = random_u32() % 6U;
         if (random_u32() & 3) {
-            state->target1 = random_fraction() * (state->split1 - state->low1) + state->low1;
+            state->targetHeight = random_fraction() * (state->splitHeight - state->minHeight) + state->minHeight;
         } else {
-            state->target1 = random_fraction() * (state->high1 - state->split1) + state->split1;
+            state->targetHeight = random_fraction() * (state->maxHeight - state->splitHeight) + state->splitHeight;
         }
     }
-    arg0->height += (state->target1 - arg0->height) * 0.359f;
-    state->timer0 -= gFrameTicks;
-    if (state->timer0 < 0) {
-        state->timer0 = random_u32() % 17U;
-        state->target0 = random_fraction() * (state->high0 - state->low0) + state->low0;
+    beam->height += (state->targetHeight - beam->height) * 0.359f;
+    state->widthTimer -= gFrameTicks;
+    if (state->widthTimer < 0) {
+        state->widthTimer = random_u32() % 17U;
+        state->targetWidth = random_fraction() * (state->maxWidth - state->minWidth) + state->minWidth;
     }
-    arg0->scale += (state->target0 - arg0->scale) * 0.186f;
-    state->timer2 -= gFrameTicks;
-    if (state->timer2 < 0) {
-        state->timer2 = random_u32() % 15U;
-        state->target2 = random_fraction() * (state->high2 - state->low2) + state->low2;
+    beam->width += (state->targetWidth - beam->width) * 0.186f;
+    state->frameSpeedTimer -= gFrameTicks;
+    if (state->frameSpeedTimer < 0) {
+        state->frameSpeedTimer = random_u32() % 15U;
+        state->targetFrameSpeed =
+            random_fraction() * (state->maxFrameSpeed - state->minFrameSpeed) + state->minFrameSpeed;
     }
-    arg0->integer += (s32)((state->target2 - arg0->integer) * 0.231f);
+    beam->frameSpeed += (s32)((state->targetFrameSpeed - beam->frameSpeed) * 0.231f);
     return 1;
 }
 
 
-s32 func_1514A380(BeamEffect *arg0) {
-    Game177480Interpolation *ext;
-    s32 ok;
+s32 beam_grow_to_flicker(BeamEffect *beam) {
+    BeamFlickerState *state;
+    s32 ready;
 
-    ok = 1;
-    ext = (Game177480Interpolation *)(arg0 + 1);
-    if (!(arg0->unk_74 & 2)) {
-        arg0->width += (ext->target0 - arg0->width) * 0.7f;
-        if ((ext->target0 * 0.95f) < arg0->width) {
-            arg0->unk_74 |= 2;
+    ready = 1;
+    state = (BeamFlickerState *)(beam + 1);
+    if (!(beam->unk_74 & 2)) {
+        beam->width += (state->targetWidth - beam->width) * 0.7f;
+        if ((state->targetWidth * 0.95f) < beam->width) {
+            beam->unk_74 |= 2;
         } else {
-            ok = 0;
+            ready = 0;
         }
     }
-    if (!(arg0->unk_74 & 8)) {
-        arg0->height += (ext->target1 - arg0->height) * 0.7f;
-        if ((ext->target1 * 0.95f) < arg0->height) {
-            arg0->unk_74 |= 8;
+    if (!(beam->unk_74 & 8)) {
+        beam->height += (state->targetHeight - beam->height) * 0.7f;
+        if ((state->targetHeight * 0.95f) < beam->height) {
+            beam->unk_74 |= 8;
         } else {
-            ok = 0;
+            ready = 0;
         }
     }
-    if (ok) {
-        beam_effect_set_callbacks(arg0, arg0->updateCallback, 4, arg0->expiredCallback, arg0->vertexCallback);
+    if (ready) {
+        beam_effect_set_callbacks(beam, beam->updateCallback, 4, beam->expiredCallback, beam->vertexCallback);
     }
     return 1;
 }
-s32 func_1514A498(BeamEffect *arg0) {
+s32 beam_shrink_and_fade(BeamEffect *beam) {
     f32 width;
     f32 height;
-    f32 temp_fv1;
+    f32 shrinkRate;
 
-    height = arg0->height;
-    temp_fv1 = ((Game177480Interpolation *)(arg0 + 1))->unk_34;
-    width = arg0->width;
-    arg0->height = (f32) (height - (height * temp_fv1));
-    arg0->width = (f32) (width - (width * temp_fv1));
-    if (arg0->timer < ((Game177480Interpolation *)(arg0 + 1))->unk_46) {
-        arg0->alpha = (s8)(arg0->timer * ((Game177480Interpolation *)(arg0 + 1))->unk_48);
+    height = beam->height;
+    shrinkRate = ((BeamFlickerState *)(beam + 1))->shrinkRate;
+    width = beam->width;
+    beam->height = (f32) (height - (height * shrinkRate));
+    beam->width = (f32) (width - (width * shrinkRate));
+    if (beam->timer < ((BeamFlickerState *)(beam + 1))->fadeThreshold) {
+        beam->alpha = (s8)(beam->timer * ((BeamFlickerState *)(beam + 1))->alphaPerTick);
     }
     return 1;
 }
 
 typedef struct {
     f32 x, y, z;
-} Vec3_1514A4EC;
+} BeamMotionPoint;
 
 typedef struct {
-    u8 pad0[0x34];
-    Vec3_1514A4EC pos;
-    Vec3_1514A4EC prevPos;
-    u8 pad4C[0x130 - 0x4C];
-    f32 vel[3];
-    f32 accel;
+    u8 unk_0[0x34];
+    BeamMotionPoint position;
+    BeamMotionPoint previousPosition;
+    u8 unk_4C[0x130 - 0x4C];
+    f32 velocity[3];
+    f32 accelerationY;
     f32 damping;
-} Body_1514A4EC;
+} BeamPreviousPositionMotion;
 
-s32 func_1514A4EC(void *arg0) {
-    Body_1514A4EC *body = arg0;
+s32 beam_move_save_previous(void *effect) {
+    BeamPreviousPositionMotion *body = effect;
     f32 damping = body->damping;
 
-    body->prevPos = body->pos;
-    body->vel[0] *= damping;
-    body->vel[1] += body->accel * gFrameTimeStep;
-    body->vel[2] *= damping;
-    body->pos.x += body->vel[0] * gFrameTimeStep;
-    body->pos.y += body->vel[1] * gFrameTimeStep;
-    body->pos.z += body->vel[2] * gFrameTimeStep;
+    body->previousPosition = body->position;
+    body->velocity[0] *= damping;
+    body->velocity[1] += body->accelerationY * gFrameTimeStep;
+    body->velocity[2] *= damping;
+    body->position.x += body->velocity[0] * gFrameTimeStep;
+    body->position.y += body->velocity[1] * gFrameTimeStep;
+    body->position.z += body->velocity[2] * gFrameTimeStep;
     return 1;
 }
-typedef struct Game177480Motion {
-    u8 unknown0[0x30];
+typedef struct BeamSegmentMotion {
+    u8 unk_0[0x30];
     Vec3f velocity;
     f32 gravity;
     f32 drag;
-} Game177480Motion;
+} BeamSegmentMotion;
 
-typedef struct Game177480Beam {
-    u8 unknown0[0x34];
+typedef struct MovingBeamSegment {
+    u8 unk_0[0x34];
     Vec3f start;
     Vec3f end;
-    u8 unknown4C[8];
+    u8 unk_4C[8];
     f32 blend;
-    u8 unknown58[0xA8];
-    Game177480Motion motion;
-} Game177480Beam;
+    u8 unk_58[0xA8];
+    BeamSegmentMotion motion;
+} MovingBeamSegment;
 
-s32 func_1514A594(Game177480Beam *arg0) {
-    Game177480Motion *motion = &arg0->motion;
+s32 beam_move_blend_end(MovingBeamSegment *beam) {
+    BeamSegmentMotion *motion = &beam->motion;
     f32 dx;
     f32 dy;
     f32 dz;
@@ -207,14 +208,14 @@ s32 func_1514A594(Game177480Beam *arg0) {
     dx = motion->velocity.x * gFrameTimeStep;
     dy = motion->velocity.y * gFrameTimeStep;
     dz = motion->velocity.z * gFrameTimeStep;
-    arg0->start.x += dx;
-    arg0->start.y += dy;
-    arg0->start.z += dz;
-    arg0->end.x += dx;
-    arg0->end.y += dy;
-    arg0->end.z += dz;
-    arg0->end.x = arg0->start.x + (arg0->end.x - arg0->start.x) * arg0->blend;
-    arg0->end.y = arg0->start.y + (arg0->end.y - arg0->start.y) * arg0->blend;
-    arg0->end.z = arg0->start.z + (arg0->end.z - arg0->start.z) * arg0->blend;
+    beam->start.x += dx;
+    beam->start.y += dy;
+    beam->start.z += dz;
+    beam->end.x += dx;
+    beam->end.y += dy;
+    beam->end.z += dz;
+    beam->end.x = beam->start.x + (beam->end.x - beam->start.x) * beam->blend;
+    beam->end.y = beam->start.y + (beam->end.y - beam->start.y) * beam->blend;
+    beam->end.z = beam->start.z + (beam->end.z - beam->start.z) * beam->blend;
     return 1;
 }

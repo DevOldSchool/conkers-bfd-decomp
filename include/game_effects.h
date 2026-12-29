@@ -1974,18 +1974,18 @@ typedef struct Game200930EventPayload {
     u8 pad19[3];
 } Game200930EventPayload;   // size 0x1C
 
-/* Argument of func_150C0AC0. */
-typedef struct AttachedEffectPacket {
-    Vec3f *field_0;         // where the sprites are, with bit 1 of field_18
-    f32 field_4;
+/* Argument of ground_sprite_emitter_create. */
+typedef struct GroundSpriteEmitterParams {
+    Vec3f *source;         // where the sprites are, with bit 1 of flags
+    f32 unk_4;
     Actor *actor;       // gives the position without that bit; its speed is always read
-    u8 type;
-    u8 padD[3];
-    f32 field_10;
-    s16 field_14;           // sprites
-    s16 field_16;
-    u8 field_18;
-} AttachedEffectPacket;
+    u8 targetId;
+    u8 unk_D[3];
+    f32 rate;
+    s16 capacity;           // sprites
+    s16 timer;
+    u8 flags;
+} GroundSpriteEmitterParams;
 
 /* Payload of a screen effect with update row 13 of gScreenEffectUpdateCallbacks.
  * cutscene_marker_update creates these particles and cutscene_marker_particle_update moves them. */

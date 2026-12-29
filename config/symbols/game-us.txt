@@ -9083,3 +9083,71 @@ gVisibilityRowIndex3 = 0x800DBE36;
 gVisibilityStream = 0x800BE5D0;
 gVisibilityRowStarts = 0x800BE5D4;
 gVisibilityDecodeTree = 0x800BE5D8;
+
+// Ground sprite emitter and slot recycling. Evidence: docs/evidence/names/ground_sprite_emitter_names.md
+ground_sprite_emitter_create = 0x150C0AC0; // type:func
+ground_sprite_emitter_update = 0x150C0C38; // type:func
+ground_sprite_emitter_event = 0x150C09B0; // type:func
+ground_sprite_emitter_recycle_slot = 0x150C1198; // type:func
+ground_sprite_emitter_destroy_sprites = 0x150C0A48; // type:func
+ground_sprite_emitter_free_later = 0x150C09F0; // type:func
+ground_sprite_emitter_free = 0x150C0A1C; // type:func
+
+// Projectile motion and distant flame callbacks. Evidence: docs/evidence/names/projectile_motion_and_flame_names.md
+actor_update_timed_attachment = 0x150C3230; // type:func
+actor_update_rolling = 0x150C3574; // type:func
+actor_update_spinning_projectile = 0x150C3994; // type:func
+projectile_emit_trail_arc = 0x150C1660; // type:func
+projectile_emit_impact = 0x150C3D5C; // type:func
+actor_scroll_tile_four = 0x150C3160; // type:func
+distant_flame_check_view = 0x150C308C; // type:func
+distant_flame_shrink_and_move = 0x150C2FCC; // type:func
+
+// Placed object fragments and impact sprites. Evidence: docs/evidence/names/placed_object_fragments_names.md
+gObjectFragmentOffsets = 0x800A6E90;
+sObjectFragmentTransforms = 0x800A6ED8;
+placed_object_emit_fragments = 0x15170B90; // type:func
+placed_object_break_for_level = 0x15170EC4; // type:func
+placed_object_break_child = 0x15170F4C; // type:func
+cutscene_remove_track_actor = 0x151711C4; // type:func
+model_fragment_update = 0x15169C70; // type:func
+model_fragment_scatter = 0x15171200; // type:func
+particle_sprite_emit_horizontal_ring = 0x151718F0; // type:func
+placed_object_emit_edge_particles = 0x15171600; // type:func
+placed_object_scatter_on_rectangle = 0x151717FC; // type:func
+gEffectTextureSource36 = 0x8008CADC;
+moving_effect_check_ground_splash = 0x1516A3F4; // type:func
+ground_splash_emit_decal = 0x1516A538; // type:func
+
+// Cutscene track effects and attachment timers. Evidence: docs/evidence/names/cutscene_track_effect_names.md
+gEffectTextureSource1 = 0x8008CA50;
+cutscene_attachment_timer_create = 0x1519E970; // type:func
+cutscene_attachment_timer_update = 0x1519EA04; // type:func
+cutscene_emit_model_burst = 0x1519EA78; // type:func
+cutscene_track_model_create = 0x1519EB8C; // type:func
+cutscene_track_model_update = 0x1519ED24; // type:func
+cutscene_track_beam_create = 0x1519ED84; // type:func
+cutscene_track_beam_update = 0x1519EF04; // type:func
+
+// Beam vertex and motion callbacks. Evidence: docs/evidence/names/beam_vertex_and_motion_names.md
+beam_build_upright_quad = 0x15149FD0; // type:func
+beam_move_save_previous = 0x1514A4EC; // type:func
+beam_move_blend_end = 0x1514A594; // type:func
+beam_flicker_size_and_frame_speed = 0x1514A19C; // type:func
+beam_grow_to_flicker = 0x1514A380; // type:func
+beam_shrink_and_fade = 0x1514A498; // type:func
+
+// Joint trail particles and shutdown. Evidence: docs/evidence/names/joint_trail_particle_names.md
+joint_trail_update_particles = 0x1519D240; // type:func
+joint_trail_draw = 0x1519D9F4; // type:func
+joint_trail_stop_emitting = 0x1519CFA0; // type:func
+joint_trail_event = 0x1519E1F4; // type:func
+joint_trail_free_later = 0x1519CFD0; // type:func
+joint_trail_free = 0x1519D000; // type:func
+
+// Wake trail points and attachment slots. Evidence: docs/evidence/names/wake_trail_points_names.md
+wake_trail_update_points = 0x1519F4F0; // type:func
+wake_trail_draw = 0x1519FE6C; // type:func
+wake_trail_free_later = 0x1519F108; // type:func
+wake_trail_free = 0x1519F168; // type:func
+wake_trail_event = 0x151A0950; // type:func

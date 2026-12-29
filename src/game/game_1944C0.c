@@ -1462,12 +1462,12 @@ EffectClass gEffectTypes[104] = {
         NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, -1,
     },
     /* 37 */ {
-        (EffectNodeCallback)func_150C0C38, NULL, NULL, NULL, NULL, NULL, NULL,
-        (EffectEventCallback)func_150C09B0, NULL, NULL,
-        (EffectDestroyCallback)func_150C09F0, (EffectDestroyCallback)func_150C0A1C, -1,
+        (EffectNodeCallback)ground_sprite_emitter_update, NULL, NULL, NULL, NULL, NULL, NULL,
+        (EffectEventCallback)ground_sprite_emitter_event, NULL, NULL,
+        (EffectDestroyCallback)ground_sprite_emitter_free_later, (EffectDestroyCallback)ground_sprite_emitter_free, -1,
     },
     /* 38 */ {
-        (EffectNodeCallback)func_1519EA04, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+        (EffectNodeCallback)cutscene_attachment_timer_update, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
         NULL, NULL, -1,
     },
     /* 39 */ {
@@ -1777,7 +1777,7 @@ void (*gMovingEffectUpdateCallbacks[22])(void) = {
     NULL, NULL,
     (EffectCallback)ground_puff_update,
     (EffectCallback)swarm_update_member,
-    (EffectCallback)func_1516A3F4,
+    (EffectCallback)moving_effect_check_ground_splash,
     NULL,
     (EffectCallback)puff_update,
     (EffectCallback)upright_sprite_fall_and_stretch,
@@ -1795,8 +1795,8 @@ void (*gMovingEffectUpdateCallbacks[22])(void) = {
 };
 void (*gAnimatedEffectUpdateCallbacks[])(void) = {
     NULL, NULL,
-    (EffectCallback)func_15169C70,
-    (EffectCallback)func_1516A538,
+    (EffectCallback)model_fragment_update,
+    (EffectCallback)ground_splash_emit_decal,
     (EffectCallback)barn_overlay_scroll_s,
     (EffectCallback)barn_overlay_update_row,
     (EffectCallback)tiled_image_grow_axes,

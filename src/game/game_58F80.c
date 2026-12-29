@@ -1653,7 +1653,7 @@ void actor_save_platform_matrices(Actor *actor) {
     }
     bcopy(actor->jointMatrices, actor->savedJointMatrices, gModelJointCounts[modelId] << 6);
 }
-void *func_150C3160(void *, void *);
+void *actor_scroll_tile_four(void *, void *);
 
 void *actor_emit_tile_sizes(Game58F80Command *dl, s32 actorIndex) {
     Actor *actor;
@@ -1670,7 +1670,7 @@ void *actor_emit_tile_sizes(Game58F80Command *dl, s32 actorIndex) {
     actor = &gActors[actorIndex];
     kind = actor->id;
     if (kind == 0x89 || kind == 0xBA) {
-        return func_150C3160(dl, actor);
+        return actor_scroll_tile_four(dl, actor);
     }
     if (kind == 0) {
         tile = 14;
