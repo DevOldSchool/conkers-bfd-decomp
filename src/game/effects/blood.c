@@ -357,56 +357,56 @@ void blood_drip_call_free(BloodDripEffect *arg0) {
     }
     gBloodDripFreeCallbacks[temp_v0]();
 }
-typedef struct Blood347CCState {
-    u8 pad00[0x18];
-    u8 field18;
-    u8 pad19[3];
-    s32 field1C;
-    u8 pad20[0x1D];
-    u8 field3D;
-} Blood347CCState;
+typedef struct DripEventTarget {
+    u8 unk_0[0x18];
+    u8 actorKey;
+    u8 unk_19[3];
+    s32 actor;
+    u8 unk_20[0x1D];
+    u8 callbackSet;
+} DripEventTarget;
 
-typedef struct Blood347CCEvent {
-    s32 field00;
+typedef struct DripActorEvent {
+    s32 actor;
     union {
         s32 word;
         u8 bytes[4];
-    } field04;
-    u8 field08;
-    u8 field09;
-} Blood347CCEvent;
+    } keyOrActor;
+    u8 firstKey;
+    u8 secondKey;
+} DripActorEvent;
 
-void blood_drip_event(Blood347CCState *arg0, Blood347CCEvent *arg1, u8 arg2) {
-    s32 temp_v0;
+void blood_drip_event(DripEventTarget *drip, DripActorEvent *event, u8 code) {
+    s32 codeOrActor;
 
-    temp_v0 = arg2;
-    if ((arg2 == 0) || (arg2 == 3)) {
-        if ((arg1->field00 == arg0->field1C) ||
-            (arg0->field18 == arg1->field04.bytes[0])) {
-            effect_destroy(arg0);
+    codeOrActor = code;
+    if ((code == 0) || (code == 3)) {
+        if ((event->actor == drip->actor) ||
+            (drip->actorKey == event->keyOrActor.bytes[0])) {
+            effect_destroy(drip);
         }
-    } else if (temp_v0 == 0x11) {
-        if ((arg0->field3D == 5) &&
-            ((arg1->field00 == arg0->field1C) ||
-             (arg0->field18 == arg1->field04.bytes[0]))) {
-            effect_destroy(arg0);
+    } else if (codeOrActor == 0x11) {
+        if ((drip->callbackSet == 5) &&
+            ((event->actor == drip->actor) ||
+             (drip->actorKey == event->keyOrActor.bytes[0]))) {
+            effect_destroy(drip);
         }
-    } else if (temp_v0 == 0x16) {
-        if ((s32)arg1 == arg0->field1C) {
-            effect_destroy(arg0);
+    } else if (codeOrActor == 0x16) {
+        if ((s32)event == drip->actor) {
+            effect_destroy(drip);
         }
-    } else if (temp_v0 == 0x2D) {
-        temp_v0 = arg1->field00;
-        if (temp_v0 == arg0->field1C) {
-            arg0->field1C = arg1->field04.word;
-            arg0->field18 = arg1->field09;
+    } else if (codeOrActor == 0x2D) {
+        codeOrActor = event->actor;
+        if (codeOrActor == drip->actor) {
+            drip->actor = event->keyOrActor.word;
+            drip->actorKey = event->secondKey;
             return;
         }
-        if (arg0->field1C != arg1->field04.word) {
+        if (drip->actor != event->keyOrActor.word) {
             return;
         }
-        arg0->field1C = temp_v0;
-        arg0->field18 = arg1->field08;
+        drip->actor = codeOrActor;
+        drip->actorKey = event->firstKey;
     }
 }
 void blood_drip_emit_none(f32 arg0, f32 arg1, s32 arg2, s32 arg3) {
@@ -3439,11 +3439,11 @@ void blood_drip_emit_in_water(f32, f32, f32, s32, f32, s32, void *);
 void blood_drip_emit_submerged_bubbles(f32, f32, f32, f32, f32, f32, void *);
 void blood_drip_emit_bubbles_4(f32, f32, f32, f32, f32, f32, void *);
 void blood_drip_emit_bubbles_5(f32, f32, f32, f32, f32, f32, void *);
-void func_151AE890(f32, f32, f32, f32, f32, f32, u8 *);
+void blood_drip_emit_impact_liquid(f32, f32, f32, f32, f32, f32, u8 *);
 void blood_drip_emit_rising_bubble(f32, f32, f32, f32, f32, f32);
-void func_151B4E4C(f32, f32, f32, f32, f32, f32, void *);
-void func_151B50A4(f32, f32, f32, f32, f32, f32, void *);
-void func_151AF338(f32, f32, f32, f32, f32, f32, void *);
+void blood_drip_emit_profile_drop(f32, f32, f32, f32, f32, f32, void *);
+void blood_drip_emit_grab_drop(f32, f32, f32, f32, f32, f32, void *);
+void blood_drip_emit_bite_drop(f32, f32, f32, f32, f32, f32, void *);
 void blood_drip_emit_sparks(f32, f32, f32, f32, f32, f32, void *);
 u8 blood_drip_update_submerged(void *);
 s32 blood_drip_update_emitter_4(void *);
@@ -3501,11 +3501,11 @@ void (*gBloodDripEmitCallbacks[])(f32, f32, f32, f32, f32, f32, void *) = {
     (BloodEmitter)blood_drip_emit_submerged_bubbles,
     (BloodEmitter)blood_drip_emit_bubbles_4,
     (BloodEmitter)blood_drip_emit_bubbles_5,
-    (BloodEmitter)func_151AE890,
+    (BloodEmitter)blood_drip_emit_impact_liquid,
     (BloodEmitter)blood_drip_emit_rising_bubble,
-    (BloodEmitter)func_151B4E4C,
-    (BloodEmitter)func_151B50A4,
-    (BloodEmitter)func_151AF338,
+    (BloodEmitter)blood_drip_emit_profile_drop,
+    (BloodEmitter)blood_drip_emit_grab_drop,
+    (BloodEmitter)blood_drip_emit_bite_drop,
     (BloodEmitter)blood_drip_emit_sparks,
 };
 s32 (*gBloodDripUpdateCallbacks[])(void *) = {

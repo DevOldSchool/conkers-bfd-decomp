@@ -109,14 +109,14 @@ void effect_impact_fire_imp(void *arg0, Game1C1150Event *owner, s32 arg2) {
 }
 void collision_get_actor_ground(void *, void *);
 void liquid_trail_emit(LiquidTrailAngles *, LiquidTrailEmission *, s32, u8, s32);
-void *func_151AE7B0(void *, f32, s16, u8, s32);
+void *actor_create_impact_drip(void *, f32, s16, u8, s32);
 
-void func_15194408(s32 arg0, Actor *arg1) {
+void actor_impact_create_drip_and_trails(s32 attacker, Actor *target) {
     LiquidTrailEmission config;
     LiquidTrailAngles angles;
     u8 scratch[0x24];
 
-    switch (arg1->id) {
+    switch (target->id) {
     case 0:
         goto spawn;
     case 1:
@@ -131,11 +131,11 @@ void func_15194408(s32 arg0, Actor *arg1) {
     return;
 
 spawn:
-    func_151AE7B0(arg1, 0.6f, 0x5A, 0xFF, 1);
-    collision_get_actor_ground(scratch, arg1);
-    config.position.x = arg1->x_position;
-    config.position.y = arg1->y_position + 50.0f;
-    config.position.z = arg1->z_position;
+    actor_create_impact_drip(target, 0.6f, 0x5A, 0xFF, 1);
+    collision_get_actor_ground(scratch, target);
+    config.position.x = target->x_position;
+    config.position.y = target->y_position + 50.0f;
+    config.position.z = target->z_position;
     config.widthBase = 6.0f;
     config.countBase = 0xC;
     config.countRange = 5;
@@ -162,11 +162,11 @@ spawn:
     liquid_trail_emit(&angles, &config,
                    (s32)scratch, 0xFF, 1);
 }
-extern void func_150C7020(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
+extern void actor_create_paired_mist_sprays(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
 
 void actor_impact_attacker_blood_sprays(s32 arg0, s32 arg1, s32 arg2) {
-    func_150C7020(arg0, 0x1F4, 0xFF, 1);
-    func_15194408(arg0, (Actor *)arg1);
+    actor_create_paired_mist_sprays(arg0, 0x1F4, 0xFF, 1);
+    actor_impact_create_drip_and_trails(arg0, (Actor *)arg1);
 }
 
 s32 actor_get_fragment_effect_profile_index(void *);
@@ -220,14 +220,14 @@ void actor_impact_blood_ahead(void *arg0, u8 *arg1, s32 arg2) {
                     config.kind = 0;
                 }
                 liquid_trail_emit(&angles, &config, (s32)scratch, 0xFF, 1);
-                func_151B4CD0(arg1, 0xFF, 1);
+                actor_create_profile_drip(arg1, 0xFF, 1);
             }
         }
     }
 }
 void bite_blood_burst_create(void *, void *);
 void *bite_blood_create(void *, u8 *, s16, u8, s32); /* extern */
-void *func_151AF270();
+void *actor_create_bite_drip();
 
 void actor_impact_start_bite_blood(u8 *arg0, Game1C1150Event *arg1, s8 *arg2) {
     bite_blood_burst_create(arg0, arg1);
@@ -238,7 +238,7 @@ void actor_impact_start_bite_blood(u8 *arg0, Game1C1150Event *arg1, s8 *arg2) {
         case 2:
         case 3:
         case 4:
-            func_151AF270(arg1, 0xFF, 1);
+            actor_create_bite_drip(arg1, 0xFF, 1);
             break;
     }
 }

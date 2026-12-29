@@ -3365,8 +3365,8 @@ void actor_event_spawn_child(void) {
         }
     }
 }
-struct Game1E3050Data;
-void func_151B5BA0(struct Game1E3050Data *, struct Game1E3050Data *);
+struct GrabDripActor;
+void actor_maybe_create_grab_drip(struct GrabDripActor *, struct GrabDripActor *);
 
 void actor_event_grab_target(void) {
     s32 high_value;
@@ -3392,7 +3392,7 @@ void actor_event_grab_target(void) {
     actor->collisionHeightOverRadius = 1.0f;
     actor->hitRadiusOverHeight = 1.0f;
     actor->hitHeightOverRadius = 1.0f;
-    func_151B5BA0((struct Game1E3050Data *) &gActors[gDebugActorIndex], (struct Game1E3050Data *) actor);
+    actor_maybe_create_grab_drip((struct GrabDripActor *) &gActors[gDebugActorIndex], (struct GrabDripActor *) actor);
 }
 void actor_event_attach_target(void);
 
@@ -4395,9 +4395,9 @@ void actor_impact_set_attacker_script(Actor *arg0, Actor *arg1, s32 arg2) {
     arg0->scriptCommand = 0;
 }
 /* Call context: math_heading: unique active project prototype */
-/* Call context: func_15194408: unique active project prototype */
+/* Call context: actor_impact_create_drip_and_trails: unique active project prototype */
 u16 math_heading(f32, f32, s32);
-void func_15194408(s32, s32);
+void actor_impact_create_drip_and_trails(s32, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void actor_impact_throw_to_spot(Actor *arg0, Actor *arg1, s32 arg2) {
@@ -4408,7 +4408,7 @@ void actor_impact_throw_to_spot(Actor *arg0, Actor *arg1, s32 arg2) {
     temp_fa1 = arg0->z_position - 3039.0f;
     arg1->moveAngle = math_heading(temp_fa0, temp_fa1, 0);
     arg1->xz_velocity = (f32) (sqrtf((temp_fa0 * temp_fa0) + (temp_fa1 * temp_fa1)) * 0.03f);
-    func_15194408((s32)arg0, (s32)arg1);
+    actor_impact_create_drip_and_trails((s32)arg0, (s32)arg1);
 }
 /* Call context: actor_event_attach_target: unique active project prototype */
 

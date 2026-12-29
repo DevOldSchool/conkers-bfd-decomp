@@ -1246,7 +1246,7 @@ void cutscene_emit_positive_z_spray(u8);
 void cutscene_emit_spray_lines(u8);
 void cutscene_create_blood_trail(s32, s32, s32, s16, u8, s32);
 void actor_fuse_effect_create(u8 *, s16, u8, s32);
-void func_150C7020(u8 *, s16, s32, s32);
+void actor_create_paired_mist_sprays(u8 *, s16, s32, s32);
 void stomp_emit_dust_ring(Vec3f *);
 void func_150CF680(s16, u8, s32);
 void func_150CFC38(f32);
@@ -1998,7 +1998,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             delta = cutscene_find_event((u32) command, command->type, track, &handle, 1, command->id, 0, 0, 0, 0,
                                         sceneSlot) - eventTime;
             if (command->mode == 0) {
-                func_150C7020((u8 *) trackActor, delta, (u8) sceneIndex, 1);
+                actor_create_paired_mist_sprays((u8 *) trackActor, delta, (u8) sceneIndex, 1);
             }
         // RULE-EXCEPTION: empty test, the reference compares id with 0x3E and returns handled; without it scores 410
         } else if (command->id == 0x3E) { // rom-evidence: 0x150283DC li at,62; 0x150283E0 beq v0,at to the common return

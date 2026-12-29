@@ -7375,3 +7375,21 @@ gBloodSprayActiveCallbacks = 0x80089B6C;
 cutscene_create_bubble_drip = 0x150EA500; // type:func
 blood_drip_emit_rising_bubble = 0x150EA5CC; // type:func
 blood_drip_emit_none = 0x151348F0; // type:func
+
+// Impact spray, bite drips and drops on a grabbed actor. Evidence: docs/evidence/names/impact_drip_names.md
+actor_create_paired_mist_sprays = 0x150C7020; // type:func
+actor_impact_create_drip_and_trails = 0x15194408; // type:func
+actor_create_impact_drip = 0x151AE7B0; // type:func
+blood_drip_emit_impact_liquid = 0x151AE890; // type:func
+impact_drip_create_drop = 0x151AE984; // type:func
+impact_drip_create_trail = 0x151AEAB4; // type:func
+actor_create_profile_drip = 0x151B4CD0; // type:func
+blood_drip_emit_profile_drop = 0x151B4E4C; // type:func
+profile_drip_create_drop = 0x151B4EA4; // type:func
+actor_create_bite_drip = 0x151AF270; // type:func
+blood_drip_emit_bite_drop = 0x151AF338; // type:func
+bite_drip_create_drop = 0x151AF388; // type:func
+actor_maybe_create_grab_drip = 0x151B5BA0; // type:func
+actor_create_grab_drip = 0x151B4FE0; // type:func
+blood_drip_emit_grab_drop = 0x151B50A4; // type:func
+grab_drip_create_drop = 0x151B50F4; // type:func
