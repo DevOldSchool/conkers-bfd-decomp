@@ -1260,7 +1260,7 @@ list), followed by the start display lists of class records 8, 9, 12 and 89
 one's first referenced object starts: `game_1A89B0`'s display list
 `D_8008CFA0` ends at `0x8008CFE8`, and `0x8008CFF0` is the `f32[3]` that only
 `game_1AB530`'s pointer table `D_8008CFFC` points at; `game_1AC2F0`'s display
-list `D_8008D018` ends at `0x8008D050`; `game_1AFC80`'s four 24-byte presets
+list `gWipeSetupDL` ends at `0x8008D050`; `game_1AFC80`'s four 24-byte presets
 end at `0x8008D0B0`; `game_1B0740`'s seven pointers (`func_15183D28` loops
 `i < 7`) end at `0x8008D3DC`, and `game_1B1600`'s first reference is
 `0x8008D3E0`. The earlier readers keep their extern (maintainer ruling of

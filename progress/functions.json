@@ -37443,7 +37443,7 @@
           },
           "size_bytes": 2532,
           "state": "matched",
-          "symbol": "func_1517FB9C",
+          "symbol": "wipe_draw_mirrored_corners",
           "vram": "0x1517FB9C"
         }
       },
@@ -37515,7 +37515,7 @@
           },
           "size_bytes": 112,
           "state": "matched",
-          "symbol": "func_15181D00",
+          "symbol": "wipe_set_reticle",
           "vram": "0x15181D00"
         }
       },

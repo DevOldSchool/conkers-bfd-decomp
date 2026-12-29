@@ -1083,12 +1083,12 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
             gSoundVolumeTarget = record->unk_6;
         } else if (record->value == 0x64) {
             if (record->unk_4 == 0) {
-                D_800DDE40 = 1;
-                D_800DDE44 = &gCutsceneTrackStates[sceneSlot][track].unk_28;
-                D_800DDE48 = &gCutsceneTrackStates[sceneSlot][track].unk_24;
-                D_800DDE4C = &gCutsceneTrackStates[sceneSlot][track].unk_2C;
+                gCutsceneWipeActive = 1;
+                gCutsceneWipePercent = &gCutsceneTrackStates[sceneSlot][track].unk_28;
+                gCutsceneWipeXPercent = &gCutsceneTrackStates[sceneSlot][track].unk_24;
+                gCutsceneWipeYPercent = &gCutsceneTrackStates[sceneSlot][track].unk_2C;
             } else {
-                D_800DDE40 = 0;
+                gCutsceneWipeActive = 0;
             }
         } else if (record->value == 0x66) {
             // RULE-EXCEPTION: empty test, the reference loads and tests the field with nothing guarded; without it scores 1780

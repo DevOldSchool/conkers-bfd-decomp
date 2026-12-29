@@ -8032,3 +8032,20 @@ gScreenFlashPulse = 0x800DDD8C;
 gFadeToOpaque = 0x800DDDAC;
 cutscene_draw_closing_bands = 0x15181EE0; // type:func
 gCutsceneBandPercent = 0x800DDE18;
+
+// Wipe transitions, reticles and cutscene positioning. Evidence: docs/evidence/names/wipe_transitions_names.md
+gWipeFirstStop = 0x800A7260;
+gWipeSecondStop = 0x800A7270;
+gWipeOscillationTicks = 0x800DDD70;
+gWipeOscillationPhase = 0x800DDD74;
+gWipeOpenHoldTicks = 0x800DDD80;
+gWipeOpenStages = 0x800DDE3C;
+wipe_draw_mirrored_corners = 0x1517FB9C; // type:func
+wipe_set_reticle = 0x15181D00; // type:func
+gWipeSetupDL = 0x8008D018;
+gWipeReticleModes = 0x800DDE1C;
+gWipeReticleFrames = 0x800DDD78;
+gCutsceneWipeActive = 0x800DDE40;
+gCutsceneWipePercent = 0x800DDE44;
+gCutsceneWipeXPercent = 0x800DDE48;
+gCutsceneWipeYPercent = 0x800DDE4C;

@@ -279,7 +279,8 @@ void player_update(Actor *arg0) {
         gActorButtonsPressed = gControllerPressed[gDebugActorIndex];
         heldButtons = arg0->extension->heldButtons;
     }
-    if ((gViewLastIndex >= gDebugActorIndex) && (D_800DDE3C[gDebugActorIndex] != 0) && (gWipeLevels[gDebugActorIndex] > 0.75f) && (gMenuScreen != 2)) {
+    if ((gViewLastIndex >= gDebugActorIndex) && (gWipeOpenStages[gDebugActorIndex] != 0) &&
+         (gWipeLevels[gDebugActorIndex] > 0.75f) && (gMenuScreen != 2)) {
         gActorPad->stick_x = 0;
         gActorPad->stick_y = 0;
         gActorPad->button = 0;

@@ -20,16 +20,16 @@ void fades_reset(void) {
     s32 i;
 
     gScreenFlashTimer = 0;
-    D_800DDE40 = 0;
+    gCutsceneWipeActive = 0;
     for (i = 0; i < 4; i++) {
         gFadeToOpaque[i] = 0;
         gFadeDurations[i] = 0;
         gFadeTicks[i] = 0;
-        D_800DDE1C[i] = 0;
+        gWipeReticleModes[i] = 0;
         gWipesActive[i] = 0;
         gWipeLevels[i] = 0.0f;
         gWipeSpeeds[i] = 0.0f;
-        D_800DDE3C[i] = 0;
+        gWipeOpenStages[i] = 0;
     }
     gCutsceneBandPercent = 0;
     gWipeOpenControl = 0;
