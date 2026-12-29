@@ -1828,6 +1828,6 @@ TextureSource *gEffectTextureSources[] = {
 };
 void (*gEffectFrameCallbacks[])(void) = {
     camera_shake_effect_clear_offsets,
-    func_1515C158,
-    func_151787A4,
+    actor_velocity_effect_reset_frame,
+    effect_frame_noop,
 };

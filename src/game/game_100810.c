@@ -391,7 +391,7 @@ s32 func_150D3A68(Game100810Trail *arg0) {
                 if (oldMode != link->active) {
                     u8 *out;
 
-                    if (func_1515C0F8((struct Game1890A0State *)actor, &out) == 0) {
+                    if (actor_get_reverse_velocity((struct ActorVelocityOwner *)actor, &out) == 0) {
                         out = (u8 *)&gVectorZero;
                     }
                     func_150D4D58(&arg0->position, (Vec3f *)out, actor->yaw, arg0->unk_0C, arg0->group);
@@ -433,7 +433,7 @@ s32 func_150D3FD4(Game100810Trail *arg0) {
     link = arg0->link;
     points = arg0->points;
     if (gCutsceneState[0] != 1) {
-        if (func_1515C0F8((struct Game1890A0State *)link->actor, &object) != 0) {
+        if (actor_get_reverse_velocity((struct ActorVelocityOwner *)link->actor, &object) != 0) {
             volume = vector_length(object);
         } else {
             volume = 0.0f;

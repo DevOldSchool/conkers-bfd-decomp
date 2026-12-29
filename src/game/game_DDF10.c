@@ -119,7 +119,7 @@ void transport_spray_update(u8 *arg0) {
     if (big != 0) {
         state->value += (D_8009F860[big] + random_fraction() * D_8009F868[big]) * gFrameTimeStep;
         if (state->value > 1.0f) {
-            if (func_1515C0F8((struct Game1890A0State *)owner, (u8 **)&motion) == 0) {
+            if (actor_get_reverse_velocity((struct ActorVelocityOwner *)owner, (u8 **)&motion) == 0) {
                 motion = &gVectorZero;
             }
             math_polar_to_xz(owner->yaw * 0.017453292f, 1.0f,

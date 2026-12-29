@@ -1891,11 +1891,11 @@ typedef struct FlamethrowerTimerParams {
 } FlamethrowerTimerParams;
 
 /* Type 0x32, game_1890A0.c: actor_velocity_effect_create allocates it, attached to its actor as kind 0x16. Measures how the actor moves. */
-typedef struct Game1890A0Effect {
+typedef struct ActorVelocityEffect {
     EffectLink link;
-    u8 padC[4];
-    s32 field10;
-    s32 field14;
+    u8 unk_C[4];
+    s32 unk_10;
+    s32 unk_14;
     Actor *actor;
     u8 actorKey;            // the actor's unique_id
     u8 flags;               // bit 0: count the timer down
@@ -1903,9 +1903,9 @@ typedef struct Game1890A0Effect {
     Vec3f position;         // the actor's
     Vec3f previous;         // position before the last update
     Vec3f backwards;        // (previous - position) per second
-    s32 field44;
-    s32 field48;
-} Game1890A0Effect;
+    s32 unk_44;
+    s32 unk_48;
+} ActorVelocityEffect;
 
 /* The payload of the beam that lightning_beam_create makes from one actor to another, and the parts that go with it. */
 typedef struct LightningBoltHandle {

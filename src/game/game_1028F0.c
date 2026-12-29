@@ -77,7 +77,7 @@ void actor_ground_spray_update(Game1028F0Effect *arg0) {
     if (owner->heightAboveGround < 8.0f && (owner->groundMaterial & 0x1F) == 0xE) {
         state->value += RAND_RANGE(3.0000002f, 1) * gFrameTimeStep;
         if (state->value > 1.0f) {
-            if (func_1515C0F8((struct Game1890A0State *)owner, (u8 **)&wind) == 0) {
+            if (actor_get_reverse_velocity((struct ActorVelocityOwner *)owner, (u8 **)&wind) == 0) {
                 wind = &gVectorZero;
             }
             math_polar_to_xz(owner->yaw * 0.017453292f, 1.0f, &sinA, &cosA);

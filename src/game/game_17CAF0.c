@@ -1022,101 +1022,101 @@ typedef struct EmitterColor {
     u8 alpha;
 } EmitterColor;
 
-typedef struct Game152520Config {
+typedef struct AnimatedModelBurst {
     s32 countBase, countRange;
     Vec3f position;
     s16 yawBase, yawRange, pitchBase, pitchRange;
-    f32 speedBase, speedRange, jitter, sizeBase, sizeRange;
+    f32 speedBase, speedRange, damping, gravityBase, gravityRange;
     s16 lifeBase, lifeRange;
-    s32 field34, field38, field3C;
-    f32 field40, field44, scaleBase, scaleRange;
-    Vec3f velocityBase, velocityRange;
+    s32 modelId, animationSet, animationId;
+    f32 animationSpeedBase, animationSpeedRange, scaleBase, scaleRange;
+    Vec3f spinBase, spinRange;
     EmitterColor firstColor, secondColor;
-    u8 flags, mode;
-    s16 field72, field74;
-} Game152520Config;
+    u8 flags, motionFlags;
+    s16 fadeTime, fadeRate;
+} AnimatedModelBurst;
 
 typedef struct {
-    u8 flags, field01, field02;
-    s8 field03, field04;
-    u8 pad05;
-    s16 life;
-    s32 field08, field0C, field10, field14, field18;
-    s32 field1C, field20, field24, field28;
-    u8 field2C, field2D, pad2E[2];
+    u8 flags, updateCallback, updateCallback2;
+    s8 preCallback, postCallback;
+    u8 unk_5;
+    s16 timer;
+    s32 modelId, animationSet, state, geometrySet, geometryClear;
+    s32 presetIndex, combineWord, modeBits1, modeBits2;
+    u8 primColorMode, envColorMode, unk_2E[2];
     EmitterColor firstColor, secondColor;
-    u8 field38, pad39[3];
-    s32 field3C;
-    u8 field40, field41, pad42[2];
+    u8 unk_38, unk_39[3];
+    s32 actor;
+    u8 actorKey, attachmentMode, unk_42[2];
     Vec3f position;
-    u8 pad50[4];
-    s16 field54, field56;
-} Game152520Descriptor;
+    u8 unk_50[4];
+    s16 fadeTime, fadeRate;
+} AnimatedModelBurstParams;
 
 typedef struct {
     Vec3f angles;
     f32 scale;
-    Vec3f direction, velocity;
-    f32 size, jitter;
-    u8 mode, pad31[3];
-} Game152520Motion;
+    Vec3f velocity, spin;
+    f32 gravity, damping;
+    u8 flags, unk_31[3];
+} AnimatedModelMotionPrefix;
 
 s32 animated_model_effect_create_with_motion(void *, void *, s32, f32, s32, s32, s32, u8, s32);
 
-void animated_model_effect_emit(Game152520Config *arg0, u8 arg1, s32 group) {
+void animated_model_effect_emit(AnimatedModelBurst *burst, u8 eventKey, s32 group) {
     s32 count;
-    Game152520Descriptor descriptor;
-    Game152520Motion motion;
+    AnimatedModelBurstParams descriptor;
+    AnimatedModelMotionPrefix motion;
     u32 yaw;
     u32 pitch;
 
-    descriptor.field38 = 0;
-    descriptor.flags = arg0->flags | 2;
-    descriptor.field01 = 0;
-    descriptor.field02 = 1;
-    descriptor.field03 = -1;
-    descriptor.field04 = -1;
-    descriptor.field08 = arg0->field34;
-    descriptor.field0C = arg0->field38;
-    descriptor.field24 = 0x80;
-    descriptor.field28 = 0x20;
-    descriptor.field10 = 0;
-    descriptor.field14 = 0x220405;
-    descriptor.field18 = 0x40200;
-    descriptor.field2C = 0;
-    descriptor.field2D = 8;
-    descriptor.field1C = 1;
-    descriptor.field20 = 0x38;
-    descriptor.field3C = 0;
-    descriptor.field40 = 0;
-    descriptor.field41 = 2;
-    descriptor.position = arg0->position;
-    motion.jitter = arg0->jitter;
-    descriptor.firstColor = arg0->firstColor;
-    descriptor.secondColor = arg0->secondColor;
-    descriptor.field54 = arg0->field72;
-    descriptor.field56 = arg0->field74;
-    motion.mode = arg0->mode;
-    count = random_u32() % (u32)(arg0->countRange + 1) + arg0->countBase;
+    descriptor.unk_38 = 0;
+    descriptor.flags = burst->flags | 2;
+    descriptor.updateCallback = 0;
+    descriptor.updateCallback2 = 1;
+    descriptor.preCallback = -1;
+    descriptor.postCallback = -1;
+    descriptor.modelId = burst->modelId;
+    descriptor.animationSet = burst->animationSet;
+    descriptor.modeBits1 = 0x80;
+    descriptor.modeBits2 = 0x20;
+    descriptor.state = 0;
+    descriptor.geometrySet = 0x220405;
+    descriptor.geometryClear = 0x40200;
+    descriptor.primColorMode = 0;
+    descriptor.envColorMode = 8;
+    descriptor.presetIndex = 1;
+    descriptor.combineWord = 0x38;
+    descriptor.actor = 0;
+    descriptor.actorKey = 0;
+    descriptor.attachmentMode = 2;
+    descriptor.position = burst->position;
+    motion.damping = burst->damping;
+    descriptor.firstColor = burst->firstColor;
+    descriptor.secondColor = burst->secondColor;
+    descriptor.fadeTime = burst->fadeTime;
+    descriptor.fadeRate = burst->fadeRate;
+    motion.flags = burst->motionFlags;
+    count = random_u32() % (u32)(burst->countRange + 1) + burst->countBase;
     if (count != 0) {
         do {
-            descriptor.life = random_u32() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
+            descriptor.timer = random_u32() % (u32)(burst->lifeRange + 1) + burst->lifeBase;
             motion.angles.x = random_fraction() * 360.0f;
             motion.angles.y = random_fraction() * 360.0f;
             motion.angles.z = random_fraction() * 360.0f;
-            motion.scale = random_fraction() * arg0->scaleRange + arg0->scaleBase;
+            motion.scale = random_fraction() * burst->scaleRange + burst->scaleBase;
             yaw = random_u32();
             pitch = random_u32();
-            math_spherical_to_vector(yaw % (arg0->yawRange + 1) + arg0->yawBase,
-                          pitch % (arg0->pitchRange + 1) + arg0->pitchBase,
-                          random_fraction() * arg0->speedRange + arg0->speedBase, &motion.direction);
-            motion.velocity.x = random_fraction() * arg0->velocityRange.x + arg0->velocityBase.x;
-            motion.velocity.y = random_fraction() * arg0->velocityRange.y + arg0->velocityBase.y;
-            motion.velocity.z = random_fraction() * arg0->velocityRange.z + arg0->velocityBase.z;
-            motion.size = random_fraction() * arg0->sizeRange + arg0->sizeBase;
-            animated_model_effect_create_with_motion(&descriptor, &motion, arg0->field3C,
-                random_fraction() * arg0->field44 + arg0->field40,
-                0, 0, 0, arg1, group);
+            math_spherical_to_vector(yaw % (burst->yawRange + 1) + burst->yawBase,
+                          pitch % (burst->pitchRange + 1) + burst->pitchBase,
+                          random_fraction() * burst->speedRange + burst->speedBase, &motion.velocity);
+            motion.spin.x = random_fraction() * burst->spinRange.x + burst->spinBase.x;
+            motion.spin.y = random_fraction() * burst->spinRange.y + burst->spinBase.y;
+            motion.spin.z = random_fraction() * burst->spinRange.z + burst->spinBase.z;
+            motion.gravity = random_fraction() * burst->gravityRange + burst->gravityBase;
+            animated_model_effect_create_with_motion(&descriptor, &motion, burst->animationId,
+                random_fraction() * burst->animationSpeedRange + burst->animationSpeedBase,
+                0, 0, 0, eventKey, group);
             count--;
         } while (count != 0);
     }

@@ -21999,7 +21999,7 @@
           },
           "size_bytes": 48,
           "state": "matched",
-          "symbol": "actor_callback_joint_4_blood_spray",
+          "symbol": "actor_callback_joint_0_blood_spray",
           "vram": "0x15070114"
         }
       },
@@ -78903,7 +78903,7 @@
           },
           "size_bytes": 240,
           "state": "matched",
-          "symbol": "actor_create_joint_4_blood_spray",
+          "symbol": "actor_create_joint_0_blood_spray",
           "vram": "0x151937F4"
         }
       },
@@ -90159,7 +90159,7 @@
           },
           "size_bytes": 8,
           "state": "matched",
-          "symbol": "func_151787A4",
+          "symbol": "effect_frame_noop",
           "vram": "0x151787A4"
         }
       },
@@ -90339,7 +90339,7 @@
           },
           "size_bytes": 96,
           "state": "matched",
-          "symbol": "func_1515C0F8",
+          "symbol": "actor_get_reverse_velocity",
           "vram": "0x1515C0F8"
         }
       },
@@ -90357,7 +90357,7 @@
           },
           "size_bytes": 72,
           "state": "matched",
-          "symbol": "func_1515C158",
+          "symbol": "actor_velocity_effect_reset_frame",
           "vram": "0x1515C158"
         }
       },

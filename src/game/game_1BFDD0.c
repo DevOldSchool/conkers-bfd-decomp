@@ -68,7 +68,7 @@ void actor_feet_dust_update(TimedEffect *arg0) {
 
     packet = (Game1BFDD0Packet *)(arg0 + 1);
     packet->value += (312.0f + random_fraction() * 599.0f) * 0.001f * gFrameTimeStep;
-    if ((packet->value > 1.0f) && (func_1515C0F8((void *)packet->owner, (u8 **)&velocity) != 0)) {
+    if ((packet->value > 1.0f) && (actor_get_reverse_velocity((void *)packet->owner, (u8 **)&velocity) != 0)) {
         emitter.texture = 0x29;
         emitter.modes = 0xE03;
         emitter.geometrySet = 0x200005;

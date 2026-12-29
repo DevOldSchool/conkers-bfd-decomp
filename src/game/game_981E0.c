@@ -2421,8 +2421,8 @@ void actor_callback_joint_10_pieces(s32 arg0) {
     actor_create_joint_10_pieces((u8 *)gActorCurrent, 0xFF, 1);
 }
 
-void actor_callback_joint_4_blood_spray(s32 arg0) {
-    actor_create_joint_4_blood_spray(gActorCurrent, 0xFF, 1);
+void actor_callback_joint_0_blood_spray(s32 arg0) {
+    actor_create_joint_0_blood_spray(gActorCurrent, 0xFF, 1);
 }
 void rocket_create(u8 *, s32, s32 *, u8, u8, s32);
 void actor_callback_fire_rocket(s32 arg0) {
@@ -4491,7 +4491,8 @@ void (*gActorCallbacks[])(s32) = {
     actor_callback_four_foot_ripple_3, func_1506FEF8, func_1506FF24, actor_callback_liquid_spray,
     actor_callback_ground_impact_0, actor_callback_ground_impact_1, actor_callback_ground_impact_2, actor_callback_stomp,
     actor_callback_bite_blood, actor_callback_wide_splatter, actor_callback_ground_splatter, actor_callback_flame_jet_6,
-    actor_callback_stop_flame_jet, actor_callback_joint_10_pieces, actor_callback_joint_4_blood_spray, actor_callback_fire_rocket,
+    actor_callback_stop_flame_jet, actor_callback_joint_10_pieces, actor_callback_joint_0_blood_spray,
+        actor_callback_fire_rocket,
     actor_callback_fire_attached_gun, NULL, NULL, actor_callback_explosion,
     actor_callback_flicker_light, actor_callback_launch_rocket, actor_callback_fire_lightning_beam, actor_callback_fire_lightning_beam,
     actor_callback_stop_lightning_beam, actor_callback_stop_lightning_beam, actor_callback_fire_side_bullets, actor_callback_fire_scattered_bullet_0,

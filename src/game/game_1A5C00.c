@@ -51,7 +51,7 @@ s32 swarm_draw_member(s32 gdl, SwarmDrawMember *member, s16 view) {
     }
     return gdl;
 }
-void func_151787A4(void) {
+void effect_frame_noop(void) {
 
 }
 void func_1000F91C(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);

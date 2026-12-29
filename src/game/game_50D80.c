@@ -801,7 +801,7 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
                 break;
             case 22:
                 if (actor != NULL) {
-                    actor_create_joint_4_blood_spray(actor, 0xFF, 1);
+                    actor_create_joint_0_blood_spray(actor, 0xFF, 1);
                 } break;
             case 23:
                 if (actor != NULL) {

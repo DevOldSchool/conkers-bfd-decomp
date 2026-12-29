@@ -665,10 +665,10 @@ scripts call them by number.
 | `func_15070084` | `actor_callback_ground_splatter` | calls actor_create_ground_splatter for the current actor |
 | `func_151B03B8` | `actor_create_wide_splatter` | like actor_create_ground_splatter, with 12 to 17 splats further out |
 | `func_150700B4` | `actor_callback_wide_splatter` | calls actor_create_wide_splatter for the current actor |
-| `func_15193660` | `actor_create_joint_10_pieces` | throws 8 to 14 animated model pieces from joint 10 |
+| `func_15193660` | `actor_create_joint_10_pieces` | throws 8 to 15 animated model pieces from joint 10 |
 | `func_150700E4` | `actor_callback_joint_10_pieces` | calls actor_create_joint_10_pieces for the current actor |
-| `func_151937F4` | `actor_create_joint_4_blood_spray` | starts a blood spray at joint 4 for 750 ticks |
-| `func_15070114` | `actor_callback_joint_4_blood_spray` | calls actor_create_joint_4_blood_spray for the current actor |
+| `func_151937F4` | `actor_create_joint_0_blood_spray` | starts a [joint zero spray](actor_motion_piece_names.md) with a 750-tick timer |
+| `func_15070114` | `actor_callback_joint_0_blood_spray` | calls actor_create_joint_0_blood_spray for the current actor |
 | `func_151C9740` | `actor_create_explosion` | makes an explosion at the actor, or a water splash when it is in water |
 | `func_150701F4` | `actor_callback_explosion` | calls actor_create_explosion for the current actor |
 | `func_15070224` | `actor_callback_flicker_light` | makes a white light of 4 to 6 at the current actor for 4 to 8 ticks |

@@ -935,7 +935,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         }
         case 4:
             actor_create_joint_10_pieces((u8 *)actor, 0xFF, 1);
-            actor_create_joint_4_blood_spray(actor, 0xFF, 1);
+            actor_create_joint_0_blood_spray(actor, 0xFF, 1);
             actor_create_money_display(actor, 0xFF, 1);
             break;
         case 5:

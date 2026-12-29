@@ -277,7 +277,7 @@ void func_150E6FAC(f32 *arg0, Actor *arg1) {
     AttachedEffect *model;
 
     if (attached_effect_find(arg1->attachedEffects, 0x16, &model) != 0) {
-        Game1890A0Effect *node;
+        ActorVelocityEffect *node;
         f32 radius;
         s16 angle;
         f32 cosine;

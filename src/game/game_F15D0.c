@@ -223,7 +223,7 @@ void actor_fuse_effect_update(TimedEffect *arg0) {
     }
     state->field10 += (0.13000001f + random_fraction() * 0.2f) * gFrameTimeStep;
     if (state->field10 > 1.0f) {
-        if (func_1515C0F8((struct Game1890A0State *)owner, (u8 **)&wind) == 0) {
+        if (actor_get_reverse_velocity((struct ActorVelocityOwner *)owner, (u8 **)&wind) == 0) {
             wind = &gVectorZero;
         }
         do {
