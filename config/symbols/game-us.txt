@@ -8020,3 +8020,15 @@ gFogStart = 0x800DD2EC;
 gFogEnd = 0x800DD2E8;
 gFogNearPlane = 0x800DD2F2;
 gFogFarPlane = 0x800DD2F4;
+
+// Screen flashes, fades and cutscene bands. Evidence: docs/evidence/names/screen_flashes_names.md
+screen_flash_start = 0x1517F720; // type:func
+gScreenFlashColorPairs = 0x8008D010;
+gScreenFlashPhaseStep = 0x800DDD88;
+gScreenFlashPhase = 0x800DDD89;
+gScreenFlashPairIndex = 0x800DDD8A;
+gScreenFlashAlpha = 0x800DDD8B;
+gScreenFlashPulse = 0x800DDD8C;
+gFadeToOpaque = 0x800DDDAC;
+cutscene_draw_closing_bands = 0x15181EE0; // type:func
+gCutsceneBandPercent = 0x800DDE18;

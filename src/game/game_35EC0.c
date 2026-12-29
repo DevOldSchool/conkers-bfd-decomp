@@ -22,7 +22,7 @@ void fades_reset(void) {
     gScreenFlashTimer = 0;
     D_800DDE40 = 0;
     for (i = 0; i < 4; i++) {
-        D_800DDDAC[i] = 0;
+        gFadeToOpaque[i] = 0;
         gFadeDurations[i] = 0;
         gFadeTicks[i] = 0;
         D_800DDE1C[i] = 0;
@@ -31,6 +31,6 @@ void fades_reset(void) {
         gWipeSpeeds[i] = 0.0f;
         D_800DDE3C[i] = 0;
     }
-    D_800DDE18 = 0;
+    gCutsceneBandPercent = 0;
     gWipeOpenControl = 0;
 }

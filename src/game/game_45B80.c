@@ -530,7 +530,7 @@ void framebuffer_blur(void *);
 Gfx *render_set_color_image(Gfx *);
 Gfx *flares_draw(Gfx *, s32);
 Gfx *white_overlay_draw(Gfx *);
-Gfx *func_15181EE0(Gfx *);
+Gfx *cutscene_draw_closing_bands(Gfx *);
 Gfx *screen_flash_draw(Gfx *);
 Gfx *hud_draw_in_play(Gfx *);
 void *sprite_draw_end(void *);
@@ -564,7 +564,7 @@ Gfx *screen_draw_overlays(Gfx *gdl) {
         D_80082F90 = 0;
     }
     if (fade_is_opaque(0) == 0) {
-        gdl = func_15181EE0(white_overlay_draw(flares_draw(gdl, gLevel)));
+        gdl = cutscene_draw_closing_bands(white_overlay_draw(flares_draw(gdl, gLevel)));
     }
     gdl = screen_flash_draw(gdl);
     if (gPaused == 0 && gPauseRequested == 0) {

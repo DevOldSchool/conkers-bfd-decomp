@@ -37353,7 +37353,7 @@
           },
           "size_bytes": 60,
           "state": "matched",
-          "symbol": "func_1517F720",
+          "symbol": "screen_flash_start",
           "vram": "0x1517F720"
         }
       },
@@ -37587,7 +37587,7 @@
           },
           "size_bytes": 1936,
           "state": "matched",
-          "symbol": "func_15181EE0",
+          "symbol": "cutscene_draw_closing_bands",
           "vram": "0x15181EE0"
         }
       },

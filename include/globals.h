@@ -529,7 +529,7 @@ extern GroundSpriteChoice gGroundSpriteVariantChoices[5][8];
 extern f32 *gLevelFlarePositions[];
 
 /* src/game/game_1AC2F0.c */
-extern u8 D_8008D010[][6];
+extern u8 gScreenFlashColorPairs[][6];
 
 /* src/game/game_1AFC80.c */
 extern WaveSurfacePreset gWaveSurfacePresets[];
@@ -2978,15 +2978,15 @@ extern u8 D_800DDD70[];
 extern u8 D_800DDD74[];
 extern u8 D_800DDD78[];
 extern u16 D_800DDD80[];
-extern u8 D_800DDD88;
-extern u8 D_800DDD89;
-extern u8 D_800DDD8A;
-extern u8 D_800DDD8B;
-extern u8 D_800DDD8C;
+extern u8 gScreenFlashPhaseStep;
+extern u8 gScreenFlashPhase;
+extern u8 gScreenFlashPairIndex;
+extern u8 gScreenFlashAlpha;
+extern u8 gScreenFlashPulse;
 extern ColorRgb gViewFlashColors[];
 extern u8 gViewFlashAlphas[];
 extern ColorRgb gFadeColors[];
-extern s8 D_800DDDAC[4];
+extern s8 gFadeToOpaque[4];
 extern s32 gFadeTicks[4];
 extern u8 gFadeOpacityOverrides[];
 extern f32 gWipeLevels[4]; /* one f32 per player, cleared by fades_reset */
@@ -2994,7 +2994,7 @@ extern f32 gWipeSpeeds[4];
 extern u8 gWipeCenters[];
 extern u16 gScreenFlashTimer;
 extern u16 gViewFlashTimers[4];
-extern f32 *D_800DDE18;
+extern f32 *gCutsceneBandPercent;
 extern u8 D_800DDE1C[4];
 extern u8 gWipesActive[4];
 extern s32 gFadeDurations[4];

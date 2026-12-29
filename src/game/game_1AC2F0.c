@@ -20,36 +20,36 @@
 const f32 D_800A7260[4] = { 0.8f, 0.9f, 0.9f, 0.9f };
 const f32 D_800A7270[4] = { 0.965f, 0.965f, 0.965f, 0.965f };
 
-void fade_start(s32 red, s32 green, s32 blue, s32 arg3, s8 arg4, s32 arg5) {
-    ColorRgb *temp_a0;
-    s8 *temp_v0;
+void fade_start(s32 red, s32 green, s32 blue, s32 duration, s8 toOpaque, s32 view) {
+    ColorRgb *color;
+    s8 *direction;
 
-    temp_v0 = &D_800DDDAC[arg5];
-    if ((arg4 != *temp_v0) || (gFadeTicks[arg5] < gFadeDurations[arg5]) || (gFadeOpacityOverrides[arg5] != 0)) {
-        temp_a0 = &gFadeColors[arg5];
-        temp_a0->green = (u8)green;
-        temp_a0->blue = (u8)blue;
-        temp_a0->red = (u8)red;
-        gFadeDurations[arg5] = arg3;
-        gFadeTicks[arg5] = 0;
-        *temp_v0 = arg4;
-        gFadeOpacityOverrides[arg5] = 0;
+    direction = &gFadeToOpaque[view];
+    if ((toOpaque != *direction) || (gFadeTicks[view] < gFadeDurations[view]) || (gFadeOpacityOverrides[view] != 0)) {
+        color = &gFadeColors[view];
+        color->green = (u8)green;
+        color->blue = (u8)blue;
+        color->red = (u8)red;
+        gFadeDurations[view] = duration;
+        gFadeTicks[view] = 0;
+        *direction = toOpaque;
+        gFadeOpacityOverrides[view] = 0;
     }
 }
 
-s32 fade_get_opacity(s32 arg0) {
+s32 fade_get_opacity(s32 view) {
     s32 intensity;
 
-    if (gFadeOpacityOverrides[arg0] != 0) {
-        intensity = gFadeOpacityOverrides[arg0];
+    if (gFadeOpacityOverrides[view] != 0) {
+        intensity = gFadeOpacityOverrides[view];
     } else {
-        if (gFadeDurations[arg0] != 0) {
-            intensity = (gFadeTicks[arg0] * 0xFF) / gFadeDurations[arg0];
+        if (gFadeDurations[view] != 0) {
+            intensity = (gFadeTicks[view] * 0xFF) / gFadeDurations[view];
             intensity = (intensity < 0x100) ? intensity : 0xFF;
         } else {
             intensity = 0xFF;
         }
-        if (D_800DDDAC[arg0] == 0) {
+        if (gFadeToOpaque[view] == 0) {
             intensity = 0xFF - intensity;
         }
     }
@@ -58,30 +58,30 @@ s32 fade_get_opacity(s32 arg0) {
 
 s32 fade_get_opacity(s32);
 
-s32 fade_is_opaque(s32 arg0) {
-    if (fade_get_opacity(arg0) == 0xFF) {
+s32 fade_is_opaque(s32 view) {
+    if (fade_get_opacity(view) == 0xFF) {
         return 1;
     }
     return 0;
 }
 
 s32 fade_covers_all_views(void) {
-    s32 temp_v0;
-    s32 var_s0;
-    s32 var_s1;
+    s32 lastView;
+    s32 view;
+    s32 coveredMinusOne;
 
-    temp_v0 = gViewLastIndex;
-    var_s1 = -1;
-    var_s0 = 0;
-    if (temp_v0 >= 0) {
+    lastView = gViewLastIndex;
+    coveredMinusOne = -1;
+    view = 0;
+    if (lastView >= 0) {
         do {
-            if ((fade_get_opacity(var_s0) > 0) || (gWipeLevels[var_s0] > 0.0f)) {
-                var_s1 += 1;
+            if ((fade_get_opacity(view) > 0) || (gWipeLevels[view] > 0.0f)) {
+                coveredMinusOne += 1;
             }
-            var_s0 += 1;
-        } while ((temp_v0 = gViewLastIndex) >= var_s0);
+            view += 1;
+        } while ((lastView = gViewLastIndex) >= view);
     }
-    if (var_s1 == temp_v0) {
+    if (coveredMinusOne == lastView) {
         return 1;
     }
     return 0;
@@ -92,104 +92,104 @@ typedef struct Game1AC2F0FillCommand {
 } Game1AC2F0FillCommand;
 
 
-s32 fade_draw_rect(s32 arg0, s32 alpha, s32 red, s32 green, s32 blue, s32 viewport_index) {
-    { Game1AC2F0FillCommand *command = (Game1AC2F0FillCommand *)arg0; arg0 += sizeof(Game1AC2F0FillCommand); command->word0 = _SHIFTL(0xE7, 24, 8); command->word1 = 0; }
-    { Game1AC2F0FillCommand *command = (Game1AC2F0FillCommand *)arg0; arg0 += sizeof(Game1AC2F0FillCommand); command->word0 = 0xFCFFFFFF; command->word1 = 0xFFFDF6FB; }
-    { Game1AC2F0FillCommand *command = (Game1AC2F0FillCommand *)arg0; arg0 += sizeof(Game1AC2F0FillCommand); command->word0 = _SHIFTL(0xFA, 24, 8) | _SHIFTL(0, 8, 8) | _SHIFTL(0, 0, 8); command->word1 = _SHIFTL(red, 24, 8) | _SHIFTL(green, 16, 8) | _SHIFTL(blue, 8, 8) | _SHIFTL(alpha, 0, 8); }
-    { Game1AC2F0FillCommand *command = (Game1AC2F0FillCommand *)arg0; arg0 += sizeof(Game1AC2F0FillCommand); command->word0 = 0xEF002CFF; command->word1 = 0x00504344; }
-    { Game1AC2F0FillCommand *command = (Game1AC2F0FillCommand *)arg0; arg0 += sizeof(Game1AC2F0FillCommand); command->word0 = _SHIFTL(0xF6, 24, 8) | _SHIFTL(gViews[viewport_index].right, 14, 10) | _SHIFTL(gViews[viewport_index].bottom, 2, 10); command->word1 = _SHIFTL(gViews[viewport_index].left, 14, 10) | _SHIFTL(gViews[viewport_index].top, 2, 10); }
-    return arg0;
+s32 fade_draw_rect(s32 gdl, s32 alpha, s32 red, s32 green, s32 blue, s32 view) {
+    { Game1AC2F0FillCommand *command = (Game1AC2F0FillCommand *)gdl; gdl += sizeof(Game1AC2F0FillCommand); command->word0 = _SHIFTL(0xE7, 24, 8); command->word1 = 0; }
+    { Game1AC2F0FillCommand *command = (Game1AC2F0FillCommand *)gdl; gdl += sizeof(Game1AC2F0FillCommand); command->word0 = 0xFCFFFFFF; command->word1 = 0xFFFDF6FB; }
+    { Game1AC2F0FillCommand *command = (Game1AC2F0FillCommand *)gdl; gdl += sizeof(Game1AC2F0FillCommand); command->word0 = _SHIFTL(0xFA, 24, 8) | _SHIFTL(0, 8, 8) | _SHIFTL(0, 0, 8); command->word1 = _SHIFTL(red, 24, 8) | _SHIFTL(green, 16, 8) | _SHIFTL(blue, 8, 8) | _SHIFTL(alpha, 0, 8); }
+    { Game1AC2F0FillCommand *command = (Game1AC2F0FillCommand *)gdl; gdl += sizeof(Game1AC2F0FillCommand); command->word0 = 0xEF002CFF; command->word1 = 0x00504344; }
+    { Game1AC2F0FillCommand *command = (Game1AC2F0FillCommand *)gdl; gdl += sizeof(Game1AC2F0FillCommand); command->word0 = _SHIFTL(0xF6, 24, 8) | _SHIFTL(gViews[view].right, 14, 10) | _SHIFTL(gViews[view].bottom, 2, 10); command->word1 = _SHIFTL(gViews[view].left, 14, 10) | _SHIFTL(gViews[view].top, 2, 10); }
+    return gdl;
 }
 
 s32 fade_draw_rect(s32, s32, s32, s32, s32, s32);
 
-s32 fade_draw(s32 arg0, s32 arg1) {
+s32 fade_draw(s32 gdl, s32 view) {
     s32 intensity;
     ColorRgb *color;
 
-    intensity = fade_get_opacity(arg1);
+    intensity = fade_get_opacity(view);
     if (intensity == 0) {
-        return arg0;
+        return gdl;
     }
-    color = &gFadeColors[arg1];
-    return fade_draw_rect(arg0, intensity, color->red, color->green,
-                          color->blue, arg1);
+    color = &gFadeColors[view];
+    return fade_draw_rect(gdl, intensity, color->red, color->green,
+                          color->blue, view);
 }
 
-s32 fade_is_finished(s32 arg0) {
-    if (gFadeTicks[arg0] >= gFadeDurations[arg0]) {
+s32 fade_is_finished(s32 view) {
+    if (gFadeTicks[view] >= gFadeDurations[view]) {
         return 1;
     }
     return 0;
 }
-void fade_update(s32 arg0) {
-    if (gFadeTicks[arg0] != gFadeDurations[arg0]) {
-        gFadeTicks[arg0] += gFrameTicks;
+void fade_update(s32 view) {
+    if (gFadeTicks[view] != gFadeDurations[view]) {
+        gFadeTicks[view] += gFrameTicks;
     }
 }
 
-void view_flash_start(s32 red, s32 green, s32 blue, s32 arg3, s32 arg4, s32 arg5) {
-    ColorRgb *color = &gViewFlashColors[arg5];
+void view_flash_start(s32 red, s32 green, s32 blue, s32 alpha, s32 duration, s32 view) {
+    ColorRgb *color = &gViewFlashColors[view];
 
     color->red = red;
     color->green = green;
     color->blue = blue;
-    gViewFlashAlphas[arg5] = arg3;
-    gViewFlashTimers[arg5] = arg4;
+    gViewFlashAlphas[view] = alpha;
+    gViewFlashTimers[view] = duration;
 }
-s32 view_flash_draw(s32 arg0, s32 arg1) {
-    s32 temp_a1;
-    u8 *temp_v0;
-    u8 *entry = (u8 *)gViewFlashAlphas + arg1;
+s32 view_flash_draw(s32 gdl, s32 view) {
+    s32 alpha;
+    u8 *color;
+    u8 *entry = (u8 *)gViewFlashAlphas + view;
 
-    if (gViewFlashTimers[arg1] == 0) {
-        return arg0;
+    if (gViewFlashTimers[view] == 0) {
+        return gdl;
     }
-    temp_a1 = *entry;
-    if (temp_a1 == 0) {
-        return arg0;
+    alpha = *entry;
+    if (alpha == 0) {
+        return gdl;
     }
-    temp_v0 = (u8 *)gViewFlashColors + (arg1 * 3);
-    return fade_draw_rect(arg0, (s32)temp_a1, temp_v0[0], temp_v0[1], temp_v0[2], arg1);
+    color = (u8 *)gViewFlashColors + (view * 3);
+    return fade_draw_rect(gdl, (s32)alpha, color[0], color[1], color[2], view);
 }
 
-s32 screen_flash_draw(s32 arg0) {
+s32 screen_flash_draw(s32 gdl) {
     s32 intensity;
     u8 *colors;
     f32 scale;
-    // RULE-EXCEPTION: uninitialised read, fraction is loaded from a slot never stored when D_800DDD8C is 0 (0x1517F5B4 lwc1 $fv1,0x20($sp)); initialising it scores 6224 (frame 0x20)
+    // RULE-EXCEPTION: uninitialised read, fraction is loaded from a slot never stored when gScreenFlashPulse is 0 (0x1517F5B4 lwc1 $fv1,0x20($sp)); initialising it scores 6224 (frame 0x20)
     f32 fraction;
     s32 red;
     s32 green;
     s32 blue;
 
     if ((u16)gScreenFlashTimer == 0) {
-        return arg0;
+        return gdl;
     }
-    if ((u8)D_800DDD8B == 0) {
-        return arg0;
+    if ((u8)gScreenFlashAlpha == 0) {
+        return gdl;
     }
-    if ((u8)D_800DDD8C != 0) {
-        scale = (math_sin_byte(D_800DDD89) + 1.0f) * 0.5f;
-        intensity = (u8)D_800DDD8B * scale;
+    if ((u8)gScreenFlashPulse != 0) {
+        scale = (math_sin_byte(gScreenFlashPhase) + 1.0f) * 0.5f;
+        intensity = (u8)gScreenFlashAlpha * scale;
         fraction = 0.0f;
     } else {
-        intensity = (u8)D_800DDD8B;
+        intensity = (u8)gScreenFlashAlpha;
     }
-    colors = D_8008D010[(u8)D_800DDD8A];
+    colors = gScreenFlashColorPairs[(u8)gScreenFlashPairIndex];
     red = colors[0] + (colors[3] - colors[0]) * fraction;
     green = colors[1] + (colors[4] - colors[1]) * fraction;
     blue = colors[2] + (colors[5] - colors[2]) * fraction;
-    return fade_draw_rect(arg0, intensity, red, green, blue, 0);
+    return fade_draw_rect(gdl, intensity, red, green, blue, 0);
 }
 
-void func_1517F720(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    gScreenFlashTimer = arg1;
-    D_800DDD88 = arg2;
-    D_800DDD89 = 0;
-    D_800DDD8A = arg0;
-    D_800DDD8B = arg3;
-    D_800DDD8C = (s8) arg4;
+void screen_flash_start(s32 pairIndex, s32 duration, s32 phaseStep, s32 alpha, s32 pulse) {
+    gScreenFlashTimer = duration;
+    gScreenFlashPhaseStep = phaseStep;
+    gScreenFlashPhase = 0;
+    gScreenFlashPairIndex = pairIndex;
+    gScreenFlashAlpha = alpha;
+    gScreenFlashPulse = (s8) pulse;
 }
 
 void view_flashes_update(void) {
@@ -215,7 +215,7 @@ void screen_flash_update(void) {
         } else {
             gScreenFlashTimer = 0;
         }
-        D_800DDD89 = (u32)(u8) D_800DDD89 + ((u32)(u8) D_800DDD88 * (u32)elapsed);
+        gScreenFlashPhase = (u32)(u8) gScreenFlashPhase + ((u32)(u8) gScreenFlashPhaseStep * (u32)elapsed);
     }
 }
 void matrix_transform_point_w(void *, f32, f32, f32, f32 *, f32 *, f32 *, f32 *);
@@ -788,7 +788,7 @@ void wipe_start_opening(s32 arg0) {
         temp_v0->blue = 0;
         gFadeDurations[arg0] = 0x19;
         gFadeTicks[arg0] = 0;
-        D_800DDDAC[arg0] = 0;
+        gFadeToOpaque[arg0] = 0;
         gFadeOpacityOverrides[arg0] = 0;
         return;
     }
@@ -799,7 +799,7 @@ void wipe_start_opening(s32 arg0) {
     temp_v0_2[1] = 0.0f;
     gWipeSpeeds[arg0] = -0.004f;
 }
-Gfx *func_15181EE0(Gfx *gdl) {
+Gfx *cutscene_draw_closing_bands(Gfx *gdl) {
     s16 x1;
     s16 y1;
     s16 x2;
@@ -815,15 +815,15 @@ Gfx *func_15181EE0(Gfx *gdl) {
     s32 dsdx;
     s32 dtdy;
     f32 scale;
-    f32 alpha;
+    f32 progress;
 
-    if (D_800DDE18 == NULL) {
+    if (gCutsceneBandPercent == NULL) {
         return gdl;
     }
-    alpha = *D_800DDE18;
-    alpha *= 0.01f;
-    alpha = (alpha < 0.0f) ? 0.0f : ((alpha > 1.0f) ? 1.0f : alpha);
-    if (alpha == 0.0f) {
+    progress = *gCutsceneBandPercent;
+    progress *= 0.01f;
+    progress = (progress < 0.0f) ? 0.0f : ((progress > 1.0f) ? 1.0f : progress);
+    if (progress == 0.0f) {
         return gdl;
     }
     gDPPipeSync(gdl++);
@@ -838,7 +838,7 @@ Gfx *func_15181EE0(Gfx *gdl) {
     scale = 0.7f;
     upperHeight = GAME1AC2F0_VIEW(0)->height * scale;
     upperHeight += 30.0f;
-    upperHeight *= alpha;
+    upperHeight *= progress;
     upper = (GAME1AC2F0_VIEW(0)->top - 30.0f) + upperHeight;
     x1 = left;
     y1 = top;
@@ -847,7 +847,7 @@ Gfx *func_15181EE0(Gfx *gdl) {
     gdl = viewport_fill_rect((Game1AC2F0FillCommand *)gdl, x1, y1, x2, y2, 0);
     lowerHeight = GAME1AC2F0_VIEW(0)->height * (1.0f - scale);
     lowerHeight += 30.0f;
-    lowerHeight *= alpha;
+    lowerHeight *= progress;
     lower = (GAME1AC2F0_VIEW(0)->bottom + 30.0f) - lowerHeight;
     x1 = left;
     y1 = lower;
@@ -887,73 +887,73 @@ Gfx *func_15181EE0(Gfx *gdl) {
 }
 void *memcpy(void *, const void *, u32);
 
-void view_color_flash_create(u8 arg0, u8 arg1, u8 arg2, u8 arg3, s16 initialTimer,
-                   u8 arg5, u8 arg6, s32 group) {
+void view_color_flash_create(u8 red, u8 green, u8 blue, u8 alpha, s16 initialTimer,
+                   u8 view, u8 eventKey, s32 group) {
     TimedEffect *result;
     struct {
-        u8 value0;
-        u8 value1;
-        u8 value2;
-        u8 value3;
-        u8 value4;
-        s16 quotient;
+        u8 red;
+        u8 green;
+        u8 blue;
+        u8 alpha;
+        u8 view;
+        s16 alphaStep;
     } payload;
 
     if (initialTimer <= 0) {
         return;
     }
-    payload.value0 = arg0;
-    payload.value1 = arg1;
-    payload.value2 = arg2;
-    payload.value3 = arg3;
-    payload.value4 = arg5;
-    payload.quotient = arg3 / initialTimer;
-    result = timer_callback_object_create(initialTimer, -1, 0x39, 3, 1, 0, 8, arg6, group);
+    payload.red = red;
+    payload.green = green;
+    payload.blue = blue;
+    payload.alpha = alpha;
+    payload.view = view;
+    payload.alphaStep = alpha / initialTimer;
+    result = timer_callback_object_create(initialTimer, -1, 0x39, 3, 1, 0, 8, eventKey, group);
     if (result != 0) {
         memcpy(result + 1, &payload, 8);
     }
 }
-typedef struct Game1AC2F0Object {
-    u8 pad0[0xE];
-    s16 field_E;
-    u8 pad10[0x1B];
-    s8 field_2B;
-    u8 pad2C[2];
-    s16 field_2E;
-} Game1AC2F0Object;
+typedef struct TimedViewFlash {
+    u8 unk_0[0xE];
+    s16 timer;
+    u8 unk_10[0x1B];
+    s8 alpha;
+    u8 unk_2C[2];
+    s16 alphaStep;
+} TimedViewFlash;
 
-void view_color_flash_update(Game1AC2F0Object *arg0) {
-    arg0->field_2B = arg0->field_2E * arg0->field_E;
+void view_color_flash_update(TimedViewFlash *flash) {
+    flash->alpha = flash->alphaStep * flash->timer;
 }
 s32 fade_draw_rect(s32, s32, s32, s32, s32, s32);  /* extern */
 
-typedef struct Game1AC2F0Tint {
+typedef struct TimedViewFlashColor {
     u8 red;
     u8 green;
     u8 blue;
     u8 alpha;
     u8 view;                // drawn in this view only
-} Game1AC2F0Tint;
+} TimedViewFlashColor;
 
-s32 view_color_flash_draw(s32 arg0, u8 *arg1, s16 arg2) {
-    Game1AC2F0Tint *temp_v0;
+s32 view_color_flash_draw(s32 gdl, u8 *effect, s16 view) {
+    TimedViewFlashColor *color;
 
-    temp_v0 = (Game1AC2F0Tint *)((TimedEffect *)arg1 + 1);
-    if (arg2 == ((Game1AC2F0Tint *)((TimedEffect *)arg1 + 1))->view) {
-        arg0 = fade_draw_rect(arg0, temp_v0->alpha,
-                                temp_v0->red,
-                                temp_v0->green,
-                                (s32)temp_v0->blue,
-                                (s32)temp_v0->view);
+    color = (TimedViewFlashColor *)((TimedEffect *)effect + 1);
+    if (view == ((TimedViewFlashColor *)((TimedEffect *)effect + 1))->view) {
+        gdl = fade_draw_rect(gdl, color->alpha,
+                                color->red,
+                                color->green,
+                                (s32)color->blue,
+                                (s32)color->view);
     }
-    return arg0;
+    return gdl;
 }
 
 /*
  * This unit's complete .data section, 0x8008D010-0x8008D050.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-u8 D_8008D010[][6] = {
+u8 gScreenFlashColorPairs[][6] = {
     { 0xFF, 0x00, 0x00, 0xFF, 0xFF, 0x00 },
 };
 

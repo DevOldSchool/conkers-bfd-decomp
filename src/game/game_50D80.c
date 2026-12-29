@@ -423,7 +423,7 @@ void effect_send_event_to_all(s32, u8);
 void *text_box_request_advance(void *);
 void *text_box_request_instant_advance(void *);
 void view_flash_start(s32, s32, s32, s32, s32, s32);
-void func_1517F720(s32, s32, s32, s32, s32);
+void screen_flash_start(s32, s32, s32, s32, s32);
 s32 character_fire_create(void *, u8, s16, s8, s8, s8, u8, s32, u8, s32);
 const u8 *character_fire_get_variants(u8 *, s32 *);
 void actor_stop_particle_lists(void *);
@@ -608,9 +608,9 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
     } else if (record->kind == 5) {
         if (record->value == 0x3B) {
             if (record->unk_4 == 0) {
-                D_800DDE18 = &gCutsceneTrackStates[sceneSlot][track].unk_28;
+                gCutsceneBandPercent = &gCutsceneTrackStates[sceneSlot][track].unk_28;
             } else {
-                D_800DDE18 = NULL;
+                gCutsceneBandPercent = NULL;
             }
         } else if (record->value == 8) {
             gCutsceneDrawAllActors[sceneSlot] = !record->unk_4;
@@ -1042,7 +1042,7 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
                 } else {
                     speed = 4;
                 }
-                func_1517F720(record->unk_5, time, speed, 0x7F, 1);
+                screen_flash_start(record->unk_5, time, speed, 0x7F, 1);
             } else {
                 gScreenFlashTimer = 0;
             }
