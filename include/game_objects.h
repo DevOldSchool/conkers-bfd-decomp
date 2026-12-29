@@ -824,7 +824,7 @@ typedef struct ParticleSurfaceEmitter {
     ParticleSpreadConfig config;
 } ParticleSurfaceEmitter;
 
-/* Settings for func_15150F90, which throws spinning pieces from one point. Base and Range as above. */
+/* Settings for display_list_debris_emit, which throws spinning pieces from one point. Base and Range as above. */
 typedef struct ParticleBurstConfig {
     s32 countBase;
     s32 countRange;

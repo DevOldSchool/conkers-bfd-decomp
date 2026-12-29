@@ -28,8 +28,8 @@ typedef struct GameE4FF0Packet {
     s32 groundMaterial;
 } GameE4FF0Packet;
 
-void func_150B82D0(f32 *, f32 *, f32 *, f32 *, u8, s32);
-void func_150B85C0(Vec3f *, f32 *, f32 *, u8, s32);
+void actor_death_model_0d_emit_debris(f32 *, f32 *, f32 *, f32 *, u8, s32);
+void actor_death_model_0d_create_sprite(Vec3f *, f32 *, f32 *, u8, s32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void collision_get_actor_ground(void *, void *);
 s32 collision_find_ground(Vec3f *, u16, f32, void *);
@@ -113,8 +113,8 @@ void actor_death_model_0d_burst(Actor *actor, u8 eventKey, s32 group) {
     } else {
         ratio = 1.0f;
     }
-    func_150B82D0(&pos, &height, &radius, &ratio, eventKey, group);
-    func_150B85C0(&pos, &height, &radius, eventKey, group);
+    actor_death_model_0d_emit_debris(&pos, &height, &radius, &ratio, eventKey, group);
+    actor_death_model_0d_create_sprite(&pos, &height, &radius, eventKey, group);
     {
         s16 yaw;
         s16 pitch;
@@ -243,15 +243,16 @@ void actor_death_model_0d_burst(Actor *actor, u8 eventKey, s32 group) {
 }
 f32 random_fraction(void);
 void math_spherical_to_vector(s16, s16, f32, void *);
-void *func_1518A3C0(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, f32, u8, s16, u8, s32, u8, s32);
+void *display_list_debris_create(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, f32, u8, s16, u8, s32, u8, s32);
 
-void func_150B82D0(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, u8 arg4, s32 arg5) {
+void actor_death_model_0d_emit_debris(f32 *center, f32 *height, f32 *radius, f32 *heightRatio, u8 eventKey,
+                                      s32 group) {
     s16 yaw;
     s16 pitch;
     f32 position[3];
     f32 rotation[3];
     f32 velocity[3];
-    f32 acceleration[3];
+    f32 spin[3];
     s32 count;
 
     count = (random_u32() % 26U) + 0x23;
@@ -259,23 +260,23 @@ void func_150B82D0(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, u8 arg4, s32 arg5
         do {
             yaw = random_u32() & 0xFF;
             pitch = (random_u32() % 61U) - 0x3F;
-            math_spherical_to_vector(yaw, pitch, *arg2, position);
-            position[1] *= *arg3;
-            position[0] += arg0[0];
-            position[1] += arg0[1];
-            position[2] += arg0[2];
+            math_spherical_to_vector(yaw, pitch, *radius, position);
+            position[1] *= *heightRatio;
+            position[0] += center[0];
+            position[1] += center[1];
+            position[2] += center[2];
             rotation[0] = random_fraction() * 360.0f;
             rotation[1] = random_fraction() * 360.0f;
             rotation[2] = random_fraction() * 360.0f;
             math_spherical_to_vector(yaw, pitch,
                            (random_fraction() * 1221.0f + 1806.0f) * 0.00999999978f,
                            velocity);
-            acceleration[0] = (random_fraction() * 3140.0f + -1570.0f) * 0.00999999978f;
-            acceleration[1] = 0.0f;
-            acceleration[2] = (random_fraction() * 3140.0f + -1570.0f) * 0.00999999978f;
-            func_1518A3C0(position, rotation,
+            spin[0] = (random_fraction() * 3140.0f + -1570.0f) * 0.00999999978f;
+            spin[1] = 0.0f;
+            spin[2] = (random_fraction() * 3140.0f + -1570.0f) * 0.00999999978f;
+            display_list_debris_create(position, rotation,
                            (random_fraction() * 104.0f + 78.0f) * 0.001f,
-                           velocity, acceleration,
+                           velocity, spin,
                            (random_fraction() * 633.0f + -1064.0f) * 0.001f,
                            0.94253397f, 1, (random_u32() % 51U) + 0x4B,
                            0, 0, 0xFF, 1);
@@ -286,7 +287,7 @@ void func_150B82D0(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, u8 arg4, s32 arg5
 
 void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 
-void func_150B85C0(Vec3f *arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
+void actor_death_model_0d_create_sprite(Vec3f *center, f32 *height, f32 *radius, u8 eventKey, s32 group) {
     SpriteEffectParams descriptor;
     s32 second;
     s32 first;
@@ -309,9 +310,9 @@ void func_150B85C0(Vec3f *arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
     descriptor.intensity = 0xFF;
     descriptor.unk_60 = 3;
     descriptor.unk_61 = 3;
-    descriptor.halfWidth = *arg2 * 20.0f;
-    descriptor.halfHeight = *arg1 * 20.0f;
-    descriptor.position = *arg0;
+    descriptor.halfWidth = *radius * 20.0f;
+    descriptor.halfHeight = *height * 20.0f;
+    descriptor.position = *center;
     descriptor.offset.x = 0.0f;
     descriptor.offset.y = 0.0f;
     descriptor.offset.z = 0.0f;
@@ -330,7 +331,7 @@ void func_150B85C0(Vec3f *arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
     descriptor.drawCallback = -1;
     descriptor.callbackSet = 0;
     descriptor.unk_24 = 1.009518f;
-    sprite_effect_create(&descriptor, 1, 0, arg3, group);
+    sprite_effect_create(&descriptor, 1, 0, eventKey, group);
 }
 f32 random_fraction(void);
 void *memcpy(void *, const void *, u32);

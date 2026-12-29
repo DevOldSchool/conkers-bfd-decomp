@@ -73,7 +73,7 @@ s32 conker_select_ground_effect(u32 effectKind, void *actor) {
         return -1;
     }
 }
-void func_15150F90(ParticleBurstConfig *, u8, u8, s32);
+void display_list_debris_emit(ParticleBurstConfig *, u8, u8, s32);
 
 void conker_ground_particle_burst(Actor *actor, s32 eventParam, s32 timer) {
     Vec3f position;
@@ -101,7 +101,7 @@ void conker_ground_particle_burst(Actor *actor, s32 eventParam, s32 timer) {
     effect.gravityBase = -0.40300003f;
     effect.gravityRange = 0.284f;
     effect.damping = 0.95355f;
-    func_15150F90(&effect, 0, 0xFF, 1);
+    display_list_debris_emit(&effect, 0, 0xFF, 1);
 }
 void conker_ground_decal_pair(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 

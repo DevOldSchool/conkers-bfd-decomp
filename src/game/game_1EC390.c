@@ -143,7 +143,7 @@ typedef struct {
     u8 pad65[3];
     f32 field68;
 } GameBF0C8Burst;
-void func_15150F90(ParticleBurstConfig *, u8, u8, s32);
+void display_list_debris_emit(ParticleBurstConfig *, u8, u8, s32);
 void sprite_effect_emit(GameBF0C8Burst *, u8, u8, s32);
 
 void func_151BF0C8(f32 *arg0) {
@@ -168,7 +168,7 @@ void func_151BF0C8(f32 *arg0) {
     first.gravityBase = -1.0480001f;
     first.gravityRange = 0.99500006f;
     first.damping = 0.942411f;
-    func_15150F90(&first, 1, 255, 1);
+    display_list_debris_emit(&first, 1, 255, 1);
     second.countBase = 20;
     second.countRange = 8;
     second.kind = 108;

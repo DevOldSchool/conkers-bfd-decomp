@@ -43797,7 +43797,7 @@
           },
           "size_bytes": 564,
           "state": "matched",
-          "symbol": "func_1518A3C0",
+          "symbol": "display_list_debris_create",
           "vram": "0x1518A3C0"
         }
       },
@@ -43815,7 +43815,7 @@
           },
           "size_bytes": 800,
           "state": "matched",
-          "symbol": "func_1518A5F4",
+          "symbol": "display_list_debris_update",
           "vram": "0x1518A5F4"
         }
       },
@@ -43833,7 +43833,7 @@
           },
           "size_bytes": 252,
           "state": "matched",
-          "symbol": "func_1518A914",
+          "symbol": "display_list_debris_build_matrix",
           "vram": "0x1518A914"
         }
       },
@@ -49881,7 +49881,7 @@
           },
           "size_bytes": 248,
           "state": "matched",
-          "symbol": "func_1515858C",
+          "symbol": "display_list_effect_build_matrix",
           "vram": "0x1515858C"
         }
       },
@@ -49917,7 +49917,7 @@
           },
           "size_bytes": 256,
           "state": "matched",
-          "symbol": "func_15158920",
+          "symbol": "display_list_effect_build_scaled_matrix",
           "vram": "0x15158920"
         }
       },
@@ -49989,7 +49989,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "func_15158AFC",
+          "symbol": "display_list_effect_fade_alpha",
           "vram": "0x15158AFC"
         }
       },
@@ -53157,7 +53157,7 @@
           },
           "size_bytes": 620,
           "state": "matched",
-          "symbol": "func_15150F90",
+          "symbol": "display_list_debris_emit",
           "vram": "0x15150F90"
         }
       },
@@ -64587,7 +64587,7 @@
           },
           "size_bytes": 752,
           "state": "matched",
-          "symbol": "func_150B82D0",
+          "symbol": "actor_death_model_0d_emit_debris",
           "vram": "0x150B82D0"
         }
       },
@@ -64605,7 +64605,7 @@
           },
           "size_bytes": 476,
           "state": "matched",
-          "symbol": "func_150B85C0",
+          "symbol": "actor_death_model_0d_create_sprite",
           "vram": "0x150B85C0"
         }
       },

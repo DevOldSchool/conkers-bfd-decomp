@@ -558,37 +558,37 @@ void liquid_splat_emit_by_rays(Game150D1CConfig *arg0, u8 arg1, s32 group) {
 }
 
 void math_spherical_to_vector(s16, s16, f32, void *);
-void *func_1518A3C0(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, f32, u8, s16, u8, s32, u8, s32);
+void *display_list_debris_create(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, f32, u8, s16, u8, s32, u8, s32);
 
-void func_15150F90(ParticleBurstConfig *arg0, u8 arg1, u8 arg2, s32 group) {
+void display_list_debris_emit(ParticleBurstConfig *config, u8 alternate, u8 eventKey, s32 group) {
     Vec3f spin;
     f32 width;
     s32 count;
     Vec3f angles;
     Vec3f velocity;
 
-    width = arg0->spin + arg0->spin;
+    width = config->spin + config->spin;
     spin.y = 0.0f;
-    count = (random_u32() % (u32)(arg0->countRange + 1)) + arg0->countBase;
+    count = (random_u32() % (u32)(config->countRange + 1)) + config->countBase;
     if (count != 0) {
         do {
             angles.x = random_fraction() * 360.0f;
             angles.y = random_fraction() * 360.0f;
             angles.z = random_fraction() * 360.0f;
             math_spherical_to_vector(
-                (s16)((random_u32() % (u32)(arg0->angleRange + 1)) + arg0->angleBase),
-                (s16)((random_u32() % (u32)(arg0->pitchRange + 1)) + arg0->pitchBase),
-                random_fraction() * arg0->speedRange + arg0->speedBase,
+                (s16)((random_u32() % (u32)(config->angleRange + 1)) + config->angleBase),
+                (s16)((random_u32() % (u32)(config->pitchRange + 1)) + config->pitchBase),
+                random_fraction() * config->speedRange + config->speedBase,
                 &velocity);
-            spin.x = random_fraction() * width - arg0->spin;
-            spin.z = random_fraction() * width - arg0->spin;
-            func_1518A3C0(&arg0->position, &angles,
-                random_fraction() * arg0->scaleRange + arg0->scaleBase,
+            spin.x = random_fraction() * width - config->spin;
+            spin.z = random_fraction() * width - config->spin;
+            display_list_debris_create(&config->position, &angles,
+                random_fraction() * config->scaleRange + config->scaleBase,
                 &velocity, &spin,
-                random_fraction() * arg0->gravityRange + arg0->gravityBase,
-                arg0->damping, arg0->kind,
-                (random_u32() % (u32)(arg0->lifeRange + 1)) + arg0->lifeBase,
-                arg1, 0, arg2, group);
+                random_fraction() * config->gravityRange + config->gravityBase,
+                config->damping, config->kind,
+                (random_u32() % (u32)(config->lifeRange + 1)) + config->lifeBase,
+                alternate, 0, eventKey, group);
             count--;
         } while (count != 0);
     }

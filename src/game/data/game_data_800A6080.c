@@ -8,12 +8,12 @@
  * game_1861B0 reads (0x800A6200).
  * Candidates: game_186080 or game_1861B0, the units linked next, neither of
  * which refers to them; or an object of its own.
- * Read by: no code. The five display lists of game_185560 (D_8008AE60 to
- * D_8008AF80, which display_list_effect_draw submits) load them with gsSPVertex.
+ * Read by: no code. The five display lists of game_185560 (gDebrisBipyramidDL to
+ * gDebrisAltTetrahedronDL, which display_list_effect_draw submits) load them with gsSPVertex.
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-const Vtx D_800A6080[5] = {
+const Vtx gDebrisBipyramidVertices[5] = {
     { { { 0, -127, -255 }, 0, { 0, 0 }, { 255, 255, 0, 255 } } },
     { { { 0, 25, 0 }, 0, { 0, 0 }, { 200, 200, 0, 255 } } },
     { { { -22, -12, 0 }, 0, { 0, 0 }, { 160, 80, 20, 255 } } },
@@ -21,14 +21,14 @@ const Vtx D_800A6080[5] = {
     { { { 0, 51, 255 }, 0, { 0, 0 }, { 128, 64, 0, 255 } } },
 };
 
-const Vtx D_800A60D0[4] = {
+const Vtx gDebrisTetrahedronVertices[4] = {
     { { { 0, 25, -255 }, 0, { 0, 0 }, { 200, 170, 20, 255 } } },
     { { { -22, -12, -255 }, 0, { 0, 0 }, { 128, 32, 8, 255 } } },
     { { { 22, -12, -255 }, 0, { 0, 0 }, { 100, 100, 0, 255 } } },
     { { { 0, 0, 255 }, 0, { 0, 0 }, { 128, 64, 0, 255 } } },
 };
 
-const Vtx D_800A6110[6] = {
+const Vtx gDisplayListEffectOctahedronVertices[6] = {
     { { { 0, 255, 0 }, 0, { 0, 0 }, { 255, 0, 0, 64 } } },
     { { { 255, 0, 0 }, 0, { 0, 0 }, { 255, 0, 0, 64 } } },
     { { { 0, -255, 0 }, 0, { 0, 0 }, { 255, 0, 0, 64 } } },
@@ -37,7 +37,7 @@ const Vtx D_800A6110[6] = {
     { { { 0, 0, -255 }, 0, { 0, 0 }, { 255, 0, 0, 64 } } },
 };
 
-const Vtx D_800A6170[5] = {
+const Vtx gDebrisAltBipyramidVertices[5] = {
     { { { 0, -127, -255 }, 0, { 0, 0 }, { 252, 82, 5, 255 } } },
     { { { 0, 25, 0 }, 0, { 0, 0 }, { 254, 141, 48, 255 } } },
     { { { -22, -12, 0 }, 0, { 0, 0 }, { 240, 98, 28, 255 } } },
@@ -45,7 +45,7 @@ const Vtx D_800A6170[5] = {
     { { { 0, 51, 255 }, 0, { 0, 0 }, { 133, 41, 0, 255 } } },
 };
 
-const Vtx D_800A61C0[4] = {
+const Vtx gDebrisAltTetrahedronVertices[4] = {
     { { { 0, 25, -255 }, 0, { 0, 0 }, { 248, 88, 20, 255 } } },
     { { { -22, -12, -255 }, 0, { 0, 0 }, { 198, 62, 3, 255 } } },
     { { { 22, -12, -255 }, 0, { 0, 0 }, { 254, 143, 61, 255 } } },
