@@ -85869,7 +85869,7 @@
           },
           "size_bytes": 748,
           "state": "matched",
-          "symbol": "func_151B118C",
+          "symbol": "bite_blood_update_falling",
           "vram": "0x151B118C"
         }
       },
@@ -85887,7 +85887,7 @@
           },
           "size_bytes": 52,
           "state": "matched",
-          "symbol": "func_151B1478",
+          "symbol": "bite_blood_fade",
           "vram": "0x151B1478"
         }
       },
@@ -85905,7 +85905,7 @@
           },
           "size_bytes": 892,
           "state": "matched",
-          "symbol": "func_151B14AC",
+          "symbol": "bite_blood_build_vertices",
           "vram": "0x151B14AC"
         }
       },
@@ -85923,7 +85923,7 @@
           },
           "size_bytes": 240,
           "state": "matched",
-          "symbol": "func_151B1828",
+          "symbol": "bite_blood_update_attached",
           "vram": "0x151B1828"
         }
       },

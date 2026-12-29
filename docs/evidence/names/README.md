@@ -112,6 +112,7 @@
 | Liquid drop, splat and hit textures, waiting for review | [The three selectors and the two landing scales](liquid_frame_tables_names.md) |
 | Camera water transitions and bubble motion, waiting for review | [The two dry hooks, underwater bubbles and lens splats](camera_water_effects_names.md) |
 | Body drip points, attached beams and landing, waiting for review | [Joint slots, size oscillation and the handoff to falling beams](body_drip_beams_names.md) |
+| Bite blood attachment and release, waiting for review | [Joint layouts and the change from attached to falling beams](bite_blood_beams_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

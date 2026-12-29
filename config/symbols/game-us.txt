@@ -8152,3 +8152,12 @@ gDripBeamTexture175Ids = 0x80090ADC;
 gDripBeamTexture176Ids = 0x80090AE0;
 gDripBeamTexture177Ids = 0x80090AE4;
 gDripBeamTexture178Ids = 0x80090AE8;
+
+// Bite blood attachment and release. Evidence: docs/evidence/names/bite_blood_beams_names.md
+sBiteBloodBurstOffset = 0x800AA120;
+sBiteBloodMounts = 0x800AA12C;
+sBiteBloodModel36Mounts = 0x800AA1DC;
+bite_blood_update_attached = 0x151B1828; // type:func
+bite_blood_update_falling = 0x151B118C; // type:func
+bite_blood_fade = 0x151B1478; // type:func
+bite_blood_build_vertices = 0x151B14AC; // type:func
