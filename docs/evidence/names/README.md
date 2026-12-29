@@ -97,6 +97,7 @@
 | Twin jets and the underside beam, waiting for review | [Twin jet spark, glow and attachment callbacks](twin_jet_children_names.md) |
 | Flare beam visibility, events and depth samples, waiting for review | [Flare beam visibility and color stages](flare_beam_control_names.md) |
 | Joint flare attachments and visibility tests, waiting for review | [Joint flare visibility and owner exchange](joint_flare_tests_names.md) |
+| Zone flares and pendulum lights, waiting for review | [Flare zone modes and placed object attachments](zone_flares_and_pendulums_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

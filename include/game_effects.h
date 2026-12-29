@@ -1877,13 +1877,13 @@ typedef struct TiledImageEffect {
     u8 mode, material, blend, flags;
 } TiledImageEffect;
 
-/* What follows a beam or a light that swings with a placed object. */
-typedef struct Game16DC80Reach {
-    f32 unk_00;
-    f32 unk_04;
+/* A beam scales its direction vector. A pendulum light scales the object angles. */
+typedef struct SwingAttachment {
+    f32 offset;
+    f32 scale;
     PlacedObject *object;
     Vec3f position;
-} Game16DC80Reach;
+} SwingAttachment;
 
 /* What follows the TimedEffect that projectile_start_flamethrower_timer makes. */
 typedef struct FlamethrowerTimerParams {

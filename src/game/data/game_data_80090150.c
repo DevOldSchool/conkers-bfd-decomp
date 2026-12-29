@@ -375,7 +375,7 @@ u32 gSightCorner115TextureIds[1] = { 0xD1B }; /* [115] */
 /* Frame tables of gTextureSources entries, continued. */
 u32 D_800909C4[5] = { 0x102F, 0x1030, 0x1031, 0x1032, 0x1033 }; /* [102] */
 u32 D_800909D8[5] = { 0x1034, 0x1035, 0x1036, 0x1037, 0x1038 }; /* [103] */
-u32 D_800909EC[1] = { 0x11F }; /* [104] */
+u32 gZoneFlareTexture104Ids[1] = { 0x11F }; /* [104] */
 u32 gExpressionFlareTextureIds[1] = { 0x173 }; /* [105] */
 u32 D_800909F4[1] = { 0xFD8 }; /* [106] */
 u32 gFlameColumnTextureIds[1] = { 0x916 }; /* [107] */
@@ -392,7 +392,7 @@ u32 D_80090A28[1] = { 0xC80 }; /* [122] */
 u32 gSightSideReadyTextureIds[1] = { 0x3D1 }; /* [123] */
 u32 gSightSideShotTextureIds[1] = { 0x3D2 }; /* [124] */
 u32 D_80090A34[1] = { 0x11D6 }; /* [125] */
-u32 D_80090A38[1] = { 0x235 }; /* [126] */
+u32 gZoneFlareTexture126Ids[1] = { 0x235 }; /* [126] */
 u32 D_80090A3C[1] = { 0x1C47 }; /* [129] */
 u32 D_80090A40[1] = { 0x1C48 }; /* [130] */
 u32 D_80090A44[1] = { 0x1C49 }; /* [131] */
@@ -598,7 +598,7 @@ TextureSource gTextureSources[207] = {
     /* 101 */ { { (u32)gSightCorner101TextureIds }, 1, 0, 64, 64, 4, 1 },
     /* 102 */ { { (u32)D_800909C4 }, 5, 0, 32, 32, 0, 3 },
     /* 103 */ { { (u32)D_800909D8 }, 5, 0, 32, 32, 0, 3 },
-    /* 104 */ { { (u32)D_800909EC }, 1, 0, 32, 32, 0, 3 },
+    /* 104 */ { { (u32)gZoneFlareTexture104Ids }, 1, 0, 32, 32, 0, 3 },
     /* 105 */ { { (u32)gExpressionFlareTextureIds }, 1, 0, 64, 64, 4, 1 },
     /* 106 */ { { (u32)D_800909F4 }, 1, 0, 16, 64, 0, 3 },
     /* 107 */ { { (u32)gFlameColumnTextureIds }, 1, 0, 32, 32, 0, 3 },
@@ -620,7 +620,7 @@ TextureSource gTextureSources[207] = {
     /* 123 */ { { (u32)gSightSideReadyTextureIds }, 1, 0, 64, 32, 3, 2 },
     /* 124 */ { { (u32)gSightSideShotTextureIds }, 1, 0, 64, 32, 3, 2 },
     /* 125 */ { { (u32)D_80090A34 }, 1, 0, 16, 16, 0, 3 },
-    /* 126 */ { { (u32)D_80090A38 }, 1, 0, 64, 64, 4, 1 },
+    /* 126 */ { { (u32)gZoneFlareTexture126Ids }, 1, 0, 64, 64, 4, 1 },
     /* 127 */ { { (u32)D_80090970 }, 1, 0, 32, 32, 0, 3 },
     /* 128 */ { { (u32)D_800909A4 }, 1, 0, 32, 32, 0, 3 },
     /* 129 */ { { (u32)D_80090A3C }, 1, 0, 32, 32, 2, 1 },

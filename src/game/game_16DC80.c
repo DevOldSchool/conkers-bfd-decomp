@@ -491,34 +491,36 @@ s32 flare_beam_hide_in_all_views(s32 beam, s32 view) {
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void matrix_rotate(void *, f32, f32, f32);
 
-void flare_beam_set_direction(FlareBeamEffect *arg0, Vec3f *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
+void flare_beam_set_direction(FlareBeamEffect *flare, Vec3f *origin, f32 offset, f32 directionScale, f32 angleX,
+                              f32 angleZ) {
     f32 dx, dy, dz;
     f32 matrix[4][4];
 
-    matrix_rotate(matrix, arg4, 0.0f, arg5);
-    matrix[3][0] = arg1->x;
-    matrix[3][1] = arg1->y;
-    matrix[3][2] = arg1->z;
-    matrix_transform_point(matrix, 0.0f, arg2, 0.0f, &arg0->beam.position.x, &arg0->beam.position.y, &arg0->beam.position.z);
-    dx = (arg0->beam.position.x - arg1->x) * arg3;
-    dy = (arg0->beam.position.y - arg1->y) * arg3;
-    dz = (arg0->beam.position.z - arg1->z) * arg3;
-    arg0->beam.unk_40.x = arg0->beam.position.x + (dx * 500.0f);
-    arg0->beam.unk_40.y = arg0->beam.position.y + (dy * 500.0f);
-    arg0->beam.unk_40.z = arg0->beam.position.z + (dz * 500.0f);
+    matrix_rotate(matrix, angleX, 0.0f, angleZ);
+    matrix[3][0] = origin->x;
+    matrix[3][1] = origin->y;
+    matrix[3][2] = origin->z;
+    matrix_transform_point(matrix, 0.0f, offset, 0.0f, &flare->beam.position.x, &flare->beam.position.y,
+                           &flare->beam.position.z);
+    dx = (flare->beam.position.x - origin->x) * directionScale;
+    dy = (flare->beam.position.y - origin->y) * directionScale;
+    dz = (flare->beam.position.z - origin->z) * directionScale;
+    flare->beam.unk_40.x = flare->beam.position.x + (dx * 500.0f);
+    flare->beam.unk_40.y = flare->beam.position.y + (dy * 500.0f);
+    flare->beam.unk_40.z = flare->beam.position.z + (dz * 500.0f);
 }
 void flare_beam_set_direction(FlareBeamEffect *, Vec3f *, f32, f32, f32, f32);
 
-s32 func_15141928(FlareBeamEffect *arg0) {
-    PlacedObject *temp_v0;
+s32 flare_beam_update_from_object(FlareBeamEffect *flare) {
+    PlacedObject *object;
 
-    temp_v0 = ((Game16DC80Reach *)(arg0 + 1))->object;
-    flare_beam_set_direction(arg0,
-                  &((Game16DC80Reach *)(arg0 + 1))->position,
-                  ((Game16DC80Reach *)(arg0 + 1))->unk_00,
-                  ((Game16DC80Reach *)(arg0 + 1))->unk_04,
-                  temp_v0->angleX,
-                  temp_v0->angleZ);
+    object = ((SwingAttachment *)(flare + 1))->object;
+    flare_beam_set_direction(flare,
+                  &((SwingAttachment *)(flare + 1))->position,
+                  ((SwingAttachment *)(flare + 1))->offset,
+                  ((SwingAttachment *)(flare + 1))->scale,
+                  object->angleX,
+                  object->angleZ);
     return 1;
 }
 

@@ -2028,7 +2028,7 @@ s32 rising_beam_update_upright_motion(s32);
 s32 beam_effect_grow_by_xz_rates(void *);
 s32 beam_effect_bob_and_spin(u8 *);
 s32 slow_bullet_trail_update(u8 *);
-s32 func_15141928(void *);
+s32 flare_beam_update_from_object(void *);
 s32 target_ring_beam_update(u8 *);
 s32 func_1519EF04(void *);
 s32 canyon_zone_beam_update(void *);
@@ -2203,7 +2203,7 @@ s32 (*gBeamEffectUpdateCallbacks[])(void *) = {
     (BeamUpdateCallback)beam_effect_grow_by_xz_rates,
     (BeamUpdateCallback)beam_effect_bob_and_spin,
     (BeamUpdateCallback)slow_bullet_trail_update,
-    (BeamUpdateCallback)func_15141928,
+    (BeamUpdateCallback)flare_beam_update_from_object,
     (BeamUpdateCallback)target_ring_beam_update,
     (BeamUpdateCallback)func_1519EF04,
     (BeamUpdateCallback)canyon_zone_beam_update,

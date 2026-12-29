@@ -152,18 +152,18 @@ void zone_light_start_flicker_20(PointLight *light, u8 arg1) {
 }
 typedef struct {
     u8 bytes[4];
-} Game36680PackedLightIndices;
+} ZoneLightEventSets;
 
-extern Game36680PackedLightIndices D_80082BE0;
+extern ZoneLightEventSets gZoneLightEventSets;
 
-void zone_light_start_event_set(PointLight *light, s32 arg1) {
+void zone_light_start_event_set(PointLight *light, s32 slot) {
     LightSettings descriptor;
-    Game36680PackedLightIndices packed = D_80082BE0;
+    ZoneLightEventSets packed = gZoneLightEventSets;
 
     descriptor.flags = 0;
     descriptor.updateCallback = -1;
     descriptor.timer = 0x12C;
-    descriptor.callbackSet = packed.bytes[arg1 - 3];
+    descriptor.callbackSet = packed.bytes[slot - 3];
     light_effect_create_with_light(&descriptor, light, 0, 0xFF, 1);
 }
 
@@ -172,18 +172,18 @@ void zone_light_start_follow_object(PointLight *light, u8 arg1) {
 }
 typedef struct {
     u8 bytes[5];
-} Game36680PackedLightIndices5;
+} ZoneLightEventSets2;
 
-extern Game36680PackedLightIndices5 D_80082BE4;
+extern ZoneLightEventSets2 gZoneLightEventSets2;
 
-void zone_light_start_event_set_2(PointLight *light, s32 arg1) {
+void zone_light_start_event_set_2(PointLight *light, s32 slot) {
     LightSettings descriptor;
-    Game36680PackedLightIndices5 packed = D_80082BE4;
+    ZoneLightEventSets2 packed = gZoneLightEventSets2;
 
     descriptor.flags = 0;
     descriptor.updateCallback = -1;
     descriptor.timer = 0x12C;
-    descriptor.callbackSet = packed.bytes[arg1 - 8];
+    descriptor.callbackSet = packed.bytes[slot - 8];
     light_effect_create_with_light(&descriptor, light, 0, 0xFF, 1);
 }
 
@@ -444,31 +444,31 @@ void zone_light_start_flicker_row_19(PointLight *light, u8 arg1) {
 void zone_light_start_flicker_row_21(PointLight *light, u8 arg1) {
     light_effect_create_flicker(light, 0x15, 6, 0, 0x12C, 2, 0xFF, 1);
 }
-typedef struct Game36680SixIndices {
+typedef struct PendulumObjectIds {
     u8 bytes[6];
-} Game36680SixIndices;
+} PendulumObjectIds;
 
-typedef struct Game36680LightAttachment {
+typedef struct PendulumLightParams {
     f32 offset;
-    f32 scale;
+    f32 angleScale;
     s32 object;
     f32 x;
     f32 y;
     f32 z;
-} Game36680LightAttachment;
+} PendulumLightParams;
 
-s32 func_150B060C(u8, void *);
-extern Game36680SixIndices D_80082BEC;
+s32 light_pendulum_init_attachment(u8, void *);
+extern PendulumObjectIds gLightPendulumObjectIds;
 
-void zone_light_start_pendulum(PointLight *light, s32 arg1) {
+void zone_light_start_pendulum(PointLight *light, s32 slot) {
     LightSettings descriptor;
-    Game36680LightAttachment attachment;
+    PendulumLightParams attachment;
     s32 row;
-    Game36680SixIndices indices = D_80082BEC;
+    PendulumObjectIds indices = gLightPendulumObjectIds;
     LightEffect *result;
 
     row = (gLevel == LEVEL_THE_WINDMILL) ? 1 : 0;
-    if (func_150B060C(indices.bytes[row * 3 + arg1 - 0x49], &attachment) != 0) {
+    if (light_pendulum_init_attachment(indices.bytes[row * 3 + slot - 0x49], &attachment) != 0) {
         descriptor.flags = 0;
         descriptor.updateCallback = 0x17;
         descriptor.timer = 0x12C;
@@ -482,29 +482,29 @@ void zone_light_start_pendulum(PointLight *light, s32 arg1) {
 void zone_light_start_flicker_row_22(PointLight *light, u8 arg1) {
     light_effect_create_flicker(light, 0x16, 6, 0, 0x12C, 2, 0xFF, 1);
 }
-typedef struct Game36680AttachmentObject {
-    u8 pad0[0x10];
+typedef struct PendulumObjectPosition {
+    u8 unk_0[0x10];
     s16 x;
     s16 y;
     s16 z;
-} Game36680AttachmentObject;
+} PendulumObjectPosition;
 
-extern Game36680SixIndices D_80082BF4;
+extern PendulumObjectIds gLongLightPendulumObjectIds;
 
-void zone_light_start_long_pendulum(PointLight *light, s32 arg1) {
+void zone_light_start_long_pendulum(PointLight *light, s32 slot) {
     LightSettings descriptor;
-    Game36680LightAttachment attachment;
+    PendulumLightParams attachment;
     s32 unused;
-    Game36680SixIndices indices = D_80082BF4;
+    PendulumObjectIds indices = gLongLightPendulumObjectIds;
     LightEffect *result;
 
-    attachment.object = (s32)placed_object_find_by_id(indices.bytes[arg1 - 0x50]);
+    attachment.object = (s32)placed_object_find_by_id(indices.bytes[slot - 0x50]);
     if (attachment.object != 0) {
         attachment.offset = -400.0f;
-        attachment.scale = 4.0f;
-        attachment.x = ((Game36680AttachmentObject *)attachment.object)->x;
-        attachment.y = ((Game36680AttachmentObject *)attachment.object)->y;
-        attachment.z = ((Game36680AttachmentObject *)attachment.object)->z;
+        attachment.angleScale = 4.0f;
+        attachment.x = ((PendulumObjectPosition *)attachment.object)->x;
+        attachment.y = ((PendulumObjectPosition *)attachment.object)->y;
+        attachment.z = ((PendulumObjectPosition *)attachment.object)->z;
         descriptor.flags = 0;
         descriptor.updateCallback = 0x17;
         descriptor.timer = 0x12C;
@@ -937,10 +937,10 @@ void ground_sprites_create(void) {
  * This unit's complete .data section, 0x80082BE0-0x80082D8C plus end-of-object padding to 0x80082D90.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game36680PackedLightIndices D_80082BE0 = { { 1, 2, 3, 4 } };
-Game36680PackedLightIndices5 D_80082BE4 = { { 10, 9, 12, 11, 13 } };
-Game36680SixIndices D_80082BEC = { { 7, 8, 9, 8, 9, 10 } };
-Game36680SixIndices D_80082BF4 = { { 2, 3, 4, 5, 6, 7 } };
+ZoneLightEventSets gZoneLightEventSets = { { 1, 2, 3, 4 } };
+ZoneLightEventSets2 gZoneLightEventSets2 = { { 10, 9, 12, 11, 13 } };
+PendulumObjectIds gLightPendulumObjectIds = { { 7, 8, 9, 8, 9, 10 } };
+PendulumObjectIds gLongLightPendulumObjectIds = { { 2, 3, 4, 5, 6, 7 } };
 void (*gZoneLightEffectCallbacks[])(PointLight *arg0, s32 arg1) = {
     NULL, (Func1500A94CCallback)zone_light_start_swing_50,
     (Func1500A94CCallback)zone_light_start_flicker_20, zone_light_start_event_set,

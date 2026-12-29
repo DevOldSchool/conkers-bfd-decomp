@@ -1692,19 +1692,21 @@ typedef struct LightPendulum {
 
 void light_set_pendulum_position(LightEffect *arg0, Vec3f *arg1, s32 arg2, f32 arg3, f32 arg4);
 
-s32 light_effect_update_pendulum(LightEffect *arg0) {
+s32 light_effect_update_pendulum(LightEffect *effect) {
     f32 angleScale;
-    PlacedObject *temp_v0;
+    PlacedObject *object;
 
-    temp_v0 = ((LightPendulum *)(arg0 + 1))->object;
-    angleScale = ((LightPendulum *)(arg0 + 1))->angleScale;
-    light_set_pendulum_position(arg0, &((LightPendulum *)(arg0 + 1))->position, ((LightPendulum *)(arg0 + 1))->length, temp_v0->angleX * angleScale, temp_v0->angleZ * angleScale);
+    object = ((LightPendulum *)(effect + 1))->object;
+    angleScale = ((LightPendulum *)(effect + 1))->angleScale;
+    light_set_pendulum_position(effect, &((LightPendulum *)(effect + 1))->position,
+                                ((LightPendulum *)(effect + 1))->length, object->angleX * angleScale,
+                                object->angleZ * angleScale);
     return 1;
 }
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void matrix_rotate(void *, f32, f32, f32);
 
-void light_set_pendulum_position(LightEffect *arg0, Vec3f *arg1, s32 arg2, f32 arg3, f32 arg4) {
+void light_set_pendulum_position(LightEffect *effect, Vec3f *origin, s32 offsetBits, f32 angleX, f32 angleZ) {
     struct {
         s32 pad_28;
         f32 matrix[12];
@@ -1713,15 +1715,15 @@ void light_set_pendulum_position(LightEffect *arg0, Vec3f *arg1, s32 arg2, f32 a
         f32 output[3];
     } locals;
 
-    matrix_rotate(locals.matrix, arg3, 0.0f, arg4);
-    locals.input[0] = arg1->x;
-    locals.input[1] = arg1->y;
-    locals.input[2] = arg1->z;
-    matrix_transform_point(locals.matrix, 0.0f, *(f32 *)&arg2, 0.0f,
+    matrix_rotate(locals.matrix, angleX, 0.0f, angleZ);
+    locals.input[0] = origin->x;
+    locals.input[1] = origin->y;
+    locals.input[2] = origin->z;
+    matrix_transform_point(locals.matrix, 0.0f, *(f32 *)&offsetBits, 0.0f,
                   &locals.output[0], &locals.output[1], &locals.output[2]);
-    arg0->light->position[0] = (s16)(s32)locals.output[0];
-    arg0->light->position[1] = (s16)(s32)locals.output[1];
-    arg0->light->position[2] = (s16)(s32)locals.output[2];
+    effect->light->position[0] = (s16)(s32)locals.output[0];
+    effect->light->position[1] = (s16)(s32)locals.output[1];
+    effect->light->position[2] = (s16)(s32)locals.output[2];
 }
 void sky_set_selection(s32);
 

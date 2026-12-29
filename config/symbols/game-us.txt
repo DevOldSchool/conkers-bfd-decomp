@@ -7905,3 +7905,14 @@ gExpressionFlareStart = 0x800A5940;
 gExpressionFlareEnd = 0x800A594C;
 gJointFlareTextureIds = 0x800917E4;
 gExpressionFlareTextureIds = 0x800909F0;
+
+// Zone flares and pendulum lights. Evidence: docs/evidence/names/zone_flares_and_pendulums_names.md
+zone_create_flare_beam = 0x150130B4; // type:func
+flare_beam_update_from_object = 0x15141928; // type:func
+gZoneFlareTexture104Ids = 0x800909EC;
+gZoneFlareTexture126Ids = 0x80090A38;
+light_pendulum_init_attachment = 0x150B060C; // type:func
+gLightPendulumObjectIds = 0x80082BEC;
+gLongLightPendulumObjectIds = 0x80082BF4;
+gZoneLightEventSets = 0x80082BE0;
+gZoneLightEventSets2 = 0x80082BE4;

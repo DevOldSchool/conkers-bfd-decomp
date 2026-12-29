@@ -11757,7 +11757,7 @@
           },
           "size_bytes": 72,
           "state": "matched",
-          "symbol": "func_15141928",
+          "symbol": "flare_beam_update_from_object",
           "vram": "0x15141928"
         }
       },
@@ -16563,7 +16563,7 @@
           },
           "size_bytes": 1624,
           "state": "matched",
-          "symbol": "func_150130B4",
+          "symbol": "zone_create_flare_beam",
           "vram": "0x150130B4"
         }
       },
@@ -85509,7 +85509,7 @@
           },
           "size_bytes": 164,
           "state": "matched",
-          "symbol": "func_150B060C",
+          "symbol": "light_pendulum_init_attachment",
           "vram": "0x150B060C"
         }
       },

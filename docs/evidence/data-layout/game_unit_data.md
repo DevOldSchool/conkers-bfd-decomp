@@ -1109,9 +1109,10 @@ unit's functions and the data pointers point into its `.rodata` after
 
 `game_40490` starts at `0x80082E30`, where `game_3B920`'s table ends, and
 `game_42DD0`'s placed extent fixes the end. Only this unit references the extent.
-`func_15013000` indexes the 26-word table at `0x80082E30` by the type byte;
-`func_150130B4`, still assembly, copies the six bytes at `0x80082E98` into its
-frame (`lw`/`lhu`), so they are a file-scope definition until it is matched.
+`zones_run_init` indexes the 26-word table at `0x80082E30` by the type byte.
+IDO places the six-byte initializer of `zone_create_flare_beam`'s local
+`objectIds` array at `0x80082E98`. The function copies it to the frame with
+`lw` and `lhu`, then selects one ID for modes 13 through 18.
 `func_1501370C`, `func_1501396C` and `func_15013FC4` index the tables at
 `0x80082EA0` (11 words), `0x80082ECC` (23 words) and `0x80082F40` (12 words) by a
 sub-type byte; each ends where the next referenced table starts, and the entry

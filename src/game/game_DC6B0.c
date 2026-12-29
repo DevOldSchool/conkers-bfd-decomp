@@ -541,20 +541,20 @@ void actor_death_model_7f_burst(Actor *actor, s32 eventKey, s32 group) {
 
 /* Call context: placed_object_find_by_id: unique active project prototype */
 
-s32 func_150B060C(u8 objectId, void *arg1) {
-    PlacedObject *temp_v0;
-    PlacedObject *temp_v1;
+s32 light_pendulum_init_attachment(u8 objectId, void *attachment) {
+    PlacedObject *found;
+    PlacedObject *object;
 
-    temp_v0 = placed_object_find_by_id(objectId);
-    ((Game16DC80Reach *)arg1)->object = temp_v0;
-    if (temp_v0 == 0) {
+    found = placed_object_find_by_id(objectId);
+    ((SwingAttachment *)attachment)->object = found;
+    if (found == 0) {
         return 0;
     }
-    temp_v1 = ((Game16DC80Reach *)arg1)->object;
-    ((Game16DC80Reach *)arg1)->unk_00 = -150.0f;
-    ((Game16DC80Reach *)arg1)->unk_04 = 4.5f;
-    ((Game16DC80Reach *)arg1)->position.x = (f32)temp_v1->x;
-    ((Game16DC80Reach *)arg1)->position.y = (f32)temp_v1->y;
-    ((Game16DC80Reach *)arg1)->position.z = (f32)temp_v1->z;
+    object = ((SwingAttachment *)attachment)->object;
+    ((SwingAttachment *)attachment)->offset = -150.0f;
+    ((SwingAttachment *)attachment)->scale = 4.5f;
+    ((SwingAttachment *)attachment)->position.x = (f32)object->x;
+    ((SwingAttachment *)attachment)->position.y = (f32)object->y;
+    ((SwingAttachment *)attachment)->position.z = (f32)object->z;
     return 1;
 }
