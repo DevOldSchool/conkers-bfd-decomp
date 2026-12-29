@@ -2012,7 +2012,7 @@ s32 liquid_splash_flat_update(BeamEffect *);
 s8 func_150E6230(void *);
 s32 bite_blood_update_falling(void *);
 s32 bite_blood_update_attached(u8 *);
-s32 func_1514B87C(BeamEffect *);
+s32 lava_ground_beam_grow(BeamEffect *);
 s32 fading_beam_update(void *);
 s32 func_150C308C(void *);
 s8 bullet_update(void *);
@@ -2061,7 +2061,7 @@ s32 func_150C2FCC(void *);
 s32 ground_stain_update_growing(void *);
 s32 bite_blood_fade(void *);
 s32 flame_shrink_with_acceleration(void *);
-s32 func_1514B8B0(void *);
+s32 lava_ground_beam_fade(void *);
 s32 func_151022AC(u8 *);
 s32 flare_beam_flicker_size(u8 *);
 s32 flare_beam_cycle_size(void *);
@@ -2184,7 +2184,7 @@ s32 (*gBeamEffectUpdateCallbacks[])(void *) = {
     (BeamUpdateCallback)func_150E6230,
     (BeamUpdateCallback)bite_blood_update_falling,
     (BeamUpdateCallback)bite_blood_update_attached,
-    (BeamUpdateCallback)func_1514B87C,
+    (BeamUpdateCallback)lava_ground_beam_grow,
     (BeamUpdateCallback)fading_beam_update,
     (BeamUpdateCallback)func_150C308C,
     (BeamUpdateCallback)func_15101378,
@@ -2239,7 +2239,7 @@ s32 (*gBeamEffectUpdateCallbacks2[])(void *) = {
     (BeamUpdateCallback)ground_stain_update_growing,
     (BeamUpdateCallback)bite_blood_fade,
     (BeamUpdateCallback)flame_shrink_with_acceleration,
-    (BeamUpdateCallback)func_1514B8B0,
+    (BeamUpdateCallback)lava_ground_beam_fade,
     (BeamUpdateCallback)fading_beam_update,
     (BeamUpdateCallback)func_151022AC,
     (BeamUpdateCallback)flare_beam_flicker_size,

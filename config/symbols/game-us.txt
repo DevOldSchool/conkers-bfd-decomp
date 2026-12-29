@@ -8161,3 +8161,14 @@ bite_blood_update_attached = 0x151B1828; // type:func
 bite_blood_update_falling = 0x151B118C; // type:func
 bite_blood_fade = 0x151B1478; // type:func
 bite_blood_build_vertices = 0x151B14AC; // type:func
+
+// Lava and thrown debris impacts. Evidence: docs/evidence/names/lava_and_piece_effects_names.md
+actor_emit_thrown_pieces = 0x150B06B0; // type:func
+gThrowA6DebrisModels = 0x8009F810;
+gThrowA6DebrisScales = 0x8009F814;
+gThrowDefaultDebrisModels = 0x8009F818;
+gThrowDefaultDebrisScales = 0x8009F81C;
+lava_impact_create_effects = 0x1514B364; // type:func
+lava_trail_fade = 0x1514B844; // type:func
+lava_ground_beam_grow = 0x1514B87C; // type:func
+lava_ground_beam_fade = 0x1514B8B0; // type:func

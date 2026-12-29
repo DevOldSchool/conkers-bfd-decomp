@@ -80487,7 +80487,7 @@
           },
           "size_bytes": 1248,
           "state": "matched",
-          "symbol": "func_1514B364",
+          "symbol": "lava_impact_create_effects",
           "vram": "0x1514B364"
         }
       },
@@ -80505,7 +80505,7 @@
           },
           "size_bytes": 56,
           "state": "matched",
-          "symbol": "func_1514B844",
+          "symbol": "lava_trail_fade",
           "vram": "0x1514B844"
         }
       },
@@ -80523,7 +80523,7 @@
           },
           "size_bytes": 52,
           "state": "matched",
-          "symbol": "func_1514B87C",
+          "symbol": "lava_ground_beam_grow",
           "vram": "0x1514B87C"
         }
       },
@@ -80541,7 +80541,7 @@
           },
           "size_bytes": 52,
           "state": "matched",
-          "symbol": "func_1514B8B0",
+          "symbol": "lava_ground_beam_fade",
           "vram": "0x1514B8B0"
         }
       },
@@ -92793,7 +92793,7 @@
           },
           "size_bytes": 944,
           "state": "matched",
-          "symbol": "func_150B06B0",
+          "symbol": "actor_emit_thrown_pieces",
           "vram": "0x150B06B0"
         }
       },

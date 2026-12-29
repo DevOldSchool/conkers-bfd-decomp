@@ -316,34 +316,34 @@ void flames_create_around_point(Vec3f *center, u8 eventKey, s32 group) {
     }
 }
 
-typedef struct Game1514B364Debris {
+typedef struct LavaTrailEmission {
     Vec3f position;
-    f32 sizeBase, sizeRange, growthBase, growthRange, speedBase, speedRange;
+    f32 widthBase, widthRange, gravityBase, gravityRange, speedBase, speedRange;
     s16 countBase, countRange, yawBase, yawRange, pitchBase, pitchRange;
-    s16 fadeBase, fadeRange, lifeBase, lifeRange;
-    u8 green, red, pad3A[2];
+    s16 capacityBase, capacityRange, lifeBase, lifeRange;
+    u8 texture, motionFlags, unk_3A[2];
     s32 callbacks[6];
-    u8 blue, alpha;
-} Game1514B364Debris;
+    u8 intensity, alpha;
+} LavaTrailEmission;
 
 s32 collision_find_ground(f32 *, u16, f32, void *);
 void colored_trail_emit(Game152B38Config *, u8, s32);
 void motion_trail_emit(void *, u8);
 
-void func_1514B364(Vec3f *arg0, s32 arg1, u8 arg2, s32 group) {
+void lava_impact_create_effects(Vec3f *origin, s32 ground, u8 eventKey, s32 group) {
     Vec3f position;
 
-    position = *arg0;
+    position = *origin;
     {
         Vec3f probe;
         Game152B38Config burst;
-        Game1514B364Debris debris;
+        LavaTrailEmission debris;
         BeamEffectParams packet;
 
-        probe.x = arg0->x;
-        probe.y = arg0->y + 200.0f;
-        probe.z = arg0->z;
-        if (collision_find_ground(&probe.x, 0, arg0->y - 200.0f, (void *)arg1) != 0) {
+        probe.x = origin->x;
+        probe.y = origin->y + 200.0f;
+        probe.z = origin->z;
+        if (collision_find_ground(&probe.x, 0, origin->y - 200.0f, (void *)ground) != 0) {
             burst.countBase = 10;
             burst.countRange = 0;
             burst.sizeBase = 9.900001f;
@@ -396,12 +396,12 @@ void func_1514B364(Vec3f *arg0, s32 arg1, u8 arg2, s32 group) {
             burst.unk_72 = -1;
             burst.unk_73 = -1;
             burst.position = position;
-            colored_trail_emit(&burst, arg2, group);
+            colored_trail_emit(&burst, eventKey, group);
             debris.position = position;
-            debris.sizeBase = 3.99f;
-            debris.sizeRange = 8.11f;
-            debris.growthBase = 0.60200006f;
-            debris.growthRange = 0.407f;
+            debris.widthBase = 3.99f;
+            debris.widthRange = 8.11f;
+            debris.gravityBase = 0.60200006f;
+            debris.gravityRange = 0.407f;
             debris.speedBase = 10.139999f;
             debris.speedRange = 10.2699995f;
             debris.countBase = 8;
@@ -410,22 +410,22 @@ void func_1514B364(Vec3f *arg0, s32 arg1, u8 arg2, s32 group) {
             debris.yawRange = 0xFF;
             debris.pitchBase = -0x40;
             debris.pitchRange = 0x2C;
-            debris.fadeBase = 5;
-            debris.fadeRange = 4;
+            debris.capacityBase = 5;
+            debris.capacityRange = 4;
             debris.lifeBase = 0x42;
             debris.lifeRange = 0x1E;
-            debris.green = 0xA;
-            debris.red = 0x21;
+            debris.texture = 0xA;
+            debris.motionFlags = 0x21;
             debris.callbacks[0] = 1;
             debris.callbacks[1] = 0xC;
             debris.callbacks[2] = 0;
             debris.callbacks[3] = 0;
             debris.callbacks[4] = 0;
             debris.callbacks[5] = 0;
-            debris.blue = 0xFF;
+            debris.intensity = 0xFF;
             debris.alpha = random_u32() % 101U + 0x9B;
             motion_trail_emit(&debris, 0xFF);
-            flames_create_around_point(&position, arg2, group);
+            flames_create_around_point(&position, eventKey, group);
             {
                 f32 height = position.y + 10.0f;
                 packet.texture = 0x38;
@@ -455,45 +455,45 @@ void func_1514B364(Vec3f *arg0, s32 arg1, u8 arg2, s32 group) {
                 packet.blue = random_u32() % 1U;
                 beam_effect_create_on_ground(&packet, 0, 0x12, 0x1D, 0,
                               (random_u32() & 1) + (random_u32() & 1),
-                              random_u32() & 0xFF, 100.0f, 100.0f, 0, arg1 + 4,
-                              0, 0, arg2, group);
+                              random_u32() & 0xFF, 100.0f, 100.0f, 0, ground + 4,
+                              0, 0, eventKey, group);
             }
         }
     }
 }
-s32 func_1514B844(TrailEffect *arg0) {
+s32 lava_trail_fade(TrailEffect *trail) {
     s16 timer;
-    s32 temp_a0;
+    s32 alphaLimit;
     TrailMotion *motion;
 
-    motion = arg0->data;
-    timer = arg0->timer;
+    motion = trail->data;
+    timer = trail->timer;
     if (timer < 0x10) {
-        temp_a0 = timer * 0x10;
-        if (temp_a0 < motion->alpha) {
-            motion->alpha = temp_a0;
+        alphaLimit = timer * 0x10;
+        if (alphaLimit < motion->alpha) {
+            motion->alpha = alphaLimit;
         }
     }
     return 1;
 }
 
-s32 func_1514B87C(BeamEffect *arg0) {
-    f32 temp_fv0;
+s32 lava_ground_beam_grow(BeamEffect *beam) {
+    f32 step;
 
-    temp_fv0 = arg0->unk_4C.x * gFrameTimeStep;
-    arg0->width = (arg0->width + temp_fv0);
-    arg0->height = (arg0->height + temp_fv0);
+    step = beam->unk_4C.x * gFrameTimeStep;
+    beam->width = (beam->width + step);
+    beam->height = (beam->height + step);
     return 1;
 }
-s32 func_1514B8B0(BeamEffect *arg0) {
+s32 lava_ground_beam_fade(BeamEffect *beam) {
     s16 timer;
-    s32 temp_v1;
+    s32 alphaLimit;
 
-    timer = arg0->timer;
+    timer = beam->timer;
     if (timer < 0x10) {
-        temp_v1 = timer * 0x10;
-        if (temp_v1 < (s32)arg0->alpha) {
-            arg0->alpha = (u8) temp_v1;
+        alphaLimit = timer * 0x10;
+        if (alphaLimit < (s32)beam->alpha) {
+            beam->alpha = (u8) alphaLimit;
         }
     }
     return 1;

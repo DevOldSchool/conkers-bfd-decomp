@@ -470,24 +470,24 @@ void func_15076760(void) {
 }
 
 void collision_get_actor_ground(void *, Actor *);
-void func_1514B364(f32 *, void *, u8, s32);
+void lava_impact_create_effects(f32 *, void *, u8, s32);
 void flame_jet_stop();
 void actor_script_control_flame_jet(void) {
-    f32 pos[3];
-    f32 sp20[9];
+    f32 position[3];
+    f32 ground[9];
 
     switch (gActorScriptArgument0) {
     case 0:
         flame_jet_stop(gActorCurrent);
         break;
     case 1: {
-        Actor *a1 = gActorCurrent;
-        pos[0] = a1->x_position;
-        pos[1] = -390.0f;
-        pos[2] = a1->z_position;
+        Actor *actor = gActorCurrent;
+        position[0] = actor->x_position;
+        position[1] = -390.0f;
+        position[2] = actor->z_position;
         dummy_label_222019: ;
-        collision_get_actor_ground(sp20, a1);
-        func_1514B364(pos, sp20, 0xFF, 0);
+        collision_get_actor_ground(ground, actor);
+        lava_impact_create_effects(position, ground, 0xFF, 0);
         break;
     }
     }

@@ -451,32 +451,32 @@ void actor_impact_fire(s32 attacker, s32 owner, s32 arg2) {
 void actor_impact_fire_with_damage(s32 attacker, s32 owner, s32 arg2) {
     actor_start_impact_fire((Actor *)attacker, owner, 1);
 }
-void func_1514B364(f32 *, void *, u8, s32);
+void lava_impact_create_effects(f32 *, void *, u8, s32);
 
-void effect_impact_lava(s32 arg0, Actor *owner, s32 arg2) {
-    u8 sp2C[0x24];
+void effect_impact_lava(s32 attacker, Actor *owner, s32 action) {
+    u8 ground[0x24];
 
     if (gMultiplayer != 0) {
-        actor_impact_fire_with_damage(arg0, (s32)owner, arg2);
+        actor_impact_fire_with_damage(attacker, (s32)owner, action);
     } else {
         joint_emitter_create_preset((Game1C1150Event *)owner, 0xB, 0, 1, 0xFF, 1, "effects_impact_lava");
     }
-    collision_get_actor_ground(sp2C, (void *)owner);
-    func_1514B364(&owner->x_position, sp2C, 0xFF, 1);
+    collision_get_actor_ground(ground, (void *)owner);
+    lava_impact_create_effects(&owner->x_position, ground, 0xFF, 1);
 }
-typedef struct Game1C1150Data {
-    u8 pad_0[4];
-    u8 field_4;
-} Game1C1150Data;
+typedef struct ThrowImpactTarget {
+    u8 unk_0[4];
+    u8 modelIndex;
+} ThrowImpactTarget;
 
-void func_150B06B0(void *, s32, u8, s32);
+void actor_emit_thrown_pieces(void *, s32, u8, s32);
 
-void actor_impact_throw_pieces(s32 arg0, Game1C1150Data *arg1, s32 arg2) {
-    u8 temp_v0;
+void actor_impact_throw_pieces(s32 attacker, ThrowImpactTarget *target, s32 action) {
+    u8 modelIndex;
 
-    temp_v0 = arg1->field_4;
-    if ((temp_v0 == 0x3E) || (temp_v0 == 0xA6)) {
-        func_150B06B0(arg1, arg0, 0xFF, 1);
+    modelIndex = target->modelIndex;
+    if ((modelIndex == 0x3E) || (modelIndex == 0xA6)) {
+        actor_emit_thrown_pieces(target, attacker, 0xFF, 1);
     }
 }
 void view_color_flash_create(u8, u8, u8, u8, s16, u8, u8, s32);
