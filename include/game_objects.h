@@ -960,7 +960,7 @@ typedef struct Game1EB6C0Choices {
 } Game1EB6C0Choices;
 
 /* harbour_texture_zone_disabled copies gHarbourTextureZones.
- * func_151BEEE0 in game_1EC390 makes the same three-byte copy of D_8008FBC0. */
+ * life_pickup_create_model in game_1EC390 makes the same three-byte copy of gLifePickupModelCallbackSets. */
 typedef struct ThreeByteIndices {
     u8 values[3];
 } ThreeByteIndices;

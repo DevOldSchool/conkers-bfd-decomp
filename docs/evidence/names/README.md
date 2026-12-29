@@ -63,6 +63,7 @@
 | Actor death effects and model fragments, waiting for review | [Select an actor death effect and emit the fragments](actor_death_names.md) |
 | Display list effects, spinning debris and geometry, waiting for review | [Matrix and update callbacks, fragment bursts and their geometry](display_list_debris_names.md) |
 | Motion trail bursts, texture selection and cutscene sprays, waiting for review | [Spray motion, light inputs and the remaining arc point callbacks](motion_trail_sprays_names.md) |
+| Extra lives, the pickup model and the lives display, waiting for review | [Extra life pickup tests, model selection and digits](life_pickup_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and
@@ -439,7 +440,7 @@ shared names, and the call casts them. With the shared type the object changes.
 | `Game1BFDD0Emitter` | `game_1BFDD0.c` | 0x64 of 0x70 | the same |
 | `HeavyFootstepDustParams` | `game_E8090.c` | 0x64 of 0x70 | the same |
 | `Game1E6260Particle` | `game_1E6260.c` | 0x78 of 0x7C | the same |
-| `Game1EC390Spawn` | `game_1EC390.c` | 0x78 of 0x7C | the same |
+| `LifePickupModelPrefix` | `game_1EC390.c` | 0x78 of 0x7C | the same |
 | `ShotModelParams` | `game_200930.c` | 0x78 of 0x7C | the same |
 | `RockGroundModelParams` | `game_EEE70.c` | 0x78 of 0x7C | the same |
 | `Game1BA670Packet` | `game_1BA670.c` | 0x58 | the shared type changes the stack frame |

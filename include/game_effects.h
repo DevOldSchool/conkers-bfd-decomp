@@ -1313,10 +1313,10 @@ typedef struct Game1BA670Record {
     Game1BA670Group *unk_8;
 } Game1BA670Record;
 
-/* D_800AA8B4: the sprite kinds of the digits 0 to 9; lives_display_create copies the whole struct and reads values[digit]. */
-typedef struct Game1EC390Kinds {
+/* lives_display_create copies gLivesDigitTextures and selects values[digit] for each displayed digit. */
+typedef struct LivesDigitTextures {
     s32 values[10];
-} Game1EC390Kinds;
+} LivesDigitTextures;
 
 /* bubble_emitter_create_for_zone copies rate and randomRate to the descriptor.
  * The rest of this 0x34-byte preset goes to the payload read by

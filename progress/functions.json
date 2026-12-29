@@ -16689,7 +16689,7 @@
           },
           "size_bytes": 176,
           "state": "matched",
-          "symbol": "func_15013D38",
+          "symbol": "zone_create_life_pickup",
           "vram": "0x15013D38"
         }
       },
@@ -66999,7 +66999,7 @@
           },
           "size_bytes": 76,
           "state": "matched",
-          "symbol": "func_150C5280",
+          "symbol": "dog_fish_pickup_cutscene_active",
           "vram": "0x150C5280"
         }
       },
@@ -67017,7 +67017,7 @@
           },
           "size_bytes": 68,
           "state": "matched",
-          "symbol": "func_150C52CC",
+          "symbol": "dog_fish_life_pickup_update",
           "vram": "0x150C52CC"
         }
       },
@@ -67035,7 +67035,7 @@
           },
           "size_bytes": 96,
           "state": "matched",
-          "symbol": "func_150C5310",
+          "symbol": "dog_fish_life_model_update",
           "vram": "0x150C5310"
         }
       },
@@ -74223,7 +74223,7 @@
           },
           "size_bytes": 372,
           "state": "matched",
-          "symbol": "func_151BEB20",
+          "symbol": "life_pickup_build_matrix",
           "vram": "0x151BEB20"
         }
       },
@@ -74241,7 +74241,7 @@
           },
           "size_bytes": 36,
           "state": "matched",
-          "symbol": "func_151BEC94",
+          "symbol": "animated_model_allow_draw",
           "vram": "0x151BEC94"
         }
       },
@@ -74259,7 +74259,7 @@
           },
           "size_bytes": 476,
           "state": "matched",
-          "symbol": "func_151BECB8",
+          "symbol": "life_pickup_update",
           "vram": "0x151BECB8"
         }
       },
@@ -74277,7 +74277,7 @@
           },
           "size_bytes": 76,
           "state": "matched",
-          "symbol": "func_151BEE94",
+          "symbol": "life_pickup_accepts_actor",
           "vram": "0x151BEE94"
         }
       },
@@ -88245,7 +88245,7 @@
           },
           "size_bytes": 488,
           "state": "matched",
-          "symbol": "func_151BEEE0",
+          "symbol": "life_pickup_create_model",
           "vram": "0x151BEEE0"
         }
       },
@@ -88263,7 +88263,7 @@
           },
           "size_bytes": 632,
           "state": "matched",
-          "symbol": "func_151BF0C8",
+          "symbol": "life_pickup_emit_burst",
           "vram": "0x151BF0C8"
         }
       },
@@ -92463,7 +92463,7 @@
           },
           "size_bytes": 720,
           "state": "matched",
-          "symbol": "func_151BE850",
+          "symbol": "life_pickup_create",
           "vram": "0x151BE850"
         }
       },

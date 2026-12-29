@@ -445,32 +445,32 @@ s32 zone_spawn_bobbing_effects(Zone *zone) {
     }
     return 1;
 }
-typedef struct Game40490DispatchState {
-    s16 value_x;
-    s16 value_y;
-    s16 value_z;
-    u8 pad6[0xA];
-    f32 callback_arg;
-    u8 pad14[2];
+typedef struct LifePickupZone {
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 unk_6[0xA];
+    f32 yaw;
+    u8 unk_14[2];
     u8 flags;
-    u8 pad17;
-    s32 callback_result;
-    u8 pad1C[3];
-    u8 callback_index;
-} Game40490DispatchState;
+    u8 unk_17;
+    s32 lives;
+    u8 unk_1C[3];
+    u8 alternate;
+} LifePickupZone;
 
-extern s32 func_151BE850(f32 *arg0, f32 arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5, s32 arg6);
+extern s32 life_pickup_create(f32 *position, f32 yaw, u8 lives, u8 alternate, u8 variant, s32 arg5, s32 arg6);
 
-s32 func_15013D38(Game40490DispatchState *arg0) {
+s32 zone_create_life_pickup(LifePickupZone *zone) {
     f32 position[3];
-    s32 temp_v0;
+    s32 lives;
 
-    arg0->flags |= 4;
-    position[0] = (f32)arg0->value_x;
-    position[1] = (f32)arg0->value_y;
-    position[2] = (f32)arg0->value_z;
-    temp_v0 = arg0->callback_result;
-    func_151BE850(&position[0], arg0->callback_arg, temp_v0 != 0 ? temp_v0 : 1, arg0->callback_index, 1, 0xFF, 1);
+    zone->flags |= 4;
+    position[0] = (f32)zone->x;
+    position[1] = (f32)zone->y;
+    position[2] = (f32)zone->z;
+    lives = zone->lives;
+    life_pickup_create(&position[0], zone->yaw, lives != 0 ? lives : 1, zone->alternate, 1, 0xFF, 1);
     return 1;
 }
 void *flame_create(f32 *, u8, u8, s32, u8, s32);
@@ -1194,7 +1194,7 @@ s32 (*gZoneType3Callbacks[])(Zone *) = {
     NULL, NULL, NULL, zone_create_flame_emitter, (ZoneSubtypeCallback)func_151A9060, func_150156F4,
     zone_create_electric_arc_emitter, NULL, (ZoneSubtypeCallback)zone_spawn_bobbing_effects,
     (ZoneSubtypeCallback)zone_register_weighted_area, (ZoneSubtypeCallback)zone_create_green_vapor_emitter, NULL, NULL,
-    (ZoneSubtypeCallback)func_15013D38, zone_create_flame, NULL,
+    (ZoneSubtypeCallback)zone_create_life_pickup, zone_create_flame, NULL,
     (ZoneSubtypeCallback)func_15014040, (ZoneSubtypeCallback)zone_create_ground_beam_emitter,
     (ZoneSubtypeCallback)func_15014220, (ZoneSubtypeCallback)zone_register_event_27,
     (ZoneSubtypeCallback)zone_create_electric_danger, NULL,

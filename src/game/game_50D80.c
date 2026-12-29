@@ -430,7 +430,7 @@ void func_15190518(void *);
 void body_drip_send_event(void *, u8);
 s32 joint_trail_create(void *, s32, s16, u8, u8, s32);
 void func_151A9390(u8, u8, void *, f32 *, f32, f32, s16, u8, s32);
-s32 func_151BE850(Vec3f *, f32, u8, u8, u8, s32, s32);
+s32 life_pickup_create(Vec3f *, f32, u8, u8, u8, s32, s32);
 void tripwire_beam_send_command(s32, void *);
 void sight_create_full(Camera *, u8, s8, u8, s32);
 void sight_remove(void *);
@@ -717,7 +717,7 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
                 position.x = gCutsceneTrackStates[sceneSlot][track].x;
                 position.y = gCutsceneTrackStates[sceneSlot][track].y;
                 position.z = gCutsceneTrackStates[sceneSlot][track].z;
-                func_151BE850(&position, gCutsceneTrackStates[sceneSlot][track].yaw, 1, 0, 2, 0xFF, 1);
+                life_pickup_create(&position, gCutsceneTrackStates[sceneSlot][track].yaw, 1, 0, 2, 0xFF, 1);
             } break;
             case 1: {
                 f32 position[3];
@@ -2145,7 +2145,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                 pos.x = gCutsceneTrackStates[sceneSlot][track].x;
                 pos.y = gCutsceneTrackStates[sceneSlot][track].y;
                 pos.z = gCutsceneTrackStates[sceneSlot][track].z;
-                func_151BE850(&pos, gCutsceneTrackStates[sceneSlot][track].yaw, 1, 0, 2, sceneIndex, 1);
+                life_pickup_create(&pos, gCutsceneTrackStates[sceneSlot][track].yaw, 1, 0, 2, sceneIndex, 1);
                 break;
             }
             case 4:

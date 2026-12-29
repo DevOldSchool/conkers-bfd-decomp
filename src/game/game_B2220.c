@@ -244,85 +244,86 @@ void player_place_at_respawn(Actor *actor, s32 arg1, s32 arg2) {
 /* Takes s16 player and selector and a full-word value: the prologue narrows a0/a1
  * (sll/sra at 0x15085714..0x15085724) but never a2, which cases 0/1/9 store as a word
  * (0x15085768, 0x15085784, 0x15085920) and cases 10/11 add or subtract as a word. */
-void player_set_stat(s16 arg0, s16 arg1, s32 arg2) {
-    PlayerRecord *record = &gPlayerState.records[arg0];
+void player_set_stat(s16 playerIndex, s16 operation, s32 value) {
+    PlayerRecord *record = &gPlayerState.records[playerIndex];
 
-    if (arg0 >= 0xFF) {
+    if (playerIndex >= 0xFF) {
         return;
     }
-    switch (arg1) {
+    switch (operation) {
     case 0:
-        record->appearance = arg2;
+        record->appearance = value;
         break;
     case 1:
-        record->unk_04 = arg2;
+        record->unk_04 = value;
         break;
     case 2:
         if (gMatchFlags & 1) {
-            arg2 = 6;
+            value = 6;
         }
-        record->lives = arg2;
+        record->lives = value;
         break;
     case 3:
-        record->lives += arg2;
+        record->lives += value;
         record->lives = (record->lives > 100) ? 100 : record->lives;
         break;
     case 4:
         if (!(gMatchFlags & 1)) {
-            record->lives -= arg2;
+            record->lives -= value;
         }
         break;
     case 5:
-        record->health = arg2;
+        record->health = value;
         break;
     case 6:
-        record->health += arg2;
+        record->health += value;
         record->health = (record->health > 99) ? 99 : record->health;
         break;
     case 7:
-        record->health -= arg2;
+        record->health -= value;
         record->health = (record->health < 0) ? 0 : record->health;
         break;
     case 8:
-        record->unk_0A = arg2;
+        record->unk_0A = value;
         break;
     case 9:
-        record->score = arg2;
+        record->score = value;
         break;
     case 10:
         if (gMultiplayer == 0 || gMatchOver == 0) {
-            // RULE-EXCEPTION: block, its end keeps sw $t9,0xC($v0) out of the jr delay slot the reference leaves as nop (0x15085960, 0x15085968); record->score += arg2 without the block scores 320 (60 is the relocation-only baseline)
+            // RULE-EXCEPTION: block, keeps sw $t9,0xC($v0) out of the jr delay slot, a nop in the reference
+            // (0x15085960, 0x15085968). Direct record->score += value scores 320. Relocation alone scores 60.
             s32 *score = &record->score;
 
-            *score += arg2;
+            *score += value;
         }
         break;
     case 11:
-        record->score -= arg2;
+        record->score -= value;
         record->score = (record->score < 0) ? 0 : record->score;
         break;
     }
 }
 
-s32 player_get_stat(s16 arg0, s16 arg1) {
-    if (arg0 >= 0xFF) {
+s32 player_get_stat(s16 playerIndex, s16 stat) {
+    if (playerIndex >= 0xFF) {
         return 0;
     }
-    switch (arg1) {
+    switch (stat) {
     case 0:
-        return gPlayerMask & (1 << arg0);
+        return gPlayerMask & (1 << playerIndex);
     case 1:
-        return D_800D213C[arg0].appearance;
+        return gPlayerRecords[playerIndex].appearance;
     case 2:
-        return D_800D213C[arg0].unk_04;
+        return gPlayerRecords[playerIndex].unk_04;
     case 3:
-        return D_800D213C[arg0].lives;
+        return gPlayerRecords[playerIndex].lives;
     case 4:
-        return D_800D213C[arg0].health;
+        return gPlayerRecords[playerIndex].health;
     case 5:
-        return D_800D213C[arg0].unk_0A;
+        return gPlayerRecords[playerIndex].unk_0A;
     case 6:
-        return D_800D213C[arg0].score;
+        return gPlayerRecords[playerIndex].score;
     }
 }
 

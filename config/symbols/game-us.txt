@@ -7304,3 +7304,21 @@ arc_trail_fade = 0x150C1978; // type:func
 arc_point_cutscene_drops = 0x150C2700; // type:func
 arc_point_liquid_trail = 0x151B0050; // type:func
 arc_point_model_0d_sprite = 0x150B879C; // type:func
+
+// Extra lives, the pickup model and the lives display. Evidence: docs/evidence/names/life_pickup_names.md
+zone_create_life_pickup = 0x15013D38; // type:func
+life_pickup_create = 0x151BE850; // type:func
+life_pickup_create_model = 0x151BEEE0; // type:func
+gLifePickupModes = 0x800AA8B0;
+gLifePickupModelCallbackSets = 0x8008FBC0;
+life_pickup_update = 0x151BECB8; // type:func
+life_pickup_accepts_actor = 0x151BEE94; // type:func
+life_pickup_emit_burst = 0x151BF0C8; // type:func
+gLivesDigitTextures = 0x800AA8B4;
+gPlayerRecords = 0x800D213C;
+life_pickup_build_matrix = 0x151BEB20; // type:func
+animated_model_allow_draw = 0x151BEC94; // type:func
+gLifePickupMatrixCallback = 0x8008ADA8;
+dog_fish_pickup_cutscene_active = 0x150C5280; // type:func
+dog_fish_life_pickup_update = 0x150C52CC; // type:func
+dog_fish_life_model_update = 0x150C5310; // type:func

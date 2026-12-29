@@ -417,14 +417,14 @@ void animated_model_effect_send_event(s32 arg0, u8 arg1) {
 
 typedef s32 (*Game1844C0Update)(AnimatedModelEffect *);
 
-s32 func_151BECB8(void *);
+s32 life_pickup_update(void *);
 s32 animated_model_effect_bob_and_spin(u8 *);
 s32 func_150FB29C(struct AnimatedModelEffect *);
-s32 func_151BEB20(struct AnimatedModelEffect *);
+s32 life_pickup_build_matrix(struct AnimatedModelEffect *);
 s32 func_151D6E60(u8 *);
 s32 func_150FB188(void *);
-s32 func_150C52CC(s32);
-s32 func_151BEC94(s32, s32, s32, s32, s8 *);
+s32 dog_fish_life_pickup_update(s32);
+s32 animated_model_allow_draw(s32, s32, s32, s32, s8 *);
 s32 func_151D710C(void *, u8 *, s32, s32, s8 *);
 void func_150FB1E8(s32, s32, s32, s32, s32);
 
@@ -433,7 +433,7 @@ void func_150FB1E8(s32, s32, s32, s32, s32);
  * lists that native code does not reference (the records at 0x8008BF9C,
  * 0x8008C414 and 0x8008C720, which carry this unit's callbacks, point at them)
  * and the update, draw, pre-draw and post-draw callback tables. game_F2730
- * also calls D_8008ADA8, the third draw entry.
+ * also calls gLifePickupMatrixCallback, the third secondary update entry.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 Gfx gAnimatedModelSetupDL[] = {
@@ -450,21 +450,21 @@ Gfx gAnimatedModelEndDL[] = {
 
 Game1844C0Update gAnimatedModelEffectUpdateCallbacks[] = {
     (Game1844C0Update)animated_model_effect_move,
-    (Game1844C0Update)func_151BECB8,
+    (Game1844C0Update)life_pickup_update,
     (Game1844C0Update)animated_model_effect_bob_and_spin,
     (Game1844C0Update)func_150FB29C,
 };
 Game1844C0Update gAnimatedModelEffectUpdateCallbacks2[] = {
     (Game1844C0Update)func_15157860,
     (Game1844C0Update)func_15157918,
-    (Game1844C0Update)func_151BEB20,
+    (Game1844C0Update)life_pickup_build_matrix,
     (Game1844C0Update)func_151D6E60,
     (Game1844C0Update)func_150FB188,
     (Game1844C0Update)func_15157DC8,
-    (Game1844C0Update)func_150C52CC,
+    (Game1844C0Update)dog_fish_life_pickup_update,
 };
 Game1844C0PreCallback gAnimatedModelEffectDrawCallbacks[] = {
-    (Game1844C0PreCallback)func_151BEC94,
+    (Game1844C0PreCallback)animated_model_allow_draw,
     (Game1844C0PreCallback)func_151D710C,
     (Game1844C0PreCallback)func_150FB1E8,
     (Game1844C0PreCallback)func_15157F80,

@@ -263,7 +263,7 @@ extern const Game1EB6C0Choices D_800AA7A8;
 extern EffectBytePair gFlareDistanceFactors;
 extern EffectBytePair gFlareSpriteCounts;
 extern EffectBytePair gFlareSizeRows;
-extern ThreeByteIndices D_8008FBC0;
+extern ThreeByteIndices gLifePickupModelCallbackSets;
 
 /* BEGIN hoist-externs generated section: ./conker hoist-externs rewrites it */
 #include "game_vec.h"
@@ -1101,7 +1101,7 @@ extern u8 D_800895D0[9][10];
 extern s32 (*gActorGroundEffectSelectors[12])();
 extern ActorEffectHandler gActorGroundEffectHandlers[20];
 extern ColorRgb D_8008A160[9][4];
-extern s32 (*D_8008ADA8)(s32);
+extern s32 (*gLifePickupMatrixCallback)(s32);
 extern s32 D_8008CA50;
 extern TextureSource *gEffectTextureSource6;
 extern s32 D_8008CADC;
@@ -2061,7 +2061,7 @@ extern const Vec3f D_800AA778;
 extern const Vec3f D_800AA784;
 extern const Vec3f D_800AA790;
 extern const Vec3f D_800AA79C;
-extern const Game1EC390Kinds D_800AA8B4;
+extern const LivesDigitTextures gLivesDigitTextures;
 extern const Vec3f gRocketFlashStartOffset;
 extern const Vec3f gRocketFlashSpriteOffset;
 extern const Vec3f gRocketFlashEndOffset;
@@ -2560,7 +2560,7 @@ extern SpawnPoint *gRespawnPoints;
 extern s8 gStartingGrenades;
 extern s16 D_800D2132;
 extern PlayerState gPlayerState;
-extern PlayerRecord D_800D213C[];
+extern PlayerRecord gPlayerRecords[];
 extern PathNode *gPathNodes;
 extern s32 D_800D2354;
 extern u8 D_800D2358;

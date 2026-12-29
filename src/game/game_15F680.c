@@ -968,7 +968,7 @@ s32 func_150F81BC(void *);
 s32 func_1519ED24(void *);
 s32 func_150F48D0(void *);
 s32 func_151C7038(ModelEffect *);
-s32 func_150C5310(ModelEffect *);
+s32 dog_fish_life_model_update(ModelEffect *);
 s32 func_150B963C(void *);
 s32 falling_fragment_split_at_ground(void *);
 s32 fragment_test_ground_height(void *);
@@ -1030,7 +1030,7 @@ Game15F680Update gModelEffectUpdateCallbacks[] = {
     (Game15F680Update)func_1519ED24,
     (Game15F680Update)func_150F48D0,
     (Game15F680Update)func_151C7038,
-    (Game15F680Update)func_150C5310,
+    (Game15F680Update)dog_fish_life_model_update,
 };
 Game15F680Update gModelEffectUpdateCallbacks2[] = {
     NULL,
