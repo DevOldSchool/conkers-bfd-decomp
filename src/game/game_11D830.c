@@ -711,7 +711,7 @@ void model_7b_update_textures(Actor *actor) {
     }
 }
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-void model_effect_emit(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
+void model_effect_emit(RandomModelBurst *, const void *, const void *, u32, f32, u8, u8, s32);
 void model_effect_emit_each(ModelListBurst *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, void *, f32,
                             u8, u8, u8, s32);
 void *model_effect_create_expanding(void *, f32, f32, f32, f32, u8, s32);
@@ -770,7 +770,7 @@ void actor_death_model_4a_explosion(Model4ADeathActor *actor, u8 eventKey, s32 g
                                    NULL, 0.0f, 0, 0, eventKey, group);
         }
         {
-            Game152190Config second;
+            RandomModelBurst second;
 
             second.countBase = 5;
             second.countRange = 3;

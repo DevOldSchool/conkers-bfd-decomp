@@ -260,7 +260,7 @@ s32 chapter_get_task(s32, s32, s32 *, s32 *);
 void shot_tracer_attach_sized(s32, u8, s16, s32, f32, f32, f32, f32, f32, f32, s16, s16, u16, f32, f32, u8, f32);
 struct LightningFlareParent *lightning_beam_flare_unlink(struct LightningFlareObject *);
 void gun_slot_2_blast(void *, u8, s32, Vec3f *, Vec3f *);
-void func_151036B4(Vec3i *, u8, s32);
+void fragment_model_226_burst(Vec3i *, u8, s32);
 struct Game133190BeamInstance *actor_joint_electric_arc_create(Actor *, u8, f32 *, s16, s16, s16, s32, f32, f32, s16, s16, struct Game133190Color *, u8, s32);
 void placed_object_follow_transformed_point(PlacedObject *);
 void camera_move_behind_actor(struct Game14F130Camera *, f32);

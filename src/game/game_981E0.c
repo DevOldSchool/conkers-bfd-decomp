@@ -3054,7 +3054,7 @@ void actor_callback_drip_over_stunned_player(s32 arg0) {
     }
 }
 void liquid_wound_spray_create(f32 *, void *, u8, u8, s32);
-void model_effect_emit(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
+void model_effect_emit(RandomModelBurst *, const void *, const void *, u32, f32, u8, u8, s32);
 
 void actor_callback_wound_spray_and_pieces(s32 arg0) {
     Vec3f point;
@@ -3073,7 +3073,7 @@ void actor_callback_wound_spray_and_pieces(s32 arg0) {
             }
         }
         if (random_u32() & 1) {
-            Game152190Config config;
+            RandomModelBurst config;
 
             config.countBase = 8;
             config.countRange = 5;

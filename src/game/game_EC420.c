@@ -563,7 +563,7 @@ void actor_death_parts_and_sprites(Actor *actor) {
     spawn.field68 = 0.877551f;
     sprite_effect_emit(&spawn, 0xFF, 0xFF, 1);
 }
-void model_effect_emit(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
+void model_effect_emit(RandomModelBurst *, const void *, const void *, u32, f32, u8, u8, s32);
 
 s32 func_150C01DC(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     Vec3f position;
@@ -572,7 +572,7 @@ s32 func_150C01DC(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     position.y = arg4 + 20.0f;
     position.z = ((ModelEffect *)arg0)->position.z;
     {
-        Game152190Config burst;
+        RandomModelBurst burst;
         GameEC420Word word1;
         GameEC420Scale word2;
         word1 = D_800A0100;

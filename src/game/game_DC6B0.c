@@ -462,12 +462,12 @@ typedef struct GameDC6B0Burst {
 } GameDC6B0Burst;
 
 void sprite_effect_emit(GameDC6B0Burst *, u8, u8, s32);
-void model_effect_emit(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
+void model_effect_emit(RandomModelBurst *, const void *, const void *, u32, f32, u8, u8, s32);
 
 void actor_death_model_7f_burst(Actor *actor, s32 eventKey, s32 group) {
     Vec3f position;
     GameDC6B0Burst burst;
-    Game152190Config emission;
+    RandomModelBurst emission;
 
     {
         Vec3f *src = (Vec3f *)&actor->x_position;

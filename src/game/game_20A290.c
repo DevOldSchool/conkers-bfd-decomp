@@ -14,10 +14,10 @@
 const s32 D_800AB550[1] = { 16 };
 const f32 D_800AB554[1] = { 1.0f };
 
-void model_effect_emit(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
+void model_effect_emit(RandomModelBurst *, const void *, const void *, u32, f32, u8, u8, s32);
 
 void func_151DCDE0(void *arg0, u8 arg1, s32 group) {
-    Game152190Config config;
+    RandomModelBurst config;
     f32 temp_fv0 = 0.2f;
 
     config.countBase = 0xC;

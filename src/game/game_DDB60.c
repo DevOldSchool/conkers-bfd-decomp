@@ -32,7 +32,7 @@ typedef struct GameDDB60Hit {
     void *record;
 } GameDDB60Hit;
 s16 actor_get_aim_heading(Actor *);
-void model_effect_emit(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
+void model_effect_emit(RandomModelBurst *, const void *, const void *, u32, f32, u8, u8, s32);
 void collision_get_actor_ground(void *, void *);
 void liquid_trail_emit(LiquidTrailAngles *, LiquidTrailEmission *, void *, u8, s32);
 void spark_burst_create(void *, u8, s32);
@@ -42,8 +42,8 @@ void func_150B06B0(GameDDB60Actor *arg0, Actor *arg1, u8 arg2, s32 group) {
     s8 angle;
     GameDDB60Hit hit;
     Vec3f raised;
-    Game152190Config special;
-    Game152190Config normal;
+    RandomModelBurst special;
+    RandomModelBurst normal;
 
     position.x = arg0->position.x;
     position.y = arg0->position.y;

@@ -72,11 +72,11 @@ void func_1519EA04(Game1CBE20Effect *arg0) {
     }
 }
 
-void model_effect_emit(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
+void model_effect_emit(RandomModelBurst *, const void *, const void *, u32, f32, u8, u8, s32);
 
 void func_1519EA78(Vec3f *arg0, u16 arg1, f32 arg2, u8 arg3,
                    s32 group) {
-    Game152190Config config;
+    RandomModelBurst config;
     s32 local_arg1;
     f32 local_arg2;
 

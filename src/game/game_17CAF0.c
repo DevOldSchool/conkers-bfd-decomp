@@ -949,8 +949,8 @@ void model_effect_emit_from_surface(Game151D6CConfig *arg0, s32 *arg1, f32 *arg2
 
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
-void model_effect_emit(Game152190Config *arg0, const s32 *arg1, const f32 *arg2, u32 arg3,
-                   f32 arg4, u8 arg5, u8 arg6, s32 group) {
+void model_effect_emit(RandomModelBurst *burst, const s32 *models, const f32 *scales, u32 modelCount,
+                   f32 radius, u8 keepLoaded, u8 eventKey, s32 group) {
     u32 flags;
     ModelEffectParams packet;
     s16 yaw;
@@ -963,7 +963,7 @@ void model_effect_emit(Game152190Config *arg0, const s32 *arg1, const f32 *arg2,
     packet.scale.y = 1.0f;
     packet.scale.z = 1.0f;
     packet.rotationSpeed.y = 0.0f;
-    if (arg5 != 0) {
+    if (keepLoaded != 0) {
         flags = 0x100000;
     } else {
         flags = 0;
@@ -985,33 +985,33 @@ void model_effect_emit(Game152190Config *arg0, const s32 *arg1, const f32 *arg2,
     packet.actorKey = 0;
     packet.fadeTime = 12;
     packet.fadeRate = 21;
-    count = random_u32() % (u32)(arg0->countRange + 1) + arg0->countBase;
+    count = random_u32() % (u32)(burst->countRange + 1) + burst->countBase;
     if (count != 0) {
         do {
-            yaw = random_u32() % (u32)(arg0->yawRange + 1) + arg0->yawBase;
-            pitch = random_u32() % (u32)(arg0->pitchRange + 1) + arg0->pitchBase;
+            yaw = random_u32() % (u32)(burst->yawRange + 1) + burst->yawBase;
+            pitch = random_u32() % (u32)(burst->pitchRange + 1) + burst->pitchBase;
             packet.rotation.x = random_fraction() * 360.0f;
             packet.rotation.y = random_fraction() * 360.0f;
             packet.rotation.z = random_fraction() * 360.0f;
-            math_spherical_to_vector(yaw, pitch, random_fraction() * arg0->speedRange + arg0->speedBase,
+            math_spherical_to_vector(yaw, pitch, random_fraction() * burst->speedRange + burst->speedBase,
                           &packet.velocity);
-            packet.rotationSpeed.x = random_fraction() * (2.0f * arg0->spinRange) - arg0->spinRange;
-            packet.rotationSpeed.z = random_fraction() * (2.0f * arg0->spinRange) - arg0->spinRange;
-            packet.gravity = random_fraction() * arg0->gravityRange + arg0->gravityBase;
-            packet.timer = random_u32() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
-            math_spherical_to_vector(yaw, pitch, arg4, &packet.position);
-            packet.position.x += arg0->position.x;
-            packet.position.y += arg0->position.y;
-            packet.position.z += arg0->position.z;
+            packet.rotationSpeed.x = random_fraction() * (2.0f * burst->spinRange) - burst->spinRange;
+            packet.rotationSpeed.z = random_fraction() * (2.0f * burst->spinRange) - burst->spinRange;
+            packet.gravity = random_fraction() * burst->gravityRange + burst->gravityBase;
+            packet.timer = random_u32() % (u32)(burst->lifeRange + 1) + burst->lifeBase;
+            math_spherical_to_vector(yaw, pitch, radius, &packet.position);
+            packet.position.x += burst->position.x;
+            packet.position.y += burst->position.y;
+            packet.position.z += burst->position.z;
             {
                 u32 index;
 
-                index = random_u32() % arg3;
-                packet.modelIndex = arg1[index];
-                packet.unk_0C = (arg0->sizeBase + random_fraction() * arg0->sizeRange) * arg2[index];
+                index = random_u32() % modelCount;
+                packet.modelIndex = models[index];
+                packet.unk_0C = (burst->sizeBase + random_fraction() * burst->sizeRange) * scales[index];
                 packet.unk_08 = packet.unk_0C;
             }
-            model_effect_create(&packet, 3, 0xFF, 0, arg6, group);
+            model_effect_create(&packet, 3, 0xFF, 0, eventKey, group);
             count--;
         } while (count != 0);
     }

@@ -227,7 +227,7 @@ typedef struct BeeCavernHit {
 void collision_get_actor_ground(void *, void *);
 void model_effect_emit_each(ModelListBurst *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, void *, f32,
                             u8, u8, u8, s32);
-void model_effect_emit(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
+void model_effect_emit(RandomModelBurst *, const void *, const void *, u32, f32, u8, u8, s32);
 void liquid_trail_emit(LiquidTrailAngles *, LiquidTrailEmission *, void *, u8, s32);
 
 void actor_death_model_79_burst(void *actor, u8 eventKey, s32 group) {
@@ -237,7 +237,7 @@ void actor_death_model_79_burst(void *actor, u8 eventKey, s32 group) {
     f32 radius;
     BeeCavernHit hit;
     ModelListBurst primary;
-    Game152190Config secondary;
+    RandomModelBurst secondary;
 
     if (actor != NULL) {
         radius = (((BeeCavernBounds *)actor)->lower + ((BeeCavernBounds *)actor)->upper) * 0.5f;

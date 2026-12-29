@@ -73,6 +73,7 @@
 | Stuffing sprites and ground contact, waiting for review | [Stuffing sprites, damping and ground contact](stuffing_landing_names.md) |
 | Sprite colour selection, size and cutscene flashes, waiting for review | [Sprite colour selection, size and cutscene flashes](sprite_color_names.md) |
 | Actor stream profiles and pulsing drops, waiting for review | [Actor stream profiles and pulsing drops](actor_stream_drop_names.md) |
+| Head part masks, models and fragment bursts, waiting for review | [Head part masks, models and fragment bursts](head_part_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and
@@ -425,7 +426,7 @@ and its members carry the names of the effect's members. The one difference is
 | `TrailMotion` render flags | `trail_effect_create_with_motion` (`arg11`) | `TrailRenderParams` | 0x20 bytes to `0x28` |
 | `Game1944C0MovingEffect` | `func_15167D84` | `Game1944C0MovingEffectParams` | 0x38 bytes to `0x10` |
 | `Game205C90Effect` | `func_151D8868` | `Game205C90EffectParams` | 8 bytes to `0xE` |
-| - | `func_15152190` | `Game152190Config` | each member is used as `rand % (range + 1) + base` |
+| - | `func_15152190` | `RandomModelBurst` | each member is used as `rand % (range + 1) + base` |
 | - | `func_15152B38` | `Game152B38Config` | each member is used as `rand % (range + 1) + base` |
 | - | `func_15153F18` (`arg0`) | `Game17CAF0AngleRanges` | each member is used as `rand % (range + 1) + base` |
 | - | `func_15153F18` (`arg1`) | `Game153CCCConfig` | each member is used as `rand % (range + 1) + base` |
@@ -483,7 +484,7 @@ settled. `screen_effect_create` and `func_15167D84` are defined in two of them
 | `TrailMotionParams`, `TrailRenderParams` | `game_1B9210.c` |
 | `MovingEffectParams` | `game_1CE2F0.c` |
 | `Game205C90EffectParams` | `game_16EE20.c` |
-| `Game152190Config` | `effects/blood.c`, `game_1E73B0.c` |
+| `RandomModelBurst` | `effects/blood.c`, `game_1E73B0.c` |
 | `Game152B38Config` | `game_1CE2F0.c` |
 | `LiquidTrailEmission`, `LiquidTrailAngles` | `effects/blood.c`, `game_16EE20.c`, `game_1DC150.c` |
 | `Game151D6CConfig` | `game_1E73B0.c` |

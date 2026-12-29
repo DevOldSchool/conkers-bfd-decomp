@@ -721,14 +721,14 @@ typedef struct LiquidTrailAngles {
  */
 
 /* Argument of model_effect_emit. */
-typedef struct Game152190Config {
+typedef struct RandomModelBurst {
     s32 countBase, countRange;
     Vec3f position;
     s16 yawBase, yawRange, pitchBase, pitchRange;
     f32 speedBase, speedRange, gravityBase, gravityRange;
     s16 lifeBase, lifeRange;
     f32 sizeBase, sizeRange, spinRange;
-} Game152190Config;         // size 0x3C
+} RandomModelBurst;         // size 0x3C
 
 /* Argument of colored_trail_emit. */
 typedef struct Game152B38Config {

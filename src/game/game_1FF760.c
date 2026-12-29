@@ -49,7 +49,7 @@ void sound_stop_actor(void *);
 void collision_get_actor_ground(Game71820Hit *, void *);
 void model_effect_emit_each(ModelListBurst *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, s32, f32, u8,
                             u8, u8, s32);
-void model_effect_emit(Game152190Config *, const s32 *, const f32 *, u32, f32, u8, u8, s32);
+void model_effect_emit(RandomModelBurst *, const s32 *, const f32 *, u32, f32, u8, u8, s32);
 void trail_motion_emit(Model44TrailBurst *, u8, s32);
 
 void actor_death_model_44_burst(Model44DeathActor *actor, u8 eventKey, s32 group) {
@@ -91,7 +91,7 @@ void actor_death_model_44_burst(Model44DeathActor *actor, u8 eventKey, s32 group
                                    NULL, 0, 0, 1, -1, (s32)&hit, 20.0f, 0, 0, eventKey, group);
         }
         {
-            Game152190Config debris;
+            RandomModelBurst debris;
 
             debris.countBase = 0xF;
             debris.countRange = 7;
