@@ -6850,3 +6850,16 @@ gActorSoundTableCount = 0x800BE590;
 gActorSoundTableModels = 0x800BE598;
 gActorSoundTables = 0x800BE5A8;
 actor_find_sound_table = 0x15084CB0; // type:func
+
+// Asset directory reads and relocation. Evidence: docs/evidence/names/asset_directories_names.md
+gAssetTableMissCount = 0x800C3D60;
+gAssetTableCache = 0x800C3D68;
+gAssetTableCacheTail = 0x800C3E58;
+asset_cache_table_entries = 0x1502AB04; // type:func
+asset_find_rom_address = 0x1502B020; // type:func
+asset_read_directory_slice = 0x1502AF04; // type:func
+asset_read_directory_slice_by_path = 0x1502B110; // type:func
+asset_relocate_directory = 0x1502B4A8; // type:func
+asset_get_path_load_size = 0x1502B9B4; // type:func
+asset_load_path_into = 0x1502B8E0; // type:func
+asset_read_into = 0x1502B224; // type:func

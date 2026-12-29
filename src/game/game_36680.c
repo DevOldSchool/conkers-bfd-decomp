@@ -574,11 +574,11 @@ void zone_ambient_start_effect(s32 arg0) {
 }
 
 void bzero(void *, s32);
-s32 func_1502B8E0(void *, s32, s32, ...);
+s32 asset_load_path_into(void *, s32, s32, ...);
 
 void ground_sprites_load_choices(s32 level) {
     bzero(gGroundSpriteChoices, sizeof(gGroundSpriteChoices));
-    func_1502B8E0(gGroundSpriteChoices, sizeof(gGroundSpriteChoices), 3, 0xC, level, 0xA);
+    asset_load_path_into(gGroundSpriteChoices, sizeof(gGroundSpriteChoices), 3, 0xC, level, 0xA);
     bzero(gGroundSpriteTextures, sizeof(gGroundSpriteTextures));
     bzero(gGroundSpriteFrameAddresses, sizeof(gGroundSpriteFrameAddresses));
 }
@@ -588,7 +588,7 @@ typedef struct Game36680ResourceChoice {
 } Game36680ResourceChoice;
 
 /* The second argument counts variadic resource-path components. */
-void *func_1502B020(s32 *, s32, ...);
+void *asset_find_rom_address(s32 *, s32, ...);
 
 void ground_sprites_find_textures(void) {
     s32 i;
@@ -604,7 +604,7 @@ void ground_sprites_find_textures(void) {
         id = ((Game36680ResourceChoice *)gGroundSpriteChoices)[i].id;
         if (id != 0xFF && (gGroundSpriteTriangleCounts[i] != 0 ||
             ((Game36680ResourceChoice *)gGroundSpriteChoices)[i].id == 0x3B)) {
-            gGroundSpriteTextures[i].source = func_1502B020(&size, 2, 0, id);
+            gGroundSpriteTextures[i].source = asset_find_rom_address(&size, 2, 0, id);
             gGroundSpriteTextures[i].size = (size + 15) & ~15;
             length = gGroundSpriteTextureInfo[id].frameSize;
             if (size == 0 || length == 0) {

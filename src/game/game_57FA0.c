@@ -14,147 +14,147 @@ void func_1502AAF0(void) {
 void func_1502AAF8(s32 level) {
 
 }
-typedef struct Game2AB04Pair {
-    s32 value0;
-    s32 value1;
-} Game2AB04Pair;
+typedef struct AssetTableWords {
+    s32 offset;
+    s32 sizeFlags;
+} AssetTableWords;
 
-typedef struct Game2AB04Entry {
+typedef struct AssetTableCacheEntry {
     s32 address;
-    s32 kind;
-    Game2AB04Pair values;
-} Game2AB04Entry;
+    s32 missCount;
+    AssetTableWords values;
+} AssetTableCacheEntry;
 
 void bcopy(void *, void *, s32);
-extern Game2AB04Entry D_800C3D68[];
+extern AssetTableCacheEntry gAssetTableCache[];
 
-void func_1502AB04(s32 arg0, s32 *arg1, s32 arg2, s32 arg3) {
-    register s32 saved_arg0 = arg0;
+void asset_cache_table_entries(s32 count, s32 *words, s32 missCount, s32 address) {
+    register s32 replaceCount = count;
     s32 index;
 
-    if (saved_arg0 != 0) {
-        bcopy(&D_800C3D68[saved_arg0], D_800C3D68,
-                       ((-saved_arg0) << 4) + 0x100);
+    if (replaceCount != 0) {
+        bcopy(&gAssetTableCache[replaceCount], gAssetTableCache,
+                       ((-replaceCount) << 4) + 0x100);
     }
-    index = 0x10 - saved_arg0;
+    index = 0x10 - replaceCount;
     if ((u32)index < 0x10U) {
         do {
-            D_800C3D68[index].values = *(Game2AB04Pair *)arg1;
-            D_800C3D68[index].kind = arg2;
-            D_800C3D68[index].address = arg3;
-            arg1 += 2;
-            arg3 += 8;
+            gAssetTableCache[index].values = *(AssetTableWords *)words;
+            gAssetTableCache[index].missCount = missCount;
+            gAssetTableCache[index].address = address;
+            words += 2;
+            address += 8;
             index++;
         } while (index != 0x10);
     }
 }
 void rom_read(s32, s32, s32, s32);
-extern Game2AB04Entry D_800C3E58;
+extern AssetTableCacheEntry gAssetTableCacheTail;
 
-s32 asset_read_table_entry(u8 *arg0, s32 arg1, s32 *arg2) {
+s32 asset_read_table_entry(u8 *directory, s32 entry, s32 *sizeFlagsOut) {
     union { u64 alignment; u8 bytes[64]; } transfer;
     s32 *values;
     s32 result;
     s32 aligned;
     u32 index;
     u32 shift;
-    Game2AB04Entry saved;
+    AssetTableCacheEntry saved;
 
-    arg0 = (u8 *)(((u32)arg0 + ((u32)arg1 << 3)) | 0x80000000U);
+    directory = (u8 *)(((u32)directory + ((u32)entry << 3)) | 0x80000000U);
     for (index = 0; index != 16; index++) {
-        if ((s32)arg0 == D_800C3D68[index].address) {
-            saved = D_800C3D68[index];
+        if ((s32)directory == gAssetTableCache[index].address) {
+            saved = gAssetTableCache[index];
             for (shift = index; shift < 15U; shift++) {
-                D_800C3D68[shift] = D_800C3D68[shift + 1];
+                gAssetTableCache[shift] = gAssetTableCache[shift + 1];
             }
-            D_800C3E58 = saved;
-            D_800C3D68[15].kind = D_800C3D60;
-            *arg2 = D_800C3D68[15].values.value1;
-            return D_800C3D68[15].values.value0;
+            gAssetTableCacheTail = saved;
+            gAssetTableCache[15].missCount = gAssetTableMissCount;
+            *sizeFlagsOut = gAssetTableCache[15].values.sizeFlags;
+            return gAssetTableCache[15].values.offset;
         }
     }
     aligned = (s32)&transfer.bytes[8] & ~15;
-    D_800C3D60++;
-    rom_read((s32)arg0 & 0x7FFFFFF0, aligned,
-                   (((s32)arg0 & 14) + 31) & ~15, 1);
-    values = (s32 *)(aligned + ((u32)arg0 & 15));
+    gAssetTableMissCount++;
+    rom_read((s32)directory & 0x7FFFFFF0, aligned,
+                   (((s32)directory & 14) + 31) & ~15, 1);
+    values = (s32 *)(aligned + ((u32)directory & 15));
     result = values[0];
-    *arg2 = values[1];
-    func_1502AB04(2, values, D_800C3D60, (s32)arg0);
+    *sizeFlagsOut = values[1];
+    asset_cache_table_entries(2, values, gAssetTableMissCount, (s32)directory);
     return result;
 }
 
 void rom_read(s32, s32, s32, s32);
 
-s32 func_1502AF04(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    typedef struct { u32 address; u32 flags; } Relocation;
+s32 asset_read_directory_slice(u8 *directory, s32 buffer, s32 first, s32 count) {
+    typedef struct { u32 address; u32 sizeFlags; } AssetSliceEntry;
     u32 i;
     s32 source;
     s32 aligned;
-    Relocation *entries;
+    AssetSliceEntry *entries;
 
-    arg2 <<= 3;
-    source = (s32)arg0 + arg2;
-    aligned = (arg1 + 8) & ~0xF;
-    rom_read(source & ~0xF, aligned, ((source & 0xE) + (arg3 << 3) + 0xF) & ~0xF, 1);
-    entries = (Relocation *)(aligned + (source & 0xFU));
-    for (i = 0; i < (u32)arg3; i++) {
-        entries[i].address += (u32)arg0;
+    first <<= 3;
+    source = (s32)directory + first;
+    aligned = (buffer + 8) & ~0xF;
+    rom_read(source & ~0xF, aligned, ((source & 0xE) + (count << 3) + 0xF) & ~0xF, 1);
+    entries = (AssetSliceEntry *)(aligned + (source & 0xFU));
+    for (i = 0; i < (u32)count; i++) {
+        entries[i].address += (u32)directory;
     }
     return aligned + (source & 0xFU);
 }
 s32 asset_read_table_entry(u8 *, s32, s32 *);
 
-u8 *func_1502B020(s32 *arg0, s32 arg1, ...) {
+u8 *asset_find_rom_address(s32 *sizeOut, s32 depth, ...) {
     va_list cursor;
     s32 component;
-    u8 *output;
-    s32 state;
+    u8 *address;
+    s32 storedSize;
 
-    state = 1;
-    output = D_AB1950;
-    va_start(cursor, arg1);
-    for (; arg1 != 0; arg1--) {
+    storedSize = 1;
+    address = D_AB1950;
+    va_start(cursor, depth);
+    for (; depth != 0; depth--) {
         component = va_arg(cursor, s32);
-        if (state != 0) {
-            output += asset_read_table_entry(output, component, &state);
+        if (storedSize != 0) {
+            address += asset_read_table_entry(address, component, &storedSize);
         }
-        state &= 0x0FFFFFFF;
+        storedSize &= 0x0FFFFFFF;
     }
     va_end(cursor);
-    if (arg0 != 0) {
-        *arg0 = state & 0x0FFFFFFF;
+    if (sizeOut != 0) {
+        *sizeOut = storedSize & 0x0FFFFFFF;
     }
-    if (state == 0) {
+    if (storedSize == 0) {
         return 0;
     }
-    return output;
+    return address;
 }
 
-s32 func_1502AF04(u8 *, s32, s32, s32);
+s32 asset_read_directory_slice(u8 *, s32, s32, s32);
 
-s32 func_1502B110(u8 *arg0, s32 arg1, s32 arg2, u32 arg3, ...) {
+s32 asset_read_directory_slice_by_path(u8 *directory, s32 count, s32 buffer, u32 depth, ...) {
     va_list cursor;
-    s32 argument;
-    s32 state;
+    s32 component;
+    s32 storedSize;
     s32 result;
 
-    state = 1;
+    storedSize = 1;
     result = 0;
-    if (arg0 == 0) {
-        arg0 = D_AB1950;
+    if (directory == 0) {
+        directory = D_AB1950;
     }
-    va_start(cursor, arg3);
-    for (; arg3 > 1; arg3--) {
-        argument = va_arg(cursor, s32);
-        if (state != 0) {
-            arg0 += asset_read_table_entry(arg0, argument, &state);
+    va_start(cursor, depth);
+    for (; depth > 1; depth--) {
+        component = va_arg(cursor, s32);
+        if (storedSize != 0) {
+            directory += asset_read_table_entry(directory, component, &storedSize);
         }
-        state &= 0x0FFFFFFF;
+        storedSize &= 0x0FFFFFFF;
     }
-    argument = va_arg(cursor, s32);
-    if (state != 0) {
-        result = func_1502AF04(arg0, arg2, argument, arg1);
+    component = va_arg(cursor, s32);
+    if (storedSize != 0) {
+        result = asset_read_directory_slice(directory, buffer, component, count);
     }
     va_end(cursor);
     return result;
@@ -164,54 +164,54 @@ s32 func_10006240(const void *, void *, void *);
 void func_150AD770(void);
 s32 memory_alloc(s32, s32, s32, s32);
 
-s32 func_1502B224(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 asset_read_into(u8 *source, s32 destination, s32 sizeFlags, s32 limit) {
     s32 compression;
-    u32 aligned;
-    s32 original;
+    u32 transferSize;
+    s32 expectedSize;
     s32 buffer;
     u32 size;
 
-    size = ((arg2 & 0x0FFFFFFF) + 1) & ~1;
-    if ((arg3 != 0) && ((u32)arg3 < size)) {
-        size = arg3;
+    size = ((sizeFlags & 0x0FFFFFFF) + 1) & ~1;
+    if ((limit != 0) && ((u32)limit < size)) {
+        size = limit;
     }
-    compression = arg2 & 0x70000000;
-    aligned = (size + 0xF) & ~0xF;
+    compression = sizeFlags & 0x70000000;
+    transferSize = (size + 0xF) & ~0xF;
     if (compression == 0x10000000) {
         buffer = memory_alloc(size, 1, 2, 2);
         if (buffer == 0) {
             return 0;
         }
-        rom_read((s32)arg0, buffer, aligned, 1);
-        original = *(s32 *)buffer & 0x7FFFFFFF;
-        if ((size = func_10006240((void *)buffer, (void *)arg1, (void *)D_8003809C)) != original) {
+        rom_read((s32)source, buffer, transferSize, 1);
+        expectedSize = *(s32 *)buffer & 0x7FFFFFFF;
+        if ((size = func_10006240((void *)buffer, (void *)destination, (void *)D_8003809C)) != expectedSize) {
             gLastActivity = ACTIVITY_MAIN_CODE_LOCKUP | LOCKUP_DOWNLOAD_SIZE_MISMATCH;
             func_150AD770();
         }
         memory_free(buffer);
     } else {
-        rom_read((s32)arg0, arg1, aligned, 1);
+        rom_read((s32)source, destination, transferSize, 1);
     }
     return size;
 }
-s32 asset_read(u8 *arg0, s32 arg1, u32 *arg2) {
+s32 asset_read(u8 *source, s32 sizeFlags, u32 *sizeOut) {
     u32 size;
     s32 input;
     s32 result;
 
-    size = ((arg1 & 0x0FFFFFFF) + 1) & ~1;
+    size = ((sizeFlags & 0x0FFFFFFF) + 1) & ~1;
     input = memory_alloc(size, 1, 2, 2);
     result = input;
     if (input == 0) {
         return 0;
     }
-    rom_read((s32)arg0, input, (size + 0xF) & ~0xF, 1);
-    if ((arg1 & 0x70000000) == 0x10000000) {
-        *arg2 = *(s32 *)input & 0x7FFFFFFF;
-        if (*arg2 != 0) {
+    rom_read((s32)source, input, (size + 0xF) & ~0xF, 1);
+    if ((sizeFlags & 0x70000000) == 0x10000000) {
+        *sizeOut = *(s32 *)input & 0x7FFFFFFF;
+        if (*sizeOut != 0) {
             result = 0;
-            if (*arg2 < 1000000) {
-                result = memory_alloc(*arg2, 1, 2, 2);
+            if (*sizeOut < 1000000) {
+                result = memory_alloc(*sizeOut, 1, 2, 2);
                 if (result != 0) {
                     size = func_10006240((void *)input, (void *)result, (void *)D_8003809C);
                 } else {
@@ -226,103 +226,103 @@ s32 asset_read(u8 *arg0, s32 arg1, u32 *arg2) {
         }
         memory_free(input);
     }
-    *arg2 = size;
+    *sizeOut = size;
     return result;
 }
 typedef struct {
     s32 offset;
-    u32 flags;
-} Game57FA0Reloc;
+    u32 sizeFlags;
+} AssetDirectoryEntry;
 
-s32 func_1502B4A8(Game57FA0Reloc *arg0, s32 arg1) {
+s32 asset_relocate_directory(AssetDirectoryEntry *entries, s32 count) {
     s32 i;
 
-    if (arg1 == 0) {
-        while (!(arg0[arg1++].flags & 0x80000000)) {
+    if (count == 0) {
+        while (!(entries[count++].sizeFlags & 0x80000000)) {
         }
     }
-    for (i = 0; i < arg1; i++) {
-        arg0[i].flags &= 0x0FFFFFFF;
-        if ((arg0[i].offset == -1) || (arg0[i].flags == 0)) {
-            arg0[i].offset = 0;
+    for (i = 0; i < count; i++) {
+        entries[i].sizeFlags &= 0x0FFFFFFF;
+        if ((entries[i].offset == -1) || (entries[i].sizeFlags == 0)) {
+            entries[i].offset = 0;
         } else {
-            arg0[i].offset += (u32)arg0;
+            entries[i].offset += (u32)entries;
         }
     }
-    return arg1;
+    return count;
 }
 s32 asset_read(u8 *, s32, u32 *);
 
-s32 asset_load(u32 *arg0, s32 arg1, ...) {
-    u8 *output;
+s32 asset_load(u32 *sizeOut, s32 depth, ...) {
+    u8 *address;
     va_list cursor;
-    u32 *state;
-    u32 status;
-    s32 argument;
-    s32 component;
+    u32 *size;
+    u32 localSize;
+    s32 index;
+    s32 sizeFlags;
     s32 result;
 
-    state = &status;
-    if (arg0 != 0) {
-        state = arg0;
+    size = &localSize;
+    if (sizeOut != 0) {
+        size = sizeOut;
     }
-    *state = 1;
-    output = D_AB1950;
-    va_start(cursor, arg1);
-    if (arg1 != 0) {
+    *size = 1;
+    address = D_AB1950;
+    va_start(cursor, depth);
+    if (depth != 0) {
         do {
-            argument = va_arg(cursor, s32);
-            if (*state != 0) {
-                output += asset_read_table_entry(output, argument, &component);
+            index = va_arg(cursor, s32);
+            if (*size != 0) {
+                address += asset_read_table_entry(address, index, &sizeFlags);
             }
-            *state = component & 0x0FFFFFFF;
-        } while (--arg1 != 0);
+            *size = sizeFlags & 0x0FFFFFFF;
+        } while (--depth != 0);
     }
     va_end(cursor);
-    if (*state != 0) {
-        result = asset_read(output, component, state);
+    if (*size != 0) {
+        result = asset_read(address, sizeFlags, size);
     } else {
         result = 0;
     }
     return result;
 }
-s32 func_1502B4A8(Game57FA0Reloc *, s32);
+s32 asset_relocate_directory(AssetDirectoryEntry *, s32);
 
-s32 asset_load_relocated(u32 *arg0, s32 arg1, s32 *arg2, s32 arg3, ...) {
-    u8 *output;
+s32 asset_load_relocated(u32 *sizeOut, s32 entryCount, s32 *countOut, s32 depth, ...) {
+    u8 *address;
     va_list cursor;
-    u32 status;
-    u32 *state;
-    s32 argument;
-    s32 component;
+    u32 localSize;
+    u32 *size;
+    s32 index;
+    s32 sizeFlags;
     s32 result;
 
-    state = &status;
-    if (arg0 != 0) {
-        state = arg0;
+    size = &localSize;
+    if (sizeOut != 0) {
+        size = sizeOut;
     }
-    *state = 1;
-    output = D_AB1950;
-    va_start(cursor, arg3);
-    if (arg3 != 0) {
+    *size = 1;
+    address = D_AB1950;
+    va_start(cursor, depth);
+    if (depth != 0) {
         do {
-            argument = va_arg(cursor, s32);
-            if (*state != 0) {
-                output += asset_read_table_entry(output, argument, &component);
+            index = va_arg(cursor, s32);
+            if (*size != 0) {
+                address += asset_read_table_entry(address, index, &sizeFlags);
             }
-            *state = component & 0x0FFFFFFF;
-        } while (--arg3 != 0);
+            *size = sizeFlags & 0x0FFFFFFF;
+        } while (--depth != 0);
     }
     va_end(cursor);
-    if (*state != 0) {
-        result = asset_read(output, component, state);
-        if ((*state != 0) && (result != 0)) {
-            arg1 = func_1502B4A8((Game57FA0Reloc *)result, arg1);
+    if (*size != 0) {
+        result = asset_read(address, sizeFlags, size);
+        if ((*size != 0) && (result != 0)) {
+            entryCount = asset_relocate_directory((AssetDirectoryEntry *)result, entryCount);
         } else {
-            arg1 = 0;
+            entryCount = 0;
         }
-        if (arg2 != 0) {
-            *arg2 = arg1;
+        if (countOut != 0) {
+            *countOut = entryCount;
         }
     } else {
         result = 0;
@@ -330,85 +330,85 @@ s32 asset_load_relocated(u32 *arg0, s32 arg1, s32 *arg2, s32 arg3, ...) {
     return result;
 }
 
-s32 asset_load_path(s32 *arg0, s32 arg1, ...) {
+s32 asset_load_path(s32 *dataOut, s32 depth, ...) {
     va_list cursor;
-    u8 *output;
-    s32 value;
-    u32 state;
-    s32 component;
+    u8 *address;
+    s32 index;
+    u32 size;
+    s32 sizeFlags;
 
-    state = 1;
-    output = D_AB1950;
-    va_start(cursor, arg1);
-    for (; arg1 != 0; arg1--) {
-        value = va_arg(cursor, s32);
-        if (state != 0) {
-            output += asset_read_table_entry(output, value, &component);
+    size = 1;
+    address = D_AB1950;
+    va_start(cursor, depth);
+    for (; depth != 0; depth--) {
+        index = va_arg(cursor, s32);
+        if (size != 0) {
+            address += asset_read_table_entry(address, index, &sizeFlags);
         }
-        state = component & 0x0FFFFFFF;
+        size = sizeFlags & 0x0FFFFFFF;
     }
     va_end(cursor);
-    if (state != 0) {
-        *arg0 = asset_read(output, component, &state);
+    if (size != 0) {
+        *dataOut = asset_read(address, sizeFlags, &size);
     } else {
-        *arg0 = 0;
+        *dataOut = 0;
     }
-    return state;
+    return size;
 }
 s32 asset_read_table_entry(u8 *, s32, s32 *);
-s32 func_1502B224(u8 *, s32, s32, s32);
+s32 asset_read_into(u8 *, s32, s32, s32);
 
-s32 func_1502B8E0(s32 arg0, s32 arg1, s32 arg2, ...) {
-    u8 *output;
+s32 asset_load_path_into(s32 destination, s32 limit, s32 depth, ...) {
+    u8 *address;
     va_list cursor;
     s32 result;
-    s32 argument;
-    s32 state;
+    s32 index;
+    s32 sizeFlags;
 
     result = 1;
-    output = D_AB1950;
-    va_start(cursor, arg2);
-    for (; arg2 != 0; arg2--) {
-        argument = va_arg(cursor, s32);
+    address = D_AB1950;
+    va_start(cursor, depth);
+    for (; depth != 0; depth--) {
+        index = va_arg(cursor, s32);
         if (result != 0) {
-            output += asset_read_table_entry(output, argument, &state);
+            address += asset_read_table_entry(address, index, &sizeFlags);
         }
-        result = state & 0x0FFFFFFF;
+        result = sizeFlags & 0x0FFFFFFF;
     }
     va_end(cursor);
     if (result != 0) {
-        result = func_1502B224(output, arg0, state, arg1);
+        result = asset_read_into(address, destination, sizeFlags, limit);
     }
     return result;
 }
-s32 func_1502B9B4(s32 arg0, ...) {
-    u8 *output;
+s32 asset_get_path_load_size(s32 depth, ...) {
+    u8 *address;
     va_list cursor;
     s32 result;
-    s32 argument;
-    s32 state;
+    s32 index;
+    s32 sizeFlags;
     u64 buffer[3];
     s32 *data;
 
     result = 1;
-    output = D_AB1950;
-    va_start(cursor, arg0);
-    for (; arg0 != 0; arg0--) {
-        argument = va_arg(cursor, s32);
+    address = D_AB1950;
+    va_start(cursor, depth);
+    for (; depth != 0; depth--) {
+        index = va_arg(cursor, s32);
         if (result != 0) {
-            output += asset_read_table_entry(output, argument, &state);
+            address += asset_read_table_entry(address, index, &sizeFlags);
         }
-        result = state & 0x0FFFFFFF;
+        result = sizeFlags & 0x0FFFFFFF;
     }
     va_end(cursor);
     if (result != 0) {
-        result = ((state & 0x0FFFFFFF) + 1) & ~1;
-        if ((state & 0x70000000) == 0x10000000) {
+        result = ((sizeFlags & 0x0FFFFFFF) + 1) & ~1;
+        if ((sizeFlags & 0x70000000) == 0x10000000) {
             data = (s32 *)&buffer[0];
             if ((s32)data & 8) {
                 data = (s32 *)&buffer[1];
             }
-            rom_read((s32)output, (s32)data, 0x10, 1);
+            rom_read((s32)address, (s32)data, 0x10, 1);
             result = *data;
         }
     }

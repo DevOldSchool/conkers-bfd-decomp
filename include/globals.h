@@ -2312,7 +2312,7 @@ extern u8 D_800C3C9D;
 extern s16 D_800C3C9E;
 extern TextSlot gCutsceneTextSlots[3];
 extern s32 gCutsceneEventQueue;
-extern s32 D_800C3D60;
+extern s32 gAssetTableMissCount;
 extern s8 D_800C3E70;
 extern s32 gActorPlatformMask;
 extern u8 gDebugActorIndex;

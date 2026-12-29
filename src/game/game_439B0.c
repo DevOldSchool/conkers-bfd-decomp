@@ -25,7 +25,7 @@ void func_15016500(void) {
 }
 
 void bzero(void *arg0, s32 arg1);
-s32 func_1502B020(s32 *arg0, s32 arg1, ...);
+s32 asset_find_rom_address(s32 *arg0, s32 arg1, ...);
 
 void func_15016588(void) {
     s32 i;
@@ -42,7 +42,7 @@ void func_15016588(void) {
         } else {
             bit <<= 1;
         }
-        func_1502B020(&out, 3, 0x1A, gLanguage, i);
+        asset_find_rom_address(&out, 3, 0x1A, gLanguage, i);
         if (out != 0) {
             D_800BE580[byte] |= bit;
         }

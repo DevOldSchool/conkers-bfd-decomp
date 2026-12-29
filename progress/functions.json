@@ -17445,7 +17445,7 @@
           },
           "size_bytes": 388,
           "state": "matched",
-          "symbol": "func_1502AB04",
+          "symbol": "asset_cache_table_entries",
           "vram": "0x1502AB04"
         }
       },
@@ -17481,7 +17481,7 @@
           },
           "size_bytes": 284,
           "state": "matched",
-          "symbol": "func_1502AF04",
+          "symbol": "asset_read_directory_slice",
           "vram": "0x1502AF04"
         }
       },
@@ -17499,7 +17499,7 @@
           },
           "size_bytes": 240,
           "state": "matched",
-          "symbol": "func_1502B020",
+          "symbol": "asset_find_rom_address",
           "vram": "0x1502B020"
         }
       },
@@ -17517,7 +17517,7 @@
           },
           "size_bytes": 276,
           "state": "matched",
-          "symbol": "func_1502B110",
+          "symbol": "asset_read_directory_slice_by_path",
           "vram": "0x1502B110"
         }
       },
@@ -17535,7 +17535,7 @@
           },
           "size_bytes": 300,
           "state": "matched",
-          "symbol": "func_1502B224",
+          "symbol": "asset_read_into",
           "vram": "0x1502B224"
         }
       },
@@ -17571,7 +17571,7 @@
           },
           "size_bytes": 288,
           "state": "matched",
-          "symbol": "func_1502B4A8",
+          "symbol": "asset_relocate_directory",
           "vram": "0x1502B4A8"
         }
       },
@@ -17643,7 +17643,7 @@
           },
           "size_bytes": 212,
           "state": "matched",
-          "symbol": "func_1502B8E0",
+          "symbol": "asset_load_path_into",
           "vram": "0x1502B8E0"
         }
       },
@@ -17661,7 +17661,7 @@
           },
           "size_bytes": 284,
           "state": "matched",
-          "symbol": "func_1502B9B4",
+          "symbol": "asset_get_path_load_size",
           "vram": "0x1502B9B4"
         }
       },

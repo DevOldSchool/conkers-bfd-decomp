@@ -44,8 +44,8 @@ void spawns_load_actor_sound_tables(void) {
 }
 
 void model_reset_resource_tables(void);
-s32 func_1502B9B4(s32, ...);
-s32 func_1502B8E0(s32, s32, s32, ...);
+s32 asset_get_path_load_size(s32, ...);
+s32 asset_load_path_into(s32, s32, s32, ...);
 void *memory_alloc(s32, s32, s32, s32);
 void rom_read(s32, s32, s32, s32);
 void bzero(void *, s32);
@@ -82,11 +82,12 @@ void spawns_load_level(s32 level) {
         break;
     }
     size = end - start;
-    gSpawnRecords = memory_alloc(func_1502B9B4(2, 0xE, level) + size, 1, 2, 0);
+    gSpawnRecords = memory_alloc(asset_get_path_load_size(2, 0xE, level) + size, 1, 2, 0);
     rom_read(start, (s32)gSpawnRecords, size, 1);
     gSpawnRecordCount = size / sizeof(SpawnRecord);
     gSpawnPrefixCount = gSpawnRecordCount;
-    gSpawnRecordCount += func_1502B8E0((s32)&gSpawnRecords[gSpawnRecordCount], 0, 2, 0xE, level) / sizeof(SpawnRecord);
+    gSpawnRecordCount += asset_load_path_into((s32)&gSpawnRecords[gSpawnRecordCount], 0, 2, 0xE,
+        level) / sizeof(SpawnRecord);
     spawns_load_paths(level);
     count = gSpawnRecordCount;
     gSpawnStates = memory_alloc(count, 1, 0, 0);

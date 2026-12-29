@@ -3452,8 +3452,8 @@ void animation_save_for_blend(struct197 *arg0) {
     arg0->unk_2C = arg0->unk_28;
     bcopy(&arg0->unk_40, &arg0->unk_210, 0x1D0);
 }
-s32 func_1502AF04(u8 *, s32, s32, s32);
-s32 func_1502B110(u8 *, s32, s32, u32, ...);
+s32 asset_read_directory_slice(u8 *, s32, s32, s32);
+s32 asset_read_directory_slice_by_path(u8 *, s32, s32, u32, ...);
 void rom_read_direct(s32, s32, s32);
 void rom_read(s32, s32, s32, s32);
 void func_150627D4(Actor *);
@@ -3543,9 +3543,9 @@ void animation_start(Actor *arg0, AnimationRoute *arg1, struct197 *arg2, s32 arg
             arg2->unk_0 = NULL;
         }
         if (arg0 != NULL && arg0->unk_58 != NULL) {
-            v0 = (s32 *)func_1502AF04(arg0->unk_58, (s32)sp48, descriptor, 2);
+            v0 = (s32 *)asset_read_directory_slice(arg0->unk_58, (s32)sp48, descriptor, 2);
         } else {
-            v0 = (s32 *)func_1502B110(NULL, 2, (s32)sp48, 3, t1, arg6, descriptor);
+            v0 = (s32 *)asset_read_directory_slice_by_path(NULL, 2, (s32)sp48, 3, t1, arg6, descriptor);
         }
         if (v0 != NULL) {
             sp84 = v0[1];
