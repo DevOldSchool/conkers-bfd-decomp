@@ -1296,7 +1296,7 @@ u8 camera_shake_unless_in_zone(s32 arg0, s32 arg1) {
             if (effect_found != 0) {
                 Game143E94Packet packet;
 
-                camera_shake(&gCameras[D_800BE9E8], arg0, 1);
+                camera_shake(&gCameras[gPlayerViewLastIndex], arg0, 1);
                 packet.flags = 1;
                 packet.lifetime = (random_u32() & 0xF) + 0x14;
                 packet.strength = (random_u32() & 3) + 4;

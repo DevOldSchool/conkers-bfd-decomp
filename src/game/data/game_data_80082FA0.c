@@ -16,7 +16,7 @@
  * before and which stores the second word; or an object of its own.
  * Read by: gViewLastIndex and gViewCurrent by many units (59 and 20 at the last
  * count; game_476D0 stores the first, game_45B80 and game_70200 the second);
- * D_80082FA8 by game_476D0 (view_layout). Of the tables no code reads an
+ * gViewLayoutBaseScaleX by game_476D0 (view_layout). Of the tables no code reads an
  * entry: game_58F80 (actor_draw_model), game_5D2C0
  * (attachment_draw), game_623D0 (attachment_draw_reflections), game_BC510 (air_gauge_draw),
  * game_13F9D0 (placed_object_draw), game_15F680 (model_effect_draw), game_1844C0
@@ -30,8 +30,8 @@
 s32 gViewLastIndex = 0;
 s32 gViewCurrent = 0;
 
-/* A base for each of five views; view_layout indexes it like D_800BE638 and D_800BE650. */
-f32 D_80082FA8[5] = { 1.66f, 0.83f, 1.68f, 1.68f, 1.66f };
+/* A base for each of five views; view_layout indexes it like gViewLayoutWidths and gViewLayoutHeights. */
+f32 gViewLayoutBaseScaleX[5] = { 1.66f, 0.83f, 1.68f, 1.68f, 1.66f };
 
 /* Eleven tables of 24 two-command display lists, each a render mode and an end. */
 Gfx gActorFadedRenderLists[24][2] = {

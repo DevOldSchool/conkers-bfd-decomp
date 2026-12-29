@@ -58,7 +58,7 @@ void barn_overlay_start(void) {
     if (gBarnOverlayPulse != 0) {
         effect_destroy(gBarnOverlayPulse);
     }
-    gBarnOverlayPulse = framebuffer_pulse_create(0, 0, 0xFF, 0, 0, D_800BE9E8, 0, 0);
+    gBarnOverlayPulse = framebuffer_pulse_create(0, 0, 0xFF, 0, 0, gPlayerViewLastIndex, 0, 0);
     gBarnOverlayCommand = 3;
     for (i = 0; i < 10; i++) {
         gBarnOverlayImages[i] = 0;
@@ -286,7 +286,7 @@ void cutscene_create_sliding_markers(s32 endX, s32 endY, s32 duration, s32 key) 
     descriptor.alpha = 0xFF;
     descriptor.mode = 7;
     descriptor.material = 0x11;
-    width = D_800BE638[0];
+    width = gViewLayoutWidths[0];
     if (endX < (width >> 1)) {
         extent = width - endX;
     } else {

@@ -324,7 +324,7 @@ its ROM addresses: the whole text and the whole section equal the ROM
   (it writes a display-list call to it); no main object refers to it. The
   coordinating session allowed a typed data-only file "original file unknown"
   for it on 2026-12-24, under the user's mandate. The file is
-  `src/main/data/main_data_8002C930.c` (`const Gfx D_8002C930[5]`). IDO
+  `src/main/data/main_data_8002C930.c` (`const Gfx gViewSetupDL[5]`). IDO
   puts the 40 bytes in `.rodata` and pads the section to 16, which gives the
   48 bytes; the canonical map links that section from the file's own object,
   and the ROM comparison of the build is the check. The file names no original
@@ -332,6 +332,6 @@ its ROM addresses: the whole text and the whole section equal the ROM
   members (`libm_vals.o` is the last) and before the RSP data, so its object
   was linked after them: an object of its own, or a library member that has
   not been identified; nothing in the ROM decides. `config/data/us.json` records the
-  file as the owner, and `config/symbols/us.txt` gives `D_8002C930` its 40
+  file as the owner, and `config/symbols/us.txt` gives `gViewSetupDL` its 40
   bytes, so that the report's reference ends the symbol where the object does
   and leaves the eight alignment bytes unnamed.

@@ -10,7 +10,7 @@
  */
 typedef struct GameRenderView {
     u8 unknown00;
-    u8 unk_01; /* set from the bounds check func_1501AE94 */
+    u8 unk_01; /* set from the bounds check view_bounds_fit_screen */
     u8 unknown02[2];
     f32 width;
     f32 height;

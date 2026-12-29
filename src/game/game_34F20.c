@@ -26,7 +26,7 @@ void game_start_at_level(s16 arg0, s16 arg1, s16 arg2) {
     cutscene_clear_pending();
     func_15005270();
     player_state_init(arg0, arg1);
-    multiplayer_update_flag(D_80087280[gPlayerState.unk_00], arg2);
+    multiplayer_update_flag(gViewCountsByPlayerState[gPlayerState.unk_00], arg2);
     player_reset_health_display();
     tasks_init();
     bots_reset();
@@ -206,7 +206,7 @@ void level_load(void) {
     actors_reset();
     zones_load(gLevel);
     action_dialogue_reset();
-    views_init(D_800BE9E8, 1);
+    views_init(gPlayerViewLastIndex, 1);
     shared_model_reset();
     fades_reset();
     level_texture_orbit_reset();

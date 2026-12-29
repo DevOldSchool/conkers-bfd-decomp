@@ -165,7 +165,7 @@ the reviewed address and compares the complete unit with the ROM.
 | Unit | `.bss` | Globals | Statics | Gap |
 | --- | --- | --- | --- | --- |
 | `game_45B80` | `0x800BE5E0`, `0x34` bytes | `D_800BE5E0` (`u8`) | `func_15019F20`: `history` (`f32[10]`) at `0x800BE5E8`, `accumulated` (`u32`) at `0x800BE610` | 7 bytes at `0x800BE5E1` |
-| `game_157840` | `0x800DC1F0`, `0x10` bytes | `D_800DC1F0`, `D_800DC1F4`, `D_800DC1F8` (`f32`) | `func_1512AD54`: `height_offset` (`f32`) at `0x800DC1FC` | none |
+| `game_157840` | `0x800DC1F0`, `0x10` bytes | `gCameraTargetScreenX`, `gCameraTargetScreenY`, `gCameraTargetDepth` (`f32`) | `func_1512AD54`: `height_offset` (`f32`) at `0x800DC1FC` | none |
 
 `game_157840` needs the three globals defined in the unit as well: alone, the
 static sits at offset 0 and would link at `0x800DC1F0`. That object also scores
@@ -193,7 +193,7 @@ by the next directly referenced label.
 | `D_800D2F60` | 80 | `s32[20]` | `game_C8950` | `func_1509BE40` and `func_1509BFB0` store a descriptor, a first argument and `count` further words; `D_800D2FB0` is the next referenced label. |
 | `D_800D3010` | 120 | `GameCD5A0Record[10]` | `game_CD5A0` | `func_150A00F0` clears ten 12-byte records up to `D_800D3088`; `func_150A019C` loops over the same ten. |
 | `gBarnOverlayImages` | 40 | `void *[10]` | `game_E4070` | `barn_overlay_start` clears ten words and `barn_overlay_clear` walks them; both stop at `D_800D98C0`. The unit's other functions index slots 0 to 9. |
-| `D_800DC1F0`, `D_800DC1F4`, `D_800DC1F8` | 4 each | `f32` | `game_157840` | `func_1512AD54` passes the three addresses to `func_1501A764` as `f32 *` outputs (`0x1512AD84`, `0x1512ADEC`, `0x1512ADE4`) and reads each back with `lwc1`. |
+| `gCameraTargetScreenX`, `gCameraTargetScreenY`, `gCameraTargetDepth` | 4 each | `f32` | `game_157840` | `func_1512AD54` passes the three addresses to `view_project_to_viewport` as `f32 *` outputs (`0x1512AD84`, `0x1512ADEC`, `0x1512ADE4`) and reads each back with `lwc1`. |
 | `D_800E0BA0` | 16 | `struct127 *[4]` | `game_20B0D0` | `func_151E81EC` clears four words; `D_800E0BB0` is the next referenced label. |
 | `D_800E0BE0` | 23 | `s8[23]` | `game_20AE20`, `game_20B0D0` | Both copy loops move 23 bytes from `D_8008FE54` (limit `D_8008FE6B`); `func_151DD9E4` range-checks indices 0 to 22. The next referenced label is `D_800E0BFC`. |
 
@@ -232,9 +232,9 @@ of the 16 bytes, and no data word points there.
 
 | Object | Address | References |
 | --- | --- | --- |
-| `D_800DC1F0` | `0x800DC1F0` | `0x1512AD84` (`addiu`), `0x1512AE2C` (`lwc1`) |
-| `D_800DC1F4` | `0x800DC1F4` | `0x1512ADEC` (`addiu`), `0x1512AE94` (`lwc1`) |
-| `D_800DC1F8` | `0x800DC1F8` | `0x1512ADE4` (`addiu`), `0x1512AE18` (`lwc1`) |
+| `gCameraTargetScreenX` | `0x800DC1F0` | `0x1512AD84` (`addiu`), `0x1512AE2C` (`lwc1`) |
+| `gCameraTargetScreenY` | `0x800DC1F4` | `0x1512ADEC` (`addiu`), `0x1512AE94` (`lwc1`) |
+| `gCameraTargetDepth` | `0x800DC1F8` | `0x1512ADE4` (`addiu`), `0x1512AE18` (`lwc1`) |
 | `height_offset`, static `f32` | `0x800DC1FC` | `0x1512AF8C` (`addiu`, third argument of `func_1512B730`), `0x1512B0AC` (`lwc1`) |
 
 `func_1512B730` ignores its third argument, so no known code writes

@@ -32,7 +32,7 @@ void actor_create_joint_25_impact(Actor *actor, u8 eventKey) {
     Game205C90EffectParams packet;
 
     if (actor != 0 && actor->jointMatrices != NULL) {
-        camera_shake(&gCameras[D_800BE9E8], 6, 1);
+        camera_shake(&gCameras[gPlayerViewLastIndex], 6, 1);
         position.heading = (actor->facingAngle >> 8) + 0x40;
         matrix_transform_offset(sJoint25ImpactOffset, &position.x, (s32)&actor->jointMatrices[25]);
         arc_run_vertical_callback(position.x, position.y, position.z, 10.0f,

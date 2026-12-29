@@ -352,7 +352,7 @@ D_8009D94C = 0x8009D94C; // size:0x2
 // sizes are those of the definitions; padding after an odd-sized array is
 // left out. See docs/evidence/data-layout/game_data_files.md.
 gViewCurrent = 0x80082FA4; // size:0x4
-D_80082FA8 = 0x80082FA8; // size:0x14
+gViewLayoutBaseScaleX = 0x80082FA8; // size:0x14
 D_800895D0 = 0x800895D0; // size:0x5A
 gJointEmitterPoints14And15 = 0x8008E5F0; // size:0x350
 gJointParticleDefinitions = 0x8008E940; // size:0x440
@@ -521,7 +521,7 @@ gThroneImage2 = 0x80091948; // size:0xC
 // - a variable or array whose size is not a multiple of four, with alignment
 //   bytes after it;
 // - the last object of a file that is placed with the zero bytes up to the
-//   next 16-byte address (D_80087280, D_80087414, gCharacterFireEventCallbacks, gGroundPointCallbacks,
+//   next 16-byte address (gViewCountsByPlayerState, D_80087414, gCharacterFireEventCallbacks, gGroundPointCallbacks,
 //   gTrailEffectTypes, gTimedEffectTypes, gAnimatedModelEffectTypes, gSurfaceSplashRipples, and the two after them
 //   below), which are the padding of
 //   the file's section, not part of the object;
@@ -540,7 +540,7 @@ gStartingLives = 0x80087260; // size:0x1
 gStartingScore = 0x80087264; // size:0x1
 gMatchScoreTarget = 0x80087268; // size:0x1
 gStartingHealth = 0x8008726C; // size:0x1
-D_80087280 = 0x80087280; // size:0x8
+gViewCountsByPlayerState = 0x80087280; // size:0x8
 D_80087414 = 0x80087414; // size:0x14
 
 // game_16EE20's .data: nothing names the twelve zero bytes at 0x8008A154, so
@@ -7985,3 +7985,23 @@ gBarnOverlayScrollStrip = 0x80091900;
 gBarnOverlayRowImage = 0x8009190C;
 gBarnOverlayBannerImage = 0x80091918;
 gCutsceneMarkerImage = 0x80091924;
+
+// View layouts, screen bounds and depth projection. Evidence: docs/evidence/names/view_layout_names.md
+gPlayerViewLastIndex = 0x800BE9E8;
+gPlayerViewLastIndexByte = 0x800BE9EB;
+gViewLayoutWidths = 0x800BE638;
+gTwoPlayerLayoutWidth = 0x800BE63C;
+gViewLayoutHeights = 0x800BE650;
+gTwoPlayerWidthScale = 0x800BE6B8;
+gViewports = 0x800BE62C;
+view_bounds_fit_screen = 0x1501AE94; // type:func
+view_clamp_screen_rect = 0x1501AF44; // type:func
+view_adjust_layout_fov = 0x1501B0A0; // type:func
+view_project_to_viewport = 0x1501A764; // type:func
+gCameraTargetScreenX = 0x800DC1F0;
+gCameraTargetScreenY = 0x800DC1F4;
+gCameraTargetDepth = 0x800DC1F8;
+gViewHeaderPending = 0x800BE614;
+gViewCountPending = 0x800BE617;
+gDisplayListStarts = 0x800BE9D8;
+gViewSetupDL = 0x8002C930;

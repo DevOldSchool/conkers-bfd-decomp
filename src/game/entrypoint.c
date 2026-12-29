@@ -35,7 +35,7 @@ void game_main(void) {
     func_10023790(&gGameQueue, D_800BEA28, 0x10);
     D_800BEA68[0][0] = 2;
     D_800BEA68[1][0] = 2;
-    D_800BE617 = 0;
+    gViewCountPending = 0;
     scheduler_init(&gGameQueue);
     flat_assets_read_sizes();
     gLanguage = 0;
@@ -76,7 +76,7 @@ void game_main(void) {
             break;
         }
         func_100051E8();
-        D_800BE9E8 = 0;
+        gPlayerViewLastIndex = 0;
         game_run_level();
     }
 }

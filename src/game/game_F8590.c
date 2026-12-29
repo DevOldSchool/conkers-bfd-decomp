@@ -90,7 +90,7 @@ void buga_ground_effect(Actor *actor, s32 eventParam, s32 yawOffset) {
     if (buga_get_ground_effect_point(position, actor, (s32)&ground, (u8)eventParam) == 0) {
         return;
     }
-    camera_shake(&gCameras[D_800BE9E8], 7, 1);
+    camera_shake(&gCameras[gPlayerViewLastIndex], 7, 1);
     explosion_rumble_create(position, 1502.0f, 3000.0f, 0.00033333333f, 0xC, 0xF, 0xFF, 0);
     {
         void dust_get_color_at_z(f32, f32 *, f32 *, f32 *);

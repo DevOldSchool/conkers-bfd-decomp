@@ -115,9 +115,9 @@ s32 game_update_message(void) {
         if (gLevelChange == 0) {
             menu_update();
             if (gLevelChange == 0) {
-                if (D_800BE614 != 0) {
+                if (gViewHeaderPending != 0) {
                     display_list_write_header();
-                    D_800BE614 = 0;
+                    gViewHeaderPending = 0;
                 }
                 if (gViewFieldOfViewPending != 0) {
                     views_apply_field_of_view();
@@ -304,7 +304,7 @@ OSContPad **controller_read(void);
 void effect_send_event_to_all(s32, u8);
 
 void game_begin_frame(void) {
-    gDisplayListHead = D_800BE9D8[gFrameBufferIndex];
+    gDisplayListHead = gDisplayListStarts[gFrameBufferIndex];
     gPlayerControllers = controller_read();
     frame_update_time_step();
     if ((gPauseRequested != 0) && (gPaused == 0)) {

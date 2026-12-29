@@ -9,9 +9,9 @@
     {"symbol": "D_800D2F60", "address": "0x800D2F60", "size": 80, "units": ["game_C8950"]},
     {"symbol": "D_800D3010", "address": "0x800D3010", "size": 120, "units": ["game_CD5A0"]},
     {"symbol": "gBarnOverlayImages", "address": "0x800D9898", "size": 40, "units": ["game_E4070"]},
-    {"symbol": "D_800DC1F0", "address": "0x800DC1F0", "size": 4, "units": ["game_157840"]},
-    {"symbol": "D_800DC1F4", "address": "0x800DC1F4", "size": 4, "units": ["game_157840"]},
-    {"symbol": "D_800DC1F8", "address": "0x800DC1F8", "size": 4, "units": ["game_157840"]},
+    {"symbol": "gCameraTargetScreenX", "address": "0x800DC1F0", "size": 4, "units": ["game_157840"]},
+    {"symbol": "gCameraTargetScreenY", "address": "0x800DC1F4", "size": 4, "units": ["game_157840"]},
+    {"symbol": "gCameraTargetDepth", "address": "0x800DC1F8", "size": 4, "units": ["game_157840"]},
     {"symbol": "gMenuCharacters", "address": "0x800E0BA0", "size": 16, "units": ["game_20B0D0"]},
     {"symbol": "gOptions", "address": "0x800E0BE0", "size": 23, "units": ["game_20AE20", "game_20B0D0"]}
   ],
@@ -25,7 +25,7 @@
                "evidence": "IDO aligns history to 8 bytes after the u8; no US code or data refers to these bytes"}]},
     {"unit": "game_157840", "address": "0x800DC1F0", "size": 16,
      "evidence_reference": "docs/evidence/data-layout/game_unit_defined_globals.md",
-     "globals": ["D_800DC1F0", "D_800DC1F4", "D_800DC1F8"],
+     "globals": ["gCameraTargetScreenX", "gCameraTargetScreenY", "gCameraTargetDepth"],
      "statics": [{"name": "height_offset", "address": "0x800DC1FC", "size": 4}]}
   ]
 }

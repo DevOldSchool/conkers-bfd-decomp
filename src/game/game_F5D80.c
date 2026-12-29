@@ -590,7 +590,7 @@ void actor_create_stomp(Actor *actor) {
     hit = 0;
     if (actor != NULL) {
         collision_get_actor_ground(&ground, actor);
-        camera_shake(&gCameras[D_800BE9E8], 7, 1);
+        camera_shake(&gCameras[gPlayerViewLastIndex], 7, 1);
         pos.x = actor->x_position;
         pos.y = actor->y_position + 100.0f;
         pos.z = actor->z_position;

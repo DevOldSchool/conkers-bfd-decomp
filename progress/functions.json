@@ -17301,7 +17301,7 @@
           },
           "size_bytes": 348,
           "state": "matched",
-          "symbol": "func_1501A764",
+          "symbol": "view_project_to_viewport",
           "vram": "0x1501A764"
         }
       },
@@ -17337,7 +17337,7 @@
           },
           "size_bytes": 176,
           "state": "matched",
-          "symbol": "func_1501AE94",
+          "symbol": "view_bounds_fit_screen",
           "vram": "0x1501AE94"
         }
       },
@@ -17355,7 +17355,7 @@
           },
           "size_bytes": 348,
           "state": "matched",
-          "symbol": "func_1501AF44",
+          "symbol": "view_clamp_screen_rect",
           "vram": "0x1501AF44"
         }
       },
@@ -17373,7 +17373,7 @@
           },
           "size_bytes": 396,
           "state": "matched",
-          "symbol": "func_1501B0A0",
+          "symbol": "view_adjust_layout_fov",
           "vram": "0x1501B0A0"
         }
       },

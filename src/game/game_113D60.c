@@ -576,7 +576,7 @@ void *screen_impact_marks_create(s16 arg0, f32 rate, u8 arg2, s32 group) {
     if (arg0 < 2) {
         return NULL;
     }
-    camera_shake(&gCameras[D_800BE9E8], 0, 1);
+    camera_shake(&gCameras[gPlayerViewLastIndex], 0, 1);
     cue.flags = 1;
     cue.timer = random_u32() % 11U + 0x1E;
     cue.strength = 8;
@@ -900,7 +900,7 @@ void distant_blast_create(void) {
     WeightedZone *active;
 
     effect_send_event(&sp30, 2, 0, 0x1B);
-    camera_shake_effect_create(0, D_800BE9EB, 0, 0xFF, 1);
+    camera_shake_effect_create(0, gPlayerViewLastIndexByte, 0, 0xFF, 1);
     sp28.flags = 1;
     sp28.timer = (random_u32() % 21U) + 0x14;
     sp28.viewMask = 1;
@@ -954,7 +954,7 @@ void distant_blast_dust_update(TimedEffect *arg0) {
     f32 weight;
     f32 distance;
 
-    reference = (f32 *)camera_get_position(D_800BE9E8);
+    reference = (f32 *)camera_get_position(gPlayerViewLastIndex);
     state = (f32 *)(arg0 + 1);
     state[2] += (state[0] + random_fraction() * state[1]) * gFrameTimeStep * gWeightedZoneArea;
     for (; state[2] > 1.0f; state[2] -= 1.0f) {
@@ -1081,7 +1081,7 @@ void distant_blast_debris_update(TimedEffect *arg0) {
     f32 selection;
     f32 weight;
 
-    reference = (f32 *)camera_get_position(D_800BE9E8);
+    reference = (f32 *)camera_get_position(gPlayerViewLastIndex);
     state = (f32 *)(arg0 + 1);
     state[2] += (state[0] + random_fraction() * state[1]) * gFrameTimeStep * gWeightedZoneArea;
     for (; state[2] > 1.0f; state[2] -= 1.0f) {

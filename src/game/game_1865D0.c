@@ -366,7 +366,7 @@ void bubble_column_update(TimedEffect *arg0) {
     BubbleColumnMotion motion;
 
     emitter = (f32 *)(arg0 + 1);
-    if (!camera_is_within_distance(D_800BE9EB, 3000.0f, emitter)) {
+    if (!camera_is_within_distance(gPlayerViewLastIndexByte, 3000.0f, emitter)) {
         return;
     }
     emitter[10] += (emitter[11] + random_fraction() * emitter[12]) * gFrameTimeStep;

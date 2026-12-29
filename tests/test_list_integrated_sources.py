@@ -89,7 +89,7 @@ class MappedSourceTests(unittest.TestCase):
         # The file says that its original file is unknown and names its reader.
         self.assertIn("Original file unknown", text)
         self.assertIn("display_list_write_header", text)
-        self.assertIn("const Gfx D_8002C930[5] = {", text)
+        self.assertIn("const Gfx gViewSetupDL[5] = {", text)
 
     def test_explicit_segment_lists_ordered_c_sources_only(self) -> None:
         self.assertEqual(

@@ -56,7 +56,7 @@ typedef struct {
  */
 extern Game1A11B0Entry D_800DD348[];
 
-void func_1501A764(s16, f32, f32, f32, f32 *, f32 *, f32 *);
+void view_project_to_viewport(s16, f32, f32, f32, f32 *, f32 *, f32 *);
 
 Gfx *func_151742EC(Gfx *arg0, s32 arg1) {
     f32 x;
@@ -109,7 +109,7 @@ Gfx *func_151742EC(Gfx *arg0, s32 arg1) {
             colorPixel = D_800DD328[i];
             *pixel = 0xFFFF;
             entry->state = gFrameBufferIndex + 1;
-            func_1501A764(arg1, entry->field_0, entry->field_4, entry->field_8, &x, &y, &z);
+            view_project_to_viewport(arg1, entry->field_0, entry->field_4, entry->field_8, &x, &y, &z);
             sx = x;
             sy = y;
             D_800DD300[i] = z;

@@ -963,7 +963,7 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
             if (record->unk_4 == 0) {
                 time = cutscene_find_event((u32)record, record->kind, track, &event, 1, record->value, 0, 0, 0, 0,
                                            sceneSlot) - eventTime;
-                framebuffer_pulse_create(0, time, 0xFF, 0, 0, D_800BE9E8, 0, 0);
+                framebuffer_pulse_create(0, time, 0xFF, 0, 0, gPlayerViewLastIndex, 0, 0);
             }
         } else if (record->value == 0x49) {
             if (actor != NULL) {

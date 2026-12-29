@@ -74,7 +74,7 @@ are exchanged). A `const` struct that holds the one value gives the ROM's code a
 shows that the word behaves as an object at the head of the object's `.rodata`; a struct around
 one scalar is not a form the source is likely to have had, and it is not used.
 
-The form in use has no local for `D_800BE63C - 2.0f`: the expression is written in the product and in the quotient,
+The form in use has no local for `gTwoPlayerLayoutWidth - 2.0f`: the expression is written in the product and in the quotient,
 the compiler computes it once, and the function compiles to the ROM's code with `0.8f` ([form](game_rodata_extern_float_literals.md#words-that-needed-another-source-form)). The word is the
 unit's first literal.
 

@@ -159,7 +159,7 @@ void *model_effect_create_with_params(ModelEffectParams *, s32, s32, s32, s32, u
 void math_spherical_to_vector(s16, s16, f32, void *);
 
 void event_create_explosion_with_fragments(void) {
-    camera_shake_effect_create(2, D_800BE9EB, NULL, 255, 1);
+    camera_shake_effect_create(2, gPlayerViewLastIndexByte, NULL, 255, 1);
     smoke_column_create((Vec3f *)&gEventExplosionSmokePosition, (s16)(random_u32() % 62U + 120), 255, 1);
     explosion_sparks_create((Vec3f *)&gEventExplosionPosition, 255, 1);
     explosion_light_create((f32 *)&gEventExplosionPosition.x, 255, 1);

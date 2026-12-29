@@ -102,6 +102,7 @@
 | HUD digits, pause timing and model commands, waiting for review | [Number drawing and pause model state](hud_numbers_names.md) |
 | Cutscene pictures and tiled image coordinates, waiting for review | [Screen images in the front end and throne room](cutscene_images_names.md) |
 | Barn overlay commands and moving screen images, waiting for review | [The pulse, panels, scrolling rows and sliding markers](barn_overlay_names.md) |
+| View layouts, screen bounds and depth projection, waiting for review | [The viewport arrays and the display list header](view_layout_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

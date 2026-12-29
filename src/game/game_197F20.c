@@ -548,7 +548,7 @@ Gfx *text_box_draw_lines(Gfx *gdl, TextBoxEffect *box, u8 red, u8 green, u8 blue
         return gdl;
     }
 }
-void func_1501A764(s16, f32, f32, f32, f32 *, f32 *, f32 *);
+void view_project_to_viewport(s16, f32, f32, f32, f32 *, f32 *, f32 *);
 void text_box_clamp_to_view(TextBoxEffect *, f32 *, f32 *, f32 *);
 f32 cosf(f32);
 f32 sinf(f32);
@@ -578,7 +578,7 @@ void text_box_update_position(TextBoxEffect *box) {
             text_box_clamp_to_view(box, &box->x, &box->y, &box->angle);
         }
     } else {
-        func_1501A764(0, config->position.x, config->position.y, config->position.z, &x, &y, &z);
+        view_project_to_viewport(0, config->position.x, config->position.y, config->position.z, &x, &y, &z);
         if (box->initialised == 0) {
             box->baseX = x;
             box->baseY = y;

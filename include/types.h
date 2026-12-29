@@ -1555,7 +1555,7 @@ typedef struct PlayerRecord {
 } PlayerRecord;
 /* The player block at gPlayerState, cleared as one unit of 0x20C bytes. */
 typedef struct PlayerState {
-    s32 unk_00;  // 1 to 4, selects an entry of D_80087280
+    s32 unk_00;  // 1 to 4, selects an entry of gViewCountsByPlayerState
     PlayerRecord records[16];
     u8  pad1C4[0x44];
     u16 playerMask;  // one bit per player; code also reaches it as gPlayerMask

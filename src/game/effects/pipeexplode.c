@@ -89,7 +89,7 @@ void pipe_explosion_create(u8 pipeIndex, u8 eventKey) {
     s16 count;
     PipeExplodeBurst burst;
 
-    camera_shake(&gCameras[D_800BE9E8], 7, 1);
+    camera_shake(&gCameras[gPlayerViewLastIndex], 7, 1);
     smoke.count = (random_u32() & 1) + 3;
     smoke.position = gPipeOrigins[pipeIndex].position;
     smoke.radius = 170.0f;

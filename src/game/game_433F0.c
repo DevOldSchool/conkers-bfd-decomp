@@ -8,8 +8,8 @@
 
 s8 player_get_count(void);
 
-void multiplayer_update_flag(s16 arg0, s32 arg1) {
-    switch (arg1) {
+void multiplayer_update_flag(s16 viewCount, s32 level) {
+    switch (level) {
         case 0x1A:
         case 0x24:
         case 0x2B:
@@ -19,80 +19,80 @@ void multiplayer_update_flag(s16 arg0, s32 arg1) {
         case 0x34:
         case 0x3F:
             gMultiplayer = 1;
-            D_800BE9E8 = player_get_count() - 1;
+            gPlayerViewLastIndex = player_get_count() - 1;
             break;
         default:
             gMultiplayer = 0;
-            D_800BE9E8 = arg0 - 1;
+            gPlayerViewLastIndex = viewCount - 1;
             break;
     }
 }
 
-void views_set_layouts(s32 arg0, s32 arg1) {
+void views_set_layouts(s32 width, s32 height) {
     s32 i;
-    s32 halfA;
-    s32 halfB;
-    s32 quarterA;
-    s32 quarterB;
-    s32 tripleA;
-    s32 tripleB;
+    s32 halfWidth;
+    s32 halfHeight;
+    s32 quarterWidth;
+    s32 quarterHeight;
+    s32 threeQuarterWidth;
+    s32 threeQuarterHeight;
 
     for (i = 0; i < 5; i++) {
-        D_800BE638[i] = arg0;
-        D_800BE650[i] = arg1;
+        gViewLayoutWidths[i] = width;
+        gViewLayoutHeights[i] = height;
         if (i < 4) {
             if (i >= 2) {
-                D_800BE638[i] >>= 1;
+                gViewLayoutWidths[i] >>= 1;
             }
             if (i >= 1) {
-                D_800BE650[i] >>= 1;
+                gViewLayoutHeights[i] >>= 1;
             }
         }
     }
-    halfA = arg0 >> 1;
-    quarterA = arg0 >> 2;
-    halfB = arg1 >> 1;
-    quarterB = arg1 >> 2;
-    tripleB = quarterB * 3;
-    tripleA = quarterA * 3;
-    gViewCenters[0][0][0] = halfA;
-    gViewCenters[0][0][1] = halfB;
-    gViewCenters[0][1][0] = halfA;
-    gViewCenters[0][1][1] = halfB;
-    gViewCenters[0][2][0] = halfA;
-    gViewCenters[0][2][1] = halfB;
-    gViewCenters[0][3][0] = halfA;
-    gViewCenters[0][3][1] = halfB;
-    gViewCenters[0][4][0] = halfA;
-    gViewCenters[0][4][1] = halfB;
-    gViewCenters[1][0][0] = halfA;
-    gViewCenters[1][0][1] = quarterB;
-    gViewCenters[1][1][0] = halfA;
-    gViewCenters[1][1][1] = tripleB;
-    gViewCenters[1][2][0] = halfA;
-    gViewCenters[1][2][1] = halfB;
+    halfWidth = width >> 1;
+    quarterWidth = width >> 2;
+    halfHeight = height >> 1;
+    quarterHeight = height >> 2;
+    threeQuarterHeight = quarterHeight * 3;
+    threeQuarterWidth = quarterWidth * 3;
+    gViewCenters[0][0][0] = halfWidth;
+    gViewCenters[0][0][1] = halfHeight;
+    gViewCenters[0][1][0] = halfWidth;
+    gViewCenters[0][1][1] = halfHeight;
+    gViewCenters[0][2][0] = halfWidth;
+    gViewCenters[0][2][1] = halfHeight;
+    gViewCenters[0][3][0] = halfWidth;
+    gViewCenters[0][3][1] = halfHeight;
+    gViewCenters[0][4][0] = halfWidth;
+    gViewCenters[0][4][1] = halfHeight;
+    gViewCenters[1][0][0] = halfWidth;
+    gViewCenters[1][0][1] = quarterHeight;
+    gViewCenters[1][1][0] = halfWidth;
+    gViewCenters[1][1][1] = threeQuarterHeight;
+    gViewCenters[1][2][0] = halfWidth;
+    gViewCenters[1][2][1] = halfHeight;
     gViewCenters[1][3][0] = 0;
     gViewCenters[1][3][1] = 0;
     gViewCenters[1][4][0] = 0;
     gViewCenters[1][4][1] = 0;
-    gViewCenters[2][0][0] = quarterA;
-    gViewCenters[2][0][1] = quarterB;
-    gViewCenters[2][1][0] = tripleA;
-    gViewCenters[2][1][1] = quarterB;
-    gViewCenters[2][2][0] = halfA;
-    gViewCenters[2][2][1] = tripleB;
-    gViewCenters[2][3][0] = halfA;
-    gViewCenters[2][3][1] = halfB;
+    gViewCenters[2][0][0] = quarterWidth;
+    gViewCenters[2][0][1] = quarterHeight;
+    gViewCenters[2][1][0] = threeQuarterWidth;
+    gViewCenters[2][1][1] = quarterHeight;
+    gViewCenters[2][2][0] = halfWidth;
+    gViewCenters[2][2][1] = threeQuarterHeight;
+    gViewCenters[2][3][0] = halfWidth;
+    gViewCenters[2][3][1] = halfHeight;
     gViewCenters[2][4][0] = 0;
     gViewCenters[2][4][1] = 0;
-    gViewCenters[3][0][0] = quarterA;
-    gViewCenters[3][0][1] = quarterB;
-    gViewCenters[3][1][0] = tripleA;
-    gViewCenters[3][1][1] = quarterB;
-    gViewCenters[3][2][0] = quarterA;
-    gViewCenters[3][2][1] = tripleB;
-    gViewCenters[3][3][0] = tripleA;
-    gViewCenters[3][3][1] = tripleB;
-    gViewCenters[3][4][0] = halfA;
-    gViewCenters[3][4][1] = halfB;
+    gViewCenters[3][0][0] = quarterWidth;
+    gViewCenters[3][0][1] = quarterHeight;
+    gViewCenters[3][1][0] = threeQuarterWidth;
+    gViewCenters[3][1][1] = quarterHeight;
+    gViewCenters[3][2][0] = quarterWidth;
+    gViewCenters[3][2][1] = threeQuarterHeight;
+    gViewCenters[3][3][0] = threeQuarterWidth;
+    gViewCenters[3][3][1] = threeQuarterHeight;
+    gViewCenters[3][4][0] = halfWidth;
+    gViewCenters[3][4][1] = halfHeight;
 }

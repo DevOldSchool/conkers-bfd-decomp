@@ -44,7 +44,7 @@ void display_list_submit(s32 arg0, s32 arg1) {
     used = gDisplayListHead - base;
     if (used < 0 || capacity < used) {
         display_list_write_header();
-        gDisplayListHead = *(D_800BE9D8 + gFrameBufferIndex);
+        gDisplayListHead = *(gDisplayListStarts + gFrameBufferIndex);
         { Gfx *packet = gDisplayListHead++; packet->words.w0 = 0xE9000000; packet->words.w1 = 0; }
         { Gfx *packet = gDisplayListHead++; packet->words.w0 = 0xDF000000; packet->words.w1 = 0; }
         base = *(gDisplayLists + gFrameBufferIndex);
@@ -80,9 +80,9 @@ void display_list_submit(s32 arg0, s32 arg1) {
     gGraphicsTask->task.t.yield_data_size = 0xC00;
     gGraphicsTask->flags = 0x23;
     if (arg1 != 0) gGraphicsTask->flags |= 0x40;
-    if (D_800BE617 != 0) {
+    if (gViewCountPending != 0) {
         gGraphicsTask->flags |= (gViewLastIndex + 1) << 16;
-        D_800BE617 = 0;
+        gViewCountPending = 0;
     }
     gGraphicsTask->queue = &gGameQueue;
     gGraphicsTask->message = *(D_800BEA68 + gFrameBufferIndex);

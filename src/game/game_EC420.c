@@ -377,7 +377,7 @@ void placed_object_update_lift(PlacedObject *lift) {
         fragment_burst_create(gActors[0].x_position, gActors[0].y_position,
                       gActors[0].z_position, 255, 0);
         if (state == 0) {
-            camera_shake_effect_create(3, D_800BE9EB, NULL, 255, 0);
+            camera_shake_effect_create(3, gPlayerViewLastIndexByte, NULL, 255, 0);
             pulse.flags = 1;
             pulse.timer = 60;
             pulse.viewMask = 1;
