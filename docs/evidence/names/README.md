@@ -115,6 +115,7 @@
 | Bite blood attachment and release, waiting for review | [Joint layouts and the change from attached to falling beams](bite_blood_beams_names.md) |
 | Lava and thrown debris impacts, waiting for review | [Ground probe, trail records and debris model selection](lava_and_piece_effects_names.md) |
 | Colored trail packets and point updates, waiting for review | [Trail lengths, motion, geometry and both colors](colored_trail_motion_names.md) |
+| Liquid trail impacts, splash vertices and mist, waiting for review | [The trail collision path distinguishes a water hit by ground state 3.](liquid_trail_impact_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

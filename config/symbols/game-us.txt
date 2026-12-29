@@ -8175,3 +8175,6 @@ lava_ground_beam_fade = 0x1514B8B0; // type:func
 
 // Colored trail packets and point updates. Evidence: docs/evidence/names/colored_trail_motion_names.md
 gColoredTrailPointCallbacks = 0x8008B080;
+
+// Liquid trail impacts, splash vertices and mist. Evidence: docs/evidence/names/liquid_trail_impact_names.md
+trail_motion_water_hit_noop = 0x15189FD0; // type:func

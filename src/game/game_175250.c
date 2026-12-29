@@ -565,7 +565,7 @@ s32 surface_splash_trail_hit_ground(TrailEffect *, s32, s32, s32, f32, s32);
 s32 liquid_trail_hit_ground(TrailEffect *, s32, s32, s32, f32, s32);
 s32 actor_trail_hit_water(TrailEffect *, s32, s32, s32, f32, s32);
 s32 surface_splash_trail_hit_water(TrailEffect *, s32, s32, s32, f32, s32);
-s32 func_15189FD0(s32, s32, s32, s32);
+s32 trail_motion_water_hit_noop(s32, s32, s32, s32);
 s32 liquid_trail_hit_water(TrailEffect *, s32, s32, s32, f32, s32);
 
 /*
@@ -613,6 +613,6 @@ s32 (*gTrailMotionWaterHitCallbacks[])(void *, f32, f32, f32, f32, void *) = {
     NULL,
     (Game175250HitCallback)actor_trail_hit_water,
     (Game175250HitCallback)surface_splash_trail_hit_water,
-    (Game175250HitCallback)func_15189FD0,
+    (Game175250HitCallback)trail_motion_water_hit_noop,
     (Game175250HitCallback)liquid_trail_hit_water,
 };
