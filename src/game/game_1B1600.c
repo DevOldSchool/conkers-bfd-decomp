@@ -79,7 +79,7 @@ s32 shadow_measure_actor(s32 actorIndex, f32 *extentX, f32 *extentY, f32 *extent
 }
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-void func_15047390(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
+void matrix_look_at_view(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 void guPerspectiveF(void *, void *, f32, f32, f32, f32, f32);
 f32 math_atan2(f32, f32);
 void matrix_to_fixed(void *, s32);
@@ -206,7 +206,7 @@ f32 shadow_prepare_projection(s32 actorIndex, s32 slot, f32 extentX, f32 extentY
     } else {
         gShadowFarZ = -gShadowReach * gShadowDistanceScale - gShadowLightDistance;
     }
-    func_15047390(gShadowViewMatrices[slot].values, gShadowLightPositions[slot][0],
+    matrix_look_at_view(gShadowViewMatrices[slot].values, gShadowLightPositions[slot][0],
                   gShadowLightPositions[slot][1], gShadowLightPositions[slot][2],
                   pos[0], pos[1], pos[2], 0.0f, 1.0f, 0.0f);
     maxY = 0.0f;

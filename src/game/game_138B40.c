@@ -92,8 +92,8 @@ Gfx *level_draw(Gfx *gdl, s16 viewport) {
         skip = 1;
     }
     gdl = (Gfx *)view_load_matrices((ViewMatrixCommand *)gdl, viewport);
-    gSPLookAtX(gdl++, &D_800D9B90[gFrameBufferIndex].l[0]);
-    gSPLight(gdl++, &D_800D9B90[gFrameBufferIndex].l[1], 1);
+    gSPLookAtX(gdl++, &gViewLookAt[gFrameBufferIndex].l[0]);
+    gSPLight(gdl++, &gViewLookAt[gFrameBufferIndex].l[1], 1);
     view_update_tint(viewport);
     gdl = render_set_tint_colors(gdl, 0xFF, 0xFF, viewport);
     gdl = func_151733D8(gdl, 1);

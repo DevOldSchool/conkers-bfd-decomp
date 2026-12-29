@@ -73,7 +73,7 @@ extern s8 D_800D23A9;
 extern s16 D_800D3674;
 extern u8 gViewFieldOfViewPending;
 extern u8 gViewClipPlanesPending;
-extern LookAt D_800D9B90[2];
+extern LookAt gViewLookAt[2];
 extern u8 *gViewMatrices[2];
 extern s32 gFlareBeamCount;
 extern u8 gAmbientLightPriority;

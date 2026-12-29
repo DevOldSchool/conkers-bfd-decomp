@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_directly_called_families.md
  */
 
-void func_15047390(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
+void matrix_look_at_view(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 s32 matrix_depth_in_bounds(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 s32 area_attack_apply(f32, f32, s32, s32, s32, u16, s32, s32);
 f32 sqrtf(f32);
@@ -29,7 +29,7 @@ s32 shot_hit_first_actor(Actor *arg0, f32 arg1, f32 arg2, f32 arg3,
 
     bestDistance = 0;
     result = 0;
-    func_15047390(matrix, arg1, arg2, arg3, arg4, arg5, arg6, 0.0f, 1.0f, 0.0f);
+    matrix_look_at_view(matrix, arg1, arg2, arg3, arg4, arg5, arg6, 0.0f, 1.0f, 0.0f);
     dx = arg1 - arg4;
     dy = arg2 - arg5;
     dz = arg3 - arg6;

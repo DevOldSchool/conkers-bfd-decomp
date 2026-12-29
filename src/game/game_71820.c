@@ -1272,92 +1272,95 @@ void collision_hit_from_ray(Game71820Hit *surfaceHit, ShotPath *rayHit) {
     surfaceHit->active = (rayHit->type == 1) ? 1 : 0;
     surfaceHit->field20 = rayHit->placedObject;
 }
-typedef struct Game71820Matrix {
+typedef struct LookAtViewMatrix {
     f32 elements[16];
-} Game71820Matrix;
+} LookAtViewMatrix;
 
-void matrix_identity(Game71820Matrix *);
+void matrix_identity(LookAtViewMatrix *);
 f32 func_10026530(f32);
 
-void func_15047390(Game71820Matrix *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9) {
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 side_x;
-    f32 side_y;
-    f32 side_z;
+void matrix_look_at_view(LookAtViewMatrix *mf, f32 xEye, f32 yEye, f32 zEye, f32 xAt, f32 yAt, f32 zAt, f32 xUp,
+                         f32 yUp, f32 zUp) {
+    f32 xLook;
+    f32 yLook;
+    f32 zLook;
+    f32 xRight;
+    f32 yRight;
+    f32 zRight;
     f32 len;
     f32 mag;
 
-    matrix_identity(arg0);
-    x = arg4 - arg1;
-    y = arg5 - arg2;
-    z = arg6 - arg3;
-    mag = func_10026530((x * x) + (y * y) + (z * z));
+    matrix_identity(mf);
+    xLook = xAt - xEye;
+    yLook = yAt - yEye;
+    zLook = zAt - zEye;
+    mag = func_10026530((xLook * xLook) + (yLook * yLook) + (zLook * zLook));
     if (mag == 0.0f) {
         mag = 0.001f;
     }
     len = -1.0f / mag;
-    x *= len;
-    y *= len;
-    z *= len;
-    side_x = (arg8 * z) - (arg9 * y);
-    side_y = (arg9 * x) - (arg7 * z);
-    side_z = (arg7 * y) - (arg8 * x);
-    mag = func_10026530((side_x * side_x) + (side_y * side_y) + (side_z * side_z));
+    xLook *= len;
+    yLook *= len;
+    zLook *= len;
+    xRight = (yUp * zLook) - (zUp * yLook);
+    yRight = (zUp * xLook) - (xUp * zLook);
+    zRight = (xUp * yLook) - (yUp * xLook);
+    mag = func_10026530((xRight * xRight) + (yRight * yRight) + (zRight * zRight));
     if (mag == 0.0f) {
         mag = 0.001f;
     }
     len = 1.0f / mag;
-    side_x *= len;
-    side_y *= len;
-    side_z *= len;
-    arg7 = (y * side_z) - (z * side_y);
-    arg8 = (z * side_x) - (x * side_z);
-    arg9 = (x * side_y) - (y * side_x);
-    mag = func_10026530((arg7 * arg7) + (arg8 * arg8) + (arg9 * arg9));
+    xRight *= len;
+    yRight *= len;
+    zRight *= len;
+    xUp = (yLook * zRight) - (zLook * yRight);
+    yUp = (zLook * xRight) - (xLook * zRight);
+    zUp = (xLook * yRight) - (yLook * xRight);
+    mag = func_10026530((xUp * xUp) + (yUp * yUp) + (zUp * zUp));
     if (mag == 0.0f) {
         mag = 0.001f;
     }
     len = 1.0f / mag;
-    arg7 *= len;
-    arg8 *= len;
-    arg9 *= len;
-    arg0->elements[0] = side_x;
-    arg0->elements[4] = side_y;
-    arg0->elements[8] = side_z;
-    arg0->elements[12] = -((arg1 * side_x) + (arg2 * side_y) + (arg3 * side_z));
-    arg0->elements[1] = arg7;
-    arg0->elements[5] = arg8;
-    arg0->elements[9] = arg9;
-    arg0->elements[13] = -((arg1 * arg7) + (arg2 * arg8) + (arg3 * arg9));
-    arg0->elements[2] = x;
-    arg0->elements[6] = y;
-    arg0->elements[10] = z;
-    arg0->elements[14] = -((arg1 * x) + (arg2 * y) + (arg3 * z));
-    arg0->elements[3] = 0.0f;
-    arg0->elements[7] = 0.0f;
-    arg0->elements[11] = 0.0f;
-    arg0->elements[15] = 1.0f;
+    xUp *= len;
+    yUp *= len;
+    zUp *= len;
+    mf->elements[0] = xRight;
+    mf->elements[4] = yRight;
+    mf->elements[8] = zRight;
+    mf->elements[12] = -((xEye * xRight) + (yEye * yRight) + (zEye * zRight));
+    mf->elements[1] = xUp;
+    mf->elements[5] = yUp;
+    mf->elements[9] = zUp;
+    mf->elements[13] = -((xEye * xUp) + (yEye * yUp) + (zEye * zUp));
+    mf->elements[2] = xLook;
+    mf->elements[6] = yLook;
+    mf->elements[10] = zLook;
+    mf->elements[14] = -((xEye * xLook) + (yEye * yLook) + (zEye * zLook));
+    mf->elements[3] = 0.0f;
+    mf->elements[7] = 0.0f;
+    mf->elements[11] = 0.0f;
+    mf->elements[15] = 1.0f;
 }
 
-void func_15047390(Game71820Matrix *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
+void matrix_look_at_view(LookAtViewMatrix *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 void matrix_to_fixed(void *, s32);
 
-void func_15047688(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9) {
-    Game71820Matrix matrix;
+void matrix_look_at_view_fixed(s32 m, f32 xEye, f32 yEye, f32 zEye, f32 xAt, f32 yAt, f32 zAt, f32 xUp, f32 yUp,
+                               f32 zUp) {
+    LookAtViewMatrix matrix;
 
-    func_15047390(&matrix, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9);
-    matrix_to_fixed(&matrix, arg0);
+    matrix_look_at_view(&matrix, xEye, yEye, zEye, xAt, yAt, zAt, xUp, yUp, zUp);
+    matrix_to_fixed(&matrix, m);
 }
 /* Call context: matrix_identity: unique active project prototype */
-void matrix_identity(Game71820Matrix *);
+void matrix_identity(LookAtViewMatrix *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-void func_15047700(Game71820Matrix *, LookAt *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
+void matrix_look_at_view_reflect(LookAtViewMatrix *, LookAt *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 
 #define FTOFRAC8(x) ((s32)MIN(((x) * (128.0f)), 127.0f) & 0xFF)
-void func_15047700(Game71820Matrix *arg0, LookAt *arg1, f32 xEye, f32 yEye, f32 zEye, f32 xAt, f32 yAt, f32 zAt, f32 xUp, f32 yUp, f32 zUp) {
+void matrix_look_at_view_reflect(LookAtViewMatrix *mf, LookAt *l, f32 xEye, f32 yEye, f32 zEye, f32 xAt, f32 yAt,
+                                 f32 zAt, f32 xUp, f32 yUp, f32 zUp) {
     f32 len;
     f32 xLook;
     f32 yLook;
@@ -1366,7 +1369,7 @@ void func_15047700(Game71820Matrix *arg0, LookAt *arg1, f32 xEye, f32 yEye, f32 
     f32 yRight;
     f32 zRight;
 
-    matrix_identity(arg0);
+    matrix_identity(mf);
     xLook = xAt - xEye;
     yLook = yAt - yEye;
     zLook = zAt - zEye;
@@ -1410,49 +1413,50 @@ void func_15047700(Game71820Matrix *arg0, LookAt *arg1, f32 xEye, f32 yEye, f32 
         zUp = 0.0f;
     }
 
-    arg1->l[0].l.dir[0] = FTOFRAC8(xRight);
-    arg1->l[0].l.dir[1] = FTOFRAC8(yRight);
-    arg1->l[0].l.dir[2] = FTOFRAC8(zRight);
-    arg1->l[1].l.dir[0] = FTOFRAC8(xUp);
-    arg1->l[1].l.dir[1] = FTOFRAC8(yUp);
-    arg1->l[1].l.dir[2] = FTOFRAC8(zUp);
-    arg1->l[0].l.col[0] = 0;
-    arg1->l[0].l.col[1] = 0;
-    arg1->l[0].l.col[2] = 0;
-    arg1->l[0].l.pad1 = 0;
-    arg1->l[0].l.colc[0] = 0;
-    arg1->l[0].l.colc[1] = 0;
-    arg1->l[0].l.colc[2] = 0;
-    arg1->l[0].l.pad2 = 0;
-    arg1->l[1].l.col[0] = 0;
-    arg1->l[1].l.col[1] = 0x80;
-    arg1->l[1].l.col[2] = 0;
-    arg1->l[1].l.pad1 = 0;
-    arg1->l[1].l.colc[0] = 0;
-    arg1->l[1].l.colc[1] = 0x80;
-    arg1->l[1].l.colc[2] = 0;
-    arg1->l[1].l.pad2 = 0;
+    l->l[0].l.dir[0] = FTOFRAC8(xRight);
+    l->l[0].l.dir[1] = FTOFRAC8(yRight);
+    l->l[0].l.dir[2] = FTOFRAC8(zRight);
+    l->l[1].l.dir[0] = FTOFRAC8(xUp);
+    l->l[1].l.dir[1] = FTOFRAC8(yUp);
+    l->l[1].l.dir[2] = FTOFRAC8(zUp);
+    l->l[0].l.col[0] = 0;
+    l->l[0].l.col[1] = 0;
+    l->l[0].l.col[2] = 0;
+    l->l[0].l.pad1 = 0;
+    l->l[0].l.colc[0] = 0;
+    l->l[0].l.colc[1] = 0;
+    l->l[0].l.colc[2] = 0;
+    l->l[0].l.pad2 = 0;
+    l->l[1].l.col[0] = 0;
+    l->l[1].l.col[1] = 0x80;
+    l->l[1].l.col[2] = 0;
+    l->l[1].l.pad1 = 0;
+    l->l[1].l.colc[0] = 0;
+    l->l[1].l.colc[1] = 0x80;
+    l->l[1].l.colc[2] = 0;
+    l->l[1].l.pad2 = 0;
 
-    arg0->elements[0] = xRight;
-    arg0->elements[4] = yRight;
-    arg0->elements[8] = zRight;
-    arg0->elements[12] = -(xEye * xRight + yEye * yRight + zEye * zRight);
-    arg0->elements[1] = xUp;
-    arg0->elements[5] = yUp;
-    arg0->elements[9] = zUp;
-    arg0->elements[13] = -(xEye * xUp + yEye * yUp + zEye * zUp);
-    arg0->elements[2] = xLook;
-    arg0->elements[6] = yLook;
-    arg0->elements[10] = zLook;
-    arg0->elements[14] = -(xEye * xLook + yEye * yLook + zEye * zLook);
-    arg0->elements[3] = 0.0f;
-    arg0->elements[7] = 0.0f;
-    arg0->elements[11] = 0.0f;
-    arg0->elements[15] = 1.0f;
+    mf->elements[0] = xRight;
+    mf->elements[4] = yRight;
+    mf->elements[8] = zRight;
+    mf->elements[12] = -(xEye * xRight + yEye * yRight + zEye * zRight);
+    mf->elements[1] = xUp;
+    mf->elements[5] = yUp;
+    mf->elements[9] = zUp;
+    mf->elements[13] = -(xEye * xUp + yEye * yUp + zEye * zUp);
+    mf->elements[2] = xLook;
+    mf->elements[6] = yLook;
+    mf->elements[10] = zLook;
+    mf->elements[14] = -(xEye * xLook + yEye * yLook + zEye * zLook);
+    mf->elements[3] = 0.0f;
+    mf->elements[7] = 0.0f;
+    mf->elements[11] = 0.0f;
+    mf->elements[15] = 1.0f;
 }
-void func_15047B80(s32 arg0, s32 arg1, f32 xEye, f32 yEye, f32 zEye, f32 xAt, f32 yAt, f32 zAt, f32 xUp, f32 yUp, f32 zUp) {
-    Game71820Matrix matrix;
+void matrix_look_at_view_reflect_fixed(s32 m, s32 l, f32 xEye, f32 yEye, f32 zEye, f32 xAt, f32 yAt, f32 zAt,
+                                       f32 xUp, f32 yUp, f32 zUp) {
+    LookAtViewMatrix matrix;
 
-    func_15047700(&matrix, (LookAt *)arg1, xEye, yEye, zEye, xAt, yAt, zAt, xUp, yUp, zUp);
-    matrix_to_fixed(&matrix, arg0);
+    matrix_look_at_view_reflect(&matrix, (LookAt *)l, xEye, yEye, zEye, xAt, yAt, zAt, xUp, yUp, zUp);
+    matrix_to_fixed(&matrix, m);
 }

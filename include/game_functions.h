@@ -83,7 +83,7 @@ struct LightningFlareObject;
 struct Game133190Color;
 struct Game133190Object;
 struct Game14F130Camera;
-struct Game159940Object;
+struct CameraViewAnimationState;
 struct ModelEffectState;
 struct Game182C30Effect;
 struct UndersideBeamChild;
@@ -265,7 +265,7 @@ struct Game133190BeamInstance *actor_joint_electric_arc_create(Actor *, u8, f32 
 void placed_object_follow_transformed_point(PlacedObject *);
 void camera_move_behind_actor(struct Game14F130Camera *, f32);
 void camera_reset_to_player(Camera *);
-void camera_start_view_animation(struct Game159940Object *, s32);
+void camera_start_view_animation(struct CameraViewAnimationState *, s32);
 s32 model_effect_build_matrix(s32, struct ModelEffectState *);
 void *quad_effect_create_flat_with_lights(struct QuadEffectParams *, s32, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
 void *beam_effect_create_on_ground(struct BeamEffectParams *, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, u8, s32, u8, s32);

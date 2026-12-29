@@ -2016,7 +2016,7 @@ s32 player_dispatch_context_action(Actor *actor, s32 held, s32 pressed, f32 dela
                 actor->disable_run = 0xFF;
                 actor->counter5 = 0xFF;
                 if (actor->extension->firstPersonView != 0 && actor->camera != NULL) {
-                    camera_start_view_animation((struct Game159940Object *)actor->camera, 0);
+                    camera_start_view_animation((struct CameraViewAnimationState *)actor->camera, 0);
                 }
                 actor->extension->attackDelay = 120;
             } else if (actor->extension->firstPersonView != 0 && actor->camera != NULL && actor->id == 0x80 &&

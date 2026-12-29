@@ -8049,3 +8049,10 @@ gCutsceneWipeActive = 0x800DDE40;
 gCutsceneWipePercent = 0x800DDE44;
 gCutsceneWipeXPercent = 0x800DDE48;
 gCutsceneWipeYPercent = 0x800DDE4C;
+
+// View matrices and reflection vectors. Evidence: docs/evidence/names/look_at_views_names.md
+matrix_look_at_view = 0x15047390; // type:func
+matrix_look_at_view_fixed = 0x15047688; // type:func
+matrix_look_at_view_reflect = 0x15047700; // type:func
+matrix_look_at_view_reflect_fixed = 0x15047B80; // type:func
+gViewLookAt = 0x800D9B90;

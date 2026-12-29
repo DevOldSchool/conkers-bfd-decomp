@@ -69,9 +69,9 @@ use the scalar at index 0.
 The [scale constructor](../../../src/game/game_D5160.c) still has its
 existing rule exception and raw word parameters. Its callers pass the
 three scale values as floats. This change preserves both declarations.
-The four view routines at `0x15047390` through `0x15047B80` keep their
-address names. Their current declarations differ from
-[the SDK prototypes](../../../lib/ultralib/include/PR/gu.h).
+The four game variants at `0x15047390` through `0x15047B80`
+now have [view matrix names](look_at_views_names.md).
+Their declarations still differ from the SDK prototypes.
 
 | Was | Name | Evidence |
 | --- | --- | --- |

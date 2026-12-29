@@ -141,8 +141,8 @@ s32 game_update_message(void) {
                         { Gfx *command = gDisplayListHead++; command->words.w0 = 0xD9C2F9FA; command->words.w1 = 0; }
                         { Gfx *command = gDisplayListHead++; command->words.w0 = 0xD9FFFFFF; command->words.w1 = 0x220005; }
                         { Gfx *command = gDisplayListHead++; command->words.w0 = 0xDA380003; command->words.w1 = (u32)&gMatrixIdentity; }
-                        { Gfx *command = gDisplayListHead++; command->words.w0 = 0xDC08000A; command->words.w1 = (u32)&D_800D9B90[gFrameBufferIndex].l[0]; }
-                        { Gfx *command = gDisplayListHead++; command->words.w0 = 0xDC08060A; command->words.w1 = (u32)&D_800D9B90[gFrameBufferIndex].l[1]; }
+                        { Gfx *command = gDisplayListHead++; command->words.w0 = 0xDC08000A; command->words.w1 = (u32)&gViewLookAt[gFrameBufferIndex].l[0]; }
+                        { Gfx *command = gDisplayListHead++; command->words.w0 = 0xDC08060A; command->words.w1 = (u32)&gViewLookAt[gFrameBufferIndex].l[1]; }
                     }
                     {
                         Gfx *saved;

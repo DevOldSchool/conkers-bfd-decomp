@@ -417,7 +417,7 @@ u8 actor_turn_towards(struct Game83300State585F0 *, u8, u16);
 void func_1504C9E4(Actor *, s8, u8);
 void math_approach_xz(f32, f32, f32, f32 *, f32 *);
 void actor_approach_speed(f32, void *, f32, f32, u8);
-void func_15047390(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
+void matrix_look_at_view(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 s32 matrix_depth_in_bounds(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 
 void actor_run_script_movement(Actor *arg0) {
@@ -684,7 +684,8 @@ void actor_run_script_movement(Actor *arg0) {
                                     aimX += arg0->x_position;
                                     aimZ += arg0->z_position;
                                     aimY += arg0->y_position;
-                                    func_15047390(matrix, arg0->x_position, arg0->y_position, arg0->z_position, aimX, aimY, aimZ,
+                                    matrix_look_at_view(matrix, arg0->x_position, arg0->y_position,
+                                        arg0->z_position, aimX, aimY, aimZ,
                                                   0.0f, 1.0f, 0.0f);
                                     if (matrix_depth_in_bounds(matrix, gFirstActorX, gFirstActorY, gFirstActorZ,
                                          80.0f, 80.0f,

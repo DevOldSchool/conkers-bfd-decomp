@@ -42681,7 +42681,7 @@
           },
           "size_bytes": 760,
           "state": "matched",
-          "symbol": "func_15047390",
+          "symbol": "matrix_look_at_view",
           "vram": "0x15047390"
         }
       },
@@ -42699,7 +42699,7 @@
           },
           "size_bytes": 120,
           "state": "matched",
-          "symbol": "func_15047688",
+          "symbol": "matrix_look_at_view_fixed",
           "vram": "0x15047688"
         }
       },
@@ -42717,7 +42717,7 @@
           },
           "size_bytes": 1152,
           "state": "matched",
-          "symbol": "func_15047700",
+          "symbol": "matrix_look_at_view_reflect",
           "vram": "0x15047700"
         }
       },
@@ -42735,7 +42735,7 @@
           },
           "size_bytes": 128,
           "state": "matched",
-          "symbol": "func_15047B80",
+          "symbol": "matrix_look_at_view_reflect_fixed",
           "vram": "0x15047B80"
         }
       },
