@@ -505,7 +505,7 @@ void actor_mist_trail_update(TimedEffect *arg0) {
         } while (state->field_8 > 1.0f);
     }
 }
-void func_15149514(s32, u8, s32, s32, s32);
+void effect_forward_owner_event(s32, u8, s32, s32, s32);
 
 void actor_mist_trail_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     EffectOwner *temp_a2;
@@ -521,7 +521,7 @@ void actor_mist_trail_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
             effect_destroy(arg0);
         }
     } else {
-        func_15149514((s32) arg1, arg2, (s32) temp_a2, (s32) &temp_a2->actorKey, (s32) arg0);
+        effect_forward_owner_event((s32) arg1, arg2, (s32) temp_a2, (s32) &temp_a2->actorKey, (s32) arg0);
     }
 }
 /* The start of the payload with callbackSet 0x15, compared as a number. */

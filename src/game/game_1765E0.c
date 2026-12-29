@@ -175,8 +175,8 @@ void timed_effect_send_event(void *arg0, u8 arg1) {
 }
 void effect_follow_owner_event(s32, u8, s32, s32, s32);
 
-void func_15149514(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    effect_follow_owner_event(arg0, arg1, arg2, arg3, arg4);
+void effect_forward_owner_event(s32 event, u8 eventId, s32 ownerPtr, s32 keyPtr, s32 effect) {
+    effect_follow_owner_event(event, eventId, ownerPtr, keyPtr, effect);
 }
 
 typedef void (*Game1765E0Hook2)(Game1765E0Effect *);
@@ -378,7 +378,7 @@ void joint_strand_event(void *, u8 *, u8);
 void timed_effect_actor_event(void *, u8 *, u8);
 void twin_jets_event(void *, void *, u8);
 void underside_beam_event(s32, s32, u8);
-void func_151D4C38(u8 *, void *, u8);
+void gun_smoke_event(u8 *, void *, u8);
 void follow_trail_event(void *, s32, u8);
 void aim_marker_event(void *, void *, u8);
 void damage_stages_event(void *, void *, u8);
@@ -749,7 +749,7 @@ void (*gTimedEffectEventCallbacks[])(void *, void *, u8) = {
     (Game1765E0Event)timed_effect_actor_event,
     twin_jets_event,
     (Game1765E0Event)underside_beam_event,
-    (Game1765E0Event)func_151D4C38,
+    (Game1765E0Event)gun_smoke_event,
     (Game1765E0Event)follow_trail_event,
     aim_marker_event,
     damage_stages_event,

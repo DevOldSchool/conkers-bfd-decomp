@@ -41,7 +41,7 @@ f32 random_fraction(void);
 
 #define RAND_RANGE(min, range) (random_fraction() * (range) + (min))
 
-void func_150F97EC(Actor *actor, u8 arg1, s32 group) {
+void cutscene_create_joint_23_flash(Actor *actor, u8 eventKey, s32 group) {
     s32 position[3];
     s32 matrix;
     f32 dimensions[2];
@@ -51,42 +51,42 @@ void func_150F97EC(Actor *actor, u8 arg1, s32 group) {
     if (actor->jointMatrices == 0) {
         return;
     }
-    source = &D_800A1C48;
+    source = &gSceneFlashMuzzleOffset;
     target = position;
-    matrix = (s32)actor->jointMatrices[D_80088B50];
+    matrix = (s32)actor->jointMatrices[gSceneFlashJoint];
     matrix_transform_offsets((s32 *)&source, (s32 *)&target, matrix, 1);
     dimensions[1] = RAND_RANGE(2.0f, 1);
     dimensions[0] = RAND_RANGE(28.0f, 14.0f);
-    muzzle_flash_create((s32)actor, D_80088B50, (s32)&D_800A1C48, (s32)&D_800A1C54,
+    muzzle_flash_create((s32)actor, gSceneFlashJoint, (s32)&gSceneFlashMuzzleOffset, (s32)&gSceneFlashEndOffset,
                    dimensions, (random_u32() % 3U) + 4,
                    (random_u32() % 156U) + 0x64,
                    RAND_RANGE(400.0f, 300.0f),
-                   (s32)position, 0xFF, 0, -1, arg1, group);
+                   (s32)position, 0xFF, 0, -1, eventKey, group);
 }
-typedef struct Game126BD0Workspace {
+typedef struct SceneGunPoints {
     f32 vectors[5][3];
     u8 unused[0x3C];
-} Game126BD0Workspace;
+} SceneGunPoints;
 
-s32 func_150FF288(void *);
-void func_150FF474(void *, void *, u8, s32);
-s32 func_150FF6E0(void *, void *, void *, void *, void *, void *, s32);
+s32 carried_gun_find_attachment(void *);
+void carried_gun_create_flash_rays(void *, void *, u8, s32);
+s32 carried_gun_transform_points(void *, void *, void *, void *, void *, void *, s32);
 void shell_casing_create(void *, void *, s32, void *, f32, s32, s32);
 
-void func_150F9950(Actor *owner, u8 arg1, s32 group) {
-    Game126BD0Workspace workspace;
-    u8 *lookup;
+void cutscene_fire_carried_gun(Actor *owner, u8 eventKey, s32 group) {
+    SceneGunPoints workspace;
+    u8 *attachment;
 
-    lookup = (u8 *)func_150FF288(owner);
-    if (lookup != 0) {
-        if (func_150FF6E0(workspace.vectors[4], workspace.vectors[3],
+    attachment = (u8 *)carried_gun_find_attachment(owner);
+    if (attachment != 0) {
+        if (carried_gun_transform_points(workspace.vectors[4], workspace.vectors[3],
                           workspace.vectors[2], workspace.vectors[1],
-                          workspace.vectors[0], owner, (s32)lookup) != 0) {
-            muzzle_flash_light_create((Vec3f *)workspace.vectors[3], arg1, group);
+                          workspace.vectors[0], owner, (s32)attachment) != 0) {
+            muzzle_flash_light_create((Vec3f *)workspace.vectors[3], eventKey, group);
             shell_casing_create(workspace.vectors[2], workspace.vectors[1],
-                          (s32)owner->jointMatrices[lookup[2]], owner,
-                          1.0f, arg1, group);
-            func_150FF474(workspace.vectors[3], workspace.vectors[4], arg1,
+                          (s32)owner->jointMatrices[attachment[2]], owner,
+                          1.0f, eventKey, group);
+            carried_gun_create_flash_rays(workspace.vectors[3], workspace.vectors[4], eventKey,
                           group);
         }
     }
@@ -96,4 +96,4 @@ void func_150F9950(Actor *owner, u8 arg1, s32 group) {
  * This unit's complete .data section, 0x80088B50 plus end-of-object padding to 0x80088B60.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-u8 D_80088B50 = 23;
+u8 gSceneFlashJoint = 23;

@@ -251,8 +251,8 @@ void actor_fuse_effect_free(void *arg0) {
     actor_fuse_effect_destroy_glow(arg0);
     timed_effect_free(arg0);
 }
-/* Call context: func_15149514: unique active project prototype */
-void func_15149514(s32, u8, s32, s32, s32);
+/* Call context: effect_forward_owner_event: unique active project prototype */
+void effect_forward_owner_event(s32, u8, s32, s32, s32);
 
 void actor_fuse_effect_event(u8 *arg0, s32 arg1, u8 arg2) {
     u8 *state = arg0 + 0x28;
@@ -265,5 +265,5 @@ void actor_fuse_effect_event(u8 *arg0, s32 arg1, u8 arg2) {
         state[0x16] |= 2;
         return;
     }
-    func_15149514(arg1, arg2, (s32)state, (s32)(state + 4), (s32)arg0);
+    effect_forward_owner_event(arg1, arg2, (s32)state, (s32)(state + 4), (s32)arg0);
 }

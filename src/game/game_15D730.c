@@ -583,11 +583,11 @@ s32 func_15131814(s32 arg0, s32 arg1) {
 }
 /* Call context: effect_cos_byte: unique active project prototype */
 
-void func_15131828(void *arg0, void *arg1, u8 *arg2, u8 *arg3) {
-    ((SpriteEffect *)arg0)->offset.x = ((f32 *)arg1)[0] * effect_cos_byte(arg2[0] - 0x40);
-    ((SpriteEffect *)arg0)->offset.z = ((f32 *)arg1)[1] * effect_cos_byte(arg2[1] - 0x40);
-    arg2[0] += arg3[0] * gFrameTicks;
-    arg2[1] += arg3[1] * gFrameTicks;
+void sprite_apply_horizontal_sway(void *sprite, void *amplitude, u8 *phase, u8 *phaseStep) {
+    ((SpriteEffect *)sprite)->offset.x = ((f32 *)amplitude)[0] * effect_cos_byte(phase[0] - 0x40);
+    ((SpriteEffect *)sprite)->offset.z = ((f32 *)amplitude)[1] * effect_cos_byte(phase[1] - 0x40);
+    phase[0] += phaseStep[0] * gFrameTicks;
+    phase[1] += phaseStep[1] * gFrameTicks;
 }
 
 void vector_damp_vertical(Vec3f *arg0, f32 arg1) {
@@ -864,7 +864,7 @@ s32 func_15108658(SpriteEffect *, s32);
 s32 func_150E8824(s32, s32);
 s32 func_150D6CC4(SpriteEffect *, s32);
 s32 func_150D6F0C(u8 *, s32);
-s32 func_151D4D04(s32, s32);
+s32 gun_smoke_sprite_update(s32, s32);
 s32 liquid_drop_update(s32, s32);
 s32 liquid_drop_land(SpriteEffect *, Vec3f *);
 s32 func_150DA628(s32, s32);
@@ -942,7 +942,7 @@ Game15D730Update gSpriteEffectUpdateCallbacks[] = {
     (Game15D730Update)sprite_effect_damp_horizontal_and_test_landing,
     (Game15D730Update)func_150D6CC4,
     (Game15D730Update)func_150D6F0C,
-    (Game15D730Update)func_151D4D04,
+    (Game15D730Update)gun_smoke_sprite_update,
     (Game15D730Update)liquid_drop_update,
     (Game15D730Update)liquid_drop_update_wobble,
     (Game15D730Update)liquid_drop_land,

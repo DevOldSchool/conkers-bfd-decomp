@@ -800,7 +800,7 @@ void func_150DA5EC(Actor *arg0, f32 arg1) {
     packet.value = arg1;
     trail_effect_send_event(&packet, 0x44);
 }
-void func_15131828(s32, s32, s32, s32);
+void sprite_apply_horizontal_sway(s32, s32, s32, s32);
 void vector_damp(void *, f32, s32);
 
 s32 func_150DA628(s32 arg0, s32 arg1) {
@@ -810,7 +810,7 @@ s32 func_150DA628(s32 arg0, s32 arg1) {
     } locals;
 
     locals.state = arg0 + 0xA8;
-    func_15131828(arg0, arg0 + 0xAC, locals.state, arg0 + 0xAA);
+    sprite_apply_horizontal_sway(arg0, arg0 + 0xAC, locals.state, arg0 + 0xAA);
     vector_damp((void *)(arg0 + 0x58), *(f32 *)(locals.state + 0xC), locals.state);
     return 1;
 }

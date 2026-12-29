@@ -22,7 +22,7 @@ void actors_reset(void) {
         *(u8 *)&D_800CC26E = 0;
     }
 
-    D_800CC2B0 = 0;
+    gActorShotRequestsPending = 0;
     bzero(&D_800CC298, 0x18);
     D_800CC298.scrollStep = 1;
     D_800D18D0 = 0;

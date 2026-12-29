@@ -853,10 +853,10 @@ void smoke_column_update(TimedEffect *arg0) {
     }
 }
 
-void func_15131828(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void sprite_apply_horizontal_sway(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 s32 func_150E8824(s32 arg0, s32 arg1) {
-    func_15131828(arg0, arg0 + 0xAC, arg0 + 0xA8, arg0 + 0xAA);
+    sprite_apply_horizontal_sway(arg0, arg0 + 0xAC, arg0 + 0xA8, arg0 + 0xAA);
     return 1;
 }
 

@@ -11,7 +11,7 @@
 /*
  * The unit's const tables, 0x800A1CC0-0x800A1D20, in ROM order. The initializer of the const local in
  * func_150FAE18 follows them at 0x800A1D20. The unit's float literals stand at 0x800A1D60-0x800A1DC4: in the ROM
- * the four points of data/game_data_800A1D30.c (48 bytes, read by func_150FB324 of game_128790) stand between,
+ * the four points of data/game_data_800A1D30.c (48 bytes, read by cutscene_fire_joint_14 of game_128790) stand between,
  * so the unit's .rodata is placed in two pieces. Whose the points are is not shown (see the row).
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */

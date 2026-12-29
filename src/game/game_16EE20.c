@@ -1975,8 +1975,8 @@ s32 line_closest_point(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, f32 *
 
 void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 
-void actor_get_aim_vectors(Actor *arg0, Vec3f *arg1,
-                   Vec3f *arg2, Vec3f *arg3, f32 arg4) {
+void actor_get_aim_vectors(Actor *actor, Vec3f *direction,
+                   Vec3f *pitchAxis, Vec3f *tiltedAxis, f32 pitchStep) {
     s16 yaw;
     s16 pitchScale = 200;
     f32 pitch;
@@ -1984,12 +1984,12 @@ void actor_get_aim_vectors(Actor *arg0, Vec3f *arg1,
     f32 radius;
     f32 yawRadians;
 
-    if (arg0->id == 0x96 && arg0->extension->matrix_physics != 0) {
-        yaw = arg0->facingAngle + arg0->extension->unk80;
-    } else if (arg0->extension != NULL) {
-        yaw = arg0->facingAngle - arg0->extension->aimYawOffset;
+    if (actor->id == 0x96 && actor->extension->matrix_physics != 0) {
+        yaw = actor->facingAngle + actor->extension->unk80;
+    } else if (actor->extension != NULL) {
+        yaw = actor->facingAngle - actor->extension->aimYawOffset;
     } else {
-        yaw = arg0->facingAngle;
+        yaw = actor->facingAngle;
     }
     // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test here,
     // so its wording and position are a guess, as is the name pitchScale; other always-true tests give the same bytes.
@@ -1999,27 +1999,27 @@ void actor_get_aim_vectors(Actor *arg0, Vec3f *arg1,
     if (pitchScale != 0) {
         s16 pitchUnits;
 
-        if (arg0->id == 0x96 && arg0->extension->matrix_physics != 0) {
-            pitchUnits = arg0->extension->unk82 + 0x400;
+        if (actor->id == 0x96 && actor->extension->matrix_physics != 0) {
+            pitchUnits = actor->extension->unk82 + 0x400;
         } else {
-            pitchUnits = arg0->aimPitch * pitchScale;
+            pitchUnits = actor->aimPitch * pitchScale;
         }
         pitch = pitchUnits * 0.0054931640625f;
     }
     yawRadians = yaw * 0.0000958738f;
     pitchRadians = pitch * 0.017453292f;
-    math_heading_offset(yaw, 2000.0f, pitch, &arg1->x, &arg1->z, &arg1->y);
-    if (arg2 != NULL) {
-        arg2->y = cosf(pitchRadians) * 1000.0f;
+    math_heading_offset(yaw, 2000.0f, pitch, &direction->x, &direction->z, &direction->y);
+    if (pitchAxis != NULL) {
+        pitchAxis->y = cosf(pitchRadians) * 1000.0f;
         radius = sinf(pitchRadians) * 1000.0f;
-        arg2->x = cosf(yawRadians) * radius;
-        arg2->z = sinf(yawRadians) * -radius;
-        if (arg3 != NULL) {
-            pitchRadians += arg4;
-            arg3->y = cosf(pitchRadians) * 1000.0f;
+        pitchAxis->x = cosf(yawRadians) * radius;
+        pitchAxis->z = sinf(yawRadians) * -radius;
+        if (tiltedAxis != NULL) {
+            pitchRadians += pitchStep;
+            tiltedAxis->y = cosf(pitchRadians) * 1000.0f;
             radius = sinf(pitchRadians) * 1000.0f;
-            arg3->x = cosf(yawRadians) * radius;
-            arg3->z = sinf(yawRadians) * -radius;
+            tiltedAxis->x = cosf(yawRadians) * radius;
+            tiltedAxis->z = sinf(yawRadians) * -radius;
         }
     }
 }

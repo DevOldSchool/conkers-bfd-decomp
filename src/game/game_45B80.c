@@ -340,7 +340,7 @@ void zones_queue_reflections(void);
 void placed_objects_build_draw_matrices(void);
 void actor_update_ground_shadows(void);
 void placed_objects_update_shadows(void);
-void func_150636F0(void);
+void actor_process_shot_requests(void);
 void creature_flock_update_models(void);
 void effect_call_first_callbacks(void);
 void vertex_effects_update(void);
@@ -424,8 +424,8 @@ s32 level_update(void) {
     func_151738C4(gLevel);
     actor_update_ground_shadows();
     placed_objects_update_shadows();
-    if (D_800CC2B0 != 0) {
-        func_150636F0();
+    if (gActorShotRequestsPending != 0) {
+        actor_process_shot_requests();
     }
     if (gPaused == 0) {
         creature_flock_update_models();

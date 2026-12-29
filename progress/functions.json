@@ -22197,7 +22197,7 @@
           },
           "size_bytes": 48,
           "state": "matched",
-          "symbol": "func_150707C8",
+          "symbol": "actor_callback_fire_gun_slot_3",
           "vram": "0x150707C8"
         }
       },
@@ -22215,7 +22215,7 @@
           },
           "size_bytes": 56,
           "state": "matched",
-          "symbol": "func_150707F8",
+          "symbol": "actor_callback_blast_gun_slot_3",
           "vram": "0x150707F8"
         }
       },
@@ -22233,7 +22233,7 @@
           },
           "size_bytes": 48,
           "state": "matched",
-          "symbol": "func_15070830",
+          "symbol": "actor_callback_fire_gun_slot_2",
           "vram": "0x15070830"
         }
       },
@@ -22251,7 +22251,7 @@
           },
           "size_bytes": 56,
           "state": "matched",
-          "symbol": "func_15070860",
+          "symbol": "actor_callback_blast_gun_slot_2",
           "vram": "0x15070860"
         }
       },
@@ -22449,7 +22449,7 @@
           },
           "size_bytes": 180,
           "state": "matched",
-          "symbol": "func_150712AC",
+          "symbol": "actor_callback_fire_gun_slot_5",
           "vram": "0x150712AC"
         }
       },
@@ -32835,7 +32835,7 @@
           },
           "size_bytes": 60,
           "state": "matched",
-          "symbol": "func_15149514",
+          "symbol": "effect_forward_owner_event",
           "vram": "0x15149514"
         }
       },
@@ -44409,7 +44409,7 @@
           },
           "size_bytes": 124,
           "state": "matched",
-          "symbol": "func_15063628",
+          "symbol": "actor_trace_view_aim",
           "vram": "0x15063628"
         }
       },
@@ -44427,7 +44427,7 @@
           },
           "size_bytes": 76,
           "state": "matched",
-          "symbol": "func_150636A4",
+          "symbol": "actor_mark_snipe_target",
           "vram": "0x150636A4"
         }
       },
@@ -44445,7 +44445,7 @@
           },
           "size_bytes": 716,
           "state": "matched",
-          "symbol": "func_150636F0",
+          "symbol": "actor_process_shot_requests",
           "vram": "0x150636F0"
         }
       },
@@ -46245,7 +46245,7 @@
           },
           "size_bytes": 192,
           "state": "matched",
-          "symbol": "func_15131828",
+          "symbol": "sprite_apply_horizontal_sway",
           "vram": "0x15131828"
         }
       },
@@ -48369,7 +48369,7 @@
           },
           "size_bytes": 180,
           "state": "matched",
-          "symbol": "func_150FEFD0",
+          "symbol": "gun_smoke_get_carried_gun_position",
           "vram": "0x150FEFD0"
         }
       },
@@ -48405,7 +48405,7 @@
           },
           "size_bytes": 36,
           "state": "matched",
-          "symbol": "func_150FF288",
+          "symbol": "carried_gun_find_attachment",
           "vram": "0x150FF288"
         }
       },
@@ -48423,7 +48423,7 @@
           },
           "size_bytes": 40,
           "state": "matched",
-          "symbol": "func_150FF2AC",
+          "symbol": "carried_gun_get_aim",
           "vram": "0x150FF2AC"
         }
       },
@@ -48441,7 +48441,7 @@
           },
           "size_bytes": 416,
           "state": "matched",
-          "symbol": "func_150FF2D4",
+          "symbol": "carried_gun_prepare_shot",
           "vram": "0x150FF2D4"
         }
       },
@@ -48459,7 +48459,7 @@
           },
           "size_bytes": 576,
           "state": "matched",
-          "symbol": "func_150FF474",
+          "symbol": "carried_gun_create_flash_rays",
           "vram": "0x150FF474"
         }
       },
@@ -48495,7 +48495,7 @@
           },
           "size_bytes": 352,
           "state": "matched",
-          "symbol": "func_150FF6E0",
+          "symbol": "carried_gun_transform_points",
           "vram": "0x150FF6E0"
         }
       },
@@ -48531,7 +48531,7 @@
           },
           "size_bytes": 112,
           "state": "matched",
-          "symbol": "func_150FFB6C",
+          "symbol": "shotgun_apply_area_hit",
           "vram": "0x150FFB6C"
         }
       },
@@ -48549,7 +48549,7 @@
           },
           "size_bytes": 96,
           "state": "matched",
-          "symbol": "func_150FFBDC",
+          "symbol": "gun_smoke_get_shotgun_position",
           "vram": "0x150FFBDC"
         }
       },
@@ -48567,7 +48567,7 @@
           },
           "size_bytes": 140,
           "state": "matched",
-          "symbol": "func_150FFC3C",
+          "symbol": "shotgun_rumble",
           "vram": "0x150FFC3C"
         }
       },
@@ -48603,7 +48603,7 @@
           },
           "size_bytes": 88,
           "state": "matched",
-          "symbol": "func_150FFD2C",
+          "symbol": "actor_impact_damage_part_4",
           "vram": "0x150FFD2C"
         }
       },
@@ -48621,7 +48621,7 @@
           },
           "size_bytes": 1020,
           "state": "matched",
-          "symbol": "func_150FFD84",
+          "symbol": "shotgun_emit_muzzle_sparks",
           "vram": "0x150FFD84"
         }
       },
@@ -58197,7 +58197,7 @@
           },
           "size_bytes": 408,
           "state": "matched",
-          "symbol": "func_150FDDA0",
+          "symbol": "gun_slot_3_fire",
           "vram": "0x150FDDA0"
         }
       },
@@ -58215,7 +58215,7 @@
           },
           "size_bytes": 384,
           "state": "matched",
-          "symbol": "func_150FDF38",
+          "symbol": "gun_slot_3_blast",
           "vram": "0x150FDF38"
         }
       },
@@ -58233,7 +58233,7 @@
           },
           "size_bytes": 400,
           "state": "matched",
-          "symbol": "func_150FE0B8",
+          "symbol": "gun_slot_3_create_flash",
           "vram": "0x150FE0B8"
         }
       },
@@ -58251,7 +58251,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "func_150FE248",
+          "symbol": "gun_smoke_get_position_3",
           "vram": "0x150FE248"
         }
       },
@@ -58269,7 +58269,7 @@
           },
           "size_bytes": 152,
           "state": "matched",
-          "symbol": "func_150FE288",
+          "symbol": "gun_slot_3_rumble",
           "vram": "0x150FE288"
         }
       },
@@ -58287,7 +58287,7 @@
           },
           "size_bytes": 380,
           "state": "matched",
-          "symbol": "func_150FE320",
+          "symbol": "gun_slot_2_fire",
           "vram": "0x150FE320"
         }
       },
@@ -58305,7 +58305,7 @@
           },
           "size_bytes": 360,
           "state": "matched",
-          "symbol": "func_150FE49C",
+          "symbol": "gun_slot_2_blast",
           "vram": "0x150FE49C"
         }
       },
@@ -58323,7 +58323,7 @@
           },
           "size_bytes": 400,
           "state": "matched",
-          "symbol": "func_150FE604",
+          "symbol": "gun_slot_2_create_flash",
           "vram": "0x150FE604"
         }
       },
@@ -58341,7 +58341,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "func_150FE794",
+          "symbol": "gun_smoke_get_position_2",
           "vram": "0x150FE794"
         }
       },
@@ -58359,7 +58359,7 @@
           },
           "size_bytes": 140,
           "state": "matched",
-          "symbol": "func_150FE7D4",
+          "symbol": "gun_slot_2_rumble",
           "vram": "0x150FE7D4"
         }
       },
@@ -68997,7 +68997,7 @@
           },
           "size_bytes": 872,
           "state": "matched",
-          "symbol": "func_150FE860",
+          "symbol": "gun_slot_5_fire",
           "vram": "0x150FE860"
         }
       },
@@ -69015,7 +69015,7 @@
           },
           "size_bytes": 96,
           "state": "matched",
-          "symbol": "func_150FEBC8",
+          "symbol": "gun_smoke_get_position_5",
           "vram": "0x150FEBC8"
         }
       },
@@ -69033,7 +69033,7 @@
           },
           "size_bytes": 264,
           "state": "matched",
-          "symbol": "func_150FEC28",
+          "symbol": "gun_create_short_flash",
           "vram": "0x150FEC28"
         }
       },
@@ -83835,7 +83835,7 @@
           },
           "size_bytes": 104,
           "state": "matched",
-          "symbol": "func_151D3E04",
+          "symbol": "gun_get_joint_position",
           "vram": "0x151D3E04"
         }
       },
@@ -84015,7 +84015,7 @@
           },
           "size_bytes": 204,
           "state": "matched",
-          "symbol": "func_151D4C38",
+          "symbol": "gun_smoke_event",
           "vram": "0x151D4C38"
         }
       },
@@ -84033,7 +84033,7 @@
           },
           "size_bytes": 84,
           "state": "matched",
-          "symbol": "func_151D4D04",
+          "symbol": "gun_smoke_sprite_update",
           "vram": "0x151D4D04"
         }
       },
@@ -84105,7 +84105,7 @@
           },
           "size_bytes": 448,
           "state": "matched",
-          "symbol": "func_151D5174",
+          "symbol": "gun_project_view_aim",
           "vram": "0x151D5174"
         }
       },
@@ -84213,7 +84213,7 @@
           },
           "size_bytes": 544,
           "state": "matched",
-          "symbol": "func_151D57F8",
+          "symbol": "gun_trace_muzzle_aim",
           "vram": "0x151D57F8"
         }
       },
@@ -84231,7 +84231,7 @@
           },
           "size_bytes": 340,
           "state": "matched",
-          "symbol": "func_151D5A18",
+          "symbol": "gun_get_muzzle_and_aim",
           "vram": "0x151D5A18"
         }
       },
@@ -88029,7 +88029,7 @@
           },
           "size_bytes": 356,
           "state": "matched",
-          "symbol": "func_150F97EC",
+          "symbol": "cutscene_create_joint_23_flash",
           "vram": "0x150F97EC"
         }
       },
@@ -88047,7 +88047,7 @@
           },
           "size_bytes": 208,
           "state": "matched",
-          "symbol": "func_150F9950",
+          "symbol": "cutscene_fire_carried_gun",
           "vram": "0x150F9950"
         }
       },
@@ -89871,7 +89871,7 @@
           },
           "size_bytes": 412,
           "state": "matched",
-          "symbol": "func_150FB324",
+          "symbol": "cutscene_fire_joint_14",
           "vram": "0x150FB324"
         }
       },

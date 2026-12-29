@@ -169,7 +169,7 @@ typedef struct {
     /* 0xAD */ u8  unkAD;
     u8  padAE;
     u8  unk_AF;
-    /* 0xB0 */ u8  unk_B0[0x2C];  // a ShotPath starts here and ends at 0x114; func_15063628 and func_151D57F8 have shot_cast_ray fill it
+    /* 0xB0 */ u8  unk_B0[0x2C];  // ShotPath spans +0xB0 to +0x114. Both aim traces write it here.
     f32 unk_DC[3];  // position
     f32 unk_E8[3];  // direction
     u8  padF4[0x20];
@@ -208,7 +208,7 @@ typedef struct {
     /* 0x190 */ s32 viewZoomAction;  // the action that viewZoomX was chosen for
     /* 0x194 */ u8  resetViewAngles;  // 1 makes the next first person view start from the actor's yaw
     s8  snipedTimer;  // counts down from 0x1E
-    s8  snipedByActorIndex;  // index of the actor whose line met this one, set by func_150636A4
+    s8  snipedByActorIndex;  // index of the actor whose line met this one, set by actor_mark_snipe_target
     /* 0x197 */ u8  firstPersonView;  // 0 off, 2 on
     u8  aimState;
     u8  pad199;
@@ -230,7 +230,7 @@ typedef struct {
     u8  unk_1B1;
     u8  unk_1B2;
     /* 0x1B3 */ u8  strafing;  // 1 when the C buttons moved the actor in this update
-    u8  unk_1B4;  // requests for func_150636F0, one bit each
+    u8  shotRequests;  // requests for actor_process_shot_requests, one bit each
     u8  pad1B5[0x3];
     /* 0x1B8 */ f32 turretPitch;  // degrees relative to the vehicle, -20 to 80, positive is up
     /* 0x1BC */ f32 turretYaw;  // degrees relative to the vehicle, 0 to 360

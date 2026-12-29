@@ -108,7 +108,7 @@ typedef struct Game90840Inner {
     u8 pad1AC[6];
     u8 field_1B2;
     u8 pad1B3;
-    u8 field_1B4;
+    u8 shotRequests;
 } Game90840Inner;
 
 u16 math_heading(f32, f32, s32);
@@ -165,38 +165,38 @@ void func_15063570(Actor *arg0) {
 
 void shot_cast_ray(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 
-void func_15063628(Actor *arg0, f32 arg1) {
-    ActorExtension *inner = arg0->extension;
+void actor_trace_view_aim(Actor *shooter, f32 maxDistance) {
+    ActorExtension *extension = shooter->extension;
 
-    shot_cast_ray(arg0, inner->viewOrigin.x, inner->viewOrigin.y, inner->viewOrigin.z,
-                  inner->viewDirection.x, inner->viewDirection.y, inner->viewDirection.z,
-                  inner->unk_B0, arg1, 0, 0, 0, -1, 0, 0);
-    func_150636A4(arg0);
+    shot_cast_ray(shooter, extension->viewOrigin.x, extension->viewOrigin.y, extension->viewOrigin.z,
+                  extension->viewDirection.x, extension->viewDirection.y, extension->viewDirection.z,
+                  extension->unk_B0, maxDistance, 0, 0, 0, -1, 0, 0);
+    actor_mark_snipe_target(shooter);
 }
 
-void func_150636A4(Actor *arg0) {
+void actor_mark_snipe_target(Actor *shooter) {
     ActorExtension *extension;
-    Actor *actor;
+    Actor *target;
 
-    actor = ((ShotPath *)arg0->extension->unk_B0)->actor;
-    if (actor != NULL) {
-        extension = actor->extension;
-        if (actor->extension != NULL) {
+    target = ((ShotPath *)shooter->extension->unk_B0)->actor;
+    if (target != NULL) {
+        extension = target->extension;
+        if (target->extension != NULL) {
             extension->snipedTimer = 0x1E;
-            actor->extension->snipedByActorIndex = arg0 - gActors;
+            target->extension->snipedByActorIndex = shooter - gActors;
         }
     }
 }
-void func_15063628(Actor *, f32);
+void actor_trace_view_aim(Actor *, f32);
 void func_15063FA0(Actor *, s32);
-void func_151D57F8(Actor *, s32);
+void gun_trace_muzzle_aim(Actor *, s32);
 s32 shot_apply_hit(Actor *, void *, u32);
 s32 sound_actor_is_playing(void *);
 void sound_play_at_actor_delayed(u16, void *, s32, s32, s32, s32);
 void shotgun_hit_from_muzzle(void *, void *, void *, void *, void *);
-void func_150FFD84(f32 *, f32 *, u8, s32);
+void shotgun_emit_muzzle_sparks(f32 *, f32 *, u8, s32);
 
-void func_150636F0(void) {
+void actor_process_shot_requests(void) {
     Actor *actor;
     s32 index;
     s32 action;
@@ -207,28 +207,28 @@ void func_150636F0(void) {
     ActorExtension *requests;
     void *resource;
 
-    D_800CC2B0 = 0;
+    gActorShotRequestsPending = 0;
     actor = gActors;
     index = 0;
     do {
         if ((actor->interaction_state != 0) && (actor->extension != NULL) &&
-            (actor->extension->unk_1B4 != 0)) {
+            (actor->extension->shotRequests != 0)) {
             gDebugActorIndex = index;
             gActorCurrent = actor;
             requests = actor->extension;
-            if (requests->unk_1B4 & 1) {
-                func_15063628(actor, 0.0f);
+            if (requests->shotRequests & 1) {
+                actor_trace_view_aim(actor, 0.0f);
                 requests = actor->extension;
             }
-            if (requests->unk_1B4 & 4) {
-                func_151D57F8(actor, 0);
+            if (requests->shotRequests & 4) {
+                gun_trace_muzzle_aim(actor, 0);
                 requests = actor->extension;
             }
-            if (requests->unk_1B4 & 8) {
-                func_151D57F8(actor, 1);
+            if (requests->shotRequests & 8) {
+                gun_trace_muzzle_aim(actor, 1);
                 requests = actor->extension;
             }
-            if (requests->unk_1B4 & 2) {
+            if (requests->shotRequests & 2) {
                 action = requests->currentAction & ~0x80;
                 switch (action) {
                 case 0x18:
@@ -274,7 +274,7 @@ void func_150636F0(void) {
                 case 0x3B:
                     shot_apply_hit(actor, requests->unk_B0, 0x10);
                     shotgun_hit_from_muzzle(actor, position, direction, side, up);
-                    func_150FFD84(position, direction, 0xFF, 1);
+                    shotgun_emit_muzzle_sparks(position, direction, 0xFF, 1);
                     break;
                 case 0x23:
                     shot_apply_hit(actor, requests->unk_B0, 8);
@@ -286,7 +286,7 @@ void func_150636F0(void) {
                 }
                 requests = actor->extension;
             }
-            requests->unk_1B4 = 0;
+            requests->shotRequests = 0;
         }
         index++;
         actor++;
@@ -1405,8 +1405,8 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                 actor->disable_run = 0;
                 if ((pressed & 0x2000) && ((Game90840Inner *)actor->extension)->field_72 == 0) {
                     actor->counter5 = 0xF;
-                    ((Game90840Inner *)actor->extension)->field_1B4 |= 3;
-                    D_800CC2B0 = 1;
+                    ((Game90840Inner *)actor->extension)->shotRequests |= 3;
+                    gActorShotRequestsPending = 1;
                     anim = fireAnim;
                     frame = 6.0f;
                     ((Game90840Inner *)actor->extension)->field_72 = 40;
@@ -2158,14 +2158,14 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                 actor->disable_run = 0;
                 actor->counter5 = 10;
                 if ((gActorPad->button & 0x2000) || (((Game90840Inner *)actor->extension)->field_88 & 0x2000)) {
-                    ((Game90840Inner *)actor->extension)->field_1B4 |= 1;
-                    D_800CC2B0 = 1;
+                    ((Game90840Inner *)actor->extension)->shotRequests |= 1;
+                    gActorShotRequestsPending = 1;
                 }
                 if (enterAnim != actor->animationId.uh) {
                     if (!(gActorPad->button & 0x2000) && (((Game90840Inner *)actor->extension)->field_88 & 0x2000) &&
                         actor->extension->attackDelay == 0) {
-                        ((Game90840Inner *)actor->extension)->field_1B4 |= 2;
-                        D_800CC2B0 = 1;
+                        ((Game90840Inner *)actor->extension)->shotRequests |= 2;
+                        gActorShotRequestsPending = 1;
                         blend = 0;
                         actor->disable_run = 0xFF;
                         actor->counter5 = 0xFF;
@@ -2387,14 +2387,14 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                 actor->counter5 = 10;
                 if (actor->extension->attackDelay == 0 &&
                     ((gActorPad->button & 0x2000) || (((Game90840Inner *)actor->extension)->field_88 & 0x2000))) {
-                    ((Game90840Inner *)actor->extension)->field_1B4 |= 1;
-                    D_800CC2B0 = 1;
+                    ((Game90840Inner *)actor->extension)->shotRequests |= 1;
+                    gActorShotRequestsPending = 1;
                 }
                 if (actor->animationId.uh != 0x152) {
                     if (!(gActorPad->button & 0x2000) && (((Game90840Inner *)actor->extension)->field_88 & 0x2000) &&
                         actor->animationId.uh == 0x157 && actor->extension->attackDelay == 0) {
-                        ((Game90840Inner *)actor->extension)->field_1B4 |= 2;
-                        D_800CC2B0 = 1;
+                        ((Game90840Inner *)actor->extension)->shotRequests |= 2;
+                        gActorShotRequestsPending = 1;
                         blend = 0;
                         actor->disable_run = 0xFF;
                         actor->counter5 = 0xFF;
@@ -2475,11 +2475,11 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                 func_15063A38(actor, held, 0x2010);
                 if (actor->extension->attackDelay == 0 && ((gActorButtonsHeld & 0x2000) || (((Game90840Inner *)actor->extension)->field_88 & 0x2000))) {
                     if (actor->extension->aimState == 2) {
-                        ((Game90840Inner *)actor->extension)->field_1B4 |= 4;
-                        D_800CC2B0 = 1;
+                        ((Game90840Inner *)actor->extension)->shotRequests |= 4;
+                        gActorShotRequestsPending = 1;
                     } else {
-                        ((Game90840Inner *)actor->extension)->field_1B4 |= 1;
-                        D_800CC2B0 = 1;
+                        ((Game90840Inner *)actor->extension)->shotRequests |= 1;
+                        gActorShotRequestsPending = 1;
                     }
                 }
                 if (reset != 0) {
@@ -2500,8 +2500,8 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                         } else {
                             anim = 0x237;
                         }
-                        ((Game90840Inner *)actor->extension)->field_1B4 |= 2;
-                        D_800CC2B0 = 1;
+                        ((Game90840Inner *)actor->extension)->shotRequests |= 2;
+                        gActorShotRequestsPending = 1;
                     } else {
                         if (random_u32() & 3) {
                             anim = 0x222;
@@ -2551,11 +2551,11 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                 actor->disable_jump = 0x14;
                 if ((gActorPad->button & 0x2000) || (((Game90840Inner *)actor->extension)->field_88 & 0x2000)) {
                     if (actor->extension->aimState == 2) {
-                        ((Game90840Inner *)actor->extension)->field_1B4 |= 8;
-                        D_800CC2B0 = 1;
+                        ((Game90840Inner *)actor->extension)->shotRequests |= 8;
+                        gActorShotRequestsPending = 1;
                     } else {
-                        ((Game90840Inner *)actor->extension)->field_1B4 |= 1;
-                        D_800CC2B0 = 1;
+                        ((Game90840Inner *)actor->extension)->shotRequests |= 1;
+                        gActorShotRequestsPending = 1;
                     }
                 }
                 if (reset != 0) {
@@ -2603,8 +2603,8 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                 actor->counter5 = 10;
                 if (actor->extension->attackDelay == 0 &&
                     ((gActorPad->button & 0x2000) || (((Game90840Inner *)actor->extension)->field_88 & 0x2000))) {
-                    ((Game90840Inner *)actor->extension)->field_1B4 |= 1;
-                    D_800CC2B0 = 1;
+                    ((Game90840Inner *)actor->extension)->shotRequests |= 1;
+                    gActorShotRequestsPending = 1;
                 }
                 if (actor->animationId.uh != 0x163) {
                     if (((Game90840Inner *)actor->extension)->field_199 >= 6 || ((pressed & 0x8000) && actor->animationId.uh != 0x26E)) {
@@ -2617,8 +2617,8 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                         }
                     } else if (!(gActorPad->button & 0x2000) && (((Game90840Inner *)actor->extension)->field_88 & 0x2000) &&
                                actor->animationId.uh == 0x165 && actor->extension->attackDelay == 0) {
-                        ((Game90840Inner *)actor->extension)->field_1B4 |= 2;
-                        D_800CC2B0 = 1;
+                        ((Game90840Inner *)actor->extension)->shotRequests |= 2;
+                        gActorShotRequestsPending = 1;
                         blend = 0;
                         actor->disable_run = 0xFF;
                         actor->counter5 = 0xFF;

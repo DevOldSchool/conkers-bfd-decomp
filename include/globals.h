@@ -372,19 +372,19 @@ extern s32 D_80088A90;
 extern u8 gDriftingModelsRequested;
 
 /* src/game/game_126BD0.c */
-extern u8 D_80088B50;
+extern u8 gSceneFlashJoint;
 
 /* src/game/game_127060.c */
 extern u8 gZoneDriftingModelEmitterStarted;
 
 /* src/game/game_12B7D0.c */
-extern u8 D_80088B90;
+extern u8 gSmallCasingJoint;
 
 /* src/game/game_12BD10.c */
-extern u8 D_80088BA0;
+extern u8 gGunSlot5Joint;
 
 /* src/game/game_12CCF0.c */
-extern u8 D_80088BB0;
+extern u8 gShotgunJoint;
 
 /* src/game/game_133190.c */
 extern s32 (*gElectricArcUpdateCallbacks[])(void *, u8 *);
@@ -609,8 +609,8 @@ extern void (*gParticleListFreeCallbacks[])(s32);
 extern void (*gParticleListEventCallbacks[])(void *, void *, u8);
 
 /* src/game/game_200930.c */
-extern s32 D_8008FC8C[];
-extern u8 *D_8008FC94[];
+extern s32 gGunAimOffsets[];
+extern u8 *gGunAimJoints[];
 
 /* src/game/game_204660.c */
 extern s32 (*gFollowTrailUpdateCallbacks[])(void *);
@@ -1091,7 +1091,7 @@ extern u8 D_80088980;
 extern u8 D_80088988;
 extern void (*D_80088A20[3])(Vec3f *);
 extern void (*D_80088A2C[2])(Vec3f *, s32);
-extern u8 D_80088B10;
+extern u8 gGunAimJoint1;
 extern PlacedObjectBehavior D_80088C90[89];
 extern u8 D_80089123;
 extern s16 gPlacedObjectMotionSounds[16][6];
@@ -1724,7 +1724,7 @@ extern const f32 D_800A18E0[2];
 extern const f32 gExperimentGroundSparkOffset[3];
 extern const Vec3f D_800A1950;
 extern const Vec3f D_800A195C;
-extern const Vec3f D_800A19E0;
+extern const Vec3f gGunAimOffset1;
 extern const u16 D_800A19F0[3];
 extern const f32 D_800A19F8[3];
 extern const u16 D_800A1A04[16];
@@ -1737,41 +1737,41 @@ extern const f32 D_800A1B30[3];
 extern const f32 D_800A1B80[3];
 extern const f32 D_800A1B8C[3];
 extern const u8 gDamageStageObjectIds[8][8];
-extern const Vec3f D_800A1C48;
-extern const Vec3f D_800A1C54;
+extern const Vec3f gSceneFlashMuzzleOffset;
+extern const Vec3f gSceneFlashEndOffset;
 extern const Vec3f D_800A1CC0;
 extern const Vec3f D_800A1CCC;
 extern const Vec3f D_800A1CD8;
 extern const Vec3f D_800A1CE4;
 extern const Vec3f D_800A1CF0;
 extern const Vec3f gJoint5SplashOffsets[3];
-extern const Vec3f D_800A1D30;
-extern const Vec3f D_800A1D3C;
-extern const Vec3f D_800A1D48;
-extern const Vec3f D_800A1D54;
+extern const Vec3f gSceneJoint14MuzzleOffset;
+extern const Vec3f gSceneJoint14FlashEndOffset;
+extern const Vec3f gSceneJoint14CasingOffset;
+extern const Vec3f gSceneJoint14CasingEndOffset;
 extern const s16 D_800A1EE0[3][2];
 extern const s16 D_800A1EEC[4][5];
-extern const Vec3f D_800A1F70;
-extern const Vec3f D_800A1F7C;
-extern const Vec3f D_800A1F88;
-extern const Vec3f D_800A1FB0;
-extern const Vec3f D_800A1FBC;
-extern const Vec3f D_800A1FC8;
-extern const Vec3f D_800A1FD4;
-extern const Vec3f D_800A1FE0;
-extern const Vec3f D_800A2000;
-extern const Vec3f D_800A200C;
-extern const Vec3f D_800A2018;
-extern const Vec3f D_800A2024;
-extern const Vec3f D_800A2050;
-extern const Vec3f D_800A205C;
-extern const Vec3f D_800A2068;
-extern const Vec3f D_800A2074;
-extern const Vec3f D_800A2080[2][6];
-extern const Vec3f D_800A2130;
-extern const Vec3f D_800A213C;
-extern const Vec3f D_800A2148;
-extern const Vec3f D_800A2154;
+extern const Vec3f gGunSlot3MuzzleOffset;
+extern const Vec3f gGunSlot3FlashEndOffset;
+extern const Vec3f gGunSlot3ShotOffset;
+extern const Vec3f gSmallCasingOffset;
+extern const Vec3f gSmallCasingEndOffset;
+extern const Vec3f gGunSlot2MuzzleOffset;
+extern const Vec3f gGunSlot2ShotOffset;
+extern const Vec3f gGunSlot2FlashEndOffset;
+extern const Vec3f gGunSlot5MuzzleOffset;
+extern const Vec3f gGunSlot5FlashEndOffset;
+extern const Vec3f gGunSlot5CasingOffset;
+extern const Vec3f gGunSlot5CasingEndOffset;
+extern const Vec3f gCarriedGunMuzzleOffset;
+extern const Vec3f gCarriedGunShotOffset;
+extern const Vec3f gCarriedGunCasingOffset;
+extern const Vec3f gCarriedGunCasingEndOffset;
+extern const Vec3f gCarriedGunFlashOffsets[2][6];
+extern const Vec3f gShotgunMuzzleOffset;
+extern const Vec3f gShotgunFlashEndOffset;
+extern const Vec3f gShotgunCasingOffset;
+extern const Vec3f gShotgunCasingEndOffset;
 extern const Vec3f gBeamPresetStarts[7];
 extern const Vec3f gBeamPresetEnds[7];
 extern const u8 gBeamPresetStyles[7];

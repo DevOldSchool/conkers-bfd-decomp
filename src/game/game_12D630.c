@@ -44,7 +44,7 @@ void actor_view_timer_create(Game12D630Actor *actor) {
         memcpy(effect + 0x28, &packet, sizeof(packet));
     }
 }
-void func_15149514(s32, u8, s32, s32, s32);
+void effect_forward_owner_event(s32, u8, s32, s32, s32);
 void actor_view_timer_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     EffectOwner *owner;
 
@@ -58,7 +58,7 @@ void actor_view_timer_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
             effect_destroy(arg0);
         }
     } else {
-        func_15149514((s32) arg1, arg2, (s32) &owner->actor, (s32) &owner->actorKey, (s32) arg0);
+        effect_forward_owner_event((s32) arg1, arg2, (s32) &owner->actor, (s32) &owner->actorKey, (s32) arg0);
     }
 }
 

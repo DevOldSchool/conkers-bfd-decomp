@@ -8,98 +8,99 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_slot_motion_attachment_groups.md
  */
 
-/* Five points relative to model joint 9 (D_80088B90, D_80088B94). Only actor_callback_small_casing (game_981E0) reads the first two; func_150FE49C, func_150FE604 and func_150FE794 read the rest.
+/* The small casing callback in game_981E0 uses the first two offsets.
+ * The slot 2 blast, flash and smoke paths use the remaining three.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Vec3f D_800A1FB0 = { 0.0f, -28.0f, 24.0f };
-const Vec3f D_800A1FBC = { 0.0f, 0.0f, 24.0f };
-const Vec3f D_800A1FC8 = { 0.0f, -155.0f, 27.0f };
-const Vec3f D_800A1FD4 = { 0.0f, 10.0f, 27.0f };
-const Vec3f D_800A1FE0 = { 0.0f, -210.0f, 27.0f };
+const Vec3f gSmallCasingOffset = { 0.0f, -28.0f, 24.0f };
+const Vec3f gSmallCasingEndOffset = { 0.0f, 0.0f, 24.0f };
+const Vec3f gGunSlot2MuzzleOffset = { 0.0f, -155.0f, 27.0f };
+const Vec3f gGunSlot2ShotOffset = { 0.0f, 10.0f, 27.0f };
+const Vec3f gGunSlot2FlashEndOffset = { 0.0f, -210.0f, 27.0f };
 
 f32 random_fraction();
 void actor_get_aim_vectors(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
 s32 bullet_create(Vec3f *, Vec3f *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 
-s32 func_150FE320(void *owner, u8 arg1, s32 group) {
+s32 gun_slot_2_fire(void *owner, u8 eventKey, s32 group) {
     u32 random;
     struct {
-        f32 sp78;
-        f32 sp7C;
-        s32 unused80;
-        Vec3f sp84;
-        Vec3f sp90;
-        Vec3f sp9C;
-        Vec3f spA8;
+        f32 widthRoll;
+        f32 sizeRoll;
+        s32 unk_8;
+        Vec3f direction;
+        Vec3f shotPosition;
+        Vec3f muzzle;
+        Vec3f pitchAxis;
     } locals;
 
     if (owner == 0) {
         return 0;
     }
-    actor_get_aim_vectors(owner, &locals.sp84, &locals.spA8, 0, 0.0f);
-    func_150FE49C(owner, arg1, group, &locals.sp9C, &locals.sp90);
-    locals.sp78 = random_fraction();
-    locals.sp7C = random_fraction();
+    actor_get_aim_vectors(owner, &locals.direction, &locals.pitchAxis, 0, 0.0f);
+    gun_slot_2_blast(owner, eventKey, group, &locals.muzzle, &locals.shotPosition);
+    locals.widthRoll = random_fraction();
+    locals.sizeRoll = random_fraction();
     random = random_u32();
-    return bullet_create(&locals.sp90, &locals.sp84, 0, 0, 0, 0, 300.0f, 0.0033333334f,
-                          (locals.sp78 * 10.0f) + 25.0f, (locals.sp7C * 200.0f) + 600.0f,
+    return bullet_create(&locals.shotPosition, &locals.direction, 0, 0, 0, 0, 300.0f, 0.0033333334f,
+                          (locals.widthRoll * 10.0f) + 25.0f, (locals.sizeRoll * 200.0f) + 600.0f,
                           50.0f, (random % 56U) + 0xC8, owner,
                           1, 1, 0, 0xFF, 1, 1, 0, 0x23, 0.0f, 0xFF, -1,
-                          0, arg1, group);
+                          0, eventKey, group);
 }
 
 void matrix_transform_offsets(s32 *, s32 *, s32, s32);
 void gun_blast_hit_actors(void *, Vec3f *, Vec3f *, s32);
-void func_150FE604(Actor *, Vec3f *, u8, s32);
-void func_150FE7D4(Actor *);
+void gun_slot_2_create_flash(Actor *, Vec3f *, u8, s32);
+void gun_slot_2_rumble(Actor *);
 /* This unit's complete .data section, 0x80088B90-0x80088B95 plus end-of-object
- * padding to 0x80088BA0. game_981E0 also reads D_80088B90.
+ * padding to 0x80088BA0. game_981E0 also reads gSmallCasingJoint.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-u8 D_80088B90 = 9;
-u8 D_80088B94 = 9;
+u8 gSmallCasingJoint = 9;
+u8 gGunSlot2Joint = 9;
 
-void func_150FE49C(void *actor, u8 arg1, s32 group,
-                   Vec3f *arg3, Vec3f *arg4) {
+void gun_slot_2_blast(void *actor, u8 eventKey, s32 group,
+                   Vec3f *muzzleOut, Vec3f *shotOut) {
     struct {
-        Vec3f *input_ptr;
-        Vec3f *output_ptr;
-        void *source_ptr;
-        void *target_ptr;
-        Vec3f output;
-        Vec3f input;
+        Vec3f *muzzleOutPtr;
+        Vec3f *shotOutPtr;
+        void *muzzleOffset;
+        void *shotOffset;
+        Vec3f shotPosition;
+        Vec3f muzzle;
     } locals;
 
     if (actor == 0) {
         return;
     }
     if (((Actor *)actor)->jointMatrices != NULL) {
-        locals.source_ptr = &D_800A1FC8;
-        locals.target_ptr = &D_800A1FD4;
-        locals.input_ptr = &locals.input;
-        locals.output_ptr = &locals.output;
-        matrix_transform_offsets((s32 *)&locals.source_ptr, (s32 *)&locals.input_ptr,
-                      (s32)&((Actor *)actor)->jointMatrices[D_80088B94], 2);
+        locals.muzzleOffset = &gGunSlot2MuzzleOffset;
+        locals.shotOffset = &gGunSlot2ShotOffset;
+        locals.muzzleOutPtr = &locals.muzzle;
+        locals.shotOutPtr = &locals.shotPosition;
+        matrix_transform_offsets((s32 *)&locals.muzzleOffset, (s32 *)&locals.muzzleOutPtr,
+                      (s32)&((Actor *)actor)->jointMatrices[gGunSlot2Joint], 2);
     } else {
-        locals.input.x = ((Actor *)actor)->x_position;
-        locals.input.y = ((Actor *)actor)->y_position + 70.0f;
-        locals.input.z = ((Actor *)actor)->z_position;
-        locals.output = locals.input;
+        locals.muzzle.x = ((Actor *)actor)->x_position;
+        locals.muzzle.y = ((Actor *)actor)->y_position + 70.0f;
+        locals.muzzle.z = ((Actor *)actor)->z_position;
+        locals.shotPosition = locals.muzzle;
     }
-    gun_blast_hit_actors(actor, &locals.input, &locals.output, 0x23);
-    muzzle_flash_light_create(&locals.input, arg1, group);
-    func_150FE604(actor, &locals.input, arg1, group);
-    func_150FE7D4(actor);
-    if (arg3 != 0) {
-        *arg3 = locals.input;
+    gun_blast_hit_actors(actor, &locals.muzzle, &locals.shotPosition, 0x23);
+    muzzle_flash_light_create(&locals.muzzle, eventKey, group);
+    gun_slot_2_create_flash(actor, &locals.muzzle, eventKey, group);
+    gun_slot_2_rumble(actor);
+    if (muzzleOut != 0) {
+        *muzzleOut = locals.muzzle;
     }
-    if (arg4 != 0) {
-        *arg4 = locals.output;
+    if (shotOut != 0) {
+        *shotOut = locals.shotPosition;
     }
 }
 void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 
-void func_150FE604(Actor *actor, Vec3f *arg1, u8 arg2, s32 group) {
+void gun_slot_2_create_flash(Actor *actor, Vec3f *muzzle, u8 eventKey, s32 group) {
     f32 values[2];
     u8 mask;
     u8 *object;
@@ -120,28 +121,28 @@ void func_150FE604(Actor *actor, Vec3f *arg1, u8 arg2, s32 group) {
         }
         random0 = random_u32();
         random1 = random_u32();
-        muzzle_flash_create((s32)actor, D_80088B94, (s32)&D_800A1FC8,
-                       (s32)&D_800A1FE0, values,
+        muzzle_flash_create((s32)actor, gGunSlot2Joint, (s32)&gGunSlot2MuzzleOffset,
+                       (s32)&gGunSlot2FlashEndOffset, values,
                        (random0 % 3U) + 4, (random1 % 56U) + 0xC8,
                        (random_fraction() * 301.0f) + 500.0f,
-                       (s32)arg1, mask, 0, -1, arg2, group);
+                       (s32)muzzle, mask, 0, -1, eventKey, group);
     }
 }
-void func_151D3E04(void *, f32 *, f32 *, u8, f32);
+void gun_get_joint_position(void *, f32 *, f32 *, u8, f32);
 
-void func_150FE794(s32 arg0, s32 arg1, s32 arg2) {
-    func_151D3E04((void *) arg0, (f32 *) arg2, (f32 *) &D_800A1FC8, D_80088B94, 0.0f);
+void gun_smoke_get_position_2(s32 actor, s32 attachment, s32 position) {
+    gun_get_joint_position((void *) actor, (f32 *) position, (f32 *) &gGunSlot2MuzzleOffset, gGunSlot2Joint, 0.0f);
 }
 void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 
-void func_150FE7D4(Actor *arg0) {
+void gun_slot_2_rumble(Actor *shooter) {
     Game205C90EffectParams packet;
 
-    if (arg0->camera != 0) {
+    if (shooter->camera != 0) {
         packet.flags = 1;
-        packet.timer = (s16)((random_u32(arg0) % 13U) + 0x14);
-        packet.viewMask = (s8)(1 << arg0->camera->viewIndex);
-        random_u32(arg0);
+        packet.timer = (s16)((random_u32(shooter) % 13U) + 0x14);
+        packet.viewMask = (s8)(1 << shooter->camera->viewIndex);
+        random_u32(shooter);
         packet.strength = 8;
         packet.updateCallback = -1;
         rumble_effect_create(&packet, 0, 0xFF, 1);

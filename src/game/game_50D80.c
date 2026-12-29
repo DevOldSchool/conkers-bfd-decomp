@@ -1265,8 +1265,8 @@ void func_150EA500(void *, s16, s32, s32);
 void actor_joint_5_smoke_create(void *, s16, u8, s32);
 void func_150F6890(void *, s16, s32, s32);
 void func_150F802C(f32 *, s16, u8, s32);
-void func_150F97EC(void *, u8, s32);
-void func_150F9950(u8 *, u8, s32);
+void cutscene_create_joint_23_flash(void *, u8, s32);
+void cutscene_fire_carried_gun(u8 *, u8, s32);
 void func_150FAE18(s16, u8, s32);
 void actor_spark_burst_create(void *, s16, s16, u8, s32);
 void func_15108FFC(s32, s32, u8);
@@ -1328,7 +1328,7 @@ void *func_150CE150(void *, s16, u8, s32);
 void func_150DAE70(void *, s32, u8, s32);
 void func_150E0870(void *, u8, s32);
 void func_150F16DC(void *, u8, u8, u8, s32);
-void func_150FB324(void *, s32, s32);
+void cutscene_fire_joint_14(void *, s32, s32);
 void *actor_electric_arc_create(void *, s16, s16, s16, s32, f32, f32, s16, s16, s8 *, u8, s32);
 void *blood_screen_splat_create(f32 *, f32, f32, f32, u8, u8, s16, s16, s16, s16, u8, s32);
 void blood_splat_around_actor(void *, f32, u8, s32);
@@ -2124,16 +2124,16 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                         break;
                     }
                     case 0x86:
-                        func_150FB324(trackActor, (u8) sceneIndex, 1);
+                        cutscene_fire_joint_14(trackActor, (u8) sceneIndex, 1);
                         break;
                     case 0x4A:
                         func_150E06D8(trackActor, command->variant, sceneIndex, 1);
                         break;
                     case 0x97:
-                        func_150F97EC(trackActor, sceneIndex, 1);
+                        cutscene_create_joint_23_flash(trackActor, sceneIndex, 1);
                         break;
                     case 0x98:
-                        func_150F9950((u8 *) trackActor, sceneIndex, 1);
+                        cutscene_fire_carried_gun((u8 *) trackActor, sceneIndex, 1);
                         break;
                     }
                 }

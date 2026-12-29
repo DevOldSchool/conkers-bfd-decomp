@@ -160,7 +160,7 @@ void aim_marker_update(struct Game1765E0Effect *arg0) {
         }
     }
 }
-void func_15149514(s32, u8, s32, s32, s32);
+void effect_forward_owner_event(s32, u8, s32, s32, s32);
 
 void aim_marker_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     EffectOwner *owner;
@@ -175,7 +175,7 @@ void aim_marker_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
             effect_destroy(arg0);
         }
     } else {
-        func_15149514((s32) arg1, arg2, (s32) &owner->actor, (s32) &owner->actorKey, (s32) arg0);
+        effect_forward_owner_event((s32) arg1, arg2, (s32) &owner->actor, (s32) &owner->actorKey, (s32) arg0);
     }
 }
 /* Call context: actor_detach_effect: unique active project prototype */

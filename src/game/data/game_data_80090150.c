@@ -28,7 +28,7 @@
  * Limits of the evidence:
  * - 420 bytes have their type from a reader and their count only by fit up to
  *   the next object ("count by fit" below): gPlacedObjectTexturePairs, D_80090214, the
- *   five three-frame tables D_800909A0, gRocketSprite96Start, gRocketSprite97Start, gRocketSprite98Start
+ *   five three-frame tables gMuzzleFlashTextureStart, gRocketSprite96Start, gRocketSprite97Start, gRocketSprite98Start
  *   and gRocketSprite99Start, gTextureSources[189] to [206] with their frame tables
  *   D_80090B18 to D_80090B5C, D_80091564 and gGroundShadowTextureIds.
  * - 156 bytes are read by no code ("not read" below) and are defined because
@@ -296,7 +296,7 @@ u32 D_80090854[1] = { 0x4C0 }; /* [38] */
 u32 D_80090858[1] = { 0x1C03 }; /* [18] */
 u32 gFlameColumnParticleTextureIds[1] = { 0xBA6 }; /* [40] */
 u32 gGroundDustTextureIds[1] = { 0x721 }; /* [41] */
-u32 D_80090864[1] = { 0x71F }; /* [108] */
+u32 gGunSmokeTextureIds[1] = { 0x71F }; /* [108] */
 u32 D_80090868[3] = { 0x931, 0x932, 0x933 }; /* [42] */
 u32 gSparkingWallSpriteTextureIds[1] = { 0x1042 }; /* [43] */
 u32 D_80090878[1] = { 0x753 }; /* [44] */
@@ -358,11 +358,11 @@ u32 D_80090994[1] = { 0xFF2 }; /* [153] */
 u32 D_80090998[1] = { 0xFF3 }; /* [154] */
 u32 D_8009099C[1] = { 0xFF4 }; /* [155] */
 
-/* gTextureSources[95] through [99] each have three frames. The five tables start at D_800909A0
+/* gTextureSources[95] through [99] each have three frames. The five tables start at gMuzzleFlashTextureStart
  * and at gRocketSprite96Start through gRocketSprite99Start, four or eight bytes apart. They overlap each other and
  * the words that entries 128, 100 and 114 point at. The nine words before D_800909C0 are split
  * at each referenced address. The one-word array lengths for those five tables are by fit. */
-u32 D_800909A0[1] = { 0x3CF }; /* [95] */
+u32 gMuzzleFlashTextureStart[1] = { 0x3CF }; /* [95] */
 u32 D_800909A4[1] = { 0x3D0 }; /* [128] */
 u32 gRocketSprite96Start[1] = { 0x923 }; /* [96] */
 u32 gRocketSprite97Start[1] = { 0x924 }; /* [97] */
@@ -589,7 +589,7 @@ TextureSource gTextureSources[207] = {
     /*  92 */ { { (u32)D_80090988 }, 1, 0, 32, 32, 0, 3 },
     /*  93 */ { { (u32)D_8009098C }, 1, 0, 64, 64, 4, 1 },
     /*  94 */ { { 0 }, 22, 0, 32, 32, 0, 3 },
-    /*  95 */ { { (u32)D_800909A0 }, 3, 0, 32, 32, 0, 3 },
+    /*  95 */ { { (u32)gMuzzleFlashTextureStart }, 3, 0, 32, 32, 0, 3 },
     /*  96 */ { { (u32)gRocketSprite96Start }, 3, 0, 32, 32, 0, 3 },
     /*  97 */ { { (u32)gRocketSprite97Start }, 3, 0, 32, 32, 0, 3 },
     /*  98 */ { { (u32)gRocketSprite98Start }, 3, 0, 32, 32, 0, 3 },
@@ -602,7 +602,7 @@ TextureSource gTextureSources[207] = {
     /* 105 */ { { (u32)D_800909F0 }, 1, 0, 64, 64, 4, 1 },
     /* 106 */ { { (u32)D_800909F4 }, 1, 0, 16, 64, 0, 3 },
     /* 107 */ { { (u32)gFlameColumnTextureIds }, 1, 0, 32, 32, 0, 3 },
-    /* 108 */ { { (u32)D_80090864 }, 1, 0, 32, 32, 4, 1 },
+    /* 108 */ { { (u32)gGunSmokeTextureIds }, 1, 0, 32, 32, 4, 1 },
     /* 109 */ { { (u32)D_800909FC }, 1, 0, 16, 32, 5, 2 },
     /* 110 */ { { (u32)D_80090A00 }, 1, 0, 16, 32, 5, 2 },
     /* 111 */ { { (u32)D_80090A04 }, 1, 0, 16, 16, 5, 2 },

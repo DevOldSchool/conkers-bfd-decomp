@@ -92,5 +92,5 @@ void actor_debris_burst_update(TimedEffect *arg0) {
 }
 
 void actor_debris_burst_event(s32 arg0, s32 arg1, u8 arg2) {
-    func_15149514(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
+    effect_forward_owner_event(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
 }

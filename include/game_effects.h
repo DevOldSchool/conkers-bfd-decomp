@@ -824,7 +824,7 @@ typedef struct AttachedEffect {
     u8 unk_1E[2];
 } AttachedEffect;           // size 0x20
 
-/* The payload of sprites whose size func_15131828 makes swing. vector_damp slows them down by `damping`. */
+/* Two phases control X and Z offsets. vector_damp scales velocity by damping. */
 typedef struct SpriteSway {
     u8 phase[2];
     u8 phaseStep[2];

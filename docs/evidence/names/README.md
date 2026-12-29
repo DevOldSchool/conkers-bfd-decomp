@@ -36,6 +36,7 @@
 | Particle ramps and stream bursts, waiting for review | [Particle ramp and burst names](particle_ramps_names.md) |
 | Rocket attachments and missile smoke, waiting for review | [Rocket and missile trail names](rocket_trails_names.md) |
 | Tank Factory and Canyon projectile effects, waiting for review | [Projectile zones and Canyon effect names](rocket_zones_names.md) |
+| Gun muzzles, smoke and carried weapons, waiting for review | [Gun and smoke names](gun_muzzles_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

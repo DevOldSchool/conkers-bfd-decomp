@@ -168,7 +168,7 @@ void actor_point_trail_create(Actor *actor, u8 point, s8 arg2, u8 arg3, s32 grou
         memcpy((void *)(temp_v0 + 0x40), &packet, 8);
     }
 }
-void func_15149514(s32, u8, s32, s32, s32);
+void effect_forward_owner_event(s32, u8, s32, s32, s32);
 
 void follow_trail_event_actor_point(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     Game204660FollowOwner *temp_a2;
@@ -183,7 +183,7 @@ void follow_trail_event_actor_point(TimedEffect *arg0, EffectEvent *arg1, u8 arg
             effect_destroy(arg0);
         }
     } else {
-        func_15149514((s32) arg1, arg2, (s32) temp_a2, (s32) &temp_a2->actorKey, (s32) arg0);
+        effect_forward_owner_event((s32) arg1, arg2, (s32) temp_a2, (s32) &temp_a2->actorKey, (s32) arg0);
     }
 }
 void matrix_transform_offset(const f32 *, f32 *, s32);

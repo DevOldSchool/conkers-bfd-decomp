@@ -2618,20 +2618,20 @@ void actor_callback_fire_scattered_bullet_1(s32 arg0) {
     actor_fire_scattered_bullet((u8 *)gActorCurrent, 1, 0xFF, 1);
 }
 
-void func_150707C8(s32 arg0) {
-    func_150FDDA0(gActorCurrent, 0xFF, 1);
+void actor_callback_fire_gun_slot_3(s32 arg0) {
+    gun_slot_3_fire(gActorCurrent, 0xFF, 1);
 }
 
-void func_150707F8(s32 arg0) {
-    func_150FDF38(gActorCurrent, 0xFF, 1, 0, 0);
+void actor_callback_blast_gun_slot_3(s32 arg0) {
+    gun_slot_3_blast(gActorCurrent, 0xFF, 1, 0, 0);
 }
 
-void func_15070830(s32 arg0) {
-    func_150FE320(gActorCurrent, 0xFF, 1);
+void actor_callback_fire_gun_slot_2(s32 arg0) {
+    gun_slot_2_fire(gActorCurrent, 0xFF, 1);
 }
 
-void func_15070860(s32 arg0) {
-    func_150FE49C(gActorCurrent, 0xFF, 1, 0, 0);
+void actor_callback_blast_gun_slot_2(s32 arg0) {
+    gun_slot_2_blast(gActorCurrent, 0xFF, 1, 0, 0);
 }
 
 void actor_callback_flamethrower_joint_9(s32 arg0) {
@@ -2844,13 +2844,13 @@ void actor_gunfire_create(Actor *arg0, Actor *arg1, u8 arg2, u8 arg3);
 void actor_callback_start_gunfire(s32 arg0) {
     actor_gunfire_create(gActorCurrent, 0, 1, gActorCurrent->animationId.ub[1]);
 }
-void func_150FE860(u8 *, s32, s32);
+void gun_slot_5_fire(u8 *, s32, s32);
 void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 
-void func_150712AC(s32 arg0) {
+void actor_callback_fire_gun_slot_5(s32 arg0) {
     Game205C90EffectParams packet;
 
-    func_150FE860((u8 *)gActorCurrent, 0xFF, 1);
+    gun_slot_5_fire((u8 *)gActorCurrent, 0xFF, 1);
     if (gActorCurrent->camera != 0) {
         packet.flags = 1;
         packet.timer = (s16) ((random_u32() % 7U) + 0xA);
@@ -2895,7 +2895,8 @@ void actor_callback_shotgun_last(s32 arg0) {
 void shell_casing_create_at_joint(void *, void *, void *, u8, f32, u8, s32);
 
 void actor_callback_shotgun_casing(s32 arg0) {
-    shell_casing_create_at_joint(gActorCurrent, &D_800A2148, &D_800A2154, D_80088BB0, 1.0f, 0xFF, 1);
+    shell_casing_create_at_joint(gActorCurrent, &gShotgunCasingOffset, &gShotgunCasingEndOffset, gShotgunJoint,
+                                 1.0f, 0xFF, 1);
 }
 extern void gun_smoke_stop(void *arg0);
 void gun_smoke_create(u8 *, u8, s16, u8, s32);
@@ -2990,7 +2991,8 @@ void actor_callback_stop_particle_emitters(s32 arg0) {
 }
 
 void actor_callback_small_casing(s32 arg0) {
-    shell_casing_create_at_joint(gActorCurrent, &D_800A1FB0, &D_800A1FBC, D_80088B90, 0.7f, 0xFF, 1);
+    shell_casing_create_at_joint(gActorCurrent, &gSmallCasingOffset, &gSmallCasingEndOffset, gSmallCasingJoint,
+                                 0.7f, 0xFF, 1);
 }
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void spark_burst_create(f32 *, u8, s32);
@@ -4493,10 +4495,12 @@ void (*gActorCallbacks[])(s32) = {
     actor_callback_fire_attached_gun, NULL, NULL, actor_callback_explosion,
     actor_callback_flicker_light, actor_callback_launch_rocket, actor_callback_fire_lightning_beam, actor_callback_fire_lightning_beam,
     actor_callback_stop_lightning_beam, actor_callback_stop_lightning_beam, actor_callback_fire_side_bullets, actor_callback_fire_scattered_bullet_0,
-    actor_callback_fire_scattered_bullet_1, func_150707C8, func_150707F8, func_15070830,
-    func_15070860, actor_callback_flamethrower_joint_9, actor_callback_explode_as_missile_1, actor_callback_explode_as_missile_0,
+    actor_callback_fire_scattered_bullet_1, actor_callback_fire_gun_slot_3, actor_callback_blast_gun_slot_3,
+        actor_callback_fire_gun_slot_2,
+    actor_callback_blast_gun_slot_2, actor_callback_flamethrower_joint_9, actor_callback_explode_as_missile_1,
+        actor_callback_explode_as_missile_0,
     actor_callback_muzzle_flash, actor_callback_twin_muzzle_flash_joint_2, actor_callback_twin_muzzle_flash_joint_1, NULL,
-    NULL, actor_callback_start_gunfire, func_150712AC, actor_callback_fire_carried_gun,
+    NULL, actor_callback_start_gunfire, actor_callback_fire_gun_slot_5, actor_callback_fire_carried_gun,
     actor_callback_shotgun_far, actor_callback_start_joint_strand, actor_callback_start_joint_strand, actor_callback_stop_joint_strands,
     actor_callback_gun_smoke_4, actor_callback_gun_smoke_2, actor_callback_gun_smoke_3, func_1507161C,
     actor_callback_shotgun, actor_callback_shotgun_last, actor_callback_shotgun_casing, actor_callback_large_spark_trail_burst,
@@ -4603,7 +4607,7 @@ void (*gActorImpactCallbacks[])(void *, void *, u8 *) = {
     (Game981E0ActionHandler)actor_impact_wound_spray,
     (Game981E0ActionHandler)func_150750A4,
     (Game981E0ActionHandler)actor_impact_kill,
-    (Game981E0ActionHandler)func_150FFD2C,
+    (Game981E0ActionHandler)actor_impact_damage_part_4,
     (Game981E0ActionHandler)actor_impact_bite_blood,
     (Game981E0ActionHandler)actor_impact_wound_spray_small,
     (Game981E0ActionHandler)func_15195698,

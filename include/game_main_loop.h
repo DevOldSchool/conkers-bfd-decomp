@@ -64,7 +64,7 @@ extern u8 D_800BEBA0;
 extern s32 gDisplayListLimit;
 extern u8 D_800C1060[];
 extern u8 gCutsceneState[2];
-extern u8 D_800CC2B0;
+extern u8 gActorShotRequestsPending;
 extern u16 gPlayersOutMask;
 extern u16 gPlayersOutFading;
 extern u8 gPlayersOutAlpha[4];

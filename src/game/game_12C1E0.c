@@ -11,11 +11,11 @@
 /* Four attachment points, then six trail points for each of two variants.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Vec3f D_800A2050 = { 9.574001f, -124.071396f, 91.0238f };
-const Vec3f D_800A205C = { 9.679999f, -7.0199966f, 24.842f };
-const Vec3f D_800A2068 = { 1.4242005f, -6.4357996f, 24.477999f };
-const Vec3f D_800A2074 = { -14.875598f, -6.4357996f, 24.477999f };
-const Vec3f D_800A2080[2][6] = {
+const Vec3f gCarriedGunMuzzleOffset = { 9.574001f, -124.071396f, 91.0238f };
+const Vec3f gCarriedGunShotOffset = { 9.679999f, -7.0199966f, 24.842f };
+const Vec3f gCarriedGunCasingOffset = { 1.4242005f, -6.4357996f, 24.477999f };
+const Vec3f gCarriedGunCasingEndOffset = { -14.875598f, -6.4357996f, 24.477999f };
+const Vec3f gCarriedGunFlashOffsets[2][6] = {
     {
         { 18.3144f, -117.26579f, 118.493004f },
         { 37.2402f, -128.4044f, 100.6656f },
@@ -35,29 +35,29 @@ const Vec3f D_800A2080[2][6] = {
 };
 
 f32 random_fraction(void);
-s32 func_150FF288(void *);
-void func_150FF2AC(void *, void *, void *, void *);
-void func_150FF2D4(u8 *, void *, f32 *, void *, void *, f32 *, s32, s32,
+s32 carried_gun_find_attachment(void *);
+void carried_gun_get_aim(void *, void *, void *, void *);
+void carried_gun_prepare_shot(u8 *, void *, f32 *, void *, void *, f32 *, s32, s32,
                   s32, s32, s32, s32, f32 *, f32 *, s32);
-void func_150FF474(void *, void *, u8, s32);
+void carried_gun_create_flash_rays(void *, void *, u8, s32);
 void shell_casing_create(void *, void *, s32, void *, f32, s32, s32);
 void actor_use_round(void *);
 void *bullet_create(f32 *, f32 *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, f32 *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 
-void actor_gun_fire_bullet(Actor *owner, s32 arg1, s32 group) {
+void actor_gun_fire_bullet(Actor *owner, s32 eventKey, s32 group) {
     f32 position[3];
-    f32 endpoint[3];
+    f32 shotPosition[3];
     f32 direction[3];
-    f32 axis0[3];
-    f32 axis1[3];
-    f32 hit[3];
-    f32 normal[3];
-    f32 output0[3];
-    f32 output1[3];
-    f32 points[6][3];
-    s32 value0;
-    s32 value1;
-    s32 lookup;
+    f32 pitchAxis[3];
+    f32 tiltedAxis[3];
+    f32 casingPosition[3];
+    f32 casingDirection[3];
+    f32 projectedOrigin[3];
+    f32 projectedDirection[3];
+    f32 flashPoints[6][3];
+    s32 aimOrigin;
+    s32 aimDirection;
+    s32 attachment;
     u8 valid;
     s32 randomWord;
     s32 kind;
@@ -65,19 +65,19 @@ void actor_gun_fire_bullet(Actor *owner, s32 arg1, s32 group) {
     f32 random1;
     f32 random0;
 
-    lookup = func_150FF288(owner);
-    if (lookup != 0) {
+    attachment = carried_gun_find_attachment(owner);
+    if (attachment != 0) {
         actor_use_round(owner);
-        func_150FF2AC(owner, direction, axis0, axis1);
+        carried_gun_get_aim(owner, direction, pitchAxis, tiltedAxis);
         if (owner->jointMatrices != NULL &&
             (owner->hiddenViews & 0xF) != 0xF) {
             valid = 1;
         } else {
             valid = 0;
         }
-        func_150FF2D4(&valid, points, position, hit, normal, direction,
-                     (s32)axis0, (s32)axis1, (s32)output0, (s32)output1,
-                     (s32)&value0, (s32)&value1, endpoint, (f32 *)owner, lookup);
+        carried_gun_prepare_shot(&valid, flashPoints, position, casingPosition, casingDirection, direction,
+                     (s32)pitchAxis, (s32)tiltedAxis, (s32)projectedOrigin, (s32)projectedDirection,
+                     (s32)&aimOrigin, (s32)&aimDirection, shotPosition, (f32 *)owner, attachment);
         random0 = random_fraction();
         random1 = random_fraction();
         randomWord = random_u32();
@@ -91,128 +91,129 @@ void actor_gun_fire_bullet(Actor *owner, s32 arg1, s32 group) {
         } else {
             directionSign = -1;
         }
-        bullet_create(endpoint, direction, value0, value1, 1, 0,
+        bullet_create(shotPosition, direction, aimOrigin, aimDirection, 1, 0,
                      300.0f, 0.0033333334f, random0 * 10.0f + 25.0f,
                      random1 * 200.0f + 600.0f, 50.0f,
                      ((u32)randomWord % 156U) + 0x64, (f32 *)owner,
                      0x63, 1, 1, 1, 0, 1, 0, kind, 0.0f, 0xFF,
-                     directionSign, 0, *(u8 *)((u8 *)&arg1 + 3), group);
+                     directionSign, 0, *(u8 *)((u8 *)&eventKey + 3), group);
         if (valid != 0) {
-            muzzle_flash_light_create((Vec3f *)position, *(u8 *)((u8 *)&arg1 + 3), group);
-            shell_casing_create(hit, normal,
-                (s32)owner->jointMatrices[*(u8 *)(lookup + 2)], owner, 1.0f, *(u8 *)((u8 *)&arg1 + 3), group);
-            func_150FF474(position, points, *(u8 *)((u8 *)&arg1 + 3), group);
+            muzzle_flash_light_create((Vec3f *)position, *(u8 *)((u8 *)&eventKey + 3), group);
+            shell_casing_create(casingPosition, casingDirection,
+                (s32)owner->jointMatrices[*(u8 *)(attachment + 2)], owner, 1.0f, *(u8 *)((u8 *)&eventKey + 3), group);
+            carried_gun_create_flash_rays(position, flashPoints, *(u8 *)((u8 *)&eventKey + 3), group);
         }
     }
 }
 extern s32 actor_find_attachment(void *arg0, s32 arg1, s32 arg2);
 s32 attachment_transform_points(void *, s32, s32, void **, void **, s32);
 
-void func_150FEFD0(Actor *arg0, s16 arg1, Vec3f *arg2) {
-    const Vec3f *sp34;
-    Vec3f *sp30;
-    s32 result;
+void gun_smoke_get_carried_gun_position(Actor *actor, s16 attachmentId, Vec3f *position) {
+    const Vec3f *offset;
+    Vec3f *output;
+    s32 attachment;
 
-    if (arg1 == -1) {
-        arg2->x = arg0->x_position;
-        arg2->y = arg0->y_position;
-        arg2->z = arg0->z_position;
+    if (attachmentId == -1) {
+        position->x = actor->x_position;
+        position->y = actor->y_position;
+        position->z = actor->z_position;
         return;
     }
-    result = actor_find_attachment(arg0, arg1, 0);
-    if (result == 0) {
-        arg2->x = arg0->x_position;
-        arg2->y = arg0->y_position;
-        arg2->z = arg0->z_position;
+    attachment = actor_find_attachment(actor, attachmentId, 0);
+    if (attachment == 0) {
+        position->x = actor->x_position;
+        position->y = actor->y_position;
+        position->z = actor->z_position;
         return;
     }
-    sp34 = &D_800A2050;
-    sp30 = arg2;
-    attachment_transform_points(arg0, result, 0, (void **)&sp34, (void **)&sp30, 1);
+    offset = &gCarriedGunMuzzleOffset;
+    output = position;
+    attachment_transform_points(actor, attachment, 0, (void **)&offset, (void **)&output, 1);
 }
-s32 func_150FF288(void *);
-void func_150FF2AC(void *, void *, void *, void *);
-void func_150FF2D4(u8 *, void *, f32 *, void *, void *, f32 *, s32, s32,
+s32 carried_gun_find_attachment(void *);
+void carried_gun_get_aim(void *, void *, void *, void *);
+void carried_gun_prepare_shot(u8 *, void *, f32 *, void *, void *, f32 *, s32, s32,
                     s32, s32, s32, s32, f32 *, f32 *, s32);
-void func_150FF474(void *, void *, u8, s32);
+void carried_gun_create_flash_rays(void *, void *, u8, s32);
 void shell_casing_create(void *, void *, s32, void *, f32, s32, s32);
 void actor_use_round(void *);
 void slow_bullet_create(f32 *, f32 *, s32, s32, u8, s32, f32, f32, f32, void *, u8, u8, u8, u8, s32, s8, s32, u8, u8, s32);
 
-void actor_gun_fire_slow_bullet(Actor *owner, s32 arg1, s32 group) {
+void actor_gun_fire_slow_bullet(Actor *owner, s32 eventKey, s32 group) {
     f32 position[3];
-    f32 endpoint[3];
+    f32 shotPosition[3];
     f32 direction[3];
-    f32 axis0[3];
-    f32 axis1[3];
-    f32 hit[3];
-    f32 normal[3];
-    f32 output0[3];
-    f32 output1[3];
-    f32 points[6][3];
-    s32 value0;
-    s32 value1;
-    s32 lookup;
+    f32 pitchAxis[3];
+    f32 tiltedAxis[3];
+    f32 casingPosition[3];
+    f32 casingDirection[3];
+    f32 projectedOrigin[3];
+    f32 projectedDirection[3];
+    f32 flashPoints[6][3];
+    s32 aimOrigin;
+    s32 aimDirection;
+    s32 attachment;
     u8 valid;
 
-    lookup = func_150FF288(owner);
-    if (lookup != 0) {
+    attachment = carried_gun_find_attachment(owner);
+    if (attachment != 0) {
         actor_use_round(owner);
-        func_150FF2AC(owner, direction, axis0, axis1);
+        carried_gun_get_aim(owner, direction, pitchAxis, tiltedAxis);
         if (owner->jointMatrices != NULL) {
             valid = 1;
         } else {
             valid = 0;
         }
-        func_150FF2D4(&valid, points, position, hit, normal, direction,
-                        (s32)axis0, (s32)axis1, (s32)output0, (s32)output1,
-                        (s32)&value0, (s32)&value1, endpoint, (f32 *)owner, lookup);
-        slow_bullet_create(position, direction, value0, value1, value1 == 0 ? 0 : 1, 0,
+        carried_gun_prepare_shot(&valid, flashPoints, position, casingPosition, casingDirection, direction,
+                        (s32)pitchAxis, (s32)tiltedAxis, (s32)projectedOrigin, (s32)projectedDirection,
+                        (s32)&aimOrigin, (s32)&aimDirection, shotPosition, (f32 *)owner, attachment);
+        slow_bullet_create(position, direction, aimOrigin, aimDirection, aimDirection == 0 ? 0 : 1, 0,
                         54.000004f, 0.018518517f, 300.0f, owner, 1, 1, 1, 0,
                         0x1A, 1, ((u32)random_u32() % 5U) + 0x327, 0,
-                        *(u8 *)((u8 *)&arg1 + 3), group);
+                        *(u8 *)((u8 *)&eventKey + 3), group);
         if (valid != 0) {
-            muzzle_flash_light_create((Vec3f *)position, *(u8 *)((u8 *)&arg1 + 3), group);
-            shell_casing_create(hit, normal,
-                            (s32)owner->jointMatrices[*(u8 *)(lookup + 2)],
-                            owner, 1.0f, *(u8 *)((u8 *)&arg1 + 3), group);
-            func_150FF474(position, points, *(u8 *)((u8 *)&arg1 + 3), group);
+            muzzle_flash_light_create((Vec3f *)position, *(u8 *)((u8 *)&eventKey + 3), group);
+            shell_casing_create(casingPosition, casingDirection,
+                            (s32)owner->jointMatrices[*(u8 *)(attachment + 2)],
+                            owner, 1.0f, *(u8 *)((u8 *)&eventKey + 3), group);
+            carried_gun_create_flash_rays(position, flashPoints, *(u8 *)((u8 *)&eventKey + 3), group);
         }
     }
 }
 
-s32 func_150FF288(void *arg0) {
-    return actor_find_attachment(arg0, 0x82, 0);
+s32 carried_gun_find_attachment(void *owner) {
+    return actor_find_attachment(owner, 0x82, 0);
 }
 void actor_get_aim_vectors(Actor *, void *, void *, void *, f32);
 
-void func_150FF2AC(void *arg0, void *arg1, void *arg2, void *arg3) {
-    actor_get_aim_vectors(arg0, arg1, arg2, arg3, 0.81100005f);
+void carried_gun_get_aim(void *owner, void *direction, void *pitchAxis, void *tiltedAxis) {
+    actor_get_aim_vectors(owner, direction, pitchAxis, tiltedAxis, 0.81100005f);
 }
-s32 func_150FF6E0(Vec3f *, void *, Vec3f *, Vec3f *, void *, void *, s32);
-void func_151D5174(void *, void *, void *, s32, s32, s32, s32, s32, s32, void *);
+s32 carried_gun_transform_points(Vec3f *, void *, Vec3f *, Vec3f *, void *, void *, s32);
+void gun_project_view_aim(void *, void *, void *, s32, s32, s32, s32, s32, s32, void *);
 f32 fabsf(f32);
 f32 sqrtf(f32);
 #pragma intrinsic(fabsf)
 #pragma intrinsic(sqrtf)
 
-void func_150FF2D4(u8 *arg0, void *arg1, f32 *arg2, void *arg3,
-                    void *arg4, f32 *arg5, s32 arg6, s32 arg7, s32 arg8,
-                    s32 arg9, s32 arg10, s32 arg11, f32 *arg12,
-                    f32 *arg13, s32 arg14) {
+void carried_gun_prepare_shot(u8 *valid, void *flashPoints, f32 *muzzle, void *casingPosition,
+                    void *casingDirection, f32 *direction, s32 pitchAxis, s32 tiltedAxis, s32 projectedOrigin,
+                    s32 projectedDirection, s32 outOrigin, s32 outDirection, f32 *shotPosition,
+                    f32 *shooter, s32 attachment) {
     f32 directionX;
     f32 directionZ;
 
-    if (*arg0 != 0) {
-        *arg0 = func_150FF6E0(arg1, arg2, arg3, arg4, arg12, arg13, arg14);
+    if (*valid != 0) {
+        *valid = carried_gun_transform_points(flashPoints, muzzle, casingPosition, casingDirection,
+                                              shotPosition, shooter, attachment);
     }
-    if (*arg0 == 0) {
+    if (*valid == 0) {
         f32 x;
-        x = arg5[0];
-        if (0.0001f < fabsf(x) || 0.0001f < fabsf(arg5[2])) {
+        x = direction[0];
+        if (0.0001f < fabsf(x) || 0.0001f < fabsf(direction[2])) {
             f32 z;
             f32 length;
-            z = arg5[2];
+            z = direction[2];
             length = 1.0f / sqrtf((x * x) + (z * z));
             directionX = z * length;
             directionZ = -x * length;
@@ -220,19 +221,19 @@ void func_150FF2D4(u8 *arg0, void *arg1, f32 *arg2, void *arg3,
             directionX = 1.0f;
             directionZ = 0.0f;
         }
-        arg2[0] = arg13[5] + (34.0f * directionZ);
-        arg2[1] = arg13[6] + 49.0f;
-        arg2[2] = arg13[7] + (34.0f * directionX);
-        *(Vec3f *)arg12 = *(Vec3f *)arg2;
+        muzzle[0] = shooter[5] + (34.0f * directionZ);
+        muzzle[1] = shooter[6] + 49.0f;
+        muzzle[2] = shooter[7] + (34.0f * directionX);
+        *(Vec3f *)shotPosition = *(Vec3f *)muzzle;
     }
-    func_151D5174(arg13, arg2, arg5, arg6, arg7, arg8, arg9,
-                   arg10, arg11, arg12);
+    gun_project_view_aim(shooter, muzzle, direction, pitchAxis, tiltedAxis, projectedOrigin, projectedDirection,
+                   outOrigin, outDirection, shotPosition);
 }
 
 f32 random_fraction(void);
 void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
-void func_150FF474(void *arg0, void *arg1, u8 arg2, s32 group) {
+void carried_gun_create_flash_rays(void *muzzle, void *flashPoints, u8 eventKey, s32 group) {
     u8 index;
     BeamEffectParams packet;
     s32 variant;
@@ -246,7 +247,7 @@ void func_150FF474(void *arg0, void *arg1, u8 arg2, s32 group) {
     packet.green = 0xFF;
     packet.blue = 0xFF;
     packet.colorAlpha = 0xFF;
-    packet.position = *(Vec3f *)arg0;
+    packet.position = *(Vec3f *)muzzle;
     packet.unk_34.x = 0.0f;
     packet.unk_34.y = 0.0f;
     packet.unk_34.z = 0.0f;
@@ -260,7 +261,7 @@ void func_150FF474(void *arg0, void *arg1, u8 arg2, s32 group) {
     for (index = 0; index < 6; index++) {
         packet.width = random_fraction() * 11.1f + 5.0f;
         packet.height = random_fraction() * 0.9990001f + 2.483f;
-        packet.unk_28 = ((Vec3f *)arg1)[index];
+        packet.unk_28 = ((Vec3f *)flashPoints)[index];
         packet.alpha = ((u32)random_u32() % 156U) + 0x64;
         if (random_u32() & 1) {
             variant = 2;
@@ -268,7 +269,7 @@ void func_150FF474(void *arg0, void *arg1, u8 arg2, s32 group) {
             variant = 0;
         }
         beam_effect_create_with_colors(&packet, &gBeamDefaultColors, 0, 0, 0, 0x1B,
-                      variant + 1, 0, 0, 0, arg2, group);
+                      variant + 1, 0, 0, 0, eventKey, group);
     }
 }
 s32 shot_filter_exclude_helmet_weasel(Actor *actor, s32 arg1, s32 arg2) {
@@ -289,30 +290,30 @@ typedef struct Game12C1E0InputPointers {
     u32 pad;
 } Game12C1E0InputPointers;
 
-s32 func_150FF6E0(Vec3f *arg0, void *arg1, Vec3f *arg2, Vec3f *arg3,
-                  void *arg4, void *arg5, s32 arg6) {
+s32 carried_gun_transform_points(Vec3f *flashPoints, void *muzzle, Vec3f *casingPosition, Vec3f *casingDirection,
+                  void *shotPosition, void *shooter, s32 attachment) {
     u8 variant;
     const void *input[10];
     void *output[10];
     u8 index;
 
     variant = random_u32() & 1;
-    input[0] = &D_800A2050;
-    input[1] = &D_800A2068;
-    input[2] = &D_800A2074;
-    input[3] = &D_800A205C;
+    input[0] = &gCarriedGunMuzzleOffset;
+    input[1] = &gCarriedGunCasingOffset;
+    input[2] = &gCarriedGunCasingEndOffset;
+    input[3] = &gCarriedGunShotOffset;
     for (index = 0; index < 6; index++) {
-        input[index + 4] = &D_800A2080[variant][index];
-        output[index + 4] = &arg0[index];
+        input[index + 4] = &gCarriedGunFlashOffsets[variant][index];
+        output[index + 4] = &flashPoints[index];
     }
-    output[0] = arg1;
-    output[1] = arg2;
-    output[2] = arg3;
-    output[3] = arg4;
-    if (attachment_transform_points(arg5, arg6, 0, (void **)input, output, 0xA) != 0) {
-        arg3->x -= arg2->x;
-        arg3->y -= arg2->y;
-        arg3->z -= arg2->z;
+    output[0] = muzzle;
+    output[1] = casingPosition;
+    output[2] = casingDirection;
+    output[3] = shotPosition;
+    if (attachment_transform_points(shooter, attachment, 0, (void **)input, output, 0xA) != 0) {
+        casingDirection->x -= casingPosition->x;
+        casingDirection->y -= casingPosition->y;
+        casingDirection->z -= casingPosition->z;
     } else {
         return 0;
     }

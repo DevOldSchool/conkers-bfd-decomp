@@ -110,9 +110,9 @@ void ground_vapor_update(TimedEffect *arg0) {
     }
 }
 
-/* Call context: func_15131828: unique active project prototype */
+/* Call context: sprite_apply_horizontal_sway: unique active project prototype */
 /* Call context: vector_damp: unique active project prototype */
-void func_15131828(s32, s32, s32, s32);
+void sprite_apply_horizontal_sway(s32, s32, s32, s32);
 void vector_damp(void *, f32, s32);
 
 s32 func_150AF6E4(s32 arg0, s32 arg1) {
@@ -121,7 +121,8 @@ s32 func_150AF6E4(s32 arg0, s32 arg1) {
 
     temp_a2 = (SpriteSway *)((SpriteEffect *)arg0 + 1);
     sp20 = temp_a2;
-    func_15131828(arg0, (s32)((SpriteSway *)((SpriteEffect *)arg0 + 1))->speed, (s32)temp_a2, (s32)((SpriteSway *)((SpriteEffect *)arg0 + 1))->phaseStep);
+    sprite_apply_horizontal_sway(arg0, (s32)((SpriteSway *)((SpriteEffect *)arg0 + 1))->speed, (s32)temp_a2,
+                                 (s32)((SpriteSway *)((SpriteEffect *)arg0 + 1))->phaseStep);
     vector_damp(&((SpriteEffect *)arg0)->velocity, temp_a2->damping, (s32)temp_a2);
     return 1;
 }

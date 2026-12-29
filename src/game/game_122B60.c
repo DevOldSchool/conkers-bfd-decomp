@@ -269,10 +269,10 @@ void actor_joint_5_smoke_update(TimedEffect *arg0) {
         }
     }
 }
-extern void func_15149514(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
+extern void effect_forward_owner_event(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 void actor_joint_5_smoke_event(s32 arg0, s32 arg1, u8 arg2) {
-    func_15149514(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
+    effect_forward_owner_event(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
 }
 void matrix_transform_offsets(s32 *, s32 *, s32, s32);
 
