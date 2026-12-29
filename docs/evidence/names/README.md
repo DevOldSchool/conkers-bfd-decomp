@@ -91,6 +91,7 @@
 | Light presets and owner callbacks, waiting for review | [Light presets and owner callbacks](light_preset_tables_names.md) |
 | Screen sprite motion and overlap testing, waiting for review | [Screen sprite motion and overlap testing](screen_sprite_motion_names.md) |
 | Blood on screen and on the ground, waiting for review | [Blood on screen and on the ground](blood_screen_and_ground_names.md) |
+| Sight sprites, zoom limits and panel events, waiting for review | [Sight sprites and zoom limits](sight_overlay_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

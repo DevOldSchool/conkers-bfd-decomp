@@ -22,37 +22,37 @@ typedef struct SightTwinColor {
 const s32 D_800AAC30[2] = { 23, 24 };
 
 /* A second run, after the unit's first literals in the ROM: the parameters of the five sight
- * overlays that sight_create_zoom_bar builds. One colour for all, then per sight two colours, depth, size
+ * overlays that sight_create_zoom_bar builds. One colour for all, then per sight two colours, size
  * and position, and two tables with one value for each display state (the second column when
- * gViewLastIndex == 1); D_800AAD94 holds the reciprocals of the magnitudes in D_800AAD6C.
+ * gViewLastIndex == 1); gSightInverseZoomRanges holds the reciprocals of the magnitudes in gSightMinZoomOffsets.
  * sight_create_side_sprites reads row 3 and sight_create_panels row 4 of the last two tables.
  */
-const SightTwinColor D_800AAC80 = { 255.0f, 0.0f, 0.0f, 255.0f };
-const SightTwinColor D_800AAC90[5] = {
+const SightTwinColor gSightZoomFlashColor = { 255.0f, 0.0f, 0.0f, 255.0f };
+const SightTwinColor gSightZoomBarColors[5] = {
     { 0.0f, 255.0f, 0.0f, 130.0f },
     { 0.0f, 255.0f, 0.0f, 130.0f },
     { 0.0f, 255.0f, 0.0f, 130.0f },
     { 255.0f, 255.0f, 0.0f, 90.0f },
     { 0.0f, 0.0f, 180.0f, 90.0f },
 };
-const SightTwinColor D_800AACE0[5] = {
+const SightTwinColor gSightZoomBackingColors[5] = {
     { 0.0f, 255.0f, 0.0f, 65.0f },
     { 0.0f, 255.0f, 0.0f, 65.0f },
     { 0.0f, 255.0f, 0.0f, 65.0f },
     { 255.0f, 0.0f, 0.0f, 65.0f },
     { 0.0f, 0.0f, 180.0f, 65.0f },
 };
-const f32 D_800AAD30[5] = { 2.0f, 2.0f, 2.0f, 1.0f, 1.0f };
-const f32 D_800AAD44[5] = { 60.0f, 60.0f, 60.0f, 30.0f, 30.0f };
-const f32 D_800AAD58[5] = { -90.0f, -90.0f, -90.0f, 37.0f, 37.0f };
-const f32 D_800AAD6C[5][2] = {
+const f32 gSightZoomHalfWidths[5] = { 2.0f, 2.0f, 2.0f, 1.0f, 1.0f };
+const f32 gSightZoomHalfHeights[5] = { 60.0f, 60.0f, 60.0f, 30.0f, 30.0f };
+const f32 gSightZoomBarX[5] = { -90.0f, -90.0f, -90.0f, 37.0f, 37.0f };
+const f32 gSightMinZoomOffsets[5][2] = {
     { -50.0f, -62.0f },
     { -38.0f, -46.5f },
     { -38.0f, -46.0f },
     { -25.0f, -31.0f },
     { -25.0f, -31.0f },
 };
-const f32 D_800AAD94[5][2] = {
+const f32 gSightInverseZoomRanges[5][2] = {
     { 0.02f, 0.016129032f },
     { 0.02631579f, 0.021505376f },
     { 0.02631579f, 0.02173913f },
@@ -1104,7 +1104,7 @@ void sight_create_angle_scales(Camera *, u8, u8, u8, u8, u8);
 void sight_create_crosshair(Camera *, u8, u8, u8, u8, u8);
 void sight_remove(void *);
 
-void sight_create_for_action(Camera *camera, s32 arg1) {
+void sight_create_for_action(Camera *camera, s32 action) {
     s32 index;
     s32 kind;
 
@@ -1113,10 +1113,10 @@ void sight_create_for_action(Camera *camera, s32 arg1) {
     if (index != 0) {
         kind = gActors[index - 1].id;
         if (kind == 0x23 || kind == 0x8A) {
-            arg1 = 0x1B;
+            action = 0x1B;
         }
     }
-    switch (arg1) {
+    switch (action) {
     case 0x23:
         sight_create_zoom_bar(camera, 1, 1, -1, 0xFF);
         sight_create_corners_5d(camera, 0);
@@ -1163,13 +1163,13 @@ void sight_create_for_action(Camera *camera, s32 arg1) {
 void view_drops_create(s32, u8, s32);
 void sight_create_panels(Camera *, u8, s8, u8);
 
-void sight_create_full(Camera *camera, u8 arg1, s8 arg2, u8 arg3, s32 group) {
-    sight_create_zoom_bar(camera, 4, arg1, arg2, arg3);
-    sight_create_angle_scales(camera, 0, 0x32, 0xFF, arg1, arg3);
-    sight_create_crosshair(camera, 0, 0x32, 0xFF, arg1, arg3);
-    sight_create_panels(camera, arg1, arg2, arg3);
-    view_drops_create((s32)camera, arg3, group);
-    sight_create_side_sprites(camera, 2, arg1, arg2, arg3);
+void sight_create_full(Camera *camera, u8 hideInCutscene, s8 track, u8 eventKey, s32 group) {
+    sight_create_zoom_bar(camera, 4, hideInCutscene, track, eventKey);
+    sight_create_angle_scales(camera, 0, 0x32, 0xFF, hideInCutscene, eventKey);
+    sight_create_crosshair(camera, 0, 0x32, 0xFF, hideInCutscene, eventKey);
+    sight_create_panels(camera, hideInCutscene, track, eventKey);
+    view_drops_create((s32)camera, eventKey, group);
+    sight_create_side_sprites(camera, 2, hideInCutscene, track, eventKey);
     if (gLevel == LEVEL_W1_BEE_CAVERN) {
         gStoryRadarEnabled = 1;
     }
@@ -1177,51 +1177,51 @@ void sight_create_full(Camera *camera, u8 arg1, s8 arg2, u8 arg3, s32 group) {
 void color_framebuffer_send_event(void *, u8);
 void screen_effect_send_event();
 
-void sight_remove(void *arg0) {
-    void *sp24;
+void sight_remove(void *camera) {
+    void *owner;
 
-    sp24 = arg0;
-    color_framebuffer_send_event((void *)(s32)&sp24, 0x21);
-    screen_effect_send_event((void *)(s32)&sp24, 0x21);
-    framebuffer_pulse_send_event((void *)(s32)&sp24, 0x21);
-    timed_effect_send_event((void *)(s32)&sp24, 0x21);
+    owner = camera;
+    color_framebuffer_send_event((void *)(s32)&owner, 0x21);
+    screen_effect_send_event((void *)(s32)&owner, 0x21);
+    framebuffer_pulse_send_event((void *)(s32)&owner, 0x21);
+    timed_effect_send_event((void *)(s32)&owner, 0x21);
     gStoryRadarEnabled = 0;
 }
 
 typedef struct SightTwinPayload {
     Camera *owner;
-    f32 value_04;
-    f32 value_08;
+    f32 currentAlpha;
+    f32 targetAlpha;
     u8 flags;
     u8 selector;
-    u8 reserved_0E[0xA];
-    f32 value_18;
-    f32 value_1C;
-    f32 value_20;
-    f32 value_24;
-    f32 value_28;
-    SightTwinColor color_2C;
-    SightTwinColor color_3C;
-    f32 value_4C;
-    f32 value_50;           // time left of the change from color_2C to color_3C, sight_update_zoom_bar
-    s8 value_54;
-    u8 reserved_55[3];
+    u8 unk_E[0xA];
+    f32 minZoom;
+    f32 maxZoom;
+    f32 inverseRange;
+    f32 baseAngle;
+    f32 lastZoom;
+    SightTwinColor flashColor;
+    SightTwinColor barColor;
+    f32 heightRange;
+    f32 flashTime;           // time left of the change from flashColor to barColor, sight_update_zoom_bar
+    s8 track;
+    u8 unk_55[3];
 } SightTwinPayload;
 
-void sight_create_zoom_bar(Camera *camera, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
+void sight_create_zoom_bar(Camera *camera, u8 style, u8 hideInCutscene, s8 track, u8 eventKey) {
     ScreenEffectParams spawn;
     ScreenEffect *object;
     SightTwinPayload payload;
     s32 flags;
 
-    payload.color_2C = D_800AAC80;
-    payload.color_3C = D_800AAC90[arg1];
-    payload.value_4C = D_800AAD44[arg1] - 1.0f;
-    payload.value_04 = 0.0f;
+    payload.flashColor = gSightZoomFlashColor;
+    payload.barColor = gSightZoomBarColors[style];
+    payload.heightRange = gSightZoomHalfHeights[style] - 1.0f;
+    payload.currentAlpha = 0.0f;
     payload.selector = 0;
-    payload.value_08 = 130.0f;
+    payload.targetAlpha = 130.0f;
     payload.owner = camera;
-    flags = arg3 == -1 ? 0 : 4;
+    flags = track == -1 ? 0 : 4;
     payload.flags = flags;
     spawn.timer = 300;
     spawn.fadeTime = 1;
@@ -1232,7 +1232,7 @@ void sight_create_zoom_bar(Camera *camera, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     spawn.prim[2] = 0xFF;
     spawn.prim[3] = 0xFF;
     spawn.intensity = 0xFF;
-    payload.value_54 = arg3;
+    payload.track = track;
     spawn.renderFlags = 0;
     spawn.geometrySet = 0x200004;
     spawn.geometryClear = 0x1F0601;
@@ -1241,37 +1241,37 @@ void sight_create_zoom_bar(Camera *camera, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     spawn.primMode = 0;
     spawn.envMode = 0xA;
     spawn.view = camera->viewIndex;
-    spawn.x = D_800AAD58[arg1];
-    spawn.halfWidth = D_800AAD30[arg1];
+    spawn.x = gSightZoomBarX[style];
+    spawn.halfWidth = gSightZoomHalfWidths[style];
     spawn.y = 0.0f;
-    spawn.halfHeight = D_800AAD44[arg1];
+    spawn.halfHeight = gSightZoomHalfHeights[style];
     spawn.texture = 0xFF;
-    // RULE-EXCEPTION: reuse, flags holds the payload flags then the spawn flag bit, both selects build in $t0 (0x151CA02C/0x151CA030, 0x151CA0FC/0x151CA100); a separate bits local grows the frame 0xF8 -> 0x100 and scores 983 (935 with the spawn select inline plus an unused s32), reusing arg2 scores 280; no local with a value-neutral (u32) or (s32) cast on the first select also scores 0 (interchangeable cast spellings), without the cast 1980
-    flags = arg2 ? 0x40 : 0;
+    // RULE-EXCEPTION: reuse, flags holds the payload flags then the spawn flag bit, both selects build in $t0 (0x151CA02C/0x151CA030, 0x151CA0FC/0x151CA100); a separate bits local grows the frame 0xF8 -> 0x100 and scores 983 (935 with the spawn select inline plus an unused s32), reusing hideInCutscene scores 280; no local with a value-neutral (u32) or (s32) cast on the first select also scores 0 (interchangeable cast spellings), without the cast 1980
+    flags = hideInCutscene ? 0x40 : 0;
     spawn.flags = flags | 0x10 | (1 << (camera->viewIndex + 0xB));
     spawn.renderMode = 8;
     spawn.combineMode = 0x54;
-    payload.value_28 = 99999.0f;
-    payload.value_18 = D_800AAD6C[arg1][gViewLastIndex == 1];
-    payload.value_20 = D_800AAD94[arg1][gViewLastIndex == 1];
-    payload.value_1C = 0.0f;
+    payload.lastZoom = 99999.0f;
+    payload.minZoom = gSightMinZoomOffsets[style][gViewLastIndex == 1];
+    payload.inverseRange = gSightInverseZoomRanges[style][gViewLastIndex == 1];
+    payload.maxZoom = 0.0f;
     payload.selector = 3;
-    spawn.env[0] = D_800AAC90[arg1].r;
-    spawn.env[1] = D_800AAC90[arg1].g;
-    spawn.env[2] = D_800AAC90[arg1].b;
-    spawn.env[3] = D_800AAC90[arg1].a;
-    object = screen_effect_create(&spawn, 8, 0, 0, 0x58, arg4, 1);
+    spawn.env[0] = gSightZoomBarColors[style].r;
+    spawn.env[1] = gSightZoomBarColors[style].g;
+    spawn.env[2] = gSightZoomBarColors[style].b;
+    spawn.env[3] = gSightZoomBarColors[style].a;
+    object = screen_effect_create(&spawn, 8, 0, 0, 0x58, eventKey, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
     payload.selector = 0;
-    spawn.halfWidth = D_800AAD30[arg1] + 2.0f;
-    spawn.halfHeight = D_800AAD44[arg1] + 2.0f;
-    spawn.env[0] = D_800AACE0[arg1].r;
-    spawn.env[1] = D_800AACE0[arg1].g;
-    spawn.env[2] = D_800AACE0[arg1].b;
-    spawn.env[3] = D_800AACE0[arg1].a;
-    object = screen_effect_create(&spawn, 0, 0, 0, 0x58, arg4, 0);
+    spawn.halfWidth = gSightZoomHalfWidths[style] + 2.0f;
+    spawn.halfHeight = gSightZoomHalfHeights[style] + 2.0f;
+    spawn.env[0] = gSightZoomBackingColors[style].r;
+    spawn.env[1] = gSightZoomBackingColors[style].g;
+    spawn.env[2] = gSightZoomBackingColors[style].b;
+    spawn.env[3] = gSightZoomBackingColors[style].a;
+    object = screen_effect_create(&spawn, 0, 0, 0, 0x58, eventKey, 0);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
@@ -1280,7 +1280,7 @@ void sight_create_zoom_bar(Camera *camera, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
 // RULE-EXCEPTION: |= 0 from SIGHT_SET_CORNER(..., 0), the or temporary numbers 0x151CC9DC (lbu $t7,0xF7($sp)); plain &= ~6 for corner 0 scores 390, ^=/+= macros score 1478/1893
 #define SIGHT_SET_CORNER(flags, corner) ((flags) &= ~6, (flags) |= (corner) << 1)
 
-void sight_create_corners_5d(Camera *camera, u8 arg1) {
+void sight_create_corners_5d(Camera *camera, u8 updateAlpha) {
     ScreenEffectParams spawn;
     ScreenEffect *object;
     SightTwinPayload payload;
@@ -1290,8 +1290,8 @@ void sight_create_corners_5d(Camera *camera, u8 arg1) {
     spawn.halfHeight = 25.0f;
     spawn.halfWidth = 25.0f;
     payload.owner = camera;
-    payload.value_04 = 0.0f;
-    payload.value_08 = 130.0f;
+    payload.currentAlpha = 0.0f;
+    payload.targetAlpha = 130.0f;
     if (gViewLastIndex > 0) {
         spawn.texture = 0x73;
     } else {
@@ -1324,14 +1324,14 @@ void sight_create_corners_5d(Camera *camera, u8 arg1) {
     SIGHT_SET_CORNER(spawn.flags, 3);
     spawn.x = 25.0f;
     spawn.y = 25.0f;
-    object = screen_effect_create(&spawn, arg1 ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
+    object = screen_effect_create(&spawn, updateAlpha ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
     SIGHT_SET_CORNER(spawn.flags, 2);
     spawn.x = -25.0f;
     spawn.y = 25.0f;
-    object = screen_effect_create(&spawn, arg1 ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
+    object = screen_effect_create(&spawn, updateAlpha ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
@@ -1339,14 +1339,14 @@ void sight_create_corners_5d(Camera *camera, u8 arg1) {
     SIGHT_SET_CORNER(spawn.flags, 0);
     spawn.x = -25.0f;
     spawn.y = -25.0f;
-    object = screen_effect_create(&spawn, arg1 ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
+    object = screen_effect_create(&spawn, updateAlpha ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
     SIGHT_SET_CORNER(spawn.flags, 1);
     spawn.x = 25.0f;
     spawn.y = -25.0f;
-    object = screen_effect_create(&spawn, arg1 ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
+    object = screen_effect_create(&spawn, updateAlpha ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
@@ -1363,72 +1363,72 @@ void sight_create_corners_5d(Camera *camera, u8 arg1) {
         spawn.flags = (1 << (camera->viewIndex + 11)) | 0x50;
         spawn.renderMode = 8;
         spawn.combineMode = 0x44;
-        payload.value_28 = 99999.0f;
+        payload.lastZoom = 99999.0f;
         if (gViewLastIndex == 1) {
-            payload.value_18 = -62.0f;
+            payload.minZoom = -62.0f;
         } else {
-            payload.value_18 = -50.0f;
+            payload.minZoom = -50.0f;
         }
-        payload.value_1C = 0.0f;
+        payload.maxZoom = 0.0f;
         if (gViewLastIndex == 1) {
-            payload.value_20 = 0.016129032f;
+            payload.inverseRange = 0.016129032f;
         } else {
-            payload.value_20 = 0.02f;
+            payload.inverseRange = 0.02f;
         }
-        // RULE-EXCEPTION: loop form, i = 0 comes before the angle store (0x151CAA50 or $s0,$zero,$zero ahead of swc1 0x68); payload.value_24 = 0.0f as its own statement before the for scores 65
-        for (i = 0, payload.value_24 = 0.0f; i < 12; i++) {
+        // RULE-EXCEPTION: loop form, i = 0 comes before the angle store (0x151CAA50 or $s0,$zero,$zero ahead of swc1 0x68); payload.baseAngle = 0.0f as its own statement before the for scores 65
+        for (i = 0, payload.baseAngle = 0.0f; i < 12; i++) {
             ring = screen_effect_create(&spawn, 7, 0, 0, 0x58, 0xFF, 1);
             if (ring != NULL) {
                 memcpy(ring + 1, &payload, 0x58);
             }
-            payload.value_24 += 0.5235988f;
+            payload.baseAngle += 0.5235988f;
         }
     }
 }
 
-void sight_event(ScreenEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void sight_event(ScreenEffect *sprite, EffectEvent *event, u8 code) {
     void (*callback)(ScreenEffect *, EffectEvent *, u8);
 
-    if (arg2 == 0x21) {
+    if (code == 0x21) {
         // RULE-EXCEPTION: block, the reference ends this arm with its own branch and a second `lbu` of selector (0x40 and 0x44 into
         // the function); without this block's local that branch goes (score 265)
-        SightTwinPayload *payload = (SightTwinPayload *)(arg0 + 1);
+        SightTwinPayload *payload = (SightTwinPayload *)(sprite + 1);
 
-        if (arg1->subject.object == payload->owner) {
-            effect_destroy(arg0);
+        if (event->subject.object == payload->owner) {
+            effect_destroy(sprite);
         }
-    } else if (arg2 == 0) {
-        Actor *actor = arg1->subject.actor;
+    } else if (code == 0) {
+        Actor *actor = event->subject.actor;
 
-        if (actor->camera == ((SightTwinPayload *)(arg0 + 1))->owner) {
-            effect_destroy(arg0);
+        if (actor->camera == ((SightTwinPayload *)(sprite + 1))->owner) {
+            effect_destroy(sprite);
         }
     }
-    callback = gSightEventCallbacks[((SightTwinPayload *)(arg0 + 1))->selector];
+    callback = gSightEventCallbacks[((SightTwinPayload *)(sprite + 1))->selector];
     if (callback != NULL) {
-        callback(arg0, arg1, arg2);
+        callback(sprite, event, code);
     }
 }
 void *memcpy(void *, const void *, u32);
 
-void sight_create_dot(Camera *arg0, u8 arg1) {
+void sight_create_dot(Camera *camera, u8 updateAlpha) {
     ScreenEffectParams spawn;
     struct {
         Camera *owner;
-        f32 zero;
-        f32 scale;
-        u8 bytes[2];
-        u8 pad[0x4E];
+        f32 currentAlpha;
+        f32 targetAlpha;
+        u8 flagsAndSelector[2];
+        u8 unk_E[0x4E];
     } payload;
     f32 multiplier;
     s32 mode;
     ScreenEffect *object;
 
-    payload.owner = arg0;
-    payload.zero = 0.0f;
-    payload.bytes[1] = 0;
-    payload.bytes[0] = 0;
-    payload.scale = 130.0f;
+    payload.owner = camera;
+    payload.currentAlpha = 0.0f;
+    payload.flagsAndSelector[1] = 0;
+    payload.flagsAndSelector[0] = 0;
+    payload.targetAlpha = 130.0f;
     if (gViewLastIndex > 0) {
         multiplier = 2.0f;
     } else {
@@ -1438,7 +1438,7 @@ void sight_create_dot(Camera *arg0, u8 arg1) {
     spawn.timer = 300;
     spawn.halfHeight = multiplier * 12.0f;
     spawn.halfWidth = spawn.halfHeight;
-    spawn.flags = (1 << (arg0->viewIndex + 11)) | 0x50;
+    spawn.flags = (1 << (camera->viewIndex + 11)) | 0x50;
     spawn.fadeTime = 1;
     spawn.fadeRate = 255;
     spawn.eventCallback = 7;
@@ -1462,8 +1462,8 @@ void sight_create_dot(Camera *arg0, u8 arg1) {
     spawn.envMode = 10;
     spawn.x = 0.0f;
     spawn.y = 0.0f;
-    spawn.view = arg0->viewIndex;
-    mode = arg1 ? 4 : 0;
+    spawn.view = camera->viewIndex;
+    mode = updateAlpha ? 4 : 0;
     object = screen_effect_create(&spawn, mode, 0, 0, 0x58, 0xFF, 1);
     if (object != 0) {
         memcpy(object + 1, &payload, 0x58);
@@ -1477,7 +1477,7 @@ typedef struct SightWarpEffect {
     u8 unk_30[0x480];
 } SightWarpEffect;
 
-void sight_create_corners_65(Camera *camera, u8 arg1) {
+void sight_create_corners_65(Camera *camera, u8 updateAlpha) {
     ScreenEffectParams spawn;
     ScreenEffect *object;
     SightTwinPayload payload;
@@ -1487,8 +1487,8 @@ void sight_create_corners_65(Camera *camera, u8 arg1) {
     spawn.halfHeight = 25.0f;
     spawn.halfWidth = 25.0f;
     payload.owner = camera;
-    payload.value_04 = 0.0f;
-    payload.value_08 = 130.0f;
+    payload.currentAlpha = 0.0f;
+    payload.targetAlpha = 130.0f;
     if (gViewLastIndex > 0) {
         spawn.texture = 0x72;
     } else {
@@ -1521,14 +1521,14 @@ void sight_create_corners_65(Camera *camera, u8 arg1) {
     SIGHT_SET_CORNER(spawn.flags, 3);
     spawn.x = 25.0f;
     spawn.y = 25.0f;
-    object = screen_effect_create(&spawn, arg1 ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
+    object = screen_effect_create(&spawn, updateAlpha ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
     SIGHT_SET_CORNER(spawn.flags, 2);
     spawn.x = -25.0f;
     spawn.y = 25.0f;
-    object = screen_effect_create(&spawn, arg1 ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
+    object = screen_effect_create(&spawn, updateAlpha ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
@@ -1536,14 +1536,14 @@ void sight_create_corners_65(Camera *camera, u8 arg1) {
     SIGHT_SET_CORNER(spawn.flags, 0);
     spawn.x = -25.0f;
     spawn.y = -25.0f;
-    object = screen_effect_create(&spawn, arg1 ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
+    object = screen_effect_create(&spawn, updateAlpha ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
     SIGHT_SET_CORNER(spawn.flags, 1);
     spawn.x = 25.0f;
     spawn.y = -25.0f;
-    object = screen_effect_create(&spawn, arg1 ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
+    object = screen_effect_create(&spawn, updateAlpha ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
@@ -1682,67 +1682,67 @@ void sight_framebuffer_event(SightEffect *arg0, EffectEvent *arg1, u8 arg2) {
     }
 }
 
-void sight_update_alpha(ScreenEffect *arg0) {
-    f32 temp_fv1;
-    f32 var_fv0;
+void sight_update_alpha(ScreenEffect *sprite) {
+    f32 previousAlpha;
+    f32 targetAlpha;
     Camera *owner;
-    SightTwinPayload *var_v0;
+    SightTwinPayload *state;
 
-    owner = ((SightTwinPayload *)(arg0 + 1))->owner;
+    owner = ((SightTwinPayload *)(sprite + 1))->owner;
     if ((owner->controller->button & 0x2000) &&
-        (var_v0 = (SightTwinPayload *)(arg0 + 1),
+        (state = (SightTwinPayload *)(sprite + 1),
          (owner->actorExtension->attackDelay == 0))) {
-        var_fv0 = var_v0->value_08;
+        targetAlpha = state->targetAlpha;
     } else {
-        var_fv0 = 0.0f;
-        var_v0 = (SightTwinPayload *)(arg0 + 1);
+        targetAlpha = 0.0f;
+        state = (SightTwinPayload *)(sprite + 1);
     }
-    temp_fv1 = var_v0->value_04;
-    var_v0->value_04 += (var_fv0 - temp_fv1) * 0.4f;
-    arg0->env[3] = (s8)(u32)var_v0->value_04;
+    previousAlpha = state->currentAlpha;
+    state->currentAlpha += (targetAlpha - previousAlpha) * 0.4f;
+    sprite->env[3] = (s8)(u32)state->currentAlpha;
 }
 typedef struct SightCrosshairPayload {
     Camera *owner;
-    f32 unk4;
-    f32 unk8;
-    u8 mode;
-    u8 arg1;
+    f32 currentAlpha;
+    f32 targetAlpha;
+    u8 flags;
+    u8 selector;
     u8 side;
-    u8 padF;
-    f32 unk10;
-    f32 unk14;
-    f32 unk18;
-    f32 unk1C;
-    f32 unk20;
-    u8 pad24[0x30];
-    s8 unk54;
-    u8 pad55[3];
+    u8 unk_F;
+    f32 shotPhase;
+    f32 readyAlpha;
+    f32 minZoom;
+    f32 maxZoom;
+    f32 inverseRange;
+    u8 unk_24[0x30];
+    s8 track;
+    u8 unk_55[3];
 } SightCrosshairPayload;
 
-void sight_create_side_sprites(Camera *camera, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
+void sight_create_side_sprites(Camera *camera, u8 selector, u8 hideInCutscene, s8 track, u8 eventKey) {
     ScreenEffectParams spawn;
     ScreenEffect *object;
     SightCrosshairPayload payload;
     s32 flags;
 
-    payload.unk4 = 255.0f;
-    payload.unk8 = 255.0f;
-    payload.arg1 = arg1;
+    payload.currentAlpha = 255.0f;
+    payload.targetAlpha = 255.0f;
+    payload.selector = selector;
     payload.owner = camera;
-    if (arg3 == -1) {
+    if (track == -1) {
         flags = 0;
     } else {
         flags = 4;
     }
-    payload.mode = flags;
-    payload.unk54 = arg3;
-    payload.unk14 = 255.0f;
+    payload.flags = flags;
+    payload.track = track;
+    payload.readyAlpha = 255.0f;
     spawn.timer = 300;
     spawn.halfWidth = 49.0f;
-    payload.unk10 = 0.0f;
+    payload.shotPhase = 0.0f;
     spawn.halfHeight = 18.0f;
-    // RULE-EXCEPTION: reuse, flags holds the payload mode and then the spawn bits so the mode lives in $v1 (0x151CB654 move $v1,$zero); a separate mode local takes $v0 and scores 15
-    if (arg2) {
+    // RULE-EXCEPTION: reuse, flags holds the payload flags and then the spawn bits so the variable lives in $v1 (0x151CB654 move $v1,$zero); a separate flags local takes $v0 and scores 15
+    if (hideInCutscene) {
         flags = 0x40;
     } else {
         flags = 0;
@@ -1772,18 +1772,18 @@ void sight_create_side_sprites(Camera *camera, u8 arg1, u8 arg2, s8 arg3, u8 arg
     payload.side = 0;
     spawn.env[3] = 255;
     spawn.texture = 0x7B;
-    payload.unk1C = 0.0f;
+    payload.maxZoom = 0.0f;
     spawn.x = 88.0f;
     spawn.y = 91.0f;
-    payload.unk18 = D_800AAD6C[3][gViewLastIndex == 1];
-    payload.unk20 = D_800AAD94[3][gViewLastIndex == 1];
-    object = screen_effect_create(&spawn, 5, 0, 0, 0x58, arg4, 0);
+    payload.minZoom = gSightMinZoomOffsets[3][gViewLastIndex == 1];
+    payload.inverseRange = gSightInverseZoomRanges[3][gViewLastIndex == 1];
+    object = screen_effect_create(&spawn, 5, 0, 0, 0x58, eventKey, 0);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
     spawn.env[3] = 0;
     spawn.texture = 0x7C;
-    object = screen_effect_create(&spawn, 5, 0, 0, 0x58, arg4, 0);
+    object = screen_effect_create(&spawn, 5, 0, 0, 0x58, eventKey, 0);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
@@ -1793,13 +1793,13 @@ void sight_create_side_sprites(Camera *camera, u8 arg1, u8 arg2, s8 arg3, u8 arg
     payload.side = 1;
     spawn.x = -88.0f;
     spawn.y = 91.0f;
-    object = screen_effect_create(&spawn, 5, 0, 0, 0x58, arg4, 0);
+    object = screen_effect_create(&spawn, 5, 0, 0, 0x58, eventKey, 0);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
     spawn.env[3] = 0;
     spawn.texture = 0x7C;
-    object = screen_effect_create(&spawn, 5, 0, 0, 0x58, arg4, 0);
+    object = screen_effect_create(&spawn, 5, 0, 0, 0x58, eventKey, 0);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
@@ -1811,53 +1811,53 @@ typedef struct SightSideEvent {
     Camera *owner;
 } SightSideEvent;
 
-void sight_event_shot(ScreenEffect *arg0, SightSideEvent *arg1, u8 arg2) {
+void sight_event_shot(ScreenEffect *sprite, SightSideEvent *event, u8 code) {
     SightCrosshairPayload *payload;
 
-    payload = (SightCrosshairPayload *)(arg0 + 1);
-    if ((arg2 == 0x37) && (payload->side == arg1->side) && (payload->owner == arg1->owner)) {
-        payload->unk10 = 0.0f;
-        payload->mode |= 1;
-        payload->unk14 = 0.0f;
+    payload = (SightCrosshairPayload *)(sprite + 1);
+    if ((code == 0x37) && (payload->side == event->side) && (payload->owner == event->owner)) {
+        payload->shotPhase = 0.0f;
+        payload->flags |= 1;
+        payload->readyAlpha = 0.0f;
     }
 }
 /* Call context: sinf: unique active project prototype */
 f32 sinf(f32);
 f32 sight_get_zoom(ScreenEffect *);
 
-s32 sight_update_side_sprite(ScreenEffect *arg0) {
-    f32 temp_fa0;
-    f32 temp_fv0;
-    s32 temp_t2;
-    f32 temp_fv1;
-    SightCrosshairPayload *temp_v1;
+s32 sight_update_side_sprite(ScreenEffect *sprite) {
+    f32 baseY;
+    f32 previousAlpha;
+    s32 alpha;
+    f32 zoomOffset;
+    SightCrosshairPayload *state;
     f32 current;
 
-    temp_v1 = (SightCrosshairPayload *)(arg0 + 1);
-    current = sight_get_zoom(arg0);
-    temp_fv1 = (1.0f - (current - temp_v1->unk18) * temp_v1->unk20) * 75.0f;
-    if (temp_v1->mode & 1) {
-        temp_fa0 = 91.0f + temp_fv1;
-        arg0->y = (sinf(temp_v1->unk10) * ((112.0f + temp_fv1) - temp_fa0)) + temp_fa0;
-        temp_v1->unk10 = temp_v1->unk10 + (0.505f * gFrameTimeStep);
-        if (3.1415927f <= temp_v1->unk10) {
-            arg0->y = temp_fa0;
-            temp_v1->mode = temp_v1->mode & 0xFFFE;
+    state = (SightCrosshairPayload *)(sprite + 1);
+    current = sight_get_zoom(sprite);
+    zoomOffset = (1.0f - (current - state->minZoom) * state->inverseRange) * 75.0f;
+    if (state->flags & 1) {
+        baseY = 91.0f + zoomOffset;
+        sprite->y = (sinf(state->shotPhase) * ((112.0f + zoomOffset) - baseY)) + baseY;
+        state->shotPhase = state->shotPhase + (0.505f * gFrameTimeStep);
+        if (3.1415927f <= state->shotPhase) {
+            sprite->y = baseY;
+            state->flags = state->flags & 0xFFFE;
         }
     } else {
-        arg0->y = 91.0f + temp_fv1;
+        sprite->y = 91.0f + zoomOffset;
     }
-    if (temp_v1->arg1 == 2) {
-        arg0->y = arg0->y - 20.0f;
+    if (state->selector == 2) {
+        sprite->y = sprite->y - 20.0f;
     }
-    temp_t2 = (u32) temp_v1->unk14 & 0xFF;
-    if (arg0->texture == 0x7C) {
-        arg0->env[3] = (s8) (0xFF - temp_t2);
+    alpha = (u32) state->readyAlpha & 0xFF;
+    if (sprite->texture == 0x7C) {
+        sprite->env[3] = (s8) (0xFF - alpha);
     } else {
-        arg0->env[3] = temp_t2;
+        sprite->env[3] = alpha;
     }
-    temp_fv0 = temp_v1->unk14;
-    temp_v1->unk14 += (255.0f - temp_fv0) * 0.67600006f;
+    previousAlpha = state->readyAlpha;
+    state->readyAlpha += (255.0f - previousAlpha) * 0.67600006f;
     return 1;
 }
 typedef struct SightEffect20 {
@@ -1882,112 +1882,116 @@ void math_polar_to_xz(f32, f32, f32 *, f32 *);
 
 f32 sight_get_zoom(ScreenEffect *);
 
-s32 sight_update_zoom_marker(ScreenEffect *arg0) {
-    SightTwinPayload *state = (SightTwinPayload *)(arg0 + 1);
-    f32 value;
-    f32 offset;
+s32 sight_update_zoom_marker(ScreenEffect *sprite) {
+    SightTwinPayload *state = (SightTwinPayload *)(sprite + 1);
+    f32 zoom;
+    f32 angleOffset;
 
-    value = sight_get_zoom(arg0);
-    if (value != state->value_28) {
-        state->value_28 = value;
-        offset = (value - state->value_18) * state->value_20 * 6.283186f;
-        math_polar_to_xz(state->value_24 + offset,
-                      55.0f, &arg0->x, &arg0->y);
+    zoom = sight_get_zoom(sprite);
+    if (zoom != state->lastZoom) {
+        state->lastZoom = zoom;
+        angleOffset = (zoom - state->minZoom) * state->inverseRange * 6.283186f;
+        math_polar_to_xz(state->baseAngle + angleOffset,
+                      55.0f, &sprite->x, &sprite->y);
     }
     return 1;
 }
 
-s32 sight_update_zoom_bar(ScreenEffect *arg0) {
-    SightTwinPayload *state = (SightTwinPayload *)(arg0 + 1);
+s32 sight_update_zoom_bar(ScreenEffect *sprite) {
+    SightTwinPayload *state = (SightTwinPayload *)(sprite + 1);
     f32 value;
-    f32 base;
+    f32 heightRange;
 
-    value = sight_get_zoom(arg0);
-    if (value != state->value_28) {
-        base = state->value_4C;
-        state->value_28 = value;
-        arg0->halfHeight = base - (value - state->value_18) * state->value_20 * base + 1.0f;
+    value = sight_get_zoom(sprite);
+    if (value != state->lastZoom) {
+        heightRange = state->heightRange;
+        state->lastZoom = value;
+        sprite->halfHeight = heightRange - (value - state->minZoom) * state->inverseRange * heightRange + 1.0f;
     }
     if (state->flags & 2) {
-        state->value_50 -= gFrameTimeStep;
-        value = state->value_50;
+        state->flashTime -= gFrameTimeStep;
+        value = state->flashTime;
         if (value <= 0.0f) {
-            arg0->env[0] = state->color_3C.r;
-            arg0->env[1] = state->color_3C.g;
-            arg0->env[2] = state->color_3C.b;
-            arg0->env[3] = state->color_3C.a;
+            sprite->env[0] = state->barColor.r;
+            sprite->env[1] = state->barColor.g;
+            sprite->env[2] = state->barColor.b;
+            sprite->env[3] = state->barColor.a;
             state->flags &= ~2;
         } else {
-            arg0->env[0] = state->color_3C.r + (state->color_2C.r - state->color_3C.r) * (value * 0.028571429f);
-            arg0->env[1] = state->color_3C.g + (state->color_2C.g - state->color_3C.g) * (state->value_50 * 0.028571429f);
-            arg0->env[2] = state->color_3C.b + (state->color_2C.b - state->color_3C.b) * (state->value_50 * 0.028571429f);
-            arg0->env[3] = state->color_3C.a + (state->color_2C.a - state->color_3C.a) * (state->value_50 * 0.028571429f);
+            sprite->env[0] = state->barColor.r +
+                             (state->flashColor.r - state->barColor.r) * (value * 0.028571429f);
+            sprite->env[1] = state->barColor.g +
+                             (state->flashColor.g - state->barColor.g) * (state->flashTime * 0.028571429f);
+            sprite->env[2] = state->barColor.b +
+                             (state->flashColor.b - state->barColor.b) * (state->flashTime * 0.028571429f);
+            sprite->env[3] = state->barColor.a +
+                             (state->flashColor.a - state->barColor.a) * (state->flashTime * 0.028571429f);
         }
     }
     return 1;
 }
 
-f32 sight_get_zoom(ScreenEffect *arg0) {
-    SightTwinPayload *state = (SightTwinPayload *)(arg0 + 1);
+f32 sight_get_zoom(ScreenEffect *sprite) {
+    SightTwinPayload *state = (SightTwinPayload *)(sprite + 1);
     f32 value;
     f32 lower;
     f32 upper;
 
     if (state->flags & 4) {
-        f32 scale = gCutsceneTrackStates[0][state->value_54].unk_28 * 0.01f;
+        f32 scale = gCutsceneTrackStates[0][state->track].unk_28 * 0.01f;
 
-        value = state->value_18 + (state->value_1C - state->value_18) * scale;
-        lower = state->value_18;
+        value = state->minZoom + (state->maxZoom - state->minZoom) * scale;
+        lower = state->minZoom;
     } else {
         value = (state->owner->fovOffsetX + state->owner->fovOffsetY) * 0.5f;
-        lower = state->value_18;
+        lower = state->minZoom;
     }
     if (value < lower) {
         value = lower;
     } else {
-        upper = state->value_1C;
+        upper = state->maxZoom;
         if (upper < value) {
             value = upper;
         }
     }
     return value;
 }
-void sight_flash_zoom_bar(s32 arg0) {
-    s32 sp1C;
+void sight_flash_zoom_bar(s32 camera) {
+    s32 owner;
 
-    sp1C = arg0;
-    screen_effect_send_event(&sp1C, 0x46, arg0);
+    owner = camera;
+    screen_effect_send_event(&owner, 0x46, camera);
 }
-void sight_zoom_bar_event(ScreenEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void sight_zoom_bar_event(ScreenEffect *sprite, EffectEvent *event, u8 code) {
     SightTwinPayload *state;
 
-    state = (SightTwinPayload *)(arg0 + 1);
-    if (arg2 == 0x46) {
-        if (state->owner == arg1->subject.object) {
+    state = (SightTwinPayload *)(sprite + 1);
+    if (code == 0x46) {
+        if (state->owner == event->subject.object) {
             state->flags |= 2;
-            state->value_50 = 35.0f;
-            arg0->env[0] = (u8)(u32)state->color_2C.r;
-            arg0->env[1] = (u8)(u32)state->color_2C.g;
-            arg0->env[2] = (u8)(u32)state->color_2C.b;
-            arg0->env[3] = (u8)(u32)state->color_2C.a;
+            state->flashTime = 35.0f;
+            sprite->env[0] = (u8)(u32)state->flashColor.r;
+            sprite->env[1] = (u8)(u32)state->flashColor.g;
+            sprite->env[2] = (u8)(u32)state->flashColor.b;
+            sprite->env[3] = (u8)(u32)state->flashColor.a;
         }
     }
 }
 
-void sight_create_angle_scales(Camera *camera, u8 envRed, u8 envGreen, u8 envBlue, u8 arg4, u8 arg5) {
+void sight_create_angle_scales(Camera *camera, u8 envRed, u8 envGreen, u8 envBlue, u8 hideInCutscene, u8 eventKey) {
     ScreenEffectParams spawn;
     ScreenEffect *object;
     SightTwinPayload payload;
 
-    payload.value_04 = 0.0f;
+    payload.currentAlpha = 0.0f;
     payload.selector = 0;
     payload.flags = 0;
     spawn.offsetS = 0.0f;
     spawn.offsetT = 0.0f;
     payload.owner = camera;
     spawn.timer = 0x12C;
-    payload.value_08 = 130.0f;
-    spawn.flags = (1 << (camera->viewIndex + 0xB)) | ((arg4 ? 0x40 : 0) | 0x10 | 0x80 | 0x100 | 0x200);
+    payload.targetAlpha = 130.0f;
+    spawn.flags = (1 << (camera->viewIndex + 0xB)) | ((hideInCutscene ? 0x40 : 0) | 0x10 | 0x80 | 0x100 | 0x200);
     spawn.fadeTime = 1;
     spawn.fadeRate = 0xFF;
     spawn.eventCallback = 7;
@@ -2017,7 +2021,7 @@ void sight_create_angle_scales(Camera *camera, u8 envRed, u8 envGreen, u8 envBlu
     spawn.halfWidth = 28.0f;
     spawn.halfHeight = 4.2f;
     spawn.y = -37.0f;
-    object = screen_effect_create(&spawn, 9, 0, 0, 0x58, arg5, 1);
+    object = screen_effect_create(&spawn, 9, 0, 0, 0x58, eventKey, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
@@ -2028,25 +2032,25 @@ void sight_create_angle_scales(Camera *camera, u8 envRed, u8 envGreen, u8 envBlu
     spawn.halfWidth = 4.2f;
     spawn.halfHeight = 28.0f;
     spawn.x = -37.0f;
-    object = screen_effect_create(&spawn, 9, 0, 0, 0x58, arg5, 1);
+    object = screen_effect_create(&spawn, 9, 0, 0, 0x58, eventKey, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
 }
 void vector_to_yaw_pitch(void *, f32 *, f32 *);
 
-s32 sight_update_angle_scale(ScreenEffect *arg0) {
+s32 sight_update_angle_scale(ScreenEffect *sprite) {
     Camera *owner;
     ActorExtension *extension;
     Actor *actor;
-    ScreenEffect *saved_arg0;
-    f32 sp24;
-    f32 sp20;
+    ScreenEffect *scaleSprite;
+    f32 yaw;
+    f32 pitch;
     f32 scaled;
 
-    // RULE-EXCEPTION: copy, the ROM frame is 56 bytes (addiu $sp,-56); with arg0 throughout it is 48
-    saved_arg0 = arg0;
-    owner = ((SightTwinPayload *)(arg0 + 1))->owner;
+    // RULE-EXCEPTION: copy, the ROM frame is 56 bytes (addiu $sp,-56); with sprite throughout it is 48
+    scaleSprite = sprite;
+    owner = ((SightTwinPayload *)(sprite + 1))->owner;
     actor = owner->actor;
     if (actor == NULL) {
         return 0;
@@ -2055,29 +2059,29 @@ s32 sight_update_angle_scale(ScreenEffect *arg0) {
     if (extension == NULL) {
         return 0;
     }
-    vector_to_yaw_pitch(&extension->viewDirection, &sp24, &sp20);
-    if (saved_arg0->texture == 0x9A) {
-        scaled = -(sp24 * 0.0027777778f * 2560.0f);
-        saved_arg0->offsetS = 2.0f * scaled;
+    vector_to_yaw_pitch(&extension->viewDirection, &yaw, &pitch);
+    if (scaleSprite->texture == 0x9A) {
+        scaled = -(yaw * 0.0027777778f * 2560.0f);
+        scaleSprite->offsetS = 2.0f * scaled;
     } else {
-        scaled = sp20 * 0.0027777778f * 2560.0f;
-        saved_arg0->offsetT = 2.0f * scaled;
+        scaled = pitch * 0.0027777778f * 2560.0f;
+        scaleSprite->offsetT = 2.0f * scaled;
     }
     return 1;
 }
 
-void sight_create_crosshair(Camera *camera, u8 envRed, u8 envGreen, u8 envBlue, u8 arg4, u8 arg5) {
+void sight_create_crosshair(Camera *camera, u8 envRed, u8 envGreen, u8 envBlue, u8 hideInCutscene, u8 eventKey) {
     ScreenEffectParams spawn;
     ScreenEffect *object;
     SightTwinPayload payload;
 
-    payload.value_04 = 0.0f;
+    payload.currentAlpha = 0.0f;
     payload.selector = 0;
     payload.flags = 0;
     payload.owner = camera;
     spawn.timer = 300;
-    payload.value_08 = 130.0f;
-    spawn.flags = ((arg4 ? 0x40 : 0) | 0x10) | (1 << (camera->viewIndex + 0xB));
+    payload.targetAlpha = 130.0f;
+    spawn.flags = ((hideInCutscene ? 0x40 : 0) | 0x10) | (1 << (camera->viewIndex + 0xB));
     spawn.fadeTime = 1;
     spawn.fadeRate = 0xFF;
     spawn.eventCallback = 7;
@@ -2105,7 +2109,7 @@ void sight_create_crosshair(Camera *camera, u8 envRed, u8 envGreen, u8 envBlue, 
     spawn.halfHeight = 12.0f;
     spawn.halfWidth = 12.0f;
     spawn.texture = 100;
-    object = screen_effect_create(&spawn, 0, 0, 0, 0x58, arg5, 1);
+    object = screen_effect_create(&spawn, 0, 0, 0, 0x58, eventKey, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
@@ -2115,14 +2119,14 @@ void sight_create_crosshair(Camera *camera, u8 envRed, u8 envGreen, u8 envBlue, 
     spawn.halfWidth = 7.0f;
     spawn.x = 55.0f;
     spawn.y = 0.0f;
-    object = screen_effect_create(&spawn, 0, 0, 0, 0x58, arg5, 1);
+    object = screen_effect_create(&spawn, 0, 0, 0, 0x58, eventKey, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
     SIGHT_SET_CORNER(spawn.flags, 1);
     spawn.x = -55.0f;
     spawn.y = 0.0f;
-    object = screen_effect_create(&spawn, 0, 0, 0, 0x58, arg5, 1);
+    object = screen_effect_create(&spawn, 0, 0, 0, 0x58, eventKey, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
@@ -2130,14 +2134,14 @@ void sight_create_crosshair(Camera *camera, u8 envRed, u8 envGreen, u8 envBlue, 
     SIGHT_SET_CORNER(spawn.flags, 2);
     spawn.x = 0.0f;
     spawn.y = 55.0f;
-    object = screen_effect_create(&spawn, 0, 0, 0, 0x58, arg5, 1);
+    object = screen_effect_create(&spawn, 0, 0, 0, 0x58, eventKey, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
     SIGHT_SET_CORNER(spawn.flags, 0);
     spawn.x = 0.0f;
     spawn.y = -55.0f;
-    object = screen_effect_create(&spawn, 0, 0, 0, 0x58, arg5, 1);
+    object = screen_effect_create(&spawn, 0, 0, 0, 0x58, eventKey, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
@@ -2147,28 +2151,28 @@ void sight_create_crosshair(Camera *camera, u8 envRed, u8 envGreen, u8 envBlue, 
     spawn.halfWidth = 6.0f;
     spawn.x = 44.0f;
     spawn.y = 44.0f;
-    object = screen_effect_create(&spawn, 0, 0, 0, 0x58, arg5, 1);
+    object = screen_effect_create(&spawn, 0, 0, 0, 0x58, eventKey, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
     SIGHT_SET_CORNER(spawn.flags, 2);
     spawn.x = -44.0f;
     spawn.y = 44.0f;
-    object = screen_effect_create(&spawn, 0, 0, 0, 0x58, arg5, 1);
+    object = screen_effect_create(&spawn, 0, 0, 0, 0x58, eventKey, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
     SIGHT_SET_CORNER(spawn.flags, 0);
     spawn.x = -44.0f;
     spawn.y = -44.0f;
-    object = screen_effect_create(&spawn, 0, 0, 0, 0x58, arg5, 1);
+    object = screen_effect_create(&spawn, 0, 0, 0, 0x58, eventKey, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
     SIGHT_SET_CORNER(spawn.flags, 1);
     spawn.x = 44.0f;
     spawn.y = -44.0f;
-    object = screen_effect_create(&spawn, 0, 0, 0, 0x58, arg5, 1);
+    object = screen_effect_create(&spawn, 0, 0, 0, 0x58, eventKey, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
@@ -2223,12 +2227,12 @@ void sight_create_single_sprite(Camera *camera, u8 envRed, u8 envGreen, u8 envBl
     ScreenEffect *object;
     SightTwinPayload payload;
 
-    payload.value_04 = 0.0f;
+    payload.currentAlpha = 0.0f;
     payload.selector = 0;
     payload.flags = 0;
     payload.owner = camera;
     spawn.timer = 0x12C;
-    payload.value_08 = 130.0f;
+    payload.targetAlpha = 130.0f;
     spawn.flags = (1 << (camera->viewIndex + 0xB)) | 0x50;
     spawn.fadeTime = 1;
     spawn.fadeRate = 0xFF;
@@ -2276,26 +2280,26 @@ void sight_create_framebuffer_effect(Camera *arg0) {
         }
     }
 }
-typedef struct SightPanelColors {
+typedef struct SightPanelTextureList {
     u8 values[4];
-} SightPanelColors;
+} SightPanelTextureList;
 
 typedef struct SightPanelPayload {
     Camera *owner;
-    f32 unk4;
-    f32 unk8;
-    u8 mode;
-    u8 side;
-    u8 padE[0xA];
-    f32 unk18;
-    f32 unk1C;
-    f32 unk20;
-    u8 pad24[0x30];
-    s8 unk54;
-    u8 pad55[3];
+    f32 currentAlpha;
+    f32 targetAlpha;
+    u8 flags;
+    u8 selector;
+    u8 unk_E[0xA];
+    f32 minZoom;
+    f32 maxZoom;
+    f32 inverseRange;
+    u8 unk_24[0x30];
+    s8 track;
+    u8 unk_55[3];
 } SightPanelPayload;
 
-extern SightPanelColors D_8008FC28;
+extern SightPanelTextureList gSightPanelTextures;
 
 /* The two rows of panels that sight_create_panels places, one at the top and one at the bottom of the screen. */
 #define PANELS_PER_ROW 4
@@ -2305,27 +2309,27 @@ extern SightPanelColors D_8008FC28;
 #define TOP_PANEL_Y -90.0f
 #define BOTTOM_PANEL_Y 92.0f
 
-void sight_create_panels(Camera *camera, u8 arg1, s8 arg2, u8 arg3) {
+void sight_create_panels(Camera *camera, u8 hideInCutscene, s8 track, u8 eventKey) {
     ScreenEffectParams spawn;
     ScreenEffect *object;
     SightPanelPayload payload;
-    s32 mode;
-    SightPanelColors colors;
+    s32 flags;
+    SightPanelTextureList textures;
     u8 side;
     u8 slot;
 
-    payload.unk1C = 0.0f;
+    payload.maxZoom = 0.0f;
     payload.owner = camera;
-    payload.unk4 = 0.0f;
-    payload.unk18 = D_800AAD6C[4][gViewLastIndex == 1];
-    payload.unk20 = D_800AAD94[4][gViewLastIndex == 1];
-    payload.unk8 = 130.0f;
+    payload.currentAlpha = 0.0f;
+    payload.minZoom = gSightMinZoomOffsets[4][gViewLastIndex == 1];
+    payload.inverseRange = gSightInverseZoomRanges[4][gViewLastIndex == 1];
+    payload.targetAlpha = 130.0f;
     // RULE-EXCEPTION: once-used copy, the reference merges both arms into $v0 and stores once (sb $v0,144(sp)); storing the select directly scores 745, an unused s32 740, through slot/side 20/417
-    mode = (arg2 == -1) ? 0 : 4;
-    payload.mode = mode;
-    payload.unk54 = arg2;
+    flags = (track == -1) ? 0 : 4;
+    payload.flags = flags;
+    payload.track = track;
     spawn.timer = 300;
-    spawn.flags = (arg1 ? 0x40 : 0) | 0x20 | 0x10;
+    spawn.flags = (hideInCutscene ? 0x40 : 0) | 0x20 | 0x10;
     spawn.fadeTime = 1;
     spawn.fadeRate = 255;
     spawn.eventCallback = 7;
@@ -2355,7 +2359,7 @@ void sight_create_panels(Camera *camera, u8 arg1, s8 arg2, u8 arg3) {
     spawn.halfWidth = PANEL_WIDTH * 0.5f;
     spawn.halfHeight = PANEL_HEIGHT * 0.5f;
     for (side = 0; side < 2; side++) {
-        colors = D_8008FC28;
+        textures = gSightPanelTextures;
         if (side) {
             spawn.y = BOTTOM_PANEL_Y;
         } else {
@@ -2363,14 +2367,14 @@ void sight_create_panels(Camera *camera, u8 arg1, s8 arg2, u8 arg3) {
         }
         spawn.flags |= side ? 4 : 0;
         if (side) {
-            payload.side = 5;
+            payload.selector = 5;
         } else {
-            payload.side = 4;
+            payload.selector = 4;
         }
         for (slot = 0; slot < PANELS_PER_ROW; slot++) {
             spawn.x = slot * PANEL_WIDTH + PANEL_WIDTH * 0.5f - PANEL_ROW_WIDTH * 0.5f;
-            spawn.texture = colors.values[slot];
-            object = screen_effect_create(&spawn, 0xB, 0, 0, 0x58, arg3, 1);
+            spawn.texture = textures.values[slot];
+            object = screen_effect_create(&spawn, 0xB, 0, 0, 0x58, eventKey, 1);
             if (object != NULL) {
                 memcpy(object + 1, &payload, 0x58);
             }
@@ -2379,17 +2383,17 @@ void sight_create_panels(Camera *camera, u8 arg1, s8 arg2, u8 arg3) {
 }
 f32 sight_get_zoom(ScreenEffect *);                          /* extern */
 
-void sight_update_panel(ScreenEffect *arg0) {
-    SightTwinPayload *state = (SightTwinPayload *)(arg0 + 1);
+void sight_update_panel(ScreenEffect *sprite) {
+    SightTwinPayload *state = (SightTwinPayload *)(sprite + 1);
     f32 current;
     f32 offset;
 
-    current = sight_get_zoom(arg0);
-    offset = (1.0f - (current - state->value_18) * state->value_20) * 75.0f;
+    current = sight_get_zoom(sprite);
+    offset = (1.0f - (current - state->minZoom) * state->inverseRange) * 75.0f;
     if (state->selector == 5) {
-        arg0->y = 92.0f + offset;
+        sprite->y = 92.0f + offset;
     } else if (state->selector == 4) {
-        arg0->y = -92.0f - offset;
+        sprite->y = -92.0f - offset;
     }
 }
 
@@ -2405,7 +2409,7 @@ void (*gSightEventCallbacks[])(ScreenEffect *, EffectEvent *, u8) = {
     (void (*)(ScreenEffect *, EffectEvent *, u8))sight_event_shot,
     sight_zoom_bar_event,
 };
-/* Not referenced by native code; the definition only reproduces the two zero
- * words between the callback table and the colours. */
-s32 D_8008FC20[2] = { 0, 0 };
-SightPanelColors D_8008FC28 = { { 0xB5, 0xB6, 0xB7, 0xB8 } };
+/* sight_event indexes the preceding four entries with selectors 4 and 5
+ * for panels. The load at 0x151CAB54 reaches these two zero words. */
+s32 gSightPanelNullEvents[2] = { 0, 0 };
+SightPanelTextureList gSightPanelTextures = { { 0xB5, 0xB6, 0xB7, 0xB8 } };

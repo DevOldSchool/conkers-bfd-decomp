@@ -1379,8 +1379,9 @@ bytes there whole. `game_1EF500` starts at `0x8008FBD0`, the next boundary,
 and ends at `0x8008FC10`: its sound table at `0x8008FBE8` has eight entries
 (`func_151C2734` indexes it with `random & 7`), which end at `0x8008FC08`.
 `effects/effects_sight` starts there and ends where `game_1FC830`'s placed
-extent starts, `0x8008FC30`; the two zero words at `0x8008FC20` are not
-referenced by native code and the definition only reproduces them. The units
+extent starts, `0x8008FC30`. The two zero words at `0x8008FC20` follow
+the four declared sight event callbacks. The [panel event lookup](../names/sight_overlay_names.md)
+at `0x151CAB54` reads them with selectors 4 and 5. The units
 linking between `game_1E73B0` and `game_1EC390`, and between `game_1EF500` and
 `effects/effects_sight`, reference no `.data`.
 
