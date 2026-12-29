@@ -11,7 +11,8 @@
 
 /*
  * The drops of view_drops_update: each starts above the screen at a random place, falls at its own speed and ends when
- * func_150BE1C4 finds it below the screen. A _BASE and a _RANGE give a random value, a _COUNT the number of whole ones.
+ * view_drop_update finds it below the screen. A _BASE and a _RANGE give a random value.
+ * A _COUNT the number of whole ones.
  */
 #define DROP_X_BASE -135.0f
 #define DROP_X_RANGE 270.0f
@@ -30,40 +31,40 @@
 
 typedef struct {
     s32 owner;
-    s16 field4;
-} BeeCavernEffectPacket;
+    s16 delay;
+} ViewDropEmitterState;
 
 void *memcpy(void *, const void *, u32);
 
-void view_drops_create(s32 arg0, u8 arg1, s32 group) {
-    BeeCavernEffectPacket packet;
+void view_drops_create(s32 camera, u8 eventKey, s32 group) {
+    ViewDropEmitterState packet;
     u8 *effect;
 
-    packet.field4 = 0;
-    packet.owner = arg0;
-    effect = timer_callback_object_create(0x12C, -1, 0x4F, -1, 0, 0x3C, 8, arg1, group);
+    packet.delay = 0;
+    packet.owner = camera;
+    effect = timer_callback_object_create(0x12C, -1, 0x4F, -1, 0, 0x3C, 8, eventKey, group);
     if (effect != 0) {
         memcpy(effect + 0x28, &packet, sizeof(packet));
     }
 }
 typedef struct {
     void *owner;
-    u8 pad4[8];
-    u8 fieldC, fieldD, padE[2];
-    f32 field10;
-    u8 tail14[0x44];
-} BeeCavernPayload;
+    u8 unk_4[8];
+    u8 flags, selector, unk_E[2];
+    f32 speed;
+    u8 unk_14[0x44];
+} ViewDropMotion;
 
 f32 random_fraction(void);
 
-void view_drops_update(TimedEffect *arg0) {
-    BeeCavernEffectPacket *state = (BeeCavernEffectPacket *)(arg0 + 1);
+void view_drops_update(TimedEffect *emitter) {
+    ViewDropEmitterState *state = (ViewDropEmitterState *)(emitter + 1);
     ScreenEffectParams spawn;
     ScreenEffect *effect;
-    BeeCavernPayload payload;
+    ViewDropMotion payload;
 
-    ((BeeCavernEffectPacket *)(arg0 + 1))->field4 -= gFrameTicks;
-    if (((BeeCavernEffectPacket *)(arg0 + 1))->field4 < 0) {
+    ((ViewDropEmitterState *)(emitter + 1))->delay -= gFrameTicks;
+    if (((ViewDropEmitterState *)(emitter + 1))->delay < 0) {
         spawn.x = random_fraction() * DROP_X_RANGE + DROP_X_BASE;
         spawn.y = DROP_START_Y;
         spawn.halfWidth = random_fraction() * DROP_HALF_WIDTH_RANGE + DROP_HALF_WIDTH_BASE;
@@ -92,54 +93,56 @@ void view_drops_update(TimedEffect *arg0) {
         spawn.renderFlags3 = 0x20;
         spawn.primMode = 0;
         spawn.envMode = 7;
+        /* sight_create_full passes a Camera. Byte 0x23D here is its viewIndex. */
         spawn.view = ((Actor *)state->owner)->sightRange;
         spawn.scaleS = 1.0f;
         spawn.scaleT = 1.0f;
         spawn.offsetS = 0.0f;
         spawn.offsetT = 0.0f;
         payload.owner = (void *)state->owner;
-        payload.fieldD = 0;
-        payload.fieldC = 0;
-        payload.field10 = random_fraction() * DROP_SPEED_RANGE + DROP_SPEED_BASE;
-        effect = screen_effect_create(&spawn, 10, 0, 0, 0x58, arg0->unk_0C, 0);
+        payload.selector = 0;
+        payload.flags = 0;
+        payload.speed = random_fraction() * DROP_SPEED_RANGE + DROP_SPEED_BASE;
+        effect = screen_effect_create(&spawn, 10, 0, 0, 0x58, emitter->unk_0C, 0);
         if (effect != 0) {
             memcpy(effect + 1, &payload, 0x58);
         }
-        state->field4 = (u32)random_u32() % DROP_DELAY_COUNT + DROP_DELAY_BASE;
+        state->delay = (u32)random_u32() % DROP_DELAY_COUNT + DROP_DELAY_BASE;
     }
 }
 
-typedef struct BeeCavernActor {
-    u8 pad0[0x318];
-    void *field_318;
-} BeeCavernActor;
+typedef struct ViewDropActor {
+    u8 unk_0[0x318];
+    void *camera;
+} ViewDropActor;
 
-typedef struct BeeCavernEffect {
-    u8 pad0[0x28];
-    BeeCavernActor *field_28;
-} BeeCavernEffect;
+typedef struct ViewDropEmitter {
+    u8 unk_0[0x28];
+    ViewDropActor *camera;
+} ViewDropEmitter;
 
-typedef struct BeeCavernMessage {
-    BeeCavernActor *actor;
-} BeeCavernMessage;
+typedef struct ViewDropEvent {
+    ViewDropActor *actor;
+} ViewDropEvent;
 
-void view_drops_event(BeeCavernEffect *arg0, BeeCavernMessage *arg1, u8 arg2) {
-    if (arg2 == 0x21) {
-        if (arg1->actor == arg0->field_28) {
-            effect_destroy(arg0);
+void view_drops_event(ViewDropEmitter *emitter, ViewDropEvent *event, u8 code) {
+    if (code == 0x21) {
+        if (event->actor == emitter->camera) {
+            effect_destroy(emitter);
         }
-    } else if (arg2 == 0) {
-        BeeCavernActor *actor = arg1->actor;
+    } else if (code == 0) {
+        ViewDropActor *actor = event->actor;
 
-        if (actor->field_318 == arg0->field_28) {
-            effect_destroy(arg0);
+        if (actor->camera == emitter->camera) {
+            effect_destroy(emitter);
         }
     }
 }
 
-s32 func_150BE1C4(void *arg0) {
-    ((ScreenEffect *)arg0)->y = (f32) (((ScreenEffect *)arg0)->y + (((BeeCavernPayload *)((ScreenEffect *)arg0 + 1))->field10 * gFrameTimeStep));
-    if (((ScreenEffect *)arg0)->y > DROP_END_Y) {
+s32 view_drop_update(void *drop) {
+    ((ScreenEffect *)drop)->y = (f32) (((ScreenEffect *)drop)->y +
+        (((ViewDropMotion *)((ScreenEffect *)drop + 1))->speed * gFrameTimeStep));
+    if (((ScreenEffect *)drop)->y > DROP_END_Y) {
         return 0;
     }
     return 1;

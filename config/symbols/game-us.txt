@@ -7765,3 +7765,16 @@ gSparkModelLeafPoint = 0x80096550;
 spark_light_create_model = 0x150121C0; // type:func
 spark_model_alpha_from_light = 0x150C7670; // type:func
 model_effect_set_identity_matrix = 0x150C773C; // type:func
+
+// Screen sprite motion and overlap testing. Evidence: docs/evidence/names/screen_sprite_motion_names.md
+gScreenOverlapTypes = 0x800A6030;
+cutscene_create_hopping_marker = 0x150CF680; // type:func
+cutscene_hop_marker_to_x = 0x150CFC38; // type:func
+cutscene_marker_event = 0x150CFBEC; // type:func
+cutscene_marker_update = 0x150CF800; // type:func
+cutscene_marker_particle_update = 0x150CFC60; // type:func
+gCutsceneMarkerTextureIds = 0x80090B28;
+cutscene_update_puffs_and_sparks = 0x150AF7C4; // type:func
+screen_effect_sway_x = 0x150AFBF4; // type:func
+view_drop_update = 0x150BE1C4; // type:func
+gViewDropTextureIds = 0x80090ACC;

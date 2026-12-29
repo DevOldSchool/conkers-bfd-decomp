@@ -17,40 +17,40 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_emission_descriptor_groups.md
  */
 
-typedef s32 (*Game182140Callback)(u8 *, s8);
+typedef s32 (*ScreenUpdateCallback)(u8 *, s8);
 
-void screen_effect_update(ScreenEffect *arg0) {
+void screen_effect_update(ScreenEffect *sprite) {
     s32 index;
-    s8 should_free;
+    s8 shouldFree;
 
-    should_free = 0;
-    if (arg0->flags & 1) {
-        arg0->timer = arg0->timer - gFrameTicks;
-        if (arg0->timer < 0) {
-            should_free = 1;
+    shouldFree = 0;
+    if (sprite->flags & 1) {
+        sprite->timer = sprite->timer - gFrameTicks;
+        if (sprite->timer < 0) {
+            shouldFree = 1;
         }
     }
 
-    index = arg0->unk_68 & 0xF;
-    if ((index != 0) && (should_free == 0)) {
-        if (gScreenEffectUpdateCallbacks[index]((u8 *)arg0, should_free) == 0) {
-            should_free = 1;
+    index = sprite->updateCallback & 0xF;
+    if ((index != 0) && (shouldFree == 0)) {
+        if (gScreenEffectUpdateCallbacks[index]((u8 *)sprite, shouldFree) == 0) {
+            shouldFree = 1;
         }
     }
 
-    if (arg0->flags & 8) {
-        s32 a;
+    if (sprite->flags & 8) {
+        s32 timer;
 
-        a = arg0->timer;
-        if (a < arg0->fadeTime) {
-            if ((s16)(arg0->timer * arg0->fadeRate) < arg0->env[3]) {
-                arg0->env[3] = (s16)(arg0->timer * arg0->fadeRate);
+        timer = sprite->timer;
+        if (timer < sprite->fadeTime) {
+            if ((s16)(sprite->timer * sprite->fadeRate) < sprite->env[3]) {
+                sprite->env[3] = (s16)(sprite->timer * sprite->fadeRate);
             }
         }
     }
 
-    if (should_free != 0) {
-        effect_destroy(arg0);
+    if (shouldFree != 0) {
+        effect_destroy(sprite);
     }
 }
 s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
@@ -169,64 +169,66 @@ Gfx *screen_effect_draw(Gfx *gdl, ScreenEffect *sprite, s16 player) {
     gSPScisTextureRectangle(gdl++, (s32)xl, (s32)yl, (s32)xh, (s32)yh, 0, s, t, dsdx, dtdy);
     return gdl;
 }
-typedef struct Game182140Extent {
+typedef struct ScreenHalfExtent {
     f32 x;
     f32 y;
-} Game182140Extent;
+} ScreenHalfExtent;
 
 void *memcpy(void *, const void *, u32);
-s32 screen_effect_overlaps(ScreenEffectParams *, Game182140Extent *, s32 *, s32);
+s32 screen_effect_overlaps(ScreenEffectParams *, ScreenHalfExtent *, s32 *, s32);
 
-ScreenEffect *screen_effect_create(void *arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5, s32 group) {
+ScreenEffect *screen_effect_create(void *params, u8 updateCallback, s32 overlapEvents, s32 overlapCount,
+                                   s32 payloadSize, u8 eventKey, s32 group) {
     ScreenEffect *sprite;
-    Game182140Extent extent;
+    ScreenHalfExtent extent;
 
-    if ((arg2 != 0) && (arg3 > 0)) {
-        extent.x = ((ScreenEffectParams *)arg0)->halfWidth;
-        extent.y = ((ScreenEffectParams *)arg0)->halfHeight;
-        if (screen_effect_overlaps(arg0, &extent, (s32 *)arg2, arg3) != 0) {
+    if ((overlapEvents != 0) && (overlapCount > 0)) {
+        extent.x = ((ScreenEffectParams *)params)->halfWidth;
+        extent.y = ((ScreenEffectParams *)params)->halfHeight;
+        if (screen_effect_overlaps(params, &extent, (s32 *)overlapEvents, overlapCount) != 0) {
             return NULL;
         }
     }
-    sprite = effect_create((((ScreenEffectParams *)arg0)->flags & 0x20) ? 0x57 : 0x5D, group, arg4 + sizeof(ScreenEffect), 1, arg5, 1);
+    sprite = effect_create((((ScreenEffectParams *)params)->flags & 0x20) ? 0x57 : 0x5D, group,
+                           payloadSize + sizeof(ScreenEffect), 1, eventKey, 1);
     if (sprite == NULL) {
         return NULL;
     }
-    memcpy(&sprite->x, arg0, sizeof(ScreenEffectParams));
-    sprite->unk_68 = 0;
-    sprite->unk_68 |= arg1;
+    memcpy(&sprite->x, params, sizeof(ScreenEffectParams));
+    sprite->updateCallback = 0;
+    sprite->updateCallback |= updateCallback;
     return sprite;
 }
 
-void screen_effect_call_event(ScreenEffect *arg0, s32 arg1, u8 arg2) {
-    void (*temp_v0)(void *, s32, u8);
+void screen_effect_call_event(ScreenEffect *sprite, s32 event, u8 code) {
+    void (*callback)(void *, s32, u8);
 
-    temp_v0 = gScreenEffectEventCallbacks[arg0->eventCallback];
-    if (temp_v0 != 0) {
-        temp_v0(arg0, arg1, arg2);
+    callback = gScreenEffectEventCallbacks[sprite->eventCallback];
+    if (callback != 0) {
+        callback(sprite, event, code);
     }
 }
-typedef struct Game1555Pair {
+typedef struct ScreenOverlapTypes {
     s32 entries[2];
-} Game1555Pair;
+} ScreenOverlapTypes;
 
 typedef struct {
-    s32 field_0;
-    s32 field_4;
-} Game182140Pair;
+    s32 first;
+    s32 second;
+} ScreenEventTypes;
 
-/* Two copies of one pair of effect kinds, each copied whole to a local: screen_effect_overlaps walks the effect lists
+/* Two copies of the same pair. screen_effect_overlaps walks the lists
  * of the two kinds, and screen_effect_send_event passes its copy as a list of length 2 to effect_send_event.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Game1555Pair D_800A6030 = { { 93, 87 } };
-const Game182140Pair gScreenEffectTypes = { 93, 87 };
+const ScreenOverlapTypes gScreenOverlapTypes = { { 93, 87 } };
+const ScreenEventTypes gScreenEffectTypes = { 93, 87 };
 
-s32 screen_effect_overlaps(ScreenEffectParams *arg0, Game182140Extent *arg1, s32 *arg2, s32 arg3) {
-    s32 j;
+s32 screen_effect_overlaps(ScreenEffectParams *params, ScreenHalfExtent *extent, s32 *events, s32 eventCount) {
+    s32 group;
 
-    for (j = 0; j < 2; j++) {
-        Game1555Pair pair = D_800A6030;
+    for (group = 0; group < 2; group++) {
+        ScreenOverlapTypes pair = gScreenOverlapTypes;
         ScreenEffect *object;
         ScreenEffect *next;
         u8 index;
@@ -234,23 +236,23 @@ s32 screen_effect_overlaps(ScreenEffectParams *arg0, Game182140Extent *arg1, s32
         s32 found;
 
         for (index = 0; index < 2; index++) {
-            for (object = (ScreenEffect *)gEffectLists[j][pair.entries[index]]; object != 0; object = next) {
+            for (object = (ScreenEffect *)gEffectLists[group][pair.entries[index]]; object != 0; object = next) {
                 next = (ScreenEffect *)object->link.next;
-                i = arg3;
+                i = eventCount;
                 found = 0;
                 while (i > 0 && found == 0) {
-                    if (object->eventCallback == arg2[i - 1]) {
+                    if (object->eventCallback == events[i - 1]) {
                         found = 1;
                     } else {
                         i--;
                     }
                 }
                 if (found != 0) {
-                    f32 x_extent = object->halfWidth + arg1->x;
-                    f32 y_extent = object->halfHeight + arg1->y;
+                    f32 xExtent = object->halfWidth + extent->x;
+                    f32 yExtent = object->halfHeight + extent->y;
 
-                    if (arg0->x - x_extent <= object->x && object->x <= arg0->x + x_extent &&
-                        arg0->y - y_extent <= object->y && object->y <= arg0->y + y_extent) {
+                    if (params->x - xExtent <= object->x && object->x <= params->x + xExtent &&
+                        params->y - yExtent <= object->y && object->y <= params->y + yExtent) {
                         return 1;
                     }
                 }
@@ -259,33 +261,33 @@ s32 screen_effect_overlaps(ScreenEffectParams *arg0, Game182140Extent *arg1, s32
     }
     return 0;
 }
-void effect_send_event(Game182140Pair *, s32, s32, u8);
+void effect_send_event(ScreenEventTypes *, s32, s32, u8);
 
-void screen_effect_send_event(s32 arg0, u8 arg1) {
-    Game182140Pair sp18;
+void screen_effect_send_event(s32 event, u8 code) {
+    ScreenEventTypes types;
 
-    sp18 = gScreenEffectTypes;
-    effect_send_event(&sp18, 2, arg0, arg1);
+    types = gScreenEffectTypes;
+    effect_send_event(&types, 2, event, code);
 }
 
-typedef void (*Game182140Event)(void *, s32, u8);
+typedef void (*ScreenEventCallback)(void *, s32, u8);
 
 s32 blood_screen_drip_update(void *);
 s32 screen_liquid_splat_update(ScreenEffect *);
 s32 blood_screen_splat_update(ScreenEffect *);
 void sight_update_alpha(void *);
 s32 sight_update_side_sprite(ScreenEffect *);
-s32 func_150AFBF4(ScreenEffect *);
+s32 screen_effect_sway_x(ScreenEffect *);
 s32 sight_update_zoom_marker(u8 *);
 s32 sight_update_zoom_bar(ScreenEffect *);
 s32 sight_update_angle_scale(void *);
-s32 func_150BE1C4(void *);
+s32 view_drop_update(void *);
 void sight_update_panel(ScreenEffect *);
-s32 func_150CF800(void *);
-s32 func_150CFC60(ScreenEffect *);
+s32 cutscene_marker_update(void *);
+s32 cutscene_marker_particle_update(ScreenEffect *);
 s32 screen_effect_fade_in(void *);
 void screen_liquid_splat_event(void *, s16 *, u8);
-void func_150CFBEC(u8 *, f32 *, u8);
+void cutscene_marker_event(u8 *, f32 *, u8);
 void sight_event(ScreenEffect *, EffectEvent *, u8);
 
 /*
@@ -314,29 +316,29 @@ Gfx gScreenEffectEndDL[] = {
 
 s32 (*gScreenEffectUpdateCallbacks[])(u8 *, s8) = {
     NULL,
-    (Game182140Callback)blood_screen_drip_update,
-    (Game182140Callback)screen_liquid_splat_update,
-    (Game182140Callback)blood_screen_splat_update,
-    (Game182140Callback)sight_update_alpha,
-    (Game182140Callback)sight_update_side_sprite,
-    (Game182140Callback)func_150AFBF4,
-    (Game182140Callback)sight_update_zoom_marker,
-    (Game182140Callback)sight_update_zoom_bar,
-    (Game182140Callback)sight_update_angle_scale,
-    (Game182140Callback)func_150BE1C4,
-    (Game182140Callback)sight_update_panel,
-    (Game182140Callback)func_150CF800,
-    (Game182140Callback)func_150CFC60,
-    (Game182140Callback)screen_effect_fade_in,
+    (ScreenUpdateCallback)blood_screen_drip_update,
+    (ScreenUpdateCallback)screen_liquid_splat_update,
+    (ScreenUpdateCallback)blood_screen_splat_update,
+    (ScreenUpdateCallback)sight_update_alpha,
+    (ScreenUpdateCallback)sight_update_side_sprite,
+    (ScreenUpdateCallback)screen_effect_sway_x,
+    (ScreenUpdateCallback)sight_update_zoom_marker,
+    (ScreenUpdateCallback)sight_update_zoom_bar,
+    (ScreenUpdateCallback)sight_update_angle_scale,
+    (ScreenUpdateCallback)view_drop_update,
+    (ScreenUpdateCallback)sight_update_panel,
+    (ScreenUpdateCallback)cutscene_marker_update,
+    (ScreenUpdateCallback)cutscene_marker_particle_update,
+    (ScreenUpdateCallback)screen_effect_fade_in,
 };
 void (*gScreenEffectEventCallbacks[])(void *, s32, u8) = {
     NULL,
-    (Game182140Event)screen_liquid_splat_event,
+    (ScreenEventCallback)screen_liquid_splat_event,
     NULL,
     NULL,
     NULL,
     NULL,
     NULL,
-    (Game182140Event)sight_event,
-    (Game182140Event)func_150CFBEC,
+    (ScreenEventCallback)sight_event,
+    (ScreenEventCallback)cutscene_marker_event,
 };

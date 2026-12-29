@@ -45,22 +45,22 @@ GameFC9E0Command *level_w1_poo_boss_draw(GameFC9E0Command *arg0) {
 }
 void *memcpy(void *, const void *, u32);
 
-void func_150CF680(s16 arg0, u8 arg1, s32 group) {
+void cutscene_create_hopping_marker(s16 lifetime, u8 eventKey, s32 group) {
     ScreenEffectParams params;
     struct {
-        u8 mode;
-        f32 x, y, z;
+        u8 flags;
+        f32 phase, originX, deltaX;
     } motion;
     ScreenEffect *result;
 
-    motion.mode = 0;
-    motion.x = 0.0f;
-    motion.y = params.x = -300.0f;
-    motion.z = 0.0f;
+    motion.flags = 0;
+    motion.phase = 0.0f;
+    motion.originX = params.x = -300.0f;
+    motion.deltaX = 0.0f;
     params.y = 72.0f;
     params.halfWidth = params.halfHeight = 7.5f;
     params.texture = 0xC1;
-    params.timer = arg0;
+    params.timer = lifetime;
     params.flags = 0x31;
     params.fadeTime = 1;
     params.fadeRate = 0xFF;
@@ -86,7 +86,7 @@ void func_150CF680(s16 arg0, u8 arg1, s32 group) {
     params.view = gViewLastIndex;
     params.scaleS = params.scaleT = 1.0f;
     params.offsetS = params.offsetT = 0.0f;
-    result = screen_effect_create(&params, 0xC, 0, 0, 0x10, arg1, group);
+    result = screen_effect_create(&params, 0xC, 0, 0, 0x10, eventKey, group);
     if (result != NULL) {
         memcpy(result + 1, &motion, sizeof(motion));
     }
@@ -94,12 +94,12 @@ void func_150CF680(s16 arg0, u8 arg1, s32 group) {
 f32 sinf(f32);
 f32 random_fraction(void);
 
-typedef struct GameFC9E0Position2 {
+typedef struct CutsceneMarkerPoint {
     f32 x, y;
-} GameFC9E0Position2;
+} CutsceneMarkerPoint;
 
-typedef struct GameFC9E0SpawnPacket {
-    GameFC9E0Position2 position;
+typedef struct CutsceneMarkerParticleParams {
+    CutsceneMarkerPoint position;
     f32 halfWidth, halfHeight;
     s8 texture;
     u8 unk_11;
@@ -112,45 +112,45 @@ typedef struct GameFC9E0SpawnPacket {
     s8 view;
     u8 unk_45[3];
     f32 scaleS, scaleT, offsetS, offsetT;
-} GameFC9E0SpawnPacket;
+} CutsceneMarkerParticleParams;
 
-typedef struct GameFC9E0State {
+typedef struct CutsceneMarkerState {
     u8 flags;
-    u8 pad01[3];
+    u8 unk_1[3];
     f32 phase, originX, deltaX;
-} GameFC9E0State;
+} CutsceneMarkerState;
 
-typedef struct GameFC9E0Actor {
+typedef struct CutsceneMarker {
     u8 unk_0;
     u8 group;
     u8 unk_2[0xA];
-    u8 unk_C;
+    u8 eventKey;
     u8 unk_D[3];
-    GameFC9E0Position2 position;
+    CutsceneMarkerPoint position;
     u8 unk_18[0x58];
-    GameFC9E0State state;
-} GameFC9E0Actor;
+    CutsceneMarkerState state;
+} CutsceneMarker;
 
-s32 func_150CF800(GameFC9E0Actor *arg0) {
+s32 cutscene_marker_update(CutsceneMarker *marker) {
     f32 phase;
-    GameFC9E0SpawnPacket packet;
-    GameFC9E0Motion motion;
-    GameFC9E0State *state;
+    CutsceneMarkerParticleParams packet;
+    CutsceneMarkerParticleMotion motion;
+    CutsceneMarkerState *state;
     ScreenEffect *result;
-    s8 i;
+    s8 remaining;
     u8 flags;
     u32 random;
 
-    state = &arg0->state;
+    state = &marker->state;
     if (state->flags & 1) {
         state->phase += 0.19000001f * gFrameTimeStep;
         phase = state->phase;
         if (phase >= 1.0f) {
             state->phase = 1.0f;
             state->flags &= 0xFFFE;
-            i = (random_u32() & 3) + 2;
-            motion.height = arg0->position.y + 15.0f;
-            packet.position = arg0->position;
+            remaining = (random_u32() & 3) + 2;
+            motion.bounceY = marker->position.y + 15.0f;
+            packet.position = marker->position;
             packet.fadeTime = 0xC;
             packet.fadeRate = 0x15;
             packet.eventCallback = 0;
@@ -176,13 +176,14 @@ s32 func_150CF800(GameFC9E0Actor *arg0) {
             packet.offsetT = 0.0f;
             packet.offsetS = 0.0f;
             packet.view = gViewLastIndex;
-            for (; i > 0; i--) {
+            for (; remaining > 0; remaining--) {
                 packet.envAlpha = random_u32() % 101U + 0x9B;
                 packet.texture = gLiquidDropTextureCallbacks[2]();
                 random = random_u32();
                 // RULE-EXCEPTION: int literal, the reference keeps 2.0f live in $f20 (0x150CF9DC lui $at,0x4000; mtc1 $at,$f20); 2.0f scores 2105 with frame 0x100
-                math_polar_to_xy((random % 65U) - 0xA0, random_fraction() * 2 + 2.5f, &motion.x, &motion.y);
-                motion.z = random_fraction() * 0.333f + 0.404f;
+                math_polar_to_xy((random % 65U) - 0xA0, random_fraction() * 2 + 2.5f, &motion.velocityX,
+                                 &motion.velocityY);
+                motion.accelerationY = random_fraction() * 0.333f + 0.404f;
                 packet.halfWidth = packet.halfHeight = random_fraction() * 1.79f + 1.6999999f;
                 packet.timer = random_u32() % 26U + 0x1E;
                 flags = (random_u32() & 1) ? 2 : 0;
@@ -190,32 +191,32 @@ s32 func_150CF800(GameFC9E0Actor *arg0) {
                 random = (random_u32() & 1) ? 4 : 0;
                 // RULE-EXCEPTION: flag spelling, | 0x38 renumbers the temporaries from 0x150CFAF4 (or t9,t4,s1; ori t7,t9,0x38) and scores 60; | 8 | 0x30 and | 0x18 | 0x20 also 60
                 packet.flags = random | 1 | flags | 8 | 0x10 | 0x20;
-                result = screen_effect_create(&packet, 0xD, 0, 0, 0x10, arg0->unk_C, arg0->group);
+                result = screen_effect_create(&packet, 0xD, 0, 0, 0x10, marker->eventKey, marker->group);
                 if (result != NULL) {
                     memcpy(result + 1, &motion, 0x10);
                 }
             }
             phase = state->phase;
         }
-        arg0->position.x = state->originX + phase * state->deltaX;
-        arg0->position.y = sinf(state->phase * 3.1415927f) * -17.5f + 72.0f;
+        marker->position.x = state->originX + phase * state->deltaX;
+        marker->position.y = sinf(state->phase * 3.1415927f) * -17.5f + 72.0f;
     }
     return 1;
 }
-void func_150CFBEC(ScreenEffect *arg0, f32 *arg1, u8 arg2) {
-    GameFC9E0State *temp_v0;
+void cutscene_marker_event(ScreenEffect *marker, f32 *targetX, u8 code) {
+    CutsceneMarkerState *state;
 
-    temp_v0 = (GameFC9E0State *)(arg0 + 1);
-    if (arg2 == 0x52) {
-        temp_v0->flags = (u8)(temp_v0->flags | 1);
-        temp_v0->phase = 0.0f;
-        temp_v0->originX = (f32) arg0->x;
-        temp_v0->deltaX = (f32) (*arg1 - arg0->x);
+    state = (CutsceneMarkerState *)(marker + 1);
+    if (code == 0x52) {
+        state->flags = (u8)(state->flags | 1);
+        state->phase = 0.0f;
+        state->originX = (f32) marker->x;
+        state->deltaX = (f32) (*targetX - marker->x);
     }
 }
-void func_150CFC38(f32 arg0) {
-    f32 sp1C;
+void cutscene_hop_marker_to_x(f32 targetX) {
+    f32 destination;
 
-    sp1C = arg0;
-    screen_effect_send_event(&sp1C, 0x52);
+    destination = targetX;
+    screen_effect_send_event(&destination, 0x52);
 }

@@ -152,44 +152,44 @@ void func_150B1DB0(s32 arg0, s32 arg1, s32 arg2);
 void func_150AF790(s32 arg0, s32 arg1) {
     func_150B1DB0(arg1, arg1 + 0x1ECC0, arg1);
 }
-typedef struct GameDC6B0SmokeTimers {
+typedef struct CutscenePuffTimers {
     s16 puff;
     s16 spark;
-} GameDC6B0SmokeTimers;
+} CutscenePuffTimers;
 
-typedef struct GameDC6B0SmokeSource {
-    u8 pad0;
-    u8 owner;
-    u8 pad2[0xA];
+typedef struct CutscenePuffEmitter {
+    u8 unk_0;
     u8 group;
-    u8 padD;
-    s16 maxLifetime;
-    u8 pad10[0x18];
-    GameDC6B0SmokeTimers timers;
-} GameDC6B0SmokeSource;
+    u8 unk_2[0xA];
+    u8 eventKey;
+    u8 unk_D;
+    s16 timer;
+    u8 unk_10[0x18];
+    CutscenePuffTimers timers;
+} CutscenePuffEmitter;
 
-typedef struct GameDC6B0SmokeMotion {
-    f32 x, y, speed, angle;
-} GameDC6B0SmokeMotion;
+typedef struct ScreenSwayMotion {
+    f32 centerX, amplitude, phase, angularSpeed;
+} ScreenSwayMotion;
 
 u8 liquid_pick_drop_texture_kind_0(void);
 
-void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
+void cutscene_update_puffs_and_sparks(CutscenePuffEmitter *emitter) {
     ScreenEffect *result;
     struct {
-        GameDC6B0SmokeMotion motion;
+        ScreenSwayMotion motion;
         ScreenEffectParams packet;
     } puff;
-    GameDC6B0SmokeTimers *timers;
+    CutscenePuffTimers *timers;
     ScreenEffectParams spark;
 
-    timers = &arg0->timers;
+    timers = &emitter->timers;
     timers->puff -= gFrameTicks;
     if (timers->puff < 0) {
-        puff.motion.x = random_fraction() * 280.0f + -140.0f;
-        puff.motion.y = random_fraction() * 50.0f;
-        puff.motion.speed = 2.0f * (random_fraction() * 3.1415927f);
-        puff.motion.angle = random_fraction() * 0.268f;
+        puff.motion.centerX = random_fraction() * 280.0f + -140.0f;
+        puff.motion.amplitude = random_fraction() * 50.0f;
+        puff.motion.phase = 2.0f * (random_fraction() * 3.1415927f);
+        puff.motion.angularSpeed = random_fraction() * 0.268f;
         puff.packet.x = 0.0f;
         puff.packet.y = 0.0f;
         random_fraction();
@@ -197,8 +197,8 @@ void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
         puff.packet.halfWidth = 1.0f;
         puff.packet.halfHeight = 115.0f;
         puff.packet.timer = random_u32() % 71U + 20;
-        if (arg0->maxLifetime < puff.packet.timer) {
-            puff.packet.timer = arg0->maxLifetime;
+        if (emitter->timer < puff.packet.timer) {
+            puff.packet.timer = emitter->timer;
         }
         puff.packet.flags = 0x21;
         puff.packet.fadeTime = 1;
@@ -223,7 +223,7 @@ void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
         puff.packet.primMode = 0;
         puff.packet.envMode = 0xA;
         puff.packet.view = 0;
-        result = screen_effect_create(&puff.packet, 6, 0, 0, 0x10, arg0->group, arg0->owner);
+        result = screen_effect_create(&puff.packet, 6, 0, 0, 0x10, emitter->eventKey, emitter->group);
         if (result != NULL) {
             memcpy(result + 1, &puff.motion, sizeof(puff.motion));
         }
@@ -236,8 +236,8 @@ void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
         spark.halfWidth = spark.halfHeight = 2.0f * random_fraction() + 1.0f;
         spark.texture = liquid_pick_drop_texture_kind_0();
         spark.timer = random_u32() % 7U + 5;
-        if (arg0->maxLifetime < spark.timer) {
-            spark.timer = arg0->maxLifetime;
+        if (emitter->timer < spark.timer) {
+            spark.timer = emitter->timer;
         }
         spark.flags = 1 | (random_u32() ? 2 : 0) | (random_u32() ? 4 : 0) | 0x20;
         spark.fadeTime = 1;
@@ -262,7 +262,7 @@ void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
         spark.primMode = 0;
         spark.envMode = 7;
         spark.view = 0;
-        screen_effect_create(&spark, 0, 0, 0, 0, arg0->group, arg0->owner);
+        screen_effect_create(&spark, 0, 0, 0, 0, emitter->eventKey, emitter->group);
         timers->spark = random_u32() % 11U + 3;
     }
 }
@@ -270,13 +270,13 @@ void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
 f32 sinf(f32);
 f32 math_wrap_two_pi(f32);                             /* extern */
 
-s32 func_150AFBF4(ScreenEffect *arg0) {
-    f32 *temp_v1;
+s32 screen_effect_sway_x(ScreenEffect *sprite) {
+    f32 *motion;
 
-    temp_v1 = (f32 *)(arg0 + 1);
-    temp_v1[2] = (temp_v1[3] * gFrameTimeStep) + temp_v1[2];
-    temp_v1[2] = math_wrap_two_pi(temp_v1[2]);
-    arg0->x = (f32) (temp_v1[0] + (temp_v1[1] * sinf(temp_v1[2])));
+    motion = (f32 *)(sprite + 1);
+    motion[2] = (motion[3] * gFrameTimeStep) + motion[2];
+    motion[2] = math_wrap_two_pi(motion[2]);
+    sprite->x = (f32) (motion[0] + (motion[1] * sinf(motion[2])));
     return 1;
 }
 void particle_emitter_create(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,

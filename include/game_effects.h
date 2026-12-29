@@ -467,7 +467,7 @@ typedef struct MeshSwing {
 /* Types 0x57 and 0x5D, game_182140.c. A flat picture, placed relative to the centre of the view. */
 typedef struct ScreenEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
     f32 x;
     f32 y;
@@ -499,7 +499,7 @@ typedef struct ScreenEffect {
     f32 scaleT;
     f32 offsetS;
     f32 offsetT;
-    u8 unk_68;              // the low four bits: row of gScreenEffectUpdateCallbacks
+    u8 updateCallback;              // the low four bits: row of gScreenEffectUpdateCallbacks
     u8 unk_69[7];
 } ScreenEffect;             // size 0x70
 
@@ -1987,12 +1987,13 @@ typedef struct AttachedEffectPacket {
     u8 field_18;
 } AttachedEffectPacket;
 
-/* Payload of a screen effect with update row 13 of gScreenEffectUpdateCallbacks; func_150CF800 makes it, func_150CFC60 moves the picture with it. */
-typedef struct GameFC9E0Motion {
-    f32 x, y;               // velocity
-    f32 z;                  // added to the velocity y
-    f32 height;             // the y at which the picture bounces
-} GameFC9E0Motion;          // size 0x10
+/* Payload of a screen effect with update row 13 of gScreenEffectUpdateCallbacks.
+ * cutscene_marker_update creates these particles and cutscene_marker_particle_update moves them. */
+typedef struct CutsceneMarkerParticleMotion {
+    f32 velocityX, velocityY;
+    f32 accelerationY;
+    f32 bounceY;
+} CutsceneMarkerParticleMotion;          // size 0x10
 
 /* animated_model_build_payload_matrix reads this transform immediately after the animated effect. */
 typedef struct AnimatedModelTransform {

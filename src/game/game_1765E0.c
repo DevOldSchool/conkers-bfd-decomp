@@ -269,7 +269,7 @@ void ambient_bright_red_flicker_update(void *);
 void ambient_dim_red_flicker_update(void *);
 void scatter_smoke_vent_update(void *);
 void liquid_splat_update_drip(u8 *);
-void func_150AF7C4(void *);
+void cutscene_update_puffs_and_sparks(void *);
 void actor_mist_trail_update(u8 *);
 void twin_jets_update_timed(void *);
 void actor_view_timer_update(TimedEffect *);
@@ -511,7 +511,7 @@ Game1765E0Hook2 gTimedEffectTickCallbacks[] = {
     (Game1765E0Hook2)ambient_dim_red_flicker_update,
     (Game1765E0Hook2)scatter_smoke_vent_update,
     (Game1765E0Hook2)liquid_splat_update_drip,
-    (Game1765E0Hook2)func_150AF7C4,
+    (Game1765E0Hook2)cutscene_update_puffs_and_sparks,
     (Game1765E0Hook2)actor_mist_trail_update,
     (Game1765E0Hook2)twin_jets_update_timed,
     (Game1765E0Hook2)actor_view_timer_update,

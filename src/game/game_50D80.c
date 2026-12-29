@@ -1248,8 +1248,8 @@ void cutscene_create_blood_trail(s32, s32, s32, s16, u8, s32);
 void actor_fuse_effect_create(u8 *, s16, u8, s32);
 void actor_create_paired_mist_sprays(u8 *, s16, s32, s32);
 void stomp_emit_dust_ring(Vec3f *);
-void func_150CF680(s16, u8, s32);
-void func_150CFC38(f32);
+void cutscene_create_hopping_marker(s16, u8, s32);
+void cutscene_hop_marker_to_x(f32);
 void caption_create_subtitle(u8, u8 *, s16, u8, s32);
 void caption_create_typed(u8, u8 *, s16, u8, s32);
 void caption_create_white(u8, u8 *, s16, u8, s32);
@@ -1686,7 +1686,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                     break;
                 case 0x13:
                     offset = ((f32) command->value * 0.01f * 300.0f) - 150.0f;
-                    func_150CFC38(offset);
+                    cutscene_hop_marker_to_x(offset);
                     break;
                 }
             }
@@ -1805,7 +1805,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                                          sceneIndex, 1);
                     break;
                 case 19:
-                    func_150CF680(delta, sceneIndex, 1);
+                    cutscene_create_hopping_marker(delta, sceneIndex, 1);
                     break;
                 case 20:
                     actor_start_liquid_stream(trackActor, delta, sceneIndex, 1);

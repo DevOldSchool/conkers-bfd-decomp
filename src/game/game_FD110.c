@@ -9,24 +9,25 @@
 
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
-s32 func_150CFC60(ScreenEffect *arg0) {
-    f32 temp_fa0;
-    f32 temp_fv0;
-    f32 temp_fv1;
-    GameFC9E0Motion *state;
+s32 cutscene_marker_particle_update(ScreenEffect *particle) {
+    f32 accelerationY;
+    f32 speed;
+    f32 velocityY;
+    CutsceneMarkerParticleMotion *state;
 
-    arg0->x += ((GameFC9E0Motion *)(arg0 + 1))->x * gFrameTimeStep;
-    temp_fv1 = ((GameFC9E0Motion *)(arg0 + 1))->y;
-    arg0->y +=
-        temp_fv1 * gFrameTimeStep +
-        0.5f * (temp_fa0 = ((GameFC9E0Motion *)(arg0 + 1))->z) * gFrameTimeStep * gFrameTimeStep;
-    state = (GameFC9E0Motion *)(arg0 + 1);
-    state->y = (f32)temp_fv1 + temp_fa0 * gFrameTimeStep;
-    if (((GameFC9E0Motion *)(arg0 + 1))->height < arg0->y) {
-        arg0->y = state->height;
-        temp_fv0 = fabsf(state->y);
-        state->x *= 0.3f;
-        state->y = temp_fv0 * -0.15f;
+    particle->x += ((CutsceneMarkerParticleMotion *)(particle + 1))->velocityX * gFrameTimeStep;
+    velocityY = ((CutsceneMarkerParticleMotion *)(particle + 1))->velocityY;
+    particle->y +=
+        velocityY * gFrameTimeStep +
+        0.5f * (accelerationY = ((CutsceneMarkerParticleMotion *)(particle + 1))->accelerationY) *
+        gFrameTimeStep * gFrameTimeStep;
+    state = (CutsceneMarkerParticleMotion *)(particle + 1);
+    state->velocityY = (f32)velocityY + accelerationY * gFrameTimeStep;
+    if (((CutsceneMarkerParticleMotion *)(particle + 1))->bounceY < particle->y) {
+        particle->y = state->bounceY;
+        speed = fabsf(state->velocityY);
+        state->velocityX *= 0.3f;
+        state->velocityY = speed * -0.15f;
     }
     return 1;
 }
