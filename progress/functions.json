@@ -57657,7 +57657,7 @@
           },
           "size_bytes": 240,
           "state": "matched",
-          "symbol": "func_15190F9C",
+          "symbol": "body_drip_update_attached",
           "vram": "0x15190F9C"
         }
       },
@@ -57675,7 +57675,7 @@
           },
           "size_bytes": 884,
           "state": "matched",
-          "symbol": "func_1519108C",
+          "symbol": "body_drip_build_vertices",
           "vram": "0x1519108C"
         }
       },
@@ -57693,7 +57693,7 @@
           },
           "size_bytes": 288,
           "state": "matched",
-          "symbol": "func_15191400",
+          "symbol": "body_drip_release_all",
           "vram": "0x15191400"
         }
       },
@@ -57711,7 +57711,7 @@
           },
           "size_bytes": 860,
           "state": "matched",
-          "symbol": "func_15191520",
+          "symbol": "body_drip_update_falling",
           "vram": "0x15191520"
         }
       },
@@ -57729,7 +57729,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "func_1519187C",
+          "symbol": "body_drip_fade",
           "vram": "0x1519187C"
         }
       },

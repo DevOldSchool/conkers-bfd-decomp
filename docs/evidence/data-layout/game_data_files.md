@@ -99,8 +99,8 @@ reads as `0x15000000`, the address of the first GAME function:
 | Address | Value | Field | Reader |
 | --- | --- | --- | --- |
 | `0x8009AA98` | `0x15000000` | `D_8009A9F8[4].action` and its three padding bytes (`Game83300Move`) | `game_83300` loads the byte |
-| `0x800A94DC` | `0x15000000` | `D_800A92A0[35].joint` and its three padding bytes (`Game1BDC20Point`) | `func_15190898` loads the byte |
-| `0x800A981C` | `0x15000000` | `D_800A95E0[35].joint` and its three padding bytes | `func_15190898` loads the byte |
+| `0x800A94DC` | `0x15000000` | `gBodyDripPoints0[35].joint` and its three padding bytes (`BodyDripPoint`) | `body_drip_update` loads the byte |
+| `0x800A981C` | `0x15000000` | `gBodyDripPoints3[35].joint` and its three padding bytes | `body_drip_update` loads the byte |
 
 The list holds words of other units too. One of them, `0x80087D58`, is
 `D_80087430[117].packed_id` of
@@ -194,9 +194,9 @@ an object end. `game_30E90` links far earlier, so the table is not its own.
 does not read the table; it is the only unit that could hold it as the units
 stand.
 
-`game_data_8008FA70.c`: `func_15190898` of `game_1BDC20` picks one of the four
+`game_data_8008FA70.c`: `body_drip_update` of `game_1BDC20` picks one of the four
 emitter records at `0x8008FA70` (0x18 bytes each) and walks its point table,
-`count` points of 0x10 bytes; it and `func_15191400` index the two delay shapes
+`count` points of 0x10 bytes; it and `body_drip_release_all` index the two delay shapes
 at `0x800A9D40` with the record's shape. No other code refers to either range,
 and the only data words that point into the `.rodata` are the four table
 pointers of the records. The tables stand in address order for emitters 0, 3,
@@ -503,7 +503,7 @@ It is not `game_17CAF0`'s either: `func_1514FF44` loads that unit's literal
 the unit's data starts at `0x800A5FE0`, after the object end. What remains is an
 object that held only data and stood between the two units.
 
-`game_data_800AB310.c`: `func_15190898` of `game_1BDC20` and `func_151B0B88` of
+`game_data_800AB310.c`: `body_drip_update` of `game_1BDC20` and `func_151B0B88` of
 `game_1DD500` load `D_800AB310[material]` into the kind byte of a particle; no
 other code or data word refers to the range. Neither reader bounds the index.
 The count of 13 rests on the space (three zero bytes follow) and on the three

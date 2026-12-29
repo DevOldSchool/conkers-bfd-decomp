@@ -1218,36 +1218,36 @@ typedef struct EffectEvent {
     u8 unk_0A[2];
 } EffectEvent;
 
-/* Emitter data of src/game/game_1BDC20.c: D_8008FA70 holds four emitters, each with a table of joint-relative
- * points, and D_800A9D40 the two delay shapes. The data is in src/game/data/game_data_8008FA70.c. */
-typedef struct Game1BDC20Pair {
-    f32 x;
-    f32 y;
-} Game1BDC20Pair;
+/* Emitter data of src/game/game_1BDC20.c: gBodyDripEmitters holds four emitters, each with a table of joint-relative
+ * points, and gBodyDripShapes the two delay shapes. The data is in src/game/data/game_data_8008FA70.c. */
+typedef struct BodyDripSize {
+    f32 width;
+    f32 height;
+} BodyDripSize;
 
-typedef struct Game1BDC20Delay {
-    s16 base;
-    s16 range;
-    Game1BDC20Pair low;
-    Game1BDC20Pair high;
-} Game1BDC20Delay;
+typedef struct BodyDripShape {
+    s16 lifeBase;
+    s16 lifeRange;
+    BodyDripSize baseSize;
+    BodyDripSize amplitude;
+} BodyDripShape;
 
-typedef struct Game1BDC20Point {
+typedef struct BodyDripPoint {
     f32 offset[3];
     u8 joint;
     u8 unk_D[3];
-} Game1BDC20Point;
+} BodyDripPoint;
 
-typedef struct Game1BDC20Emitter {
+typedef struct BodyDripEmitter {
     u8 shape;
     u8 unk_1[3];
     s32 count;
-    const Game1BDC20Point *points;
+    const BodyDripPoint *points;
     f32 rate;
     s32 limit;
     s16 lifeBase;
     s16 lifeRange;
-} Game1BDC20Emitter;
+} BodyDripEmitter;
 
 /* joint_emitter_update reads gJointEmitterProfiles for rows of emitter pointers
  * and animation groups. Each emitter has points and a particle definition. See

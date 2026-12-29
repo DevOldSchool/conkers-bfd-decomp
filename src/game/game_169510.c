@@ -2006,8 +2006,8 @@ s32 joint_particle_move_endpoints(void *);
 s32 func_150DB114(void *);
 s32 flame_jet_beam_move(void *);
 s32 func_151AC9EC(BeamEffect *);
-s32 func_15190F9C(u8 *);
-s32 func_15191520(void *);
+s32 body_drip_update_attached(u8 *);
+s32 body_drip_update_falling(void *);
 s32 liquid_splash_flat_update(BeamEffect *);
 s8 func_150E6230(void *);
 s32 func_151B118C(void *);
@@ -2050,7 +2050,7 @@ s32 flame_grow(u8 *);
 s32 flame_shrink(void *);
 s32 flame_rise_and_shrink(void *);
 s32 func_151ACA20(void *);
-s32 func_1519187C(void *);
+s32 body_drip_fade(void *);
 s32 liquid_splash_flat_update_2(u8 *);
 s32 liquid_splash_sprite_update_2(BeamEffect *);
 s32 func_150E679C(void *);
@@ -2086,7 +2086,7 @@ void * func_150DB714(void *, s16);
 void * flame_jet_beam_build_vertices(void *, s16);
 void * flame_build_vertices(void *, s16);
 void * func_151AC810(void *, s16);
-void * func_1519108C(u8 *, s16);
+void * body_drip_build_vertices(u8 *, s16);
 void * liquid_splash_sprite_build_vertices(void *, s16);
 void * func_150E63A0(void *, s16);
 void * func_151B14AC(u8 *, s16);
@@ -2178,8 +2178,8 @@ s32 (*gBeamEffectUpdateCallbacks[])(void *) = {
     (BeamUpdateCallback)func_150DB114,
     (BeamUpdateCallback)flame_jet_beam_move,
     (BeamUpdateCallback)func_151AC9EC,
-    (BeamUpdateCallback)func_15190F9C,
-    (BeamUpdateCallback)func_15191520,
+    (BeamUpdateCallback)body_drip_update_attached,
+    (BeamUpdateCallback)body_drip_update_falling,
     (BeamUpdateCallback)liquid_splash_flat_update,
     (BeamUpdateCallback)func_150E6230,
     (BeamUpdateCallback)func_151B118C,
@@ -2228,7 +2228,7 @@ s32 (*gBeamEffectUpdateCallbacks2[])(void *) = {
     (BeamUpdateCallback)flame_shrink,
     (BeamUpdateCallback)flame_rise_and_shrink,
     (BeamUpdateCallback)func_151ACA20,
-    (BeamUpdateCallback)func_1519187C,
+    (BeamUpdateCallback)body_drip_fade,
     (BeamUpdateCallback)liquid_splash_flat_update_2,
     (BeamUpdateCallback)liquid_splash_sprite_update_2,
     (BeamUpdateCallback)func_150E679C,
@@ -2274,7 +2274,7 @@ BeamVertexCallback gBeamEffectVertexCallbacks[] = {
     (BeamVertexCallback)flame_build_vertices,
     (BeamVertexCallback)func_151AC810,
     (BeamVertexCallback)beam_effect_build_axis_vertices_from_data,
-    (BeamVertexCallback)func_1519108C,
+    (BeamVertexCallback)body_drip_build_vertices,
     (BeamVertexCallback)liquid_splash_sprite_build_vertices,
     (BeamVertexCallback)func_150E63A0,
     (BeamVertexCallback)func_151B14AC,
