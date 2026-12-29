@@ -1328,7 +1328,7 @@ f32 flame_jet_get_power_fixed_low(s32 arg0) {
 }
 
 f32 flame_jet_get_power_tuned(s32 arg0) {
-    return (f32)func_151422C0(0xA, "power", 1, 0x1F4,
+    return (f32)tuning_value_midpoint(0xA, "power", 1, 0x1F4,
                               "../Effects/CharacterFlameThrower/characterflamethrower.c", 0x8CC) * 0.01f;
 }
 

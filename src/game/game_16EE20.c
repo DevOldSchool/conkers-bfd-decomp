@@ -22,11 +22,11 @@ const s32 gMoleholeGroundEffectZones[6] = { 0x402E, 0x402F, 0x4030, 0x4031, 0x40
 
 /* A second run, after the unit's first switch tables in the ROM: the zero vector that 39 other units
  * copy or pass (this unit does not read it; it stands in one object with the table after it), and
- * the height of a quarter circle, sqrt(1 - (i / 100)^2) for i from 0 to 100 and a last 0, which
- * func_15145A0C reads.
+ * the quarter-circle heights (step 0.01f, index 100 still 0.001145f) and a last zero, which
+ * math_quarter_circle_height reads.
  */
 const Vec3f gVectorZero = { 0.0f, 0.0f, 0.0f };
-const f32 D_800A548C[102] = {
+const f32 gQuarterCircleHeights[102] = {
     1.0f, 0.99995f, 0.9998f, 0.99955f, 0.9992f, 0.998749f, 0.998198f, 0.997547f,
     0.996795f, 0.995942f, 0.994987f, 0.993932f, 0.992774f, 0.991514f, 0.990152f, 0.988686f,
     0.987117f, 0.985444f, 0.983667f, 0.981784f, 0.979796f, 0.977701f, 0.9755f, 0.973191f,
@@ -533,8 +533,8 @@ void ground_effect_emit_liquid_trails(u8 kind, s32 *point, s32 groundObject, f32
     packet.kind = kind;
     liquid_trail_emit(&packet.yawBase, &packet.position, 0, 0xFF, 1);
 }
-s32 func_151422C0(s32 arg0, void *arg1, s32 arg2, s32 arg3, void *arg4, s32 arg5) {
-    return (arg3 + arg2) >> 1;
+s32 tuning_value_midpoint(s32 arg0, void *name, s32 lower, s32 upper, void *file, s32 line) {
+    return (upper + lower) >> 1;
 }
 s32 tuning_value_get(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, void *arg5, s32 arg6) {
     return arg4;
@@ -1046,8 +1046,8 @@ void math_spherical_to_vector(s16 yaw, s16 pitch, f32 distance, Vec3f *vector) {
     vector->y = vertical;
     vector->z = horizontal * yawCos;
 }
-void func_15143834(s16 arg0, s16 arg1, f32 arg2, Vec3f *arg3) {
-    math_spherical_to_vector(arg0, arg1, arg2, arg3);
+void math_spherical_to_vector_wrapper(s16 yaw, s16 pitch, f32 distance, Vec3f *vector) {
+    math_spherical_to_vector(yaw, pitch, distance, vector);
 }
 
 void math_polar_to_xy(s16 arg0, f32 arg1, f32 *arg2, f32 *arg3) {
@@ -1065,174 +1065,174 @@ void math_polar_to_xy(s16 arg0, f32 arg1, f32 *arg2, f32 *arg3) {
 
 void range_clamp(s32 *, s32 *, s32, s32);
 
-Zone *func_151438D8(s32 arg0, s32 arg1, u16 arg2, Zone *arg3) {
+Zone *zone_find_last_matching(s32 start, s32 end, u16 matchMask, Zone *pattern) {
     s32 i;
     Zone *result;
-    u16 flags;
-    u16 matched;
+    u16 satisfiedMask;
+    u16 matchedMask;
 
     result = 0;
-    if (arg3 == NULL) {
+    if (pattern == NULL) {
         return 0;
     }
-    range_clamp(&arg0, &arg1, 0, gZoneCount);
-    for (i = arg0; i < arg1; i++) {
-        flags = 0;
-        matched = 0;
-        if (arg2 & 1) {
-            if (arg3->x == gZones[i].x &&
-                arg3->y == gZones[i].y &&
-                arg3->z == gZones[i].z) {
-                flags = 1;
-                matched = 1;
+    range_clamp(&start, &end, 0, gZoneCount);
+    for (i = start; i < end; i++) {
+        satisfiedMask = 0;
+        matchedMask = 0;
+        if (matchMask & 1) {
+            if (pattern->x == gZones[i].x &&
+                pattern->y == gZones[i].y &&
+                pattern->z == gZones[i].z) {
+                satisfiedMask = 1;
+                matchedMask = 1;
             }
         } else {
-            flags = 1;
+            satisfiedMask = 1;
         }
-        if (arg2 & 2) {
-            if (arg3->halfWidth == gZones[i].halfWidth &&
-                arg3->height == gZones[i].height &&
-                arg3->halfDepth == gZones[i].halfDepth) {
-                flags |= 2;
-                matched |= 2;
+        if (matchMask & 2) {
+            if (pattern->halfWidth == gZones[i].halfWidth &&
+                pattern->height == gZones[i].height &&
+                pattern->halfDepth == gZones[i].halfDepth) {
+                satisfiedMask |= 2;
+                matchedMask |= 2;
             }
         } else {
-            flags |= 2;
+            satisfiedMask |= 2;
         }
-        if (arg2 & 4) {
-            if (arg3->pitch == gZones[i].pitch) {
-                flags |= 4;
-                matched |= 4;
+        if (matchMask & 4) {
+            if (pattern->pitch == gZones[i].pitch) {
+                satisfiedMask |= 4;
+                matchedMask |= 4;
             }
         } else {
-            flags |= 4;
+            satisfiedMask |= 4;
         }
-        if (arg2 & 8) {
-            if (arg3->yaw == gZones[i].yaw) {
-                flags |= 8;
-                matched |= 8;
+        if (matchMask & 8) {
+            if (pattern->yaw == gZones[i].yaw) {
+                satisfiedMask |= 8;
+                matchedMask |= 8;
             }
         } else {
-            flags |= 8;
+            satisfiedMask |= 8;
         }
-        if (arg2 & 0x10) {
-            if (arg3->disabled == gZones[i].disabled) {
-                flags |= 0x10;
-                matched |= 0x10;
+        if (matchMask & 0x10) {
+            if (pattern->disabled == gZones[i].disabled) {
+                satisfiedMask |= 0x10;
+                matchedMask |= 0x10;
             }
         } else {
-            flags |= 0x10;
+            satisfiedMask |= 0x10;
         }
-        if (arg2 & 0x20) {
-            if (arg3->kindAndShape == gZones[i].kindAndShape >> 2) {
-                flags |= 0x20;
-                matched |= 0x20;
+        if (matchMask & 0x20) {
+            if (pattern->kindAndShape == gZones[i].kindAndShape >> 2) {
+                satisfiedMask |= 0x20;
+                matchedMask |= 0x20;
             }
         } else {
-            flags |= 0x20;
+            satisfiedMask |= 0x20;
         }
-        if (arg2 & 0x40) {
-            if (arg3->flags == gZones[i].flags) {
-                flags |= 0x40;
-                matched |= 0x40;
+        if (matchMask & 0x40) {
+            if (pattern->flags == gZones[i].flags) {
+                satisfiedMask |= 0x40;
+                matchedMask |= 0x40;
             }
         } else {
-            flags |= 0x40;
+            satisfiedMask |= 0x40;
         }
-        if (arg2 & 0x80) {
-            if (arg3->subType == gZones[i].subType) {
-                flags |= 0x80;
-                matched |= 0x80;
+        if (matchMask & 0x80) {
+            if (pattern->subType == gZones[i].subType) {
+                satisfiedMask |= 0x80;
+                matchedMask |= 0x80;
             }
         } else {
-            flags |= 0x80;
+            satisfiedMask |= 0x80;
         }
-        if (arg2 & 0x100) {
-            if (arg3->unk_18.w == gZones[i].unk_18.w) {
-                flags |= 0x100;
-                matched |= 0x100;
+        if (matchMask & 0x100) {
+            if (pattern->unk_18.w == gZones[i].unk_18.w) {
+                satisfiedMask |= 0x100;
+                matchedMask |= 0x100;
             }
         } else {
-            flags |= 0x100;
+            satisfiedMask |= 0x100;
         }
-        if (arg2 & 0x200) {
-            if (arg3->unk_1C.w == gZones[i].unk_1C.w) {
-                flags |= 0x200;
-                matched |= 0x200;
+        if (matchMask & 0x200) {
+            if (pattern->unk_1C.w == gZones[i].unk_1C.w) {
+                satisfiedMask |= 0x200;
+                matchedMask |= 0x200;
             }
         } else {
-            flags |= 0x200;
+            satisfiedMask |= 0x200;
         }
-        if (arg2 & 0x400) {
-            if (arg3->unk_20 == gZones[i].unk_20) {
-                flags |= 0x400;
-                matched |= 0x400;
+        if (matchMask & 0x400) {
+            if (pattern->unk_20 == gZones[i].unk_20) {
+                satisfiedMask |= 0x400;
+                matchedMask |= 0x400;
             }
         } else {
-            flags |= 0x400;
+            satisfiedMask |= 0x400;
         }
-        if (arg2 & 0x1000) {
-            if (flags == 0x7FF) {
+        if (matchMask & 0x1000) {
+            if (satisfiedMask == 0x7FF) {
                 result = &gZones[i];
             }
-        } else if (matched != 0) {
+        } else if (matchedMask != 0) {
             result = &gZones[i];
         }
     }
     return result;
 }
 
-void range_clamp(s32 *arg0, s32 *arg1, s32 arg2, s32 arg3) {
+void range_clamp(s32 *start, s32 *end, s32 lower, s32 upper) {
     s32 diff;
     s32 swapped;
     s32 hi;
     s32 lo;
 
-    if (arg3 < arg2) {
-        diff = arg2 ^ arg3;
-        swapped = arg3 ^ diff;
-        arg3 = swapped;
-        arg2 = diff ^ swapped;
+    if (upper < lower) {
+        diff = lower ^ upper;
+        swapped = upper ^ diff;
+        upper = swapped;
+        lower = diff ^ swapped;
     }
-    hi = *arg1;
-    lo = *arg0;
+    hi = *end;
+    lo = *start;
     diff = lo ^ hi;
     if (hi < lo) {
-        *arg0 = diff;
-        swapped = *arg1 ^ diff;
-        *arg1 = swapped;
-        lo = (*arg0 ^= swapped);
+        *start = diff;
+        swapped = *end ^ diff;
+        *end = swapped;
+        lo = (*start ^= swapped);
     }
-    if (lo < arg2) {
-        *arg0 = arg2;
+    if (lo < lower) {
+        *start = lower;
     }
-    if (arg3 < *arg1) {
-        *arg1 = arg3;
+    if (upper < *end) {
+        *end = upper;
     }
 }
-s32 func_15143DA8(s32 *arg0, s32 arg1, s32 arg2) {
-    s32 temp_a3;
-    s32 temp_v0;
+s32 math_clamp_s32_in_place(s32 *value, s32 lower, s32 upper) {
+    s32 swappedUpper;
+    s32 current;
 
-    if (arg2 < arg1) {
-        s32 temp_v1 = arg1 ^ arg2;
-        temp_a3 = arg2 ^ temp_v1;
-        arg2 = temp_a3;
-        arg1 = temp_v1 ^ temp_a3;
+    if (upper < lower) {
+        s32 boundsXor = lower ^ upper;
+        swappedUpper = upper ^ boundsXor;
+        upper = swappedUpper;
+        lower = boundsXor ^ swappedUpper;
     }
-    temp_v0 = *arg0;
-    if (temp_v0 < arg1) {
-        *arg0 = arg1;
+    current = *value;
+    if (current < lower) {
+        *value = lower;
         return 1;
     }
-    if (arg2 < temp_v0) {
-        *arg0 = arg2;
+    if (upper < current) {
+        *value = upper;
         return 2;
     }
     return 0;
 }
-s32 func_15143E08(u16 *arg0) {
-    return (((s32)arg0[0x3D] >> 8) + 0x40) & 0xFF;
+s32 actor_facing_byte_plus_quarter_turn(u16 *actorHalfwords) {
+    return (((s32)actorHalfwords[0x3D] >> 8) + 0x40) & 0xFF;
 }
 s16 actor_get_aim_heading(Actor *arg0) {
     ActorExtension *extension;
@@ -1698,21 +1698,21 @@ f32 math_wrap_degrees(f32 arg0) {
     }
     return var_fv1;
 }
-s16 func_15144C2C(s16 arg0) {
-    s16 var_v1;
+s16 math_wrap_by_255(s16 value) {
+    s16 wrapped;
 
-    var_v1 = arg0;
-    if (arg0 >= 0x100) {
+    wrapped = value;
+    if (value >= 0x100) {
         do {
-            var_v1 -= 0xFF;
-        } while (var_v1 >= 0x100);
+            wrapped -= 0xFF;
+        } while (wrapped >= 0x100);
     }
-    if (var_v1 < 0) {
+    if (wrapped < 0) {
         do {
-            var_v1 += 0xFF;
-        } while (var_v1 < 0);
+            wrapped += 0xFF;
+        } while (wrapped < 0);
     }
-    return var_v1;
+    return wrapped;
 }
 f32 math_wrap_two_pi(f32);
 f32 fabsf(f32);
@@ -2043,8 +2043,8 @@ void vector_to_yaw_pitch(Vec3f *arg0, f32 *arg1, f32 *arg2) {
     }
 }
 
-f32 func_15145A0C(f32 arg0, f32 arg1, f32 arg2) {
-    return D_800A548C[(s32) (arg0 * arg2 * 100.0f)] * arg1;
+f32 math_quarter_circle_height(f32 coordinate, f32 radius, f32 inverseRadius) {
+    return gQuarterCircleHeights[(s32) (coordinate * inverseRadius * 100.0f)] * radius;
 }
 void actor_die_with_fade(Actor *);
 
@@ -2448,16 +2448,17 @@ s32 vector_is_in_world(struct17 *arg0) {
 }
 f32 random_fraction();                                /* extern */
 
-void func_151467A4(f32 *arg0, f32 arg1, f32 *arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 *arg7) {
+void effect_update_flicker_value(f32 *timer, f32 maxInterval, f32 *target, f32 low, f32 split, f32 high, f32 blend,
+                                 f32 *value) {
 
-    *arg0 -= gFrameTimeStep;
-    if (*arg0 < 0.0f) {
-        *arg0 = random_fraction() * arg1;
-        if (random_u32(arg0) & 3) {
-            *arg2 = (random_fraction() * (arg4 - arg3)) + arg3;
+    *timer -= gFrameTimeStep;
+    if (*timer < 0.0f) {
+        *timer = random_fraction() * maxInterval;
+        if (random_u32(timer) & 3) {
+            *target = (random_fraction() * (split - low)) + low;
         } else {
-            *arg2 = (random_fraction() * (arg5 - arg4)) + arg4;
+            *target = (random_fraction() * (high - split)) + split;
         }
     }
-    *arg7 = (*arg2 - *arg7) * arg6 + *arg7;
+    *value = (*target - *value) * blend + *value;
 }

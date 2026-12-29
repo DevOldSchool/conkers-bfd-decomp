@@ -651,7 +651,7 @@ void func_151AE2BC(void *arg0, void *arg1, f32 x, f32 y, f32 z) {
         *(f32 *)arg0 = (f32)(i - 1) / (f32)(count - 3) + span / (f32)last;
     }
 }
-s32 func_15143E08(u16 *);
+s32 actor_facing_byte_plus_quarter_turn(u16 *);
 
 void func_151AE3A8(s32 arg0) {
     f32 oldZ;
@@ -674,7 +674,7 @@ void func_151AE3A8(s32 arg0) {
 
     actor = record->field1C;
     model = actor->nested->model;
-    angle = func_15143E08((u16 *)actor) - 0x80;
+    angle = actor_facing_byte_plus_quarter_turn((u16 *)actor) - 0x80;
     cosine = effect_cos_byte(angle - 0x40);
     sine = effect_cos_byte(angle);
     state = actor->nested;

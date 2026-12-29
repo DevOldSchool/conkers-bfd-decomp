@@ -77,6 +77,7 @@
 | Model resources, scaling and impact motion, waiting for review | [Model resources, scaling and impact motion](model_effect_impact_names.md) |
 | Actor impact slots and splitting model debris, waiting for review | [Actor impact slots and splitting model debris](impact_debris_names.md) |
 | Debris collision and tracking for actor model 0x0D, waiting for review | [Debris collision and tracking for actor model 0x0D](model_0d_debris_names.md) |
+| Range checks, zone searches and effect curves, waiting for review | [Range checks, zone searches and effect curves](range_and_falloff_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

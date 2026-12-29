@@ -320,7 +320,7 @@ void hud_queue_layout_at_current_position(u8 *, ...);
 f32 zone_get_volume(Zone *);
 void display_list_release_textures(struct Game13AAE0ValueList *);
 void camera_place_on_actor(Camera *, Actor *);
-s32 func_151422C0(s32, void *, s32, s32, void *, s32);
+s32 tuning_value_midpoint(s32, void *, s32, s32, void *, s32);
 s32 tuning_value_get(s32, void *, s32, s32, s32, void *, s32);
 void collision_layer_begin(s32);
 void collision_count_display_list(s32);

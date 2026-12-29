@@ -96,8 +96,8 @@ typedef struct Game1CC440AttachmentOwner {
 
 
 /* Call context: effect_cos_byte: unique active project prototype */
-/* Call context: func_15143E08: unique active project prototype */
-s32 func_15143E08(u16 *);
+/* Call context: actor_facing_byte_plus_quarter_turn: unique active project prototype */
+s32 actor_facing_byte_plus_quarter_turn(u16 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
@@ -129,7 +129,7 @@ s32 wake_trail_get_point(u8 *arg0, u8 arg1, u8 *arg2) {
     } else {
         u8 angle;
 
-        angle = func_15143E08((u16 *)state);
+        angle = actor_facing_byte_plus_quarter_turn((u16 *)state);
         dirX = effect_cos_byte(angle);
         dirZ = effect_cos_byte(angle - 0x40);
     }

@@ -7541,3 +7541,14 @@ beam_effect_fall_and_stretch = 0x150B9560; // type:func
 beam_effect_fade_last_32_ticks = 0x150B95FC; // type:func
 quad_effect_fade_last_64_ticks = 0x150B961C; // type:func
 drip_sprite_place_quad_on_frame_minus_one = 0x150B9D8C; // type:func
+
+// Range checks, zone searches and effect curves. Evidence: docs/evidence/names/range_and_falloff_names.md
+tuning_value_midpoint = 0x151422C0; // type:func
+math_clamp_s32_in_place = 0x15143DA8; // type:func
+zone_find_last_matching = 0x151438D8; // type:func
+math_spherical_to_vector_wrapper = 0x15143834; // type:func
+actor_facing_byte_plus_quarter_turn = 0x15143E08; // type:func
+math_wrap_by_255 = 0x15144C2C; // type:func
+gQuarterCircleHeights = 0x800A548C;
+math_quarter_circle_height = 0x15145A0C; // type:func
+effect_update_flicker_value = 0x151467A4; // type:func

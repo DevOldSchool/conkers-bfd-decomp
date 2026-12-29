@@ -32,22 +32,22 @@ typedef struct Game3F1F0State {
     f32 radius;
 } Game3F1F0State;
 
-typedef struct Game3F1F0Descriptor {
-    u8 pad0[0x15];
-    s8 unk15;
-    u8 pad16;
-    s8 unk17;
+typedef struct DamageStageZonePattern {
+    u8 unk_0[0x15];
+    s8 kind;
+    u8 unk_16;
+    s8 subType;
     s32 index;
-    u8 pad1C[0x24];
-} Game3F1F0Descriptor;
+    u8 unk_1C[0x24];
+} DamageStageZonePattern;
 
 void bzero(void *arg0, s32 arg1);
 void *memcpy(void *, const void *, u32);
-Zone *func_151438D8(s32 arg0, s32 arg1, u16 arg2, Zone *arg3);
+Zone *zone_find_last_matching(s32 start, s32 end, u16 matchMask, Zone *pattern);
 
 s32 zone_create_damage_stages(void *owner) {
     Game3F1F0State state;
-    Game3F1F0Descriptor descriptor;
+    DamageStageZonePattern pattern;
     u8 *object;
     u8 i;
     s8 flag;
@@ -76,10 +76,10 @@ s32 zone_create_damage_stages(void *owner) {
     {
         Zone *position;
 
-        descriptor.unk15 = 3;
-        descriptor.unk17 = 0x15;
-        descriptor.index = state.index;
-        position = func_151438D8(0, gZoneCount, 0x11A0, (Zone *)&descriptor);
+        pattern.kind = 3;
+        pattern.subType = 0x15;
+        pattern.index = state.index;
+        position = zone_find_last_matching(0, gZoneCount, 0x11A0, (Zone *)&pattern);
         if (position != 0) {
             state.positionX = position->x;
             state.positionZ = position->z;

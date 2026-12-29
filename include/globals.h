@@ -1863,7 +1863,7 @@ extern const s32 gBeamEffectTypes[4];
 extern const s32 gQuadEffectTypes[3];
 extern const s32 gMoleholeGroundEffectZones[6];
 extern const Vec3f gVectorZero;
-extern const f32 D_800A548C[102];
+extern const f32 gQuarterCircleHeights[102];
 extern const s32 gTrailEffectTypes[2];
 extern const s32 gTimedEffectTypes[2];
 extern f32 D_800A57B0;

@@ -1593,7 +1593,7 @@ typedef struct SightWarpObject {
     SightWarpState warp;
 } SightWarpObject;
 
-f32 func_15145A0C(f32, f32, f32);
+f32 math_quarter_circle_height(f32, f32, f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
@@ -1633,7 +1633,7 @@ void sight_warp_apply(SightWarpObject *arg0, void *arg1) {
         f32 blend;
 
         for (y = -1.0f; y < 0.0f; y += 0.083333336f) {
-            radius = func_15145A0C(fabsf(y), 1.0f, 1.0f);
+            radius = math_quarter_circle_height(fabsf(y), 1.0f, 1.0f);
             if (radius) {
                 dst[1] = (s32)(screen->center_y + y * 12.0f) * gScreenWidth;
                 dst[3] = (s32)(screen->center_y - y * 12.0f) * gScreenWidth;
@@ -1643,7 +1643,8 @@ void sight_warp_apply(SightWarpObject *arg0, void *arg1) {
                     s32 src[4];
                     f32 weight;
 
-                    blend = func_15145A0C(fabsf(x), radius, inverse) * (1.0f - (1.0f - radius * 0.6693122f));
+                    blend = math_quarter_circle_height(fabsf(x), radius,
+                        inverse) * (1.0f - (1.0f - radius * 0.6693122f));
                     dst[0] = (s32)(screen->center_x + x * 12.0f);
                     dst[2] = (s32)(screen->center_x - x * 12.0f);
                     weight = 1.0f - blend;
