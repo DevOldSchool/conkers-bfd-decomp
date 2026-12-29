@@ -2426,21 +2426,21 @@ void actor_callback_joint_4_blood_spray(s32 arg0) {
 }
 void rocket_create(u8 *, s32, s32 *, u8, u8, s32);
 void actor_callback_fire_rocket(s32 arg0) {
-    struct { s32 flags; u8 *owner; s32 zero8; s32 zeroC; } packet;
-    s32 var_v0;
+    struct { s32 ignoredCount; u8 *owner; s32 zero8; s32 zeroC; } packet;
+    s32 kind;
     u8 *owner;
 
     owner = (u8 *)gActorCurrent;
-    packet.flags = 1;
+    packet.ignoredCount = 1;
     packet.zero8 = 0;
     packet.zeroC = 0;
     packet.owner = owner;
     if (gLevel == LEVEL_WMP_BEACH) {
-        var_v0 = 3;
+        kind = 3;
     } else {
-        var_v0 = 0;
+        kind = 0;
     }
-    rocket_create(owner, 0, &packet.flags, var_v0, 0xFF, 1);
+    rocket_create(owner, 0, &packet.ignoredCount, kind, 0xFF, 1);
     rocket_launch_rumble(gActorCurrent);
 }
 void attached_gun_fire(void *arg0, u8 arg1, s32 arg2);
@@ -2496,7 +2496,7 @@ void actor_callback_launch_rocket(s32 arg0) {
     u8 mode;
     Actor *partner;
     Actor *self;
-    struct { s32 flags; Actor *owner; Actor *partner; u8 *source; } request;
+    struct { s32 ignoredCount; Actor *owner; Actor *partner; u8 *source; } request;
     Vec3f input;
     Vec3f second;
     f32 ranges[2];
@@ -2554,11 +2554,11 @@ void actor_callback_launch_rocket(s32 arg0) {
         gActorEventParameter = 5;
     }
     if (active != 0) {
-        request.flags = 3;
+        request.ignoredCount = 3;
         request.owner = owner;
         request.partner = partner;
         request.source = (u8 *)gActorCurrent;
-        rocket_create((u8 *)owner, (s32)partner, &request.flags, mode, 0xFF, 1);
+        rocket_create((u8 *)owner, (s32)partner, &request.ignoredCount, mode, 0xFF, 1);
     } else {
         actor_event_throw_object();
     }

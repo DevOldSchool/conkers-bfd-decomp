@@ -8,14 +8,14 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_callback_state_groups.md
  */
 
-/* Start, middle and end of a path, then three attachment joints and points.
+/* Flash start, sprite and flash end offsets, then muzzle joints and their local offsets.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Vec3f D_800AA930 = { 3.0f, 125.0f, 35.0f };
-const Vec3f D_800AA93C = { 6.0f, -50.0f, 35.0f };
-const Vec3f D_800AA948 = { 3.0f, 200.0f, 35.0f };
-const u8 D_800AA954[3] = { 9, 4, 4 };
-const Vec3f D_800AA958[3] = {
+const Vec3f gRocketFlashStartOffset = { 3.0f, 125.0f, 35.0f };
+const Vec3f gRocketFlashSpriteOffset = { 6.0f, -50.0f, 35.0f };
+const Vec3f gRocketFlashEndOffset = { 3.0f, 200.0f, 35.0f };
+const u8 gRocketMuzzleJoints[3] = { 9, 4, 4 };
+const Vec3f gRocketMuzzleOffsets[3] = {
     { 5.0f, 29.0f, 37.0f },
     { 0.0f, 0.0f, 70.0f },
     { 0.0f, 0.0f, 70.0f },
@@ -192,21 +192,21 @@ void explosion_create_on_actor(Vec3f *arg0, void *arg1, s32 arg2, u8 arg3, s32 g
         }
     }
 }
-s32 rocket_can_hit_actor(Actor *arg0, Actor *arg1, s32 arg2, void **arg3) {
+s32 rocket_can_hit_actor(Actor *candidate, Actor *shooter, s32 ignoredCount, void **ignoredActors) {
     u8 i;
 
-    for (i = 0; i < arg2; i++) {
-        if (arg0 == arg3[i]) {
+    for (i = 0; i < ignoredCount; i++) {
+        if (candidate == ignoredActors[i]) {
             return 0;
         }
     }
-    if (arg0 == arg1) {
+    if (candidate == shooter) {
         return 0;
     }
-    if (arg0->interaction_state == 0) {
+    if (candidate->interaction_state == 0) {
         return 0;
     }
-    if (arg0->id == 0xFF) {
+    if (candidate->id == 0xFF) {
         return 0;
     }
     return 1;
@@ -269,72 +269,72 @@ void explosion_smoke_create(s32 arg0, u8 arg1, s32 group) {
 }
 typedef struct {
     u16 values[9];
-} Game1ED0F0Surface;
+} RocketSurface;
 
-typedef struct Game1ED0F0Trace {
-    s32 field00;
+typedef struct RocketTrace {
+    s32 actor;
     f32 distance;
     Vec3f position;
-    Vec3f position14;
-    Vec3f position20;
-    Vec3f start;
     Vec3f normal;
-    Game1ED0F0Surface surface;
-    s16 field56;
-    u8 field58;
-    u8 field59;
-    u8 field5A;
-    u8 pad5B;
-    u8 *hit;
-    s32 field60;
-} Game1ED0F0Trace;
+    Vec3f point;
+    Vec3f start;
+    Vec3f direction;
+    RocketSurface surface;
+    s16 joint;
+    u8 priority;
+    u8 hitType;
+    u8 sphereIndex;
+    u8 unk_5B;
+    u8 *placedObject;
+    s32 surfaceFlags;
+} RocketTrace;
 
-typedef struct Game1ED0F0TraceHit {
+typedef struct RocketWaterHit {
     f32 height;
-    Game1ED0F0Surface surface;
-    u8 pad16[2];
-    s32 field18;
+    RocketSurface surface;
+    u8 unk_16[2];
+    s32 surfaceFlags;
     u8 type, subtype;
-    u8 pad1E[2];
-    void *hit;
-} Game1ED0F0TraceHit;
+    u8 unk_1E[2];
+    void *placedObject;
+} RocketWaterHit;
 
-typedef struct Game1ED0F0Query {
-    s32 flags;
+typedef struct RocketHitQuery {
+    s32 ignoredCount;
     void *owner;
     void *partner;
     void *source;
-} Game1ED0F0Query;
+} RocketHitQuery;
 
 typedef struct {
-    u8 pad00[0x40];
+    u8 unk_0[0x40];
     Vec3f position;
-} Game1ED0F0PositionTarget;
+} RocketSprite;
 
 typedef struct {
-    Game1ED0F0Trace trace;
+    RocketTrace trace;
     f32 lifetime;
     f32 speed;
-    void *object;
-    Game1ED0F0Query query;
+    void *shooter;
+    RocketHitQuery query;
     LightEffect *light;
-    Game1ED0F0PositionTarget *positionTarget;
-    void *unk88;
-    void *unk8C;
+    RocketSprite *sprite;
+    void *ribbon;
+    void *smokeTrail;
     u16 sound;
     u8 kind;
-    u8 pad93;
-    f32 timer;
-    Vec3f effectPosition;
-    Game1ED0F0TraceHit effectData;
+    u8 unk_93;
+    f32 splashTimer;
+    Vec3f waterPosition;
+    RocketWaterHit waterHit;
     u8 flags;
-    u8 padC9[3];
-    s32 filter;
-} Game1ED0F0UpdateState;
+    u8 unk_C9[3];
+    s32 excludedActors;
+} RocketState;
 
 void rocket_get_muzzle_position(Actor *arg0, f32 *arg1);
-s32 rocket_trace_path(Game1ED0F0Trace *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, Vec3f *arg4,
-                  void *arg5, s32 arg6, Vec3f *arg7, f32 *arg8, Game1ED0F0TraceHit *arg9, s32 arg10);
+s32 rocket_trace_path(RocketTrace *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, Vec3f *arg4,
+                  void *arg5, s32 arg6, Vec3f *arg7, f32 *arg8, RocketWaterHit *arg9, s32 arg10);
 s32 rocket_update_sound(void *arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4, s32 arg5, s16 *arg6);
 f32 camera_get_view_yaw(s32);
 f32 cosf(f32);
@@ -344,73 +344,73 @@ s32 shot_get_excluded_actors(void *, void *, void *, s8, s32);
 void vector_to_yaw_pitch(Vec3f *, f32 *, f32 *);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
-void *func_151B8908(ModelEffect *);
-void *func_151B8400(void *);
-void *func_151B8668(s32, u8, s32);
+void *rocket_create_sprite(ModelEffect *);
+void *rocket_create_ribbon(void *);
+void *rocket_create_smoke_trail(s32, u8, s32);
 void matrix_transform_offsets(f32 **, f32 **, s32, s32);
 void *muzzle_flash_create(void *, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 void muzzle_flash_sprite_create(s32, s32, f32, Vec3f *, s32, u8, s32);
 void rocket_launch_light_create(Vec3f *arg0, u8 arg1, s32 arg2);
 
-void rocket_create(Actor *arg0, Actor *arg1, Game1ED0F0Query *arg2,
-                   u8 arg3, u8 arg4, s32 group) {
-    Game1ED0F0Trace trace;
-    f32 traceDistance;
-    Vec3f hitPosition;
-    Game1ED0F0TraceHit hit;
+void rocket_create(Actor *shooter, Actor *aimSource, RocketHitQuery *query,
+                   u8 kind, u8 eventKey, s32 group) {
+    RocketTrace trace;
+    f32 waterDistance;
+    Vec3f waterPosition;
+    RocketWaterHit waterHit;
     u8 hasTarget;
     Vec3f position;
     Vec3f direction;
     Vec3f targetPosition;
     Vec3f targetDirection;
-    s32 handle;
+    s32 excludedActors;
     Vec3f *riderPosition;
     Camera *mount;
 
-    traceDistance = 0.0f;
+    waterDistance = 0.0f;
     if (gMultiplayer != 0) {
-        if (arg0->jointMatrices != NULL) {
-            rocket_get_muzzle_position(arg0, &position.x);
+        if (shooter->jointMatrices != NULL) {
+            rocket_get_muzzle_position(shooter, &position.x);
         } else {
-            position.x = arg0->x_position;
-            position.y = arg0->y_position + 65.0f;
-            position.z = arg0->z_position;
+            position.x = shooter->x_position;
+            position.y = shooter->y_position + 65.0f;
+            position.z = shooter->z_position;
         }
     } else {
-        mount = arg0->camera;
-        riderPosition = &arg0->extension->viewOrigin;
+        mount = shooter->camera;
+        riderPosition = &shooter->extension->viewOrigin;
         if (mount != NULL) {
-            if (arg0->parentIndexPlusOne != 0) {
+            if (shooter->parentIndexPlusOne != 0) {
                 position.x = riderPosition->x;
                 position.y = riderPosition->y + -13.0f;
                 position.z = riderPosition->z;
-            } else if (arg0->extension->firstPersonView != 0) {
+            } else if (shooter->extension->firstPersonView != 0) {
                 f32 angle;
 
                 angle = camera_get_view_yaw(mount->viewIndex) * 0.017453292f;
                 position.x = cosf(angle) * 25.0f + riderPosition->x;
                 position.y = riderPosition->y;
                 position.z = riderPosition->z - sinf(angle) * 25.0f;
-            } else if (arg0->jointMatrices != NULL) {
-                rocket_get_muzzle_position(arg0, &position.x);
+            } else if (shooter->jointMatrices != NULL) {
+                rocket_get_muzzle_position(shooter, &position.x);
             } else {
-                position.x = arg0->x_position;
-                position.y = arg0->y_position + 65.0f;
-                position.z = arg0->z_position;
+                position.x = shooter->x_position;
+                position.y = shooter->y_position + 65.0f;
+                position.z = shooter->z_position;
             }
-        } else if (arg0->jointMatrices != NULL) {
-            rocket_get_muzzle_position(arg0, &position.x);
+        } else if (shooter->jointMatrices != NULL) {
+            rocket_get_muzzle_position(shooter, &position.x);
         } else {
-            position.x = arg0->x_position;
-            position.y = arg0->y_position + 65.0f;
-            position.z = arg0->z_position;
+            position.x = shooter->x_position;
+            position.y = shooter->y_position + 65.0f;
+            position.z = shooter->z_position;
         }
     }
-    if ((arg0->extension != NULL && arg0->extension->firstPersonView != 0) || arg1 != NULL) {
+    if ((shooter->extension != NULL && shooter->extension->firstPersonView != 0) || aimSource != NULL) {
         Actor *source;
         Vec3f *sourcePosition;
 
-        source = (arg1 != NULL) ? arg1 : arg0;
+        source = (aimSource != NULL) ? aimSource : shooter;
         hasTarget = 1;
         // RULE-EXCEPTION: once-used pointer, the reference materialises the address (addiu v1,v1,316 at 0x151C08A8) before the copy; reading source->extension->viewOrigin directly scores 2313
         sourcePosition = &source->extension->viewOrigin;
@@ -421,30 +421,30 @@ void rocket_create(Actor *arg0, Actor *arg1, Game1ED0F0Query *arg2,
     } else {
         Vec3f side;
 
-        actor_get_aim_vectors(arg0, &direction, &side, NULL, 0.0f);
+        actor_get_aim_vectors(shooter, &direction, &side, NULL, 0.0f);
         hasTarget = 0;
         direction.x *= 0.001f;
         direction.y *= 0.001f;
         direction.z *= 0.001f;
     }
     if (gLevel == LEVEL_WMP_TANK) {
-        handle = 0;
+        excludedActors = 0;
     } else {
-        handle = shot_get_excluded_actors(hasTarget ? &targetPosition : &position,
-                               hasTarget ? &targetDirection : &direction, arg0, 3, (s32)arg2);
+        excludedActors = shot_get_excluded_actors(hasTarget ? &targetPosition : &position,
+                               hasTarget ? &targetDirection : &direction, shooter, 3, (s32)query);
     }
     if (rocket_trace_path(&trace, &position, hasTarget ? NULL : &direction,
                       hasTarget ? &targetPosition : NULL, hasTarget ? &targetDirection : NULL,
-                      arg0, (s32)arg2, &hitPosition, &traceDistance, &hit, handle) != 0) {
-        Game1ED0F0UpdateState state;
+                      shooter, (s32)query, &waterPosition, &waterDistance, &waterHit, excludedActors) != 0) {
+        RocketState state;
         ModelEffectParams spawn;
-        ModelEffect *actor;
-        Game1ED0F0UpdateState *actorState;
+        ModelEffect *rocket;
+        RocketState *rocketState;
 
-        state.filter = handle;
+        state.excludedActors = excludedActors;
         state.light = NULL;
         state.trace = trace;
-        state.positionTarget = NULL;
+        state.sprite = NULL;
         spawn.unk_00 = 1.0f;
         spawn.unk_04 = 1.0f;
         spawn.unk_08 = 0.047000002f;
@@ -461,23 +461,23 @@ void rocket_create(Actor *arg0, Actor *arg1, Game1ED0F0Query *arg2,
         spawn.timer = 300;
         spawn.modelIndex = 0x2F;
         spawn.callbackSet = 1;
-        state.object = arg0;
-        state.query = *arg2;
-        state.timer = traceDistance * 0.005f;
-        state.effectPosition = hitPosition;
+        state.shooter = shooter;
+        state.query = *query;
+        state.splashTimer = waterDistance * 0.005f;
+        state.waterPosition = waterPosition;
         // RULE-EXCEPTION: cast, the ternary goes through the word temp 0x58(sp) (sw at 0x151C0B78/0x151C0B80, lw at 0x151C0B88) before the sb; without it 2150, (s32) also scores 0
-        state.flags = (u32)(traceDistance ? 1 : 0);
-        state.effectData = hit;
+        state.flags = (u32)(waterDistance ? 1 : 0);
+        state.waterHit = waterHit;
         state.speed = 200.0f;
-        spawn.velocity.x = state.trace.normal.x * 200.0f;
-        spawn.velocity.y = state.trace.normal.y * 200.0f;
-        spawn.velocity.z = state.trace.normal.z * 200.0f;
+        spawn.velocity.x = state.trace.direction.x * 200.0f;
+        spawn.velocity.y = state.trace.direction.y * 200.0f;
+        spawn.velocity.z = state.trace.direction.z * 200.0f;
         vector_to_yaw_pitch(&spawn.velocity, &spawn.rotation.y, &spawn.rotation.x);
         spawn.rotation.z = 0.0f;
         spawn.rotationSpeed.x = 0.0f;
         spawn.rotationSpeed.y = 0.0f;
         spawn.rotationSpeed.z = 0.0f;
-        state.kind = arg3;
+        state.kind = kind;
         state.lifetime = state.trace.distance * 0.005f;
         spawn.visibility = 0;
         spawn.alpha = 0xFF;
@@ -494,69 +494,69 @@ void rocket_create(Actor *arg0, Actor *arg1, Game1ED0F0Query *arg2,
         spawn.actorKey = 0;
         spawn.fadeTime = 1;
         spawn.fadeRate = 0xFF;
-        actor = model_effect_create(&spawn, 3, 0xFF, sizeof(state), arg4, group);
-        if (actor != NULL) {
-            LightSettings particle;
+        rocket = model_effect_create(&spawn, 3, 0xFF, sizeof(state), eventKey, group);
+        if (rocket != NULL) {
+            LightSettings light;
             Vec3i lightPosition;
 
-            actorState = (Game1ED0F0UpdateState *)(actor + 1);
-            memcpy(actorState, &state, sizeof(state));
-            particle.flags = 2;
-            particle.updateCallback = -1;
-            particle.timer = 300;
-            particle.callbackSet = 0;
+            rocketState = (RocketState *)(rocket + 1);
+            memcpy(rocketState, &state, sizeof(state));
+            light.flags = 2;
+            light.updateCallback = -1;
+            light.timer = 300;
+            light.callbackSet = 0;
             lightPosition.x = (s32)position.x;
             lightPosition.y = (s32)position.y;
             lightPosition.z = (s32)position.z;
-            actorState->light = light_effect_create(
-                &particle, &lightPosition.x, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg4, group);
-            actorState->positionTarget = func_151B8908(actor);
-            actorState->sound = sound_start_dynamic((random_u32() % 3U) + 0x2EE, (s16)position.x,
+            rocketState->light = light_effect_create(
+                &light, &lightPosition.x, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0, eventKey, group);
+            rocketState->sprite = rocket_create_sprite(rocket);
+            rocketState->sound = sound_start_dynamic((random_u32() % 3U) + 0x2EE, (s16)position.x,
                                                (s16)position.y, (s16)position.z, 0x7530, 0x3E8,
-                                               0x1F4, rocket_update_sound, (s32)actor, 0, 4, 0);
-            actorState->unk88 = func_151B8400(actor);
+                                               0x1F4, rocket_update_sound, (s32)rocket, 0, 4, 0);
+            rocketState->ribbon = rocket_create_ribbon(rocket);
             if (gViewLastIndex < 2 && gPlayerCountWithBots < 4) {
-                actorState->unk8C = func_151B8668((s32)actor, arg4, group);
+                rocketState->smokeTrail = rocket_create_smoke_trail((s32)rocket, eventKey, group);
             } else {
-                actorState->unk8C = NULL;
+                rocketState->smokeTrail = NULL;
             }
         } else {
             if (state.light != NULL) {
                 effect_destroy(state.light);
             }
-            if (state.positionTarget != NULL) {
-                effect_destroy(state.positionTarget);
+            if (state.sprite != NULL) {
+                effect_destroy(state.sprite);
             }
         }
-        if (arg0->jointMatrices != NULL && (arg0->hiddenViews & 0xF) != 0xF) {
-            if (arg0->id != 0x77 && arg0->id != 0x28) {
+        if (shooter->jointMatrices != NULL && (shooter->hiddenViews & 0xF) != 0xF) {
+            if (shooter->id != 0x77 && shooter->id != 0x28) {
                 Vec3f start;
                 Vec3f middle;
                 Vec3f end;
                 f32 sizes[2];
-                Vec3f outputStart;
-                Vec3f outputEnd;
+                Vec3f flashPosition;
+                Vec3f spritePosition;
                 f32 *inputPointers[2];
                 f32 *outputPointers[2];
 
-                start = D_800AA930;
-                middle = D_800AA93C;
-                end = D_800AA948;
+                start = gRocketFlashStartOffset;
+                middle = gRocketFlashSpriteOffset;
+                end = gRocketFlashEndOffset;
                 sizes[0] = random_fraction() * 10.0f + 25.0f;
                 sizes[1] = random_fraction() * 1.0090001f + 2.013f;
                 inputPointers[0] = &start.x;
                 inputPointers[1] = &middle.x;
-                outputPointers[0] = &outputStart.x;
-                outputPointers[1] = &outputEnd.x;
-                matrix_transform_offsets(inputPointers, outputPointers, (s32)&arg0->jointMatrices[9], 2);
-                muzzle_flash_create(arg0, 9, &start, &end, sizes,
+                outputPointers[0] = &flashPosition.x;
+                outputPointers[1] = &spritePosition.x;
+                matrix_transform_offsets(inputPointers, outputPointers, (s32)&shooter->jointMatrices[9], 2);
+                muzzle_flash_create(shooter, 9, &start, &end, sizes,
                               (random_u32() % 3U) + 8, (random_u32() % 56U) + 0xC8,
-                              random_fraction() * 204.0f + 601.0f, (s32)&outputStart, 0xFF, 0,
-                              -1, arg4, group);
+                              random_fraction() * 204.0f + 601.0f, (s32)&flashPosition, 0xFF, 0,
+                              -1, eventKey, group);
                 muzzle_flash_sprite_create((s16)((random_u32() % 3U) + 8),
                               ((random_u32() % 56U) + 0xC8) & 0xFF,
-                              random_fraction() * 204.0f + 601.0f, &outputEnd, 0xFF, arg4, group);
-                rocket_launch_light_create(&outputEnd, arg4, group);
+                              random_fraction() * 204.0f + 601.0f, &spritePosition, 0xFF, eventKey, group);
+                rocket_launch_light_create(&spritePosition, eventKey, group);
             }
         }
     }
@@ -576,13 +576,13 @@ s32 rocket_update_sound(void *arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4, s32
 }
 
 typedef struct {
-    void *surface;
-    u8 pad04[4];
+    void *actor;
+    u8 unk_4[4];
     Vec3f position;
-    u8 pad14[0x45];
-    u8 status;
-    u8 pad5A[0xA];
-} Game1ED0F0Collision;
+    u8 unk_14[0x45];
+    u8 hitType;
+    u8 unk_5A[0xA];
+} RocketActorHit;
 
 void explosion_play_sound(s32, f32, f32, f32, s32);
 void shot_cast_ray(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
@@ -591,100 +591,106 @@ void explosion_create_in_air(void *, f32 *, s32, u8, s32);
 void explosion_create_on_ground(void *, void *, void *, s32, u8, s32);
 void surface_splash_create(void *, void *, s32, s32, s32);
 
-s32 rocket_update(ModelEffect *arg0) {
-    Game1ED0F0UpdateState *state;
+s32 rocket_update(ModelEffect *rocket) {
+    RocketState *state;
     f32 scale;
     Vec3f delta;
 
-    state = (Game1ED0F0UpdateState *)(arg0 + 1);
+    state = (RocketState *)(rocket + 1);
     if (state->lifetime < gFrameTimeStep) {
         scale = state->speed * state->lifetime;
     } else {
         scale = state->speed * gFrameTimeStep;
     }
-    delta.x = state->trace.normal.x * scale;
-    delta.y = state->trace.normal.y * scale;
-    delta.z = state->trace.normal.z * scale;
+    delta.x = state->trace.direction.x * scale;
+    delta.y = state->trace.direction.y * scale;
+    delta.z = state->trace.direction.z * scale;
     if (D_800E0930 != NULL) {
         Vec3f callbackHit;
 
-        if (D_800E0930(&arg0->position, &delta, &callbackHit) != 0) {
+        if (D_800E0930(&rocket->position, &delta, &callbackHit) != 0) {
             explosion_play_sound(0, callbackHit.x, callbackHit.y, callbackHit.z, 0);
-            rocket_hit_actors(&callbackHit, (s32)&state->trace.normal, (s32)state->object, state->kind, 0);
-            explosion_create_in_air(&callbackHit, &state->trace.normal.x, (u8)!(state->flags & 1),
-                          arg0->unk_0C, arg0->link.group);
+            rocket_hit_actors(&callbackHit, (s32)&state->trace.direction, (s32)state->shooter, state->kind, 0);
+            explosion_create_in_air(&callbackHit, &state->trace.direction.x, (u8)!(state->flags & 1),
+                          rocket->unk_0C, rocket->link.group);
             return 0;
         }
     }
     if (scale != 0) {
-        Game1ED0F0Collision hit;
+        RocketActorHit hit;
 
-        shot_cast_ray(state->object, arg0->position.x, arg0->position.y, arg0->position.z,
+        shot_cast_ray(state->shooter, rocket->position.x, rocket->position.y, rocket->position.z,
                       delta.x, delta.y, delta.z, &hit, scale, 1, 0, 1, 3,
-                      (s32)&state->query, state->filter);
-        if (hit.status >= 2) {
+                      (s32)&state->query, state->excludedActors);
+        if (hit.hitType >= 2) {
             explosion_play_sound(1, hit.position.x, hit.position.y, hit.position.z, 0);
-            rocket_hit_actors(&hit.position, (s32)&state->trace.normal, (s32)state->object, state->kind, 0);
-            explosion_create_on_actor(&hit.position, hit.surface, (u8)!(state->flags & 1),
-                          arg0->unk_0C, arg0->link.group);
+            rocket_hit_actors(&hit.position, (s32)&state->trace.direction, (s32)state->shooter, state->kind, 0);
+            explosion_create_on_actor(&hit.position, hit.actor, (u8)!(state->flags & 1),
+                          rocket->unk_0C, rocket->link.group);
             return 0;
         }
     }
-    arg0->position.x += arg0->velocity.x * gFrameTimeStep;
-    arg0->position.y += arg0->velocity.y * gFrameTimeStep;
-    arg0->position.z += arg0->velocity.z * gFrameTimeStep;
+    rocket->position.x += rocket->velocity.x * gFrameTimeStep;
+    rocket->position.y += rocket->velocity.y * gFrameTimeStep;
+    rocket->position.z += rocket->velocity.z * gFrameTimeStep;
     if (state->flags & 1) {
-        scale = state->timer;
+        scale = state->splashTimer;
         if (scale > 0.0f) {
-            state->timer = scale - gFrameTimeStep;
-            if (state->timer <= 0.0f) {
-                surface_splash_create(&state->effectPosition, &state->effectData, 2, arg0->unk_0C, arg0->link.group);
+            state->splashTimer = scale - gFrameTimeStep;
+            if (state->splashTimer <= 0.0f) {
+                surface_splash_create(&state->waterPosition, &state->waterHit, 2, rocket->unk_0C, rocket->link.group);
             }
         }
     }
     state->lifetime -= gFrameTimeStep;
     if (state->lifetime <= 0.0f) {
-        if (state->trace.field59 == 1) {
+        if (state->trace.hitType == 1) {
             explosion_play_sound(0, state->trace.position.x, state->trace.position.y, state->trace.position.z, 0);
-            rocket_hit_actors(&state->trace.position, (s32)&state->trace.normal, (s32)state->object, state->kind,
+            rocket_hit_actors(&state->trace.position, (s32)&state->trace.direction, (s32)state->shooter, state->kind,
                           (s32)&state->trace.surface);
-            explosion_create_on_ground(&state->trace.surface, &state->trace.position, &arg0->velocity,
-                          (u8)!(state->flags & 1), arg0->unk_0C, arg0->link.group);
+            explosion_create_on_ground(&state->trace.surface, &state->trace.position, &rocket->velocity,
+                          (u8)!(state->flags & 1), rocket->unk_0C, rocket->link.group);
         }
         return 0;
     }
     if (state->light != NULL) {
         LightEffect *light = state->light;
 
-        light->light->position[0] = arg0->position.x;
-        light->light->position[1] = arg0->position.y;
-        light->light->position[2] = arg0->position.z;
+        light->light->position[0] = rocket->position.x;
+        light->light->position[1] = rocket->position.y;
+        light->light->position[2] = rocket->position.z;
     }
-    if (state->positionTarget != NULL) {
-        state->positionTarget->position = arg0->position;
+    if (state->sprite != NULL) {
+        state->sprite->position = rocket->position;
     }
     return 1;
 }
 void sound_stop_dynamic(s32 (*)(void *, s32, s32 *, s32, s32, s32, s16 *), s32, s32);
 
-typedef struct { u8 pad0[0x110]; s32 unk110; } Game1ED0F0Obj88;
-typedef struct { u8 pad0[0x80]; void *unk80; void *unk84; Game1ED0F0Obj88 *unk88; void *unk8C; } Game1ED0F0Sub170;
+typedef struct { u8 unk_0[0x110]; s32 rocket; } RocketRibbon;
+typedef struct {
+    u8 unk_0[0x80];
+    void *light;
+    void *sprite;
+    RocketRibbon *ribbon;
+    void *smokeTrail;
+} RocketAttachments;
 void rocket_release(ModelEffect *owner) {
-    Game1ED0F0Sub170 *sub = (Game1ED0F0Sub170 *)(owner + 1);
+    RocketAttachments *attachments = (RocketAttachments *)(owner + 1);
 
-    if (sub->unk80 != NULL) {
-        effect_destroy(sub->unk80);
+    if (attachments->light != NULL) {
+        effect_destroy(attachments->light);
     }
-    if (sub->unk84 != NULL) {
-        effect_destroy(sub->unk84);
+    if (attachments->sprite != NULL) {
+        effect_destroy(attachments->sprite);
     }
-    if (sub->unk88 != NULL) {
-        s32 *p = &sub->unk88->unk110;
+    if (attachments->ribbon != NULL) {
+        s32 *rocketLink = &attachments->ribbon->rocket;
 
-        *p = 0;
+        *rocketLink = 0;
     }
-    if (sub->unk8C != NULL) {
-        effect_destroy(sub->unk8C);
+    if (attachments->smokeTrail != NULL) {
+        effect_destroy(attachments->smokeTrail);
     }
     sound_stop_dynamic(rocket_update_sound, (s32)owner, 0);
 }
@@ -701,25 +707,25 @@ void rocket_free(void *owner) {
 void explosion_hit_actors(void *, s32, s32, s32, s32, s32, s32, s32);
 void explosion_hit_actors_once(void *, s32, s32, s32, s32);
 
-void rocket_hit_actors(Vec3f *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
+void rocket_hit_actors(Vec3f *position, s32 direction, s32 shooter, u8 kind, s32 surface) {
     if (D_800E0934 != 0) {
-        D_800E0934((s32)arg0->x,
-                   (s32)arg0->y,
-                   (s32)arg0->z);
+        D_800E0934((s32)position->x,
+                   (s32)position->y,
+                   (s32)position->z);
     }
-    switch (arg3) {
+    switch (kind) {
     case 1:
-        explosion_hit_actors_once(arg0, arg1, arg2, arg4, 0x24);
+        explosion_hit_actors_once(position, direction, shooter, surface, 0x24);
         return;
     case 2:
-        explosion_hit_actors_once(arg0, arg1, arg2, arg4, 0x25);
+        explosion_hit_actors_once(position, direction, shooter, surface, 0x25);
         return;
     case 3:
-        explosion_hit_actors(arg0, arg1, arg2, 0, arg4, 0x16, 0x26, 0);
+        explosion_hit_actors(position, direction, shooter, 0, surface, 0x16, 0x26, 0);
         return;
     default:
     case 0:
-        explosion_hit_actors(arg0, arg1, arg2, 0, arg4, 0x16, 0x15, 0);
+        explosion_hit_actors(position, direction, shooter, 0, surface, 0x16, 0x15, 0);
         return;
     }
 }
@@ -727,11 +733,11 @@ void rocket_hit_actors(Vec3f *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
 
 void matrix_transform_offset(const f32 *, f32 *, s32); /* extern */
 
-void rocket_get_muzzle_position(Actor *arg0, f32 *arg1) {
+void rocket_get_muzzle_position(Actor *shooter, f32 *position) {
     s32 index;
     u8 type;
 
-    type = arg0->id;
+    type = shooter->id;
     if (type != 0x28) {
         if (type != 0x77) {
             index = 0;
@@ -741,26 +747,26 @@ void rocket_get_muzzle_position(Actor *arg0, f32 *arg1) {
     } else {
         index = 2;
     }
-    matrix_transform_offset((f32 *)&D_800AA958[index].x, arg1,
-                  (s32)&arg0->jointMatrices[D_800AA954[index]]);
+    matrix_transform_offset((f32 *)&gRocketMuzzleOffsets[index].x, position,
+                  (s32)&shooter->jointMatrices[gRocketMuzzleJoints[index]]);
 }
-void rocket_receive_event(u8 *arg0, u8 *arg1, u8 arg2) {
-    s32 temp_v1;
-    Game1ED0F0UpdateState *temp_v0;
+void rocket_receive_event(u8 *rocket, u8 *event, u8 eventId) {
+    s32 firstActor;
+    RocketState *state;
 
-    temp_v0 = (Game1ED0F0UpdateState *)((ModelEffect *)arg0 + 1);
-    if (arg2 == 0x2D) {
-        temp_v1 = ((EffectEvent *)arg1)->subject.address;
-        if (temp_v1 == (s32)temp_v0->object) {
-            temp_v0->object = (void *)((EffectEvent *)arg1)->unk_04.address;
+    state = (RocketState *)((ModelEffect *)rocket + 1);
+    if (eventId == 0x2D) {
+        firstActor = ((EffectEvent *)event)->subject.address;
+        if (firstActor == (s32)state->shooter) {
+            state->shooter = (void *)((EffectEvent *)event)->unk_04.address;
             return;
         }
-        if ((s32)temp_v0->object == ((EffectEvent *)arg1)->unk_04.address) {
-            temp_v0->object = (void *)temp_v1;
+        if ((s32)state->shooter == ((EffectEvent *)event)->unk_04.address) {
+            state->shooter = (void *)firstActor;
         }
     }
 }
-void rocket_launch_light_create(Vec3f *arg0, u8 arg1, s32 group) {
+void rocket_launch_light_create(Vec3f *origin, u8 eventKey, s32 group) {
     LightSettings particle;
     Vec3i position;
 
@@ -768,115 +774,118 @@ void rocket_launch_light_create(Vec3f *arg0, u8 arg1, s32 group) {
     particle.updateCallback = -1;
     particle.timer = (random_u32() % 5U) + 5;
     particle.callbackSet = 0;
-    position.x = (s32)arg0->x;
-    position.y = (s32)arg0->y;
-    position.z = (s32)arg0->z;
+    position.x = (s32)origin->x;
+    position.y = (s32)origin->y;
+    position.z = (s32)origin->z;
     light_effect_create(&particle, &position.x,
-                   (random_u32(arg0) % 11U) + 5,
-                   0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg1, group);
+                   (random_u32(origin) % 11U) + 5,
+                   0xFF, 0xFF, 0xFF, 0xFF, 0, 0, eventKey, group);
 }
 s32 rocket_can_hit_actor(Actor *arg0, Actor *arg1, s32 arg2, void **arg3);
 
-void shot_filter_rocket(Actor *arg0, Actor *arg1, s32 *arg2) {
-    rocket_can_hit_actor(arg0, arg1, *arg2, (void **)&arg2[1]);
+void shot_filter_rocket(Actor *candidate, Actor *shooter, s32 *query) {
+    rocket_can_hit_actor(candidate, shooter, *query, (void **)&query[1]);
 }
 
-void rocket_trace_through_water(void *, Vec3f *, Vec3f *, Game1ED0F0Trace *, f32, s32, s32, s32,
-                   s8, s32, Vec3f *, f32 *, Game1ED0F0TraceHit *, s32);
+void rocket_trace_through_water(void *, Vec3f *, Vec3f *, RocketTrace *, f32, s32, s32, s32,
+                   s8, s32, Vec3f *, f32 *, RocketWaterHit *, s32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 
-s32 rocket_trace_path(Game1ED0F0Trace *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, Vec3f *arg4,
-                  void *arg5, s32 arg6, Vec3f *arg7, f32 *arg8, Game1ED0F0TraceHit *arg9, s32 arg10) {
+s32 rocket_trace_path(RocketTrace *trace, Vec3f *muzzle, Vec3f *direction, Vec3f *aimStart, Vec3f *aimDirection,
+                  void *shooter, s32 filterArg, Vec3f *waterPosition, f32 *waterDistance, RocketWaterHit *waterHit,
+                      s32 excludedActors) {
     u8 again = 1;
     u8 hit = 0;
     f32 distance;
 
-    if (arg3 != NULL && arg4 != NULL) {
-        arg0->start = *arg3;
-        arg0->normal = *arg4;
-        rocket_trace_through_water(arg5, &arg0->start, &arg0->normal, arg0, 0.0f, 0, 0, 1, 3, arg6, arg7, arg8, arg9, arg10);
-        if (arg0->field59 == 0) {
-            if (arg1->x != arg0->start.x || arg1->y != arg0->start.y || arg1->z != arg0->start.z) {
-                arg0->start = *arg1;
-                arg0->normal = *arg4;
+    if (aimStart != NULL && aimDirection != NULL) {
+        trace->start = *aimStart;
+        trace->direction = *aimDirection;
+        rocket_trace_through_water(shooter, &trace->start, &trace->direction, trace, 0.0f, 0, 0, 1, 3, filterArg,
+                                   waterPosition, waterDistance, waterHit, excludedActors);
+        if (trace->hitType == 0) {
+            if (muzzle->x != trace->start.x || muzzle->y != trace->start.y || muzzle->z != trace->start.z) {
+                trace->start = *muzzle;
+                trace->direction = *aimDirection;
             } else {
                 again = 0;
             }
-        } else if (arg1->x != arg0->start.x || arg1->y != arg0->start.y || arg1->z != arg0->start.z) {
-            arg0->start = *arg1;
-            arg0->normal.x = arg0->position.x - arg1->x;
-            arg0->normal.y = arg0->position.y - arg1->y;
-            arg0->normal.z = arg0->position.z - arg1->z;
-            if (vector_normalize(&arg0->normal.x, &arg0->normal.x, &arg0->distance, NULL) == 0) {
+        } else if (muzzle->x != trace->start.x || muzzle->y != trace->start.y || muzzle->z != trace->start.z) {
+            trace->start = *muzzle;
+            trace->direction.x = trace->position.x - muzzle->x;
+            trace->direction.y = trace->position.y - muzzle->y;
+            trace->direction.z = trace->position.z - muzzle->z;
+            if (vector_normalize(&trace->direction.x, &trace->direction.x, &trace->distance, NULL) == 0) {
                 return 0;
             }
         }
     } else {
-        arg0->start = *arg1;
-        arg0->normal = *arg2;
+        trace->start = *muzzle;
+        trace->direction = *direction;
     }
     if (again) {
-        rocket_trace_through_water(arg5, &arg0->start, &arg0->normal, arg0, 0.0f, 0, 1, 1, 3, arg6, arg7, arg8, arg9, arg10);
-        if (arg0->field59 != 0) {
+        rocket_trace_through_water(shooter, &trace->start, &trace->direction, trace, 0.0f, 0, 1, 1, 3, filterArg,
+                                   waterPosition, waterDistance, waterHit, excludedActors);
+        if (trace->hitType != 0) {
             hit = 1;
         }
     }
     if (hit == 0) {
         distance = 5000.0f;
-        arg0->field00 = 0;
-        arg0->distance = distance;
-        arg0->start = *arg1;
-        arg0->normal = *((arg4 != NULL) ? arg4 : arg2);
-        arg0->position.x = arg0->start.x + arg0->normal.x * distance;
-        arg0->position.y = arg0->start.y + arg0->normal.y * distance;
-        arg0->position.z = arg0->start.z + arg0->normal.z * distance;
-        arg0->position14 = arg0->position;
-        arg0->position20 = arg0->position;
-        arg0->field56 = 0;
-        arg0->field58 = 0;
-        arg0->field59 = 0;
-        arg0->field5A = 0;
-        arg0->hit = NULL;
-        arg0->field60 = 0;
+        trace->actor = 0;
+        trace->distance = distance;
+        trace->start = *muzzle;
+        trace->direction = *((aimDirection != NULL) ? aimDirection : direction);
+        trace->position.x = trace->start.x + trace->direction.x * distance;
+        trace->position.y = trace->start.y + trace->direction.y * distance;
+        trace->position.z = trace->start.z + trace->direction.z * distance;
+        trace->normal = trace->position;
+        trace->point = trace->position;
+        trace->joint = 0;
+        trace->priority = 0;
+        trace->hitType = 0;
+        trace->sphereIndex = 0;
+        trace->placedObject = NULL;
+        trace->surfaceFlags = 0;
     }
     return 1;
 }
 
 void shot_cast_ray(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 
-void rocket_trace_through_water(void *arg0, Vec3f *arg1, Vec3f *arg2, Game1ED0F0Trace *arg3,
-                   f32 arg4, s32 arg5, s32 arg6, s32 arg7,
-                   s8 arg8, s32 arg9, Vec3f *arg10,
-                   f32 *arg11, Game1ED0F0TraceHit *arg12, s32 arg13) {
+void rocket_trace_through_water(void *shooter, Vec3f *start, Vec3f *direction, RocketTrace *trace,
+                   f32 maxDistance, s32 skipWorld, s32 skipActors, s32 skipJointSpheres,
+                   s8 filterIndex, s32 filterArg, Vec3f *waterPosition,
+                   f32 *waterDistance, RocketWaterHit *waterHit, s32 excludedActors) {
     f32 epsilon;
     Vec3f position;
     f32 distance;
     s32 again;
 
     distance = 0.0f;
-    *arg11 = 0.0f;
-    position = *arg1;
+    *waterDistance = 0.0f;
+    position = *start;
     epsilon = 0.1f;
     do {
-        shot_cast_ray(arg0, position.x, position.y, position.z,
-                       arg2->x, arg2->y, arg2->z, arg3, arg4,
-                       arg5, arg6, arg7, arg8, arg9, arg13);
-        distance += arg3->distance;
-        if (arg3->hit != 0) {
-            u8 *hit = arg3->hit;
+        shot_cast_ray(shooter, position.x, position.y, position.z,
+                       direction->x, direction->y, direction->z, trace, maxDistance,
+                       skipWorld, skipActors, skipJointSpheres, filterIndex, filterArg, excludedActors);
+        distance += trace->distance;
+        if (trace->placedObject != 0) {
+            u8 *hit = trace->placedObject;
             if ((hit[0x4F] & 0x60) == 0x40) {
-                position.x = arg3->position.x + arg3->normal.x * epsilon;
-                position.y = arg3->position.y + arg3->normal.y * epsilon;
-                position.z = arg3->position.z + arg3->normal.z * epsilon;
-                *arg10 = arg3->position;
-                *arg11 = distance;
+                position.x = trace->position.x + trace->direction.x * epsilon;
+                position.y = trace->position.y + trace->direction.y * epsilon;
+                position.z = trace->position.z + trace->direction.z * epsilon;
+                *waterPosition = trace->position;
+                *waterDistance = distance;
                 distance += epsilon;
-                arg12->height = arg3->position.y;
-                arg12->surface = arg3->surface;
-                arg12->field18 = arg3->field60;
-                arg12->type = 7;
-                arg12->subtype = 3;
-                arg12->hit = hit;
+                waterHit->height = trace->position.y;
+                waterHit->surface = trace->surface;
+                waterHit->surfaceFlags = trace->surfaceFlags;
+                waterHit->type = 7;
+                waterHit->subtype = 3;
+                waterHit->placedObject = hit;
                 again = 1;
             } else {
                 again = 0;
@@ -885,19 +894,19 @@ void rocket_trace_through_water(void *arg0, Vec3f *arg1, Vec3f *arg2, Game1ED0F0
             again = 0;
         }
     } while (again != 0);
-    arg3->start = *arg1;
-    arg3->distance = distance;
+    trace->start = *start;
+    trace->distance = distance;
 }
 void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 
-void rocket_launch_rumble(Actor *arg0) {
+void rocket_launch_rumble(Actor *shooter) {
     Game205C90EffectParams packet;
 
-    if (arg0->camera != 0) {
+    if (shooter->camera != 0) {
         packet.flags = 1;
-        packet.timer = (random_u32(arg0) & 7) + 0xD;
-        packet.viewMask = 1 << arg0->camera->viewIndex;
-        packet.strength = (random_u32(arg0) % 3U) + 6;
+        packet.timer = (random_u32(shooter) & 7) + 0xD;
+        packet.viewMask = 1 << shooter->camera->viewIndex;
+        packet.strength = (random_u32(shooter) % 3U) + 6;
         packet.updateCallback = -1;
         rumble_effect_create(&packet, 0, 0xFF, 1);
     }

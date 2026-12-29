@@ -269,7 +269,7 @@ void camera_start_view_animation(struct Game159940Object *, s32);
 s32 model_effect_build_matrix(s32, struct Game15F680TransformState *);
 void *quad_effect_create_flat_with_lights(struct QuadEffectParams *, s32, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
 void *beam_effect_create_on_ground(struct BeamEffectParams *, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, u8, s32, u8, s32);
-void func_1513FA70(void *, s16);
+void beam_effect_build_ribbon_start_pair(void *, s16);
 void matrix_build_fixed_scaled(void *, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 s32 func_1514BC08(struct BeamEffect *, struct Game177B50Motion *);
 struct Game182C30Effect *action_marker_create(s32, s32);

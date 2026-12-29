@@ -6114,3 +6114,27 @@ blood_trail_emit_none = 0x15134CD4; // type:func
 blood_trail_emit_black_sprite = 0x151B86F4; // type:func
 blood_trail_emit_red_sprite = 0x151BC370; // type:func
 blood_trail_check_owner = 0x151BC580; // type:func
+
+// Rocket attachments and missile smoke. Evidence: docs/evidence/names/rocket_trails_names.md
+rocket_create_ribbon = 0x151B8400; // type:func
+rocket_ribbon_update = 0x151B85AC; // type:func
+rocket_ribbon_build_vertices = 0x151B863C; // type:func
+beam_effect_build_ribbon_start_pair = 0x1513FA70; // type:func
+beam_effect_build_ribbon_side_pair = 0x1513FA2C; // type:func
+rocket_create_smoke_trail = 0x151B8668; // type:func
+rocket_create_sprite = 0x151B8908; // type:func
+gRocketRibbonColors = 0x800AA490;
+gRocketSpriteTextureChoices = 0x800AA4B8;
+gRocketFlashStartOffset = 0x800AA930;
+gRocketFlashSpriteOffset = 0x800AA93C;
+gRocketFlashEndOffset = 0x800AA948;
+gRocketMuzzleJoints = 0x800AA954;
+gRocketMuzzleOffsets = 0x800AA958;
+gRocketSprite96Start = 0x800909A8;
+gRocketSprite97Start = 0x800909AC;
+gRocketSprite98Start = 0x800909B0;
+gRocketSprite99Start = 0x800909B4;
+gMissileSmokeTextureIds = 0x80090B04;
+missile_smoke_trail_age = 0x151A361C; // type:func
+missile_smoke_trail_draw = 0x151A3BE4; // type:func
+missile_smoke_trail_event = 0x151A4CE0; // type:func

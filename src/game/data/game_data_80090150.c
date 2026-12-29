@@ -28,8 +28,8 @@
  * Limits of the evidence:
  * - 420 bytes have their type from a reader and their count only by fit up to
  *   the next object ("count by fit" below): gPlacedObjectTexturePairs, D_80090214, the
- *   five three-frame tables D_800909A0, D_800909A8, D_800909AC, D_800909B0
- *   and D_800909B4, gTextureSources[189] to [206] with their frame tables
+ *   five three-frame tables D_800909A0, gRocketSprite96Start, gRocketSprite97Start, gRocketSprite98Start
+ *   and gRocketSprite99Start, gTextureSources[189] to [206] with their frame tables
  *   D_80090B18 to D_80090B5C, D_80091564 and gGroundShadowTextureIds.
  * - 156 bytes are read by no code ("not read" below) and are defined because
  *   they lie inside the run: D_8009025C, D_80090268, five words of
@@ -358,16 +358,16 @@ u32 D_80090994[1] = { 0xFF2 }; /* [153] */
 u32 D_80090998[1] = { 0xFF3 }; /* [154] */
 u32 D_8009099C[1] = { 0xFF4 }; /* [155] */
 
-/* gTextureSources[95] to [99] have three frames each and point at D_800909A0, D_800909A8, D_800909AC, D_800909B0
- * and D_800909B4, four or eight bytes apart, so their frames run across the words after them, which entries
- * 128, 100 and 114 point at as well. The nine words up to D_800909C0 are split at every word an entry points
- * at; for the five tables of three frames that count of one is by fit. */
+/* gTextureSources[95] through [99] each have three frames. The five tables start at D_800909A0
+ * and at gRocketSprite96Start through gRocketSprite99Start, four or eight bytes apart. They overlap each other and
+ * the words that entries 128, 100 and 114 point at. The nine words before D_800909C0 are split
+ * at each referenced address. The one-word array lengths for those five tables are by fit. */
 u32 D_800909A0[1] = { 0x3CF }; /* [95] */
 u32 D_800909A4[1] = { 0x3D0 }; /* [128] */
-u32 D_800909A8[1] = { 0x923 }; /* [96] */
-u32 D_800909AC[1] = { 0x924 }; /* [97] */
-u32 D_800909B0[1] = { 0x925 }; /* [98] */
-u32 D_800909B4[1] = { 0x926 }; /* [99] */
+u32 gRocketSprite96Start[1] = { 0x923 }; /* [96] */
+u32 gRocketSprite97Start[1] = { 0x924 }; /* [97] */
+u32 gRocketSprite98Start[1] = { 0x925 }; /* [98] */
+u32 gRocketSprite99Start[1] = { 0x926 }; /* [99] */
 u32 D_800909B8[1] = { 0x1013 }; /* [100] */
 u32 D_800909BC[1] = { 0xD1A }; /* [114] */
 u32 D_800909C0[1] = { 0xD1B }; /* [115] */
@@ -443,7 +443,7 @@ u32 D_80090AF4[1] = { 0xAFA }; /* [181] */
 u32 D_80090AF8[1] = { 0xAFB }; /* [182] */
 u32 D_80090AFC[1] = { 0xAFC }; /* [183] */
 u32 D_80090B00[1] = { 0xAFD }; /* [184] */
-u32 D_80090B04[1] = { 0x549 }; /* [31] */
+u32 gMissileSmokeTextureIds[1] = { 0x549 }; /* [31] */
 u32 D_80090B08[1] = { 0xB05 }; /* [185] */
 u32 D_80090B0C[1] = { 0xB06 }; /* [186] */
 u32 D_80090B10[1] = { 0xB07 }; /* [187] */
@@ -525,7 +525,7 @@ TextureSource gTextureSources[207] = {
     /*  28 */ { { (u32)gSmallSplatTexture28Ids }, 1, 0, 32, 32, 0, 3 },
     /*  29 */ { { (u32)gLargeSplatTexture29Ids }, 1, 0, 32, 32, 0, 3 },
     /*  30 */ { { (u32)gLargeSplatTexture30Ids }, 1, 0, 32, 32, 0, 3 },
-    /*  31 */ { { (u32)D_80090B04 }, 1, 0, 32, 32, 3, 1 },
+    /*  31 */ { { (u32)gMissileSmokeTextureIds }, 1, 0, 32, 32, 3, 1 },
     /*  32 */ { { (u32)D_80090840 }, 1, 0, 64, 64, 3, 1 },
     /*  33 */ { { (u32)D_80090844 }, 1, 0, 64, 64, 3, 1 },
     /*  34 */ { { (u32)D_80090848 }, 1, 0, 64, 64, 3, 1 },
@@ -590,10 +590,10 @@ TextureSource gTextureSources[207] = {
     /*  93 */ { { (u32)D_8009098C }, 1, 0, 64, 64, 4, 1 },
     /*  94 */ { { 0 }, 22, 0, 32, 32, 0, 3 },
     /*  95 */ { { (u32)D_800909A0 }, 3, 0, 32, 32, 0, 3 },
-    /*  96 */ { { (u32)D_800909A8 }, 3, 0, 32, 32, 0, 3 },
-    /*  97 */ { { (u32)D_800909AC }, 3, 0, 32, 32, 0, 3 },
-    /*  98 */ { { (u32)D_800909B0 }, 3, 0, 32, 32, 0, 3 },
-    /*  99 */ { { (u32)D_800909B4 }, 3, 0, 32, 32, 0, 3 },
+    /*  96 */ { { (u32)gRocketSprite96Start }, 3, 0, 32, 32, 0, 3 },
+    /*  97 */ { { (u32)gRocketSprite97Start }, 3, 0, 32, 32, 0, 3 },
+    /*  98 */ { { (u32)gRocketSprite98Start }, 3, 0, 32, 32, 0, 3 },
+    /*  99 */ { { (u32)gRocketSprite99Start }, 3, 0, 32, 32, 0, 3 },
     /* 100 */ { { (u32)D_800909B8 }, 1, 0, 32, 32, 4, 1 },
     /* 101 */ { { (u32)D_80090990 }, 1, 0, 64, 64, 4, 1 },
     /* 102 */ { { (u32)D_800909C4 }, 5, 0, 32, 32, 0, 3 },

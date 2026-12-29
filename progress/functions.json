@@ -29469,7 +29469,7 @@
           },
           "size_bytes": 68,
           "state": "matched",
-          "symbol": "func_1513FA2C",
+          "symbol": "beam_effect_build_ribbon_side_pair",
           "vram": "0x1513FA2C"
         }
       },
@@ -29487,7 +29487,7 @@
           },
           "size_bytes": 68,
           "state": "matched",
-          "symbol": "func_1513FA70",
+          "symbol": "beam_effect_build_ribbon_start_pair",
           "vram": "0x1513FA70"
         }
       },
@@ -56073,7 +56073,7 @@
           },
           "size_bytes": 420,
           "state": "matched",
-          "symbol": "func_151A361C",
+          "symbol": "missile_smoke_trail_age",
           "vram": "0x151A361C"
         }
       },
@@ -56109,7 +56109,7 @@
           },
           "size_bytes": 2476,
           "state": "matched",
-          "symbol": "func_151A3BE4",
+          "symbol": "missile_smoke_trail_draw",
           "vram": "0x151A3BE4"
         }
       },
@@ -56235,7 +56235,7 @@
           },
           "size_bytes": 168,
           "state": "matched",
-          "symbol": "func_151A4CE0",
+          "symbol": "missile_smoke_trail_event",
           "vram": "0x151A4CE0"
         }
       },
@@ -83691,7 +83691,7 @@
           },
           "size_bytes": 428,
           "state": "matched",
-          "symbol": "func_151B8400",
+          "symbol": "rocket_create_ribbon",
           "vram": "0x151B8400"
         }
       },
@@ -83709,7 +83709,7 @@
           },
           "size_bytes": 144,
           "state": "matched",
-          "symbol": "func_151B85AC",
+          "symbol": "rocket_ribbon_update",
           "vram": "0x151B85AC"
         }
       },
@@ -83727,7 +83727,7 @@
           },
           "size_bytes": 44,
           "state": "matched",
-          "symbol": "func_151B863C",
+          "symbol": "rocket_ribbon_build_vertices",
           "vram": "0x151B863C"
         }
       },
@@ -83745,7 +83745,7 @@
           },
           "size_bytes": 140,
           "state": "matched",
-          "symbol": "func_151B8668",
+          "symbol": "rocket_create_smoke_trail",
           "vram": "0x151B8668"
         }
       },
@@ -83781,7 +83781,7 @@
           },
           "size_bytes": 568,
           "state": "matched",
-          "symbol": "func_151B8908",
+          "symbol": "rocket_create_sprite",
           "vram": "0x151B8908"
         }
       },

@@ -240,7 +240,7 @@ s8 trail_motion_update(TrailEffect *);
 s32 flame_jet_update_points(void *);
 s32 func_1519D240(void *);
 s32 func_1519F4F0(TrailEffect *);
-s32 func_151A361C(void *);
+s32 missile_smoke_trail_age(void *);
 s32 func_150B40E8(void *);
 s32 colored_trail_update_points(TrailEffect *);
 s32 func_151CD674(TrailEffect *);
@@ -278,7 +278,7 @@ Gfx * trail_motion_draw(TrailEffect *, Gfx *, s16);
 Gfx * flame_jet_draw(u8 *, Gfx *, s16);
 Gfx * func_1519D9F4(void *, Gfx *, s16);
 Gfx * liquid_stream_draw(void *, Gfx *, s16);
-Gfx * func_151A3BE4(TrailEffect *, Gfx *, s16);
+Gfx * missile_smoke_trail_draw(TrailEffect *, Gfx *, s16);
 Gfx * func_150B4710(void *, Gfx *, s16);
 Gfx * colored_trail_draw(TrailEffect *, Gfx *, s16);
 Gfx * func_151BCA90(u8 *, Gfx *, s16);
@@ -317,7 +317,7 @@ void func_150DA50C(TrailEffect *, EffectEvent *, u8);
 void flame_jet_event(void *, void *, u8);
 void func_1519E1F4(void *, void *, u8);
 void func_151A0950(void *, void *, u8);
-void func_151A4CE0(TrailEffect *, EffectEvent *, u8);
+void missile_smoke_trail_event(TrailEffect *, EffectEvent *, u8);
 void func_150B538C(TrailEffect *, s32, u8);
 void func_151BD21C(void *, void *, u8);
 void func_151B70B4(TrailEffect *, EffectEvent *, u8);
@@ -355,7 +355,7 @@ s32 (*gTrailEffectUpdateCallbacks[])(TrailEffect *, s32) = {
     (TrailUpdateCallback)func_1519D240,
     (TrailUpdateCallback)liquid_stream_update,
     (TrailUpdateCallback)func_1519F4F0,
-    (TrailUpdateCallback)func_151A361C,
+    (TrailUpdateCallback)missile_smoke_trail_age,
     (TrailUpdateCallback)func_150B40E8,
     (TrailUpdateCallback)colored_trail_update_points,
     (TrailUpdateCallback)func_151CD674,
@@ -402,7 +402,7 @@ s32 (*gTrailEffectDrawCallbacks[])(TrailEffect *, s32, s16) = {
     (TrailDrawCallback)func_1519D9F4,
     (TrailDrawCallback)liquid_stream_draw,
     (TrailDrawCallback)func_1519FE6C,
-    (TrailDrawCallback)func_151A3BE4,
+    (TrailDrawCallback)missile_smoke_trail_draw,
     (TrailDrawCallback)func_150B4710,
     (TrailDrawCallback)colored_trail_draw,
     (TrailDrawCallback)func_151CDE20,
@@ -469,7 +469,7 @@ void (*gTrailEffectEventCallbacks[])(TrailEffect *, s32, u8) = {
     NULL,
     (TrailEventCallback)func_151A0950,
     (TrailEventCallback)func_151A0950,
-    (TrailEventCallback)func_151A4CE0,
+    (TrailEventCallback)missile_smoke_trail_event,
     func_150B538C,
     NULL,
     NULL,

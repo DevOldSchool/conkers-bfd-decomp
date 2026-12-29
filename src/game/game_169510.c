@@ -1596,30 +1596,31 @@ s32 beam_effect_move_with_gravity(Game169510ScaledOwner *owner) {
     return 1;
 }
 
-typedef struct Game169510RibbonScale {
+typedef struct BeamRibbonScale {
     f32 width, length;
-} Game169510RibbonScale;
+} BeamRibbonScale;
 
-void *beam_effect_build_ribbon_vertices(struct Game169510ScaledOwner *, u8, struct Game169510RibbonScale *, s16);
+void *beam_effect_build_ribbon_vertices(struct Game169510ScaledOwner *, u8, struct BeamRibbonScale *, s16);
 
-void func_1513FA2C(void *owner, s16 arg1) {
-    Game169510RibbonScale scale;
+void beam_effect_build_ribbon_side_pair(void *beam, s16 view) {
+    BeamRibbonScale scale;
 
     scale.width = 1.0f;
     scale.length = 1.0f;
-    beam_effect_build_ribbon_vertices(owner, 0, &scale, arg1);
+    beam_effect_build_ribbon_vertices(beam, 0, &scale, view);
 }
-void func_1513FA70(void *owner, s16 arg1) {
-    Game169510RibbonScale scale;
+void beam_effect_build_ribbon_start_pair(void *beam, s16 view) {
+    BeamRibbonScale scale;
 
     scale.width = 1.0f;
     scale.length = 1.0f;
-    beam_effect_build_ribbon_vertices(owner, 1, &scale, arg1);
+    beam_effect_build_ribbon_vertices(beam, 1, &scale, view);
 }
 Vec3f *camera_get_position(s32);
 void vector_cross(f32 *, f32 *, f32 *);
 
-void *beam_effect_build_ribbon_vertices(Game169510ScaledOwner *owner, u8 arg1, Game169510RibbonScale *scale, s16 arg3) {
+void *beam_effect_build_ribbon_vertices(Game169510ScaledOwner *owner, u8 startPairFirst, BeamRibbonScale *scale,
+                                        s16 view) {
     Game169510ScaledVertex *vertices;
     void *result;
     Vec3f *camera;
@@ -1635,17 +1636,17 @@ void *beam_effect_build_ribbon_vertices(Game169510ScaledOwner *owner, u8 arg1, G
     {
         u8 fresh;
 
-        double_buffer_get(owner->buffers, arg3, 0x40, (void **)&vertices, &fresh);
+        double_buffer_get(owner->buffers, view, 0x40, (void **)&vertices, &fresh);
         if ((result = vertices) != NULL) {
             if (fresh != 0) {
-                memcpy(owner->buffers[arg3], owner->templateData, 0x40);
-                memcpy(owner->buffers[arg3] + 0x40, owner->templateData, 0x40);
+                memcpy(owner->buffers[view], owner->templateData, 0x40);
+                memcpy(owner->buffers[view] + 0x40, owner->templateData, 0x40);
             }
         } else {
             return NULL;
         }
     }
-    camera = camera_get_position(arg3);
+    camera = camera_get_position(view);
     width = owner->width * scale->width;
     length = owner->height * scale->length;
     delta.x = owner->rx - owner->x;
@@ -1676,7 +1677,7 @@ void *beam_effect_build_ribbon_vertices(Game169510ScaledOwner *owner, u8 arg1, G
         offset.y = 0;
         offset.z = 0;
     }
-    if (arg1 != 0) {
+    if (startPairFirst != 0) {
         vertices->x = owner->x + offset.x;
         vertices->y = owner->y + offset.y;
         vertices->z = owner->z + offset.z;
@@ -1997,7 +1998,7 @@ s32 func_150C308C(void *);
 s8 bullet_update(void *);
 s32 func_150AE35C(s32);
 s32 tripwire_beam_update(BeamEffect *);
-s32 func_151B85AC(void *);
+s32 rocket_ribbon_update(void *);
 s32 func_151CEA20(void *);
 s32 lightning_beam_update(void *);
 s32 func_150F00EC(u8 *);
@@ -2076,7 +2077,7 @@ void * bullet_write_vertices(void *, s16);
 void * func_150AE36C(BeamEffect *, s16);
 void * func_15102EB8(void *, s16);
 void * tripwire_beam_build_vertices(void *, s16);
-void func_151B863C(void *, s16);
+void rocket_ribbon_build_vertices(void *, s16);
 void * flamethrower_beam_build_vertices(void *, s16);
 void * func_151BE4B8(void *, s16);
 void * func_150D2D6C(void *, s16);
@@ -2172,7 +2173,7 @@ s32 (*gBeamEffectUpdateCallbacks[])(void *) = {
     (Game169510Update)beam_effect_grow,
     (Game169510Update)beam_effect_move_with_gravity,
     (Game169510Update)tripwire_beam_update,
-    (Game169510Update)func_151B85AC,
+    (Game169510Update)rocket_ribbon_update,
     (Game169510Update)func_151CEA20,
     (Game169510Update)lightning_beam_update,
     (Game169510Update)func_150F00EC,
@@ -2265,10 +2266,10 @@ Game169510Vertices gBeamEffectVertexCallbacks[] = {
     (Game169510Vertices)func_15102EB8,
     (Game169510Vertices)func_1513EE14,
     (Game169510Vertices)tripwire_beam_build_vertices,
-    (Game169510Vertices)func_151B863C,
+    (Game169510Vertices)rocket_ribbon_build_vertices,
     (Game169510Vertices)flamethrower_beam_build_vertices,
-    (Game169510Vertices)func_1513FA2C,
-    (Game169510Vertices)func_1513FA70,
+    (Game169510Vertices)beam_effect_build_ribbon_side_pair,
+    (Game169510Vertices)beam_effect_build_ribbon_start_pair,
     (Game169510Vertices)func_151BE4B8,
     (Game169510Vertices)func_15140190,
     (Game169510Vertices)func_150D2D6C,

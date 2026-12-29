@@ -43,16 +43,16 @@ s32 func_151BE210(BeamEffect *arg0) {
     return 1;
 }
 
-typedef struct Game169510RibbonScale {
+typedef struct BeamRibbonScale {
     f32 width, length;
-} Game169510RibbonScale;
+} BeamRibbonScale;
 
-void *beam_effect_build_ribbon_vertices(void *arg0, u8 arg1, Game169510RibbonScale *arg2, s16 arg3);
+void *beam_effect_build_ribbon_vertices(void *arg0, u8 arg1, BeamRibbonScale *arg2, s16 arg3);
 
 void *func_151BE4B8(BeamEffect *owner, s16 arg1) {
     Game127060BurstSpark *state;
     Actor *linked;
-    Game169510RibbonScale scale;
+    BeamRibbonScale scale;
 
     linked = ((Game127060BurstSpark *)(owner + 1))->owner;
     if ((linked->unique_id != ((Game127060BurstSpark *)(owner + 1))->id) ||
