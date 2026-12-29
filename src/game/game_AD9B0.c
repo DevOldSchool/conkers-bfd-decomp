@@ -202,7 +202,7 @@ void action_dialogue_open(s32 automatic) {
         gActionDialogueY = 48.0f;
         gActionDialogueAnglePercent = 9.0f;
         gActionDialogueBox = text_box_create(0, 0, 0, action_dialogue_text_callback, &gActionDialogueDescriptor, 0);
-        ((TextBoxEffect *)gActionDialogueBox)->unk_14 = 0;
+        ((TextBoxEffect *)gActionDialogueBox)->blockButtonAdvance = 0;
     }
 }
 

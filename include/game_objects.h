@@ -347,16 +347,16 @@ typedef struct TextBoxEffect {
     EffectLink link;
     u8 unk_0C;
     u8 textSource;
-    u8 unk_E;
-    u8 unk_F;
+    u8 drawEnabled;
+    u8 initialStyleFlags;
     TextDescriptor *config;
-    u8 unk_14;
+    u8 blockButtonAdvance;
     u8 state;               // 0 when done
     s16 countdownStart;
     s16 fadeTicks;
     u8 alpha;
-    u8 unk_1B[3];
-    u8 unk_1E;
+    u8 bubbleAlpha[3];
+    u8 bubbleFadeIndex;
     u8 initialised;
     s8 messageIndex;        // current string, counts up to config->count
     u8 unk_21[3];
@@ -379,7 +379,7 @@ typedef struct TextBoxEffect {
     f32 baseX;
     f32 baseY;
     f32 yaw;
-    f32 unk_70;
+    f32 thoughtDotX;
 } TextBoxEffect;            // size 0x74
 
 typedef void (*TextCallback)(TextDescriptor *, s32, s32);

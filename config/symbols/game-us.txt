@@ -473,7 +473,7 @@ gAttachedEffectKind0 = 0x800A5FCC; // size:0x8
 // - Code reads the low half of five id words at +2 (gAirGaugeBelow960Texture, gAirGaugeAtLeast1200Texture,
 //   gAirGauge960To1199Texture, gAirGaugeBelow480Texture, gAirGaugeAtLeast480Texture), elements of gSharedTextureIds and entries
 //   and members of the record table D_80090B60 by their own addresses, and
-//   the width of the records D_8009055C and D_8009057C; a pointer
+//   the width of the records gSpeechBubbleTextures and gSpeechTailTexture; a pointer
 //   of gPlacedObjectTextureSequences enters gLevelSegmentTextureIds at its sixth element.
 // - No code and no pointer names D_8009025C, D_80090268, D_8009030C,
 //   gUnusedAirBubbleTexture, gUnusedChestnutTexture, gUnusedLiquidDropTexture102, gUnusedLiquidTexture103 and D_800917BC, so the
@@ -507,8 +507,8 @@ jtbl_800993C0 = 0x800993C0; // type:jtbl size:0x3C
 // type:u32 on the two records below and on gRisingBeamScatterPresets: code reads their
 // halfwords or floats, so the disassembly would write them as shorts or
 // floats and their pointer word would carry no relocation.
-D_8009055C = 0x8009055C; // type:u32 size:0xC
-D_8009057C = 0x8009057C; // type:u32 size:0xC
+gSpeechBubbleTextures = 0x8009055C; // type:u32 size:0xC
+gSpeechTailTexture = 0x8009057C; // type:u32 size:0xC
 gUnusedLiquidDropTexture102 = 0x800907D4; // size:0xC
 gUnusedLiquidTexture103 = 0x800907E0; // size:0xC
 gTextureSources = 0x80090B60; // size:0x9B4
@@ -8678,3 +8678,14 @@ gYellowFlameEyesTextureIds = 0x80090B18;
 gAngledEyePairTextureIds = 0x80090B2C;
 gRoundEyePairTextureIds = 0x80090B30;
 gDollarSignTextureIds = 0x80090B5C;
+
+// Speech and thought bubbles. Evidence: docs/evidence/names/text_box_bubbles_names.md
+gSpeechBubbleTextureIds = 0x80090558;
+gThoughtBubbleTextureIds = 0x80090568;
+gThoughtBubbleTexture = 0x8009056C;
+gSpeechTailTextureIds = 0x80090578;
+gThoughtDotTextureIds = 0x80090588;
+gThoughtDotTexture = 0x8009058C;
+gTallSpeechTailTextureIds = 0x80090598;
+gTallSpeechTailTexture = 0x8009059C;
+gTextBoxHudAlpha = 0x800E0BDC;

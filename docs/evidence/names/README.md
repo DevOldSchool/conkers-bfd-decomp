@@ -154,6 +154,7 @@
 | Effect texture sources and air bubble burst, waiting for review | [Effect slots, shared frame IDs, unused counterparts and the burst at the end of the air gauge animation](effect_texture_sources_names.md) |
 | Cutscene ring beams, waiting for review | [Events 0x31 and 0x32, motion and track references, opacity and vertex buffers](cutscene_ring_beams_names.md) |
 | Red arc sprite and texture frames, waiting for review | [Timed emission, fade and blink phases, the frame array shared by slots 70 and 71 and the separate effect table](red_arc_sprite_and_texture_frames_names.md) |
+| Speech and thought bubbles, waiting for review | [Text box body and tail images, thought dots, per-part fades, advance gating and HUD opacity](text_box_bubbles_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

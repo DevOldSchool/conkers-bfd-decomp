@@ -2790,7 +2790,7 @@ void menu_update_results(void) {
         if (gHudFade >= 0x100) {
             gHudFade = 0xFF;
         }
-        D_800E0BDC = 0xFF - gHudFade;
+        gTextBoxHudAlpha = 0xFF - gHudFade;
         hud_set_primary_rgba(0xFF, 0xFF, 0, gHudFade);
         hud_queue_layout_at(0x94, 0x14, 0x81, (u8 *)"#\0", 0x4B);
         hud_queue_layout_at_current_position(" ");
@@ -3087,7 +3087,7 @@ void menu_update(void) {
 
     sp1F = gMenuScreen;
     gLastActivity = 0x08000000;
-    D_800E0BDC = 0xFF;
+    gTextBoxHudAlpha = 0xFF;
     hud_set_layout_flags(0x81);
     gMenuButtonsPressed = gPlayerPadPressed[0];
     if (gMenuIgnoreFrames != 0) {

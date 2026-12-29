@@ -188,21 +188,21 @@ u32 gPuffTextureIds[1] = { 0x721 };
 TextureSource gPuffTexture = { { (u32)gPuffTextureIds }, 1, 0, 32, 32, 3, 1 };
 
 /* gTripleStripTexture is the record triple_strip_draw_setup of game_193E50 selects. The five after it are drawn by game_197F20,
- * which also reads the width and height of D_8009055C and D_8009057C. D_8009055C is a table of one: six of
+ * which also reads the width and height of gSpeechBubbleTextures and gSpeechTailTexture. gSpeechBubbleTextures is a table of one: six of
  * the 13 reads of its width and height give the ROM's code only as elements of an array, and the other
- * seven do so as well. D_8009057C gives the ROM's code only as a single record. */
+ * seven do so as well. gSpeechTailTexture gives the ROM's code only as a single record. */
 u32 gTripleStripTextureIds[1] = { 0x10B3 };
 TextureSource gTripleStripTexture = { { (u32)gTripleStripTextureIds }, 1, 0, 64, 32, 4, 1 };
-u32 D_80090558[1] = { 0x1047 };
-TextureSource D_8009055C[1] = { { { (u32)D_80090558 }, 1, 0, 64, 64, 3, 1 } };
-u32 D_80090568[1] = { 0x1048 };
-TextureSource D_8009056C = { { (u32)D_80090568 }, 1, 0, 64, 64, 3, 1 };
-u32 D_80090578[1] = { 0x1049 };
-TextureSource D_8009057C = { { (u32)D_80090578 }, 1, 0, 16, 16, 3, 1 };
-u32 D_80090588[1] = { 0x104A };
-TextureSource D_8009058C = { { (u32)D_80090588 }, 1, 0, 16, 16, 3, 1 };
-u32 D_80090598[1] = { 0x4B4 };
-TextureSource D_8009059C = { { (u32)D_80090598 }, 1, 0, 16, 32, 3, 1 };
+u32 gSpeechBubbleTextureIds[1] = { 0x1047 };
+TextureSource gSpeechBubbleTextures[1] = { { { (u32)gSpeechBubbleTextureIds }, 1, 0, 64, 64, 3, 1 } };
+u32 gThoughtBubbleTextureIds[1] = { 0x1048 };
+TextureSource gThoughtBubbleTexture = { { (u32)gThoughtBubbleTextureIds }, 1, 0, 64, 64, 3, 1 };
+u32 gSpeechTailTextureIds[1] = { 0x1049 };
+TextureSource gSpeechTailTexture = { { (u32)gSpeechTailTextureIds }, 1, 0, 16, 16, 3, 1 };
+u32 gThoughtDotTextureIds[1] = { 0x104A };
+TextureSource gThoughtDotTexture = { { (u32)gThoughtDotTextureIds }, 1, 0, 16, 16, 3, 1 };
+u32 gTallSpeechTailTextureIds[1] = { 0x4B4 };
+TextureSource gTallSpeechTailTexture = { { (u32)gTallSpeechTailTextureIds }, 1, 0, 16, 32, 3, 1 };
 
 /* Named by gEffectTextureSources. */
 TextureSource gEffectAmberOrbTexture = { { 0xF85 }, 1, 0, 16, 16, 0, 3 };
