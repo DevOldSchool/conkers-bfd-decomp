@@ -16,7 +16,7 @@ void actor_update_stunned(u8 *, f32);
 void actor_update_physics(Actor *);
 void func_150AFC68(s32, s32, s32, s32, u8, s32);
 void actor_approach_target_scale(Actor *);
-void func_15054F74(u8 *);
+void actor_update_scripted_model(u8 *);
 void actor_update_carried(u8 *);
 void actor_test_pick_up();
 
@@ -49,7 +49,7 @@ void actor_update_scripted_movement(Actor *owner) {
         } else {
             owner->roll += (0.0f - owner->roll) * 0.2f;
         }
-        func_15054F74((u8 *)owner);
+        actor_update_scripted_model((u8 *)owner);
         if (actor_check_death((u8 *)owner) == 0) {
             cutscene_move_actor(owner, 0, -1);
         }

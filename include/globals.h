@@ -1396,12 +1396,12 @@ extern const u16 gHeldItemActionAnimations[4][4];
 extern const u16 gAction9SoundAnimations[4];
 extern const u16 gAction56SoundAnimations[4];
 extern const u16 gAction27SoundAnimations[3];
-extern const u8 D_80099A30[9];
+extern const u8 gAnimationEventFilterIds[9];
 extern const u8 D_80099A3C[12][10];
 extern const u8 D_80099A3E; /* D_80099A3C[0][2], named on its own (see src/game/game_981E0.c) */
 extern const u8 D_80099A43; /* D_80099A3C[0][7] */
-extern const u8 D_80099AB4[8];
-extern const u8 D_80099ABC[8];
+extern const u8 gDrunkWalkAnimations[8];
+extern const u8 gHangoverWalkAnimations[8];
 extern const u8 D_80099AC4[19];
 extern const u8 D_80099AD1[]; /* D_80099AC4[13] */
 extern const Vec3f D_80099B70;
@@ -2473,7 +2473,7 @@ extern s16 D_800CC3B6;
 extern s16 D_800CC3B8;
 extern u8 D_800CC3D1;
 extern u8 D_800CC3D4;
-extern u8 D_800CC3D7;
+extern u8 gActorFirstHasHit;
 extern u8 D_800CC3F5[];
 extern u8 D_800CC3F7;
 extern u8 gActorSpriteTextureIndex[];
@@ -2509,8 +2509,8 @@ extern f32 gActorTimeStep;
 extern f32 gProjectileEffectStart[];
 extern f32 gProjectileEffectEnd[];
 extern s32 gActorEventParameter;
-extern u16 D_800D1582;
-extern u8 D_800D1583;
+extern u16 gActorEventParameterLowHalf;
+extern u8 gActorEventParameterLowByte;
 extern AnimationRoute *gModelAnimationRoutes[187];
 extern f32 gActorEventParameterFloat;
 extern f32 gActorEventNewTime;

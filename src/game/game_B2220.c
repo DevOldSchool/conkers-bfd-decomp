@@ -216,7 +216,7 @@ void player_place_at_respawn(Actor *actor, s32 arg1, s32 arg2) {
         actor_get_size(actor, &((GameB21B0Inner *)actor->extension)->unk_114, &((GameB21B0Inner *)actor->extension)->unk_116, &((GameB21B0Inner *)actor->extension)->unk_118);
     }
     actor->fallStartY = actor->y_position;
-    actor->unk2F8 &= ~0x10;
+    actor->lookAndAnimationFlags &= ~0x10;
     actor->moveFlags |= 0x200;
     actor->extraVelocityX = 0.0f;
     actor->extraVelocityZ = 0.0f;

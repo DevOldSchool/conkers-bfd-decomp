@@ -218,7 +218,7 @@ void actor_joint_look_at_target(void) {
             originJoint = 7;
             last = 0;
             limitRow = 1;
-            if (gActorCurrent->unk2F8 & 0x100) {
+            if (gActorCurrent->lookAndAnimationFlags & 0x100) {
                 lookState->field3A[0] = 0x2D;
                 lookState->field40[0] = 0x40;
             } else {
@@ -233,7 +233,7 @@ void actor_joint_look_at_target(void) {
             // RULE-EXCEPTION: compiler-deleted, dead store; value is not read on this path, but the constant fill for the stores below then follows the mode load (0x15036E38 addiu $v1,$zero,0xC between lui $at and 0x15036E3C lwc1 $fv0); without it the fill precedes it (score 200)
             value = -99999.0f;
         }
-        if (gActorLookSlot == 0 && !(gActorCurrent->unk2F8 & 0x100)) {
+        if (gActorLookSlot == 0 && !(gActorCurrent->lookAndAnimationFlags & 0x100)) {
             gActorLookTarget[0] = -99999.0f;
             gActorLookTarget[1] = -99999.0f;
             gActorLookTarget[2] = -99999.0f;
@@ -662,7 +662,7 @@ s32 actor_look_apply_override(s32 actorIndex, f32 *output) {
     s32 mode;
 
     actor = &gActors[actorIndex];
-    mode = actor->unk2F8 & 7;
+    mode = actor->lookAndAnimationFlags & 7;
     if (mode == 1) {
         output[0] = gCameras->position.x;
         output[1] = gCameras->position.y;
@@ -963,10 +963,11 @@ s32 actor_look_find_candidate(f32 *output, s32 originJoint, s32 basisJoint, s32 
         if (excludedType == gActors[index].id) {
             continue;
         }
-        if ((playersOnly != 0 || (gActors[ownerIndex].unk2F8 & 7) == 4) && gActors[index].playerIndex == 0xFF) {
+        if ((playersOnly != 0 ||
+             (gActors[ownerIndex].lookAndAnimationFlags & 7) == 4) && gActors[index].playerIndex == 0xFF) {
             continue;
         }
-        if ((gActors[ownerIndex].unk2F8 & 7) == 5 && gActors[index].playerIndex != 0xFF) {
+        if ((gActors[ownerIndex].lookAndAnimationFlags & 7) == 5 && gActors[index].playerIndex != 0xFF) {
             continue;
         }
         dx = gActors[ownerIndex].x_position - gActors[index].x_position;

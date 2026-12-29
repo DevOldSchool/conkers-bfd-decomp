@@ -123,7 +123,7 @@ typedef struct Game79F10ActorState {
     u8 pad11B[0x5];
     u8 unk_120;
     u8 pad121[0xB];
-    u16 unk_12C;
+    u16 matchItemCharge;
     u8 pad12E[0x3E];
     f32 unk_16C;
     f32 unk_170;
@@ -184,7 +184,7 @@ void * actor_find_by_id(u8);
 void race_entry_limit_heading(s32, Actor *);
 s32 collision_triangle_height(f32, f32, s32, void *, f32 *);
 f32 math_sin(f32);
-void func_150D7790(u8 *, s32);
+void race_use_item(u8 *, s32);
 void collision_query_ground_with_fallback_mode(void *, s16 (*)[3], f32 *, f32 *, s32 *, s16 *, f32, f32, f32, f32,
                                                u16, Actor *, f32, f32, s32);
 void rope_rider_release(void *);
@@ -333,7 +333,7 @@ void player_update(Actor *arg0) {
     player_update_idle_state(arg0);
     actor_consume_task_requests(arg0);
     player_set_ground_root_offset(arg0);
-    if ((arg0->inputBlockTime != 0) || (arg0->unk2F8 & 0x10)) {
+    if ((arg0->inputBlockTime != 0) || (arg0->lookAndAnimationFlags & 0x10)) {
         gActorPad->stick_x = 0;
         gActorPad->stick_y = 0;
         gActorPad->button = 0;
@@ -1414,14 +1414,14 @@ void player_update(Actor *arg0) {
             }
             arg0->rootOffsetY = 0x1E;
             arg0->targetRootOffsetY = arg0->rootOffsetY;
-            if ((gFrameTicks < arg0->extension->unk_12C) && (arg0->health != 0)) {
-                arg0->extension->unk_12C -= gFrameTicks;
+            if ((gFrameTicks < arg0->extension->matchItemCharge) && (arg0->health != 0)) {
+                arg0->extension->matchItemCharge -= gFrameTicks;
                 arg0->xz_velocity = 254.0f;
             } else {
-                arg0->extension->unk_12C = 0;
+                arg0->extension->matchItemCharge = 0;
             }
             if ((arg0->extension->pressedButtons & 0x2000) && (arg0->health != 0)) {
-                func_150D7790((u8 *) arg0, arg0->extension->availableAction & 0x7F);
+                race_use_item((u8 *) arg0, arg0->extension->availableAction & 0x7F);
             }
         }
         if ((arg0->y_position < (ground + margin)) && (arg0->y_velocity < 0.0f) && ((margin > 20.0f) || (arg0->heightAboveGround == 0.0f))) {

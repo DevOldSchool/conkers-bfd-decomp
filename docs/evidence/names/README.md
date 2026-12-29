@@ -170,6 +170,8 @@
 | Child actors and projectile attachment, waiting for review | [Platform triggers, animation synchronization, crossbows, anvil and knife hits](actor_child_props_names.md) |
 | Bot target selection and fire timing, waiting for review | [Team costs, sight scoring, skill tables and player script inputs](bot_target_selection_names.md) |
 | Race path targets and camera updates, waiting for review | [Node codes, jump speeds, lap limits and script context](race_path_targets_names.md) |
+| Actor flight and transport, waiting for review | [Turn roll, airborne movement, catching a rider and race item charges](actor_flight_and_transport_names.md) |
+| Animation event inputs and actor look modes, waiting for review | [Animation filters, walk choices, height checks and event parameter aliases](animation_event_inputs_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

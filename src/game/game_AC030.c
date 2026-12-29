@@ -312,7 +312,7 @@ void player_idle_choose_sequence(void) {
     } else if (state->timer >= player_idle_selection_threshold(state->phase)) {
         player_idle_update_phase();
         setIndex = -1;
-        if (gActorCurrent->unk2F8 & 0x200) {
+        if (gActorCurrent->lookAndAnimationFlags & 0x200) {
             setIndex = 2;
         } else if (gActorCurrent->extension->currentAction == 9) {
             setIndex = 5;
@@ -489,7 +489,7 @@ void player_play_idle(void) {
     }
     animation = &((PlayerIdlePlayback *)gActorCurrent->extension)->animation;
     animation->mode = 1;
-    if ((gActorCurrent->unk2F8 & 0x20) || gActorCurrent->extension->deathStage) {
+    if ((gActorCurrent->lookAndAnimationFlags & 0x20) || gActorCurrent->extension->deathStage) {
         return;
     }
     if (animation->playbackDelay > 0) {
@@ -511,9 +511,9 @@ void player_play_idle(void) {
     gActorCurrent->speedPercent = 0;
     gActorCurrent->moveAngle = gActorCurrent->facingAngle;
     gActorCurrent->unk100 &= 0xFE;
-    gActorCurrent->unk2F8 &= 0xFFF8;
+    gActorCurrent->lookAndAnimationFlags &= 0xFFF8;
     // rom-evidence: lhu t4,0x2F8(a0) then sh t4,0x2F8(a0) after clearing flags
-    gActorCurrent->unk2F8 = gActorCurrent->unk2F8;
+    gActorCurrent->lookAndAnimationFlags = gActorCurrent->lookAndAnimationFlags;
     playback = (PlayerIdlePlayback *)gActorCurrent->extension;
     if (playback->unk_17) {
         s32 choice = 0x4F;
@@ -675,9 +675,9 @@ void player_idle_apply_frame_flags(void *actor) {
     if (flags != previousFlags) {
         changed = flags ^ previousFlags;
         if ((changed & flags & 1) == 1) {
-            ((Actor *)actor)->unk2F8 |= 1;
+            ((Actor *)actor)->lookAndAnimationFlags |= 1;
         } else if ((changed & previousFlags & 1) == 1) {
-            ((Actor *)actor)->unk2F8 &= 0xFFFE;
+            ((Actor *)actor)->lookAndAnimationFlags &= 0xFFFE;
         }
         if ((changed & flags & 2) == 2) {
             music_post_cue(1, 0);

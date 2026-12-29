@@ -636,26 +636,26 @@ void actor_update_anvil_or_crossbow(Actor *actor) {
         beam_effect_send_owner_event(parent);
     }
 }
-s32 func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_1505327C(u8 *, f32, f32, s32, s32);
+s32 actor_catch_owner(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
+void actor_launch_owner(u8 *, f32, f32, s32, s32);
 void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 u16 math_heading(f32, f32, s32);
 void bot_add_danger_area(f32, f32, f32, f32);
 s32 sound_play_at_actor_channel2(s32, void *, s32, s32, s32);
 
-void func_15054F74(Actor *arg0) {
+void actor_update_scripted_model(Actor *actor) {
     s32 kind;
 
-    kind = arg0->id;
+    kind = actor->id;
     if (kind == 12) {
-        if (gDebugActorIndex + 1 != gActors[arg0->owner].parentIndexPlusOne) {
-            if (arg0->scriptKey == 0x12) {
-                func_15052F9C(arg0, 50.0f, 0, 4, 0, 12, 0, 8, 0, 0);
+        if (gDebugActorIndex + 1 != gActors[actor->owner].parentIndexPlusOne) {
+            if (actor->scriptKey == 0x12) {
+                actor_catch_owner(actor, 50.0f, 0, 4, 0, 12, 0, 8, 0, 0);
                 return;
             }
-            if ((gActorTouchMask & 1) && (arg0->taskAttributes & 0x400)) {
-                arg0->owner = 0;
-                func_1505327C((u8 *)arg0, 39.0f, 3.0f, 0x12, 0);
+            if ((gActorTouchMask & 1) && (actor->taskAttributes & 0x400)) {
+                actor->owner = 0;
+                actor_launch_owner((u8 *)actor, 39.0f, 3.0f, 0x12, 0);
             }
         }
     } else if (kind == 0x4B) {
@@ -667,36 +667,37 @@ void func_15054F74(Actor *arg0) {
         s16 high;
         s16 low;
 
-        math_heading_offset(arg0->facingAngle ^ 0x8000, 500.0f, 0.0f, &offsetX, &offsetZ, &offsetY);
-        high = (s16)arg0->x_position + offsetX;
-        low = (s16)arg0->z_position + offsetZ;
-        arg0->unk2EC = (high << 16) | (u16)low;
-        if (arg0->animationId.uh != 15) {
-            target = math_heading(gActors[0].x_position - arg0->x_position, arg0->z_position - gActors[0].z_position, 0);
+        math_heading_offset(actor->facingAngle ^ 0x8000, 500.0f, 0.0f, &offsetX, &offsetZ, &offsetY);
+        high = (s16)actor->x_position + offsetX;
+        low = (s16)actor->z_position + offsetZ;
+        actor->unk2EC = (high << 16) | (u16)low;
+        if (actor->animationId.uh != 15) {
+            target = math_heading(gActors[0].x_position - actor->x_position,
+                                  actor->z_position - gActors[0].z_position, 0);
         } else {
-            target = arg0->facingAngle - 0x800;
+            target = actor->facingAngle - 0x800;
         }
-        yaw = arg0->facingAngle;
+        yaw = actor->facingAngle;
         // RULE-EXCEPTION: reuse, target holds the yaw delta; a separate s16 delta grows the frame 0x58->0x60 (score 191)
         target -= yaw;
         target /= 3;
-        arg0->facingAngle = yaw + target;
-        arg0->xz_scale = 2.0f;
-        arg0->y_scale = 2.0f;
-        arg0->yaw = 90.0f;
+        actor->facingAngle = yaw + target;
+        actor->xz_scale = 2.0f;
+        actor->y_scale = 2.0f;
+        actor->yaw = 90.0f;
     } else if (kind == 0x1B || kind == 0x7E) {
-        if (arg0->unk2E4.w != 0) {
+        if (actor->unk2E4.w != 0) {
             if (gMultiplayer != 0) {
-                bot_add_danger_area(arg0->x_position, arg0->y_position, arg0->z_position, 900.0f);
+                bot_add_danger_area(actor->x_position, actor->y_position, actor->z_position, 900.0f);
             }
-            if (gFrameTicks < arg0->unk2E4.w) {
-                if (arg0->unk2E4.w >= 120 && arg0->unk2E4.w < gFrameTicks + 120) {
-                    sound_play_at_actor_channel2(0x3A1, arg0, 0x7D00, 500, 1000);
+            if (gFrameTicks < actor->unk2E4.w) {
+                if (actor->unk2E4.w >= 120 && actor->unk2E4.w < gFrameTicks + 120) {
+                    sound_play_at_actor_channel2(0x3A1, actor, 0x7D00, 500, 1000);
                 }
-                arg0->unk2E4.w -= gFrameTicks;
+                actor->unk2E4.w -= gFrameTicks;
             } else {
-                arg0->scriptKey = 6;
-                arg0->scriptCommand = 0;
+                actor->scriptKey = 6;
+                actor->scriptCommand = 0;
             }
         }
     }

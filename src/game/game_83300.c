@@ -2578,12 +2578,14 @@ void actor_apply_hit(Actor *attacker, Actor *victim, const Game83300Move *moves,
     if (moves[moveIndex].sound != 0) {
         gActorEventParameter = moves[moveIndex].sound;
         if (actor_event_resolve_sound(victim, &gActorEventParameter, 0) != 0) {
-            sound_play_at_actor_overlap(D_800D1582, (Game83300DispatchState *)victim, 0x6D60, 0x12C, 0x708);
+            sound_play_at_actor_overlap(gActorEventParameterLowHalf, (Game83300DispatchState *)victim, 0x6D60,
+                                        0x12C, 0x708);
         }
     } else if (reactions[moveIndex].sound != 0) {
         gActorEventParameter = reactions[moveIndex].sound;
         if (actor_event_resolve_sound(victim, &gActorEventParameter, 0) != 0) {
-            sound_play_at_actor_overlap(D_800D1582, (Game83300DispatchState *)victim, 0x6D60, 0x12C, 0x708);
+            sound_play_at_actor_overlap(gActorEventParameterLowHalf, (Game83300DispatchState *)victim, 0x6D60,
+                                        0x12C, 0x708);
         }
     }
     attacker->hasHit = 0x3C;
@@ -3999,7 +4001,7 @@ void actor_reset(Actor *arg0) {
 
 void player_leave_water(void *);
 void player_update_context_action(Actor *, s32, s32, f32, s32);
-void func_15052F58(s32, s32);
+void actor_clear_passenger_and_set_script(s32, s32);
 void actor_fade(Actor *, u8, u8, u8, u8);
 void animation_end_play_38(void);
 void sound_stop_actor_channel2(s32);
@@ -4266,9 +4268,9 @@ void player_choose_animation(Actor *actor, OSContPad *input) {
             if (kind != 0) {
                 actor->xz_velocity = 20.0f;
                 if (kind == 0x29) {
-                    func_15052F58(actor->parentIndexPlusOne - 1, 0xE);
+                    actor_clear_passenger_and_set_script(actor->parentIndexPlusOne - 1, 0xE);
                 } else if (kind == 0x8B) {
-                    func_15052F58(actor->parentIndexPlusOne - 1, 5);
+                    actor_clear_passenger_and_set_script(actor->parentIndexPlusOne - 1, 5);
                     actor->xz_velocity = 30.0f;
                     if (gMultiplayer != 0) {
                         actor->facingAngle = 0x3000;
@@ -4277,7 +4279,7 @@ void player_choose_animation(Actor *actor, OSContPad *input) {
                         }
                     }
                 } else if (kind == 0x24) {
-                    func_15052F58(actor->parentIndexPlusOne - 1, 0xE);
+                    actor_clear_passenger_and_set_script(actor->parentIndexPlusOne - 1, 0xE);
                     actor->xz_velocity = 27.0f;
                 }
                 ((struct Game83300ActorState *)actor->extension)->unk_30 = 0;

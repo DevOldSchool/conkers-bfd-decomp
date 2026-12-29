@@ -71,7 +71,7 @@ GameCommand *player_append_joint_commands(GameCommand *commands, s32 actorIndex)
     Actor *actor = &gActors[actorIndex];
     ActorExtension *extension = actor->extension;
 
-    if (extension != 0 && !(actor->unk2F8 & 0x80)) {
+    if (extension != 0 && !(actor->lookAndAnimationFlags & 0x80)) {
         s16 scaled = (s32)(actor->unk_54 * 182.04445f);
         s32 animation = actor->animationId.uh;
 

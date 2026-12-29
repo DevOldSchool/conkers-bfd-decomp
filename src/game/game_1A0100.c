@@ -33,7 +33,7 @@ void player_respawn_at_entrance(Actor *actor, s32 arg1) {
     ActorExtension *extension;
 
     player_place_at_respawn(actor, arg1, 1);
-    actor->unk2F8 &= 0xFFEF;
+    actor->lookAndAnimationFlags &= 0xFFEF;
     if (gLevelStartKind == 0) {
         extension = actor->extension;
         if (extension != 0) {
@@ -73,7 +73,7 @@ void player_request_warp(Actor *actor, s32 level, s32 entrance) {
         if (actor->camera != 0) {
             if (gPlayerWarpLevels[slot] == -1) {
                 fade_start(0, 0, 0, 0xA, 1, slot);
-                actor->unk2F8 |= 0x10;
+                actor->lookAndAnimationFlags |= 0x10;
                 gPlayerWarpLevels[slot] = level;
                 gLevelEntrances[slot] = entrance;
             }

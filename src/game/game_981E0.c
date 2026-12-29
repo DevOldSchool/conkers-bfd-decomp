@@ -27,10 +27,10 @@ typedef struct Game981E0SpawnOffset {
  * name, the element noted here. They stay because the ROM loads each of those addresses on its own; with the
  * elements written D_80099A3C[0][2] and D_80099A3C[0][7], the compiler keeps the table's address in a register
  * and actor_play_turn_to_player compiles to other code. For the same reason that function reads row 0 by its column as
- * D_80099A30[index + 12], past the end of the id list and its three alignment bytes: any read of the column
+ * gAnimationEventFilterIds[index + 12], past the end of the id list and its three alignment bytes: any read of the column
  * through the turn table's own name shares the address with the read of column 0. A form to replace if a natural
  * one is found: docs/evidence/data-layout/game_981e0_front_tables.md. */
-const u8 D_80099A30[9] = { 105, 106, 157, 148, 126, 127, 122, 41, 0 };
+const u8 gAnimationEventFilterIds[9] = { 105, 106, 157, 148, 126, 127, 122, 41, 0 };
 const u8 D_80099A3C[12][10] = {
     { 16, 0, 48, 4, 5, 2, 3, 255, 2, 3 },  /* [0][2], also named D_80099A3E; [0][7], also named D_80099A43 */
     { 32, 3, 255, 6, 5, 6, 5, 255, 6, 5 },
@@ -45,8 +45,8 @@ const u8 D_80099A3C[12][10] = {
     { 32, 0, 255, 9, 8, 9, 8, 80, 18, 18 },
     { 96, 255, 96, 13, 16, 13, 16, 255, 13, 16 },
 };
-const u8 D_80099AB4[8] = { 166, 167, 166, 166, 166, 167, 166, 168 };
-const u8 D_80099ABC[8] = { 172, 173, 172, 172, 172, 173, 172, 169 };
+const u8 gDrunkWalkAnimations[8] = { 166, 167, 166, 166, 166, 167, 166, 168 };
+const u8 gHangoverWalkAnimations[8] = { 172, 173, 172, 172, 172, 173, 172, 169 };
 const u8 D_80099AC4[19] = {
     0, 0, 16, 16, 0, 19, 16, 18, 35, 36, 37, 16, 16,
     16,  /* [13], also named D_80099AD1 */
@@ -89,59 +89,59 @@ const Vec3f D_80099BAC = { 0.0f, 0.0f, 556.0f };
 
 typedef struct {
     f32 time;
-    u8 pad4[3];
+    u8 unk_4[3];
     u8 id;
     s32 parameter;
-} Game6AD30Event;
+} AnimationEventRecord;
 
 typedef struct {
-    u8 pad0[8];
+    u8 unk_0[8];
     f32 time;
-    u8 padC[0x1C];
+    u8 unk_C[0x1C];
     s32 token;
-} Game6AD30State;
+} AnimationEventState;
 
 typedef struct {
-    u8 pad0[5];
+    u8 unk_0[5];
     u8 kind;
-    u8 pad6[0xAE];
+    u8 unk_6[0xAE];
     f32 previousTime;
-    u8 padB8[0x80];
+    u8 unk_B8[0x80];
     u8 index;
-    u8 pad139[0x8B];
-    Game6AD30Event *events;
-    u8 pad1C8[0x108];
-    Game6AD30State *state;
-} Game6AD30Actor;
+    u8 unk_139[0x8B];
+    AnimationEventRecord *events;
+    u8 unk_1C8[0x108];
+    AnimationEventState *state;
+} AnimationEventActor;
 
-typedef void Game6AD30Callback(void);
+typedef void ActorEventCallback(void);
 
-f32 actor_run_animation_events(Game6AD30Actor *arg0, f32 arg1, u8 arg2) {
+f32 actor_run_animation_events(AnimationEventActor *actor, f32 time, u8 filtered) {
     s32 token;
     u8 id;
 
-    if (arg0->kind == 4) {
+    if (actor->kind == 4) {
         return 0.0f;
     }
     gActorEventNewTime = 0.0f;
-    if (arg1 < arg0->previousTime) {
-        arg0->index = 0;
+    if (time < actor->previousTime) {
+        actor->index = 0;
     }
     gActorEventsContinue = 1;
-    while (arg0->events != 0 && arg0->events[arg0->index].time <= arg1 && gActorEventsContinue != 0) {
-        if (arg0->events[arg0->index].time < 900.0f) {
-            gActorEventParameter = arg0->events[arg0->index].parameter;
+    while (actor->events != 0 && actor->events[actor->index].time <= time && gActorEventsContinue != 0) {
+        if (actor->events[actor->index].time < 900.0f) {
+            gActorEventParameter = actor->events[actor->index].parameter;
             gActorEventParameterFloat = *(f32 *)&gActorEventParameter;
-            token = arg0->state->token;
+            token = actor->state->token;
             if (gCutsceneState[0] == 0 || gCutsceneAllowAnimationEvents[0] != 0) {
-                id = arg0->events[arg0->index].id;
-                if (arg2) {
+                id = actor->events[actor->index].id;
+                if (filtered) {
                     s32 i;
-                    for (i = 0; arg2; i++) {
-                        if (D_80099A30[i] == 0) {
+                    for (i = 0; filtered; i++) {
+                        if (gAnimationEventFilterIds[i] == 0) {
                             id = 0;
                         }
-                        if (id == D_80099A30[i]) {
+                        if (id == gAnimationEventFilterIds[i]) {
                             break;
                         }
                     }
@@ -150,10 +150,10 @@ f32 actor_run_animation_events(Game6AD30Actor *arg0, f32 arg1, u8 arg2) {
                     gActorEventCallbacks[id]();
                 }
             }
-            if (token != arg0->state->token) {
-                arg1 = arg0->state->time;
+            if (token != actor->state->token) {
+                time = actor->state->time;
             } else {
-                arg0->index++;
+                actor->index++;
             }
         }
     }
@@ -293,7 +293,7 @@ void actor_play_turn_to_player(void) {
         }
     }
     gActorCurrent->specialCounter = 0;
-    gActorCurrent->wantedAnimation = D_80099A30[index + 12];
+    gActorCurrent->wantedAnimation = gAnimationEventFilterIds[index + 12];
     gActorCurrent->unk21C = 20000;
 }
 
@@ -349,21 +349,21 @@ void animation_end_fade_out(void) {
 }
 void actor_event_play_channel1_to_1800(void);
 
-void player_pick_drunk_walk(s32 arg0) {
-    u8 var_a0;
-    u32 temp_hi;
+void player_pick_drunk_walk(s32 choiceCount) {
+    u8 hangoverChoice;
+    u32 choice;
     ActorExtension *extension;
 
-    temp_hi = (u32)random_u32() % (u8)arg0;
-    var_a0 = temp_hi;
+    choice = (u32)random_u32() % (u8)choiceCount;
+    hangoverChoice = choice;
     extension = gActorCurrent->extension;
     if (extension->hangover != 0) {
-        if ((gLevel == LEVEL_W1_TRAINING) && ((temp_hi & 0xFF) == 7)) {
-            var_a0 = 0;
+        if ((gLevel == LEVEL_W1_TRAINING) && ((choice & 0xFF) == 7)) {
+            hangoverChoice = 0;
         }
-        extension->drunkWalk = D_80099ABC[var_a0];
+        extension->drunkWalk = gHangoverWalkAnimations[hangoverChoice];
     } else {
-        extension->drunkWalk = D_80099AB4[temp_hi & 0xFF];
+        extension->drunkWalk = gDrunkWalkAnimations[choice & 0xFF];
     }
     if (gActorCurrent->extension->drunkWalk == 0xA7) {
         gActorEventParameter = 0xFF020144;
@@ -495,7 +495,7 @@ void actor_event_play_channel1(s32 arg0, s32 arg1) {
 }
 extern void voice_play_at_actor(u16 arg0, u8 *arg1, s32 arg2, s16 arg3, s32 arg4);
 void actor_play_current_voice(s32 arg0, s32 arg1) {
-    voice_play_at_actor(D_800D1582, (u8 *)gActorCurrent, 0x6D60, (s16) arg0, arg1);
+    voice_play_at_actor(gActorEventParameterLowHalf, (u8 *)gActorCurrent, 0x6D60, (s16) arg0, arg1);
 }
 /* Call context: sound_play_at_actor_channel2: unique active project prototype */
 void sound_play_at_actor_channel2(s32, u8 *, u32, s32, s32);
@@ -506,10 +506,10 @@ void actor_event_play_channel2_quiet(s32 arg0, s32 arg1) {
 
     sp24 = gActorCurrent;
     if (sp24->camera == 0) {
-        sound_play_at_actor_channel2((s32) D_800D1582, (u8 *)sp24, 0x36B0, (s32) (s16) arg0, arg1);
+        sound_play_at_actor_channel2((s32) gActorEventParameterLowHalf, (u8 *)sp24, 0x36B0, (s32) (s16) arg0, arg1);
         return;
     }
-    sound_play_at_actor_channel2((s32) D_800D1582, (u8 *)sp24, 0x2EE0, 0x1F4, 0x9C4);
+    sound_play_at_actor_channel2((s32) gActorEventParameterLowHalf, (u8 *)sp24, 0x2EE0, 0x1F4, 0x9C4);
 }
 /* Call context: sound_play_at_actor: unique active project prototype */
 s32 sound_play_at_actor(s32, u8 *, u32, s16, s32);
@@ -519,10 +519,10 @@ void actor_event_play_channel1_quiet(s32 arg0, s32 arg1) {
 
     sp24 = gActorCurrent;
     if (sp24->camera == 0) {
-        sound_play_at_actor((s32) D_800D1582, (u8 *)sp24, 0x36B0U, (s16) arg0, arg1);
+        sound_play_at_actor((s32) gActorEventParameterLowHalf, (u8 *)sp24, 0x36B0U, (s16) arg0, arg1);
         return;
     }
-    sound_play_at_actor((s32) D_800D1582, (u8 *)sp24, 0x2EE0U, 0x1F4, 0x9C4);
+    sound_play_at_actor((s32) gActorEventParameterLowHalf, (u8 *)sp24, 0x2EE0U, 0x1F4, 0x9C4);
 }
 void actor_event_set_y_velocity(void) {
     gActorCurrent->y_velocity = (f32) gActorEventParameter;
@@ -1339,7 +1339,7 @@ void actor_event_ground_puff(void) {
 }
 void func_15076760(void);
 
-void func_1506DB30(void) {
+void actor_event_copy_script_argument(void) {
     gActorScriptArgument0 = (s8) gActorEventParameter;
     func_15076760();
 }
@@ -1417,11 +1417,11 @@ void actor_event_set_matrix_physics(void) {
 }
 void func_1506DDB8(void) {
 }
-extern s32 func_15178E50(s32 arg0);
+extern s32 scene_camera_above_threshold(s32 arg0);
 void particle_emitter_create_if_ready(s32 arg0, s32 arg1, u8 arg2, s32 arg3);
 
-void func_1506DDC0(void) {
-    if (func_15178E50(gLevel) != 0) {
+void actor_event_emit_above_threshold(void) {
+    if (scene_camera_above_threshold(gLevel) != 0) {
         particle_emitter_create_if_ready(gDebugActorIndex, gActorEventParameter, 0xFF, 0);
     }
 }
@@ -1710,7 +1710,8 @@ void actor_event_play_sound_on_ground(void) {
 s32 sound_id_is_playing(u16);                             /* extern */
 
 void actor_event_play_sound_if_not_playing(void) {
-    if ((actor_event_resolve_sound(gActorCurrent, &gActorEventParameter, 0) != 0) && (sound_id_is_playing(D_800D1582) == 0)) {
+    if ((actor_event_resolve_sound(gActorCurrent, &gActorEventParameter, 0) != 0) &&
+         (sound_id_is_playing(gActorEventParameterLowHalf) == 0)) {
         actor_event_play_channel2(0x50, 0x320);
     }
 }
@@ -2485,7 +2486,7 @@ typedef struct Game981E0NestedState {
     u8 unk_11B[0xD];
     u8 unk_128;
     u8 unk_129[0x3];
-    u16 unk_12C;
+    u16 matchItemCharge;
     u8 unk_12E[0x69];
     u8 unk_197;
 } Game981E0NestedState;
@@ -2543,10 +2544,10 @@ void actor_callback_launch_rocket(s32 arg0) {
     }
     if (gMultiplayer != 0) {
         self = gActorCurrent;
-        if (self->extension->unk128 & 0x10) {
+        if (self->extension->matchItemFlags & 0x10) {
             gActorEventParameter = 10;
             mode = 2;
-            ((struct Game981E0NestedState *)self->extension)->unk_12C--;
+            ((struct Game981E0NestedState *)self->extension)->matchItemCharge--;
         } else {
             gActorEventParameter = 9;
         }
@@ -3280,7 +3281,7 @@ void * actor_find_by_id(u8);
 void actor_event_remove_actor(void) {
     u8 *temp_v0;
 
-    temp_v0 = actor_find_by_id(D_800D1583);
+    temp_v0 = actor_find_by_id(gActorEventParameterLowByte);
     if (temp_v0 != 0) {
         actor_remove(temp_v0, 0);
     }
@@ -3291,7 +3292,7 @@ void actor_event_remove_actor(void) {
 void actor_event_remove_attached_actor(void) {
     Actor *temp_v0;
 
-    temp_v0 = actor_find_by_id(D_800D1583);
+    temp_v0 = actor_find_by_id(gActorEventParameterLowByte);
     if ((temp_v0 != 0) && (temp_v0->parentIndexPlusOne != 0)) {
         actor_remove((u8 *)temp_v0, 0);
     }
@@ -3444,7 +3445,7 @@ void animation_end_nearly_sober(void) {
     actor_set_default_expression(gActorCurrent, 0x15);
     animation_end_unblock_run();
 }
-void func_15072A14(void) {
+void animation_end_restart_idle(void) {
     gActorCurrent->extension->bodyDripTicks = 0;
     player_play_idle();
 }
@@ -3563,9 +3564,9 @@ void animation_end_play_follow_up(void) {
         actor_play_animation(gActorCurrent, next & 0xFFFF, 1.0f, 4.0f, 0.0f, 0.0f, 0);
     }
 }
-void func_15072DA0(void) {
-    gActorCurrent->unk2F8 = (u16) (gActorCurrent->unk2F8 & 0xFFF8);
-    gActorCurrent->unk2F8 = (u16) (gActorCurrent->unk2F8 | gActorEventParameter);
+void actor_event_set_look_mode(void) {
+    gActorCurrent->lookAndAnimationFlags = (u16) (gActorCurrent->lookAndAnimationFlags & 0xFFF8);
+    gActorCurrent->lookAndAnimationFlags = (u16) (gActorCurrent->lookAndAnimationFlags | gActorEventParameter);
 }
 /* Call context: actor_add_attachment_set: unique active project prototype */
 s32 actor_add_attachment_set(void *, s32, f32, s32);
@@ -3648,12 +3649,12 @@ void func_150730A4(void) {
     gActorCurrent->unk1FF = 3;
     gActorCurrent->unk200 = (s8) gActorEventParameter;
 }
-void func_150730D0(void) {
+void actor_event_set_primary_look_override(void) {
     if (gActorEventParameter == 1) {
-        gActorCurrent->unk2F8 = (u16) (gActorCurrent->unk2F8 | 0x100);
+        gActorCurrent->lookAndAnimationFlags = (u16) (gActorCurrent->lookAndAnimationFlags | 0x100);
         return;
     }
-    gActorCurrent->unk2F8 = (u16) (gActorCurrent->unk2F8 & 0xFEFF);
+    gActorCurrent->lookAndAnimationFlags = (u16) (gActorCurrent->lookAndAnimationFlags & 0xFEFF);
 }
 u8 *actor_find_free(void);
 void guMtxL2F(void *, s32);
@@ -3906,7 +3907,7 @@ void *actor_find_by_id(u8);                            /* extern */
 void actor_event_detach_actor(void) {
     Actor *temp_v0;
 
-    temp_v0 = actor_find_by_id(D_800D1583);
+    temp_v0 = actor_find_by_id(gActorEventParameterLowByte);
     if (temp_v0 != 0) {
         temp_v0->parentIndexPlusOne = 0;
     }
@@ -4217,7 +4218,7 @@ void actor_event_skip_by_work_word(void) {
 }
 
 void actor_event_set_player_has_hit(void) {
-    D_800CC3D7 = (u8)gActorEventParameter;
+    gActorFirstHasHit = (u8)gActorEventParameter;
 }
 void actor_event_set_carried_script(void) {
     u8 kind;
@@ -4522,14 +4523,14 @@ void (*gAnimationEndCallbacks[])(void) = {
     NULL, func_1506B3B0, NULL, actor_play_turn_to_player,
     animation_end_finish_script_wait, animation_end_get_up_or_die, animation_end_play_59, animation_end_play_24,
     animation_end_drunk_walk, animation_end_unblock_run, animation_end_resume_drunk_walk, animation_end_remove,
-    animation_end_play_2c, animation_end_nearly_sober, animation_end_play_follow_up, func_15072A14,
+    animation_end_play_2c, animation_end_nearly_sober, animation_end_play_follow_up, animation_end_restart_idle,
     animation_end_play_b5, animation_end_play_b6, animation_end_finish_action, animation_end_play_bf,
     animation_end_play_af, animation_end_play_idle, func_15073C48, animation_end_play_c5,
     animation_end_play_de, func_15073F54, animation_end_clear_wanted, animation_end_learn_action,
     animation_end_finish_grenade_throw, animation_end_play_18a_at_random, animation_end_remove_mode_1, animation_end_start_climb_down,
 };
 /* Event handlers, indexed by event id (actor_run_animation_events). */
-Game6AD30Callback *gActorEventCallbacks[] = {
+ActorEventCallback *gActorEventCallbacks[] = {
     func_1506D950, actor_event_set_y_velocity, actor_event_bounce, actor_event_set_gravity,
     actor_event_clear_disable_run, actor_event_set_target_speed, actor_event_set_disable_run, actor_event_start_attack_move,
     actor_event_play_surface_sound_above_water, actor_event_play_surface_sound, actor_event_play_sound_variant, actor_event_throw_object,
@@ -4538,11 +4539,12 @@ Game6AD30Callback *gActorEventCallbacks[] = {
     actor_event_set_turn_animation_set, func_1506D950, actor_event_finish_climb_up, actor_event_set_gravity_tenths,
     actor_event_set_carried_script, actor_event_drop_carried, actor_event_allow_restart, func_1506D950,
     func_15155F3C, actor_event_set_child_flag, actor_event_set_player_has_hit, actor_event_set_immune,
-    actor_event_ground_puff, actor_event_mark_near_players, func_1506DB30, actor_event_set_break_stun,
+    actor_event_ground_puff, actor_event_mark_near_players, actor_event_copy_script_argument,
+        actor_event_set_break_stun,
     actor_event_set_xz_velocity, actor_event_set_work_word_2, actor_event_set_hit_rule_set, actor_event_set_turn_steps,
     actor_event_play_effort_voice, actor_event_remove_child, actor_event_set_collision_half_height, actor_event_set_work_word_1,
     actor_event_set_health, func_1506DCF8, actor_event_skip_if_not_carrying, actor_event_scale_by_distance,
-    actor_event_add_no_shove_flags, actor_event_set_matrix_physics, func_1506DDB8, func_1506DDC0,
+    actor_event_add_no_shove_flags, actor_event_set_matrix_physics, func_1506DDB8, actor_event_emit_above_threshold,
     actor_event_two_ground_puffs, actor_event_play_channel2_to_1800, actor_event_throw_carried, actor_event_play_channel1_to_8000,
     actor_event_play_channel2_to_8000, actor_event_go_to_time, NULL, NULL,
     actor_event_loop_in_air, actor_event_hold_last_frame, NULL, actor_event_set_hop_velocity,
@@ -4556,13 +4558,14 @@ Game6AD30Callback *gActorEventCallbacks[] = {
     actor_event_finish_death, actor_event_end_action_phase_on_ground, actor_event_throw_rider, actor_event_fade_child,
     actor_event_grab_target, actor_event_start_ground_effect, actor_event_start_surface_effect, actor_event_set_animation_speed,
     actor_event_set_children_script, actor_event_run_callback_on_child, actor_event_set_underwater_expression, actor_event_set_work_word_0,
-    func_15072DA0, actor_event_add_attachment_set, actor_event_remove_attachment_set, actor_event_stop_sound,
+    actor_event_set_look_mode, actor_event_add_attachment_set, actor_event_remove_attachment_set,
+        actor_event_stop_sound,
     actor_event_stop_sound_channel2, actor_event_play_sound_if_not_playing, actor_event_play_channel2_to_3000, actor_event_play_channel2_quiet_to_3000,
     actor_event_fade, actor_event_set_action_time, actor_event_scale_animation_speed, actor_event_end_action_phase_at_slow_animation,
     actor_event_set_stunned, actor_event_fire_shot, actor_event_set_y_velocity_deep, actor_event_launch_missile,
     func_1507304C, actor_event_set_sight_delay, actor_event_spawn_child, actor_event_show_only_parts,
     actor_event_show_parts, actor_event_hide_parts, actor_event_remove_actor, actor_event_remove_attached_actor,
-    actor_event_shake_camera, func_150730A4, actor_event_throw_sprite, func_150730D0,
+    actor_event_shake_camera, func_150730A4, actor_event_throw_sprite, actor_event_set_primary_look_override,
     actor_event_launch_carried, actor_event_set_loop_time, actor_event_loop_for_time, actor_event_set_stick_speed,
     actor_event_hit_grabbed, actor_event_hide_trail_parts, actor_event_set_rope_swing,
         actor_event_fly_at_target_height,

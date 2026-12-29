@@ -4197,7 +4197,7 @@ void menu_spawn_character(s32 arg0, s32 arg1) {
         actor = &gActors[objectId - 1];
         gMenuCharacters[arg0] = actor;
         actor->drawType = 7;
-        actor->unk2F8 |= 3;
+        actor->lookAndAnimationFlags |= 3;
         actor->y_scale = gMenuCharacterTable[arg1].scale;
         actor->xz_scale = gMenuCharacterTable[arg1].scale;
         if (actor->id == 0 || actor->id == 0x80) {

@@ -21,8 +21,8 @@ typedef struct GameEB020State {
     s16 unk19E;
 } GameEB020State;
 
-s32 func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_1505327C(u8 *, f32, f32, s32, s32);
+s32 actor_catch_owner(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
+void actor_launch_owner(u8 *, f32, f32, s32, s32);
 void *actor_find_child(void *, s32);
 
 void func_150BDB70(Actor *owner) {
@@ -73,7 +73,7 @@ void func_150BDB70(Actor *owner) {
     }
     actor_update_scripted_movement(owner);
     if (sp58 == owner->scriptKey) {
-        func_15052F9C(owner, 100.0f, sp50, 4, 0, var_t0, 0, 0, 0, 0);
+        actor_catch_owner(owner, 100.0f, sp50, 4, 0, var_t0, 0, 0, 0, 0);
         return;
     }
     if ((var_a1 == owner->scriptKey) && (~gPlayersOutMask & gActorTouchMask) && (actor_find_child(owner, 0) == 0)) {
@@ -89,7 +89,7 @@ void func_150BDB70(Actor *owner) {
             if ((other->playerIndex != 0xFF) && (other->parentIndexPlusOne == 0)) {
                 if ((other->extension->grenadeThrowStage == 0) && (other->extension->firstPersonView == 0) && (other->carriedActor == 0)) {
                     owner->owner = i;
-                    func_1505327C((u8 *)owner, 44.0f, 3.2f, sp58, sp50);
+                    actor_launch_owner((u8 *)owner, 44.0f, 3.2f, sp58, sp50);
                     other->extension->gunBeforeReload = 0x258;
                     ((GameEB020State *)other->extension)->unk19E = 0;
                     return;

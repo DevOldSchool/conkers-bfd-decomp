@@ -22,8 +22,8 @@ typedef struct {
     u8 pad121[0x89]; s16 count; u8 active1AC;
 } GameFBBF0State;
 
-s32 func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_1505327C(u8 *, f32, f32, s32, s32);
+s32 actor_catch_owner(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
+void actor_launch_owner(u8 *, f32, f32, s32, s32);
 u16 math_heading(f32, f32, s32);
 
 f32 controller_stick_magnitude(void *);                          /* extern */
@@ -139,10 +139,10 @@ void func_150CE740(Actor *arg0) {
     }
     if (gMultiplayer == 0) {
         if (arg0->scriptKey == D_800A0818[0][var_t0]) {
-            func_15052F9C((u8 *)arg0, 156.0f, D_800A0818[2][var_t0], 4, 0, D_800A0818[1][var_t0], 0xFF, 0, 0, 0);
+            actor_catch_owner((u8 *)arg0, 156.0f, D_800A0818[2][var_t0], 4, 0, D_800A0818[1][var_t0], 0xFF, 0, 0, 0);
         } else if ((gActorTouchMask & 1) && (gActors[arg0->owner].parentIndexPlusOne == 0) && (arg0->taskAttributes & 0x400)) {
             arg0->owner = 0;
-            func_1505327C((u8 *)arg0, 50.0f, 3.0f, D_800A0818[0][var_t0], D_800A0818[2][var_t0]);
+            actor_launch_owner((u8 *)arg0, 50.0f, 3.0f, D_800A0818[0][var_t0], D_800A0818[2][var_t0]);
         }
     }
     var_a0 = 0;

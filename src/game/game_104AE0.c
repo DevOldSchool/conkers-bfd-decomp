@@ -50,24 +50,24 @@ Actor *thrown_object_create(f32, f32, f32, f32, s32, s32, f32, f32, s32, s32, s3
 s32 race_entry_find_by_actor(s32);
 void race_entry_copy_progress(s32, s32);
 
-void func_150D7790(Actor *arg0, s32 arg1) {
-    s32 new_id;
-    s32 old_id;
+void race_use_item(Actor *racer, s32 action) {
+    s32 newEntry;
+    s32 sourceEntry;
     s32 variant;
     Actor *created;
 
     /* Keep field reads inline: named pointer/value locals change IDO stack layout. */
     variant = 0;
-    if (arg0->extension != 0 && arg0->extension->ammoCount <= 0) {
+    if (racer->extension != 0 && racer->extension->ammoCount <= 0) {
         return;
     }
-    switch (arg1) {
+    switch (action) {
     case 0x30:
     case 0x31:
-        if (arg0->extension != 0) {
-            arg0->extension->unk_12C = 0x78;
-            arg0->extension->ammoCount -= 1;
-            sound_play_at_actor_channel2(0x628, arg0, 0x7FFF, 0x1F4, 0x3E8);
+        if (racer->extension != 0) {
+            racer->extension->matchItemCharge = 0x78;
+            racer->extension->ammoCount -= 1;
+            sound_play_at_actor_channel2(0x628, racer, 0x7FFF, 0x1F4, 0x3E8);
         }
         return;
     case 0x33:
@@ -77,23 +77,23 @@ void func_150D7790(Actor *arg0, s32 arg1) {
     default:
         return;
     }
-    created = thrown_object_create(arg0->yaw, 310.0f, 0.0f, 0.0f,
+    created = thrown_object_create(racer->yaw, 310.0f, 0.0f, 0.0f,
                              ((variant * 0x1E) + 0x1E), 0xD, 0.0f, 1.0f, 0, 1, variant == 0);
     if (created != 0) {
         created->owner = gDebugActorIndex + 1;
     }
     if (created != 0 && ((variant * 0x1E) + 0x1E) != 0x1E) {
         created->unk221 = -1;
-        old_id = race_entry_find_by_actor((s32)arg0);
-        if (old_id != -1) {
-            new_id = race_entry_allocate_extra((u8 *)created);
-            if (new_id != -1) {
-                race_entry_copy_progress(old_id, new_id);
+        sourceEntry = race_entry_find_by_actor((s32)racer);
+        if (sourceEntry != -1) {
+            newEntry = race_entry_allocate_extra((u8 *)created);
+            if (newEntry != -1) {
+                race_entry_copy_progress(sourceEntry, newEntry);
             }
         }
     }
-    if (arg0->extension != 0) {
-        arg0->extension->ammoCount -= 1;
+    if (racer->extension != 0) {
+        racer->extension->ammoCount -= 1;
     }
 }
 typedef struct Game104AE0State {
@@ -107,13 +107,13 @@ typedef struct Game104AE0State {
 } Game104AE0State;
 ActorAttachment *actor_first_attachment(Actor *);
 void actor_pitch_by_travel_direction(void *, u16, f32, f32);
-void func_1505327C(void *, f32, f32, s32, s32);
+void actor_launch_owner(void *, f32, f32, s32, s32);
 s32 actor_check_death(void *);
 void actor_keep_height_between(void *, f32, f32, f32, f32, f32, f32);
 void actor_update_physics(void *);
 void actor_approach_speed(f32, void *, f32, f32, u8);
 void actor_event_play_animation(s32, f32, f32);
-s32 func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 actor_catch_owner(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 actor_test_attack(Actor *, s32);
 void sound_set_actor_channel2_volume(void *, s32);
 void sound_stop_actor_channel2(s32);
@@ -122,7 +122,7 @@ s32 sound_actor_channel2_is_playing(void *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-void func_150D7928(Actor *actor) {
+void actor_update_transport(Actor *actor) {
     f32 turn;
     u8 target;
     u8 type;
@@ -217,7 +217,7 @@ void func_150D7928(Actor *actor) {
             if (type == 0x48) {
                 gActors[0].zoneSetId = 1;
             }
-            if (func_15052F9C(actor, 50.0f, 0x17, 4, 0, 5, 0, 0, 0, 0) != 0) {
+            if (actor_catch_owner(actor, 50.0f, 0x17, 4, 0, 5, 0, 0, 0, 0) != 0) {
                 return;
             }
         } else {
@@ -230,7 +230,7 @@ void func_150D7928(Actor *actor) {
                         gActors[i].stunned = 0;
                         lift = 0.0f;
                     }
-                    func_1505327C(actor, lift, 3.0f, 4, -1);
+                    actor_launch_owner(actor, lift, 3.0f, 4, -1);
                 }
             }
         }

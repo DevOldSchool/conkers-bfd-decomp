@@ -987,8 +987,8 @@ struct SplitBodyMotion;
 void player_update(Actor *);
 void func_15052458(s32);
 void actor_remove_if_dead(u8 *);
-void func_150528C8(Actor *);
-void func_15052EF0(Actor *);
+void actor_update_flight(Actor *);
+void actor_refresh_immunity_and_pose(Actor *);
 void actor_update_death_effect_yaw(Actor *);
 void actor_update_fade_yaw(Actor *);
 void actor_update_removal_counter(u8 *);
@@ -1014,7 +1014,7 @@ void func_150CE740(Actor *);
 void actor_update_split_half(struct SplitBodyMotion *);
 void level_w1_raptor_nest_actor_pre_update(s32);
 void level_w1_raptor_nest_actor_post_update(s32);
-void func_150D7928(Actor *);
+void actor_update_transport(Actor *);
 void func_150E0BE0(Actor *);
 void func_150ED748(Actor *);
 void func_150EEC84(Actor *);
@@ -1028,13 +1028,13 @@ ActorStateCallback gActorStateCallbacks[43] = {
     NULL, player_update, actor_update_scripted_movement, (ActorStateCallback)actor_update_removal_counter,
     thrown_object_update, (ActorStateCallback)func_150548D8, (ActorStateCallback)func_15052458, func_150B12FC,
     actor_update_fade_yaw, (ActorStateCallback)func_150B1484, func_150B19E0, (ActorStateCallback)func_150B17DC,
-    func_150528C8, actor_update_death_effect_yaw, NULL, func_15052EF0,
+    actor_update_flight, actor_update_death_effect_yaw, NULL, actor_refresh_immunity_and_pose,
     func_150B10F0, actor_update_scripted_movement, platform_start_parent_script, (ActorStateCallback)func_150C3994,
     (ActorStateCallback)func_150C3994, func_150F34F4, NULL, NULL,
     (ActorStateCallback)func_150C3574, (ActorStateCallback)actor_remove_if_dead, func_150E0BE0,
      actor_remove_at_animation_end,
     actor_update_anvil_or_crossbow, NULL, func_150ED748, func_150CE740,
-    func_150D7928, projectile_update_motion_and_hits, NULL, func_150EEDA8,
+    actor_update_transport, projectile_update_motion_and_hits, NULL, func_150EEDA8,
     func_150BDB70, func_150EEC84, func_150C3230, actor_update_corpse,
     (ActorStateCallback)actor_update_split_half, player_update_shrinking_death, actor_update_sinking_death,
 };

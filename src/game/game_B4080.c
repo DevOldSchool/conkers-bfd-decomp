@@ -2900,9 +2900,9 @@ typedef struct GameB4080PlayerState {
     u8 pad79[0xA1];
     u8 field11A;
     u8 pad11B[0xD];
-    u8 field128;
+    u8 matchItemFlags;
     u8 pad129[3];
-    s16 field12C;
+    s16 matchItemCharge;
     u8 pad12E[0x6C];
     u8 field19A;
     u8 field19B;
@@ -3003,7 +3003,7 @@ s32 match_items_update(void) {
             next = 0;
         }
         if (gBotTable->tableId == 0xB8) {
-            prev = actor->extension->unk128 & ~0x20;
+            prev = actor->extension->matchItemFlags & ~0x20;
         }
         if (next != prev) {
             sound = player_action_get_attachment(prev);
@@ -3025,14 +3025,14 @@ s32 match_items_update(void) {
                     actor_end_pulsing_tint(actor);
                     actor->immune = 0;
                 }
-                actor->extension->unk128 = next;
+                actor->extension->matchItemFlags = next;
                 if (next == 1) {
-                    ((GameB4080PlayerState *)actor->extension)->field12C = 600;
+                    ((GameB4080PlayerState *)actor->extension)->matchItemCharge = 600;
                 } else if (next == 0x80) {
-                    ((GameB4080PlayerState *)actor->extension)->field12C = 1800;
+                    ((GameB4080PlayerState *)actor->extension)->matchItemCharge = 1800;
                     actor_start_pulsing_tint(actor, 0, 0, 0xFF, 0xBF, 4);
                 } else if (next == 0x10) {
-                    ((GameB4080PlayerState *)actor->extension)->field12C = 3;
+                    ((GameB4080PlayerState *)actor->extension)->matchItemCharge = 3;
                 }
             } else {
                 player_force_context_action(i, 1, next, 0);
@@ -3187,7 +3187,7 @@ s32 match_items_update(void) {
                     gBotTable->unk_5C[target] = 1;
                 }
                 if (gBotTable->tableId == 0xB9) {
-                    ((GameB4080PlayerState *)gActors[target].extension)->field12C = 600;
+                    ((GameB4080PlayerState *)gActors[target].extension)->matchItemCharge = 600;
                 }
                 if (gBotTable->tableId == 0xB8) {
                     u8 current;
@@ -3195,14 +3195,14 @@ s32 match_items_update(void) {
                     // RULE-EXCEPTION: once-used copy, current takes $a0 for lbu $a0,0x128($v0) at 0x1508E628; the direct field compare scores 60
                     // RULE-EXCEPTION: frame, item owns the untouched home at 0xF4($sp); reading items[i] directly swaps the compare operands (score 20; 178 without the local)
                     item = items[i];
-                    current = gActors[target].extension->unk128;
+                    current = gActors[target].extension->matchItemFlags;
                     if (item == current) {
                         if (item == 1) {
-                            ((GameB4080PlayerState *)gActors[target].extension)->field12C = 600;
+                            ((GameB4080PlayerState *)gActors[target].extension)->matchItemCharge = 600;
                         } else if (item == 0x80) {
-                            ((GameB4080PlayerState *)gActors[target].extension)->field12C = 1800;
+                            ((GameB4080PlayerState *)gActors[target].extension)->matchItemCharge = 1800;
                         } else if (item == 0x10) {
-                            ((GameB4080PlayerState *)gActors[target].extension)->field12C = 3;
+                            ((GameB4080PlayerState *)gActors[target].extension)->matchItemCharge = 3;
                         }
                     }
                 }

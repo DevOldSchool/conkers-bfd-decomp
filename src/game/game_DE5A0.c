@@ -91,7 +91,7 @@ void func_150B12FC(Actor *owner) {
         cutscene_move_actor(owner, 0, -1);
     }
 }
-void func_15052760(void *, s16);
+void actor_update_turn_roll(void *, s16);
 void actor_update_stunned(u8 *, f32);
 
 void func_150B1484(Actor *owner) {
@@ -154,7 +154,7 @@ void func_150B1484(Actor *owner) {
     owner->yaw = (f32)(s16)(owner->facingAngle + 0x4000) * 0.005493164f;
     actor_update_physics(owner);
     if (owner->id == 5 || owner->id == 0xAD || owner->id == 0xAE || owner->id == 0xAF || owner->id == 0x44) {
-        func_15052760(owner, (s16)original);
+        actor_update_turn_roll(owner, (s16)original);
     }
     if (actor_check_death((u8 *)owner) == 0) {
         cutscene_move_actor(owner, 0, -1);

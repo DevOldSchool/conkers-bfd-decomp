@@ -159,8 +159,8 @@ void func_150ED638(Actor *arg0, s32 arg1, s32 arg2) {
 
 s32 match_item_drop(s32, s32);
 s32 actor_find_script_command(s32, s32);
-s32 func_15052F9C(Actor *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_1505327C(Actor *, f32, f32, s32, s32);
+s32 actor_catch_owner(Actor *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
+void actor_launch_owner(Actor *, f32, f32, s32, s32);
 s32 actor_control_attached_effects(Actor *, s16, s32, s32);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 s32 ray_intersect_sphere(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);
@@ -206,18 +206,19 @@ void func_150ED748(Actor *arg0) {
                 hasPad = 1;
             }
             if (gActors[idx].health) {
-                if (gActors[idx].extension->unk128 & 0x80) {
-                    if (gActors[idx].extension->unk_12C) {
+                if (gActors[idx].extension->matchItemFlags & 0x80) {
+                    if (gActors[idx].extension->matchItemCharge) {
                         arg0->immune = 0xFF;
-                        if (gFrameTicks < gActors[idx].extension->unk_12C) {
-                            gActors[idx].extension->unk_12C -= gFrameTicks;
+                        if (gFrameTicks < gActors[idx].extension->matchItemCharge) {
+                            gActors[idx].extension->matchItemCharge -= gFrameTicks;
                         } else {
-                            gActors[idx].extension->unk_12C = 0;
+                            gActors[idx].extension->matchItemCharge = 0;
                             match_item_drop(idx, 0);
                             arg0->immune = 0;
                         }
                     }
-                } else if ((gActors[idx].extension->unk128 & 0x10) && !gActors[idx].extension->unk_12C) {
+                } else if ((gActors[idx].extension->matchItemFlags & 0x10) &&
+                           !gActors[idx].extension->matchItemCharge) {
                     match_item_drop(idx, 0);
                 }
             }
@@ -244,17 +245,17 @@ void func_150ED748(Actor *arg0) {
             arg0->acceleration = 0x32;
             arg0->deceleration = 0x32;
             speed = 0.64f;
-            status = actor->extension->unk128;
+            status = actor->extension->matchItemFlags;
             if ((status & 1) && (gPlayerControllers[idx]->button & 0x8000) &&
-                actor->extension->unk_12C) {
+                actor->extension->matchItemCharge) {
                 arg0->acceleration = 0x1C;
                 arg0->deceleration = 0x1C;
                 pad->stick_y = 0x50;
                 speed *= 2.0f;
-                if (gFrameTicks < actor->extension->unk_12C) {
-                    actor->extension->unk_12C -= gFrameTicks;
+                if (gFrameTicks < actor->extension->matchItemCharge) {
+                    actor->extension->matchItemCharge -= gFrameTicks;
                 } else {
-                    actor->extension->unk_12C = 0;
+                    actor->extension->matchItemCharge = 0;
                     match_item_drop(idx, 0);
                 }
             }
@@ -264,7 +265,7 @@ void func_150ED748(Actor *arg0) {
             if (scale < 10) {
                 scale = 10;
             }
-            if ((buttons & 0x10) && ((actor->extension->unk128 & 2) || (!gMultiplayer))) {
+            if ((buttons & 0x10) && ((actor->extension->matchItemFlags & 2) || (!gMultiplayer))) {
                 speed = 0.0f;
                 flags = 0x1F;
                 steer = 0;
@@ -314,14 +315,14 @@ void func_150ED748(Actor *arg0) {
         return;
     }
     if (arg0->scriptKey == 0xD) {
-        func_15052F9C(arg0, 180.0f, 5, 0x44, 1, 0x10, 0xFF, 0, 0, 0);
+        actor_catch_owner(arg0, 180.0f, 5, 0x44, 1, 0x10, 0xFF, 0, 0, 0);
     } else if ((!gMultiplayer) && (gActorTouchMask & 1)) {
         if ((!gActors[arg0->owner].parentIndexPlusOne) && (!gActors[arg0->owner].extension->currentAction) && (arg0->taskAttributes & 0x400)) {
             if ((gActors[arg0->owner].stickSpeed > 15.0f) && (gActors[arg0->owner].y_velocity > 10.0f)) {
-                func_1505327C(arg0, 68.0f, 4.0f, 0xD, 5);
+                actor_launch_owner(arg0, 68.0f, 4.0f, 0xD, 5);
             } else if ((!gActors[arg0->owner].disable_run) && (gActors[arg0->owner].heightAboveGround > 70.0f) && (!gActors[arg0->owner].stunned) &&
                        (actor_distance_xz(&gActors[arg0->owner], arg0) < 100.0f)) {
-                func_15052F9C(arg0, 180.0f, 5, 0x44, 1, 0x10, 0xFF, 0, 1, 0);
+                actor_catch_owner(arg0, 180.0f, 5, 0x44, 1, 0x10, 0xFF, 0, 1, 0);
             }
         }
     }
@@ -574,10 +575,10 @@ void func_150ED748(Actor *arg0) {
                         }
                     }
                 }
-                state->unk128 &= ~0x40;
+                state->matchItemFlags &= ~0x40;
                 if (result) {
                     if (result == 2) {
-                        state->unk128 |= 0x40;
+                        state->matchItemFlags |= 0x40;
                     }
                     hitX = dir.x * range + cam->position.x;
                     hitY = dir.y * range + cam->position.y;

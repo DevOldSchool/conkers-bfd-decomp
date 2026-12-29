@@ -10,19 +10,19 @@
 /* Call context: actor_play_animation: unique active project prototype */
 void actor_play_animation(u8 *, u16, f32, f32, f32, f32, s32);
 
-void func_15052EF0(Actor *arg0) {
-    arg0->immune = 0x64;
-    arg0->yaw = ((f32)(s16)(arg0->facingAngle + 0x4000) * 0.005493164f);
-    actor_play_animation((u8 *)arg0, 0, 1.0f, 0.0f, 0.0f, 0.0f, 0);
+void actor_refresh_immunity_and_pose(Actor *actor) {
+    actor->immune = 0x64;
+    actor->yaw = ((f32)(s16)(actor->facingAngle + 0x4000) * 0.005493164f);
+    actor_play_animation((u8 *)actor, 0, 1.0f, 0.0f, 0.0f, 0.0f, 0);
 }
 
-void func_15052F58(s32 arg0, s32 scriptKey) {
-    Actor *temp_v0;
+void actor_clear_passenger_and_set_script(s32 index, s32 scriptKey) {
+    Actor *carrier;
 
-    temp_v0 = &gActors[arg0];
-    temp_v0->carriedActor = 0;
-    temp_v0->scriptCommand = 0;
-    temp_v0->scriptKey = scriptKey;
+    carrier = &gActors[index];
+    carrier->carriedActor = 0;
+    carrier->scriptCommand = 0;
+    carrier->scriptKey = scriptKey;
 }
 ActorAttachment *actor_first_attachment(Actor *);
 void actor_event_play_channel2_to_1800(void);
@@ -30,114 +30,115 @@ s32 actor_add_attachment_set(s32, s32, f32, s32);
 void actor_remove(u8 *, s32);
 void actor_fade(Actor *, u8, u8, u8, u8);
 
-s32 func_15052F9C(Actor *arg0, f32 arg1, s32 parentJoint, s32 arg3, s32 arg4,
-                  s32 scriptKey, s32 immune, s32 hitRuleSet, s32 arg8, s32 arg9) {
-    Actor *actor;
+s32 actor_catch_owner(Actor *carrier, f32 catchHeight, s32 parentJoint, s32 attachmentFlags, s32 fadeOwner,
+                  s32 scriptKey, s32 immune, s32 hitRuleSet, s32 forceCatch, s32 eventParameter) {
+    Actor *owner;
     s32 subtype;
-    s32 removeOwner;
+    s32 removeCarrier;
     ActorAttachment *info;
 
-    removeOwner = 0;
+    removeCarrier = 0;
     subtype = -1;
-    if (arg0->id == 0x48) {
-        info = actor_first_attachment(arg0);
+    if (carrier->id == 0x48) {
+        info = actor_first_attachment(carrier);
         if (info != NULL) {
             subtype = info->id;
         }
     }
-    actor = &gActors[arg0->owner];
-    if (arg8 != 0 || (actor->y_position < arg0->y_position + arg1 * arg0->y_scale && actor->y_velocity < 0.0f)) {
-        arg0->carriedActor = arg0->owner + 100;
-        if (arg9 != 0) {
-            gActorEventParameter = arg9;
+    owner = &gActors[carrier->owner];
+    if (forceCatch != 0 ||
+         (owner->y_position < carrier->y_position + catchHeight * carrier->y_scale && owner->y_velocity < 0.0f)) {
+        carrier->carriedActor = carrier->owner + 100;
+        if (eventParameter != 0) {
+            gActorEventParameter = eventParameter;
             actor_event_play_channel2_to_1800();
         }
-        actor->fallStartY = actor->y_position;
-        actor->moveAngle = arg0->facingAngle;
-        actor->extension->pullTicks = 0;
-        if (arg0->interaction_state == 0x20) {
+        owner->fallStartY = owner->y_position;
+        owner->moveAngle = carrier->facingAngle;
+        owner->extension->pullTicks = 0;
+        if (carrier->interaction_state == 0x20) {
             // RULE-EXCEPTION: frame, the reference reserves a home at 0x34 above mode (sw $v1,0x30($sp) at 0x15053118) that no instruction touches; an unused local fills it too, and without one mode moves to 0x34 (score 8)
             f32 scale;
             s32 mode;
 
-            actor->y_velocity = 0.0f;
+            owner->y_velocity = 0.0f;
             mode = 2;
-            arg0->y_velocity = 0.0f;
-            if (arg0->id == 0x48) {
+            carrier->y_velocity = 0.0f;
+            if (carrier->id == 0x48) {
                 if (subtype == 0x7A) {
-                    arg0->parentIndexPlusOne = arg0->owner + 1;
-                    arg0->parentJoint = parentJoint;
-                    arg0->unk101 |= arg3;
-                    actor_play_animation((u8 *)actor, 5, 1.0f, 0.0f, 0.0f, 0.0f, 0);
-                    actor_add_attachment_set((s32)actor, 0x79, 1.0f, 0);
-                    removeOwner = 1;
+                    carrier->parentIndexPlusOne = carrier->owner + 1;
+                    carrier->parentJoint = parentJoint;
+                    carrier->unk101 |= attachmentFlags;
+                    actor_play_animation((u8 *)owner, 5, 1.0f, 0.0f, 0.0f, 0.0f, 0);
+                    actor_add_attachment_set((s32)owner, 0x79, 1.0f, 0);
+                    removeCarrier = 1;
                 }
             } else {
-                arg0->y_scale = 0.75f;
-                actor->y_position = arg0->y_position;
+                carrier->y_scale = 0.75f;
+                owner->y_position = carrier->y_position;
                 mode = 1;
                 if (gLevel == LEVEL_THE_WINDMILL) {
                     mode = 0x81;
                 }
             }
-            actor->facingAngle = actor->targetAngle = actor->moveAngle = arg0->facingAngle;
+            owner->facingAngle = owner->targetAngle = owner->moveAngle = carrier->facingAngle;
             scale = 0.0054931640625f;
-            actor->yaw = (f32)(s16)(actor->facingAngle + 0x4000) * scale;
-            actor->extension->transport = mode;
-            actor->counter5 = 0;
-            actor->disable_run = 0;
+            owner->yaw = (f32)(s16)(owner->facingAngle + 0x4000) * scale;
+            owner->extension->transport = mode;
+            owner->counter5 = 0;
+            owner->disable_run = 0;
         } else {
-            actor->parentIndexPlusOne = gDebugActorIndex + 1;
-            actor->parentJoint = parentJoint;
-            actor->unk101 |= arg3;
-            actor->disable_run = 0;
+            owner->parentIndexPlusOne = gDebugActorIndex + 1;
+            owner->parentJoint = parentJoint;
+            owner->unk101 |= attachmentFlags;
+            owner->disable_run = 0;
         }
-        actor->immune = immune;
-        actor->hitRuleSet = hitRuleSet;
-        actor->extension->jumpOnActor = 0;
-        arg0->scriptKey = scriptKey;
-        arg0->scriptCommand = 0;
-        if (arg4 != 0) {
-            actor_fade(actor, 1, 0, 0, 0);
-            actor->unk101 |= 0x40;
+        owner->immune = immune;
+        owner->hitRuleSet = hitRuleSet;
+        owner->extension->jumpOnActor = 0;
+        carrier->scriptKey = scriptKey;
+        carrier->scriptCommand = 0;
+        if (fadeOwner != 0) {
+            actor_fade(owner, 1, 0, 0, 0);
+            owner->unk101 |= 0x40;
         }
     }
-    if (removeOwner != 0) {
-        actor_remove((u8 *)arg0, 0);
+    if (removeCarrier != 0) {
+        actor_remove((u8 *)carrier, 0);
     }
-    // RULE-EXCEPTION: falls off the end, the reference sets no return value before its epilogue at 0x1505326C, but func_150D7928 tests $v0 right after the call (beql at 0x150D7CC0)
+    // RULE-EXCEPTION: falls off the end, the reference sets no return value before its epilogue at 0x1505326C, but actor_update_transport tests $v0 right after the call (beql at 0x150D7CC0)
 }
 
-void func_1505327C(Actor *arg0, f32 arg1, f32 gravity, s32 scriptKey, s32 arg4) {
+void actor_launch_owner(Actor *carrier, f32 verticalSpeed, f32 gravity, s32 scriptKey, s32 joint) {
     f32 (*source)[4];
-    Actor *actor;
+    Actor *owner;
     Vec3f position;
-    ActorExtension *object;
+    ActorExtension *state;
 
-    actor = &gActors[arg0->owner];
-    if (actor->disable_run != 0 || actor->stunned != 0) {
+    owner = &gActors[carrier->owner];
+    if (owner->disable_run != 0 || owner->stunned != 0) {
         return;
     }
-    object = actor->extension;
-    if (object == NULL || object->liftMode == 0) {
-        actor->immune = 0xFF;
-        actor->y_velocity = arg1;
-        actor->gravity = gravity;
-        actor->counter5 = 0xFF;
-        actor->disable_run = 0xFF;
-        actor->moveAngle = arg0->facingAngle;
-        arg0->scriptKey = scriptKey;
-        arg0->scriptCommand = 0;
-        actor_play_animation((u8 *)actor, 0x32, 1.3f, 4.0f, 0.0f, 0.0f, 0);
-        gActors[arg0->owner].extension->pullTicks = 0x46;
-        gActors[arg0->owner].extension->pullX = arg0->x_position;
-        gActors[arg0->owner].extension->pullZ = arg0->z_position;
-        if (arg0->jointMatrices != NULL && arg4 != -1) {
-            source = arg0->jointMatrices[arg4];
+    state = owner->extension;
+    if (state == NULL || state->liftMode == 0) {
+        owner->immune = 0xFF;
+        owner->y_velocity = verticalSpeed;
+        owner->gravity = gravity;
+        owner->counter5 = 0xFF;
+        owner->disable_run = 0xFF;
+        owner->moveAngle = carrier->facingAngle;
+        carrier->scriptKey = scriptKey;
+        carrier->scriptCommand = 0;
+        actor_play_animation((u8 *)owner, 0x32, 1.3f, 4.0f, 0.0f, 0.0f, 0);
+        gActors[carrier->owner].extension->pullTicks = 0x46;
+        gActors[carrier->owner].extension->pullX = carrier->x_position;
+        gActors[carrier->owner].extension->pullZ = carrier->z_position;
+        if (carrier->jointMatrices != NULL && joint != -1) {
+            source = carrier->jointMatrices[joint];
             matrix_fixed_get_translation(&position, (struct Game71240TransformSource *)source);
-            gActors[arg0->owner].extension->pullX = position.x;
-            gActors[arg0->owner].extension->pullZ = position.z;
+            gActors[carrier->owner].extension->pullX = position.x;
+            gActors[carrier->owner].extension->pullZ = position.z;
         }
-        gActors[arg0->owner].extension->jumpOnActor = 1;
+        gActors[carrier->owner].extension->jumpOnActor = 1;
     }
 }

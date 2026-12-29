@@ -185,11 +185,11 @@ typedef struct {
     u8  unk123;
     /* 0x124 */ s16 deathStageTicks;  // time left in deathStage 2 or 7; in 1/60 s
     u16 pad126;
-    u8  unk128;
+    u8  matchItemFlags;
     /* 0x129 */ s8  targetIndex;  // actor index, -1 for none
     /* 0x12A */ s8  aimError;  // 0 or 1, chosen at random; 1 makes the computer aim 10 degrees and 400 units off
     u8  unk_12B;
-    u16 unk_12C;
+    u16 matchItemCharge;
     u8  pad12E[0x2];
     /* 0x130 */ Vec3f viewDirection;  // unit vector from viewOrigin to viewTarget
     /* 0x13C */ Vec3f viewOrigin;  // eye position of the aiming view
@@ -682,7 +682,7 @@ struct Actor {
     s32 unk2EC;
     u8  pad2F0[0x4];
     /* 0x2F4 */ void *attachedEffects;  // list head: actor_attach_effect adds, attached_effect_find finds, attached_effect_remove removes
-    u16 unk2F8;  // animation flags; wait animation?
+    u16 lookAndAnimationFlags;  // low three bits select the look mode
     /* 0x2FA */ u8  visibleFlags;  // the actor is updated only while this is not 0: 1 a view may show it or a player is near path entry 0 (always for players), 0x80 kept on by a script
     u8  poseFlags;
     /* 0x2FC */ u8  forcedHiddenViews;  // one bit per view, added to hiddenViews when the actor is drawn
@@ -1328,7 +1328,7 @@ typedef struct SceneHeader {
     s8  unk_11;
     u8  lookupCount;  // number of IDs in the record's second child
     u8  unk_13;
-    u8  unk_14;  // 1 compares heights with threshold
+    u8  testCameraHeight;  // 1 compares heights with threshold
     u8  unk_15;
     s16 threshold;
     /* 0x18 */ u16 maxGroundSprites;  // entries ground_sprites_create allocates, the last one is a spare

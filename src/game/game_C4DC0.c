@@ -131,7 +131,7 @@ f32 cosf(f32);
 f32 sinf(f32);
 s32 math_angle_difference_int(s32, s32);
 void actor_drop_carried_with_flag_script(void *);
-s32 func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 actor_catch_owner(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
 void actor_attach_to_carrier(void *, s32);
 s32 actor_take_hit(void *, s32, u16, s32);
 void area_attack_apply(f32, f32, f32, s32, s32, u16, s32, s32);
@@ -512,9 +512,9 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     case 0x70:
         if (arg2[3] == 0) {
-            actor->extension->unk128 &= ~arg2[2];
+            actor->extension->matchItemFlags &= ~arg2[2];
         } else {
-            actor->extension->unk128 |= arg2[2];
+            actor->extension->matchItemFlags |= arg2[2];
         }
         break;
     case 0x28:
@@ -884,9 +884,9 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     case 0x75:
         if (arg2[2] != 0) {
-            actor->unk2F8 |= arg2[3];
+            actor->lookAndAnimationFlags |= arg2[3];
         } else {
-            actor->unk2F8 &= ~arg2[3];
+            actor->lookAndAnimationFlags &= ~arg2[3];
         }
         break;
     case 0x76: {
@@ -929,7 +929,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
             other = (Actor *)actor_find_by_spawn_index(arg2[3] & 0xFFFF0FFF);
             if (other != NULL) {
                 actor->extension->transport = 1;
-                func_15052F9C(other, 50.0f, 0x17, 4, 0, 1, 0, 0, 1, 0);
+                actor_catch_owner(other, 50.0f, 0x17, 4, 0, 1, 0, 0, 1, 0);
             }
             break;
         }

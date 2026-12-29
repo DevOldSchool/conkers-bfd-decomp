@@ -7,37 +7,37 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_internal_call_callback_clusters.md
  */
 
-void func_15052760(Actor *arg0, s16 arg1) {
+void actor_update_turn_roll(Actor *actor, s16 previousAngle) {
     f32 roll;
-    f32 var_fv0;
+    f32 rollBlend;
     s8 direction;
-    s32 var_a1;
-    s32 var_v0;
-    s32 temp_v1;
+    s32 divisor;
+    s32 turnRate;
+    s32 model;
     s32 moveTurnStep;
 
-    arg1 = (arg1 & 0xFFFF) - arg0->moveAngle;
-    var_v0 = (arg1 * 0x64) / (s16) gActorTimeStepPercent;
-    temp_v1 = arg0->id;
-    if (((temp_v1 == 0x29) || (temp_v1 != 8)) && !(arg0->moveFlags & 8)) {
-        var_fv0 = 0.08f;
-        var_a1 = 7;
-        if (temp_v1 == 0xA) {
-            var_a1 = 0x28;
+    previousAngle = (previousAngle & 0xFFFF) - actor->moveAngle;
+    turnRate = (previousAngle * 0x64) / (s16) gActorTimeStepPercent;
+    model = actor->id;
+    if (((model == 0x29) || (model != 8)) && !(actor->moveFlags & 8)) {
+        rollBlend = 0.08f;
+        divisor = 7;
+        if (model == 0xA) {
+            divisor = 0x28;
         }
-        if (arg0->unk226 == 0xFF) {
-            direction = (s8) (var_v0 >> 8);
-            if ((arg0->unk87 ^ direction) & 0x80) {
-                var_v0 = 0;
+        if (actor->unk226 == 0xFF) {
+            direction = (s8) (turnRate >> 8);
+            if ((actor->unk87 ^ direction) & 0x80) {
+                turnRate = 0;
             }
-            var_fv0 = 0.3f;
-            var_a1 = 4;
-            arg0->unk87 = direction;
+            rollBlend = 0.3f;
+            divisor = 4;
+            actor->unk87 = direction;
         }
-        moveTurnStep = arg0->moveTurnStep;
+        moveTurnStep = actor->moveTurnStep;
         if (moveTurnStep != 0) {
-            roll = arg0->roll;
-            arg0->roll = (f32) ((f32) roll + ((f32) (var_v0 / (s32) (moveTurnStep * var_a1)) - roll) * var_fv0);
+            roll = actor->roll;
+            actor->roll = (f32) ((f32) roll + ((f32) (turnRate / (s32) (moveTurnStep * divisor)) - roll) * rollBlend);
         }
     }
 }
@@ -47,7 +47,7 @@ typedef struct Game7FC10Rider {
     u8 unk_76[0x16];
     u16 unk_8C;
     u8 unk_8E[0x9E];
-    u16 unk_12C;
+    u16 matchItemCharge;
 } Game7FC10Rider;
 
 void cutscene_move_actor(void *, s32, s32);
@@ -58,22 +58,22 @@ void actor_update_stunned(u8 *, f32);
 void actor_keep_height_between(void *, f32, f32, f32, f32, f32, f32);
 void actor_update_physics(u8 *);
 u16 math_heading(f32, f32, s32);
-void func_150D7790(u8 *, s32);
+void race_use_item(u8 *, s32);
 
-void func_150528C8(Actor *actor) {
+void actor_update_flight(Actor *actor) {
     f32 targetY;
     f32 scale;
     f32 width;
     s16 angle;
     f32 limit;
-    s32 flag;
+    s32 updateRoll;
     s32 mode;
 
     scale = actor->unk22B;
     angle = actor->moveAngle;
     limit = gSpawnPaths[actor->spawnIndex]->y;
     mode = 0;
-    flag = 1;
+    updateRoll = 1;
     if (actor->id == 0x4F && actor->parentIndexPlusOne && actor->jointMatrices) {
         actor->y_position = gActors[actor->parentIndexPlusOne].y_position + gActors[actor->parentIndexPlusOne - 1].y_scale * 284.0f;
     }
@@ -92,7 +92,7 @@ void func_150528C8(Actor *actor) {
     }
     if (actor->id == 0x4F || actor->id == 0x83) {
         if (actor->unk251 == 1) {
-            flag = 0;
+            updateRoll = 0;
             actor->pitch = (u32)math_heading(actor->xz_velocity, actor->y_velocity, 0) * -0.005493164f;
         } else {
             mode = 1;
@@ -133,16 +133,16 @@ void func_150528C8(Actor *actor) {
         f32 speed;
 
         if (actor->extension != NULL) {
-            if (gFrameTicks < ((Game7FC10Rider *)actor->extension)->unk_12C) {
-                ((Game7FC10Rider *)actor->extension)->unk_12C -= gFrameTicks;
+            if (gFrameTicks < ((Game7FC10Rider *)actor->extension)->matchItemCharge) {
+                ((Game7FC10Rider *)actor->extension)->matchItemCharge -= gFrameTicks;
                 if (actor->health > 0) {
                     actor->xz_velocity = 254.0f;
                 }
             } else {
-                ((Game7FC10Rider *)actor->extension)->unk_12C = 0;
+                ((Game7FC10Rider *)actor->extension)->matchItemCharge = 0;
             }
             if ((actor->extension->pressedButtons & 0x2000) && actor->health != 0) {
-                func_150D7790((u8 *)actor, actor->extension->availableAction & 0x7F);
+                race_use_item((u8 *)actor, actor->extension->availableAction & 0x7F);
             }
         }
         actor_hover_above_ground(actor);
@@ -156,7 +156,7 @@ void func_150528C8(Actor *actor) {
             width = actor->unk226 * 0.1f;
             actor_keep_height_between(actor, targetY, width, targetY, -width, scale, -scale);
         }
-        if (flag != 0 && actor->id != 0x49 && !(actor->moveFlags & 8)) {
+        if (updateRoll != 0 && actor->id != 0x49 && !(actor->moveFlags & 8)) {
             actor->pitch += (actor->y_velocity * -2.5f - actor->pitch) * 0.18f;
         }
     }
@@ -167,8 +167,8 @@ void func_150528C8(Actor *actor) {
     }
     actor->yaw = (s16)(actor->facingAngle + 0x4000) * 0.005493164f;
     actor_update_physics((u8 *)actor);
-    if (flag != 0) {
-        func_15052760(actor, angle);
+    if (updateRoll != 0) {
+        actor_update_turn_roll(actor, angle);
     }
     if (actor->id == 0x9E) {
         actor->unk2E4.w = 0;

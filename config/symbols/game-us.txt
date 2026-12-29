@@ -321,7 +321,7 @@ D_800A3FD8 = 0x800A3FD8; // size:0x140
 // Byte tables of game_981E0 (src/game/game_981E0.c): two hold elements
 // that the code also names by their own addresses, and padding follows the
 // first and the last. See docs/evidence/data-layout/game_981e0_front_tables.md.
-D_80099A30 = 0x80099A30; // size:0x9
+gAnimationEventFilterIds = 0x80099A30; // size:0x9
 D_80099A3C = 0x80099A3C; // size:0x78
 D_80099AC4 = 0x80099AC4; // size:0x13
 
@@ -8929,3 +8929,28 @@ gRaceJumpSpeedIndex = 0x800D2390;
 gRaceCameraUpdatePending = 0x800D23A9;
 gRaceLapLimit = 0x800E0BE7;
 gCurrentEventScriptKey = 0x800D2E48;
+
+// Actor flight and transport. Evidence: docs/evidence/names/actor_flight_and_transport_names.md
+actor_update_turn_roll = 0x15052760; // type:func
+actor_update_flight = 0x150528C8; // type:func
+actor_refresh_immunity_and_pose = 0x15052EF0; // type:func
+actor_update_transport = 0x150D7928; // type:func
+actor_launch_owner = 0x1505327C; // type:func
+actor_catch_owner = 0x15052F9C; // type:func
+actor_clear_passenger_and_set_script = 0x15052F58; // type:func
+actor_update_scripted_model = 0x15054F74; // type:func
+race_use_item = 0x150D7790; // type:func
+
+// Animation event inputs and actor look modes. Evidence: docs/evidence/names/animation_event_inputs_names.md
+gDrunkWalkAnimations = 0x80099AB4;
+gHangoverWalkAnimations = 0x80099ABC;
+animation_end_restart_idle = 0x15072A14; // type:func
+actor_event_set_look_mode = 0x15072DA0; // type:func
+actor_script_set_look_mode = 0x150792FC; // type:func
+actor_event_set_primary_look_override = 0x150730D0; // type:func
+scene_camera_above_threshold = 0x15178E50; // type:func
+actor_event_emit_above_threshold = 0x1506DDC0; // type:func
+actor_event_copy_script_argument = 0x1506DB30; // type:func
+gActorEventParameterLowHalf = 0x800D1582;
+gActorEventParameterLowByte = 0x800D1583;
+gActorFirstHasHit = 0x800CC3D7;

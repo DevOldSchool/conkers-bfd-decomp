@@ -87,7 +87,7 @@ void actor_script_begin_move(void) {
         if (gActorCurrent->stickSpeed == 1.0f) {
             gActorCurrent->stickSpeed = 0.5f;
         }
-        if ((gMultiplayer != 0) && (gActorCurrent->id == 0x28) && (gActorCurrent->extension->unk128 & 1)) {
+        if ((gMultiplayer != 0) && (gActorCurrent->id == 0x28) && (gActorCurrent->extension->matchItemFlags & 1)) {
             gActorCurrent->stickSpeed = (f32) (gActorCurrent->stickSpeed * 1.4f);
         }
     }
@@ -1411,9 +1411,9 @@ void actor_script_take_hit_from_zone(void) {
 void actor_script_set_script_key(void) {
     gActorCurrent->scriptKey = gActorScriptArgument0;
 }
-void func_150792FC(void) {
-    gActorCurrent->unk2F8 = (u16) (gActorCurrent->unk2F8 & 0xFFF8);
-    gActorCurrent->unk2F8 = (u16) (gActorCurrent->unk2F8 | gActorScriptArgument0);
+void actor_script_set_look_mode(void) {
+    gActorCurrent->lookAndAnimationFlags = (u16) (gActorCurrent->lookAndAnimationFlags & 0xFFF8);
+    gActorCurrent->lookAndAnimationFlags = (u16) (gActorCurrent->lookAndAnimationFlags | gActorScriptArgument0);
 }
 void actor_script_set_found_actor_script(void) {
     Actor *temp_v1;
@@ -2479,7 +2479,8 @@ void (*gActorScriptCommands[])(void) = {
     actor_script_skip_by_unique_id, actor_script_target_actor_id, actor_script_skip_by_target_distance, actor_script_skip,
     actor_script_set_path_point_from_target, actor_script_skip_by_target_animation_time, actor_script_set_state, actor_script_skip_by_state,
     actor_script_skip_by_target_state, actor_script_copy_target_animation_time, actor_script_skip_if_player_value, actor_script_take_hit_from_zone,
-    actor_script_set_script_key, func_150792FC, actor_script_control_attached_effects, actor_script_jump_if_player_value,
+    actor_script_set_script_key, actor_script_set_look_mode, actor_script_control_attached_effects,
+        actor_script_jump_if_player_value,
     actor_script_place_path_point_near_player, actor_script_begin_move_at_player_speed, actor_script_skip_by_current_path_point_distance, actor_script_set_expression,
     actor_script_set_default_expression, actor_script_skip_if_value, actor_script_play_random_sound, func_15079790,
     actor_script_set_found_actor_script, actor_script_set_representation_override, actor_script_set_fall_action, actor_script_set_respawn_delay,

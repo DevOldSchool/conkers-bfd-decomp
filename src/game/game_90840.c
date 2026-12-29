@@ -2902,7 +2902,7 @@ s32 player_dispatch_context_action(Actor *actor, s32 held, s32 pressed, f32 dela
                     actor->extension->attackCount++;
                 }
             } else if (actor->extension->grenadeThrowStage == 2) {
-                if (!(gActorButtonsHeld & 4) && !(actor->unk2F8 & 0x10)) {
+                if (!(gActorButtonsHeld & 4) && !(actor->lookAndAnimationFlags & 0x10)) {
                     actor->extension->grenadeThrowStage = 3;
                 }
                 if (gFrameTicks < ((PlayerActionState *)actor->extension)->grenadeFuse) {

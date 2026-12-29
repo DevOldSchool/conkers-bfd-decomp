@@ -1839,7 +1839,7 @@ s32 flame_jet_hit_flock_creatures(CharacterFlamethrowerActor *arg0) {
         return 0;
     }
     if (control->idleMode != 1) {
-        identity->unk2F8 &= 0xFEFF;
+        identity->lookAndAnimationFlags &= 0xFEFF;
         return 0;
     }
     for (i = 0; i < 3; i++) {

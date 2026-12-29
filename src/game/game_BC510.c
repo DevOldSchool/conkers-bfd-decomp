@@ -893,7 +893,7 @@ typedef struct GameBC510HudFlags {
 Gfx *hud_draw_match_players(Gfx *dl) {
     s32 i;
     // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): besides the loop index, j holds the
-    // unk128 bits, a model kind and the map texture. The ROM keeps each in $s1 (lbu at 0x150926F0 and 0x15092C18, the
+    // matchItemFlags bits, a model kind and the map texture. The ROM keeps each in $s1 (lbu at 0x150926F0 and 0x15092C18, the
     // D_CF2/D_CF1 address at 0x1509313C-0x15093154) but does not show which local held it: the bits in offset match as
     // well. Locals of their own score 8979 (bits), 544 (kind) and 4041 (texture).
     s32 j;
@@ -1129,7 +1129,7 @@ Gfx *hud_draw_match_players(Gfx *dl) {
                 icon = -1;
                 toff = 0;
                 if (racer->interaction_state == 0x1E) {
-                    j = racer->extension->unk128;
+                    j = racer->extension->matchItemFlags;
                     if (j & 1) {
                         icon = 6;
                         shift = 4;
@@ -1149,9 +1149,9 @@ Gfx *hud_draw_match_players(Gfx *dl) {
                         if (bars[i]) {}
                         flags.barMode = 1;
                         if (shift > 0) {
-                            bars[i] = racer->extension->unk_12C >> shift;
+                            bars[i] = racer->extension->matchItemCharge >> shift;
                         } else {
-                            bars[i] = racer->extension->unk_12C << -shift;
+                            bars[i] = racer->extension->matchItemCharge << -shift;
                         }
                     }
                 } else {
@@ -1172,7 +1172,7 @@ Gfx *hud_draw_match_players(Gfx *dl) {
                         icon = 6;
                         break;
                     case 0x3E:
-                        bars[i] = racer->extension->unk_12C >> 4;
+                        bars[i] = racer->extension->matchItemCharge >> 4;
                         flags.barMode = 2;
                         break;
                     }

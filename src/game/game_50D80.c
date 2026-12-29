@@ -438,7 +438,7 @@ void liquid_column_send_start(s32);
 void liquid_column_send_stop(s32);
 void menu_start_title(void);
 void game_end(s32);
-void func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
+void actor_catch_owner(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
 void actor_set_timed_expression(Actor *, u8, u8, u16, s32);
 void actor_set_default_expression(Actor *, s32);
 void cutscene_create_sliding_markers(s32, s32, s32, s32);
@@ -993,13 +993,13 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
             gDebugActorIndex = actor - gActors;
             if (actor->id == 0x53) {
                 actor->owner = 0;
-                func_15052F9C(actor, 156.0f, 1, 4, 0, 0xA, 0xFF, 0, 1, 0);
+                actor_catch_owner(actor, 156.0f, 1, 4, 0, 0xA, 0xFF, 0, 1, 0);
             } else if (actor->id == 0x28) {
                 actor->owner = 0;
-                func_15052F9C(actor, 180.0f, 5, 0x44, 1, 1, 0xFF, 0, 1, 0);
+                actor_catch_owner(actor, 180.0f, 5, 0x44, 1, 1, 0xFF, 0, 1, 0);
             } else if (actor->id == 0x21) {
                 actor->owner = 0;
-                func_15052F9C(actor, 156.0f, 0x19, 4, 0, 0xF, 0xFF, 0, 1, 0);
+                actor_catch_owner(actor, 156.0f, 0x19, 4, 0, 0xF, 0xFF, 0, 1, 0);
             }
         } else if (record->value == 0x71) {
             gActors[0].rootOffsetY = 0;
