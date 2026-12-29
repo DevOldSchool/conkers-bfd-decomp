@@ -67,46 +67,46 @@ typedef struct Game15D730ColorState {
 void func_1513137C(s16 *, s16 *, s16 *, s16 *, Game15D730ColorState *);
 void func_15131514(s16 *, s16 *, s16 *, s16 *, Game15D730ColorState *);
 
-typedef struct Game15D730CopyBlock {
+typedef struct SpriteGroundCopy {
     s32 words[9];
-} Game15D730CopyBlock;
+} SpriteGroundCopy;
 
 void *memcpy(void *, const void *, u32);
 
-void *sprite_effect_create_with_ground(SpriteEffectParams *arg0, u8 arg1, Game15D730CopyBlock *arg2,
-                   s32 arg3, u8 arg4, s32 group) {
-    void *sp24;
-    s32 var_a0;
+void *sprite_effect_create_with_ground(SpriteEffectParams *params, u8 selector, SpriteGroundCopy *ground,
+                   s32 payloadSize, u8 eventKey, s32 group) {
+    void *effect;
+    s32 type;
 
-    switch (arg1) {
+    switch (selector) {
     case 0:
-        var_a0 = 0x2B;
+        type = 0x2B;
         break;
     case 1:
-        var_a0 = 0x52;
+        type = 0x52;
         break;
     case 2:
-        var_a0 = 0x47;
+        type = 0x47;
         break;
     default:
-        var_a0 = 0x2B;
+        type = 0x2B;
         break;
     }
-    sp24 = effect_create(var_a0, group, arg3 + 0xA8, 1, arg4, 1);
-    if (sp24 == 0) {
+    effect = effect_create(type, group, payloadSize + 0xA8, 1, eventKey, 1);
+    if (effect == 0) {
         return 0;
     }
-    memcpy(&((SpriteEffect *)sp24)->geometrySet, arg0, 0x70);
-    if (arg2 != 0) {
-        *(Game15D730CopyBlock *)(&((SpriteEffect *)sp24)->ground) = *arg2;
+    memcpy(&((SpriteEffect *)effect)->geometrySet, params, 0x70);
+    if (ground != 0) {
+        *(SpriteGroundCopy *)(&((SpriteEffect *)effect)->ground) = *ground;
     } else {
-        ((SpriteEffect *)sp24)->ground.flags = 0;
+        ((SpriteEffect *)effect)->ground.flags = 0;
     }
-    return sp24;
+    return effect;
 }
 
-void *sprite_effect_create(SpriteEffectParams *arg0, u8 arg1, s32 arg2, u8 arg3, s32 group) {
-    return sprite_effect_create_with_ground(arg0, arg1, 0, arg2, arg3, group);
+void *sprite_effect_create(SpriteEffectParams *params, u8 selector, s32 payloadSize, u8 eventKey, s32 group) {
+    return sprite_effect_create_with_ground(params, selector, 0, payloadSize, eventKey, group);
 }
 
 void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
@@ -114,135 +114,135 @@ void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 void *sprite_effect_create_default(SpriteEffectParams *params, u8 selector, s32 payloadSize) {
     return sprite_effect_create(params, selector, payloadSize, 0xFF, 0);
 }
-typedef struct Game15D730Particle {
-    u8 pad0[0x1A];
-    s16 timer1A;
-    s32 frame1C;
-    s32 rate20;
-    u8 pad24[0x7];
-    u8 alpha2B;
-    u8 pad2C;
-    u8 anim2D;
-    s16 fade2E;
-    s16 fadeMul30;
-    s16 scaleT32;
-    f32 scaleK34;
-    f32 scale38;
-    f32 scale3C;
-    Vec3f pos40;
-    u8 pad4C[0xC];
-    f32 vel58;
-    f32 vel5C;
-    f32 vel60;
-    f32 grav64;
-    s32 flags68;
-    u8 pad6C[6];
-    s8 update72;
-    s8 kill73;
-} Game15D730Particle;
+typedef struct SpriteUpdateState {
+    u8 unk_0[0x1A];
+    s16 timer;
+    s32 frame;
+    s32 frameSpeed;
+    u8 unk_24[0x7];
+    u8 alpha;
+    u8 unk_2C;
+    u8 texture;
+    s16 fadeTime;
+    s16 fadeRate;
+    s16 resizeTime;
+    f32 resizeRate;
+    f32 halfWidth;
+    f32 halfHeight;
+    Vec3f position;
+    u8 unk_4C[0xC];
+    f32 velocityX;
+    f32 velocityY;
+    f32 velocityZ;
+    f32 gravity;
+    s32 flags;
+    u8 unk_6C[6];
+    s8 updateCallback;
+    s8 expiredCallback;
+} SpriteUpdateState;
 
 
-void sprite_effect_update(Game15D730Particle *arg0) {
+void sprite_effect_update(SpriteUpdateState *state) {
     s32 unused;
-    Vec3f sp48;
+    Vec3f previousPosition;
     u8 dead;
     s32 i;
-    s32 max;
-    s32 rate;
+    s32 lastFrame;
+    s32 frameSpeed;
     s32 frames;
 
     dead = 0;
-    if (arg0->flags68 & 1) {
-        arg0->timer1A -= gFrameTicks;
-        if (arg0->timer1A < 0) {
+    if (state->flags & 1) {
+        state->timer -= gFrameTicks;
+        if (state->timer < 0) {
             dead = 1;
         }
     }
-    if (arg0->flags68 & 2) {
-        arg0->vel5C += arg0->grav64 * gFrameTimeStep;
+    if (state->flags & 2) {
+        state->velocityY += state->gravity * gFrameTimeStep;
     }
-    sp48 = arg0->pos40;
-    if (arg0->flags68 & 4) {
-        arg0->pos40.x += arg0->vel58 * gFrameTimeStep;
-        arg0->pos40.y += arg0->vel5C * gFrameTimeStep;
-        arg0->pos40.z += arg0->vel60 * gFrameTimeStep;
+    previousPosition = state->position;
+    if (state->flags & 4) {
+        state->position.x += state->velocityX * gFrameTimeStep;
+        state->position.y += state->velocityY * gFrameTimeStep;
+        state->position.z += state->velocityZ * gFrameTimeStep;
     }
-    if (arg0->flags68 & 0x200) {
-        if (arg0->timer1A < arg0->fade2E) {
-            i = arg0->timer1A * arg0->fadeMul30;
+    if (state->flags & 0x200) {
+        if (state->timer < state->fadeTime) {
+            i = state->timer * state->fadeRate;
             i = (s16)i;
-            if (i < arg0->alpha2B) {
-                arg0->alpha2B = i;
+            if (i < state->alpha) {
+                state->alpha = i;
             }
         }
     }
-    if ((arg0->flags68 & 0x400) && (arg0->timer1A < arg0->scaleT32)) {
-        if (arg0->flags68 & 0x800) {
+    if ((state->flags & 0x400) && (state->timer < state->resizeTime)) {
+        if (state->flags & 0x800) {
             i = gFrameTicks;
-            if (arg0->flags68 & 0x80000) {
+            if (state->flags & 0x80000) {
                 for (; i != 0; i--) {
-                    arg0->scale38 *= arg0->scaleK34;
+                    state->halfWidth *= state->resizeRate;
                 }
-            } else if (arg0->flags68 & 0x100000) {
+            } else if (state->flags & 0x100000) {
                 for (; i != 0; i--) {
-                    arg0->scale3C *= arg0->scaleK34;
+                    state->halfHeight *= state->resizeRate;
                 }
             } else {
                 for (; i != 0; i--) {
-                    arg0->scale38 *= arg0->scaleK34;
-                    arg0->scale3C *= arg0->scaleK34;
+                    state->halfWidth *= state->resizeRate;
+                    state->halfHeight *= state->resizeRate;
                 }
             }
         } else {
-            if (!(arg0->flags68 & 0x80000)) {
-                arg0->scale3C += arg0->scaleK34 * gFrameTicks;
+            if (!(state->flags & 0x80000)) {
+                state->halfHeight += state->resizeRate * gFrameTicks;
             }
-            if (!(arg0->flags68 & 0x100000)) {
-                arg0->scale38 += arg0->scaleK34 * gFrameTicks;
+            if (!(state->flags & 0x100000)) {
+                state->halfWidth += state->resizeRate * gFrameTicks;
             }
         }
     }
     if (!dead) {
-        rate = arg0->rate20;
-        if (rate != 0) {
-            frames = gTextureSources[arg0->anim2D].frames;
-            max = (frames << 16) - 1;
-            arg0->frame1C += rate * gFrameTicks;
-            if (max < arg0->frame1C) {
-                if (arg0->flags68 & 0x10) {
+        frameSpeed = state->frameSpeed;
+        if (frameSpeed != 0) {
+            frames = gTextureSources[state->texture].frames;
+            lastFrame = (frames << 16) - 1;
+            state->frame += frameSpeed * gFrameTicks;
+            if (lastFrame < state->frame) {
+                if (state->flags & 0x10) {
                     dead = 1;
-                } else if (arg0->flags68 & 8) {
-                    arg0->frame1C = max - arg0->frame1C % max;
-                    arg0->rate20 = -rate;
+                } else if (state->flags & 8) {
+                    state->frame = lastFrame - state->frame % lastFrame;
+                    state->frameSpeed = -frameSpeed;
                 } else {
                     do {
-                        arg0->frame1C -= max;
-                    } while (max < arg0->frame1C);
+                        state->frame -= lastFrame;
+                    } while (lastFrame < state->frame);
                 }
-            } else if (arg0->frame1C < 0) {
-                if (arg0->flags68 & 0x20) {
+            } else if (state->frame < 0) {
+                if (state->flags & 0x20) {
                     dead = 1;
-                } else if (arg0->flags68 & 8) {
-                    arg0->frame1C = -arg0->frame1C % max;
-                    arg0->rate20 = -rate;
+                } else if (state->flags & 8) {
+                    state->frame = -state->frame % lastFrame;
+                    state->frameSpeed = -frameSpeed;
                 } else {
                     do {
-                        arg0->frame1C += max;
-                    } while (arg0->frame1C < 0);
+                        state->frame += lastFrame;
+                    } while (state->frame < 0);
                 }
             }
         }
     }
-    if (arg0->update72 != -1 && !dead) {
-        if (gSpriteEffectUpdateCallbacks[arg0->update72](arg0, &sp48) == 0) {
+    if (state->updateCallback != -1 && !dead) {
+        if (gSpriteEffectUpdateCallbacks[state->updateCallback](state, &previousPosition) == 0) {
             dead = 1;
         }
     }
     if (dead) {
-        if (arg0->kill73 != -1) {
-            gSpriteEffectExpiredCallbacks[arg0->kill73](arg0);
+        if (state->expiredCallback != -1) {
+            gSpriteEffectExpiredCallbacks[state->expiredCallback](state);
         }
-        effect_destroy(arg0);
+        effect_destroy(state);
     }
 }
 s32 view_project_point(f32 *, f32 *, f32 *, f32 *, f32 *, u8);
@@ -281,7 +281,8 @@ Gfx *sprite_effect_draw(Gfx *gdl, Game15D730ColorState *arg1, s16 arg2) {
         preset = arg1->modes & 0xFF;
         combine = (arg1->modes & 0xFF00) >> 8;
         if (arg1->flags & 0x8000) {
-            if (arg1->callback74 != -1 && gSpriteEffectDrawCallbacks[arg1->callback74]((Game15D730Particle *)arg1, arg2) == 0) {
+            if (arg1->callback74 != -1 &&
+                 gSpriteEffectDrawCallbacks[arg1->callback74]((SpriteUpdateState *)arg1, arg2) == 0) {
                 return gdl;
             }
         }
@@ -534,20 +535,20 @@ void func_1513164C(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3,
 }
 void vector_damp_vertical(Vec3f *, f32);
 
-s32 sprite_effect_damp_vertical(SpriteEffect *arg0, s32 arg1) {
-    vector_damp_vertical(&arg0->velocity, *(f32 *)(arg0 + 1));
+s32 sprite_effect_damp_vertical(SpriteEffect *sprite, s32 previousPosition) {
+    vector_damp_vertical(&sprite->velocity, *(f32 *)(sprite + 1));
     return 1;
 }
 void vector_damp_horizontal(Vec3f *, f32);
 
-s32 sprite_effect_damp_horizontal(SpriteEffect *arg0, s32 arg1) {
-    vector_damp_horizontal(&arg0->velocity, *(f32 *)(arg0 + 1));
+s32 sprite_effect_damp_horizontal(SpriteEffect *sprite, s32 previousPosition) {
+    vector_damp_horizontal(&sprite->velocity, *(f32 *)(sprite + 1));
     return 1;
 }
 void vector_damp(Vec3f *, f32);
 
-s32 sprite_effect_damp(SpriteEffect *arg0, s32 arg1) {
-    vector_damp(&arg0->velocity, *(f32 *)(arg0 + 1));
+s32 sprite_effect_damp(SpriteEffect *sprite, s32 previousPosition) {
+    vector_damp(&sprite->velocity, *(f32 *)(sprite + 1));
     return 1;
 }
 void sprite_effect_free_later(void *arg0) {
@@ -590,112 +591,112 @@ void sprite_apply_horizontal_sway(void *sprite, void *amplitude, u8 *phase, u8 *
     phase[1] += phaseStep[1] * gFrameTicks;
 }
 
-void vector_damp_vertical(Vec3f *arg0, f32 arg1) {
-    s32 var_v0;
+void vector_damp_vertical(Vec3f *velocity, f32 damping) {
+    s32 ticksLeft;
 
-    var_v0 = gFrameTicks;
-    if (var_v0 > 0) {
+    ticksLeft = gFrameTicks;
+    if (ticksLeft > 0) {
         do {
-            var_v0 -= 1;
-            arg0->y = (arg0->y * arg1);
-        } while (var_v0 > 0);
+            ticksLeft -= 1;
+            velocity->y = (velocity->y * damping);
+        } while (ticksLeft > 0);
     }
 }
-void vector_damp_horizontal(Vec3f *arg0, f32 arg1) {
-    s32 var_v0;
+void vector_damp_horizontal(Vec3f *velocity, f32 damping) {
+    s32 ticksLeft;
 
-    var_v0 = gFrameTicks;
-    if (var_v0 > 0) {
+    ticksLeft = gFrameTicks;
+    if (ticksLeft > 0) {
         do {
-            var_v0 -= 1;
-            arg0->x = (arg0->x * arg1);
-            arg0->z = (arg0->z * arg1);
-        } while (var_v0 > 0);
+            ticksLeft -= 1;
+            velocity->x = (velocity->x * damping);
+            velocity->z = (velocity->z * damping);
+        } while (ticksLeft > 0);
     }
 }
-void vector_damp(Vec3f *arg0, f32 arg1) {
-    s32 var_v0;
+void vector_damp(Vec3f *velocity, f32 damping) {
+    s32 ticksLeft;
 
-    var_v0 = gFrameTicks;
-    if (var_v0 > 0) {
+    ticksLeft = gFrameTicks;
+    if (ticksLeft > 0) {
         do {
-            var_v0 -= 1;
-            arg0->x = (arg0->x * arg1);
-            arg0->y = (arg0->y * arg1);
-            arg0->z = (arg0->z * arg1);
-        } while (var_v0 > 0);
+            ticksLeft -= 1;
+            velocity->x = (velocity->x * damping);
+            velocity->y = (velocity->y * damping);
+            velocity->z = (velocity->z * damping);
+        } while (ticksLeft > 0);
     }
 }
-s32 func_151319C4(SpriteEffect *arg0, s32 arg1, void *arg2);
+s32 sprite_effect_check_ground(SpriteEffect *arg0, s32 arg1, void *arg2);
 
-void sprite_effect_test_landing(SpriteEffect *arg0, s32 arg1) {
-    func_151319C4(arg0, arg1, (u8 *)(arg0 + 1));
+void sprite_effect_test_landing(SpriteEffect *sprite, s32 previousPosition) {
+    sprite_effect_check_ground(sprite, previousPosition, (u8 *)(sprite + 1));
 }
 s32 vector_is_in_world(f32 *);
 s32 collision_find_ground(f32 *, u16, f32, void *);
 
-s32 func_151319C4(SpriteEffect *arg0, s32 arg1, void *arg2) {
+s32 sprite_effect_check_ground(SpriteEffect *sprite, s32 previousPosition, void *landing) {
     u8 result;
     s8 index;
 
     result = 1;
-    if ((*(u8 *)arg2 & 1) &&
-        ((index = ((Game15D730Bounce *)arg2)->callback) != -1) &&
+    if ((*(u8 *)landing & 1) &&
+        ((index = ((SpriteLandingParams *)landing)->callback) != -1) &&
         (gSpriteEffectLandingCallbacks[index] != 0) &&
-        (arg0->position.y < *(f32 *)(arg1 + 4))) {
-        f32 position[3];
-        position[0] = arg0->position.x;
-        position[1] = *(f32 *)(arg1 + 4);
-        position[2] = arg0->position.z;
-        if (vector_is_in_world(position) == 0) {
+        (sprite->position.y < *(f32 *)(previousPosition + 4))) {
+        f32 probe[3];
+        probe[0] = sprite->position.x;
+        probe[1] = *(f32 *)(previousPosition + 4);
+        probe[2] = sprite->position.z;
+        if (vector_is_in_world(probe) == 0) {
             return 0;
         }
-        if (collision_find_ground(position, 0,
-                          arg0->position.y -
-                              (arg0->halfHeight * 0.060000002f),
-                          &arg0->ground) != 0) {
-            f32 output[3];
-            output[0] = position[0];
-            output[1] = arg0->ground.height;
-            output[2] = position[2];
-            result = gSpriteEffectLandingCallbacks[((Game15D730Bounce *)arg2)->callback](
-                arg0, arg1, output, arg2);
+        if (collision_find_ground(probe, 0,
+                          sprite->position.y -
+                              (sprite->halfHeight * 0.060000002f),
+                          &sprite->ground) != 0) {
+            f32 contact[3];
+            contact[0] = probe[0];
+            contact[1] = sprite->ground.height;
+            contact[2] = probe[2];
+            result = gSpriteEffectLandingCallbacks[((SpriteLandingParams *)landing)->callback](
+                sprite, previousPosition, contact, landing);
         }
     }
     return result;
 }
 /* Call context: vector_damp: unique active project prototype */
-/* Call context: func_151319C4: unique active project prototype */
+/* Call context: sprite_effect_check_ground: unique active project prototype */
 
-void sprite_effect_damp_vertical_and_test_landing(SpriteEffect *arg0, s32 arg1) {
-    vector_damp(&arg0->velocity, ((Game15D730FallPayload *)(arg0 + 1))->damping);
-    func_151319C4(arg0, arg1, &((Game15D730FallPayload *)(arg0 + 1))->landing);
+void sprite_effect_damp_and_test_landing(SpriteEffect *sprite, s32 previousPosition) {
+    vector_damp(&sprite->velocity, ((SpriteFallPayload *)(sprite + 1))->damping);
+    sprite_effect_check_ground(sprite, previousPosition, &((SpriteFallPayload *)(sprite + 1))->landing);
 }
 /* Call context: vector_damp_horizontal: unique active project prototype */
-/* Call context: func_151319C4: unique active project prototype */
+/* Call context: sprite_effect_check_ground: unique active project prototype */
 
-void sprite_effect_damp_horizontal_and_test_landing(SpriteEffect *arg0, s32 arg1) {
-    vector_damp_horizontal(&arg0->velocity, ((Game15D730FallPayload *)(arg0 + 1))->damping);
-    func_151319C4(arg0, arg1, &((Game15D730FallPayload *)(arg0 + 1))->landing);
+void sprite_effect_damp_horizontal_and_test_landing(SpriteEffect *sprite, s32 previousPosition) {
+    vector_damp_horizontal(&sprite->velocity, ((SpriteFallPayload *)(sprite + 1))->damping);
+    sprite_effect_check_ground(sprite, previousPosition, &((SpriteFallPayload *)(sprite + 1))->landing);
 }
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-s32 sprite_effect_bounce(SpriteEffect *arg0, s32 arg1, Vec3f *arg2, void *arg3) {
-    f32 temp_fv0;
+s32 sprite_effect_bounce(SpriteEffect *sprite, s32 previousPosition, Vec3f *contact, void *landing) {
+    f32 verticalSpeed;
 
-    arg0->position.y = (arg2->y + (arg0->halfHeight * 0.060000002f));
-    arg0->velocity.x *= ((Game15D730Bounce *)arg3)->speed;
-    arg0->velocity.y *= -((Game15D730Bounce *)arg3)->speed;
-    temp_fv0 = fabsf(arg0->velocity.y);
-    arg0->velocity.z *= ((Game15D730Bounce *)arg3)->speed;
-    if (temp_fv0 < 1.9970001f) {
-        arg0->velocity.x = 0.0f;
-        arg0->velocity.y = 0.0f;
-        arg0->velocity.z = 0.0f;
-        arg0->gravity = 0.0f;
-        ((Game15D730Bounce *)arg3)->flags = (u8) (((Game15D730Bounce *)arg3)->flags & 0xFFFE);
-        arg0->flags = (arg0->flags & ~6);
+    sprite->position.y = (contact->y + (sprite->halfHeight * 0.060000002f));
+    sprite->velocity.x *= ((SpriteLandingParams *)landing)->speed;
+    sprite->velocity.y *= -((SpriteLandingParams *)landing)->speed;
+    verticalSpeed = fabsf(sprite->velocity.y);
+    sprite->velocity.z *= ((SpriteLandingParams *)landing)->speed;
+    if (verticalSpeed < 1.9970001f) {
+        sprite->velocity.x = 0.0f;
+        sprite->velocity.y = 0.0f;
+        sprite->velocity.z = 0.0f;
+        sprite->gravity = 0.0f;
+        ((SpriteLandingParams *)landing)->flags = (u8) (((SpriteLandingParams *)landing)->flags & 0xFFFE);
+        sprite->flags = (sprite->flags & ~6);
     }
     return 1;
 }
@@ -832,11 +833,11 @@ void *func_15131EE4(void *arg0, f32 arg1, u8 arg2, s32 group) {
     return result;
 }
 
-typedef s32 (*Game15D730Update)(Game15D730Particle *, Vec3f *);
-typedef void (*Game15D730Kill)(Game15D730Particle *);
-typedef s32 (*Game15D730Spawn)(Game15D730Particle *, s16);
+typedef s32 (*Game15D730Update)(SpriteUpdateState *, Vec3f *);
+typedef void (*Game15D730Kill)(SpriteUpdateState *);
+typedef s32 (*Game15D730Spawn)(SpriteUpdateState *, s16);
 typedef void (*Game15D730Hook)(void);
-typedef s32 (*Game15D730Landing)();
+typedef s32 (*SpriteLandingCallback)();
 
 s32 sprite_spark_begin_fade(u8 *, s32);
 s32 sprite_spark_continue_fade(u8 *, s32);
@@ -938,7 +939,7 @@ Game15D730Update gSpriteEffectUpdateCallbacks[] = {
     (Game15D730Update)func_150E8824,
     (Game15D730Update)sprite_effect_damp_vertical,
     (Game15D730Update)sprite_effect_test_landing,
-    (Game15D730Update)sprite_effect_damp_vertical_and_test_landing,
+    (Game15D730Update)sprite_effect_damp_and_test_landing,
     (Game15D730Update)sprite_effect_damp_horizontal_and_test_landing,
     (Game15D730Update)func_150D6CC4,
     (Game15D730Update)func_150D6F0C,
@@ -989,7 +990,7 @@ void (*gSpriteEffectFreeCallbacks[])(void) = {
     (Game15D730Hook)func_151D0F34,
 };
 s32 (*gSpriteEffectLandingCallbacks[])() = {
-    (Game15D730Landing)sprite_effect_bounce,
+    (SpriteLandingCallback)sprite_effect_bounce,
 };
 void (*gSpriteEffectEventCallbacks[])(void *, s32, u8) = {
     NULL,

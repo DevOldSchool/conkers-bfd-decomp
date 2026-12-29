@@ -1341,20 +1341,20 @@ typedef struct BubbleZoneEmitterPreset {
 } BubbleZoneEmitterPreset;
 
 /* What a bounce does; the last argument of the gSpriteEffectLandingCallbacks callbacks. */
-typedef struct Game15D730Bounce {
+typedef struct SpriteLandingParams {
     u8 flags;
     s8 callback;            // row of gSpriteEffectLandingCallbacks, -1 for none
     u8 unk_02[2];
     f32 speed;              // factor for the velocity after it
-} Game15D730Bounce;
+} SpriteLandingParams;
 
-/* The payload of the sprites that sprite_effect_damp_vertical_and_test_landing and sprite_effect_damp_horizontal_and_test_landing slow down and func_151319C4 lets hit the ground
- * (update rows 0x1C and 0x1D). stuffing_sprite_create makes one with row 0x1D. */
-typedef struct Game15D730FallPayload {
+/* Update slots 0x1C and 0x1D damp velocity before the landing check.
+ * stuffing_sprite_create uses 0x1D for horizontal damping with a bounce. */
+typedef struct SpriteFallPayload {
     f32 damping;
     u8 unk_04[4];
-    Game15D730Bounce landing;
-} Game15D730FallPayload;
+    SpriteLandingParams landing;
+} SpriteFallPayload;
 
 /* Two bytes copied as a halfword. gSideFlashHiddenParts gives a hiddenParts bit per side.
  * flares_draw reads one byte per kind from gFlareSizeRows, gFlareSpriteCounts and gFlareDistanceFactors. */

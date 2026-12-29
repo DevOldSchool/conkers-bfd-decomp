@@ -572,7 +572,7 @@ void *bubble_create_with_ground(f32 *position, f32 *velocity, f32 gravity, f32 s
             } else motion.limit = 10000.0f;
         } else motion.limit = 10000.0f;
     }
-    result = sprite_effect_create_with_ground(&particle, 2, (struct Game15D730CopyBlock *)ground,
+    result = sprite_effect_create_with_ground(&particle, 2, (struct SpriteGroundCopy *)ground,
                            0x24, ((u8 *)&arg9)[3], group);
     if (result != 0) {
         memcpy(result + 1, &motion, 0x24);

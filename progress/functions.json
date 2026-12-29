@@ -46335,7 +46335,7 @@
           },
           "size_bytes": 312,
           "state": "matched",
-          "symbol": "func_151319C4",
+          "symbol": "sprite_effect_check_ground",
           "vram": "0x151319C4"
         }
       },
@@ -46353,7 +46353,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "sprite_effect_damp_vertical_and_test_landing",
+          "symbol": "sprite_effect_damp_and_test_landing",
           "vram": "0x15131AFC"
         }
       },
@@ -53499,7 +53499,7 @@
           },
           "size_bytes": 512,
           "state": "matched",
-          "symbol": "func_15154684",
+          "symbol": "stuffing_emit_sprites",
           "vram": "0x15154684"
         }
       },
@@ -87579,7 +87579,7 @@
           },
           "size_bytes": 240,
           "state": "matched",
-          "symbol": "func_151C61A0",
+          "symbol": "stuffing_create_burst",
           "vram": "0x151C61A0"
         }
       },

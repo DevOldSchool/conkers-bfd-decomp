@@ -1518,7 +1518,7 @@ void actor_emit_fragments(Vec3f *, const s32 *, const f32 *, s32, f32, u8, u8, u
                    u8, s32);
 void liquid_splat_emit_by_rays(Blood36C3CSpray *, u8, s32);
 void ground_points_run_callback(Vec3f *, f32, f32, void *, s32, u8, s8 *, u8, s32);
-void func_151C61A0(s32, s32, u8, s32);
+void stuffing_create_burst(s32, s32, u8, s32);
 void fragment_large_bits_burst(Vec3i *, u8, s32);
 
 void actor_burst_into_parts(Actor *actor, u8 emitSplats, u8 emitGroundPoints, u8 emitModels, u8 emitBits,
@@ -1586,7 +1586,7 @@ void actor_burst_into_parts(Actor *actor, u8 emitSplats, u8 emitGroundPoints, u8
     }
     if (emitBits != 0) {
         if ((&D_800A3FF8 == &D_800A3FD8[profile]) || (&D_800A40C8 == &D_800A3FD8[profile])) {
-            func_151C61A0((s32)&position, (s32)&hit, eventKey, group);
+            stuffing_create_burst((s32)&position, (s32)&hit, eventKey, group);
         } else {
             fragment_large_bits_burst((Vec3i *)&position, eventKey, group);
         }

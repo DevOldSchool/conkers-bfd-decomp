@@ -263,18 +263,18 @@ void blood_spray_emit_drop_kind_1(void *arg0, void *arg1, void *arg2, void *arg3
 
 void *memcpy(void *, const void *, u32);
 
-s32 stuffing_sprite_create(Vec3f *arg0, Vec3f *arg1,
-                   f32 arg2, f32 arg3, u8 arg4, s16 lifetime,
-                   f32 arg6, u8 arg7, s32 arg8, u8 arg9, s32 group) {
+s32 stuffing_sprite_create(Vec3f *position, Vec3f *velocity,
+                   f32 gravity, f32 damping, u8 alpha, s16 lifetime,
+                   f32 size, u8 testLanding, s32 ground, u8 eventKey, s32 group) {
     SpriteEffectParams packet;
-    f32 value;
+    f32 dampingCopy;
     s32 result;
-    Game15D730Bounce extra;
-    s32 second_flag;
-    s32 has_lifetime;
-    s32 first_flag;
+    SpriteLandingParams landing;
+    s32 flipY;
+    s32 timed;
+    s32 flipX;
 
-    value = arg3;
+    dampingCopy = damping;
     packet.texture = 0x6C;
     packet.modes = 0x5103;
     packet.geometrySet = 0x200005;
@@ -283,13 +283,13 @@ s32 stuffing_sprite_create(Vec3f *arg0, Vec3f *arg1,
     packet.frameSpeed = 0;
     packet.fadeTime = 0x14;
     packet.fadeRate = 0xC;
-    first_flag = (random_u32() & 1) ? 0x40 : 0;
-    has_lifetime = (lifetime == -1) ? 0 : 1;
-    second_flag = (random_u32() & 1) ? 0x80 : 0;
-    packet.flags = second_flag | has_lifetime | 2 | 4 | first_flag | 0x8000 | 0x4000 | 0x200 | 0x800000;
+    flipX = (random_u32() & 1) ? 0x40 : 0;
+    timed = (lifetime == -1) ? 0 : 1;
+    flipY = (random_u32() & 1) ? 0x80 : 0;
+    packet.flags = flipY | timed | 2 | 4 | flipX | 0x8000 | 0x4000 | 0x200 | 0x800000;
     packet.unk_60 = 8;
     packet.unk_61 = 6;
-    if (arg7 != 0) {
+    if (testLanding != 0) {
         packet.updateCallback = 0x1D;
     } else {
         packet.updateCallback = 0xA;
@@ -298,8 +298,8 @@ s32 stuffing_sprite_create(Vec3f *arg0, Vec3f *arg1,
     packet.drawCallback = -1;
     packet.unk_22 = 1;
     packet.callbackSet = 0;
-    extra.flags = 1;
-    extra.callback = 0;
+    landing.flags = 1;
+    landing.callback = 0;
     packet.red = 0xE2;
     packet.green = 0xB2;
     packet.blue = 0x60;
@@ -309,77 +309,77 @@ s32 stuffing_sprite_create(Vec3f *arg0, Vec3f *arg1,
     packet.blue2 = 0;
     packet.intensity = 0xFF;
     packet.unk_24 = 1.0f;
-    extra.speed = 0.703f;
-    packet.position = *arg0;
+    landing.speed = 0.703f;
+    packet.position = *position;
     packet.offset.x = 0.0f;
     packet.offset.y = 0.0f;
     packet.offset.z = 0.0f;
-    packet.velocity = *arg1;
-    packet.gravity = arg2;
-    packet.alpha = arg4;
+    packet.velocity = *velocity;
+    packet.gravity = gravity;
+    packet.alpha = alpha;
     if (lifetime == -1) {
         packet.timer = 0x12C;
     } else {
         packet.timer = lifetime;
     }
-    packet.halfHeight = arg6;
-    packet.halfWidth = arg6;
-    result = sprite_effect_create_with_ground(&packet, 1, arg8, 0x10, arg9, group);
+    packet.halfHeight = size;
+    packet.halfWidth = size;
+    result = sprite_effect_create_with_ground(&packet, 1, ground, 0x10, eventKey, group);
     if (result != 0) {
-        memcpy(&((Game15D730FallPayload *)((SpriteEffect *)result + 1))->damping, &value, 4U);
-        memcpy(&((Game15D730FallPayload *)((SpriteEffect *)result + 1))->landing, &extra, 8U);
+        memcpy(&((SpriteFallPayload *)((SpriteEffect *)result + 1))->damping, &dampingCopy, 4U);
+        memcpy(&((SpriteFallPayload *)((SpriteEffect *)result + 1))->landing, &landing, 8U);
     }
     return result;
 }
 
 typedef struct {
-    s16 field00;
-    s16 field02;
-    s32 field04;
-    s16 field08;
-    s16 field0A;
-    s16 field0C;
-    s16 field0E;
-    f32 field10;
-    f32 field14;
-    f32 field18;
-    f32 field1C;
-    f32 field20;
-    u8 field24;
-    s8 field25;
-    s16 field26;
-    s16 field28;
-    u8 pad2A[2];
-    f32 field2C;
-    f32 field30;
-    f32 field34;
-    s32 field38;
-} Game1F2730Packet;
+    s16 countBase;
+    s16 countRange;
+    s32 position;
+    s16 unk_08;
+    s16 pitchBase;
+    s16 unk_0C;
+    s16 pitchRange;
+    f32 speedBase;
+    f32 speedRange;
+    f32 gravityBase;
+    f32 gravityRange;
+    f32 damping;
+    u8 alphaBase;
+    s8 alphaRange;
+    s16 lifeBase;
+    s16 lifeRange;
+    u8 unk_2A[2];
+    f32 sizeBase;
+    f32 sizeRange;
+    f32 landingChance;
+    s32 ground;
+} StuffingBurstParams;
 
-void func_15154684(s16 *, u8, s32);
+void stuffing_emit_sprites(s16 *, u8, s32);
 
-void func_151C61A0(s32 arg0, s32 arg1, u8 arg2, s32 group) {
-    Game1F2730Packet packet;
+void stuffing_create_burst(s32 position, s32 ground, u8 eventKey, s32 group) {
+    StuffingBurstParams packet;
 
-    packet.field10 = 5.0f;
-    packet.field00 = 0xA;
-    packet.field14 = 7.0f;
-    packet.field02 = 4;
-    packet.field04 = arg0;
-    packet.field08 = 0;
-    packet.field0C = 0xFF;
-    packet.field0A = -0x18;
-    packet.field0E = 0x19;
-    packet.field24 = 0xBE;
-    packet.field25 = 0x41;
-    packet.field26 = 0xC8;
-    packet.field28 = 0x96;
-    packet.field18 = -0.208f;
-    packet.field1C = 0.085f;
-    packet.field20 = 0.970632f;
-    packet.field2C = 96.0f;
-    packet.field30 = 109.0f;
-    packet.field34 = 1.0f;
-    packet.field38 = arg1;
-    func_15154684(&packet.field00, arg2, group);
+    packet.speedBase = 5.0f;
+    packet.countBase = 0xA;
+    packet.speedRange = 7.0f;
+    packet.countRange = 4;
+    packet.position = position;
+    packet.unk_08 = 0;
+    packet.unk_0C = 0xFF;
+    packet.pitchBase = -0x18;
+    packet.pitchRange = 0x19;
+    packet.alphaBase = 0xBE;
+    packet.alphaRange = 0x41;
+    packet.lifeBase = 0xC8;
+    packet.lifeRange = 0x96;
+    packet.gravityBase = -0.208f;
+    packet.gravityRange = 0.085f;
+    packet.damping = 0.970632f;
+    packet.sizeBase = 96.0f;
+    packet.sizeRange = 109.0f;
+    packet.landingChance = 1.0f;
+    packet.ground = ground;
+    stuffing_emit_sprites(&packet.countBase, eventKey, group);
 }

@@ -2602,7 +2602,7 @@ sprite_effect_call_free = 0x151317C8; // type:func
 vector_damp_vertical = 0x151318E8; // type:func
 vector_damp_horizontal = 0x15131918; // type:func
 sprite_effect_test_landing = 0x151319A4; // type:func
-sprite_effect_damp_vertical_and_test_landing = 0x15131AFC; // type:func
+sprite_effect_damp_and_test_landing = 0x15131AFC; // type:func
 sprite_effect_damp_horizontal_and_test_landing = 0x15131B3C; // type:func
 sprite_effect_bounce = 0x15131B7C; // type:func
 sprite_effect_call_event = 0x15131C2C; // type:func
@@ -7427,3 +7427,8 @@ fragment_explosion_create_expansion = 0x150D6388; // type:func
 fragment_explosion_create_pulse = 0x150D6434; // type:func
 fragment_explosion_flash_view = 0x150D66A4; // type:func
 particle_spread_init_six_stream_base = 0x150D64E8; // type:func
+
+// Stuffing sprites and ground contact. Evidence: docs/evidence/names/stuffing_landing_names.md
+stuffing_create_burst = 0x151C61A0; // type:func
+stuffing_emit_sprites = 0x15154684; // type:func
+sprite_effect_check_ground = 0x151319C4; // type:func

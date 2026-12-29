@@ -169,7 +169,7 @@ void blood_trail_emit_black_sprite(f32 x, f32 y, f32 z, f32 deltaX, f32 deltaY,
                    0xA, 0x19, 0, -1, 0, 0, 0,
                    trail->unk_0C, trail->link.group);
 }
-struct Game15D730CopyBlock;
+struct SpriteGroundCopy;
 
 void *rocket_create_sprite(ModelEffect *rocket) {
     s32 flags;

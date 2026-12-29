@@ -1751,47 +1751,47 @@ void math_spherical_to_vector(s16, s16, f32, void *);
 s32 stuffing_sprite_create(s32, f32 *, f32, f32, u8, s16, f32, u8, s32, u8, s32);
 
 typedef struct {
-    s16 field00;
-    s16 field02;
-    s32 field04;
-    s16 field08;
-    s16 field0A;
-    s16 field0C;
-    s16 field0E;
-    f32 field10;
-    f32 field14;
-    f32 field18;
-    f32 field1C;
-    f32 field20;
-    u8 field24;
-    u8 field25;
-    s16 field26;
-    s16 field28;
-    u8 pad2A[2];
-    f32 field2C;
-    f32 field30;
-    f32 field34;
-    s32 field38;
-} Game17CAF0Packet;
+    s16 countBase;
+    s16 countRange;
+    s32 position;
+    s16 unk_08;
+    s16 pitchBase;
+    s16 unk_0C;
+    s16 pitchRange;
+    f32 speedBase;
+    f32 speedRange;
+    f32 gravityBase;
+    f32 gravityRange;
+    f32 damping;
+    u8 alphaBase;
+    u8 alphaRange;
+    s16 lifeBase;
+    s16 lifeRange;
+    u8 unk_2A[2];
+    f32 sizeBase;
+    f32 sizeRange;
+    f32 landingChance;
+    s32 ground;
+} StuffingBurst;
 
-void func_15154684(s16 *arg0, u8 arg1, s32 group) {
-    Game17CAF0Packet *packet = (Game17CAF0Packet *)arg0;
-    f32 direction[3];
+void stuffing_emit_sprites(s16 *countBase, u8 eventKey, s32 group) {
+    StuffingBurst *packet = (StuffingBurst *)countBase;
+    f32 velocity[3];
     s32 count;
 
-    count = (random_u32() % (u32)(packet->field02 + 1)) + packet->field00;
+    count = (random_u32() % (u32)(packet->countRange + 1)) + packet->countBase;
     if (count > 0) {
         do {
             math_spherical_to_vector((s16)(random_u32() & 0xFF),
-                (s16)((random_u32() % (u32)(packet->field0E + 1)) + packet->field0A),
-                (random_fraction() * packet->field14) + packet->field10, direction);
-            stuffing_sprite_create(packet->field04, direction,
-                (random_fraction() * packet->field1C) + packet->field18,
-                packet->field20,
-                (random_u32() % (u32)(packet->field25 + 1)) + packet->field24,
-                (random_u32() % (u32)(packet->field28 + 1)) + packet->field26,
-                random_fraction() * packet->field30 + packet->field2C,
-                random_fraction() < packet->field34, packet->field38, arg1, group);
+                (s16)((random_u32() % (u32)(packet->pitchRange + 1)) + packet->pitchBase),
+                (random_fraction() * packet->speedRange) + packet->speedBase, velocity);
+            stuffing_sprite_create(packet->position, velocity,
+                (random_fraction() * packet->gravityRange) + packet->gravityBase,
+                packet->damping,
+                (random_u32() % (u32)(packet->alphaRange + 1)) + packet->alphaBase,
+                (random_u32() % (u32)(packet->lifeRange + 1)) + packet->lifeBase,
+                random_fraction() * packet->sizeRange + packet->sizeBase,
+                random_fraction() < packet->landingChance, packet->ground, eventKey, group);
             count--;
         } while (count > 0);
     }
