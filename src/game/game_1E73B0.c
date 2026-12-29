@@ -9,76 +9,76 @@
  */
 
 /* Positions, velocities, angles and scales of the attachment effects in
- * func_151BA518's order.
+ * actor_emit_death_model_fragments's order.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Vec3f D_800AA590 = { 0.0f, 131.0f, 0.0f };
-const Vec3f D_800AA59C = { 0.0f, 210.0f, 0.0f };
-const Vec3f D_800AA5A8 = { 0.0f, 116.0f, 200.0f };
-const Vec3f D_800AA5B4[2] = {
+const Vec3f gDeathFragment27Origin = { 0.0f, 131.0f, 0.0f };
+const Vec3f gDeathFragment27Target = { 0.0f, 210.0f, 0.0f };
+const Vec3f gDeathFragment28Origin = { 0.0f, 116.0f, 200.0f };
+const Vec3f gDeathFragment28Targets[2] = {
     { 90.0f, 189.0f, 201.0f },
     { -75.0f, 192.0f, 183.0f },
 };
-const Vec3f D_800AA5CC[4] = {
+const Vec3f gDeathFragment29Origins[4] = {
     { 128.0f, -29.0f, -67.0f },
     { -128.0f, -29.0f, -67.0f },
     { -128.0f, -29.0f, 62.0f },
     { 128.0f, -29.0f, 62.0f },
 };
-const Vec3f D_800AA5FC[4] = {
+const Vec3f gDeathFragment29Targets[4] = {
     { 223.0f, 24.0f, -93.0f },
     { -223.0f, 24.0f, -93.0f },
     { -205.0f, 8.0f, 119.0f },
     { 205.0f, 8.0f, 119.0f },
 };
-const f32 D_800AA62C[4] = { 0.6f, 0.6f, 0.5f, 0.5f };
-const Vec3f D_800AA63C = { 0.0f, 132.0f, 0.0f };
-const Vec3f D_800AA648[2] = {
+const f32 gDeathFragment29Sizes[4] = { 0.6f, 0.6f, 0.5f, 0.5f };
+const Vec3f gDeathFragment2BOrigin = { 0.0f, 132.0f, 0.0f };
+const Vec3f gDeathFragment2BTargets[2] = {
     { 95.0f, 125.0f, 32.0f },
     { -95.0f, 125.0f, 32.0f },
 };
-const Vec3f D_800AA660[2] = {
+const Vec3f gDeathFragment2BAngles[2] = {
     { 0.0f, 0.0f, 0.0f },
     { 0.0f, 180.0f, 0.0f },
 };
-const Vec3f D_800AA678[4] = {
+const Vec3f gDeathFragment2COrigins[4] = {
     { 114.0f, -17.0f, 45.0f },
     { -114.0f, -17.0f, 45.0f },
     { 114.0f, -17.0f, -58.0f },
     { -114.0f, -17.0f, -58.0f },
 };
-const Vec3f D_800AA6A8[4] = {
+const Vec3f gDeathFragment2CTargets[4] = {
     { 198.0f, 20.0f, 104.0f },
     { -198.0f, 20.0f, 104.0f },
     { 189.0f, 50.0f, -108.0f },
     { -189.0f, 50.0f, -108.0f },
 };
-const Vec3f D_800AA6D8[4] = {
+const Vec3f gDeathFragment2CAngles[4] = {
     { 0.0f, 0.0f, 0.0f },
     { 0.0f, 0.0f, 0.0f },
     { -21.0f, 179.0f, 0.0f },
     { -21.0f, 179.0f, 0.0f },
 };
-const f32 D_800AA708[4] = { 0.48900002f, 0.48900002f, 0.62f, 0.62f };
+const f32 gDeathFragment2CSizes[4] = { 0.48900002f, 0.48900002f, 0.62f, 0.62f };
 
 
 void *mesh_effect_create(MeshEffectParams *, u8, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 
-typedef struct Game1E73B0Bound {
+typedef struct VehicleMeshOwner {
     Actor *actor;
     u8 actorKey;            // the unique_id of the actor
-} Game1E73B0Bound;
-void *func_151B9F00(Actor *actor, u8 arg1, s32 group) {
+} VehicleMeshOwner;
+void *vehicle_create_mesh(Actor *actor, u8 eventKey, s32 group) {
     MeshEffect *result;
     MeshEffectParams request;
-    Game1E73B0Bound head;
+    VehicleMeshOwner owner;
 
     if (actor == 0) {
         return 0;
     }
-    head.actor = actor;
-    head.actorKey = actor->unique_id;
+    owner.actor = actor;
+    owner.actorKey = actor->unique_id;
     request.flags = 2;
     request.updateCallback = -1;
     request.renderCallback = 3;
@@ -87,13 +87,13 @@ void *func_151B9F00(Actor *actor, u8 arg1, s32 group) {
     request.unk_34 = 0x1AD;
     request.viewMask = 0xFF;
     {
-        s32 actor_index = actor - gActors;
+        s32 actorIndex = actor - gActors;
 
-        if (actor_index < 2 && gMatchPartnerSlots[actor_index] != 0) {
+        if (actorIndex < 2 && gMatchPartnerSlots[actorIndex] != 0) {
             if (gPlayerCount == 2) {
                 request.viewMask = 0xFD;
             } else if (gPlayerCount == 4) {
-                if (actor_index == 0) {
+                if (actorIndex == 0) {
                     request.viewMask = 0xFB;
                 } else {
                     request.viewMask = 0xF7;
@@ -111,10 +111,10 @@ void *func_151B9F00(Actor *actor, u8 arg1, s32 group) {
     request.unk_1C = 0x80;
     request.unk_20 = 0x20;
     request.kind = 2;
-    result = mesh_effect_create(&request, 1, 8, arg1, group);
+    result = mesh_effect_create(&request, 1, 8, eventKey, group);
     if (result != 0) {
         memcpy((u8 *)(result + 1) + result->verticesSize,
-                      &head, 8);
+                      &owner, 8);
     }
     return result;
 }
@@ -122,27 +122,27 @@ void matrix_to_fixed(void *, s32);
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void guMtxL2F(void *, s32);
 
-typedef struct Game1E73B0Point {
+typedef struct VehicleMeshVertex {
     s16 x;
     s16 y;
     s16 z;
-    s16 pad06;
+    s16 unk_6;
     s16 u;
     s16 v;
-    u8 pad0C[4];
-} Game1E73B0Point;
-s32 func_151BA084(MeshEffect *actor, s16 viewport) {
-    Game1E73B0Bound *head;
+    u8 unk_C[4];
+} VehicleMeshVertex;
+s32 vehicle_mesh_project_texture(MeshEffect *mesh, s16 viewport) {
+    VehicleMeshOwner *owner;
     Actor *source;
     f32 (*transforms)[4][4];
     f32 matrix[4][4];
     s32 i;
     f32 camera[4][4];
 
-    head = (Game1E73B0Bound *)((s32)actor + actor->verticesSize + sizeof(MeshEffect));
-    source = head->actor;
-    if (source->interaction_state == 0 || source->unique_id != head->actorKey) {
-        effect_destroy(actor);
+    owner = (VehicleMeshOwner *)((s32)mesh + mesh->verticesSize + sizeof(MeshEffect));
+    source = owner->actor;
+    if (source->interaction_state == 0 || source->unique_id != owner->actorKey) {
+        effect_destroy(mesh);
     }
     transforms = source->jointMatrices;
     if (transforms == NULL) {
@@ -173,7 +173,7 @@ s32 func_151BA084(MeshEffect *actor, s16 viewport) {
     matrix[1][3] = 0.0f;
     matrix[2][3] = 0.0f;
     matrix[3][3] = 1.0f;
-    matrix_to_fixed(matrix, (s32)actor->matrices[gFrameBufferIndex]);
+    matrix_to_fixed(matrix, (s32)mesh->matrices[gFrameBufferIndex]);
     memcpy(camera, gViewProjectionMatrices[viewport], sizeof(camera));
     camera[0][3] = 0.0f;
     camera[1][3] = 0.0f;
@@ -199,9 +199,9 @@ s32 func_151BA084(MeshEffect *actor, s16 viewport) {
             for (i = 0; i != 20; i++) {
                 Vec3f in;
                 Vec3f out;
-                Game1E73B0Point *point;
+                VehicleMeshVertex *point;
 
-                point = &((Game1E73B0Point *)actor->vertices[gFrameBufferIndex][viewport])[i];
+                point = &((VehicleMeshVertex *)mesh->vertices[gFrameBufferIndex][viewport])[i];
                 x = point->x;
                 y = point->y;
                 z = point->z;
@@ -217,78 +217,78 @@ s32 func_151BA084(MeshEffect *actor, s16 viewport) {
     return 1;
 }
 
-void func_151BA468(MeshEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    Game1E73B0Bound *slot;
+void vehicle_mesh_event(MeshEffect *mesh, EffectEvent *event, u8 kind) {
+    VehicleMeshOwner *slot;
     Actor *owner;
 
-    slot = (Game1E73B0Bound *)((u8 *)arg0 + arg0->verticesSize + sizeof(MeshEffect));
+    slot = (VehicleMeshOwner *)((u8 *)mesh + mesh->verticesSize + sizeof(MeshEffect));
     owner = slot->actor;
-    if (arg2 == 0) {
-        if ((owner == arg1->subject.actor) ||
-            (arg1->unk_04.key == owner->unique_id)) {
-            effect_destroy(arg0);
+    if (kind == 0) {
+        if ((owner == event->subject.actor) ||
+            (event->unk_04.key == owner->unique_id)) {
+            effect_destroy(mesh);
         }
-    } else if (arg2 == 0x2D) {
-        Actor *first = arg1->subject.actor;
+    } else if (kind == 0x2D) {
+        Actor *first = event->subject.actor;
 
         if (first == slot->actor) {
-            slot->actor = arg1->unk_04.actor;
-            slot->actorKey = arg1->unk_09;
+            slot->actor = event->unk_04.actor;
+            slot->actorKey = event->unk_09;
             return;
         }
-        if (slot->actor == arg1->unk_04.actor) {
+        if (slot->actor == event->unk_04.actor) {
             slot->actor = first;
-            slot->actorKey = arg1->unk_08;
+            slot->actorKey = event->unk_08;
         }
     }
 }
-typedef struct Game1E73B0Effect {
-    s16 field00;
-    s16 field02;
-    s16 field04;
-    s16 field06;
-    s32 field08;
-    s32 field0C;
+typedef struct DeathFragmentSpread {
+    s16 yawBase;
+    s16 yawRange;
+    s16 pitchBase;
+    s16 pitchRange;
+    s32 streamCountBase;
+    s32 streamCountRange;
     Vec3f position;
-    f32 field1C;
-    f32 field20;
-    f32 field24;
-    f32 field28;
-    f32 field2C;
-    f32 field30;
-    s32 field34;
-    s32 field38;
-    f32 field3C;
-    f32 field40;
-    f32 field44;
-    f32 field48;
-    s16 field4C;
-    s16 field4E;
-    s16 field50;
-    s16 field52;
-    s16 field54;
-    s16 field56;
-    s8 field58;
-    u8 pad59[3];
-} Game1E73B0Effect;
-typedef struct Game1E73B0Particle {
-    f32 field00, field04, field08, field0C;
-    Vec3f angles, scale, position, velocity, rotationSpeed;
+    f32 speedBase;
+    f32 speedRange;
+    f32 sizeBase;
+    f32 sizeRange;
+    f32 growthBase;
+    f32 growthRange;
+    s32 countBase;
+    s32 countRange;
+    f32 scatterRadius;
+    f32 damping;
+    f32 gravityBase;
+    f32 gravityRange;
+    s16 lifeBase;
+    s16 lifeRange;
+    s16 alphaBase;
+    s16 alphaRange;
+    s16 fadeSteps;
+    s16 trackSteps;
+    s8 callbackIndex;
+    u8 unk_59[3];
+} DeathFragmentSpread;
+typedef struct DeathFragmentParams {
+    f32 heightOffset, bounce, scaleXZ, scaleY;
+    Vec3f rotation, scale, position, velocity, rotationSpeed;
     f32 gravity;
     s32 flags;
-    s16 timer, field56;
-    u8 callbackSet, pad59[3];
+    s16 timer, modelIndex;
+    u8 callbackSet, unk_59[3];
     s32 visibility;
     u8 alpha, updateCallback, updateCallback2, groundCallback;
-    u8 field64, wallCallback, expiredCallback, field67;
-    u8 matrixCallback, pad69, field6A, pad6B;
+    u8 unk_64, wallCallback, expiredCallback, unk_67;
+    u8 matrixCallback, unk_69, unk_6A, unk_6B;
     void *owner;
-    u8 actorKey, pad71;
+    u8 actorKey, unk_71;
     s16 fadeTime, fadeRate;
-    u8 pad76[2];
+    u8 unk_76[2];
     s32 soundHandle;
-    s32 field7C;
-} Game1E73B0Particle;
+    s32 unk_7C;
+} DeathFragmentParams;
 
 void actor_matrix_decompose(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void collision_get_actor_ground(void *, void *);
@@ -297,75 +297,75 @@ void matrix_transform_offset(const f32 *, f32 *, s32);
 void particle_spread_create(s16 *, u8, s32);
 void *model_effect_create_with_params(void *, s32, s32, void *, s32, u8, s32);
 
-void func_151BA518(Actor *arg0, u8 arg1, s32 group) {
-    Game1E73B0Effect effect;
+void actor_emit_death_model_fragments(Actor *actor, u8 eventKey, s32 group) {
+    DeathFragmentSpread effect;
     Game71820Hit hit;
     Vec3f rotation;
-    Game1E73B0Particle packet;
+    DeathFragmentParams packet;
     Vec3f origin;
     Vec3f size;
-    s32 shift;
-    s32 reduce;
-    s32 transform;
+    s32 streamShift;
+    s32 countShift;
+    s32 jointMatrix;
 
-    effect.field00 = 0;
-    effect.field02 = 0xFF;
-    effect.field04 = -0x3F;
-    effect.field06 = 0x34;
-    effect.field08 = 6;
+    effect.yawBase = 0;
+    effect.yawRange = 0xFF;
+    effect.pitchBase = -0x3F;
+    effect.pitchRange = 0x34;
+    effect.streamCountBase = 6;
     if (gViewLastIndex >= 2) {
-        shift = 1;
+        streamShift = 1;
     } else {
-        shift = 0;
+        streamShift = 0;
     }
-    effect.field0C = 5 >> shift;
-    effect.position.x = arg0->x_position;
-    effect.position.y = arg0->y_position + 25.0f;
-    effect.position.z = arg0->z_position;
-    effect.field34 = 6;
-    effect.field1C = 50.0f;
-    effect.field20 = 42.0f;
-    effect.field24 = 98.0f;
-    effect.field28 = 68.0f;
-    effect.field2C = 609.0f;
-    effect.field30 = 271.0f;
+    effect.streamCountRange = 5 >> streamShift;
+    effect.position.x = actor->x_position;
+    effect.position.y = actor->y_position + 25.0f;
+    effect.position.z = actor->z_position;
+    effect.countBase = 6;
+    effect.speedBase = 50.0f;
+    effect.speedRange = 42.0f;
+    effect.sizeBase = 98.0f;
+    effect.sizeRange = 68.0f;
+    effect.growthBase = 609.0f;
+    effect.growthRange = 271.0f;
     if (gViewLastIndex >= 2 || gPlayerCountWithBots >= 8) {
-        reduce = 1;
+        countShift = 1;
     } else {
-        reduce = 0;
+        countShift = 0;
     }
-    effect.field38 = 3 >> reduce;
-    effect.field4C = 0x19;
-    effect.field4E = 0xF;
-    effect.field50 = 0x64;
-    effect.field52 = 0x64;
-    effect.field54 = 0xC;
-    effect.field56 = 0x14;
-    effect.field3C = 18.0f;
-    effect.field40 = 0.76900005f;
-    effect.field44 = -0.16900001f;
-    effect.field48 = 0;
+    effect.countRange = 3 >> countShift;
+    effect.lifeBase = 0x19;
+    effect.lifeRange = 0xF;
+    effect.alphaBase = 0x64;
+    effect.alphaRange = 0x64;
+    effect.fadeSteps = 0xC;
+    effect.trackSteps = 0x14;
+    effect.scatterRadius = 18.0f;
+    effect.damping = 0.76900005f;
+    effect.gravityBase = -0.16900001f;
+    effect.gravityRange = 0;
     if (gViewLastIndex >= 2 || gPlayerCountWithBots >= 8) {
-        effect.field58 = -1;
+        effect.callbackIndex = -1;
     } else {
-        effect.field58 = 0;
+        effect.callbackIndex = 0;
     }
-    particle_spread_create(&effect.field00, arg1, group);
-    if (arg0->jointMatrices != NULL && (arg0->hiddenViews & 0xF) != 0xF) {
-        collision_get_actor_ground(&hit, arg0);
-        transform = (s32)&arg0->jointMatrices[1];
+    particle_spread_create(&effect.yawBase, eventKey, group);
+    if (actor->jointMatrices != NULL && (actor->hiddenViews & 0xF) != 0xF) {
+        collision_get_actor_ground(&hit, actor);
+        jointMatrix = (s32)&actor->jointMatrices[1];
         {
             f32 unit;
 
-            actor_matrix_decompose(transform, (s32)&origin.x, (s32)&origin.y, (s32)&origin.z,
+            actor_matrix_decompose(jointMatrix, (s32)&origin.x, (s32)&origin.y, (s32)&origin.z,
                           (s32)&rotation.x, (s32)&rotation.y, (s32)&rotation.z,
                           (s32)&size.x, (s32)&size.y, (s32)&size.z);
             {
                 f32 speed;
                 f32 gravity;
 
-                packet.field00 = 1.0f;
-                packet.field04 = 0.7f;
+                packet.heightOffset = 1.0f;
+                packet.bounce = 0.7f;
                 packet.scale.x = 1.0f;
                 packet.scale.y = 1.0f;
                 packet.scale.z = 1.0f;
@@ -377,14 +377,14 @@ void func_151BA518(Actor *arg0, u8 arg1, s32 group) {
                 packet.updateCallback = 0xD;
                 packet.updateCallback2 = 0;
                 packet.groundCallback = 0xC;
-                packet.field64 = 0;
+                packet.unk_64 = 0;
                 packet.wallCallback = 0;
                 packet.expiredCallback = 0;
-                packet.field67 = 0;
+                packet.unk_67 = 0;
                 packet.matrixCallback = 2;
-                packet.field6A = 0;
-                packet.owner = arg0;
-                packet.actorKey = arg0->unique_id;
+                packet.unk_6A = 0;
+                packet.owner = actor;
+                packet.actorKey = actor->unique_id;
                 packet.fadeTime = 0xC;
                 packet.fadeRate = 0x15;
                 {
@@ -398,73 +398,76 @@ void func_151BA518(Actor *arg0, u8 arg1, s32 group) {
                     unit = 0.001f;
                     speed = ((random_fraction() * 200.0f) + 83.0f) * unit;
                     packet.timer = (random_u32() % 36) + 30;
-                    packet.field56 = 0x27;
-                    packet.field08 = packet.field0C = 0.75f;
+                    packet.modelIndex = 0x27;
+                    packet.scaleXZ = packet.scaleY = 0.75f;
                     random_fraction();
                     gravity = -488.0f * unit;
                     packet.gravity = gravity;
-                    matrix_transform_offset((f32 *)&D_800AA590.x, &packet.position.x, transform);
-                    matrix_transform_offset((f32 *)&D_800AA59C.x, &packet.velocity.x, transform);
+                    matrix_transform_offset((f32 *)&gDeathFragment27Origin.x, &packet.position.x, jointMatrix);
+                    matrix_transform_offset((f32 *)&gDeathFragment27Target.x, &packet.velocity.x, jointMatrix);
                     packet.velocity.x -= packet.position.x;
                     packet.velocity.y -= packet.position.y;
                     packet.velocity.z -= packet.position.z;
                     packet.velocity.x *= speed;
                     packet.velocity.y *= speed;
                     packet.velocity.z *= speed;
-                    packet.angles = rotation;
-                    packet.angles.x += 109.0f;
+                    packet.rotation = rotation;
+                    packet.rotation.x += 109.0f;
                     packet.rotationSpeed.x = ((random_fraction() * 28864.0f) + -14432.0f) * unit;
                     packet.rotationSpeed.z = ((random_fraction() * 28864.0f) + -14432.0f) * unit;
-                    model_effect_create_with_params(&packet, 3, 0xFF, &hit, 0, arg1, group);
+                    model_effect_create_with_params(&packet, 3, 0xFF, &hit, 0, eventKey, group);
 
                     unit = 0.001f;
 
                     speed = ((random_fraction() * 200.0f) + 83.0f) * unit;
                     packet.timer = (random_u32() % 36) + 30;
-                    packet.field56 = 0x28;
-                    packet.field08 = packet.field0C = 0.5f;
+                    packet.modelIndex = 0x28;
+                    packet.scaleXZ = packet.scaleY = 0.5f;
                     random_fraction();
                     packet.gravity = gravity;
-                    matrix_transform_offset((f32 *)&D_800AA5A8.x, &packet.position.x, transform);
-                    matrix_transform_offset((f32 *)&D_800AA5B4[random_u32() & 1].x, &packet.velocity.x, transform);
+                    matrix_transform_offset((f32 *)&gDeathFragment28Origin.x, &packet.position.x, jointMatrix);
+                    matrix_transform_offset((f32 *)&gDeathFragment28Targets[random_u32() & 1].x, &packet.velocity.x,
+                                            jointMatrix);
                     packet.velocity.x -= packet.position.x;
                     packet.velocity.y -= packet.position.y;
                     packet.velocity.z -= packet.position.z;
                     packet.velocity.x *= speed;
                     packet.velocity.y *= speed;
                     packet.velocity.z *= speed;
-                    packet.angles = rotation;
+                    packet.rotation = rotation;
                     packet.rotationSpeed.x = ((random_fraction() * 28864.0f) + -14432.0f) * unit;
                     packet.rotationSpeed.z = ((random_fraction() * 28864.0f) + -14432.0f) * unit;
-                    model_effect_create_with_params(&packet, 3, 0xFF, &hit, 0, arg1, group);
+                    model_effect_create_with_params(&packet, 3, 0xFF, &hit, 0, eventKey, group);
 
-                    packet.field56 = 0x29;
+                    packet.modelIndex = 0x29;
                     for (i = 0; i != 4; i++) {
                         if (random_u32() & 1) {
                             unit = 0.001f;
                             speed = ((random_fraction() * 200.0f) + 83.0f) * unit;
                             packet.timer = (random_u32() % 36) + 30;
-                            packet.field08 = packet.field0C = D_800AA62C[i];
+                            packet.scaleXZ = packet.scaleY = gDeathFragment29Sizes[i];
                             random_fraction();
                             packet.gravity = gravity;
-                            matrix_transform_offset((f32 *)&D_800AA5CC[i].x, &packet.position.x, transform);
-                            matrix_transform_offset((f32 *)&D_800AA5FC[i].x, &packet.velocity.x, transform);
+                            matrix_transform_offset((f32 *)&gDeathFragment29Origins[i].x, &packet.position.x,
+                                jointMatrix);
+                            matrix_transform_offset((f32 *)&gDeathFragment29Targets[i].x, &packet.velocity.x,
+                                jointMatrix);
                             packet.velocity.x -= packet.position.x;
                             packet.velocity.y -= packet.position.y;
                             packet.velocity.z -= packet.position.z;
                             packet.velocity.x *= speed;
                             packet.velocity.y *= speed;
                             packet.velocity.z *= speed;
-                            packet.angles = rotation;
+                            packet.rotation = rotation;
                             packet.rotationSpeed.x = ((random_fraction() * 28864.0f) + -14432.0f) * unit;
                             packet.rotationSpeed.z = ((random_fraction() * 28864.0f) + -14432.0f) * unit;
-                            model_effect_create_with_params(&packet, 3, 0xFF, &hit, 0, arg1, group);
+                            model_effect_create_with_params(&packet, 3, 0xFF, &hit, 0, eventKey, group);
                         }
                     }
 
-                    packet.field56 = 0x2B;
-                    matrix_transform_offset((f32 *)&D_800AA63C.x, &packet.position.x, transform);
-                    packet.field08 = packet.field0C = 0.551f;
+                    packet.modelIndex = 0x2B;
+                    matrix_transform_offset((f32 *)&gDeathFragment2BOrigin.x, &packet.position.x, jointMatrix);
+                    packet.scaleXZ = packet.scaleY = 0.551f;
                     for (j = 0; j != 2; j++) {
                         if (random_u32() & 1) {
                             unit = 0.001f;
@@ -472,47 +475,50 @@ void func_151BA518(Actor *arg0, u8 arg1, s32 group) {
                             packet.timer = (random_u32() % 36) + 30;
                             random_fraction();
                             packet.gravity = gravity;
-                            matrix_transform_offset((f32 *)&D_800AA648[j].x, &packet.velocity.x, transform);
+                            matrix_transform_offset((f32 *)&gDeathFragment2BTargets[j].x, &packet.velocity.x,
+                                jointMatrix);
                             packet.velocity.x -= packet.position.x;
                             packet.velocity.y -= packet.position.y;
                             packet.velocity.z -= packet.position.z;
                             packet.velocity.x *= speed;
                             packet.velocity.y *= speed;
                             packet.velocity.z *= speed;
-                            packet.angles = rotation;
-                            packet.angles.x += D_800AA660[j].x;
-                            packet.angles.y += D_800AA660[j].y;
-                            packet.angles.z += D_800AA660[j].z;
+                            packet.rotation = rotation;
+                            packet.rotation.x += gDeathFragment2BAngles[j].x;
+                            packet.rotation.y += gDeathFragment2BAngles[j].y;
+                            packet.rotation.z += gDeathFragment2BAngles[j].z;
                             packet.rotationSpeed.x = ((random_fraction() * 28864.0f) + -14432.0f) * unit;
                             packet.rotationSpeed.z = ((random_fraction() * 28864.0f) + -14432.0f) * unit;
-                            model_effect_create_with_params(&packet, 3, 0xFF, &hit, 0, arg1, group);
+                            model_effect_create_with_params(&packet, 3, 0xFF, &hit, 0, eventKey, group);
                         }
                     }
 
-                    packet.field56 = 0x2C;
+                    packet.modelIndex = 0x2C;
                     for (k = 0; k != 4; k++) {
                         if (random_u32() & 1) {
                             unit = 0.001f;
                             speed = ((random_fraction() * 200.0f) + 83.0f) * unit;
                             packet.timer = (random_u32() % 36) + 30;
-                            packet.field08 = packet.field0C = D_800AA708[k];
+                            packet.scaleXZ = packet.scaleY = gDeathFragment2CSizes[k];
                             random_fraction();
                             packet.gravity = gravity;
-                            matrix_transform_offset((f32 *)&D_800AA678[k].x, &packet.position.x, transform);
-                            matrix_transform_offset((f32 *)&D_800AA6A8[k].x, &packet.velocity.x, transform);
+                            matrix_transform_offset((f32 *)&gDeathFragment2COrigins[k].x, &packet.position.x,
+                                jointMatrix);
+                            matrix_transform_offset((f32 *)&gDeathFragment2CTargets[k].x, &packet.velocity.x,
+                                jointMatrix);
                             packet.velocity.x -= packet.position.x;
                             packet.velocity.y -= packet.position.y;
                             packet.velocity.z -= packet.position.z;
                             packet.velocity.x *= speed;
                             packet.velocity.y *= speed;
                             packet.velocity.z *= speed;
-                            packet.angles = rotation;
-                            packet.angles.x += D_800AA6D8[k].x;
-                            packet.angles.y += D_800AA6D8[k].y;
-                            packet.angles.z += D_800AA6D8[k].z;
+                            packet.rotation = rotation;
+                            packet.rotation.x += gDeathFragment2CAngles[k].x;
+                            packet.rotation.y += gDeathFragment2CAngles[k].y;
+                            packet.rotation.z += gDeathFragment2CAngles[k].z;
                             packet.rotationSpeed.x = ((random_fraction() * 28864.0f) + -14432.0f) * unit;
                             packet.rotationSpeed.z = ((random_fraction() * 28864.0f) + -14432.0f) * unit;
-                            model_effect_create_with_params(&packet, 3, 0xFF, &hit, 0, arg1, group);
+                            model_effect_create_with_params(&packet, 3, 0xFF, &hit, 0, eventKey, group);
                         }
                     }
                 }
@@ -520,16 +526,16 @@ void func_151BA518(Actor *arg0, u8 arg1, s32 group) {
         }
     }
 }
-s32 func_151BB0E0(void *arg0, s32 *active, u32 *volume,
+s32 vehicle_update_engine_sound(void *arg0, s32 *active, u32 *volume,
                   s32 *pan, s32 *cents, s32 *mix, u16 *sound);
 
-void func_151BB044(Actor *arg0) {
+void vehicle_start_engine_sound(Actor *actor) {
     sound_start_dynamic(0x4A7,
-                  (s16)(s32)arg0->x_position,
-                  (s16)(s32)arg0->y_position,
-                  (s16)(s32)arg0->z_position,
-                  0x2000, 0x320, 0xC8, (void *)&func_151BB0E0,
-                  (s32)arg0, 0, 8, 0);
+                  (s16)(s32)actor->x_position,
+                  (s16)(s32)actor->y_position,
+                  (s16)(s32)actor->z_position,
+                  0x2000, 0x320, 0xC8, (void *)&vehicle_update_engine_sound,
+                  (s32)actor, 0, 8, 0);
 }
 s32 sound_pick_variant(s32, s32);
 s32 sound_play_at_actor_channel2(u16, Actor *, s32, s16, u16);
@@ -538,29 +544,29 @@ void sound_stop(u16);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-s32 func_151BB0E0(void *arg0, s32 *active, u32 *volume,
+s32 vehicle_update_engine_sound(void *source, s32 *active, u32 *volume,
                   s32 *pan, s32 *cents, s32 *mix, u16 *sound) {
-    Actor *owner = ((SoundSource *)arg0)->owner;
+    Actor *owner = ((SoundSource *)source)->owner;
     u32 state;
-    u32 prev;
+    u32 previous;
     s32 next;
     s32 loudness;
     s32 level;
-    s32 timer;
+    s32 remaining;
     s32 rising;
 
     if ((owner != NULL) && (owner->health != 0)) {
-        SoundSource *record = arg0;
+        SoundSource *record = source;
         s32 changed;
 
         state = record->key;
         level = state >> 8;
-        timer = state >> 16;
-        prev = state & 0x7F;
+        remaining = state >> 16;
+        previous = state & 0x7F;
         state = 0;
         next = 0;
         level &= 0xFF;
-        timer &= 0xFFF;
+        remaining &= 0xFFF;
         rising = (record->key >> 7) & 1;
         record->x = owner->x_position;
         record->y = owner->y_position;
@@ -572,7 +578,7 @@ s32 func_151BB0E0(void *arg0, s32 *active, u32 *volume,
                    ((owner->xz_velocity < -5.0f) && (owner->stickSpeed >= 0.0f))) {
             state = 2;
         }
-        changed = (state ^ prev) & 0x7F;
+        changed = (state ^ previous) & 0x7F;
         if (changed != 0) {
             if ((changed & 2) && (state & 2)) {
                 next = 0x4A5;
@@ -597,18 +603,18 @@ s32 func_151BB0E0(void *arg0, s32 *active, u32 *volume,
         if (next != 0) {
             sound_start_dynamic(next, owner->x_position, owner->y_position,
                           owner->z_position, loudness, 0x320, 0xC8,
-                          (void *)&func_151BB0E0, (s32) owner,
+                          (void *)&vehicle_update_engine_sound, (s32) owner,
                           state | 0x012CFF00, 8, 0);
             return 1;
         }
         if (*sound != 0x4A7) {
-            if (timer == 0) {
+            if (remaining == 0) {
                 *volume = (*volume * level) >> 8;
                 if (rising) {
                     level += 8;
                     if (level >= 0x100) {
                         level = 0xFF;
-                        timer = (random_u32() & 0x200) + 0x12C;
+                        remaining = (random_u32() & 0x200) + 0x12C;
                         rising = 0;
                     }
                 } else {
@@ -618,22 +624,22 @@ s32 func_151BB0E0(void *arg0, s32 *active, u32 *volume,
                     }
                 }
             } else {
-                timer -= gFrameTicks;
-                if (timer <= 0) {
-                    timer = 0;
+                remaining -= gFrameTicks;
+                if (remaining <= 0) {
+                    remaining = 0;
                     if (*sound == 0x4A8) {
                         sound_start_dynamic(0x4A9, owner->x_position,
                                       owner->y_position, owner->z_position,
                                       0x2EE0, 0x320, 0xC8,
-                                      (void *)&func_151BB0E0, (s32) owner,
+                                      (void *)&vehicle_update_engine_sound, (s32) owner,
                                       state | 0x880, 8, 0);
-                        timer = (random_u32() & 0x200) + 0x384;
+                        remaining = (random_u32() & 0x200) + 0x384;
                     }
                 }
             }
             *cents = fabsf(owner->xz_velocity) * owner->pitch * 0.5f;
         }
-        record->key = (rising << 7) | state | (level << 8) | (timer << 16);
+        record->key = (rising << 7) | state | (level << 8) | (remaining << 16);
         if ((*volume == 0) || (record->flags & 0x80)) {
             if (record->handle != 0) {
                 sound_stop(record->handle);
@@ -780,7 +786,7 @@ void collision_get_actor_ground(void *, void *);
 
 void explosion_create_at_segment_center(s32 actor, f32 *start, f32 *end, u8 eventKey, s32 group) {
     Vec3f center;
-    Game1E73B0Effect effect;
+    DeathFragmentSpread effect;
     f32 contact[8];
     f32 ground;
     Vec3f probe;
@@ -798,37 +804,37 @@ void explosion_create_at_segment_center(s32 actor, f32 *start, f32 *end, u8 even
         explosion_large_rumble(&center.x, eventKey, group);
         explosion_play_sound(1, center.x, center.y, center.z, 0);
         explosion_create_orange_light(&center, eventKey, group);
-        effect.field00 = 0;
-        effect.field02 = 0xFF;
-        effect.field04 = -0x40;
-        effect.field06 = 0x47;
-        effect.field08 = 6;
-        effect.field0C = 4 >> ((gViewLastIndex >= 2) ? 1 : 0);
+        effect.yawBase = 0;
+        effect.yawRange = 0xFF;
+        effect.pitchBase = -0x40;
+        effect.pitchRange = 0x47;
+        effect.streamCountBase = 6;
+        effect.streamCountRange = 4 >> ((gViewLastIndex >= 2) ? 1 : 0);
         effect.position = center;
-        effect.field34 = 7;
-        effect.field1C = 23.0f;
-        effect.field20 = 30.0f;
-        effect.field24 = 45.0f;
-        effect.field28 = 53.0f;
-        effect.field2C = 203.0f;
-        effect.field30 = 414.0f;
-        effect.field38 = 3 >> ((gViewLastIndex >= 2 || gPlayerCountWithBots >= 8) ? 1 : 0);
-        effect.field4C = 0x19;
-        effect.field4E = 0xF;
-        effect.field50 = 0x64;
-        effect.field52 = 0x64;
-        effect.field54 = 0xC;
-        effect.field56 = 0x14;
-        effect.field3C = 15.0f;
-        effect.field40 = 0.87200004f;
-        effect.field44 = -0.39800003f;
-        effect.field48 = 0.36400002f;
+        effect.countBase = 7;
+        effect.speedBase = 23.0f;
+        effect.speedRange = 30.0f;
+        effect.sizeBase = 45.0f;
+        effect.sizeRange = 53.0f;
+        effect.growthBase = 203.0f;
+        effect.growthRange = 414.0f;
+        effect.countRange = 3 >> ((gViewLastIndex >= 2 || gPlayerCountWithBots >= 8) ? 1 : 0);
+        effect.lifeBase = 0x19;
+        effect.lifeRange = 0xF;
+        effect.alphaBase = 0x64;
+        effect.alphaRange = 0x64;
+        effect.fadeSteps = 0xC;
+        effect.trackSteps = 0x14;
+        effect.scatterRadius = 15.0f;
+        effect.damping = 0.87200004f;
+        effect.gravityBase = -0.39800003f;
+        effect.gravityRange = 0.36400002f;
         if (gViewLastIndex >= 2 || gPlayerCountWithBots >= 8) {
-            effect.field58 = -1;
+            effect.callbackIndex = -1;
         } else {
-            effect.field58 = 0;
+            effect.callbackIndex = 0;
         }
-        particle_spread_create(&effect.field00, eventKey, group);
+        particle_spread_create(&effect.yawBase, eventKey, group);
         collision_get_actor_ground(&ground, (void *)actor);
         probe.x = center.x;
         probe.y = center.y + 100.0f;
@@ -867,12 +873,12 @@ void explosion_create_at_segment_center(s32 actor, f32 *start, f32 *end, u8 even
         }
     }
 }
-/* End points that func_151BC074 passes to light_effect_create_ray, four end points that twin_jets_update of
+/* End points that vehicle_create_light_ray passes to light_effect_create_ray, four end points that twin_jets_update of
  * game_1E9A30 reads, and four choices that func_151BE6CC of game_1EB6C0 copies.
  * They precede this unit's literals, so this object defines them.
  */
-const Vec3f D_800AA760 = { 0.0f, 100.0f, 80.0f };
-const Vec3f D_800AA76C = { 0.0f, -90.0f, 450.0f };
+const Vec3f gVehicleLightRayStart = { 0.0f, 100.0f, 80.0f };
+const Vec3f gVehicleLightRayEnd = { 0.0f, -90.0f, 450.0f };
 const Vec3f D_800AA778 = { 37.0f, -58.0f, -241.0f };
 const Vec3f D_800AA784 = { -37.0f, -58.0f, -241.0f };
 const Vec3f D_800AA790 = { 45.0f, -58.0f, -300.0f };
@@ -915,9 +921,10 @@ void explosion_create_large_scorch(s32 surface, s32 position, u8 eventKey, s32 a
                   (random_u32() % 205U) + 0x12B,
                   1, 1, 0, 0, 0, (s32)eventKey, 0);
 }
-void func_151BC074(Actor *actor) {
+void vehicle_create_light_ray(Actor *actor) {
     if (actor != 0) {
-        light_effect_create_ray(actor, 1, (void *)&D_800AA760, (void *)&D_800AA76C, 0.017699f, 2, 0x12C, 0xFF, 0xFF, 0xFF, 0xFF, 1, 0, 0, 0xFF, 1);
+        light_effect_create_ray(actor, 1, (void *)&gVehicleLightRayStart, (void *)&gVehicleLightRayEnd, 0.017699f,
+                                2, 0x12C, 0xFF, 0xFF, 0xFF, 0xFF, 1, 0, 0, 0xFF, 1);
     }
 }
 typedef struct LitProjectileOwner {

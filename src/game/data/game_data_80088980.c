@@ -10,13 +10,13 @@
  * game_10CD70 to game_10D7B0 as one original object.
  * Candidates: that one object (game_10CD70, game_10D080, game_10D280 and game_10D7B0 as mapped; no code
  * padding separates them). The unit boundaries are not changed here.
- * Read by: game_10D7B0 (D_80088980, D_80088988), game_10CD70 (D_80088984), game_3BA70 and game_3D9A0 (they
- * clear D_80088980).
+ * Read by: game_10D7B0 (gPatchMeshStarted, D_80088988), game_10CD70 (D_80088984), game_3BA70 and game_3D9A0 (they
+ * clear gPatchMeshStarted).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-/* A flag that func_150E0300 sets once and the scene set-up code clears. */
-u8 D_80088980 = 0;
+/* A flag that patch_mesh_enable_once sets once and the scene set-up code clears. */
+u8 gPatchMeshStarted = 0;
 /* Three indices that func_150DF8C0 copies whole to a local. */
 Game10CD70Indices D_80088984 = { { 59, 60, 61 } };
 /* An index of func_150E06D8. */

@@ -486,7 +486,7 @@ void func_150F1D10(u8 *, u8, s32);
 void actor_burst_into_parts(void *, u8, u8, u8, u8, u8, u8, s32);
 void actor_hide_body(u8 *);
 void actor_create_debris_explosion(void *, u8, s32);
-void func_151BA518(void *, s32, s32);
+void actor_emit_death_model_fragments(void *, s32, s32);
 void actor_create_explosion(Actor *, u8, s32);
 void func_151CFA4C(void *, u8, s32);
 // The callee homes a1 and reads it as a byte (sw $a1,0x19C($sp) at 0x151D22C0; lbu $t3,0x19F($sp) at 0x151D23C8).
@@ -546,7 +546,7 @@ s32 actor_create_death_effect(Actor *owner) {
     case 0x28:
     case 0x77:
         spawn = NULL;
-        func_151BA518(owner, 0xFF, 1);
+        actor_emit_death_model_fragments(owner, 0xFF, 1);
         actor_hide_body((u8 *)owner);
         if (gMultiplayer != 0) {
             player_die(owner, 6);

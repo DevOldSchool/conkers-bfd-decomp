@@ -15,7 +15,7 @@ void *spatial_tree_find_leaf(s32, s32);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 void *mesh_effect_create(MeshEffectParams *, u8, s32, u8, s32);
 
-typedef struct { u8 unk_000[0x170]; f32 unk_170[6]; } Game3DF10Owner;
+typedef struct { u8 unk_000[0x170]; f32 swing[6]; } LabSwingModel;
 
 void level_w2_lab_init(void) {
     static const Vec3f positions[6] = {
@@ -111,7 +111,7 @@ void level_w2_lab_init(void) {
         motion.speedZ = values[3];
         owner = model_effect_create(&particle, 3, 255, 0x18, 255, 1);
         if (owner != 0) {
-            memcpy(((Game3DF10Owner *) owner)->unk_170, values, 0x18);
+            memcpy(((LabSwingModel *) owner)->swing, values, 0x18);
         }
         if (enabled[i] != 0) {
             effect = mesh_effect_create(&model, 0, 0x2C, 255, 1);

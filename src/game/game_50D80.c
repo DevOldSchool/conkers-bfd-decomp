@@ -409,7 +409,7 @@ void func_150B648C(u8);
 void func_150C5C74(void *);
 void func_150C5C9C(void *);
 void texture_swings_set_target(s32);
-void func_150E0300(void);
+void patch_mesh_enable_once(void);
 void func_150F5340(void);
 void func_150F5420(s32, s32, s32, s32);
 void zone_drifting_model_emitter_create(u8, s32);
@@ -768,7 +768,7 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
                 sight_remove(gCameras);
                 break;
             case 12:
-                func_150E0300();
+                patch_mesh_enable_once();
                 break;
             case 13:
                 func_150FAD28();
@@ -1269,8 +1269,8 @@ void cutscene_create_joint_23_flash(void *, u8, s32);
 void cutscene_fire_carried_gun(u8 *, u8, s32);
 void func_150FAE18(s16, u8, s32);
 void actor_spark_burst_create(void *, s16, s16, u8, s32);
-void func_15108FFC(s32, s32, u8);
-void func_151090DC(void);
+void swinging_lamp_send_track(s32, s32, u8);
+void swinging_lamp_send_toggle(void);
 void * actor_joint_9_line_emitter_create(void *, s16, s8, s8, f32, s32, u8, s32);
 s32 placed_object_line_emitter_create(s32, s16, s8, s8, f32, s32, u8, s32);
 void * actor_twin_smoke_create(void *, s16, u8, s32);
@@ -1713,7 +1713,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                     light_effect_create_on_cutscene_track(track, delta, sceneIndex, 1);
                     break;
                 case 7:
-                    func_15108FFC(track, delta, sceneIndex);
+                    swinging_lamp_send_track(track, delta, sceneIndex);
                     break;
                 case 8:
                 {
@@ -2096,7 +2096,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                 }
                 break;
             case 1:
-                func_151090DC();
+                swinging_lamp_send_toggle();
                 break;
             case 2:
                 if (trackActor != NULL) {

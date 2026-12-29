@@ -28,7 +28,7 @@ void func_15108120(Actor *, u8, s32);
 void actor_splash_and_tint_green(void *, u8, s32);
 void func_150FAD78(void);
 void func_150FCFD4(Actor *, u8, s32);
-void func_150E0300(void);
+void patch_mesh_enable_once(void);
 void action_marker_show(s32, s32, f32);
 void *aim_marker_create(Actor *);
 s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);
@@ -94,7 +94,7 @@ s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
     }
         break;
     case 43:
-        func_150E0300();
+        patch_mesh_enable_once();
         break;
     case 37:
         action_marker_show(arg1->args[0] & 0xFFF, 0x78, arg1->args[1]);

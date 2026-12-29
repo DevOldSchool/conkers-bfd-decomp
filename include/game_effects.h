@@ -453,15 +453,15 @@ typedef struct MeshEffect {
 } MeshEffect;               // size 0xF8
 
 /*
- * The payload of a MeshEffect whose updateCallback is 3 (func_150F2480) and renderCallback 6 (func_150F2518): the
- * model stands at `position` and swings about the x and z axes.
+ * Mesh update 3 (lab_mesh_update_swing) and draw 6 (lab_mesh_build_matrix) share this payload.
+ * The model stands at `position` and swings about the x and z axes.
  */
 typedef struct MeshSwing {
     f32 phaseX, phaseZ;     // radians
     f32 speedX, speedZ;
     f32 amplitudeX, amplitudeZ;
     Vec3f position;
-    f32 angleX, angleZ;     // set by func_150F2480 every frame
+    f32 angleX, angleZ;     // set by lab_mesh_update_swing every frame
 } MeshSwing;                // size 0x2C
 
 /* Types 0x57 and 0x5D, game_182140.c. A flat picture, placed relative to the centre of the view. */

@@ -11307,7 +11307,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "func_1513B968",
+          "symbol": "mesh_effect_set_identity",
           "vram": "0x1513B968"
         }
       },
@@ -11415,7 +11415,7 @@
           },
           "size_bytes": 20,
           "state": "matched",
-          "symbol": "func_1513BAD4",
+          "symbol": "mesh_effect_skip_draw",
           "vram": "0x1513BAD4"
         }
       },
@@ -11433,7 +11433,7 @@
           },
           "size_bytes": 276,
           "state": "matched",
-          "symbol": "func_1513BAE8",
+          "symbol": "patch_mesh_create",
           "vram": "0x1513BAE8"
         }
       },
@@ -11451,7 +11451,7 @@
           },
           "size_bytes": 692,
           "state": "matched",
-          "symbol": "func_1513BBFC",
+          "symbol": "patch_mesh_project_texture",
           "vram": "0x1513BBFC"
         }
       },
@@ -11469,7 +11469,7 @@
           },
           "size_bytes": 432,
           "state": "matched",
-          "symbol": "func_1513BEB0",
+          "symbol": "patch_mesh_update",
           "vram": "0x1513BEB0"
         }
       },
@@ -55857,7 +55857,7 @@
           },
           "size_bytes": 204,
           "state": "matched",
-          "symbol": "func_15108AB4",
+          "symbol": "swinging_lamp_update_mesh",
           "vram": "0x15108AB4"
         }
       },
@@ -55875,7 +55875,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "func_15108B80",
+          "symbol": "swinging_lamp_tick_track",
           "vram": "0x15108B80"
         }
       },
@@ -55893,7 +55893,7 @@
           },
           "size_bytes": 120,
           "state": "matched",
-          "symbol": "func_15108BC0",
+          "symbol": "swinging_lamp_update_height",
           "vram": "0x15108BC0"
         }
       },
@@ -55911,7 +55911,7 @@
           },
           "size_bytes": 236,
           "state": "matched",
-          "symbol": "func_15108C38",
+          "symbol": "swinging_lamp_update_lit_mesh",
           "vram": "0x15108C38"
         }
       },
@@ -55929,7 +55929,7 @@
           },
           "size_bytes": 236,
           "state": "matched",
-          "symbol": "func_15108D24",
+          "symbol": "swinging_lamp_build_matrix",
           "vram": "0x15108D24"
         }
       },
@@ -55965,7 +55965,7 @@
           },
           "size_bytes": 104,
           "state": "matched",
-          "symbol": "func_15108FFC",
+          "symbol": "swinging_lamp_send_track",
           "vram": "0x15108FFC"
         }
       },
@@ -55983,7 +55983,7 @@
           },
           "size_bytes": 120,
           "state": "matched",
-          "symbol": "func_15109064",
+          "symbol": "swinging_lamp_mesh_event",
           "vram": "0x15109064"
         }
       },
@@ -56001,7 +56001,7 @@
           },
           "size_bytes": 68,
           "state": "matched",
-          "symbol": "func_151090DC",
+          "symbol": "swinging_lamp_send_toggle",
           "vram": "0x151090DC"
         }
       },
@@ -56019,7 +56019,7 @@
           },
           "size_bytes": 752,
           "state": "matched",
-          "symbol": "func_15109120",
+          "symbol": "swinging_lamp_project_texture",
           "vram": "0x15109120"
         }
       },
@@ -69699,7 +69699,7 @@
           },
           "size_bytes": 160,
           "state": "matched",
-          "symbol": "func_150F23E0",
+          "symbol": "lab_model_update_swing",
           "vram": "0x150F23E0"
         }
       },
@@ -69717,7 +69717,7 @@
           },
           "size_bytes": 152,
           "state": "matched",
-          "symbol": "func_150F2480",
+          "symbol": "lab_mesh_update_swing",
           "vram": "0x150F2480"
         }
       },
@@ -69735,7 +69735,7 @@
           },
           "size_bytes": 136,
           "state": "matched",
-          "symbol": "func_150F2518",
+          "symbol": "lab_mesh_build_matrix",
           "vram": "0x150F2518"
         }
       },
@@ -78039,7 +78039,7 @@
           },
           "size_bytes": 388,
           "state": "matched",
-          "symbol": "func_151B9F00",
+          "symbol": "vehicle_create_mesh",
           "vram": "0x151B9F00"
         }
       },
@@ -78057,7 +78057,7 @@
           },
           "size_bytes": 996,
           "state": "matched",
-          "symbol": "func_151BA084",
+          "symbol": "vehicle_mesh_project_texture",
           "vram": "0x151BA084"
         }
       },
@@ -78075,7 +78075,7 @@
           },
           "size_bytes": 176,
           "state": "matched",
-          "symbol": "func_151BA468",
+          "symbol": "vehicle_mesh_event",
           "vram": "0x151BA468"
         }
       },
@@ -78093,7 +78093,7 @@
           },
           "size_bytes": 2860,
           "state": "matched",
-          "symbol": "func_151BA518",
+          "symbol": "actor_emit_death_model_fragments",
           "vram": "0x151BA518"
         }
       },
@@ -78111,7 +78111,7 @@
           },
           "size_bytes": 156,
           "state": "matched",
-          "symbol": "func_151BB044",
+          "symbol": "vehicle_start_engine_sound",
           "vram": "0x151BB044"
         }
       },
@@ -78129,7 +78129,7 @@
           },
           "size_bytes": 1340,
           "state": "matched",
-          "symbol": "func_151BB0E0",
+          "symbol": "vehicle_update_engine_sound",
           "vram": "0x151BB0E0"
         }
       },
@@ -78219,7 +78219,7 @@
           },
           "size_bytes": 144,
           "state": "matched",
-          "symbol": "func_151BC074",
+          "symbol": "vehicle_create_light_ray",
           "vram": "0x151BC074"
         }
       },
@@ -87597,7 +87597,7 @@
           },
           "size_bytes": 72,
           "state": "matched",
-          "symbol": "func_150E0300",
+          "symbol": "patch_mesh_enable_once",
           "vram": "0x150E0300"
         }
       },

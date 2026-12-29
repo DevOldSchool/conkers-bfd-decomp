@@ -9,7 +9,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
 
-void *func_1513BAE8(void);
+void *patch_mesh_create(void);
 
 /* Two points that func_150E06D8 hands to muzzle_flash_create (the first also to matrix_transform_offsets), a row for each index.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
@@ -17,11 +17,11 @@ void *func_1513BAE8(void);
 const Vec3f D_800A0F70[2] = { { 17.0f, 0.0f, 90.0f }, { -17.0f, 0.0f, 90.0f } };
 const Vec3f D_800A0F88[2] = { { 17.0f, 0.0f, 150.0f }, { -17.0f, 0.0f, 150.0f } };
 
-void func_150E0300(void) {
-    if (D_80088980 == 0) {
+void patch_mesh_enable_once(void) {
+    if (gPatchMeshStarted == 0) {
         point_light_set_group_disabled(6, 0);
-        func_1513BAE8();
-        D_80088980 = 1;
+        patch_mesh_create();
+        gPatchMeshStarted = 1;
     }
 }
 

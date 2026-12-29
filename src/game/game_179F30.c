@@ -1063,10 +1063,10 @@ void actor_start_effect_emitter_7(void *owner) {
 const Vec3f D_800A5934 = { 0.0f, 90.0f, 0.0f };
 const Vec3f D_800A5940 = { 0.0f, 70.0f, 0.0f };
 const Vec3f D_800A594C = { 0.0f, 120.0f, 0.0f };
-const Vec3f D_800A5958 = { 0.0f, 112.0f, 151.0f };
-const Vec3f D_800A5964 = { 0.0f, 74.0f, -161.0f };
-const Vec3f D_800A5970 = { 52.0f, 0.0f, 80.0f };
-const Vec3f D_800A597C = { 52.0f, 0.0f, 353.0f };
+const Vec3f gVehicleWhiteLightOffset = { 0.0f, 112.0f, 151.0f };
+const Vec3f gVehicleRedLightOffset = { 0.0f, 74.0f, -161.0f };
+const Vec3f gJoint5LightRayStart = { 52.0f, 0.0f, 80.0f };
+const Vec3f gJoint5LightRayEnd = { 52.0f, 0.0f, 353.0f };
 void func_1514E824(s32 arg0) {
 
 }
@@ -1456,25 +1456,25 @@ s32 light_effect_control(LightEffect *arg0, s32 arg1, s32 arg2) {
     }
     return 1;
 }
-void func_151BB044(void *);
-void func_151BC074(Actor *);
+void vehicle_start_engine_sound(void *);
+void vehicle_create_light_ray(Actor *);
 void actor_create_smoke_spray_pair(void *, s32, s32);
-void *func_151B9F00(Actor *, u8, s32);
+void *vehicle_create_mesh(Actor *, u8, s32);
 
 void actor_create_vehicle_effects(void *actor) {
     void *effect;
 
     actor_ground_track_create(actor, 1, 0xFF, 1);
     actor_ground_track_create(actor, 2, 0xFF, 1);
-    func_151BB044(actor);
+    vehicle_start_engine_sound(actor);
     if (gMultiplayer == 0) {
-        func_151BC074(actor);
+        vehicle_create_light_ray(actor);
     }
     actor_create_smoke_spray_pair(actor, 0xFF, 1);
-    func_151B9F00(actor, 0xFF, 1);
-    light_effect_create_at_joint(actor, 1, (Vec3f *)&D_800A5958, 2,
+    vehicle_create_mesh(actor, 0xFF, 1);
+    light_effect_create_at_joint(actor, 1, (Vec3f *)&gVehicleWhiteLightOffset, 2,
                    0x12C, 0xC, 0xFF, 0xFF, 0xFF, 2, 0, -1, 0, 0, 0xFF, 1);
-    effect = light_effect_create_at_joint(actor, 1, (Vec3f *)&D_800A5964, 2,
+    effect = light_effect_create_at_joint(actor, 1, (Vec3f *)&gVehicleRedLightOffset, 2,
                             0x12C, 0xF, 0xFF, 0, 0, 0xFF, 1, -1, 0, 0, 0xFF, 1);
     if (effect != 0) {
         actor_attach_effect((s32)effect, (s32)actor, 0x19);
@@ -1482,12 +1482,12 @@ void actor_create_vehicle_effects(void *actor) {
 }
 
 void actor_start_effect_ray_light(Actor *actor) {
-    Vec3f sp54;
-    Vec3f sp48;
+    Vec3f start;
+    Vec3f end;
 
-    sp54 = D_800A5970;
-    sp48 = D_800A597C;
-    light_effect_create_ray(actor, 5, &sp54, &sp48, 0.023502f, 2, 0x12C, 0xFF,
+    start = gJoint5LightRayStart;
+    end = gJoint5LightRayEnd;
+    light_effect_create_ray(actor, 5, &start, &end, 0.023502f, 2, 0x12C, 0xFF,
         0xFF, 0xFF, 0xFF, 1, 0, 0, 0xFF, 1);
 }
 typedef struct Game179F30F3CCPacket {
