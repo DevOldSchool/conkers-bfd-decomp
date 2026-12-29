@@ -308,77 +308,77 @@ void camera_update_zoom(Camera *arg0) {
         }
     }
 }
-void func_1515BA10(s32);
+void camera_water_stay_dry(s32);
 void camera_water_stay(s16);
-void func_1515BA48(s32);
+void camera_water_snap_dry(s32);
 void camera_water_leave(s16);
 void camera_water_enter_at_once(s16);
 void camera_water_enter(s16);
 
-void camera_update_special_flags(Camera *arg0) {
-    s32 isSet;
-    ActorExtension *ptr;
+void camera_update_special_flags(Camera *camera) {
+    s32 wasUnderwater;
+    ActorExtension *extension;
 
-    ptr = arg0->actorExtension;
-    isSet = arg0->specialFlags & 1;
-    if (ptr != NULL) {
-        if (ptr->unk_9C != 0 || (ptr->climbZone != 0 && arg0->actor->unk137 == 0)) {
-            arg0->specialFlags |= 0x40;
+    extension = camera->actorExtension;
+    wasUnderwater = camera->specialFlags & 1;
+    if (extension != NULL) {
+        if (extension->unk_9C != 0 || (extension->climbZone != 0 && camera->actor->unk137 == 0)) {
+            camera->specialFlags |= 0x40;
         } else {
-            arg0->specialFlags &= ~0x40;
+            camera->specialFlags &= ~0x40;
         }
-        if (arg0->actor->heightAboveGround == 0.0f) {
-            arg0->specialFlags &= ~0x400;
+        if (camera->actor->heightAboveGround == 0.0f) {
+            camera->specialFlags &= ~0x400;
         }
-        ptr = arg0->actorExtension;
-        if (ptr->drunkenness != 0 && ptr->hangover == 0) {
-            arg0->specialFlags |= 8;
+        extension = camera->actorExtension;
+        if (extension->drunkenness != 0 && extension->hangover == 0) {
+            camera->specialFlags |= 8;
         } else {
-            arg0->specialFlags &= ~8;
+            camera->specialFlags &= ~8;
         }
-        if (arg0->actorExtension->transport == 2) {
-            arg0->specialFlags |= 0x80;
+        if (camera->actorExtension->transport == 2) {
+            camera->specialFlags |= 0x80;
         } else {
-            arg0->specialFlags &= ~0x80;
+            camera->specialFlags &= ~0x80;
         }
     }
-    if (arg0->position.y <= arg0->waterY && arg0->movementMode != 0x100) {
-        arg0->specialFlags |= 1;
+    if (camera->position.y <= camera->waterY && camera->movementMode != 0x100) {
+        camera->specialFlags |= 1;
     } else {
-        arg0->specialFlags &= ~1;
+        camera->specialFlags &= ~1;
     }
-    if (arg0->snapUpdates != 0) {
-        if (arg0->specialFlags & 1) {
-            camera_water_enter_at_once(arg0->viewIndex);
+    if (camera->snapUpdates != 0) {
+        if (camera->specialFlags & 1) {
+            camera_water_enter_at_once(camera->viewIndex);
             return;
         }
-        func_1515BA48(arg0->viewIndex);
-        arg0->stretchPhase = 0.0f;
+        camera_water_snap_dry(camera->viewIndex);
+        camera->stretchPhase = 0.0f;
         return;
     }
-    if (!isSet && (arg0->specialFlags & 1)) {
-        if ((arg0->specialFlags & 4) || (arg0->movementMode & 0x40000)) {
-            camera_water_enter_at_once(arg0->viewIndex);
+    if (!wasUnderwater && (camera->specialFlags & 1)) {
+        if ((camera->specialFlags & 4) || (camera->movementMode & 0x40000)) {
+            camera_water_enter_at_once(camera->viewIndex);
             return;
         }
-        camera_water_enter(arg0->viewIndex);
+        camera_water_enter(camera->viewIndex);
         return;
     }
-    if (isSet && !(arg0->specialFlags & 1)) {
-        if ((arg0->specialFlags & 4) || (arg0->movementMode & 0x40000)) {
-            func_1515BA48(arg0->viewIndex);
-            arg0->stretchPhase = 0.0f;
+    if (wasUnderwater && !(camera->specialFlags & 1)) {
+        if ((camera->specialFlags & 4) || (camera->movementMode & 0x40000)) {
+            camera_water_snap_dry(camera->viewIndex);
+            camera->stretchPhase = 0.0f;
             return;
         }
-        camera_water_leave(arg0->viewIndex);
-        camera_apply_distance_preset(arg0);
+        camera_water_leave(camera->viewIndex);
+        camera_apply_distance_preset(camera);
         return;
     }
-    if (arg0->specialFlags & 1) {
-        camera_water_stay(arg0->viewIndex);
+    if (camera->specialFlags & 1) {
+        camera_water_stay(camera->viewIndex);
         return;
     }
-    func_1515BA10(arg0->viewIndex);
+    camera_water_stay_dry(camera->viewIndex);
 }
 void camera_update_mode_index(Camera *);
 

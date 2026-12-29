@@ -8122,3 +8122,8 @@ gLiquidSplatTexture186Ids = 0x80090B0C;
 gLiquidSplatTexture187Ids = 0x80090B10;
 gLiquidHitTexture118Ids = 0x80090A1C;
 gLiquidHitTexture119Ids = 0x80090A20;
+
+// Camera water transitions and bubble motion. Evidence: docs/evidence/names/camera_water_effects_names.md
+camera_water_stay_dry = 0x1515BA10; // type:func
+camera_water_snap_dry = 0x1515BA48; // type:func
+underwater_bubble_emitter_update = 0x1515B21C; // type:func

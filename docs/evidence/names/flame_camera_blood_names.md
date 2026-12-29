@@ -1063,6 +1063,10 @@ The other 156:
 No case watched the values of the globals. Their names come from the functions that
 read and write them.
 
+[Camera water effects](camera_water_effects_names.md) now identifies
+`func_1515B21C` from both callback tables and distinguishes the two dry hook
+call sites.
+
 ## Left as they are
 
 The code tells what these do only in part, so they keep their address names:
@@ -1077,11 +1081,11 @@ The code tells what these do only in part, so they keep their address names:
   `func_1514DE38`, `func_1514DE44`, `func_1514DE88` and `func_1514E824`;
 - `func_15072A14`, which clears `unk66` of the actor's extension: what reads that value
   is not known;
-- `func_150627D4`, `func_1515B21C`, `func_150335C8`, `func_1502460C`, `func_15048864`,
+- `func_150627D4`, `func_150335C8`, `func_1502460C`, `func_15048864`,
   `func_1515C0F8`, `func_15141970`, `func_15194408` and `func_15194FF4`;
 - the pickers of liquid textures and mist in `game_2062D0.c`, `func_151D8E6C` to
   `func_151D8FE0`, `func_151D97A8` to `func_151D9B34` and `func_151DB004` to
   `func_151DB4CC`: they differ only in the texture they return;
 - the empty functions `func_15128680`, `func_1512C200`, `func_1512C47C`,
-  `func_1512D368`, `func_1512D380`, `func_1515BA10`, `func_1515BA48`, `func_15121C64`,
+  `func_1512D368`, `func_1512D380`, `func_15121C64`,
   `func_150F9788`, `func_1519EF70`, `func_151AB920` and `func_151949E0`.

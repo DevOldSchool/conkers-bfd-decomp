@@ -206,7 +206,7 @@ void joint_trail_restart_update(TimedEffect *);
 void joint_trail_pair_watch_update(TimedEffect *);
 void missile_trail_restart_update(void *);
 void wake_restart_update(TimedEffect *);
-void func_1515B21C(TimedEffect *);
+void underwater_bubble_emitter_update(TimedEffect *);
 void body_drip_restart_update(TimedEffect *);
 void actor_liquid_spray_update(TimedEffect *);
 void tracer_stream_update(void *);
@@ -448,7 +448,7 @@ Game1765E0Hook2 gTimedEffectTickCallbacks[] = {
     (Game1765E0Hook2)joint_trail_pair_watch_update,
     (Game1765E0Hook2)missile_trail_restart_update,
     (Game1765E0Hook2)wake_restart_update,
-    (Game1765E0Hook2)func_1515B21C,
+    (Game1765E0Hook2)underwater_bubble_emitter_update,
     (Game1765E0Hook2)body_drip_restart_update,
     (Game1765E0Hook2)actor_liquid_spray_update,
     (Game1765E0Hook2)tracer_stream_update,

@@ -191,36 +191,36 @@ s32 vector_is_in_world(f32 *);
 
 typedef struct {
     f32 size;
-    u8 phase0, phase1;
-    s8 step0, step1;
-    f32 amount0, amount1, speed, damping;
-    u8 phase2, phase3, step2, step3;
-    f32 amount2, amount3, limit;
+    u8 widthPhase, heightPhase;
+    s8 widthStep, heightStep;
+    f32 widthAmplitude, heightAmplitude, maxRiseSpeed, driftFactor;
+    u8 xPhase, zPhase, xStep, zStep;
+    f32 xAmplitude, zAmplitude, heightLimit;
 } BubbleParticleMotion;
 
-u8 bubble_update_and_surface(SpriteEffect *arg0, Vec3f *arg1) {
+u8 bubble_update_and_surface(SpriteEffect *sprite, Vec3f *previousPosition) {
     u8 result;
     s32 found;
 
     result = 1;
-    if (bubble_update(arg0, arg1) != 0) {
-        if (arg0->velocity.y > 0.0f) {
+    if (bubble_update(sprite, previousPosition) != 0) {
+        if (sprite->velocity.y > 0.0f) {
             f32 position[3];
 
-            position[0] = arg0->position.x + arg0->offset.x;
-            position[1] = arg1->y;
-            position[2] = arg0->position.z + arg0->offset.z;
+            position[0] = sprite->position.x + sprite->offset.x;
+            position[1] = previousPosition->y;
+            position[2] = sprite->position.z + sprite->offset.z;
             if (vector_is_in_world(position) == 0) {
                 return 0;
             }
-            found = collision_find_ceiling(position, 0, arg0->position.y, (u8 *)&arg0->ground);
+            found = collision_find_ceiling(position, 0, sprite->position.y, (u8 *)&sprite->ground);
             if (found != 0) {
-                position[1] = arg0->ground.height;
-                if (arg0->ground.active == 3) {
+                position[1] = sprite->ground.height;
+                if (sprite->ground.active == 3) {
                     liquid_ripple_create(liquid_get_level_kind() & 0xFF,
-                                         ((BubbleParticleMotion *)(arg0 + 1))->size * 0.2f,
-                                  0xFF, (s32)arg0->ground.points, position,
-                                  arg0->unk_0C, arg0->link.group);
+                                         ((BubbleParticleMotion *)(sprite + 1))->size * 0.2f,
+                                  0xFF, (s32)sprite->ground.points, position,
+                                  sprite->unk_0C, sprite->link.group);
                 }
                 result = 0;
             }
@@ -232,44 +232,44 @@ u8 bubble_update_and_surface(SpriteEffect *arg0, Vec3f *arg1) {
 }
 /* Call context: effect_cos_byte: unique active project prototype */
 
-u8 bubble_update(SpriteEffect *arg0, Vec3f *arg1) {
-    BubbleParticleMotion *motion = (BubbleParticleMotion *)(arg0 + 1);
+u8 bubble_update(SpriteEffect *sprite, Vec3f *previousPosition) {
+    BubbleParticleMotion *motion = (BubbleParticleMotion *)(sprite + 1);
     f32 cosA;
     f32 cosB;
-    u8 result;
-    f32 scale;
+    u8 active;
+    f32 driftScale;
 
-    result = 1;
-    motion->phase0 += motion->step0 * gFrameTicks;
-    motion->phase1 += motion->step1 * gFrameTicks;
-    cosA = effect_cos_byte(motion->phase0 - 0x40);
-    cosB = effect_cos_byte(motion->phase1 - 0x40);
-    arg0->halfWidth = motion->size + motion->amount0 * cosA;
-    arg0->halfHeight = motion->size + motion->amount1 * cosB;
-    if (arg0->velocity.y > 0.0f) {
-        if (motion->speed < arg0->velocity.y) {
-            arg0->velocity.y = motion->speed;
+    active = 1;
+    motion->widthPhase += motion->widthStep * gFrameTicks;
+    motion->heightPhase += motion->heightStep * gFrameTicks;
+    cosA = effect_cos_byte(motion->widthPhase - 0x40);
+    cosB = effect_cos_byte(motion->heightPhase - 0x40);
+    sprite->halfWidth = motion->size + motion->widthAmplitude * cosA;
+    sprite->halfHeight = motion->size + motion->heightAmplitude * cosB;
+    if (sprite->velocity.y > 0.0f) {
+        if (motion->maxRiseSpeed < sprite->velocity.y) {
+            sprite->velocity.y = motion->maxRiseSpeed;
         }
-        scale = arg0->velocity.y * motion->damping;
-        motion->phase2 += motion->step2 * gFrameTicks;
-        motion->phase3 += motion->step3 * gFrameTicks;
-        cosA = effect_cos_byte(motion->phase2 - 0x40);
-        cosB = effect_cos_byte(motion->phase3 - 0x40);
-        arg0->offset.x = motion->amount2 * cosA * scale;
-        arg0->offset.z = motion->amount3 * cosB * scale;
+        driftScale = sprite->velocity.y * motion->driftFactor;
+        motion->xPhase += motion->xStep * gFrameTicks;
+        motion->zPhase += motion->zStep * gFrameTicks;
+        cosA = effect_cos_byte(motion->xPhase - 0x40);
+        cosB = effect_cos_byte(motion->zPhase - 0x40);
+        sprite->offset.x = motion->xAmplitude * cosA * driftScale;
+        sprite->offset.z = motion->zAmplitude * cosB * driftScale;
     }
-    if ((arg0->flags & 0x2000) &&
-        (motion->limit < arg0->offset.y + arg0->position.y)) {
-        result = 0;
+    if ((sprite->flags & 0x2000) &&
+        (motion->heightLimit < sprite->offset.y + sprite->position.y)) {
+        active = 0;
     }
-    return result;
+    return active;
 }
 
 f32 random_fraction(void);
 void *sprite_effect_create_default(SpriteEffectParams *, u8, s32);
 void *memcpy(void *, const void *, u32);
 
-void *bubble_create(f32 *arg0, f32 *arg1, u8 arg2, u8 arg3) {
+void *bubble_create(f32 *position, f32 *velocity, u8 arg2, u8 arg3) {
     SpriteEffectParams particle;
     SpriteEffect *result;
     BubbleParticleMotion motion;
@@ -295,18 +295,18 @@ void *bubble_create(f32 *arg0, f32 *arg1, u8 arg2, u8 arg3) {
     particle.envMode = 5;
     particle.updateCallback = 4;
     particle.expiredCallback = -1;
-    particle.position = *(Vec3f *)arg0;
+    particle.position = *(Vec3f *)position;
     particle.offset.x = 0.0f;
     particle.offset.y = 0.0f;
     particle.offset.z = 0.0f;
-    motion.phase0 = 0;
-    motion.phase1 = 0;
-    motion.phase2 = 0;
-    motion.phase3 = 0;
-    motion.limit = 1000.0f;
-    motion.speed = 4.0f;
-    motion.damping = 0.25f;
-    particle.velocity = *(Vec3f *)arg1;
+    motion.widthPhase = 0;
+    motion.heightPhase = 0;
+    motion.xPhase = 0;
+    motion.zPhase = 0;
+    motion.heightLimit = 1000.0f;
+    motion.maxRiseSpeed = 4.0f;
+    motion.driftFactor = 0.25f;
+    particle.velocity = *(Vec3f *)velocity;
     if (random_u32() & 1) particle.flags |= 0x40;
     if (random_u32() & 1) particle.flags |= 0x80;
     particle.timer = (random_u32() % 25U) + 0x1E;
@@ -316,14 +316,14 @@ void *bubble_create(f32 *arg0, f32 *arg1, u8 arg2, u8 arg3) {
     particle.halfHeight = random_fraction() * 20.0f + 49.0f;
     particle.halfWidth = particle.halfHeight;
     motion.size = particle.halfHeight;
-    motion.step0 = (random_u32() % 5U) + 4;
-    motion.step1 = (random_u32() % 5U) + 4;
-    motion.amount0 = (random_fraction() * 0.25f + 0.15f) * motion.size;
-    motion.amount1 = (random_fraction() * 0.25f + 0.15f) * motion.size;
-    motion.step2 = (random_u32() % 5U) + 4;
-    motion.step3 = (random_u32() % 5U) + 4;
-    motion.amount2 = (random_fraction() * 0.1f + 0.08f) * motion.size;
-    motion.amount3 = (random_fraction() * 0.1f + 0.08f) * motion.size;
+    motion.widthStep = (random_u32() % 5U) + 4;
+    motion.heightStep = (random_u32() % 5U) + 4;
+    motion.widthAmplitude = (random_fraction() * 0.25f + 0.15f) * motion.size;
+    motion.heightAmplitude = (random_fraction() * 0.25f + 0.15f) * motion.size;
+    motion.xStep = (random_u32() % 5U) + 4;
+    motion.zStep = (random_u32() % 5U) + 4;
+    motion.xAmplitude = (random_fraction() * 0.1f + 0.08f) * motion.size;
+    motion.zAmplitude = (random_fraction() * 0.1f + 0.08f) * motion.size;
     particle.gravity = (random_fraction() * 254.0f + 108.0f) * 0.001f;
     result = sprite_effect_create_default(&particle, 2, 0x28);
     if (result != NULL) {
@@ -786,13 +786,13 @@ void bubble_emitter_update(TimedEffect *emitter) {
     if (state->pending > 1.0f) {
         s32 first;
 
-        motion.phase0 = 0;
-        motion.phase1 = 0;
-        motion.phase2 = 0;
-        motion.phase3 = 0;
-        motion.speed = state->speed;
-        motion.damping = state->damping;
-        motion.limit = state->limit;
+        motion.widthPhase = 0;
+        motion.heightPhase = 0;
+        motion.xPhase = 0;
+        motion.zPhase = 0;
+        motion.maxRiseSpeed = state->speed;
+        motion.driftFactor = state->damping;
+        motion.heightLimit = state->limit;
         packet.texture = 0x2F;
         packet.modes = 0x4403;
         packet.geometrySet = 0x200005;
@@ -826,15 +826,15 @@ void bubble_emitter_update(TimedEffect *emitter) {
         packet.offset.y = 0.0f;
         packet.offset.z = 0.0f;
         do {
-            motion.step0 = random_u32() % 5U + 4;
-            motion.step1 = random_u32() % 5U + 4;
+            motion.widthStep = random_u32() % 5U + 4;
+            motion.heightStep = random_u32() % 5U + 4;
             motion.size = packet.halfWidth = packet.halfHeight = random_fraction() * state->sizeRange + state->sizeBase;
-            motion.amount0 = (random_fraction() * 0.25f + 0.15f) * motion.size;
-            motion.amount1 = (random_fraction() * 0.25f + 0.15f) * motion.size;
-            motion.step2 = random_u32() % 5U + 4;
-            motion.step3 = random_u32() % 5U + 4;
-            motion.amount2 = (random_fraction() * 0.1f + 0.08f) * motion.size;
-            motion.amount3 = (random_fraction() * 0.1f + 0.08f) * motion.size;
+            motion.widthAmplitude = (random_fraction() * 0.25f + 0.15f) * motion.size;
+            motion.heightAmplitude = (random_fraction() * 0.25f + 0.15f) * motion.size;
+            motion.xStep = random_u32() % 5U + 4;
+            motion.zStep = random_u32() % 5U + 4;
+            motion.xAmplitude = (random_fraction() * 0.1f + 0.08f) * motion.size;
+            motion.zAmplitude = (random_fraction() * 0.1f + 0.08f) * motion.size;
             packet.gravity = random_fraction() * state->rotationRange + state->rotationBase;
             packet.alpha = random_u32() % (u32)(state->alphaRange + 1) + state->alphaBase;
             if (random_u32() & 1) {

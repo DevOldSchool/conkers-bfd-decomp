@@ -57387,7 +57387,7 @@
           },
           "size_bytes": 984,
           "state": "matched",
-          "symbol": "func_1515B21C",
+          "symbol": "underwater_bubble_emitter_update",
           "vram": "0x1515B21C"
         }
       },
@@ -57477,7 +57477,7 @@
           },
           "size_bytes": 12,
           "state": "matched",
-          "symbol": "func_1515BA10",
+          "symbol": "camera_water_stay_dry",
           "vram": "0x1515BA10"
         }
       },
@@ -57513,7 +57513,7 @@
           },
           "size_bytes": 12,
           "state": "matched",
-          "symbol": "func_1515BA48",
+          "symbol": "camera_water_snap_dry",
           "vram": "0x1515BA48"
         }
       },
