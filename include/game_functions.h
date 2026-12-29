@@ -802,7 +802,7 @@ void bullet_end_impact_except_owner_view(struct BeamEffect *);
 void bullet_end_hole_and_fragments(struct BulletImpactEffect *);
 /* Game RNG. The raw callee overwrites $a0 at 0x150ADA20 and takes no input.
  * Most callers pass nothing, but some matched callers pass a value, and
- * func_1507F4C0 (game_AC030.c) matches only with it, so this
+ * player_idle_selection_threshold (game_AC030.c) matches only with it, so this
  * declaration is deliberately unprototyped to fit that call contract. A (void)
  * prototype was rejected: docs/evidence/matching/rng_shared_prototype.md.
  */

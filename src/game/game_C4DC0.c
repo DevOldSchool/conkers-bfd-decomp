@@ -807,7 +807,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         actor->drawDistance = arg2[2];
         break;
     case 0x69:
-        D_800D18C0 |= arg2[2];
+        gPlayerIdleRequests |= arg2[2];
         break;
     case 0x6C:
         if (arg2[2] == 9) {

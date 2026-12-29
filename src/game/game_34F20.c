@@ -73,7 +73,7 @@ void actors_reset(void);
 void players_reset_size(void);
 void zones_load_pillars(s32);
 void action_dialogue_reset(void);
-void func_15016670(void);
+void player_reset_idle_requests(void);
 void respawn_load_points(s32);
 void func_1501748C(s16);
 void scene_groups_load(s32);
@@ -213,7 +213,7 @@ void level_load(void) {
     func_15012780();
     ground_sprites_reset();
     func_15044370();
-    func_15016670();
+    player_reset_idle_requests();
     actor_attachments_reset();
     actor_matrices_alloc();
     task_start_level_scripts();

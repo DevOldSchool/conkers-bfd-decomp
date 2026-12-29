@@ -6561,7 +6561,7 @@
           },
           "size_bytes": 16,
           "state": "matched",
-          "symbol": "func_15016670",
+          "symbol": "player_reset_idle_requests",
           "vram": "0x15016670"
         }
       },
@@ -38649,7 +38649,7 @@
           },
           "size_bytes": 56,
           "state": "matched",
-          "symbol": "func_1507EB80",
+          "symbol": "player_idle_append_sequence",
           "vram": "0x1507EB80"
         }
       },
@@ -38667,7 +38667,7 @@
           },
           "size_bytes": 128,
           "state": "matched",
-          "symbol": "func_1507EBB8",
+          "symbol": "player_idle_append_set",
           "vram": "0x1507EBB8"
         }
       },
@@ -38685,7 +38685,7 @@
           },
           "size_bytes": 544,
           "state": "matched",
-          "symbol": "func_1507EC38",
+          "symbol": "player_idle_filter_candidates",
           "vram": "0x1507EC38"
         }
       },
@@ -38703,7 +38703,7 @@
           },
           "size_bytes": 96,
           "state": "matched",
-          "symbol": "func_1507EE58",
+          "symbol": "player_idle_remember_sequence",
           "vram": "0x1507EE58"
         }
       },
@@ -38721,7 +38721,7 @@
           },
           "size_bytes": 60,
           "state": "matched",
-          "symbol": "func_1507EEB8",
+          "symbol": "player_idle_push_history",
           "vram": "0x1507EEB8"
         }
       },
@@ -38739,7 +38739,7 @@
           },
           "size_bytes": 172,
           "state": "matched",
-          "symbol": "func_1507EEF4",
+          "symbol": "player_idle_update_phase",
           "vram": "0x1507EEF4"
         }
       },
@@ -38757,7 +38757,7 @@
           },
           "size_bytes": 48,
           "state": "matched",
-          "symbol": "func_1507EFA0",
+          "symbol": "player_idle_forget_oldest_match",
           "vram": "0x1507EFA0"
         }
       },
@@ -38775,7 +38775,7 @@
           },
           "size_bytes": 1156,
           "state": "matched",
-          "symbol": "func_1507EFD0",
+          "symbol": "player_idle_choose_sequence",
           "vram": "0x1507EFD0"
         }
       },
@@ -38793,7 +38793,7 @@
           },
           "size_bytes": 108,
           "state": "matched",
-          "symbol": "func_1507F454",
+          "symbol": "player_idle_advance_sequence",
           "vram": "0x1507F454"
         }
       },
@@ -38811,7 +38811,7 @@
           },
           "size_bytes": 140,
           "state": "matched",
-          "symbol": "func_1507F4C0",
+          "symbol": "player_idle_selection_threshold",
           "vram": "0x1507F4C0"
         }
       },
@@ -38829,7 +38829,7 @@
           },
           "size_bytes": 244,
           "state": "matched",
-          "symbol": "func_1507F54C",
+          "symbol": "player_play_carry_idle",
           "vram": "0x1507F54C"
         }
       },
@@ -38865,7 +38865,7 @@
           },
           "size_bytes": 628,
           "state": "matched",
-          "symbol": "func_1507FC2C",
+          "symbol": "player_idle_apply_frame_flags",
           "vram": "0x1507FC2C"
         }
       },
@@ -38883,7 +38883,7 @@
           },
           "size_bytes": 244,
           "state": "matched",
-          "symbol": "func_1507FEA0",
+          "symbol": "player_update_idle_state",
           "vram": "0x1507FEA0"
         }
       },
@@ -38901,7 +38901,7 @@
           },
           "size_bytes": 68,
           "state": "matched",
-          "symbol": "func_1507FF94",
+          "symbol": "player_idle_send_drip_end",
           "vram": "0x1507FF94"
         }
       },
@@ -38919,7 +38919,7 @@
           },
           "size_bytes": 552,
           "state": "matched",
-          "symbol": "func_1507FFD8",
+          "symbol": "player_idle_has_look_target",
           "vram": "0x1507FFD8"
         }
       },

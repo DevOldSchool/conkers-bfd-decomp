@@ -206,7 +206,7 @@ void actor_play_sound(s32, void *);
 void func_15063168(void *);
 s32 actor_event_resolve_sound(void *, s32 *, s32);
 void player_die(void *, s32);
-void func_1507FEA0(void *);
+void player_update_idle_state(void *);
 void actor_explode_into_fragments(void *, u8, s32);
 void player_update_aim_view(Actor *, OSContPad *);
 s32 player_update_first_person(Actor *, OSContPad *);
@@ -330,7 +330,7 @@ void player_update(Actor *arg0) {
         gActorButtonsPressed = 0;
         D_800CC2BC |= 4;
     }
-    func_1507FEA0(arg0);
+    player_update_idle_state(arg0);
     func_1504BB88(arg0);
     func_1504BA38(arg0);
     if ((arg0->inputBlockTime != 0) || (arg0->unk2F8 & 0x10)) {

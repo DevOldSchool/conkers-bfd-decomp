@@ -738,8 +738,8 @@ s32 player_try_play_idle(void) {
     ActorExtension *extension;
 
     extension = gActorCurrent->extension;
-    if (extension->unk58 != 1) {
-        extension->unk59 = 0;
+    if (extension->idleMode != 1) {
+        extension->idlePlaybackDelay = 0;
         player_play_idle();
     }
     return 0x3E7;

@@ -825,7 +825,7 @@ s32 player_play_special_movement_animation(Actor *actor, f32 playbackSpeed, f32 
             speed = 1.0f;
             anim = player_try_play_idle();
         } else {
-            switch (D_800B85A4[gActorCurrent->carriedActor * 0x32C]) {
+            switch (gCarriedActorModelIds[gActorCurrent->carriedActor * 0x32C]) {
             case 0x8C:
                 actor->speedPercent = 0x5A;
                 anim = 0x1A6;
@@ -3053,7 +3053,7 @@ s32 player_dispatch_context_action(Actor *actor, s32 held, s32 pressed, f32 dela
         actor_play_animation(actor, anim & 0xFFFF, speed, blend, frame, 0.0f, 0);
     }
     if (notify != 0) {
-        actor->extension->unk58 = 1;
+        actor->extension->idleMode = 1;
     }
     if (sound != 0) {
         actor_play_sound(sound, actor);

@@ -3445,7 +3445,7 @@ void animation_end_nearly_sober(void) {
     animation_end_unblock_run();
 }
 void func_15072A14(void) {
-    gActorCurrent->extension->unk66 = 0;
+    gActorCurrent->extension->bodyDripTicks = 0;
     player_play_idle();
 }
 void animation_end_finish_grenade_throw(void) {

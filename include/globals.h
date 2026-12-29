@@ -702,8 +702,8 @@ extern void (*gActorImpactCallbacks[])(void *, void *, u8 *);
 extern void (*gActorScriptCommands[])(void);
 
 /* src/game/game_AC030.c */
-extern const u8 *D_80086BA0[];
-extern const u8 *D_80086C24[];
+extern const u8 *gPlayerIdleSequences[];
+extern const u8 *gPlayerIdleCandidateSets[];
 
 /* src/game/game_AEB40.c */
 extern s32 (*gShotFilterCallbacks[5])(Actor *, void *, s32);
@@ -2140,7 +2140,7 @@ extern u32 gLevelVertexCounts[4];
 extern LevelModelEntry *gLevelModels;
 extern s32 gFlatAssetData[];
 extern Actor D_800B2CD0[]; /* gActors biased by -0x80 elements (lastHitActor holds index + 0x80), not a second table */
-extern u8 D_800B85A4[];
+extern u8 gCarriedActorModelIds[];
 extern u8 D_800B86A4[];
 extern u16 gFlatAssetUnpackedSizes[];
 extern s8 gFlatAssetUsers[];
@@ -2524,8 +2524,8 @@ extern f32 D_800D1898[];
 extern u8 gRespawnAfterDeath;
 extern u8 D_800D18A9;
 extern ZoneSet *gZoneSets;
-extern u8 D_800D18C0;
-extern s32 D_800D18C4;
+extern u8 gPlayerIdleRequests;
+extern s32 gPlayerIdleMusicTrack;
 extern u8 D_800D18D0;
 extern s32 D_800D1928;
 extern s32 D_800D192C;

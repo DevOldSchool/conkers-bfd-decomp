@@ -3502,9 +3502,9 @@ void animation_start(Actor *arg0, AnimationRoute *arg1, struct197 *arg2, s32 arg
             arg0->animationTime = 0.0f;
             if (index < gPlayerCountWithBots) {
                 Actor *p = &gActors[index];
-                p->extension->unk58 = 0;
-                p->extension->unk_5A = 0;
-                p->extension->unk59 = 0;
+                p->extension->idleMode = 0;
+                p->extension->idleTicks = 0;
+                p->extension->idlePlaybackDelay = 0;
             }
         }
         if (arg2->unk_28 != 0) {

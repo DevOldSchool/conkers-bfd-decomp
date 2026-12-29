@@ -1838,7 +1838,7 @@ s32 flame_jet_hit_flock_creatures(CharacterFlamethrowerActor *arg0) {
     if (control == NULL) {
         return 0;
     }
-    if (control->unk58 != 1) {
+    if (control->idleMode != 1) {
         identity->unk2F8 &= 0xFEFF;
         return 0;
     }

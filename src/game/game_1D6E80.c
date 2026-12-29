@@ -1019,7 +1019,7 @@ void actor_state_create_body_drip(ActorStateEffect *effect) {
             event.valueA = 0;
         }
         if (object->playerIndex != 0xFF) {
-            object->extension->unk66 = 0x1F4;
+            object->extension->bodyDripTicks = 0x1F4;
         }
         body_drip_create(&event, 0, effect->unk_0C, effect->link.group);
     }

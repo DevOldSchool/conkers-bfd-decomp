@@ -6,8 +6,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_compact_multi_function_units.md
  */
 
-void func_15016670(void) {
-    D_800D18C0 = 0;
+void player_reset_idle_requests(void) {
+    gPlayerIdleRequests = 0;
 }
 void func_15016680(void) {
     gRespawnPoints = NULL;

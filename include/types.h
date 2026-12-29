@@ -121,11 +121,11 @@ typedef struct {
     /* 0x55 */ s8  jumpGraceUpdates;  // set to 4 on the ground, 1 less each update; a jump can still start until it reaches 0
     u8  unk_56;
     /* 0x57 */ u8  slamLanded;  // set on a player slam landing, cleared before the next actor update
-    u8  unk58;   // used
-    u8  unk59;   // used
-    s16 unk_5A;
+    u8  idleMode;
+    u8  idlePlaybackDelay;
+    s16 idleTicks;
     u8  pad5C[0xA];
-    s16 unk66;
+    s16 bodyDripTicks;
     u8  pad68[0x3];
     u8  unk6B;
     s16 unk_6C;
@@ -489,8 +489,8 @@ struct Actor {
     u8  unk_136;
     u8  unk137;
     u8  specialCounter;
-    u8  unk_139;
-    u8  unk_13A;
+    u8  idleOverrideSequence;
+    u8  idleOverrideUpdates;
     u8  unk_13B;
     /* 0x13C */ u8  carriedActor;  // index + 100 of the actor this one carries or of its rider, 0 if none
     /* 0x13D */ u8  carrierActor;  // index + 100 of the actor that carries this one, 0 if none or if it rides; scripts can store values below 100

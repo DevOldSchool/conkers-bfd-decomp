@@ -2551,7 +2551,7 @@ void cutscene_restore_player(s32 owner) {
 void actors_update(void);
 void actors_scroll_textures(void);
 void actor_update_expression(Actor *);
-void func_1507FEA0(s32 *);
+void player_update_idle_state(s32 *);
 void actor_update_pose_flags(void *);
 s32 cutscene_controls_actor(Actor *);
 
@@ -2573,7 +2573,7 @@ void cutscene_update_actors(void) {
         if (cutscene_controls_actor(actor) != 0) {
             cutscene_move_actor((u8 *)actor, 0, -1);
             actor_update_pose_flags((u8 *)actor);
-            func_1507FEA0((s32 *)actor);
+            player_update_idle_state((s32 *)actor);
             actor->hasUpdated = 1;
         }
     }
