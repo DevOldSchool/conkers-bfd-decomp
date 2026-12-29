@@ -255,7 +255,7 @@ void actor_apply_shot_part_damage(Actor *actor, u16 priority, u8 distant) {
 void func_15104608(f32, f32, f32, s32);
 void func_1506AC8C(void *, s32, s32);
 void func_150D728C(void *, void *, f32 *, u8, s32);
-s32 func_150EB484(Vec3f *, f32 *, void *);
+s32 tank_factory_test_shot_segment(Vec3f *, f32 *, void *);
 void func_151D3480(void *, f32 *, void *, s32, u8, s32);
 void vector_to_yaw_pitch(void *, f32 *, f32 *);
 void spark_trail_burst_create_large(void *, u8, s32, void *);
@@ -323,7 +323,7 @@ s32 shot_apply_hit(Actor *shooter, ShotRayHit *shot, u32 attackIndex) {
                 farPoint.x = shot->hit.x - shot->end.x * 5.0f;
                 farPoint.y = shot->hit.y - shot->end.y * 5.0f;
                 farPoint.z = shot->hit.z - shot->end.z * 5.0f;
-                func_150EB484(&near, &farPoint.x, result);
+                tank_factory_test_shot_segment(&near, &farPoint.x, result);
             }
         case 9:
         case 10:

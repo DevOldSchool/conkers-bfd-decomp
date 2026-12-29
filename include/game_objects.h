@@ -947,10 +947,10 @@ typedef struct Game126BD0LookupRecord {
     u8 second;
 } Game126BD0LookupRecord;
 
-/* D_800A0D00: two particle kinds; func_150DE7C0 of game_10BC70 copies both to a local and picks one at random. */
-typedef struct Game10BC70Pair {
+/* The Canyon emitter copies both texture indices before choosing one at random. */
+typedef struct CanyonBeamTextures {
     s32 value[2];
-} Game10BC70Pair;
+} CanyonBeamTextures;
 
 /* D_800AA7A8 and D_80089BAC: four numbers that func_151BE6CC of game_1EB6C0 and ground_stain_create_growing of blood copy to a
  * local. */

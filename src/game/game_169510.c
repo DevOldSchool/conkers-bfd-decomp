@@ -2011,7 +2011,7 @@ s32 func_150F7E20(u8 *);
 s32 func_15141928(void *);
 s32 func_150F3214(u8 *);
 s32 func_1519EF04(void *);
-s32 func_150DEACC(void *);
+s32 canyon_zone_beam_update(void *);
 s32 func_15102D90(void *);
 s32 func_150B95FC(void *);
 s32 func_150BA424(void *);
@@ -2085,7 +2085,7 @@ void * flame_column_build_vertices(void *, s16);
 void func_150F7F58(s32, s16);
 void * func_150FDBA0(void *, s16);
 void func_150F337C(s32, s16);
-s32 func_150DEB58(s32, s16);
+s32 canyon_zone_beam_build_vertices(s32, s16);
 s32 func_15101378(void *);
 Vtx *flare_beam_build_vertices(Game169510Effect *, s16);
 void func_15101090(void *);
@@ -2186,7 +2186,7 @@ s32 (*gBeamEffectUpdateCallbacks[])(void *) = {
     (Game169510Update)func_15141928,
     (Game169510Update)func_150F3214,
     (Game169510Update)func_1519EF04,
-    (Game169510Update)func_150DEACC,
+    (Game169510Update)canyon_zone_beam_update,
     (Game169510Update)func_15102D90,
 };
 s32 (*gBeamEffectUpdateCallbacks2[])(void *) = {
@@ -2279,7 +2279,7 @@ Game169510Vertices gBeamEffectVertexCallbacks[] = {
     (Game169510Vertices)func_1513EDE4,
     (Game169510Vertices)func_150FDBA0,
     (Game169510Vertices)func_150F337C,
-    (Game169510Vertices)func_150DEB58,
+    (Game169510Vertices)canyon_zone_beam_build_vertices,
 };
 
 Gfx gQuadEffectStartList[] = {

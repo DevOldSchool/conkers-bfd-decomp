@@ -23,26 +23,26 @@ typedef struct Game3DC30Packet {
 } Game3DC30Packet;
 
 void *memcpy(void *, const void *, u32);
-void func_150DE32C(s32, s32, s32);
+void canyon_handle_rocket_impact(s32, s32, s32);
 
-typedef struct Game3DC30Temp { s16 unk0; s16 pad2; Zone *unk4; Zone *unk8; } Game3DC30Temp;
+typedef struct CanyonBeamRequest { s16 timer; s16 unk_2; Zone *source; Zone *target; } CanyonBeamRequest;
 
 void level_w2_canyon_init(void) {
-    Game3DC30Temp tmp;
-    struct37 *temp_v0;
+    CanyonBeamRequest request;
+    struct37 *emitter;
 
     func_15177410(0x10, 0xE9, -437, 0x463, -0xCBF, 90.0f, 15000, 36.0f, 0x4D, 15, 127, 127, 127, 127, 127, 127);
     {
-        void (*callback)(s32, s32, s32) = func_150DE32C;
+        void (*callback)(s32, s32, s32) = canyon_handle_rocket_impact;
 
-        D_800E0934 = callback;
+        gRocketImpactCallback = callback;
     }
-    tmp.unk0 = 0;
-    tmp.unk4 = &gZones[72];
-    tmp.unk8 = &gZones[73];
-    temp_v0 = timer_callback_object_create(300, -1, 94, -1, 0, 0, 12, 255, 1);
-    if (temp_v0 != 0) {
-        memcpy(&temp_v0->unk28, &tmp, 12);
+    request.timer = 0;
+    request.source = &gZones[72];
+    request.target = &gZones[73];
+    emitter = timer_callback_object_create(300, -1, 94, -1, 0, 0, 12, 255, 1);
+    if (emitter != 0) {
+        memcpy(&emitter->unk28, &request, 12);
     }
     if ((gTaskDoneBits[TASK_CANYON_LOCK >> 3] & (1 << (TASK_CANYON_LOCK & 7))) != 0) {
         timer_callback_object_create(5, 9, -1, -1, 1, 0, 0, 255, 1);

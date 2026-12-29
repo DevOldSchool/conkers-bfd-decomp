@@ -33,8 +33,8 @@ void effects_init_level(s32 level) {
     D_800DD404 = 0xFF;
     gLevelTextureFrame = 0;
     gLevelTextureFrameTicks = 0;
-    D_800E0930 = 0;
-    D_800E0934 = 0;
+    gRocketStepCallback = 0;
+    gRocketImpactCallback = 0;
     gBulletHitObjectCallback = 0;
     gStoryRadarEnabled = 0;
     gZoneDriftingModelEmitterStarted = 0;

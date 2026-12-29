@@ -64353,7 +64353,7 @@
           },
           "size_bytes": 84,
           "state": "matched",
-          "symbol": "func_150A34B0",
+          "symbol": "zone_test_cylinder_segment",
           "vram": "0x150A34B0"
         }
       },
@@ -64371,7 +64371,7 @@
           },
           "size_bytes": 1388,
           "state": "matched",
-          "symbol": "func_150A3504",
+          "symbol": "zone_intersect_cylinder_segment",
           "vram": "0x150A3504"
         }
       },
@@ -66549,7 +66549,7 @@
           },
           "size_bytes": 72,
           "state": "matched",
-          "symbol": "func_150DEBE0",
+          "symbol": "canyon_lock_clear_lights",
           "vram": "0x150DEBE0"
         }
       },
@@ -66567,7 +66567,7 @@
           },
           "size_bytes": 104,
           "state": "matched",
-          "symbol": "func_150DEC28",
+          "symbol": "canyon_clear_light_pair",
           "vram": "0x150DEC28"
         }
       },
@@ -70725,7 +70725,7 @@
           },
           "size_bytes": 780,
           "state": "matched",
-          "symbol": "func_150DE7C0",
+          "symbol": "canyon_emit_zone_beam",
           "vram": "0x150DE7C0"
         }
       },
@@ -70743,7 +70743,7 @@
           },
           "size_bytes": 140,
           "state": "matched",
-          "symbol": "func_150DEACC",
+          "symbol": "canyon_zone_beam_update",
           "vram": "0x150DEACC"
         }
       },
@@ -70761,7 +70761,7 @@
           },
           "size_bytes": 136,
           "state": "matched",
-          "symbol": "func_150DEB58",
+          "symbol": "canyon_zone_beam_build_vertices",
           "vram": "0x150DEB58"
         }
       },
@@ -75483,7 +75483,7 @@
           },
           "size_bytes": 300,
           "state": "matched",
-          "symbol": "func_150DE32C",
+          "symbol": "canyon_handle_rocket_impact",
           "vram": "0x150DE32C"
         }
       },
@@ -77553,7 +77553,7 @@
           },
           "size_bytes": 84,
           "state": "matched",
-          "symbol": "func_150EB430",
+          "symbol": "tank_factory_test_rocket_step",
           "vram": "0x150EB430"
         }
       },
@@ -77571,7 +77571,7 @@
           },
           "size_bytes": 400,
           "state": "matched",
-          "symbol": "func_150EB484",
+          "symbol": "tank_factory_test_shot_segment",
           "vram": "0x150EB484"
         }
       },
@@ -77607,7 +77607,7 @@
           },
           "size_bytes": 956,
           "state": "matched",
-          "symbol": "func_150EB8C4",
+          "symbol": "event_create_explosion_with_fragments",
           "vram": "0x150EB8C4"
         }
       },
@@ -77625,7 +77625,7 @@
           },
           "size_bytes": 576,
           "state": "matched",
-          "symbol": "func_150EBC80",
+          "symbol": "tank_factory_explode_target",
           "vram": "0x150EBC80"
         }
       },

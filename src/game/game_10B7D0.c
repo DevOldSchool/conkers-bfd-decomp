@@ -7,42 +7,41 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_code_selected_callback_groups.md
  */
 
-/* Tables that only later units read: the two particle kinds from which func_150DE7C0 of game_10BC70 picks one
- * at random, and two lists of eight ids, of which func_150DEC28 of game_10C090 passes the low byte of one
- * entry each to light_effect_send_event and flare_beams_send_event. They stand directly before this unit's literals.
+/* The Canyon timer chooses between two texture sources. The light and flare tables give
+ * matching selectors for event 0x22. Only the low byte of each selector is passed.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Game10BC70Pair D_800A0D00 = { { 190, 191 } };
-const s32 D_800A0D08[8] = { 23, 24, 26, 25, 27, 28, 30, 29 };
-const s32 D_800A0D28[8] = { 2, 3, 5, 4, 6, 7, 9, 8 };
+const CanyonBeamTextures gCanyonBeamTextures = { { 190, 191 } };
+const s32 gCanyonLightSelectors[8] = { 23, 24, 26, 25, 27, 28, 30, 29 };
+const s32 gCanyonFlareSelectors[8] = { 2, 3, 5, 4, 6, 7, 9, 8 };
 
 void func_150DE320(s32 arg0) {
 
 }
 typedef struct {
     u8 bytes[8];
-} Game10B7D0Lookup8;
+} CanyonRocketIds;
 
 void zone_set_disabled(u32, s32);
 s32 zone_contains_point(Zone *, s32, s32, s32);
-extern Game10B7D0Lookup8 D_80088950;
-extern Game10B7D0Lookup8 D_80088958;
+extern CanyonRocketIds gCanyonRocketZones;
+extern CanyonRocketIds gCanyonRocketObjectIds;
 
-void func_150DE32C(s32 arg0, s32 groundY, s32 arg2) {
+void canyon_handle_rocket_impact(s32 x, s32 y, s32 z) {
     PlacedObject *object;
     s32 i;
-    Game10B7D0Lookup8 ids;
-    Game10B7D0Lookup8 actions;
+    CanyonRocketIds zones;
+    CanyonRocketIds objectIds;
 
-    ids = D_80088950;
-    actions = D_80088958;
+    zones = gCanyonRocketZones;
+    objectIds = gCanyonRocketObjectIds;
     for (i = 0; i < 8; i++) {
-        if (zone_contains_point(&gZones[ids.bytes[i]], arg0, groundY, arg2) != 0) {
-            if (actions.bytes[i] != 0) {
-                object = placed_object_find_by_id(actions.bytes[i]);
+        if (zone_contains_point(&gZones[zones.bytes[i]], x, y, z) != 0) {
+            if (objectIds.bytes[i] != 0) {
+                object = placed_object_find_by_id(objectIds.bytes[i]);
                 object->state = (object->state & ~3) | 3;
             } else {
-                zone_set_disabled(ids.bytes[i], 1);
+                zone_set_disabled(zones.bytes[i], 1);
             }
         }
     }
@@ -138,5 +137,5 @@ void placed_object_update_canyon_bob(PlacedObject *object) {
  * This unit's complete .data section, 0x80088950-0x80088960.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game10B7D0Lookup8 D_80088950 = { { 0x18, 0x19, 0x1A, 0x1B, 0x0D, 0x30, 0x31, 0x32 } };
-Game10B7D0Lookup8 D_80088958 = { { 0xF6, 0xF3, 0xF0, 0xED } };
+CanyonRocketIds gCanyonRocketZones = { { 0x18, 0x19, 0x1A, 0x1B, 0x0D, 0x30, 0x31, 0x32 } };
+CanyonRocketIds gCanyonRocketObjectIds = { { 0xF6, 0xF3, 0xF0, 0xED } };

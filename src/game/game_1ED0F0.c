@@ -605,10 +605,10 @@ s32 rocket_update(ModelEffect *rocket) {
     delta.x = state->trace.direction.x * scale;
     delta.y = state->trace.direction.y * scale;
     delta.z = state->trace.direction.z * scale;
-    if (D_800E0930 != NULL) {
+    if (gRocketStepCallback != NULL) {
         Vec3f callbackHit;
 
-        if (D_800E0930(&rocket->position, &delta, &callbackHit) != 0) {
+        if (gRocketStepCallback(&rocket->position, &delta, &callbackHit) != 0) {
             explosion_play_sound(0, callbackHit.x, callbackHit.y, callbackHit.z, 0);
             rocket_hit_actors(&callbackHit, (s32)&state->trace.direction, (s32)state->shooter, state->kind, 0);
             explosion_create_in_air(&callbackHit, &state->trace.direction.x, (u8)!(state->flags & 1),
@@ -708,8 +708,8 @@ void explosion_hit_actors(void *, s32, s32, s32, s32, s32, s32, s32);
 void explosion_hit_actors_once(void *, s32, s32, s32, s32);
 
 void rocket_hit_actors(Vec3f *position, s32 direction, s32 shooter, u8 kind, s32 surface) {
-    if (D_800E0934 != 0) {
-        D_800E0934((s32)position->x,
+    if (gRocketImpactCallback != 0) {
+        gRocketImpactCallback((s32)position->x,
                    (s32)position->y,
                    (s32)position->z);
     }

@@ -261,7 +261,7 @@ void func_151CD394(s32);
 void scrolling_overlay_fade_out(s16);
 void dog_fish_destroy_animated_quads(void);
 void ground_fire_sweep_stop(s32);
-void func_150EB8C4(void);
+void event_create_explosion_with_fragments(void);
 void func_150F9720(u8);
 
 s32 event_dispatch_effect_native_4(s32 arg0, s32 *arg1) {
@@ -269,7 +269,7 @@ s32 event_dispatch_effect_native_4(s32 arg0, s32 *arg1) {
 
     switch (arg0) {
     case 41:
-        func_150EB8C4();
+        event_create_explosion_with_fragments();
         return;
     case 39:
         func_150F9720(arg1[1]);
@@ -335,7 +335,7 @@ void flame_jet_stop(struct CharacterFlamethrowerActor *);
 void beam_effect_send_event(void *, u8);
 void func_151645C4(s32);
 void effect_send_event_to_type(s32, s8 *, u8);
-void func_150DEC28(u8, s32);
+void canyon_clear_light_pair(u8, s32);
 
 s32 event_command_effect(s32 arg0, s32 arg1, GameCA630Input *arg2) {
     s32 index;
@@ -439,7 +439,7 @@ s32 event_command_effect(s32 arg0, s32 arg1, GameCA630Input *arg2) {
         light_effect_send_event(selected, action, 0);
         return;
     case 0x11:
-        func_150DEC28(arg2->value, (arg1 == 3) & 0xFF);
+        canyon_clear_light_pair(arg2->value, (arg1 == 3) & 0xFF);
         return;
     }
 }

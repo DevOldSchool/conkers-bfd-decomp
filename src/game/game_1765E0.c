@@ -193,7 +193,7 @@ void disc_flame_emitter_expire(void *);
 void joint_trail_pair_expire(s32);
 void flamethrower_timer_create_trail(void *);
 void explosion_aftermath_expire(TimedEffect *);
-void func_150DEBE0(s32);
+void canyon_lock_clear_lights(s32);
 void cutscene_flame_jet_emit_trails(TimedEffect *);
 void ground_bits_ring_update(void *);
 void spark_emit_outward(void *);
@@ -288,7 +288,7 @@ void green_vapor_vent_update(TimedEffect *);
 void smoke_vent_update(TimedEffect *);
 void target_rings_update(void *);
 void actor_tint_effect_update(void *);
-void func_150DE7C0(void *);
+void canyon_emit_zone_beam(void *);
 void actor_ground_track_update(void *);
 void lives_display_update(TimedEffect *);
 void joint_strand_update(u8 *);
@@ -433,7 +433,7 @@ Game1765E0Hook2 gTimedEffectExpiredCallbacks[] = {
     (Game1765E0Hook2)joint_trail_pair_expire,
     (Game1765E0Hook2)flamethrower_timer_create_trail,
     (Game1765E0Hook2)explosion_aftermath_expire,
-    (Game1765E0Hook2)func_150DEBE0,
+    (Game1765E0Hook2)canyon_lock_clear_lights,
 };
 Game1765E0Hook2 gTimedEffectTickCallbacks[] = {
     (Game1765E0Hook2)cutscene_flame_jet_emit_trails,
@@ -530,7 +530,7 @@ Game1765E0Hook2 gTimedEffectTickCallbacks[] = {
     (Game1765E0Hook2)smoke_vent_update,
     (Game1765E0Hook2)target_rings_update,
     (Game1765E0Hook2)actor_tint_effect_update,
-    (Game1765E0Hook2)func_150DE7C0,
+    (Game1765E0Hook2)canyon_emit_zone_beam,
     (Game1765E0Hook2)actor_ground_track_update,
     (Game1765E0Hook2)lives_display_update,
     (Game1765E0Hook2)joint_strand_update,
