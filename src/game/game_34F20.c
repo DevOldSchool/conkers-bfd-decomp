@@ -56,7 +56,7 @@ void effect_lists_reset(s32);
 void func_15008930(s32);
 void fades_reset(void);
 void func_15008DD0(void);
-void func_15009150(s32);
+void flares_init(s32);
 void lights_reset(void);
 void zones_setup_lights(void);
 void ground_sprites_reset(void);
@@ -254,7 +254,7 @@ void level_load(void) {
         menu_characters_reset();
     }
     effects_init_level(gLevel);
-    func_15009150(gLevel);
+    flares_init(gLevel);
     path_nodes_load((void *)gLevel);
     func_15008DD0();
     func_1501B640(0);

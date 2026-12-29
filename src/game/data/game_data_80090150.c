@@ -141,8 +141,8 @@ TextureSource D_80090388 = { { (u32)D_80090358 }, 12, 0, 44, 44, 0, 2 };
 TextureSource D_80090394 = { { 0x4B2 }, 1, 0, 32, 32, 5, 2 };
 TextureSource D_800903A0 = { { 0x619 }, 1, 0, 32, 32, 0, 2 };
 
-/* A resolved texture that func_1517E4A8 of game_1AB530 passes to texture_load_resolved. */
-ResolvedTexture D_800903AC = { 0xBB5, 64, 64, 4, 1, 0, 0 };
+/* A resolved texture that flare_draw_sprites of game_1AB530 passes to texture_load_resolved. */
+ResolvedTexture gLensFlareTexture = { 0xBB5, 64, 64, 4, 1, 0, 0 };
 
 /* Drawn by func_150368C4 of game_63A20. */
 u32 D_800903B8[1] = { 0x50D };

@@ -2944,7 +2944,7 @@
             "verified_revision": "working-tree"
           },
           "state": "matched",
-          "symbol": "func_151645C4",
+          "symbol": "level_set_flare_lighting",
           "vram": "0x151645C4"
         }
       },
@@ -5547,7 +5547,7 @@
           },
           "size_bytes": 128,
           "state": "matched",
-          "symbol": "func_15009150",
+          "symbol": "flares_init",
           "vram": "0x15009150"
         }
       },
@@ -57063,7 +57063,7 @@
           },
           "size_bytes": 120,
           "state": "matched",
-          "symbol": "func_1517E134",
+          "symbol": "flare_free",
           "vram": "0x1517E134"
         }
       },
@@ -57117,7 +57117,7 @@
           },
           "size_bytes": 1444,
           "state": "matched",
-          "symbol": "func_1517E4A8",
+          "symbol": "flare_draw_sprites",
           "vram": "0x1517E4A8"
         }
       },
@@ -57135,7 +57135,7 @@
           },
           "size_bytes": 96,
           "state": "matched",
-          "symbol": "func_1517EA4C",
+          "symbol": "flare_append_draw_setup",
           "vram": "0x1517EA4C"
         }
       },
@@ -57171,7 +57171,7 @@
           },
           "size_bytes": 548,
           "state": "matched",
-          "symbol": "func_1517EC1C",
+          "symbol": "flare_project_and_decode_depth",
           "vram": "0x1517EC1C"
         }
       },

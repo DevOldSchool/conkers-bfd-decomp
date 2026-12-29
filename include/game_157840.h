@@ -12,7 +12,7 @@
  */
 extern u8 D_80089120[];
 extern f32 gCameraKeepOutDistance;
-extern DepthEncoding D_80089630[8];
+extern DepthEncoding gDepthEncodings[8];
 extern u8 gCutsceneIsGeneric;
 extern u8 D_800CBDD2;
 extern u8 D_800CBDD3;

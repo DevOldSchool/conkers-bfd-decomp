@@ -1714,9 +1714,9 @@ void light_set_pendulum_position(LightEffect *arg0, Vec3f *arg1, s32 arg2, f32 a
 }
 void func_1511172C(s32);
 
-void func_151645C4(u8 arg0) {
-    D_800DCDD0 = arg0;
-    if (arg0 != 0) {
+void level_set_flare_lighting(u8 enabled) {
+    gLevelFlareEnabled = enabled;
+    if (enabled != 0) {
         switch (gLevel) {
         case LEVEL_W1_COG_LAND:
             func_1511172C(4);
@@ -1725,12 +1725,12 @@ void func_151645C4(u8 arg0) {
             point_light_set_group_disabled(0xA, 1);
             func_1511172C(4);
         case LEVEL_W5_BANK_ENTRANCE:
-            gAmbientLightColor[0] = D_800886F0[0];
-            gAmbientLightColor[1] = D_800886F0[1];
-            gAmbientLightColor[2] = D_800886F0[2];
-            gSceneHeader->color[0] = D_800886F4[0];
-            gSceneHeader->color[1] = D_800886F4[1];
-            gSceneHeader->color[2] = D_800886F4[2];
+            gAmbientLightColor[0] = gFlareOnAmbientColor[0];
+            gAmbientLightColor[1] = gFlareOnAmbientColor[1];
+            gAmbientLightColor[2] = gFlareOnAmbientColor[2];
+            gSceneHeader->color[0] = gFlareOnSceneColor[0];
+            gSceneHeader->color[1] = gFlareOnSceneColor[1];
+            gSceneHeader->color[2] = gFlareOnSceneColor[2];
             return;
         case LEVEL_W1_DOG_FISH:
         case LEVEL_W1_BARN_OUTSIDE:
@@ -1745,9 +1745,9 @@ void func_151645C4(u8 arg0) {
     case LEVEL_W1_BARN_OUTSIDE:
     case LEVEL_W5_BANK_ENTRANCE:
         func_1511172C(6);
-        gAmbientLightColor[0] = D_800886F8[0];
-        gAmbientLightColor[1] = D_800886F8[1];
-        gAmbientLightColor[2] = D_800886F8[2];
+        gAmbientLightColor[0] = gFlareOffAmbientColor[0];
+        gAmbientLightColor[1] = gFlareOffAmbientColor[1];
+        gAmbientLightColor[2] = gFlareOffAmbientColor[2];
         gSceneHeader->color[0] = 0xFF;
         gSceneHeader->color[1] = 0xFF;
         gSceneHeader->color[2] = 0xFF;

@@ -77,9 +77,9 @@ typedef struct FlareNode {
     u16 encodedDepth;   // depth buffer value at screenX, screenY
     u16 depth;
     u8  flags;          // 1 is the level's own light, 2 also fades gWhiteOverlayAlpha, 4 has a direction
-    u8  kind;           // index into D_8008D004, D_8008D008 and D_8008D00C
+    u8  kind;           // index into gFlareSizeRows, gFlareSpriteCounts and gFlareDistanceFactors
     u8  intensity;
-    u8  pad31[3];
+    u8  unk_31[3];
 } FlareNode;
 
 /*

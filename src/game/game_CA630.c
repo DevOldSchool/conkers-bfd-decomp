@@ -333,7 +333,7 @@ typedef struct GameCA630ColorRequest {
 struct CharacterFlamethrowerActor;
 void flame_jet_stop(struct CharacterFlamethrowerActor *);
 void beam_effect_send_event(void *, u8);
-void func_151645C4(s32);
+void level_set_flare_lighting(s32);
 void effect_send_event_to_type(s32, s8 *, u8);
 void canyon_clear_light_pair(u8, s32);
 
@@ -365,7 +365,7 @@ s32 event_command_effect(s32 arg0, s32 arg1, GameCA630Input *arg2) {
         }
         return;
     case 0x2D:
-        func_151645C4((arg1 == 6) & 0xFF);
+        level_set_flare_lighting((arg1 == 6) & 0xFF);
         return;
     case 0x28:
         if (arg1 == 2) {

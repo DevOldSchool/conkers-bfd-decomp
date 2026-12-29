@@ -14,7 +14,7 @@ void ground_sprites_create(void);
 void level_reset_effect_state(void);
 void effects_init_projection(void);
 void func_150127B0(void);
-void func_151645C4(s32);
+void level_set_flare_lighting(s32);
 void fog_init_level(s32);
 void shadow_init_level(s32);
 void texture_scroll_init(void);
@@ -64,7 +64,7 @@ void effects_init_level(s32 level) {
     rain_reset();
     motion_trail_reset();
     initializer = (gTaskDoneBits[TASK_ROLL_AND_RAT >> 3] & (1 << (TASK_ROLL_AND_RAT & 7))) == 0;
-    func_151645C4(initializer);
+    level_set_flare_lighting(initializer);
 }
 
 /*

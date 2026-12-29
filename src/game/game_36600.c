@@ -8,11 +8,11 @@
 
 FlareNode *flare_create(s32, s32);
 
-void func_15009150(s32 level) {
+void flares_init(s32 level) {
     gFlares = NULL;
     D_800DDD61 = 0;
     gWhiteOverlayAlpha = 0;
-    if ((D_800DCDD0 != 0) && (D_8008CFFC[gSceneHeader->flarePosition] != 0)) {
+    if ((gLevelFlareEnabled != 0) && (gLevelFlarePositions[gSceneHeader->flarePosition] != 0)) {
         flare_create(0, 0xFF)->flags = 3;
     }
 }

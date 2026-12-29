@@ -521,7 +521,7 @@ void camera_scan_depth(Game157840Owner *arg0, s32 arg1, s32 arg2, s32 arg3) {
         if (gViews[arg0->viewIndex].left < (f32)(arg1 - index)) {
             packed = arg0->rowDepths[arg1 - index];
             {
-                DepthEncoding *entry = &D_80089630[packed >> 13];
+                DepthEncoding *entry = &gDepthEncodings[packed >> 13];
 
                 depths[radius - index] = arg3 - ((u32)(entry->base + (((packed >> 2) & 0x7FF) << entry->shift)) >> 3);
                 hit = camera_depth_hit_test(arg0, &gCameraDepthHits[arg0->viewIndex].slots[0].state, depths[radius - index], index,
@@ -536,7 +536,7 @@ void camera_scan_depth(Game157840Owner *arg0, s32 arg1, s32 arg2, s32 arg3) {
         if ((f32)(arg1 + index) < gViews[arg0->viewIndex].right) {
             packed = arg0->rowDepths[arg1 + index];
             {
-                DepthEncoding *entry = &D_80089630[packed >> 13];
+                DepthEncoding *entry = &gDepthEncodings[packed >> 13];
 
                 depths[index + radius] = arg3 - ((u32)(entry->base + (((packed >> 2) & 0x7FF) << entry->shift)) >> 3);
                 hit = camera_depth_hit_test(arg0, &gCameraDepthHits[arg0->viewIndex].slots[1].state, depths[index + radius], index,

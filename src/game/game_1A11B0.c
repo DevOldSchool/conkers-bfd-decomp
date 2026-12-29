@@ -84,7 +84,7 @@ Gfx *func_151742EC(Gfx *arg0, s32 arg1) {
             continue;
         }
         packed = D_800DD310[i][0];
-        encoding = &D_80089630[packed >> 13];
+        encoding = &gDepthEncodings[packed >> 13];
         depth = (u32)(encoding->base + (((packed >> 2) & 0x7FF) << encoding->shift)) >> 3;
         // RULE-EXCEPTION: block, the scope of diff keeps move a1,t7 at 0x151743B4; function-scope diff scores 265
         {

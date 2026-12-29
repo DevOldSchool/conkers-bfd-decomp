@@ -418,7 +418,7 @@ void func_1510A930(s32, s32, s32);
 void view_set_clip_planes(s32, f32, f32);
 void trail_effect_send_event(s32, u8);
 s32 actor_control_attached_effects(void *, s16, s32, s32);
-void func_151645C4(u8);
+void level_set_flare_lighting(u8);
 void effect_send_event_to_all(s32, u8);
 void *text_box_request_advance(void *);
 void *text_box_request_instant_advance(void *);
@@ -739,7 +739,7 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
                     point_light_set_group_disabled(2, 0);
                 } break;
             case 4:
-                func_151645C4(record->unk_5);
+                level_set_flare_lighting(record->unk_5);
                 break;
             case 5:
                 light_effect_send_event(0x28, 0x17, 0);

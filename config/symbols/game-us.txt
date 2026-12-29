@@ -552,9 +552,9 @@ D_8008A154 = 0x8008A154; // size:0xC
 D_8008A160 = 0x8008A160; // size:0x6C
 
 D_80088C90 = 0x80088C90; // size:0x42C
-D_800886F0 = 0x800886F0; // size:0x3
-D_800886F4 = 0x800886F4; // size:0x3
-D_800886F8 = 0x800886F8; // size:0x3
+gFlareOnAmbientColor = 0x800886F0; // size:0x3
+gFlareOnSceneColor = 0x800886F4; // size:0x3
+gFlareOffAmbientColor = 0x800886F8; // size:0x3
 gPatchMeshStarted = 0x80088980; // size:0x1
 gHarbourTextureZones = 0x80088984; // size:0x3
 gCutsceneFlashJoint = 0x80088988; // size:0x1
@@ -7142,3 +7142,21 @@ gSideFlashMuzzleOffsets = 0x800A168C;
 gSideFlashEndOffsets = 0x800A174C;
 gSideFlashJoints = 0x800A180C;
 gSideFlashHiddenParts = 0x800A1810;
+
+// Lens flare placement, depth tests and draw tables. Evidence: docs/evidence/names/lens_flares_names.md
+flares_init = 0x15009150; // type:func
+flare_free = 0x1517E134; // type:func
+level_set_flare_lighting = 0x151645C4; // type:func
+gLevelFlareEnabled = 0x800DCDD0;
+gLevelFlarePosition1 = 0x8008CFF0;
+gLevelFlarePositions = 0x8008CFFC;
+flare_project_and_decode_depth = 0x1517EC1C; // type:func
+gDepthEncodings = 0x80089630;
+flare_draw_sprites = 0x1517E4A8; // type:func
+flare_append_draw_setup = 0x1517EA4C; // type:func
+gFlareTextureLoaded = 0x800DDD60;
+gLensFlareTexture = 0x800903AC;
+gFlareSizeRows = 0x8008D004;
+gFlareSpriteCounts = 0x8008D008;
+gFlareDistanceFactors = 0x8008D00C;
+gFlareSpriteSizes = 0x800A7250;

@@ -183,7 +183,7 @@ Vtx *flare_beam_build_vertices(Game16DC80Object *arg0, s16 arg1) {
                 s16 tint;
 
                 packed = inner->value[arg1];
-                entry = &D_80089630[packed >> 13];
+                entry = &gDepthEncodings[packed >> 13];
                 limit = (u32)(entry->base + (((packed >> 2) & 0x7FF) << entry->shift)) >> 3;
                 ok = 1;
                 if (arg0->flags & 0x10) {
@@ -265,36 +265,36 @@ void flare_beam_free_later(void *arg0) {
 void flare_beam_free(void *arg0) {
     beam_effect_free(arg0);
 }
-typedef struct Game1411E4State {
-    u8 pad_0[0x154];
-    void *field_154;
-    u8 pad_158[0x10];
-    u8 field_168;
-} Game1411E4State;
+typedef struct FlareBeamReleaseState {
+    u8 unk_0[0x154];
+    void *flareNode;
+    u8 unk_158[0x10];
+    u8 callbackSet;
+} FlareBeamReleaseState;
 
-void func_1517E134(FlareNode *);
-typedef void (*Game16DC80Release)(Game1411E4State *);
-extern Game16DC80Release gFlareBeamFreeLaterCallbacks[];
+void flare_free(FlareNode *);
+typedef void (*FlareBeamReleaseCallback)(FlareBeamReleaseState *);
+extern FlareBeamReleaseCallback gFlareBeamFreeLaterCallbacks[];
 
-void flare_beam_call_free_later(Game1411E4State *arg0) {
-    void **attached = &arg0->field_154;
+void flare_beam_call_free_later(FlareBeamReleaseState *beam) {
+    void **attached = &beam->flareNode;
 
-    if (arg0->field_154 != 0) {
-        func_1517E134(*attached);
+    if (beam->flareNode != 0) {
+        flare_free(*attached);
     }
     gFlareBeamCount -= 1;
-    gFlareBeamFreeLaterCallbacks[arg0->field_168](arg0);
+    gFlareBeamFreeLaterCallbacks[beam->callbackSet](beam);
 }
-extern Game16DC80Release gFlareBeamFreeCallbacks[];
+extern FlareBeamReleaseCallback gFlareBeamFreeCallbacks[];
 
-void flare_beam_call_free(Game1411E4State *arg0) {
-    void **attached = &arg0->field_154;
+void flare_beam_call_free(FlareBeamReleaseState *beam) {
+    void **attached = &beam->flareNode;
 
-    if (arg0->field_154 != 0) {
-        func_1517E134(*attached);
+    if (beam->flareNode != 0) {
+        flare_free(*attached);
     }
     gFlareBeamCount -= 1;
-    gFlareBeamFreeCallbacks[arg0->field_168](arg0);
+    gFlareBeamFreeCallbacks[beam->callbackSet](beam);
 }
 
 void flare_beams_sample_depth(void) {
@@ -551,45 +551,45 @@ s32 (*gFlareBeamVisibleCallbacks[])(void *, s16) = {
     (Game16DC80Spawn)sight_beam_is_on,
     (Game16DC80Spawn)func_15141818,
 };
-Game16DC80Release gFlareBeamFreeLaterCallbacks[] = {
-    (Game16DC80Release)flare_beam_free_later,
-    (Game16DC80Release)func_151012D8,
-    (Game16DC80Release)flare_beam_free_later,
-    (Game16DC80Release)flare_beam_free_later,
-    (Game16DC80Release)flare_beam_free_later,
-    (Game16DC80Release)flare_beam_free_later,
-    (Game16DC80Release)flare_beam_free_later,
-    (Game16DC80Release)flare_beam_free_later,
-    (Game16DC80Release)flare_beam_free_later,
-    (Game16DC80Release)flare_beam_free_later,
-    (Game16DC80Release)lightning_beam_flare_free_later,
-    (Game16DC80Release)flare_beam_free_later,
-    (Game16DC80Release)flare_beam_free_later,
-    (Game16DC80Release)flare_beam_free_later,
-    (Game16DC80Release)flare_beam_free_later,
-    (Game16DC80Release)func_151BE7F8,
-    (Game16DC80Release)func_150F6484,
-    (Game16DC80Release)flare_beam_free_later,
+FlareBeamReleaseCallback gFlareBeamFreeLaterCallbacks[] = {
+    (FlareBeamReleaseCallback)flare_beam_free_later,
+    (FlareBeamReleaseCallback)func_151012D8,
+    (FlareBeamReleaseCallback)flare_beam_free_later,
+    (FlareBeamReleaseCallback)flare_beam_free_later,
+    (FlareBeamReleaseCallback)flare_beam_free_later,
+    (FlareBeamReleaseCallback)flare_beam_free_later,
+    (FlareBeamReleaseCallback)flare_beam_free_later,
+    (FlareBeamReleaseCallback)flare_beam_free_later,
+    (FlareBeamReleaseCallback)flare_beam_free_later,
+    (FlareBeamReleaseCallback)flare_beam_free_later,
+    (FlareBeamReleaseCallback)lightning_beam_flare_free_later,
+    (FlareBeamReleaseCallback)flare_beam_free_later,
+    (FlareBeamReleaseCallback)flare_beam_free_later,
+    (FlareBeamReleaseCallback)flare_beam_free_later,
+    (FlareBeamReleaseCallback)flare_beam_free_later,
+    (FlareBeamReleaseCallback)func_151BE7F8,
+    (FlareBeamReleaseCallback)func_150F6484,
+    (FlareBeamReleaseCallback)flare_beam_free_later,
 };
-Game16DC80Release gFlareBeamFreeCallbacks[] = {
-    (Game16DC80Release)flare_beam_free,
-    (Game16DC80Release)func_15101300,
-    (Game16DC80Release)flare_beam_free,
-    (Game16DC80Release)flare_beam_free,
-    (Game16DC80Release)flare_beam_free,
-    (Game16DC80Release)flare_beam_free,
-    (Game16DC80Release)flare_beam_free,
-    (Game16DC80Release)flare_beam_free,
-    (Game16DC80Release)flare_beam_free,
-    (Game16DC80Release)flare_beam_free,
-    (Game16DC80Release)lightning_beam_flare_free,
-    (Game16DC80Release)flare_beam_free,
-    (Game16DC80Release)flare_beam_free,
-    (Game16DC80Release)flare_beam_free,
-    (Game16DC80Release)flare_beam_free,
-    (Game16DC80Release)func_151BE824,
-    (Game16DC80Release)func_150F64B0,
-    (Game16DC80Release)flare_beam_free,
+FlareBeamReleaseCallback gFlareBeamFreeCallbacks[] = {
+    (FlareBeamReleaseCallback)flare_beam_free,
+    (FlareBeamReleaseCallback)func_15101300,
+    (FlareBeamReleaseCallback)flare_beam_free,
+    (FlareBeamReleaseCallback)flare_beam_free,
+    (FlareBeamReleaseCallback)flare_beam_free,
+    (FlareBeamReleaseCallback)flare_beam_free,
+    (FlareBeamReleaseCallback)flare_beam_free,
+    (FlareBeamReleaseCallback)flare_beam_free,
+    (FlareBeamReleaseCallback)flare_beam_free,
+    (FlareBeamReleaseCallback)flare_beam_free,
+    (FlareBeamReleaseCallback)lightning_beam_flare_free,
+    (FlareBeamReleaseCallback)flare_beam_free,
+    (FlareBeamReleaseCallback)flare_beam_free,
+    (FlareBeamReleaseCallback)flare_beam_free,
+    (FlareBeamReleaseCallback)flare_beam_free,
+    (FlareBeamReleaseCallback)func_151BE824,
+    (FlareBeamReleaseCallback)func_150F64B0,
+    (FlareBeamReleaseCallback)flare_beam_free,
 };
 void (*gFlareBeamEventCallbacks[])(u8 *, u8 *, u8) = {
     NULL,

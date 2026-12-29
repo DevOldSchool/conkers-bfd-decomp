@@ -9,13 +9,13 @@
  * Candidates: a unit linked from game_157840 to game_15D6E0 without .data of
  * its own, or an object of its own.
  * Read by: game_157840 (camera_scan_depth), game_16DC80 (flare_beam_build_vertices),
- * game_1A11B0 (func_151742EC) and game_1AB530 (func_1517EC1C).
+ * game_1A11B0 (func_151742EC) and game_1AB530 (flare_project_and_decode_depth).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
 /* Shift and base of each of the eight depth ranges; the readers index it with the top three bits of
  * a 16-bit depth. */
-DepthEncoding D_80089630[8] = {
+DepthEncoding gDepthEncodings[8] = {
     { 6, 0x0 },
     { 5, 0x20000 },
     { 4, 0x30000 },

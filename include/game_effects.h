@@ -1357,7 +1357,7 @@ typedef struct Game15D730FallPayload {
 } Game15D730FallPayload;
 
 /* Two bytes copied as a halfword. gSideFlashHiddenParts gives a hiddenParts bit per side.
- * flares_draw reads one byte per kind from D_8008D004, D_8008D008 and D_8008D00C. */
+ * flares_draw reads one byte per kind from gFlareSizeRows, gFlareSpriteCounts and gFlareDistanceFactors. */
 typedef union { u16 word; u8 bytes[2]; } EffectBytePair;
 
 /* D_800AAF40: the resource ids of seven burst pieces; func_151CFA4C copies the whole struct and reads ids[i]. */

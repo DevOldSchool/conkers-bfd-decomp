@@ -8,15 +8,15 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_indexed_controller_view_worklist.md
  */
 
-/* Sprite sizes of the two lens flare kinds, one row each. func_1517E4A8 reads the first arg3 of a row: 7 for
- * row 0, 3 for row 1 (D_8008D008), so the last four of row 1 are not read.
+/* One sprite size row per lens flare kind. flare_draw_sprites reads seven sizes in
+ * row 0 and three in row 1. gFlareSpriteCounts leaves four sizes in row 1 unused.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const u8 D_800A7250[2][7] = { { 128, 64, 128, 255, 128, 64, 128 }, { 32, 64, 32, 32, 32, 32, 32 } };
+const u8 gFlareSpriteSizes[2][7] = { { 128, 64, 128, 255, 128, 64, 128 }, { 32, 64, 32, 32, 32, 32, 32 } };
 
 void *memory_alloc(s32, s32, s32, s32);
 
-FlareNode *flare_create(s32 arg0, s32 intensity) {
+FlareNode *flare_create(s32 kind, s32 intensity) {
     FlareNode *node;
     FlareNode **link;
     FlareNode *result;
@@ -40,242 +40,245 @@ FlareNode *flare_create(s32 arg0, s32 intensity) {
     result->flags = 0;
     result->screenY = 0.0f;
     result->screenX = 0.0f;
-    result->kind = arg0;
+    result->kind = kind;
     result->intensity = intensity;
     return result;
 }
 /* Call context: memory_free: unique active project prototype */
 void memory_free(s32);
 
-void func_1517E134(FlareNode *arg0) {
+void flare_free(FlareNode *node) {
     FlareNode *prev;
 
-    if (arg0 == gFlares) {
-        gFlares = arg0->next;
+    if (node == gFlares) {
+        gFlares = node->next;
     } else {
         prev = gFlares;
-        while (prev != 0 && prev->next != arg0) {
+        while (prev != 0 && prev->next != node) {
             prev = prev->next;
         }
         if (prev == 0) {
             return;
         }
-        prev->next = arg0->next;
+        prev->next = node->next;
     }
-    memory_free((s32)arg0);
+    memory_free((s32)node);
 }
 
 void flare_sample_depth(void) {
     f32 screenX;
     f32 screenY;
-    FlareNode *var_v0;
+    FlareNode *node;
 
-    var_v0 = gFlares;
-    if (var_v0 != 0) {
+    node = gFlares;
+    if (node != 0) {
         do {
-            screenX = var_v0->screenX;
+            screenX = node->screenX;
             if ((screenX >= 0.0f) && (screenX < (f32)gScreenWidth)) {
-                screenY = var_v0->screenY;
+                screenY = node->screenY;
                 if ((screenY >= 0.0f) && (screenY < (f32)gScreenHeight)) {
-                    var_v0->encodedDepth = gDepthBuffer[
+                    node->encodedDepth = gDepthBuffer[
                         (s32)screenX + ((s32)screenY * gScreenWidth)];
                 }
             }
-            var_v0 = var_v0->next;
-        } while (var_v0 != 0);
+            node = node->next;
+        } while (node != 0);
     }
 }
-s32 func_1517E4A8(s32, FlareNode *, s32, s32, s32, s32, u8 *);
+s32 flare_draw_sprites(s32, FlareNode *, s32, s32, s32, s32, u8 *);
 s32 flare_project_point(f32, f32, f32, f32 *, f32 *);
-s32 func_1517EC1C(FlareNode *, s32 *);
+s32 flare_project_and_decode_depth(FlareNode *, s32 *);
 
-s32 flares_draw(s32 arg0, s32 level) {
-    s32 depth;
+s32 flares_draw(s32 displayList, s32 level) {
+    s32 visibility;
     s32 skip;
-    s32 distance;
-    u8 *flag;
+    s32 sampledDepth;
+    u8 *overlayAlpha;
     f32 *position;
-    EffectBytePair first;
-    EffectBytePair second;
-    EffectBytePair third;
+    EffectBytePair rows;
+    EffectBytePair counts;
+    EffectBytePair factors;
     FlareNode *node;
 
-    first = D_8008D004;
-    second = D_8008D008;
-    third = D_8008D00C;
-    D_800DDD60 = 0;
+    rows = gFlareSizeRows;
+    counts = gFlareSpriteCounts;
+    factors = gFlareDistanceFactors;
+    gFlareTextureLoaded = 0;
     for (node = gFlares; node != 0; node = node->next) {
         if (node->intensity != 0) {
             skip = 0;
             if (node->flags & 1) {
-                if (D_800DCDD0 == 0) {
+                if (gLevelFlareEnabled == 0) {
                     skip = 1;
                 } else {
-                    position = D_8008CFFC[gSceneHeader->flarePosition];
+                    position = gLevelFlarePositions[gSceneHeader->flarePosition];
                     if (flare_project_point(position[0], position[1], position[2], &node->screenX, &node->screenY) != 1) {
                         skip = 1;
                     }
                     if (node->encodedDepth != 0xFFFC) {
-                        depth = -1;
+                        visibility = -1;
                     } else {
-                        depth = 0xFF;
+                        visibility = 0xFF;
                     }
                 }
             } else {
-                if (func_1517EC1C(node, &distance) != 1) {
+                if (flare_project_and_decode_depth(node, &sampledDepth) != 1) {
                     skip = 1;
                 }
-                if ((node->depth - distance) < 0x1E) {
-                    depth = 0x100;
+                if ((node->depth - sampledDepth) < 0x1E) {
+                    visibility = 0x100;
                 } else {
-                    depth = -1;
+                    visibility = -1;
                 }
             }
             if (node->flags & 2) {
-                flag = &gWhiteOverlayAlpha;
+                overlayAlpha = &gWhiteOverlayAlpha;
             } else {
-                flag = 0;
+                overlayAlpha = 0;
             }
             if (skip == 0) {
-                arg0 = func_1517E4A8(arg0, node, first.bytes[node->kind], second.bytes[node->kind],
-                                     third.bytes[node->kind], depth, flag);
-            } else if (flag != 0) {
-                *flag = 0;
+                displayList = flare_draw_sprites(displayList, node, rows.bytes[node->kind], counts.bytes[node->kind],
+                                     factors.bytes[node->kind], visibility, overlayAlpha);
+            } else if (overlayAlpha != 0) {
+                *overlayAlpha = 0;
             }
         }
     }
-    return arg0;
+    return displayList;
 }
 
-typedef struct Game1AB530Sprite {
-    u8 pad0[6];
+typedef struct FlareSprite {
+    u8 unk_0[6];
     s16 width;
     s16 height;
     u8 alpha;
     u8 red;
     u8 green;
     u8 blue;
-    u8 padE[2];
+    u8 unk_E[2];
     void *texture;
-} Game1AB530Sprite;
+} FlareSprite;
 
-union Game1AB530DisplayCommand *func_1517EA4C(union Game1AB530DisplayCommand *);
+union FlareDisplayCommand *flare_append_draw_setup(union FlareDisplayCommand *);
 s32 texture_load_resolved(s32, void *, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 sprite_draw(s32, void *, f32, f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-s32 func_1517E4A8(s32 arg0, FlareNode *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, u8 *arg6) {
+s32 flare_draw_sprites(s32 displayList, FlareNode *node, s32 row, s32 count, s32 distanceFactor, s32 visibility,
+                       u8 *overlayAlpha) {
     // RULE-EXCEPTION: once-used copy, the reference has sprite at 0x7C($sp) (0x1517E96C); without the copy it moves to 0x80($sp)
-    FlareNode *glow = arg1;
+    FlareNode *glow = node;
     s32 i;
     f32 dx;
     f32 dy;
-    s32 dist;
+    s32 distanceSquared;
     s32 target;
     s32 step;
-    s32 val;
+    s32 value;
     f32 fx;
     f32 fy;
-    Game1AB530Sprite sprite;
+    FlareSprite sprite;
     dx = glow->screenX - (f32)gScreenWidth * 0.5f;
     dy = glow->screenY - (f32)gScreenHeight * 0.5f;
-    if (arg6 != NULL) {
-        if (arg5 == -1) {
+    if (overlayAlpha != NULL) {
+        if (visibility == -1) {
             target = 0;
         } else {
-            dist = (((s32)dx * (s32)dx) + ((s32)dy * (s32)dy)) * arg4 / 10;
-            if (dist < 120) {
-                target = (120 - dist) * 176 / 120;
+            distanceSquared = (((s32)dx * (s32)dx) + ((s32)dy * (s32)dy)) * distanceFactor / 10;
+            if (distanceSquared < 120) {
+                target = (120 - distanceSquared) * 176 / 120;
             } else {
                 target = 0;
             }
         }
-        val = (u8)*arg6;
+        value = (u8)*overlayAlpha;
         step = gFrameTicks * 5;
-        if (((target - val) < 0 ? -(target - val) : (target - val)) < step) {
-            val = target;
-        } else if (val < target) {
-            val += step;
+        if (((target - value) < 0 ? -(target - value) : (target - value)) < step) {
+            value = target;
+        } else if (value < target) {
+            value += step;
         } else {
-            val -= step;
+            value -= step;
         }
-        *arg6 = val;
+        *overlayAlpha = value;
     }
-    dist = (((s32)dx * (s32)dx) + ((s32)dy * (s32)dy)) * arg4 / 10;
+    distanceSquared = (((s32)dx * (s32)dx) + ((s32)dy * (s32)dy)) * distanceFactor / 10;
     if (glow->screenX < 2.0f || (f32)(gScreenWidth - 2) <= glow->screenX || glow->screenY < 0.0f || (f32)gScreenHeight <= glow->screenY) {
-        val = 0;
-    } else if (arg5 == -1) {
-        val = 0;
+        value = 0;
+    } else if (visibility == -1) {
+        value = 0;
     } else {
-        val = (0x1ADB00 / (dist + 10000)) * arg5 / 256;
+        value = (0x1ADB00 / (distanceSquared + 10000)) * visibility / 256;
     }
     step = gFrameTicks * 10;
-    if (((val - glow->level) < 0 ? -(val - glow->level) : (val - glow->level)) < step) {
-        glow->level = val;
-    } else if (val < glow->level) {
+    if (((value - glow->level) < 0 ? -(value - glow->level) : (value - glow->level)) < step) {
+        glow->level = value;
+    } else if (value < glow->level) {
         glow->level = glow->level - step;
     } else {
         glow->level = glow->level + step;
     }
-    if (dist < 200000 && glow->level > 0 && fabsf(glow->screenX) < 2000.0f && fabsf(glow->screenY) < 2000.0f) {
+    if (distanceSquared < 200000 && glow->level > 0 && fabsf(glow->screenX) < 2000.0f &&
+         fabsf(glow->screenY) < 2000.0f) {
         gSpritePrimRed = 0xFF;
         gSpritePrimGreen = 0xFF;
         gSpritePrimBlue = 0xFF;
-        sprite.texture = &D_800903AC;
+        sprite.texture = &gLensFlareTexture;
         sprite.red = 0;
         sprite.green = 0;
         sprite.blue = 0;
-        if (D_800DDD60 == 0) {
-            arg0 = texture_load_resolved((s32)func_1517EA4C((union Game1AB530DisplayCommand *)arg0), &D_800903AC, 0,
-                                         0, 0, 0, 2, 0x100, 0x100, 3);
-            D_800DDD60 = 1;
+        if (gFlareTextureLoaded == 0) {
+            displayList = texture_load_resolved(
+                (s32)flare_append_draw_setup((union FlareDisplayCommand *)displayList),
+                &gLensFlareTexture, 0, 0, 0, 0, 2, 0x100, 0x100, 3);
+            gFlareTextureLoaded = 1;
         }
-        val = glow->intensity;
-        val = (glow->level * val) >> 8;
-        for (i = 0; i < arg3; i++) {
+        value = glow->intensity;
+        value = (glow->level * value) >> 8;
+        for (i = 0; i < count; i++) {
             fx = glow->screenX - (dx * (i * 2 + 2)) / 5.0f;
-            target = D_800A7250[arg2][i];
+            target = gFlareSpriteSizes[row][i];
             fy = glow->screenY - (dy * (i * 2 + 2)) / 5.0f;
             fy += (f32)target * 0.015625f;
-            sprite.alpha = val;
+            sprite.alpha = value;
             sprite.width = ((f32)(target << 12) * gScreenScaleX) / 255.0f;
             sprite.height = ((f32)(target << 12) * gScreenScaleY) / 255.0f;
             gSpriteSkipPrimColor = 0;
-            arg0 = sprite_draw(arg0, &sprite, fx, fy);
+            displayList = sprite_draw(displayList, &sprite, fx, fy);
             {
-                u32 *cmd = (u32 *)arg0;
+                u32 *cmd = (u32 *)displayList;
                 cmd[0] = 0xE7000000;
-                arg0 += 8;
+                displayList += 8;
                 cmd[1] = 0;
             }
         }
     }
-    return arg0;
+    return displayList;
 }
-typedef union Game1AB530DisplayCommand {
+typedef union FlareDisplayCommand {
     struct {
         u32 word0;
         u32 word1;
     } words;
     u64 alignment;
-} Game1AB530DisplayCommand;
+} FlareDisplayCommand;
 
-#define GAME1AB530_COMMAND(pkt, first, second)                  \
+#define FLARE_COMMAND(pkt, first, second)                  \
 {                                                              \
-    Game1AB530DisplayCommand *command = (pkt);                  \
+    FlareDisplayCommand *command = (pkt);                  \
     command->words.word0 = (u32)(first);                        \
     command->words.word1 = (u32)(second);                       \
 }
 
-Game1AB530DisplayCommand *func_1517EA4C(Game1AB530DisplayCommand *arg0) {
-    GAME1AB530_COMMAND(arg0++, 0xE7000000, 0);
-    GAME1AB530_COMMAND(arg0++, 0xFCFFB3FF, 0xFF65FEFF);
-    GAME1AB530_COMMAND(arg0++, 0xEF002C0F, 0x00504344);
-    return arg0;
+FlareDisplayCommand *flare_append_draw_setup(FlareDisplayCommand *displayList) {
+    FLARE_COMMAND(displayList++, 0xE7000000, 0);
+    FLARE_COMMAND(displayList++, 0xFCFFB3FF, 0xFF65FEFF);
+    FLARE_COMMAND(displayList++, 0xEF002C0F, 0x00504344);
+    return displayList;
 }
 
-#undef GAME1AB530_COMMAND
+#undef FLARE_COMMAND
 
 void func_15110360(s32, void *, f32, f32, f32);
 void matrix_transform_point_w(void *, f32, f32, f32, f32 *, f32 *, f32 *, f32 *);
@@ -316,7 +319,7 @@ s32 sprite_project_point(f32, f32, f32, f32 *, f32 *, f32 *, f32 *, f32);
 f32 sqrtf(f32);
 __pragma(1, sqrtf);
 
-s32 func_1517EC1C(FlareNode *arg0, s32 *arg1) {
+s32 flare_project_and_decode_depth(FlareNode *node, s32 *sampledDepth) {
     f32 dx;
     f32 dy;
     f32 dz;
@@ -325,23 +328,24 @@ s32 func_1517EC1C(FlareNode *arg0, s32 *arg1) {
     f32 ratio;
     f32 projected;
     f32 distance;
-    if (sprite_project_point(arg0->position[0], arg0->position[1], arg0->position[2],
-                      &arg0->screenX, &arg0->screenY, &projected, &distance, 4000.0f) == 1) {
-        if (arg0->flags & 4) {
-            dx = arg0->position[0] - gCameras->position.x;
-            dy = arg0->position[1] - gCameras->position.y;
-            dz = arg0->position[2] - gCameras->position.z;
-            dx = ((dx * arg0->direction[0] + dy * arg0->direction[1] + dz * arg0->direction[2]) /
+    if (sprite_project_point(node->position[0], node->position[1], node->position[2],
+                      &node->screenX, &node->screenY, &projected, &distance, 4000.0f) == 1) {
+        if (node->flags & 4) {
+            dx = node->position[0] - gCameras->position.x;
+            dy = node->position[1] - gCameras->position.y;
+            dz = node->position[2] - gCameras->position.z;
+            dx = ((dx * node->direction[0] + dy * node->direction[1] + dz * node->direction[2]) /
                  sqrtf(dx * dx + dy * dy + dz * dz));
-            if (dx < arg0->threshold) {
+            if (dx < node->threshold) {
                 return 1;
             }
         }
-        encoded = arg0->encodedDepth;
-        encoding = &D_80089630[(s32)encoded >> 13];
-        *arg1 = (u32)(encoding->base + ((((s32)encoded >> 2) & 0x7FF) << encoding->shift)) >> 3;
+        encoded = node->encodedDepth;
+        encoding = &gDepthEncodings[(s32)encoded >> 13];
+        *sampledDepth = (u32)(encoding->base + ((((s32)encoded >> 2) & 0x7FF) << encoding->shift)) >> 3;
         ratio = projected / distance;
-        arg0->depth = (u32)((ratio * gViews->viewports[gFrameBufferIndex].vp.vscale[2] + gViews->viewports[gFrameBufferIndex].vp.vtrans[2]) * 32.0f);
+        node->depth = (u32)((ratio * gViews->viewports[gFrameBufferIndex].vp.vscale[2] +
+                            gViews->viewports[gFrameBufferIndex].vp.vtrans[2]) * 32.0f);
         return 1;
     }
     return 0;
@@ -350,10 +354,10 @@ s32 func_1517EC1C(FlareNode *arg0, s32 *arg1) {
 /*
  * This unit's complete .data section, 0x8008CFF0-0x8008D00E plus end-of-object padding to 0x8008D010.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
- * game_36600 reads D_8008CFFC and keeps its extern.
+ * game_36600 reads gLevelFlarePositions.
  */
-f32 D_8008CFF0[] = { -73.0f, 80.0f, -95.0f };
-f32 *D_8008CFFC[] = { NULL, D_8008CFF0 };
-EffectBytePair D_8008D004 = { 0x0001 };
-EffectBytePair D_8008D008 = { 0x0703 };
-EffectBytePair D_8008D00C = { 0x011E };
+f32 gLevelFlarePosition1[] = { -73.0f, 80.0f, -95.0f };
+f32 *gLevelFlarePositions[] = { NULL, gLevelFlarePosition1 };
+EffectBytePair gFlareSizeRows = { 0x0001 };
+EffectBytePair gFlareSpriteCounts = { 0x0703 };
+EffectBytePair gFlareDistanceFactors = { 0x011E };
