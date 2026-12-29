@@ -9,39 +9,39 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_actor_classification_emitter.md
  */
 
-typedef struct Game113D60Emission {
-    f32 x, y, amplitudeX, amplitudeY;
-    f32 phaseX, phaseY, speedX, speedY;
+typedef struct TracerEmission {
+    f32 yaw, pitch, yawSpread, pitchSpread;
+    f32 yawPhase, pitchPhase, yawSpeed, pitchSpeed;
     f32 time, rate, remaining;
     Vec3f position;
     f32 scale;
     s16 duration, durationRange;
-    u8 color;
-} Game113D60Emission;
-typedef struct Game113D60Effect {
-    u8 pad0, kind;
-    u8 pad2[0xA];
-    u8 owner;
-    u8 padD[0x1B];
-    Game113D60Emission emission;
-} Game113D60Effect;
+    u8 testSurface;
+} TracerEmission;
+typedef struct TracerStreamEffect {
+    u8 type, group;
+    u8 unk_2[0xA];
+    u8 eventKey;
+    u8 unk_D[0x1B];
+    TracerEmission emission;
+} TracerStreamEffect;
 
-typedef struct Game113D60Source {
+typedef struct TracerSource {
     f32 chance;
     s8 start;
     s8 end;
     s8 motion;
     s16 duration;
     s16 durationRange;
-    u8 color;
-} Game113D60Source;
+    u8 testSurface;
+} TracerSource;
 
-typedef void (*Game113D60MotionCallback)(Vec3f *, Vec3f *, Vec3f *, Game113D60Emission *);
+typedef void (*TracerAimCallback)(Vec3f *, Vec3f *, Vec3f *, TracerEmission *);
 
-typedef struct Game113D60Segment {
+typedef struct TracerSegment {
     Vec3f start;
     Vec3f end;
-} Game113D60Segment;
+} TracerSegment;
 
 /*
  * The object's const tables, 0x800A1190-0x800A12F8, in ROM order; its float literals follow them to 0x800A13E8.
@@ -51,24 +51,26 @@ typedef struct Game113D60Segment {
 /* Emission sources; zone_fire_tracer takes the row its caller names and has no bound of its own. Four rows are
  * what stands before the first line segment; their start, end and motion numbers stay inside the three
  * callback tables. */
-const Game113D60Source D_800A1190[4] = {
+const TracerSource gTracerSources[4] = {
     { 1.0f, -1, -1, -1, 300, 0, 0 },
     { 0.1f, 0, 0, 0, 120, 60, 0 },
     { 0.1f, 1, 0, 0, 80, 40, 1 },
     { 0.6f, 2, 1, 1, 100, 40, 0 },
 };
 
-/* Line segments on which func_150E6E34 (the first two) and func_150E6F18 (the other six) pick a start point.
- * The code reaches each segment only through its pointer in D_80088A3C, D_80088A40 or D_80088A44, so each is
- * written as an object of its own; the bytes would be the same for one array of eight. */
-const Game113D60Segment D_800A11D0 = { { -2214.0f, 1150.0f, 4079.0f }, { -1230.0f, 1150.0f, 3722.0f } };
-const Game113D60Segment D_800A11E8 = { { 261.0f, 1000.0f, 3971.0f }, { 1053.0f, 1000.0f, 4149.0f } };
-const Game113D60Segment D_800A1200 = { { -5626.0f, 194.0f, 4084.0f }, { -6566.0f, 207.0f, 5929.0f } };
-const Game113D60Segment D_800A1218 = { { -6566.0f, 207.0f, 5929.0f }, { -6830.0f, -231.0f, 8012.0f } };
-const Game113D60Segment D_800A1230 = { { -6830.0f, -231.0f, 8012.0f }, { -6615.0f, -781.0f, 9425.0f } };
-const Game113D60Segment D_800A1248 = { { 4176.0f, 214.0f, 4711.0f }, { 3843.0f, 240.0f, 6531.0f } };
-const Game113D60Segment D_800A1260 = { { 3843.0f, 240.0f, 6531.0f }, { 3730.0f, -266.0f, 8330.0f } };
-const Game113D60Segment D_800A1278 = { { 3730.0f, -266.0f, 8330.0f }, { 3603.0f, -866.0f, 9595.0f } };
+/* Line segments on which tracer_start_on_weighted_line (the first two) and
+ * tracer_start_on_path_segment (the other six) pick a start point.
+ * The code reaches each segment only through its pointer in gTracerFirstLine, gTracerSecondLine or
+ * gTracerPathSegments, so each is written as an object of its own; the bytes would be
+ * the same for one array of eight. */
+const TracerSegment gTracerLineAtY1150 = { { -2214.0f, 1150.0f, 4079.0f }, { -1230.0f, 1150.0f, 3722.0f } };
+const TracerSegment gTracerLineAtY1000 = { { 261.0f, 1000.0f, 3971.0f }, { 1053.0f, 1000.0f, 4149.0f } };
+const TracerSegment gTracerNegativeXPathStart = { { -5626.0f, 194.0f, 4084.0f }, { -6566.0f, 207.0f, 5929.0f } };
+const TracerSegment gTracerNegativeXPathMiddle = { { -6566.0f, 207.0f, 5929.0f }, { -6830.0f, -231.0f, 8012.0f } };
+const TracerSegment gTracerNegativeXPathEnd = { { -6830.0f, -231.0f, 8012.0f }, { -6615.0f, -781.0f, 9425.0f } };
+const TracerSegment gTracerPositiveXPathStart = { { 4176.0f, 214.0f, 4711.0f }, { 3843.0f, 240.0f, 6531.0f } };
+const TracerSegment gTracerPositiveXPathMiddle = { { 3843.0f, 240.0f, 6531.0f }, { 3730.0f, -266.0f, 8330.0f } };
+const TracerSegment gTracerPositiveXPathEnd = { { 3730.0f, -266.0f, 8330.0f }, { 3603.0f, -866.0f, 9595.0f } };
 
 /* Effect positions; func_150E81A8 reads rows 4 to 7 (it checks arg0 for those four values), so rows 0 to 3 are
  * not read. */
@@ -88,59 +90,63 @@ const Vec3f D_800A1290[8] = {
 const u8 D_800A12F0[1] = { 7 };
 const f32 D_800A12F4[1] = { 0.1f };
 
-void func_150E6E34(Vec3f *arg0);
-void func_150E6ED8(Vec3f *arg0);
-void func_150E6F18(Vec3f *arg0);
-void func_150E6FAC(f32 *arg0, Actor *arg1);
-void func_150E70CC(f32 *arg0, f32 *arg1);
-void func_150E70EC(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, Game113D60Emission *arg3);
-void func_150E71E4(Vec3f *, Vec3f *, Vec3f *, struct Game113D60Emission *);
+void tracer_start_on_weighted_line(Vec3f *start);
+void tracer_start_in_zone(Vec3f *start);
+void tracer_start_on_path_segment(Vec3f *start);
+void tracer_target_near_actor(f32 *target, Actor *actor);
+void tracer_target_actor_position(f32 *target, f32 *actor);
+void tracer_aim_at_target(Vec3f *start, Vec3f *end, Vec3f *delta, TracerEmission *emission);
+void tracer_aim_fixed_pitch(Vec3f *, Vec3f *, Vec3f *, struct TracerEmission *);
 
 /*
  * The object's .data, 0x80088A20-0x80088A88 plus end-of-object padding to 0x80088A90: the tables below, then
- * the initializers of the local arrays in func_150E7290, screen_impact_mark_create, func_150E76D0 and distant_blast_create.
+ * the initializers of the local arrays in zone_try_screen_impact, screen_impact_mark_create,
+ * screen_impact_mark_create_at_edge and distant_blast_create.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 
 /* Start point, end point and motion callbacks, chosen by the start, end and motion members of a source. */
-void (*D_80088A20[3])(Vec3f *) = { func_150E6E34, func_150E6ED8, func_150E6F18 };
-void (*D_80088A2C[2])(Vec3f *, s32) = {
-    (void (*)(Vec3f *, s32))func_150E6FAC,
-    (void (*)(Vec3f *, s32))func_150E70CC,
+void (*gTracerStartCallbacks[3])(Vec3f *) = {
+    tracer_start_on_weighted_line, tracer_start_in_zone, tracer_start_on_path_segment
 };
-Game113D60MotionCallback D_80088A34[2] = {
-    (Game113D60MotionCallback)func_150E70EC,
-    (Game113D60MotionCallback)func_150E71E4,
+void (*gTracerTargetCallbacks[2])(Vec3f *, s32) = {
+    (void (*)(Vec3f *, s32))tracer_target_near_actor,
+    (void (*)(Vec3f *, s32))tracer_target_actor_position,
 };
-const Game113D60Segment *D_80088A3C = &D_800A11D0;
-const Game113D60Segment *D_80088A40 = &D_800A11E8;
-const Game113D60Segment *D_80088A44[6] = {
-    &D_800A1200, &D_800A1218, &D_800A1230, &D_800A1248, &D_800A1260, &D_800A1278,
+TracerAimCallback gTracerAimCallbacks[2] = {
+    (TracerAimCallback)tracer_aim_at_target,
+    (TracerAimCallback)tracer_aim_fixed_pitch,
+};
+const TracerSegment *gTracerFirstLine = &gTracerLineAtY1150;
+const TracerSegment *gTracerSecondLine = &gTracerLineAtY1000;
+const TracerSegment *gTracerPathSegments[6] = {
+    &gTracerNegativeXPathStart, &gTracerNegativeXPathMiddle, &gTracerNegativeXPathEnd,
+    &gTracerPositiveXPathStart, &gTracerPositiveXPathMiddle, &gTracerPositiveXPathEnd,
 };
 
 void *memcpy(void *, const void *, u32);
 f32 random_fraction(void);
 
-void zone_fire_tracer(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
-    const Game113D60Source *source;
+void zone_fire_tracer(s32 actor, s32 slot, s32 event, u8 sourceIndex) {
+    const TracerSource *source;
     Vec3f end;
     Vec3f start;
     Vec3f delta;
-    Game113D60Emission emission;
+    TracerEmission emission;
     TimedEffect *result;
 
-    if ((arg0 != 0) && ((gCutsceneState[0] != 1) || (gCutsceneIndex[0] != 9))) {
-        source = &D_800A1190[arg3];
+    if ((actor != 0) && ((gCutsceneState[0] != 1) || (gCutsceneIndex[0] != 9))) {
+        source = &gTracerSources[sourceIndex];
         if ((random_fraction() < source->chance) && (source->start != -1)) {
             if (source->end != -1) {
-                D_80088A2C[source->end](&end, arg0);
+                gTracerTargetCallbacks[source->end](&end, actor);
             } else {
                 end.x = 0.0f;
                 end.y = 0.0f;
                 end.z = 0.0f;
             }
             if (source->start != -1) {
-                D_80088A20[source->start](&start);
+                gTracerStartCallbacks[source->start](&start);
             } else {
                 start.x = 0.0f;
                 start.y = 0.0f;
@@ -151,14 +157,14 @@ void zone_fire_tracer(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
             delta.z = end.z - start.z;
             if ((delta.x != 0) || (delta.z != 0)) {
                 if (source->motion != -1) {
-                    D_80088A34[source->motion](&start, &end, &delta, &emission);
+                    gTracerAimCallbacks[source->motion](&start, &end, &delta, &emission);
                 } else {
-                    emission.x = 0.0f;
-                    emission.amplitudeX = 0.0f;
-                    emission.phaseX = 0.0f;
-                    emission.y = 0.0f;
-                    emission.amplitudeY = 0.0f;
-                    emission.phaseY = 0.0f;
+                    emission.yaw = 0.0f;
+                    emission.yawSpread = 0.0f;
+                    emission.yawPhase = 0.0f;
+                    emission.pitch = 0.0f;
+                    emission.pitchSpread = 0.0f;
+                    emission.pitchPhase = 0.0f;
                 }
                 emission.rate = random_fraction() * 0.15f + 0.2f;
                 emission.remaining = 0.0f;
@@ -167,7 +173,7 @@ void zone_fire_tracer(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
                 emission.scale = (random_fraction() * 100.0f + 150.0f) * 0.1f;
                 emission.duration = source->duration;
                 emission.durationRange = source->durationRange;
-                emission.color = source->color;
+                emission.testSurface = source->testSurface;
                 result = timer_callback_object_create_without_draw_callback(random_fraction() * 70.0f + 30.0f, -1, 0xF, 1, 0xB, 0x44, 0xFF, 1);
                 if (result != NULL) {
                     memcpy(result + 1, &emission, 0x44);
@@ -179,105 +185,105 @@ void zone_fire_tracer(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
 
 f32 sinf(f32);
 f32 math_wrap_range(f32, f32, f32);
-void *func_150E5FD0(Vec3f *, Vec3f *, f32, f32, f32, u8, s32, u8, u8, s16, s8);
+void *tracer_beam_create(Vec3f *, Vec3f *, f32, f32, f32, u8, s32, u8, u8, s16, s8);
 
-void tracer_stream_update(Game113D60Effect *arg0) {
-    Game113D60Emission *emission;
+void tracer_stream_update(TracerStreamEffect *effect) {
+    TracerEmission *emission;
     f32 inverse;
     f32 time;
     f32 timeStep;
-    f32 phaseStepX;
-    f32 phaseStepY;
-    f32 speedX;
-    f32 speedY;
+    f32 yawPhaseStep;
+    f32 pitchPhaseStep;
+    f32 yawSpeed;
+    f32 pitchSpeed;
     f32 factor;
     f32 period;
     Vec3f direction;
-    f32 phaseX;
-    f32 phaseY;
-    f32 sineX;
-    f32 sineY;
-    f32 randomX;
-    f32 randomY;
-    u32 randomDuration;
-    s32 randomColor;
+    f32 yawPhase;
+    f32 pitchPhase;
+    f32 yawSine;
+    f32 pitchSine;
+    f32 widthRoll;
+    f32 heightRoll;
+    u32 durationRoll;
+    s32 alphaRoll;
 
-    emission = &arg0->emission;
-    arg0->emission.remaining += arg0->emission.rate * gFrameTimeStep;
-    if (arg0->emission.remaining > 1.0f) {
+    emission = &effect->emission;
+    effect->emission.remaining += effect->emission.rate * gFrameTimeStep;
+    if (effect->emission.remaining > 1.0f) {
         inverse = 1.0f / emission->remaining;
         factor = 0.1f;
         time = emission->time + gFrameTimeStep;
         timeStep = time * inverse;
-        speedX = emission->speedX * gFrameTimeStep;
-        speedY = emission->speedY * gFrameTimeStep;
-        phaseX = emission->phaseX;
-        phaseY = emission->phaseY;
-        phaseStepX = speedX * inverse;
-        phaseStepY = speedY * inverse;
+        yawSpeed = emission->yawSpeed * gFrameTimeStep;
+        pitchSpeed = emission->pitchSpeed * gFrameTimeStep;
+        yawPhase = emission->yawPhase;
+        pitchPhase = emission->pitchPhase;
+        yawPhaseStep = yawSpeed * inverse;
+        pitchPhaseStep = pitchSpeed * inverse;
         do {
-            sineX = sinf(phaseX);
-            sineY = sinf(phaseY);
-            vector_from_yaw_pitch(emission->x + sineX * emission->amplitudeX,
-                emission->y + sineY * emission->amplitudeY, 5.0f, &direction);
-            randomX = random_fraction();
-            randomY = random_fraction();
-            randomColor = random_u32();
-            randomDuration = random_u32();
-            func_150E5FD0(&emission->position, &direction, emission->scale,
-                (randomX * 300.0f + 100.0f) * factor,
-                (randomY * 700.0f + 300.0f) * factor,
-                arg0->owner, arg0->kind, emission->color,
-                (u32)randomColor % 86U + 0xAA,
-                randomDuration % (u32)(emission->durationRange + 1) + emission->duration, -1);
-            phaseX += phaseStepX;
-            phaseY += phaseStepY;
+            yawSine = sinf(yawPhase);
+            pitchSine = sinf(pitchPhase);
+            vector_from_yaw_pitch(emission->yaw + yawSine * emission->yawSpread,
+                emission->pitch + pitchSine * emission->pitchSpread, 5.0f, &direction);
+            widthRoll = random_fraction();
+            heightRoll = random_fraction();
+            alphaRoll = random_u32();
+            durationRoll = random_u32();
+            tracer_beam_create(&emission->position, &direction, emission->scale,
+                (widthRoll * 300.0f + 100.0f) * factor,
+                (heightRoll * 700.0f + 300.0f) * factor,
+                effect->eventKey, effect->group, emission->testSurface,
+                (u32)alphaRoll % 86U + 0xAA,
+                durationRoll % (u32)(emission->durationRange + 1) + emission->duration, -1);
+            yawPhase += yawPhaseStep;
+            pitchPhase += pitchPhaseStep;
             time -= timeStep;
             emission->remaining -= 1.0f;
         } while (emission->remaining > 1.0f);
         period = 6.2831855f;
-        emission->phaseX = math_wrap_range(phaseX, period, 0.0f);
-        emission->phaseY = math_wrap_range(phaseY, period, 0.0f);
+        emission->yawPhase = math_wrap_range(yawPhase, period, 0.0f);
+        emission->pitchPhase = math_wrap_range(pitchPhase, period, 0.0f);
         emission->time = time;
     }
 }
 
-void func_150E6E34(Vec3f *arg0) {
-    const Game113D60Segment *segment;
+void tracer_start_on_weighted_line(Vec3f *start) {
+    const TracerSegment *segment;
 
     if (random_fraction() < 0.56322235f) {
-        segment = D_80088A3C;
+        segment = gTracerFirstLine;
     } else {
-        segment = D_80088A40;
+        segment = gTracerSecondLine;
     }
     {
-        f32 r = random_fraction();
+        f32 fraction = random_fraction();
 
-        arg0->x = (segment->end.x - segment->start.x) * r + segment->start.x;
-        arg0->y = (segment->end.y - segment->start.y) * r + segment->start.y;
-        arg0->z = (segment->end.z - segment->start.z) * r + segment->start.z;
+        start->x = (segment->end.x - segment->start.x) * fraction + segment->start.x;
+        start->y = (segment->end.y - segment->start.y) * fraction + segment->start.y;
+        start->z = (segment->end.z - segment->start.z) * fraction + segment->start.z;
     }
 }
 void zone_random_point(Zone *, f32 *);
 
-void func_150E6ED8(Vec3f *arg0) {
-    zone_random_point(D_800D9A20[random_u32() & 1], &arg0->x);
+void tracer_start_in_zone(Vec3f *start) {
+    zone_random_point(gTracerOriginZones[random_u32() & 1], &start->x);
 }
-void func_150E6F18(Vec3f *arg0) {
-    const Game113D60Segment *segment = D_80088A44[random_u32() % 6U];
-    f32 t = random_fraction();
+void tracer_start_on_path_segment(Vec3f *start) {
+    const TracerSegment *segment = gTracerPathSegments[random_u32() % 6U];
+    f32 fraction = random_fraction();
 
-    arg0->x = (segment->end.x - segment->start.x) * t + segment->start.x;
-    arg0->y = (segment->end.y - segment->start.y) * t + segment->start.y;
-    arg0->z = (segment->end.z - segment->start.z) * t + segment->start.z;
+    start->x = (segment->end.x - segment->start.x) * fraction + segment->start.x;
+    start->y = (segment->end.y - segment->start.y) * fraction + segment->start.y;
+    start->z = (segment->end.z - segment->start.z) * fraction + segment->start.z;
 }
 s32 attached_effect_find();
 
-void func_150E6FAC(f32 *arg0, Actor *arg1) {
-    AttachedEffect *model;
+void tracer_target_near_actor(f32 *target, Actor *actor) {
+    AttachedEffect *attachment;
 
-    if (attached_effect_find(arg1->attachedEffects, 0x16, &model) != 0) {
-        ActorVelocityEffect *node;
+    if (attached_effect_find(actor->attachedEffects, 0x16, &attachment) != 0) {
+        ActorVelocityEffect *velocity;
         f32 radius;
         s16 angle;
         f32 cosine;
@@ -287,100 +293,100 @@ void func_150E6FAC(f32 *arg0, Actor *arg1) {
         angle = random_u32() & 0xFF;
         cosine = effect_cos_byte(angle - 0x40);
         sine = effect_cos_byte(angle);
-        node = model->object;
-        arg0[0] = arg1->x_position + node->backwards.x * -80.0f + cosine * radius;
-        arg0[1] = arg1->y_position + node->backwards.y * -80.0f + 100.0f;
-        arg0[2] = arg1->z_position + node->backwards.z * -80.0f + sine * radius;
+        velocity = attachment->object;
+        target[0] = actor->x_position + velocity->backwards.x * -80.0f + cosine * radius;
+        target[1] = actor->y_position + velocity->backwards.y * -80.0f + 100.0f;
+        target[2] = actor->z_position + velocity->backwards.z * -80.0f + sine * radius;
     } else {
-        arg0[0] = arg1->x_position;
-        arg0[1] = arg1->y_position;
-        arg0[2] = arg1->z_position;
+        target[0] = actor->x_position;
+        target[1] = actor->y_position;
+        target[2] = actor->z_position;
     }
 }
-void func_150E70CC(f32 *arg0, f32 *arg1) {
-    arg0[0] = arg1[5];
-    arg0[1] = arg1[6];
-    arg0[2] = arg1[7];
+void tracer_target_actor_position(f32 *target, f32 *actor) {
+    target[0] = actor[5];
+    target[1] = actor[6];
+    target[2] = actor[7];
 }
 /* Call context: math_atan2: unique active project prototype */
 f32 math_atan2(f32, f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_150E70EC(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, Game113D60Emission *arg3) {
-    f32 temp_ft4;
-    f32 temp_fv1;
+void tracer_aim_at_target(Vec3f *start, Vec3f *end, Vec3f *delta, TracerEmission *emission) {
+    f32 dz;
+    f32 dx;
 
-    arg3->x = math_atan2(arg2->x, arg2->z);
-    arg3->amplitudeX = (f32) (random_fraction() * 0.09f);
-    arg3->phaseX = (f32) (random_fraction() * 6.2831855f);
-    arg3->speedX = (f32) (random_fraction() * 0.5f);
-    temp_fv1 = arg2->x;
-    temp_ft4 = arg2->z;
-    arg3->y = (math_atan2(sqrtf((temp_fv1 * temp_fv1) + (temp_ft4 * temp_ft4)), arg2->y) - 1.5707964f);
-    arg3->amplitudeY = (f32) (random_fraction() * 0.07f);
-    arg3->phaseY = (f32) (random_fraction() * 6.2831855f);
-    arg3->speedY = (f32) (random_fraction() * 0.5f);
+    emission->yaw = math_atan2(delta->x, delta->z);
+    emission->yawSpread = (f32) (random_fraction() * 0.09f);
+    emission->yawPhase = (f32) (random_fraction() * 6.2831855f);
+    emission->yawSpeed = (f32) (random_fraction() * 0.5f);
+    dx = delta->x;
+    dz = delta->z;
+    emission->pitch = (math_atan2(sqrtf((dx * dx) + (dz * dz)), delta->y) - 1.5707964f);
+    emission->pitchSpread = (f32) (random_fraction() * 0.07f);
+    emission->pitchPhase = (f32) (random_fraction() * 6.2831855f);
+    emission->pitchSpeed = (f32) (random_fraction() * 0.5f);
 }
 
-void func_150E71E4(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, Game113D60Emission *arg3) {
-    arg3->x = math_atan2(arg2->x, arg2->z);
-    arg3->amplitudeX = (f32) 0.47123894f;
-    arg3->phaseX = (f32) (random_fraction() * 6.2831855f);
-    arg3->speedX = (f32) (random_fraction() * 0.2f);
-    arg3->y = (f32) -0.5654867f;
-    arg3->amplitudeY = (f32) 0.31415927f;
-    arg3->phaseY = (f32) (random_fraction() * 6.2831855f);
-    arg3->speedY = (f32) (random_fraction() * 0.15f);
+void tracer_aim_fixed_pitch(Vec3f *start, Vec3f *end, Vec3f *delta, TracerEmission *emission) {
+    emission->yaw = math_atan2(delta->x, delta->z);
+    emission->yawSpread = (f32) 0.47123894f;
+    emission->yawPhase = (f32) (random_fraction() * 6.2831855f);
+    emission->yawSpeed = (f32) (random_fraction() * 0.2f);
+    emission->pitch = (f32) -0.5654867f;
+    emission->pitchSpread = (f32) 0.31415927f;
+    emission->pitchPhase = (f32) (random_fraction() * 6.2831855f);
+    emission->pitchSpeed = (f32) (random_fraction() * 0.15f);
 }
 
 void sound_play_with_pan(s32, s32, s32, s32, s32);
 void screen_impact_mark_create(void *, f32, s16, u8, u8, u8, s16, s16, s32, s32, u8, s32);
-void func_150E76D0(f32, s16, u8, u8, u8, s16, s16, s32, s32, u8, s32);
+void screen_impact_mark_create_at_edge(f32, s16, u8, u8, u8, s16, s16, s32, s32, u8, s32);
 void *camera_shake_effect_create(u8, u8, void *, u8, s32);
 void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 
-void func_150E7290(s32 arg0, s32 arg1, s32 group) {
+void zone_try_screen_impact(s32 slot, s32 eventKey, s32 group) {
     if (random_fraction() < 0.0042f) {
-        s32 pair[2] = { 4, 5 };
+        s32 overlapEvents[2] = { 4, 5 };
         f32 position[2];
-        Game205C90EffectParams event;
-        s32 choice;
-        s32 flags4;
-        s32 flags2;
-        u32 random;
-        f32 scale;
+        Game205C90EffectParams rumble;
+        s32 flipS;
+        s32 flipOrDuration;
+        s32 sFlag;
+        u32 durationRoll;
+        f32 sizeRoll;
 
         if (random_fraction() < 0.75000006f) {
             position[0] = random_fraction() * 300.0f + -150.0f;
             position[1] = random_fraction() * 200.0f + -100.0f;
-            scale = random_fraction();
-            random = random_u32();
-            choice = random_u32() & 1;
-            if (choice) flags2 = 2;
-            else flags2 = 0;
-            if (random_u32() & 1) flags4 = 4;
-            else flags4 = 0;
-            screen_impact_mark_create(position, (scale * 150.0f + 200.0f) * 0.1f,
-                (s16)(random % 201U + 0x1F4), (u8)(flags4 | flags2) | 9,
+            sizeRoll = random_fraction();
+            durationRoll = random_u32();
+            flipS = random_u32() & 1;
+            if (flipS) sFlag = 2;
+            else sFlag = 0;
+            if (random_u32() & 1) flipOrDuration = 4;
+            else flipOrDuration = 0;
+            screen_impact_mark_create(position, (sizeRoll * 150.0f + 200.0f) * 0.1f,
+                (s16)(durationRoll % 201U + 0x1F4), (u8)(flipOrDuration | sFlag) | 9,
                 (random_u32() % 26U + 0x64), 0xFF, 0x40, 3,
-                (s32)pair, 2, *((u8 *)&arg1 + 3), group);
+                (s32)overlapEvents, 2, *((u8 *)&eventKey + 3), group);
         } else {
-            scale = random_fraction();
-            flags4 = random_u32();
-            func_150E76D0((scale * 100.0f + 150.0f) * 0.1f,
-                (s16)(flags4 % 201U + 0x1F4), 9,
+            sizeRoll = random_fraction();
+            flipOrDuration = random_u32();
+            screen_impact_mark_create_at_edge((sizeRoll * 100.0f + 150.0f) * 0.1f,
+                (s16)(flipOrDuration % 201U + 0x1F4), 9,
                 (u8)(random_u32() % 26U + 0x64), 0xFF, 0x40, 3,
-                (s32)pair, 2, *((u8 *)&arg1 + 3), group);
+                (s32)overlapEvents, 2, *((u8 *)&eventKey + 3), group);
         }
         sound_play_with_pan(0x360, 0x7FFF, 0, 0, 0);
-        camera_shake_effect_create(1, *((u8 *)&arg0 + 3), 0, *((u8 *)&arg1 + 3), group);
-        event.flags = 1;
-        event.timer = random_u32() % 26U + 0x19;
-        event.viewMask = 1;
-        event.strength = random_u32() % 6U + 3;
-        event.updateCallback = -1;
-        rumble_effect_create(&event, 0, 0xFF, 0);
+        camera_shake_effect_create(1, *((u8 *)&slot + 3), 0, *((u8 *)&eventKey + 3), group);
+        rumble.flags = 1;
+        rumble.timer = random_u32() % 26U + 0x19;
+        rumble.viewMask = 1;
+        rumble.strength = random_u32() % 6U + 3;
+        rumble.updateCallback = -1;
+        rumble_effect_create(&rumble, 0, 0xFF, 0);
     }
 }
 typedef struct {
@@ -417,39 +423,39 @@ typedef struct {
     u8 pad6E[0x1A];
 } Game114740Local;
 
-typedef struct Game114740Position {
+typedef struct ScreenImpactPosition {
     f32 x, y;
-} Game114740Position;
+} ScreenImpactPosition;
 
-typedef struct Game114740Rectangle {
-    Game114740Position position;
+typedef struct ScreenImpactRectangle {
+    ScreenImpactPosition position;
     f32 halfWidth, halfHeight;
     s8 texture, unk_11;
     s16 timer;
     u16 flags;
     s16 fadeTime, fadeRate;
     u8 eventCallback, envRed, envGreen, envBlue, envAlpha;
-    u8 primRed, primGreen, primBlue, primAlpha, unk_23;
+    u8 primRed, primGreen, primBlue, primAlpha, intensity;
     s32 renderFlags, geometrySet, geometryClear, renderMode;
     s32 combineMode, renderFlags2, renderFlags3;
     u8 primMode, envMode, unk_42[2], view, unk_45[3];
     f32 scaleS, scaleT, offsetS, offsetT;
-} Game114740Rectangle;
+} ScreenImpactRectangle;
 
-void screen_impact_mark_create(void *arg0, f32 arg1, s16 lifetime, u8 arg3, u8 envAlpha,
-                   u8 arg5, s16 fadeTime, s16 fadeRate, s32 arg8, s32 arg9,
-                   u8 arg10, s32 group) {
-    Game114740Position *position;
-    Game114740Rectangle rectangle;
-    u8 kinds[1] = { 0x44 };
+void screen_impact_mark_create(void *point, f32 halfSize, s16 lifetime, u8 flags, u8 envAlpha,
+                   u8 intensity, s16 fadeTime, s16 fadeRate, s32 overlapEvents, s32 overlapCount,
+                   u8 eventKey, s32 group) {
+    ScreenImpactPosition *position;
+    ScreenImpactRectangle rectangle;
+    u8 textures[1] = { 0x44 };
 
-    position = arg0;
+    position = point;
     rectangle.position = *position;
-    rectangle.halfWidth = arg1;
-    rectangle.halfHeight = arg1;
-    rectangle.texture = kinds[0];
+    rectangle.halfWidth = halfSize;
+    rectangle.halfHeight = halfSize;
+    rectangle.texture = textures[0];
     rectangle.timer = lifetime;
-    rectangle.flags = arg3 | 0x40;
+    rectangle.flags = flags | 0x40;
     rectangle.fadeTime = fadeTime;
     rectangle.fadeRate = fadeRate;
     rectangle.eventCallback = 4;
@@ -461,7 +467,7 @@ void screen_impact_mark_create(void *arg0, f32 arg1, s16 lifetime, u8 arg3, u8 e
     rectangle.primGreen = 0xFF;
     rectangle.primBlue = 0xFF;
     rectangle.primAlpha = 0xFF;
-    rectangle.unk_23 = arg5;
+    rectangle.intensity = intensity;
     rectangle.renderFlags = 1;
     rectangle.geometrySet = 0;
     rectangle.geometryClear = 0;
@@ -471,21 +477,21 @@ void screen_impact_mark_create(void *arg0, f32 arg1, s16 lifetime, u8 arg3, u8 e
     rectangle.combineMode = 0x3C;
     rectangle.renderFlags2 = 0x80;
     rectangle.renderFlags3 = 0x20;
-    screen_effect_create(&rectangle, 0, arg8, arg9, 0, arg10, group);
+    screen_effect_create(&rectangle, 0, overlapEvents, overlapCount, 0, eventKey, group);
 }
 
-void func_150E76D0(f32 arg0, s16 lifetime, u8 arg2, u8 envAlpha, u8 arg4,
-                   s16 fadeTime, s16 fadeRate, s32 arg7, s32 arg8, u8 arg9, s32 group) {
-    s32 random;
+void screen_impact_mark_create_at_edge(f32 halfSize, s16 lifetime, u8 flags, u8 envAlpha, u8 intensity,
+                   s16 fadeTime, s16 fadeRate, s32 overlapEvents, s32 overlapCount, u8 eventKey, s32 group) {
+    s32 edgeRoll;
     ScreenEffectParams rectangle;
-    u8 selector;
+    u8 edge;
 
-    random = random_u32();
-    selector = random & 3;
-    rectangle.halfHeight = arg0;
-    rectangle.halfWidth = arg0;
+    edgeRoll = random_u32();
+    edge = edgeRoll & 3;
+    rectangle.halfHeight = halfSize;
+    rectangle.halfWidth = halfSize;
     rectangle.timer = lifetime;
-    rectangle.flags = arg2 & 0xFFF9;
+    rectangle.flags = flags & 0xFFF9;
     rectangle.fadeTime = fadeTime;
     rectangle.fadeRate = fadeRate;
     rectangle.eventCallback = 5;
@@ -497,7 +503,7 @@ void func_150E76D0(f32 arg0, s16 lifetime, u8 arg2, u8 envAlpha, u8 arg4,
     rectangle.prim[1] = 0xFF;
     rectangle.prim[2] = 0xFF;
     rectangle.prim[3] = 0xFF;
-    rectangle.intensity = arg4;
+    rectangle.intensity = intensity;
     rectangle.renderFlags = 1;
     rectangle.geometrySet = 0;
     rectangle.geometryClear = 0;
@@ -507,47 +513,47 @@ void func_150E76D0(f32 arg0, s16 lifetime, u8 arg2, u8 envAlpha, u8 arg4,
     rectangle.combineMode = 0x3C;
     rectangle.renderFlags2 = 0x80;
     rectangle.renderFlags3 = 0x20;
-    switch (selector) {
+    switch (edge) {
     case 0:
     case 1: {
-        s32 horizontal[3] = { 0x48, 0x49, 0x4A };
+        s32 sideTextures[3] = { 0x48, 0x49, 0x4A };
 
-        rectangle.texture = horizontal[random_u32() % 3U];
+        rectangle.texture = sideTextures[random_u32() % 3U];
         rectangle.y = random_fraction() * 160.0f + -80.0f;
-        switch (selector) {
+        switch (edge) {
         case 0:
             rectangle.flags |= 2;
-            rectangle.x = 145.0f - arg0;
+            rectangle.x = 145.0f - halfSize;
             break;
         case 1:
-            rectangle.x = arg0 - 145.0f;
+            rectangle.x = halfSize - 145.0f;
             break;
         }
     } break;
     case 2:
     case 3: {
-        s32 vertical[3] = { 0x45, 0x46, 0x47 };
+        s32 topBottomTextures[3] = { 0x45, 0x46, 0x47 };
 
-        rectangle.texture = vertical[random_u32() % 3U];
+        rectangle.texture = topBottomTextures[random_u32() % 3U];
         rectangle.x = random_fraction() * 260.0f + -130.0f;
-        switch (selector) {
+        switch (edge) {
         case 2:
             rectangle.flags |= 4;
-            rectangle.y = 110.0f - arg0;
+            rectangle.y = 110.0f - halfSize;
             break;
         case 3:
-            rectangle.y = arg0 - 110.0f;
+            rectangle.y = halfSize - 110.0f;
             break;
         }
     } break;
     }
-    screen_effect_create(&rectangle, 0, arg7, arg8, 0, arg9, group);
+    screen_effect_create(&rectangle, 0, overlapEvents, overlapCount, 0, eventKey, group);
 }
 
-typedef struct Game114B80CurveHeader {
+typedef struct ScreenImpactCurveHeader {
     f32 rate, pending;
     s16 count, index;
-} Game114B80CurveHeader;
+} ScreenImpactCurveHeader;
 
 void camera_shake(Camera *, s32, s32);
 f32 cubic_weight_0(f32);
@@ -556,111 +562,112 @@ f32 cubic_weight_2(f32);
 f32 cubic_weight_3(f32);
 
 /* The payload of the curve that screen_impact_marks_create draws: one point per step. */
-typedef struct Game113D60CurvePayload {
-    Game114B80CurveHeader header;
+typedef struct ScreenImpactCurve {
+    ScreenImpactCurveHeader header;
     u8 unk_0C[4];
     f32 points[1][2];
-} Game113D60CurvePayload;
+} ScreenImpactCurve;
 
-void *screen_impact_marks_create(s16 arg0, f32 rate, u8 arg2, s32 group) {
+void *screen_impact_marks_create(s16 markCount, f32 rate, u8 eventKey, s32 group) {
     TimedEffect *result;
-    Game114B80CurveHeader header;
-    Game205C90EffectParams cue;
-    f32 points[4][2];
+    ScreenImpactCurveHeader header;
+    Game205C90EffectParams rumble;
+    f32 control[4][2];
     f32 w0, w1, w2, w3;
-    f32 *dst;
+    f32 *samples;
     s16 i;
     f32 t;
     f32 step;
 
-    if (arg0 < 2) {
+    if (markCount < 2) {
         return NULL;
     }
     camera_shake(&gCameras[gPlayerViewLastIndex], 0, 1);
-    cue.flags = 1;
-    cue.timer = random_u32() % 11U + 0x1E;
-    cue.strength = 8;
-    cue.updateCallback = -1;
-    cue.viewMask = 1;
-    rumble_effect_create(&cue, 0, 0xFF, 0);
+    rumble.flags = 1;
+    rumble.timer = random_u32() % 11U + 0x1E;
+    rumble.strength = 8;
+    rumble.updateCallback = -1;
+    rumble.viewMask = 1;
+    rumble_effect_create(&rumble, 0, 0xFF, 0);
     header.rate = rate;
-    header.count = arg0;
+    header.count = markCount;
     header.index = 0;
     header.pending = 0.0f;
-    result = timer_callback_object_create_without_draw_callback(0x12C, -1, 0x10, 1, 0xC, arg0 * 8 + 0x10, arg2, group);
+    result = timer_callback_object_create_without_draw_callback(0x12C, -1, 0x10, 1, 0xC, markCount * 8 + 0x10,
+        eventKey, group);
     if (result != NULL) {
         memcpy(result + 1, &header, 0xC);
-        points[0][0] = -146.0f;
-        points[0][1] = random_fraction() * 160.0f - 80.0f;
-        points[1][0] = -50.0f;
-        points[1][1] = random_fraction() * 160.0f - 80.0f;
-        points[2][0] = 50.0f;
-        points[2][1] = random_fraction() * 160.0f - 80.0f;
-        points[3][0] = 146.0f;
-        points[3][1] = random_fraction() * 160.0f - 80.0f;
+        control[0][0] = -146.0f;
+        control[0][1] = random_fraction() * 160.0f - 80.0f;
+        control[1][0] = -50.0f;
+        control[1][1] = random_fraction() * 160.0f - 80.0f;
+        control[2][0] = 50.0f;
+        control[2][1] = random_fraction() * 160.0f - 80.0f;
+        control[3][0] = 146.0f;
+        control[3][1] = random_fraction() * 160.0f - 80.0f;
         t = -1.0f;
-        dst = ((Game113D60CurvePayload *)(result + 1))->points[0];
-        for (i = 0; i < arg0; i++) {
+        samples = ((ScreenImpactCurve *)(result + 1))->points[0];
+        for (i = 0; i < markCount; i++) {
             w2 = cubic_weight_2(t);
             w1 = cubic_weight_1(t);
             w0 = cubic_weight_0(t);
             w3 = cubic_weight_3(t);
-            dst[i * 2] = w0 * points[0][0] + w1 * points[1][0] + w2 * points[2][0] + w3 * points[3][0];
+            samples[i * 2] = w0 * control[0][0] + w1 * control[1][0] + w2 * control[2][0] + w3 * control[3][0];
             w2 = cubic_weight_2(t);
             w1 = cubic_weight_1(t);
             w0 = cubic_weight_0(t);
             w3 = cubic_weight_3(t);
-            dst[i * 2 + 1] = w0 * points[0][1] + w1 * points[1][1] + w2 * points[2][1] + w3 * points[3][1];
-            step = 3.0f / (f32)(arg0 - 1);
+            samples[i * 2 + 1] = w0 * control[0][1] + w1 * control[1][1] + w2 * control[2][1] + w3 * control[3][1];
+            step = 3.0f / (f32)(markCount - 1);
             t += step;
         }
     }
     return result;
 }
-typedef struct Game114B80PointQueue {
+typedef struct ScreenImpactQueue {
     f32 rate, pending;
     s16 count, index;
-    u8 padC[4];
+    u8 unk_C[4];
     f32 points[2];
-} Game114B80PointQueue;
+} ScreenImpactQueue;
 
-typedef struct Game114B80PointEffect {
-    u8 pad0, group;
-    u8 pad2[0xA];
-    u8 mode;
-    u8 padD;
-    s16 lifetime;
-    u8 pad10[0x18];
-    Game114B80PointQueue queue;
-} Game114B80PointEffect;
+typedef struct ScreenImpactSequence {
+    u8 type, group;
+    u8 unk_2[0xA];
+    u8 eventKey;
+    u8 unk_D;
+    s16 timer;
+    u8 unk_10[0x18];
+    ScreenImpactQueue queue;
+} ScreenImpactSequence;
 
-void screen_impact_marks_update(Game114B80PointEffect *arg0) {
+void screen_impact_marks_update(ScreenImpactSequence *effect) {
     u8 flags;
-    f32 fraction;
+    f32 sizeRoll;
     f32 point[2];
-    s32 flip1;
-    s32 flip2;
-    Game114B80PointQueue *queue;
+    s32 flipS;
+    s32 flipT;
+    ScreenImpactQueue *queue;
 
-    queue = &arg0->queue;
-    arg0->queue.pending += arg0->queue.rate * gFrameTimeStep;
+    queue = &effect->queue;
+    effect->queue.pending += effect->queue.rate * gFrameTimeStep;
     while ((queue->pending > 1.0f) && (queue->index != queue->count)) {
         point[0] = queue->points[queue->index * 2];
         point[1] = queue->points[queue->index * 2 + 1];
-        fraction = random_fraction();
-        flip2 = (random_u32() & 1) ? 4 : 0;
-        flip1 = (random_u32() & 1) ? 2 : 0;
-        flags = flip1 | flip2;
-        screen_impact_mark_create(point, fraction * 12.0f + 30.0f, 0x12C,
+        sizeRoll = random_fraction();
+        flipT = (random_u32() & 1) ? 4 : 0;
+        flipS = (random_u32() & 1) ? 2 : 0;
+        flags = flipS | flipT;
+        screen_impact_mark_create(point, sizeRoll * 12.0f + 30.0f, 0x12C,
                       flags,
                       (u8)(u32)(random_fraction() * 25.0f + 100.0f),
-                      0xFF, 1, 0xFF, 0, 0, arg0->mode, arg0->group);
+                      0xFF, 1, 0xFF, 0, 0, effect->eventKey, effect->group);
         sound_play_with_pan(0x360, 0x7FFF, (u32)(point[0] * 0.43150684f + 64.0f) & 0xFF, 0, 0);
         queue->pending -= 1.0f;
         queue->index++;
     }
     if (queue->index >= queue->count) {
-        arg0->lifetime = -1;
+        effect->timer = -1;
     }
 }
 void *quad_effect_create_on_triangle_with_lights(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32,

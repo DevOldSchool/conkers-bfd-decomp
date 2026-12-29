@@ -654,7 +654,7 @@ void zone_spawn_creatures(Zone *arg0, s32 arg1) {
     }
 }
 
-void func_150E7290(s32, s32, s32);
+void zone_try_screen_impact(s32, s32, s32);
 void zone_fire_tracer(void *, s32, void *, u8);
 void sound_play_at_actor(s32, void *, s32, s32, s32);
 void tripwire_beams_check_actor(void *, s32);
@@ -669,7 +669,7 @@ void zone_apply_actor_effect(Zone *event, Actor *actor, s32 slot, s64 prevBits) 
         break;
     case 1:
         if (slot != 0xFF) {
-            func_150E7290(slot, 0xFF, 0);
+            zone_try_screen_impact(slot, 0xFF, 0);
         }
         break;
     case 2:

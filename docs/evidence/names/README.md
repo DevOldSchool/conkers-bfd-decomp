@@ -136,6 +136,9 @@
 | U Bend split and spray motion, waiting for review | [The two actor masks, state 40 and the sprays on the cut](u_bend_split_names.md) |
 | Pipe stream trails and their cutscene presets, waiting for review | [The stream built by the pipe explosion and the three cutscene presets](pipe_stream_names.md) |
 | Spark flashes and actor light settings, waiting for review | [The two burst sizes, shot flash and three joint light selectors](spark_burst_lights_names.md) |
+| Zone tracer origins and aim, waiting for review | [Source rows, line segments, target selection and aim callbacks](tracer_sources_names.md) |
+| Tracer beam and impact callbacks, waiting for review | [The moving beam, its strip vertices and the optional surface mark](tracer_beams_names.md) |
+| Screen impact positions and overlap tests, waiting for review | [The zone roll, four edge placements and the timed sequence of marks](screen_impact_marks_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and
@@ -519,9 +522,9 @@ shared names, and the call casts them. With the shared type the object changes.
 | `MuzzleFlashBeamParams` | `game_12FDD0.c` | 0x58 | `width` and `height` are copied as one struct |
 | `FadingBeamInit` | `game_FA360.c` | 0x58 | `width` and `height` are copied as one struct |
 | `SparkingWallSprite` | `game_183640.c` | 0x70 | `halfWidth` and `halfHeight` are copied as one struct |
-| `Game114740Rectangle` | `game_113D60.c` | 0x58 | `x` and `y` are copied as one struct |
+| `ScreenImpactRectangle` | `game_113D60.c` | 0x58 | `x` and `y` are copied as one struct |
 | `GameFC9E0SpawnPacket` | `game_FC9E0.c` | 0x58 | `x` and `y` are copied as one struct |
-| `Game1136E0Descriptor` | `game_1136E0.c` | 0x30 | the shared type and 8 more bytes that the frame needs |
+| `TracerMarkDescriptor` | `game_1136E0.c` | 0x30 | the shared type and 8 more bytes that the frame needs |
 | `GameE8C10Spawn` | `game_E8C10.c` | 0x80 | the shared type and 4 more bytes that the frame needs |
 | `StompFragmentPacket` | `game_F5D80.c` | 0x80 | the same |
 | `BugaGroundModelParams` | `game_F8590.c` | 0x80 | the same |

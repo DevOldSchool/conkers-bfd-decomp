@@ -363,7 +363,7 @@ extern f32 D_80088944[];
 extern f32 D_80088948[];
 
 /* src/game/game_1136E0.c */
-extern s32 (*D_80088A10[])(void *);
+extern s32 (*gTracerImpactCallbacks[])(void *);
 
 /* src/game/game_118670.c */
 extern s32 D_80088A90;
@@ -1089,8 +1089,8 @@ extern s32 gDebrisBounceSound;
 extern s32 gDebrisContactSound;
 extern u8 gPatchMeshStarted;
 extern u8 gCutsceneFlashJoint;
-extern void (*D_80088A20[3])(Vec3f *);
-extern void (*D_80088A2C[2])(Vec3f *, s32);
+extern void (*gTracerStartCallbacks[3])(Vec3f *);
+extern void (*gTracerTargetCallbacks[2])(Vec3f *, s32);
 extern u8 gGunAimJoint1;
 extern PlacedObjectBehavior gPlacedObjectBehaviors[89];
 extern u8 D_80089123;
@@ -2689,8 +2689,8 @@ extern s32 gMoleholeTracerSpreadDegrees;
 extern s32 gMoleholeTracerTargetIntensity;
 extern s32 gMoleholeTracerCycleTicks;
 extern s32 gMoleholeTracerIntensity;
-extern Zone *D_800D9A20[2];
-extern Zone *D_800D9A24;
+extern Zone *gTracerOriginZones[2];
+extern Zone *gTracerSecondOriginZone;
 extern s16 *D_800D9A40;
 extern f32 gAimMarkerRayDirection[3];
 extern void *gEvent27Zones[3];

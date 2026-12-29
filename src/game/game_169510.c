@@ -2009,7 +2009,7 @@ s32 func_151AC9EC(BeamEffect *);
 s32 body_drip_update_attached(u8 *);
 s32 body_drip_update_falling(void *);
 s32 liquid_splash_flat_update(BeamEffect *);
-s8 func_150E6230(void *);
+s8 tracer_beam_update(void *);
 s32 bite_blood_update_falling(void *);
 s32 bite_blood_update_attached(u8 *);
 s32 lava_ground_beam_grow(BeamEffect *);
@@ -2053,7 +2053,7 @@ s32 func_151ACA20(void *);
 s32 body_drip_fade(void *);
 s32 liquid_splash_flat_update_2(u8 *);
 s32 liquid_splash_sprite_update_2(BeamEffect *);
-s32 func_150E679C(void *);
+s32 tracer_beam_fade(void *);
 s32 dinosaur_ground_mark_update(u8 *);
 s32 buga_ground_mark_update(void *);
 s32 ground_impact_mark_update(u8 *);
@@ -2088,7 +2088,7 @@ void * flame_build_vertices(void *, s16);
 void * func_151AC810(void *, s16);
 void * body_drip_build_vertices(u8 *, s16);
 void * liquid_splash_sprite_build_vertices(void *, s16);
-void * func_150E63A0(void *, s16);
+void * tracer_beam_build_vertices(void *, s16);
 void * bite_blood_build_vertices(u8 *, s16);
 void * fading_beam_build_vertices(void *, s16);
 void * actor_beam_build_vertices(void *, s16);
@@ -2181,7 +2181,7 @@ s32 (*gBeamEffectUpdateCallbacks[])(void *) = {
     (BeamUpdateCallback)body_drip_update_attached,
     (BeamUpdateCallback)body_drip_update_falling,
     (BeamUpdateCallback)liquid_splash_flat_update,
-    (BeamUpdateCallback)func_150E6230,
+    (BeamUpdateCallback)tracer_beam_update,
     (BeamUpdateCallback)bite_blood_update_falling,
     (BeamUpdateCallback)bite_blood_update_attached,
     (BeamUpdateCallback)lava_ground_beam_grow,
@@ -2231,7 +2231,7 @@ s32 (*gBeamEffectUpdateCallbacks2[])(void *) = {
     (BeamUpdateCallback)body_drip_fade,
     (BeamUpdateCallback)liquid_splash_flat_update_2,
     (BeamUpdateCallback)liquid_splash_sprite_update_2,
-    (BeamUpdateCallback)func_150E679C,
+    (BeamUpdateCallback)tracer_beam_fade,
     (BeamUpdateCallback)dinosaur_ground_mark_update,
     (BeamUpdateCallback)buga_ground_mark_update,
     (BeamUpdateCallback)ground_impact_mark_update,
@@ -2276,7 +2276,7 @@ BeamVertexCallback gBeamEffectVertexCallbacks[] = {
     (BeamVertexCallback)beam_effect_build_axis_vertices_from_data,
     (BeamVertexCallback)body_drip_build_vertices,
     (BeamVertexCallback)liquid_splash_sprite_build_vertices,
-    (BeamVertexCallback)func_150E63A0,
+    (BeamVertexCallback)tracer_beam_build_vertices,
     (BeamVertexCallback)bite_blood_build_vertices,
     (BeamVertexCallback)fading_beam_build_vertices,
     (BeamVertexCallback)actor_beam_build_vertices,

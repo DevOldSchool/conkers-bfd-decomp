@@ -8460,3 +8460,42 @@ spark_burst_create_light = 0x150B6000; // type:func
 shot_create_spark_flash = 0x150B6754; // type:func
 light_effect_joint_set_range_from_texture = 0x150B66DC; // type:func
 light_effect_joint_test_expression = 0x150D88AC; // type:func
+
+// Zone tracer origins and aim. Evidence: docs/evidence/names/tracer_sources_names.md
+gTracerSources = 0x800A1190;
+gTracerStartCallbacks = 0x80088A20;
+gTracerTargetCallbacks = 0x80088A2C;
+gTracerAimCallbacks = 0x80088A34;
+tracer_target_near_actor = 0x150E6FAC; // type:func
+tracer_target_actor_position = 0x150E70CC; // type:func
+tracer_aim_at_target = 0x150E70EC; // type:func
+tracer_aim_fixed_pitch = 0x150E71E4; // type:func
+zone_register_tracer_origin = 0x15014040; // type:func
+gTracerOriginZones = 0x800D9A20;
+gTracerSecondOriginZone = 0x800D9A24;
+tracer_start_in_zone = 0x150E6ED8; // type:func
+tracer_start_on_weighted_line = 0x150E6E34; // type:func
+gTracerFirstLine = 0x80088A3C;
+gTracerSecondLine = 0x80088A40;
+gTracerLineAtY1150 = 0x800A11D0;
+gTracerLineAtY1000 = 0x800A11E8;
+tracer_start_on_path_segment = 0x150E6F18; // type:func
+gTracerPathSegments = 0x80088A44;
+gTracerNegativeXPathStart = 0x800A1200;
+gTracerNegativeXPathMiddle = 0x800A1218;
+gTracerNegativeXPathEnd = 0x800A1230;
+gTracerPositiveXPathStart = 0x800A1248;
+gTracerPositiveXPathMiddle = 0x800A1260;
+gTracerPositiveXPathEnd = 0x800A1278;
+
+// Tracer beam and impact callbacks. Evidence: docs/evidence/names/tracer_beams_names.md
+tracer_beam_create = 0x150E5FD0; // type:func
+tracer_beam_update = 0x150E6230; // type:func
+tracer_beam_fade = 0x150E679C; // type:func
+tracer_beam_build_vertices = 0x150E63A0; // type:func
+gTracerImpactCallbacks = 0x80088A10;
+tracer_beam_create_impact_mark = 0x150E67D0; // type:func
+
+// Screen impact positions and overlap tests. Evidence: docs/evidence/names/screen_impact_marks_names.md
+zone_try_screen_impact = 0x150E7290; // type:func
+screen_impact_mark_create_at_edge = 0x150E76D0; // type:func

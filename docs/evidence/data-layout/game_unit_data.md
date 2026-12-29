@@ -825,10 +825,10 @@ extent ends `game_112F90`. The zero word at `0x80088A00` is not referenced.
 Both ends are fixed: `game_1136E0`'s only referenced address is `0x80088A10`
 and this unit's first is `0x80088A20`; its last is `0x80088A80` (eight bytes)
 and `game_118670` reads `0x80088A90`. Only this unit's code refers to an
-address in the extent. `func_150E68B0` calls through `D_80088A20`,
-`D_80088A2C` and `D_80088A34` with the start, end and motion numbers of an
-emission source, `func_150E6E34` reads `D_80088A3C` and `D_80088A40`, and
-`func_150E6F18` reads `D_80088A44[random % 6]`; the eight pointers name the
+address in the extent. `func_150E68B0` calls through `gTracerStartCallbacks`,
+`gTracerTargetCallbacks` and `gTracerAimCallbacks` with the start, end and motion numbers of an
+emission source, `func_150E6E34` reads `gTracerFirstLine` and `gTracerSecondLine`, and
+`func_150E6F18` reads `gTracerPathSegments[random % 6]`; the eight pointers name the
 unit's line segments at `0x800A11D0`-`0x800A1290`. The 44 bytes from
 `0x80088A5C` are read as initializers of local arrays: each function copies
 the bytes to its stack and reads only the copy, which is how IDO compiles a

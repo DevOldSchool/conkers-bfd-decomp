@@ -10,8 +10,8 @@ at `0x800A1190`-`0x800A13F0` as one piece:
 
 | ROM range | Bytes | Contents | Read by |
 | --- | ---: | --- | --- |
-| `0x800A1190`-`0x800A11D0` | 64 | `D_800A1190`, four emission sources | `func_150E68B0` |
-| `0x800A11D0`-`0x800A1290` | 192 | eight line segments, `D_800A11D0` to `D_800A1278` | `func_150E6E34` and `func_150E6F18`, through the pointers at `0x80088A3C`-`0x80088A5B` in the unit's `.data` |
+| `0x800A1190`-`0x800A11D0` | 64 | `gTracerSources`, four emission sources | `func_150E68B0` |
+| `0x800A11D0`-`0x800A1290` | 192 | eight line segments, `gTracerLineAtY1150` to `gTracerPositiveXPathEnd` | `func_150E6E34` and `func_150E6F18`, through the pointers at `0x80088A3C`-`0x80088A5B` in the unit's `.data` |
 | `0x800A1290`-`0x800A12F0` | 96 | `D_800A1290`, eight effect positions | `func_150E81A8` (rows 4 to 7) |
 | `0x800A12F0`-`0x800A12F8` | 5 (8) | `D_800A12F0`, one particle kind, three alignment bytes, and `D_800A12F4`, its scale | `func_150E93DC` |
 | `0x800A12F8`-`0x800A1340` | 72 | literals | `func_150E68B0`, `func_150E6B84`, `func_150E6E34`, `func_150E70EC`, `func_150E71E4` |

@@ -560,15 +560,15 @@ s32 zone_store_flamethrower_zone(Zone *arg0) {
     return 1;
 }
 
-s32 func_15014040(Zone *arg0) {
-    s32 temp_v0;
+s32 zone_register_tracer_origin(Zone *zone) {
+    s32 index;
 
-    temp_v0 = arg0->unk_18.w;
-    arg0->flags |= 4;
-    if (temp_v0 == 0) {
-        D_800D9A20[0] = arg0;
-    } else if (temp_v0 == 1) {
-        D_800D9A24 = arg0;
+    index = zone->unk_18.w;
+    zone->flags |= 4;
+    if (index == 0) {
+        gTracerOriginZones[0] = zone;
+    } else if (index == 1) {
+        gTracerSecondOriginZone = zone;
     }
     return 1;
 }
@@ -1197,7 +1197,7 @@ s32 (*gZoneType3Callbacks[])(Zone *) = {
     zone_create_electric_arc_emitter, NULL, (ZoneSubtypeCallback)zone_spawn_bobbing_effects,
     (ZoneSubtypeCallback)zone_register_weighted_area, (ZoneSubtypeCallback)zone_create_green_vapor_emitter, NULL, NULL,
     (ZoneSubtypeCallback)zone_create_life_pickup, zone_create_flame, NULL,
-    (ZoneSubtypeCallback)func_15014040, (ZoneSubtypeCallback)zone_create_ground_beam_emitter,
+    (ZoneSubtypeCallback)zone_register_tracer_origin, (ZoneSubtypeCallback)zone_create_ground_beam_emitter,
     (ZoneSubtypeCallback)func_15014220, (ZoneSubtypeCallback)zone_register_event_27,
     (ZoneSubtypeCallback)zone_create_electric_danger, NULL,
      (ZoneSubtypeCallback)spray_emitter_create_across_diameter,
