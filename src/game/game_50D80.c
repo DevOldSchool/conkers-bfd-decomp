@@ -1267,7 +1267,7 @@ void func_150F6890(void *, s16, s32, s32);
 void func_150F802C(f32 *, s16, u8, s32);
 void cutscene_create_joint_23_flash(void *, u8, s32);
 void cutscene_fire_carried_gun(u8 *, u8, s32);
-void func_150FAE18(s16, u8, s32);
+void cutscene_create_million_display(s16, u8, s32);
 void actor_spark_burst_create(void *, s16, s16, u8, s32);
 void swinging_lamp_send_track(s32, s32, u8);
 void swinging_lamp_send_toggle(void);
@@ -1826,7 +1826,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                     break;
                 }
                 case 23:
-                    func_150FAE18(delta, sceneIndex, 1);
+                    cutscene_create_million_display(delta, sceneIndex, 1);
                     break;
                 case 24:
                 {

@@ -319,6 +319,6 @@ GameFD1D0EntryCallback gCaptionDrawCallbacks[] = {
     caption_draw_subtitle,
     caption_draw_typed,
     caption_draw_white,
-    (GameFD1D0EntryCallback)func_151D7000,
+    (GameFD1D0EntryCallback)caption_draw_money,
 };
 GameFD1D0Callback gCaptionEventCallbacks[] = { NULL, (GameFD1D0Callback)caption_follow_owner_event };

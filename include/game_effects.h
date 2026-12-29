@@ -1036,27 +1036,27 @@ typedef struct BloodSprayEffect {
 /* Types 0x36, 0x4C and 0x5B, game_1844C0.c: animated_model_effect_create allocates it. An animated model. */
 typedef struct AnimatedModelEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
     u8 flags;               // bit 0: count the timer down; 0x20: fade out at the end
     s8 updateCallback;      // row of gAnimatedModelEffectUpdateCallbacks, -1 for none
     s8 updateCallback2;     // row of gAnimatedModelEffectUpdateCallbacks2, -1 for none
-    s8 unk_13;
-    s8 unk_14;
+    s8 preCallback;
+    s8 postCallback;
     u8 unk_15;
     s16 timer;
     s32 modelId;            // attached_model_create loads it, shared_model_release releases it
     s32 animationSet;
-    s32 unk_20;
-    s32 unk_24;
-    s32 unk_28;
-    s32 unk_2C;
+    s32 state;
+    s32 geometrySet;
+    s32 geometryClear;
+    s32 presetIndex;
     u8 unk_30[3];
-    u8 unk_33;
-    s32 unk_34;
-    s32 unk_38;
-    s8 unk_3C;
-    s8 unk_3D;
+    u8 combine;
+    s32 modeBits1;
+    s32 modeBits2;
+    s8 primColorMode;
+    s8 envColorMode;
     u8 unk_3E[2];
     u8 red;
     u8 green;
@@ -1070,17 +1070,17 @@ typedef struct AnimatedModelEffect {
     u8 unk_49[3];
     struct Actor *actor;
     u8 actorKey;            // the actor's unique_id
-    u8 unk_51;
+    u8 attachmentMode;
     u8 unk_52[2];
     Vec3f position;
-    void *unk_60;
+    void *visibility;
     s16 fadeTime;           // once the timer is below this, alpha is at most timer * fadeRate
     s16 fadeRate;
     struct AttachedModel *model;
-    void *unk_6C;
-    u8 unk_70;
+    void *displayLists;
+    u8 partCount;
     u8 unk_71[3];
-    void *unk_74;
+    void *vertices;
     void *unk_78;           // attached_model_create fills it in
     f32 matrices[2][16];    // by gFrameBufferIndex
     EffectLights lights;
@@ -1993,12 +1993,12 @@ typedef struct GameFC9E0Motion {
     f32 height;             // the y at which the picture bounces
 } GameFC9E0Motion;          // size 0x10
 
-/* How func_15157DEC turns and scales an AnimatedModelEffect; the payload of the ones that use func_15157DC8. */
-typedef struct Game1844C0Transform {
+/* animated_model_build_payload_matrix reads this transform immediately after the animated effect. */
+typedef struct AnimatedModelTransform {
     Vec3f angles;
     f32 scale;              // of the first and third axis
     f32 scaleY;
-} Game1844C0Transform;
+} AnimatedModelTransform;
 
 /*
  * What upright_sprite_create copies behind the link header of a type 0xE effect, one

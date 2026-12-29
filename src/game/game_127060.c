@@ -10,9 +10,9 @@
 
 /*
  * The unit's const tables, 0x800A1CC0-0x800A1D20, in ROM order. The initializer of the const local in
- * func_150FAE18 follows them at 0x800A1D20. The unit's float literals stand at 0x800A1D60-0x800A1DC4: in the ROM
- * the four points of data/game_data_800A1D30.c (48 bytes, read by cutscene_fire_joint_14 of game_128790) stand between,
- * so the unit's .rodata is placed in two pieces. Whose the points are is not shown (see the row).
+ * cutscene_create_million_display follows them at 0x800A1D20. The float literals occupy 0x800A1D60-0x800A1DC4.
+ * The four points read by cutscene_fire_joint_14 in game_128790 come between them, so the unit has two .rodata
+ * pieces. The points are in data/game_data_800A1D30.c. Their original unit is unknown.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 
@@ -32,12 +32,12 @@ const Vec3f gJoint5SplashOffsets[3] = {
     { 1.0f, -51.0f, 53.0f },
 };
 
-typedef struct Game127060State {
-    u8 pad0[0x54];
+typedef struct MillionModelPosition {
+    u8 unk_0[0x54];
     f32 positionX;
     f32 positionY;
     f32 positionZ;
-} Game127060State;
+} MillionModelPosition;
 
 void *memcpy(void *, const void *, u32);
 void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
@@ -589,48 +589,48 @@ void func_150FADC8(BeamEffect *arg0, s32 arg1, u8 arg2) {
     }
 }
 typedef struct {
-    u8 flags, mode, type, extra, field04, pad05;
-    s16 id;
-    s32 field08, field0C, field10, field14, field18;
-    s32 field1C, field20, field24, field28;
-    u8 field2C, field2D, pad2E[2];
+    u8 flags, updateCallback, updateCallback2, preCallback, postCallback, unk_5;
+    s16 timer;
+    s32 modelId, animationSet, state, geometrySet, geometryClear;
+    s32 presetIndex, combineWord, modeBits1, modeBits2;
+    u8 primColorMode, envColorMode, unk_2E[2];
     u8 colors[8];
-    u8 field38, pad39[3];
-    s32 field3C;
-    u8 field40, field41, pad42[2];
+    u8 unk_38, unk_39[3];
+    s32 actor;
+    u8 actorKey, attachmentMode, unk_42[2];
     Vec3f position;
-    s32 field50;
-    s16 field54, field56;
-} Game127060Model;
+    s32 visibility;
+    s16 fadeTime, fadeRate;
+} MillionModelParams;
 
 s32 animated_model_effect_create(s32, s32, f32, s32, s32, s32, s32, s32);
 
-void func_150FAE18(s16 arg0, u8 arg1, s32 group) {
-    s16 id[1];
+void cutscene_create_million_display(s16 duration, u8 eventKey, s32 group) {
+    s16 initialDuration[1];
 
-    id[0] = arg0;
+    initialDuration[0] = duration;
     {
-        Game127060Model model;
-        u8 *object;
+        MillionModelParams model;
+        u8 *money;
 
         model.flags = 0x61;
-        model.mode = 3;
-        model.type = 4;
-        model.extra = 2;
-        model.field08 = 0xA5;
-        model.field0C = 0x17;
-        model.field14 = 0x200405;
-        model.field18 = 0x60200;
-        model.field2D = 8;
-        model.field1C = 1;
-        model.field20 = 0x38;
-        model.field24 = 0x80;
-        model.field38 = 0;
-        model.field04 = 0;
-        model.id = arg0;
-        model.field10 = 0;
-        model.field2C = 0;
-        model.field28 = 0x20;
+        model.updateCallback = 3;
+        model.updateCallback2 = 4;
+        model.preCallback = 2;
+        model.modelId = 0xA5;
+        model.animationSet = 0x17;
+        model.geometrySet = 0x200405;
+        model.geometryClear = 0x60200;
+        model.envColorMode = 8;
+        model.presetIndex = 1;
+        model.combineWord = 0x38;
+        model.modeBits1 = 0x80;
+        model.unk_38 = 0;
+        model.postCallback = 0;
+        model.timer = duration;
+        model.state = 0;
+        model.primColorMode = 0;
+        model.modeBits2 = 0x20;
         model.colors[0] = 0xFF;
         model.colors[1] = 0xFF;
         model.colors[2] = 0xFF;
@@ -639,20 +639,20 @@ void func_150FAE18(s16 arg0, u8 arg1, s32 group) {
         model.colors[5] = 0xFF;
         model.colors[6] = 0xFF;
         model.colors[7] = 0xFF;
-        model.field3C = 0;
-        model.field40 = 0;
-        model.field41 = 1;
+        model.actor = 0;
+        model.actorKey = 0;
+        model.attachmentMode = 1;
         model.position = gVectorZero;
-        model.field54 = 10;
-        model.field56 = 25;
-        object = (u8 *)animated_model_effect_create((s32)&model, 0, 1, 0, 0, 2, arg1, group);
-        if (object != 0) {
-            memcpy(object + 0x120, id, 2);
+        model.fadeTime = 10;
+        model.fadeRate = 25;
+        money = (u8 *)animated_model_effect_create((s32)&model, 0, 1, 0, 0, 2, eventKey, group);
+        if (money != 0) {
+            memcpy(money + 0x120, initialDuration, 2);
         }
         {
             ScreenEffectParams sprite;
             u8 index;
-            const s16 kinds[8] = { 0xCE, 0xC5, 0xC4, 0xC4, 0xC4, 0xC4, 0xC4, 0xC4 };
+            const s16 digitTextures[8] = { 0xCE, 0xC5, 0xC4, 0xC4, 0xC4, 0xC4, 0xC4, 0xC4 };
             ScreenEffect *effect;
 
             sprite.flags = 0x29;
@@ -664,7 +664,7 @@ void func_150FAE18(s16 arg0, u8 arg1, s32 group) {
             sprite.env[3] = 0xFF;
             sprite.prim[0] = 0xFF;
             sprite.prim[1] = 0xFF;
-            sprite.timer = arg0;
+            sprite.timer = duration;
             sprite.halfWidth = 16.0f;
             sprite.halfHeight = 16.0f;
             sprite.eventCallback = 0;
@@ -688,28 +688,28 @@ void func_150FAE18(s16 arg0, u8 arg1, s32 group) {
             sprite.y = 62.0f;
             for (index = 0; index < 8; index++) {
                 sprite.x = -65.0f + index * 24.75f;
-                sprite.texture = kinds[index];
-                effect = screen_effect_create(&sprite, 14, 0, 0, 2, arg1, group);
+                sprite.texture = digitTextures[index];
+                effect = screen_effect_create(&sprite, 14, 0, 0, 2, eventKey, group);
                 if (effect != 0) {
-                    memcpy(effect + 1, id, 2);
+                    memcpy(effect + 1, initialDuration, 2);
                 }
             }
         }
     }
 }
 
-s32 func_150FB188(Game127060State *arg0) {
-    Game1844C0Transform transform;
+s32 animated_model_build_million_matrix(MillionModelPosition *effect) {
+    AnimatedModelTransform transform;
 
-    arg0->positionZ = 0.0f;
-    arg0->positionX = -95.0f;
-    arg0->positionY = -80.0f;
+    effect->positionZ = 0.0f;
+    effect->positionX = -95.0f;
+    effect->positionY = -80.0f;
     transform.angles.x = 0.0f;
     transform.angles.y = 0.0f;
     transform.angles.z = 0.0f;
     transform.scale = 0.3f;
     transform.scaleY = 0.3f;
-    func_15157DEC((AnimatedModelEffect *)arg0, &transform);
+    animated_model_build_matrix((AnimatedModelEffect *)effect, &transform);
     return 1;
 }
 

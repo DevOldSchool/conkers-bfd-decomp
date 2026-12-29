@@ -7,11 +7,11 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
 
-/* The score text of func_151D6BFC, which copies its four bytes as one word, then the money format func_151D7000 (game_204310) prints.
+/* The initial text is copied as one word. caption_draw_money formats the amount separately.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const u8 D_800AB250[4] = "500";
-const u8 D_800AB254[5] = "$ %d";
+const u8 gMoneyCaptionText[4] = "500";
+const u8 gMoneyCaptionFormat[5] = "$ %d";
 
 extern void func_150D6730(s32 arg0, u8 arg1, s32 arg2);
 
@@ -116,28 +116,28 @@ void placed_object_emit_health_pickup_effects(PlacedObject *object, Actor *actor
     }
 }
 typedef struct {
-    s8 type, field1, field2, field3, field4, pad5;
-    s16 lifetime;
-    s32 field8, fieldC, field10, field14, field18, field1C, field20, field24, field28;
-    u8 field2C, field2D, pad2E[2];
+    s8 flags, updateCallback, updateCallback2, preCallback, postCallback, unk_5;
+    s16 timer;
+    s32 modelId, animationSet, state, geometrySet, geometryClear, presetIndex, combineWord, modeBits1, modeBits2;
+    u8 primColorMode, envColorMode, unk_2E[2];
     u8 colors[8];
-    u8 field38, pad39[3];
-    void *owner;
-    u8 mode, enabled, pad42[2];
+    u8 unk_38, unk_39[3];
+    void *actor;
+    u8 actorKey, attachmentMode, unk_42[2];
     Vec3f position;
-    u8 pad50[4];
-    s16 field54, field56;
-} Game203E20Spawn;
+    u8 unk_50[4];
+    s16 fadeTime, fadeRate;
+} MoneyModelParams;
 typedef struct {
-    void *owner;
-    u8 mode, pad5[3];
-    s32 weight;
-    s16 fieldC, fieldE;
-} Game203E20Payload;
+    void *actor;
+    u8 actorKey, unk_5[3];
+    s32 amount;
+    s16 fadeTime, fadeRate;
+} MoneyCaptionParams;
 typedef struct {
-    s32 variant;
-    Game203E20Payload payload;
-} Game203E20SpawnWork;
+    s32 initialText;
+    MoneyCaptionParams payload;
+} MoneyCaptionInit;
 
 void *memcpy(void *, const void *, u32);
 s32 player_get_stat(s16, s16);
@@ -145,28 +145,28 @@ s32 animated_model_effect_create(s32, s32, f32, s32, s32, s32, s32, s32);
 void *task_get_script_bss(s32);
 void *caption_create(u8, u8 *, s16, s32, s8, u8, u8, s32);
 
-void func_151D6BFC(Actor *owner, u8 arg1, s32 group) {
-    Game203E20Spawn packet;
-    void *state;
+void actor_create_money_display(Actor *owner, u8 eventKey, s32 group) {
+    MoneyModelParams packet;
+    void *raceState;
 
-    packet.type = 0x27;
-    packet.field1 = -1;
-    packet.field2 = 3;
-    packet.field3 = 1;
-    packet.field4 = -1;
-    packet.lifetime = 0x96;
-    packet.field8 = 0xA5;
-    packet.fieldC = 0x17;
-    packet.field14 = 0x220405;
-    packet.field18 = 0x40200;
-    packet.field2D = 8;
-    packet.field1C = 1;
-    packet.field20 = 0x38;
-    packet.field24 = 0x80;
-    packet.field38 = 0;
-    packet.field10 = 0;
-    packet.field2C = 0;
-    packet.field28 = 0x20;
+    packet.flags = 0x27;
+    packet.updateCallback = -1;
+    packet.updateCallback2 = 3;
+    packet.preCallback = 1;
+    packet.postCallback = -1;
+    packet.timer = 0x96;
+    packet.modelId = 0xA5;
+    packet.animationSet = 0x17;
+    packet.geometrySet = 0x220405;
+    packet.geometryClear = 0x40200;
+    packet.envColorMode = 8;
+    packet.presetIndex = 1;
+    packet.combineWord = 0x38;
+    packet.modeBits1 = 0x80;
+    packet.unk_38 = 0;
+    packet.state = 0;
+    packet.primColorMode = 0;
+    packet.modeBits2 = 0x20;
     packet.colors[0] = 0xFF;
     packet.colors[1] = 0xFF;
     packet.colors[2] = 0xFF;
@@ -175,42 +175,42 @@ void func_151D6BFC(Actor *owner, u8 arg1, s32 group) {
     packet.colors[5] = 0xFF;
     packet.colors[6] = 0xFF;
     packet.colors[7] = 0xFF;
-    packet.owner = owner;
-    packet.mode = owner->unique_id;
-    packet.enabled = 1;
+    packet.actor = owner;
+    packet.actorKey = owner->unique_id;
+    packet.attachmentMode = 1;
     packet.position = gVectorZero;
-    packet.field54 = 8;
-    packet.field56 = 0x1F;
-    animated_model_effect_create((s32)&packet, 0, 1.0f, 0, 0, 0, arg1, group);
+    packet.fadeTime = 8;
+    packet.fadeRate = 0x1F;
+    animated_model_effect_create((s32)&packet, 0, 1.0f, 0, 0, 0, eventKey, group);
     {
-        Game203E20SpawnWork work;
-        void *object;
-        s32 amount;
+        MoneyCaptionInit work;
+        void *caption;
+        s32 nextStage;
 
-        work.payload.owner = owner;
-        work.variant = *(s32 *)D_800AB250;
-        work.payload.mode = owner->unique_id;
-        work.payload.fieldC = 8;
-        work.payload.fieldE = 0x1F;
-        work.payload.weight = player_get_stat(0, 6);
-        state = task_get_script_bss(0x83);
-        if (state != 0) {
-            amount = ((s32 *)state)[25] + 1;
-            if (amount == 0xFF) {
-                work.payload.weight += 100;
-            } else if (amount == 0) {
-                work.payload.weight = 0;
-            } else if (amount < 3) {
-                s32 scaled = work.payload.weight * amount;
+        work.payload.actor = owner;
+        work.initialText = *(s32 *)gMoneyCaptionText;
+        work.payload.actorKey = owner->unique_id;
+        work.payload.fadeTime = 8;
+        work.payload.fadeRate = 0x1F;
+        work.payload.amount = player_get_stat(0, 6);
+        raceState = task_get_script_bss(0x83);
+        if (raceState != 0) {
+            nextStage = ((s32 *)raceState)[25] + 1;
+            if (nextStage == 0xFF) {
+                work.payload.amount += 100;
+            } else if (nextStage == 0) {
+                work.payload.amount = 0;
+            } else if (nextStage < 3) {
+                s32 scaled = work.payload.amount * nextStage;
 
-                work.payload.weight = scaled / 3;
+                work.payload.amount = scaled / 3;
             }
         } else {
-            work.payload.weight = 0;
+            work.payload.amount = 0;
         }
-        object = caption_create(0x63, (u8 *)&work, 0x96, 0x10, 3, 1, arg1, group);
-        if (object != 0) {
-            memcpy(((GameFD1D0TextCursor *)((TimedEffect *)object + 1))->state, &work.payload, 0x10);
+        caption = caption_create(0x63, (u8 *)&work, 0x96, 0x10, 3, 1, eventKey, group);
+        if (caption != 0) {
+            memcpy(((GameFD1D0TextCursor *)((TimedEffect *)caption + 1))->state, &work.payload, 0x10);
         }
     }
 }

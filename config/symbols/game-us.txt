@@ -7345,3 +7345,19 @@ gAnimatedModelFadedRenderLists = 0x80083A40;
 gAnimatedModelFullAlphaRenderLists = 0x80083BC0;
 gPlacedObjectFadedRenderLists = 0x80083D40;
 gPlacedObjectFullAlphaRenderLists = 0x80083EC0;
+
+// Animated model movement, the money caption and the million display. Evidence: docs/evidence/names/animated_display_names.md
+animated_model_set_identity = 0x15157860; // type:func
+animated_model_build_motion_matrix = 0x15157918; // type:func
+animated_model_build_matrix = 0x15157DEC; // type:func
+animated_model_build_payload_matrix = 0x15157DC8; // type:func
+actor_create_money_display = 0x151D6BFC; // type:func
+animated_model_build_money_matrix = 0x151D6E60; // type:func
+caption_draw_money = 0x151D7000; // type:func
+gMoneyCaptionText = 0x800AB250;
+gMoneyCaptionFormat = 0x800AB254;
+cutscene_create_million_display = 0x150FAE18; // type:func
+animated_model_build_million_matrix = 0x150FB188; // type:func
+effect_fade_in_alpha = 0x150FB240; // type:func
+animated_model_fade_in = 0x150FB29C; // type:func
+screen_effect_fade_in = 0x150FB2E0; // type:func

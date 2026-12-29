@@ -283,7 +283,7 @@ s32 func_150BE1C4(void *);
 void sight_update_panel(ScreenEffect *);
 s32 func_150CF800(void *);
 s32 func_150CFC60(ScreenEffect *);
-s32 func_150FB2E0(void *);
+s32 screen_effect_fade_in(void *);
 void screen_liquid_splat_event(void *, s16 *, u8);
 void func_150CFBEC(u8 *, f32 *, u8);
 void sight_event(ScreenEffect *, EffectEvent *, u8);
@@ -327,7 +327,7 @@ s32 (*gScreenEffectUpdateCallbacks[])(u8 *, s8) = {
     (Game182140Callback)sight_update_panel,
     (Game182140Callback)func_150CF800,
     (Game182140Callback)func_150CFC60,
-    (Game182140Callback)func_150FB2E0,
+    (Game182140Callback)screen_effect_fade_in,
 };
 void (*gScreenEffectEventCallbacks[])(void *, s32, u8) = {
     NULL,

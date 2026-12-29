@@ -65,6 +65,7 @@
 | Motion trail bursts, texture selection and cutscene sprays, waiting for review | [Spray motion, light inputs and the remaining arc point callbacks](motion_trail_sprays_names.md) |
 | Extra lives, the pickup model and the lives display, waiting for review | [Extra life pickup tests, model selection and digits](life_pickup_names.md) |
 | Model materials, texture bindings and projection callbacks, waiting for review | [Model segment bindings and render tables](model_material_names.md) |
+| Animated model movement, the money caption and the million display, waiting for review | [Animated model transforms and both money displays](animated_display_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

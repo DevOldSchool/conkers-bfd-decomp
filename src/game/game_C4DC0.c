@@ -162,7 +162,7 @@ void player_respawn_at_entrance(void *, s32);
 void *actor_trail_find_or_create(void *, u8, s32);
 void actor_trail_destroy_all(void *);
 void actor_create_joint_10_pieces(u8 *, u8, s32);
-void func_151D6BFC(Actor *, u8, s32);
+void actor_create_money_display(Actor *, u8, s32);
 
 s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
     Actor *actor;
@@ -936,7 +936,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         case 4:
             actor_create_joint_10_pieces((u8 *)actor, 0xFF, 1);
             actor_create_joint_4_blood_spray(actor, 0xFF, 1);
-            func_151D6BFC(actor, 0xFF, 1);
+            actor_create_money_display(actor, 0xFF, 1);
             break;
         case 5:
             actor_play_animation(actor, 0x16, 1.0f, 0.0f, 0.0f, 0.0f, 0);

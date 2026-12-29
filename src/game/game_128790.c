@@ -8,8 +8,8 @@
  */
 
 
-s32 func_150FB2E0(ScreenEffect *arg0) {
-    func_150FB240(&arg0->env[3], arg0->timer, *(s16 *)(arg0 + 1), arg0->fadeTime, arg0->fadeRate);
+s32 screen_effect_fade_in(ScreenEffect *effect) {
+    effect_fade_in_alpha(&effect->env[3], effect->timer, *(s16 *)(effect + 1), effect->fadeTime, effect->fadeRate);
     return 1;
 }
 
