@@ -142,7 +142,7 @@ extern OSMesgQueue *gEepromWriteQueue;
 extern SweepEffect *gGroundFireSweeps[8];
 extern TimedEffect *gJointTrailPairWatch;
 extern const JointEmitterEventKind gJointEmitterEventKind;
-extern const Game1BC650Record gCharacterFireSettings[19];
+extern const CharacterFireSettings gCharacterFireSettings[19];
 extern const u8 D_80095CA4[32];
 extern const FlameEmitterTemplate gFlameEmitterTemplates[6];
 extern const SurfaceSplashSelection gSurfaceSplashSelections[6];
@@ -151,7 +151,7 @@ extern const SurfaceSplashTrailStyle gSurfaceSplashTrailStyles[5];
 extern const SurfaceSplashRange gSurfaceSplashDropRanges[5];
 extern const SurfaceSplashDropStyle gSurfaceSplashDropStyles[5];
 extern const SurfaceSplashRipple gSurfaceSplashRipples[1];
-extern Game1BDA00Callback D_8008D684[2];
+extern CharacterFireEventCallback gCharacterFireEventCallbacks[2];
 extern Game1D5FD0TestCallback gScatterEffectTestCallbacks[1];
 extern Game1D6510Callback D_8008F984[8];
 extern Game1D6570Choices D_8008F9A4;
@@ -239,7 +239,7 @@ extern union Game1A1E50DisplayCommand *(*gLevelFirstDrawCallbacks[])(union Game1
 extern union Game1A1E50DisplayCommand *(*gLevelSecondDrawCallbacks[])(union Game1A1E50DisplayCommand *, s32);
 extern JointEmitterProfile *gJointEmitterProfiles[];
 extern s32 (*gJointEmitterExpiryCallbacks[])(JointEmitterEffect *);
-extern const Game1BC650Record *gCharacterFireRows[];
+extern const CharacterFireSettings *gCharacterFireRows[];
 extern void (**D_8008F860[])(void *);
 extern s32 (*gFlameJetHitCallbacks[])(struct CharacterFlamethrowerActor *);
 extern void (*gFlameJetMoveSoundCallbacks[])(struct CharacterFlamethrowerActor *);
@@ -565,7 +565,7 @@ extern void (*gPuffEndCallbacks[])(void);
 extern void (*gJointParticleSetupCallbacks[])(s8 *, u8 *, s8 *, s8 *, s8 *, u8 *, s16 *);
 
 /* src/game/game_1BC650.c */
-extern s32 (*D_8008D67C[])(void *);
+extern s32 (*gCharacterFireUpdateCallbacks[])(void *);
 
 /* src/game/game_1CDEC0.c */
 extern u8 D_8008F8D0[];
@@ -1107,7 +1107,7 @@ extern TextureSource *gEffectTextureSource6;
 extern s32 D_8008CADC;
 extern s32 D_8008CAE0;
 extern s32 D_8008CB14;
-extern void (*D_8008D680[1])(void);
+extern void (*gCharacterFireExpiredCallbacks[1])(void);
 extern s32 (*gLiquidDropTextureCallback12)(void *, u8);
 extern s32 (*gLiquidSplatTextureCallback6)(void);
 extern s32 (*gLiquidSplatTextureCallback11)(void);

@@ -426,7 +426,7 @@ void view_flash_start(s32, s32, s32, s32, s32, s32);
 void func_1517F720(s32, s32, s32, s32, s32);
 s32 character_fire_create(void *, u8, s16, s8, s8, s8, u8, s32, u8, s32);
 const u8 *character_fire_get_variants(u8 *, s32 *);
-void func_15190518(void *);
+void actor_stop_particle_lists(void *);
 void body_drip_send_event(void *, u8);
 s32 joint_trail_create(void *, s32, s16, u8, u8, s32);
 void func_151A9390(u8, u8, void *, f32 *, f32, f32, s16, u8, s32);
@@ -793,7 +793,7 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
                 break;
             case 20:
                 if (actor != NULL) {
-                    func_15190518(actor);
+                    actor_stop_particle_lists(actor);
                     joint_emitter_send_event(0, 0x49);
                 } break;
             case 21:

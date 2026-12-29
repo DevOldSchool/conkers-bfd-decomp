@@ -1365,12 +1365,12 @@ typedef struct Model25DeathPieces {
     s32 ids[7];
 } Model25DeathPieces;
 
-/* Each gCharacterFireSettings record takes 0x50 bytes. func_1518F5D0 copies
+/* Each gCharacterFireSettings entry takes 0x50 bytes. The constructor copies
  * the selected record to offset 0x34 of the effect in game_1BC650. */
-typedef struct Game1BC650Record {
-    f32 rate;           // func_1518F7C4: counter += (rate + random * rateRange) * gFrameTimeStep
+typedef struct CharacterFireSettings {
+    f32 rate;           // character_fire_update: counter += (rate + random * rateRange) * gFrameTimeStep
     f32 rateRange;
-    f32 burst;          // func_1518F89C: counter = burst + burstRange * random
+    f32 burst;          // character_fire_burst: counter = burst + burstRange * random
     f32 burstRange;
     f32 width;          // func_1518F8E0: the particle's size is width + widthRange * random by height + heightRange * random
     f32 height;
@@ -1380,7 +1380,7 @@ typedef struct Game1BC650Record {
     u8 frameRange;
     s16 duration;       // duration + random % (durationRange + 1)
     s16 durationRange;
-    u8 pad26[2];        // zero, copied but not read
+    u8 unk_26[2];        // zero, copied but not read
     s32 limit;          // func_1518F8E0 spawns while the effect's count is below it
     f32 scale;          // func_1518FC84: the factor of the particle's velocity
     f32 base;
@@ -1390,21 +1390,21 @@ typedef struct Game1BC650Record {
     s16 unk_3E;         // and this to unk_6E
     s16 minTime;
     s16 timeRange;
-    s32 model;          // index into gEmissionPointSets, gEmissionPointCounts and gEmissionPointAssetIds
+    s32 pointSet;          // index into gEmissionPointSets, gEmissionPointCounts and gEmissionPointAssetIds
     u8 flags;           // bit 0 picks the particle's draw kind and its end callback
-    u8 pad49[3];        // zero, copied but not read
+    u8 unk_49[3];        // zero, copied but not read
     f32 unk_4C;         // eighth argument of func_1514B8E4
-} Game1BC650Record;
+} CharacterFireSettings;
 
-typedef struct Game1BC650CreatePacket {
-    f32 zero;
-    Game1BC650Record record;
-    struct LightEffect *child;
-    s8 field58;             // row of D_8008D67C, -1 for none
-    s8 field59;
-    u8 field5A;
-    u8 pad5B;
-} Game1BC650CreatePacket;
+typedef struct CharacterFirePacket {
+    f32 accumulator;
+    CharacterFireSettings record;
+    struct LightEffect *light;
+    s8 updateCallback;  // row of gCharacterFireUpdateCallbacks, -1 for none
+    s8 expiredCallback;
+    u8 eventCallback;
+    u8 unk_5B;
+} CharacterFirePacket;
 
 /* Types 5 and 0x42, moving_effect_create(params, kind, payload size, end callback, ...): a small moving picture. */
 typedef struct MovingEffect {
@@ -1458,14 +1458,15 @@ typedef struct MovingEffectParams {
     u8 unk_36[2];
 } MovingEffectParams; // size 0x38
 
-/* What func_1518F5D0 makes: the list effect with its settings. */
+/* What character_fire_create_from_settings makes: the list effect with its settings. */
 typedef struct CharacterFireEffect {
     ParticleListEffect list;
-    Game1BC650CreatePacket packet;
+    CharacterFirePacket packet;
     u8 unk_8C[4];
 } CharacterFireEffect;      // size 0x90
 
-/* Follows it when func_15194FF4 made it for a fire that hurts: func_151905BC deals damage once for each period. */
+/* actor_start_impact_fire appends this for multiplayer fires that deal damage.
+ * character_fire_apply_damage calls actor_take_hit once per elapsed period. */
 typedef struct CharacterFireDamage {
     s32 period;
     s32 elapsed;
@@ -1577,10 +1578,10 @@ typedef s32 (*Game1D5FD0TestCallback)(struct ScatterEffect *);
 typedef void (*Game1D6510Callback)(struct Game1D6510State *, s32);
 typedef void (*Game1D6570LandCallback)(f32 *, s32, s32, u8, s32);
 
-/* D_8008D684: the event callbacks of the "fire on a character" effect; func_15190550 of game_1BDA00 calls
- * D_8008D684[callback_index](effect, event, event kind). */
+/* character_fire_event passes the fire, event and code to the selected
+ * gCharacterFireEventCallbacks entry when that entry is non-null. */
 struct CharacterFireEffect;
-typedef void (*Game1BDA00Callback)(struct CharacterFireEffect *, void *, u8);
+typedef void (*CharacterFireEventCallback)(struct CharacterFireEffect *, void *, u8);
 
 typedef struct Game1D6570Choices {
     s16 values[3];

@@ -521,7 +521,7 @@ D_80091948 = 0x80091948; // size:0xC
 // - a variable or array whose size is not a multiple of four, with alignment
 //   bytes after it;
 // - the last object of a file that is placed with the zero bytes up to the
-//   next 16-byte address (D_80087280, D_80087414, D_8008D684, gGroundPointCallbacks,
+//   next 16-byte address (D_80087280, D_80087414, gCharacterFireEventCallbacks, gGroundPointCallbacks,
 //   gTrailEffectTypes, gTimedEffectTypes, gAnimatedModelEffectTypes, gSurfaceSplashRipples, and the two after them
 //   below), which are the padding of
 //   the file's section, not part of the object;
@@ -559,7 +559,7 @@ gPatchMeshStarted = 0x80088980; // size:0x1
 gHarbourTextureZones = 0x80088984; // size:0x3
 gCutsceneFlashJoint = 0x80088988; // size:0x1
 gGunAimJoint1 = 0x80088B10; // size:0x1
-D_8008D684 = 0x8008D684; // size:0x8
+gCharacterFireEventCallbacks = 0x8008D684; // size:0x8
 D_8008F9A4 = 0x8008F9A4; // size:0x6
 D_8008F9AC = 0x8008F9AC; // type:u32 size:0xB4
 gGroundPointCallbacks = 0x8008FA60; // size:0x8
@@ -7663,3 +7663,21 @@ gEmissionPointAssetIds = 0x800AB140;
 gEmissionPointUsers = 0x800E0950;
 gEmissionPointCounts = 0x800E0968;
 gEmissionPointSets = 0x800E0990;
+
+// Character fire callbacks and damage. Evidence: docs/evidence/names/character_fire_callbacks_names.md
+actor_start_impact_fire = 0x15194FF4; // type:func
+character_fire_create_from_settings = 0x1518F5D0; // type:func
+character_fire_update_sound = 0x1518E298; // type:func
+character_fire_update = 0x1518F7C4; // type:func
+character_fire_burst = 0x1518F89C; // type:func
+character_fire_expire = 0x1518F858; // type:func
+character_fire_release = 0x151904BC; // type:func
+gCharacterFireUpdateCallbacks = 0x8008D67C;
+gCharacterFireExpiredCallbacks = 0x8008D680;
+character_fire_apply_damage = 0x151905BC; // type:func
+character_fire_clear_flag = 0x151906C4; // type:func
+gParticleListEventKind = 0x800AB168;
+actor_stop_particle_lists = 0x15190518; // type:func
+character_fire_event = 0x15190550; // type:func
+character_fire_swap_damage_source = 0x151906E0; // type:func
+particle_list_destroy_for_owner = 0x151D33FC; // type:func

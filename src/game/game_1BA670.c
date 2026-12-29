@@ -532,14 +532,14 @@ void joint_emitter_update(void *effect) {
         effect_destroy(state);
     }
 }
-s32 func_1518E298(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    Actor *key;
+s32 character_fire_update_sound(void *sound, s32 arg1, s32 arg2, s32 arg3) {
+    Actor *actor;
 
-    key = (Actor *)((SoundSource *)arg0)->key;
-    if ((key != 0) && (key->interaction_state != 0)) {
-        ((SoundSource *)arg0)->x = (s16)(s32)key->x_position;
-        ((SoundSource *)arg0)->y = (s16)(s32)key->y_position;
-        ((SoundSource *)arg0)->z = (s16)(s32)key->z_position;
+    actor = (Actor *)((SoundSource *)sound)->key;
+    if ((actor != 0) && (actor->interaction_state != 0)) {
+        ((SoundSource *)sound)->x = (s16)(s32)actor->x_position;
+        ((SoundSource *)sound)->y = (s16)(s32)actor->y_position;
+        ((SoundSource *)sound)->z = (s16)(s32)actor->z_position;
         return 0;
     }
     return 1;

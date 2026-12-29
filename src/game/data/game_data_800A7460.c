@@ -24,7 +24,7 @@ const char gTailFireToSmokeName[54] = "effects_characterfire_conker_tail_fire_to
 const JointEmitterEventKind gJointEmitterEventKind = { 33 };
 /* gCharacterFireRows points at the 19 settings records. character_fire_select_row
  * accepts variant zero only, so a valid call uses the start of its row. */
-const Game1BC650Record gCharacterFireSettings[19] = {
+const CharacterFireSettings gCharacterFireSettings[19] = {
     { 0.504f, 0.517f, 20.0f, 10.0f, 0.46100003f, 0.574f, 0.404f, 0.41200003f, 80, 100, 20, 60, { 0 }, 30, 0.271f,
       0.21f, 0.347f, 0.934411f, 16, 15, 20, 40, 0, 0, { 0 }, 0.085f },
     { 0.30100003f, 1.108f, 10.0f, 10.0f, 0.628f, 1.1010001f, 1.8320001f, 1.342f, 80, 120, 20, 100, { 0 }, 40,

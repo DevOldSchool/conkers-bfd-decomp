@@ -33303,7 +33303,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "func_151D33FC",
+          "symbol": "particle_list_destroy_for_owner",
           "vram": "0x151D33FC"
         }
       },
@@ -49701,7 +49701,7 @@
           },
           "size_bytes": 492,
           "state": "matched",
-          "symbol": "func_15194FF4",
+          "symbol": "actor_start_impact_fire",
           "vram": "0x15194FF4"
         }
       },
@@ -71895,7 +71895,7 @@
           },
           "size_bytes": 108,
           "state": "matched",
-          "symbol": "func_15190550",
+          "symbol": "character_fire_event",
           "vram": "0x15190550"
         }
       },
@@ -71913,7 +71913,7 @@
           },
           "size_bytes": 264,
           "state": "matched",
-          "symbol": "func_151905BC",
+          "symbol": "character_fire_apply_damage",
           "vram": "0x151905BC"
         }
       },
@@ -71931,7 +71931,7 @@
           },
           "size_bytes": 28,
           "state": "matched",
-          "symbol": "func_151906C4",
+          "symbol": "character_fire_clear_flag",
           "vram": "0x151906C4"
         }
       },
@@ -75735,7 +75735,7 @@
           },
           "size_bytes": 112,
           "state": "matched",
-          "symbol": "func_1518E298",
+          "symbol": "character_fire_update_sound",
           "vram": "0x1518E298"
         }
       },
@@ -78273,7 +78273,7 @@
           },
           "size_bytes": 92,
           "state": "matched",
-          "symbol": "func_151904BC",
+          "symbol": "character_fire_release",
           "vram": "0x151904BC"
         }
       },
@@ -78291,7 +78291,7 @@
           },
           "size_bytes": 56,
           "state": "matched",
-          "symbol": "func_15190518",
+          "symbol": "actor_stop_particle_lists",
           "vram": "0x15190518"
         }
       },
@@ -82881,7 +82881,7 @@
           },
           "size_bytes": 500,
           "state": "matched",
-          "symbol": "func_1518F5D0",
+          "symbol": "character_fire_create_from_settings",
           "vram": "0x1518F5D0"
         }
       },
@@ -82899,7 +82899,7 @@
           },
           "size_bytes": 148,
           "state": "matched",
-          "symbol": "func_1518F7C4",
+          "symbol": "character_fire_update",
           "vram": "0x1518F7C4"
         }
       },
@@ -82917,7 +82917,7 @@
           },
           "size_bytes": 68,
           "state": "matched",
-          "symbol": "func_1518F858",
+          "symbol": "character_fire_expire",
           "vram": "0x1518F858"
         }
       },
@@ -82935,7 +82935,7 @@
           },
           "size_bytes": 68,
           "state": "matched",
-          "symbol": "func_1518F89C",
+          "symbol": "character_fire_burst",
           "vram": "0x1518F89C"
         }
       },
@@ -89691,7 +89691,7 @@
           },
           "size_bytes": 76,
           "state": "matched",
-          "symbol": "func_151906E0",
+          "symbol": "character_fire_swap_damage_source",
           "vram": "0x151906E0"
         }
       },

@@ -5594,7 +5594,7 @@ typedef struct Game83300Nested63168 {
     u8 active;
 } Game83300Nested63168;
 
-void func_15194FF4(Actor *, Actor *, u8);
+void actor_start_impact_fire(Actor *, Actor *, u8);
 
 void func_15063168(Actor *arg0) {
     s32 i;
@@ -5606,7 +5606,7 @@ void func_15063168(Actor *arg0) {
             other = &gActors[i];
             nested = (Game83300Nested63168 *)other->extension;
             if ((nested != 0) && (nested->active == 0)) {
-                func_15194FF4(arg0, other, 1);
+                actor_start_impact_fire(arg0, other, 1);
             }
         }
     }

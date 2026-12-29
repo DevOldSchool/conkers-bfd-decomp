@@ -10,7 +10,7 @@
 
 typedef struct {
     s32 value;
-} Game1FFF60DispatchDescriptor;
+} ParticleListEventKind;
 
 /* The resource id of the point set of each of 20 character models, which emission_points_acquire loads from bank 9 by
  * the model number (the count is the highest number that reaches it, 19, and the space up to the next object:
@@ -22,7 +22,7 @@ const u16 gEmissionPointAssetIds[20] = {
     432, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443, 444,
     446, 445, 448, 449, 450, 451, 452, 433,
 };
-const Game1FFF60DispatchDescriptor D_800AB168 = { 62 };
+const ParticleListEventKind gParticleListEventKind = { 62 };
 
 void *asset_load(u32 *, s32, ...);
 
@@ -166,21 +166,21 @@ void listed_particle_event(void *arg0, void *arg1, u8 arg2) {
         }
     }
 }
-void *particle_list_create(void *arg0, s32 arg1, u8 arg2, s32 group) {
-    ParticleListEffect *temp_v0;
-    ParticleListEffect *sp24;
+void *particle_list_create(void *params, s32 payloadSize, u8 eventKey, s32 group) {
+    ParticleListEffect *list;
+    ParticleListEffect *result;
 
-    temp_v0 = effect_create(0x3E, group, arg1 + 0x30, 1, arg2, 1);
-    if (temp_v0 == 0) {
+    list = effect_create(0x3E, group, payloadSize + 0x30, 1, eventKey, 1);
+    if (list == 0) {
         return 0;
     }
-    sp24 = temp_v0;
-    memcpy(&temp_v0->actor, arg0, 0x10);
-    sp24->count = 0;
-    sp24->head = 0;
-    sp24->tail = 0;
-    sp24->flags = (u8)(sp24->flags & 0xFFFD);
-    return (void *)sp24;
+    result = list;
+    memcpy(&list->actor, params, 0x10);
+    result->count = 0;
+    result->head = 0;
+    result->tail = 0;
+    result->flags = (u8)(result->flags & 0xFFFD);
+    return (void *)result;
 }
 
 void particle_list_update(ParticleListEffect *arg0) {
@@ -259,7 +259,7 @@ void particle_list_free(void *arg0) {
     particle_list_release(arg0);
     effect_free(arg0);
 }
-void func_151D33FC(struct ParticleListEffect *, struct EffectEvent *);
+void particle_list_destroy_for_owner(struct ParticleListEffect *, struct EffectEvent *);
 
 void particle_list_event(void *arg0, void *arg1, u8 arg2) {
     void (*callback)(void *, void *, u8);
@@ -267,7 +267,7 @@ void particle_list_event(void *arg0, void *arg1, u8 arg2) {
     if (arg2 == 0) {
         void *self = arg0;
 
-        func_151D33FC(self, arg1);
+        particle_list_destroy_for_owner(self, arg1);
     } else if (arg2 == 0x2D) {
         if (((ParticleListEffect *)arg0)->actor == ((EffectEvent *)arg1)->subject.actor) {
             ((ParticleListEffect *)arg0)->actor = ((EffectEvent *)arg1)->unk_04.actor;
@@ -346,27 +346,27 @@ void particle_list_destroy_particles(ParticleListEffect *arg0) {
     }
 }
 
-void func_151D33FC(ParticleListEffect *arg0, EffectEvent *arg1) {
+void particle_list_destroy_for_owner(ParticleListEffect *list, EffectEvent *event) {
     s32 actor;
-    s32 temp_v1;
+    s32 eventAddress;
     u8 actorKey;
-    u8 key;
+    u8 subjectKey;
 
-    actor = (s32)arg0->actor;
-    temp_v1 = arg1->subject.address;
-    actorKey = arg0->actorKey;
-    key = arg1->unk_04.key;
-    if ((actor == temp_v1) || (actorKey == key)) {
-        effect_destroy(arg0);
+    actor = (s32)list->actor;
+    eventAddress = event->subject.address;
+    actorKey = list->actorKey;
+    subjectKey = event->unk_04.key;
+    if ((actor == eventAddress) || (actorKey == subjectKey)) {
+        effect_destroy(list);
     }
 }
 extern void effect_send_event(s32 *arg0, s32 arg1, s32 arg2, u8 arg3);
 
-void particle_list_send_event(s32 arg0, u8 arg1) {
-    Game1FFF60DispatchDescriptor sp1C;
+void particle_list_send_event(s32 event, u8 code) {
+    ParticleListEventKind kind;
 
-    sp1C = D_800AB168;
-    effect_send_event(&sp1C.value, 1, arg0, arg1);
+    kind = gParticleListEventKind;
+    effect_send_event(&kind.value, 1, event, code);
 }
 
 /*
@@ -376,18 +376,18 @@ void particle_list_send_event(s32 arg0, u8 arg1) {
 s32 func_1518FC04(void *, void *);
 s32 func_1518FC44(void *, void *);
 void func_1518FC84(u8 *, f32 *);
-s32 func_1518F7C4(void *);
-void func_1518F89C(void *);
+s32 character_fire_update(void *);
+void character_fire_burst(void *);
 void particle_list_destroy_particles(ParticleListEffect *);
-void func_1518F858(void *);
-void func_151904BC(void *);
-void func_15190550(void *, void *, u8);
+void character_fire_expire(void *);
+void character_fire_release(void *);
+void character_fire_event(void *, void *, u8);
 
 s32 (*gListedParticleUpdateCallbacks[])(void *, void *) = { func_1518FC04, func_1518FC44 };
 void (*gListedParticleEndCallbacks[])(void *, void *) = { (void (*)(void *, void *))func_1518FC84 };
-s32 (*gParticleListUpdateCallbacks[])(void *) = { func_1518F7C4 };
-void (*gParticleListShownCallbacks[])(void *) = { func_1518F89C };
+s32 (*gParticleListUpdateCallbacks[])(void *) = { character_fire_update };
+void (*gParticleListShownCallbacks[])(void *) = { character_fire_burst };
 void (*gParticleListHiddenCallbacks[])(void *) = { (void ( *)(void*))particle_list_destroy_particles };
-void (*gParticleListExpiredCallbacks[])(void *) = { func_1518F858 };
-void (*gParticleListFreeCallbacks[])(s32) = { NULL, (void (*)(s32))func_151904BC };
-void (*gParticleListEventCallbacks[])(void *, void *, u8) = { NULL, func_15190550 };
+void (*gParticleListExpiredCallbacks[])(void *) = { character_fire_expire };
+void (*gParticleListFreeCallbacks[])(s32) = { NULL, (void (*)(s32))character_fire_release };
+void (*gParticleListEventCallbacks[])(void *, void *, u8) = { NULL, character_fire_event };

@@ -438,16 +438,18 @@ void actor_impact_gib(s32 arg0, void *arg1, s8 *arg2) {
         break;
     }
 }
-/* Call context: func_15194FF4: raw o32 argument homes in asm/nonmatchings/game_1C1150/func_15194FF4.s; pointer uses in entry block; caller discards result */
-void func_15194FF4(Actor *, s32, u8); /* CONKER_ABI_DISCARDED_RETURN */
+/* The o32 argument homes at 0x15194FF4 and pointer uses in the entry block
+ * establish the arguments. The caller discards the result. */
+void actor_start_impact_fire(Actor *, s32, u8); /* CONKER_ABI_DISCARDED_RETURN */
 
-void actor_impact_fire(s32 arg0, s32 owner, s32 arg2) {
-    func_15194FF4((Actor *)arg0, owner, 0);
+void actor_impact_fire(s32 attacker, s32 owner, s32 arg2) {
+    actor_start_impact_fire((Actor *)attacker, owner, 0);
 }
-/* Call context: func_15194FF4: raw o32 argument homes in asm/nonmatchings/game_1C1150/func_15194FF4.s; pointer uses in entry block; caller discards result */
+/* The o32 argument homes at 0x15194FF4 and pointer uses in the entry block
+ * establish the arguments. The caller discards the result. */
 
-void actor_impact_fire_with_damage(s32 arg0, s32 owner, s32 arg2) {
-    func_15194FF4((Actor *)arg0, owner, 1);
+void actor_impact_fire_with_damage(s32 attacker, s32 owner, s32 arg2) {
+    actor_start_impact_fire((Actor *)attacker, owner, 1);
 }
 void func_1514B364(f32 *, void *, u8, s32);
 
@@ -518,16 +520,16 @@ void actor_impact_explode(s32 arg0, Game1C1150Position *arg1, s32 arg2) {
 }
 void *memcpy(void *, const void *, u32);
 s32 character_fire_create(void *, u8, s16, s8, s8, s8, u8, s32, u8, s32);
-void func_15190518(void *);
+void actor_stop_particle_lists(void *);
 
-void func_15194FF4(Actor *arg0, s32 owner, u8 arg2) {
+void actor_start_impact_fire(Actor *attacker, s32 owner, u8 dealDamage) {
     s32 result;
     CharacterFireDamage info;
-    s32 enabled;
-    s32 second;
-    s32 first;
+    s32 eventCallback;
+    s32 expiredCallback;
+    s32 updateCallback;
 
-    func_15190518((void *)owner);
+    actor_stop_particle_lists((void *)owner);
     switch (((Game1C1150Event *)owner)->type) {
     case 0x0:
     case 0x1:
@@ -565,18 +567,18 @@ void func_15194FF4(Actor *arg0, s32 owner, u8 arg2) {
         if (gMultiplayer != 0) {
             info.period = 125;
             info.elapsed = 5;
-            if (arg0->id == 0xFF &&
-                arg0->owner != 0) {
-                info.source = &gActors[arg0->owner - 1];
+            if (attacker->id == 0xFF &&
+                attacker->owner != 0) {
+                info.source = &gActors[attacker->owner - 1];
             } else {
-                info.source = arg0;
+                info.source = attacker;
             }
-            if (arg2) first = 0; else first = -1;
-            if (arg2) second = 0; else second = -1;
-            if (arg2) enabled = 1; else enabled = 0;
-            result = character_fire_create((void *)owner, 0, 250, (s8)first, (s8)second,
-                                  8, (u8)enabled, (arg2 ? 12 : 0), 255, 1);
-            if (result != 0 && arg2) {
+            if (dealDamage) updateCallback = 0; else updateCallback = -1;
+            if (dealDamage) expiredCallback = 0; else expiredCallback = -1;
+            if (dealDamage) eventCallback = 1; else eventCallback = 0;
+            result = character_fire_create((void *)owner, 0, 250, (s8)updateCallback, (s8)expiredCallback,
+                                  8, (u8)eventCallback, (dealDamage ? 12 : 0), 255, 1);
+            if (result != 0 && dealDamage) {
                 ActorExtension *state;
 
                 memcpy((CharacterFireEffect *)result + 1, &info, sizeof(info));

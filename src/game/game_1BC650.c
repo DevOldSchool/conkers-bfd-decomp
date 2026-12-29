@@ -108,7 +108,7 @@ void joint_emitter_event(JointEmitterEffect *emitter, EffectEvent *event, u8 cod
     }
 }
 s32 character_fire_select_row(Actor *, s8 *, u8);
-s32 func_1518F5D0(Actor *, s32, s16, s8, s8, s8, u8, s32, u8, s32);
+s32 character_fire_create_from_settings(Actor *, s32, s16, s8, s8, s8, u8, s32, u8, s32);
 
 s32 character_fire_create(void *owner, u8 variant, s16 duration, s8 updateCallback,
                           s8 expiredCallback, s8 lightPreset, u8 eventCallback, s32 extraBytes,
@@ -123,44 +123,45 @@ s32 character_fire_create(void *owner, u8 variant, s16 duration, s8 updateCallba
         return 0;
     }
     settings = *(s32 *)((u8 *)&gCharacterFireRows + ((u8)row * 4)) + (variant * 0x50);
-    return func_1518F5D0(
+    return character_fire_create_from_settings(
         owner, settings,
         duration, updateCallback, (s32)expiredCallback, (s32)lightPreset, (s32)eventCallback, extraBytes,
         (s32)eventKey, group);
 }
-typedef struct Game1BC650Spawn {
+typedef struct CharacterFireListParams {
     void *owner;
-    u8 field4;
-    u8 pad5;
+    u8 actorKey;
+    u8 unk_5;
     s16 duration;
-    s8 enabled;
-    s8 field9;
-    s8 fieldA;
-    s8 fieldB;
-    s8 fieldC;
-    s8 fieldD;
-} Game1BC650Spawn;
+    s8 flags;
+    s8 updateCallback;
+    s8 shownCallback;
+    s8 hiddenCallback;
+    s8 expiredCallback;
+    s8 callbackSet;
+} CharacterFireListParams;
 
 void *memcpy(void *, const void *, u32);
 LightEffect *func_1519021C(s32, Actor *, u8, s16, u8, s32);
 void emission_points_acquire(s32);
 void *particle_list_create(void *, s32, u8, s32);
 
-s32 func_1518F5D0(Actor *owner, s32 arg1, s16 duration, s8 arg3,
-                   s8 arg4, s8 arg5, u8 arg6, s32 arg7, u8 arg8, s32 group) {
-    Game1BC650Spawn spawn;
+s32 character_fire_create_from_settings(Actor *owner, s32 settings, s16 duration, s8 updateCallback,
+                                        s8 expiredCallback, s8 lightPreset, u8 eventCallback,
+                                        s32 extraBytes, u8 eventKey, s32 group) {
+    CharacterFireListParams spawn;
     s8 enabled;
-    Game1BC650CreatePacket packet;
-    Game1BC650CreatePacket *data;
+    CharacterFirePacket packet;
+    CharacterFirePacket *data;
     void *result;
 
-    packet.zero = 0.0f;
-    packet.record = *(Game1BC650Record *)arg1;
-    packet.field58 = arg3;
+    packet.accumulator = 0.0f;
+    packet.record = *(CharacterFireSettings *)settings;
+    packet.updateCallback = updateCallback;
     spawn.owner = owner;
-    packet.field59 = arg4;
-    packet.field5A = arg6;
-    spawn.field4 = owner->unique_id;
+    packet.expiredCallback = expiredCallback;
+    packet.eventCallback = eventCallback;
+    spawn.actorKey = owner->unique_id;
     if (duration == -1) {
         spawn.duration = 0x12C;
     } else {
@@ -171,56 +172,56 @@ s32 func_1518F5D0(Actor *owner, s32 arg1, s16 duration, s8 arg3,
     } else {
         enabled = 1;
     }
-    spawn.enabled = enabled;
-    spawn.field9 = 0;
-    spawn.fieldA = 0;
-    spawn.fieldB = 0;
-    spawn.fieldC = 0;
-    spawn.fieldD = 1;
-    result = particle_list_create(&spawn, arg7 + 0x60, arg8, group);
+    spawn.flags = enabled;
+    spawn.updateCallback = 0;
+    spawn.shownCallback = 0;
+    spawn.hiddenCallback = 0;
+    spawn.expiredCallback = 0;
+    spawn.callbackSet = 1;
+    result = particle_list_create(&spawn, extraBytes + 0x60, eventKey, group);
     if (result != 0) {
         data = &((CharacterFireEffect *)result)->packet;
         memcpy(data, &packet, 0x5CU);
-        if (arg5 != -1) {
-            data->child = func_1519021C((s32)result, owner,
-                arg5, duration, arg8, group);
+        if (lightPreset != -1) {
+            data->light = func_1519021C((s32)result, owner,
+                lightPreset, duration, eventKey, group);
         } else {
-            data->child = NULL;
+            data->light = NULL;
         }
-        emission_points_acquire(data->record.model);
+        emission_points_acquire(data->record.pointSet);
         sound_start_dynamic(0x4D, (s16)(s32)owner->x_position,
             (s16)(s32)owner->y_position,
             (s16)(s32)owner->z_position, 0x3A98, 0x7D0, 0x320,
-            func_1518E298, result, (s32)owner, 0, 0);
+            character_fire_update_sound, result, (s32)owner, 0, 0);
     }
     return (s32)result;
 }
 extern void func_1518F8E0(void *arg0);
 
-s32 func_1518F7C4(ParticleListEffect *parent) {
-    Game1BC650CreatePacket *p = (Game1BC650CreatePacket *)(parent + 1);
+s32 character_fire_update(ParticleListEffect *parent) {
+    CharacterFirePacket *packet = (CharacterFirePacket *)(parent + 1);
 
-    p->zero += (p->record.rate + (random_fraction() * p->record.rateRange)) * gFrameTimeStep;
+    packet->accumulator += (packet->record.rate + (random_fraction() * packet->record.rateRange)) * gFrameTimeStep;
     func_1518F8E0(parent);
-    if (p->field58 != -1) {
-        return D_8008D67C[p->field58](parent);
+    if (packet->updateCallback != -1) {
+        return gCharacterFireUpdateCallbacks[packet->updateCallback](parent);
     }
     return 1;
 }
 
-void func_1518F858(ParticleListEffect *arg0) {
-    s8 *field;
+void character_fire_expire(ParticleListEffect *list) {
+    s8 *expiredCallback;
 
-    field = &((Game1BC650CreatePacket *)(arg0 + 1))->field59;
-    if (*field != -1) {
-        D_8008D680[*field]();
+    expiredCallback = &((CharacterFirePacket *)(list + 1))->expiredCallback;
+    if (*expiredCallback != -1) {
+        gCharacterFireExpiredCallbacks[*expiredCallback]();
     }
 }
-void func_1518F89C(ParticleListEffect *parent) {
-    f32 *temp_v0;
+void character_fire_burst(ParticleListEffect *parent) {
+    f32 *payload;
 
-    temp_v0 = (f32 *)(parent + 1);
-    *temp_v0 = temp_v0[3] + (temp_v0[4] * random_fraction());
+    payload = (f32 *)(parent + 1);
+    *payload = payload[3] + (payload[4] * random_fraction());
     func_1518F8E0(parent);
 }
 void matrix_transform_offset(const f32 *, f32 *, s32);
@@ -250,7 +251,7 @@ typedef struct ModelEmissionPoint {
 
 void func_1518F8E0(void *parent) {
     Actor *source;
-    Game1BC650CreatePacket *state;
+    CharacterFirePacket *state;
     f32 sizes[2];
     Vec3f position;
     s32 model;
@@ -259,12 +260,12 @@ void func_1518F8E0(void *parent) {
     Game1BC650Motion motion;
 
     source = ((CharacterFireEffect *)parent)->list.actor;
-    if (((CharacterFireEffect *)parent)->packet.zero > 1.0f) {
+    if (((CharacterFireEffect *)parent)->packet.accumulator > 1.0f) {
         state = &((CharacterFireEffect *)parent)->packet;
         if ((source->jointMatrices != NULL) && ((source->hiddenViews & 15) != 15)) {
             do {
                 if (((CharacterFireEffect *)parent)->list.count < state->record.limit) {
-                    model = state->record.model;
+                    model = state->record.pointSet;
                     entry = (ModelEmissionPoint *)gEmissionPointSets[model] +
                             random_u32() % (u16)gEmissionPointCounts[model];
                     sizes[0] = state->record.width + state->record.widthRange * random_fraction();
@@ -291,12 +292,12 @@ void func_1518F8E0(void *parent) {
                         listed_particle_create(&motion, &position, 0, ((CharacterFireEffect *)parent)->list.unk_0C, ((CharacterFireEffect *)parent)->list.link.group);
                     }
                 }
-                state->zero -= 1.0f;
-            } while (state->zero > 1.0f);
+                state->accumulator -= 1.0f;
+            } while (state->accumulator > 1.0f);
         } else {
             do {
-                state->zero -= 1.0f;
-            } while (state->zero > 1.0f);
+                state->accumulator -= 1.0f;
+            } while (state->accumulator > 1.0f);
         }
     }
 }
@@ -696,11 +697,11 @@ LightEffect *func_1519021C(s32 arg0, Actor *arg1, u8 arg2, s16 arg3, u8 arg4,
  * the byte at 0x88.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-const Game1BC650Record *gCharacterFireRows[] = {
+const CharacterFireSettings *gCharacterFireRows[] = {
     &gCharacterFireSettings[0], &gCharacterFireSettings[1], &gCharacterFireSettings[2], &gCharacterFireSettings[3],
     &gCharacterFireSettings[4], &gCharacterFireSettings[5], &gCharacterFireSettings[6], &gCharacterFireSettings[7],
     &gCharacterFireSettings[8], &gCharacterFireSettings[9], &gCharacterFireSettings[10], &gCharacterFireSettings[11],
     &gCharacterFireSettings[12], &gCharacterFireSettings[13], &gCharacterFireSettings[14], &gCharacterFireSettings[15],
     &gCharacterFireSettings[16], &gCharacterFireSettings[17], &gCharacterFireSettings[18],
 };
-s32 (*D_8008D67C[])(void *) = { (s32 (*)(void *))func_151905BC };
+s32 (*gCharacterFireUpdateCallbacks[])(void *) = { (s32 (*)(void *))character_fire_apply_damage };
