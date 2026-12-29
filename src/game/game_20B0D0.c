@@ -2263,7 +2263,7 @@ void match_start(void) {
     level_request_change(6, value, 0, tableValue, mask);
 }
 void task_reset_all(void);
-void func_1509CC94();
+void chapter_complete_start_dependencies();
 void task_propagate_related_completion(s32);
 u8 chapter_load_tasks(s32, s32 *);
 void chapter_free_tasks(void);
@@ -2274,26 +2274,26 @@ void menu_check_code(void);
 void level_request_change(s32, s32, s32, s32, s32);
 
 void chapter_start(void) {
-    s32 sp2C;
-    s32 sp28;
-    s32 sp24;
+    s32 sceneCount;
+    s32 taskId;
+    s32 startScore;
 
-    sp24 = 0;
-    if (D_8008FDB4 != 0) {
-        sp28 = D_8008FDAC;
+    startScore = 0;
+    if (gChapterOverrideMode != 0) {
+        taskId = gChapterTaskOverride;
     } else {
-        chapter_load_tasks(gChapterSelected, &sp2C);
-        chapter_get_task(gChapterSelected, gSubChapterSelected, &sp28, &sp24);
+        chapter_load_tasks(gChapterSelected, &sceneCount);
+        chapter_get_task(gChapterSelected, gSubChapterSelected, &taskId, &startScore);
         chapter_free_tasks();
     }
     task_reset_all();
-    func_1509CC94(sp28);
-    task_propagate_related_completion(sp28);
-    gNextLevel = task_get_level(sp28);
-    player_set_stat(0, 9, sp24);
-    gStoryScore = sp24;
-    gLevelEntrances[0] = task_get_entrance(sp28);
-    if (D_8008FDB4 == 2) {
+    chapter_complete_start_dependencies(taskId);
+    task_propagate_related_completion(taskId);
+    gNextLevel = task_get_level(taskId);
+    player_set_stat(0, 9, startScore);
+    gStoryScore = startScore;
+    gLevelEntrances[0] = task_get_entrance(taskId);
+    if (gChapterOverrideMode == 2) {
         gLevelEntrances[0] = gDemoEntrance;
     }
     gMatchPartnerCount = 0;
@@ -2315,7 +2315,7 @@ void chapter_start(void) {
     gTeamSize = 1;
     menu_check_code();
     *(u8 *)&D_800D2E40 = 1;
-    level_request_change(6, gNextLevel, task_get_entrance(sp28), 0, 1);
+    level_request_change(6, gNextLevel, task_get_entrance(taskId), 0, 1);
 }
 /* Call context: level_request_change: unique active declaration in the allowed source */
 void level_request_change(s32, s32, s32, s32, s32);

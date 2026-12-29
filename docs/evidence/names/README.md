@@ -44,6 +44,7 @@
 | Level texture loads, segments and animated surfaces, waiting for review | [Level texture selectors](level_texture_loads_names.md) |
 | Dino Arena particles and actor target rings, waiting for review | [Drifting beams and target rings](drifting_beams_names.md) |
 | Zone placement and bobbing effects, waiting for review | [Zone shape sampling, density and effect dispatch](zone_bobbing_names.md) |
+| Tasks and chapter start, waiting for review | [Task dependencies, related completions and chapter start](task_dependencies_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and
