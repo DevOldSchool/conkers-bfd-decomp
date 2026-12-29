@@ -33,7 +33,7 @@ const s8 D_80099140[60] = {
     44, -4, 80,
     -100, 0, 30,
 };
-const u16 D_8009917C[16] = {
+const u16 gStrafeAngles[16] = {
     0x0000, 0xC000, 0x4000, 0xFFFF, 0x8000, 0xA000, 0x6000, 0x8000,
     0x0000, 0xE000, 0x2000, 0x0000, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF,
 };
@@ -159,7 +159,7 @@ void actors_update(void) {
         p->old_x_position = p->x_position;
         p->old_y_position = p->y_position;
         p->old_z_position = p->z_position;
-        D_800CC27C = (p->groundMaterial >> 28) & 7;
+        gSlideClass = (p->groundMaterial >> 28) & 7;
         {
             f32 speed = gFrameTimeStep;
 
@@ -172,8 +172,8 @@ void actors_update(void) {
             gActorTimeStep = p->timeScale * speed;
             gActorTimeStepPercent = gActorTimeStep * 100.0f;
         }
-        if (D_800CC27C >= 6) {
-            D_800CC27C = 0;
+        if (gSlideClass >= 6) {
+            gSlideClass = 0;
         }
         if (gSceneHeader->actorPreUpdateCallback != 0) {
             D_80086004[gSceneHeader->actorPreUpdateCallback](p);
@@ -220,9 +220,9 @@ void actors_update(void) {
                 continue;
             }
             if (p->unk137 != 0) {
-                if (D_800CBDA0[j] != 0) {
-                    gPlacedObjects[D_800CBDA0[j] - 1].flags |= 0x84;
-                    gPlacedObjectContactMasks[D_800CBDA0[j] - 1] |= 1 << j;
+                if (gActorLedgeContacts[j] != 0) {
+                    gPlacedObjects[gActorLedgeContacts[j] - 1].flags |= 0x84;
+                    gPlacedObjectContactMasks[gActorLedgeContacts[j] - 1] |= 1 << j;
                 }
                 ((Game77BE0Inner *)p->extension)->unk_56 = 5;
             } else if (((Game77BE0Inner *)p->extension)->unk_56 != 0) {
@@ -315,7 +315,7 @@ void func_15052408(void *);
 void actor_update_water_current(s32);
 void actor_play_sound(s32, void *);
 void player_die(void *, s32);
-f32 func_1505210C(void *, f32, f32, f32 *, f32);
+f32 actor_slope_angles(void *, f32, f32, f32 *, f32);
 void collision_get_slope_direction(void *, void *, f32 *, f32 *, f32 *, f32 *, f32 *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -462,7 +462,7 @@ f32 func_1504B0FC(Actor *arg0, f32 arg1) {
             collision_get_slope_direction(arg0->groundTriangle, arg0->groundVertices, &normalX, &normalZ, &length,
                                           &x, &pitch);
             // RULE-EXCEPTION: dead store, the reference stores the result to x's home (0x1504B7F0 swc1 $fv0,0x4C($sp))
-            x = func_1505210C(arg0, x, pitch, &pitch, 180.0f);
+            x = actor_slope_angles(arg0, x, pitch, &pitch, 180.0f);
             if (pitch < arg0->pitch) {
                 arg0->pitch += (pitch - arg0->pitch) * 0.2f;
             }
@@ -850,7 +850,7 @@ void player_update_movement_animation(Actor *actor, s32 requestedAnimation, f32 
                 }
                 if (actor->xz_velocity > 18.0f && actor->extension->actionStage != 1 &&
                      actor->extension->actionStage != 3 && inputSpeed == 0.0f &&
-                    actor->heightAboveGround == 0.0f && D_800CC27C == 0) {
+                    actor->heightAboveGround == 0.0f && gSlideClass == 0) {
                     speed = 0.5f;
                     anim = 0x21;
                     blend = 3.0f;

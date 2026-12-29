@@ -763,8 +763,8 @@ u32 ground_sprites_place_pattern(s16 pattern, s32 variant, s32 slot, s32 shade, 
     for (index = 1; index <= gGroundSpritePatterns[pattern][0] * 2;) {
         x = gGroundSpritePatterns[pattern][index++] + centerX;
         z = gGroundSpritePatterns[pattern][index++] + centerZ;
-        if (D_800CC214 != 0.0f) {
-            y = (D_800CC21C - D_800CC210 * x - D_800CC218 * z) / D_800CC214;
+        if (gTrianglePlaneY != 0.0f) {
+            y = (gTrianglePlaneDot - gTrianglePlaneX * x - gTrianglePlaneZ * z) / gTrianglePlaneY;
         } else {
             y = centerY;
         }

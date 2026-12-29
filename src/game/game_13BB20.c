@@ -174,7 +174,7 @@ void collision_query_surfaces(s16 *(**outTriangle)[3], s16 (*groundVertices)[3],
         *outWaterY = -10000.0f;
     }
     for (layer = 0; layer < numLayers; layer++) {
-        if (D_80089120[layer] == 1) {
+        if (gCollisionLayerEnabled[layer] == 1) {
             if (layer == 3 && actor != NULL && (actor->noShoveFlags & 0x200)) {
                 continue;
             }
@@ -187,11 +187,11 @@ void collision_query_surfaces(s16 *(**outTriangle)[3], s16 (*groundVertices)[3],
                 s32 floorIndex;
 
                 list = func_150A6568(x, z, &floorList, skipObjectPlusOne, x, z, minY, maxY);
-                placed_object_build_vertices(list, D_800D37E0, 0);
+                placed_object_build_vertices(list, gCollisionFirstObjectList, 0);
                 if (outWaterY != NULL) {
-                    placed_object_build_vertices(floorList, &D_800D3830, 0);
+                    placed_object_build_vertices(floorList, &gCollisionSecondObjectList, 0);
                     floorIndex = 0;
-                    count = collision_find_placed_object_surfaces(x, z, floorList, &D_800D3830);
+                    count = collision_find_placed_object_surfaces(x, z, floorList, &gCollisionSecondObjectList);
                     if (count != 0) {
                         top = -10000.0f;
                         for (j = 0; j < count; j++) {
@@ -219,7 +219,7 @@ void collision_query_surfaces(s16 *(**outTriangle)[3], s16 (*groundVertices)[3],
                         }
                     }
                 }
-                count = collision_find_placed_object_surfaces(x, z, list, D_800D37E0);
+                count = collision_find_placed_object_surfaces(x, z, list, gCollisionFirstObjectList);
             } else if (layer == 3) {
                 count = collision_find_actor_surfaces(x, z);
             } else {
@@ -437,8 +437,8 @@ f32 collision_get_placed_object_height(f32 x, f32 y, f32 z) {
 
     collision_select_layer(2);
     func_150A64C8((s32)x, (s32)z, &output, (s32)y);
-    placed_object_build_vertices(output, &D_800D3830, 0);
-    found = collision_find_placed_object_surfaces((s32)x, (s32)z, output, &D_800D3830);
+    placed_object_build_vertices(output, &gCollisionSecondObjectList, 0);
+    found = collision_find_placed_object_surfaces((s32)x, (s32)z, output, &gCollisionSecondObjectList);
     if (found != 0) {
         result = gSurfaceCandidates[0].height * 0.00390625f;
     } else {
@@ -636,4 +636,4 @@ s32 spatial_tree_leaf_index(SpatialNode *arg0) {
  * alignment to 0x80089130. game_71820 and game_157840 also use them.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-u8 D_80089120[4] = { 1, 1, 1, 1 };
+u8 gCollisionLayerEnabled[4] = { 1, 1, 1, 1 };

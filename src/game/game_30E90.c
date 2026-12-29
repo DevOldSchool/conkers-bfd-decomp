@@ -377,8 +377,8 @@ void placed_objects_init(s32 level) {
         }
         collision_select_layer(2);
         if ((object->viewMask & 0x80) == 0x80 && (object->flags & 0x60) != 0x20) {
-            D_800D37E0[0] = index;
-            placed_object_build_vertices(1, D_800D37E0, 1);
+            gCollisionFirstObjectList[0] = index;
+            placed_object_build_vertices(1, gCollisionFirstObjectList, 1);
         }
     }
     for (index = 0; index < gPlacedObjectCount; index++) {

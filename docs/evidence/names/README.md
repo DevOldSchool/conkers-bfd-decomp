@@ -159,6 +159,9 @@
 | Player idle selection and playback, waiting for review | [Candidate pools, history, frame sequences, carried models, beat timing and the body drip timeout](player_idle_sequences_names.md) |
 | Area attacks and hit rules, waiting for review | [Actor slot 25, targeting and movement fields, rule selection, alternate moves and carry setup](area_attack_actor_names.md) |
 | View fades and actor positioning, waiting for review | [Per-view opacity, joint offset, water displacement, landing sound and contact fire](actor_view_fades_names.md) |
+| Slopes and player contact, waiting for review | [Local tilt, slide speeds, strafe headings, push and carry targets and pull origin](slope_motion_names.md) |
+| Triangle and box tests, waiting for review | [Triangle rejection, plane equation, dimensions, half sizes and aspect ratios](triangle_box_names.md) |
+| Ledges and collision layers, waiting for review | [Layer traversal, placed object lists, push controls and ledge results](ledge_queries_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

@@ -1010,14 +1010,14 @@ s32 shadow_collect_placed_object_receivers(s32 centerX, s32 centerZ, s32 searchR
         if (entry->z + radius < gShadowReceiverMinZ) {
             continue;
         }
-        D_800D37E0[count] = i;
+        gCollisionFirstObjectList[count] = i;
         count++;
     }
     if (count != 0) {
-        placed_object_build_vertices(count, D_800D37E0, 0);
+        placed_object_build_vertices(count, gCollisionFirstObjectList, 0);
         gShadowReceiverTriangles = (s32)gCollisionTriangles;
         gShadowReceiverObjectCount = count;
-        vertexCount += (func_150A5E44(D_800D37E0, output, viewMatrix, outputLimit) - output) / 20;
+        vertexCount += (func_150A5E44(gCollisionFirstObjectList, output, viewMatrix, outputLimit) - output) / 20;
     }
     return vertexCount;
 }

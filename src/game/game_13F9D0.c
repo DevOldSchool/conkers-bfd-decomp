@@ -743,7 +743,7 @@ void placed_object_carry_actor(Actor *actor, s32 index) {
     }
     placed_object_move_point(index, &actor->x_position, &actor->y_position, &actor->z_position);
     actor->moveAngle += gPlacedObjects[index].spinY * 182.04445f;
-    if ((actor->unk137 != 0) && ((index + 1) == D_800CBDA0[((s32)(actor - gActors))])) {
+    if ((actor->unk137 != 0) && ((index + 1) == gActorLedgeContacts[((s32)(actor - gActors))])) {
         actor->facingAngle = actor->moveAngle;
     }
 }

@@ -110,12 +110,12 @@ void func_150F34F4(Actor *owner) {
             owner->unk102 = 1;
         }
         func_15052590(owner);
-        if (D_800CC26D != 0) {
+        if (gCarryCandidateCode != 0) {
             if (owner->heightAboveGround > 30.0f) {
                 gActorEventParameter = 0xFF010074;
                 actor_event_play_channel1_to_1800();
-                actor_attach_to_carrier(&gActors[D_800CC26D - 100], gDebugActorIndex);
-                owner->carriedActor = D_800CC26D;
+                actor_attach_to_carrier(&gActors[gCarryCandidateCode - 100], gDebugActorIndex);
+                owner->carriedActor = gCarryCandidateCode;
                 owner->unk102 = 1;
             }
             owner->y_velocity = 23.0f;
@@ -243,19 +243,19 @@ void func_150F34F4(Actor *owner) {
         }
         // RULE-EXCEPTION: reuse, speed saves y_velocity in its home (0x150F3EB4 swc1 $fv1,0x68($sp)); a separate local scores 106
         speed = owner->y_velocity;
-        D_800CBDD3 = 1;
+        gCollisionExtraPushTest = 1;
         actor_update_physics(owner);
-        D_800CBDD3 = 0;
+        gCollisionExtraPushTest = 0;
         if ((owner->carriedActor != 0) && (owner->heightAboveGround < 50.0f)) {
             floor = 50.0f;
         }
         if (!(gActorPad->button & 0x10)) {
-            if ((D_800CC26D != 0) && (owner->carriedActor == 0)) {
-                if (gActors[D_800CC26D - 100].heightAboveGround == 0.0f) {
-                    owner->y_position = gActors[D_800CC26D - 100].y_position + 70.0f;
+            if ((gCarryCandidateCode != 0) && (owner->carriedActor == 0)) {
+                if (gActors[gCarryCandidateCode - 100].heightAboveGround == 0.0f) {
+                    owner->y_position = gActors[gCarryCandidateCode - 100].y_position + 70.0f;
                     owner->y_velocity = 20.0f;
-                    actor_attach_to_carrier(&gActors[D_800CC26D - 100], gDebugActorIndex);
-                    owner->carriedActor = D_800CC26D;
+                    actor_attach_to_carrier(&gActors[gCarryCandidateCode - 100], gDebugActorIndex);
+                    owner->carriedActor = gCarryCandidateCode;
                     gActorEventParameter = 0xFF010074;
                     actor_event_play_channel1_to_1800();
                 }

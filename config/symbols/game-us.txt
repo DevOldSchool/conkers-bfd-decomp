@@ -8798,3 +8798,56 @@ actor_update_joint_point = 0x15060BE0; // type:func
 actor_follow_water_height = 0x15056258; // type:func
 actor_play_landing_sound = 0x15060B70; // type:func
 actor_burn_touching_players = 0x15063168; // type:func
+
+// Slopes and player contact. Evidence: docs/evidence/names/slope_motion_names.md
+actor_slope_angles = 0x1505210C; // type:func
+actor_apply_ground_slope = 0x150511E8; // type:func
+player_update_slide_and_tilt = 0x15051558; // type:func
+actor_hover_above_ground = 0x1504CA60; // type:func
+gSlideClass = 0x800CC27C;
+gSlideStartSpeed = 0x800990C0;
+gSlideContinueSpeed = 0x800990E0;
+gStrafeAngles = 0x8009917C;
+gPlayerMoveHeading = 0x800CC27E;
+gPushActorIndex = 0x800CC26C;
+gCarryCandidateCode = 0x800CC26D;
+gHitPullOriginX = 0x800CC270;
+gHitPullOriginZ = 0x800CC274;
+gHitPullOriginY = 0x800CC278;
+
+// Triangle and box tests. Evidence: docs/evidence/names/triangle_box_names.md
+collision_box_rejects_triangle = 0x15049260; // type:func
+collision_set_box_size = 0x150492CC; // type:func
+gCollisionBoxWidth = 0x800CC220;
+gCollisionBoxHeight = 0x800CC224;
+gCollisionBoxDepth = 0x800CC228;
+gCollisionBoxHalfWidth = 0x800CC22C;
+gCollisionBoxHalfHeight = 0x800CC230;
+gCollisionBoxHalfDepth = 0x800CC234;
+gCollisionBoxHeightOverWidth = 0x800CC238;
+gCollisionBoxDepthOverWidth = 0x800CC23C;
+gTrianglePlaneX = 0x800CC210;
+gTrianglePlaneY = 0x800CC214;
+gTrianglePlaneZ = 0x800CC218;
+gTrianglePlaneDot = 0x800CC21C;
+
+// Ledges and collision layers. Evidence: docs/evidence/names/ledge_queries_names.md
+gCollisionLayerEnabled = 0x80089120;
+gCollisionLastLayerEnabled = 0x80089123;
+gCollisionTreesReady = 0x800DBE62;
+gCollisionQueryMinY = 0x800DBE74;
+gActorCollisionHeight = 0x800CBDD8;
+gActorCollisionCenterY = 0x800CBDDC;
+gCollisionBlockAllSlopes = 0x800CBDD2;
+gCollisionExtraPushTest = 0x800CBDD3;
+gCollisionSkipMoveLimit = 0x800CBDD4;
+collision_list_objects_at_point = 0x15045714; // type:func
+gCollisionFirstObjectList = 0x800D37E0;
+gCollisionSecondObjectList = 0x800D3830;
+gLedgeAheadY = 0x800CBDF4;
+gLedgeAheadAngle = 0x800CBD94;
+gLedgeBehindY = 0x800CBDF8;
+gLedgeBehindAngle = 0x800CBD98;
+gLedgeHangX = 0x800CBDFC;
+gLedgeHangZ = 0x800CBD90;
+gActorLedgeContacts = 0x800CBDA0;

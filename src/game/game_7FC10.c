@@ -51,7 +51,7 @@ typedef struct Game7FC10Rider {
 } Game7FC10Rider;
 
 void cutscene_move_actor(void *, s32, s32);
-void func_1504CA60(Actor *);
+void actor_hover_above_ground(Actor *);
 s32 func_150535F4(u8 *);
 void actor_run_script_movement(u8 *);
 void actor_update_stunned(u8 *, f32);
@@ -145,7 +145,7 @@ void func_150528C8(Actor *actor) {
                 func_150D7790((u8 *)actor, actor->extension->availableAction & 0x7F);
             }
         }
-        func_1504CA60(actor);
+        actor_hover_above_ground(actor);
         speed = -actor->y_velocity;
         if (speed > 30.0f) {
             speed = 30.0f;

@@ -727,20 +727,20 @@ void camera_update_special_flags(u8 *);
 s32 actor_collide_with_triangles(f32, f32, f32, void *, s32, s32);
 
 void camera_resolve_collision(Camera *camera) {
-    s32 savedDD3;
+    s32 savedPushTest;
     s32 flag;
     Game1512BB10Probe probe;
     s32 flags;
-    s32 savedFlag2;
-    s32 savedFlag1;
-    s32 savedDD4;
+    s32 savedLayer2;
+    s32 savedLayer1;
+    s32 savedSkipMoveLimit;
 
     flags = camera->availableModes;
     flag = 0;
     if (!(flags & 0x40000) && (camera->actorExtension->climbZone == 0) &&
         camera->movementMode != 0x40 && !(flags & 0x80) && !(flags & 0x200)) {
-        savedFlag2 = D_80089120[2];
-        savedFlag1 = D_80089120[1];
+        savedLayer2 = gCollisionLayerEnabled[2];
+        savedLayer1 = gCollisionLayerEnabled[1];
         flags = camera->specialFlags;
         if (flags & 0x800) {
             camera->unk_94C = 20.0f;
@@ -798,30 +798,30 @@ void camera_resolve_collision(Camera *camera) {
         probe.yVelocity = 0.0f;
         probe.yaw = camera->yaw;
         if ((camera->availableModes & 0x80000000) || gLevel == LEVEL_W1_U_BEND) {
-            D_80089120[2] = 0;
+            gCollisionLayerEnabled[2] = 0;
         }
         if (camera->availableModes & 0x10000) {
-            D_80089120[1] = 0;
+            gCollisionLayerEnabled[1] = 0;
         }
-        D_800CBDD2 = 1;
-        savedDD3 = D_800CBDD3;
+        gCollisionBlockAllSlopes = 1;
+        savedPushTest = gCollisionExtraPushTest;
         if (camera->actor->unk102 != 0) {
-            D_800CBDD3 = 1;
+            gCollisionExtraPushTest = 1;
         } else {
-            D_800CBDD3 = 0;
+            gCollisionExtraPushTest = 0;
         }
-        savedDD4 = D_800CBDD4;
+        savedSkipMoveLimit = gCollisionSkipMoveLimit;
         if (camera->snapUpdates != 0 || (camera->movementMode == 0x100 && flag == 0)) {
-            D_800CBDD4 = 1;
+            gCollisionSkipMoveLimit = 1;
         } else {
-            D_800CBDD4 = 0;
+            gCollisionSkipMoveLimit = 0;
         }
         flags = actor_collide_with_triangles(camera->previousPosition.x, camera->previousPosition.y, camera->previousPosition.z, &probe, 0, 0);
-        D_800CBDD4 = savedDD4;
-        D_800CBDD2 = 0;
-        D_800CBDD3 = savedDD3;
-        D_80089120[2] = savedFlag2;
-        D_80089120[1] = savedFlag1;
+        gCollisionSkipMoveLimit = savedSkipMoveLimit;
+        gCollisionBlockAllSlopes = 0;
+        gCollisionExtraPushTest = savedPushTest;
+        gCollisionLayerEnabled[2] = savedLayer2;
+        gCollisionLayerEnabled[1] = savedLayer1;
         if (flags != 0) {
             camera->collisionFree = 0;
             camera->slackenFactor = 0.005f;

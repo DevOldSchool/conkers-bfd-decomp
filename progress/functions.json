@@ -6615,7 +6615,7 @@
           },
           "size_bytes": 108,
           "state": "matched",
-          "symbol": "func_15049260",
+          "symbol": "collision_box_rejects_triangle",
           "vram": "0x15049260"
         }
       },
@@ -6633,7 +6633,7 @@
           },
           "size_bytes": 132,
           "state": "matched",
-          "symbol": "func_150492CC",
+          "symbol": "collision_set_box_size",
           "vram": "0x150492CC"
         }
       },
@@ -42339,7 +42339,7 @@
           },
           "size_bytes": 108,
           "state": "matched",
-          "symbol": "func_15045714",
+          "symbol": "collision_list_objects_at_point",
           "vram": "0x15045714"
         }
       },
@@ -75951,7 +75951,7 @@
           },
           "size_bytes": 312,
           "state": "matched",
-          "symbol": "func_1504CA60",
+          "symbol": "actor_hover_above_ground",
           "vram": "0x1504CA60"
         }
       },
@@ -75987,7 +75987,7 @@
           },
           "size_bytes": 880,
           "state": "matched",
-          "symbol": "func_150511E8",
+          "symbol": "actor_apply_ground_slope",
           "vram": "0x150511E8"
         }
       },
@@ -76005,7 +76005,7 @@
           },
           "size_bytes": 2996,
           "state": "matched",
-          "symbol": "func_15051558",
+          "symbol": "player_update_slide_and_tilt",
           "vram": "0x15051558"
         }
       },
@@ -76023,7 +76023,7 @@
           },
           "size_bytes": 340,
           "state": "matched",
-          "symbol": "func_1505210C",
+          "symbol": "actor_slope_angles",
           "vram": "0x1505210C"
         }
       },
@@ -93380,7 +93380,7 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "05c40234ae622ea340a4c74ffcbcd55c5096103d0739540d1790be841dd394aa",
+            "assembly_sha256": "2bf46c87c4ede2595ce48185886c322047d0b47d0d0183074ac29cb46ea87e96",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "5bc8f12197908afb04373c554386ec2bb8f70321ac537360ca3edd22be107aaa",
             "verified_revision": "working-tree"
@@ -93716,7 +93716,7 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "7e83f6bd85f79d46d4b0614e5756d13e6a3c8d1e0998a42381c9d8d4f1425106",
+            "assembly_sha256": "54daf87e414edae8dd9d326fb41fe087a569f17600215de2605bd9ee9816f3ac",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "85926cfe30445d672ad6cf78313de7115795f7810ec40ffba82be998cc05b90b",
             "verified_revision": "working-tree"
@@ -94268,7 +94268,7 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "7d02c320171022daf68ab2205e0473dc220d5908a83fe55aff9c0c88252358bb",
+            "assembly_sha256": "9117f1803d4f6d976bb60ed2fdea32033cfd1acede4581d24307b4b8dea07196",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "7f2eed67c30f610fa8009f03906d4c88ec81361113910c00304f975708eb312e",
             "verified_revision": "working-tree"
@@ -94292,7 +94292,7 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "885a798ea09e2c79c1ccfc80abecc00d2fedb1e7e4ec723431dd652a784721d7",
+            "assembly_sha256": "8b5c5a29e38886db23bcbc04b1c12c3535aa81a1c15fc97f60a2c04f8a298227",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "6bab5732d36ae970f96c5b49aff8887debfa878101a61353bcbb11a60f681e47",
             "verified_revision": "working-tree"
@@ -94316,7 +94316,7 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "7cc81640020036e31c77c527f8dfcd2bdd5fd3b85b13323b24a084d3f469b888",
+            "assembly_sha256": "d7b36ce0ef9fb7772bc749e32ed2253ba3bb07ca34fef2171cc07219117e92d9",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "1889fe8d3f0b8865066cd0db94c444dfadd3c2bb2cf27dfa2154b36caf6afc14",
             "verified_revision": "working-tree"
@@ -94340,7 +94340,7 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "2661b5a0035d5d37371806fa2cae4ece5b31b9a4866edd46ff5de24f1918f487",
+            "assembly_sha256": "c523b348dc3f293ab852b2b24f9c519faeb0dcaa3fd5c69f0db920c70b2ab5fa",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "51c54cac58ada3cbaad0ec797e4bebff5332c65ae28f2dff28522b6bcd64f908",
             "verified_revision": "working-tree"
@@ -94388,7 +94388,7 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "0c80b9e9c62708eeb4fbaf8ab77a1f47e3a50af005e235c0fe22f6f9fcfc3aa3",
+            "assembly_sha256": "82935277c4890ef1d3f0df8939fd3db0901ceac96527f35cdd26cecde0711338",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "205e1d00da2023a7f83dcb467bebf5e70e5743e82af5fead5bd6016379c2a8f3",
             "verified_revision": "working-tree"

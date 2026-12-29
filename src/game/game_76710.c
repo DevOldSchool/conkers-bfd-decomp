@@ -6,14 +6,14 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_compact_multi_function_units.md
  */
 
-typedef struct Game76710CallArgs {
+typedef struct BoxTriangleVertices {
     s32 words[9];
-} Game76710CallArgs;
+} BoxTriangleVertices;
 
-s32 func_150AAD98(Game76710CallArgs);
+s32 func_150AAD98(BoxTriangleVertices);
 
-s32 func_15049260(Game76710CallArgs arg0) {
-    return func_150AAD98(arg0);
+s32 collision_box_rejects_triangle(BoxTriangleVertices vertices) {
+    return func_150AAD98(vertices);
 }
 
 
@@ -22,23 +22,23 @@ s32 func_15049260(Game76710CallArgs arg0) {
 
 
 
-void func_150492CC(f32 arg0, f32 arg1, f32 arg2) {
-    D_800CC220 = arg0;
-    D_800CC224 = arg1;
-    D_800CC228 = arg2;
-    D_800CC22C = arg0 / (1.0f + 1.0f);
-    D_800CC230 = arg1 / (1.0f + 1.0f);
-    D_800CC234 = arg2 / (1.0f + 1.0f);
-    if (arg0 == 0.0f) {
-        arg0 = 0.001f;
+void collision_set_box_size(f32 width, f32 height, f32 depth) {
+    gCollisionBoxWidth = width;
+    gCollisionBoxHeight = height;
+    gCollisionBoxDepth = depth;
+    gCollisionBoxHalfWidth = width / (1.0f + 1.0f);
+    gCollisionBoxHalfHeight = height / (1.0f + 1.0f);
+    gCollisionBoxHalfDepth = depth / (1.0f + 1.0f);
+    if (width == 0.0f) {
+        width = 0.001f;
     }
-    D_800CC238 = arg1 / arg0;
-    D_800CC23C = arg2 / arg0;
+    gCollisionBoxHeightOverWidth = height / width;
+    gCollisionBoxDepthOverWidth = depth / width;
 }
 
-void collision_compute_triangle_plane(Game76710CallArgs args) {
-    f32 x;
-    f32 y;
+void collision_compute_triangle_plane(BoxTriangleVertices vertices) {
+    f32 x0;
+    f32 y0;
     f32 dx1;
     f32 dy1;
     f32 dz1;
@@ -47,18 +47,18 @@ void collision_compute_triangle_plane(Game76710CallArgs args) {
     f32 dz2;
     f32 nx;
 
-    dx1 = *(f32 *)&args.words[0] - *(f32 *)&args.words[3];
-    x = *(f32 *)&args.words[0];
-    dy1 = *(f32 *)&args.words[1] - *(f32 *)&args.words[4];
-    y = *(f32 *)&args.words[1];
-    dz1 = *(f32 *)&args.words[2] - *(f32 *)&args.words[5];
-    dx2 = *(f32 *)&args.words[0] - *(f32 *)&args.words[6];
-    dy2 = *(f32 *)&args.words[1] - *(f32 *)&args.words[7];
-    dz2 = *(f32 *)&args.words[2] - *(f32 *)&args.words[8];
+    dx1 = *(f32 *)&vertices.words[0] - *(f32 *)&vertices.words[3];
+    x0 = *(f32 *)&vertices.words[0];
+    dy1 = *(f32 *)&vertices.words[1] - *(f32 *)&vertices.words[4];
+    y0 = *(f32 *)&vertices.words[1];
+    dz1 = *(f32 *)&vertices.words[2] - *(f32 *)&vertices.words[5];
+    dx2 = *(f32 *)&vertices.words[0] - *(f32 *)&vertices.words[6];
+    dy2 = *(f32 *)&vertices.words[1] - *(f32 *)&vertices.words[7];
+    dz2 = *(f32 *)&vertices.words[2] - *(f32 *)&vertices.words[8];
     nx = (dy1 * dz2) - (dz1 * dy2);
-    D_800CC210 = nx;
-    D_800CC214 = (-dx1 * dz2) + (dz1 * dx2);
-    D_800CC218 = (dx1 * dy2) - (dy1 * dx2);
-    D_800CC21C = (*(f32 *)&args.words[2] * ((dx1 * dy2) - (dy1 * dx2))) +
-        ((nx * x) + (((-dx1 * dz2) + (dz1 * dx2)) * y));
+    gTrianglePlaneX = nx;
+    gTrianglePlaneY = (-dx1 * dz2) + (dz1 * dx2);
+    gTrianglePlaneZ = (dx1 * dy2) - (dy1 * dx2);
+    gTrianglePlaneDot = (*(f32 *)&vertices.words[2] * ((dx1 * dy2) - (dy1 * dx2))) +
+        ((nx * x0) + (((-dx1 * dz2) + (dz1 * dx2)) * y0));
 }

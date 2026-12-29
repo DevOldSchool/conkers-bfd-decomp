@@ -318,9 +318,9 @@ void shot_impact_emit_particles(f32 impactX, f32 impactY, f32 impactZ, s32 kind,
             triangle.values[i][2] = ((s16 **)surface)[i][2];
         }
         collision_compute_triangle_plane(triangle);
-        nx = -D_800CC210;
-        ny = -D_800CC214;
-        nz = -D_800CC218;
+        nx = -gTrianglePlaneX;
+        ny = -gTrianglePlaneY;
+        nz = -gTrianglePlaneZ;
         length = sqrtf(nx * nx + ny * ny + nz * nz);
         if (length < 0.0001f) {
             return;
@@ -551,9 +551,9 @@ s32 model_effect_bounce_on_ground(BouncingFragment *motion, s32 unused1, s32 unu
                 triangle.vertices[i].values[2] = vertices[i].values[2];
             }
             collision_compute_triangle_plane(triangle);
-            normal.x = -D_800CC210;
-            normal.y = -D_800CC214;
-            normal.z = -D_800CC218;
+            normal.x = -gTrianglePlaneX;
+            normal.y = -gTrianglePlaneY;
+            normal.z = -gTrianglePlaneZ;
             mag = vector_magnitude(&normal);
             if (mag > 0.00001f) {
                 vector_scale(&normal, 1.0f / mag, unit);

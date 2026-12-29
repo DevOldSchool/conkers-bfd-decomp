@@ -594,12 +594,12 @@ void *collision_tree_split(s32 x, s32 y, s32 w, s32 h, s32 arg4, s16 *list) {
     return node;
 }
 
-typedef struct Game76710CallArgs {
+typedef struct BoxTriangleVertices {
     s32 words[9];
-} Game76710CallArgs;
+} BoxTriangleVertices;
 
-s32 func_15049260(Game76710CallArgs);
-void func_150492CC(f32, f32, f32);
+s32 collision_box_rejects_triangle(BoxTriangleVertices);
+void collision_set_box_size(f32, f32, f32);
 
 void collision_tree_write_triangles(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s16 *arg4) {
     s32 i;
@@ -613,7 +613,7 @@ void collision_tree_write_triangles(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s16 
 
     previous = -1;
     count = (u16)arg4[0];
-    func_150492CC((f32)(arg1 - arg0), 32000.0f, (f32)(arg3 - arg2));
+    collision_set_box_size((f32)(arg1 - arg0), 32000.0f, (f32)(arg3 - arg2));
     for (i = 1; i <= count; i++) {
         index = (u16)arg4[i];
         src = gCollisionTriangles[index];
@@ -628,7 +628,7 @@ void collision_tree_write_triangles(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s16 
                 tri[j].z = 0.0f;
             }
         }
-        if (func_15049260(*(Game76710CallArgs *)tri) == 0) {
+        if (collision_box_rejects_triangle(*(BoxTriangleVertices *)tri) == 0) {
             delta = index - previous;
             if (previous == -1) {
                 collision_tree_write_short(index | 0x8000);
@@ -662,7 +662,7 @@ s32 collision_tree_select_triangles(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 
 
     lowMask = (1 << (gViewLastIndex + 1)) - 1;
     highMask = -(1 << (gViewLastIndex + 1));
-    func_150492CC((f32)(arg1 - arg0), 32000.0f, (f32)(arg3 - arg2));
+    collision_set_box_size((f32)(arg1 - arg0), 32000.0f, (f32)(arg3 - arg2));
     count = 0;
     total = (u16)arg6[0] + 1;
     output = (s16 *)memory_alloc(total * 2, 1, 0, 0);
@@ -684,7 +684,7 @@ s32 collision_tree_select_triangles(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 
                 tri[j].z = 0.0f;
             }
         }
-        rejected = func_15049260(*(Game76710CallArgs *)tri);
+        rejected = collision_box_rejects_triangle(*(BoxTriangleVertices *)tri);
         if (rejected == 0) {
             count++;
             output[count] = index;

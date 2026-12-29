@@ -1147,11 +1147,11 @@ void actor_update_ground(Actor *actor, f32 arg1) {
             f32 oldZ = actor->z_position;
 
             if (actor->id == 0x1B || actor->id == 0x7E) {
-                D_800CBDD3 = 1;
+                gCollisionExtraPushTest = 1;
             }
             actor_collide_with_triangles(actor->old_x_position, actor->old_y_position, actor->old_z_position, actor, 1, 0);
             if (actor->id == 0x1B || actor->id == 0x7E) {
-                D_800CBDD3 = 0;
+                gCollisionExtraPushTest = 0;
             }
             if (oldX != actor->x_position || oldZ != actor->z_position) {
                 actor->movementControl |= 0x10000;
@@ -1215,25 +1215,26 @@ void actor_update_ground(Actor *actor, f32 arg1) {
         actor->groundY = height;
     }
 }
-void actor_keep_height_between(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
-    f32 temp_fv0;
-    f32 temp_fv1;
+void actor_keep_height_between(Actor *actor, f32 upperY, f32 gravityAbove, f32 lowerY, f32 gravityBelow,
+                               f32 maxRiseSpeed, f32 minVelocityY) {
+    f32 heightOrLimit;
+    f32 velocityY;
 
-    temp_fv0 = arg0->y_position;
-    if (arg1 < temp_fv0) {
-        arg0->gravity = arg2;
-    } else if (temp_fv0 < arg3) {
-        arg0->gravity = arg4;
+    heightOrLimit = actor->y_position;
+    if (upperY < heightOrLimit) {
+        actor->gravity = gravityAbove;
+    } else if (heightOrLimit < lowerY) {
+        actor->gravity = gravityBelow;
     }
-    temp_fv0 = arg5;
-    temp_fv1 = arg0->y_velocity;
-    if (temp_fv0 < temp_fv1) {
-        arg0->y_velocity = temp_fv0;
+    heightOrLimit = maxRiseSpeed;
+    velocityY = actor->y_velocity;
+    if (heightOrLimit < velocityY) {
+        actor->y_velocity = heightOrLimit;
         return;
     }
-    temp_fv0 = arg6;
-    if (temp_fv1 < temp_fv0) {
-        arg0->y_velocity = temp_fv0;
+    heightOrLimit = minVelocityY;
+    if (velocityY < heightOrLimit) {
+        actor->y_velocity = heightOrLimit;
     }
 }
 void actor_update_floating(Actor *arg0, f32 arg1, f32 scale) {
@@ -1297,7 +1298,7 @@ void actor_update_floating(Actor *arg0, f32 arg1, f32 scale) {
         }
     }
 }
-void func_150511E8(u8 *);
+void actor_apply_ground_slope(u8 *);
 void actor_keep_in_zone_set(Actor *, s32);
 void bullshark_keep_in_range(Actor *);
 void actor_follow_water_height(void *);
@@ -1349,7 +1350,7 @@ void actor_update_physics(Actor *arg0) {
         arg0->groundY = -5000.0f;
     }
     if (arg0->noShoveFlags & 0x180000) {
-        func_150511E8((u8 *)arg0);
+        actor_apply_ground_slope((u8 *)arg0);
     }
     actor_update_landing(arg0, arg0->groundY);
     if ((arg0->movementControl & 0x1000) &&
@@ -1727,8 +1728,8 @@ void actor_move(Actor *arg0) {
             triangle.vertices[i].values[2] = arg0->groundVertices[i][2];
         }
         collision_compute_triangle_plane(triangle);
-        if (D_800CC214 != 0.0f) {
-            vertical = (-D_800CC210 * x - D_800CC218 * z) / D_800CC214;
+        if (gTrianglePlaneY != 0.0f) {
+            vertical = (-gTrianglePlaneX * x - gTrianglePlaneZ * z) / gTrianglePlaneY;
             if (vertical > 4.0f || arg0->interaction_state != 1 ||
                 arg0->extension->transport != 2) {
                 length = sqrtf(x * x + z * z + vertical * vertical);
@@ -1815,7 +1816,7 @@ void actor_approach_speed(f32 arg0, void *arg1, f32 arg2, f32 arg3, u8 arg4) {
 
     arg2 *= gActorTimeStep;
     arg3 = decel * gActorTimeStep;
-    if ((D_800CC27C != 0) && (actor->heightAboveGround < 5.0f) && (actor->kind != 0x1E)) {
+    if ((gSlideClass != 0) && (actor->heightAboveGround < 5.0f) && (actor->kind != 0x1E)) {
         arg2 = 0.0f;
     }
     if (actor->kind == 1) {
@@ -2305,7 +2306,7 @@ void player_update_landing(Actor *actor, f32 floor) {
                     } break;
                 }
                 if (actor->heightAboveGround > 0.0f && !(actor->unk100 & 8)) {
-                    if (D_800CC27C != 0) {
+                    if (gSlideClass != 0) {
                         if (actor->xz_velocity > 20.0f) {
                             actor->xz_velocity = 20.0f;
                         }
@@ -2619,9 +2620,9 @@ void actor_apply_hit(Actor *attacker, Actor *victim, const Game83300Move *moves,
             }
             if (moves[moveIndex].traits & 8) {
                 victim->unk10B |= 0x40;
-                D_800CC270 = attacker->x_position;
-                D_800CC274 = attacker->z_position;
-                D_800CC278 = attacker->y_position;
+                gHitPullOriginX = attacker->x_position;
+                gHitPullOriginZ = attacker->z_position;
+                gHitPullOriginY = attacker->y_position;
             }
         }
         if (moves[moveIndex].traits & 2) {
@@ -3153,58 +3154,59 @@ f32 collision_rotate_offset(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 *arg4) {
     return (arg1 * sine) + (arg2 * cosine);
 }
 
-void actor_push_out_of_actor(Actor *arg0, Actor *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, s32 arg7) {
+void actor_push_out_of_actor(Actor *actor, Actor *other, f32 dx, f32 dy, f32 dz, f32 distanceSquared,
+                             f32 combinedRadius, s32 otherIndex) {
     f32 scale;
     f32 dist;
     f32 inv;
-    u8 rankA;
-    u8 rankB;
+    u8 actorRank;
+    u8 otherRank;
 
     scale = 0.4f;
-    rankA = 0;
-    rankB = 0;
-    if (arg5 < 1.0f) {
-        arg5 = 1.2f;
+    actorRank = 0;
+    otherRank = 0;
+    if (distanceSquared < 1.0f) {
+        distanceSquared = 1.2f;
     }
-    if ((arg2 == 0.0f) && (arg4 == 0.0f)) {
-        arg2 = 1.0f;
+    if ((dx == 0.0f) && (dz == 0.0f)) {
+        dx = 1.0f;
     }
-    gActorTouchMask |= 1 << arg7;
-    if (arg1->noShoveFlags & 0x10) {
-        D_800CC26C = arg7;
+    gActorTouchMask |= 1 << otherIndex;
+    if (other->noShoveFlags & 0x10) {
+        gPushActorIndex = otherIndex;
         scale = 0.8f;
-        if ((arg1->id == 0x61) && (arg0->interaction_state == 1)) {
+        if ((other->id == 0x61) && (actor->interaction_state == 1)) {
             return;
         }
     }
-    if (arg0->noShoveFlags & 1) {
-        rankA = 1;
+    if (actor->noShoveFlags & 1) {
+        actorRank = 1;
     }
-    if (arg0->noShoveFlags & 0x200) {
-        rankA |= 2;
+    if (actor->noShoveFlags & 0x200) {
+        actorRank |= 2;
     }
-    if (arg1->noShoveFlags & 1) {
-        rankB = 1;
+    if (other->noShoveFlags & 1) {
+        otherRank = 1;
     }
-    if (arg1->noShoveFlags & 0x200) {
-        rankB |= 2;
+    if (other->noShoveFlags & 0x200) {
+        otherRank |= 2;
     }
-    if (rankB < rankA) {
+    if (otherRank < actorRank) {
         return;
     }
-    if ((arg1->noShoveFlags & 0x400) && (arg1->heightAboveGround == 0.0f)) {
-        D_800CC26D = arg7 + 0x64;
+    if ((other->noShoveFlags & 0x400) && (other->heightAboveGround == 0.0f)) {
+        gCarryCandidateCode = otherIndex + 0x64;
     }
-    dist = sqrtf(arg5);
+    dist = sqrtf(distanceSquared);
     inv = 1.0f / dist;
-    arg2 *= inv;
-    arg3 *= inv;
-    arg4 *= inv;
-    arg6 -= dist;
-    arg6 *= scale;
-    arg0->x_position += arg6 * arg2;
-    arg0->z_position += arg6 * arg4;
-    arg0->y_position += arg6 * arg3;
+    dx *= inv;
+    dy *= inv;
+    dz *= inv;
+    combinedRadius -= dist;
+    combinedRadius *= scale;
+    actor->x_position += combinedRadius * dx;
+    actor->z_position += combinedRadius * dz;
+    actor->y_position += combinedRadius * dy;
 }
 void actor_collide_with_volume(Actor *arg0, Actor *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, s32 arg7, f32 arg8, f32 arg9, f32 arg10, f32 arg11, f32 arg12) {
     f32 offset;
@@ -3253,8 +3255,8 @@ void actor_collide_with_actors(u8 *arg0, s32 arg1) {
 
     self = (Actor *)arg0;
     gActorTouchMask = 0;
-    D_800CC26C = 0;
-    D_800CC26D = 0;
+    gPushActorIndex = 0;
+    gCarryCandidateCode = 0;
     count = 25;
     if (self->interaction_state == 1) {
         initialDetail = *(ActorExtension **)((u8 *)&gFirstActorExtension + arg1 * 0x32C);
@@ -4226,7 +4228,7 @@ void player_choose_animation(Actor *actor, OSContPad *input) {
                         anim = 0x32;
                         actor->y_velocity *= 0.55f;
                     }
-                    if (D_800CC27C != 0) {
+                    if (gSlideClass != 0) {
                         mode = started ? 0x82 : 2;
                         actor->counter3 = mode;
                     } else {
@@ -4236,7 +4238,7 @@ void player_choose_animation(Actor *actor, OSContPad *input) {
                     // RULE-EXCEPTION: self-restore, the ROM loads xz_velocity at 0x1505FC38 and stores it back at 0x1505FC84 (without it
                     // score 490).
                     prevSpeed = actor->xz_velocity;
-                    if (D_800CC27C == 0) {
+                    if (gSlideClass == 0) {
                         actor->counter3 = 1;
                     } else {
                         actor->counter3 = 0x81;
@@ -4246,7 +4248,7 @@ void player_choose_animation(Actor *actor, OSContPad *input) {
                     actor->disable_run = 0x17;
                     actor->counter5 = 0x64;
                     anim = 0xEB;
-                    if (D_800CC27C != 0) {
+                    if (gSlideClass != 0) {
                         actor->xz_velocity = prevSpeed;
                         actor->y_velocity *= 1.4f;
                         actor->gravity = 3.8f;

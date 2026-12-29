@@ -129,7 +129,7 @@ Gfx *level_draw(Gfx *gdl, s16 viewport) {
         if (gLevel != LEVEL_INTRO_CUTSCENE) {
             if (D_800BEAAA != 0) {
                 gDPPipeSync(gdl++);
-                if (D_800DBE62 != 0) {
+                if (gCollisionTreesReady != 0) {
                     if (gLevel != LEVEL_W1_DINO_ARENA && gLevel != LEVEL_WMP_VOLCANO_RACE && gLevel != LEVEL_W1_VOLCANO_RACE) {
                         gdl = func_150A5378(gLevelDisplayLists[0], gdl, gViewMatricesFloat + viewport * 64, 0, 0, 1 << viewport);
                     } else {

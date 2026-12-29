@@ -27,33 +27,33 @@ void actor_set_collision_box(Actor *, f32, f32, f32);
 s32 actor_push_out_of_triangles(f32, f32, f32, Actor *, s32);
 void actor_find_ledge(f32, f32, f32, Actor *, s32);
 
-s32 actor_collide_with_triangles(f32 arg0, f32 arg1, f32 arg2, Actor *actor, s32 arg4, s32 arg5) {
+s32 actor_collide_with_triangles(f32 startX, f32 startY, f32 startZ, Actor *actor, s32 arg4, s32 checkLedges) {
     s32 index;
     s32 total;
-    s32 saved_mode;
+    s32 savedPushTest;
     u8 *active;
 
-    D_800CBDF4 = -32768.0f;
-    D_800CBDF8 = -32768.0f;
+    gLedgeAheadY = -32768.0f;
+    gLedgeBehindY = -32768.0f;
     total = 0;
     actor->touchedIndexPlusOne = 0;
-    actor_set_collision_box(actor, arg0, arg1, arg2);
-    saved_mode = D_800CBDD3;
-    for (active = &D_80089123, index = 3; index >= 0; index--, active--) {
+    actor_set_collision_box(actor, startX, startY, startZ);
+    savedPushTest = gCollisionExtraPushTest;
+    for (active = &gCollisionLastLayerEnabled, index = 3; index >= 0; index--, active--) {
         if (*active == 1 && (index != 3 || !(actor->noShoveFlags & 0x200))) {
             collision_select_layer(index);
-            if (D_800DBE62 == 0) continue;
-            total += actor_push_out_of_triangles(arg0, arg1, arg2, actor, arg4);
+            if (gCollisionTreesReady == 0) continue;
+            total += actor_push_out_of_triangles(startX, startY, startZ, actor, arg4);
         }
     }
-    active = D_80089120;
+    active = gCollisionLayerEnabled;
     index = 0;
-    if (arg5 != 0) {
+    if (checkLedges != 0) {
         do {
             if (*active == 1) {
                 collision_select_layer(index);
-                if (D_800DBE62 != 0) {
-                    actor_find_ledge(arg0, arg1, arg2, actor, 0);
+                if (gCollisionTreesReady != 0) {
+                    actor_find_ledge(startX, startY, startZ, actor, 0);
                 }
             }
             index++;
@@ -61,7 +61,7 @@ s32 actor_collide_with_triangles(f32 arg0, f32 arg1, f32 arg2, Actor *actor, s32
         } while (index != 3);
     }
     collision_select_layer(0);
-    D_800CBDD3 = saved_mode;
+    gCollisionExtraPushTest = savedPushTest;
     return total;
 }
 
@@ -88,7 +88,7 @@ void func_15044658(void) {
 }
 void actor_get_size(void *, s16 *, s16 *, s16 *);
 
-void actor_set_collision_box(Actor *actor, f32 arg1, f32 arg2, f32 arg3) {
+void actor_set_collision_box(Actor *actor, f32 startX, f32 startY, f32 startZ) {
     s16 height;
     s16 width;
     s16 depth;
@@ -98,36 +98,36 @@ void actor_set_collision_box(Actor *actor, f32 arg1, f32 arg2, f32 arg3) {
     actor_get_size(actor, &height, &width, &depth);
     // RULE-EXCEPTION: uninitialised read, index is left unset for kinds 0x2C-0x2E and the reference loads it from a slot it never stores (0x150446CC lw $a3,0x20($sp)); initialising it scores 805
     if (actor->interaction_state == 0x2D || actor->interaction_state == 0x2E || actor->interaction_state == 0x2C) {
-        D_800CBDDC = 0.0f;
-        D_800CBDD8 = height;
+        gActorCollisionCenterY = 0.0f;
+        gActorCollisionHeight = height;
     } else {
-        height += fabsf(arg2 - actor->y_position);
+        height += fabsf(startY - actor->y_position);
         index = actor - gActors;
     }
     if (actor->drawType == 5) {
-        D_800CBDDC = 0.0f;
-        D_800CBDD8 = height;
+        gActorCollisionCenterY = 0.0f;
+        gActorCollisionHeight = height;
     } else if (actor->in_water != 0) {
-        D_800CBDD8 = height;
-        D_800CBDDC = height >> 1;
+        gActorCollisionHeight = height;
+        gActorCollisionCenterY = height >> 1;
     } else if (actor->id == 0x53) {
-        D_800CBDD8 = height;
-        D_800CBDDC = height >> 1;
+        gActorCollisionHeight = height;
+        gActorCollisionCenterY = height >> 1;
     } else if (actor->id == 0x28) {
         // RULE-EXCEPTION: constant-only local, offset = 20 mirrors the 0x25 branch; the literal form swaps $f16/$f18 from 0x150447F0 (add.s $f4,$f18,$f16) and scores 60
         offset = 20;
-        D_800CBDD8 = height - offset;
-        D_800CBDDC = offset + D_800CBDD8 * 0.5f;
+        gActorCollisionHeight = height - offset;
+        gActorCollisionCenterY = offset + gActorCollisionHeight * 0.5f;
     } else if (index >= 0 && index < gPlayerCountWithBots && actor->heightAboveGround != 0.0f) {
-        D_800CBDD8 = height;
-        D_800CBDDC = height >> 1;
+        gActorCollisionHeight = height;
+        gActorCollisionCenterY = height >> 1;
     } else if (actor->id == 0x25) {
         offset = height / 2;
-        D_800CBDD8 = height - offset;
-        D_800CBDDC = offset + D_800CBDD8 * 0.5f;
+        gActorCollisionHeight = height - offset;
+        gActorCollisionCenterY = offset + gActorCollisionHeight * 0.5f;
     } else {
-        D_800CBDD8 = height;
-        D_800CBDDC = height >> 1;
+        gActorCollisionHeight = height;
+        gActorCollisionCenterY = height >> 1;
     }
 }
 
@@ -426,7 +426,7 @@ s32 collision_search_level_ground(Vec3f *position, f32 minY, Game71820Hit *hit) 
     gCollisionQueryX = position->x;
     gCollisionQueryY = position->y;
     gCollisionQueryZ = position->z;
-    D_800DBE74 = minY;
+    gCollisionQueryMinY = minY;
     count = collision_find_level_surfaces((s32)position->x, (s32)position->z);
     scanIndex = 0;
     if (count > 0) {
@@ -617,9 +617,9 @@ s32 collision_search_actor_ground(Vec3f *position, f32 minY, Game71820Hit *hit) 
 s32 func_150A6500(s16, s16, s32, u16);
 void collision_select_layer(s32);
 
-void func_15045714(Vec3f *arg0, u16 arg1, s32 *arg2, s32 arg3) {
+void collision_list_objects_at_point(Vec3f *position, u16 skipIndexPlusOne, s32 *firstCount, s32 secondCountAddress) {
     collision_select_layer(2);
-    *arg2 = func_150A6500((s16)(s32)arg0->x, (s16)(s32)arg0->z, arg3, arg1);
+    *firstCount = func_150A6500((s16)(s32)position->x, (s16)(s32)position->z, secondCountAddress, skipIndexPlusOne);
 }
 s32 collision_scan_second_list_ground(Vec3f *, f32, void *, Game71820Hit *); /* extern */
 
@@ -631,7 +631,7 @@ s32 collision_search_second_list_ground(Vec3f *position, u16 skipIndexPlusOne, f
         hit->flags &= ~2;
         return 0;
     }
-    func_15045714(position, skipIndexPlusOne, &firstCount, (s32) &secondCount);
+    collision_list_objects_at_point(position, skipIndexPlusOne, &firstCount, (s32) &secondCount);
     return collision_scan_second_list_ground(position, minY, &secondCount, hit);
 }
 s32 collision_search_second_list_ground(Vec3f *, u16, f32, Game71820Hit *); /* extern */
@@ -659,8 +659,9 @@ u8 collision_scan_first_list_ceiling(Vec3f *position, f32 maxY, s32 *objectCount
 
     hit->height = 99999.9f;
     best = -1;
-    placed_object_build_vertices(*objectCount, D_800D37E0, 0);
-    count = collision_find_placed_object_surfaces((s32)position->x, (s32)position->z, *objectCount, D_800D37E0);
+    placed_object_build_vertices(*objectCount, gCollisionFirstObjectList, 0);
+    count = collision_find_placed_object_surfaces((s32)position->x, (s32)position->z, *objectCount,
+        gCollisionFirstObjectList);
     scanIndex = 0;
     if (count > 0) {
         SurfaceCandidate *scan = gSurfaceCandidates;
@@ -728,8 +729,9 @@ u8 collision_scan_first_list_ground(Vec3f *position, f32 minY, s32 *objectCount,
 
     hit->height = -10000.0f;
     best = -1;
-    placed_object_build_vertices(*objectCount, D_800D37E0, 0);
-    count = collision_find_placed_object_surfaces((s32)position->x, (s32)position->z, *objectCount, D_800D37E0);
+    placed_object_build_vertices(*objectCount, gCollisionFirstObjectList, 0);
+    count = collision_find_placed_object_surfaces((s32)position->x, (s32)position->z, *objectCount,
+        gCollisionFirstObjectList);
     scanIndex = 0;
     if (count > 0) {
         SurfaceCandidate *scan = gSurfaceCandidates;
@@ -797,8 +799,9 @@ s32 collision_scan_second_list_ceiling(Vec3f *position, f32 maxY, s32 *objectCou
 
     hit->height = 99999.9f;
     best = -1;
-    placed_object_build_vertices(*objectCount, D_800D3830, 0);
-    count = collision_find_placed_object_surfaces((s32)position->x, (s32)position->z, *objectCount, D_800D3830);
+    placed_object_build_vertices(*objectCount, gCollisionSecondObjectList, 0);
+    count = collision_find_placed_object_surfaces((s32)position->x, (s32)position->z, *objectCount,
+        gCollisionSecondObjectList);
     scanIndex = 0;
     if (count > 0) {
         SurfaceCandidate *scan = gSurfaceCandidates;
@@ -862,8 +865,9 @@ s32 collision_scan_second_list_ground(Vec3f *position, f32 minY, void *objectCou
 
     hit->height = -10000.0f;
     best = -1;
-    placed_object_build_vertices(*(s32 *)objectCount, D_800D3830, 0);
-    count = collision_find_placed_object_surfaces((s32)position->x, (s32)position->z, *(s32 *)objectCount, D_800D3830);
+    placed_object_build_vertices(*(s32 *)objectCount, gCollisionSecondObjectList, 0);
+    count = collision_find_placed_object_surfaces((s32)position->x, (s32)position->z, *(s32 *)objectCount,
+        gCollisionSecondObjectList);
     scanIndex = 0;
     if (count > 0) {
         SurfaceCandidate *scan = gSurfaceCandidates;
@@ -935,7 +939,7 @@ s32 collision_search_placed_object_ceiling(Vec3f *position, u16 skipIndexPlusOne
     }
     firstHit = *hit;
     secondHit = *hit;
-    func_15045714(position, skipIndexPlusOne, &firstCount, (s32)&secondCount);
+    collision_list_objects_at_point(position, skipIndexPlusOne, &firstCount, (s32)&secondCount);
     firstResult = collision_scan_first_list_ceiling(position, maxY, &firstCount, &firstHit);
     secondResult = collision_scan_second_list_ceiling(position, maxY, &secondCount, &secondHit);
     if (firstResult && secondResult) {
@@ -980,7 +984,7 @@ s32 collision_search_placed_object_ground(Vec3f *position, u16 skipIndexPlusOne,
     }
     firstHit = *hit;
     secondHit = *hit;
-    func_15045714(position, skipIndexPlusOne, &firstCount, (s32)&secondCount);
+    collision_list_objects_at_point(position, skipIndexPlusOne, &firstCount, (s32)&secondCount);
     firstResult = collision_scan_first_list_ground(position, minY, &firstCount, &firstHit);
     secondResult = collision_scan_second_list_ground(position, minY, &secondCount, &secondHit);
     if (firstResult && secondResult) {

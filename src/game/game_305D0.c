@@ -658,7 +658,7 @@ void collision_load_level(s32 level) {
     s32 index;
     s32 start;
 
-    D_800DBE62 = 0;
+    gCollisionTreesReady = 0;
     collision_alloc_triangles();
     D_800D2C68 = 0;
     collision_layer_begin(0);
@@ -713,7 +713,7 @@ void collision_build_trees(void) {
     collision_tree_build_single(2);
     collision_select_layer(0);
     visibility_load_level();
-    D_800DBE62 = 1;
+    gCollisionTreesReady = 1;
 }
 /* Descriptive role: flat_asset_find_cached_index.
  * Evidence: docs/evidence/assets/naming/model_resource_role_names.md.
