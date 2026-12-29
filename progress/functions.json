@@ -71805,7 +71805,7 @@
           },
           "size_bytes": 1092,
           "state": "matched",
-          "symbol": "func_1518EB10",
+          "symbol": "joint_particle_build_segment_vertices",
           "vram": "0x1518EB10"
         }
       },
@@ -71823,7 +71823,7 @@
           },
           "size_bytes": 260,
           "state": "matched",
-          "symbol": "func_1518EF54",
+          "symbol": "joint_particle_move_and_blend_endpoints",
           "vram": "0x1518EF54"
         }
       },
@@ -71841,7 +71841,7 @@
           },
           "size_bytes": 176,
           "state": "matched",
-          "symbol": "func_1518F058",
+          "symbol": "joint_particle_move_endpoints",
           "vram": "0x1518F058"
         }
       },
@@ -71859,7 +71859,7 @@
           },
           "size_bytes": 84,
           "state": "matched",
-          "symbol": "func_1518F108",
+          "symbol": "joint_particle_scale_and_fade",
           "vram": "0x1518F108"
         }
       },
@@ -71877,7 +71877,7 @@
           },
           "size_bytes": 68,
           "state": "matched",
-          "symbol": "func_1518F15C",
+          "symbol": "joint_particle_scale_height_and_fade",
           "vram": "0x1518F15C"
         }
       },
@@ -74079,7 +74079,7 @@
           },
           "size_bytes": 980,
           "state": "matched",
-          "symbol": "func_1518E73C",
+          "symbol": "joint_particle_build_swing_vertices",
           "vram": "0x1518E73C"
         }
       },
@@ -82791,7 +82791,7 @@
           },
           "size_bytes": 484,
           "state": "matched",
-          "symbol": "func_1518F1A0",
+          "symbol": "joint_particle_vary_size_and_frame_speed",
           "vram": "0x1518F1A0"
         }
       },
@@ -82809,7 +82809,7 @@
           },
           "size_bytes": 216,
           "state": "matched",
-          "symbol": "func_1518F384",
+          "symbol": "joint_particle_approach_fixed_size",
           "vram": "0x1518F384"
         }
       },

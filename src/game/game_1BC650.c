@@ -10,74 +10,75 @@
 
 f32 random_fraction();                                /* extern */
 
-typedef struct Game1BC650Interpolation {
-    f32 high0, low0, target0;
-    f32 split1, low1, high1, target1;
-    s16 timer0, timer1;
-    f32 high2, low2, target2;
-    s16 timer2;
-} Game1BC650Interpolation;
+typedef struct JointParticleTargets {
+    f32 widthEnd, widthStart, targetWidth;
+    f32 heightPivot, heightStart, heightEnd, targetHeight;
+    s16 widthTimer, heightTimer;
+    f32 maxFrameSpeed, minFrameSpeed, targetFrameSpeed;
+    s16 frameSpeedTimer;
+} JointParticleTargets;
 
-typedef struct Game1BC650InterpolationOwner {
-    u8 pad0[0x24];
-    s32 integer;
-    u8 pad28[4];
-    f32 scale, height;
-    u8 pad34[0xDC];
-    Game1BC650Interpolation state;
-} Game1BC650InterpolationOwner;
+typedef struct VaryingJointParticle {
+    u8 unk_0[0x24];
+    s32 frameSpeed;
+    u8 unk_28[4];
+    f32 width, height;
+    u8 unk_34[0xDC];
+    JointParticleTargets state;
+} VaryingJointParticle;
 
-s32 func_1518F1A0(Game1BC650InterpolationOwner *arg0) {
-    Game1BC650Interpolation *state = &arg0->state;
+s32 joint_particle_vary_size_and_frame_speed(VaryingJointParticle *beam) {
+    JointParticleTargets *state = &beam->state;
 
-    state->timer1 -= gFrameTicks;
-    if (state->timer1 < 0) {
-        state->timer1 = random_u32() % 6U;
+    state->heightTimer -= gFrameTicks;
+    if (state->heightTimer < 0) {
+        state->heightTimer = random_u32() % 6U;
         if (random_u32() & 3) {
-            state->target1 = random_fraction() * (state->split1 - state->low1) + state->low1;
+            state->targetHeight = random_fraction() * (state->heightPivot - state->heightStart) + state->heightStart;
         } else {
-            state->target1 = random_fraction() * (state->high1 - state->split1) + state->split1;
+            state->targetHeight = random_fraction() * (state->heightEnd - state->heightPivot) + state->heightPivot;
         }
     }
-    arg0->height += (state->target1 - arg0->height) * 0.359f;
-    state->timer0 -= gFrameTicks;
-    if (state->timer0 < 0) {
-        state->timer0 = random_u32() % 17U;
-        state->target0 = random_fraction() * (state->high0 - state->low0) + state->low0;
+    beam->height += (state->targetHeight - beam->height) * 0.359f;
+    state->widthTimer -= gFrameTicks;
+    if (state->widthTimer < 0) {
+        state->widthTimer = random_u32() % 17U;
+        state->targetWidth = random_fraction() * (state->widthEnd - state->widthStart) + state->widthStart;
     }
-    arg0->scale += (state->target0 - arg0->scale) * 0.186f;
-    state->timer2 -= gFrameTicks;
-    if (state->timer2 < 0) {
-        state->timer2 = random_u32() % 15U;
-        state->target2 = random_fraction() * (state->high2 - state->low2) + state->low2;
+    beam->width += (state->targetWidth - beam->width) * 0.186f;
+    state->frameSpeedTimer -= gFrameTicks;
+    if (state->frameSpeedTimer < 0) {
+        state->frameSpeedTimer = random_u32() % 15U;
+        state->targetFrameSpeed =
+            random_fraction() * (state->maxFrameSpeed - state->minFrameSpeed) + state->minFrameSpeed;
     }
-    arg0->integer += (s32)((state->target2 - arg0->integer) * 0.231f);
+    beam->frameSpeed += (s32)((state->targetFrameSpeed - beam->frameSpeed) * 0.231f);
     return 1;
 }
 
-s32 func_1518F384(u8 *arg0) {
-    struct RangeState {
-        f32 firstHigh;
-        f32 firstLow;
-        f32 firstValue;
-        f32 secondHigh;
-        f32 secondLow;
+s32 joint_particle_approach_fixed_size(u8 *beam) {
+    struct FixedSizeTargets {
+        f32 widthEnd;
+        f32 widthStart;
+        f32 targetWidth;
+        f32 heightEnd;
+        f32 heightStart;
         f32 unused14;
-        f32 secondValue;
-        s16 firstReady;
-        s16 secondReady;
-    } *state = (struct RangeState *)((BeamEffect *)arg0 + 1);
+        f32 targetHeight;
+        s16 widthReady;
+        s16 heightReady;
+    } *state = (struct FixedSizeTargets *)((BeamEffect *)beam + 1);
 
-    if (((struct RangeState *)((BeamEffect *)arg0 + 1))->firstReady == 0) {
-        state->firstValue = random_fraction() * (state->firstHigh - state->firstLow) + state->firstLow;
-        state->firstReady = 1;
+    if (((struct FixedSizeTargets *)((BeamEffect *)beam + 1))->widthReady == 0) {
+        state->targetWidth = random_fraction() * (state->widthEnd - state->widthStart) + state->widthStart;
+        state->widthReady = 1;
     }
-    if (state->secondReady == 0) {
-        state->secondValue = random_fraction() * (state->secondHigh - state->secondLow) + state->secondLow;
-        state->secondReady = 1;
+    if (state->heightReady == 0) {
+        state->targetHeight = random_fraction() * (state->heightEnd - state->heightStart) + state->heightStart;
+        state->heightReady = 1;
     }
-    ((BeamEffect *)arg0)->height += (state->secondValue - ((BeamEffect *)arg0)->height) * 0.359f;
-    ((BeamEffect *)arg0)->width += (state->firstValue - ((BeamEffect *)arg0)->width) * 0.186f;
+    ((BeamEffect *)beam)->height += (state->targetHeight - ((BeamEffect *)beam)->height) * 0.359f;
+    ((BeamEffect *)beam)->width += (state->targetWidth - ((BeamEffect *)beam)->width) * 0.186f;
     return 1;
 }
 extern void effect_send_event(s32 *arg0, s32 arg1, s32 arg2, u8 arg3);

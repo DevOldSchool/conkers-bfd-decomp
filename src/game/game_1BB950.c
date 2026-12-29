@@ -87,83 +87,84 @@ f32 sqrtf(f32);
 void *memcpy(void *, const void *, u32);
 void double_buffer_get(void *, s16, s32, void **, u8 *);
 
-typedef struct Game1BB950Strip {
+typedef struct JointParticleStrip {
     u8 unk_0[0x2C];
     f32 width;
     f32 height;
     Vec3f position;
-    Vec3f target;
+    Vec3f previous;
     u8 unk_4C[0x74];
     u8 vertexTemplate[0x40];
     void *buffers[4];
     u8 unk_110[0x50];
     f32 swing;
-} Game1BB950Strip;
+} JointParticleStrip;
 
-void *func_1518E73C(Game1BB950Strip *arg0, s16 arg1) {
+void *joint_particle_build_swing_vertices(JointParticleStrip *strip, s16 view) {
     Vtx *verts;
     void *result;
-    f32 sinY;
-    f32 cosY;
-    f32 c;
-    f32 s;
-    f32 dist;
-    f32 speed;
-    f32 ac;
-    f32 bs;
-    f32 bc;
-    f32 as;
+    f32 viewCos;
+    f32 viewSin;
+    f32 cosine;
+    f32 sine;
+    f32 lateralSpeed;
+    f32 swingAngle;
+    f32 widthCos;
+    f32 heightSin;
+    f32 heightCos;
+    f32 widthSin;
 
     {
-        u8 angle;
-        s32 sign;
+        u8 angleByte;
+        s32 negateAngle;
         u8 fresh;
 
-        double_buffer_get(arg0->buffers, arg1, 0x40, (void **)&verts, &fresh);
+        double_buffer_get(strip->buffers, view, 0x40, (void **)&verts, &fresh);
         // RULE-EXCEPTION: once-used copy, the reference stores the returned copy to its own slot (0x1518E77C sw $v0,0x70($sp)); returning verts scores 755 (frame 0x70)
         result = verts;
         if (verts != NULL) {
             if (fresh) {
-                memcpy(arg0->buffers[arg1], arg0->vertexTemplate, 0x40);
-                memcpy((Vtx *)arg0->buffers[arg1] + 4, arg0->vertexTemplate, 0x40);
+                memcpy(strip->buffers[view], strip->vertexTemplate, 0x40);
+                memcpy((Vtx *)strip->buffers[view] + 4, strip->vertexTemplate, 0x40);
             }
         } else {
             return NULL;
         }
-        cosY = gViewYawSin[arg1];
-        sinY = gViewYawCos[arg1];
-        sign = -1;
-        dist = ((arg0->target.x - arg0->position.x) * sinY - cosY * (arg0->target.z - arg0->position.z)) * gFrameTimeStepInverse;
-        if (dist < 0.0f) {
-            dist = -dist;
-            sign = 0;
+        viewSin = gViewYawSin[view];
+        viewCos = gViewYawCos[view];
+        negateAngle = -1;
+        lateralSpeed = ((strip->previous.x - strip->position.x) * viewCos -
+                        viewSin * (strip->previous.z - strip->position.z)) * gFrameTimeStepInverse;
+        if (lateralSpeed < 0.0f) {
+            lateralSpeed = -lateralSpeed;
+            negateAngle = 0;
         }
-        speed = arg0->swing * sqrtf(dist);
-        if (1.5707964f < speed) {
-            speed = 1.5707964f;
+        swingAngle = strip->swing * sqrtf(lateralSpeed);
+        if (1.5707964f < swingAngle) {
+            swingAngle = 1.5707964f;
         }
-        if (sign) {
-            speed = -speed;
+        if (negateAngle) {
+            swingAngle = -swingAngle;
         }
-        angle = speed * 40.743664f;
-        s = math_sin_byte(angle);
-        c = math_cos_byte(angle);
+        angleByte = swingAngle * 40.743664f;
+        sine = math_sin_byte(angleByte);
+        cosine = math_cos_byte(angleByte);
     }
-    ac = arg0->width * c;
-    as = arg0->width * s;
-    bs = arg0->height * s;
-    bc = arg0->height * c;
-    verts[0].v.ob[0] = arg0->position.x + ac * sinY;
-    verts[0].v.ob[1] = arg0->position.y + as;
-    verts[0].v.ob[2] = arg0->position.z - ac * cosY;
-    verts[1].v.ob[0] = arg0->position.x + -ac * sinY;
-    verts[1].v.ob[1] = arg0->position.y - as;
-    verts[1].v.ob[2] = arg0->position.z - -ac * cosY;
-    verts[2].v.ob[0] = arg0->position.x + -(ac + bs) * sinY;
-    verts[2].v.ob[1] = arg0->position.y + bc - as;
-    verts[2].v.ob[2] = arg0->position.z - -(ac + bs) * cosY;
-    verts[3].v.ob[0] = arg0->position.x + (ac - bs) * sinY;
-    verts[3].v.ob[1] = arg0->position.y + bc + as;
-    verts[3].v.ob[2] = arg0->position.z - (ac - bs) * cosY;
+    widthCos = strip->width * cosine;
+    widthSin = strip->width * sine;
+    heightSin = strip->height * sine;
+    heightCos = strip->height * cosine;
+    verts[0].v.ob[0] = strip->position.x + widthCos * viewCos;
+    verts[0].v.ob[1] = strip->position.y + widthSin;
+    verts[0].v.ob[2] = strip->position.z - widthCos * viewSin;
+    verts[1].v.ob[0] = strip->position.x + -widthCos * viewCos;
+    verts[1].v.ob[1] = strip->position.y - widthSin;
+    verts[1].v.ob[2] = strip->position.z - -widthCos * viewSin;
+    verts[2].v.ob[0] = strip->position.x + -(widthCos + heightSin) * viewCos;
+    verts[2].v.ob[1] = strip->position.y + heightCos - widthSin;
+    verts[2].v.ob[2] = strip->position.z - -(widthCos + heightSin) * viewSin;
+    verts[3].v.ob[0] = strip->position.x + (widthCos - heightSin) * viewCos;
+    verts[3].v.ob[1] = strip->position.y + heightCos + widthSin;
+    verts[3].v.ob[2] = strip->position.z - (widthCos - heightSin) * viewSin;
     return result;
 }

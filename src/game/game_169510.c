@@ -2001,8 +2001,8 @@ s32 beam_effect_fall_and_stretch(BeamEffect *);
 s32 func_150BA37C(void *);
 s32 func_1514A4EC(void *);
 s32 func_1514A594(void *);
-s32 func_1518EF54(void *);
-s32 func_1518F058(void *);
+s32 joint_particle_move_and_blend_endpoints(void *);
+s32 joint_particle_move_endpoints(void *);
 s32 func_150DB114(void *);
 s32 flame_jet_beam_move(void *);
 s32 func_151AC9EC(BeamEffect *);
@@ -2039,12 +2039,12 @@ void flare_beam_update_linked_position(void *);
 s32 func_1514A19C(void *);
 s32 func_1514A380(void *);
 s32 func_1514A498(void *);
-s32 func_1518F108(void *);
-s32 func_1518F15C(void *);
-s32 func_1518F1A0(void *);
+s32 joint_particle_scale_and_fade(void *);
+s32 joint_particle_scale_height_and_fade(void *);
+s32 joint_particle_vary_size_and_frame_speed(void *);
 s32 func_150DB630(void *);
 s32 flame_jet_beam_grow_and_fade(void *);
-s32 func_1518F384(u8 *);
+s32 joint_particle_approach_fixed_size(u8 *);
 s32 flame_flicker(u8 *);
 s32 flame_grow(u8 *);
 s32 flame_shrink(void *);
@@ -2079,8 +2079,8 @@ s32 flame_emit_puff_on_expiry(void *);
 s32 func_1514C2B8(void *);
 void * func_15149FD0(void *, s16);
 void * beam_build_vertices_to_progress(void *, s16);
-void * func_1518E73C(void *, s16);
-void * func_1518EB10(void *, s16);
+void * joint_particle_build_swing_vertices(void *, s16);
+void * joint_particle_build_segment_vertices(void *, s16);
 void * func_150DB2D8(void *, s16);
 void * func_150DB714(void *, s16);
 void * flame_jet_beam_build_vertices(void *, s16);
@@ -2173,8 +2173,8 @@ s32 (*gBeamEffectUpdateCallbacks[])(void *) = {
     (BeamUpdateCallback)func_150BA37C,
     (BeamUpdateCallback)func_1514A4EC,
     (BeamUpdateCallback)func_1514A594,
-    (BeamUpdateCallback)func_1518EF54,
-    (BeamUpdateCallback)func_1518F058,
+    (BeamUpdateCallback)joint_particle_move_and_blend_endpoints,
+    (BeamUpdateCallback)joint_particle_move_endpoints,
     (BeamUpdateCallback)func_150DB114,
     (BeamUpdateCallback)flame_jet_beam_move,
     (BeamUpdateCallback)func_151AC9EC,
@@ -2217,12 +2217,12 @@ s32 (*gBeamEffectUpdateCallbacks2[])(void *) = {
     (BeamUpdateCallback)func_1514A19C,
     (BeamUpdateCallback)func_1514A380,
     (BeamUpdateCallback)func_1514A498,
-    (BeamUpdateCallback)func_1518F108,
-    (BeamUpdateCallback)func_1518F15C,
-    (BeamUpdateCallback)func_1518F1A0,
+    (BeamUpdateCallback)joint_particle_scale_and_fade,
+    (BeamUpdateCallback)joint_particle_scale_height_and_fade,
+    (BeamUpdateCallback)joint_particle_vary_size_and_frame_speed,
     (BeamUpdateCallback)func_150DB630,
     (BeamUpdateCallback)flame_jet_beam_grow_and_fade,
-    (BeamUpdateCallback)func_1518F384,
+    (BeamUpdateCallback)joint_particle_approach_fixed_size,
     (BeamUpdateCallback)flame_flicker,
     (BeamUpdateCallback)flame_grow,
     (BeamUpdateCallback)flame_shrink,
@@ -2266,8 +2266,8 @@ BeamVertexCallback gBeamEffectVertexCallbacks[] = {
     (BeamVertexCallback)func_15149FD0,
     (BeamVertexCallback)beam_effect_build_tilted_billboard,
     (BeamVertexCallback)beam_build_vertices_to_progress,
-    (BeamVertexCallback)func_1518E73C,
-    (BeamVertexCallback)func_1518EB10,
+    (BeamVertexCallback)joint_particle_build_swing_vertices,
+    (BeamVertexCallback)joint_particle_build_segment_vertices,
     (BeamVertexCallback)func_150DB2D8,
     (BeamVertexCallback)func_150DB714,
     (BeamVertexCallback)flame_jet_beam_build_vertices,

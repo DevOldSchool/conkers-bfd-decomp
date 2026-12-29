@@ -7640,3 +7640,13 @@ gJointEmitterProfile14 = 0x8008F828;
 gJointEmitterRows14 = 0x8008F6C8;
 gJointEmitterProfile15 = 0x8008F834;
 gJointEmitterRows15 = 0x8008F6F8;
+
+// Attached and released joint particles. Evidence: docs/evidence/names/joint_particle_motion_names.md
+joint_particle_vary_size_and_frame_speed = 0x1518F1A0; // type:func
+joint_particle_approach_fixed_size = 0x1518F384; // type:func
+joint_particle_move_and_blend_endpoints = 0x1518EF54; // type:func
+joint_particle_move_endpoints = 0x1518F058; // type:func
+joint_particle_scale_and_fade = 0x1518F108; // type:func
+joint_particle_scale_height_and_fade = 0x1518F15C; // type:func
+joint_particle_build_swing_vertices = 0x1518E73C; // type:func
+joint_particle_build_segment_vertices = 0x1518EB10; // type:func
