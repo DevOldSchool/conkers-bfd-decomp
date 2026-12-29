@@ -92,11 +92,11 @@ s32 lit_projectile_trail_age(TrailEffect *trail) {
         } while (cursor != trail->tail);
     }
     if (trail->count > 0) {
-        trail->unk_54 = entries[trail->tail].position;
+        trail->lightPosition = entries[trail->tail].position;
     } else {
-        trail->unk_54.x = 0.0f;
-        trail->unk_54.y = 0.0f;
-        trail->unk_54.z = 0.0f;
+        trail->lightPosition.x = 0.0f;
+        trail->lightPosition.y = 0.0f;
+        trail->lightPosition.z = 0.0f;
     }
     return 1;
 }

@@ -220,7 +220,7 @@ void particle_spread_create(s16 *settings, u8 eventKey, s32 group) {
     }
 }
 void particle_cone_from_surface(s32, u8 *);
-typedef struct Game17CAF0ParticleConfig {
+typedef struct LiquidDropEmission {
     Vec3f position;
     s16 countBase;
     s16 countRange;
@@ -232,48 +232,48 @@ typedef struct Game17CAF0ParticleConfig {
     f32 speedRange;
     u8 alphaBase;
     u8 alphaRange;
-    u8 pad26[2];
+    u8 unk_26[2];
     f32 sizeBase;
     f32 sizeRange;
-    u8 pad30;
+    u8 unk_30;
     u8 kind;
-    u8 pad32[2];
+    u8 unk_32[2];
     f32 variantChance;
     u8 flag;
-    u8 pad39[3];
+    u8 unk_39[3];
     f32 flagChance;
-} Game17CAF0ParticleConfig;
-void liquid_drop_emit_in_cone(void *, Game17CAF0ParticleConfig *, s32, u8, s32);
+} LiquidDropEmission;
+void liquid_drop_emit_in_cone(void *, LiquidDropEmission *, s32, u8, s32);
 
-void liquid_drop_emit_from_surface(s32 arg0, Game17CAF0ParticleConfig *arg1, s32 arg2, u8 arg3, s32 group) {
-    u8 sp24[0x30];
+void liquid_drop_emit_from_surface(s32 surface, LiquidDropEmission *config, s32 arg2, u8 eventKey, s32 group) {
+    u8 coneBuffer[0x30];
 
-    particle_cone_from_surface(arg0, sp24 + 4);
-    liquid_drop_emit_in_cone(sp24 + 4, arg1, arg2, arg3, group);
+    particle_cone_from_surface(surface, coneBuffer + 4);
+    liquid_drop_emit_in_cone(coneBuffer + 4, config, arg2, eventKey, group);
 }
 
 void particle_cone_random_direction(Game17CAF0Plane *, f32, f32 *);
 void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void *, u8, u8, u8, s32);
 
-void liquid_drop_emit_in_cone(void *arg0, Game17CAF0ParticleConfig *arg1, s32 arg2, u8 arg3, s32 group) {
+void liquid_drop_emit_in_cone(void *cone, LiquidDropEmission *config, s32 arg2, u8 eventKey, s32 group) {
     s32 count;
     f32 direction[3];
 
-    if (particle_cone_normalize(arg0) != 0) {
-        count = (random_u32() % (u32)(arg1->countRange + 1)) + arg1->countBase;
+    if (particle_cone_normalize(cone) != 0) {
+        count = (random_u32() % (u32)(config->countRange + 1)) + config->countBase;
         if (count != 0) {
             do {
-                particle_cone_random_direction(arg0,
-                    random_fraction() * arg1->directionRange + arg1->directionBase,
+                particle_cone_random_direction(cone,
+                    random_fraction() * config->directionRange + config->directionBase,
                     direction);
-                liquid_drop_create(&arg1->position.x, direction, arg1->kind,
-                    random_fraction() * arg1->speedRange + arg1->speedBase,
-                    (random_u32() % (u32)(arg1->lifeRange + 1)) + arg1->lifeBase,
-                    (random_u32() % (u32)(arg1->alphaRange + 1)) + arg1->alphaBase,
-                    random_fraction() * arg1->sizeRange + arg1->sizeBase,
-                    random_fraction() < arg1->variantChance,
-                    1.4f, 1.4f, 1, (void *)arg2, arg1->flag,
-                    random_fraction() < arg1->flagChance, arg3, group);
+                liquid_drop_create(&config->position.x, direction, config->kind,
+                    random_fraction() * config->speedRange + config->speedBase,
+                    (random_u32() % (u32)(config->lifeRange + 1)) + config->lifeBase,
+                    (random_u32() % (u32)(config->alphaRange + 1)) + config->alphaBase,
+                    random_fraction() * config->sizeRange + config->sizeBase,
+                    random_fraction() < config->variantChance,
+                    1.4f, 1.4f, 1, (void *)arg2, config->flag,
+                    random_fraction() < config->flagChance, eventKey, group);
                 count--;
             } while (count != 0);
         }
@@ -282,7 +282,7 @@ void liquid_drop_emit_in_cone(void *arg0, Game17CAF0ParticleConfig *arg1, s32 ar
 
 void math_spherical_to_vector(s16, s16, f32, void *);
 
-void liquid_drop_emit(s16 *arg0, Game17CAF0ParticleConfig *config, s32 arg2, u8 arg3, s32 group) {
+void liquid_drop_emit(s16 *angles, LiquidDropEmission *config, s32 arg2, u8 eventKey, s32 group) {
     s32 count;
     Vec3f direction;
 
@@ -290,8 +290,8 @@ void liquid_drop_emit(s16 *arg0, Game17CAF0ParticleConfig *config, s32 arg2, u8 
     if (count != 0) {
         do {
             math_spherical_to_vector(
-                (s16)(arg0[0] + (random_u32() % (u32)(arg0[1] + 1))),
-                (s16)(arg0[2] + (random_u32() % (u32)(arg0[3] + 1))),
+                (s16)(angles[0] + (random_u32() % (u32)(angles[1] + 1))),
+                (s16)(angles[2] + (random_u32() % (u32)(angles[3] + 1))),
                 random_fraction() * config->directionRange + config->directionBase,
                 &direction);
             liquid_drop_create(&config->position.x, &direction.x, config->kind,
@@ -301,7 +301,7 @@ void liquid_drop_emit(s16 *arg0, Game17CAF0ParticleConfig *config, s32 arg2, u8 
                 random_fraction() * config->sizeRange + config->sizeBase,
                 random_fraction() < config->variantChance,
                 1.4f, 1.4f, 1, (void *)arg2, config->flag,
-                random_fraction() < config->flagChance, arg3, group);
+                random_fraction() < config->flagChance, eventKey, group);
             count--;
         } while (count != 0);
     }
@@ -717,27 +717,27 @@ void func_151511FC(Game1511FCConfig *arg0, u8 arg1, s32 group) {
         }
     }
 }
-typedef struct Game151670Config {
+typedef struct SurfaceTrailBurstConfig {
     Vec3f position;
     Vec3f normal;
     s16 triangle[9];
-    u8 pad2A[2];
+    u8 unk_2A[2];
     f32 spread;
-    f32 sizeBase, sizeRange, growthBase, growthRange, speedBase, speedRange;
-    s16 countBase, countRange, fadeBase, fadeRange, lifeBase, lifeRange;
-    u8 green, enabled, red, pad57;
+    f32 widthBase, widthRange, gravityBase, gravityRange, speedBase, speedRange;
+    s16 countBase, countRange, capacityBase, capacityRange, lifeBase, lifeRange;
+    u8 texture, trailFlags, motionFlags, unk_57;
     s32 callbacks[6];
-    u8 blue, alphaBase, alphaRange, pad73;
-    s32 field74, field78;
+    u8 intensity, alphaBase, alphaRange, unk_73;
+    s32 maxLights, lightMask;
     TrailRenderParams render;
-    s16 field9C, field9E;
-    s32 fieldA0;
-} Game151670Config;
+    s16 fadeOutStart, fadeOutRate;
+    s32 groundMaterial;
+} SurfaceTrailBurstConfig;
 
-void func_15151670(Game151670Config *arg0, u8 arg1, s32 group) {
+void trail_motion_emit_from_surface(SurfaceTrailBurstConfig *config, u8 eventKey, s32 group) {
     TrailEffectParams spawn;
     TrailMotionParams motion;
-    u8 kind;
+    u8 key;
     Vec3f basis1;
     f32 magnitude1, inverse1;
     Vec3f basis2;
@@ -750,12 +750,12 @@ void func_15151670(Game151670Config *arg0, u8 arg1, s32 group) {
     s32 count;
     u32 random;
 
-    kind = arg1;
-    if (triangle_get_normal(arg0->triangle, &basis1, &basis2, &basis3) != 0) {
+    key = eventKey;
+    if (triangle_get_normal(config->triangle, &basis1, &basis2, &basis3) != 0) {
         vector_normalize(&basis1.x, &basis1.x, &magnitude1, &inverse1);
         vector_normalize(&basis2.x, &basis2.x, &magnitude2, &inverse2);
         vector_normalize(&basis3.x, &basis3.x, &magnitude3, &inverse3);
-        if (vec3f_dot(&basis3, &arg0->normal) < 0.0f) {
+        if (vec3f_dot(&basis3, &config->normal) < 0.0f) {
             basis3.x = -basis3.x;
             basis3.y = -basis3.y;
             basis3.z = -basis3.z;
@@ -764,54 +764,54 @@ void func_15151670(Game151670Config *arg0, u8 arg1, s32 group) {
         basis3.y *= 1000.0f;
         basis3.z *= 1000.0f;
         spawn.callbackSet = 1;
-        spawn.flags = arg0->enabled;
-        motion.texture = arg0->green;
-        motion.intensity = arg0->blue;
-        motion.flags = arg0->red;
-        motion.fadeOutStart = arg0->field9C;
-        motion.fadeOutRate = arg0->field9E;
-        spawn.position = arg0->position;
-        spawn.unk_18 = arg0->fieldA0;
-        count = random_u32() % (u32)(arg0->countRange + 1) + arg0->countBase;
+        spawn.flags = config->trailFlags;
+        motion.texture = config->texture;
+        motion.intensity = config->intensity;
+        motion.flags = config->motionFlags;
+        motion.fadeOutStart = config->fadeOutStart;
+        motion.fadeOutRate = config->fadeOutRate;
+        spawn.position = config->position;
+        spawn.groundMaterial = config->groundMaterial;
+        count = random_u32() % (u32)(config->countRange + 1) + config->countBase;
         if (count != 0) {
             do {
                 random = random_u32();
-                math_polar_to_xy((s16)(random & 0xFF), random_fraction() * arg0->spread,
+                math_polar_to_xy((s16)(random & 0xFF), random_fraction() * config->spread,
                               &first, &second);
-                speed = random_fraction() * arg0->speedRange + arg0->speedBase;
-                motion.alpha = random_u32() % (u32)(arg0->alphaRange + 1) + arg0->alphaBase;
-                spawn.capacity = random_u32() % (u32)(arg0->fadeRange + 1) + arg0->fadeBase;
-                spawn.timer = random_u32() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
-                motion.width = random_fraction() * arg0->sizeRange + arg0->sizeBase;
-                motion.gravity = random_fraction() * arg0->growthRange + arg0->growthBase;
+                speed = random_fraction() * config->speedRange + config->speedBase;
+                motion.alpha = random_u32() % (u32)(config->alphaRange + 1) + config->alphaBase;
+                spawn.capacity = random_u32() % (u32)(config->capacityRange + 1) + config->capacityBase;
+                spawn.timer = random_u32() % (u32)(config->lifeRange + 1) + config->lifeBase;
+                motion.width = random_fraction() * config->widthRange + config->widthBase;
+                motion.gravity = random_fraction() * config->gravityRange + config->gravityBase;
                 motion.velocity.x = (basis1.x * first + basis2.x * second + basis3.x) * speed;
                 motion.velocity.y = (basis1.y * first + basis2.y * second + basis3.y) * speed;
                 motion.velocity.z = (basis1.z * first + basis2.z * second + basis3.z) * speed;
-                trail_effect_create_with_motion(&spawn, &motion, 0, arg0->callbacks[0], arg0->callbacks[1],
-                             arg0->callbacks[2], arg0->callbacks[3], arg0->callbacks[4],
-                             arg0->callbacks[5], arg0->field74, arg0->field78,
-                             &arg0->render, 0, kind, group);
+                trail_effect_create_with_motion(&spawn, &motion, 0, config->callbacks[0], config->callbacks[1],
+                             config->callbacks[2], config->callbacks[3], config->callbacks[4],
+                             config->callbacks[5], config->maxLights, config->lightMask,
+                             &config->render, 0, key, group);
                 count--;
             } while (count != 0);
         }
     }
 }
 
-typedef struct Game151A38Config {
+typedef struct TrailBurstConfig {
     Vec3f position;
-    f32 sizeBase, sizeRange, growthBase, growthRange, speedBase, speedRange;
+    f32 widthBase, widthRange, gravityBase, gravityRange, speedBase, speedRange;
     s16 countBase, countRange, yawBase, yawRange, pitchBase, pitchRange;
-    s16 fadeBase, fadeRange, lifeBase, lifeRange;
-    u8 green, enabled, red, pad3B;
+    s16 capacityBase, capacityRange, lifeBase, lifeRange;
+    u8 texture, trailFlags, motionFlags, unk_3B;
     s32 callbacks[6];
-    u8 blue, alphaBase, alphaRange, pad57;
-    s32 field58, field5C;
+    u8 intensity, alphaBase, alphaRange, unk_57;
+    s32 maxLights, lightMask;
     TrailRenderParams render;
-    s16 field80, field82;
-    s32 field84;
-} Game151A38Config;
+    s16 fadeOutStart, fadeOutRate;
+    s32 groundMaterial;
+} TrailBurstConfig;
 
-void func_15151A38(Game151A38Config *arg0, u8 arg1, s32 group) {
+void trail_motion_emit(TrailBurstConfig *config, u8 eventKey, s32 group) {
     TrailEffectParams spawn;
     TrailMotionParams motion;
     f32 speed;
@@ -825,37 +825,37 @@ void func_15151A38(Game151A38Config *arg0, u8 arg1, s32 group) {
     s32 count;
 
     spawn.callbackSet = 1;
-    spawn.flags = arg0->enabled;
-    motion.texture = arg0->green;
-    motion.intensity = arg0->blue;
-    motion.flags = arg0->red;
-    spawn.position = arg0->position;
-    motion.fadeOutStart = arg0->field80;
-    motion.fadeOutRate = arg0->field82;
-    spawn.unk_18 = arg0->field84;
-    count = random_u32() % (u32)(arg0->countRange + 1) + arg0->countBase;
+    spawn.flags = config->trailFlags;
+    motion.texture = config->texture;
+    motion.intensity = config->intensity;
+    motion.flags = config->motionFlags;
+    spawn.position = config->position;
+    motion.fadeOutStart = config->fadeOutStart;
+    motion.fadeOutRate = config->fadeOutRate;
+    spawn.groundMaterial = config->groundMaterial;
+    count = random_u32() % (u32)(config->countRange + 1) + config->countBase;
     if (count != 0) {
         do {
-            yaw = random_u32() % (u32)(arg0->yawRange + 1) + arg0->yawBase;
-            pitch = random_u32() % (u32)(arg0->pitchRange + 1) + arg0->pitchBase;
+            yaw = random_u32() % (u32)(config->yawRange + 1) + config->yawBase;
+            pitch = random_u32() % (u32)(config->pitchRange + 1) + config->pitchBase;
             sinePitch = effect_cos_byte(pitch);
             cosinePitch = effect_cos_byte(pitch - 64);
             sineYaw = effect_cos_byte(yaw);
             cosineYaw = effect_cos_byte(yaw - 64);
-            speed = random_fraction() * arg0->speedRange + arg0->speedBase;
-            motion.alpha = random_u32() % (u32)(arg0->alphaRange + 1) + arg0->alphaBase;
-            spawn.capacity = random_u32() % (u32)(arg0->fadeRange + 1) + arg0->fadeBase;
-            spawn.timer = random_u32() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
-            motion.width = random_fraction() * arg0->sizeRange + arg0->sizeBase;
+            speed = random_fraction() * config->speedRange + config->speedBase;
+            motion.alpha = random_u32() % (u32)(config->alphaRange + 1) + config->alphaBase;
+            spawn.capacity = random_u32() % (u32)(config->capacityRange + 1) + config->capacityBase;
+            spawn.timer = random_u32() % (u32)(config->lifeRange + 1) + config->lifeBase;
+            motion.width = random_fraction() * config->widthRange + config->widthBase;
             horizontal = speed * sinePitch;
-            motion.gravity = random_fraction() * arg0->growthRange + arg0->growthBase;
+            motion.gravity = random_fraction() * config->gravityRange + config->gravityBase;
             motion.velocity.x = horizontal * cosineYaw;
             motion.velocity.y = -speed * cosinePitch;
             motion.velocity.z = horizontal * sineYaw;
-            trail_effect_create_with_motion(&spawn, &motion, 0, arg0->callbacks[0], arg0->callbacks[1],
-                         arg0->callbacks[2], arg0->callbacks[3], arg0->callbacks[4],
-                         arg0->callbacks[5], arg0->field58, arg0->field5C,
-                         &arg0->render, 0, arg1, group);
+            trail_effect_create_with_motion(&spawn, &motion, 0, config->callbacks[0], config->callbacks[1],
+                         config->callbacks[2], config->callbacks[3], config->callbacks[4],
+                         config->callbacks[5], config->maxLights, config->lightMask,
+                         &config->render, 0, eventKey, group);
             count--;
         } while (count != 0);
     }
@@ -1593,7 +1593,7 @@ void liquid_trail_emit_in_cone(void *arg0, LiquidTrailEmission *emission, void *
                     (random_u32() % (u32)(emission->capacityRange + 1)) + emission->capacityBase,
                     random_fraction() < emission->chance, 1.7f, 1.7f, 1,
                     emission->kind, arg2, emission->fadeOutStart, emission->fadeOutRate,
-                    emission->unk_40, eventKey, group);
+                    emission->groundMaterial, eventKey, group);
                 count--;
             } while (count != 0);
         }
@@ -1620,7 +1620,7 @@ void liquid_trail_emit(LiquidTrailAngles *angles, LiquidTrailEmission *emission,
                 random_fraction() * emission->widthRange + emission->widthBase,
                 (random_u32() % (u32)(emission->capacityRange + 1)) + emission->capacityBase,
                 random_fraction() < emission->chance, 1.7f, 1.7f, 1,
-                emission->kind, arg2, emission->fadeOutStart, emission->fadeOutRate, emission->unk_40,
+                emission->kind, arg2, emission->fadeOutStart, emission->fadeOutRate, emission->groundMaterial,
                 eventKey, group);
             count--;
         } while (count != 0);

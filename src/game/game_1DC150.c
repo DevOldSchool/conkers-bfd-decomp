@@ -83,7 +83,7 @@ void actor_create_ground_splatter(Actor *arg0, u8 arg1, s32 group) {
     params.alphaRange = 100;
     params.fadeOutStart = 16;
     params.fadeOutRate = 15;
-    params.unk_40 = 0;
+    params.groundMaterial = 0;
     params.kind = 0;
     params.widthRange = 3.02f;
     params.gravityBase = 0.80700004f;

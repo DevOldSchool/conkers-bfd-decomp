@@ -642,7 +642,7 @@ void *liquid_splash_create_flat(u8 kind, f32 size, f32 decay, u8 alpha, s16 dura
     packet.unk_47 = 5;
     packet.visibility = 0;
     packet.viewMask = 0xFF;
-    packet.unk_50 = 0;
+    packet.groundMaterial = 0;
     result = beam_effect_create_on_ground(&packet, 0, 0xE, 0x13, 0, (random_u32() & 1) + (random_u32() & 1),
                            random_u32() & 0xFF, 500.0f, 500.0f, 0, triangle, 0, 0x1C, 0xFF, 0);
     if (result != NULL) {
@@ -729,7 +729,7 @@ void *memcpy(void *, const void *, u32);
 void *liquid_trail_create(Vec3f *position, Vec3f *velocity,
                     f32 gravity, s16 life, u8 alpha, f32 width, s32 capacity,
                     u8 arg7, f32 scaleX, f32 scaleY, u8 arg10, u8 kind,
-                    s32 arg12, s16 fadeOutStart, s16 fadeOutRate, s32 arg15,
+                    s32 arg12, s16 fadeOutStart, s16 fadeOutRate, s32 groundMaterial,
                     u8 eventKey, s32 group) {
     TrailEffect *result;
     TrailEffectParams descriptor;
@@ -747,7 +747,7 @@ void *liquid_trail_create(Vec3f *position, Vec3f *velocity,
     descriptor.flags = 0x35;
     descriptor.callbackSet = 1;
     descriptor.updateCallback3 = -1;
-    descriptor.unk_18 = arg15;
+    descriptor.groundMaterial = groundMaterial;
     config.width = width;
     config.velocity = *velocity;
     config.gravity = gravity;
@@ -907,7 +907,7 @@ void liquid_splash_sprite_create(u8 kind, f32 size, u8 alpha, f32 *position, s32
     packet.callbackSet = 0;
     packet.visibility = 0;
     packet.viewMask = 0xFF;
-    packet.unk_50 = 0;
+    packet.groundMaterial = 0;
     packet.fadeTime = 0x20;
     packet.fadeRate = 7;
     if (random_u32() & 1) {
@@ -1269,7 +1269,7 @@ void liquid_trail_emit_upward(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 group
     config.alphaRange = 0x64;
     config.fadeOutStart = 0x10;
     config.fadeOutRate = 0xF;
-    config.unk_40 = 0;
+    config.groundMaterial = 0;
     config.widthRange = 2.9399998f;
     config.gravityBase = 0.61300004f;
     config.gravityRange = 0.60300004f;
@@ -1375,7 +1375,7 @@ void liquid_ripple_create_on_ground(u8 kind, f32 arg1, f32 magnitude, s16 durati
     packet.unk_47 = 6;
     packet.visibility = 0;
     packet.viewMask = 0xFF;
-    packet.unk_50 = 0;
+    packet.groundMaterial = 0;
     packet.fadeTime = 1;
     packet.fadeRate = 0xFF;
     packet.unk_34.y = 1.0f;
@@ -1440,7 +1440,7 @@ void liquid_hit_sprite_create(Vec3f *position, f32 arg1, u8 alpha,
 }
 
 /* The second descriptor has the same 0x48-byte layout used by
- * GameEF410Spawn; position-relative fields are consumed by liquid_drop_emit. */
+ * CutsceneDropBurst; position-relative fields are consumed by liquid_drop_emit. */
 typedef struct {
     s16 field00;
     s16 field02;
@@ -1491,7 +1491,7 @@ void liquid_wound_spray_create(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 grou
     config.alphaRange = 0x64;
     config.fadeOutStart = 0x10;
     config.fadeOutRate = 0xF;
-    config.unk_40 = 0;
+    config.groundMaterial = 0;
     config.widthRange = 4.0f;
     config.gravityBase = 0.80700004f;
     config.gravityRange = 0.51000005f;
@@ -1549,7 +1549,7 @@ void liquid_wound_spray_create_small(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s3
     config.alphaRange = 0x64;
     config.fadeOutStart = 0x10;
     config.fadeOutRate = 0xF;
-    config.unk_40 = 0;
+    config.groundMaterial = 0;
     config.widthRange = 2.0f;
     config.gravityBase = 0.642f;
     config.gravityRange = 0.314f;

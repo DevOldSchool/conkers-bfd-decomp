@@ -1241,10 +1241,10 @@ void func_150AF738(s16, u8, void *);
 void haybot_ground_effect(void *, s32, s32);
 void hay_covered_haybot_ground_effect(Actor *, u8, s32);
 void func_150BEF7C(s32);
-void func_150C1F60(u8);
-void func_150C2290(u8);
-void func_150C2424(u8);
-void func_150C2804(s32, s32, s32, s16, u8, s32);
+void cutscene_emit_negative_z_sprays(u8);
+void cutscene_emit_positive_z_spray(u8);
+void cutscene_emit_spray_lines(u8);
+void cutscene_create_blood_trail(s32, s32, s32, s16, u8, s32);
 void actor_fuse_effect_create(u8 *, s16, u8, s32);
 void func_150C7020(u8 *, s16, s32, s32);
 void stomp_emit_dust_ring(Vec3f *);
@@ -2417,7 +2417,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             config.chance = 0.5f;
             config.fadeOutStart = 0x10;
             config.fadeOutRate = 0xF;
-            config.unk_40 = 0;
+            config.groundMaterial = 0;
             liquid_trail_emit(&angles, &config, 0, sceneIndex, 1);
         } else if (command->id == 0x24) {
             Vec3f pos;
@@ -2448,9 +2448,9 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
         } else if (command->id == 0x47) {
             actor_start_liquid_stream(trackActor, 0x32, sceneIndex, 0);
         } else if (command->id == 0x2E) {
-            func_150C1F60(sceneIndex);
-            func_150C2290(sceneIndex);
-            func_150C2424(sceneIndex);
+            cutscene_emit_negative_z_sprays(sceneIndex);
+            cutscene_emit_positive_z_spray(sceneIndex);
+            cutscene_emit_spray_lines(sceneIndex);
         } else if (command->id == 0x31) {
             func_150DAE70(trackActor, 0, sceneIndex, 0);
         } else if (command->id == 0x33) {
@@ -2588,7 +2588,8 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             if (command->mode == 0) {
                 delta = cutscene_find_event((u32) command, command->type, track, &handle, 1, command->id, 0, 0, 0,
                                             0, sceneSlot) - eventTime;
-                func_150C2804((s32) &trackPosition->x, (s32) &trackPosition->y, (s32) &trackPosition->z, delta,
+                cutscene_create_blood_trail((s32) &trackPosition->x, (s32) &trackPosition->y,
+                                            (s32) &trackPosition->z, delta,
                               sceneIndex, 0);
             }
         } else if (command->id == 0x3A) {

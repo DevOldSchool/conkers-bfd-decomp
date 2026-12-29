@@ -401,7 +401,7 @@ void actor_create_joint_5_splash(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
         spray.alphaRange = 100;
         spray.fadeOutStart = 0x10;
         spray.fadeOutRate = 0xF;
-        spray.unk_40 = 0;
+        spray.groundMaterial = 0;
         spray.widthRange = 3.8799999f;
         spray.gravityBase = 0.694f;
         spray.gravityRange = 0.45000002f;

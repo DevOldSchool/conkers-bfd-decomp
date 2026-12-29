@@ -101,11 +101,11 @@ s32 colored_trail_update_points(TrailEffect *arg0) {
         callbackFailed = D_8008B080[settings->callbackIndex](arg0) == 0;
     }
     if (arg0->count > 0) {
-        arg0->unk_54 = points[arg0->tail].position;
+        arg0->lightPosition = points[arg0->tail].position;
     } else {
-        arg0->unk_54.x = 0.0f;
-        arg0->unk_54.y = 0.0f;
-        arg0->unk_54.z = 0.0f;
+        arg0->lightPosition.x = 0.0f;
+        arg0->lightPosition.y = 0.0f;
+        arg0->lightPosition.z = 0.0f;
     }
     if (callbackFailed != 0) {
         return 0;

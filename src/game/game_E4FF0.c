@@ -15,18 +15,18 @@ const Vec3f gModel0DDeathCenterOffset = { 0.0f, 0.0f, 0.0f };
 const Vec3f gModel0DDeathHeightOffset = { 0.0f, 83.0f, 0.0f };
 const Vec3f gModel0DDeathRadiusOffset = { 136.0f, -88.0f, 0.0f };
 
-typedef struct GameE4FF0Packet {
+typedef struct Model0DTrailBurst {
     Vec3f position;
-    f32 floats[6];
-    s16 shorts[10];
-    u8 bytes38[4];
-    s32 words3C[6];
-    u8 bytes54[4];
-    s32 words58[9];
-    u8 bytes7C[4];
-    s16 shorts80[2];
+    f32 motionRanges[6];
+    s16 countAnglesCapacityLife[10];
+    u8 textureAndFlags[4];
+    s32 callbacks[6];
+    u8 intensityAndAlpha[4];
+    s32 lightAndRenderSettings[9];
+    u8 colorModes[4];
+    s16 fadeTiming[2];
     s32 groundMaterial;
-} GameE4FF0Packet;
+} Model0DTrailBurst;
 
 void actor_death_model_0d_emit_debris(f32 *, f32 *, f32 *, f32 *, u8, s32);
 void actor_death_model_0d_create_sprite(Vec3f *, f32 *, f32 *, u8, s32);
@@ -35,7 +35,7 @@ void collision_get_actor_ground(void *, void *);
 s32 collision_find_ground(Vec3f *, u16, f32, void *);
 void arc_run_point_callback(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
-void func_15151A38(GameE4FF0Packet *, u8, s32);
+void trail_motion_emit(Model0DTrailBurst *, u8, s32);
 f32 random_fraction(void);
 f32 sqrtf(f32);
 f32 fabsf(f32);
@@ -121,7 +121,7 @@ void actor_death_model_0d_burst(Actor *actor, u8 eventKey, s32 group) {
         f32 horiz;
         s8 i;
         f32 scale;
-        GameE4FF0Packet packet;
+        Model0DTrailBurst packet;
 
         probe.x = pos.x;
         probe.y = pos.y + 100.0f;
@@ -195,49 +195,49 @@ void actor_death_model_0d_burst(Actor *actor, u8 eventKey, s32 group) {
             model_effect_create(&particle, 3, 2, 0, eventKey, 0);
             scale = ((actor->xz_scale + actor->y_scale) * 0.5f) / 0.96f;
             packet.position = targets[i];
-            packet.floats[0] = 3.0f * scale;
-            packet.floats[1] = 3.0f * scale;
-            packet.floats[2] = 0.6f;
-            packet.floats[3] = 0.231f;
-            packet.floats[4] = 15.0f * scale;
-            packet.floats[5] = 10.0f * scale;
-            packet.shorts[0] = 4;
-            packet.shorts[1] = 4;
-            packet.shorts[2] = 0;
-            packet.shorts[3] = 0xFF;
-            packet.shorts[4] = -0x3F;
-            packet.shorts[5] = 0x4B;
-            packet.shorts[6] = 3;
-            packet.shorts[7] = 3;
-            packet.shorts[8] = 0x32;
-            packet.shorts[9] = 0x14;
-            packet.bytes38[0] = 1;
-            packet.bytes38[1] = 0x21;
-            packet.bytes38[2] = 0x48;
-            packet.words3C[0] = 1;
-            packet.words3C[1] = 0;
-            packet.words3C[2] = 0;
-            packet.words3C[3] = 0;
-            packet.words3C[4] = 0;
-            packet.words3C[5] = 0;
-            packet.bytes54[0] = 0;
-            packet.bytes54[1] = 0x9B;
-            packet.bytes54[2] = 0x64;
-            packet.words58[0] = 3;
-            packet.words58[1] = 0xFF;
-            packet.words58[2] = 0;
-            packet.words58[3] = 0x220005;
-            packet.words58[4] = 0x1D0600;
-            packet.words58[5] = 1;
-            packet.words58[6] = 0x3B;
-            packet.words58[7] = 0x80;
-            packet.words58[8] = 0x20;
-            packet.bytes7C[0] = 0;
-            packet.bytes7C[1] = 7;
-            packet.shorts80[0] = 0xA;
-            packet.shorts80[1] = 0x19;
+            packet.motionRanges[0] = 3.0f * scale;
+            packet.motionRanges[1] = 3.0f * scale;
+            packet.motionRanges[2] = 0.6f;
+            packet.motionRanges[3] = 0.231f;
+            packet.motionRanges[4] = 15.0f * scale;
+            packet.motionRanges[5] = 10.0f * scale;
+            packet.countAnglesCapacityLife[0] = 4;
+            packet.countAnglesCapacityLife[1] = 4;
+            packet.countAnglesCapacityLife[2] = 0;
+            packet.countAnglesCapacityLife[3] = 0xFF;
+            packet.countAnglesCapacityLife[4] = -0x3F;
+            packet.countAnglesCapacityLife[5] = 0x4B;
+            packet.countAnglesCapacityLife[6] = 3;
+            packet.countAnglesCapacityLife[7] = 3;
+            packet.countAnglesCapacityLife[8] = 0x32;
+            packet.countAnglesCapacityLife[9] = 0x14;
+            packet.textureAndFlags[0] = 1;
+            packet.textureAndFlags[1] = 0x21;
+            packet.textureAndFlags[2] = 0x48;
+            packet.callbacks[0] = 1;
+            packet.callbacks[1] = 0;
+            packet.callbacks[2] = 0;
+            packet.callbacks[3] = 0;
+            packet.callbacks[4] = 0;
+            packet.callbacks[5] = 0;
+            packet.intensityAndAlpha[0] = 0;
+            packet.intensityAndAlpha[1] = 0x9B;
+            packet.intensityAndAlpha[2] = 0x64;
+            packet.lightAndRenderSettings[0] = 3;
+            packet.lightAndRenderSettings[1] = 0xFF;
+            packet.lightAndRenderSettings[2] = 0;
+            packet.lightAndRenderSettings[3] = 0x220005;
+            packet.lightAndRenderSettings[4] = 0x1D0600;
+            packet.lightAndRenderSettings[5] = 1;
+            packet.lightAndRenderSettings[6] = 0x3B;
+            packet.lightAndRenderSettings[7] = 0x80;
+            packet.lightAndRenderSettings[8] = 0x20;
+            packet.colorModes[0] = 0;
+            packet.colorModes[1] = 7;
+            packet.fadeTiming[0] = 0xA;
+            packet.fadeTiming[1] = 0x19;
             packet.groundMaterial = actor->groundMaterial;
-            func_15151A38(&packet, eventKey, group);
+            trail_motion_emit(&packet, eventKey, group);
         }
     }
 }
@@ -336,10 +336,10 @@ void actor_death_model_0d_create_sprite(Vec3f *center, f32 *height, f32 *radius,
 f32 random_fraction(void);
 void *memcpy(void *, const void *, u32);
 
-s32 func_150B879C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
-                  s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
-                  s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14) {
-    f32 extra;
+s32 arc_point_model_0d_sprite(s32 arg0, s32 arg1, f32 x, f32 y, f32 z,
+                  s32 arg5, s32 arg6, s32 arg7, s32 heading, s32 arg9,
+                  s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 eventKey) {
+    f32 damping;
     s16 angle;
     SpriteEffectParams descriptor;
     SpriteEffect *object;
@@ -350,7 +350,7 @@ s32 func_150B879C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     descriptor.modes = 0xE03;
     descriptor.geometrySet = 0x200005;
     descriptor.geometryClear = 0;
-    extra = 0.917241f;
+    damping = 0.917241f;
     descriptor.timer = (random_u32() & 0xF) + 0x19;
     descriptor.frame = 0;
     descriptor.frameSpeed = 0;
@@ -366,13 +366,13 @@ s32 func_150B879C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     descriptor.unk_60 = 3;
     descriptor.unk_61 = 3;
     descriptor.halfWidth = descriptor.halfHeight = (random_fraction() * 15738.0f + 24699.0f) * 0.01f;
-    descriptor.position.x = arg2;
-    descriptor.position.y = arg3;
-    descriptor.position.z = arg4;
+    descriptor.position.x = x;
+    descriptor.position.y = y;
+    descriptor.position.z = z;
     descriptor.offset.x = 0.0f;
     descriptor.offset.y = 0.0f;
     descriptor.offset.z = 0.0f;
-    angle = arg8;
+    angle = heading;
     math_polar_to_xy(angle, (random_fraction() * 154.0f + 205.0f) * 0.1f,
                    &descriptor.velocity.x, &descriptor.velocity.z);
     descriptor.velocity.y = 0.0f;
@@ -392,9 +392,9 @@ s32 func_150B879C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     descriptor.drawCallback = -1;
     descriptor.callbackSet = 0;
     descriptor.unk_24 = 1.033333f;
-    object = sprite_effect_create(&descriptor, 1, 4, (u8)arg14, 1);
+    object = sprite_effect_create(&descriptor, 1, 4, (u8)eventKey, 1);
     if (object != 0) {
-        memcpy(object + 1, &extra, 4);
+        memcpy(object + 1, &damping, 4);
     }
     return 1;
 }

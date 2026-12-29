@@ -93,7 +93,7 @@ void func_150D8B88(Actor *owner) {
         spawn.flags = 0x36;
         spawn.callbackSet = 2;
         spawn.updateCallback3 = 5;
-        spawn.unk_18 = 0;
+        spawn.groundMaterial = 0;
         object = trail_effect_create(&spawn, (void *)0x50, 0x24, 0xE, 1, 0x11, 3, 0xFF, 0, 0xFF, 1);
         if (object != 0) {
             memcpy(object->data, &payload, 0x50U);

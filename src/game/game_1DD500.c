@@ -12,27 +12,30 @@ f32 random_fraction(void);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *liquid_trail_create(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
 
-s32 func_151B0050(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s32 arg6, s32 arg7, s16 arg8, s16 arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, u8 arg14) {
+s32 arc_point_liquid_trail(s32 arg0, s32 arg1, f32 x, f32 y, f32 z, s32 arg5, s32 arg6, s32 arg7, s16 pitch,
+                           s16 yaw, s32 arg10, s32 arg11, s32 arg12, s32 arg13, u8 eventKey) {
     f32 position[3];
     f32 velocity[3];
-    f32 random_speed;
-    u32 random_int2;
-    f32 random_float1;
-    u32 random_int1;
-    u32 random_int0;
-    f32 random_float0;
+    f32 speedRoll;
+    u32 capacityRoll;
+    f32 widthRoll;
+    u32 alphaRoll;
+    u32 lifeRoll;
+    f32 gravityRoll;
 
-    position[0] = arg2;
-    position[1] = arg3;
-    position[2] = arg4;
-    random_speed = random_fraction();
-    math_spherical_to_vector(arg9, arg8, (random_speed * 5.3f) + 4.4f, velocity);
-    random_float0 = random_fraction();
-    random_int0 = random_u32();
-    random_int1 = random_u32();
-    random_float1 = random_fraction();
-    random_int2 = random_u32();
-    liquid_trail_create(position, velocity, (random_float0 * 0) + 0.68f, (s16) ((random_int0 % 20U) + 0x1F), (random_int1 % 101U) + 0x9B, (random_float1 * 2.33f) + 6.7f, (random_int2 & 1) + 3, 1, 1.0f, 1.0f, 0, 0, 0, 0x10, 0xF, 0, arg14, 1);
+    position[0] = x;
+    position[1] = y;
+    position[2] = z;
+    speedRoll = random_fraction();
+    math_spherical_to_vector(yaw, pitch, (speedRoll * 5.3f) + 4.4f, velocity);
+    gravityRoll = random_fraction();
+    lifeRoll = random_u32();
+    alphaRoll = random_u32();
+    widthRoll = random_fraction();
+    capacityRoll = random_u32();
+    liquid_trail_create(position, velocity, (gravityRoll * 0) + 0.68f, (s16) ((lifeRoll % 20U) + 0x1F),
+                        (alphaRoll % 101U) + 0x9B, (widthRoll * 2.33f) + 6.7f, (capacityRoll & 1) + 3, 1, 1.0f,
+                        1.0f, 0, 0, 0, 0x10, 0xF, 0, eventKey, 1);
     return 1;
 }
 void collision_get_actor_ground(void *, void *);
@@ -92,7 +95,7 @@ void bite_blood_burst_create(Actor *arg0, Actor *arg1) {
                 }
                 config.fadeOutStart = 0x10;
                 config.fadeOutRate = 0xF;
-                config.unk_40 = 0;
+                config.groundMaterial = 0;
                 liquid_trail_emit(&angles, &config, (s32) &hit, 0xFF, 1);
             }
         }
@@ -141,7 +144,7 @@ void actor_create_wide_splatter(Game1DD500Source *arg0, u8 arg1, s32 group) {
     config.kind = 0;
     config.fadeOutStart = 0x10;
     config.fadeOutRate = 0xF;
-    config.unk_40 = 0;
+    config.groundMaterial = 0;
     config.widthRange = 3.02f;
     config.gravityBase = 0.80700004f;
     config.gravityRange = 0.70100003f;

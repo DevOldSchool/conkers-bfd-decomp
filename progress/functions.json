@@ -31989,7 +31989,7 @@
           },
           "size_bytes": 816,
           "state": "matched",
-          "symbol": "func_150C1F60",
+          "symbol": "cutscene_emit_negative_z_sprays",
           "vram": "0x150C1F60"
         }
       },
@@ -32007,7 +32007,7 @@
           },
           "size_bytes": 404,
           "state": "matched",
-          "symbol": "func_150C2290",
+          "symbol": "cutscene_emit_positive_z_spray",
           "vram": "0x150C2290"
         }
       },
@@ -32025,7 +32025,7 @@
           },
           "size_bytes": 248,
           "state": "matched",
-          "symbol": "func_150C2424",
+          "symbol": "cutscene_emit_spray_lines",
           "vram": "0x150C2424"
         }
       },
@@ -32043,7 +32043,7 @@
           },
           "size_bytes": 60,
           "state": "matched",
-          "symbol": "func_150C251C",
+          "symbol": "cutscene_spray_fade",
           "vram": "0x150C251C"
         }
       },
@@ -32061,7 +32061,7 @@
           },
           "size_bytes": 424,
           "state": "matched",
-          "symbol": "func_150C2558",
+          "symbol": "arc_point_cutscene_spray",
           "vram": "0x150C2558"
         }
       },
@@ -32079,7 +32079,7 @@
           },
           "size_bytes": 260,
           "state": "matched",
-          "symbol": "func_150C2700",
+          "symbol": "arc_point_cutscene_drops",
           "vram": "0x150C2700"
         }
       },
@@ -32097,7 +32097,7 @@
           },
           "size_bytes": 148,
           "state": "matched",
-          "symbol": "func_150C2804",
+          "symbol": "cutscene_create_blood_trail",
           "vram": "0x150C2804"
         }
       },
@@ -53193,7 +53193,7 @@
           },
           "size_bytes": 968,
           "state": "matched",
-          "symbol": "func_15151670",
+          "symbol": "trail_motion_emit_from_surface",
           "vram": "0x15151670"
         }
       },
@@ -53211,7 +53211,7 @@
           },
           "size_bytes": 820,
           "state": "matched",
-          "symbol": "func_15151A38",
+          "symbol": "trail_motion_emit",
           "vram": "0x15151A38"
         }
       },
@@ -64623,7 +64623,7 @@
           },
           "size_bytes": 580,
           "state": "matched",
-          "symbol": "func_150B879C",
+          "symbol": "arc_point_model_0d_sprite",
           "vram": "0x150B879C"
         }
       },
@@ -69843,7 +69843,7 @@
           },
           "size_bytes": 696,
           "state": "matched",
-          "symbol": "func_150C16C0",
+          "symbol": "arc_point_texture_10_trail",
           "vram": "0x150C16C0"
         }
       },
@@ -69861,7 +69861,7 @@
           },
           "size_bytes": 72,
           "state": "matched",
-          "symbol": "func_150C1978",
+          "symbol": "arc_trail_fade",
           "vram": "0x150C1978"
         }
       },
@@ -85779,7 +85779,7 @@
           },
           "size_bytes": 360,
           "state": "matched",
-          "symbol": "func_151B0050",
+          "symbol": "arc_point_liquid_trail",
           "vram": "0x151B0050"
         }
       },

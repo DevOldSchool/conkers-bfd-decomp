@@ -153,9 +153,9 @@ void arc_run_vertical_callback(f32 centerX, f32 centerY, f32 centerZ, f32 radius
 }
 
 s32 arc_point_rock_dust(s32, s32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
-s32 func_150C2558(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
-s32 func_150C16C0(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
-s32 func_150C2700(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
+s32 arc_point_cutscene_spray(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
+s32 arc_point_texture_10_trail(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
+s32 arc_point_cutscene_drops(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 s32 arc_point_throw_ground_bit(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 arc_point_heavy_footstep_dust(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 arc_point_heavy_footstep_fragment(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
@@ -173,11 +173,11 @@ s32 arc_point_ground_impact_dust(s32, s32, f32, f32, f32, s32, s32, s32, s32, s3
 s32 arc_point_ground_impact_fragment(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 arc_point_stomp_dust(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 arc_point_stomp_fragment(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-s32 func_151B0050(s32, s32, f32, f32, f32, s32, s32, s32, s16, s16, s32, s32, s32, s32, u8);
+s32 arc_point_liquid_trail(s32, s32, f32, f32, f32, s32, s32, s32, s16, s16, s32, s32, s32, s32, u8);
 s32 arc_point_conker_ground_dust(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 arc_point_buga_burst_dust(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 arc_point_buga_burst_fragment(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-s32 func_150B879C(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 arc_point_model_0d_sprite(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
 /*
  * This unit's complete .data section, a 26-entry callback table at
@@ -186,9 +186,9 @@ s32 func_150B879C(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s3
  */
 s32 (*gArcPointCallbacks[])(s32, s16, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, f32, s32, s32) = {
     (ArcPointCallback)arc_point_rock_dust,
-    (ArcPointCallback)func_150C2558,
-    (ArcPointCallback)func_150C16C0,
-    (ArcPointCallback)func_150C2700,
+    (ArcPointCallback)arc_point_cutscene_spray,
+    (ArcPointCallback)arc_point_texture_10_trail,
+    (ArcPointCallback)arc_point_cutscene_drops,
     (ArcPointCallback)arc_point_throw_ground_bit,
     (ArcPointCallback)arc_point_heavy_footstep_dust,
     (ArcPointCallback)arc_point_heavy_footstep_fragment,
@@ -206,9 +206,9 @@ s32 (*gArcPointCallbacks[])(s32, s16, f32, f32, f32, f32, f32, f32, s32, s32, f3
     (ArcPointCallback)arc_point_ground_impact_fragment,
     (ArcPointCallback)arc_point_stomp_dust,
     (ArcPointCallback)arc_point_stomp_fragment,
-    (ArcPointCallback)func_151B0050,
+    (ArcPointCallback)arc_point_liquid_trail,
     (ArcPointCallback)arc_point_conker_ground_dust,
     (ArcPointCallback)arc_point_buga_burst_dust,
     (ArcPointCallback)arc_point_buga_burst_fragment,
-    (ArcPointCallback)func_150B879C,
+    (ArcPointCallback)arc_point_model_0d_sprite,
 };

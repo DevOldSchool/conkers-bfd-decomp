@@ -248,7 +248,7 @@ s32 func_150F78B4(Game78B4Actor *arg0) {
             packet.unk_47 = 6;
             packet.visibility = 0;
             packet.viewMask = 0xFF;
-            packet.unk_50 = 0;
+            packet.groundMaterial = 0;
             do {
                 GameF81BCSpawned *result;
 
@@ -449,7 +449,7 @@ s32 func_150F81BC(GameF81BCOwner *arg0) {
                 packet.unk_47 = 6;
                 packet.visibility = 0;
                 packet.viewMask = 0xFF;
-                packet.unk_50 = 0;
+                packet.groundMaterial = 0;
                 do {
                     GameF81BCSpawned *spawned;
 

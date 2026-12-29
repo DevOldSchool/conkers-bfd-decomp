@@ -99,7 +99,7 @@ void canyon_emit_zone_beam(CanyonBeamEmitter *emitter) {
         packet.unk_47 = 7;
         packet.visibility = 0;
         packet.viewMask = 0xFF;
-        packet.unk_50 = 0;
+        packet.groundMaterial = 0;
         packet.fadeTime = 1;
         packet.fadeRate = 0xFF;
         packet.unk_34.x = 1.0f;

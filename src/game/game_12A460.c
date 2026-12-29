@@ -107,7 +107,7 @@ void func_150FCFD4(Actor *actor, u8 arg1, s32 group) {
         packet.unk_47 = 6;
         packet.visibility = 0;
         packet.viewMask = 0xFF;
-        packet.unk_50 = 0;
+        packet.groundMaterial = 0;
         packet.fadeTime = 1;
         packet.fadeRate = 0xFF;
         packet.unk_34.x = 1.0f;
@@ -159,7 +159,7 @@ void func_150FCFD4(Actor *actor, u8 arg1, s32 group) {
                 glow.unk_47 = 6;
                 glow.visibility = 0;
                 glow.viewMask = 0xFF;
-                glow.unk_50 = 0;
+                glow.groundMaterial = 0;
                 glow.fadeTime = 1;
                 glow.fadeRate = 0xFF;
                 data->unk28 = beam_effect_create_on_ground_with_lights(&glow, (s32)&gBeamDefaultColors, 0, 0, 0, 0, 0, 50.0f, 50.0f, 0, (s32)hit.points, 0, 0, 0, 0, arg1, group);

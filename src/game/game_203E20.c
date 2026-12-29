@@ -76,7 +76,7 @@ void placed_object_emit_health_pickup_effects(PlacedObject *object, Actor *actor
     config.alphaRange = 0x64;
     config.fadeOutStart = 0x10;
     config.fadeOutRate = 0xF;
-    config.unk_40 = 0;
+    config.groundMaterial = 0;
     config.kind = 9;
     config.widthRange = 2.03f;
     config.gravityBase = 0.60800004f;

@@ -190,19 +190,19 @@ void ground_vapor_create_near_camera(Actor *arg0, f32 arg1, f32 arg2) {
         }
     }
 }
-typedef struct Game1FC830ImpactSpray {
+typedef struct Model25TrailBurst {
     Vec3f position;
-    f32 sizeBase, sizeRange, growthBase, growthRange, speedBase, speedRange;
+    f32 widthBase, widthRange, gravityBase, gravityRange, speedBase, speedRange;
     s16 countBase, countRange, yawBase, yawRange, pitchBase, pitchRange;
-    s16 fadeBase, fadeRange, lifeBase, lifeRange;
-    u8 green, enabled, red, unk_3B;
+    s16 capacityBase, capacityRange, lifeBase, lifeRange;
+    u8 texture, trailFlags, motionFlags, unk_3B;
     s32 callbacks[6];
-    u8 blue, alphaBase, alphaRange, unk_57;
-    s32 words58[9];
-    u8 bytes7C[4];
-    s16 unk_80, unk_82;
-    s32 unk_84;
-} Game1FC830ImpactSpray;
+    u8 intensity, alphaBase, alphaRange, unk_57;
+    s32 lightAndRenderSettings[9];
+    u8 colorModes[4];
+    s16 fadeOutStart, fadeOutRate;
+    s32 groundMaterial;
+} Model25TrailBurst;
 
 typedef struct Game1FC830ImpactBurst {
     s32 countBase, countRange;
@@ -218,7 +218,7 @@ void actor_matrix_decompose(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
-void func_15151A38(Game1FC830ImpactSpray *, u8, s32);
+void trail_motion_emit(Model25TrailBurst *, u8, s32);
 void liquid_splat_emit_by_rays(Game1FC830ImpactBurst *, u8, s32);
 void collision_get_actor_ground(Game71820Hit *, void *);
 void ground_points_run_callback(f32 *, f32, f32, f32 *, s32, u8, s32, u8, s32);
@@ -281,13 +281,13 @@ void actor_death_model_25_burst(Actor *owner, u8 eventKey, s32 group) {
             }
         }
         {
-            Game1FC830ImpactSpray spray;
+            Model25TrailBurst spray;
 
             spray.position = position;
-            spray.sizeBase = 8.0f;
-            spray.sizeRange = 13.0f;
-            spray.growthBase = 0.8f;
-            spray.growthRange = 0.4f;
+            spray.widthBase = 8.0f;
+            spray.widthRange = 13.0f;
+            spray.gravityBase = 0.8f;
+            spray.gravityRange = 0.4f;
             spray.speedBase = 23.0f;
             spray.speedRange = 7.0f;
             spray.countBase = 0xD;
@@ -296,36 +296,36 @@ void actor_death_model_25_burst(Actor *owner, u8 eventKey, s32 group) {
             spray.yawRange = 0xFF;
             spray.pitchBase = -0x40;
             spray.pitchRange = 0x32;
-            spray.fadeBase = 3;
-            spray.fadeRange = 2;
+            spray.capacityBase = 3;
+            spray.capacityRange = 2;
             spray.lifeBase = 0x28;
             spray.lifeRange = 0x19;
-            spray.green = 9;
-            spray.enabled = 1;
-            spray.red = 0x48;
+            spray.texture = 9;
+            spray.trailFlags = 1;
+            spray.motionFlags = 0x48;
             spray.callbacks[0] = 1;
             spray.callbacks[1] = 0;
             spray.callbacks[2] = 0;
             spray.callbacks[3] = 0;
             spray.callbacks[4] = 0;
             spray.callbacks[5] = 0;
-            spray.blue = 0;
+            spray.intensity = 0;
             spray.alphaBase = 0x96;
             spray.alphaRange = 0x69;
-            spray.words58[0] = 3;
-            spray.words58[1] = 0xFF;
-            spray.words58[2] = 0;
-            spray.words58[3] = 0x220005;
-            spray.words58[4] = 0x1D0600;
-            spray.words58[5] = 3;
-            spray.words58[6] = 0x3B;
-            spray.words58[7] = 0x80;
-            spray.words58[8] = 0x20;
-            spray.bytes7C[0] = 0;
-            spray.bytes7C[1] = 7;
-            spray.unk_80 = 0xA;
-            spray.unk_82 = 0x19;
-            func_15151A38(&spray, eventKey, group);
+            spray.lightAndRenderSettings[0] = 3;
+            spray.lightAndRenderSettings[1] = 0xFF;
+            spray.lightAndRenderSettings[2] = 0;
+            spray.lightAndRenderSettings[3] = 0x220005;
+            spray.lightAndRenderSettings[4] = 0x1D0600;
+            spray.lightAndRenderSettings[5] = 3;
+            spray.lightAndRenderSettings[6] = 0x3B;
+            spray.lightAndRenderSettings[7] = 0x80;
+            spray.lightAndRenderSettings[8] = 0x20;
+            spray.colorModes[0] = 0;
+            spray.colorModes[1] = 7;
+            spray.fadeOutStart = 0xA;
+            spray.fadeOutRate = 0x19;
+            trail_motion_emit(&spray, eventKey, group);
         }
         {
             Game1FC830ImpactBurst burst;
@@ -976,7 +976,7 @@ void func_151D1448(TimedEffect *arg0) {
     params.flags = 0x36;
     params.callbackSet = 0x13;
     params.updateCallback3 = 6;
-    params.unk_18 = 0;
+    params.groundMaterial = 0;
     result = trail_effect_create(&params, (void *)0x20, 0x28, 0, 0x11, 0x12, 0, 0, 0, arg0->unk_0C, arg0->link.group);
     if (result != 0) {
         memcpy(result->data, &trail.object, 0x20);

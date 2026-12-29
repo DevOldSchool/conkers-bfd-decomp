@@ -111,7 +111,7 @@ void func_150B06B0(GameDDB60Actor *arg0, Actor *arg1, u8 arg2, s32 group) {
         particles.alphaRange = 0x64;
         particles.fadeOutStart = 0x10;
         particles.fadeOutRate = 0xF;
-        particles.unk_40 = 0;
+        particles.groundMaterial = 0;
         particles.kind = 0;
         particles.widthRange = 5.0099998f;
         particles.gravityBase = 0.70000005f;

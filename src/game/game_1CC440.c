@@ -369,13 +369,13 @@ s32 func_1519F4F0(TrailEffect *arg0) {
     }
     config->field46 = (u32)config->field46 + (u32)config->field48 * (u32)gFrameTicks;
     if (arg0->count > 0) {
-        arg0->unk_54.x = base[arg0->tail].x;
-        arg0->unk_54.y = base[arg0->tail].y;
-        arg0->unk_54.z = base[arg0->tail].z;
+        arg0->lightPosition.x = base[arg0->tail].x;
+        arg0->lightPosition.y = base[arg0->tail].y;
+        arg0->lightPosition.z = base[arg0->tail].z;
     } else {
-        arg0->unk_54.x = 0.0f;
-        arg0->unk_54.y = 0.0f;
-        arg0->unk_54.z = 0.0f;
+        arg0->lightPosition.x = 0.0f;
+        arg0->lightPosition.y = 0.0f;
+        arg0->lightPosition.z = 0.0f;
     }
     return 1;
 }

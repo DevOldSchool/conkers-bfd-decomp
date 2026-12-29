@@ -174,7 +174,7 @@ s32 liquid_column_create(Game1CD4C0Source *arg0, u8 shade, s32 arg2, u8 arg3, s3
     data.values[15] = -16384.0f;
     data.values[8] = 0.0f;
     data.shade = shade;
-    spawn.unk_18 = 0;
+    spawn.groundMaterial = 0;
     spawn.updateCallback3 = 7;
     result = trail_effect_create(&spawn, (void *)0x50, 0x1C, 9, 9, 9, 0, 0, 0, arg3, group);
     if (result != 0) {
@@ -239,7 +239,7 @@ s32 func_151CD674(TrailEffect *actor) {
             }
         } while (cursor != actor->tail);
     }
-    actor->unk_54 = actor->position;
+    actor->lightPosition = actor->position;
     return 1;
 }
 /* Call context: sinf: unique active project prototype */

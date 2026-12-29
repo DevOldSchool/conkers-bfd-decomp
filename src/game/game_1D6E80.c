@@ -619,7 +619,7 @@ void actor_create_foot_ripple(Actor *actor, s32 footIndex) {
                 config.chance = 0.0f;
                 config.fadeOutStart = 16;
                 config.fadeOutRate = 15;
-                config.unk_40 = 0;
+                config.groundMaterial = 0;
                 liquid_trail_emit(&angles, &config, &hit, 255, 1);
             }
         }

@@ -87,7 +87,7 @@ typedef struct TrailEffect {
     s8 updateCallback3;     // row of gTrailEffectUpdateCallbacks3, -1 for none
     u8 capacity;            // points in the ring
     u8 unk_26[2];
-    s32 unk_28;
+    s32 groundMaterial;
     s8 count;
     s8 tail;                // the oldest point
     s8 head;                // the next free place
@@ -96,7 +96,7 @@ typedef struct TrailEffect {
     u8 drawCallback;              // row of gTrailEffectDrawCallbacks
     u8 unk_32[2];
     EffectLights lights;
-    Vec3f unk_54;           // where effect_draw_lights takes the light for
+    Vec3f lightPosition;    // position passed to effect_draw_lights
     Game71820Hit ground;
     void *buffers[4];
     void *points;           // the ring, `capacity` entries, after the payload
@@ -113,7 +113,7 @@ typedef struct TrailEffectParams {
     s8 updateCallback3;     // row of gTrailEffectUpdateCallbacks3, -1 for none
     u8 capacity;
     u8 unk_16[2];
-    s32 unk_18;
+    s32 groundMaterial;
 } TrailEffectParams;        // size 0x1C
 
 /* One point of a trail that TrailMotion draws. */
@@ -136,7 +136,7 @@ typedef struct TrailMotion {
     f32 gravity;
     f32 unk_14;
     u8 flags;               // 0x40: fade out at the end
-    u8 texture;             // row of D_80091564
+    u8 texture;             // row of gTrailMotionTextureIds
     u8 intensity;           // of the env colour
     u8 alpha;
     s16 fadeOutStart;       // once the timer is below this, alpha is at most timer * fadeOutRate
@@ -617,7 +617,7 @@ typedef struct BeamEffectParams {
     s16 *visibility;
     u8 viewMask;
     u8 unk_4D[3];
-    s32 unk_50;
+    s32 groundMaterial;
     s16 fadeTime;
     s16 fadeRate;
 } BeamEffectParams;         // size 0x58
@@ -688,7 +688,7 @@ typedef struct TrailMotionParams {
     f32 gravity;
     f32 unk_14;
     u8 flags;               // 0x40: fade out at the end
-    u8 texture;             // row of D_80091564
+    u8 texture;             // row of gTrailMotionTextureIds
     u8 intensity;           // of the env colour
     u8 alpha;
     s16 fadeOutStart;
@@ -764,7 +764,7 @@ typedef struct LiquidTrailEmission {
     u8 unk_35[3];
     f32 chance;
     s16 fadeOutStart, fadeOutRate;
-    s32 unk_40;
+    s32 groundMaterial;
 } LiquidTrailEmission;         // size 0x44
 
 /* Argument of model_effect_emit_from_surface. */

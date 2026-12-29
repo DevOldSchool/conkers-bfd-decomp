@@ -15,27 +15,28 @@
 void *memcpy(void *, const void *, u32);
 void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
-void *trail_effect_create_with_motion(TrailEffectParams *arg0, TrailMotionParams *arg1, s32 arg2, s32 update, s32 callback,
-                    s32 endCallback, s32 hitCallback, s32 hitCallback3, s32 arg8, s32 arg9,
-                    s32 arg10, TrailRenderParams *arg11, s32 arg12, u8 arg13, s32 group) {
+void *trail_effect_create_with_motion(TrailEffectParams *params, TrailMotionParams *motionParams, s32 extraBytes,
+                                      s32 update, s32 callback,
+                    s32 endCallback, s32 hitCallback, s32 hitCallback3, s32 arg8, s32 maxLights,
+                    s32 lightMask, TrailRenderParams *render, s32 ground, u8 eventKey, s32 group) {
     TrailEffect *effect;
     TrailMotion *motion;
 
-    arg0->callbackSet = 1;
-    effect = trail_effect_create(arg0, (void *)(arg2 + 0x48), 0x14, 1, 0, 1,
-                           arg9, arg10, arg12, arg13, group);
+    params->callbackSet = 1;
+    effect = trail_effect_create(params, (void *)(extraBytes + 0x48), 0x14, 1, 0, 1,
+                           maxLights, lightMask, ground, eventKey, group);
     if (effect == 0) {
         return 0;
     }
     motion = effect->data;
-    memcpy(motion, arg1, 0x20);
+    memcpy(motion, motionParams, 0x20);
     motion->update = update;
     motion->callback = callback;
     motion->endCallback = endCallback;
     motion->hitCallback = hitCallback;
     motion->hitCallback3 = hitCallback3;
     motion->unk_25 = arg8;
-    *(TrailRenderParams *)&motion->renderFlags = *arg11;
+    *(TrailRenderParams *)&motion->renderFlags = *render;
     return effect;
 }
 typedef s32 (*Game175250Callback)();
@@ -80,11 +81,11 @@ s8 trail_motion_update(TrailEffect *arg0) {
     points = arg0->points;
     if (arg0->count > 0) {
         // RULE-EXCEPTION: (u32) byte arithmetic as in trail_motion_grow; points + arg0->tail swaps addu t8,v0,t7 at 0x15147FEC (scores 10)
-        arg0->unk_54 = *(Vec3f *)((u32)points + arg0->tail * 0x14);
+        arg0->lightPosition = *(Vec3f *)((u32)points + arg0->tail * 0x14);
     } else {
-        arg0->unk_54.x = 0.0f;
-        arg0->unk_54.y = 0.0f;
-        arg0->unk_54.z = 0.0f;
+        arg0->lightPosition.x = 0.0f;
+        arg0->lightPosition.y = 0.0f;
+        arg0->lightPosition.z = 0.0f;
     }
     return state == 0;
 }
@@ -147,8 +148,8 @@ Gfx *trail_motion_draw(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
             points = arg0->points;
             texture = texture_get_image(0, motion->texture, 0, 2);
             if (texture != gRenderLastTexture) {
-                D_800915A4.image = D_80091564[motion->texture];
-                gdl = (Gfx *)texture_load_resolved(gdl, &D_800915A4, 0, 0, 0, 0, 2, 0x100, 0x100,
+                gTrailMotionTexture.image = gTrailMotionTextureIds[motion->texture];
+                gdl = (Gfx *)texture_load_resolved(gdl, &gTrailMotionTexture, 0, 0, 0, 0, 2, 0x100, 0x100,
                        (motion->flags & 0x80) ? 0x3E : 3);
                 gRenderLastTexture = texture;
             }
@@ -548,8 +549,8 @@ s32 actor_trail_grow_from_box(TrailEffect *);
 s32 actor_trail_fade(TrailEffect *);
 s32 death_drip_trail_fade(TrailEffect *);
 s32 trail_ring_burst_fade(TrailEffect *);
-s32 func_150C251C(TrailEffect *);
-s32 func_150C1978(TrailEffect *);
+s32 cutscene_spray_fade(TrailEffect *);
+s32 arc_trail_fade(TrailEffect *);
 s32 pipe_trail_fade(TrailEffect *);
 s32 trail_motion_fade_by_eight(TrailEffect *);
 s32 trail_motion_fade_by_sixteen(TrailEffect *);
@@ -585,8 +586,8 @@ s32 (*gTrailMotionUpdateCallbacks2[])() = {
     (Game175250Callback)actor_trail_fade,
     (Game175250Callback)death_drip_trail_fade,
     (Game175250Callback)trail_ring_burst_fade,
-    (Game175250Callback)func_150C251C,
-    (Game175250Callback)func_150C1978,
+    (Game175250Callback)cutscene_spray_fade,
+    (Game175250Callback)arc_trail_fade,
     (Game175250Callback)trail_motion_fade,
     (Game175250Callback)pipe_trail_fade,
     (Game175250Callback)trail_motion_fade_by_eight,

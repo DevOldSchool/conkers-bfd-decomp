@@ -197,7 +197,7 @@ void *lightning_beam_create(LightningCaster *actor, u8 slot, u8 eventKey, s32 gr
     spawn.unk_47 = 7;
     spawn.visibility = 0;
     spawn.viewMask = 0xFF;
-    spawn.unk_50 = 0;
+    spawn.groundMaterial = 0;
     spawn.fadeTime = 1;
     spawn.fadeRate = 0xFF;
     result = beam_effect_create_with_colors(&spawn, gBeamDefaultColors, 0x1D, 0, 0, 0x1C, 0, 0, 0, 0x44, eventKey,

@@ -909,7 +909,7 @@ s32 beam_effect_set_ground_axes(void *axes, s16 angle, f32 width, f32 height, s3
 }
 
 Gfx *beam_effect_draw(Gfx *gdl, BeamDrawState *owner, s16 viewport) {
-    s32 mode;
+    s32 groundMaterial;
     u8 changed;
     s16 red;
     s16 green;
@@ -954,10 +954,10 @@ Gfx *beam_effect_draw(Gfx *gdl, BeamDrawState *owner, s16 viewport) {
             }
             return gdl;
         }
-        mode = (owner->descriptor.flags & 0x04000000) ? owner->descriptor.unk_50 : 0;
+        groundMaterial = (owner->descriptor.flags & 0x04000000) ? owner->descriptor.groundMaterial : 0;
         gdl = (Gfx *)effect_draw_lights((s32)gdl, (u8 *)&owner->attachment, 0, 0, 0, viewport,
                                    &owner->descriptor.position.x, 2,
-                                   mode);
+                                   groundMaterial);
         effect_get_prim_color(&red, &green, &blue, &alpha, owner->descriptor.red, owner->descriptor.green,
                       owner->descriptor.blue, owner->descriptor.colorAlpha, 255, 255, 255,
                       owner->descriptor.alpha, owner->descriptor.intensity,

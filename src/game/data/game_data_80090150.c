@@ -30,11 +30,11 @@
  *   the next object ("count by fit" below): gPlacedObjectTexturePairs, gCutsceneBoneTextureIds, the
  *   five three-frame tables gMuzzleFlashTextureStart, gRocketSprite96Start, gRocketSprite97Start, gRocketSprite98Start
  *   and gRocketSprite99Start, gTextureSources[189] to [206] with their frame tables
- *   D_80090B18 to D_80090B5C, D_80091564 and gGroundShadowTextureIds.
+ *   D_80090B18 to D_80090B5C, gTrailMotionTextureIds and gGroundShadowTextureIds.
  * - 156 bytes are read by no code ("not read" below) and are defined because
  *   they lie inside the run: D_8009025C, D_80090268, five words of
  *   gSharedTextureIds, D_8009030C, D_80090394, D_800903A0, D_800907AC to
- *   D_800907E0, D_800917BC and the last eight bytes of D_80091514.
+ *   D_800907E0, D_800917BC and the last eight bytes of gEffectMode3Texture.
  * - A word that code reads by its own address mostly compiles the same as a
  *   variable and as an array element with a constant index, so the id words
  *   and lists up to D_80090358 are split where the readers name them. The
@@ -490,7 +490,7 @@ extern u32 D_800917E8[1];
  * their data; game_1CA420, game_1D0840, game_1E37D0, game_1E9A30, game_204660, game_133190, game_1D4E00,
  * game_F2820, game_1DFE00, effects/holtenrope, game_1CC440, game_1897A0, game_F5D80, game_1E26F0,
  * effects/characterflamethrower, game_100810, game_1FC830, game_E1280, game_105FC0 and game_1FEA80 take one
- * entry with a constant number, 188 at most. Count by fit: 207 records reach D_80091514, and entries 189 to
+ * entry with a constant number, 188 at most. Count by fit: 207 records reach gEffectMode3Texture, and entries 189 to
  * 206 are reached by no constant number. Entry 55 holds a texture id in place of a table; entry 94 has no
  * image and 22 frames. */
 TextureSource gTextureSources[207] = {
@@ -704,8 +704,8 @@ TextureSource gTextureSources[207] = {
 };
 
 /* A resolved texture: texture_get_image of game_16EE20 reads its image word. The eight bytes after that word are
- * not read; they have the form of the two records at D_800915A4. */
-ResolvedTexture D_80091514 = { 0x1C3D, 64, 16, 0, 3, 1, 0 };
+ * not read; they have the form of the two records at gTrailMotionTexture. */
+ResolvedTexture gEffectMode3Texture = { 0x1C3D, 64, 16, 0, 3, 1, 0 };
 
 /* Frame tables of nine gTextureSources entries. */
 u32 gSmallSplatTexture27Ids[1] = { 0x3B6 }; /* [27] */
@@ -719,16 +719,16 @@ u32 gFlameTexture19Ids[5] = { 0x8FF, 0x900, 0x901, 0x902, 0x903 }; /* [19] */
 u32 gFlameTexture20Ids[5] = { 0x904, 0x905, 0x906, 0x907, 0x908 }; /* [20] */
 
 /* Texture ids that texture_get_image of game_16EE20 and trail_motion_draw of game_175250 index with a number from
- * effect data. Count by fit: 16 words reach D_800915A4. */
-s32 D_80091564[16] = {
+ * effect data. Count by fit: 16 words reach gTrailMotionTexture. */
+s32 gTrailMotionTextureIds[16] = {
     0x1C02, 0x7A3, 0x401, 0x105D, 0xE40, 0x186, 0x1C5F, 0xD3B, 0xB0A, 0xFD8,
     0xBA7, 0x102E, 0x4AA, 0x403, 0x53C, 0xE34,
 };
 
-/* Two resolved textures. trail_motion_draw of game_175250 stores an id of D_80091564 in D_800915A4 and draws it.
- * flame_jet_draw of effects/characterflamethrower copies D_800915B0, and texture_get_image reads its image word. */
-ResolvedTexture D_800915A4 = { 0, 16, 64, 0, 3, 1, 0 };
-ResolvedTexture D_800915B0 = { 0x916, 32, 32, 0, 3, 1, 0 };
+/* trail_motion_draw copies an ID from gTrailMotionTextureIds into gTrailMotionTexture.
+ * flame_jet_draw copies gFlameJetTexture and texture_get_image reads its image word. */
+ResolvedTexture gTrailMotionTexture = { 0, 16, 64, 0, 3, 1, 0 };
+ResolvedTexture gFlameJetTexture = { 0x916, 32, 32, 0, 3, 1, 0 };
 
 /* Frame tables of three gTextureSources entries. */
 u32 D_800915BC[5] = { 0x101E, 0x101F, 0x1020, 0x1021, 0x1022 }; /* [23] */

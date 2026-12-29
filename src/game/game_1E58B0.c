@@ -70,7 +70,7 @@ void *rocket_create_ribbon(void *model) {
     params.unk_47 = 6;
     params.visibility = 0;
     params.viewMask = 0xFF;
-    params.unk_50 = 0;
+    params.groundMaterial = 0;
     params.fadeTime = 0x32;
     params.fadeRate = 5;
 

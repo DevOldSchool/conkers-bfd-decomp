@@ -300,7 +300,7 @@ void actor_death_model_79_burst(void *actor, u8 eventKey, s32 group) {
             particles.alphaRange = 0x64;
             particles.fadeOutStart = 0x10;
             particles.fadeOutRate = 0xF;
-            particles.unk_40 = 0;
+            particles.groundMaterial = 0;
             particles.kind = 0;
             particles.widthRange = 14.900001f;
             particles.gravityBase = 1.281f;

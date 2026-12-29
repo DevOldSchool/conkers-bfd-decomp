@@ -62,6 +62,7 @@
 | Camera shake effects, envelopes and event 27, waiting for review | [Accumulate shake offsets and scale them by distance](camera_shake_effect_names.md) |
 | Actor death effects and model fragments, waiting for review | [Select an actor death effect and emit the fragments](actor_death_names.md) |
 | Display list effects, spinning debris and geometry, waiting for review | [Matrix and update callbacks, fragment bursts and their geometry](display_list_debris_names.md) |
+| Motion trail bursts, texture selection and cutscene sprays, waiting for review | [Spray motion, light inputs and the remaining arc point callbacks](motion_trail_sprays_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

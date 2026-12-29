@@ -14,199 +14,199 @@ typedef struct GameEF410Spawned {
     f32 unk_160;
 } GameEF410Spawned;
 
-typedef struct GameC2290Packet {
-    f32 floats[9];
-    s16 shorts[10];
-    u8 bytes50[4];
-    s32 words54[6];
-    u8 bytes6C[4];
-    s32 words70[9];
-    u8 bytes94[4];
-    s16 shorts98[2];
-    s32 field84;
-} GameC2290Packet;
+typedef struct CutsceneTrailBurst {
+    f32 positionAndMotion[9];
+    s16 countAnglesCapacityLife[10];
+    u8 textureAndFlags[4];
+    s32 callbacks[6];
+    u8 intensityAndAlpha[4];
+    s32 lightAndRenderSettings[9];
+    u8 colorModes[4];
+    s16 fadeTiming[2];
+    s32 groundMaterial;
+} CutsceneTrailBurst;
 
 typedef struct {
-    s16 field00;
-    s16 field02;
-    s16 field04;
-    s16 field06;
+    s16 yawBase;
+    s16 yawRange;
+    s16 pitchBase;
+    s16 pitchRange;
     f32 position[3];
-    s16 field14;
-    s16 field16;
-    f32 field18;
-    f32 field1C;
-    s16 field20;
-    s16 field22;
-    f32 field24;
-    f32 field28;
-    s8 field2C;
-    s8 field2D;
-    u8 pad2E[2];
-    f32 field30;
-    f32 field34;
-    s8 field38;
-    s8 field39;
-    u8 pad3A[2];
-    f32 field3C;
-    s8 field40;
-    u8 pad41[3];
-    f32 field44;
-} GameEF410Spawn;
+    s16 countBase;
+    s16 countRange;
+    f32 directionBase;
+    f32 directionRange;
+    s16 lifeBase;
+    s16 lifeRange;
+    f32 speedBase;
+    f32 speedRange;
+    s8 alphaBase;
+    s8 alphaRange;
+    u8 unk_2E[2];
+    f32 sizeBase;
+    f32 sizeRange;
+    s8 unk_38;
+    s8 kind;
+    u8 unk_3A[2];
+    f32 variantChance;
+    s8 flag;
+    u8 unk_41[3];
+    f32 flagChance;
+} CutsceneDropBurst;
 
 void liquid_drop_emit(s16 *, f32 *, s32, u8, s32);
-void func_15151A38(f32 *, u8, s32);
+void trail_motion_emit(f32 *, u8, s32);
 
-void func_150C1F60(u8 arg0) {
-    GameC2290Packet packet;
+void cutscene_emit_negative_z_sprays(u8 eventKey) {
+    CutsceneTrailBurst packet;
 
-    packet.floats[0] = 8152.0f;
-    packet.floats[1] = 40.0f;
-    packet.floats[2] = -309.0f;
-    packet.floats[7] = 40.92f;
-    packet.floats[8] = 20.45f;
-    packet.floats[3] = 9.0f;
-    packet.floats[4] = 21.9f;
-    packet.shorts[0] = 0xC;
-    packet.shorts[1] = 0xD;
-    packet.shorts[2] = -0xA0;
-    packet.shorts[4] = -0x3C;
-    packet.shorts[3] = 0x45;
-    packet.shorts[5] = 0x43;
-    packet.shorts[6] = 3;
-    packet.shorts[7] = 5;
-    packet.shorts[8] = 0x32;
-    packet.shorts[9] = 0x1F;
-    packet.floats[5] = 1.46f;
-    packet.floats[6] = 0.5f;
-    packet.bytes50[0] = 0xB;
-    packet.bytes50[1] = 1;
-    packet.bytes50[2] = 0x28;
-    packet.words54[0] = 1;
-    packet.words54[1] = 4;
-    packet.words54[2] = 0;
-    packet.words54[3] = 0;
-    packet.words54[4] = 0;
-    packet.words54[5] = 0;
-    packet.bytes6C[0] = 0xFF;
-    packet.bytes6C[1] = 0xFF;
-    packet.bytes6C[2] = 0;
-    packet.words70[0] = 3;
-    packet.words70[1] = 0xFF;
-    packet.words70[2] = 0;
-    packet.words70[3] = 0x220005;
-    packet.words70[4] = 0x1D0600;
-    packet.words70[5] = 1;
-    packet.words70[6] = 0x3B;
-    packet.words70[7] = 0x80;
-    packet.words70[8] = 0x20;
-    packet.bytes94[0] = 0;
-    packet.bytes94[1] = 7;
-    packet.shorts98[0] = 0xC;
-    packet.shorts98[1] = 0x15;
-    func_15151A38(packet.floats, arg0, 1);
-    packet.floats[7] = 100.0f;
-    packet.floats[8] = 57.5f;
-    packet.floats[3] = 55.6f;
-    packet.floats[4] = 39.0f;
-    packet.shorts[0] = 2;
-    packet.shorts[1] = 3;
-    packet.shorts[2] = -0x6C;
-    packet.shorts[4] = -0x16;
-    packet.shorts[3] = 0x15;
-    packet.shorts[5] = 0x16;
-    packet.shorts[6] = 7;
-    packet.shorts[7] = 0;
-    packet.shorts[8] = 0x30;
-    packet.shorts[9] = 0x15;
-    packet.floats[5] = 0.46f;
-    packet.floats[6] = 1.0f;
-    func_15151A38(packet.floats, arg0, 1);
+    packet.positionAndMotion[0] = 8152.0f;
+    packet.positionAndMotion[1] = 40.0f;
+    packet.positionAndMotion[2] = -309.0f;
+    packet.positionAndMotion[7] = 40.92f;
+    packet.positionAndMotion[8] = 20.45f;
+    packet.positionAndMotion[3] = 9.0f;
+    packet.positionAndMotion[4] = 21.9f;
+    packet.countAnglesCapacityLife[0] = 0xC;
+    packet.countAnglesCapacityLife[1] = 0xD;
+    packet.countAnglesCapacityLife[2] = -0xA0;
+    packet.countAnglesCapacityLife[4] = -0x3C;
+    packet.countAnglesCapacityLife[3] = 0x45;
+    packet.countAnglesCapacityLife[5] = 0x43;
+    packet.countAnglesCapacityLife[6] = 3;
+    packet.countAnglesCapacityLife[7] = 5;
+    packet.countAnglesCapacityLife[8] = 0x32;
+    packet.countAnglesCapacityLife[9] = 0x1F;
+    packet.positionAndMotion[5] = 1.46f;
+    packet.positionAndMotion[6] = 0.5f;
+    packet.textureAndFlags[0] = 0xB;
+    packet.textureAndFlags[1] = 1;
+    packet.textureAndFlags[2] = 0x28;
+    packet.callbacks[0] = 1;
+    packet.callbacks[1] = 4;
+    packet.callbacks[2] = 0;
+    packet.callbacks[3] = 0;
+    packet.callbacks[4] = 0;
+    packet.callbacks[5] = 0;
+    packet.intensityAndAlpha[0] = 0xFF;
+    packet.intensityAndAlpha[1] = 0xFF;
+    packet.intensityAndAlpha[2] = 0;
+    packet.lightAndRenderSettings[0] = 3;
+    packet.lightAndRenderSettings[1] = 0xFF;
+    packet.lightAndRenderSettings[2] = 0;
+    packet.lightAndRenderSettings[3] = 0x220005;
+    packet.lightAndRenderSettings[4] = 0x1D0600;
+    packet.lightAndRenderSettings[5] = 1;
+    packet.lightAndRenderSettings[6] = 0x3B;
+    packet.lightAndRenderSettings[7] = 0x80;
+    packet.lightAndRenderSettings[8] = 0x20;
+    packet.colorModes[0] = 0;
+    packet.colorModes[1] = 7;
+    packet.fadeTiming[0] = 0xC;
+    packet.fadeTiming[1] = 0x15;
+    trail_motion_emit(packet.positionAndMotion, eventKey, 1);
+    packet.positionAndMotion[7] = 100.0f;
+    packet.positionAndMotion[8] = 57.5f;
+    packet.positionAndMotion[3] = 55.6f;
+    packet.positionAndMotion[4] = 39.0f;
+    packet.countAnglesCapacityLife[0] = 2;
+    packet.countAnglesCapacityLife[1] = 3;
+    packet.countAnglesCapacityLife[2] = -0x6C;
+    packet.countAnglesCapacityLife[4] = -0x16;
+    packet.countAnglesCapacityLife[3] = 0x15;
+    packet.countAnglesCapacityLife[5] = 0x16;
+    packet.countAnglesCapacityLife[6] = 7;
+    packet.countAnglesCapacityLife[7] = 0;
+    packet.countAnglesCapacityLife[8] = 0x30;
+    packet.countAnglesCapacityLife[9] = 0x15;
+    packet.positionAndMotion[5] = 0.46f;
+    packet.positionAndMotion[6] = 1.0f;
+    trail_motion_emit(packet.positionAndMotion, eventKey, 1);
     {
-        GameEF410Spawn spawn;
+        CutsceneDropBurst spawn;
 
-        *(Vec3f *)spawn.position = *(Vec3f *)packet.floats;
-        spawn.field14 = 0x19;
-        spawn.field16 = 0x12;
-        spawn.field00 = -0x9F;
-        spawn.field02 = 0x44;
-        spawn.field04 = -0x34;
-        spawn.field06 = 0x26;
-        spawn.field20 = 0x19;
-        spawn.field22 = 0x19;
-        *(u8 *)&spawn.field2C = 0x9B;
-        spawn.field2D = 0x64;
-        spawn.field38 = 1;
-        spawn.field39 = 6;
-        spawn.field3C = 0.0f;
-        spawn.field40 = 1;
-        spawn.field44 = 0.0f;
-        spawn.field18 = 40.0f;
-        spawn.field1C = 35.0f;
-        spawn.field24 = -2.0210001f;
-        spawn.field28 = 0.89400005f;
-        spawn.field30 = 1152.0f;
-        spawn.field34 = 848.0f;
-        liquid_drop_emit(&spawn.field00, spawn.position, 0, arg0, 1);
+        *(Vec3f *)spawn.position = *(Vec3f *)packet.positionAndMotion;
+        spawn.countBase = 0x19;
+        spawn.countRange = 0x12;
+        spawn.yawBase = -0x9F;
+        spawn.yawRange = 0x44;
+        spawn.pitchBase = -0x34;
+        spawn.pitchRange = 0x26;
+        spawn.lifeBase = 0x19;
+        spawn.lifeRange = 0x19;
+        *(u8 *)&spawn.alphaBase = 0x9B;
+        spawn.alphaRange = 0x64;
+        spawn.unk_38 = 1;
+        spawn.kind = 6;
+        spawn.variantChance = 0.0f;
+        spawn.flag = 1;
+        spawn.flagChance = 0.0f;
+        spawn.directionBase = 40.0f;
+        spawn.directionRange = 35.0f;
+        spawn.speedBase = -2.0210001f;
+        spawn.speedRange = 0.89400005f;
+        spawn.sizeBase = 1152.0f;
+        spawn.sizeRange = 848.0f;
+        liquid_drop_emit(&spawn.yawBase, spawn.position, 0, eventKey, 1);
     }
 }
 
 
-void func_15151A38(f32 *, u8, s32);
+void trail_motion_emit(f32 *, u8, s32);
 
-void func_150C2290(u8 arg0) {
-    GameC2290Packet packet;
+void cutscene_emit_positive_z_spray(u8 eventKey) {
+    CutsceneTrailBurst packet;
 
-    packet.floats[0] = 8152.0f;
-    packet.floats[1] = 40.0f;
-    packet.floats[2] = 309.0f;
-    packet.floats[7] = 100.0f;
-    packet.floats[8] = 57.5f;
-    packet.floats[3] = 55.6f;
-    packet.floats[4] = 39.0f;
-    packet.shorts[0] = 2;
-    packet.shorts[1] = 3;
-    packet.shorts[2] = -0x29;
-    packet.shorts[4] = -0x16;
-    packet.shorts[3] = 0x15;
-    packet.shorts[5] = 0x16;
-    packet.shorts[6] = 7;
-    packet.shorts[7] = 0;
-    packet.shorts[8] = 0x30;
-    packet.shorts[9] = 0x15;
-    packet.floats[5] = 0.46f;
-    packet.floats[6] = 1.0f;
-    packet.bytes50[0] = 0xB;
-    packet.bytes50[1] = 1;
-    packet.bytes50[2] = 0x28;
-    packet.words54[0] = 1;
-    packet.words54[1] = 4;
-    packet.words54[2] = 0;
-    packet.words54[3] = 0;
-    packet.words54[4] = 0;
-    packet.words54[5] = 0;
-    packet.bytes6C[0] = 0xFF;
-    packet.bytes6C[1] = 0xFF;
-    packet.bytes6C[2] = 0;
-    packet.words70[0] = 3;
-    packet.words70[1] = 0xFF;
-    packet.words70[2] = 0;
-    packet.words70[3] = 0x220005;
-    packet.words70[4] = 0x1D0600;
-    packet.words70[5] = 1;
-    packet.words70[6] = 0x3B;
-    packet.words70[7] = 0x80;
-    packet.words70[8] = 0x20;
-    packet.bytes94[0] = 0;
-    packet.bytes94[1] = 7;
-    packet.shorts98[0] = 0xC;
-    packet.shorts98[1] = 0x15;
-    func_15151A38(packet.floats, arg0, 1);
+    packet.positionAndMotion[0] = 8152.0f;
+    packet.positionAndMotion[1] = 40.0f;
+    packet.positionAndMotion[2] = 309.0f;
+    packet.positionAndMotion[7] = 100.0f;
+    packet.positionAndMotion[8] = 57.5f;
+    packet.positionAndMotion[3] = 55.6f;
+    packet.positionAndMotion[4] = 39.0f;
+    packet.countAnglesCapacityLife[0] = 2;
+    packet.countAnglesCapacityLife[1] = 3;
+    packet.countAnglesCapacityLife[2] = -0x29;
+    packet.countAnglesCapacityLife[4] = -0x16;
+    packet.countAnglesCapacityLife[3] = 0x15;
+    packet.countAnglesCapacityLife[5] = 0x16;
+    packet.countAnglesCapacityLife[6] = 7;
+    packet.countAnglesCapacityLife[7] = 0;
+    packet.countAnglesCapacityLife[8] = 0x30;
+    packet.countAnglesCapacityLife[9] = 0x15;
+    packet.positionAndMotion[5] = 0.46f;
+    packet.positionAndMotion[6] = 1.0f;
+    packet.textureAndFlags[0] = 0xB;
+    packet.textureAndFlags[1] = 1;
+    packet.textureAndFlags[2] = 0x28;
+    packet.callbacks[0] = 1;
+    packet.callbacks[1] = 4;
+    packet.callbacks[2] = 0;
+    packet.callbacks[3] = 0;
+    packet.callbacks[4] = 0;
+    packet.callbacks[5] = 0;
+    packet.intensityAndAlpha[0] = 0xFF;
+    packet.intensityAndAlpha[1] = 0xFF;
+    packet.intensityAndAlpha[2] = 0;
+    packet.lightAndRenderSettings[0] = 3;
+    packet.lightAndRenderSettings[1] = 0xFF;
+    packet.lightAndRenderSettings[2] = 0;
+    packet.lightAndRenderSettings[3] = 0x220005;
+    packet.lightAndRenderSettings[4] = 0x1D0600;
+    packet.lightAndRenderSettings[5] = 1;
+    packet.lightAndRenderSettings[6] = 0x3B;
+    packet.lightAndRenderSettings[7] = 0x80;
+    packet.lightAndRenderSettings[8] = 0x20;
+    packet.colorModes[0] = 0;
+    packet.colorModes[1] = 7;
+    packet.fadeTiming[0] = 0xC;
+    packet.fadeTiming[1] = 0x15;
+    trail_motion_emit(packet.positionAndMotion, eventKey, 1);
 }
 f32 random_fraction(void);
 void arc_run_line_callback(f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, u8);
 
-void func_150C2424(u8 arg0) {
+void cutscene_emit_spray_lines(u8 eventKey) {
     arc_run_line_callback(
         8500.0f,
         -490.0f,
@@ -219,7 +219,7 @@ void func_150C2424(u8 arg0) {
         0,
         0.0f,
         0,
-        arg0
+        eventKey
     );
     arc_run_line_callback(
         8843.0f,
@@ -233,140 +233,140 @@ void func_150C2424(u8 arg0) {
         0,
         0.0f,
         0,
-        arg0
+        eventKey
     );
 }
 
-s32 func_150C251C(TrailEffect *arg0) {
-    TrailMotion *motion = arg0->data;
-    s32 v = arg0->timer * 8;
+s32 cutscene_spray_fade(TrailEffect *trail) {
+    TrailMotion *motion = trail->data;
+    s32 alpha = trail->timer * 8;
 
-    if (v >= 0x100) {
-        v = 0xFF;
+    if (alpha >= 0x100) {
+        alpha = 0xFF;
     }
-    motion->alpha = v;
-    if ((u8)v < 0) {
+    motion->alpha = alpha;
+    if ((u8)alpha < 0) {
         return 0;
     }
     return 1;
 }
 
-s32 func_150C2558(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
+s32 arc_point_cutscene_spray(s32 arg0, s32 arg1, f32 x, f32 y, f32 z,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
-                   s32 arg10, s32 arg11, s32 arg12, s32 arg13, u8 arg14) {
-    GameC2290Packet packet;
+                   s32 arg10, s32 arg11, s32 arg12, s32 arg13, u8 eventKey) {
+    CutsceneTrailBurst packet;
 
-    packet.floats[0] = arg2;
-    packet.floats[1] = arg3;
-    packet.floats[2] = (arg4 + 15.0f) - random_fraction() * 30.0f;
-    packet.shorts[0] = 1;
-    packet.shorts[1] = 0;
-    packet.shorts[2] = (s32)(packet.floats[2] * 0.07012195f) - 0x40;
-    packet.shorts[4] = 0;
-    packet.shorts[3] = 9;
-    packet.shorts[5] = 0;
-    packet.shorts[6] = 3;
-    packet.shorts[7] = 3;
-    packet.shorts[8] = 0x28;
-    packet.shorts[9] = 0x15;
-    packet.floats[7] = 200.0f;
-    packet.floats[8] = 150.0f;
-    packet.floats[3] = 22.0f;
-    packet.floats[4] = 44.0f;
-    packet.floats[5] = 0.0f;
-    packet.floats[6] = 0.0f;
-    packet.bytes50[0] = 0xB;
-    packet.bytes50[1] = 1;
-    packet.bytes50[2] = 0x28;
-    packet.words54[0] = 1;
-    packet.words54[1] = 4;
-    packet.words54[2] = 0;
-    packet.words54[3] = 0;
-    packet.words54[4] = 0;
-    packet.words54[5] = 0;
-    packet.bytes6C[0] = 0xFF;
-    packet.bytes6C[1] = 0xFF;
-    packet.bytes6C[2] = 0;
-    packet.words70[0] = 3;
-    packet.words70[1] = 0xFF;
-    packet.words70[2] = 0;
-    packet.words70[3] = 0x220005;
-    packet.words70[4] = 0x1D0600;
-    packet.words70[5] = 1;
-    packet.words70[6] = 0x3B;
-    packet.words70[7] = 0x80;
-    packet.words70[8] = 0x20;
-    packet.bytes94[0] = 0;
-    packet.bytes94[1] = 7;
-    packet.shorts98[0] = 0xC;
-    packet.shorts98[1] = 0x15;
-    func_15151A38(packet.floats, arg14, 1);
+    packet.positionAndMotion[0] = x;
+    packet.positionAndMotion[1] = y;
+    packet.positionAndMotion[2] = (z + 15.0f) - random_fraction() * 30.0f;
+    packet.countAnglesCapacityLife[0] = 1;
+    packet.countAnglesCapacityLife[1] = 0;
+    packet.countAnglesCapacityLife[2] = (s32)(packet.positionAndMotion[2] * 0.07012195f) - 0x40;
+    packet.countAnglesCapacityLife[4] = 0;
+    packet.countAnglesCapacityLife[3] = 9;
+    packet.countAnglesCapacityLife[5] = 0;
+    packet.countAnglesCapacityLife[6] = 3;
+    packet.countAnglesCapacityLife[7] = 3;
+    packet.countAnglesCapacityLife[8] = 0x28;
+    packet.countAnglesCapacityLife[9] = 0x15;
+    packet.positionAndMotion[7] = 200.0f;
+    packet.positionAndMotion[8] = 150.0f;
+    packet.positionAndMotion[3] = 22.0f;
+    packet.positionAndMotion[4] = 44.0f;
+    packet.positionAndMotion[5] = 0.0f;
+    packet.positionAndMotion[6] = 0.0f;
+    packet.textureAndFlags[0] = 0xB;
+    packet.textureAndFlags[1] = 1;
+    packet.textureAndFlags[2] = 0x28;
+    packet.callbacks[0] = 1;
+    packet.callbacks[1] = 4;
+    packet.callbacks[2] = 0;
+    packet.callbacks[3] = 0;
+    packet.callbacks[4] = 0;
+    packet.callbacks[5] = 0;
+    packet.intensityAndAlpha[0] = 0xFF;
+    packet.intensityAndAlpha[1] = 0xFF;
+    packet.intensityAndAlpha[2] = 0;
+    packet.lightAndRenderSettings[0] = 3;
+    packet.lightAndRenderSettings[1] = 0xFF;
+    packet.lightAndRenderSettings[2] = 0;
+    packet.lightAndRenderSettings[3] = 0x220005;
+    packet.lightAndRenderSettings[4] = 0x1D0600;
+    packet.lightAndRenderSettings[5] = 1;
+    packet.lightAndRenderSettings[6] = 0x3B;
+    packet.lightAndRenderSettings[7] = 0x80;
+    packet.lightAndRenderSettings[8] = 0x20;
+    packet.colorModes[0] = 0;
+    packet.colorModes[1] = 7;
+    packet.fadeTiming[0] = 0xC;
+    packet.fadeTiming[1] = 0x15;
+    trail_motion_emit(packet.positionAndMotion, eventKey, 1);
     return 1;
 }
 
 
 void liquid_drop_emit(s16 *, f32 *, s32, u8, s32);
 
-s32 func_150C2700(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
+s32 arc_point_cutscene_drops(s32 arg0, s32 arg1, f32 x, f32 y, f32 z,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
-                   s32 arg10, s32 arg11, s32 arg12, s32 arg13, u8 arg14) {
-    GameEF410Spawn spawn;
+                   s32 arg10, s32 arg11, s32 arg12, s32 arg13, u8 eventKey) {
+    CutsceneDropBurst spawn;
 
-    spawn.position[0] = arg2;
-    spawn.position[1] = arg3;
-    spawn.position[2] = arg4;
-    spawn.field14 = 6;
-    spawn.field16 = 5;
-    spawn.field00 = 0x6B;
-    spawn.field02 = 0x46;
-    spawn.field04 = -0x1F;
-    spawn.field06 = 0x2E;
-    spawn.field20 = 0x64;
-    spawn.field22 = 0;
-    *(u8 *)&spawn.field2C = 0x9B;
-    spawn.field2D = 0x64;
-    spawn.field34 = 0.0f;
-    spawn.field38 = 1;
-    spawn.field39 = 6;
-    spawn.field3C = 0.0f;
-    spawn.field40 = 1;
-    spawn.field44 = 0.0f;
-    spawn.field18 = 30.0f;
-    spawn.field1C = 35.0f;
-    spawn.field24 = -2.328f;
-    spawn.field28 = 1.6630001f;
-    spawn.field30 = 1655.0f;
-    liquid_drop_emit(&spawn.field00, spawn.position, 0, arg14, 1);
+    spawn.position[0] = x;
+    spawn.position[1] = y;
+    spawn.position[2] = z;
+    spawn.countBase = 6;
+    spawn.countRange = 5;
+    spawn.yawBase = 0x6B;
+    spawn.yawRange = 0x46;
+    spawn.pitchBase = -0x1F;
+    spawn.pitchRange = 0x2E;
+    spawn.lifeBase = 0x64;
+    spawn.lifeRange = 0;
+    *(u8 *)&spawn.alphaBase = 0x9B;
+    spawn.alphaRange = 0x64;
+    spawn.sizeRange = 0.0f;
+    spawn.unk_38 = 1;
+    spawn.kind = 6;
+    spawn.variantChance = 0.0f;
+    spawn.flag = 1;
+    spawn.flagChance = 0.0f;
+    spawn.directionBase = 30.0f;
+    spawn.directionRange = 35.0f;
+    spawn.speedBase = -2.328f;
+    spawn.speedRange = 1.6630001f;
+    spawn.sizeBase = 1655.0f;
+    liquid_drop_emit(&spawn.yawBase, spawn.position, 0, eventKey, 1);
     return 1;
 }
 
 typedef struct {
-    s32 field_0;
-    s32 field_4;
-    s32 field_8;
-    f32 field_C;
-    f32 field_10;
-    s16 field_14;
-    s8 field_16;
-    s8 field_17;
-    s8 field_18;
-    s8 field_19;
-} GameEF410Params;
+    s32 x;
+    s32 y;
+    s32 z;
+    f32 radius;
+    f32 rate;
+    s16 lifetime;
+    s8 flags;
+    s8 emitter;
+    s8 callbackSet;
+    s8 callback;
+} CutsceneBloodTrailParams;
 
-void func_150C2804(s32 arg0, s32 arg1, s32 arg2, s16 arg3, u8 arg4, s32 group) {
-    GameEF410Params sp1C;
+void cutscene_create_blood_trail(s32 x, s32 y, s32 z, s16 lifetime, u8 eventKey, s32 group) {
+    CutsceneBloodTrailParams params;
 
-    sp1C.field_C = 10.3f;
-    sp1C.field_0 = arg0;
-    sp1C.field_4 = arg1;
-    sp1C.field_8 = arg2;
-    sp1C.field_10 = 0.5009f;
-    sp1C.field_14 = arg3;
-    sp1C.field_16 = 5;
-    sp1C.field_17 = 6;
-    sp1C.field_18 = 3;
-    sp1C.field_19 = -1;
-    blood_trail_create(&sp1C, 0, arg4, group);
+    params.radius = 10.3f;
+    params.x = x;
+    params.y = y;
+    params.z = z;
+    params.rate = 0.5009f;
+    params.lifetime = lifetime;
+    params.flags = 5;
+    params.emitter = 6;
+    params.callbackSet = 3;
+    params.callback = -1;
+    blood_trail_create(&params, 0, eventKey, group);
 }
 void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, s32, u8, u8, u8, s32);
 

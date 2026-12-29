@@ -1413,7 +1413,7 @@ void actor_start_effect_expression_light(Actor *arg0) {
         emitter.unk_47 = 6;
         emitter.visibility = 0;
         emitter.viewMask = 0xFF;
-        emitter.unk_50 = 0;
+        emitter.groundMaterial = 0;
         emitter.fadeTime = 1;
         emitter.fadeRate = 0xFF;
         particle.sp6C = 95.0f;

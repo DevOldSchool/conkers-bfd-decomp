@@ -1171,13 +1171,13 @@ Gfx *flame_jet_draw(u8 *arg0, Gfx *gdl, s16 arg2) {
                 TextureSource texture;
                 u32 texel;
 
-                texel = D_800915B0.image;
+                texel = gFlameJetTexture.image;
                 texture.image.table = &texel;
-                texture.frames = D_800915B0.frames;
-                texture.width = D_800915B0.width;
-                texture.height = D_800915B0.height;
-                texture.format = D_800915B0.format;
-                texture.size = D_800915B0.size;
+                texture.frames = gFlameJetTexture.frames;
+                texture.width = gFlameJetTexture.width;
+                texture.height = gFlameJetTexture.height;
+                texture.format = gFlameJetTexture.format;
+                texture.size = gFlameJetTexture.size;
                 gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&texture, 0, 0, 0x100, 0x100, 0, 4, 0, &flag, 3);
             }
             gdl = render_set_env_color(gdl, settings->shade, settings->shade, settings->shade, 0xFF, &flag);

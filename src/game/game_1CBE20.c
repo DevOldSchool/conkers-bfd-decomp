@@ -205,7 +205,7 @@ void func_1519ED84(f32 *arg0, s32 texture, s16 timer, u8 arg3, s32 group) {
     packet.unk_47 = 7;
     packet.visibility = 0;
     packet.viewMask = 0xFF;
-    packet.unk_50 = 0;
+    packet.groundMaterial = 0;
     packet.fadeTime = 1;
     packet.fadeRate = 0xFF;
     result = beam_effect_create_with_colors(&packet, (s32)&gBeamDefaultColors, 0x27, 0, 0,

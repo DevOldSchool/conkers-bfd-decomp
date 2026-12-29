@@ -845,37 +845,38 @@ s16 render_combine_mode_key(u8 mode, s32 arg1) {
     return (s16) (0x7FFF - mode);
 }
 
-u32 texture_get_image(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
+u32 texture_get_image(s32 source, s32 index, s32 frame, u8 mode) {
     u32 value;
     u32 *table;
 
-    switch (arg3) {
+    switch (mode) {
     case 4:
-        value = D_800915B0.image;
+        value = gFlameJetTexture.image;
         break;
     case 3:
-        value = D_80091514.image;
+        value = gEffectMode3Texture.image;
         break;
     case 1:
         value = 0;
         break;
     case 2:
-        value = D_80091564[arg1];
+        value = gTrailMotionTextureIds[index];
         break;
     case 5:
-        value = arg1;
+        value = index;
         break;
     case 6:
-        // RULE-EXCEPTION: once-used copy, the reference copies the slot word (0x151430DC lw $v0,0($a0); 0x151430F0 or $a1,$v0,$zero); image.table[arg2] directly scores 565
-        table = ((TextureSource *)arg0)->image.table;
-        if (((TextureSource *)arg0)->image.id >= 0x10000000U) {
-            value = table[arg2];
+        // RULE-EXCEPTION: once-used copy, the reference copies the slot word. Direct image.table[frame] scores 565.
+        // 0x151430DC lw $v0,0($a0), 0x151430F0 or $a1,$v0,$zero
+        table = ((TextureSource *)source)->image.table;
+        if (((TextureSource *)source)->image.id >= 0x10000000U) {
+            value = table[frame];
         } else {
-            value = ((TextureSource *)arg0)->image.id;
+            value = ((TextureSource *)source)->image.id;
         }
         break;
     default:
-        value = gTextureSources[arg1].image.table[arg2];
+        value = gTextureSources[index].image.table[frame];
         break;
     }
     return value;
@@ -2307,29 +2308,29 @@ Gfx *lights_draw_nearest(Gfx *, s32, s32, s32, s32, u32, struct Game18A8F0LightO
                    Ambient *, u8 *, s32, u8 *, s32, PointLight **);
 Gfx *lights_write_commands(Gfx *, const struct Game18A8F0LightOutput *, u8, u8, const Ambient *);
 
-s32 effect_draw_lights(s32 gdl, EffectLights *arg1, u8 arg2, Actor *arg3,
-                   u8 arg4, s16 viewport, f32 *arg6, u8 arg7, s32 arg8) {
+s32 effect_draw_lights(s32 gdl, EffectLights *lights, u8 mode, Actor *actor,
+                   u8 actorKey, s16 viewport, f32 *position, u8 flags, s32 groundMaterial) {
     struct Game18A8F0LightOutput *model;
     Ambient *data;
 
-    model = arg1->lights[viewport];
+    model = lights->lights[viewport];
     if (model != 0) {
-        data = arg1->ambient;
+        data = lights->ambient;
         if (data != 0) {
-            if (arg2 == 1) {
-                if (arg3 != NULL) {
-                    if (arg3->interaction_state == 0 || arg3->unique_id != arg4 ||
-                        arg3->id == 0xFF || arg3->lightCounts[1] == 0) {
-                        arg2 = 2;
+            if (mode == 1) {
+                if (actor != NULL) {
+                    if (actor->interaction_state == 0 || actor->unique_id != actorKey ||
+                        actor->id == 0xFF || actor->lightCounts[1] == 0) {
+                        mode = 2;
                     }
                 } else {
-                    arg2 = 0;
+                    mode = 0;
                 }
             }
-            switch (arg2) {
+            switch (mode) {
                 case 1:
-                    gdl = (s32)lights_write_commands((Gfx *)gdl, arg3->viewLights[viewport],
-                        arg3->lightCounts[0], arg3->lightCounts[1], arg3->ambientLight);
+                    gdl = (s32)lights_write_commands((Gfx *)gdl, actor->viewLights[viewport],
+                        actor->lightCounts[0], actor->lightCounts[1], actor->ambientLight);
                     break;
                 case 2:
                     gdl = (s32)lights_write_commands((Gfx *)gdl, (struct Game18A8F0LightOutput *)gLevelLightBuffers[viewport],
@@ -2337,10 +2338,10 @@ s32 effect_draw_lights(s32 gdl, EffectLights *arg1, u8 arg2, Actor *arg3,
                     break;
                 default:
                 case 0:
-                    gdl = (s32)lights_draw_nearest((Gfx *)gdl, viewport, (s32)arg6[0],
-                        (s32)arg6[1], (s32)arg6[2], arg8, model,
-                        arg1->maxLights, data, &arg1->count, arg1->mask,
-                        NULL, 8 | ((arg7 & 1) ? 2 : 0) | ((arg7 & 2) ? 0x10 : 0), NULL);
+                    gdl = (s32)lights_draw_nearest((Gfx *)gdl, viewport, (s32)position[0],
+                        (s32)position[1], (s32)position[2], groundMaterial, model,
+                        lights->maxLights, data, &lights->count, lights->mask,
+                        NULL, 8 | ((flags & 1) ? 2 : 0) | ((flags & 2) ? 0x10 : 0), NULL);
                     break;
             }
         }

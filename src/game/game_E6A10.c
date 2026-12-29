@@ -88,20 +88,20 @@ typedef struct GameE6A10Particle {
     u8 pad000[0x128];
     f32 field128[2];
 } GameE6A10Particle;
-typedef struct GameE6A10Burst {
+typedef struct SplashTrailBurst {
     Vec3f position;
-    f32 sizeBase, sizeRange, growthBase, growthRange, speedBase, speedRange;
+    f32 widthBase, widthRange, gravityBase, gravityRange, speedBase, speedRange;
     s16 countBase, countRange, yawBase, yawRange, pitchBase, pitchRange;
-    s16 fadeBase, fadeRange, lifeBase, lifeRange;
-    u8 green, enabled, red, pad3B;
+    s16 capacityBase, capacityRange, lifeBase, lifeRange;
+    u8 texture, trailFlags, motionFlags, unk_3B;
     s32 callbacks[6];
-    u8 blue, alphaBase, alphaRange, pad57;
-    s32 field58, field5C;
-    s32 flags[7];
-    u8 field7C, field7D, pad7E[2];
-    s16 field80, field82;
-    s32 field84;
-} GameE6A10Burst;
+    u8 intensity, alphaBase, alphaRange, unk_57;
+    s32 maxLights, lightMask;
+    s32 renderSettings[7];
+    u8 primMode, envMode, unk_7E[2];
+    s16 fadeOutStart, fadeOutRate;
+    s32 groundMaterial;
+} SplashTrailBurst;
 
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void *memcpy(void *, const void *, u32);
@@ -109,7 +109,7 @@ s32 collision_find_ground(f32 *, u16, f32, void *);
 void *actor_find_by_id(u8);
 f32 random_fraction(void);
 void *beam_effect_create_on_ground_with_lights(BeamEffectParams *, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
-void func_15151A38(GameE6A10Burst *, u8, s32);
+void trail_motion_emit(SplashTrailBurst *, u8, s32);
 
 s32 func_150B963C(GameE6A10Splash *arg0) {
     f32 distance;
@@ -186,7 +186,7 @@ s32 func_150B963C(GameE6A10Splash *arg0) {
                     descriptor.unk_34.y = 0.0f;
                     descriptor.unk_34.z = 0.0f;
                     rate = (random_fraction() * 80.0f + 50.0f) * 0.00001f;
-                    descriptor.unk_50 = arg0->field128;
+                    descriptor.groundMaterial = arg0->field128;
                     object = beam_effect_create_on_ground_with_lights(&descriptor, (s32)gBeamDefaultColors, 0x18, 0, 0,
                                            (random_u32() & 1) * 2 + (random_u32() & 1), random_u32() & 0xFF,
                                            500.0f, 500.0f, 0, (s32)arg0->field114, arg0->maxLights,
@@ -198,52 +198,52 @@ s32 func_150B963C(GameE6A10Splash *arg0) {
                 }
             }
             {
-                GameE6A10Burst burst;
+                SplashTrailBurst burst;
 
                 burst.position = arg0->origin;
-                burst.sizeBase = 3.0f;
-                burst.sizeRange = 3.1000001f;
+                burst.widthBase = 3.0f;
+                burst.widthRange = 3.1000001f;
                 burst.countBase = 6;
                 burst.countRange = 6;
                 burst.yawRange = 0xFF;
                 burst.pitchBase = -0x40;
                 burst.pitchRange = 0x1E;
                 burst.yawBase = 0;
-                burst.fadeBase = 3;
-                burst.fadeRange = 3;
+                burst.capacityBase = 3;
+                burst.capacityRange = 3;
                 burst.lifeBase = 0x1E;
                 burst.lifeRange = 0x14;
-                burst.green = 1;
-                burst.enabled = 0x21;
-                burst.red = 0x48;
+                burst.texture = 1;
+                burst.trailFlags = 0x21;
+                burst.motionFlags = 0x48;
                 burst.callbacks[0] = 1;
                 burst.callbacks[1] = 0;
                 burst.callbacks[2] = 0;
                 burst.callbacks[3] = 0;
                 burst.callbacks[4] = 0;
                 burst.callbacks[5] = 0;
-                burst.blue = 0;
+                burst.intensity = 0;
                 burst.alphaBase = 0x9A;
                 burst.alphaRange = 0x65;
-                burst.growthBase = 0.70500004f;
-                burst.growthRange = 0.31f;
+                burst.gravityBase = 0.70500004f;
+                burst.gravityRange = 0.31f;
                 burst.speedBase = 5.0f;
                 burst.speedRange = 7.0f;
-                burst.field58 = arg0->maxLights;
-                burst.field5C = arg0->mask;
-                burst.flags[0] = 0;
-                burst.flags[1] = 0x220005;
-                burst.flags[2] = 0x1D0600;
-                burst.flags[3] = 1;
-                burst.flags[4] = 0x3B;
-                burst.flags[5] = 0x80;
-                burst.flags[6] = 0x20;
-                burst.field7C = 0;
-                burst.field7D = 7;
-                burst.field80 = 0xA;
-                burst.field82 = 0x19;
-                burst.field84 = arg0->field128;
-                func_15151A38(&burst, arg0->field0C, arg0->group);
+                burst.maxLights = arg0->maxLights;
+                burst.lightMask = arg0->mask;
+                burst.renderSettings[0] = 0;
+                burst.renderSettings[1] = 0x220005;
+                burst.renderSettings[2] = 0x1D0600;
+                burst.renderSettings[3] = 1;
+                burst.renderSettings[4] = 0x3B;
+                burst.renderSettings[5] = 0x80;
+                burst.renderSettings[6] = 0x20;
+                burst.primMode = 0;
+                burst.envMode = 7;
+                burst.fadeOutStart = 0xA;
+                burst.fadeOutRate = 0x19;
+                burst.groundMaterial = arg0->field128;
+                trail_motion_emit(&burst, arg0->field0C, arg0->group);
             }
             sound_play(D_80088740, 25000, 0, 0, 0, arg0->origin.x, arg0->origin.y, arg0->origin.z, 1000, 4000);
             return 0;

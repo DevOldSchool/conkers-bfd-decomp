@@ -7285,3 +7285,22 @@ gDebrisTetrahedronVertices = 0x800A60D0;
 gDebrisAltBipyramidVertices = 0x800A6170;
 gDebrisAltTetrahedronVertices = 0x800A61C0;
 gDisplayListEffectOctahedronVertices = 0x800A6110;
+
+// Motion trail bursts, texture selection and cutscene sprays. Evidence: docs/evidence/names/motion_trail_sprays_names.md
+trail_motion_emit = 0x15151A38; // type:func
+trail_motion_emit_from_surface = 0x15151670; // type:func
+gTrailMotionTextureIds = 0x80091564;
+gTrailMotionTexture = 0x800915A4;
+gFlameJetTexture = 0x800915B0;
+gEffectMode3Texture = 0x80091514;
+cutscene_emit_negative_z_sprays = 0x150C1F60; // type:func
+cutscene_emit_positive_z_spray = 0x150C2290; // type:func
+cutscene_emit_spray_lines = 0x150C2424; // type:func
+cutscene_spray_fade = 0x150C251C; // type:func
+cutscene_create_blood_trail = 0x150C2804; // type:func
+arc_point_cutscene_spray = 0x150C2558; // type:func
+arc_point_texture_10_trail = 0x150C16C0; // type:func
+arc_trail_fade = 0x150C1978; // type:func
+arc_point_cutscene_drops = 0x150C2700; // type:func
+arc_point_liquid_trail = 0x151B0050; // type:func
+arc_point_model_0d_sprite = 0x150B879C; // type:func

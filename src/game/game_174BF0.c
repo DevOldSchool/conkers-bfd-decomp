@@ -204,8 +204,8 @@ s32 effect_draw_lights(s32, void *, u8, s32, u8, s16, void *, u8, s32);
 s32 trail_effect_draw(s32 gdl, TrailEffect *trail, s16 viewport) {
     u8 index;
 
-    gdl = effect_draw_lights(gdl, &trail->lights.maxLights, 0, 0, 0, viewport, &trail->unk_54, 2,
-                             (trail->flags & 0x20) ? trail->unk_28 : 0);
+    gdl = effect_draw_lights(gdl, &trail->lights.maxLights, 0, 0, 0, viewport, &trail->lightPosition, 2,
+                             (trail->flags & 0x20) ? trail->groundMaterial : 0);
     index = trail->drawCallback;
     if (index >= 0x13) {
         effect_destroy(trail);

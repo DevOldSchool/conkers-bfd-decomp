@@ -151,7 +151,7 @@ spawn:
     config.alphaRange = 0x64;
     config.fadeOutStart = 0x10;
     config.fadeOutRate = 0xF;
-    config.unk_40 = 0;
+    config.groundMaterial = 0;
     config.kind = 0;
     config.widthRange = 3.0f;
     config.gravityBase = 0.21f;
@@ -211,7 +211,7 @@ void actor_impact_blood_ahead(void *arg0, u8 *arg1, s32 arg2) {
                 config.alphaRange = 0x64;
                 config.fadeOutStart = 0x10;
                 config.fadeOutRate = 0xF;
-                config.unk_40 = 0;
+                config.groundMaterial = 0;
                 config.speedRange = 5.3f;
                 config.chance = 0.5f;
                 if (kind == 1) {
@@ -283,7 +283,7 @@ void actor_impact_blood_burst(s32 arg0, Game1C1150Event *arg1, s32 arg2) {
         config.alphaRange = 0x64;
         config.fadeOutStart = 0x10;
         config.fadeOutRate = 0xF;
-        config.unk_40 = 0;
+        config.groundMaterial = 0;
         config.kind = 0;
         config.widthRange = 5.0f;
         config.speedBase = 5.0f;

@@ -43,20 +43,20 @@ typedef struct GameE5E90Particle {
     f32 field128[2];
 } GameE5E90Particle;
 
-typedef struct GameE5E90Burst {
+typedef struct BounceTrailBurst {
     Vec3f position;
-    f32 sizeBase, sizeRange, growthBase, growthRange, speedBase, speedRange;
+    f32 widthBase, widthRange, gravityBase, gravityRange, speedBase, speedRange;
     s16 countBase, countRange, yawBase, yawRange, pitchBase, pitchRange;
-    s16 fadeBase, fadeRange, lifeBase, lifeRange;
-    u8 green, enabled, red, pad3B;
+    s16 capacityBase, capacityRange, lifeBase, lifeRange;
+    u8 texture, trailFlags, motionFlags, unk_3B;
     s32 callbacks[6];
-    u8 blue, alphaBase, alphaRange, pad57;
-    s32 field58, field5C;
-    s32 flags[7];
-    u8 field7C, field7D, pad7E[2];
-    s16 field80, field82;
-    s32 field84;
-} GameE5E90Burst;
+    u8 intensity, alphaBase, alphaRange, unk_57;
+    s32 maxLights, lightMask;
+    s32 renderSettings[7];
+    u8 primMode, envMode, unk_7E[2];
+    s16 fadeOutStart, fadeOutRate;
+    s32 groundMaterial;
+} BounceTrailBurst;
 
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void *memcpy(void *, const void *, u32);
@@ -64,7 +64,7 @@ void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void matrix_rotate(void *, f32, f32, f32);
 f32 random_fraction(void);
 void *beam_effect_create_on_ground_with_lights(BeamEffectParams *, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
-void func_15151A38(GameE5E90Burst *, u8, s32);
+void trail_motion_emit(BounceTrailBurst *, u8, s32);
 
 s32 func_150B89E0(GameE5E90Object *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
     BeamEffectParams descriptor;
@@ -103,7 +103,7 @@ s32 func_150B89E0(GameE5E90Object *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
             descriptor.position.y = arg4;
             descriptor.position.z = arg3;
             rate = (random_fraction() * 80.0f + 50.0f) * 1e-05f;
-            descriptor.unk_50 = arg0->field128;
+            descriptor.groundMaterial = arg0->field128;
             object = beam_effect_create_on_ground_with_lights(&descriptor, (s32)gBeamDefaultColors, 0x18, 0, 0,
                                    (random_u32() & 1) * 2 + (random_u32() & 1),
                                    random_u32() & 0xFF, 500.0f, 500.0f, 0,
@@ -114,15 +114,15 @@ s32 func_150B89E0(GameE5E90Object *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
                 memcpy(object->field128, &rate, 8);
             }
             {
-                GameE5E90Burst burst;
+                BounceTrailBurst burst;
 
                 burst.position.x = arg1;
                 burst.position.y = arg4;
                 burst.position.z = arg3;
-                burst.sizeBase = 3.0f;
-                burst.sizeRange = 3.0f;
-                burst.growthBase = 0.661f;
-                burst.growthRange = 0;
+                burst.widthBase = 3.0f;
+                burst.widthRange = 3.0f;
+                burst.gravityBase = 0.661f;
+                burst.gravityRange = 0;
                 burst.speedBase = 10.0f;
                 burst.speedRange = 10.0f;
                 burst.countBase = 6;
@@ -131,37 +131,37 @@ s32 func_150B89E0(GameE5E90Object *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
                 burst.yawRange = 0xFF;
                 burst.pitchBase = -0x3F;
                 burst.pitchRange = 0x1D;
-                burst.fadeBase = 3;
-                burst.fadeRange = 3;
+                burst.capacityBase = 3;
+                burst.capacityRange = 3;
                 burst.lifeBase = 0x32;
                 burst.lifeRange = 0x14;
-                burst.green = 1;
-                burst.enabled = 0x21;
-                burst.red = 0x48;
+                burst.texture = 1;
+                burst.trailFlags = 0x21;
+                burst.motionFlags = 0x48;
                 burst.callbacks[0] = 1;
                 burst.callbacks[1] = 0;
                 burst.callbacks[2] = 0;
                 burst.callbacks[3] = 0;
                 burst.callbacks[4] = 0;
                 burst.callbacks[5] = 0;
-                burst.blue = 0;
+                burst.intensity = 0;
                 burst.alphaBase = 0x9B;
                 burst.alphaRange = 0x64;
-                burst.field58 = arg0->maxLights;
-                burst.field5C = arg0->mask;
-                burst.flags[0] = 0;
-                burst.flags[1] = 0x220005;
-                burst.flags[2] = 0x1D0600;
-                burst.flags[3] = 1;
-                burst.flags[4] = 0x3B;
-                burst.flags[5] = 0x80;
-                burst.flags[6] = 0x20;
-                burst.field7C = 0;
-                burst.field7D = 7;
-                burst.field80 = 0xA;
-                burst.field82 = 0x19;
-                burst.field84 = arg0->field128;
-                func_15151A38(&burst, arg0->field0C, arg0->group);
+                burst.maxLights = arg0->maxLights;
+                burst.lightMask = arg0->mask;
+                burst.renderSettings[0] = 0;
+                burst.renderSettings[1] = 0x220005;
+                burst.renderSettings[2] = 0x1D0600;
+                burst.renderSettings[3] = 1;
+                burst.renderSettings[4] = 0x3B;
+                burst.renderSettings[5] = 0x80;
+                burst.renderSettings[6] = 0x20;
+                burst.primMode = 0;
+                burst.envMode = 7;
+                burst.fadeOutStart = 0xA;
+                burst.fadeOutRate = 0x19;
+                burst.groundMaterial = arg0->field128;
+                trail_motion_emit(&burst, arg0->field0C, arg0->group);
             }
             sound_play(D_80088734[random_u32() & 1], 0x7D00, 0, 0, 0,
                           arg0->origin.x, arg4 + 25.0f, arg0->origin.z, 1000, 4000);
@@ -195,23 +195,23 @@ typedef struct GameE5E90Surface {
     s16 data[9];
 } GameE5E90Surface;
 
-typedef struct GameE5E90SurfaceBurst {
+typedef struct ImpactSurfaceTrailBurst {
     Vec3f position;
     Vec3f normal;
     GameE5E90Surface surface;
-    u8 pad2A[2];
+    u8 unk_2A[2];
     f32 spread;
-    f32 sizeBase, sizeRange, growthBase, growthRange, speedBase, speedRange;
-    s16 countBase, countRange, fadeBase, fadeRange, lifeBase, lifeRange;
-    u8 green, enabled, red, pad57;
+    f32 widthBase, widthRange, gravityBase, gravityRange, speedBase, speedRange;
+    s16 countBase, countRange, capacityBase, capacityRange, lifeBase, lifeRange;
+    u8 texture, trailFlags, motionFlags, unk_57;
     s32 callbacks[6];
-    u8 blue, alphaBase, alphaRange, pad73;
-    s32 field74, field78;
-    s32 flags[7];
-    u8 field98, field99, pad9A[2];
-    s16 field9C, field9E;
-    s32 fieldA0;
-} GameE5E90SurfaceBurst;
+    u8 intensity, alphaBase, alphaRange, unk_73;
+    s32 maxLights, lightMask;
+    s32 renderSettings[7];
+    u8 primMode, envMode, unk_9A[2];
+    s16 fadeOutStart, fadeOutRate;
+    s32 groundMaterial;
+} ImpactSurfaceTrailBurst;
 
 typedef struct GameE5E90Target {
     u8 pad00[0x14];
@@ -222,7 +222,7 @@ s32 zone_point_in_neutral_subtype(s32, s16, s16, s16);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *,
                   s32 *, void *, f32);
 s32 placed_object_allows_surface_mark(s32);
-void func_15151670(GameE5E90SurfaceBurst *, u8, s32);
+void trail_motion_emit_from_surface(ImpactSurfaceTrailBurst *, u8, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
@@ -276,7 +276,7 @@ s32 func_150B8F44(GameE5E90Object *arg0, GameE5E90Target *arg1, f32 arg2, f32 ar
                     descriptor.unk_34.y = 0.0f;
                     descriptor.unk_34.z = 0.0f;
                     rate = (random_fraction() * 80.0f + 50.0f) * 1e-05f;
-                    descriptor.unk_50 = arg0->field128;
+                    descriptor.groundMaterial = arg0->field128;
                     object = beam_effect_create_on_ground_with_lights(&descriptor, (s32)gBeamDefaultColors, 0x18, 0, 0,
                                            (random_u32() & 1) * 2 + (random_u32() & 1),
                                            random_u32() & 0xFF, 500.0f, 500.0f, 0,
@@ -289,7 +289,7 @@ s32 func_150B8F44(GameE5E90Object *arg0, GameE5E90Target *arg1, f32 arg2, f32 ar
                     break;
                 }
                 {
-                    GameE5E90SurfaceBurst burst;
+                    ImpactSurfaceTrailBurst burst;
 
                     burst.normal.x = -delta.x;
                     burst.normal.y = -delta.y;
@@ -297,45 +297,45 @@ s32 func_150B8F44(GameE5E90Object *arg0, GameE5E90Target *arg1, f32 arg2, f32 ar
                     burst.surface = surface;
                     burst.spread = 502.0f;
                     burst.position = hit;
-                    burst.sizeBase = 3.0f;
-                    burst.sizeRange = 3.0f;
-                    burst.growthBase = 0.26500002f;
-                    burst.growthRange = 0.16100001f;
+                    burst.widthBase = 3.0f;
+                    burst.widthRange = 3.0f;
+                    burst.gravityBase = 0.26500002f;
+                    burst.gravityRange = 0.16100001f;
                     burst.speedBase = 0.0053999997f;
                     burst.speedRange = 0.013499999f;
                     burst.countBase = 6;
                     burst.countRange = 6;
-                    burst.fadeBase = 3;
-                    burst.fadeRange = 3;
+                    burst.capacityBase = 3;
+                    burst.capacityRange = 3;
                     burst.lifeBase = 0x32;
                     burst.lifeRange = 0x14;
-                    burst.green = 1;
-                    burst.enabled = 0x21;
-                    burst.red = 0x48;
+                    burst.texture = 1;
+                    burst.trailFlags = 0x21;
+                    burst.motionFlags = 0x48;
                     burst.callbacks[0] = 1;
                     burst.callbacks[1] = 0;
                     burst.callbacks[2] = 0;
                     burst.callbacks[3] = 0;
                     burst.callbacks[4] = 0;
                     burst.callbacks[5] = 0;
-                    burst.blue = 0;
+                    burst.intensity = 0;
                     burst.alphaBase = 0x9B;
                     burst.alphaRange = 0x64;
-                    burst.field74 = arg0->maxLights;
-                    burst.field78 = arg0->mask;
-                    burst.flags[0] = 0;
-                    burst.flags[1] = 0x220005;
-                    burst.flags[2] = 0x1D0600;
-                    burst.flags[3] = 1;
-                    burst.flags[4] = 0x3B;
-                    burst.flags[5] = 0x80;
-                    burst.flags[6] = 0x20;
-                    burst.field98 = 0;
-                    burst.field99 = 7;
-                    burst.field9C = 0xA;
-                    burst.field9E = 0x19;
-                    burst.fieldA0 = arg0->field128;
-                    func_15151670(&burst, arg0->field0C, arg0->group);
+                    burst.maxLights = arg0->maxLights;
+                    burst.lightMask = arg0->mask;
+                    burst.renderSettings[0] = 0;
+                    burst.renderSettings[1] = 0x220005;
+                    burst.renderSettings[2] = 0x1D0600;
+                    burst.renderSettings[3] = 1;
+                    burst.renderSettings[4] = 0x3B;
+                    burst.renderSettings[5] = 0x80;
+                    burst.renderSettings[6] = 0x20;
+                    burst.primMode = 0;
+                    burst.envMode = 7;
+                    burst.fadeOutStart = 0xA;
+                    burst.fadeOutRate = 0x19;
+                    burst.groundMaterial = arg0->field128;
+                    trail_motion_emit_from_surface(&burst, arg0->field0C, arg0->group);
                 }
             }
         }

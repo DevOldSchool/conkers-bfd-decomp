@@ -298,7 +298,7 @@ void follow_trail_start(TimedEffect *owner) {
     locals.spawn.flags = 0x76;
     locals.spawn.callbackSet = 0x12;
     locals.spawn.updateCallback3 = 4;
-    locals.spawn.unk_18 = 0;
+    locals.spawn.groundMaterial = 0;
     result = trail_effect_create(&locals.spawn, (void *)0x20, 0x1C, 0xD,
                            0x10, 0x10, 0, 0, 0,
                            owner->unk_0C,
@@ -342,11 +342,11 @@ s32 func_151D792C(TrailEffect *arg0) {
         }
     }
     if (arg0->count > 0) {
-        arg0->unk_54 = points[arg0->tail].position;
+        arg0->lightPosition = points[arg0->tail].position;
     } else {
-        arg0->unk_54.x = 0.0f;
-        arg0->unk_54.y = 0.0f;
-        arg0->unk_54.z = 0.0f;
+        arg0->lightPosition.x = 0.0f;
+        arg0->lightPosition.y = 0.0f;
+        arg0->lightPosition.z = 0.0f;
     }
     return 1;
 }

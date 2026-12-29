@@ -199,7 +199,7 @@ void target_rings_update(TargetRingTimer *timer) {
                     spawn.unk_47 = 6;
                     spawn.visibility = 0;
                     spawn.viewMask = 0xFF;
-                    spawn.unk_50 = 0;
+                    spawn.groundMaterial = 0;
                     spawn.fadeTime = 1;
                     spawn.fadeRate = 0xFF;
                     result = beam_effect_create_with_colors(&spawn, (s32)&gBeamDefaultColors, 0x26, 0, 0, 0x25, 0, 0, 0, 0x34,
