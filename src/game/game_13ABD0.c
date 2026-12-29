@@ -13,18 +13,18 @@
 void flat_asset_update_nonzero_state(s32, s32);
 
 void flat_asset_release_delayed(s32 resourceIndex) {
-    u8 *temp_v0;
+    u8 *references;
 
-    temp_v0 = &D_800D9F68[resourceIndex];
+    references = &D_800D9F68[resourceIndex];
     if (gFlatAssetUsers[resourceIndex] != 0) {
-        if (*temp_v0 != 0) {
-            *temp_v0 -= 1;
-            if (*temp_v0 == 0) {
-                if (resourceIndex < D_800D9F58) {
-                    D_800D9F58 = (s32) resourceIndex;
+        if (*references != 0) {
+            *references -= 1;
+            if (*references == 0) {
+                if (resourceIndex < gFlatAssetScanFirst) {
+                    gFlatAssetScanFirst = (s32) resourceIndex;
                 }
-                if (D_800D9F5C < resourceIndex) {
-                    D_800D9F5C = (s32) resourceIndex;
+                if (gFlatAssetScanLast < resourceIndex) {
+                    gFlatAssetScanLast = (s32) resourceIndex;
                 }
                 flat_asset_update_nonzero_state((s32) resourceIndex, 2);
             }
@@ -34,12 +34,12 @@ void flat_asset_release_delayed(s32 resourceIndex) {
 void memory_free(s32);
 
 void flat_asset_release_immediate(s32 resourceIndex) {
-    s8 value;
+    s8 state;
 
-    value = gFlatAssetUsers[resourceIndex];
-    if (value != 0 && D_800D9F68[resourceIndex] != 0) {
+    state = gFlatAssetUsers[resourceIndex];
+    if (state != 0 && D_800D9F68[resourceIndex] != 0) {
         if (--D_800D9F68[resourceIndex] == 0) {
-            if (value & 0x40) {
+            if (state & 0x40) {
                 memory_free(*(s32 *)gFlatAssetData[resourceIndex]);
             }
             memory_free(gFlatAssetData[resourceIndex]);

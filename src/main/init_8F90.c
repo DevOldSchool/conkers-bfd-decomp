@@ -310,11 +310,11 @@ s32 audio_make_frame(AudioTaskRecord *info, AudioTaskRecord *lastInfo) {
     t->task.t.data_ptr = (u64 *)D_8003E388[D_8002AE4C];
     t->task.t.data_size = (cmdp - D_8003E388[D_8002AE4C]) * sizeof(Acmd);
     t->task.t.type = 2;
-    t->task.t.ucode_boot = (u64 *)D_100290D0;
-    t->task.t.ucode_boot_size = (s32)D_100291A0 - (s32)D_100290D0;
+    t->task.t.ucode_boot = (u64 *)rspbootTextStart;
+    t->task.t.ucode_boot_size = (s32)rspbootTextEnd - (s32)rspbootTextStart;
     t->task.t.flags = 0;
     /* aspMain text begins where the 0xD0-byte rspboot text ends. */
-    t->task.t.ucode = (u64 *)(D_100290D0 + 0xD0);
+    t->task.t.ucode = (u64 *)(rspbootTextStart + 0xD0);
     t->task.t.ucode_data = (u64 *)D_8002C960;
     t->task.t.ucode_data_size = 0x800;
     t->task.t.yield_data_ptr = NULL;

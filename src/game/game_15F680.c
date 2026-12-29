@@ -181,7 +181,7 @@ void model_effect_release_resource(u8 *effect) {
             gModelResourceUsers[owner->modelIndex] = 1;
         } else {
             display_list_release_textures(
-                *(struct Game13AAE0ValueList **) (gModelResourceTextureLists + (owner->modelIndex * 4)));
+                *(struct TextureIdList **) (gModelResourceTextureLists + (owner->modelIndex * 4)));
             node = owner->node;
             if (node->prev == 0) {
                 gModelResourcesHead = node->next;

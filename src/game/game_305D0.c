@@ -117,8 +117,8 @@ void flat_assets_reset(void) {
         gFlatAssetData[i] = -1;
         gFlatAssetUsers[i] = 0;
     }
-    D_800D9F58 = 0xFFFF;
-    D_800D9F5C = -1;
+    gFlatAssetScanFirst = 0xFFFF;
+    gFlatAssetScanLast = -1;
     if ((gLevel != LEVEL_W1_BARN_INSIDE) && (gLevel != LEVEL_W1_VOLCANO_RACE)) {
         gFlatAssetScanRestricted = 0;
         return;
@@ -660,7 +660,7 @@ void collision_load_level(s32 level) {
 
     gCollisionTreesReady = 0;
     collision_alloc_triangles();
-    D_800D2C68 = 0;
+    gCollisionVertexSegment = 0;
     collision_layer_begin(0);
     collision_count_display_list((s32)gLevelDisplayLists[0]);
     collision_layer_alloc();
@@ -678,8 +678,8 @@ void collision_load_level(s32 level) {
         }
     }
     collision_layer_alloc();
-    D_800D2C68 = 1;
-    D_800D2C2C = 0;
+    gCollisionVertexSegment = 1;
+    gCollisionSegmentOneBase = 0;
     for (index = 0; index < gPlacedObjectCount; index++) {
         if ((gPlacedObjects[index].flags & 0x60) != 0x20) {
             start = gCollisionCount;
@@ -692,13 +692,13 @@ void collision_load_level(s32 level) {
         }
     }
     collision_layer_end(2);
-    D_800D2C68 = 0;
+    gCollisionVertexSegment = 0;
     gSurfaceCandidates[0].height = 0;
     gSurfaceCandidates[0].tri = (s16 *(*)[3])((s32)gCollisionTriangles << 8);
     collision_select_layer(0);
     size = (collision_get_max_triangles() + 7) & ~7;
-    D_800D3668 = (u8 *)D_8003809C;
-    D_800D366C = (s32)(D_800D3668 + size);
+    gVisibilityTriangleMarks = (u8 *)D_8003809C;
+    gVisibilityTriangleMarksEnd = (s32)(gVisibilityTriangleMarks + size);
     collision_select_layer(2);
 }
 void collision_tree_alloc(void);

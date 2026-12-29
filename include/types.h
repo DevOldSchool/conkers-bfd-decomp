@@ -1340,7 +1340,7 @@ typedef struct SceneHeader {
     u8  unk_22[0x7];
     /* 0x29 */ u8  viewTint;  // gViewTintPresets index, active while bit 0 of specialFlags is set
     u8  unk_2A;
-    /* 0x2B */ u8  microcode;  // set of graphics microcode that microcode_load loads from D_80084078
+    /* 0x2B */ u8  microcode;  // set of graphics microcode that microcode_load loads from gGraphicsMicrocodeRanges
     SceneMusic music;
     /* 0x3A */ s16 fogStart;  // no fog nearer than this; 0 is the near plane, 1000 the far plane, even steps of 1/distance; presets also hold values over 1000
     s16 unk_3C;
@@ -1561,7 +1561,7 @@ typedef struct PlayerState {
     u16 playerMask;  // one bit per player; code also reaches it as gPlayerMask
 } PlayerState;
 
-struct Game13AAE0ValueList;
+struct TextureIdList;
 /*
  * Start of a loaded model, bank 9, entries 0xAD to 0xB7. The header is four pairs of offset and size in bytes, bit 31
  * marks the last size. asset_relocate_directory clears the top four bits of each size and turns the offsets into
@@ -1583,7 +1583,7 @@ typedef struct ModelSlot {
     Vtx *upVertices;
     Vtx *downVertices;
     Gfx *displayList;
-    /* 0x10 */ struct Game13AAE0ValueList *textureList;  // textures used by setupDisplayList, freed by display_list_release_textures
+    /* 0x10 */ struct TextureIdList *textureList;  // setupDisplayList textures, freed by display_list_release_textures
 } ModelSlot;
 
 /* One surface found below or above a point, gSurfaceCandidates holds the last search. */

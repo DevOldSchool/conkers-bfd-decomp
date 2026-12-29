@@ -178,6 +178,9 @@
 | Path node searches and height groups, waiting for review | [Height boundaries, nearest nodes, penalized routes and the two distance results](path_node_search_names.md) |
 | Tank controls and turret aim, waiting for review | [Track movement, first-person hiding, shot correction and aim-view actors](tank_controls_names.md) |
 | Cutscene control flags and actor tracks, waiting for review | [Skip requests, camera restoration, lip sync, actor identity and movement](cutscene_actor_tracks_names.md) |
+| Graphics tasks and RSP microcode, waiting for review | [RSP boot symbols, frame completion messages, task buffers and the microcode cache](graphics_task_microcode_names.md) |
+| Flat asset references and level scratch memory, waiting for review | [Texture ownership, release ranges, pending decode records and visibility marks](flat_asset_cache_names.md) |
+| Collision layers and per-view visibility rows, waiting for review | [Segmented vertices, bounds arrays, spatial leaves and compressed visibility](collision_layer_and_row_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

@@ -135,9 +135,9 @@ s32 game_update_message(void) {
                         view_begin_frame(gViewCurrent);
                         gDisplayListHead = view_draw_level(gDisplayListHead, gViewCurrent);
                     }
-                    if (D_800BEBA0 == 0) {
-                        { Gfx *command = gDisplayListHead++; command->words.w0 = 0xE1000000; command->words.w1 = (u32)D_800BEB9C;
-                            command = gDisplayListHead++; command->words.w0 = 0xDD0007FF; command->words.w1 = (u32)D_800C1060; }
+                    if (gGraphicsStartWithPrimary == 0) {
+                        { Gfx *command = gDisplayListHead++; command->words.w0 = 0xE1000000; command->words.w1 = (u32)gGraphicsPrimaryData;
+                            command = gDisplayListHead++; command->words.w0 = 0xDD0007FF; command->words.w1 = (u32)gGraphicsPrimaryText; }
                         { Gfx *command = gDisplayListHead++; command->words.w0 = 0xD9C2F9FA; command->words.w1 = 0; }
                         { Gfx *command = gDisplayListHead++; command->words.w0 = 0xD9FFFFFF; command->words.w1 = 0x220005; }
                         { Gfx *command = gDisplayListHead++; command->words.w0 = 0xDA380003; command->words.w1 = (u32)&gMatrixIdentity; }

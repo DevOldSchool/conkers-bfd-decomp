@@ -37,7 +37,7 @@ void shared_model_release(s32 arg0) {
         if (gSharedModelUsers[arg0] != 0) {
             gSharedModelUsers[arg0] -= 1;
             if (gSharedModelUsers[arg0] == 0) {
-                display_list_release_textures(*(struct Game13AAE0ValueList **)((u8 *)&gSharedModelTextures + arg0 * 4));
+                display_list_release_textures(*(struct TextureIdList **)((u8 *)&gSharedModelTextures + arg0 * 4));
                 memory_set_tag(*(s32 *)((u8 *)&gSharedModels + arg0 * 4), 4);
             }
         }

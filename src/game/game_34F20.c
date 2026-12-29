@@ -48,7 +48,7 @@ void detached_parts_reset(void);
 void actor_matrices_alloc(void);
 void actor_attachments_reset(void);
 void actor_reset_joint_chains(void);
-void func_150081E4(void);
+void level_clear_transient_pointers(void);
 void cutscene_init_level(s32);
 void cutscene_start_pending(void);
 void func_15008840(void);
@@ -189,7 +189,7 @@ void level_load(void) {
     D_800BE619 = 0;
     D_800BE61A = 0;
     gFrameTimeDivisor = 0;
-    func_150081E4();
+    level_clear_transient_pointers();
     if (gLoadScreenWhite != 0) {
         framebuffer_fill(0xFF, 0xFF, 0xFF);
         gLoadScreenWhite = 0;
@@ -311,10 +311,10 @@ void level_load(void) {
     rumble_effect_destroy_all();
 }
 
-void func_150081E4(void) {
+void level_clear_transient_pointers(void) {
     s32 i;
 
-    D_800D3668 = 0;
+    gVisibilityTriangleMarks = 0;
     gTriggerVolumes = NULL;
     gFlares = NULL;
     for (i = 0; i < 2; i++) {

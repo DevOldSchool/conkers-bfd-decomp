@@ -187,7 +187,7 @@ typedef struct DeathDripSet {
 } DeathDripSet;
 
 void collision_tree_alloc(void);
-void func_15001B08(void);
+void collision_tree_alloc_end(void);
 extern DeathDripSet gDeathDripSets[];
 
 void actor_create_death_drips(Actor *owner) {
@@ -200,8 +200,8 @@ void actor_create_death_drips(Actor *owner) {
     // RULE-EXCEPTION: constant-only local, the reference keeps set in s3 (or s3,zero,zero at 0x150AEBBC; sll t8,s3,3 at 0x150AEC68); indexing [0] scores 2308
     set = 0;
     if (owner != NULL) {
-        // RULE-EXCEPTION: constant-only local, the bound gets its own register (addiu a0,a1,%lo(func_15001B08) at 0x150AEBC8); an inline bound scores 45
-        end = (u32)func_15001B08;
+        // RULE-EXCEPTION: constant-only local, the bound gets its own register (addiu a0,a1,%lo(collision_tree_alloc_end) at 0x150AEBC8); an inline bound scores 45
+        end = (u32)collision_tree_alloc_end;
         checksum = 0;
         for (cursor = (u32 *)collision_tree_alloc; (u32)cursor < end; cursor++) {
             checksum ^= *cursor;

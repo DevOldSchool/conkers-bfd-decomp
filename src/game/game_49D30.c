@@ -14,31 +14,31 @@
 
 void text_box_request_close(void *);
 
-typedef struct Game1C880Task {
-    struct Game1C880Task *next;
-    u8 pad4[8];
+typedef struct GraphicsFrameTask {
+    struct GraphicsFrameTask *next;
+    u8 unk_4[8];
     u32 flags;
     void *framebuffer;
-    u8 pad14[4];
+    u8 unk_14[4];
     OSTask task;
     OSMesgQueue *queue;
     OSMesg message;
-} Game1C880Task;
+} GraphicsFrameTask;
 void osWritebackDCacheAll(void);
 void display_list_write_header(void);
 s32 osSendMesg(OSMesgQueue *, OSMesg, s32);
-extern Game1C880Task *gGraphicsTask, D_800BEAD8[];
+extern GraphicsFrameTask *gGraphicsTask, gGraphicsTaskSlots[];
 
 void microcode_load(void);
 
-void display_list_submit(s32 arg0, s32 arg1) {
+void display_list_submit(s32 arg0, s32 swapBuffers) {
     s32 capacity;
     s32 used;
     s32 limit;
     Gfx *base;
 
     capacity = gDisplayLists[1] - gDisplayLists[0];
-    gGraphicsTask = D_800BEAD8 + gFrameBufferIndex;
+    gGraphicsTask = gGraphicsTaskSlots + gFrameBufferIndex;
     gGraphicsTask->next = NULL;
     base = *(gDisplayLists + gFrameBufferIndex);
     used = gDisplayListHead - base;
@@ -62,50 +62,50 @@ void display_list_submit(s32 arg0, s32 arg1) {
     microcode_load();
     gGraphicsTask->task.t.type = 1;
     gGraphicsTask->task.t.flags = 4;
-    gGraphicsTask->task.t.ucode_boot = (u64 *)D_100290D0;
-    gGraphicsTask->task.t.ucode_boot_size = D_100291A0 - D_100290D0;
-    if (D_800BEBA0 != 0) {
-        gGraphicsTask->task.t.ucode = (u64 *)D_800C1060;
-        gGraphicsTask->task.t.ucode_data = (u64 *)D_800BEB9C;
+    gGraphicsTask->task.t.ucode_boot = (u64 *)rspbootTextStart;
+    gGraphicsTask->task.t.ucode_boot_size = rspbootTextEnd - rspbootTextStart;
+    if (gGraphicsStartWithPrimary != 0) {
+        gGraphicsTask->task.t.ucode = (u64 *)gGraphicsPrimaryText;
+        gGraphicsTask->task.t.ucode_data = (u64 *)gGraphicsPrimaryData;
     } else {
-        gGraphicsTask->task.t.ucode = (u64 *)D_800BEBB0;
-        gGraphicsTask->task.t.ucode_data = (u64 *)D_800BEAD0;
+        gGraphicsTask->task.t.ucode = (u64 *)gGraphicsAlternateText;
+        gGraphicsTask->task.t.ucode_data = (u64 *)gGraphicsAlternateData;
     }
     gGraphicsTask->task.t.ucode_data_size = 0x800;
-    gGraphicsTask->task.t.dram_stack = (u64 *)D_800CBE10;
+    gGraphicsTask->task.t.dram_stack = (u64 *)gGraphicsDramStack;
     gGraphicsTask->task.t.dram_stack_size = 0x400;
-    gGraphicsTask->task.t.output_buff = (u64 *)D_80038090;
-    gGraphicsTask->task.t.output_buff_size = (u64 *)D_80038094;
-    gGraphicsTask->task.t.yield_data_ptr = (u64 *)D_8003A5E8;
+    gGraphicsTask->task.t.output_buff = (u64 *)gGraphicsOutputBuffer;
+    gGraphicsTask->task.t.output_buff_size = (u64 *)gGraphicsOutputBufferEnd;
+    gGraphicsTask->task.t.yield_data_ptr = (u64 *)gGraphicsYieldBuffer;
     gGraphicsTask->task.t.yield_data_size = 0xC00;
     gGraphicsTask->flags = 0x23;
-    if (arg1 != 0) gGraphicsTask->flags |= 0x40;
+    if (swapBuffers != 0) gGraphicsTask->flags |= 0x40;
     if (gViewCountPending != 0) {
         gGraphicsTask->flags |= (gViewLastIndex + 1) << 16;
         gViewCountPending = 0;
     }
     gGraphicsTask->queue = &gGameQueue;
-    gGraphicsTask->message = *(D_800BEA68 + gFrameBufferIndex);
+    gGraphicsTask->message = *(gGraphicsDoneMessages + gFrameBufferIndex);
     gGraphicsTask->framebuffer = *(gFrameBuffers + gFrameBufferIndex);
     osWritebackDCacheAll();
     osSendMesg(&gGraphicsTaskQueue, gGraphicsTask, 1);
-    if (arg1 != 0) gFrameBufferIndex ^= 1;
+    if (swapBuffers != 0) gFrameBufferIndex ^= 1;
     gPendingFrames++;
 }
-typedef struct Game1CC3CEntry {
-    s32 start0;
-    s32 end0;
-    s32 start1;
-    s32 end1;
-} Game1CC3CEntry;
+typedef struct GraphicsMicrocodeRanges {
+    s32 textStart;
+    s32 textEnd;
+    s32 dataStart;
+    s32 dataEnd;
+} GraphicsMicrocodeRanges;
 
 void rom_read(s32, s32, s32, s32);
-extern Game1CC3CEntry D_80084078[];
+extern GraphicsMicrocodeRanges gGraphicsMicrocodeRanges[];
 
 void microcode_load(void) {
     s32 index = gSceneHeader->microcode;
     s32 adjustment;
-    s32 total;
+    s32 alternateIndex;
 
     if (index >= 2) {
         index -= 2;
@@ -113,21 +113,29 @@ void microcode_load(void) {
     } else {
         adjustment = 4;
     }
-    if (D_800BEB98 == 1) {
+    if (gGraphicsMicrocodePairSelect == 1) {
         index += 2;
     }
-    if (index == D_80084070 && adjustment == D_80084074) {
+    if (index == gGraphicsLoadedMicrocodeIndex && adjustment == gGraphicsLoadedMicrocodeOffset) {
         return;
     }
-    rom_read(D_80084078[index].start0 + (s32)D_2D4B0, (s32)D_800C1060, D_80084078[index].end0 - D_80084078[index].start0, 1);
-    D_800BEB9C = (D_80084078[index].end0 - D_80084078[index].start0) + D_800C1060;
-    rom_read(D_80084078[index].start1 + (s32)D_2D4B0, (s32)D_800BEB9C, D_80084078[index].end1 - D_80084078[index].start1, 1);
-    D_80084070 = index;
-    total = index + adjustment;
-    D_80084074 = adjustment;
-    rom_read(D_80084078[total].start0 + (s32)D_2D4B0, (s32)D_800BEBB0, D_80084078[total].end0 - D_80084078[total].start0, 1);
-    D_800BEAD0 = (D_80084078[total].end0 - D_80084078[total].start0) + D_800BEBB0;
-    rom_read(D_80084078[total].start1 + (s32)D_2D4B0, (s32)D_800BEAD0, D_80084078[total].end1 - D_80084078[total].start1, 1);
+    rom_read(gGraphicsMicrocodeRanges[index].textStart + (s32)D_2D4B0, (s32)gGraphicsPrimaryText,
+             gGraphicsMicrocodeRanges[index].textEnd - gGraphicsMicrocodeRanges[index].textStart, 1);
+    gGraphicsPrimaryData = (gGraphicsMicrocodeRanges[index].textEnd -
+                            gGraphicsMicrocodeRanges[index].textStart) + gGraphicsPrimaryText;
+    rom_read(gGraphicsMicrocodeRanges[index].dataStart + (s32)D_2D4B0, (s32)gGraphicsPrimaryData,
+             gGraphicsMicrocodeRanges[index].dataEnd - gGraphicsMicrocodeRanges[index].dataStart, 1);
+    gGraphicsLoadedMicrocodeIndex = index;
+    alternateIndex = index + adjustment;
+    gGraphicsLoadedMicrocodeOffset = adjustment;
+    rom_read(gGraphicsMicrocodeRanges[alternateIndex].textStart + (s32)D_2D4B0, (s32)gGraphicsAlternateText,
+             gGraphicsMicrocodeRanges[alternateIndex].textEnd - gGraphicsMicrocodeRanges[alternateIndex].textStart,
+             1);
+    gGraphicsAlternateData = (gGraphicsMicrocodeRanges[alternateIndex].textEnd -
+                            gGraphicsMicrocodeRanges[alternateIndex].textStart) + gGraphicsAlternateText;
+    rom_read(gGraphicsMicrocodeRanges[alternateIndex].dataStart + (s32)D_2D4B0, (s32)gGraphicsAlternateData,
+             gGraphicsMicrocodeRanges[alternateIndex].dataEnd - gGraphicsMicrocodeRanges[alternateIndex].dataStart,
+             1);
 }
 void cutscene_clear_event_selections(s32 owner) {
     s32 i;
@@ -2588,9 +2596,9 @@ void cutscene_update_actors(void) {
  * for each index (offsets from D_2D4B0).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-s8 D_80084070 = -1;
-s8 D_80084074 = -1;
-Game1CC3CEntry D_80084078[] = {
+s8 gGraphicsLoadedMicrocodeIndex = -1;
+s8 gGraphicsLoadedMicrocodeOffset = -1;
+GraphicsMicrocodeRanges gGraphicsMicrocodeRanges[] = {
     { 0x4560, 0x5A70, 0x10460, 0x10B20 }, { 0x6F80, 0x84B0, 0x111E0, 0x118A0 },
     { 0x5A70, 0x6F80, 0x10B20, 0x111E0 }, { 0x84B0, 0x99E0, 0x118A0, 0x11F60 },
     { 0x99E0, 0xAE80, 0x11F60, 0x12620 }, { 0xC320, 0xD7C0, 0x12CE0, 0x133A0 },

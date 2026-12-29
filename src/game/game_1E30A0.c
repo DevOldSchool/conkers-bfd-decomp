@@ -11,7 +11,7 @@
 void *memcpy(void *, const void *, u32);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 void level_load_header(s32);
-void func_1500310C(void);
+void level_load_header_end(void);
 
 void *pulsing_model_2_create(Vec3f *arg0, Vec3f *arg1,
                    f32 arg2, Vec3f *arg3, Vec3f *arg4,
@@ -54,7 +54,7 @@ void *pulsing_model_2_create(Vec3f *arg0, Vec3f *arg1,
     {
         u32 checksum = 0;
         u32 cursor = (u32)level_load_header;
-        u32 end = (u32)func_1500310C;
+        u32 end = (u32)level_load_header_end;
 
         if (cursor < end) {
             do {

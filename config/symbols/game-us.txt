@@ -42,8 +42,8 @@ func_15195824 = 0x15195824; // type:func size:0x8
 func_1513E134 = 0x1513E134; // type:func size:0x8
 // Checksum end markers read as addresses by actor_create_death_drips and pulsing_model_2_create.
 // Evidence: docs/evidence/boundaries/game/mapping/game_unreferenced_return_stub_splits.md#checksum-end-marker-split
-func_15001B08 = 0x15001B08; // type:func size:0x8
-func_1500310C = 0x1500310C; // type:func size:0x8
+collision_tree_alloc_end = 0x15001B08; // type:func size:0x8
+level_load_header_end = 0x1500310C; // type:func size:0x8
 
 // Decoder scalar arrays: declarations and full-section ROM proof in
 // docs/evidence/data-layout/us_decoder_rodata_symbols.md. Small Huffman offsets
@@ -9030,3 +9030,56 @@ gCutsceneActionRestoreTicks = 0x800C3A58;
 gCutsceneLipSyncActorIndex = 0x800D18D0;
 gActorParentUniqueIdBase = 0x800CBFDF;
 gCollisionExcludedActorPlusOne = 0x800D35DC;
+
+// Graphics tasks and RSP microcode. Evidence: docs/evidence/names/graphics_task_microcode_names.md
+rspbootTextStart = 0x100290D0;
+rspbootTextEnd = 0x100291A0;
+gGraphicsOutputBuffer = 0x80038090;
+gGraphicsOutputBufferEnd = 0x80038094;
+gGraphicsYieldBuffer = 0x8003A5E8;
+gGraphicsDramStack = 0x800CBE10;
+gGraphicsTaskSlots = 0x800BEAD8;
+gGraphicsDoneMessages = 0x800BEA68;
+gGraphicsLoadedMicrocodeIndex = 0x80084070;
+gGraphicsLoadedMicrocodeOffset = 0x80084074;
+gGraphicsMicrocodeRanges = 0x80084078;
+gGraphicsMicrocodePairSelect = 0x800BEB98;
+gGraphicsPrimaryText = 0x800C1060;
+gGraphicsPrimaryData = 0x800BEB9C;
+gGraphicsAlternateText = 0x800BEBB0;
+gGraphicsAlternateData = 0x800BEAD0;
+gGraphicsStartWithPrimary = 0x800BEBA0;
+
+// Flat asset references and level scratch memory. Evidence: docs/evidence/names/flat_asset_cache_names.md
+gFlatAssetScanFirst = 0x800D9F58;
+gFlatAssetScanLast = 0x800D9F5C;
+gFlatAssetScanTicks = 0x800DBDBA;
+gFlatAssetReleaseIndex = 0x800DBDBC;
+gVisibilityTriangleMarks = 0x800D3668;
+gVisibilityTriangleMarksEnd = 0x800D366C;
+level_clear_transient_pointers = 0x150081E4; // type:func
+
+// Collision layers and per-view visibility rows. Evidence: docs/evidence/names/collision_layer_and_row_names.md
+gCollisionSegmentBases = 0x800D2C28;
+gCollisionSegmentOneBase = 0x800D2C2C;
+gCollisionVertexSegment = 0x800D2C68;
+gCollisionTriangleLimit = 0x800B0DC8;
+gCollisionTotalTriangles = 0x800B0DE4;
+gCollisionLayerBounds = 0x800DBDE8;
+gCollisionLayerHeights = 0x800DBDF8;
+gCollisionLayerCountsFromOne = 0x800DBE1C;
+gCollisionLayerCount2 = 0x800DBE20;
+gCollisionLayerCount3 = 0x800DBE24;
+gCollisionUseFullBounds = 0x800DBE63;
+gViewLeafCameraIndex = 0x800DBDC0;
+gViewLeafIndex = 0x800DBDC4;
+gViewLeaf = 0x800DBDC8;
+gViewLeafX = 0x800DBDCC;
+gViewLeafZ = 0x800DBDD0;
+gVisibilityRowIndices = 0x800DBE30;
+gVisibilityRowIndex1 = 0x800DBE32;
+gVisibilityRowIndex2 = 0x800DBE34;
+gVisibilityRowIndex3 = 0x800DBE36;
+gVisibilityStream = 0x800BE5D0;
+gVisibilityRowStarts = 0x800BE5D4;
+gVisibilityDecodeTree = 0x800BE5D8;

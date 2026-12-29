@@ -83,7 +83,7 @@ Gfx *level_draw(Gfx *gdl, s16 viewport) {
     s32 skip;
 
     player = &gCameras[viewport];
-    D_800BEBA0 = 1;
+    gGraphicsStartWithPrimary = 1;
     skip = 0;
     if (gCutsceneState[0] == 1 && gCutsceneHideLevel != 0) {
         skip = 1;
@@ -144,7 +144,7 @@ Gfx *level_draw(Gfx *gdl, s16 viewport) {
                         }
                         gSPDisplayList(gdl++, gLevelSecondaryDisplayList);
                     }
-                    D_800BEBA0 = 0;
+                    gGraphicsStartWithPrimary = 0;
                     if (player->depthRowValid != 0 && (player->availableModes & 8)) {
                         gdl = camera_copy_depth_row(gdl, player);
                         gDPPipeSync(gdl++);

@@ -31,10 +31,10 @@ void cheat_flags_clear(void);
 
 void game_main(void) {
     game_clear_bss();
-    D_800D2C28[0] = 0;
+    gCollisionSegmentBases[0] = 0;
     func_10023790(&gGameQueue, D_800BEA28, 0x10);
-    D_800BEA68[0][0] = 2;
-    D_800BEA68[1][0] = 2;
+    gGraphicsDoneMessages[0][0] = 2;
+    gGraphicsDoneMessages[1][0] = 2;
     gViewCountPending = 0;
     scheduler_init(&gGameQueue);
     flat_assets_read_sizes();

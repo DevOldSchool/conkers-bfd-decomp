@@ -690,3 +690,9 @@ gSoundFxBus = 0x80041FD9;
 gDebuggerStickY = 0x160036F3;
 
 // Debugger formatting tables. Evidence: docs/evidence/names/debugger_format_names.md
+
+// PR/ucode.h and memory_set_limits. Evidence: docs/evidence/names/graphics_task_microcode_names.md
+rspbootTextStart = 0x100290D0;
+rspbootTextEnd = 0x100291A0;
+gGraphicsOutputBuffer = 0x80038090;
+gGraphicsOutputBufferEnd = 0x80038094;

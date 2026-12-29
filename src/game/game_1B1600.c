@@ -686,7 +686,7 @@ s32 shadow_collect_level_receivers(s32 centerX, s32 centerZ, s32 radius, s32 out
                     } else {
                         index += *data++;
                     }
-                    if (index < 0x1760 && D_800D3668[index] == 1) {
+                    if (index < 0x1760 && gVisibilityTriangleMarks[index] == 1) {
                         bits[index >> 5] |= 1 << (index & 0x1F);
                         if (maximum < index) {
                             maximum = index;

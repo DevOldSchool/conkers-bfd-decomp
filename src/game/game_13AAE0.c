@@ -7,45 +7,45 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_internal_call_callback_clusters.md
  */
 
-typedef struct Game13AAE0ValueList {
+typedef struct TextureIdList {
     s16 count;
-    s16 values[1];
-} Game13AAE0ValueList;
+    s16 indices[1];
+} TextureIdList;
 
 void memory_free(s32);
 void flat_asset_release(s32);
 
-void display_list_release_textures(Game13AAE0ValueList *arg0) {
+void display_list_release_textures(TextureIdList *ids) {
     s16 *current;
     s16 *end;
     s16 count;
 
-    count = arg0->count;
-    current = arg0->values;
+    count = ids->count;
+    current = ids->indices;
     if (count > 0) {
-        end = count + arg0->values;
+        end = count + ids->indices;
         do {
             flat_asset_release(*current);
             current++;
         } while (end != current);
     }
-    memory_free((s32)arg0);
+    memory_free((s32)ids);
 }
 void flat_asset_update_nonzero_state(s32, s32);
 
 void flat_asset_release(s32 resourceIndex) {
-    u8 *temp_v0;
+    u8 *references;
 
-    temp_v0 = &D_800D9F68[resourceIndex];
+    references = &D_800D9F68[resourceIndex];
     if (gFlatAssetUsers[resourceIndex] != 0) {
-        if (*temp_v0 != 0) {
-            *temp_v0 -= 1;
-            if (*temp_v0 == 0) {
-                if (resourceIndex < D_800D9F58) {
-                    D_800D9F58 = (s32) resourceIndex;
+        if (*references != 0) {
+            *references -= 1;
+            if (*references == 0) {
+                if (resourceIndex < gFlatAssetScanFirst) {
+                    gFlatAssetScanFirst = (s32) resourceIndex;
                 }
-                if (D_800D9F5C < resourceIndex) {
-                    D_800D9F5C = (s32) resourceIndex;
+                if (gFlatAssetScanLast < resourceIndex) {
+                    gFlatAssetScanLast = (s32) resourceIndex;
                 }
                 flat_asset_update_nonzero_state((s32) resourceIndex, 3);
             }

@@ -284,9 +284,9 @@ void sky_init_level(s32 level) {
     }
 }
 
-void collision_add_display_list(s8 *arg0) {
+void collision_add_display_list(s8 *commands) {
     s32 i;
-    s32 n;
+    s32 triangleIndex;
     s32 t;
     s32 j;
     s32 k;
@@ -294,20 +294,20 @@ void collision_add_display_list(s8 *arg0) {
     s32 v;
     s8 *cmd;
     u32 addr;
-    s16 *verts[32];
+    s16 *vertices[32];
     s32 op;
     s16 tri[4][3];
-    s16 num;
+    s16 vertexCount;
     s16 min[3];
-    s16 first;
+    s16 firstVertex;
     s16 max[3];
 
-    if (arg0 == NULL) {
+    if (commands == NULL) {
         return;
     }
-    n = gCollisionCount;
-    for (i = 0; arg0[i << 3] != -0x21; i++) {
-        cmd = arg0 + (i << 3);
+    triangleIndex = gCollisionCount;
+    for (i = 0; commands[i << 3] != -0x21; i++) {
+        cmd = commands + (i << 3);
         count = 0;
         op = *cmd;
         if ((op >> 4) == 1) {
@@ -335,13 +335,13 @@ void collision_add_display_list(s8 *arg0) {
         } else if (op == 1) {
             addr = ((u32 *)cmd)[1];
             if ((addr >> 24) & 0xF) {
-                addr = D_800D2C28[(addr >> 24) & 0xF] + addr - (D_800D2C68 << 24);
+                addr = gCollisionSegmentBases[(addr >> 24) & 0xF] + addr - (gCollisionVertexSegment << 24);
             }
-            num = (((s32 *)cmd)[0] >> 12) & 0xFF;
-            first = (((s32 *)cmd)[0] >> 1) & 0x7F;
-            first -= num;
-            for (v = first; v < num; v++) {
-                verts[v] = (s16 *)addr;
+            vertexCount = (((s32 *)cmd)[0] >> 12) & 0xFF;
+            firstVertex = (((s32 *)cmd)[0] >> 1) & 0x7F;
+            firstVertex -= vertexCount;
+            for (v = firstVertex; v < vertexCount; v++) {
+                vertices[v] = (s16 *)addr;
                 addr += 16;
             }
         } else if (op == 5) {
@@ -351,20 +351,20 @@ void collision_add_display_list(s8 *arg0) {
             count = 1;
         }
         for (t = 0; t < count; t++) {
-            if ((u32)verts[0] > 0x100000) {
+            if ((u32)vertices[0] > 0x100000) {
                 for (j = 0; j < 3; j++) {
-                    if (D_800DBE63 == 0) {
-                        min[j] = max[j] = verts[tri[t][0]][j];
+                    if (gCollisionUseFullBounds == 0) {
+                        min[j] = max[j] = vertices[tri[t][0]][j];
                         for (k = 1; k < 3; k++) {
-                            if (verts[tri[t][k]][j] < min[j]) {
-                                min[j] = verts[tri[t][k]][j];
-                            } else if (max[j] < verts[tri[t][k]][j]) {
-                                max[j] = verts[tri[t][k]][j];
+                            if (vertices[tri[t][k]][j] < min[j]) {
+                                min[j] = vertices[tri[t][k]][j];
+                            } else if (max[j] < vertices[tri[t][k]][j]) {
+                                max[j] = vertices[tri[t][k]][j];
                             }
-                            if (verts[tri[t][k]][j] < min[j]) {
-                                min[j] = verts[tri[t][k]][j];
-                            } else if (max[j] < verts[tri[t][k]][j]) {
-                                max[j] = verts[tri[t][k]][j];
+                            if (vertices[tri[t][k]][j] < min[j]) {
+                                min[j] = vertices[tri[t][k]][j];
+                            } else if (max[j] < vertices[tri[t][k]][j]) {
+                                max[j] = vertices[tri[t][k]][j];
                             }
                         }
                     } else {
@@ -374,38 +374,38 @@ void collision_add_display_list(s8 *arg0) {
                 }
             }
             for (j = 0; j < 3; j++) {
-                gCollisionTriangles[n][j] = verts[tri[t][j]];
+                gCollisionTriangles[triangleIndex][j] = vertices[tri[t][j]];
             }
-            gCollisionTriangleBounds[n][0] = min[0];
-            gCollisionTriangleBounds[n][2] = max[0];
-            gCollisionTriangleBounds[n][1] = min[2];
-            gCollisionTriangleBounds[n][3] = max[2];
-            gCollisionTriangleHeights[n][0] = min[1];
-            gCollisionTriangleHeights[n][1] = max[1];
-            n++;
+            gCollisionTriangleBounds[triangleIndex][0] = min[0];
+            gCollisionTriangleBounds[triangleIndex][2] = max[0];
+            gCollisionTriangleBounds[triangleIndex][1] = min[2];
+            gCollisionTriangleBounds[triangleIndex][3] = max[2];
+            gCollisionTriangleHeights[triangleIndex][0] = min[1];
+            gCollisionTriangleHeights[triangleIndex][1] = max[1];
+            triangleIndex++;
         }
     }
-    gCollisionCount = n;
+    gCollisionCount = triangleIndex;
 }
 s32 memory_alloc(s32, s32, s32, s32);
 
 void collision_alloc_triangles(void) {
-    s32 temp_v0;
-    s32 sp18;
+    s32 allocation;
+    s32 storageSize;
     s32 base;
 
-    D_800B0DE4 = 0;
-    D_800DBE63 = 0;
+    gCollisionTotalTriangles = 0;
+    gCollisionUseFullBounds = 0;
     gCollisionLayerCounts[0] = 0;
-    D_800DBE1C[0] = 0;
-    D_800DBE20 = 0;
-    sp18 = gLevelTriangleDataSizes[gLevel];
-    D_800DBE24 = 0;
-    temp_v0 = memory_alloc(sp18, 1, 0, 0);
-    gCollisionTriangleEnd = temp_v0;
+    gCollisionLayerCountsFromOne[0] = 0;
+    gCollisionLayerCount2 = 0;
+    storageSize = gLevelTriangleDataSizes[gLevel];
+    gCollisionLayerCount3 = 0;
+    allocation = memory_alloc(storageSize, 1, 0, 0);
+    gCollisionTriangleEnd = allocation;
     base = gCollisionTriangleEnd;
-    D_800B0DC8 = sp18 + base;
-    gCollisionTriangleData = temp_v0;
+    gCollisionTriangleLimit = storageSize + base;
+    gCollisionTriangleData = allocation;
 }
 void __osPiGetAccess(void);
 void __osPiRelAccess(void);
@@ -431,14 +431,14 @@ void collision_tree_alloc(void) {
     gCollisionTreeEnd = (s8 *)gCollisionTreeData;
     gCollisionTreeNodeCount = 0;
     gCollisionTreeLeafCount = 0;
-    D_800DBE30[0] = 0;
-    D_800DBE32 = 0;
-    D_800DBE34 = 0;
-    D_800DBE36 = 0;
+    gVisibilityRowIndices[0] = 0;
+    gVisibilityRowIndex1 = 0;
+    gVisibilityRowIndex2 = 0;
+    gVisibilityRowIndex3 = 0;
 }
 
 /* End marker for actor_create_death_drips's checksum over collision_tree_alloc. */
-void func_15001B08(void) {
+void collision_tree_alloc_end(void) {
 }
 
 s16 *collision_tree_add_node(void) {
@@ -759,59 +759,59 @@ void visibility_load_level(void) {
     stream = asset_load(0, 2, 5, gLevel * 2);
     codebook = asset_load(0, 2, 5, (gLevel * 2) + 1);
     if (stream == 0) {
-        D_800BE5D0 = 0;
+        gVisibilityStream = 0;
         return;
     }
     func_150183D0(gVisibilityRowBytes, rowCount, stream, codebook);
     memory_free(codebook);
 }
 
-void collision_layer_begin(s32 arg0) {
+void collision_layer_begin(s32 layer) {
     gCollisionCount = 0;
-    collision_select_layer(arg0);
+    collision_select_layer(layer);
 }
-void collision_layer_end(s32 arg0) {
-    gCollisionLayerCounts[arg0] = gCollisionCount;
+void collision_layer_end(s32 layer) {
+    gCollisionLayerCounts[layer] = gCollisionCount;
     gCollisionTriangleCount = gCollisionCount;
-    D_800B0DE4 += gCollisionCount;
+    gCollisionTotalTriangles += gCollisionCount;
 }
-void collision_count_display_list(s32 arg0) {
-    gCollisionCount += display_list_count_triangles(arg0);
+void collision_count_display_list(s32 commands) {
+    gCollisionCount += display_list_count_triangles(commands);
 }
 
 void collision_layer_alloc(void) {
     gCollisionTriangleEnd = (gCollisionTriangleEnd + 3) & ~3;
     gCollisionLayerTriangles[gCollisionLayer] = (s16 *(*)[3])gCollisionTriangleEnd;
     gCollisionTriangleEnd += gCollisionCount * 12;
-    D_800DBDE8[gCollisionLayer] = gCollisionTriangleEnd;
+    gCollisionLayerBounds[gCollisionLayer] = gCollisionTriangleEnd;
     gCollisionTriangleEnd += gCollisionCount * 8;
-    D_800DBDF8[gCollisionLayer] = gCollisionTriangleEnd;
+    gCollisionLayerHeights[gCollisionLayer] = gCollisionTriangleEnd;
     gCollisionTriangleEnd += gCollisionCount * 4;
     collision_select_layer(gCollisionLayer);
     gCollisionCount = 0;
 }
-s32 display_list_count_triangles(Gfx *arg0) {
-    s32 var_v0;
-    s32 ret;
+s32 display_list_count_triangles(Gfx *commands) {
+    s32 commandIndex;
+    s32 triangleCount;
     s32 i;
 
-    if (arg0 == 0) {
+    if (commands == 0) {
         return 0;
     }
 
-    var_v0 = 0;
-    ret = 0;
-    for (i = *(s8 *)arg0; i != -0x21; i = *(s8 *)&arg0[var_v0]) {
+    commandIndex = 0;
+    triangleCount = 0;
+    for (i = *(s8 *)commands; i != -0x21; i = *(s8 *)&commands[commandIndex]) {
         if ((i >> 4) == 1) {
-            ret += 4;
+            triangleCount += 4;
         } else if (i == 6) {
-            ret += 2;
+            triangleCount += 2;
         } else if (i == 5) {
-            ret += 1;
+            triangleCount += 1;
         }
-        var_v0 += 1;
+        commandIndex += 1;
     }
-    return ret;
+    return triangleCount;
 }
 
 s32 collision_get_max_triangles(void) {
@@ -822,12 +822,12 @@ s32 collision_get_max_triangles(void) {
     maximum = gCollisionLayerCounts[0];
     i = 0;
     do {
-        value = D_800DBE1C[i];
+        value = gCollisionLayerCountsFromOne[i];
         if (maximum < value) {
             maximum = value;
         }
         i++;
-    } while ((void *)&gVisibilityRowBytes != (void *)&D_800DBE1C[i]);
+    } while ((void *)&gVisibilityRowBytes != (void *)&gCollisionLayerCountsFromOne[i]);
     return maximum;
 }
 
@@ -1031,5 +1031,5 @@ void level_load_header(s32 level) {
     }
 }
 
-void func_1500310C(void) {
+void level_load_header_end(void) {
 }

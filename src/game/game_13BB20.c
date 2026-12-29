@@ -547,30 +547,30 @@ s32 spatial_tree_leaf_index(SpatialNode *);
 void visibility_decode_row(s32);
 void func_150F33F8(s32);
 
-void view_update_leaf(s32 arg0) {
+void view_update_leaf(s32 view) {
     SpatialNode *node;
     s32 x;
     s32 z;
     s32 index;
 
-    D_800DBDC0 = arg0;
-    x = (s32)gCameras[arg0].position.x;
-    z = (s32)gCameras[arg0].position.z;
-    D_800DBDCC = (f32)x;
-    D_800DBDD0 = (f32)z;
+    gViewLeafCameraIndex = view;
+    x = (s32)gCameras[view].position.x;
+    z = (s32)gCameras[view].position.z;
+    gViewLeafX = (f32)x;
+    gViewLeafZ = (f32)z;
     node = spatial_tree_find_leaf(x, z);
-    D_800DBDC8 = node;
+    gViewLeaf = node;
     index = spatial_tree_leaf_index(node);
-    D_800DBDC4 = index;
-    if (index != D_800DBE30[arg0]) {
-        D_800DBE30[arg0] = index;
-        visibility_decode_row(arg0);
+    gViewLeafIndex = index;
+    if (index != gVisibilityRowIndices[view]) {
+        gVisibilityRowIndices[view] = index;
+        visibility_decode_row(view);
     }
     if (gLevel == LEVEL_W3_HAUNTED_HOUSE) {
-        func_150F33F8(arg0);
+        func_150F33F8(view);
     }
 }
-SpatialNode *spatial_tree_find_leaf(s32 arg0, s32 arg1) {
+SpatialNode *spatial_tree_find_leaf(s32 x, s32 z) {
     SpatialNode *node;
     s32 off;
 
@@ -578,8 +578,8 @@ SpatialNode *spatial_tree_find_leaf(s32 arg0, s32 arg1) {
     while (node != NULL) {
         off = node->childOffset;
         if (off != 0) {
-            if (GAME13BB20_ABS(arg0 - node->x) <= node->size &&
-                GAME13BB20_ABS(arg1 - node->z) <= node->size) {
+            if (GAME13BB20_ABS(x - node->x) <= node->size &&
+                GAME13BB20_ABS(z - node->z) <= node->size) {
                 node = (SpatialNode *)((u8 *)node + off);
                 continue;
             }
@@ -590,8 +590,8 @@ SpatialNode *spatial_tree_find_leaf(s32 arg0, s32 arg1) {
                 node = NULL;
             }
         } else {
-            if (GAME13BB20_ABS(arg0 - node->x) <= node->size &&
-                GAME13BB20_ABS(arg1 - node->z) <= node->size) {
+            if (GAME13BB20_ABS(x - node->x) <= node->size &&
+                GAME13BB20_ABS(z - node->z) <= node->size) {
                 return node;
             }
             off = node->siblingOffset;
