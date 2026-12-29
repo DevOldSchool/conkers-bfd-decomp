@@ -37,7 +37,7 @@ void actor_burst_into_parts(Actor *, u8, u8, u8, u8, u8, u8, s32);
 void explosion_create_on_actor(Vec3f *, void *, s32, u8, s32);
 void event_27_create_effects(void);
 void *actor_find_by_id(u8);
-s32 func_1518F51C(void *, u8, s16, s8, s8, s8, u8, s32, u8, s32);
+s32 character_fire_create(void *, u8, s16, s8, s8, s8, u8, s32, u8, s32);
 s32 placed_object_smoke_emitter_create(u8, u8, s32);
 void func_151CD35C(s32);
 void music_post_cue(u32, s32);
@@ -153,7 +153,7 @@ s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
         break;
     case 24: {
         void *model;
-        const u8 colors[1] = { 0 };
+        const u8 fireVariants[1] = { 0 };
 
         model = actor_find_by_id(arg1->args[0]);
         // RULE-EXCEPTION: empty test, no branch here in US. The move from $v0 to $a0 at 0x1509D490
@@ -161,7 +161,7 @@ s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
         // the move follows those stores (score 316). The callee itself handles a null owner.
         if (model != NULL) {
         }
-        func_1518F51C(model, colors[arg1->args[1]], arg1->args[2], -1, -1, -1, 0, 0, 0xFF, 1);
+        character_fire_create(model, fireVariants[arg1->args[1]], arg1->args[2], -1, -1, -1, 0, 0, 0xFF, 1);
     }
         break;
     case 20:

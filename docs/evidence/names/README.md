@@ -84,6 +84,7 @@
 | Joint handler selectors and look callbacks, waiting for review | [Joint handler selectors and look callbacks](joint_handler_lists_names.md) |
 | Joint particle profiles and animation groups, waiting for review | [Joint particle profiles and animation groups](joint_emitter_profiles_names.md) |
 | Attached and released joint particles, waiting for review | [Joint particle movement and vertex generation](joint_particle_motion_names.md) |
+| Character fire presets and joint point sets, waiting for review | [Character fire presets and joint point sets](character_fire_points_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

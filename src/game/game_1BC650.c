@@ -107,24 +107,26 @@ void joint_emitter_event(JointEmitterEffect *emitter, EffectEvent *event, u8 cod
         }
     }
 }
-s32 func_1518FDC4(Actor *, s8 *, u8);
+s32 character_fire_select_row(Actor *, s8 *, u8);
 s32 func_1518F5D0(Actor *, s32, s16, s8, s8, s8, u8, s32, u8, s32);
 
- s32 func_1518F51C(void *owner, u8 arg1, s16 duration, s8 arg3,
-                  s8 arg4, s8 arg5, u8 arg6, s32 arg7, u8 arg8, s32 group) {
-    s32 record;
-    s8 index;
+s32 character_fire_create(void *owner, u8 variant, s16 duration, s8 updateCallback,
+                          s8 expiredCallback, s8 lightPreset, u8 eventCallback, s32 extraBytes,
+                          u8 eventKey, s32 group) {
+    s32 settings;
+    s8 row;
 
     if (owner == 0) {
         return 0;
     }
-    if (func_1518FDC4(owner, &index, arg1) == 0) {
+    if (character_fire_select_row(owner, &row, variant) == 0) {
         return 0;
     }
-    record = *(s32 *)((u8 *)&D_8008D630 + ((u8)index * 4)) + (arg1 * 0x50);
+    settings = *(s32 *)((u8 *)&gCharacterFireRows + ((u8)row * 4)) + (variant * 0x50);
     return func_1518F5D0(
-        owner, record,
-        duration, arg3, (s32)arg4, (s32)arg5, (s32)arg6, arg7, (s32)arg8, group);
+        owner, settings,
+        duration, updateCallback, (s32)expiredCallback, (s32)lightPreset, (s32)eventCallback, extraBytes,
+        (s32)eventKey, group);
 }
 typedef struct Game1BC650Spawn {
     void *owner;
@@ -141,7 +143,7 @@ typedef struct Game1BC650Spawn {
 
 void *memcpy(void *, const void *, u32);
 LightEffect *func_1519021C(s32, Actor *, u8, s16, u8, s32);
-void func_151D2AB0(s32);
+void emission_points_acquire(s32);
 void *particle_list_create(void *, s32, u8, s32);
 
 s32 func_1518F5D0(Actor *owner, s32 arg1, s16 duration, s8 arg3,
@@ -185,7 +187,7 @@ s32 func_1518F5D0(Actor *owner, s32 arg1, s16 duration, s8 arg3,
         } else {
             data->child = NULL;
         }
-        func_151D2AB0(data->record.model);
+        emission_points_acquire(data->record.model);
         sound_start_dynamic(0x4D, (s16)(s32)owner->x_position,
             (s16)(s32)owner->y_position,
             (s16)(s32)owner->z_position, 0x3A98, 0x7D0, 0x320,
@@ -239,12 +241,12 @@ typedef struct {
     void *parent;
 } Game1BC650Motion;
 
-/* One row of the point set that D_800E0990 holds for a character model. */
-typedef struct Game1BC650JointPoint {
+/* One row of the point set that gEmissionPointSets holds for a character model. */
+typedef struct ModelEmissionPoint {
     u8 joint;
     u8 unk_01[3];
-    Vec3f position;         // from the joint
-} Game1BC650JointPoint;
+    Vec3f offset;         // from the joint
+} ModelEmissionPoint;
 
 void func_1518F8E0(void *parent) {
     Actor *source;
@@ -252,7 +254,7 @@ void func_1518F8E0(void *parent) {
     f32 sizes[2];
     Vec3f position;
     s32 model;
-    Game1BC650JointPoint *entry;
+    ModelEmissionPoint *entry;
     void *effect;
     Game1BC650Motion motion;
 
@@ -263,10 +265,12 @@ void func_1518F8E0(void *parent) {
             do {
                 if (((CharacterFireEffect *)parent)->list.count < state->record.limit) {
                     model = state->record.model;
-                    entry = (Game1BC650JointPoint *)D_800E0990[model] + random_u32() % (u16)D_800E0968[model];
+                    entry = (ModelEmissionPoint *)gEmissionPointSets[model] +
+                            random_u32() % (u16)gEmissionPointCounts[model];
                     sizes[0] = state->record.width + state->record.widthRange * random_fraction();
                     sizes[1] = state->record.height + state->record.heightRange * random_fraction();
-                    matrix_transform_offset(&entry->position.x, (f32 *)&position, (s32)&source->jointMatrices[entry->joint]);
+                    matrix_transform_offset(&entry->offset.x, (f32 *)&position,
+                                            (s32)&source->jointMatrices[entry->joint]);
                     effect = func_1514B8E4(&position, sizes, -1,
                         state->record.frame + random_u32() % (u32)(state->record.frameRange + 1),
                         &gVectorZero, 0.0f, 1.0f, state->record.unk_4C,
@@ -275,7 +279,7 @@ void func_1518F8E0(void *parent) {
                     if (effect != NULL) {
                         motion.source = source;
                         motion.owner = source->unique_id;
-                        motion.position = entry->position;
+                        motion.position = entry->offset;
                         motion.frame = entry->joint;
                         motion.duration = state->record.duration + random_u32() % (u32)(state->record.durationRange + 1);
                         motion.enabled = 1;
@@ -393,44 +397,44 @@ void func_1518FC84(Game1BC650Emitter *arg0, f32 *arg1) {
     object->unk_71 = 0x24;
     object->flags |= 0x8000001;
 }
-s32 func_1518FDC4(Actor *arg0, s8 *arg1, u8 arg2) {
+s32 character_fire_select_row(Actor *actor, s8 *row, u8 variant) {
 
-    switch ((s32)arg0->id) {
+    switch ((s32)actor->id) {
     case 0x87:
     case 0xB0:
-        *arg1 = 0xD;
-        if (arg2 > 0) {
+        *row = 0xD;
+        if (variant > 0) {
             return 0;
         }
         return 1;
     case 0xB1:
-        *arg1 = 0xE;
-        if (arg2 > 0) {
+        *row = 0xE;
+        if (variant > 0) {
             return 0;
         }
         return 1;
     case 0xB4:
-        *arg1 = 0xF;
-        if (arg2 > 0) {
+        *row = 0xF;
+        if (variant > 0) {
             return 0;
         }
         return 1;
     case 0x70:
     case 0xB2:
-        *arg1 = 0x10;
-        if (arg2 > 0) {
+        *row = 0x10;
+        if (variant > 0) {
             return 0;
         }
         return 1;
     case 0x53:
-        *arg1 = 0x11;
-        if (arg2 > 0) {
+        *row = 0x11;
+        if (variant > 0) {
             return 0;
         }
         return 1;
     case 0x96:
-        *arg1 = 0x12;
-        if (arg2 > 0) {
+        *row = 0x12;
+        if (variant > 0) {
             return 0;
         }
         return 1;
@@ -439,26 +443,26 @@ s32 func_1518FDC4(Actor *arg0, s8 *arg1, u8 arg2) {
     case 0x2:
     case 0x3:
     case 0x4:
-        *arg1 = 0;
-        if (arg2 > 0) {
+        *row = 0;
+        if (variant > 0) {
             return 0;
         }
         return 1;
     case 0x49:
-        *arg1 = 1;
-        if (arg2 > 0) {
+        *row = 1;
+        if (variant > 0) {
             return 0;
         }
         return 1;
     case 0x58:
-        *arg1 = 2;
-        if (arg2 > 0) {
+        *row = 2;
+        if (variant > 0) {
             return 0;
         }
         return 1;
     case 0x50:
-        *arg1 = 3;
-        if (arg2 > 0) {
+        *row = 3;
+        if (variant > 0) {
             return 0;
         }
         return 1;
@@ -467,14 +471,14 @@ s32 func_1518FDC4(Actor *arg0, s8 *arg1, u8 arg2) {
     case 0x74:
     case 0x75:
     case 0x7A:
-        *arg1 = 4;
-        if (arg2 > 0) {
+        *row = 4;
+        if (variant > 0) {
             return 0;
         }
         return 1;
     case 0x80:
-        *arg1 = 5;
-        if (arg2 > 0) {
+        *row = 5;
+        if (variant > 0) {
             return 0;
         }
         return 1;
@@ -483,45 +487,45 @@ s32 func_1518FDC4(Actor *arg0, s8 *arg1, u8 arg2) {
     case 0x3B:
     case 0x98:
     case 0x99:
-        *arg1 = 6;
-        if (arg2 > 0) {
+        *row = 6;
+        if (variant > 0) {
             return 0;
         }
         return 1;
     case 0x16:
-        *arg1 = 7;
-        if (arg2 > 0) {
+        *row = 7;
+        if (variant > 0) {
             return 0;
         }
         return 1;
     case 0x88:
     case 0x90:
-        *arg1 = 8;
-        if (arg2 > 0) {
+        *row = 8;
+        if (variant > 0) {
             return 0;
         }
         return 1;
     case 0x9C:
-        *arg1 = 9;
-        if (arg2 > 0) {
+        *row = 9;
+        if (variant > 0) {
             return 0;
         }
         return 1;
     case 0x9D:
-        *arg1 = 0xA;
-        if (arg2 > 0) {
+        *row = 0xA;
+        if (variant > 0) {
             return 0;
         }
         return 1;
     case 0x9F:
-        *arg1 = 0xB;
-        if (arg2 > 0) {
+        *row = 0xB;
+        if (variant > 0) {
             return 0;
         }
         return 1;
     case 0xA0:
-        *arg1 = 0xC;
-        if (arg2 > 0) {
+        *row = 0xC;
+        if (variant > 0) {
             return 0;
         }
         return 1;
@@ -530,103 +534,103 @@ s32 func_1518FDC4(Actor *arg0, s8 *arg1, u8 arg2) {
     }
 }
 
-const u8 *func_1519003C(u8 *arg0, s32 *arg1) {
-    const u8 *var_v1;
+const u8 *character_fire_get_variants(u8 *actor, s32 *count) {
+    const u8 *variants;
 
-    switch (arg0[4]) {
+    switch (actor[4]) {
     case 0x87:
     case 0xB0:
-        var_v1 = D_800A7AFC;
-        *arg1 = 1;
+        variants = gCharacterFireVariantsForRow13;
+        *count = 1;
         break;
     case 0xB1:
-        var_v1 = D_800A7B00;
-        *arg1 = 1;
+        variants = gCharacterFireVariantsForRow14;
+        *count = 1;
         break;
     case 0xB4:
-        var_v1 = D_800A7B04;
-        *arg1 = 1;
+        variants = gCharacterFireVariantsForRow15;
+        *count = 1;
         break;
     case 0x70:
     case 0xB2:
-        var_v1 = D_800A7B08;
-        *arg1 = 1;
+        variants = gCharacterFireVariantsForRow16;
+        *count = 1;
         break;
     case 0x53:
-        var_v1 = D_800A7B0C;
-        *arg1 = 1;
+        variants = gCharacterFireVariantsForRow17;
+        *count = 1;
         break;
     case 0x96:
-        var_v1 = D_800A7B10;
-        *arg1 = 1;
+        variants = gCharacterFireVariantsForRow18;
+        *count = 1;
         break;
     case 0x0:
     case 0x1:
     case 0x2:
     case 0x3:
     case 0x4:
-        var_v1 = D_800A7AC8;
-        *arg1 = 1;
+        variants = gCharacterFireVariantsForRow0;
+        *count = 1;
         break;
     case 0x49:
-        var_v1 = D_800A7ACC;
-        *arg1 = 1;
+        variants = gCharacterFireVariantsForRow1;
+        *count = 1;
         break;
     case 0x58:
-        var_v1 = D_800A7AD0;
-        *arg1 = 1;
+        variants = gCharacterFireVariantsForRow2;
+        *count = 1;
         break;
     case 0x50:
-        var_v1 = D_800A7AD4;
-        *arg1 = 1;
+        variants = gCharacterFireVariantsForRow3;
+        *count = 1;
         break;
     case 0x75:
-        var_v1 = D_800A7AD8;
-        *arg1 = 1;
+        variants = gCharacterFireVariantsForRow4;
+        *count = 1;
         break;
     case 0x80:
-        var_v1 = D_800A7ADC;
-        *arg1 = 1;
+        variants = gCharacterFireVariantsForRow5;
+        *count = 1;
         break;
     case 0x11:
     case 0x14:
     case 0x3B:
     case 0x98:
     case 0x99:
-        var_v1 = D_800A7AE0;
-        *arg1 = 1;
+        variants = gCharacterFireVariantsForRow6;
+        *count = 1;
         break;
     case 0x16:
-        var_v1 = D_800A7AE4;
-        *arg1 = 1;
+        variants = gCharacterFireVariantsForRow7;
+        *count = 1;
         break;
     case 0x88:
     case 0x90:
-        var_v1 = D_800A7AE8;
-        *arg1 = 1;
+        variants = gCharacterFireVariantsForRow8;
+        *count = 1;
         break;
     case 0x9C:
-        var_v1 = D_800A7AEC;
-        *arg1 = 1;
+        variants = gCharacterFireVariantsForRow9;
+        *count = 1;
         break;
     case 0x9D:
-        var_v1 = D_800A7AF0;
-        *arg1 = 1;
+        variants = gCharacterFireVariantsForRow10;
+        *count = 1;
         break;
     case 0x9F:
-        var_v1 = D_800A7AF4;
-        *arg1 = 1;
+        variants = gCharacterFireVariantsForRow11;
+        *count = 1;
         break;
     case 0xA0:
-        var_v1 = D_800A7AF8;
-        *arg1 = 1;
+        variants = gCharacterFireVariantsForRow12;
+        *count = 1;
         break;
     default:
-        var_v1 = 0;
-        *arg1 = 0;
+        variants = 0;
+        *count = 0;
         break;
     }
-    return var_v1;
+    return variants;
 }
 /* The payload of the light that func_1519021C makes. */
 typedef struct Game19021CPayload {
@@ -686,17 +690,17 @@ LightEffect *func_1519021C(s32 arg0, Actor *arg1, u8 arg2, s16 arg3, u8 arg4,
 
 /*
  * This unit's .data from 0x8008D630 to 0x8008D680 (maintainer ruling 2026-12-12,
- * one end fixed): pointers to the 19 consecutive 0x50-byte records D_800A74D8,
+ * one end fixed): pointers to the 19 consecutive 0x50-byte records gCharacterFireSettings,
  * which stand in the .rodata of the original object this unit is a part of
  * (src/game/data/game_data_800A7460.c), and the callback table indexed by
  * the byte at 0x88.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-const Game1BC650Record *D_8008D630[] = {
-    &D_800A74D8[0], &D_800A74D8[1], &D_800A74D8[2], &D_800A74D8[3],
-    &D_800A74D8[4], &D_800A74D8[5], &D_800A74D8[6], &D_800A74D8[7],
-    &D_800A74D8[8], &D_800A74D8[9], &D_800A74D8[10], &D_800A74D8[11],
-    &D_800A74D8[12], &D_800A74D8[13], &D_800A74D8[14], &D_800A74D8[15],
-    &D_800A74D8[16], &D_800A74D8[17], &D_800A74D8[18],
+const Game1BC650Record *gCharacterFireRows[] = {
+    &gCharacterFireSettings[0], &gCharacterFireSettings[1], &gCharacterFireSettings[2], &gCharacterFireSettings[3],
+    &gCharacterFireSettings[4], &gCharacterFireSettings[5], &gCharacterFireSettings[6], &gCharacterFireSettings[7],
+    &gCharacterFireSettings[8], &gCharacterFireSettings[9], &gCharacterFireSettings[10], &gCharacterFireSettings[11],
+    &gCharacterFireSettings[12], &gCharacterFireSettings[13], &gCharacterFireSettings[14], &gCharacterFireSettings[15],
+    &gCharacterFireSettings[16], &gCharacterFireSettings[17], &gCharacterFireSettings[18],
 };
 s32 (*D_8008D67C[])(void *) = { (s32 (*)(void *))func_151905BC };

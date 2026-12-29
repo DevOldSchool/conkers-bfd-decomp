@@ -517,7 +517,7 @@ void actor_impact_explode(s32 arg0, Game1C1150Position *arg1, s32 arg2) {
     player_die((u8 *)arg1, 6);
 }
 void *memcpy(void *, const void *, u32);
-s32 func_1518F51C(void *, u8, s16, s8, s8, s8, u8, s32, u8, s32);
+s32 character_fire_create(void *, u8, s16, s8, s8, s8, u8, s32, u8, s32);
 void func_15190518(void *);
 
 void func_15194FF4(Actor *arg0, s32 owner, u8 arg2) {
@@ -574,7 +574,7 @@ void func_15194FF4(Actor *arg0, s32 owner, u8 arg2) {
             if (arg2) first = 0; else first = -1;
             if (arg2) second = 0; else second = -1;
             if (arg2) enabled = 1; else enabled = 0;
-            result = func_1518F51C((void *)owner, 0, 250, (s8)first, (s8)second,
+            result = character_fire_create((void *)owner, 0, 250, (s8)first, (s8)second,
                                   8, (u8)enabled, (arg2 ? 12 : 0), 255, 1);
             if (result != 0 && arg2) {
                 ActorExtension *state;
@@ -586,7 +586,7 @@ void func_15194FF4(Actor *arg0, s32 owner, u8 arg2) {
                 }
             }
         } else {
-            func_1518F51C((void *)owner, 0, 300, -1, -1, 8, 0, 0, 255, 1);
+            character_fire_create((void *)owner, 0, 300, -1, -1, 8, 0, 0, 255, 1);
         }
         break;
     }

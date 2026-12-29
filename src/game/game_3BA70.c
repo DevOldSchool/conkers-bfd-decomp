@@ -20,7 +20,7 @@ void level_reset_effect_state(void) {
     func_15008A10();
     func_15012770();
     for (i = 0; i < 20; i++) {
-        D_800E0950[i] = 0;
+        gEmissionPointUsers[i] = 0;
     }
     D_800D9921 = 0;
     D_800D9920 = 0;

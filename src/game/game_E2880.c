@@ -9,7 +9,7 @@
  */
 
 void *memcpy(void *, const void *, u32);
-void func_151D2AB0(s32);
+void emission_points_acquire(s32);
 
 void *actor_electric_shock_create(Actor *arg0, s16 arg1, u8 arg2, s32 group) {
     struct {
@@ -45,7 +45,7 @@ void *actor_electric_shock_create(Actor *arg0, s16 arg1, u8 arg2, s32 group) {
                                   0x23, 0x10, arg2, group);
     if (locals.result != 0) {
         memcpy(locals.result + 1, &locals.owner, 0x10);
-        func_151D2AB0(6);
+        emission_points_acquire(6);
     }
     return locals.result;
 }
@@ -95,16 +95,16 @@ void actor_electric_shock_update(TimedEffect *arg0) {
         state->second -= 1.0f;
     }
 }
-void func_150B57C4(u8 *arg0) {
-    func_151D2B4C(6);
+void electric_shock_release_points(u8 *effect) {
+    emission_points_release(6);
 }
 
 void actor_electric_shock_free_later(void *arg0) {
-    func_150B57C4(arg0);
+    electric_shock_release_points(arg0);
     timed_effect_free_later(arg0);
 }
 void actor_electric_shock_free(void *arg0) {
-    func_150B57C4(arg0);
+    electric_shock_release_points(arg0);
     timed_effect_free(arg0);
 }
 /* Call context: effect_destroy: unique active declaration in the allowed source */

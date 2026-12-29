@@ -424,8 +424,8 @@ void *text_box_request_advance(void *);
 void *text_box_request_instant_advance(void *);
 void view_flash_start(s32, s32, s32, s32, s32, s32);
 void func_1517F720(s32, s32, s32, s32, s32);
-s32 func_1518F51C(void *, u8, s16, s8, s8, s8, u8, s32, u8, s32);
-const u8 *func_1519003C(u8 *, s32 *);
+s32 character_fire_create(void *, u8, s16, s8, s8, s8, u8, s32, u8, s32);
+const u8 *character_fire_get_variants(u8 *, s32 *);
 void func_15190518(void *);
 void body_drip_send_event(void *, u8);
 s32 joint_trail_create(void *, s32, s16, u8, u8, s32);
@@ -816,9 +816,9 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
             const u8 *list;
             s32 count;
 
-            list = func_1519003C((u8 *)actor, &count);
+            list = character_fire_get_variants((u8 *)actor, &count);
             if (list != NULL && record->unk_6 < count) {
-                func_1518F51C(actor, list[record->unk_6], -1, -1, -1, -1, 0, 0, 0xFF, 1);
+                character_fire_create(actor, list[record->unk_6], -1, -1, -1, -1, 0, 0, 0xFF, 1);
             }
         } else if (record->value == 5) {
             s32 slot;
@@ -1927,9 +1927,10 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                 delta = cutscene_find_event((u32) command, command->type, track, &handle, 1, command->id, 0, 0, 0,
                                             0, sceneSlot) - eventTime;
                 if (trackActor->id == 0x49 || trackActor->id == 0x58) {
-                    list = func_1519003C((u8 *) trackActor, &count);
+                    list = character_fire_get_variants((u8 *) trackActor, &count);
                     if (list != NULL && command->value < count) {
-                        func_1518F51C(trackActor, list[command->value], delta, -1, -1, -1, 0, 0, sceneIndex, 1);
+                        character_fire_create(trackActor, list[command->value], delta, -1, -1, -1, 0, 0, sceneIndex,
+                            1);
                     }
                 } else {
                     joint_emitter_create_preset(trackActor, command->variant, delta, 0, sceneIndex, 1, "Cutscene 2");

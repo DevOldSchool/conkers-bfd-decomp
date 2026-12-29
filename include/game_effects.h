@@ -1365,8 +1365,8 @@ typedef struct Model25DeathPieces {
     s32 ids[7];
 } Model25DeathPieces;
 
-/* D_800A74D8: the settings of the "fire on a character" effect for one character model, 0x50 bytes. func_1518F5D0 of
- * game_1BC650 copies one record to offset 0x34 of the effect; the other functions of that unit read the copy. */
+/* Each gCharacterFireSettings record takes 0x50 bytes. func_1518F5D0 copies
+ * the selected record to offset 0x34 of the effect in game_1BC650. */
 typedef struct Game1BC650Record {
     f32 rate;           // func_1518F7C4: counter += (rate + random * rateRange) * gFrameTimeStep
     f32 rateRange;
@@ -1390,7 +1390,7 @@ typedef struct Game1BC650Record {
     s16 unk_3E;         // and this to unk_6E
     s16 minTime;
     s16 timeRange;
-    s32 model;          // index of D_800E0990, D_800E0968 and D_800AB140: the character model's point set
+    s32 model;          // index into gEmissionPointSets, gEmissionPointCounts and gEmissionPointAssetIds
     u8 flags;           // bit 0 picks the particle's draw kind and its end callback
     u8 pad49[3];        // zero, copied but not read
     f32 unk_4C;         // eighth argument of func_1514B8E4

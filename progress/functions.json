@@ -32997,7 +32997,7 @@
           },
           "size_bytes": 156,
           "state": "matched",
-          "symbol": "func_151D2AB0",
+          "symbol": "emission_points_acquire",
           "vram": "0x151D2AB0"
         }
       },
@@ -33015,7 +33015,7 @@
           },
           "size_bytes": 88,
           "state": "matched",
-          "symbol": "func_151D2B4C",
+          "symbol": "emission_points_release",
           "vram": "0x151D2B4C"
         }
       },
@@ -61455,7 +61455,7 @@
           },
           "size_bytes": 36,
           "state": "matched",
-          "symbol": "func_150B57C4",
+          "symbol": "electric_shock_release_points",
           "vram": "0x150B57C4"
         }
       },
@@ -82863,7 +82863,7 @@
           },
           "size_bytes": 180,
           "state": "matched",
-          "symbol": "func_1518F51C",
+          "symbol": "character_fire_create",
           "vram": "0x1518F51C"
         }
       },
@@ -83025,7 +83025,7 @@
           },
           "size_bytes": 632,
           "state": "matched",
-          "symbol": "func_1518FDC4",
+          "symbol": "character_fire_select_row",
           "vram": "0x1518FDC4"
         }
       },
@@ -83043,7 +83043,7 @@
           },
           "size_bytes": 480,
           "state": "matched",
-          "symbol": "func_1519003C",
+          "symbol": "character_fire_get_variants",
           "vram": "0x1519003C"
         }
       },

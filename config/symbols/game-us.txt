@@ -526,8 +526,8 @@ D_80091948 = 0x80091948; // size:0xC
 //   below), which are the padding of
 //   the file's section, not part of the object;
 // - an array that pointers or code enter past its start: gGroundSpriteTextureInfo (code
-//   reads members of an entry by their own addresses), D_800A74D8 (19
-//   pointers of D_8008D630), gSurfaceSplashSelections (code reads the second and fourth
+//   reads members of an entry by their own addresses), gCharacterFireSettings (19
+//   pointers of gCharacterFireRows), gSurfaceSplashSelections (code reads the second and fourth
 //   byte of a row), D_8009FC8C (code reads the low half of each word),
 //   D_8008FE44, D_8008FE54, D_8008FE6C and D_8008FE84 (code reads elements by
 //   their own addresses) and gMatchDefaultCharacters (code names its last byte, 0x8008FEE3,
@@ -616,26 +616,26 @@ gTimedEffectTypes = 0x800A5770; // size:0x8
 gAnimatedModelEffectTypes = 0x800A6060; // size:0xC
 gBodyFireToSmokeName = 0x800A7460; // size:0x3A
 gTailFireToSmokeName = 0x800A749C; // size:0x36
-D_800A74D8 = 0x800A74D8; // size:0x5F0
-D_800A7AC8 = 0x800A7AC8; // size:0x1
-D_800A7ACC = 0x800A7ACC; // size:0x1
-D_800A7AD0 = 0x800A7AD0; // size:0x1
-D_800A7AD4 = 0x800A7AD4; // size:0x1
-D_800A7AD8 = 0x800A7AD8; // size:0x1
-D_800A7ADC = 0x800A7ADC; // size:0x1
-D_800A7AE0 = 0x800A7AE0; // size:0x1
-D_800A7AE4 = 0x800A7AE4; // size:0x1
-D_800A7AE8 = 0x800A7AE8; // size:0x1
-D_800A7AEC = 0x800A7AEC; // size:0x1
-D_800A7AF0 = 0x800A7AF0; // size:0x1
-D_800A7AF4 = 0x800A7AF4; // size:0x1
-D_800A7AF8 = 0x800A7AF8; // size:0x1
-D_800A7AFC = 0x800A7AFC; // size:0x1
-D_800A7B00 = 0x800A7B00; // size:0x1
-D_800A7B04 = 0x800A7B04; // size:0x1
-D_800A7B08 = 0x800A7B08; // size:0x1
-D_800A7B0C = 0x800A7B0C; // size:0x1
-D_800A7B10 = 0x800A7B10; // size:0x1
+gCharacterFireSettings = 0x800A74D8; // size:0x5F0
+gCharacterFireVariantsForRow0 = 0x800A7AC8; // size:0x1
+gCharacterFireVariantsForRow1 = 0x800A7ACC; // size:0x1
+gCharacterFireVariantsForRow2 = 0x800A7AD0; // size:0x1
+gCharacterFireVariantsForRow3 = 0x800A7AD4; // size:0x1
+gCharacterFireVariantsForRow4 = 0x800A7AD8; // size:0x1
+gCharacterFireVariantsForRow5 = 0x800A7ADC; // size:0x1
+gCharacterFireVariantsForRow6 = 0x800A7AE0; // size:0x1
+gCharacterFireVariantsForRow7 = 0x800A7AE4; // size:0x1
+gCharacterFireVariantsForRow8 = 0x800A7AE8; // size:0x1
+gCharacterFireVariantsForRow9 = 0x800A7AEC; // size:0x1
+gCharacterFireVariantsForRow10 = 0x800A7AF0; // size:0x1
+gCharacterFireVariantsForRow11 = 0x800A7AF4; // size:0x1
+gCharacterFireVariantsForRow12 = 0x800A7AF8; // size:0x1
+gCharacterFireVariantsForRow13 = 0x800A7AFC; // size:0x1
+gCharacterFireVariantsForRow14 = 0x800A7B00; // size:0x1
+gCharacterFireVariantsForRow15 = 0x800A7B04; // size:0x1
+gCharacterFireVariantsForRow16 = 0x800A7B08; // size:0x1
+gCharacterFireVariantsForRow17 = 0x800A7B0C; // size:0x1
+gCharacterFireVariantsForRow18 = 0x800A7B10; // size:0x1
 gSurfaceSplashSelections = 0x800A9020; // size:0x1E
 gSurfaceSplashRipples = 0x800A925C; // size:0xC
 
@@ -7650,3 +7650,16 @@ joint_particle_scale_and_fade = 0x1518F108; // type:func
 joint_particle_scale_height_and_fade = 0x1518F15C; // type:func
 joint_particle_build_swing_vertices = 0x1518E73C; // type:func
 joint_particle_build_segment_vertices = 0x1518EB10; // type:func
+
+// Character fire presets and joint point sets. Evidence: docs/evidence/names/character_fire_points_names.md
+character_fire_create = 0x1518F51C; // type:func
+character_fire_select_row = 0x1518FDC4; // type:func
+character_fire_get_variants = 0x1519003C; // type:func
+gCharacterFireRows = 0x8008D630;
+emission_points_acquire = 0x151D2AB0; // type:func
+emission_points_release = 0x151D2B4C; // type:func
+electric_shock_release_points = 0x150B57C4; // type:func
+gEmissionPointAssetIds = 0x800AB140;
+gEmissionPointUsers = 0x800E0950;
+gEmissionPointCounts = 0x800E0968;
+gEmissionPointSets = 0x800E0990;

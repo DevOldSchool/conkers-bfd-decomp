@@ -8,7 +8,7 @@
  */
 
 void sound_stop_dynamic(void *, void *, s32);
-void func_151D2B4C(s32);
+void emission_points_release(s32);
 
 void func_15190490(LightEffect *arg0) {
     func_15190454((struct Game1BD8B0Object *)arg0);
@@ -21,7 +21,7 @@ void func_151904BC(CharacterFireEffect *owner) {
         effect_destroy(sp18->child);
     }
     sound_stop_dynamic(&func_1518E298, owner, (s32)owner->list.actor);
-    func_151D2B4C(sp18->record.model);
+    emission_points_release(sp18->record.model);
 }
 /* Call context: effect_send_event_to_type: unique active project prototype */
 void effect_send_event_to_type(s32, s8 *, u8);

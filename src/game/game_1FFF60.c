@@ -12,13 +12,13 @@ typedef struct {
     s32 value;
 } Game1FFF60DispatchDescriptor;
 
-/* The resource id of the point set of each of 20 character models, which func_151D2AB0 loads from bank 9 by
+/* The resource id of the point set of each of 20 character models, which emission_points_acquire loads from bank 9 by
  * the model number (the count is the highest number that reaches it, 19, and the space up to the next object:
  * game_1BC650 passes the model member of a fire record, 0 to 5 and 7 to 19 in the 19 records, and game_E2880 6),
  * and one effect kind, which particle_list_send_event copies to a local and passes as a list of length 1.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const u16 D_800AB140[20] = {
+const u16 gEmissionPointAssetIds[20] = {
     432, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443, 444,
     446, 445, 448, 449, 450, 451, 452, 433,
 };
@@ -26,24 +26,24 @@ const Game1FFF60DispatchDescriptor D_800AB168 = { 62 };
 
 void *asset_load(u32 *, s32, ...);
 
-void func_151D2AB0(s32 arg0) {
-    u32 sp1C;
+void emission_points_acquire(s32 setIndex) {
+    u32 byteCount;
 
-    if (++D_800E0950[arg0] < 2) {
-        D_800E0990[arg0] = (s32)asset_load(&sp1C, 2, 9,
-            *(u16 *)((u8 *)D_800AB140 + arg0 * 2));
-        *(s16 *)((u8 *)D_800E0968 + arg0 * 2) = (s16)(sp1C >> 4);
+    if (++gEmissionPointUsers[setIndex] < 2) {
+        gEmissionPointSets[setIndex] = (s32)asset_load(&byteCount, 2, 9,
+            *(u16 *)((u8 *)gEmissionPointAssetIds + setIndex * 2));
+        *(s16 *)((u8 *)gEmissionPointCounts + setIndex * 2) = (s16)(byteCount >> 4);
     }
 }
 void memory_set_tag(void *, s32);
 
-void func_151D2B4C(s32 arg0) {
+void emission_points_release(s32 setIndex) {
     u8 *refcount;
 
-    refcount = &D_800E0950[arg0];
+    refcount = &gEmissionPointUsers[setIndex];
     if (*refcount != 0) {
         if (--*refcount == 0) {
-            memory_set_tag((void *)D_800E0990[arg0], 4);
+            memory_set_tag((void *)gEmissionPointSets[setIndex], 4);
         }
     }
 }
