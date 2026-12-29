@@ -256,7 +256,7 @@ s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
 }
 void func_150B3DD0(void);
 void func_150C5C9C(void *);
-void func_150F6DB0(Actor *);
+void aim_marker_request_removal(Actor *);
 void func_151CD394(s32);
 void scrolling_overlay_fade_out(s16);
 void dog_fish_destroy_animated_quads(void);
@@ -280,7 +280,7 @@ s32 event_dispatch_effect_native_4(s32 arg0, s32 *arg1) {
     case 36:
         temp_v0 = actor_find_by_spawn_index(arg1[1] & 0xFFF);
         if (temp_v0 != 0) {
-            func_150F6DB0(temp_v0);
+            aim_marker_request_removal(temp_v0);
         }
         return;
     case 26:

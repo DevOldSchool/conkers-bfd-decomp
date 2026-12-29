@@ -55497,7 +55497,7 @@
           },
           "size_bytes": 92,
           "state": "matched",
-          "symbol": "func_151C69CC",
+          "symbol": "twin_gun_get_muzzle_position",
           "vram": "0x151C69CC"
         }
       },
@@ -62067,7 +62067,7 @@
           },
           "size_bytes": 52,
           "state": "matched",
-          "symbol": "func_150F6DB0",
+          "symbol": "aim_marker_request_removal",
           "vram": "0x150F6DB0"
         }
       },

@@ -10,8 +10,8 @@
 /* The two ends of the line that level_w5_bank_camera_update projects the actor's position on.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const f32 D_800A1B80[3] = { 0.0f, 98.0f, -5530.0f };
-const f32 D_800A1B8C[3] = { 0.0f, 98.0f, 1198.0f };
+const f32 gBankCameraProjectionStart[3] = { 0.0f, 98.0f, -5530.0f };
+const f32 gBankCameraProjectionEnd[3] = { 0.0f, 98.0f, 1198.0f };
 
 typedef struct {
     u8 pad0[0x1CA];
@@ -58,8 +58,8 @@ void level_w5_bank_camera_update(Game123FB0Actor *actor) {
 
     if (event_script_query(1, 0x4003, 6, 0x2000) && actor->child->enabled) {
         actor->flags |= 0xC0001000;
-        vector_subtract(D_800A1B80, actor->position, offset);
-        vector_subtract(D_800A1B80, D_800A1B8C, direction);
+        vector_subtract(gBankCameraProjectionStart, actor->position, offset);
+        vector_subtract(gBankCameraProjectionStart, gBankCameraProjectionEnd, direction);
         inverseLength = 1.0f / vector_magnitude(direction);
         vector_normalize_or_zero(direction, normalized);
         projection = vector_dot(normalized, offset) * inverseLength * 0.75f;
@@ -82,7 +82,7 @@ void level_w5_bank_camera_update(Game123FB0Actor *actor) {
         vertical = -20.0f;
         event_script_command(3, 0x4003, 3, (s32) lateral, (s32) vertical,
                       (s32) (6728.0f * blend + -5530.0f));
-        math_spring_angle_to_target(&actor->angle, vector_get_yaw_degrees(D_800D9A50) - 180.0f,
+        math_spring_angle_to_target(&actor->angle, vector_get_yaw_degrees(gAimMarkerRayDirection) - 180.0f,
                       &actor->turnState, 8.0f, 10.0f, actor->turnRate);
         actor->scaledAngle = actor->angle * 0.017453292f;
         return;

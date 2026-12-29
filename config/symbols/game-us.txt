@@ -7561,3 +7561,16 @@ gSound61EAnimations = 0x80099428;
 sound_callback_action_57_voice = 0x151037DC; // type:func
 gModel92AnimationDurations = 0x80099420;
 gModel5BBlinkTextures = 0x8009942C;
+
+// Twin gun attachment points and saved shot paths. Evidence: docs/evidence/names/twin_gun_offsets_names.md
+gTwinGunJointOffsets = 0x800AAB00;
+gTwinGunMuzzleOffsets = 0x800AAB08;
+gTwinGunAimOffsets = 0x800AAB20;
+gTwinGunShotStartOffsets = 0x800AAB68;
+twin_gun_get_muzzle_position = 0x151C69CC; // type:func
+gTwinGunCasingOffsets = 0x800AAB38;
+gTwinGunEjectionOffsets = 0x800AAB50;
+aim_marker_request_removal = 0x150F6DB0; // type:func
+gAimMarkerRayDirection = 0x800D9A50;
+gBankCameraProjectionStart = 0x800A1B80;
+gBankCameraProjectionEnd = 0x800A1B8C;
