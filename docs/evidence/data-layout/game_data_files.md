@@ -124,7 +124,7 @@ relocation.
 | `game_data_800990C0.c` | `0x800990C0`-`0x80099100` | 64 | `game_79F10` | two tables of eight `f32` push speeds by slide class |
 | `game_data_8009FF40.c` | `0x8009FF40`-`0x8009FFD0` | 144 | `game_E8C10` | three tables of four points |
 | `game_data_800A1D30.c` | `0x800A1D30`-`0x800A1D60` | 48 | `game_128790` | four joint-space points |
-| `game_data_800A21A0.c` | `0x800A21A0`-`0x800A224F` (placed to `0x800A2250`) | 175 | `game_12F400` | seven start points, seven end points, seven styles |
+| `game_data_800A21A0.c` | `0x800A21A0`-`0x800A224F` (placed to `0x800A2250`) | 175 | `game_12F400` | seven start points, seven end points, seven joints |
 | `game_data_800A5E60.c` | `0x800A5E60`-`0x800A5FD4` (placed to `0x800A5FE0`) | 372 | `game_179F30`, `game_50D80` | 22 rows of action numbers, two action lists of 22 and 28, 28 effect kind records |
 | `game_data_800A6080.c` | `0x800A6080`-`0x800A6200` | 384 | display lists of `game_185560` | 24 vertices in five arrays |
 | `game_data_8009A220.c` | `.rodata 0x8009A220`-`0x8009B498`, `.data 0x80086AA0`-`0x80086B80` | 4,728 + 224 | `game_75E60`, `game_16EE20`, `game_D4450`, `game_83300` | a quarter wave of 65 `f32`, two tables of 33 `f32` that nothing reads, 157 hit rules, 56 rule counts, move sets of 20 and 68 moves, 56 rule set pointers |
@@ -267,10 +267,10 @@ first, then its literals. The unit boundary is not changed here; the six float w
 unassigned.
 
 `game_data_800A21A0.c`: `func_151026BC` of `game_12F400` adds `arg2 * 0xC` to
-the two point tables and indexes the style bytes with `arg2`, and passes all
+the two point tables and indexes the joint bytes with `arg2`, and passes all
 three to `func_15100600` of `game_12DAB0`, which copies the points as `Vec3f`
-and takes the style as `u8`. Each point table fills `0x54` bytes, seven rows;
-the callers pass 3, 4, 5 and 6. Seven style bytes and one zero byte follow.
+and takes the joint as `u8`. Each point table fills `0x54` bytes, seven rows;
+the callers pass 3, 4, 5 and 6. Seven joint bytes and one zero byte follow.
 The tables follow `game_12CCF0`'s literals (which end at `0x800A219C`) and
 stand directly before `game_12DAB0`'s first literal (`0x800A2250`).
 `game_12F400`'s own literals stand later, at `0x800A228C`. As the units stand,

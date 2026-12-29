@@ -526,13 +526,13 @@ s32 flare_beam_update_from_object(FlareBeamEffect *flare) {
 
 typedef s32 (*FlareBeamVisibleCallback)(void *, s16);
 
-s32 func_151028AC(void *, s16);
+s32 actor_beam_flare_visible(void *, s16);
 s32 sight_beam_is_on(void *, s32);
-void func_151012D8(u8 *);
+void actor_beam_flare_free_later(u8 *);
 void lightning_beam_flare_free_later(void *);
 void twin_jet_glow_free_later(void *);
 void flare_beam_set_16_free_later(void *);
-void func_15101300(u8 *);
+void actor_beam_flare_free(u8 *);
 void lightning_beam_flare_free(void *);
 void twin_jet_glow_free(void *);
 void flare_beam_set_16_free(void *);
@@ -551,13 +551,13 @@ void flare_beam_switch_event(BeamEffect *, s32, u8);
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 s32 (*gFlareBeamVisibleCallbacks[])(void *, s16) = {
-    (FlareBeamVisibleCallback)func_151028AC,
+    (FlareBeamVisibleCallback)actor_beam_flare_visible,
     (FlareBeamVisibleCallback)sight_beam_is_on,
     (FlareBeamVisibleCallback)flare_beam_hide_in_all_views,
 };
 FlareBeamReleaseCallback gFlareBeamFreeLaterCallbacks[] = {
     (FlareBeamReleaseCallback)flare_beam_free_later,
-    (FlareBeamReleaseCallback)func_151012D8,
+    (FlareBeamReleaseCallback)actor_beam_flare_free_later,
     (FlareBeamReleaseCallback)flare_beam_free_later,
     (FlareBeamReleaseCallback)flare_beam_free_later,
     (FlareBeamReleaseCallback)flare_beam_free_later,
@@ -577,7 +577,7 @@ FlareBeamReleaseCallback gFlareBeamFreeLaterCallbacks[] = {
 };
 FlareBeamReleaseCallback gFlareBeamFreeCallbacks[] = {
     (FlareBeamReleaseCallback)flare_beam_free,
-    (FlareBeamReleaseCallback)func_15101300,
+    (FlareBeamReleaseCallback)actor_beam_flare_free,
     (FlareBeamReleaseCallback)flare_beam_free,
     (FlareBeamReleaseCallback)flare_beam_free,
     (FlareBeamReleaseCallback)flare_beam_free,

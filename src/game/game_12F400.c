@@ -13,26 +13,26 @@ s32 triangle_get_normal(void *, void *, void *, void *);
 void double_buffer_get(void *, s16, s32, void **, u8 *);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 
-void *func_15101F50(BeamEffect *arg0, s16 arg1) {
-    Game12E540LinkState *state;
+void *actor_beam_surface_build_vertices(BeamEffect *surface, s16 view) {
+    ActorBeamSurfaceState *state;
     Vtx_t *vertices;
     void *result;
     Vec3f first;
     Vec3f second;
     u8 fresh;
 
-    double_buffer_get(arg0->vertexBuffers, arg1, 0x40, (void **)&vertices, &fresh);
+    double_buffer_get(surface->vertexBuffers, view, 0x40, (void **)&vertices, &fresh);
     result = vertices;
     if (vertices != NULL) {
         if (fresh != 0) {
-            memcpy(arg0->vertexBuffers[arg1], arg0->templateVertices, 0x40U);
-            memcpy((Vtx_t *)arg0->vertexBuffers[arg1] + 4, arg0->templateVertices, 0x40U);
+            memcpy(surface->vertexBuffers[view], surface->templateVertices, 0x40U);
+            memcpy((Vtx_t *)surface->vertexBuffers[view] + 4, surface->templateVertices, 0x40U);
         }
     } else {
         return NULL;
     }
     {
-        state = (Game12E540LinkState *)(arg0 + 1);
+        state = (ActorBeamSurfaceState *)(surface + 1);
         if (!(state->flags & 1)) {
             return NULL;
         }
@@ -41,75 +41,75 @@ void *func_15101F50(BeamEffect *arg0, s16 arg1) {
         }
         vector_normalize(&first.x, &first.x, NULL, NULL);
         vector_normalize(&second.x, &second.x, NULL, NULL);
-        first.x *= arg0->width;
-        first.y *= arg0->width;
-        first.z *= arg0->width;
-        second.x *= arg0->height;
-        second.y *= arg0->height;
-        second.z *= arg0->height;
-        vertices[0].ob[0] = (s32)(second.x + (arg0->position.x - first.x));
-        vertices[0].ob[1] = (s32)(second.y + (arg0->position.y - first.y));
-        vertices[0].ob[2] = (s32)(second.z + (arg0->position.z - first.z));
+        first.x *= surface->width;
+        first.y *= surface->width;
+        first.z *= surface->width;
+        second.x *= surface->height;
+        second.y *= surface->height;
+        second.z *= surface->height;
+        vertices[0].ob[0] = (s32)(second.x + (surface->position.x - first.x));
+        vertices[0].ob[1] = (s32)(second.y + (surface->position.y - first.y));
+        vertices[0].ob[2] = (s32)(second.z + (surface->position.z - first.z));
         vertices[0].flag = 0;
-        vertices[1].ob[0] = (s32)(second.x + (first.x + arg0->position.x));
-        vertices[1].ob[1] = (s32)(second.y + (first.y + arg0->position.y));
-        vertices[1].ob[2] = (s32)(second.z + (first.z + arg0->position.z));
+        vertices[1].ob[0] = (s32)(second.x + (first.x + surface->position.x));
+        vertices[1].ob[1] = (s32)(second.y + (first.y + surface->position.y));
+        vertices[1].ob[2] = (s32)(second.z + (first.z + surface->position.z));
         vertices[1].flag = 0;
-        vertices[2].ob[0] = (s32)((arg0->position.x + first.x) - second.x);
-        vertices[2].ob[1] = (s32)((arg0->position.y + first.y) - second.y);
-        vertices[2].ob[2] = (s32)((arg0->position.z + first.z) - second.z);
+        vertices[2].ob[0] = (s32)((surface->position.x + first.x) - second.x);
+        vertices[2].ob[1] = (s32)((surface->position.y + first.y) - second.y);
+        vertices[2].ob[2] = (s32)((surface->position.z + first.z) - second.z);
         vertices[2].flag = 0;
-        vertices[3].ob[0] = (s32)((arg0->position.x - first.x) - second.x);
-        vertices[3].ob[1] = (s32)((arg0->position.y - first.y) - second.y);
-        vertices[3].ob[2] = (s32)((arg0->position.z - first.z) - second.z);
+        vertices[3].ob[0] = (s32)((surface->position.x - first.x) - second.x);
+        vertices[3].ob[1] = (s32)((surface->position.y - first.y) - second.y);
+        vertices[3].ob[2] = (s32)((surface->position.z - first.z) - second.z);
         vertices[3].flag = 0;
         return result;
     }
 }
-typedef struct Game12F400Animation {
-    u8 pad0[0x24];
-    SpriteEffect *linked24;
-    BeamEffect *linked28;
-    u8 *linked2C;
-    u8 pad30[4];
-    SpriteEffect *linked34;
-    f32 field38, field3C, field40;
-    u8 pad44[0xC];
-    f32 angle, rate, rotation, velocity, targetVelocity, velocityRange;
-    f32 timer, timerRange, velocityBlend;
+typedef struct ActorBeamAnimation {
+    u8 unk_0[0x24];
+    SpriteEffect *startSprite;
+    BeamEffect *surfaceGlow;
+    u8 *light;
+    u8 unk_30[4];
+    SpriteEffect *endSprite;
+    f32 width, targetWidth, widthBlend;
+    u8 unk_44[0xC];
+    f32 phase, phaseStep, textureS, scrollSpeed, targetSpeed, speedRange;
+    f32 speedTimer, speedTimerRange, speedBlend;
     f32 alpha, targetAlpha, alphaBase, alphaRange, alphaTimer, alphaTimerRange, alphaBlend;
-} Game12F400Animation;
+} ActorBeamAnimation;
 
 f32 math_wrap_two_pi(f32);
 f32 random_fraction(void);
 
-s32 func_151022AC(u8 *arg0) {
-    Game12F400Animation *state;
-    BeamEffect *scaleLink;
-    LightEffect *particleLink;
-    SpriteEffect *child;
+s32 actor_beam_animate(u8 *beam) {
+    ActorBeamAnimation *state;
+    BeamEffect *surfaceGlow;
+    LightEffect *light;
+    SpriteEffect *endSprite;
 
-    state = (Game12F400Animation *)((BeamEffect *)arg0 + 1);
-    state->angle += state->rate * gFrameTimeStep;
-    state->angle = math_wrap_two_pi(state->angle);
-    state->rotation += state->velocity * gFrameTimeStep;
-    while (state->rotation > 32767.0f) {
-        state->rotation -= 65536.0f;
+    state = (ActorBeamAnimation *)((BeamEffect *)beam + 1);
+    state->phase += state->phaseStep * gFrameTimeStep;
+    state->phase = math_wrap_two_pi(state->phase);
+    state->textureS += state->scrollSpeed * gFrameTimeStep;
+    while (state->textureS > 32767.0f) {
+        state->textureS -= 65536.0f;
     }
-    while (state->rotation < -32768.0f) {
-        state->rotation += 65536.0f;
+    while (state->textureS < -32768.0f) {
+        state->textureS += 65536.0f;
     }
-    state->timer -= gFrameTimeStep;
-    if (state->timer < 0.0f) {
-        state->timer = random_fraction() * state->timerRange;
-        state->targetVelocity = random_fraction() * (2.0f * state->velocityRange) - state->velocityRange;
+    state->speedTimer -= gFrameTimeStep;
+    if (state->speedTimer < 0.0f) {
+        state->speedTimer = random_fraction() * state->speedTimerRange;
+        state->targetSpeed = random_fraction() * (2.0f * state->speedRange) - state->speedRange;
     }
-    state->velocity += (state->targetVelocity - state->velocity) * state->velocityBlend;
-    state->field38 += (state->field3C - state->field38) * state->field40;
-    if (state->linked28 != NULL) {
-        scaleLink = state->linked28;
-        scaleLink->width = scaleLink->height =
-            (random_fraction() * 0.2f + 0.4f) * state->field38;
+    state->scrollSpeed += (state->targetSpeed - state->scrollSpeed) * state->speedBlend;
+    state->width += (state->targetWidth - state->width) * state->widthBlend;
+    if (state->surfaceGlow != NULL) {
+        surfaceGlow = state->surfaceGlow;
+        surfaceGlow->width = surfaceGlow->height =
+            (random_fraction() * 0.2f + 0.4f) * state->width;
     }
     state->alphaTimer -= gFrameTimeStep;
     if (state->alphaTimer < 0.0f) {
@@ -117,20 +117,20 @@ s32 func_151022AC(u8 *arg0) {
         state->targetAlpha = random_fraction() * state->alphaRange + state->alphaBase;
     }
     state->alpha += (state->targetAlpha - state->alpha) * state->alphaBlend;
-    arg0[0x5C] = state->alpha;
-    if (state->linked28 != NULL) {
-        state->linked28->alpha = arg0[0x5C];
+    beam[0x5C] = state->alpha;
+    if (state->surfaceGlow != NULL) {
+        state->surfaceGlow->alpha = beam[0x5C];
     }
-    if (state->linked24 != NULL) {
-        state->linked24->alpha = arg0[0x5C];
+    if (state->startSprite != NULL) {
+        state->startSprite->alpha = beam[0x5C];
     }
-    if (state->linked2C != NULL) {
-        particleLink = (LightEffect *)state->linked2C;
-        particleLink->light->range = (random_u32() & 3) + 2;
+    if (state->light != NULL) {
+        light = (LightEffect *)state->light;
+        light->light->range = (random_u32() & 3) + 2;
     }
-    if (state->linked34 != NULL) {
-        child = state->linked34;
-        child->halfWidth = child->halfHeight = random_fraction() * 10.0f + 120.0f;
+    if (state->endSprite != NULL) {
+        endSprite = state->endSprite;
+        endSprite->halfWidth = endSprite->halfHeight = random_fraction() * 10.0f + 120.0f;
     }
     return 1;
 }
@@ -139,16 +139,16 @@ s32 func_151022AC(u8 *arg0) {
 f32 sinf(f32);
 f32 math_wrap_two_pi(f32);                             /* extern */
 
-s32 func_151025F4(SpriteEffect *arg0, s32 arg1) {
-    f32 second;
+s32 actor_beam_start_sprite_pulse(SpriteEffect *startSprite, s32 previousPosition) {
+    f32 heightWave;
     f32 *state;
-    f32 first;
+    f32 widthWave;
 
-    state = (f32 *)(arg0 + 1);
-    first = sinf(state[6]);
-    second = sinf(state[7]);
-    state[0] = state[4] * first + state[2];
-    state[1] = state[5] * second + state[3];
+    state = (f32 *)(startSprite + 1);
+    widthWave = sinf(state[6]);
+    heightWave = sinf(state[7]);
+    state[0] = state[4] * widthWave + state[2];
+    state[1] = state[5] * heightWave + state[3];
     state[6] += state[8] * gFrameTimeStep;
     state[7] += state[9] * gFrameTimeStep;
     state[6] = math_wrap_two_pi(state[6]);
@@ -156,20 +156,20 @@ s32 func_151025F4(SpriteEffect *arg0, s32 arg1) {
     return 1;
 }
 typedef struct {
-    u8 pad0[0x78];
-    u8 field78;
-} Game12F400Inner;
+    u8 unk_0[0x78];
+    u8 currentAction;
+} ActorBeamPresetAction;
 
-typedef struct Game12F400Object {
-    u8 pad0[4];
-    u8 type;
-    u8 pad5[0x317];
-    Game12F400Inner *inner;
-} Game12F400Object;
+typedef struct ActorBeamPresetOwner {
+    u8 unk_0[4];
+    u8 modelIndex;
+    u8 unk_5[0x317];
+    ActorBeamPresetAction *extension;
+} ActorBeamPresetOwner;
 
 s32 beam_effect_create_for_actor(void *, void *, void *, u8, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32);
 
-s32 beam_effect_create_preset(Game12F400Object *owner, s16 lifetime, u8 preset, u8 aimed, u8 arg4, s32 group) {
+s32 beam_effect_create_preset(ActorBeamPresetOwner *owner, s16 lifetime, u8 preset, u8 aimed, u8 eventKey, s32 group) {
     s32 offset;
     s32 green;
     s32 red;
@@ -177,7 +177,7 @@ s32 beam_effect_create_preset(Game12F400Object *owner, s16 lifetime, u8 preset, 
     if (owner == 0) {
         return 0;
     }
-    switch (owner->type) {
+    switch (owner->modelIndex) {
     case 0x58:
     case 0x5B:
     case 0x80:
@@ -193,7 +193,7 @@ s32 beam_effect_create_preset(Game12F400Object *owner, s16 lifetime, u8 preset, 
         green = 0;
         break;
     default:
-        if (owner->inner->field78 == 0x3B) {
+        if (owner->extension->currentAction == 0x3B) {
             red = 0xFF;
             green = 0;
         } else {
@@ -204,96 +204,96 @@ s32 beam_effect_create_preset(Game12F400Object *owner, s16 lifetime, u8 preset, 
     }
     offset = preset * 0xC;
     return beam_effect_create_for_actor(owner, (u8 *)gBeamPresetStarts + offset, (u8 *)gBeamPresetEnds + offset,
-                                        gBeamPresetStyles[preset], lifetime, red, green, 0, 20.0f, (f32) 20,
-                                        4.0f, 0.08f, aimed, arg4, group);
+                                        gBeamPresetJoints[preset], lifetime, red, green, 0, 20.0f, (f32) 20,
+                                        4.0f, 0.08f, aimed, eventKey, group);
 }
 void beam_effect_send_event();
 
 void beam_effect_send_owner_event(Actor *owner) {
     struct {
-        void *sp18;
-        u8 sp1C;
-    } sp;
+        void *actor;
+        u8 actorKey;
+    } event;
 
-    sp.sp18 = owner;
-    sp.sp1C = owner->unique_id;
-    beam_effect_send_event(&sp.sp18, 0x1A, owner);
+    event.actor = owner;
+    event.actorKey = owner->unique_id;
+    beam_effect_send_event(&event.actor, 0x1A, owner);
 }
-typedef struct Game12F400DeepState {
-    u8 pad0[0x197];
-    u8 active;
-} Game12F400DeepState;
+typedef struct ActorBeamViewExtension {
+    u8 unk_0[0x197];
+    u8 firstPersonView;
+} ActorBeamViewExtension;
 
-typedef struct Game12F400LinkedState {
-    u8 pad0[0x31C];
-    Game12F400DeepState *deep;
-} Game12F400LinkedState;
+typedef struct ActorBeamViewOwner {
+    u8 unk_0[0x31C];
+    ActorBeamViewExtension *extension;
+} ActorBeamViewOwner;
 
-typedef struct Game12F400ControlPayload {
-    Game12F400LinkedState *linked;
+typedef struct ActorBeamViewParams {
+    ActorBeamViewOwner *owner;
     u8 unk_04[0x1E];
-    u8 selector;
-} Game12F400ControlPayload;
+    u8 viewIndex;
+} ActorBeamViewParams;
 
 /* The beam that a flare or a sprite belongs to. */
-typedef struct Game12F400ControlState {
+typedef struct ActorBeamViewParent {
     BeamEffect beam;
-    Game12F400ControlPayload payload;
-} Game12F400ControlState;
+    ActorBeamViewParams payload;
+} ActorBeamViewParent;
 
-typedef struct Game12F400State {
-    u8 pad0[0xD0];
-    Game12F400ControlState *control;
+typedef struct ActorBeamStartView {
+    u8 unk_0[0xD0];
+    ActorBeamViewParent *parent;
     u8 flags;
-} Game12F400State;
+} ActorBeamStartView;
 
-s32 func_1510281C(Game12F400State *arg0, s16 arg1) {
-    Game12F400ControlPayload *temp_v0;
-    Game12F400LinkedState *linked;
+s32 actor_beam_start_sprite_visible(ActorBeamStartView *startSprite, s16 view) {
+    ActorBeamViewParams *state;
+    ActorBeamViewOwner *owner;
 
-    temp_v0 = &arg0->control->payload;
-    if (arg1 == temp_v0->selector) {
-        linked = temp_v0->linked;
-        if ((linked == 0) || (linked->deep->active != 0)) {
+    state = &startSprite->parent->payload;
+    if (view == state->viewIndex) {
+        owner = state->owner;
+        if ((owner == 0) || (owner->extension->firstPersonView != 0)) {
             return 0;
         }
     }
-    if (!(arg0->flags & 1)) {
+    if (!(startSprite->flags & 1)) {
         return 0;
     }
     return 1;
 }
 /* The payload of the puffs that game_12DAB0.c makes. */
-typedef struct Game12F400PuffPayload {
+typedef struct ActorBeamEndLink {
     BeamEffect *parent;
     u8 flags;               // bit 0: draw
-} Game12F400PuffPayload;
+} ActorBeamEndLink;
 
-s32 func_15102884(SpriteEffect *arg0, s32 arg1) {
-    if (!(((Game12F400PuffPayload *)(arg0 + 1))->flags & 1)) {
+s32 actor_beam_end_sprite_visible(SpriteEffect *endSprite, s32 view) {
+    if (!(((ActorBeamEndLink *)(endSprite + 1))->flags & 1)) {
         return 0;
     }
     return 1;
 }
 
-typedef struct Game12F400WideState {
-    u8 pad0[0x170];
-    Game12F400ControlState *control;
+typedef struct ActorBeamFlareView {
+    u8 unk_0[0x170];
+    ActorBeamViewParent *parent;
     u8 flags;
-} Game12F400WideState;
+} ActorBeamFlareView;
 
-s32 func_151028AC(Game12F400WideState *arg0, s16 arg1) {
-    Game12F400ControlPayload *temp_v0;
-    Game12F400LinkedState *linked;
+s32 actor_beam_flare_visible(ActorBeamFlareView *flare, s16 view) {
+    ActorBeamViewParams *state;
+    ActorBeamViewOwner *owner;
 
-    temp_v0 = &arg0->control->payload;
-    if (arg1 == temp_v0->selector) {
-        linked = temp_v0->linked;
-        if ((linked == 0) || (linked->deep->active != 0)) {
+    state = &flare->parent->payload;
+    if (view == state->viewIndex) {
+        owner = state->owner;
+        if ((owner == 0) || (owner->extension->firstPersonView != 0)) {
             return 0;
         }
     }
-    if (!(arg0->flags & 1)) {
+    if (!(flare->flags & 1)) {
         return 0;
     }
     return 1;

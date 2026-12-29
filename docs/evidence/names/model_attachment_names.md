@@ -149,13 +149,13 @@ Slot 16 calls the [preset and event helpers](../../../src/game/game_12F400.c).
 The [beam constructor](../../../src/game/game_12DAB0.c) copies the values
 from the [three tables](../../../src/game/data/game_data_800A21A0.c).
 The two vector arrays each occupy 84 bytes. The symbol map keeps the
-seven-byte extent of the style table.
+seven-byte extent of the joint table.
 
 | Was | Name | Evidence |
 | --- | --- | --- |
-| `func_15100600` | `beam_effect_create_for_actor` | Records the owning actor, team, endpoints, style and lifetime in the state of a new beam. It also prepares the glow. |
-| `func_151026BC` | `beam_effect_create_preset` | Selects a pair of points and a style with one index. Chooses red and green by actor type before calling the actor beam constructor. |
+| `func_15100600` | `beam_effect_create_for_actor` | Records the owning actor, camera view, endpoints, joint and lifetime in the state of a new beam. It also prepares the glow. |
+| `func_151026BC` | `beam_effect_create_preset` | Selects a pair of points and a joint with one index. Chooses red and green by actor type before calling the actor beam constructor. |
 | `func_151027E8` | `beam_effect_send_owner_event` | Passes the actor pointer and unique ID to beam_effect_send_event with event 0x1A. |
 | `D_800A21A0` | `gBeamPresetStarts` | Seven vectors, passed as the start argument at a stride of 12 bytes. |
 | `D_800A21F4` | `gBeamPresetEnds` | Seven vectors, passed as the end argument with the same stride. |
-| `D_800A2248` | `gBeamPresetStyles` | Seven bytes, one per pair of vectors. Copied into the beam state as the style. |
+| `D_800A2248` | `gBeamPresetJoints` | Seven bytes, one per pair of vectors. Update 21 reads the byte as a [joint index](actor_beam_names.md). |

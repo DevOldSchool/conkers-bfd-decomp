@@ -118,6 +118,7 @@
 | Liquid trail impacts, splash vertices and mist, waiting for review | [The trail collision path distinguishes a water hit by ground state 3.](liquid_trail_impact_names.md) |
 | Smoke vents, ground vapor and their drop bursts, waiting for review | [Two timed emitters put the same 16 bytes of horizontal motion after a sprite.](smoke_vent_names.md) |
 | Swaying object contact in the Volcano Race, waiting for review | [Update 40 enters mode 3 when the player reaches the object and records the player's unique ID.](placed_object_sway_contact_names.md) |
+| Actor beam joints, child effects and visibility, waiting for review | [Seven position pairs travel with a joint index that selects the owner's transformation matrix.](actor_beam_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

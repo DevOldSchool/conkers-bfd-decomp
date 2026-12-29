@@ -16,7 +16,7 @@
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-/* Start and end point and a style for each of seven kinds; beam_effect_create_preset passes row arg2 to
+/* Start and end point and a joint for each of seven kinds; beam_effect_create_preset passes row arg2 to
  * beam_effect_create_for_actor. */
 const Vec3f gBeamPresetStarts[7] = {
     { 0.0f, 36.0f, 76.0f },
@@ -36,4 +36,4 @@ const Vec3f gBeamPresetEnds[7] = {
     { 7.0f, -113.0f, 57.0f },
     { 9.0f, -64.0f, 72.0f },
 };
-const u8 gBeamPresetStyles[7] = { 12, 0, 12, 9, 9, 9, 9 };
+const u8 gBeamPresetJoints[7] = { 12, 0, 12, 9, 9, 9, 9 };

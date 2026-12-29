@@ -1774,7 +1774,7 @@ extern const Vec3f gShotgunCasingOffset;
 extern const Vec3f gShotgunCasingEndOffset;
 extern const Vec3f gBeamPresetStarts[7];
 extern const Vec3f gBeamPresetEnds[7];
-extern const u8 gBeamPresetStyles[7];
+extern const u8 gBeamPresetJoints[7];
 extern const s32 D_800A2430[1];
 extern const f32 D_800A2434[1];
 extern const Vec3f D_800A24B0[7];

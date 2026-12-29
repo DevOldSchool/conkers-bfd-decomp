@@ -2062,7 +2062,7 @@ s32 ground_stain_update_growing(void *);
 s32 bite_blood_fade(void *);
 s32 flame_shrink_with_acceleration(void *);
 s32 lava_ground_beam_fade(void *);
-s32 func_151022AC(u8 *);
+s32 actor_beam_animate(u8 *);
 s32 flare_beam_flicker_size(u8 *);
 s32 flare_beam_cycle_size(void *);
 s32 flamethrower_beam_shrink_and_fade(u8 *);
@@ -2091,8 +2091,8 @@ void * liquid_splash_sprite_build_vertices(void *, s16);
 void * func_150E63A0(void *, s16);
 void * bite_blood_build_vertices(u8 *, s16);
 void * fading_beam_build_vertices(void *, s16);
-void * func_151019C4(void *, s16);
-void * func_15101F50(u8 *, s32);
+void * actor_beam_build_vertices(void *, s16);
+void * actor_beam_surface_build_vertices(u8 *, s32);
 void * bullet_write_vertices(void *, s16);
 void * func_150AE36C(BeamEffect *, s16);
 void * muzzle_flash_build_vertices(void *, s16);
@@ -2106,10 +2106,10 @@ void slow_bullet_trail_build_vertices(s32, s16);
 void * func_150FDBA0(void *, s16);
 void target_ring_beam_vertices(s32, s16);
 s32 canyon_zone_beam_build_vertices(s32, s16);
-s32 func_15101378(void *);
+s32 actor_beam_update_endpoints(void *);
 Vtx *flare_beam_build_vertices(BeamDrawState *, s16);
-void func_15101090(void *);
-void func_151011E8(u8 *);
+void actor_beam_free_later(void *);
+void actor_beam_surface_free_later(u8 *);
 void flare_beam_call_free_later(void *);
 void tripwire_beam_free_later(void *);
 void lightning_beam_free_later(void *);
@@ -2117,8 +2117,8 @@ void twin_jet_spark_free_later(void *);
 void underside_beam_child_free_later(void *);
 void flame_column_free_later(void *);
 void func_150FDCAC(void *);
-void func_15101148(void *);
-void func_15101210(u8 *);
+void actor_beam_free(void *);
+void actor_beam_surface_free(u8 *);
 void flare_beam_call_free(void *);
 void tripwire_beam_free(void *);
 void lightning_beam_free(void *);
@@ -2187,7 +2187,7 @@ s32 (*gBeamEffectUpdateCallbacks[])(void *) = {
     (BeamUpdateCallback)lava_ground_beam_grow,
     (BeamUpdateCallback)fading_beam_update,
     (BeamUpdateCallback)func_150C308C,
-    (BeamUpdateCallback)func_15101378,
+    (BeamUpdateCallback)actor_beam_update_endpoints,
     (BeamUpdateCallback)bullet_update,
     (BeamUpdateCallback)func_150AE35C,
     (BeamUpdateCallback)beam_effect_grow,
@@ -2241,7 +2241,7 @@ s32 (*gBeamEffectUpdateCallbacks2[])(void *) = {
     (BeamUpdateCallback)flame_shrink_with_acceleration,
     (BeamUpdateCallback)lava_ground_beam_fade,
     (BeamUpdateCallback)fading_beam_update,
-    (BeamUpdateCallback)func_151022AC,
+    (BeamUpdateCallback)actor_beam_animate,
     (BeamUpdateCallback)flare_beam_flicker_size,
     (BeamUpdateCallback)flare_beam_cycle_size,
     (BeamUpdateCallback)flamethrower_beam_shrink_and_fade,
@@ -2279,8 +2279,8 @@ BeamVertexCallback gBeamEffectVertexCallbacks[] = {
     (BeamVertexCallback)func_150E63A0,
     (BeamVertexCallback)bite_blood_build_vertices,
     (BeamVertexCallback)fading_beam_build_vertices,
-    (BeamVertexCallback)func_151019C4,
-    (BeamVertexCallback)func_15101F50,
+    (BeamVertexCallback)actor_beam_build_vertices,
+    (BeamVertexCallback)actor_beam_surface_build_vertices,
     (BeamVertexCallback)bullet_write_vertices,
     (BeamVertexCallback)func_150AE36C,
     (BeamVertexCallback)muzzle_flash_build_vertices,
@@ -2324,8 +2324,8 @@ void (*gQuadEffectFreeCallbacks[])(void) = {
 };
 void (*gBeamEffectFreeLaterCallbacks[])(void) = {
     (QuadBeamFreeCallback)beam_effect_free_later,
-    (QuadBeamFreeCallback)func_15101090,
-    (QuadBeamFreeCallback)func_151011E8,
+    (QuadBeamFreeCallback)actor_beam_free_later,
+    (QuadBeamFreeCallback)actor_beam_surface_free_later,
     (QuadBeamFreeCallback)flare_beam_call_free_later,
     (QuadBeamFreeCallback)beam_effect_free_later,
     (QuadBeamFreeCallback)beam_effect_free_later,
@@ -2339,8 +2339,8 @@ void (*gBeamEffectFreeLaterCallbacks[])(void) = {
 };
 void (*gBeamEffectFreeCallbacks[])(void) = {
     (QuadBeamFreeCallback)beam_effect_free,
-    (QuadBeamFreeCallback)func_15101148,
-    (QuadBeamFreeCallback)func_15101210,
+    (QuadBeamFreeCallback)actor_beam_free,
+    (QuadBeamFreeCallback)actor_beam_surface_free,
     (QuadBeamFreeCallback)flare_beam_call_free,
     (QuadBeamFreeCallback)beam_effect_free,
     (QuadBeamFreeCallback)beam_effect_free,

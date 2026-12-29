@@ -854,7 +854,7 @@ s32 dinosaur_ground_dust_update(SpriteEffect *, s32);
 s32 buga_ground_dust_update(SpriteEffect *, s32);
 s32 ground_impact_dust_update(SpriteEffect *, s32);
 s32 stomp_dust_update(SpriteEffect *, s32);
-s32 func_151025F4(SpriteEffect *, s32);
+s32 actor_beam_start_sprite_pulse(SpriteEffect *, s32);
 s32 bubble_column_particle_update(SpriteEffect *, s32);
 s32 sprite_effect_pulse_size_base_first(s32, s32);
 s32 actor_stream_drop_check_ground(s32, s32);
@@ -876,14 +876,14 @@ s32 liquid_drop_land(SpriteEffect *, Vec3f *);
 s32 func_150DA628(s32, s32);
 s32 actor_glow_update(SpriteEffect *, s32);
 void func_150C1198(SpriteEffect *);
-s32 func_1510281C(void *, s16);
-s32 func_15102884(void *, s32);
+s32 actor_beam_start_sprite_visible(void *, s16);
+s32 actor_beam_end_sprite_visible(void *, s32);
 s32 func_15104620(s32, s32);
-void func_15101288(u8 *);
-void func_15101328(u8 *);
+void actor_beam_start_sprite_free_later(u8 *);
+void actor_beam_end_sprite_free_later(u8 *);
 void func_151D0F08(void *);
-void func_151012B0(u8 *);
-void func_15101350(u8 *);
+void actor_beam_start_sprite_free(u8 *);
+void actor_beam_end_sprite_free(u8 *);
 void func_151D0F34(void *);
 void blood_spray_smoke_event(void *, void *, u8);
 void volcano_race_smoke_event(void *, void *, u8);
@@ -927,7 +927,7 @@ Game15D730Update gSpriteEffectUpdateCallbacks[] = {
     (Game15D730Update)ground_impact_dust_update,
     (Game15D730Update)stomp_dust_update,
     (Game15D730Update)sprite_effect_damp_horizontal,
-    (Game15D730Update)func_151025F4,
+    (Game15D730Update)actor_beam_start_sprite_pulse,
     (Game15D730Update)bubble_column_particle_update,
     (Game15D730Update)sprite_effect_pulse_size_base_first,
     (Game15D730Update)actor_stream_drop_check_ground,
@@ -961,18 +961,18 @@ Game15D730Kill gSpriteEffectExpiredCallbacks[] = {
     (Game15D730Kill)func_150C1198,
 };
 Game15D730Spawn gSpriteEffectDrawCallbacks[] = {
-    (Game15D730Spawn)func_1510281C,
-    (Game15D730Spawn)func_15102884,
+    (Game15D730Spawn)actor_beam_start_sprite_visible,
+    (Game15D730Spawn)actor_beam_end_sprite_visible,
     (Game15D730Spawn)func_15104620,
     (Game15D730Spawn)sprite_effect_skip_draw,
 };
 void (*gSpriteEffectFreeLaterCallbacks[])(void) = {
     (Game15D730Hook)sprite_effect_free_later,
-    (Game15D730Hook)func_15101288,
+    (Game15D730Hook)actor_beam_start_sprite_free_later,
     (Game15D730Hook)sprite_effect_free_later,
     (Game15D730Hook)sprite_effect_free_later,
     (Game15D730Hook)sprite_effect_free_later,
-    (Game15D730Hook)func_15101328,
+    (Game15D730Hook)actor_beam_end_sprite_free_later,
     (Game15D730Hook)sprite_effect_free_later,
     (Game15D730Hook)sprite_effect_free_later,
     (Game15D730Hook)sprite_effect_free_later,
@@ -982,11 +982,11 @@ void (*gSpriteEffectFreeLaterCallbacks[])(void) = {
 };
 void (*gSpriteEffectFreeCallbacks[])(void) = {
     (Game15D730Hook)sprite_effect_free,
-    (Game15D730Hook)func_151012B0,
+    (Game15D730Hook)actor_beam_start_sprite_free,
     (Game15D730Hook)sprite_effect_free,
     (Game15D730Hook)sprite_effect_free,
     (Game15D730Hook)sprite_effect_free,
-    (Game15D730Hook)func_15101350,
+    (Game15D730Hook)actor_beam_end_sprite_free,
     (Game15D730Hook)sprite_effect_free,
     (Game15D730Hook)sprite_effect_free,
     (Game15D730Hook)sprite_effect_free,

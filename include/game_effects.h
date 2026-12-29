@@ -1945,16 +1945,16 @@ typedef struct LightningBeamLink {
 } LightningBeamLink;
 
 /* The payload of the glow at the end of the beam that beam_effect_create_for_actor makes; `parent` is that beam. */
-typedef struct Game12E540Hit {
+typedef struct ActorBeamTriangle {
     s16 data[9];
-} Game12E540Hit;
+} ActorBeamTriangle;
 
-typedef struct Game12E540LinkState {
+typedef struct ActorBeamSurfaceState {
     u8 flags;               // bit 0: draw it
     u8 unk_1;
-    Game12E540Hit hit;      // the triangle that the beam ends on
+    ActorBeamTriangle hit;      // the triangle that the beam ends on
     BeamEffect *parent;
-} Game12E540LinkState;
+} ActorBeamSurfaceState;
 
 /* The payload of the timed effect that actor_create_underside_beam makes: a beam and a light that stay on an actor. */
 typedef struct UndersideBeamState {

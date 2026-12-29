@@ -71121,7 +71121,7 @@
           },
           "size_bytes": 184,
           "state": "matched",
-          "symbol": "func_15101090",
+          "symbol": "actor_beam_free_later",
           "vram": "0x15101090"
         }
       },
@@ -71139,7 +71139,7 @@
           },
           "size_bytes": 160,
           "state": "matched",
-          "symbol": "func_15101148",
+          "symbol": "actor_beam_free",
           "vram": "0x15101148"
         }
       },
@@ -71157,7 +71157,7 @@
           },
           "size_bytes": 40,
           "state": "matched",
-          "symbol": "func_151011E8",
+          "symbol": "actor_beam_surface_free_later",
           "vram": "0x151011E8"
         }
       },
@@ -71175,7 +71175,7 @@
           },
           "size_bytes": 40,
           "state": "matched",
-          "symbol": "func_15101210",
+          "symbol": "actor_beam_surface_free",
           "vram": "0x15101210"
         }
       },
@@ -71193,7 +71193,7 @@
           },
           "size_bytes": 40,
           "state": "matched",
-          "symbol": "func_15101238",
+          "symbol": "actor_beam_light_free_later",
           "vram": "0x15101238"
         }
       },
@@ -71211,7 +71211,7 @@
           },
           "size_bytes": 40,
           "state": "matched",
-          "symbol": "func_15101260",
+          "symbol": "actor_beam_light_free",
           "vram": "0x15101260"
         }
       },
@@ -71229,7 +71229,7 @@
           },
           "size_bytes": 40,
           "state": "matched",
-          "symbol": "func_15101288",
+          "symbol": "actor_beam_start_sprite_free_later",
           "vram": "0x15101288"
         }
       },
@@ -71247,7 +71247,7 @@
           },
           "size_bytes": 40,
           "state": "matched",
-          "symbol": "func_151012B0",
+          "symbol": "actor_beam_start_sprite_free",
           "vram": "0x151012B0"
         }
       },
@@ -71265,7 +71265,7 @@
           },
           "size_bytes": 40,
           "state": "matched",
-          "symbol": "func_151012D8",
+          "symbol": "actor_beam_flare_free_later",
           "vram": "0x151012D8"
         }
       },
@@ -71283,7 +71283,7 @@
           },
           "size_bytes": 40,
           "state": "matched",
-          "symbol": "func_15101300",
+          "symbol": "actor_beam_flare_free",
           "vram": "0x15101300"
         }
       },
@@ -71301,7 +71301,7 @@
           },
           "size_bytes": 40,
           "state": "matched",
-          "symbol": "func_15101328",
+          "symbol": "actor_beam_end_sprite_free_later",
           "vram": "0x15101328"
         }
       },
@@ -71319,7 +71319,7 @@
           },
           "size_bytes": 40,
           "state": "matched",
-          "symbol": "func_15101350",
+          "symbol": "actor_beam_end_sprite_free",
           "vram": "0x15101350"
         }
       },
@@ -71337,7 +71337,7 @@
           },
           "size_bytes": 1612,
           "state": "matched",
-          "symbol": "func_15101378",
+          "symbol": "actor_beam_update_endpoints",
           "vram": "0x15101378"
         }
       },
@@ -71355,7 +71355,7 @@
           },
           "size_bytes": 1420,
           "state": "matched",
-          "symbol": "func_151019C4",
+          "symbol": "actor_beam_build_vertices",
           "vram": "0x151019C4"
         }
       },
@@ -81855,7 +81855,7 @@
           },
           "size_bytes": 860,
           "state": "matched",
-          "symbol": "func_15101F50",
+          "symbol": "actor_beam_surface_build_vertices",
           "vram": "0x15101F50"
         }
       },
@@ -81873,7 +81873,7 @@
           },
           "size_bytes": 840,
           "state": "matched",
-          "symbol": "func_151022AC",
+          "symbol": "actor_beam_animate",
           "vram": "0x151022AC"
         }
       },
@@ -81891,7 +81891,7 @@
           },
           "size_bytes": 200,
           "state": "matched",
-          "symbol": "func_151025F4",
+          "symbol": "actor_beam_start_sprite_pulse",
           "vram": "0x151025F4"
         }
       },
@@ -81945,7 +81945,7 @@
           },
           "size_bytes": 104,
           "state": "matched",
-          "symbol": "func_1510281C",
+          "symbol": "actor_beam_start_sprite_visible",
           "vram": "0x1510281C"
         }
       },
@@ -81963,7 +81963,7 @@
           },
           "size_bytes": 40,
           "state": "matched",
-          "symbol": "func_15102884",
+          "symbol": "actor_beam_end_sprite_visible",
           "vram": "0x15102884"
         }
       },
@@ -81981,7 +81981,7 @@
           },
           "size_bytes": 116,
           "state": "matched",
-          "symbol": "func_151028AC",
+          "symbol": "actor_beam_flare_visible",
           "vram": "0x151028AC"
         }
       },

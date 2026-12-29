@@ -370,7 +370,7 @@ gActorModel58Representations = 0x8009CDE0; // size:0x6
 gActorModel84Representations = 0x8009CDE8; // size:0x2
 gActorModel90Representations = 0x8009CDEC; // size:0x3
 gExpressionAttachmentSetIds = 0x8009D910; // size:0x5
-gBeamPresetStyles = 0x800A2248; // size:0x7
+gBeamPresetJoints = 0x800A2248; // size:0x7
 
 // The joint remap lists of the data-only file game_data_80097B70.c (51 byte
 // arrays of odd size, padding after each left out) and their pointer list,
@@ -8192,3 +8192,25 @@ volcano_race_smoke_update = 0x150D6CC4; // type:func
 volcano_race_smoke_event = 0x150D6E60; // type:func
 volcano_race_flash_update = 0x150D6F0C; // type:func
 volcano_race_flash_event = 0x150D7068; // type:func
+
+// Actor beam joints, child effects and visibility. Evidence: docs/evidence/names/actor_beam_names.md
+actor_beam_update_endpoints = 0x15101378; // type:func
+actor_beam_build_vertices = 0x151019C4; // type:func
+actor_beam_surface_build_vertices = 0x15101F50; // type:func
+actor_beam_animate = 0x151022AC; // type:func
+actor_beam_start_sprite_pulse = 0x151025F4; // type:func
+actor_beam_start_sprite_visible = 0x1510281C; // type:func
+actor_beam_end_sprite_visible = 0x15102884; // type:func
+actor_beam_flare_visible = 0x151028AC; // type:func
+actor_beam_free_later = 0x15101090; // type:func
+actor_beam_free = 0x15101148; // type:func
+actor_beam_surface_free_later = 0x151011E8; // type:func
+actor_beam_surface_free = 0x15101210; // type:func
+actor_beam_light_free_later = 0x15101238; // type:func
+actor_beam_light_free = 0x15101260; // type:func
+actor_beam_start_sprite_free_later = 0x15101288; // type:func
+actor_beam_start_sprite_free = 0x151012B0; // type:func
+actor_beam_flare_free_later = 0x151012D8; // type:func
+actor_beam_flare_free = 0x15101300; // type:func
+actor_beam_end_sprite_free_later = 0x15101328; // type:func
+actor_beam_end_sprite_free = 0x15101350; // type:func
