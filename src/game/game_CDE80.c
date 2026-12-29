@@ -425,7 +425,7 @@ void zone_check_actor(Actor *actor) {
                     break;
                 case ZONE_KIND_AUDIO_CONTROL:
                     if (gZones[i].subType == 0) {
-                        D_80041FD8 = gZones[i].unk_18.w;
+                        gSoundFxMixOffset = gZones[i].unk_18.w;
                     }
                     break;
                 case ZONE_KIND_MINI_SHAPE:

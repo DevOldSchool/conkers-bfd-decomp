@@ -8540,3 +8540,16 @@ actor_strike_beam_build_vertices = 0x150FDBA0; // type:func
 actor_strike_beam_cleanup = 0x150FDC2C; // type:func
 actor_strike_beam_free_later = 0x150FDCAC; // type:func
 actor_strike_beam_free = 0x150FDCD8; // type:func
+
+// Actor sound events and cooldowns. Evidence: docs/evidence/names/event_actor_sound_names.md
+gEventActorSoundCooldowns = 0x800D9AB0;
+event_sound_reset_actor_cooldowns = 0x15103800; // type:func
+event_sound_tick_actor_cooldowns = 0x15103828; // type:func
+event_sound_play_actor_variant = 0x15103C14; // type:func
+event_sound_update_actor_with_camera = 0x15103910; // type:func
+event_sound_update_actor_without_camera = 0x15103AA0; // type:func
+level_reset_event_zones_and_sound_cooldowns = 0x15011C70; // type:func
+level_update_actor_sound_cooldowns = 0x150FCFB0; // type:func
+
+// Sound effects mix. Evidence: docs/evidence/names/sound_filter_names.md
+gSoundFxMixOffset = 0x80041FD8;

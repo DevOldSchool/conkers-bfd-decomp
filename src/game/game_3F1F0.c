@@ -7,10 +7,10 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_compact_multi_function_units.md
  */
 
-void func_15103800(void);
+void event_sound_reset_actor_cooldowns(void);
 
 void level_wmp_main_war_init(void) {
-    func_15103800();
+    event_sound_reset_actor_cooldowns();
 }
 
 typedef struct DamageStageSpawn {

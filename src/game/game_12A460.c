@@ -8,8 +8,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
 
-void func_150FCFB0(s32 arg0) {
-    func_15103828();
+void level_update_actor_sound_cooldowns(s32 arg0) {
+    event_sound_tick_actor_cooldowns();
 }
 typedef struct {
     /* 0x00 */ Actor *actor;

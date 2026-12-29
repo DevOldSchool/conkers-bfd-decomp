@@ -7,13 +7,13 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_singletons_final.md
  */
 
-void func_15103828(void);
+void event_sound_tick_actor_cooldowns(void);
 void func_150ED638(void *, s32, s32);
 
 void level_wmp_beach_update(s32 arg0) {
     Actor *var_s0;
 
-    func_15103828();
+    event_sound_tick_actor_cooldowns();
     if (gCutsceneState[0] == 1) {
         var_s0 = gActors;
         do {

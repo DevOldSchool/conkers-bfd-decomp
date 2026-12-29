@@ -77,7 +77,8 @@ void (*gLevelInitCallbacks[])(void) = {
     func_150106A0, level_w1_dog_fish_init, level_w1_barn_arena_init, level_w2_tank_factory_init, level_w1_cog_land_init, level_w1_dino_arena_init,
     level_w5_throne_room_init, level_wmp_heist_init, level_w2_harbour_init, level_w2_lifttunnel_init, level_frontend_init, level_w2_warboss_init,
     level_w1_poo_cabin_init, level_w2_canyon_init, level_w1_training_init, level_w2_machinegunnest_init, level_w2_lab_init, level_w1_volcano_race_init,
-    level_wmp_volcano_race_init, level_wmp_main_war_init, level_w1_rock_solid_init, func_15011C70, level_wmp_beach_init, level_w1_poo_boss_init,
+    level_wmp_volcano_race_init, level_wmp_main_war_init, level_w1_rock_solid_init,
+        level_reset_event_zones_and_sound_cooldowns, level_wmp_beach_init, level_w1_poo_boss_init,
     level_w5_bank_entrance_init, level_w1_u_bend_init, level_w3_haunted_house_init, level_w1_bronto_throat_init, level_w3_haunted_outhouse_init, level_w1_bee_cavern_init,
     level_w3_horror_intro_init,
 };

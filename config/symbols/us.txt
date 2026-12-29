@@ -664,3 +664,24 @@ gLevelAssetLists = 0x80082B20;
 // Screen scaling shared with GAME. See docs/evidence/names/text_icons_names.md
 gScreenScaleX = 0x800380A0;
 gScreenScaleY = 0x800380A4;
+
+// Sound handles, dynamic volume slots and variant masks. Evidence: docs/evidence/names/sound_handles_names.md
+sound_handle_has_no_decay = 0x8000F44C; // type:func
+gSoundBank = 0x8003E368;
+gSoundVariantMasks = 0x80041F5C;
+gSoundHandleScanEnd = 0x800426A0;
+gSoundDynamicVolumeSlots = 0x80041FEC;
+
+// Sound filter and effects routing. Evidence: docs/evidence/names/sound_filter_names.md
+sequence_set_effect_mix = 0x80008BC0; // type:func
+gSoundFilterDefaultGains = 0x8002BA10;
+gSoundFilterDefaultFrequencies = 0x8002BA18;
+gSoundFilterReleaseMode = 0x8004277C;
+gSoundFilterFrequencies = 0x80042780;
+gSoundFilterSecondFrequency = 0x80042784;
+gSoundFilterGains = 0x80042788;
+gSoundFilterMixLevel = 0x80042790;
+gSoundFilterMegaMix = 0x80042794;
+gSoundFilterTime = 0x80042798;
+gSoundFxMixOffset = 0x80041FD8;
+gSoundFxBus = 0x80041FD9;

@@ -11,5 +11,5 @@ void distant_blast_timer_create(void);
 
 void level_w2_lifttunnel_init(void) {
     distant_blast_timer_create();
-    D_80041FD8 = 0x10;
+    gSoundFxMixOffset = 0x10;
 }

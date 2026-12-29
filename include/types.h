@@ -398,8 +398,8 @@ struct Actor {
     u8  unk88;
     /* 0x89 */  u8  disable_run;   // slowdown?
     /* 0x8A */  u8  disable_jump; // unk8A;
-    u16 unk8C;  // used
-    u16 unk8E;  // used
+    u16 soundHandle;
+    u16 soundHandle2;
     s16 unk90;
     u16 unk92;
     /* 0x94 */ s32 hiddenParts;  // one bit per primary part of the model

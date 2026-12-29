@@ -109,7 +109,7 @@ void (*gLevelUpdateCallbacks[])(s32) = {
     level_frontend_update,
     level_w1_training_update,
     level_wmp_main_war_update,
-    func_150FCFB0,
+    level_update_actor_sound_cooldowns,
     level_wmp_beach_update,
     level_w5_throne_room_update,
     level_w1_u_bend_update,

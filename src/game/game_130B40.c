@@ -23,7 +23,7 @@ const FragmentModelIndex gFragmentModel226 = { 226 };
 const FragmentModelScale gFragmentModel226Scale = { 1.0f };
 
 void level_wmp_main_war_update(s32 arg0) {
-    func_15103828();
+    event_sound_tick_actor_cooldowns();
 }
 void model_effect_emit(RandomModelBurst *, const void *, const void *, u32, f32, u8, u8, s32);
 

@@ -50,7 +50,7 @@ void level_reset_effect_state(void) {
 }
 void func_1500E70C(s32 level) {
     if (level == LEVEL_WMP_BEACH) {
-        func_15011C70();
+        level_reset_event_zones_and_sound_cooldowns();
     }
 }
 

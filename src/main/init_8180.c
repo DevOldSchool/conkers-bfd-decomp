@@ -71,7 +71,7 @@ void audio_init(void) {
     bankAddress = (u32)func_8502B020(0, 2, 0x17, 1);
     waveBase = func_8502B020(0, 2, 0x17, 2);
     func_80012934(bankFile, waveBase, bankAddress);
-    D_8003E368 = bankFile->bankArray[0];
+    gSoundBank = bankFile->bankArray[0];
     sequenceAddress = (u32)func_8502B020(0, 2, 0x17, 3);
     header = (ALSeqFile *)memory_alloc(0x10, 1, 2, 0);
     rom_read_chunked(sequenceAddress, header, 0x10);
@@ -273,13 +273,13 @@ s32 sequence_get_tempo(u8 arg0) {
 }
 void func_80017F10(SequencePlayer *, u8, u8, u8, s32);
 
-void sequence_set_effect_param(u8 arg0, u8 bus, u8 param, u8 section, s32 value) {
-    func_80017F10(gSequencePlayers[arg0], bus, param, section, value);
+void sequence_set_effect_param(u8 player, u8 bus, u8 param, u8 section, s32 value) {
+    func_80017F10(gSequencePlayers[player], bus, param, section, value);
 }
 void func_80017DF0(SequencePlayer *, f32, f32);
 
-void func_80008BC0(u8 arg0, f32 arg1, f32 arg2) {
-    func_80017DF0(gSequencePlayers[arg0], arg1, arg2);
+void sequence_set_effect_mix(u8 player, f32 major, f32 mega) {
+    func_80017DF0(gSequencePlayers[player], major, mega);
 }
 void func_80018790(ALCSeq *, ALCSeqMarker *, u32, u32);
 

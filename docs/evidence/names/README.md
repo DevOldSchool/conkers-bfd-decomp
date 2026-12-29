@@ -146,6 +146,9 @@
 | Event fragment bursts and model settling, waiting for review | [Spawned actor fragments, a two-zone explosion and the slow landing test](event_fragment_bursts_names.md) |
 | Tether line controls and endpoints, waiting for review | [Attached effect kind 21, active bit and joint anchor](tether_line_control_names.md) |
 | Actor strike beam, waiting for review | [Action 42, beam width and impact, vertex S coordinates and child cleanup](actor_strike_beam_names.md) |
+| Actor sound events and cooldowns, waiting for review | [Four event cooldowns, paired variants, delayed callbacks and the two actor handles](event_actor_sound_names.md) |
+| Sound handles, dynamic volume slots and variant masks, waiting for review | [No-decay test, handle scan boundary, sample bank and variant history](sound_handles_names.md) |
+| Sound filter and effects routing, waiting for review | [Filter defaults, release of the second filter and sequence effect mix](sound_filter_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

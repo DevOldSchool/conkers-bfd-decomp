@@ -5877,7 +5877,7 @@
           },
           "size_bytes": 48,
           "state": "matched",
-          "symbol": "func_15011C70",
+          "symbol": "level_reset_event_zones_and_sound_cooldowns",
           "vram": "0x15011C70"
         }
       },
@@ -32313,7 +32313,7 @@
           },
           "size_bytes": 40,
           "state": "matched",
-          "symbol": "func_15103800",
+          "symbol": "event_sound_reset_actor_cooldowns",
           "vram": "0x15103800"
         }
       },
@@ -32331,7 +32331,7 @@
           },
           "size_bytes": 232,
           "state": "matched",
-          "symbol": "func_15103828",
+          "symbol": "event_sound_tick_actor_cooldowns",
           "vram": "0x15103828"
         }
       },
@@ -32349,7 +32349,7 @@
           },
           "size_bytes": 400,
           "state": "matched",
-          "symbol": "func_15103910",
+          "symbol": "event_sound_update_actor_with_camera",
           "vram": "0x15103910"
         }
       },
@@ -32367,7 +32367,7 @@
           },
           "size_bytes": 372,
           "state": "matched",
-          "symbol": "func_15103AA0",
+          "symbol": "event_sound_update_actor_without_camera",
           "vram": "0x15103AA0"
         }
       },
@@ -32385,7 +32385,7 @@
           },
           "size_bytes": 556,
           "state": "matched",
-          "symbol": "func_15103C14",
+          "symbol": "event_sound_play_actor_variant",
           "vram": "0x15103C14"
         }
       },
@@ -87885,7 +87885,7 @@
           },
           "size_bytes": 36,
           "state": "matched",
-          "symbol": "func_150FCFB0",
+          "symbol": "level_update_actor_sound_cooldowns",
           "vram": "0x150FCFB0"
         }
       },
@@ -96711,7 +96711,7 @@
           },
           "size_bytes": 140,
           "state": "matched",
-          "symbol": "func_8000F44C",
+          "symbol": "sound_handle_has_no_decay",
           "vram": "0x8000F44C"
         }
       },
@@ -97845,7 +97845,7 @@
           },
           "size_bytes": 68,
           "state": "matched",
-          "symbol": "func_80008BC0",
+          "symbol": "sequence_set_effect_mix",
           "vram": "0x80008BC0"
         }
       },

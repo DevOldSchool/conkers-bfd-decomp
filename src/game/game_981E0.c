@@ -678,7 +678,7 @@ void actor_event_play_surface_sound(void) {
         sound_play_at_actor((u16)sound, (u8 *)gActorCurrent, 32000, 500, 2500);
         return;
     case 0x3800:
-        if (sound_get_id(gActorCurrent->unk8E) != sound) {
+        if (sound_get_id(gActorCurrent->soundHandle2) != sound) {
             sound_play_at_actor_channel2((u16)sound, (u8 *)gActorCurrent, volume, 500, 2500);
             return;
         }
@@ -4061,7 +4061,7 @@ void actor_event_spawn_projectile(void) {
             model = actor_find_attachment(actor, 0x2C, 0);
         }
         if (model != NULL) {
-            gActors[index].unk8E = model->unk_3C;
+            gActors[index].soundHandle2 = model->unk_3C;
             sound_change_dynamic_owner(attachment_update_dynamic_sound, model, gActorCurrent, D_1000EE70,
                                        &gActors[index], gActors[index].unique_id);
         }

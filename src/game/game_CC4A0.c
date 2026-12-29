@@ -14,7 +14,7 @@ u32 event_sound_play_masked_variant(s32, s32, u32, u32, s32, s32, s32);
 void event_sound_play_object_variant(s32, s32, s32, s32, s32, s32);
 void event_sound_play_on_actor(s32, u32, s32, s32, s32, s32);
 s32 event_sound_play_at_actor_position(s32, s32, s32, s32, s32);
-void func_15103C14(s32, s32, u32, s32, s32);
+void event_sound_play_actor_variant(s32, s32, u32, s32, s32);
 
 s32 event_play_sound(s32 sound, s32 *args) {
     s32 result;
@@ -66,7 +66,7 @@ s32 event_play_sound(s32 sound, s32 *args) {
             result = event_sound_play_at_actor_position(sound, args[3] & 0xFFF, args[2], args[4], args[5]);
             break;
         case 4:
-            func_15103C14(sound, args[3] & 0xFFF, args[2], args[4], args[5]);
+            event_sound_play_actor_variant(sound, args[3] & 0xFFF, args[2], args[4], args[5]);
             return 0x7000;
         default:
             return 0;
