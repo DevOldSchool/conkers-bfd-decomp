@@ -597,7 +597,7 @@ s32 cutscene_can_skip(s32 arg0) {
         return 0;
     }
     if ((gControllerPressed[0] & 0x20) && (gCutsceneUnskippable == 0)) {
-        if (D_800D2E40 != 0) {
+        if (gChapterReplayMode != 0) {
             return 1;
         }
         if ((cutscene_is_watched(gLevel, gCutsceneIndex[arg0]) != 0) &&

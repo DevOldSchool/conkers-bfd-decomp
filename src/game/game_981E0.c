@@ -459,7 +459,7 @@ void animation_end_learn_action(void) {
     if (extension != 0) {
         extension->currentAction = 0;
         temp_v1 = gKnownActions;
-        temp_d1940 = D_800D1940;
+        temp_d1940 = gActionDialogueId;
         temp_v1 += temp_d1940 >> 3;
         *temp_v1 |= 1 << (temp_d1940 & 7);
     }
@@ -1125,10 +1125,10 @@ void actor_event_throw_object(void) {
         break;
     case 3:
         dist = 500.0f;
-        vector_to_yaw_pitch(D_800CC5EC->unk_E8, &rotY, &rotX);
-        pos.x = D_800CC5EC->unk_DC[0];
-        pos.y = D_800CC5EC->unk_DC[1];
-        pos.z = D_800CC5EC->unk_DC[2];
+        vector_to_yaw_pitch(gFirstActorExtension->unk_E8, &rotY, &rotX);
+        pos.x = gFirstActorExtension->unk_DC[0];
+        pos.y = gFirstActorExtension->unk_DC[1];
+        pos.z = gFirstActorExtension->unk_DC[2];
         flag = 1;
         target = &pos;
         rotX = -rotX;
@@ -3211,7 +3211,7 @@ void actor_event_throw_rider(void) {
     base->xz_velocity = gActorCurrent->unk_2D8[2];
     base->counter3 = 1;
     actor_play_animation(base, mode & 0xFFFF, 1.0f, 2.0f, 6.0f, 0.0f, 0);
-    D_800CC5EC->jumpStage = visible;
+    gFirstActorExtension->jumpStage = visible;
     if (base->camera != 0) {
         base->camera->specialFlags |= 0x400;
     }

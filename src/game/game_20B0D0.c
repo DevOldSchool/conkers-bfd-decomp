@@ -401,7 +401,7 @@ void menu_update_boot_logos(void) {
     if (var_v0 >= 0x349) {
         gMenuIgnoreFrames = 2;
         gMenuScreen = 1;
-        D_800D2E40 = 0;
+        gChapterReplayMode = 0;
         level_request_change(6, LEVEL_WFRONTEND_TABLE, 0, 0, 1);
         gMenuFade = 0xFF;
     }
@@ -429,7 +429,7 @@ void menu_update_title_intro(void) {
 void level_request_change(s32, s32, s32, s32, s32);
 
 void menu_open_title(void) {
-    D_800D2E40 = 0;
+    gChapterReplayMode = 0;
     level_request_change(6, LEVEL_FRONTEND, 0, 0, 1);
     gMenuScreen = 3;
     gMenuStep = 1;
@@ -2257,7 +2257,7 @@ void match_start(void) {
     gTeamScoresShown[1] = 0;
     menu_check_code();
     gMatchOver = 0;
-    D_800D2E40 = 0;
+    gChapterReplayMode = 0;
     gMatchFirstAppearance = gPlayerAppearances[0];
     tableValue = D_8008FF37[gMatchSlotCount];
     level_request_change(6, value, 0, tableValue, mask);
@@ -2314,7 +2314,7 @@ void chapter_start(void) {
     gRespawnAfterDeath = 0;
     gTeamSize = 1;
     menu_check_code();
-    *(u8 *)&D_800D2E40 = 1;
+    *(u8 *)&gChapterReplayMode = 1;
     level_request_change(6, gNextLevel, task_get_entrance(taskId), 0, 1);
 }
 /* Call context: level_request_change: unique active declaration in the allowed source */
@@ -2337,7 +2337,7 @@ void game_continue(void) {
     gPlayersAliveWithBots = 1;
     gRaceReversed = 0;
     gMenuScreen = 0;
-    D_800D2E40 = 0;
+    gChapterReplayMode = 0;
     level_request_change(6, (s32) gCheckpointLevel, (s32) gCheckpointEntrance, 0, 1);
     *(u8 *)&gWipeOpenOnLoad = 1;
     gTeamSize = 1;
@@ -2959,7 +2959,7 @@ void match_show_results(void) {
         gMenuScreen = 6;
         gMenuStep = 1;
     }
-    D_800D2E40 = 0;
+    gChapterReplayMode = 0;
     level_request_change(6, selection, 0, 0, 1);
     player_pads_reset();
     gPlayerCountWithBots = 1;
@@ -2984,7 +2984,7 @@ void menu_return_to_title(void) {
     gMenuScreen = 3;
     gTitleLoadStep = 0;
     gMenuStep = 0;
-    D_800D2E40 = 0;
+    gChapterReplayMode = 0;
     level_request_change(6, LEVEL_FRONTEND, 0, 0, 1);
 }
 void menu_update_pulse(void);
@@ -3075,7 +3075,7 @@ void menu_init(void) {
     }
     task_reset_all();
     gMenuScreen = 0xB;
-    D_800D2E40 = 0;
+    gChapterReplayMode = 0;
     level_request_change(6, LEVEL_GENERIC_CUTSCENES, 0, 0, 1);
     gMenuScreenPrevious = gMenuScreen;
 }
@@ -4287,7 +4287,7 @@ void menu_update_credits_end(void) {
         gTitleLoadStep = 0;
         gMenuScreen = 1;
         gMenuTicks = 0;
-        D_800D2E40 = 0;
+        gChapterReplayMode = 0;
         level_request_change(6, LEVEL_WFRONTEND_TABLE, 0, 0, 1);
     }
 }

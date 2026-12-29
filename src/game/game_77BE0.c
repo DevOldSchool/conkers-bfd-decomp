@@ -75,7 +75,7 @@ void actor_remove(u8 *, s32);
 void actors_scroll_textures(void);
 void player_lose_life(s32);
 void actor_update_expression(Actor *);
-void func_15080C64(void);
+void action_dialogue_update(void);
 void spawns_update(s32, s32, s32);
 void player_set_stat(s16, s16, s32);
 void zone_check_actor(void *);
@@ -231,7 +231,7 @@ void actors_update(void) {
         }
     }
     actors_scroll_textures();
-    func_15080C64();
+    action_dialogue_update();
     gActorCurrent = gActors;
     gDebugActorIndex = 0;
     D_800D35DC = 0;

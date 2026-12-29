@@ -8,43 +8,43 @@
 
 void bzero(void *, s32);
 
-void func_15016500(void) {
-    D_800D1940 = 0;
-    D_800D1941 = 0;
-    D_800D1944 = 0;
-    D_800D1948 = NULL;
-    D_800D194C = 0;
-    D_800D1950 = NULL;
-    bzero(&D_800D1958, sizeof(D_800D1958));
-    D_800D1988 = 0.0f;
-    D_800D198C = 0.0f;
-    D_800D1990 = 0.0f;
-    D_800D1994 = 0;
-    D_800D1995 = 0;
-    D_800D1998 = 0;
+void action_dialogue_reset(void) {
+    gActionDialogueId = 0;
+    gActionDialogueActive = 0;
+    gActionDialogueResource = 0;
+    gActionDialoguePrefix = NULL;
+    gActionDialogueJoinedText = 0;
+    gActionDialogueBox = NULL;
+    bzero(&gActionDialogueDescriptor, sizeof(gActionDialogueDescriptor));
+    gActionDialogueX = 0.0f;
+    gActionDialogueY = 0.0f;
+    gActionDialogueAnglePercent = 0.0f;
+    gActionDialogueVoiceIndex = 0;
+    gActionDialogueVoiceCount = 0;
+    gActionDialogueVoiceIds = 0;
 }
 
 void bzero(void *arg0, s32 arg1);
 s32 asset_find_rom_address(s32 *arg0, s32 arg1, ...);
 
-void func_15016588(void) {
-    s32 i;
-    s32 byte;
-    s32 bit;
-    s32 out;
+void action_dialogue_index_language(void) {
+    s32 action;
+    s32 byteIndex;
+    s32 mask;
+    s32 entrySize;
 
-    bzero(D_800BE580, 8);
-    byte = -1;
-    for (i = 0; i != 0x43; i++) {
-        if ((i & 7) == 0) {
-            bit = 1;
-            byte++;
+    bzero(gActionDialogueBits, 8);
+    byteIndex = -1;
+    for (action = 0; action != 0x43; action++) {
+        if ((action & 7) == 0) {
+            mask = 1;
+            byteIndex++;
         } else {
-            bit <<= 1;
+            mask <<= 1;
         }
-        asset_find_rom_address(&out, 3, 0x1A, gLanguage, i);
-        if (out != 0) {
-            D_800BE580[byte] |= bit;
+        asset_find_rom_address(&entrySize, 3, 0x1A, gLanguage, action);
+        if (entrySize != 0) {
+            gActionDialogueBits[byteIndex] |= mask;
         }
     }
 }

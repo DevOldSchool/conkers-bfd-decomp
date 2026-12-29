@@ -81,7 +81,7 @@ void action_marker_update(Game182C30Effect *arg0) {
         } else {
             kind = 0;
         }
-        if (!(kind & 0x80) && kind != 0x2A && kind != 0x2B && (kind != 0x42 || !(D_800D2E68 & 4)) &&
+        if (!(kind & 0x80) && kind != 0x2A && kind != 0x2B && (kind != 0x42 || !(gKnownActionsLastByte & 4)) &&
             kind != 0x2C && owner[0x197] == 0 && kind != 0 && kind != 0x1F && actor->in_water == 0) {
             arg0->field11 = 1;
             arg0->fieldE = 0x78;

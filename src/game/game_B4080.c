@@ -2923,7 +2923,7 @@ void actor_end_pulsing_tint(Actor *);
 void attachment_destroy(ActorAttachment *, s32);
 s32 actor_collect_attachments(Actor *, ActorAttachment **);
 void actor_remove(Actor *, s32);
-void func_15080620(s32, s32, s32, s32);
+void player_force_context_action(s32, s32, s32, s32);
 s32 actor_add_attachment_set(Actor *, s32, f32, s32);
 s32 player_action_get_attachment(s32);
 void beam_effect_send_owner_event(Actor *);
@@ -3034,7 +3034,7 @@ s32 match_items_update(void) {
                     ((GameB4080PlayerState *)actor->extension)->field12C = 3;
                 }
             } else {
-                func_15080620(i, 1, next, 0);
+                player_force_context_action(i, 1, next, 0);
                 if (next == 0 && prev != 3) {
                     ((GameB4080PlayerState *)actor->extension)->field78 = 0;
                 }

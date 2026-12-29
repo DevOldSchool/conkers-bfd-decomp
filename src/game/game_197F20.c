@@ -181,7 +181,7 @@ void text_box_update(TextBoxEffect *box) {
                     if (gControllerPressed[0] & 0x4000) {
                         box->messageIndex = -1;
                         advance = 1;
-                        D_800D1994 = 0;
+                        gActionDialogueVoiceIndex = 0;
                     } else if (gControllerPressed[0] & 0x8000) {
                         advance = 1;
                     }

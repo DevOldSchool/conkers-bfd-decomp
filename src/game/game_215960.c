@@ -694,7 +694,7 @@ Game215960Command *hud_draw_result_table(Game215960Command *arg0, s32 arg1, s32 
                 frame = gMenuSlotPlayers[i] & 3;
                 arg0 = hud_draw_texture_rect(arg0, (x + 8) << 2, (y - 2) << 2, (x + 0x18) << 2, (y + 0xE) << 2, 0, (frame & 1) << 9, (frame >> 1) << 9, 0x400, 0x400);
                 if (arg3 != 0) {
-                    total = (*(ActorExtension **)((u8 *)&D_800CC5EC + i * 0x32C))->attackCount;
+                    total = (*(ActorExtension **)((u8 *)&gFirstActorExtension + i * 0x32C))->attackCount;
                 } else {
                     total = gMenuState->players[i].attackCount;
                 }

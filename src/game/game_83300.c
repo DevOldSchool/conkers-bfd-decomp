@@ -3256,7 +3256,7 @@ void actor_collide_with_actors(u8 *arg0, s32 arg1) {
     D_800CC26D = 0;
     count = 25;
     if (self->interaction_state == 1) {
-        initialDetail = *(ActorExtension **)((u8 *)&D_800CC5EC + arg1 * 0x32C);
+        initialDetail = *(ActorExtension **)((u8 *)&gFirstActorExtension + arg1 * 0x32C);
         if (initialDetail->transport != 0 || initialDetail->jumpOnActor != 0) {
             return;
         }
@@ -4412,11 +4412,11 @@ dispatch:
     }
 }
 
-s32 func_15080738(s32);
-s32 func_15065A5C(void *, s32, s32, f32, s32, s32, s32, s32, s32);
-void func_150642AC(void *, s32, f32, s32, s32);
+s32 action_has_dialogue(s32);
+s32 player_dispatch_context_action(void *, s32, s32, f32, s32, s32, s32, s32, s32);
+void player_handle_instant_context(void *, s32, f32, s32, s32);
 
-void player_update_context_action(Actor *actor, s32 held, s32 pressed, f32 delay, s32 arg4) {
+void player_update_context_action(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset) {
     s32 flag;
     s32 desired;
     s32 expired;
@@ -4428,7 +4428,7 @@ void player_update_context_action(Actor *actor, s32 held, s32 pressed, f32 delay
         special = 0;
         flag = 0;
         expired = 0;
-        if (actor->extension->contextExcludeTime != 0 && arg4 == 0) {
+        if (actor->extension->contextExcludeTime != 0 && reset == 0) {
             if (gFrameTicks < actor->extension->contextExcludeTime) {
                 actor->extension->contextExcludeTime -= gFrameTicks;
             } else {
@@ -4443,7 +4443,7 @@ void player_update_context_action(Actor *actor, s32 held, s32 pressed, f32 delay
         }
         if (gLevel != LEVEL_W1_TRAINING && gLevel != LEVEL_W1_TRAINING_CAVE &&
             actor->extension->currentAction == 0 && (gActorPad->button & 0x20)) {
-            if (func_15080738(desired)) {
+            if (action_has_dialogue(desired)) {
                 desired = 0x1A;
             }
         }
@@ -4454,13 +4454,13 @@ void player_update_context_action(Actor *actor, s32 held, s32 pressed, f32 delay
             desired = 0x2A;
         }
         if (actor->carriedActor != 0 || actor->unk137 != 0) {
-            if (arg4 == 0) {
+            if (reset == 0) {
                 desired = 0;
             } else {
                 special = 1;
             }
         }
-        if (actor->parentIndexPlusOne != 0 && arg4 == 0) {
+        if (actor->parentIndexPlusOne != 0 && reset == 0) {
             switch (gActors[actor->parentIndexPlusOne - 1].id) {
             case 0x23:
             case 0x8A: desired = 0x1B; break;
@@ -4472,7 +4472,7 @@ void player_update_context_action(Actor *actor, s32 held, s32 pressed, f32 delay
         if (actor->extension->environmentSuit != 0) {
             desired = 0x3C;
         }
-        if (arg4 == 0 && actor->extension->currentAction &&
+        if (reset == 0 && actor->extension->currentAction &&
             desired != (actor->extension->currentAction & ~0x80)) {
             saved = actor->extension->availableAction;
             actor->extension->availableAction = actor->extension->currentAction;
@@ -4486,10 +4486,11 @@ void player_update_context_action(Actor *actor, s32 held, s32 pressed, f32 delay
             held = 0;
         }
         if (desired != 0 && actor->extension->transport == 0) {
-            result = func_15065A5C(actor, held, pressed, delay, arg4, desired, flag, expired, special);
+            result = player_dispatch_context_action(actor, held, pressed, delay, reset, desired, flag, expired,
+                special);
         }
         if (actor->extension->instantContext != 0 || (pressed & 0x4000)) {
-            func_150642AC(actor, pressed, delay, special, result);
+            player_handle_instant_context(actor, pressed, delay, special, result);
         }
     }
 }

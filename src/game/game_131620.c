@@ -146,8 +146,8 @@ s32 impact_camera_effect_draw(s32 gdl, ImpactCameraFade *data, s16 view) {
 }
 
 u8 player_get_matrix_physics(void) {
-    if (D_800CC5EC != 0) {
-        return D_800CC5EC->matrix_physics;
+    if (gFirstActorExtension != 0) {
+        return gFirstActorExtension->matrix_physics;
     }
     return 0U;
 }

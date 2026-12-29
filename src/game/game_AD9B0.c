@@ -7,107 +7,107 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_periodic_actor_resource_groups.md
  */
 
-s32 func_15080738(s32);
+s32 action_has_dialogue(s32);
 
-void player_set_context_action(u8 *arg0, Zone *arg1, s32 arg2, s32 arg3, s32 arg4) {
+void player_set_context_action(u8 *actor, Zone *zone, s32 slot, s32 action, s32 arg4) {
     ActorExtension *extension;
 
-    if ((arg0 != 0) && (((Actor *)arg0)->interaction_state != 0) && (((Actor *)arg0)->playerIndex != 0xFF)) {
-        if ((arg3 == 0x2B) || (arg3 == 0x2C)) {
-            D_800D1940 = arg3;
-            D_800D199C = arg1;
-            arg3 = 0x2A;
+    if ((actor != 0) && (((Actor *)actor)->interaction_state != 0) && (((Actor *)actor)->playerIndex != 0xFF)) {
+        if ((action == 0x2B) || (action == 0x2C)) {
+            gActionDialogueId = action;
+            gActionDialogueZone = zone;
+            action = 0x2A;
         } else {
-            if (func_15080738(arg3) != 0) {
-                D_800D1940 = arg3;
-                if (!(gKnownActions[arg3 >> 3] & (1 << (arg3 & 7)))) {
-                    arg3 = 0x1A;
+            if (action_has_dialogue(action) != 0) {
+                gActionDialogueId = action;
+                if (!(gKnownActions[action >> 3] & (1 << (action & 7)))) {
+                    action = 0x1A;
                 }
             }
         }
-        if (arg2 == 0) {
-            extension = ((Actor *)arg0)->extension;
+        if (slot == 0) {
+            extension = ((Actor *)actor)->extension;
             if (!(extension->contextA & 0x80)) {
-                extension->contextA = arg3;
+                extension->contextA = action;
             }
         } else {
-            extension = ((Actor *)arg0)->extension;
+            extension = ((Actor *)actor)->extension;
             if (!(extension->availableAction & 0x80)) {
-                extension->availableAction = arg3;
-                ((Actor *)arg0)->extension->contextZoneIndex = arg1 - gZones;
+                extension->availableAction = action;
+                ((Actor *)actor)->extension->contextZoneIndex = zone - gZones;
             }
         }
     }
 }
 
-void func_15080620(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    if (arg2 != 0) {
-        arg2 |= 0x80;
+void player_force_context_action(s32 actorIndex, s32 slot, s32 action, s32 arg3) {
+    if (action != 0) {
+        action |= 0x80;
     }
-    if (arg1 == 0) {
-        (*(ActorExtension **)((u8 *)&D_800CC5EC + arg0 * 0x32C))->contextA = arg2;
+    if (slot == 0) {
+        (*(ActorExtension **)((u8 *)&gFirstActorExtension + actorIndex * 0x32C))->contextA = action;
         return;
     }
-    (*(ActorExtension **)((u8 *)&D_800CC5EC + arg0 * 0x32C))->availableAction = arg2;
+    (*(ActorExtension **)((u8 *)&gFirstActorExtension + actorIndex * 0x32C))->availableAction = action;
 }
-typedef struct GameAD9B0Nested {
-    u8 pad0[0x74];
-    u8 field_74;
-    u8 field_75;
-} GameAD9B0Nested;
+typedef struct PlayerContextActions {
+    u8 unk_0[0x74];
+    u8 contextA;
+    u8 availableAction;
+} PlayerContextActions;
 
-void func_150806A8(s32 arg0) {
+void player_clear_zone_actions(s32 actorIndex) {
     Actor *actor;
-    GameAD9B0Nested *nested;
-    u8 value_74;
-    u8 value_75;
+    PlayerContextActions *actions;
+    u8 contextA;
+    u8 availableAction;
 
-    actor = &gActors[arg0];
-    nested = (GameAD9B0Nested *)actor->extension;
-    value_74 = nested->field_74;
-    if ((value_74 != 0) && !(value_74 & 0x80)) {
-        nested->field_74 = 0;
+    actor = &gActors[actorIndex];
+    actions = (PlayerContextActions *)actor->extension;
+    contextA = actions->contextA;
+    if ((contextA != 0) && !(contextA & 0x80)) {
+        actions->contextA = 0;
     }
-    nested = (GameAD9B0Nested *)actor->extension;
-    value_75 = nested->field_75;
-    if ((value_75 != 0) && !(value_75 & 0x80)) {
-        nested->field_75 = 0;
+    actions = (PlayerContextActions *)actor->extension;
+    availableAction = actions->availableAction;
+    if ((availableAction != 0) && !(availableAction & 0x80)) {
+        actions->availableAction = 0;
     }
 }
-void func_15080718(s32 arg0, s32 *arg1, s32 *arg2) {
-    *arg2 = 1 << (arg0 & 7);
-    *arg1 = arg0 >> 3;
+void action_dialogue_bit(s32 action, s32 *byteOut, s32 *maskOut) {
+    *maskOut = 1 << (action & 7);
+    *byteOut = action >> 3;
 }
 
-s32 func_15080738(s32 arg0) {
-    s32 sp1C;
-    s32 sp18;
+s32 action_has_dialogue(s32 action) {
+    s32 byteIndex;
+    s32 mask;
 
-    func_15080718(arg0, &sp1C, &sp18);
-    if (D_800BE580[sp1C] & sp18) {
+    action_dialogue_bit(action, &byteIndex, &mask);
+    if (gActionDialogueBits[byteIndex] & mask) {
         return 1;
     }
     return 0;
 }
 void voice_play(s32, s32, s32);
 
-void func_15080784(void) {
-    s32 value;
+void action_dialogue_next_voice(void) {
+    s32 voiceId;
 
-    if (D_800D1998 != 0) {
-        if (D_800D1994 != D_800D1995) {
-            value = D_800D1998[D_800D1994];
-            if (value != 0) {
-                voice_play(value, 0x7FFF, 0x40);
+    if (gActionDialogueVoiceIds != 0) {
+        if (gActionDialogueVoiceIndex != gActionDialogueVoiceCount) {
+            voiceId = gActionDialogueVoiceIds[gActionDialogueVoiceIndex];
+            if (voiceId != 0) {
+                voice_play(voiceId, 0x7FFF, 0x40);
             }
-            D_800D1994++;
+            gActionDialogueVoiceIndex++;
         }
     }
 }
 
-void func_150807F4(TextDescriptor *arg0, s32 arg1, s32 arg2) {
-    if (arg2 == 0x20) {
-        func_15080784();
+void action_dialogue_text_callback(TextDescriptor *descriptor, s32 arg1, s32 event) {
+    if (event == 0x20) {
+        action_dialogue_next_voice();
     }
 }
 typedef struct GameAD9B0TextResource {
@@ -122,14 +122,14 @@ void *memory_alloc(s32, s32, s32, s32);
 void *asset_load_relocated(u32 *, s32, s32 *, s32, ...);
 void *text_box_create(u32, s32, s32, TextCallback, TextDescriptor *, s32);
 
-void func_15080828(s32 arg0) {
+void action_dialogue_open(s32 automatic) {
     void *text;
     s32 prepend;
-    s32 firstLength;
-    s32 secondLength;
+    s32 prefixLength;
+    s32 actionLength;
 
-    if (arg0 == 0) {
-        if (!(D_800D2E68 & 0x10)) {
+    if (automatic == 0) {
+        if (!(gKnownActionsLastByte & 0x10)) {
             prepend = 1;
         } else {
             prepend = 0;
@@ -137,107 +137,107 @@ void func_15080828(s32 arg0) {
     } else {
         prepend = 0;
     }
-    D_800D1944 = asset_load_relocated(0, 0, 0, 3, 0x1A, gLanguage,
-                                   (u8)D_800D1940);
-    if (D_800D1944 != 0) {
-        D_800D1994 = 0;
-        D_800D1998 = D_800D1944->codes;
-        D_800D1995 = D_800D1944->codeBytes >> 1;
+    gActionDialogueResource = asset_load_relocated(0, 0, 0, 3, 0x1A, gLanguage,
+                                                   (u8)gActionDialogueId);
+    if (gActionDialogueResource != 0) {
+        gActionDialogueVoiceIndex = 0;
+        gActionDialogueVoiceIds = gActionDialogueResource->codes;
+        gActionDialogueVoiceCount = gActionDialogueResource->codeBytes >> 1;
         if (prepend != 0) {
             s32 length;
-            s32 total;
-            u32 codeBytes;
+            s32 voiceCount;
+            u32 prefixVoiceCount;
 
-            D_800D1948 = asset_load_relocated(0, 0, 0, 3, 0x1A, gLanguage, 0x43);
-            if (D_800D1944 == 0) {
+            gActionDialoguePrefix = asset_load_relocated(0, 0, 0, 3, 0x1A, gLanguage, 0x43);
+            if (gActionDialogueResource == 0) {
                 return;
             }
-            firstLength = strlen(D_800D1948->text) + 1;
-            secondLength = strlen(D_800D1944->text) + 1;
-            length = firstLength + secondLength + 1;
-            D_800D194C = (s32)memory_alloc(length, 1, 0, 0);
-            bcopy(D_800D1948->text,
-                         (void *)D_800D194C, firstLength);
-            ((u8 *)D_800D194C)[firstLength - 1] = 0xBD;
-            bcopy(D_800D1944->text,
-                         (u8 *)D_800D194C + firstLength, secondLength);
-            codeBytes = D_800D1948->codeBytes >> 1;
-            total = D_800D1995 + codeBytes;
-            D_800D1998 = memory_alloc(total * 2, 1, 0, 0);
-            bcopy(D_800D1948->codes,
-                         D_800D1998, codeBytes * 2);
-            bcopy(D_800D1944->codes,
-                         D_800D1998 + codeBytes, D_800D1995 * 2);
-            D_800D1995 = total;
+            prefixLength = strlen(gActionDialoguePrefix->text) + 1;
+            actionLength = strlen(gActionDialogueResource->text) + 1;
+            length = prefixLength + actionLength + 1;
+            gActionDialogueJoinedText = (s32)memory_alloc(length, 1, 0, 0);
+            bcopy(gActionDialoguePrefix->text,
+                         (void *)gActionDialogueJoinedText, prefixLength);
+            ((u8 *)gActionDialogueJoinedText)[prefixLength - 1] = 0xBD;
+            bcopy(gActionDialogueResource->text,
+                         (u8 *)gActionDialogueJoinedText + prefixLength, actionLength);
+            prefixVoiceCount = gActionDialoguePrefix->codeBytes >> 1;
+            voiceCount = gActionDialogueVoiceCount + prefixVoiceCount;
+            gActionDialogueVoiceIds = memory_alloc(voiceCount * 2, 1, 0, 0);
+            bcopy(gActionDialoguePrefix->codes,
+                         gActionDialogueVoiceIds, prefixVoiceCount * 2);
+            bcopy(gActionDialogueResource->codes,
+                         gActionDialogueVoiceIds + prefixVoiceCount, gActionDialogueVoiceCount * 2);
+            gActionDialogueVoiceCount = voiceCount;
         } else {
-            D_800D1948 = NULL;
+            gActionDialoguePrefix = NULL;
         }
-        D_800D1941 = 1;
+        gActionDialogueActive = 1;
         if (prepend != 0) {
-            text = (void *)D_800D194C;
+            text = (void *)gActionDialogueJoinedText;
         } else {
-            text = D_800D1944->text;
+            text = gActionDialogueResource->text;
         }
-        D_800D1958.flags = 0x38013;
-        if ((prepend != 0 || arg0 != 0 ||
-             !(gKnownActions[(s32)(u8)D_800D1940 >> 3] & (1 << ((u8)D_800D1940 & 7)))) &&
-            D_800D2E40 == 0) {
-            D_800D1958.flags |= 0x60;
+        gActionDialogueDescriptor.flags = 0x38013;
+        if ((prepend != 0 || automatic != 0 ||
+             !(gKnownActions[(s32)(u8)gActionDialogueId >> 3] & (1 << ((u8)gActionDialogueId & 7)))) &&
+            gChapterReplayMode == 0) {
+            gActionDialogueDescriptor.flags |= 0x60;
         }
-        if (arg0 != 0 || (u8)D_800D1940 == 0x42) {
-            D_800D1958.flags |= 0x80;
+        if (automatic != 0 || (u8)gActionDialogueId == 0x42) {
+            gActionDialogueDescriptor.flags |= 0x80;
         }
-        D_800D1958.text.string = text;
-        D_800D1958.countdownStart = 100;
-        D_800D1958.count = 1;
-        D_800D1958.unk_24 = 0;
-        D_800D1958.unk_2B = 0;
-        D_800D1958.x = &D_800D1988;
-        D_800D1958.y = &D_800D198C;
-        D_800D1958.anglePercent = &D_800D1990;
-        D_800D1958.rgb[0] = 255;
-        D_800D1958.rgb[1] = 255;
-        D_800D1958.rgb[2] = 255;
-        D_800D1988 = 78.0f;
-        D_800D198C = 48.0f;
-        D_800D1990 = 9.0f;
-        D_800D1950 = text_box_create(0, 0, 0, func_150807F4, &D_800D1958, 0);
-        ((TextBoxEffect *)D_800D1950)->unk_14 = 0;
+        gActionDialogueDescriptor.text.string = text;
+        gActionDialogueDescriptor.countdownStart = 100;
+        gActionDialogueDescriptor.count = 1;
+        gActionDialogueDescriptor.unk_24 = 0;
+        gActionDialogueDescriptor.unk_2B = 0;
+        gActionDialogueDescriptor.x = &gActionDialogueX;
+        gActionDialogueDescriptor.y = &gActionDialogueY;
+        gActionDialogueDescriptor.anglePercent = &gActionDialogueAnglePercent;
+        gActionDialogueDescriptor.rgb[0] = 255;
+        gActionDialogueDescriptor.rgb[1] = 255;
+        gActionDialogueDescriptor.rgb[2] = 255;
+        gActionDialogueX = 78.0f;
+        gActionDialogueY = 48.0f;
+        gActionDialogueAnglePercent = 9.0f;
+        gActionDialogueBox = text_box_create(0, 0, 0, action_dialogue_text_callback, &gActionDialogueDescriptor, 0);
+        ((TextBoxEffect *)gActionDialogueBox)->unk_14 = 0;
     }
 }
 
 void memory_free(s32);
 void func_151F2D6C(s32, s32);
 
-void func_15080BE8(void) {
-    D_800D1941 = 0;
-    text_box_destroy((void *)D_800D1950);
-    memory_free((s32)D_800D1944);
-    if (D_800D1948 != NULL) {
-        memory_free((s32)D_800D1948);
-        memory_free(D_800D194C);
-        memory_free((s32)D_800D1998);
-        D_800D1948 = NULL;
+void action_dialogue_close(void) {
+    gActionDialogueActive = 0;
+    text_box_destroy((void *)gActionDialogueBox);
+    memory_free((s32)gActionDialogueResource);
+    if (gActionDialoguePrefix != NULL) {
+        memory_free((s32)gActionDialoguePrefix);
+        memory_free(gActionDialogueJoinedText);
+        memory_free((s32)gActionDialogueVoiceIds);
+        gActionDialoguePrefix = NULL;
     }
     func_151F2D6C(0, 0x5622);
 }
-void func_15080BE8(void);
+void action_dialogue_close(void);
 
-void func_15080C64(void) {
-    if ((D_800D1941 != 0) && (((TextBoxEffect *)D_800D1950)->state == 0)) {
-        func_15080BE8();
+void action_dialogue_update(void) {
+    if ((gActionDialogueActive != 0) && (((TextBoxEffect *)gActionDialogueBox)->state == 0)) {
+        action_dialogue_close();
         if ((gLevel != LEVEL_W1_TRAINING) && (gLevel != LEVEL_W1_TRAINING_CAVE)) {
             gKnownActions[8] = (u8)(gKnownActions[8] | 0x10);
         }
-        if (D_800D199C != 0) {
-            D_800D199C->disabled = 1;
-            D_800D199C = 0;
+        if (gActionDialogueZone != 0) {
+            gActionDialogueZone->disabled = 1;
+            gActionDialogueZone = 0;
         }
     }
 }
 
-s32 func_15080CF4(void) {
-    if (D_800D1941 == 0) {
+s32 action_dialogue_is_closed(void) {
+    if (gActionDialogueActive == 0) {
         return 1;
     }
     return 0;

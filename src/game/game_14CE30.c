@@ -56,7 +56,7 @@ void placed_object_sync_door_group(PlacedObjectDoor *door, s32 initialMode) {
     }
     if (group >= 0) {
         if (added) {
-            if (group == D_800CC5EC->unk_11B) {
+            if (group == gFirstActorExtension->unk_11B) {
                 if (initialMode == 0) {
                     if (mode != 0 && mode != 1) {
                         mode = 1;

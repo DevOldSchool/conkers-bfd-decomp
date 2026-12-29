@@ -29,9 +29,9 @@ void level_w3_haunted_house_update(s32 arg0) {
     s32 index;
     Actor *actor;
 
-    // RULE-EXCEPTION: two spellings of the player target pointer, the reference loads D_800CC5EC twice (0x150F2A84 lw $t6 and 0x150F2A94 lw $t7); one spelling shares the load and scores 3065
+    // RULE-EXCEPTION: two spellings of the player target pointer, the reference loads gFirstActorExtension twice (0x150F2A84 lw $t6 and 0x150F2A94 lw $t7); one spelling shares the load and scores 3065
     if (gActors[0].extension != NULL) {
-        if (D_800CC5EC->deathStage == 0) {
+        if (gFirstActorExtension->deathStage == 0) {
             for (i = 0; i < 2; i++) {
                 resource = placed_object_find_by_id(0xFA - i);
                 index = resource - gPlacedObjects;

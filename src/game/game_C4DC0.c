@@ -147,7 +147,7 @@ void player_die(void *, s32);
 void player_respawn(void *);
 void player_lose_life(s32);
 void actor_set_default_expression(Actor *, s32);
-void func_15080620(s32, s32, s32, s32);
+void player_force_context_action(s32, s32, s32, s32);
 s32 actor_add_attachment_set(s32, s32, f32, s32);
 void actor_remove_attachment_set(void *, s32);
 s32 actor_slot_from_spawn_index(s32);
@@ -502,10 +502,10 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         }
         break;
     case 0x26:
-        func_15080620(arg0, 0, arg2[2], 0);
+        player_force_context_action(arg0, 0, arg2[2], 0);
         break;
     case 0x27:
-        func_15080620(arg0, 1, arg2[2], 0);
+        player_force_context_action(arg0, 1, arg2[2], 0);
         if (gEventArgumentCount == 3 && arg2[2] == 0) {
             actor->extension->currentAction = 0;
         }

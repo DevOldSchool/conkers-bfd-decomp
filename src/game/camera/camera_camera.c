@@ -1244,7 +1244,7 @@ void camera_force_aim_button(Camera *arg0) {
     s32 mode;
 
     mode = arg0->actorContext;
-    isSpecial = D_800D1940 == 0x42 && mode == 0x1A;
+    isSpecial = gActionDialogueId == 0x42 && mode == 0x1A;
     isActive = mode == 3 || mode == 0x1A || isSpecial;
     arg0->forcedButtonDelay--;
     if (isActive != 0) {

@@ -6201,7 +6201,7 @@
           },
           "size_bytes": 136,
           "state": "matched",
-          "symbol": "func_15016500",
+          "symbol": "action_dialogue_reset",
           "vram": "0x15016500"
         }
       },
@@ -6219,7 +6219,7 @@
           },
           "size_bytes": 232,
           "state": "matched",
-          "symbol": "func_15016588",
+          "symbol": "action_dialogue_index_language",
           "vram": "0x15016588"
         }
       },
@@ -44589,7 +44589,7 @@
           },
           "size_bytes": 1780,
           "state": "matched",
-          "symbol": "func_150642AC",
+          "symbol": "player_handle_instant_context",
           "vram": "0x150642AC"
         }
       },
@@ -44661,7 +44661,7 @@
           },
           "size_bytes": 19348,
           "state": "matched",
-          "symbol": "func_15065A5C",
+          "symbol": "player_dispatch_context_action",
           "vram": "0x15065A5C"
         }
       },
@@ -58521,7 +58521,7 @@
           },
           "size_bytes": 136,
           "state": "matched",
-          "symbol": "func_15080620",
+          "symbol": "player_force_context_action",
           "vram": "0x15080620"
         }
       },
@@ -58539,7 +58539,7 @@
           },
           "size_bytes": 112,
           "state": "matched",
-          "symbol": "func_150806A8",
+          "symbol": "player_clear_zone_actions",
           "vram": "0x150806A8"
         }
       },
@@ -58557,7 +58557,7 @@
           },
           "size_bytes": 32,
           "state": "matched",
-          "symbol": "func_15080718",
+          "symbol": "action_dialogue_bit",
           "vram": "0x15080718"
         }
       },
@@ -58575,7 +58575,7 @@
           },
           "size_bytes": 76,
           "state": "matched",
-          "symbol": "func_15080738",
+          "symbol": "action_has_dialogue",
           "vram": "0x15080738"
         }
       },
@@ -58593,7 +58593,7 @@
           },
           "size_bytes": 112,
           "state": "matched",
-          "symbol": "func_15080784",
+          "symbol": "action_dialogue_next_voice",
           "vram": "0x15080784"
         }
       },
@@ -58611,7 +58611,7 @@
           },
           "size_bytes": 52,
           "state": "matched",
-          "symbol": "func_150807F4",
+          "symbol": "action_dialogue_text_callback",
           "vram": "0x150807F4"
         }
       },
@@ -58629,7 +58629,7 @@
           },
           "size_bytes": 960,
           "state": "matched",
-          "symbol": "func_15080828",
+          "symbol": "action_dialogue_open",
           "vram": "0x15080828"
         }
       },
@@ -58647,7 +58647,7 @@
           },
           "size_bytes": 124,
           "state": "matched",
-          "symbol": "func_15080BE8",
+          "symbol": "action_dialogue_close",
           "vram": "0x15080BE8"
         }
       },
@@ -58665,7 +58665,7 @@
           },
           "size_bytes": 144,
           "state": "matched",
-          "symbol": "func_15080C64",
+          "symbol": "action_dialogue_update",
           "vram": "0x15080C64"
         }
       },
@@ -58683,7 +58683,7 @@
           },
           "size_bytes": 44,
           "state": "matched",
-          "symbol": "func_15080CF4",
+          "symbol": "action_dialogue_is_closed",
           "vram": "0x15080CF4"
         }
       },

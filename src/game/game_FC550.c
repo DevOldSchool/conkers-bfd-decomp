@@ -14,7 +14,7 @@ void placed_object_activate_pair_fd_fe(PlacedObject *object) {
     PlacedObject *objectFD;
 
     if ((object->state & 3) != 2) {
-        if ((object->flags & 4) && (D_800CC5EC->slamLanded != 0)) {
+        if ((object->flags & 4) && (gFirstActorExtension->slamLanded != 0)) {
             objectFE = placed_object_find_by_id(0xFE);
             objectFE->state &= 0xFFFC;
             objectFE->state |= 2;

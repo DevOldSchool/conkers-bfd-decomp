@@ -411,7 +411,7 @@ void task_move_done_bits(void) {
 s32 event_script_command(s32, s32, s32, ...);
 
 void func_1509C228(void) {
-    if ((D_800D2E68 & 8) ||
+    if ((gKnownActionsLastByte & 8) ||
         (gTaskDoneBits[TASK_LEAVE_POO_CABIN >> 3] & (1 << (TASK_LEAVE_POO_CABIN & 7)))) {
         event_script_command(2, 0x2000, 0x36, 0, 1);
         return;

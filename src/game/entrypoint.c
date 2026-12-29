@@ -19,7 +19,7 @@ void game_start_at_level(s16, s16, s16);
 void level_load(void);
 void fades_reset(void);
 void font_load(s16);
-void func_15016588(void);
+void action_dialogue_index_language(void);
 void player_state_reset(void);
 void game_run_level(void);
 void func_15042D50(void);
@@ -41,7 +41,7 @@ void game_main(void) {
     gLanguage = 0;
     audio_init();
     music_init();
-    func_15016588();
+    action_dialogue_index_language();
     cheat_flags_clear();
     gPendingFrames = 0;
     serial_init();

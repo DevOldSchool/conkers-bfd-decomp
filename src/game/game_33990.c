@@ -154,7 +154,7 @@ void save_load_record(s32 arg0) {
             gSaveSlots[slotIndex].unk_0E = arg0;
             if (gSaveSlots[slotIndex].count >= gSaveMostTasks) {
                 gSaveMostTasks = gSaveSlots[slotIndex].count;
-                if (D_800D2E68 & 0x20) {
+                if (gKnownActionsLastByte & 0x20) {
                     D_800BE3DE = 1;
                 }
             } else {

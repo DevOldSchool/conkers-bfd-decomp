@@ -274,7 +274,7 @@ s32 event_query_task(s32 arg0, s32 arg1, s32 *arg2) {
         return fade_is_opaque(value);
     }
     case 45:
-        return D_800D2E40;
+        return gChapterReplayMode;
     }
     return 0;
 }

@@ -249,7 +249,7 @@ void player_update(Actor *arg0) {
     speed = 0.0f;
     animation = 0;
     tilt = 0;
-    D_800CC28C = gControllerPressed[gDebugActorIndex];
+    gActorPadPressed = gControllerPressed[gDebugActorIndex];
     gActorButtonsHeld = gActorPad->button;
     D_800CC2B1 = 0;
     D_800CC2B2 = 0;

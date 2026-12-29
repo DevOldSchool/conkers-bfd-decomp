@@ -173,7 +173,7 @@ void camera_start_aim(Game14D110Camera *camera) {
     } else if (turn->unk_4D != 0) {
         if (CAMERA_KIND_IS_SPECIAL(camera->unk_23E)) {
             turn->angle = (f32)((camera->actor->unk_7A - camera->unk_3D4->unk_12) + 0xC000) * 0.005493164f;
-        } else if (D_800D1940 == 0x42 && kind == 0x1A) {
+        } else if (gActionDialogueId == 0x42 && kind == 0x1A) {
             turn->angle = camera->actor->angle;
         } else {
             turn->angle = camera->actor->angle - 180.0f;
@@ -280,7 +280,7 @@ void camera_move_aim(Camera *arg0) {
     s32 special;
 
     kind = arg0->actorContext;
-    special = D_800D1940 == 0x42 && kind == 0x1A;
+    special = gActionDialogueId == 0x42 && kind == 0x1A;
     collision_query_ground_in_range(0, 0, &height, (s32)&arg0->waterY, 0, 0, arg0->position.x, arg0->position.y,
                   arg0->position.z, arg0->position.y, 0, 0, -10000.0f, arg0->position.y);
     arg0->actorExtension->aimState = arg0->aiming;

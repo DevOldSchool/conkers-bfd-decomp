@@ -72,7 +72,7 @@ void display_list_alloc(void);
 void actors_reset(void);
 void players_reset_size(void);
 void zones_load_pillars(s32);
-void func_15016500(void);
+void action_dialogue_reset(void);
 void func_15016670(void);
 void respawn_load_points(s32);
 void func_1501748C(s16);
@@ -205,7 +205,7 @@ void level_load(void) {
     display_list_alloc();
     actors_reset();
     zones_load(gLevel);
-    func_15016500();
+    action_dialogue_reset();
     views_init(D_800BE9E8, 1);
     shared_model_reset();
     fades_reset();
