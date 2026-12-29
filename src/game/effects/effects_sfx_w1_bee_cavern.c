@@ -229,7 +229,7 @@ void model_effect_emit_each(Game15080CConfig *, const s32 *, const f32 *, s32, v
 void model_effect_emit(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
 void liquid_trail_emit(LiquidTrailAngles *, LiquidTrailEmission *, void *, u8, s32);
 
-void func_150BE494(void *arg0, u8 arg1, s32 group) {
+void actor_death_model_79_burst(void *actor, u8 eventKey, s32 group) {
     Vec3f position;
     f32 upper;
     f32 lower;
@@ -238,10 +238,10 @@ void func_150BE494(void *arg0, u8 arg1, s32 group) {
     Game15080CConfig primary;
     Game152190Config secondary;
 
-    if (arg0 != NULL) {
-        radius = (((BeeCavernBounds *)arg0)->lower + ((BeeCavernBounds *)arg0)->upper) * 0.5f;
-        actor_get_collision_cylinder(arg0, &position, &upper, &lower);
-        collision_get_actor_ground(&hit, arg0);
+    if (actor != NULL) {
+        radius = (((BeeCavernBounds *)actor)->lower + ((BeeCavernBounds *)actor)->upper) * 0.5f;
+        actor_get_collision_cylinder(actor, &position, &upper, &lower);
+        collision_get_actor_ground(&hit, actor);
         primary.countBase = 10;
         primary.countRange = 0;
         primary.position = position;
@@ -260,7 +260,8 @@ void func_150BE494(void *arg0, u8 arg1, s32 group) {
         primary.spinRange = 14.098001f;
         primary.chance = 1.0f;
         primary.unk_40 = 0xB;
-        model_effect_emit_each(&primary, D_800A0010, D_800A0038, 10, NULL, 0, 0, 1, -1, &hit, 55.0f, 0, 0, arg1, group);
+        model_effect_emit_each(&primary, gModel79DeathPieceModels, gModel79DeathPieceScales, 10, NULL, 0, 0, 1, -1,
+                               &hit, 55.0f, 0, 0, eventKey, group);
         secondary.countBase = 0x11;
         secondary.countRange = 9;
         secondary.position = position;
@@ -277,7 +278,8 @@ void func_150BE494(void *arg0, u8 arg1, s32 group) {
         secondary.sizeBase = 0.15100001f;
         secondary.sizeRange = 0.15900001f;
         secondary.spinRange = 29.787f;
-        model_effect_emit(&secondary, D_800A0060, D_800A0064, 1, 10.0f, 0, arg1, group);
+        model_effect_emit(&secondary, gModel79DeathDebrisModels, gModel79DeathDebrisScales, 1, 10.0f, 0, eventKey,
+                          group);
         {
             LiquidTrailEmission particles;
             LiquidTrailAngles angles;
@@ -306,11 +308,11 @@ void func_150BE494(void *arg0, u8 arg1, s32 group) {
             particles.speedBase = 15.7f;
             particles.speedRange = 18.9f;
             particles.chance = 0.5f;
-            liquid_trail_emit(&angles, &particles, &hit, arg1, group);
+            liquid_trail_emit(&angles, &particles, &hit, eventKey, group);
             particles.kind = 2;
-            liquid_trail_emit(&angles, &particles, &hit, arg1, group);
+            liquid_trail_emit(&angles, &particles, &hit, eventKey, group);
             particles.kind = 0xA;
-            liquid_trail_emit(&angles, &particles, &hit, arg1, group);
+            liquid_trail_emit(&angles, &particles, &hit, eventKey, group);
         }
     }
 }

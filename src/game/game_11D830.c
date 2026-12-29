@@ -619,14 +619,14 @@ f32 cosf(f32);
  */
 ModelScaleSteps gModel7BScaleSteps = { { 720, 2000, 3000 } };
 
-/* The three kinds and their scales that func_150F1D10 gives to model_effect_emit_each, then the two kinds and
- * their scales it gives to model_effect_emit.
+/* actor_death_model_4a_explosion passes three models and scales to model_effect_emit_each,
+ * then two more to model_effect_emit.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const s32 D_800A18C0[3] = { 189, 190, 191 };
-const f32 D_800A18CC[3] = { 1.0f, 1.0f, 1.0f };
-const s32 D_800A18D8[2] = { 45, 46 };
-const f32 D_800A18E0[2] = { 1.0f, 1.0f };
+const s32 gModel4ADeathPieceModels[3] = { 189, 190, 191 };
+const f32 gModel4ADeathPieceScales[3] = { 1.0f, 1.0f, 1.0f };
+const s32 gModel4ADeathDebrisModels[2] = { 45, 46 };
+const f32 gModel4ADeathDebrisScales[2] = { 1.0f, 1.0f };
 
 void model_7b_scale_joint_62(Actor *actor) {
     s32 i;
@@ -717,31 +717,31 @@ void *model_effect_create_expanding(void *, f32, f32, f32, f32, u8, s32);
 void explosion_shake_views(void *, f32, f32, f32, u8, u8, s32);
 void explosion_sparks_create(void *, u8, s32);
 
-typedef struct GameF1D10Actor {
+typedef struct Model4ADeathActor {
     u8 unk_0[0x14];
     Vec3f position;
     u8 unk_20[0x12C];
-    f32 unk_14C;
-    f32 unk_150;
-} GameF1D10Actor;
+    f32 xzScale;
+    f32 yScale;
+} Model4ADeathActor;
 
-void func_150F1D10(GameF1D10Actor *arg0, u8 arg1, s32 group) {
+void actor_death_model_4a_explosion(Model4ADeathActor *actor, u8 eventKey, s32 group) {
     Vec3f position;
     f32 scale;
 
-    if (arg0 != NULL) {
-        position.x = arg0->position.x;
-        position.y = arg0->position.y + 20.0f;
-        position.z = arg0->position.z;
-        scale = (arg0->unk_14C + arg0->unk_150) * 0.5f;
-        explosion_rumble_create(&position, 506.0f, 1013.0f, 0.0009871669f, 15, 20, arg1, group);
-        explosion_shake_views(&position, 506.0f, 1013.0f, 0.0009871669f, 5, arg1, group);
-        explosion_sparks_create(&position, arg1, group);
+    if (actor != NULL) {
+        position.x = actor->position.x;
+        position.y = actor->position.y + 20.0f;
+        position.z = actor->position.z;
+        scale = (actor->xzScale + actor->yScale) * 0.5f;
+        explosion_rumble_create(&position, 506.0f, 1013.0f, 0.0009871669f, 15, 20, eventKey, group);
+        explosion_shake_views(&position, 506.0f, 1013.0f, 0.0009871669f, 5, eventKey, group);
+        explosion_sparks_create(&position, eventKey, group);
         sound_play((random_u32() & 8) + 0x2B6, 0x7FFF, 0, 0, 0,
                      (s32)position.x, (s32)position.y, (s32)position.z, 4000, 6000);
-        explosion_light_create(&position.x, arg1, group);
+        explosion_light_create(&position.x, eventKey, group);
         model_effect_create_expanding(&position, random_fraction() * 4.0f + 12.0f, 1.6409999f,
-                     (f32)(random_u32() % 56U + 200), 0.0f, arg1, group);
+                     (f32)(random_u32() % 56U + 200), 0.0f, eventKey, group);
         {
             Game15080CConfig first;
 
@@ -765,7 +765,8 @@ void func_150F1D10(GameF1D10Actor *arg0, u8 arg1, s32 group) {
             first.chance = 0.0f;
             first.unk_40 = 12;
             first.spinRange = 8.990001f;
-            model_effect_emit_each(&first, D_800A18C0, D_800A18CC, 3, NULL, 0, 0, 1, -1, NULL, 0.0f, 0, 0, arg1, group);
+            model_effect_emit_each(&first, gModel4ADeathPieceModels, gModel4ADeathPieceScales, 3, NULL, 0, 0, 1, -1,
+                                   NULL, 0.0f, 0, 0, eventKey, group);
         }
         {
             Game152190Config second;
@@ -786,7 +787,8 @@ void func_150F1D10(GameF1D10Actor *arg0, u8 arg1, s32 group) {
             second.sizeBase = 0.503f;
             second.sizeRange = 0.256f;
             second.spinRange = 13.933001f;
-            model_effect_emit(&second, D_800A18D8, D_800A18E0, 2, 0.0f, 0, arg1, group);
+            model_effect_emit(&second, gModel4ADeathDebrisModels, gModel4ADeathDebrisScales, 2, 0.0f, 0, eventKey,
+                              group);
         }
     }
 }

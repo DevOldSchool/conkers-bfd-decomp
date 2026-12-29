@@ -471,26 +471,26 @@ typedef struct GameA9D90Spawn {
     u8 field_8A;
 } GameA9D90Spawn;
 
-void func_1507DB44(void *, s32);
+void actor_detach_all_parts(void *, s32);
 s32 *actor_find_rider(s32);
 void actor_create_death_drips(void *);
-void func_150B0348(void *, s32, s32);
-void func_150B7B40(void *, u8, s32);
-s32 func_150BBB5C(void *);
-s32 func_150BC488(void *);
-void func_150BE494(void *, u8, s32);
-void func_150BFFE0(void *);
-void func_150D85AC(void *);
-void func_150E0870(void *, u8, s32);
-void func_150F1D10(u8 *, u8, s32);
+void actor_death_model_7f_burst(void *, s32, s32);
+void actor_death_model_0d_burst(void *, u8, s32);
+s32 actor_death_model_20_burst(void *);
+s32 actor_death_model_20_fast_fall(void *);
+void actor_death_model_79_burst(void *, u8, s32);
+void actor_death_parts_and_sprites(void *);
+void actor_death_scorch_and_smoke(void *);
+void actor_death_model_34_explosion(void *, u8, s32);
+void actor_death_model_4a_explosion(u8 *, u8, s32);
 void actor_burst_into_parts(void *, u8, u8, u8, u8, u8, u8, s32);
 void actor_hide_body(u8 *);
 void actor_create_debris_explosion(void *, u8, s32);
 void actor_emit_death_model_fragments(void *, s32, s32);
 void actor_create_explosion(Actor *, u8, s32);
-void func_151CFA4C(void *, u8, s32);
+void actor_death_model_25_burst(void *, u8, s32);
 // The callee homes a1 and reads it as a byte (sw $a1,0x19C($sp) at 0x151D22C0; lbu $t3,0x19F($sp) at 0x151D23C8).
-void func_151D22B0(void *, u8, s32);
+void actor_death_model_44_burst(void *, u8, s32);
 
 s32 actor_create_death_effect(Actor *owner) {
     GameA9D90Spawn *spawn;
@@ -498,37 +498,37 @@ s32 actor_create_death_effect(Actor *owner) {
 
     switch (owner->id) {
     case 0x7F:
-        func_150B0348(owner, 0xFF, 1);
+        actor_death_model_7f_burst(owner, 0xFF, 1);
         break;
     case 0x10:
     case 0x38:
     case 0x91:
-        func_150BFFE0(owner);
+        actor_death_parts_and_sprites(owner);
         break;
     case 0x3A:
     case 0x3D:
-        func_150D85AC(owner);
+        actor_death_scorch_and_smoke(owner);
         break;
     case 0x4A:
-        func_150F1D10((u8 *)owner, 0xFF, 1);
+        actor_death_model_4a_explosion((u8 *)owner, 0xFF, 1);
         break;
     case 0x47:
         actor_create_explosion(owner, 0xFF, 1);
         break;
     case 0x25:
         if (owner->unk2EC != 0 || gLevel == LEVEL_THE_WINDMILL || gLevel == LEVEL_W1_WINDMILL_EXPLODED) {
-            func_151CFA4C(owner, 0xFF, 1);
+            actor_death_model_25_burst(owner, 0xFF, 1);
         }
         return 0;
     case 0x79:
-        func_150BE494(owner, 0xFF, 1);
+        actor_death_model_79_burst(owner, 0xFF, 1);
         break;
     case 0x5:
     case 0xAD:
     case 0xAE:
     case 0xAF:
         owner->unk_328 = 0;
-        func_1507DB44(owner, 0);
+        actor_detach_all_parts(owner, 0);
         actor_create_death_drips(owner);
         return 1;
     case 0x53:
@@ -578,13 +578,13 @@ s32 actor_create_death_effect(Actor *owner) {
         }
         break;
     case 0xD:
-        func_150B7B40(owner, 0xFF, 1);
+        actor_death_model_0d_burst(owner, 0xFF, 1);
         break;
     case 0x20:
         if (owner->y_velocity < -20.0f) {
-            func_150BC488(owner);
+            actor_death_model_20_fast_fall(owner);
         } else {
-            func_150BBB5C(owner);
+            actor_death_model_20_burst(owner);
         }
         break;
     case 0x4F:
@@ -592,10 +592,10 @@ s32 actor_create_death_effect(Actor *owner) {
         actor_create_debris_explosion(owner, 0xFF, 1);
         break;
     case 0x34:
-        func_150E0870(owner, 0xFF, 1);
+        actor_death_model_34_explosion(owner, 0xFF, 1);
         break;
     case 0x44:
-        func_151D22B0(owner, 0xFF, 1);
+        actor_death_model_44_burst(owner, 0xFF, 1);
         break;
     }
     return 0;
@@ -607,8 +607,8 @@ void func_1507DB34(void) {
 void func_1507DB3C(void) {
 }
 
-void func_1507DB44(void *arg0, s32 arg1) {
-    actor_detach_parts(arg0, arg1, -1);
+void actor_detach_all_parts(void *actor, s32 kind) {
+    actor_detach_parts(actor, kind, -1);
 }
 
 void func_1507DB64(void) {

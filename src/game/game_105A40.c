@@ -42,12 +42,12 @@ void *scorch_mark_create(f32, u8, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
 void smoke_column_create(void *, s16, u8, s32);
 void sprite_effect_emit(GameDC6B0Burst *, u8, u8, s32);
 
-void func_150D85AC(Actor *arg0) {
+void actor_death_scorch_and_smoke(Actor *actor) {
     f32 position[3];
 
-    position[0] = arg0->x_position;
-    position[1] = arg0->groundY;
-    position[2] = arg0->z_position;
+    position[0] = actor->x_position;
+    position[1] = actor->groundY;
+    position[2] = actor->z_position;
     {
         f32 probe[3];
         Game71820Hit hit;
@@ -55,7 +55,7 @@ void func_150D85AC(Actor *arg0) {
         probe[0] = position[0];
         probe[1] = position[1] + 100.0f;
         probe[2] = position[2];
-        collision_get_actor_ground(&hit, arg0);
+        collision_get_actor_ground(&hit, actor);
         if (collision_find_ground((Vec3f *)probe, 0, position[1] - 200.0f, &hit) != 0 && (hit.flags & 1)) {
             position[0] = probe[0];
             position[1] = hit.height;

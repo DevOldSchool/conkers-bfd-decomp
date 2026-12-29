@@ -8805,7 +8805,7 @@
           },
           "size_bytes": 956,
           "state": "matched",
-          "symbol": "func_150BE494",
+          "symbol": "actor_death_model_79_burst",
           "vram": "0x150BE494"
         }
       },
@@ -30927,7 +30927,7 @@
           },
           "size_bytes": 32,
           "state": "matched",
-          "symbol": "func_1507DB44",
+          "symbol": "actor_detach_all_parts",
           "vram": "0x1507DB44"
         }
       },
@@ -64569,7 +64569,7 @@
           },
           "size_bytes": 1936,
           "state": "matched",
-          "symbol": "func_150B7B40",
+          "symbol": "actor_death_model_0d_burst",
           "vram": "0x150B7B40"
         }
       },
@@ -78525,7 +78525,7 @@
           },
           "size_bytes": 768,
           "state": "matched",
-          "symbol": "func_150D85AC",
+          "symbol": "actor_death_scorch_and_smoke",
           "vram": "0x150D85AC"
         }
       },
@@ -82395,7 +82395,7 @@
           },
           "size_bytes": 1496,
           "state": "matched",
-          "symbol": "func_151CFA4C",
+          "symbol": "actor_death_model_25_burst",
           "vram": "0x151CFA4C"
         }
       },
@@ -83439,7 +83439,7 @@
           },
           "size_bytes": 992,
           "state": "matched",
-          "symbol": "func_150F1D10",
+          "symbol": "actor_death_model_4a_explosion",
           "vram": "0x150F1D10"
         }
       },
@@ -85491,7 +85491,7 @@
           },
           "size_bytes": 708,
           "state": "matched",
-          "symbol": "func_150B0348",
+          "symbol": "actor_death_model_7f_burst",
           "vram": "0x150B0348"
         }
       },
@@ -86877,7 +86877,7 @@
           },
           "size_bytes": 508,
           "state": "matched",
-          "symbol": "func_150BFFE0",
+          "symbol": "actor_death_parts_and_sprites",
           "vram": "0x150BFFE0"
         }
       },
@@ -87219,7 +87219,7 @@
           },
           "size_bytes": 2348,
           "state": "matched",
-          "symbol": "func_150BBB5C",
+          "symbol": "actor_death_model_20_burst",
           "vram": "0x150BBB5C"
         }
       },
@@ -87237,7 +87237,7 @@
           },
           "size_bytes": 1844,
           "state": "matched",
-          "symbol": "func_150BC488",
+          "symbol": "actor_death_model_20_fast_fall",
           "vram": "0x150BC488"
         }
       },
@@ -92553,7 +92553,7 @@
           },
           "size_bytes": 880,
           "state": "matched",
-          "symbol": "func_150E0870",
+          "symbol": "actor_death_model_34_explosion",
           "vram": "0x150E0870"
         }
       },
@@ -92751,7 +92751,7 @@
           },
           "size_bytes": 1040,
           "state": "matched",
-          "symbol": "func_151D22B0",
+          "symbol": "actor_death_model_44_burst",
           "vram": "0x151D22B0"
         }
       },

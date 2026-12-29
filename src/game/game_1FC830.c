@@ -223,7 +223,7 @@ void liquid_splat_emit_by_rays(Game1FC830ImpactBurst *, u8, s32);
 void collision_get_actor_ground(Game71820Hit *, void *);
 void ground_points_run_callback(f32 *, f32, f32, f32 *, s32, u8, s32, u8, s32);
 
-void func_151CFA4C(Actor *owner, u8 arg1, s32 group) {
+void actor_death_model_25_burst(Actor *owner, u8 eventKey, s32 group) {
     Vec3f angles;
     Vec3f position;
     Vec3f first;
@@ -238,10 +238,10 @@ void func_151CFA4C(Actor *owner, u8 arg1, s32 group) {
                       (s32)&second.y, (s32)&second.z);
         {
             ModelEffectParams particle;
-            Game1FC830ImpactResources resources;
+            Model25DeathPieces resources;
             u8 i;
 
-            resources = D_800AAF40;
+            resources = gModel25DeathPieceModels;
             particle.unk_00 = 1.0f;
             particle.unk_04 = 0.64900005f;
             particle.unk_0C = (owner->xz_scale + owner->y_scale) * 0.5f;
@@ -270,14 +270,14 @@ void func_151CFA4C(Actor *owner, u8 arg1, s32 group) {
             particle.groundCallback = 7;
             for (i = 0; i < 7; i++) {
                 particle.modelIndex = resources.ids[i];
-                matrix_transform_offset(D_800AAEEC[i], &particle.position.x, (s32)owner->jointMatrices);
+                matrix_transform_offset(gModel25DeathPieceOffsets[i], &particle.position.x, (s32)owner->jointMatrices);
                 math_spherical_to_vector(random_u32() & 0xFF, random_u32() % 25 - 0x40,
                               random_fraction() * 11.45f + 16.93f, &particle.velocity.x);
                 particle.rotationSpeed.x = random_fraction() * 19.752f + -9.876f;
                 particle.rotationSpeed.z = random_fraction() * 19.752f + -9.876f;
                 particle.gravity = random_fraction() * 0.518f + -1.539f;
                 particle.timer = random_u32() % 101 + 100;
-                model_effect_create(&particle, 3, 0xFF, 0, arg1, group);
+                model_effect_create(&particle, 3, 0xFF, 0, eventKey, group);
             }
         }
         {
@@ -325,7 +325,7 @@ void func_151CFA4C(Actor *owner, u8 arg1, s32 group) {
             spray.bytes7C[1] = 7;
             spray.unk_80 = 0xA;
             spray.unk_82 = 0x19;
-            func_15151A38(&spray, arg1, group);
+            func_15151A38(&spray, eventKey, group);
         }
         {
             Game1FC830ImpactBurst burst;
@@ -343,7 +343,7 @@ void func_151CFA4C(Actor *owner, u8 arg1, s32 group) {
             burst.maxDistance = 375.0f;
             burst.sizeBase = 20.0f;
             burst.sizeRange = 40.0f;
-            liquid_splat_emit_by_rays(&burst, arg1, group);
+            liquid_splat_emit_by_rays(&burst, eventKey, group);
         }
         {
             Game71820Hit hit;
@@ -352,7 +352,7 @@ void func_151CFA4C(Actor *owner, u8 arg1, s32 group) {
             collision_get_actor_ground(&hit, owner);
             mode = 2;
             ground_points_run_callback(&position.x, position.y - 2000.0f, 200.0f, &hit.height, (random_u32() & 3) + 7, 0,
-                          (s32)&mode, arg1, group);
+                          (s32)&mode, eventKey, group);
         }
     }
 }

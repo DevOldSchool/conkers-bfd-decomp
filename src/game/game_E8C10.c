@@ -126,7 +126,7 @@ void upright_sprite_init_vertices(u8 *, u8, u8, u8, u8);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void *liquid_trail_create(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
 
-s32 func_150BBB5C(Actor *arg0) {
+s32 actor_death_model_20_burst(Actor *actor) {
     ModelEffectParams particle;
     s32 count;
     GameE8C10EffectPacket packet;
@@ -140,31 +140,31 @@ s32 func_150BBB5C(Actor *arg0) {
     f32 offsetX;
     f32 offsetZ;
 
-    if (arg0->id != 0x20) {
+    if (actor->id != 0x20) {
         return 1;
     }
-    if (arg0 != NULL && arg0->interaction_state != 0) {
-        width = arg0->collisionRadius;
-        height = arg0->collisionHalfHeight;
+    if (actor != NULL && actor->interaction_state != 0) {
+        width = actor->collisionRadius;
+        height = actor->collisionHalfHeight;
         count = (random_u32() & 3) + 6;
         total = (random_u32() & 3) + 0xA;
-        sine = effect_cos_byte(arg0->moveAngle >> 8);
-        cosine = effect_cos_byte((arg0->moveAngle >> 8) + 0x40);
-        offsetX = arg0->xz_velocity * sine * 0.5f;
-        offsetZ = arg0->xz_velocity * cosine * 0.5f;
-        if (arg0->jointMatrices != 0) {
-            alpha = (u8)(0xFF - ((u8)(arg0->groundMaterial >> 5) << 6));
+        sine = effect_cos_byte(actor->moveAngle >> 8);
+        cosine = effect_cos_byte((actor->moveAngle >> 8) + 0x40);
+        offsetX = actor->xz_velocity * sine * 0.5f;
+        offsetZ = actor->xz_velocity * cosine * 0.5f;
+        if (actor->jointMatrices != 0) {
+            alpha = (u8)(0xFF - ((u8)(actor->groundMaterial >> 5) << 6));
         } else {
             alpha = 0xFF;
         }
         packet.field8A = 0x80;
         packet.field88 = 0;
-        packet.field8C = arg0->x_position;
-        packet.field8E = arg0->groundY + 60.0f;
-        packet.field90 = arg0->z_position;
+        packet.field8C = actor->x_position;
+        packet.field8E = actor->groundY + 60.0f;
+        packet.field90 = actor->z_position;
         packet.field92 = width;
         packet.field94 = height;
-        packet.groundY = arg0->groundY;
+        packet.groundY = actor->groundY;
         packet.fieldA2 = -1;
         packet.fieldA0 = 0x2E;
         packet.field98 = 0x34;
@@ -233,9 +233,9 @@ s32 func_150BBB5C(Actor *arg0) {
             particle.rotation.x = random_fraction() * 360.0f;
             particle.rotation.y = random_fraction() * 360.0f;
             particle.rotation.z = random_fraction() * 360.0f;
-            particle.position.x = arg0->x_position + spreadX;
-            particle.position.y = arg0->y_position + random_fraction() * height + 5.0f;
-            particle.position.z = arg0->z_position + spreadZ;
+            particle.position.x = actor->x_position + spreadX;
+            particle.position.y = actor->y_position + random_fraction() * height + 5.0f;
+            particle.position.z = actor->z_position + spreadZ;
             particle.velocity.x = offsetX + velocityX;
             particle.velocity.y = random_fraction() * 7.0f + 13.0f;
             particle.velocity.z = offsetZ + velocityZ;
@@ -258,9 +258,9 @@ s32 func_150BBB5C(Actor *arg0) {
             angle = random_u32() & 0xFF;
             sine2 = effect_cos_byte(angle);
             cosine2 = effect_cos_byte(angle - 0x40);
-            position[0] = arg0->x_position + sine2 * distance;
-            position[1] = arg0->y_position + random_fraction() * height + 5.0f;
-            position[2] = arg0->z_position - cosine2 * distance;
+            position[0] = actor->x_position + sine2 * distance;
+            position[1] = actor->y_position + random_fraction() * height + 5.0f;
+            position[2] = actor->z_position - cosine2 * distance;
             velocity[0] = cosine2 * speed + offsetX;
             velocity[1] = random_fraction() * 9.0f + 15.0f;
             velocity[2] = sine2 * speed + offsetZ;
@@ -273,20 +273,20 @@ s32 func_150BBB5C(Actor *arg0) {
         particle.modelIndex = 0;
         particle.timer = (random_u32() & 0xF) + 0x10;
         particle.unk_04 = 0.6f;
-        particle.rotation.x = arg0->pitch;
-        particle.rotation.y = arg0->yaw;
-        particle.rotation.z = arg0->roll;
+        particle.rotation.x = actor->pitch;
+        particle.rotation.y = actor->yaw;
+        particle.rotation.z = actor->roll;
         particle.flags = 0x39E8;
         particle.scale.x = 1.0f;
         particle.scale.y = 1.0f;
         particle.scale.z = 1.0f;
         particle.rotationSpeed.z = 0.0f;
         particle.gravity = -1.6f;
-        particle.position.x = arg0->x_position;
-        particle.position.y = arg0->y_position;
-        particle.position.z = arg0->z_position;
-        particle.unk_00 = arg0->xz_scale * 20.0f;
-        particle.unk_08 = arg0->xz_scale * 2.0f;
+        particle.position.x = actor->x_position;
+        particle.position.y = actor->y_position;
+        particle.position.z = actor->z_position;
+        particle.unk_00 = actor->xz_scale * 20.0f;
+        particle.unk_08 = actor->xz_scale * 2.0f;
         particle.callbackSet = 0;
         particle.visibility = 0;
         particle.alpha = 0xFF;
@@ -314,7 +314,7 @@ s32 func_150BBB5C(Actor *arg0) {
             f32 pitchCosine;
             f32 horizontal;
 
-            speed = arg0->y_scale * (random_fraction() * 30.0f) + 10.0f;
+            speed = actor->y_scale * (random_fraction() * 30.0f) + 10.0f;
             heading = random_u32() & 0x7F;
             pitch = -0x20 - (random_u32() & 0x1F);
             headingSine = effect_cos_byte(heading);
@@ -329,13 +329,13 @@ s32 func_150BBB5C(Actor *arg0) {
             particle.rotationSpeed.y = 30.0f - random_fraction() * 60.0f;
             model_effect_create(&particle, 3, 0xFF, 0, 0xFF, 0);
         }
-        sound_play(0xAA, 0x6590, 0, 0, 0, arg0->x_position, arg0->y_position,
-                      arg0->z_position, 0xC8, 0x7D0);
+        sound_play(0xAA, 0x6590, 0, 0, 0, actor->x_position, actor->y_position,
+                      actor->z_position, 0xC8, 0x7D0);
     }
 }
 void *liquid_trail_create(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
 
-s32 func_150BC488(Actor *arg0) {
+s32 actor_death_model_20_fast_fall(Actor *actor) {
     f32 width;
     s32 count;
     s32 ok;
@@ -343,11 +343,11 @@ s32 func_150BC488(Actor *arg0) {
     s32 n;
     ModelEffectParams particle;
 
-    if (arg0->id != 0x20) {
+    if (actor->id != 0x20) {
         return 1;
     }
-    if (arg0 != NULL && *(s32 *)arg0 != 0) {
-        width = arg0->collisionRadius;
+    if (actor != NULL && *(s32 *)actor != 0) {
+        width = actor->collisionRadius;
         count = (random_u32() & 3) + 6;
         particle.modelIndex = 1;
         particle.flags = 0x29E9;
@@ -403,7 +403,7 @@ s32 func_150BC488(Actor *arg0) {
             speed = random_fraction() * 4.0f + 4.0f;
             velocityX = headingCosine * speed;
             velocityZ = headingSine * speed;
-            velocityY = arg0->y_velocity * 0.05f;
+            velocityY = actor->y_velocity * 0.05f;
             sizeA = random_fraction() * 0.04f + 0.02f;
             sizeB = random_fraction() * 0.04f + 0.02f;
             particle.unk_08 = sizeA;
@@ -412,9 +412,9 @@ s32 func_150BC488(Actor *arg0) {
             particle.rotation.x = random_fraction() * 360.0f;
             particle.rotation.y = random_fraction() * 360.0f;
             particle.rotation.z = random_fraction() * 360.0f;
-            particle.position.x = arg0->x_position + spreadX;
-            particle.position.y = arg0->y_position;
-            particle.position.z = arg0->z_position + spreadZ;
+            particle.position.x = actor->x_position + spreadX;
+            particle.position.y = actor->y_position;
+            particle.position.z = actor->z_position + spreadZ;
             particle.velocity.x = velocityX;
             particle.velocity.y = velocityY;
             particle.velocity.z = velocityZ;
@@ -440,9 +440,9 @@ s32 func_150BC488(Actor *arg0) {
                 angle = random_u32() & 0xFF;
                 sine = effect_cos_byte(angle);
                 cosine = effect_cos_byte(angle - 0x40);
-                position[0] = arg0->x_position;
-                position[1] = arg0->y_position + random_fraction() * 5.0f;
-                position[2] = arg0->z_position;
+                position[0] = actor->x_position;
+                position[1] = actor->y_position + random_fraction() * 5.0f;
+                position[2] = actor->z_position;
                 velocity[0] = cosine * speed;
                 velocity[1] = 0.0f;
                 velocity[2] = sine * speed;
@@ -459,20 +459,20 @@ s32 func_150BC488(Actor *arg0) {
             particle.modelIndex = 0;
             particle.timer = (random_u32() & 0xF) + 0x10;
             particle.unk_04 = 0.6f;
-            particle.rotation.x = arg0->pitch;
-            particle.rotation.y = arg0->yaw;
-            particle.rotation.z = arg0->roll;
+            particle.rotation.x = actor->pitch;
+            particle.rotation.y = actor->yaw;
+            particle.rotation.z = actor->roll;
             particle.flags = 0x39E8;
             particle.scale.x = 1.0f;
             particle.scale.y = 1.0f;
             particle.scale.z = 1.0f;
             particle.rotationSpeed.z = 0.0f;
             particle.gravity = -1.6f;
-            particle.position.x = arg0->x_position;
-            particle.position.y = arg0->y_position;
-            particle.position.z = arg0->z_position;
-            particle.unk_00 = arg0->xz_scale * 20.0f;
-            particle.unk_08 = arg0->xz_scale * 2.0f;
+            particle.position.x = actor->x_position;
+            particle.position.y = actor->y_position;
+            particle.position.z = actor->z_position;
+            particle.unk_00 = actor->xz_scale * 20.0f;
+            particle.unk_08 = actor->xz_scale * 2.0f;
             particle.callbackSet = 0;
             particle.visibility = 0;
             particle.alpha = 0xFF;

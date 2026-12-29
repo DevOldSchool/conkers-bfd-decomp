@@ -1360,10 +1360,10 @@ typedef struct Game15D730FallPayload {
  * flares_draw reads one byte per kind from gFlareSizeRows, gFlareSpriteCounts and gFlareDistanceFactors. */
 typedef union { u16 word; u8 bytes[2]; } EffectBytePair;
 
-/* D_800AAF40: the resource ids of seven burst pieces; func_151CFA4C copies the whole struct and reads ids[i]. */
-typedef struct Game1FC830ImpactResources {
+/* actor_death_model_25_burst copies gModel25DeathPieceModels and reads ids[i] for each of the seven pieces. */
+typedef struct Model25DeathPieces {
     s32 ids[7];
-} Game1FC830ImpactResources;
+} Model25DeathPieces;
 
 /* D_800A74D8: the settings of the "fire on a character" effect for one character model, 0x50 bytes. func_1518F5D0 of
  * game_1BC650 copies one record to offset 0x34 of the effect; the other functions of that unit read the copy. */

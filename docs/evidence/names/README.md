@@ -60,6 +60,7 @@
 | Lens flare placement, depth tests and draw tables, waiting for review | [Place, project and draw lens flare sprites](lens_flares_names.md) |
 | Sky modes, face selection and color storage, waiting for review | [Choose and draw the sky for each view](sky_modes_names.md) |
 | Camera shake effects, envelopes and event 27, waiting for review | [Accumulate shake offsets and scale them by distance](camera_shake_effect_names.md) |
+| Actor death effects and model fragments, waiting for review | [Select an actor death effect and emit the fragments](actor_death_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

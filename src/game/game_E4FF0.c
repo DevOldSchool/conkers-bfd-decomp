@@ -11,9 +11,9 @@
 /* Three points in a model joint's own space that the unit turns into world positions to measure the joint's height and radius.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Vec3f D_8009FD30 = { 0.0f, 0.0f, 0.0f };
-const Vec3f D_8009FD3C = { 0.0f, 83.0f, 0.0f };
-const Vec3f D_8009FD48 = { 136.0f, -88.0f, 0.0f };
+const Vec3f gModel0DDeathCenterOffset = { 0.0f, 0.0f, 0.0f };
+const Vec3f gModel0DDeathHeightOffset = { 0.0f, 83.0f, 0.0f };
+const Vec3f gModel0DDeathRadiusOffset = { 136.0f, -88.0f, 0.0f };
 
 typedef struct GameE4FF0Packet {
     Vec3f position;
@@ -41,7 +41,7 @@ f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(sqrtf, fabsf)
 
-void func_150B7B40(Actor *arg0, u8 arg1, s32 group) {
+void actor_death_model_0d_burst(Actor *actor, u8 eventKey, s32 group) {
     Vec3f targets[2];
     Vec3f origin;
     f32 speed;
@@ -60,22 +60,22 @@ void func_150B7B40(Actor *arg0, u8 arg1, s32 group) {
     f32 height;
     f32 radius;
     f32 ratio;
-    Vec3f b;
-    Vec3f c;
+    Vec3f heightPoint;
+    Vec3f radiusPoint;
     f32 hit[12];
     Vec3f probe;
 
-    if (arg0 == NULL) {
+    if (actor == NULL) {
         return;
     }
-    if (arg0->jointMatrices != NULL) {
-        matrix_get_position((void *)(s32)arg0->jointMatrices, 4, &targets[0].x);
-        matrix_get_position((void *)(s32)arg0->jointMatrices, 5, &targets[1].x);
-        matrix_get_position((void *)(s32)arg0->jointMatrices, 0, &origin.x);
+    if (actor->jointMatrices != NULL) {
+        matrix_get_position((void *)(s32)actor->jointMatrices, 4, &targets[0].x);
+        matrix_get_position((void *)(s32)actor->jointMatrices, 5, &targets[1].x);
+        matrix_get_position((void *)(s32)actor->jointMatrices, 0, &origin.x);
     } else {
-        origin.x = arg0->x_position;
-        origin.y = arg0->y_position;
-        origin.z = arg0->z_position;
+        origin.x = actor->x_position;
+        origin.y = actor->y_position;
+        origin.z = actor->z_position;
         targets[0].x = origin.x + 20.0f;
         targets[0].y = origin.y + 130.0f;
         targets[0].z = origin.z;
@@ -83,29 +83,29 @@ void func_150B7B40(Actor *arg0, u8 arg1, s32 group) {
         targets[1].y = origin.y + 130.0f;
         targets[1].z = origin.z;
     }
-    sinA = effect_cos_byte(arg0->moveAngle >> 8);
-    cosA = effect_cos_byte((arg0->moveAngle >> 8) + 0x40);
-    offsetX = arg0->xz_velocity * sinA;
-    offsetZ = arg0->xz_velocity * cosA;
+    sinA = effect_cos_byte(actor->moveAngle >> 8);
+    cosA = effect_cos_byte((actor->moveAngle >> 8) + 0x40);
+    offsetX = actor->xz_velocity * sinA;
+    offsetZ = actor->xz_velocity * cosA;
     {
         s32 matrix;
 
-        if (arg0->jointMatrices != NULL) {
-            matrix = (s32)&arg0->jointMatrices[2];
-            matrix_transform_offset(&D_8009FD30.x, &pos.x, matrix);
-            matrix_transform_offset(&D_8009FD3C.x, &b.x, matrix);
-            matrix_transform_offset(&D_8009FD48.x, &c.x, matrix);
+        if (actor->jointMatrices != NULL) {
+            matrix = (s32)&actor->jointMatrices[2];
+            matrix_transform_offset(&gModel0DDeathCenterOffset.x, &pos.x, matrix);
+            matrix_transform_offset(&gModel0DDeathHeightOffset.x, &heightPoint.x, matrix);
+            matrix_transform_offset(&gModel0DDeathRadiusOffset.x, &radiusPoint.x, matrix);
             {
                 f32 dx;
                 f32 dz;
 
-                height = fabsf(pos.y - b.y);
-                dx = c.x - b.x;
-                dz = c.z - b.z;
+                height = fabsf(pos.y - heightPoint.y);
+                dx = radiusPoint.x - heightPoint.x;
+                dz = radiusPoint.z - heightPoint.z;
                 radius = sqrtf(dx * dx + dz * dz);
             }
         } else {
-            actor_get_collision_cylinder(arg0, &pos, &radius, &height);
+            actor_get_collision_cylinder(actor, &pos, &radius, &height);
         }
     }
     if (radius) {
@@ -113,8 +113,8 @@ void func_150B7B40(Actor *arg0, u8 arg1, s32 group) {
     } else {
         ratio = 1.0f;
     }
-    func_150B82D0(&pos, &height, &radius, &ratio, arg1, group);
-    func_150B85C0(&pos, &height, &radius, arg1, group);
+    func_150B82D0(&pos, &height, &radius, &ratio, eventKey, group);
+    func_150B85C0(&pos, &height, &radius, eventKey, group);
     {
         s16 yaw;
         s16 pitch;
@@ -126,17 +126,18 @@ void func_150B7B40(Actor *arg0, u8 arg1, s32 group) {
         probe.x = pos.x;
         probe.y = pos.y + 100.0f;
         probe.z = pos.z;
-        collision_get_actor_ground(hit, arg0);
+        collision_get_actor_ground(hit, actor);
         if (collision_find_ground(&probe, 0, pos.y - 2000.0f, hit) != 0) {
             probe.y = hit[0];
-            arc_run_point_callback(probe.x, probe.y + 31.0f, probe.z, radius, 0, 0xFF, (random_u32() % 11U) + 30, 0x19, 0, 0.0f, 0, arg1);
+            arc_run_point_callback(probe.x, probe.y + 31.0f, probe.z, radius, 0, 0xFF, (random_u32() % 11U) + 30,
+                                   0x19, 0, 0.0f, 0, eventKey);
         }
         particle.modelIndex = 0;
         particle.timer = 300;
         particle.unk_04 = 0.6f;
-        particle.rotation.x = arg0->pitch;
-        particle.rotation.y = arg0->yaw;
-        particle.rotation.z = arg0->roll;
+        particle.rotation.x = actor->pitch;
+        particle.rotation.y = actor->yaw;
+        particle.rotation.z = actor->roll;
         particle.scale.x = 1.0f;
         particle.scale.y = 1.0f;
         particle.scale.z = 1.0f;
@@ -159,14 +160,14 @@ void func_150B7B40(Actor *arg0, u8 arg1, s32 group) {
         particle.fadeRate = 0xFF;
         particle.rotationSpeed.z = 0.0f;
         particle.gravity = -1.6f;
-        scaleA = arg0->xz_scale;
+        scaleA = actor->xz_scale;
         if (scaleA > 1.0f) {
             scaleA = 1.0f;
         }
         if (scaleA < 0.5f) {
             scaleA = 0.5f;
         }
-        scaleB = arg0->y_scale;
+        scaleB = actor->y_scale;
         if (scaleB > 1.0f) {
             scaleB = 1.0f;
         }
@@ -177,7 +178,7 @@ void func_150B7B40(Actor *arg0, u8 arg1, s32 group) {
         particle.unk_08 = 3.0f * scaleA;
         particle.unk_0C = 3.0f * scaleB;
         for (i = 0; i < 2; i++) {
-            speed = random_fraction() * 30.0f * arg0->y_scale + 10.0f;
+            speed = random_fraction() * 30.0f * actor->y_scale + 10.0f;
             yaw = random_u32() & 0x7F;
             pitch = -0x20 - (random_u32() & 0x1F);
             sinYaw = effect_cos_byte(yaw);
@@ -191,8 +192,8 @@ void func_150B7B40(Actor *arg0, u8 arg1, s32 group) {
             particle.velocity.z = horiz * sinYaw + offsetZ;
             particle.rotationSpeed.x = 30.0f - random_fraction() * 60.0f;
             particle.rotationSpeed.y = 30.0f - random_fraction() * 60.0f;
-            model_effect_create(&particle, 3, 2, 0, arg1, 0);
-            scale = ((arg0->xz_scale + arg0->y_scale) * 0.5f) / 0.96f;
+            model_effect_create(&particle, 3, 2, 0, eventKey, 0);
+            scale = ((actor->xz_scale + actor->y_scale) * 0.5f) / 0.96f;
             packet.position = targets[i];
             packet.floats[0] = 3.0f * scale;
             packet.floats[1] = 3.0f * scale;
@@ -235,8 +236,8 @@ void func_150B7B40(Actor *arg0, u8 arg1, s32 group) {
             packet.bytes7C[1] = 7;
             packet.shorts80[0] = 0xA;
             packet.shorts80[1] = 0x19;
-            packet.groundMaterial = arg0->groundMaterial;
-            func_15151A38(&packet, arg1, group);
+            packet.groundMaterial = actor->groundMaterial;
+            func_15151A38(&packet, eventKey, group);
         }
     }
 }

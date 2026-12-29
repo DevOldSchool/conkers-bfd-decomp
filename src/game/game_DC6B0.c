@@ -8,11 +8,12 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
  */
 
-/* The five model ids and their size factors that func_150B0348 gives to model_effect_emit, which picks one pair at random for each particle.
+/* actor_death_model_7f_burst gives model_effect_emit five model IDs and their size factors.
+ * It picks one pair at random per particle.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const s32 D_8009F790[5] = { 6, 6, 6, 82, 82 };
-const f32 D_8009F7A4[5] = { 0.2f, 0.2f, 0.2f, 0.2f, 0.2f };
+const s32 gModel7FDeathModels[5] = { 6, 6, 6, 82, 82 };
+const f32 gModel7FDeathScales[5] = { 0.2f, 0.2f, 0.2f, 0.2f, 0.2f };
 
 s32 actor_take_hit(void *, s32, u16, s32);
 
@@ -463,13 +464,13 @@ typedef struct GameDC6B0Burst {
 void sprite_effect_emit(GameDC6B0Burst *, u8, u8, s32);
 void model_effect_emit(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
 
-void func_150B0348(Actor *arg0, s32 arg1, s32 group) {
+void actor_death_model_7f_burst(Actor *actor, s32 eventKey, s32 group) {
     Vec3f position;
     GameDC6B0Burst burst;
     Game152190Config emission;
 
     {
-        Vec3f *src = (Vec3f *)&arg0->x_position;
+        Vec3f *src = (Vec3f *)&actor->x_position;
 
         position.x = src->x;
         position.y = src->y + 30.0f;
@@ -517,7 +518,7 @@ void func_150B0348(Actor *arg0, s32 arg1, s32 group) {
     burst.field54 = 0.008f;
     burst.field58 = 0.266f;
     burst.field68 = 0.938608f;
-    sprite_effect_emit(&burst, 255, *((u8 *) &arg1 + 3), group);
+    sprite_effect_emit(&burst, 255, *((u8 *) &eventKey + 3), group);
     emission.countBase = 36;
     emission.countRange = 10;
     emission.position = position;
@@ -534,7 +535,8 @@ void func_150B0348(Actor *arg0, s32 arg1, s32 group) {
     emission.sizeBase = 0.30200002f;
     emission.sizeRange = 0.31800002f;
     emission.spinRange = 9.687f;
-    model_effect_emit(&emission, D_8009F790, D_8009F7A4, 5, 65.0f, 0, *((u8 *) &arg1 + 3), group);
+    model_effect_emit(&emission, gModel7FDeathModels, gModel7FDeathScales, 5, 65.0f, 0, *((u8 *) &eventKey + 3),
+                      group);
 }
 
 /* Call context: placed_object_find_by_id: unique active project prototype */

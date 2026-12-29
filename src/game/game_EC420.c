@@ -509,14 +509,14 @@ typedef struct GameEC420Spawn {
 void actor_burst_into_parts(Actor *, u8, u8, u8, u8, u8, u8, s32);
 void sprite_effect_emit(GameEC420Spawn *, u8, u8, s32);
 
-void func_150BFFE0(Actor *arg0) {
+void actor_death_parts_and_sprites(Actor *actor) {
     f32 position[3];
     GameEC420Spawn spawn;
 
-    position[0] = arg0->x_position;
-    position[1] = arg0->groundY + 70.0f;
-    position[2] = arg0->z_position;
-    actor_burst_into_parts(arg0, 0, 0, 1, 0, 0, 0xFF, 1);
+    position[0] = actor->x_position;
+    position[1] = actor->groundY + 70.0f;
+    position[2] = actor->z_position;
+    actor_burst_into_parts(actor, 0, 0, 1, 0, 0, 0xFF, 1);
     spawn.field00 = 0x11;
     spawn.field02 = 7;
     spawn.field04 = 0x6C;
