@@ -2036,11 +2036,11 @@ typedef struct DripSpriteEffect {
 
 /* How a spark ends: once the timer is below a limit, colour and alpha are timer * rate and the size changes by sizeRate
  * for each 1/60 s. */
-typedef struct Game1D0840SparkFade {
+typedef struct SparkFadeLimits {
     s16 colorLimit, colorRate;
     s16 alphaLimit, alphaRate;
     s16 sizeLimit, sizeRate;
-} Game1D0840SparkFade;
+} SparkFadeLimits;
 
 typedef struct CharacterFlamethrowerListNode {
     struct CharacterFlamethrowerListNode *next;

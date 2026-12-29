@@ -12,8 +12,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families.md
  */
 
-s32 func_151BC580(BloodTrailEffect *arg0) {
-    Actor *actor = ((EffectOwner *)(arg0 + 1))->actor;
+s32 blood_trail_check_owner(BloodTrailEffect *trail) {
+    Actor *actor = ((EffectOwner *)(trail + 1))->actor;
     s32 result = 1;
 
     if (actor->interaction_state == 0) {

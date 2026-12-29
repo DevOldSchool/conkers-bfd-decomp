@@ -187,8 +187,8 @@ typedef void (*Game1765E0Event)(void *, void *, u8);
 void death_drip_expire(void *);
 void drip_emitter_expire(TimedEffect *);
 void boiler_lift_stream_start(void *);
-void func_151A18DC(TimedEffect *);
-void func_151A1EE8(TimedEffect *);
+void spark_start_scatter_emitter(TimedEffect *);
+void spark_start_falling_emitter(TimedEffect *);
 void disc_flame_emitter_expire(void *);
 void joint_trail_pair_expire(s32);
 void flamethrower_timer_create_trail(void *);
@@ -196,9 +196,9 @@ void explosion_aftermath_expire(TimedEffect *);
 void func_150DEBE0(s32);
 void cutscene_flame_jet_emit_trails(TimedEffect *);
 void ground_bits_ring_update(void *);
-void func_151A11E4(void *);
-void func_151A1998(void *);
-void func_151A1FB4(void *);
+void spark_emit_outward(void *);
+void spark_emit_scattered(void *);
+void spark_emit_falling(void *);
 void missile_exhaust_update(u8 *);
 void flame_emitter_update(TimedEffect *);
 void sparking_walls_update(u8 *);
@@ -427,8 +427,8 @@ Game1765E0Hook2 gTimedEffectExpiredCallbacks[] = {
     (Game1765E0Hook2)death_drip_expire,
     (Game1765E0Hook2)drip_emitter_expire,
     (Game1765E0Hook2)boiler_lift_stream_start,
-    (Game1765E0Hook2)func_151A18DC,
-    (Game1765E0Hook2)func_151A1EE8,
+    (Game1765E0Hook2)spark_start_scatter_emitter,
+    (Game1765E0Hook2)spark_start_falling_emitter,
     (Game1765E0Hook2)disc_flame_emitter_expire,
     (Game1765E0Hook2)joint_trail_pair_expire,
     (Game1765E0Hook2)flamethrower_timer_create_trail,
@@ -438,9 +438,9 @@ Game1765E0Hook2 gTimedEffectExpiredCallbacks[] = {
 Game1765E0Hook2 gTimedEffectTickCallbacks[] = {
     (Game1765E0Hook2)cutscene_flame_jet_emit_trails,
     (Game1765E0Hook2)ground_bits_ring_update,
-    (Game1765E0Hook2)func_151A11E4,
-    (Game1765E0Hook2)func_151A1998,
-    (Game1765E0Hook2)func_151A1FB4,
+    (Game1765E0Hook2)spark_emit_outward,
+    (Game1765E0Hook2)spark_emit_scattered,
+    (Game1765E0Hook2)spark_emit_falling,
     (Game1765E0Hook2)missile_exhaust_update,
     (Game1765E0Hook2)flame_emitter_update,
     (Game1765E0Hook2)sparking_walls_update,

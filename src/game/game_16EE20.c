@@ -1018,29 +1018,29 @@ void math_polar_to_xz(f32 arg0, f32 arg1, f32 *arg2, f32 *arg3) {
 }
 /* Call context: effect_cos_byte: unique active project prototype */
 
-void math_spherical_to_vector(s16 arg0, s16 arg1, f32 arg2, Vec3f *arg3) {
-    f32 sp24;
-    f32 sp20;
-    f32 sp1C;
-    f32 temp_fv1;
-    f32 temp_ft4;
-    f32 fourth;
-    s32 angle0;
-    s32 angle1;
+void math_spherical_to_vector(s16 yaw, s16 pitch, f32 distance, Vec3f *vector) {
+    f32 yawCos;
+    f32 yawSin;
+    f32 pitchCos;
+    f32 horizontal;
+    f32 vertical;
+    f32 pitchSin;
+    s32 yawOffset;
+    s32 pitchOffset;
 
-    sp24 = effect_cos_byte(arg0);
-    angle0 = arg0;
-    angle0 -= 0x40;
-    sp20 = effect_cos_byte(angle0);
-    sp1C = effect_cos_byte(arg1);
-    angle1 = arg1;
-    angle1 -= 0x40;
-    fourth = effect_cos_byte(angle1);
-    temp_ft4 = -arg2 * fourth;
-    temp_fv1 = arg2 * sp1C;
-    arg3->x = temp_fv1 * sp20;
-    arg3->y = temp_ft4;
-    arg3->z = temp_fv1 * sp24;
+    yawCos = effect_cos_byte(yaw);
+    yawOffset = yaw;
+    yawOffset -= 0x40;
+    yawSin = effect_cos_byte(yawOffset);
+    pitchCos = effect_cos_byte(pitch);
+    pitchOffset = pitch;
+    pitchOffset -= 0x40;
+    pitchSin = effect_cos_byte(pitchOffset);
+    vertical = -distance * pitchSin;
+    horizontal = distance * pitchCos;
+    vector->x = horizontal * yawSin;
+    vector->y = vertical;
+    vector->z = horizontal * yawCos;
 }
 void func_15143834(s16 arg0, s16 arg1, f32 arg2, Vec3f *arg3) {
     math_spherical_to_vector(arg0, arg1, arg2, arg3);

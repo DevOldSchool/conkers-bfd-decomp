@@ -52,7 +52,7 @@ void explosion_init_particles(ParticleSpreadConfig *config, f32 *spread) {
 }
 void explosion_init_particles(ParticleSpreadConfig *, f32 *);
 void explosion_large_light_create(Vec3f *, u8, s32);
-void func_1514FB98(ParticleEmitter *, u8, s32);
+void particle_streams_emit_about_axis(ParticleEmitter *, u8, s32);
 
 void explosion_create_in_air(void *arg0, f32 *arg1, s32 arg2, u8 arg3, s32 group) {
     ParticleEmitter effect;
@@ -67,7 +67,7 @@ void explosion_create_in_air(void *arg0, f32 *arg1, s32 arg2, u8 arg3, s32 group
         effect.axis.z = -arg1[2];
         explosion_init_particles(&effect.config, &effect.spread);
         effect.config.position = *(Vec3f *)arg0;
-        func_1514FB98(&effect, arg3, group);
+        particle_streams_emit_about_axis(&effect, arg3, group);
     }
 }
 s32 triangle_get_normal(void *, void *, void *, void *);
@@ -112,7 +112,7 @@ void explosion_create_on_ground(void *arg0, void *arg1, void *arg2,
             lower.axis.z = -((f32 *)arg2)[2];
             explosion_init_particles(&lower.config, &lower.spread);
             lower.config.position = *(Vec3f *)arg1;
-            func_1514FB98(&lower, arg4, group);
+            particle_streams_emit_about_axis(&lower, arg4, group);
         }
     }
 }

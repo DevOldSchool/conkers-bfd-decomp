@@ -61,7 +61,7 @@ void func_150D7120(Vec3f *arg0, u8 arg1, s32 group) {
 }
 void explosion_init_particles(ParticleSpreadConfig *, f32 *);
 void particle_streams_emit_from_triangle(ParticleSurfaceEmitter *, u8, s32);
-void func_1514FB98(ParticleEmitter *, u8, s32);
+void particle_streams_emit_about_axis(ParticleEmitter *, u8, s32);
 
 void func_150D728C(ParticleTriangle *arg0, Vec3f *arg1,
                    f32 *arg2, u8 arg3, s32 group) {
@@ -86,5 +86,5 @@ void func_150D728C(ParticleTriangle *arg0, Vec3f *arg1,
     lower.axis.z = -arg2[2];
     explosion_init_particles(&lower.config, &lower.spread);
     lower.config.position = *arg1;
-    func_1514FB98(&lower, arg3, group);
+    particle_streams_emit_about_axis(&lower, arg3, group);
 }

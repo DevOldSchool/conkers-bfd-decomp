@@ -838,8 +838,8 @@ typedef s32 (*Game15D730Spawn)(Game15D730Particle *, s16);
 typedef void (*Game15D730Hook)(void);
 typedef s32 (*Game15D730Landing)();
 
-s32 func_151A483C(u8 *, s32);
-s32 func_151A4900(u8 *, s32);
+s32 sprite_spark_begin_fade(u8 *, s32);
+s32 sprite_spark_continue_fade(u8 *, s32);
 s32 heavy_footstep_dust_update(f32 *, s32);
 u8 bubble_update_and_surface(u8 *, s32);
 u8 bubble_update(u8 *, s32);
@@ -853,7 +853,7 @@ s32 bubble_column_particle_update(SpriteEffect *, s32);
 s32 func_15192308(s32, s32);
 s32 func_15192358(s32, s32);
 s32 func_1519257C(s32, s32);
-void func_151A2960(SpriteEffect *, s32);
+void particle_stream_update_sprite(SpriteEffect *, s32);
 s32 func_151045F4(s32, s32);
 void func_151BD79C(SpriteEffect *, s32);
 s32 bubble_update_wobble(u8 *, s32);
@@ -910,8 +910,8 @@ Gfx gSpriteEffectEndDL[] = {
 };
 
 Game15D730Update gSpriteEffectUpdateCallbacks[] = {
-    (Game15D730Update)func_151A483C,
-    (Game15D730Update)func_151A4900,
+    (Game15D730Update)sprite_spark_begin_fade,
+    (Game15D730Update)sprite_spark_continue_fade,
     (Game15D730Update)heavy_footstep_dust_update,
     (Game15D730Update)bubble_update_and_surface,
     (Game15D730Update)bubble_update,
@@ -927,7 +927,7 @@ Game15D730Update gSpriteEffectUpdateCallbacks[] = {
     (Game15D730Update)func_15192358,
     (Game15D730Update)func_1519257C,
     (Game15D730Update)sprite_effect_damp,
-    (Game15D730Update)func_151A2960,
+    (Game15D730Update)particle_stream_update_sprite,
     (Game15D730Update)func_151045F4,
     (Game15D730Update)func_151BD79C,
     (Game15D730Update)bubble_update_wobble,

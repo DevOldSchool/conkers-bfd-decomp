@@ -571,7 +571,7 @@ extern s32 (*D_8008D67C[])(void *);
 extern u8 D_8008F8D0[];
 
 /* src/game/game_1CE2F0.c */
-extern void (*D_8008F8E0[])(SpriteEffect *);
+extern void (*gParticleStreamBurstCallbacks[])(SpriteEffect *);
 
 /* src/game/game_1D2480.c */
 extern void (*D_8008F904[])(void *, s32, u8);

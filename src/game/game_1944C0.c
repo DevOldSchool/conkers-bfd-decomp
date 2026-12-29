@@ -1786,12 +1786,12 @@ void (*gMovingEffectUpdateCallbacks[22])(void) = {
     (EffectCallback)shot_impact_sprite_update,
     (EffectCallback)rain_update_splash_alpha,
     (EffectCallback)drip_sprite_update,
-    (EffectCallback)func_151A175C,
-    (EffectCallback)func_151A1E34,
-    (EffectCallback)func_151A24A8,
-    (EffectCallback)func_151A25E0,
-    (EffectCallback)func_151A77C0,
-    (EffectCallback)func_151A787C,
+    (EffectCallback)spark_update_outward,
+    (EffectCallback)spark_update_scattered,
+    (EffectCallback)spark_begin_fall,
+    (EffectCallback)spark_update_fall,
+    (EffectCallback)moving_spark_begin_fade,
+    (EffectCallback)moving_spark_continue_fade,
 };
 void (*gAnimatedEffectUpdateCallbacks[])(void) = {
     NULL, NULL,

@@ -90,12 +90,12 @@ void particle_cone_random_direction(Game17CAF0Plane *arg0, f32 arg1, f32 *arg2) 
     arg2[2] = ((arg0->tangent0.z * first + arg0->tangent1.z * second) + arg0->normal.z) * arg1;
 }
 
-void func_151A2AD4(Vec3f *, Vec3f *, f32, f32, s32, f32, f32, f32, f32,
+void particle_stream_emit_by_vector(Vec3f *, Vec3f *, f32, f32, s32, f32, f32, f32, f32,
                   s16, s16, s16, s16, s16, s16, s8, u8, s32);
 
 void particle_streams_emit_in_cone(ParticleSpreadConfig *config, Vec3f *base,
                    Vec3f *axis0, Vec3f *axis1,
-                   f32 spread, u8 arg5, s32 arg6) {
+                   f32 spread, u8 eventKey, s32 group) {
     s32 count;
     Vec3f velocity;
     struct { f32 first, second; } cone;
@@ -111,27 +111,27 @@ void particle_streams_emit_in_cone(ParticleSpreadConfig *config, Vec3f *base,
         velocity.x = (axis0->x * cone.first + axis1->x * cone.second + base->x) * speed;
         velocity.y = (axis0->y * cone.first + axis1->y * cone.second + base->y) * speed;
         velocity.z = (axis0->z * cone.first + axis1->z * cone.second + base->z) * speed;
-        func_151A2AD4(&config->position, &velocity,
+        particle_stream_emit_by_vector(&config->position, &velocity,
             random_fraction() * config->sizeRange + config->sizeBase,
             random_fraction() * config->growthRange + config->growthBase,
             (random_u32() % ((u32)config->countRange + 1)) + config->countBase,
             config->scatterRadius, config->damping, config->gravityBase, config->gravityRange,
             config->lifeBase, config->lifeRange, config->alphaBase, config->alphaRange,
-            config->fadeSteps, config->trackSteps, config->callbackIndex, arg5, arg6);
+            config->fadeSteps, config->trackSteps, config->callbackIndex, eventKey, group);
         count--;
     }
 }
 
 
 
-void func_1514FB98(ParticleEmitter *arg0, u8 arg1, s32 arg2) {
-    Vec3f sp34;
-    Vec3f sp28;
+void particle_streams_emit_about_axis(ParticleEmitter *emitter, u8 eventKey, s32 group) {
+    Vec3f axis0;
+    Vec3f axis1;
 
-    if (vector_get_perpendiculars(&arg0->axis, &sp34, &sp28) != 0) {
-        particle_streams_emit_in_cone(&arg0->config, &arg0->axis, &sp34, &sp28,
-                      arg0->spread,
-                      arg1, arg2);
+    if (vector_get_perpendiculars(&emitter->axis, &axis0, &axis1) != 0) {
+        particle_streams_emit_in_cone(&emitter->config, &emitter->axis, &axis0, &axis1,
+                      emitter->spread,
+                      eventKey, group);
     }
 }
 void particle_streams_emit_from_triangle(ParticleSurfaceEmitter *arg0, u8 arg1, s32 arg2) {
@@ -167,56 +167,56 @@ void particle_streams_emit_from_triangle(ParticleSurfaceEmitter *arg0, u8 arg1, 
     }
 }
 typedef struct {
-    s16 firstBase;
-    s16 firstRange;
-    s16 secondBase;
-    s16 secondRange;
+    s16 yawBase;
+    s16 yawRange;
+    s16 pitchBase;
+    s16 pitchRange;
+    s32 streamCountBase;
+    s32 streamCountRange;
+    Vec3f position;
+    f32 speedBase;
+    f32 speedRange;
+    f32 sizeBase;
+    f32 sizeRange;
+    f32 growthBase;
+    f32 growthRange;
     s32 countBase;
     s32 countRange;
-    Vec3f position;
-    f32 field1C;
-    f32 field20;
-    f32 field24;
-    f32 field28;
-    f32 field2C;
-    f32 field30;
-    s32 field34;
-    s32 field38;
-    f32 speed;
-    f32 drag;
-    f32 field44;
-    f32 field48;
+    f32 scatterRadius;
+    f32 damping;
+    f32 gravityBase;
+    f32 gravityRange;
     s16 lifeBase;
     s16 lifeRange;
-    s16 field50;
-    s16 field52;
+    s16 alphaBase;
+    s16 alphaRange;
     s16 fadeSteps;
     s16 trackSteps;
-    s8 eventIndex;
-} Game17CAF0RangeConfig;
+    s8 callbackIndex;
+} ParticleAngleSpread;
 
-void func_151A2A14(s32, s16, s16, f32, f32, f32, s32, f32, f32, f32,
+void particle_stream_emit_by_angles(s32, s16, s16, f32, f32, f32, s32, f32, f32, f32,
                     f32, s16, s16, s16, s16, s16, s16, s8, u8, s32);
 
-void particle_spread_create(s16 *arg0, u8 arg1, s32 arg2) {
-    Game17CAF0RangeConfig *config;
-    s32 count;
+void particle_spread_create(s16 *settings, u8 eventKey, s32 group) {
+    ParticleAngleSpread *config;
+    s32 streamCount;
 
-    config = (Game17CAF0RangeConfig *)arg0;
-    count = (random_u32() % (u32)(config->countRange + 1)) + config->countBase;
-    while (count != 0) {
-        func_151A2A14((s32)&config->position,
-            (s16)((random_u32() % (u32)(config->firstRange + 1)) + config->firstBase),
-            (s16)((random_u32() % (u32)(config->secondRange + 1)) + config->secondBase),
-            (random_fraction() * config->field20) + config->field1C,
-            (random_fraction() * config->field28) + config->field24,
-            (random_fraction() * config->field30) + config->field2C,
-            (random_u32() % (u32)(config->field38 + 1)) + config->field34,
-            config->speed, config->drag, config->field44, config->field48,
-            config->lifeBase, config->lifeRange, config->field50,
-            config->field52, config->fadeSteps, config->trackSteps,
-            config->eventIndex, arg1, arg2);
-        count--;
+    config = (ParticleAngleSpread *)settings;
+    streamCount = (random_u32() % (u32)(config->streamCountRange + 1)) + config->streamCountBase;
+    while (streamCount != 0) {
+        particle_stream_emit_by_angles((s32)&config->position,
+            (s16)((random_u32() % (u32)(config->yawRange + 1)) + config->yawBase),
+            (s16)((random_u32() % (u32)(config->pitchRange + 1)) + config->pitchBase),
+            (random_fraction() * config->speedRange) + config->speedBase,
+            (random_fraction() * config->sizeRange) + config->sizeBase,
+            (random_fraction() * config->growthRange) + config->growthBase,
+            (random_u32() % (u32)(config->countRange + 1)) + config->countBase,
+            config->scatterRadius, config->damping, config->gravityBase, config->gravityRange,
+            config->lifeBase, config->lifeRange, config->alphaBase,
+            config->alphaRange, config->fadeSteps, config->trackSteps,
+            config->callbackIndex, eventKey, group);
+        streamCount--;
     }
 }
 void particle_cone_from_surface(s32, u8 *);

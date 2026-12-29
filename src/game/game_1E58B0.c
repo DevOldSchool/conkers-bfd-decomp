@@ -128,12 +128,12 @@ void *func_151B8668(s32 arg0, u8 arg1, s32 group) {
     return blood_trail_create(&packet, 0, arg1, group);
 }
 void math_spherical_to_vector(s16, s16, f32, void *);
-s32 func_151A26EC(f32 *, f32 *, f32 *, f32, f32, f32, s32, s32, s32,
+s32 particle_stream_create_sprite(f32 *, f32 *, f32 *, f32, f32, f32, s32, s32, s32,
                     s32, s32, s32, s32, s32, s32, s32, s32);
 f32 random_fraction(void);
 
-void func_151B86F4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
-                   f32 arg5, BloodTrailEffect *arg6) {
+void blood_trail_emit_black_sprite(f32 x, f32 y, f32 z, f32 deltaX, f32 deltaY,
+                   f32 deltaZ, BloodTrailEffect *trail) {
     f32 position[3];
     f32 velocity[3];
     f32 zero[3];
@@ -143,9 +143,9 @@ void func_151B86F4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
     u32 random0;
     f32 randomScale0;
 
-    position[0] = arg0;
-    position[1] = arg1;
-    position[2] = arg2;
+    position[0] = x;
+    position[1] = y;
+    position[2] = z;
     random0 = random_u32();
     random1 = random_u32();
     randomScale0 = random_fraction();
@@ -155,19 +155,19 @@ void func_151B86F4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
     zero[0] = 0.0f;
     zero[1] = 0.0f;
     zero[2] = 0.0f;
-    velocity[0] += -arg3 * gFrameTimeStepInverse * velocityScale;
-    velocity[1] += -arg4 * gFrameTimeStepInverse * velocityScale;
-    velocity[2] += -arg5 * gFrameTimeStepInverse * velocityScale;
+    velocity[0] += -deltaX * gFrameTimeStepInverse * velocityScale;
+    velocity[1] += -deltaY * gFrameTimeStepInverse * velocityScale;
+    velocity[2] += -deltaZ * gFrameTimeStepInverse * velocityScale;
     randomScale0 = random_fraction();
     randomScale1 = random_fraction();
     random0 = random_u32();
     random1 = random_u32();
-    func_151A26EC(position, zero, velocity, 1.0f,
+    particle_stream_create_sprite(position, zero, velocity, 1.0f,
                    ((randomScale0 * 157.0f) + -151.0f) * 0.001f,
                    (randomScale1 * 55.0f) + 75.0f,
                    (random0 % 26U) + 0x19, (random1 % 101U) + 0x64,
                    0xA, 0x19, 0, -1, 0, 0, 0,
-                   arg6->unk_0C, arg6->link.group);
+                   trail->unk_0C, trail->link.group);
 }
 struct Game15D730CopyBlock;
 

@@ -632,7 +632,7 @@ void blood_drip_emit_red_sprite(f32 x, f32 y, f32 z, f32 velocityX, f32 velocity
                    f32 velocityZ, u8 *owner) {
     SpriteEffectParams packet;
     f32 scale;
-    Game1D0840SparkFade parameters;
+    SparkFadeLimits parameters;
     u8 *result;
 
     packet.texture = 0x27;
@@ -687,41 +687,41 @@ void blood_drip_emit_red_sprite(f32 x, f32 y, f32 z, f32 velocityX, f32 velocity
     }
 }
 
-s32 func_151A483C(u8 *arg0, s32 arg1) {
-    Game1D0840SparkFade *temp_v0 = (Game1D0840SparkFade *)((SpriteEffect *)arg0 + 1);
+s32 sprite_spark_begin_fade(u8 *sprite, s32 arg1) {
+    SparkFadeLimits *fade = (SparkFadeLimits *)((SpriteEffect *)sprite + 1);
 
-    if (((SpriteEffect *)arg0)->timer < temp_v0->alphaLimit) {
-        ((SpriteEffect *)arg0)->alpha = ((SpriteEffect *)arg0)->timer * temp_v0->alphaRate;
+    if (((SpriteEffect *)sprite)->timer < fade->alphaLimit) {
+        ((SpriteEffect *)sprite)->alpha = ((SpriteEffect *)sprite)->timer * fade->alphaRate;
     }
-    if (((SpriteEffect *)arg0)->timer < temp_v0->sizeLimit) {
-        f32 temp_fv0 = temp_v0->sizeRate * gFrameTicks;
+    if (((SpriteEffect *)sprite)->timer < fade->sizeLimit) {
+        f32 sizeChange = fade->sizeRate * gFrameTicks;
 
-        ((SpriteEffect *)arg0)->halfWidth += temp_fv0;
-        ((SpriteEffect *)arg0)->halfHeight += temp_fv0;
+        ((SpriteEffect *)sprite)->halfWidth += sizeChange;
+        ((SpriteEffect *)sprite)->halfHeight += sizeChange;
     }
-    if (((SpriteEffect *)arg0)->timer < temp_v0->colorLimit) {
-        ((SpriteEffect *)arg0)->updateCallback = 1;
-        ((SpriteEffect *)arg0)->unk_70 = 2;
-        ((SpriteEffect *)arg0)->unk_71 = 2;
-        ((SpriteEffect *)arg0)->intensity = ((SpriteEffect *)arg0)->timer * temp_v0->colorRate;
-        ((SpriteEffect *)arg0)->modes = 0x5203;
+    if (((SpriteEffect *)sprite)->timer < fade->colorLimit) {
+        ((SpriteEffect *)sprite)->updateCallback = 1;
+        ((SpriteEffect *)sprite)->unk_70 = 2;
+        ((SpriteEffect *)sprite)->unk_71 = 2;
+        ((SpriteEffect *)sprite)->intensity = ((SpriteEffect *)sprite)->timer * fade->colorRate;
+        ((SpriteEffect *)sprite)->modes = 0x5203;
     }
     return 1;
 }
 
-s32 func_151A4900(u8 *arg0, s32 arg1) {
-    Game1D0840SparkFade *temp_v1 = (Game1D0840SparkFade *)((SpriteEffect *)arg0 + 1);
+s32 sprite_spark_continue_fade(u8 *sprite, s32 arg1) {
+    SparkFadeLimits *fade = (SparkFadeLimits *)((SpriteEffect *)sprite + 1);
 
-    if (((SpriteEffect *)arg0)->timer < temp_v1->alphaLimit) {
-        ((SpriteEffect *)arg0)->alpha = ((SpriteEffect *)arg0)->timer * temp_v1->alphaRate;
+    if (((SpriteEffect *)sprite)->timer < fade->alphaLimit) {
+        ((SpriteEffect *)sprite)->alpha = ((SpriteEffect *)sprite)->timer * fade->alphaRate;
     }
-    if (((SpriteEffect *)arg0)->timer < temp_v1->sizeLimit) {
-        f32 temp_fv0 = temp_v1->sizeRate * gFrameTicks;
+    if (((SpriteEffect *)sprite)->timer < fade->sizeLimit) {
+        f32 sizeChange = fade->sizeRate * gFrameTicks;
 
-        ((SpriteEffect *)arg0)->halfWidth += temp_fv0;
-        ((SpriteEffect *)arg0)->halfHeight += temp_fv0;
+        ((SpriteEffect *)sprite)->halfWidth += sizeChange;
+        ((SpriteEffect *)sprite)->halfHeight += sizeChange;
     }
-    ((SpriteEffect *)arg0)->intensity = ((SpriteEffect *)arg0)->timer * temp_v1->colorRate;
+    ((SpriteEffect *)sprite)->intensity = ((SpriteEffect *)sprite)->timer * fade->colorRate;
     return 1;
 }
 void *memcpy(void *, const void *, u32);

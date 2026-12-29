@@ -62,10 +62,11 @@ void func_150E0348(Actor *arg0, u8 arg1, s32 group) {
 /* Call context: random_u32: unique active declaration in the allowed source */
 /* Call context: random_fraction: unique active declaration in the allowed source */
 /* Call context: math_spherical_to_vector: matched US definition in src/game/game_16EE20.c */
-/* Call context: func_151A26EC: unique active project prototype */
+/* Call context: particle_stream_create_sprite: unique active project prototype */
 f32 random_fraction(void);
 void math_spherical_to_vector(s16, s16, f32, void *);
-s32 func_151A26EC(f32 *, f32 *, f32 *, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 particle_stream_create_sprite(f32 *, f32 *, f32 *, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
+                                  s32, s32);
 
 void blood_drip_emit_sparks(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, BloodDripEffect *arg6) {
     f32 position[3];
@@ -95,7 +96,10 @@ void blood_drip_emit_sparks(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f3
     size_random = random_fraction();
     random_a = random_u32();
     random_b = random_u32();
-    func_151A26EC(&position[0], &acceleration[0], &direction[0], 0.986891f, (alpha_random * 0.23f) + -0.337f, (size_random * 200.0f) + 150.0f, (random_a % 26U) + 0x28, (random_b % 201U) + 0x37, 0x1E, 0x14, 0, -1, 0x34, 0x35, 0x34, (s32) arg6->unk_0C, (s32) arg6->link.group);
+    particle_stream_create_sprite(&position[0], &acceleration[0], &direction[0], 0.986891f,
+                                  (alpha_random * 0.23f) + -0.337f, (size_random * 200.0f) + 150.0f,
+                                  (random_a % 26U) + 0x28, (random_b % 201U) + 0x37, 0x1E, 0x14, 0, -1, 0x34, 0x35,
+                                  0x34, (s32) arg6->unk_0C, (s32) arg6->link.group);
 }
 
 f32 sqrtf(f32);

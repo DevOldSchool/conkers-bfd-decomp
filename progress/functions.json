@@ -768,7 +768,7 @@
             "verified_revision": "working-tree"
           },
           "state": "matched",
-          "symbol": "func_15134CD4",
+          "symbol": "blood_trail_emit_none",
           "vram": "0x15134CD4"
         }
       },
@@ -52995,7 +52995,7 @@
           },
           "size_bytes": 100,
           "state": "matched",
-          "symbol": "func_1514FB98",
+          "symbol": "particle_streams_emit_about_axis",
           "vram": "0x1514FB98"
         }
       },
@@ -56163,7 +56163,7 @@
           },
           "size_bytes": 196,
           "state": "matched",
-          "symbol": "func_151A483C",
+          "symbol": "sprite_spark_begin_fade",
           "vram": "0x151A483C"
         }
       },
@@ -56181,7 +56181,7 @@
           },
           "size_bytes": 156,
           "state": "matched",
-          "symbol": "func_151A4900",
+          "symbol": "sprite_spark_continue_fade",
           "vram": "0x151A4900"
         }
       },
@@ -71967,7 +71967,7 @@
           },
           "size_bytes": 188,
           "state": "matched",
-          "symbol": "func_151A77C0",
+          "symbol": "moving_spark_begin_fade",
           "vram": "0x151A77C0"
         }
       },
@@ -71985,7 +71985,7 @@
           },
           "size_bytes": 140,
           "state": "matched",
-          "symbol": "func_151A787C",
+          "symbol": "moving_spark_continue_fade",
           "vram": "0x151A787C"
         }
       },
@@ -72729,7 +72729,7 @@
           },
           "size_bytes": 576,
           "state": "matched",
-          "symbol": "func_151A3150",
+          "symbol": "particle_stream_burst_10_to_25",
           "vram": "0x151A3150"
         }
       },
@@ -72765,7 +72765,7 @@
           },
           "size_bytes": 528,
           "state": "matched",
-          "symbol": "func_151BC370",
+          "symbol": "blood_trail_emit_red_sprite",
           "vram": "0x151BC370"
         }
       },
@@ -75807,7 +75807,7 @@
           },
           "size_bytes": 180,
           "state": "matched",
-          "symbol": "func_151A2960",
+          "symbol": "particle_stream_update_sprite",
           "vram": "0x151A2960"
         }
       },
@@ -75825,7 +75825,7 @@
           },
           "size_bytes": 192,
           "state": "matched",
-          "symbol": "func_151A2A14",
+          "symbol": "particle_stream_emit_by_angles",
           "vram": "0x151A2A14"
         }
       },
@@ -75843,7 +75843,7 @@
           },
           "size_bytes": 176,
           "state": "matched",
-          "symbol": "func_151A2AD4",
+          "symbol": "particle_stream_emit_by_vector",
           "vram": "0x151A2AD4"
         }
       },
@@ -75861,7 +75861,7 @@
           },
           "size_bytes": 76,
           "state": "matched",
-          "symbol": "func_151A2B84",
+          "symbol": "particle_stream_scale_velocity",
           "vram": "0x151A2B84"
         }
       },
@@ -75879,7 +75879,7 @@
           },
           "size_bytes": 84,
           "state": "matched",
-          "symbol": "func_151A2BD0",
+          "symbol": "particle_stream_velocity_from_angles",
           "vram": "0x151A2BD0"
         }
       },
@@ -75897,7 +75897,7 @@
           },
           "size_bytes": 744,
           "state": "matched",
-          "symbol": "func_151A2C24",
+          "symbol": "particle_stream_emit",
           "vram": "0x151A2C24"
         }
       },
@@ -75915,7 +75915,7 @@
           },
           "size_bytes": 580,
           "state": "matched",
-          "symbol": "func_151A2F0C",
+          "symbol": "particle_stream_burst_8_to_14",
           "vram": "0x151A2F0C"
         }
       },
@@ -76221,7 +76221,7 @@
           },
           "size_bytes": 1400,
           "state": "matched",
-          "symbol": "func_151A11E4",
+          "symbol": "spark_emit_outward",
           "vram": "0x151A11E4"
         }
       },
@@ -76239,7 +76239,7 @@
           },
           "size_bytes": 384,
           "state": "matched",
-          "symbol": "func_151A175C",
+          "symbol": "spark_update_outward",
           "vram": "0x151A175C"
         }
       },
@@ -76257,7 +76257,7 @@
           },
           "size_bytes": 188,
           "state": "matched",
-          "symbol": "func_151A18DC",
+          "symbol": "spark_start_scatter_emitter",
           "vram": "0x151A18DC"
         }
       },
@@ -76275,7 +76275,7 @@
           },
           "size_bytes": 1180,
           "state": "matched",
-          "symbol": "func_151A1998",
+          "symbol": "spark_emit_scattered",
           "vram": "0x151A1998"
         }
       },
@@ -76293,7 +76293,7 @@
           },
           "size_bytes": 180,
           "state": "matched",
-          "symbol": "func_151A1E34",
+          "symbol": "spark_update_scattered",
           "vram": "0x151A1E34"
         }
       },
@@ -76311,7 +76311,7 @@
           },
           "size_bytes": 204,
           "state": "matched",
-          "symbol": "func_151A1EE8",
+          "symbol": "spark_start_falling_emitter",
           "vram": "0x151A1EE8"
         }
       },
@@ -76329,7 +76329,7 @@
           },
           "size_bytes": 1268,
           "state": "matched",
-          "symbol": "func_151A1FB4",
+          "symbol": "spark_emit_falling",
           "vram": "0x151A1FB4"
         }
       },
@@ -76347,7 +76347,7 @@
           },
           "size_bytes": 312,
           "state": "matched",
-          "symbol": "func_151A24A8",
+          "symbol": "spark_begin_fall",
           "vram": "0x151A24A8"
         }
       },
@@ -76365,7 +76365,7 @@
           },
           "size_bytes": 268,
           "state": "matched",
-          "symbol": "func_151A25E0",
+          "symbol": "spark_update_fall",
           "vram": "0x151A25E0"
         }
       },
@@ -76383,7 +76383,7 @@
           },
           "size_bytes": 628,
           "state": "matched",
-          "symbol": "func_151A26EC",
+          "symbol": "particle_stream_create_sprite",
           "vram": "0x151A26EC"
         }
       },
@@ -81999,7 +81999,7 @@
           },
           "size_bytes": 36,
           "state": "matched",
-          "symbol": "func_151BC580",
+          "symbol": "blood_trail_check_owner",
           "vram": "0x151BC580"
         }
       },
@@ -83763,7 +83763,7 @@
           },
           "size_bytes": 532,
           "state": "matched",
-          "symbol": "func_151B86F4",
+          "symbol": "blood_trail_emit_black_sprite",
           "vram": "0x151B86F4"
         }
       },

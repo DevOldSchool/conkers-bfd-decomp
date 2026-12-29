@@ -503,7 +503,7 @@ void blood_trail_event(BloodTrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
         func_151BC5A4(arg0, arg1, arg2);
     }
 }
-void func_15134CD4(f32 arg0, f32 arg1, s32 arg2, s32 arg3) {
+void blood_trail_emit_none(f32 arg0, f32 arg1, s32 arg2, s32 arg3) {
 
 }
 
@@ -3452,10 +3452,10 @@ void blood_drip_free_emitter_4(u8 *);
 void blood_drip_free_emitter_5(u8 *);
 void blood_trail_emit_sprite(f32, f32, f32, f32, f32, f32, u8 *);
 void blood_trail_emit_bubble(f32, f32, f32, s32, s32, s32, void *);
-void func_151B86F4(f32, f32, f32, f32, f32, f32, void *);
-void func_151BC370(f32, f32, f32, f32, f32, f32, void *);
+void blood_trail_emit_black_sprite(f32, f32, f32, f32, f32, f32, void *);
+void blood_trail_emit_red_sprite(f32, f32, f32, f32, f32, f32, void *);
 void blood_trail_emit_drop_kind_6(f32, f32, f32, f32, f32, f32, void *);
-s32 func_151BC580(void *);
+s32 blood_trail_check_owner(void *);
 s32 blood_spray_update_with_sound(void *);
 s32 func_150EA10C(u8 *);
 s32 blood_spray_update_constant_power(u8 *);
@@ -3534,16 +3534,16 @@ void (*gBloodDripFreeCallbacks[])(void) = {
     (BloodHook)blood_drip_free,
 };
 void (*gBloodTrailEmitCallbacks[])(f32, f32, f32, f32, f32, f32, void *) = {
-    (BloodEmitter)func_15134CD4,
+    (BloodEmitter)blood_trail_emit_none,
     (BloodEmitter)blood_trail_emit_sprite,
     (BloodEmitter)blood_trail_emit_bubble,
-    (BloodEmitter)func_151B86F4,
-    (BloodEmitter)func_151BC370,
+    (BloodEmitter)blood_trail_emit_black_sprite,
+    (BloodEmitter)blood_trail_emit_red_sprite,
     (BloodEmitter)blood_trail_emit_drop,
     (BloodEmitter)blood_trail_emit_drop_kind_6,
 };
 s32 (*gBloodTrailUpdateCallbacks[])(void *) = {
-    (BloodDripCallback)func_151BC580,
+    (BloodDripCallback)blood_trail_check_owner,
 };
 BloodSprayCallback gBloodSprayUpdateCallbacks[] = {
     (BloodSprayCallback)blood_spray_update_full_power,

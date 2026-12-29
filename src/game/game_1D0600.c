@@ -7,35 +7,35 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_singletons_continued.md
  */
 
-typedef struct Game1D0600Owner {
-    u8 pad0;
+typedef struct StreamBurstSpriteLarge {
+    u8 unk_0;
     u8 group;
-    u8 pad2[0xA];
-    u8 fieldC;
-    u8 padD[0x2B];
-    f32 field38;
-    f32 field3C;
-    Vec3f position40;
-    Vec3f offset4C;
-    u8 pad58[0x10];
-    s32 flags68;
-} Game1D0600Owner;
+    u8 unk_2[0xA];
+    u8 eventKey;
+    u8 unk_D[0x2B];
+    f32 halfWidth;
+    f32 halfHeight;
+    Vec3f position;
+    Vec3f offset;
+    u8 unk_58[0x10];
+    s32 flags;
+} StreamBurstSpriteLarge;
 
 void colored_trail_emit(Game152B38Config *, u8, s32, void *);
 
-void func_151A3150(Game1D0600Owner *arg0) {
+void particle_stream_burst_10_to_25(StreamBurstSpriteLarge *sprite) {
     Game152B38Config descriptor;
 
     descriptor.countBase = 0xA;
     descriptor.countRange = 0xF;
-    descriptor.position = arg0->position40;
-    if (arg0->flags68 & 0x1000) {
-        descriptor.position.x += arg0->offset4C.x;
-        descriptor.position.y += arg0->offset4C.y;
-        descriptor.position.z += arg0->offset4C.z;
+    descriptor.position = sprite->position;
+    if (sprite->flags & 0x1000) {
+        descriptor.position.x += sprite->offset.x;
+        descriptor.position.y += sprite->offset.y;
+        descriptor.position.z += sprite->offset.z;
     }
-    descriptor.sizeBase = (arg0->field38 + arg0->field3C) * 0.5f * 0.0212f;
-    descriptor.sizeRange = (arg0->field38 + arg0->field3C) * 0.5f * 0.0532f;
+    descriptor.sizeBase = (sprite->halfWidth + sprite->halfHeight) * 0.5f * 0.0212f;
+    descriptor.sizeRange = (sprite->halfWidth + sprite->halfHeight) * 0.5f * 0.0532f;
     descriptor.spreadBase = -1.031f;
     descriptor.spreadRange = 0.0f;
     descriptor.speedBase = 8.0f;
@@ -83,5 +83,5 @@ void func_151A3150(Game1D0600Owner *arg0) {
     descriptor.unk_71 = 0;
     descriptor.unk_72 = -1;
     descriptor.unk_73 = -1;
-    colored_trail_emit(&descriptor, (s32) arg0->fieldC, (s32) arg0->group, arg0);
+    colored_trail_emit(&descriptor, (s32) sprite->eventKey, (s32) sprite->group, sprite);
 }

@@ -774,7 +774,8 @@ typedef struct EventScriptList {
 } EventScriptList;
 
 /*
- * Settings for particle_streams_emit_in_cone, reached through func_1514FB98 and particle_streams_emit_from_triangle: streams of particles that leave one point.
+ * Settings for streams leaving one point. particle_streams_emit_about_axis and
+ * particle_streams_emit_from_triangle both call particle_streams_emit_in_cone.
  * Each stream has its own speed, size and growth and holds several particles. A Base is the minimum of a random value and
  * the Range above it goes up to Base + Range.
  */
@@ -800,7 +801,7 @@ typedef struct ParticleSpreadConfig {
     s16 alphaRange;
     s16 fadeSteps;
     s16 trackSteps;     // frames in which the environment grey falls to 0
-    s8  callbackIndex;  // index into D_8008F8E0, -1 for none
+    s8  callbackIndex;  // index into gParticleStreamBurstCallbacks, -1 for none
 } ParticleSpreadConfig;
 
 /* Corner points of a surface triangle, three times x, y, z. */
@@ -808,7 +809,7 @@ typedef struct ParticleTriangle {
     s16 values[9];
 } ParticleTriangle;
 
-/* The argument of func_1514FB98: the streams fan out around axis. */
+/* The argument of particle_streams_emit_about_axis: the streams fan out around axis. */
 typedef struct ParticleEmitter {
     Vec3f axis;
     f32 spread;         // largest sideways part of the direction, against 1000 times axis
