@@ -5733,7 +5733,7 @@
           },
           "size_bytes": 32,
           "state": "matched",
-          "symbol": "func_15004F10",
+          "symbol": "actor_reset_joint_chains",
           "vram": "0x15004F10"
         }
       },
@@ -8787,7 +8787,7 @@
           },
           "size_bytes": 92,
           "state": "matched",
-          "symbol": "func_150BE438",
+          "symbol": "model_21_append_joint_angles",
           "vram": "0x150BE438"
         }
       },
@@ -11037,7 +11037,7 @@
           },
           "size_bytes": 44,
           "state": "matched",
-          "symbol": "func_150627D4",
+          "symbol": "actor_update_pose_flags",
           "vram": "0x150627D4"
         }
       },
@@ -60897,7 +60897,7 @@
           },
           "size_bytes": 128,
           "state": "matched",
-          "symbol": "func_1503B7C0",
+          "symbol": "actor_alloc_joint_chain",
           "vram": "0x1503B7C0"
         }
       },
@@ -60915,7 +60915,7 @@
           },
           "size_bytes": 284,
           "state": "matched",
-          "symbol": "func_1503B840",
+          "symbol": "actor_check_chain_suppression",
           "vram": "0x1503B840"
         }
       },
@@ -60933,7 +60933,7 @@
           },
           "size_bytes": 96,
           "state": "matched",
-          "symbol": "func_1503B95C",
+          "symbol": "actor_chain_is_enabled",
           "vram": "0x1503B95C"
         }
       },
@@ -60951,7 +60951,7 @@
           },
           "size_bytes": 4572,
           "state": "matched",
-          "symbol": "func_1503B9BC",
+          "symbol": "actor_update_joint_chain",
           "vram": "0x1503B9BC"
         }
       },
@@ -60969,7 +60969,7 @@
           },
           "size_bytes": 904,
           "state": "matched",
-          "symbol": "func_1503CB98",
+          "symbol": "actor_apply_joint_chain",
           "vram": "0x1503CB98"
         }
       },
@@ -65073,7 +65073,7 @@
           },
           "size_bytes": 1620,
           "state": "matched",
-          "symbol": "func_15034860",
+          "symbol": "actor_append_model_joint_angles",
           "vram": "0x15034860"
         }
       },
@@ -65091,7 +65091,7 @@
           },
           "size_bytes": 108,
           "state": "matched",
-          "symbol": "func_15034EB4",
+          "symbol": "actor_offset_joint_heights",
           "vram": "0x15034EB4"
         }
       },
@@ -66135,7 +66135,7 @@
           },
           "size_bytes": 476,
           "state": "matched",
-          "symbol": "func_15033FE0",
+          "symbol": "actor_build_joint_commands",
           "vram": "0x15033FE0"
         }
       },
@@ -66153,7 +66153,7 @@
           },
           "size_bytes": 388,
           "state": "matched",
-          "symbol": "func_150341BC",
+          "symbol": "player_append_joint_commands",
           "vram": "0x150341BC"
         }
       },
@@ -66171,7 +66171,7 @@
           },
           "size_bytes": 112,
           "state": "matched",
-          "symbol": "func_15034340",
+          "symbol": "model_98_append_aim_pitch",
           "vram": "0x15034340"
         }
       },
@@ -66189,7 +66189,7 @@
           },
           "size_bytes": 112,
           "state": "matched",
-          "symbol": "func_150343B0",
+          "symbol": "model_append_aim_pitch",
           "vram": "0x150343B0"
         }
       },
@@ -66207,7 +66207,7 @@
           },
           "size_bytes": 128,
           "state": "matched",
-          "symbol": "func_15034420",
+          "symbol": "model_8a_append_split_angle",
           "vram": "0x15034420"
         }
       },
@@ -78507,7 +78507,7 @@
           },
           "size_bytes": 28,
           "state": "matched",
-          "symbol": "func_150D8590",
+          "symbol": "model_2b_append_zero_angle",
           "vram": "0x150D8590"
         }
       },
@@ -89481,7 +89481,7 @@
           },
           "size_bytes": 156,
           "state": "matched",
-          "symbol": "func_150344A0",
+          "symbol": "model_append_paired_angles",
           "vram": "0x150344A0"
         }
       },
@@ -89499,7 +89499,7 @@
           },
           "size_bytes": 168,
           "state": "matched",
-          "symbol": "func_1503453C",
+          "symbol": "actor_update_chain_for_model",
           "vram": "0x1503453C"
         }
       },
@@ -89517,7 +89517,7 @@
           },
           "size_bytes": 324,
           "state": "matched",
-          "symbol": "func_150345E4",
+          "symbol": "actor_adjust_joint_matrices",
           "vram": "0x150345E4"
         }
       },
@@ -92925,7 +92925,7 @@
           },
           "size_bytes": 608,
           "state": "matched",
-          "symbol": "func_15036310",
+          "symbol": "actor_face_joint_to_camera",
           "vram": "0x15036310"
         }
       },
@@ -93237,7 +93237,7 @@
           },
           "size_bytes": 96,
           "state": "matched",
-          "symbol": "func_150B58F0",
+          "symbol": "model_4b_append_facing_angle",
           "vram": "0x150B58F0"
         }
       },

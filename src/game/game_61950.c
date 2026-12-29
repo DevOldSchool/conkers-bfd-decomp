@@ -7,21 +7,21 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
 
-void func_1503B9BC(void);
+void actor_update_joint_chain(void);
 
-s16 *func_150344A0(s16 *arg0, s32 arg1) {
+s16 *model_append_paired_angles(s16 *commands, s32 actorIndex) {
     s32 value;
 
-    arg0[0] = 0x12;
-    value = gActors[arg1].unk2E4.h[1];
-    arg0[1] = value * 3.640889f;
-    arg0[2] = 0xE;
-    value = -gActors[arg1].unk2E4.h[0];
-    arg0[3] = value * 3.640889f;
-    return arg0 + 4;
+    commands[0] = 0x12;
+    value = gActors[actorIndex].unk2E4.h[1];
+    commands[1] = value * 3.640889f;
+    commands[2] = 0xE;
+    value = -gActors[actorIndex].unk2E4.h[0];
+    commands[3] = value * 3.640889f;
+    return commands + 4;
 }
-void func_1503453C(s32 arg0) {
-    switch ((&gFirstActorModelId)[arg0 * 0x32C]) {
+void actor_update_chain_for_model(s32 actorIndex) {
+    switch ((&gFirstActorModelId)[actorIndex * 0x32C]) {
     case 0:
     case 1:
     case 2:
@@ -29,39 +29,39 @@ void func_1503453C(s32 arg0) {
     case 4:
     case 0x80:
     case 0xB0:
-        func_1503B9BC();
+        actor_update_joint_chain();
         break;
     }
 }
-void func_15034EB4(void *, s32, s32);
+void actor_offset_joint_heights(void *, s32, s32);
 void harbour_set_joint_1_position(Actor *);
 void model_7b_scale_joint_62(Actor *);
-void func_15036310(s32, s32, s32, s32);
+void actor_face_joint_to_camera(s32, s32, s32, s32);
 
-void func_150345E4(s32 arg0) {
-    if (gActors[arg0].jointMatrices != 0) {
-        if (gActors[arg0].interaction_state == 1 || gActors[arg0].drawType == 7) {
-            func_1503453C(arg0);
+void actor_adjust_joint_matrices(s32 actorIndex) {
+    if (gActors[actorIndex].jointMatrices != 0) {
+        if (gActors[actorIndex].interaction_state == 1 || gActors[actorIndex].drawType == 7) {
+            actor_update_chain_for_model(actorIndex);
         }
-        if (gActors[arg0].interaction_state == 0x22) {
-            func_1503453C(arg0);
+        if (gActors[actorIndex].interaction_state == 0x22) {
+            actor_update_chain_for_model(actorIndex);
         }
-        switch (gActors[arg0].id) {
+        switch (gActors[actorIndex].id) {
         case 4:
             if (gMultiplayer == 0) {
-                func_15036310(0, arg0, 9, 0);
-                func_15036310(0, arg0, 4, 0);
+                actor_face_joint_to_camera(0, actorIndex, 9, 0);
+                actor_face_joint_to_camera(0, actorIndex, 4, 0);
                 return;
             }
             break;
         case 0x70:
-            func_15034EB4(&gActors[arg0], 10, 11);
+            actor_offset_joint_heights(&gActors[actorIndex], 10, 11);
             return;
         case 0x7B:
-            model_7b_scale_joint_62(&gActors[arg0]);
+            model_7b_scale_joint_62(&gActors[actorIndex]);
             return;
         case 0x60:
-            harbour_set_joint_1_position(&gActors[arg0]);
+            harbour_set_joint_1_position(&gActors[actorIndex]);
             break;
         }
     }

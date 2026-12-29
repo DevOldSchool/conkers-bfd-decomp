@@ -1411,7 +1411,7 @@ void camera_get_first_person_eye(Actor *arg0, ActorExtension *arg1, s32 arg2, f3
     }
 }
 void math_wrap_degrees_in_place(f32 *);
-void func_150627D4(void *);
+void actor_update_pose_flags(void *);
 void view_set_field_of_view_twice(s32, f32, f32, f32);
 void sight_create_for_action(Camera *, s32);
 s32 camera_update_zoom_sound(SoundSource *, s32, s32, s32, s32, s32, u16 *);
@@ -1523,7 +1523,7 @@ s32 camera_update_first_person(Camera *camera) {
         camera->targetFovOffsetY = state->viewZoomY;
         view_set_field_of_view_twice(camera->viewIndex, camera->fovOffsetX, camera->fovOffsetY, 1.0f);
         gViews[camera->viewIndex].field84 = 1.0f;
-        func_150627D4(camera->actor);
+        actor_update_pose_flags(camera->actor);
         gCameraSnapFrames[camera->viewIndex] = 2;
         if (mode == 0x24 || mode == 0x23) {
             sound_start_dynamic(0x605, 0, 0, 0, 0x6590, 0x12C, 0x12B, camera_update_zoom_sound, (s32)camera,
@@ -1782,7 +1782,7 @@ s32 camera_update_turn_sound(SoundSource *arg0, s32 arg1, s32 arg2, s32 arg3,
 }
 void math_wrap_degrees_in_place(f32 *);
 void math_spring_angle_to_target(void *, f32, void *, f32, f32, f32);
-void func_150627D4(void *);
+void actor_update_pose_flags(void *);
 
 s32 player_update_first_person(Actor *arg0, OSContPad *arg1) {
     ActorExtension *target;
@@ -1815,7 +1815,7 @@ s32 player_update_first_person(Actor *arg0, OSContPad *arg1) {
         target->viewYawSpeed = 0.0f;
         target->viewPitchSpeed = 0.0f;
         target->viewYaw = target->viewYawTarget;
-        func_150627D4(arg0);
+        actor_update_pose_flags(arg0);
     }
     state = target->firstPersonView;
     if (state == 0) {
@@ -1834,7 +1834,7 @@ s32 player_update_first_person(Actor *arg0, OSContPad *arg1) {
         origin.y += arg0->y_position - arg0->old_y_position;
         if (!(buttons & 0x10) || mode == 0) {
             target->firstPersonView = 0;
-            func_150627D4(arg0);
+            actor_update_pose_flags(arg0);
             return 0;
         }
         target->viewYawTarget -= (f32)arg1->stick_x * 0.025f;
@@ -1866,7 +1866,7 @@ s32 player_update_first_person(Actor *arg0, OSContPad *arg1) {
     // RULE-EXCEPTION: falling off the end, the reference leaves $v0 unset when the state is neither 0 nor 2 (0x15127AFC bnel $v1,$at,.L15127EA8 to the epilogue); return mode scores 770, return 0 or return state 605
 }
 
-void func_150627D4(void *);
+void actor_update_pose_flags(void *);
 void view_set_field_of_view_twice(s32, f32, f32, f32);
 void sight_remove(void *);
 
@@ -1884,7 +1884,7 @@ void camera_leave_first_person(Camera *arg0)
   arg0->targetFovOffsetY = 0.0f;
   view_set_field_of_view_twice(arg0->viewIndex, 0.0f, 0.0f, 1.0f);
   gViews[arg0->viewIndex].field84 = 1.0f;
-  func_150627D4(arg0->actor);
+  actor_update_pose_flags(arg0->actor);
   gCameraSnapFrames[arg0->viewIndex] = 2;
   v1 = arg0->actor;
   index = v1->parentIndexPlusOne;

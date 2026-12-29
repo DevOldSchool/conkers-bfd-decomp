@@ -47,7 +47,7 @@ void func_15004D50(void);
 void detached_parts_reset(void);
 void actor_matrices_alloc(void);
 void actor_attachments_reset(void);
-void func_15004F10(void);
+void actor_reset_joint_chains(void);
 void func_150081E4(void);
 void cutscene_init_level(s32);
 void cutscene_start_pending(void);
@@ -261,7 +261,7 @@ void level_load(void) {
     func_15080200();
     gFrameTicks = 2;
     func_15015910();
-    func_15004F10();
+    actor_reset_joint_chains();
     func_1501748C(gPlayerMask);
     creature_flock_reset();
     detached_parts_reset();

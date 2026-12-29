@@ -252,7 +252,7 @@ void cutscene_reset_slot(s32 owner) {
     gCutsceneBlendDuration = 0;
     D_800C3680 = 0;
     gCutsceneWasSkipped = 0;
-    D_800C3C9D = 0x64;
+    gCutsceneChainLiftPercent = 0x64;
     D_800C3C9E = -1;
     cutscene_clear_text_slots();
     D_8008FD84 = 0;
@@ -2552,7 +2552,7 @@ void actors_update(void);
 void actors_scroll_textures(void);
 void actor_update_expression(Actor *);
 void func_1507FEA0(s32 *);
-void func_150627D4(void *);
+void actor_update_pose_flags(void *);
 s32 cutscene_controls_actor(Actor *);
 
 void cutscene_update_actors(void) {
@@ -2572,7 +2572,7 @@ void cutscene_update_actors(void) {
         actor_update_expression(actor);
         if (cutscene_controls_actor(actor) != 0) {
             cutscene_move_actor((u8 *)actor, 0, -1);
-            func_150627D4((u8 *)actor);
+            actor_update_pose_flags((u8 *)actor);
             func_1507FEA0((s32 *)actor);
             actor->hasUpdated = 1;
         }

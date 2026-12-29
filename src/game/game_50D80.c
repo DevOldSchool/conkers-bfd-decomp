@@ -1179,9 +1179,9 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
             timer_display_set_enabled(record->unk_4 ^ 1);
             gTimerDisplayTicks = record->unk_6 * 30;
         } else if (record->value == 0x82) {
-            D_800C3C9D = record->unk_4;
-            if (D_800C3C9D > 100) {
-                D_800C3C9D = 100;
+            gCutsceneChainLiftPercent = record->unk_4;
+            if (gCutsceneChainLiftPercent > 100) {
+                gCutsceneChainLiftPercent = 100;
             }
         } else if (record->value == 0x83) {
             D_800C3C9E = record->unk_6;

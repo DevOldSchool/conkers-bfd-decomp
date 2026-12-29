@@ -8,10 +8,10 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_continued.md
  */
 
-GameCommand *func_150D8590(GameCommand *arg0, s32 arg1) {
-    arg0->opcode = 0x42;
-    arg0->value = 0;
-    return arg0 + 1;
+GameCommand *model_2b_append_zero_angle(GameCommand *commands, s32 arg1) {
+    commands->opcode = 0x42;
+    commands->value = 0;
+    return commands + 1;
 }
 
 typedef struct GameDC6B0Burst {

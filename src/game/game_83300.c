@@ -3456,7 +3456,7 @@ s32 asset_read_directory_slice(u8 *, s32, s32, s32);
 s32 asset_read_directory_slice_by_path(u8 *, s32, s32, u32, ...);
 void rom_read_direct(s32, s32, s32);
 void rom_read(s32, s32, s32, s32);
-void func_150627D4(Actor *);
+void actor_update_pose_flags(Actor *);
 
 void animation_start(Actor *arg0, AnimationRoute *arg1, struct197 *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, f32 animationSpeed, f32 arg8, f32 animationTime, f32 arg10, s32 arg11) {
     s32 index;
@@ -3614,7 +3614,7 @@ void animation_start(Actor *arg0, AnimationRoute *arg1, struct197 *arg2, s32 arg
         }
     }
     if (arg0 != NULL && flag != 0) {
-        func_150627D4(arg0);
+        actor_update_pose_flags(arg0);
     }
 }
 
@@ -5327,13 +5327,13 @@ void actor_remove_children(s32 arg0, s32 arg1) {
         }
     }
 }
-void func_1503B840(void *arg0);
+void actor_check_chain_suppression(void *arg0);
 void actor_look_check_suppression(void *arg0);
 
-void func_150627D4(Actor *arg0) {
-    arg0->unk2FB = 0;
-    func_1503B840(arg0);
-    actor_look_check_suppression(arg0);
+void actor_update_pose_flags(Actor *actor) {
+    actor->poseFlags = 0;
+    actor_check_chain_suppression(actor);
+    actor_look_check_suppression(actor);
 }
 
 /* Whole actor copies (Actor, 0x32C) and bank arithmetic (this view, 0x9A0) prove the strides. */
@@ -5403,7 +5403,7 @@ void actors_swap(Actor *arg0, Actor *arg1) {
 
         gActors[index].carrierActor = secondIndex + 100;
     }
-    func_150627D4(arg1);
+    actor_update_pose_flags(arg1);
 }
 
 void actor_update_collision_ratios(Actor *arg0) {

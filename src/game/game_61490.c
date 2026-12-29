@@ -7,134 +7,134 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_internal_call_callback_clusters.md
  */
 
-GameCommand *func_150341BC(GameCommand *, s32);
-GameCommand *func_15034340(GameCommand *, s32);
-GameCommand *func_150343B0(GameCommand *, s32);
-GameCommand *func_15034420(GameCommand *, s32);
-s16 *func_150344A0(s16 *, s32);
-void *func_150BE438(void *, s32);
-GameCommand *func_150B58F0(GameCommand *, s32);
+GameCommand *player_append_joint_commands(GameCommand *, s32);
+GameCommand *model_98_append_aim_pitch(GameCommand *, s32);
+GameCommand *model_append_aim_pitch(GameCommand *, s32);
+GameCommand *model_8a_append_split_angle(GameCommand *, s32);
+s16 *model_append_paired_angles(s16 *, s32);
+void *model_21_append_joint_angles(void *, s32);
+GameCommand *model_4b_append_facing_angle(GameCommand *, s32);
 GameCommand *model_7b_append_joint_angles(GameCommand *, s32);
 s32 model_get_data_byte(s32, s32);
-s16 *func_15034860(GameCommand *, Actor *, s32, s32);
+s16 *actor_append_model_joint_angles(GameCommand *, Actor *, s32, s32);
 
-void func_15033FE0(GameCommand *arg0, s32 arg1) {
+void actor_build_joint_commands(GameCommand *commands, s32 actorIndex) {
     Actor *actor;
-    s32 first;
+    s32 firstJoint;
     GameCommand *cursor;
 
-    actor = &gActors[arg1];
-    cursor = arg0;
+    actor = &gActors[actorIndex];
+    cursor = commands;
     if (actor->jointMatrices == 0) {
-        arg0->opcode = 0x1000;
+        commands->opcode = 0x1000;
         return;
     }
     if (actor->interaction_state == 1) {
-        cursor = func_150341BC(arg0, arg1);
+        cursor = player_append_joint_commands(commands, actorIndex);
     } else {
         switch (actor->id) {
         case 0x2B:
-            cursor = func_150D8590(arg0, arg1);
+            cursor = model_2b_append_zero_angle(commands, actorIndex);
             break;
         case 0x28:
         case 0x77:
-            cursor = (GameCommand *)func_150344A0(&arg0->opcode, arg1);
+            cursor = (GameCommand *)model_append_paired_angles(&commands->opcode, actorIndex);
             break;
         case 0x4B:
-            cursor = func_150B58F0(arg0, arg1);
+            cursor = model_4b_append_facing_angle(commands, actorIndex);
             break;
         case 0x7B:
-            cursor = model_7b_append_joint_angles(arg0, arg1);
+            cursor = model_7b_append_joint_angles(commands, actorIndex);
             break;
         case 0x8A:
-            cursor = func_15034420(arg0, arg1);
+            cursor = model_8a_append_split_angle(commands, actorIndex);
             break;
         case 0x21:
-            cursor = func_150BE438(arg0, arg1);
+            cursor = model_21_append_joint_angles(commands, actorIndex);
             break;
         case 0x98:
-            cursor = func_15034340(arg0, arg1);
+            cursor = model_98_append_aim_pitch(commands, actorIndex);
             break;
         case 0x5A:
         case 0x74:
         case 0x7A:
         case 0x8D:
-            cursor = func_150343B0(arg0, arg1);
+            cursor = model_append_aim_pitch(commands, actorIndex);
             break;
         }
     }
-    first = model_get_data_byte(actor->id, 0);
-    *func_15034860(cursor, actor, first, model_get_data_byte(actor->id, 1)) = 0x1000;
+    firstJoint = model_get_data_byte(actor->id, 0);
+    *actor_append_model_joint_angles(cursor, actor, firstJoint, model_get_data_byte(actor->id, 1)) = 0x1000;
 }
 
-GameCommand *func_150341BC(GameCommand *arg0, s32 arg1) {
-    Actor *actor = &gActors[arg1];
-    ActorExtension *nested = actor->extension;
+GameCommand *player_append_joint_commands(GameCommand *commands, s32 actorIndex) {
+    Actor *actor = &gActors[actorIndex];
+    ActorExtension *extension = actor->extension;
 
-    if (nested != 0 && !(actor->unk2F8 & 0x80)) {
+    if (extension != 0 && !(actor->unk2F8 & 0x80)) {
         s16 scaled = (s32)(actor->unk_54 * 182.04445f);
-        s32 kind = actor->animationId.uh;
+        s32 animation = actor->animationId.uh;
 
-        if (kind != 0x42 && kind != 0x14 && kind != 0x76) {
-            s32 mode = (nested->currentAction == 0xA) ? 0 : 4;
+        if (animation != 0x42 && animation != 0x14 && animation != 0x76) {
+            s32 mode = (extension->currentAction == 0xA) ? 0 : 4;
 
-            arg0->opcode = mode + 6;
-            arg0->value = scaled;
+            commands->opcode = mode + 6;
+            commands->value = scaled;
         } else {
-            arg0->opcode = 0xA;
-            arg0->value = scaled;
-            arg0++;
-            arg0->opcode = 4;
-            arg0->value = -scaled;
+            commands->opcode = 0xA;
+            commands->value = scaled;
+            commands++;
+            commands->opcode = 4;
+            commands->value = -scaled;
         }
-        arg0++;
+        commands++;
     }
     if (actor->aimPitch != 0) {
-        arg0->opcode = 6;
-        arg0++;
-        arg0[-1].value = actor->aimPitch * 0xC8;
+        commands->opcode = 6;
+        commands++;
+        commands[-1].value = actor->aimPitch * 0xC8;
     }
     if (gActors[gDebugActorIndex].extension != NULL && gActors[gDebugActorIndex].extension->aimYawOffset != 0) {
-        arg0->opcode = 8;
-        arg0++;
-        arg0[-1].value = -gActors[gDebugActorIndex].extension->aimYawOffset;
+        commands->opcode = 8;
+        commands++;
+        commands[-1].value = -gActors[gDebugActorIndex].extension->aimYawOffset;
     }
-    return arg0;
+    return commands;
 }
 
-GameCommand *func_15034340(GameCommand *arg0, s32 arg1) {
+GameCommand *model_98_append_aim_pitch(GameCommand *commands, s32 actorIndex) {
     Actor *actor;
 
-    actor = &gActors[arg1];
+    actor = &gActors[actorIndex];
     if (actor->aimPitch != 0) {
-        arg0->opcode = 6;
-        arg0++;
-        arg0[-1].value = actor->aimPitch * 0xC8;
+        commands->opcode = 6;
+        commands++;
+        commands[-1].value = actor->aimPitch * 0xC8;
     }
-    return arg0;
+    return commands;
 }
-GameCommand *func_150343B0(GameCommand *arg0, s32 arg1) {
+GameCommand *model_append_aim_pitch(GameCommand *commands, s32 actorIndex) {
     Actor *actor;
 
-    actor = &gActors[arg1];
+    actor = &gActors[actorIndex];
     if (actor->aimPitch != 0) {
-        arg0->opcode = 6;
-        arg0++;
-        arg0[-1].value = actor->aimPitch * 0xC8;
+        commands->opcode = 6;
+        commands++;
+        commands[-1].value = actor->aimPitch * 0xC8;
     }
-    return arg0;
+    return commands;
 }
 
-GameCommand *func_15034420(GameCommand *arg0, s32 arg1) {
+GameCommand *model_8a_append_split_angle(GameCommand *commands, s32 actorIndex) {
     s16 part;
     s16 value;
 
-    value = (f32)gActors[arg1].unk2E4.w * 18.204445f;
+    value = (f32)gActors[actorIndex].unk2E4.w * 18.204445f;
     part = value >> 4;
     value -= part;
-    arg0[0].value = part;
-    arg0[1].value = value;
-    arg0[0].opcode = 0;
-    arg0[1].opcode = 0x18;
-    return arg0 + 2;
+    commands[0].value = part;
+    commands[1].value = value;
+    commands[0].opcode = 0;
+    commands[1].opcode = 0x18;
+    return commands + 2;
 }

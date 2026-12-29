@@ -684,7 +684,7 @@ struct Actor {
     /* 0x2F4 */ void *attachedEffects;  // list head: actor_attach_effect adds, attached_effect_find finds, attached_effect_remove removes
     u16 unk2F8;  // animation flags; wait animation?
     /* 0x2FA */ u8  visibleFlags;  // the actor is updated only while this is not 0: 1 a view may show it or a player is near path entry 0 (always for players), 0x80 kept on by a script
-    u8  unk2FB;
+    u8  poseFlags;
     /* 0x2FC */ u8  forcedHiddenViews;  // one bit per view, added to hiddenViews when the actor is drawn
     /* 0x2FD */ u8  snapUpdates;  // updates left in which fades and lights jump to their goal; 2 for a new actor
     u8  unk_2FE;  // 1 once actor_draw_model has drawn the actor

@@ -130,7 +130,7 @@ u16 sound_start_dynamic(u16 sound, s16 x, volatile s16 y, s16 z, s32 volume, u16
                         s16 nearDistance, void *callback, s32 owner, s32 key, s32 flags,
                         s32 cents);
 s32 race_entry_allocate_extra(u8 *);
-GameCommand *func_150D8590(GameCommand *, s32);
+GameCommand *model_2b_append_zero_angle(GameCommand *, s32);
 void math_polar_to_xy(s16, f32, f32 *, f32 *);
 void actor_liquid_spray_create(Actor *);
 void rocket_launch_rumble(Actor *);

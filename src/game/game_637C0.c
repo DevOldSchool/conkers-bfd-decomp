@@ -10,7 +10,7 @@
 
 void matrix_look_at_transform(void *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 
-void func_15036310(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void actor_face_joint_to_camera(s32 arg0, s32 actorIndex, s32 joint, s32 rotate) {
     f32 (*matrix)[4];
     f32 up[3];
     f32 position[3];
@@ -19,16 +19,16 @@ void func_15036310(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     Actor *actor;
     f32 swap;
 
-    actor = &gActors[arg1];
+    actor = &gActors[actorIndex];
     if (actor->jointMatrices != 0) {
-        matrix = actor->jointMatrices[arg2];
+        matrix = actor->jointMatrices[joint];
         position[0] = matrix[3][0];
         position[1] = matrix[3][1];
         position[2] = matrix[3][2];
         direction[0] = gCameras->position.x - position[0];
         direction[1] = gCameras->position.y - position[1];
         direction[2] = gCameras->position.z - position[2];
-        if (arg3 != 0) {
+        if (rotate != 0) {
             swap = direction[0];
             direction[0] = direction[2];
             direction[2] = -swap;

@@ -60,7 +60,7 @@ Game58F80Command *actor_draw_all(Game58F80Command *commands, s32 mode, s16 viewp
     gLastActivity = 0;
     return commands;
 }
-void func_150345E4(s32);
+void actor_adjust_joint_matrices(s32);
 void actor_build_pose(s32, s32);
 void actor_advance_sprite_frame(s32);
 void actor_update_visibility(s32);
@@ -99,7 +99,7 @@ void actor_prepare_for_draw(Actor *actor, s32 actorIndex) {
     if (actor->jointMatrices == 0) {
         actor->motionFlags = 2;
     } else {
-        func_150345E4(actorIndex);
+        actor_adjust_joint_matrices(actorIndex);
         actor_update_look_tile_offsets(actor);
     }
     if (gDetachedPartsState[actorIndex * 0x10] != 0) {
@@ -854,7 +854,7 @@ s32 model_get_joint_count(s32 arg0) {
 
 s32 model_load_bank01_resources(s32, s32, void *, s32, s32);
 s32 actor_allocate_animation(u8 *, s32, s32, f32);
-void func_15033FE0(GameCommand *, s32);
+void actor_build_joint_commands(GameCommand *, s32);
 void animation_build_matrices(s32 *, s32, void *, s32, s32, s16 *, s32, s32);
 
 void actor_build_joint_matrices(f32 *rootMatrix, s32 actorIndex) {
@@ -912,7 +912,7 @@ void actor_build_joint_matrices(f32 *rootMatrix, s32 actorIndex) {
             }
             remap = table;
         }
-        func_15033FE0(commands, actorIndex);
+        actor_build_joint_commands(commands, actorIndex);
         animation_read_frame_data(NULL, &gActors[actorIndex], (s32)output);
         if (gCutsceneState[0] != 1) {
             height = gActors[actorIndex].rootOffsetY * gActors[actorIndex].y_scale;

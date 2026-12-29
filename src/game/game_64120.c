@@ -1141,7 +1141,7 @@ void actor_look_update_joint(s32 originJoint, s32 basisJoint, f32 *targetPoint, 
         block->field40[slot] = 0;
         return;
     }
-    flag = record->unk2FB & 4;
+    flag = record->poseFlags & 4;
     if (!found && flag) {
         if (block->field36[slot] == 0) {
             block->field33[slot] = 10;
@@ -2040,7 +2040,7 @@ void actor_update_look_tile_offsets(Actor *record) {
         }
     }
     if (aim) {
-        if (!(record->unk2FB & 4) || !track) {
+        if (!(record->poseFlags & 4) || !track) {
             if (gActorLookTarget[0] != -99999.0f || gActorLookTarget[1] != -99999.0f ||
                 gActorLookTarget[2] != -99999.0f) {
                 if (gActorLookAnglesReady != 0) {

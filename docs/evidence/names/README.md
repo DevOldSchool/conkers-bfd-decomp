@@ -52,6 +52,7 @@
 | Held actions, aim offsets and player animation, waiting for review | [Held actions and player motion](held_actions_names.md) |
 | Font metrics, inline icons and screen scaling, waiting for review | [Glyphs and inline text icons](text_icons_names.md) |
 | Model triangle offsets, vertex color ramps and joint animation, waiting for review | [Model geometry and color animation](model_vertices_names.md) |
+| Actor joint commands and the chain at joints 24 through 27, waiting for review | [Joint commands and chain motion](joint_commands_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

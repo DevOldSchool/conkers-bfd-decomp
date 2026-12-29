@@ -202,15 +202,15 @@ void placed_object_interpolate_packed_path(PlacedObject *object) {
     object->settings.h[1] = (s16) (s32) (progress * 16384.0f);
 }
 
-void *func_150BE438(void *arg0, s32 arg1) {
-    Actor *temp_v1;
+void *model_21_append_joint_angles(void *commands, s32 actorIndex) {
+    Actor *actor;
 
-    *(s16 *)arg0 = 0x68;
-    temp_v1 = &gActors[arg1];
-    ((GameCommand *)arg0)[0].value = temp_v1->unk2E8;
-    ((GameCommand *)arg0)[1].opcode = 0xE;
-    ((GameCommand *)arg0)[1].value = temp_v1->unk2E4.w;
-    return (GameCommand *)arg0 + 2;
+    *(s16 *)commands = 0x68;
+    actor = &gActors[actorIndex];
+    ((GameCommand *)commands)[0].value = actor->unk2E8;
+    ((GameCommand *)commands)[1].opcode = 0xE;
+    ((GameCommand *)commands)[1].value = actor->unk2E4.w;
+    return (GameCommand *)commands + 2;
 }
 typedef struct BeeCavernBounds {
     u8 pad0[0x14C];
