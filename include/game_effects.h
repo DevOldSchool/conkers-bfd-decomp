@@ -152,7 +152,7 @@ typedef struct TrailMotion {
     s32 geometrySet;
     s32 geometryClear;
     s32 renderMode;         // row of gRenderModes
-    s32 combineMode;        // row of D_800A4BA8
+    s32 combineMode;        // row of gEffectCombineInputs
     s32 renderFlags2;
     s32 renderFlags3;
     s8 primMode;            // see effect_get_prim_color
@@ -487,7 +487,7 @@ typedef struct ScreenEffect {
     s32 geometrySet;
     s32 geometryClear;
     s32 renderMode;         // row of gRenderModes
-    s32 combineMode;        // row of D_800A4BA8
+    s32 combineMode;        // row of gEffectCombineInputs
     s32 renderFlags2;
     s32 renderFlags3;
     s8 primMode;            // see effect_get_prim_color
@@ -667,7 +667,7 @@ typedef struct ScreenEffectParams {
     s32 geometrySet;
     s32 geometryClear;
     s32 renderMode;         // row of gRenderModes
-    s32 combineMode;        // row of D_800A4BA8
+    s32 combineMode;        // row of gEffectCombineInputs
     s32 renderFlags2;
     s32 renderFlags3;
     s8 primMode;
@@ -701,7 +701,7 @@ typedef struct TrailRenderParams {
     s32 geometrySet;
     s32 geometryClear;
     s32 renderMode;         // row of gRenderModes
-    s32 combineMode;        // row of D_800A4BA8
+    s32 combineMode;        // row of gEffectCombineInputs
     s32 renderFlags2;
     s32 renderFlags3;
     s8 primMode;            // see effect_get_prim_color
@@ -946,7 +946,7 @@ typedef struct BeamSprayTail {
 
 typedef struct BeamSprayEffect {
     BeamEffect beam;
-    Vec3f unk_110[2];       // written by func_1513D6FC
+    Vec3f unk_110[2];       // written by beam_effect_set_ground_axes
     BeamSprayTail tail;
 } BeamSprayEffect;          // size 0x130
 
@@ -1671,15 +1671,15 @@ typedef struct Game127060BurstGlow {
     u8 pad15[3];
 } Game127060BurstGlow;
 
-/* The payload of the beams of muzzle_flash_create, held between two joints of an actor. */
-typedef struct Game130240Link {
+/* muzzle_flash_create stores two endpoints relative to a joint or attachment. */
+typedef struct MuzzleFlashLink {
     EffectOwner owner;
     s32 matrixOffset;
     s16 part;               // -1 for a joint of the actor itself
-    s32 unk_10;
+    s32 joint;
     u8 flags;               // 1: the points are valid
     Vec3f points[2];
-} Game130240Link;
+} MuzzleFlashLink;
 
 /* The payload of func_1514B8E4's beams; the bytes that the caller asks for follow. */
 typedef struct Game177B50Motion {

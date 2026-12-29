@@ -179,7 +179,7 @@ void collision_select_layer(s32);
 void *spatial_tree_find_leaf(s32, s32);
 f32 random_fraction(void);
 void tripwire_beam_create_end_models(ModelEffect **, Vec3f *, void *, s32, s32, u8, u8, u8, s32);
-void *func_1513D4B8(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, u8, s32);
+void *beam_effect_create_with_vertex_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 s32 tripwire_beam_create_flare(s32, Vec3f *, Vec3f *, u8, u8, u8, s32, u8, u8, s32);
@@ -297,7 +297,8 @@ SightBeamEffect *tripwire_beam_create(f32 *start, s16 *triangle0, f32 *end, s16 
     descriptor.intensity = 0xFF;
     descriptor.unk_46 = 0;
     descriptor.unk_47 = 6;
-    effect = func_1513D4B8(&descriptor, &gBeamDefaultColors, 0x1A, 0, 0, 0x18, 0, 0xA0, arg22, group);
+    effect = beam_effect_create_with_vertex_colors(&descriptor, &gBeamDefaultColors, 0x1A, 0, 0, 0x18, 0, 0xA0,
+        arg22, group);
     if (effect != NULL) {
         SightBeamState *state;
 

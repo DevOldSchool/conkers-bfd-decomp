@@ -51,7 +51,7 @@ const s32 gRenderModes[28][2] = {
     { 201850880, 1065808 },
     { 4211520, 1065792 },
 };
-const u8 D_800A4BA8[92][16] = {
+const u8 gEffectCombineInputs[92][16] = {
     { 1, 31, 5, 3, 1, 7, 5, 3, 1, 31, 5, 3, 1, 7, 5, 3 },
     { 1, 3, 5, 31, 1, 3, 5, 7, 1, 3, 5, 31, 1, 3, 5, 7 },
     { 1, 31, 5, 3, 1, 7, 5, 3, 1, 31, 5, 3, 1, 7, 5, 3 },
@@ -224,38 +224,37 @@ void quad_effect_update(QuadEffect *arg0) {
 }
 
 void *memcpy(void *, const void *, u32);
-typedef struct Game169510CornerRow {
+typedef struct QuadCornerColor {
     s16 color[4];
     u16 flag;
-} Game169510CornerRow;
+} QuadCornerColor;
 
 void quad_set_texture_coordinates(void *, u8, u8);
-void quad_set_vertex_colors(Vtx_t *, Game169510CornerRow *);
+void quad_set_vertex_colors(Vtx_t *, QuadCornerColor *);
 void *light_alloc_array(s32);
 
-// arg0 and arg1 are pointers: arg0 is read through and copied with memcpy;
-// arg1 is null-tested, replaced by &gBeamDefaultColors and passed to quad_set_vertex_colors.
-void *quad_effect_create(QuadEffectParams *arg0, void *arg1, u8 updateCallback, u8 expiredCallback,
-                     s32 arg4, s32 maxLights, s32 mask, void *arg7,
-                     s32 arg8, s32 arg9, s32 group) {
+// The constructor copies params and uses gBeamDefaultColors when colors is null.
+void *quad_effect_create(QuadEffectParams *params, void *colors, u8 updateCallback, u8 expiredCallback,
+                     s32 flips, s32 maxLights, s32 mask, void *lightPosition,
+                     s32 dataSize, s32 eventKey, s32 group) {
     QuadEffect *effect;
     Vtx_t *vertices;
     s32 index;
     u8 kind;
 
-    if (arg1 == NULL) {
-        arg1 = &gBeamDefaultColors;
+    if (colors == NULL) {
+        colors = &gBeamDefaultColors;
     }
-    kind = (arg0->flags & 0x40000) ? 0x4A : 0x1B;
-    effect = effect_create(kind, group, arg8 + 0xB0, 1,
-                           ((u8 *)&arg9)[3], 1);
+    kind = (params->flags & 0x40000) ? 0x4A : 0x1B;
+    effect = effect_create(kind, group, dataSize + 0xB0, 1,
+                           ((u8 *)&eventKey)[3], 1);
     if (effect == 0) {
         return 0;
     }
-    memcpy(&effect->flags, arg0, 0x28);
+    memcpy(&effect->flags, params, 0x28);
     vertices = (Vtx_t *)effect->vertices;
-    quad_set_texture_coordinates(vertices, effect->texture, (u8)arg4);
-    quad_set_vertex_colors(vertices, arg1);
+    quad_set_texture_coordinates(vertices, effect->texture, (u8)flips);
+    quad_set_vertex_colors(vertices, colors);
     effect->updateCallback = updateCallback;
     effect->expiredCallback = expiredCallback;
     effect->active = 1;
@@ -272,15 +271,15 @@ void *quad_effect_create(QuadEffectParams *arg0, void *arg1, u8 updateCallback, 
         }
         effect->lights.ambient = light_alloc_ambient();
     }
-    if (arg7 != 0) {
-        effect->unk_A4 = *(Vec3f *)arg7;
+    if (lightPosition != 0) {
+        effect->unk_A4 = *(Vec3f *)lightPosition;
     }
     return effect;
 }
 void *quad_effect_create(QuadEffectParams *, void *, u8, u8, s32, s32, s32, void *, s32, s32, s32);
-typedef struct Game169510DrawOwner Game169510DrawOwner;
+typedef struct QuadDrawState QuadDrawState;
 
-void quad_effect_set_flat_vertices(struct Game169510DrawOwner *, f32, f32, f32, f32, f32, u8);
+void quad_effect_set_flat_vertices(struct QuadDrawState *, f32, f32, f32, f32, f32, u8);
 
 void *quad_effect_create_flat_with_lights(QuadEffectParams *arg0, s32 arg1, register u8 updateCallback, register u8 expiredCallback, f32 arg4,
     f32 arg5, f32 arg6, f32 width, f32 depth, u8 angle, u8 arg10, s32 maxLights,
@@ -304,29 +303,30 @@ void *quad_effect_create_flat_with_lights(QuadEffectParams *arg0, s32 arg1, regi
     return temp_v0;
 }
 
-// arg1 is a pointer: it reaches quad_effect_create unchanged in a1 (jal at 0x1513C5F8), which
+// The colors pointer reaches quad_effect_create unchanged in a1 (jal at 0x1513C5F8), which
 // substitutes &gBeamDefaultColors when it is null (0x1513C380..0x1513C38C) and hands it to
 // quad_set_vertex_colors (0x1513C404), which reads through it; actor_create_stomp passes a stack array.
-void *quad_effect_create_flat(QuadEffectParams *arg0, void *arg1, u8 updateCallback, u8 expiredCallback, f32 arg4,
-    f32 arg5, f32 arg6, f32 width, f32 depth, u8 angle, u8 arg10,
-    s32 arg11, u8 arg12, s32 group) {
-    void *temp_v0;
-    void *sp3C;
+void *quad_effect_create_flat(QuadEffectParams *params, void *colors, u8 updateCallback, u8 expiredCallback, f32 x,
+    f32 y, f32 z, f32 width, f32 depth, u8 angle, u8 flips,
+    s32 dataSize, u8 eventKey, s32 group) {
+    void *quad;
+    void *result;
 
-    temp_v0 = quad_effect_create(arg0, arg1, updateCallback, expiredCallback, (s32)arg10,
-                            0, 0, 0, arg11, (s32)arg12, group);
-    if (temp_v0 == 0) {
+    quad = quad_effect_create(params, colors, updateCallback, expiredCallback, (s32)flips,
+                            0, 0, 0, dataSize, (s32)eventKey, group);
+    if (quad == 0) {
         return 0;
     }
-    sp3C = temp_v0;
-    quad_effect_set_flat_vertices(temp_v0, arg4, arg5, arg6, width, depth, (u8) (s32) angle);
-    return sp3C;
+    result = quad;
+    quad_effect_set_flat_vertices(quad, x, y, z, width, depth, (u8) (s32) angle);
+    return result;
 }
-s32 quad_effect_set_triangle_vertices(struct Game169510DrawOwner *, s32, s32, f32, f32, f32, f32, f32, u8);
+s32 quad_effect_set_triangle_vertices(struct QuadDrawState *, s32, s32, f32, f32, f32, f32, f32, u8);
 
-void *quad_effect_create_on_triangle_with_lights(QuadEffectParams *arg0, u8 updateCallback, u8 expiredCallback, s32 arg3, f32 arg4,
-    f32 arg5, f32 arg6, f32 arg7, f32 arg8, u8 arg9, u8 arg10, s32 maxLights,
-    s32 mask, s32 arg13, u8 arg14, s32 group) {
+void *quad_effect_create_on_triangle_with_lights(QuadEffectParams *params, u8 updateCallback, u8 expiredCallback,
+    s32 coordinates, f32 originX,
+    f32 originY, f32 originZ, f32 width, f32 height, u8 angle, u8 flips, s32 maxLights,
+    s32 mask, s32 dataSize, u8 eventKey, s32 group) {
     void *object;
     struct {
         f32 x;
@@ -334,51 +334,53 @@ void *quad_effect_create_on_triangle_with_lights(QuadEffectParams *arg0, u8 upda
         f32 z;
     } packet;
 
-    packet.x = arg4;
-    packet.y = arg5;
-    packet.z = arg6;
-    object = quad_effect_create(arg0, NULL, updateCallback, expiredCallback, (s32)arg10, maxLights,
-                           mask, &packet, arg13, (s32)arg14, group);
+    packet.x = originX;
+    packet.y = originY;
+    packet.z = originZ;
+    object = quad_effect_create(params, NULL, updateCallback, expiredCallback, (s32)flips, maxLights,
+                           mask, &packet, dataSize, (s32)eventKey, group);
     if (object == 0) {
         return 0;
     }
-    if (quad_effect_set_triangle_vertices(object, 0, arg3, arg4, arg5, arg6, arg7, arg8,
-                      (s32)arg9) == 0) {
+    if (quad_effect_set_triangle_vertices(object, 0, coordinates, originX, originY, originZ, width, height,
+                      (s32)angle) == 0) {
         effect_destroy(object);
         return 0;
     }
     return object;
 }
 
-void *quad_effect_create_on_triangle(QuadEffectParams *arg0, u8 updateCallback, u8 expiredCallback, s32 arg3, f32 arg4,
-    f32 arg5, f32 arg6, f32 arg7, f32 arg8, u8 arg9, u8 arg10, s32 arg11,
-    u8 arg12, s32 group) {
-    void *temp_v0;
+void *quad_effect_create_on_triangle(QuadEffectParams *params, u8 updateCallback, u8 expiredCallback,
+                                     s32 coordinates, f32 x,
+    f32 y, f32 z, f32 width, f32 height, u8 angle, u8 flips, s32 dataSize,
+    u8 eventKey, s32 group) {
+    void *quad;
 
-    temp_v0 = quad_effect_create(arg0, NULL, updateCallback, expiredCallback, (s32)arg10,
-                            0, 0, 0, arg11, (s32)arg12, group);
-    if (temp_v0 == 0) {
+    quad = quad_effect_create(params, NULL, updateCallback, expiredCallback, (s32)flips,
+                            0, 0, 0, dataSize, (s32)eventKey, group);
+    if (quad == 0) {
         return 0;
     }
-    if (quad_effect_set_triangle_vertices(temp_v0, 0, arg3, arg4, arg5, arg6, arg7, arg8,
-                      arg9) == 0) {
-        effect_destroy(temp_v0);
+    if (quad_effect_set_triangle_vertices(quad, 0, coordinates, x, y, z, width, height,
+                      angle) == 0) {
+        effect_destroy(quad);
         return 0;
     }
-    return temp_v0;
+    return quad;
 }
-void *func_1513C804(QuadEffectParams *arg0, s32 arg1, u8 updateCallback, u8 expiredCallback, s32 arg4,
-                    f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9,
-                    u8 arg10, u8 arg11, s32 arg12, u8 arg13, s32 group) {
+void *quad_effect_create_on_triangle_alt(QuadEffectParams *params, s32 arg1, u8 updateCallback, u8 expiredCallback,
+                                         s32 coordinates,
+                    f32 x, f32 y, f32 z, f32 width, f32 height,
+                    u8 angle, u8 flips, s32 dataSize, u8 eventKey, s32 group) {
     void *result;
 
-    result = quad_effect_create(arg0, NULL, updateCallback, expiredCallback, arg11, 0, 0, 0, arg12,
-                           arg13, group);
+    result = quad_effect_create(params, NULL, updateCallback, expiredCallback, flips, 0, 0, 0, dataSize,
+                           eventKey, group);
     if (result == 0) {
         return 0;
     }
-    if (quad_effect_set_triangle_vertices(result, 0, arg4, arg5, arg6, arg7, arg8, arg9,
-                      arg10) == 0) {
+    if (quad_effect_set_triangle_vertices(result, 0, coordinates, x, y, z, width, height,
+                      angle) == 0) {
         effect_destroy(result);
         return 0;
     }
@@ -476,32 +478,32 @@ void beam_effect_call_free(BeamEffect *arg0) {
     gBeamEffectFreeCallbacks[var_v0]();
 }
 
-struct Game169510DrawOwner {
-    u8 pad0[0x10];
+struct QuadDrawState {
+    u8 unk_0[0x10];
     s32 active;
     s32 state;
     s32 flags;
-    s16 lifetime;
+    s16 timer;
     u8 texture;
-    u8 pad1F;
+    u8 callbackSet;
     s32 frame;
-    s32 speed;
+    s32 frameSpeed;
     u8 alpha;
-    u8 blend;
+    u8 intensity;
     u8 red;
     u8 green;
     u8 blue;
-    u8 intensity;
+    u8 colorAlpha;
     u8 colorMode;
     u8 alphaMode;
     s32 renderMode;
     s32 transformMode;
-    u8 viewportMask;
-    u8 pad39[7];
+    u8 viewMask;
+    u8 unk_39[7];
     Vtx vertices[4];
-    u8 pad80[4];
-    u8 transform[0x20];
-    u8 auxiliary[1];
+    u8 unk_80[4];
+    u8 lights[0x20];
+    u8 lightPosition[1];
 };
 
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
@@ -514,7 +516,7 @@ void effect_get_prim_color(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, 
 void effect_get_env_color(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
 s32 effect_draw_lights(s32, u8 *, u8, u8 *, u8, s16, f32 *, u8, s32);
 
-Gfx *quad_effect_draw(Gfx *gdl, Game169510DrawOwner *owner, s16 viewport) {
+Gfx *quad_effect_draw(Gfx *gdl, QuadDrawState *owner, s16 viewport) {
     // RULE-EXCEPTION: frame/interchangeable, the reference reserves a home at sp+0x7C that no instruction touches (changed sits at 0x7B); without this local changed lands at 0x7F (score 129); naming the transformMode or colorMode ternary as mode both score 0
     s32 mode;
     u8 changed;
@@ -527,7 +529,7 @@ Gfx *quad_effect_draw(Gfx *gdl, Game169510DrawOwner *owner, s16 viewport) {
     u8 texture;
 
     if (owner->active & 1) {
-        if ((owner->flags & 0x2000) && !(owner->viewportMask & (1 << viewport))) {
+        if ((owner->flags & 0x2000) && !(owner->viewMask & (1 << viewport))) {
             return gdl;
         }
         changed = 1;
@@ -536,14 +538,14 @@ Gfx *quad_effect_draw(Gfx *gdl, Game169510DrawOwner *owner, s16 viewport) {
         combineMode = (owner->renderMode & 0xFFFF0000) >> 16;
         savedFlags = owner->flags & 0x30;
         mode = (owner->flags & 0x4000) ? owner->transformMode : 0;
-        gdl = (Gfx *)effect_draw_lights((s32)gdl, owner->transform, 0, 0, 0,
-                                  viewport, owner->auxiliary, 2, mode);
+        gdl = (Gfx *)effect_draw_lights((s32)gdl, owner->lights, 0, 0, 0,
+                                  viewport, owner->lightPosition, 2, mode);
         effect_get_prim_color(&red, &green, &blue, &alpha, owner->red, owner->green,
-                     owner->blue, owner->intensity, 255, 255, 255,
-                     owner->alpha, owner->blend, (owner->flags & 0x100) ? owner->colorMode : 3);
+                     owner->blue, owner->colorAlpha, 255, 255, 255,
+                     owner->alpha, owner->intensity, (owner->flags & 0x100) ? owner->colorMode : 3);
         effect_get_env_color(&red2, &green2, &blue2, &alpha2, owner->red, owner->green,
-                     owner->blue, owner->intensity, 255, 255, 255,
-                     owner->alpha, owner->blend, (owner->flags & 0x200) ? owner->alphaMode : 4);
+                     owner->blue, owner->colorAlpha, 255, 255, 255,
+                     owner->alpha, owner->intensity, (owner->flags & 0x200) ? owner->alphaMode : 4);
         geometry = 0;
         if (savedFlags & 0x10) {
             geometry = 0x200;
@@ -573,7 +575,7 @@ Gfx *quad_effect_draw(Gfx *gdl, Game169510DrawOwner *owner, s16 viewport) {
 void quad_effect_call_event(s32 arg0, s32 arg1, u8 arg2) {
     gQuadEffectEventCallbacks(arg0, arg1, arg2);
 }
-void func_1513CFD0(s32 arg0, s32 arg1, s32 arg2) {
+void quad_effect_ignore_event(s32 quad, s32 event, s32 kind) {
 }
 
 void beam_effect_update(BeamEffect *arg0) {
@@ -649,36 +651,37 @@ void beam_effect_update(BeamEffect *arg0) {
         if (expired != 0) effect_destroy(arg0);
     }
 }
-typedef struct Game169510Effect {
+typedef struct BeamDrawState {
     EffectLink link;
-    u8 padC[4];
+    u8 unk_C[4];
     s32 active;
     s32 state;
     BeamEffectParams descriptor;
-    u8 type;
-    u8 variant;
-    u8 flag72;
-    u8 flag73;
-    u8 flag74;
-    u8 pad75[3];
-    f32 scale;
-    u8 pad7C[0x14];
-    s32 field90;
-    u8 flag94;
-    u8 flag95;
-    u8 pad96[2];
-    s32 field98;
+    u8 updateCallback;
+    u8 updateCallback2;
+    u8 expiredCallback;
+    u8 vertexCallback;
+    u8 unk_74;
+    u8 unk_75[3];
+    f32 groundHeight;
+    u8 unk_7C[0x14];
+    s32 groundObject;
+    u8 groundFlags;
+    u8 groundActive;
+    u8 unk_96[2];
+    s32 groundPlacedObject;
     EffectLights attachment;
-    u8 padBC[4];
-    u8 transform[0x40];
-    s32 instances[4];
-} Game169510Effect;
+    u8 unk_BC[4];
+    u8 templateVertices[0x40];
+    s32 buffers[4];
+} BeamDrawState;
 
 void bzero(void *, s32);
 
-void *beam_effect_create_with_colors(BeamEffectParams *arg0, void *arg1, u8 arg2, u8 arg3, u8 arg4,
-    u8 arg5, u8 arg6, s32 maxLights, s32 mask, s32 arg9, u8 arg10, s32 group) {
-    Game169510Effect *effect;
+void *beam_effect_create_with_colors(BeamEffectParams *params, void *colors, u8 updateCallback, u8 updateCallback2,
+                                     u8 expiredCallback,
+    u8 vertexCallback, u8 flips, s32 maxLights, s32 mask, s32 dataSize, u8 eventKey, s32 group) {
+    BeamDrawState *effect;
     u8 *cursor;
     s32 index;
     s32 kind;
@@ -686,7 +689,7 @@ void *beam_effect_create_with_colors(BeamEffectParams *arg0, void *arg1, u8 arg2
     s32 count;
     void *allocation;
 
-    flags = arg0->flags;
+    flags = params->flags;
     if (flags & 0x800000) {
         kind = 0x56;
     } else if (flags & 0x02000000) {
@@ -699,28 +702,28 @@ void *beam_effect_create_with_colors(BeamEffectParams *arg0, void *arg1, u8 arg2
     } else {
         count = 1;
     }
-    allocation = effect_create(kind, group, arg9 + 0x110, 1, arg10, count);
+    allocation = effect_create(kind, group, dataSize + 0x110, 1, eventKey, count);
     effect = allocation;
     if (effect == 0) {
         return 0;
     }
-    memcpy(&effect->descriptor, arg0, 0x58);
-    effect->type = arg2;
-    effect->variant = arg3;
-    effect->flag72 = arg4;
-    effect->flag73 = arg5;
-    effect->flag74 = 0;
-    bzero(effect->instances, 0x10);
-    cursor = effect->transform;
-    quad_set_texture_coordinates(cursor, effect->descriptor.texture, arg6);
-    quad_set_vertex_colors((Vtx_t *)cursor, arg1);
+    memcpy(&effect->descriptor, params, 0x58);
+    effect->updateCallback = updateCallback;
+    effect->updateCallback2 = updateCallback2;
+    effect->expiredCallback = expiredCallback;
+    effect->vertexCallback = vertexCallback;
+    effect->unk_74 = 0;
+    bzero(effect->buffers, 0x10);
+    cursor = effect->templateVertices;
+    quad_set_texture_coordinates(cursor, effect->descriptor.texture, flips);
+    quad_set_vertex_colors((Vtx_t *)cursor, colors);
     effect->active = 1;
     effect->state = 0;
-    effect->scale = -10000.0f;
-    effect->field98 = 0;
-    effect->flag95 = 0;
-    effect->flag94 = 0;
-    effect->field90 = 0;
+    effect->groundHeight = -10000.0f;
+    effect->groundPlacedObject = 0;
+    effect->groundActive = 0;
+    effect->groundFlags = 0;
+    effect->groundObject = 0;
     effect->attachment.maxLights = maxLights;
     effect->attachment.mask = mask;
     effect->attachment.count = 0;
@@ -737,40 +740,50 @@ void *beam_effect_create_with_colors(BeamEffectParams *arg0, void *arg1, u8 arg2
     return effect;
 }
 
-void *func_1513D4B8(BeamEffectParams *arg0, void *arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, s32 arg7, u8 arg8, s32 group) {
-    return beam_effect_create_with_colors(arg0, arg1, arg2, arg3, arg4, arg5, arg6, 0, 0, arg7, arg8, group);
+void *beam_effect_create_with_vertex_colors(BeamEffectParams *params, void *colors, u8 updateCallback,
+                                            u8 updateCallback2, u8 expiredCallback, u8 vertexCallback, u8 flips,
+                                            s32 dataSize, u8 eventKey, s32 group) {
+    return beam_effect_create_with_colors(params, colors, updateCallback, updateCallback2, expiredCallback,
+                                          vertexCallback, flips, 0, 0, dataSize, eventKey, group);
 }
 
-void *beam_effect_create(BeamEffectParams *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, s32 arg6, u8 arg7, s32 group) {
-    return beam_effect_create_with_colors(arg0, &gBeamDefaultColors, arg1, arg2, arg3, arg4, arg5,
-                  0, 0, arg6, arg7, group);
+void *beam_effect_create(BeamEffectParams *params, u8 updateCallback, u8 updateCallback2, u8 expiredCallback,
+                         u8 vertexCallback, u8 flips, s32 dataSize, u8 eventKey, s32 group) {
+    return beam_effect_create_with_colors(params, &gBeamDefaultColors, updateCallback, updateCallback2,
+                                          expiredCallback, vertexCallback, flips,
+                  0, 0, dataSize, eventKey, group);
 }
-s32 func_1513D6FC(void *, s16, f32, f32, s32, s32, s32);
+s32 beam_effect_set_ground_axes(void *, s16, f32, f32, s32, s32, s32);
 
-void *beam_effect_create_on_ground_with_lights(BeamEffectParams *arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4,
-                    u8 arg5, s16 angle, f32 arg7, f32 arg8, s32 arg9,
-                    s32 arg10, s32 maxLights, s32 mask, u8 arg13, s32 arg14,
-                    u8 arg15, s32 group) {
-    BeamEffect *sp3C;
-    BeamEffect *temp_v0;
+void *beam_effect_create_on_ground_with_lights(BeamEffectParams *params, s32 colors, u8 updateCallback,
+    u8 updateCallback2, u8 expiredCallback,
+                    u8 flips, s16 angle, f32 width, f32 height, s32 vertices,
+                    s32 coordinates, s32 maxLights, s32 mask, u8 useSlopes, s32 dataSize,
+                    u8 eventKey, s32 group) {
+    BeamEffect *result;
+    BeamEffect *beam;
 
-    if (arg1 == 0) {
-        arg1 = (s32)&gBeamDefaultColors;
+    if (colors == 0) {
+        colors = (s32)&gBeamDefaultColors;
     }
-    temp_v0 = beam_effect_create_with_colors(arg0, (void *)arg1, arg2, arg3, arg4, 0xC, arg5,
-                            maxLights, mask, arg14 + 0x18, arg15, group);
-    sp3C = temp_v0;
-    if ((temp_v0 != 0) &&
-        (func_1513D6FC((u8 *)(temp_v0 + 1), angle, arg7, arg8,
-                       arg9, arg10, arg13) == 0)) {
-        effect_destroy((void *)sp3C);
+    beam = beam_effect_create_with_colors(params, (void *)colors, updateCallback, updateCallback2, expiredCallback,
+                                          0xC, flips,
+                            maxLights, mask, dataSize + 0x18, eventKey, group);
+    result = beam;
+    if ((beam != 0) &&
+        (beam_effect_set_ground_axes((u8 *)(beam + 1), angle, width, height,
+                       vertices, coordinates, useSlopes) == 0)) {
+        effect_destroy((void *)result);
         return 0;
     }
-    return (void *)sp3C;
+    return (void *)result;
 }
-void *beam_effect_create_on_ground(BeamEffectParams *arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, s16 angle, f32 arg7, f32 arg8, s32 arg9, s32 arg10, u8 arg11, s32 arg12, u8 arg13, s32 group) {
-    return beam_effect_create_on_ground_with_lights(arg0, arg1, arg2, arg3, (s32)arg4, (s32)arg5, (s32)angle,
-                         arg7, arg8, arg9, arg10, 0, 0, (s32)arg11, arg12, (s32)arg13, group);
+void *beam_effect_create_on_ground(BeamEffectParams *params, s32 colors, u8 updateCallback, u8 updateCallback2,
+                                   u8 expiredCallback, u8 flips, s16 angle, f32 width, f32 height, s32 vertices,
+                                   s32 coordinates, u8 useSlopes, s32 dataSize, u8 eventKey, s32 group) {
+    return beam_effect_create_on_ground_with_lights(params, colors, updateCallback, updateCallback2,
+        (s32)expiredCallback, (s32)flips, (s32)angle,
+                         width, height, vertices, coordinates, 0, 0, (s32)useSlopes, dataSize, (s32)eventKey, group);
 }
 s32 collision_triangle_slopes(s16 **arg0, s16 (*arg1)[3], f32 *arg2, f32 *arg3);
 s32 triangle_get_normal(void *arg0, void *arg1, void *arg2, void *arg3);
@@ -780,8 +793,9 @@ f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-s32 func_1513D6FC(void *arg0, s16 angle, f32 arg2, f32 arg3, s32 arg4, s32 arg5, s32 arg6) {
-    if ((u8)arg6 != 0) {
+s32 beam_effect_set_ground_axes(void *axes, s16 angle, f32 width, f32 height, s32 vertices, s32 coordinates,
+                                s32 useSlopes) {
+    if ((u8)useSlopes != 0) {
         f32 slopeX;
         f32 slopeZ;
         f32 cosA;
@@ -803,11 +817,11 @@ s32 func_1513D6FC(void *arg0, s16 angle, f32 arg2, f32 arg3, s32 arg4, s32 arg5,
 
         cosA = effect_cos_byte(angle - 0x40);
         sinA = effect_cos_byte(angle);
-        x2 = arg2 * sinA;
-        z1 = arg3 * sinA;
-        x1 = arg3 * cosA;
-        z2 = -(arg2 * cosA);
-        if (collision_triangle_slopes((s16 **)arg4, (s16 (*)[3])arg5, &slopeX, &slopeZ) == 0) {
+        x2 = width * sinA;
+        z1 = height * sinA;
+        x1 = height * cosA;
+        z2 = -(width * cosA);
+        if (collision_triangle_slopes((s16 **)vertices, (s16 (*)[3])coordinates, &slopeX, &slopeZ) == 0) {
             return 0;
         }
         dyz1 = z1 * slopeZ;
@@ -828,9 +842,9 @@ s32 func_1513D6FC(void *arg0, s16 angle, f32 arg2, f32 arg3, s32 arg4, s32 arg5,
             yz = 0.0f;
             sz = 0.0f;
         }
-        ((f32 *)arg0)[0] = sx * x1;
-        ((f32 *)arg0)[1] = sx * yx + sz * yz + 0.5f;
-        ((f32 *)arg0)[2] = sz * z1;
+        ((f32 *)axes)[0] = sx * x1;
+        ((f32 *)axes)[1] = sx * yx + sz * yz + 0.5f;
+        ((f32 *)axes)[2] = sz * z1;
         dyz2 = z2 * slopeZ;
         // RULE-EXCEPTION: compiler-deleted, the reference takes abs.s/sqrt.s of z2 at 0x1513D89C/0x1513D8BC before the x2 test and reuses them in the z2 branch; without this dead store the score is 4779
         sz = fabsf(z2) / sqrtf(z2 * z2 + dyz2 * dyz2);
@@ -849,9 +863,9 @@ s32 func_1513D6FC(void *arg0, s16 angle, f32 arg2, f32 arg3, s32 arg4, s32 arg5,
             yz = 0.0f;
             sz = 0.0f;
         }
-        ((f32 *)arg0)[3] = sx * x2;
-        ((f32 *)arg0)[4] = sx * yx + sz * yz + 0.5f;
-        ((f32 *)arg0)[5] = sz * z2;
+        ((f32 *)axes)[3] = sx * x2;
+        ((f32 *)axes)[4] = sx * yx + sz * yz + 0.5f;
+        ((f32 *)axes)[5] = sz * z2;
     } else {
         f32 cosB;
         f32 sinB;
@@ -863,7 +877,7 @@ s32 func_1513D6FC(void *arg0, s16 angle, f32 arg2, f32 arg3, s32 arg4, s32 arg5,
 
         cosB = effect_cos_byte(angle - 0x40);
         sinB = effect_cos_byte(angle);
-        if (triangle_get_normal((void *)arg5, &u, &v, &w) == 0) {
+        if (triangle_get_normal((void *)coordinates, &u, &v, &w) == 0) {
             return 0;
         }
         if (vector_normalize(&u, &u, &length, &inverse) == 0) {
@@ -878,23 +892,23 @@ s32 func_1513D6FC(void *arg0, s16 angle, f32 arg2, f32 arg3, s32 arg4, s32 arg5,
             f32 r;
             f32 s;
 
-            p = arg2 * sinB;
-            q = arg2 * cosB;
-            ((f32 *)arg0)[0] = p * u.x + q * v.x;
-            ((f32 *)arg0)[1] = p * u.y + q * v.y;
-            ((f32 *)arg0)[2] = p * u.z + q * v.z;
-            r = -arg3 * cosB;
-            s = arg3 * sinB;
-            ((f32 *)arg0)[3] = r * u.x + s * v.x;
-            ((f32 *)arg0)[4] = r * u.y + s * v.y;
-            ((f32 *)arg0)[5] = r * u.z + s * v.z;
+            p = width * sinB;
+            q = width * cosB;
+            ((f32 *)axes)[0] = p * u.x + q * v.x;
+            ((f32 *)axes)[1] = p * u.y + q * v.y;
+            ((f32 *)axes)[2] = p * u.z + q * v.z;
+            r = -height * cosB;
+            s = height * sinB;
+            ((f32 *)axes)[3] = r * u.x + s * v.x;
+            ((f32 *)axes)[4] = r * u.y + s * v.y;
+            ((f32 *)axes)[5] = r * u.z + s * v.z;
         }
         return 1;
     }
     return 1;
 }
 
-Gfx *beam_effect_draw(Gfx *gdl, Game169510Effect *owner, s16 viewport) {
+Gfx *beam_effect_draw(Gfx *gdl, BeamDrawState *owner, s16 viewport) {
     s32 mode;
     u8 changed;
     s16 red;
@@ -915,9 +929,9 @@ Gfx *beam_effect_draw(Gfx *gdl, Game169510Effect *owner, s16 viewport) {
     if (owner->active & 1) {
         changed = 1;
         if ((owner->descriptor.flags & 8) && !(owner->descriptor.viewMask & (1 << viewport))) {
-            if (owner->instances[viewport] != 0) {
-                memory_set_tag((void *)owner->instances[viewport], 2);
-                owner->instances[viewport] = 0;
+            if (owner->buffers[viewport] != 0) {
+                memory_set_tag((void *)owner->buffers[viewport], 2);
+                owner->buffers[viewport] = 0;
             }
             return gdl;
         }
@@ -926,17 +940,17 @@ Gfx *beam_effect_draw(Gfx *gdl, Game169510Effect *owner, s16 viewport) {
         savedFlags = owner->descriptor.flags & 0xC000;
         if ((owner->descriptor.flags & 0x01000000) && owner->descriptor.visibility != NULL &&
             !(owner->descriptor.visibility[1] & (1 << viewport))) {
-            if (owner->instances[viewport] != 0) {
-                memory_set_tag((void *)owner->instances[viewport], 2);
-                owner->instances[viewport] = 0;
+            if (owner->buffers[viewport] != 0) {
+                memory_set_tag((void *)owner->buffers[viewport], 2);
+                owner->buffers[viewport] = 0;
             }
             return gdl;
         }
-        vertices = gBeamEffectVertexCallbacks[owner->flag73](owner, viewport);
+        vertices = gBeamEffectVertexCallbacks[owner->vertexCallback](owner, viewport);
         if (vertices == NULL) {
-            if (owner->instances[viewport] != 0) {
-                memory_set_tag((void *)owner->instances[viewport], 2);
-                owner->instances[viewport] = 0;
+            if (owner->buffers[viewport] != 0) {
+                memory_set_tag((void *)owner->buffers[viewport], 2);
+                owner->buffers[viewport] = 0;
             }
             return gdl;
         }
@@ -981,14 +995,14 @@ Gfx *beam_effect_draw(Gfx *gdl, Game169510Effect *owner, s16 viewport) {
     return gdl;
 }
 
-void beam_effect_call_event(BeamEffect *arg0, s32 arg1, u8 arg2) {
+void beam_effect_call_event(BeamEffect *beam, s32 event, u8 kind) {
     s32 index;
 
-    if (!(arg0->flags & 0x400000)) {
+    if (!(beam->flags & 0x400000)) {
         index = 0;
         goto dispatch;
     }
-    switch (arg0->callbackSet) {
+    switch (beam->callbackSet) {
     case 12:
         index = 10;
         break;
@@ -1030,9 +1044,9 @@ void beam_effect_call_event(BeamEffect *arg0, s32 arg1, u8 arg2) {
 unknown_type:
     index = 0;
 dispatch:
-    gBeamEffectEventCallbacks[index](arg0, arg1, arg2);
+    gBeamEffectEventCallbacks[index](beam, event, kind);
 }
-void func_1513E070(s32 arg0, s32 arg1, s32 arg2) {
+void beam_effect_ignore_event(s32 beam, s32 event, s32 kind) {
 }
 
 void beam_effect_follow_owner_event(BeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
@@ -1061,7 +1075,7 @@ void func_1513E134(void) {
 }
 /* Call context: effect_cos_byte: unique active project prototype */
 
-void quad_effect_set_flat_vertices(Game169510DrawOwner *quad, f32 x, f32 y, f32 z, f32 width, f32 depth, u8 angle) {
+void quad_effect_set_flat_vertices(QuadDrawState *quad, f32 x, f32 y, f32 z, f32 width, f32 depth, u8 angle) {
     f32 sine, cosine, wc, dc, ws, ds;
     Vtx *v;
 
@@ -1088,7 +1102,8 @@ void quad_effect_set_flat_vertices(Game169510DrawOwner *quad, f32 x, f32 y, f32 
 void func_1513E2A4(void) {
 
 }
-s32 quad_effect_set_triangle_vertices(Game169510DrawOwner *owner, s32 arg1, s32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, u8 arg8) {
+s32 quad_effect_set_triangle_vertices(QuadDrawState *owner, s32 vertices, s32 coordinates, f32 x, f32 y, f32 z,
+                                      f32 width, f32 height, u8 angle) {
     Vtx *vtx;
     f32 cosA;
     f32 sinA;
@@ -1110,10 +1125,10 @@ s32 quad_effect_set_triangle_vertices(Game169510DrawOwner *owner, s32 arg1, s32 
     f32 corners[4][2];
 
     vtx = owner->vertices;
-    cosA = effect_cos_byte(arg8 - 0x40);
-    sinA = effect_cos_byte(arg8);
-    if (arg2 != 0) {
-        if (triangle_get_normal((void *)arg2, &u, &v, NULL) == 0) {
+    cosA = effect_cos_byte(angle - 0x40);
+    sinA = effect_cos_byte(angle);
+    if (coordinates != 0) {
+        if (triangle_get_normal((void *)coordinates, &u, &v, NULL) == 0) {
             return 0;
         }
         vector_normalize(&u, &u, NULL, NULL);
@@ -1124,38 +1139,38 @@ s32 quad_effect_set_triangle_vertices(Game169510DrawOwner *owner, s32 arg1, s32 
             f32 r;
             f32 s;
 
-            p = arg6 * sinA;
-            q = arg6 * cosA;
+            p = width * sinA;
+            q = width * cosA;
             ax = p * u.x + q * v.x;
             ay = p * u.y + q * v.y;
             az = p * u.z + q * v.z;
-            r = -arg7 * cosA;
-            s = arg7 * sinA;
+            r = -height * cosA;
+            s = height * sinA;
             bx = r * u.x + s * v.x;
             by = r * u.y + s * v.y;
             bz = r * u.z + s * v.z;
         }
-        vtx[0].v.ob[0] = arg3 - ax + bx;
-        vtx[0].v.ob[1] = arg4 - ay + by;
-        vtx[0].v.ob[2] = arg5 - az + bz;
-        vtx[1].v.ob[0] = arg3 + ax + bx;
-        vtx[1].v.ob[1] = arg4 + ay + by;
-        vtx[1].v.ob[2] = arg5 + az + bz;
-        vtx[2].v.ob[0] = arg3 + ax - bx;
-        vtx[2].v.ob[1] = arg4 + ay - by;
-        vtx[2].v.ob[2] = arg5 + az - bz;
-        vtx[3].v.ob[0] = arg3 - ax - bx;
-        vtx[3].v.ob[1] = arg4 - ay - by;
-        vtx[3].v.ob[2] = arg5 - az - bz;
+        vtx[0].v.ob[0] = x - ax + bx;
+        vtx[0].v.ob[1] = y - ay + by;
+        vtx[0].v.ob[2] = z - az + bz;
+        vtx[1].v.ob[0] = x + ax + bx;
+        vtx[1].v.ob[1] = y + ay + by;
+        vtx[1].v.ob[2] = z + az + bz;
+        vtx[2].v.ob[0] = x + ax - bx;
+        vtx[2].v.ob[1] = y + ay - by;
+        vtx[2].v.ob[2] = z + az - bz;
+        vtx[3].v.ob[0] = x - ax - bx;
+        vtx[3].v.ob[1] = y - ay - by;
+        vtx[3].v.ob[2] = z - az - bz;
         return 1;
     } else {
-        if (collision_triangle_slopes((s16 **)arg1, (s16 (*)[3])arg2, &slopeX, &slopeZ) == 0) {
+        if (collision_triangle_slopes((s16 **)vertices, (s16 (*)[3])coordinates, &slopeX, &slopeZ) == 0) {
             return 0;
         }
-        ws = arg6 * sinA;
-        dc = arg7 * cosA;
-        ds = arg7 * sinA;
-        wc = arg6 * cosA;
+        ws = width * sinA;
+        dc = height * cosA;
+        ds = height * sinA;
+        wc = width * cosA;
         corners[0][0] = ws - dc;
         corners[0][1] = ds + wc;
         corners[1][0] = -ws - dc;
@@ -1187,25 +1202,25 @@ s32 quad_effect_set_triangle_vertices(Game169510DrawOwner *owner, s32 arg1, s32 
                 dz = 0.0f;
                 sz = 0.0f;
             }
-            vtx->v.ob[0] = corners[i][0] * sx + arg3;
-            vtx->v.ob[1] = sx * dx + arg4 + sz * dz + 0.5f;
-            vtx->v.ob[2] = corners[i][1] * sz + arg5;
+            vtx->v.ob[0] = corners[i][0] * sx + x;
+            vtx->v.ob[1] = sx * dx + y + sz * dz + 0.5f;
+            vtx->v.ob[2] = corners[i][1] * sz + z;
             vtx++;
         }
         return 1;
     }
 }
 
-typedef struct Game169510Motion {
+typedef struct BeamMotion {
     u8 unk_0[8];
     f32 vx, vy, vz;
     f32 vrx, vry, vrz;
     f32 vsx, vsy, vsz;
     f32 ay;
-} Game169510Motion;
+} BeamMotion;
 
-typedef struct Game169510ScaledOwner {
-    u8 unknown0[0x2C];
+typedef struct ScaledBeam {
+    u8 unk_0[0x2C];
     f32 width, height;
     f32 x, y, z;
     f32 rx, ry, rz;
@@ -1217,11 +1232,11 @@ typedef struct Game169510ScaledOwner {
     u8 templateData[0x40];
     u8 *buffers[1];
     u8 unk_104[0xC];
-    Game169510Motion motion;
-} Game169510ScaledOwner;
+    BeamMotion motion;
+} ScaledBeam;
 
-s32 beam_effect_update_motion(Game169510ScaledOwner *owner) {
-    Game169510Motion *motion = &owner->motion;
+s32 beam_effect_update_motion(ScaledBeam *owner) {
+    BeamMotion *motion = &owner->motion;
 
     if (owner->flags & 0x20) {
         motion->vy += motion->ay * gFrameTimeStep;
@@ -1245,31 +1260,31 @@ s32 beam_effect_update_motion(Game169510ScaledOwner *owner) {
     return 1;
 }
 
-typedef struct Game169510ScaledVertex {
+typedef struct ScaledBeamVertex {
     s16 x, y, z, flag;
     u8 other[8];
-} Game169510ScaledVertex;
+} ScaledBeamVertex;
 
 void double_buffer_get(void *, s16, s32, void **, u8 *);
 void matrix_rotate(void *, f32, f32, f32);
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
-void *func_1513E83C(Game169510ScaledOwner *owner, s16 arg1) {
+void *beam_effect_build_scaled_quad_vertices(ScaledBeam *owner, s16 viewport) {
     f32 matrix[4][4];
     s16 index;
-    Game169510ScaledVertex *vertices;
+    ScaledBeamVertex *vertices;
     void *result;
     f32 coords[4][3];
 
     {
         u8 fresh;
 
-        double_buffer_get(owner->buffers, arg1, 0x40, (void **)&vertices, &fresh);
+        double_buffer_get(owner->buffers, viewport, 0x40, (void **)&vertices, &fresh);
         result = vertices;
         if (vertices != 0) {
             if (fresh != 0) {
-                memcpy(owner->buffers[arg1], owner->templateData, 0x40);
-                memcpy(owner->buffers[arg1] + 0x40, owner->templateData, 0x40);
+                memcpy(owner->buffers[viewport], owner->templateData, 0x40);
+                memcpy(owner->buffers[viewport] + 0x40, owner->templateData, 0x40);
             }
         } else {
             return 0;
@@ -1308,38 +1323,39 @@ void *func_1513E83C(Game169510ScaledOwner *owner, s16 arg1) {
     return result;
 }
 
-void *func_1513EAD8(void *arg0, s32 arg1, s16 arg2) {
-    Game169510ScaledVertex *vertices;
-    Game169510ScaledVertex *result;
+void *beam_effect_build_billboard_vertices(void *beam, s32 shiftCorners, s16 viewport) {
+    ScaledBeamVertex *vertices;
+    ScaledBeamVertex *result;
     s16 coords[4][3];
     f32 heightDelta, heightScale, directionZ, directionX;
     u8 fresh;
 
-    double_buffer_get(((BeamEffect *)arg0)->vertexBuffers, arg2, 0x40, (void **)&vertices, &fresh);
+    double_buffer_get(((BeamEffect *)beam)->vertexBuffers, viewport, 0x40, (void **)&vertices, &fresh);
     result = vertices;
     if (vertices != 0) {
         if (fresh != 0) {
-            memcpy((u8 *)((BeamEffect *)arg0)->vertexBuffers[arg2], ((BeamEffect *)arg0)->templateVertices, 0x40);
-            memcpy((Vtx *)((BeamEffect *)arg0)->vertexBuffers[arg2] + 4, ((BeamEffect *)arg0)->templateVertices, 0x40);
+            memcpy((u8 *)((BeamEffect *)beam)->vertexBuffers[viewport], ((BeamEffect *)beam)->templateVertices, 0x40);
+            memcpy((Vtx *)((BeamEffect *)beam)->vertexBuffers[viewport] + 4, ((BeamEffect *)beam)->templateVertices,
+                   0x40);
         }
     } else {
         return 0;
     }
-    directionZ = gViewYawSin[arg2] * ((Game169510ScaledOwner *)arg0)->width;
-    directionX = gViewYawCos[arg2] * ((Game169510ScaledOwner *)arg0)->width;
-    heightScale = ((Game169510ScaledOwner *)arg0)->sy * ((Game169510ScaledOwner *)arg0)->height;
-    heightDelta = ((Game169510ScaledOwner *)arg0)->height - heightScale;
+    directionZ = gViewYawSin[viewport] * ((ScaledBeam *)beam)->width;
+    directionX = gViewYawCos[viewport] * ((ScaledBeam *)beam)->width;
+    heightScale = ((ScaledBeam *)beam)->sy * ((ScaledBeam *)beam)->height;
+    heightDelta = ((ScaledBeam *)beam)->height - heightScale;
     vertices[0].flag = 0;
     vertices[1].flag = 0;
     vertices[2].flag = 0;
     vertices[3].flag = 0;
-    coords[3][0] = coords[0][0] = (s16)(s32)(((Game169510ScaledOwner *)arg0)->x + directionX);
-    coords[1][1] = coords[0][1] = (s16)(s32)(((Game169510ScaledOwner *)arg0)->y - heightScale);
-    coords[3][2] = coords[0][2] = (s16)(s32)(((Game169510ScaledOwner *)arg0)->z - directionZ);
-    coords[2][0] = coords[1][0] = (s16)(s32)(((Game169510ScaledOwner *)arg0)->x - directionX);
-    coords[3][1] = coords[2][1] = (s16)(s32)(((Game169510ScaledOwner *)arg0)->y + heightDelta);
-    coords[2][2] = coords[1][2] = (s16)(s32)(((Game169510ScaledOwner *)arg0)->z + directionZ);
-    if (*(u8 *)((u8 *)&arg1 + 3) != 0) {
+    coords[3][0] = coords[0][0] = (s16)(s32)(((ScaledBeam *)beam)->x + directionX);
+    coords[1][1] = coords[0][1] = (s16)(s32)(((ScaledBeam *)beam)->y - heightScale);
+    coords[3][2] = coords[0][2] = (s16)(s32)(((ScaledBeam *)beam)->z - directionZ);
+    coords[2][0] = coords[1][0] = (s16)(s32)(((ScaledBeam *)beam)->x - directionX);
+    coords[3][1] = coords[2][1] = (s16)(s32)(((ScaledBeam *)beam)->y + heightDelta);
+    coords[2][2] = coords[1][2] = (s16)(s32)(((ScaledBeam *)beam)->z + directionZ);
+    if (*(u8 *)((u8 *)&shiftCorners + 3) != 0) {
         vertices[0].x = coords[1][0];
         vertices[0].y = coords[1][1];
         vertices[0].z = coords[1][2];
@@ -1368,28 +1384,28 @@ void *func_1513EAD8(void *arg0, s32 arg1, s16 arg2) {
     }
     return result;
 }
-void *func_1513EAD8(void *arg0, s32 arg1, s16 arg2);
+void *beam_effect_build_billboard_vertices(void *arg0, s32 arg1, s16 arg2);
 
-void func_1513EDB4(void *arg0, s16 arg1) {
-    func_1513EAD8(arg0, 0, arg1);
+void beam_effect_build_billboard_default(void *beam, s16 viewport) {
+    beam_effect_build_billboard_vertices(beam, 0, viewport);
 }
-void *func_1513EDE4(void *arg0, s16 arg1) {
-    return func_1513EAD8(arg0, 1, arg1);
+void *beam_effect_build_billboard_shifted(void *beam, s16 viewport) {
+    return beam_effect_build_billboard_vertices(beam, 1, viewport);
 }
-void *func_1513EE14(Game169510ScaledOwner *owner, s16 arg1) {
-    Game169510ScaledVertex *vertices;
+void *beam_effect_build_rotated_quad_vertices(ScaledBeam *owner, s16 viewport) {
+    ScaledBeamVertex *vertices;
     void *result;
     f32 matrix[4][4];
     f32 corners[4][2];
     f32 points[4][3];
     u8 fresh;
 
-    double_buffer_get(owner->buffers, arg1, 0x40, (void **)&vertices, &fresh);
+    double_buffer_get(owner->buffers, viewport, 0x40, (void **)&vertices, &fresh);
     result = vertices;
     if (vertices != 0) {
         if (fresh != 0) {
-            memcpy(owner->buffers[arg1], owner->templateData, 0x40);
-            memcpy(owner->buffers[arg1] + 0x40, owner->templateData, 0x40);
+            memcpy(owner->buffers[viewport], owner->templateData, 0x40);
+            memcpy(owner->buffers[viewport] + 0x40, owner->templateData, 0x40);
         }
     } else {
         return 0;
@@ -1434,8 +1450,8 @@ void *func_1513EE14(Game169510ScaledOwner *owner, s16 arg1) {
 f32 cosf(f32);
 f32 sinf(f32);
 
-void *func_1513F114(Game169510ScaledOwner *owner, s16 arg1) {
-    Game169510ScaledVertex *vertices;
+void *beam_effect_build_tilted_billboard(ScaledBeam *owner, s16 viewport) {
+    ScaledBeamVertex *vertices;
     void *result;
     f32 directionZ, directionX;
     f32 lower, upper;
@@ -1450,18 +1466,18 @@ void *func_1513F114(Game169510ScaledOwner *owner, s16 arg1) {
     f32 angle;
     u8 fresh;
 
-    double_buffer_get(owner->buffers, arg1, 0x40, (void **)&vertices, &fresh);
+    double_buffer_get(owner->buffers, viewport, 0x40, (void **)&vertices, &fresh);
     result = vertices;
     if (vertices != NULL) {
         if (fresh != 0) {
-            memcpy(owner->buffers[arg1], owner->templateData, 0x40);
-            memcpy(owner->buffers[arg1] + 0x40, owner->templateData, 0x40);
+            memcpy(owner->buffers[viewport], owner->templateData, 0x40);
+            memcpy(owner->buffers[viewport] + 0x40, owner->templateData, 0x40);
         }
     } else {
         return NULL;
     }
-    directionZ = gViewYawSin[arg1];
-    directionX = gViewYawCos[arg1];
+    directionZ = gViewYawSin[viewport];
+    directionX = gViewYawCos[viewport];
     lower = -(owner->sy * owner->height);
     upper = owner->height + lower;
     // RULE-EXCEPTION: interchangeable, temp holds the distance and later each corner offset; the reference has one f32 home fewer than separate distance/offset locals (natural 65, all homes shifted 4); folding the distance into cosine, lowerSine, upperSine or upperCosine also scores 0
@@ -1509,68 +1525,70 @@ void *func_1513F114(Game169510ScaledOwner *owner, s16 arg1) {
 
 s32 beam_effect_build_axis_vertices(s32, s32, s32, s16);
 
-void beam_effect_build_axis_vertices_from_data(s32 arg0, s16 arg1) {
-    beam_effect_build_axis_vertices(arg0, arg0 + 0x110, arg0 + 0x11C, arg1);
+void beam_effect_build_axis_vertices_from_data(s32 beam, s16 viewport) {
+    beam_effect_build_axis_vertices(beam, beam + 0x110, beam + 0x11C, viewport);
 }
-s16 func_15143044(u8, s32);
+s16 render_combine_mode_key(u8, s32);
 
 
-Gfx *render_set_combine_mode(Gfx *gdl, u8 arg1, u8 *arg2) {
-    s32 v0;
-    const u8 *p;
+Gfx *render_set_combine_mode(Gfx *gdl, u8 mode, u8 *needsSync) {
+    s32 key;
+    const u8 *inputs;
 
-    v0 = func_15143044(arg1, 0);
-    if (v0 != gEffectCombineMode) {
-        if (*arg2 == 1) {
+    key = render_combine_mode_key(mode, 0);
+    if (key != gEffectCombineMode) {
+        if (*needsSync == 1) {
             gDPPipeSync(gdl++);
-            *arg2 = 0;
+            *needsSync = 0;
         }
-        p = D_800A4BA8[arg1];
+        inputs = gEffectCombineInputs[mode];
         gDPSetCombine(gdl++,
-            GCCc0w0(p[0], p[2], p[4], p[6]) | GCCc1w0(p[8], p[10]),
-            GCCc0w1(p[1], p[3], p[5], p[7]) | GCCc1w1(p[9], p[12], p[14], p[11], p[13], p[15]));
-        gEffectCombineMode = v0;
+            GCCc0w0(inputs[0], inputs[2], inputs[4], inputs[6]) | GCCc1w0(inputs[8], inputs[10]),
+            GCCc0w1(inputs[1], inputs[3], inputs[5], inputs[7]) | GCCc1w1(inputs[9], inputs[12], inputs[14],
+                    inputs[11], inputs[13], inputs[15]));
+        gEffectCombineMode = key;
     }
     return gdl;
 }
-void beam_effect_set_callbacks(void *arg0, u8 updateCallback, u8 updateCallback2, u8 expiredCallback, u8 vertexCallback) {
-    ((BeamEffect *)arg0)->updateCallback = updateCallback;
-    ((BeamEffect *)arg0)->updateCallback2 = updateCallback2;
-    ((BeamEffect *)arg0)->expiredCallback = expiredCallback;
-    ((BeamEffect *)arg0)->vertexCallback = vertexCallback;
+void beam_effect_set_callbacks(void *beam, u8 updateCallback, u8 updateCallback2, u8 expiredCallback,
+                               u8 vertexCallback) {
+    ((BeamEffect *)beam)->updateCallback = updateCallback;
+    ((BeamEffect *)beam)->updateCallback2 = updateCallback2;
+    ((BeamEffect *)beam)->expiredCallback = expiredCallback;
+    ((BeamEffect *)beam)->vertexCallback = vertexCallback;
 }
-void quad_effect_set_callbacks(QuadEffect *arg0, u8 updateCallback, u8 expiredCallback) {
-    arg0->updateCallback = updateCallback;
-    arg0->expiredCallback = expiredCallback;
+void quad_effect_set_callbacks(QuadEffect *quad, u8 updateCallback, u8 expiredCallback) {
+    quad->updateCallback = updateCallback;
+    quad->expiredCallback = expiredCallback;
 }
 
-typedef struct Game169510Grow {
+typedef struct BeamGrowth {
     u8 unk_00[0x18];
     f32 rate;
-} Game169510Grow;
+} BeamGrowth;
 
-s32 beam_effect_grow(BeamEffect *arg0) {
+s32 beam_effect_grow(BeamEffect *beam) {
     f32 rate;
 
-    rate = ((Game169510Grow *)(arg0 + 1))->rate;
-    arg0->width = (arg0->width + (rate * gFrameTimeStep));
-    arg0->height = (arg0->height + (rate * gFrameTimeStep));
+    rate = ((BeamGrowth *)(beam + 1))->rate;
+    beam->width = (beam->width + (rate * gFrameTimeStep));
+    beam->height = (beam->height + (rate * gFrameTimeStep));
     return 1;
 }
 
-typedef struct Game169510Velocity {
+typedef struct BeamVelocity {
     f32 x, y, z;
     f32 gravity;
     f32 damping;
     f32 rx, ry, rz;
-} Game169510Velocity;
+} BeamVelocity;
 
-s32 beam_effect_move_with_gravity(Game169510ScaledOwner *owner) {
-    Game169510Velocity *velocity;
+s32 beam_effect_move_with_gravity(ScaledBeam *owner) {
+    BeamVelocity *velocity;
     Vec3f previous;
     u32 ticks;
 
-    velocity = (Game169510Velocity *)&owner->motion;
+    velocity = (BeamVelocity *)&owner->motion;
     previous = *(Vec3f *)velocity;
     for (ticks = (u32)gFrameTicks; ticks != 0; ticks--) {
         velocity->x *= velocity->damping;
@@ -1600,7 +1618,7 @@ typedef struct BeamRibbonScale {
     f32 width, length;
 } BeamRibbonScale;
 
-void *beam_effect_build_ribbon_vertices(struct Game169510ScaledOwner *, u8, struct BeamRibbonScale *, s16);
+void *beam_effect_build_ribbon_vertices(struct ScaledBeam *, u8, struct BeamRibbonScale *, s16);
 
 void beam_effect_build_ribbon_side_pair(void *beam, s16 view) {
     BeamRibbonScale scale;
@@ -1619,9 +1637,9 @@ void beam_effect_build_ribbon_start_pair(void *beam, s16 view) {
 Vec3f *camera_get_position(s32);
 void vector_cross(f32 *, f32 *, f32 *);
 
-void *beam_effect_build_ribbon_vertices(Game169510ScaledOwner *owner, u8 startPairFirst, BeamRibbonScale *scale,
+void *beam_effect_build_ribbon_vertices(ScaledBeam *owner, u8 startPairFirst, BeamRibbonScale *scale,
                                         s16 view) {
-    Game169510ScaledVertex *vertices;
+    ScaledBeamVertex *vertices;
     void *result;
     Vec3f *camera;
     Vec3f delta;
@@ -1720,7 +1738,7 @@ void *beam_effect_build_ribbon_vertices(Game169510ScaledOwner *owner, u8 startPa
     }
     return result;
 }
-void quad_set_texture_coordinates(void *arg0, u8 arg1, u8 arg2) {
+void quad_set_texture_coordinates(void *vertices, u8 texture, u8 flips) {
     typedef struct {
         s16 ob[3];
         u16 flag;
@@ -1735,77 +1753,77 @@ void quad_set_texture_coordinates(void *arg0, u8 arg1, u8 arg2) {
     u16 w;
     u16 h;
 
-    if (arg1 == 0xFF) {
+    if (texture == 0xFF) {
         return;
     }
-    p = &gTextureSources[arg1];
+    p = &gTextureSources[texture];
     w = p->width - 1;
     h = p->height - 1;
-    a = (arg2 & 1) ? (w << 6) : 0;
-    ((LocalVtx *)arg0)[3].v.tc[0] = a;
-    ((LocalVtx *)arg0)[0].v.tc[0] = a;
-    a = (arg2 & 1) ? 0 : (w << 6);
-    ((LocalVtx *)arg0)[2].v.tc[0] = a;
-    ((LocalVtx *)arg0)[1].v.tc[0] = a;
-    a = (arg2 & 2) ? (h << 6) : 0;
-    ((LocalVtx *)arg0)[1].v.tc[1] = a;
-    ((LocalVtx *)arg0)[0].v.tc[1] = a;
-    a = (arg2 & 2) ? 0 : (h << 6);
-    ((LocalVtx *)arg0)[3].v.tc[1] = a;
-    ((LocalVtx *)arg0)[2].v.tc[1] = a;
+    a = (flips & 1) ? (w << 6) : 0;
+    ((LocalVtx *)vertices)[3].v.tc[0] = a;
+    ((LocalVtx *)vertices)[0].v.tc[0] = a;
+    a = (flips & 1) ? 0 : (w << 6);
+    ((LocalVtx *)vertices)[2].v.tc[0] = a;
+    ((LocalVtx *)vertices)[1].v.tc[0] = a;
+    a = (flips & 2) ? (h << 6) : 0;
+    ((LocalVtx *)vertices)[1].v.tc[1] = a;
+    ((LocalVtx *)vertices)[0].v.tc[1] = a;
+    a = (flips & 2) ? 0 : (h << 6);
+    ((LocalVtx *)vertices)[3].v.tc[1] = a;
+    ((LocalVtx *)vertices)[2].v.tc[1] = a;
 }
-void quad_set_vertex_colors(Vtx_t *arg0, Game169510CornerRow *arg1) {
-    arg0->flag = arg1->flag;
-    arg0->cn[0] = arg1->color[0];
-    arg0->cn[1] = arg1->color[1];
-    arg0->cn[2] = arg1->color[2];
-    arg0->cn[3] = arg1->color[3];
-    arg0->flag = 0;
-    arg0++;
-    arg1++;
+void quad_set_vertex_colors(Vtx_t *vertex, QuadCornerColor *corner) {
+    vertex->flag = corner->flag;
+    vertex->cn[0] = corner->color[0];
+    vertex->cn[1] = corner->color[1];
+    vertex->cn[2] = corner->color[2];
+    vertex->cn[3] = corner->color[3];
+    vertex->flag = 0;
+    vertex++;
+    corner++;
 
-    arg0->flag = arg1->flag;
-    arg0->cn[0] = arg1->color[0];
-    arg0->cn[1] = arg1->color[1];
-    arg0->cn[2] = arg1->color[2];
-    arg0->cn[3] = arg1->color[3];
-    arg0->flag = 0;
-    arg0++;
-    arg1++;
+    vertex->flag = corner->flag;
+    vertex->cn[0] = corner->color[0];
+    vertex->cn[1] = corner->color[1];
+    vertex->cn[2] = corner->color[2];
+    vertex->cn[3] = corner->color[3];
+    vertex->flag = 0;
+    vertex++;
+    corner++;
 
-    arg0->flag = arg1->flag;
-    arg0->cn[0] = arg1->color[0];
-    arg0->cn[1] = arg1->color[1];
-    arg0->cn[2] = arg1->color[2];
-    arg0->cn[3] = arg1->color[3];
-    arg0->flag = 0;
-    arg0++;
-    arg1++;
+    vertex->flag = corner->flag;
+    vertex->cn[0] = corner->color[0];
+    vertex->cn[1] = corner->color[1];
+    vertex->cn[2] = corner->color[2];
+    vertex->cn[3] = corner->color[3];
+    vertex->flag = 0;
+    vertex++;
+    corner++;
 
-    arg0->flag = arg1->flag;
-    arg0->cn[0] = arg1->color[0];
-    arg0->cn[1] = arg1->color[1];
-    arg0->cn[2] = arg1->color[2];
-    arg0->cn[3] = arg1->color[3];
-    arg0->flag = 0;
+    vertex->flag = corner->flag;
+    vertex->cn[0] = corner->color[0];
+    vertex->cn[1] = corner->color[1];
+    vertex->cn[2] = corner->color[2];
+    vertex->cn[3] = corner->color[3];
+    vertex->flag = 0;
 }
-typedef struct Game169510RenderOwner {
-    u8 pad00[0x2C];
+typedef struct RotatedBeam {
+    u8 unk_0[0x2C];
     f32 width, height, x, y, z, rx, ry, rz;
-    u8 pad4C[0x74];
+    u8 unk_4C[0x74];
     u8 templateData[0x40];
     u8 *buffers[1];
-} Game169510RenderOwner;
-typedef struct Game169510Vertex {
+} RotatedBeam;
+typedef struct RotatedBeamVertex {
     s16 x, y, z, flag;
     u8 other[8];
-} Game169510Vertex;
+} RotatedBeamVertex;
 void double_buffer_get(void *, s16, s32, void **, u8 *);
 void matrix_rotate(void *, f32, f32, f32);
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
-void *func_15140190(Game169510RenderOwner *arg0, s16 arg1) {
-    Game169510Vertex *vertices;
+void *beam_effect_rotate_quad_in_place(RotatedBeam *beam, s16 viewport) {
+    RotatedBeamVertex *vertices;
     void *result;
     f32 matrix[4][4];
     f32 coords[4][3];
@@ -1814,33 +1832,33 @@ void *func_15140190(Game169510RenderOwner *arg0, s16 arg1) {
     {
         u8 fresh;
 
-        double_buffer_get(arg0->buffers, arg1, 0x40, (void **)&vertices, &fresh);
+        double_buffer_get(beam->buffers, viewport, 0x40, (void **)&vertices, &fresh);
         result = vertices;
         if (vertices != 0) {
             if (fresh != 0) {
-                memcpy(arg0->buffers[arg1], arg0->templateData, 0x40);
-                memcpy(arg0->buffers[arg1] + 0x40, arg0->templateData, 0x40);
+                memcpy(beam->buffers[viewport], beam->templateData, 0x40);
+                memcpy(beam->buffers[viewport] + 0x40, beam->templateData, 0x40);
             }
         } else {
             return 0;
         }
     }
-    coords[0][0] = arg0->width;
-    coords[0][1] = arg0->height;
+    coords[0][0] = beam->width;
+    coords[0][1] = beam->height;
     coords[0][2] = 0.0f;
-    coords[1][0] = -arg0->width;
-    coords[1][1] = arg0->height;
+    coords[1][0] = -beam->width;
+    coords[1][1] = beam->height;
     coords[1][2] = 0.0f;
-    coords[2][0] = -arg0->width;
-    coords[2][1] = -arg0->height;
+    coords[2][0] = -beam->width;
+    coords[2][1] = -beam->height;
     coords[2][2] = 0.0f;
-    coords[3][0] = arg0->width;
-    coords[3][1] = -arg0->height;
+    coords[3][0] = beam->width;
+    coords[3][1] = -beam->height;
     coords[3][2] = 0.0f;
-    matrix_rotate(matrix, arg0->rx, arg0->ry, arg0->rz);
-    matrix[3][0] = arg0->x;
-    matrix[3][1] = arg0->y;
-    matrix[3][2] = arg0->z;
+    matrix_rotate(matrix, beam->rx, beam->ry, beam->rz);
+    matrix[3][0] = beam->x;
+    matrix[3][1] = beam->y;
+    matrix[3][2] = beam->z;
     for (index = 0; index < 4; index++) {
         f32 *point = coords[index];
         matrix_transform_point(matrix, point[0], point[1], 0.0f, &point[0], &point[1], &point[2]);
@@ -1861,57 +1879,59 @@ void beam_effect_send_event(void *arg0, u8 arg1) {
 void quad_effect_send_event(s32 arg0, u8 arg1) {
     effect_send_event(gQuadEffectTypes, 3, arg0, arg1);
 }
-s32 beam_effect_build_axis_vertices(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
-    Game169510Vertex *vertices;
-    Game169510Vertex *result;
+s32 beam_effect_build_axis_vertices(s32 beam, s32 widthAxis, s32 heightAxis, s16 viewport) {
+    RotatedBeamVertex *vertices;
+    RotatedBeamVertex *result;
     f32 ax, ay, az, bx, by, bz;
 
     {
         u8 fresh;
 
-        double_buffer_get(((BeamEffect *)arg0)->vertexBuffers, arg3, 0x40, (void **)&vertices, &fresh);
+        double_buffer_get(((BeamEffect *)beam)->vertexBuffers, viewport, 0x40, (void **)&vertices, &fresh);
         result = vertices;
         if (vertices != 0) {
             if (fresh != 0) {
-                memcpy((u8 *)((BeamEffect *)arg0)->vertexBuffers[arg3], ((BeamEffect *)arg0)->templateVertices, 0x40);
-                memcpy((Vtx *)((BeamEffect *)arg0)->vertexBuffers[arg3] + 4, ((BeamEffect *)arg0)->templateVertices, 0x40);
+                memcpy((u8 *)((BeamEffect *)beam)->vertexBuffers[viewport], ((BeamEffect *)beam)->templateVertices,
+                       0x40);
+                memcpy((Vtx *)((BeamEffect *)beam)->vertexBuffers[viewport] + 4,
+                       ((BeamEffect *)beam)->templateVertices, 0x40);
             }
         } else {
             return 0;
         }
     }
-    ax = ((f32 *)arg1)[0] * ((Game169510RenderOwner *)arg0)->width;
-    ay = ((f32 *)arg1)[1] * ((Game169510RenderOwner *)arg0)->width;
-    az = ((f32 *)arg1)[2] * ((Game169510RenderOwner *)arg0)->width;
-    bx = ((f32 *)arg2)[0] * ((Game169510RenderOwner *)arg0)->height;
-    by = ((f32 *)arg2)[1] * ((Game169510RenderOwner *)arg0)->height;
-    bz = ((f32 *)arg2)[2] * ((Game169510RenderOwner *)arg0)->height;
-    vertices[0].x = (s32)(((Game169510RenderOwner *)arg0)->x + ax + bx);
-    vertices[0].y = (s32)(((Game169510RenderOwner *)arg0)->y + ay + by);
-    vertices[0].z = (s32)(((Game169510RenderOwner *)arg0)->z + az + bz);
+    ax = ((f32 *)widthAxis)[0] * ((RotatedBeam *)beam)->width;
+    ay = ((f32 *)widthAxis)[1] * ((RotatedBeam *)beam)->width;
+    az = ((f32 *)widthAxis)[2] * ((RotatedBeam *)beam)->width;
+    bx = ((f32 *)heightAxis)[0] * ((RotatedBeam *)beam)->height;
+    by = ((f32 *)heightAxis)[1] * ((RotatedBeam *)beam)->height;
+    bz = ((f32 *)heightAxis)[2] * ((RotatedBeam *)beam)->height;
+    vertices[0].x = (s32)(((RotatedBeam *)beam)->x + ax + bx);
+    vertices[0].y = (s32)(((RotatedBeam *)beam)->y + ay + by);
+    vertices[0].z = (s32)(((RotatedBeam *)beam)->z + az + bz);
     vertices[0].flag = 0;
-    vertices[1].x = (s32)(((Game169510RenderOwner *)arg0)->x - ax + bx);
-    vertices[1].y = (s32)(((Game169510RenderOwner *)arg0)->y - ay + by);
-    vertices[1].z = (s32)(((Game169510RenderOwner *)arg0)->z - az + bz);
+    vertices[1].x = (s32)(((RotatedBeam *)beam)->x - ax + bx);
+    vertices[1].y = (s32)(((RotatedBeam *)beam)->y - ay + by);
+    vertices[1].z = (s32)(((RotatedBeam *)beam)->z - az + bz);
     vertices[1].flag = 0;
-    vertices[2].x = (s32)(((Game169510RenderOwner *)arg0)->x - ax - bx);
-    vertices[2].y = (s32)(((Game169510RenderOwner *)arg0)->y - ay - by);
-    vertices[2].z = (s32)(((Game169510RenderOwner *)arg0)->z - az - bz);
+    vertices[2].x = (s32)(((RotatedBeam *)beam)->x - ax - bx);
+    vertices[2].y = (s32)(((RotatedBeam *)beam)->y - ay - by);
+    vertices[2].z = (s32)(((RotatedBeam *)beam)->z - az - bz);
     vertices[2].flag = 0;
-    vertices[3].x = (s32)(((Game169510RenderOwner *)arg0)->x + ax - bx);
-    vertices[3].y = (s32)(((Game169510RenderOwner *)arg0)->y + ay - by);
-    vertices[3].z = (s32)(((Game169510RenderOwner *)arg0)->z + az - bz);
+    vertices[3].x = (s32)(((RotatedBeam *)beam)->x + ax - bx);
+    vertices[3].y = (s32)(((RotatedBeam *)beam)->y + ay - by);
+    vertices[3].z = (s32)(((RotatedBeam *)beam)->z + az - bz);
     vertices[3].flag = 0;
     return (s32)result;
 }
 
 s32 effect_list_sort_by_texture(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
-    Game169510Effect head;
+    BeamDrawState head;
     EffectLink **slot;
-    Game169510Effect *it;
-    Game169510Effect *node;
-    Game169510Effect *next;
-    Game169510Effect *prev;
+    BeamDrawState *it;
+    BeamDrawState *node;
+    BeamDrawState *next;
+    BeamDrawState *prev;
     s32 key;
     s32 other;
 
@@ -1919,17 +1939,17 @@ s32 effect_list_sort_by_texture(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
         return arg0;
     }
     slot = &gEffectLists[arg2][arg1];
-    it = (Game169510Effect *)*slot;
+    it = (BeamDrawState *)*slot;
     head.descriptor.texture = 0;
     head.descriptor.frame = 0;
     head.link.next = (EffectLink *)it;
     it->link.prev = (EffectLink *)&head;
     if (it != NULL) {
-        for (node = (Game169510Effect *)it->link.next; node != NULL; node = next) {
-            prev = (Game169510Effect *)node->link.prev;
-            next = (Game169510Effect *)node->link.next;
+        for (node = (BeamDrawState *)it->link.next; node != NULL; node = next) {
+            prev = (BeamDrawState *)node->link.prev;
+            next = (BeamDrawState *)node->link.next;
             key = (node->descriptor.texture << 8) + (node->descriptor.frame >> 16);
-            for (it = prev; it != NULL; it = (Game169510Effect *)it->link.prev) {
+            for (it = prev; it != NULL; it = (BeamDrawState *)it->link.prev) {
                 other = (it->descriptor.texture << 8) + (it->descriptor.frame >> 16);
                 if (key >= other) {
                     if (it != prev) {
@@ -1954,11 +1974,11 @@ s32 effect_list_sort_by_texture(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
     return arg0;
 }
 
-typedef s32 (*Game169510Callback)(u8 *);
-typedef s32 (*Game169510Update)(void *);
-typedef Vtx *(*Game169510Vertices)(Game169510Effect *, s16);
-typedef void (*Game169510Hook)(void);
-typedef void (*Game169510Event)(void *, s32, u8);
+typedef s32 (*QuadUpdateCallback)(u8 *);
+typedef s32 (*BeamUpdateCallback)(void *);
+typedef Vtx *(*BeamVertexCallback)(BeamDrawState *, s16);
+typedef void (*QuadBeamFreeCallback)(void);
+typedef void (*BeamEventCallback)(void *, s32, u8);
 
 s32 quad_effect_update_fade_out(QuadEffect *);
 s32 func_150B961C(void *);
@@ -2012,7 +2032,7 @@ s32 func_15141928(void *);
 s32 func_150F3214(u8 *);
 s32 func_1519EF04(void *);
 s32 canyon_zone_beam_update(void *);
-s32 func_15102D90(void *);
+s32 muzzle_flash_update_endpoints(void *);
 s32 func_150B95FC(void *);
 s32 func_150BA424(void *);
 void flare_beam_update_linked_position(void *);
@@ -2075,7 +2095,7 @@ void * func_151019C4(void *, s16);
 void * func_15101F50(u8 *, s32);
 void * bullet_write_vertices(void *, s16);
 void * func_150AE36C(BeamEffect *, s16);
-void * func_15102EB8(void *, s16);
+void * muzzle_flash_build_vertices(void *, s16);
 void * tripwire_beam_build_vertices(void *, s16);
 void rocket_ribbon_build_vertices(void *, s16);
 void * flamethrower_beam_build_vertices(void *, s16);
@@ -2087,7 +2107,7 @@ void * func_150FDBA0(void *, s16);
 void func_150F337C(s32, s16);
 s32 canyon_zone_beam_build_vertices(s32, s16);
 s32 func_15101378(void *);
-Vtx *flare_beam_build_vertices(Game169510Effect *, s16);
+Vtx *flare_beam_build_vertices(BeamDrawState *, s16);
 void func_15101090(void *);
 void func_151011E8(u8 *);
 void flare_beam_call_free_later(void *);
@@ -2106,7 +2126,7 @@ void func_151BE6A0(void *);
 void func_150F644C(void *);
 void flame_column_free(void *);
 void func_150FDCD8(void *);
-void func_15102D50(s32, s32, u8);
+void muzzle_flash_owner_event(s32, s32, u8);
 void tripwire_beam_event(BeamEffect *, void *, u8);
 void flare_beam_call_event(u8 *, u8 *, u8);
 void func_150EF910(BeamEffect *, EffectEvent *, u8);
@@ -2125,161 +2145,161 @@ void func_150F31D4(s32, s32, u8);
  */
 s32 (*gQuadEffectUpdateCallbacks[])(u8 *) = {
     NULL,
-    (Game169510Callback)quad_effect_update_fade_out,
-    (Game169510Callback)func_150B961C,
-    (Game169510Callback)func_150BA35C,
-    (Game169510Callback)quad_effect_fade_32_slot_4,
-    (Game169510Callback)quad_effect_fade_32_slot_5,
-    (Game169510Callback)quad_effect_fade_from_tail,
-    (Game169510Callback)actor_state_update_surface_mark,
-    (Game169510Callback)actor_state_update_mark_8,
-    (Game169510Callback)actor_state_update_mark_9,
-    (Game169510Callback)quad_effect_fade_32_slot_10,
-    (Game169510Callback)quad_effect_fade_32_slot_11,
-    (Game169510Callback)stomp_quad_fade,
-    (Game169510Callback)quad_effect_fade_out,
+    (QuadUpdateCallback)quad_effect_update_fade_out,
+    (QuadUpdateCallback)func_150B961C,
+    (QuadUpdateCallback)func_150BA35C,
+    (QuadUpdateCallback)quad_effect_fade_32_slot_4,
+    (QuadUpdateCallback)quad_effect_fade_32_slot_5,
+    (QuadUpdateCallback)quad_effect_fade_from_tail,
+    (QuadUpdateCallback)actor_state_update_surface_mark,
+    (QuadUpdateCallback)actor_state_update_mark_8,
+    (QuadUpdateCallback)actor_state_update_mark_9,
+    (QuadUpdateCallback)quad_effect_fade_32_slot_10,
+    (QuadUpdateCallback)quad_effect_fade_32_slot_11,
+    (QuadUpdateCallback)stomp_quad_fade,
+    (QuadUpdateCallback)quad_effect_fade_out,
 };
 s32 (*gQuadEffectExpiredCallbacks[])(u8 *) = {
     NULL,
-    (Game169510Callback)actor_state_detach_surface_mark,
-    (Game169510Callback)actor_state_detach_mark_8,
-    (Game169510Callback)actor_state_detach_mark_9,
+    (QuadUpdateCallback)actor_state_detach_surface_mark,
+    (QuadUpdateCallback)actor_state_detach_mark_8,
+    (QuadUpdateCallback)actor_state_detach_mark_9,
 };
 s32 (*gBeamEffectUpdateCallbacks[])(void *) = {
     NULL,
-    (Game169510Update)beam_effect_update_motion,
-    (Game169510Update)flare_beam_update_on_joint,
-    (Game169510Update)func_150B9560,
-    (Game169510Update)func_150BA37C,
-    (Game169510Update)func_1514A4EC,
-    (Game169510Update)func_1514A594,
-    (Game169510Update)func_1518EF54,
-    (Game169510Update)func_1518F058,
-    (Game169510Update)func_150DB114,
-    (Game169510Update)flame_jet_beam_move,
-    (Game169510Update)func_151AC9EC,
-    (Game169510Update)func_15190F9C,
-    (Game169510Update)func_15191520,
-    (Game169510Update)liquid_splash_flat_update,
-    (Game169510Update)func_150E6230,
-    (Game169510Update)func_151B118C,
-    (Game169510Update)func_151B1828,
-    (Game169510Update)func_1514B87C,
-    (Game169510Update)func_150CD17C,
-    (Game169510Update)func_150C308C,
-    (Game169510Update)func_15101378,
-    (Game169510Update)bullet_update,
-    (Game169510Update)func_150AE35C,
-    (Game169510Update)beam_effect_grow,
-    (Game169510Update)beam_effect_move_with_gravity,
-    (Game169510Update)tripwire_beam_update,
-    (Game169510Update)rocket_ribbon_update,
-    (Game169510Update)func_151CEA20,
-    (Game169510Update)lightning_beam_update,
-    (Game169510Update)func_150F00EC,
-    (Game169510Update)flamethrower_beam_move,
-    (Game169510Update)func_1514C258,
-    (Game169510Update)func_1514C288,
-    (Game169510Update)beam_effect_grow_by_xz_rates,
-    (Game169510Update)func_151B8CFC,
-    (Game169510Update)func_150F7E20,
-    (Game169510Update)func_15141928,
-    (Game169510Update)func_150F3214,
-    (Game169510Update)func_1519EF04,
-    (Game169510Update)canyon_zone_beam_update,
-    (Game169510Update)func_15102D90,
+    (BeamUpdateCallback)beam_effect_update_motion,
+    (BeamUpdateCallback)flare_beam_update_on_joint,
+    (BeamUpdateCallback)func_150B9560,
+    (BeamUpdateCallback)func_150BA37C,
+    (BeamUpdateCallback)func_1514A4EC,
+    (BeamUpdateCallback)func_1514A594,
+    (BeamUpdateCallback)func_1518EF54,
+    (BeamUpdateCallback)func_1518F058,
+    (BeamUpdateCallback)func_150DB114,
+    (BeamUpdateCallback)flame_jet_beam_move,
+    (BeamUpdateCallback)func_151AC9EC,
+    (BeamUpdateCallback)func_15190F9C,
+    (BeamUpdateCallback)func_15191520,
+    (BeamUpdateCallback)liquid_splash_flat_update,
+    (BeamUpdateCallback)func_150E6230,
+    (BeamUpdateCallback)func_151B118C,
+    (BeamUpdateCallback)func_151B1828,
+    (BeamUpdateCallback)func_1514B87C,
+    (BeamUpdateCallback)func_150CD17C,
+    (BeamUpdateCallback)func_150C308C,
+    (BeamUpdateCallback)func_15101378,
+    (BeamUpdateCallback)bullet_update,
+    (BeamUpdateCallback)func_150AE35C,
+    (BeamUpdateCallback)beam_effect_grow,
+    (BeamUpdateCallback)beam_effect_move_with_gravity,
+    (BeamUpdateCallback)tripwire_beam_update,
+    (BeamUpdateCallback)rocket_ribbon_update,
+    (BeamUpdateCallback)func_151CEA20,
+    (BeamUpdateCallback)lightning_beam_update,
+    (BeamUpdateCallback)func_150F00EC,
+    (BeamUpdateCallback)flamethrower_beam_move,
+    (BeamUpdateCallback)func_1514C258,
+    (BeamUpdateCallback)func_1514C288,
+    (BeamUpdateCallback)beam_effect_grow_by_xz_rates,
+    (BeamUpdateCallback)func_151B8CFC,
+    (BeamUpdateCallback)func_150F7E20,
+    (BeamUpdateCallback)func_15141928,
+    (BeamUpdateCallback)func_150F3214,
+    (BeamUpdateCallback)func_1519EF04,
+    (BeamUpdateCallback)canyon_zone_beam_update,
+    (BeamUpdateCallback)muzzle_flash_update_endpoints,
 };
 s32 (*gBeamEffectUpdateCallbacks2[])(void *) = {
     NULL,
-    (Game169510Update)func_150B95FC,
-    (Game169510Update)func_150BA424,
-    (Game169510Update)flare_beam_update_linked_position,
-    (Game169510Update)func_1514A19C,
-    (Game169510Update)func_1514A380,
-    (Game169510Update)func_1514A498,
-    (Game169510Update)func_1518F108,
-    (Game169510Update)func_1518F15C,
-    (Game169510Update)func_1518F1A0,
-    (Game169510Update)func_150DB630,
-    (Game169510Update)flame_jet_beam_grow_and_fade,
-    (Game169510Update)func_1518F384,
-    (Game169510Update)flame_flicker,
-    (Game169510Update)flame_grow,
-    (Game169510Update)flame_shrink,
-    (Game169510Update)flame_rise_and_shrink,
-    (Game169510Update)func_151ACA20,
-    (Game169510Update)func_1519187C,
-    (Game169510Update)liquid_splash_flat_update_2,
-    (Game169510Update)liquid_splash_sprite_update_2,
-    (Game169510Update)func_150E679C,
-    (Game169510Update)dinosaur_ground_mark_update,
-    (Game169510Update)buga_ground_mark_update,
-    (Game169510Update)ground_impact_mark_update,
-    (Game169510Update)func_150C2FCC,
-    (Game169510Update)ground_stain_update_growing,
-    (Game169510Update)func_151B1478,
-    (Game169510Update)flame_shrink_with_acceleration,
-    (Game169510Update)func_1514B8B0,
-    (Game169510Update)func_150CD17C,
-    (Game169510Update)func_151022AC,
-    (Game169510Update)flare_beam_flicker_size,
-    (Game169510Update)flare_beam_cycle_size,
-    (Game169510Update)flamethrower_beam_shrink_and_fade,
-    (Game169510Update)func_1514BE00,
-    (Game169510Update)func_1514BF7C,
-    (Game169510Update)func_151BE210,
-    (Game169510Update)func_150D317C,
-    (Game169510Update)func_150D4CC4,
-    (Game169510Update)flame_column_update,
-    (Game169510Update)flare_beam_pulse_size,
-    (Game169510Update)func_151BE6CC,
-    (Game169510Update)func_150FD514,
+    (BeamUpdateCallback)func_150B95FC,
+    (BeamUpdateCallback)func_150BA424,
+    (BeamUpdateCallback)flare_beam_update_linked_position,
+    (BeamUpdateCallback)func_1514A19C,
+    (BeamUpdateCallback)func_1514A380,
+    (BeamUpdateCallback)func_1514A498,
+    (BeamUpdateCallback)func_1518F108,
+    (BeamUpdateCallback)func_1518F15C,
+    (BeamUpdateCallback)func_1518F1A0,
+    (BeamUpdateCallback)func_150DB630,
+    (BeamUpdateCallback)flame_jet_beam_grow_and_fade,
+    (BeamUpdateCallback)func_1518F384,
+    (BeamUpdateCallback)flame_flicker,
+    (BeamUpdateCallback)flame_grow,
+    (BeamUpdateCallback)flame_shrink,
+    (BeamUpdateCallback)flame_rise_and_shrink,
+    (BeamUpdateCallback)func_151ACA20,
+    (BeamUpdateCallback)func_1519187C,
+    (BeamUpdateCallback)liquid_splash_flat_update_2,
+    (BeamUpdateCallback)liquid_splash_sprite_update_2,
+    (BeamUpdateCallback)func_150E679C,
+    (BeamUpdateCallback)dinosaur_ground_mark_update,
+    (BeamUpdateCallback)buga_ground_mark_update,
+    (BeamUpdateCallback)ground_impact_mark_update,
+    (BeamUpdateCallback)func_150C2FCC,
+    (BeamUpdateCallback)ground_stain_update_growing,
+    (BeamUpdateCallback)func_151B1478,
+    (BeamUpdateCallback)flame_shrink_with_acceleration,
+    (BeamUpdateCallback)func_1514B8B0,
+    (BeamUpdateCallback)func_150CD17C,
+    (BeamUpdateCallback)func_151022AC,
+    (BeamUpdateCallback)flare_beam_flicker_size,
+    (BeamUpdateCallback)flare_beam_cycle_size,
+    (BeamUpdateCallback)flamethrower_beam_shrink_and_fade,
+    (BeamUpdateCallback)func_1514BE00,
+    (BeamUpdateCallback)func_1514BF7C,
+    (BeamUpdateCallback)func_151BE210,
+    (BeamUpdateCallback)func_150D317C,
+    (BeamUpdateCallback)func_150D4CC4,
+    (BeamUpdateCallback)flame_column_update,
+    (BeamUpdateCallback)flare_beam_pulse_size,
+    (BeamUpdateCallback)func_151BE6CC,
+    (BeamUpdateCallback)func_150FD514,
 };
 s32 (*gBeamEffectExpiredCallbacks[])(void *) = {
     NULL,
-    (Game169510Update)flame_emit_puff_on_expiry,
-    (Game169510Update)func_1514C2B8,
+    (BeamUpdateCallback)flame_emit_puff_on_expiry,
+    (BeamUpdateCallback)func_1514C2B8,
 };
-Game169510Vertices gBeamEffectVertexCallbacks[] = {
-    (Game169510Vertices)func_1513E83C,
-    (Game169510Vertices)flare_beam_build_vertices,
-    (Game169510Vertices)func_15149FD0,
-    (Game169510Vertices)func_1513F114,
-    (Game169510Vertices)beam_build_vertices_to_progress,
-    (Game169510Vertices)func_1518E73C,
-    (Game169510Vertices)func_1518EB10,
-    (Game169510Vertices)func_150DB2D8,
-    (Game169510Vertices)func_150DB714,
-    (Game169510Vertices)flame_jet_beam_build_vertices,
-    (Game169510Vertices)flame_build_vertices,
-    (Game169510Vertices)func_151AC810,
-    (Game169510Vertices)beam_effect_build_axis_vertices_from_data,
-    (Game169510Vertices)func_1519108C,
-    (Game169510Vertices)liquid_splash_sprite_build_vertices,
-    (Game169510Vertices)func_150E63A0,
-    (Game169510Vertices)func_151B14AC,
-    (Game169510Vertices)func_150CD59C,
-    (Game169510Vertices)func_151019C4,
-    (Game169510Vertices)func_15101F50,
-    (Game169510Vertices)bullet_write_vertices,
-    (Game169510Vertices)func_150AE36C,
-    (Game169510Vertices)func_15102EB8,
-    (Game169510Vertices)func_1513EE14,
-    (Game169510Vertices)tripwire_beam_build_vertices,
-    (Game169510Vertices)rocket_ribbon_build_vertices,
-    (Game169510Vertices)flamethrower_beam_build_vertices,
-    (Game169510Vertices)beam_effect_build_ribbon_side_pair,
-    (Game169510Vertices)beam_effect_build_ribbon_start_pair,
-    (Game169510Vertices)func_151BE4B8,
-    (Game169510Vertices)func_15140190,
-    (Game169510Vertices)func_150D2D6C,
-    (Game169510Vertices)flame_column_build_vertices,
-    (Game169510Vertices)func_150F7F58,
-    (Game169510Vertices)func_1513EDB4,
-    (Game169510Vertices)func_1513EDE4,
-    (Game169510Vertices)func_150FDBA0,
-    (Game169510Vertices)func_150F337C,
-    (Game169510Vertices)canyon_zone_beam_build_vertices,
+BeamVertexCallback gBeamEffectVertexCallbacks[] = {
+    (BeamVertexCallback)beam_effect_build_scaled_quad_vertices,
+    (BeamVertexCallback)flare_beam_build_vertices,
+    (BeamVertexCallback)func_15149FD0,
+    (BeamVertexCallback)beam_effect_build_tilted_billboard,
+    (BeamVertexCallback)beam_build_vertices_to_progress,
+    (BeamVertexCallback)func_1518E73C,
+    (BeamVertexCallback)func_1518EB10,
+    (BeamVertexCallback)func_150DB2D8,
+    (BeamVertexCallback)func_150DB714,
+    (BeamVertexCallback)flame_jet_beam_build_vertices,
+    (BeamVertexCallback)flame_build_vertices,
+    (BeamVertexCallback)func_151AC810,
+    (BeamVertexCallback)beam_effect_build_axis_vertices_from_data,
+    (BeamVertexCallback)func_1519108C,
+    (BeamVertexCallback)liquid_splash_sprite_build_vertices,
+    (BeamVertexCallback)func_150E63A0,
+    (BeamVertexCallback)func_151B14AC,
+    (BeamVertexCallback)func_150CD59C,
+    (BeamVertexCallback)func_151019C4,
+    (BeamVertexCallback)func_15101F50,
+    (BeamVertexCallback)bullet_write_vertices,
+    (BeamVertexCallback)func_150AE36C,
+    (BeamVertexCallback)muzzle_flash_build_vertices,
+    (BeamVertexCallback)beam_effect_build_rotated_quad_vertices,
+    (BeamVertexCallback)tripwire_beam_build_vertices,
+    (BeamVertexCallback)rocket_ribbon_build_vertices,
+    (BeamVertexCallback)flamethrower_beam_build_vertices,
+    (BeamVertexCallback)beam_effect_build_ribbon_side_pair,
+    (BeamVertexCallback)beam_effect_build_ribbon_start_pair,
+    (BeamVertexCallback)func_151BE4B8,
+    (BeamVertexCallback)beam_effect_rotate_quad_in_place,
+    (BeamVertexCallback)func_150D2D6C,
+    (BeamVertexCallback)flame_column_build_vertices,
+    (BeamVertexCallback)func_150F7F58,
+    (BeamVertexCallback)beam_effect_build_billboard_default,
+    (BeamVertexCallback)beam_effect_build_billboard_shifted,
+    (BeamVertexCallback)func_150FDBA0,
+    (BeamVertexCallback)func_150F337C,
+    (BeamVertexCallback)canyon_zone_beam_build_vertices,
 };
 
 Gfx gQuadEffectStartList[] = {
@@ -2295,54 +2315,54 @@ Gfx gQuadEffectEndList[] = {
 };
 
 void (*gQuadEffectFreeLaterCallbacks[])(void) = {
-    (Game169510Hook)quad_effect_free_later,
-    (Game169510Hook)quad_effect_free_later,
+    (QuadBeamFreeCallback)quad_effect_free_later,
+    (QuadBeamFreeCallback)quad_effect_free_later,
 };
 void (*gQuadEffectFreeCallbacks[])(void) = {
-    (Game169510Hook)quad_effect_free,
-    (Game169510Hook)quad_effect_free,
+    (QuadBeamFreeCallback)quad_effect_free,
+    (QuadBeamFreeCallback)quad_effect_free,
 };
 void (*gBeamEffectFreeLaterCallbacks[])(void) = {
-    (Game169510Hook)beam_effect_free_later,
-    (Game169510Hook)func_15101090,
-    (Game169510Hook)func_151011E8,
-    (Game169510Hook)flare_beam_call_free_later,
-    (Game169510Hook)beam_effect_free_later,
-    (Game169510Hook)beam_effect_free_later,
-    (Game169510Hook)tripwire_beam_free_later,
-    (Game169510Hook)func_150EF7B0,
-    (Game169510Hook)func_151BE674,
-    (Game169510Hook)func_150F6420,
-    (Game169510Hook)flame_column_free_later,
-    (Game169510Hook)func_150FDCAC,
-    (Game169510Hook)beam_effect_free_later,
+    (QuadBeamFreeCallback)beam_effect_free_later,
+    (QuadBeamFreeCallback)func_15101090,
+    (QuadBeamFreeCallback)func_151011E8,
+    (QuadBeamFreeCallback)flare_beam_call_free_later,
+    (QuadBeamFreeCallback)beam_effect_free_later,
+    (QuadBeamFreeCallback)beam_effect_free_later,
+    (QuadBeamFreeCallback)tripwire_beam_free_later,
+    (QuadBeamFreeCallback)func_150EF7B0,
+    (QuadBeamFreeCallback)func_151BE674,
+    (QuadBeamFreeCallback)func_150F6420,
+    (QuadBeamFreeCallback)flame_column_free_later,
+    (QuadBeamFreeCallback)func_150FDCAC,
+    (QuadBeamFreeCallback)beam_effect_free_later,
 };
 void (*gBeamEffectFreeCallbacks[])(void) = {
-    (Game169510Hook)beam_effect_free,
-    (Game169510Hook)func_15101148,
-    (Game169510Hook)func_15101210,
-    (Game169510Hook)flare_beam_call_free,
-    (Game169510Hook)beam_effect_free,
-    (Game169510Hook)beam_effect_free,
-    (Game169510Hook)tripwire_beam_free,
-    (Game169510Hook)func_150EF860,
-    (Game169510Hook)func_151BE6A0,
-    (Game169510Hook)func_150F644C,
-    (Game169510Hook)flame_column_free,
-    (Game169510Hook)func_150FDCD8,
-    (Game169510Hook)beam_effect_free,
+    (QuadBeamFreeCallback)beam_effect_free,
+    (QuadBeamFreeCallback)func_15101148,
+    (QuadBeamFreeCallback)func_15101210,
+    (QuadBeamFreeCallback)flare_beam_call_free,
+    (QuadBeamFreeCallback)beam_effect_free,
+    (QuadBeamFreeCallback)beam_effect_free,
+    (QuadBeamFreeCallback)tripwire_beam_free,
+    (QuadBeamFreeCallback)func_150EF860,
+    (QuadBeamFreeCallback)func_151BE6A0,
+    (QuadBeamFreeCallback)func_150F644C,
+    (QuadBeamFreeCallback)flame_column_free,
+    (QuadBeamFreeCallback)func_150FDCD8,
+    (QuadBeamFreeCallback)beam_effect_free,
 };
-void (*gQuadEffectEventCallbacks)(s32, s32, u8) = (void (*)(s32, s32, u8))func_1513CFD0;
+void (*gQuadEffectEventCallbacks)(s32, s32, u8) = (void (*)(s32, s32, u8))quad_effect_ignore_event;
 void (*gBeamEffectEventCallbacks[])(void *, s32, u8) = {
-    (Game169510Event)func_1513E070,
-    (Game169510Event)beam_effect_follow_owner_event,
-    (Game169510Event)func_15102D50,
-    (Game169510Event)tripwire_beam_event,
-    (Game169510Event)flare_beam_call_event,
-    (Game169510Event)func_150EF910,
-    (Game169510Event)func_151BE604,
-    (Game169510Event)func_151BE604,
-    (Game169510Event)bullet_owner_event,
-    (Game169510Event)func_150FDB0C,
-    (Game169510Event)func_150F31D4,
+    (BeamEventCallback)beam_effect_ignore_event,
+    (BeamEventCallback)beam_effect_follow_owner_event,
+    (BeamEventCallback)muzzle_flash_owner_event,
+    (BeamEventCallback)tripwire_beam_event,
+    (BeamEventCallback)flare_beam_call_event,
+    (BeamEventCallback)func_150EF910,
+    (BeamEventCallback)func_151BE604,
+    (BeamEventCallback)func_151BE604,
+    (BeamEventCallback)bullet_owner_event,
+    (BeamEventCallback)func_150FDB0C,
+    (BeamEventCallback)func_150F31D4,
 };

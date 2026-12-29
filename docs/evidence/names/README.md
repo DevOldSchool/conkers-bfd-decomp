@@ -40,6 +40,7 @@
 | Thrown objects, projectile impacts and explosion debris, waiting for review | [Projectile effect names](projectile_effects_names.md) |
 | Trails sampled from actors and moving models, waiting for review | [Linked trail names](linked_trails_names.md) |
 | Mesh animation, cutscene lamp tracks and vehicle attachments, waiting for review | [Mesh effect names](mesh_effects_names.md) |
+| Muzzle flashes and beam geometry, waiting for review | [Muzzle flashes and beam vertices](beam_vertices_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and
@@ -412,23 +413,23 @@ shared names, and the call casts them. With the shared type the object changes.
 | `Game152B38Spawn` | `game_17CAF0.c` | 0x18 of 0x1C | the same |
 | `Game175250PrimaryPacket` | `game_175250.c` | 0x18 of 0x1C | the same |
 | `CharacterFlamethrowerSparkPacket` | `effects/characterflamethrower.c` | 0x4C of 0x58 | the same |
-| `Game12CCF0Particle` | `game_12CCF0.c` | 0x68 of 0x70 | the same |
+| `ShotgunSparkPrefix` | `game_12CCF0.c` | 0x68 of 0x70 | the same |
 | `Game1BFDD0Emitter` | `game_1BFDD0.c` | 0x64 of 0x70 | the same |
-| `GameBAFECPacket` | `game_E8090.c` | 0x64 of 0x70 | the same |
+| `HeavyFootstepDustParams` | `game_E8090.c` | 0x64 of 0x70 | the same |
 | `Game1E6260Particle` | `game_1E6260.c` | 0x78 of 0x7C | the same |
 | `Game1EC390Spawn` | `game_1EC390.c` | 0x78 of 0x7C | the same |
-| `Game200930TransformPacket` | `game_200930.c` | 0x78 of 0x7C | the same |
-| `GameEEE70SpawnPacket` | `game_EEE70.c` | 0x78 of 0x7C | the same |
+| `ShotModelParams` | `game_200930.c` | 0x78 of 0x7C | the same |
+| `RockGroundModelParams` | `game_EEE70.c` | 0x78 of 0x7C | the same |
 | `Game1BA670Packet` | `game_1BA670.c` | 0x58 | the shared type changes the stack frame |
-| `Game12FDD0Effect` | `game_12FDD0.c` | 0x58 | `width` and `height` are copied as one struct |
+| `MuzzleFlashBeamParams` | `game_12FDD0.c` | 0x58 | `width` and `height` are copied as one struct |
 | `GameFA360Packet` | `game_FA360.c` | 0x58 | `width` and `height` are copied as one struct |
-| `Game183640SpriteDescriptor` | `game_183640.c` | 0x70 | `halfWidth` and `halfHeight` are copied as one struct |
+| `SparkingWallSprite` | `game_183640.c` | 0x70 | `halfWidth` and `halfHeight` are copied as one struct |
 | `Game114740Rectangle` | `game_113D60.c` | 0x58 | `x` and `y` are copied as one struct |
 | `GameFC9E0SpawnPacket` | `game_FC9E0.c` | 0x58 | `x` and `y` are copied as one struct |
 | `Game1136E0Descriptor` | `game_1136E0.c` | 0x30 | the shared type and 8 more bytes that the frame needs |
 | `GameE8C10Spawn` | `game_E8C10.c` | 0x80 | the shared type and 4 more bytes that the frame needs |
-| `GameF5D80EffectPacket` | `game_F5D80.c` | 0x80 | the same |
-| `GameF8590EffectPacket` | `game_F8590.c` | 0x80 | the same |
+| `StompFragmentPacket` | `game_F5D80.c` | 0x80 | the same |
+| `BugaGroundModelParams` | `game_F8590.c` | 0x80 | the same |
 
 The constructor reads the full size, so the short structs cannot be what the
 source had. They mark functions whose locals are not the original ones yet: five
@@ -448,15 +449,15 @@ settled. `screen_effect_create` and `func_15167D84` are defined in two of them
 | `ScreenEffectParams` | `effects/blood.c` |
 | `TrailEffectParams` | `game_1B9210.c`, `game_1CC440.c`, `game_1E37D0.c`, `game_1E73B0.c` |
 | `TrailMotionParams`, `TrailRenderParams` | `game_1B9210.c` |
-| `Game1944C0MovingEffectParams` | `game_1CE2F0.c` |
+| `MovingEffectParams` | `game_1CE2F0.c` |
 | `Game205C90EffectParams` | `game_16EE20.c` |
 | `Game152190Config` | `effects/blood.c`, `game_1E73B0.c` |
 | `Game152B38Config` | `game_1CE2F0.c` |
-| `Game153CCCConfig`, `Game17CAF0AngleRanges` | `effects/blood.c`, `game_16EE20.c`, `game_1DC150.c` |
+| `LiquidTrailEmission`, `LiquidTrailAngles` | `effects/blood.c`, `game_16EE20.c`, `game_1DC150.c` |
 | `Game151D6CConfig` | `game_1E73B0.c` |
 | `Game15080CConfig` | `effects/blood.c` |
 
-`flags34` of `Game1CE2F0SparkEmit` and `Game1CE2F0SparkTrailEmit` keeps its old
+`flags34` of `SparkParams` and `OutwardSparkParams` keeps its old
 name, because those structs use `flags` for another member. In `func_150ED748` and
 `func_1515FBC4` `arg0` stays, because a local is called `actor`.
 

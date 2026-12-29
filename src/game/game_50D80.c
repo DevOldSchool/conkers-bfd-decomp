@@ -1255,7 +1255,7 @@ void caption_create_typed(u8, u8 *, s16, u8, s32);
 void caption_create_white(u8, u8 *, s16, u8, s32);
 void func_150DB518(s32, s32, s32, s32, s32, s16, u8, s32);
 void cutscene_create_flame_jet(void *, s32, u8);
-void func_150E06D8(void *, u8, u8, s32);
+void cutscene_flash_joint_2(void *, u8, u8, s32);
 void shot_tracer_create(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, s16, u16, s8, s16, s16, s32, u8, u8,
                         s32, u8, u8, f32, f32, f32, f32, f32, f32);
 void shot_tracer_attach(s32, u8, s16, s32, f32, f32, f32, f32, f32, f32, s16, s16, u16, u8);
@@ -2127,7 +2127,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                         cutscene_fire_joint_14(trackActor, (u8) sceneIndex, 1);
                         break;
                     case 0x4A:
-                        func_150E06D8(trackActor, command->variant, sceneIndex, 1);
+                        cutscene_flash_joint_2(trackActor, command->variant, sceneIndex, 1);
                         break;
                     case 0x97:
                         cutscene_create_joint_23_flash(trackActor, sceneIndex, 1);

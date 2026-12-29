@@ -127,7 +127,7 @@ void *memcpy(void *, const void *, u32);
 s32 sound_play_with_pan(s32, u16, u8, s16, s32);
 f32 random_fraction(void);
 void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
-void *func_1513D4B8(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, u8, s32);
+void *beam_effect_create_with_vertex_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, u8, s32);
 s32 flare_beam_effect_create(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
 
 /*
@@ -215,7 +215,7 @@ Game12DAB0Beam *beam_effect_create_for_actor(Game12DAB0Owner *owner, Vec3f *star
     descriptor.intensity = 0xFF;
     descriptor.unk_46 = 0;
     descriptor.unk_47 = 6;
-    if ((beam = func_1513D4B8(&descriptor, &gBeamDefaultColors, 0x15, 0x1F, 0, 0x12, 0,
+    if ((beam = beam_effect_create_with_vertex_colors(&descriptor, &gBeamDefaultColors, 0x15, 0x1F, 0, 0x12, 0,
                               sizeof(Game12DAB0BeamState), arg13, group)) != NULL) {
         data = &beam->state;
         memcpy(data, &state, sizeof(Game12DAB0BeamState));
@@ -254,7 +254,8 @@ Game12DAB0Beam *beam_effect_create_for_actor(Game12DAB0Owner *owner, Vec3f *star
             glowDescriptor.intensity = 0xFF;
             glowDescriptor.unk_46 = 0;
             glowDescriptor.unk_47 = 6;
-            if ((data->glow = func_1513D4B8(&glowDescriptor, &gBeamDefaultColors, 0, 0, 0, 0x13, 0,
+            if ((data->glow = beam_effect_create_with_vertex_colors(&glowDescriptor, &gBeamDefaultColors, 0, 0, 0,
+                 0x13, 0,
                                             sizeof(Game12DAB0GlowState), arg13, group)) != NULL) {
                 memcpy(&data->glow->state, &glow, sizeof(Game12DAB0GlowState));
             }

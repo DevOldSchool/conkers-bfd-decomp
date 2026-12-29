@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_recovered_pointer_helper_groups.md
  */
 
-void *func_1513EDE4(void *, s16);
+void *beam_effect_build_billboard_shifted(void *, s16);
 void func_150FDC2C(BeamEffect *);
 
 typedef struct Game12B050Cleanup {
@@ -25,7 +25,7 @@ typedef struct Game12B050Cleanup {
 void *func_150FDBA0(BeamEffect *arg0, s16 arg1) {
     Vtx *temp_v0;
 
-    temp_v0 = func_1513EDE4(arg0, arg1);
+    temp_v0 = beam_effect_build_billboard_shifted(arg0, arg1);
     if (temp_v0 != 0) {
         temp_v0->v.tc[0] = (s16)(s32)((Game12B050Cleanup *)(arg0 + 1))->unk_14;
         temp_v0[1].v.tc[0] = (s16)(s32)((Game12B050Cleanup *)(arg0 + 1))->unk_18;

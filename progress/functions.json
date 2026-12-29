@@ -12369,7 +12369,7 @@
           },
           "size_bytes": 40,
           "state": "matched",
-          "symbol": "func_15143044",
+          "symbol": "render_combine_mode_key",
           "vram": "0x15143044"
         }
       },
@@ -28695,7 +28695,7 @@
           },
           "size_bytes": 208,
           "state": "matched",
-          "symbol": "func_1513C804",
+          "symbol": "quad_effect_create_on_triangle_alt",
           "vram": "0x1513C804"
         }
       },
@@ -28947,7 +28947,7 @@
           },
           "size_bytes": 20,
           "state": "matched",
-          "symbol": "func_1513CFD0",
+          "symbol": "quad_effect_ignore_event",
           "vram": "0x1513CFD0"
         }
       },
@@ -29001,7 +29001,7 @@
           },
           "size_bytes": 108,
           "state": "matched",
-          "symbol": "func_1513D4B8",
+          "symbol": "beam_effect_create_with_vertex_colors",
           "vram": "0x1513D4B8"
         }
       },
@@ -29073,7 +29073,7 @@
           },
           "size_bytes": 1028,
           "state": "matched",
-          "symbol": "func_1513D6FC",
+          "symbol": "beam_effect_set_ground_axes",
           "vram": "0x1513D6FC"
         }
       },
@@ -29127,7 +29127,7 @@
           },
           "size_bytes": 20,
           "state": "matched",
-          "symbol": "func_1513E070",
+          "symbol": "beam_effect_ignore_event",
           "vram": "0x1513E070"
         }
       },
@@ -29253,7 +29253,7 @@
           },
           "size_bytes": 668,
           "state": "matched",
-          "symbol": "func_1513E83C",
+          "symbol": "beam_effect_build_scaled_quad_vertices",
           "vram": "0x1513E83C"
         }
       },
@@ -29271,7 +29271,7 @@
           },
           "size_bytes": 732,
           "state": "matched",
-          "symbol": "func_1513EAD8",
+          "symbol": "beam_effect_build_billboard_vertices",
           "vram": "0x1513EAD8"
         }
       },
@@ -29289,7 +29289,7 @@
           },
           "size_bytes": 48,
           "state": "matched",
-          "symbol": "func_1513EDB4",
+          "symbol": "beam_effect_build_billboard_default",
           "vram": "0x1513EDB4"
         }
       },
@@ -29307,7 +29307,7 @@
           },
           "size_bytes": 48,
           "state": "matched",
-          "symbol": "func_1513EDE4",
+          "symbol": "beam_effect_build_billboard_shifted",
           "vram": "0x1513EDE4"
         }
       },
@@ -29325,7 +29325,7 @@
           },
           "size_bytes": 768,
           "state": "matched",
-          "symbol": "func_1513EE14",
+          "symbol": "beam_effect_build_rotated_quad_vertices",
           "vram": "0x1513EE14"
         }
       },
@@ -29343,7 +29343,7 @@
           },
           "size_bytes": 924,
           "state": "matched",
-          "symbol": "func_1513F114",
+          "symbol": "beam_effect_build_tilted_billboard",
           "vram": "0x1513F114"
         }
       },
@@ -29559,7 +29559,7 @@
           },
           "size_bytes": 536,
           "state": "matched",
-          "symbol": "func_15140190",
+          "symbol": "beam_effect_rotate_quad_in_place",
           "vram": "0x15140190"
         }
       },
@@ -73125,7 +73125,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "func_15102D50",
+          "symbol": "muzzle_flash_owner_event",
           "vram": "0x15102D50"
         }
       },
@@ -78957,7 +78957,7 @@
           },
           "size_bytes": 296,
           "state": "matched",
-          "symbol": "func_15102D90",
+          "symbol": "muzzle_flash_update_endpoints",
           "vram": "0x15102D90"
         }
       },
@@ -78975,7 +78975,7 @@
           },
           "size_bytes": 924,
           "state": "matched",
-          "symbol": "func_15102EB8",
+          "symbol": "muzzle_flash_build_vertices",
           "vram": "0x15102EB8"
         }
       },
@@ -87669,7 +87669,7 @@
           },
           "size_bytes": 408,
           "state": "matched",
-          "symbol": "func_150E06D8",
+          "symbol": "cutscene_flash_joint_2",
           "vram": "0x150E06D8"
         }
       },

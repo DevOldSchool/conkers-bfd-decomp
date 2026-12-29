@@ -841,8 +841,8 @@ Gfx *render_set_other_mode(Gfx *gdl, s32 arg1, s32 arg2, u8 *arg3) {
     }
     return gdl;
 }
-s16 func_15143044(u8 arg0, s32 arg1) {
-    return (s16) (0x7FFF - arg0);
+s16 render_combine_mode_key(u8 mode, s32 arg1) {
+    return (s16) (0x7FFF - mode);
 }
 
 u32 texture_get_image(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
