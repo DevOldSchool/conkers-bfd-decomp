@@ -675,14 +675,14 @@ void func_1504BC38(Game77BE0State *arg0) {
 
 f32 math_sin(f32);
 
-void func_1504BE2C(Actor *actor, u16 *arg1, f32 *arg2, s8 *arg3) {
+void player_update_drunk_movement(Actor *actor, u16 *heading, f32 *speed, s8 *tilt) {
     // RULE-EXCEPTION: constant-only local; see the compiler-deleted test on it below
     s32 swayHeading = FALSE;
     f32 sway;
     f32 phase;
 
     phase = ((Game77BE0TimerState *)actor->extension)->unk_B * 0.024543693f;
-    D_800CC2B4 = 16.0f;
+    gActorAimYawDivisor = 16.0f;
     if (actor->extension->hangover != 0) {
         if (actor->extension->hangover == 0) {
             actor_set_default_expression_zero(actor);
@@ -693,18 +693,18 @@ void func_1504BE2C(Actor *actor, u16 *arg1, f32 *arg2, s8 *arg3) {
         actor->extension->drunkWalk = 0xA6;
     }
     actor->extension->turn = 5;
-    if (*arg2 > 4.0f && actor->animationId.uh == 0xAA) {
+    if (*speed > 4.0f && actor->animationId.uh == 0xAA) {
         actor->extension->turn = 1;
-        actor->extension->drunkAngle = *arg1;
+        actor->extension->drunkAngle = *heading;
     }
     sway = math_sin(phase);
     // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test or heading
-    // write here, so the flag, the block's wording and its position are a guess; without it arg1 is saved at entry and the
-    // sw $a1, 0x2C($sp) at 0x1504BE98 and in the delay slot at 0x1504BF2C go. The second is never reloaded, so arg1 was
+    // write here, so the flag, the block's wording and its position are a guess; without it heading is saved at entry and the
+    // sw $a1, 0x2C($sp) at 0x1504BE98 and in the delay slot at 0x1504BF2C go. The second is never reloaded, so heading was
     // still live after this call, whose result the ROM discards. `./conker rules` flags this form (a switched-off
     // block behind a constant flag) only through this note.
     if (swayHeading) {
-        *arg1 += sway;
+        *heading += sway;
     }
     ((Game77BE0TimerState *)actor->extension)->unk_B += 2;
     if (actor->extension->hangover != 0) {
@@ -716,14 +716,14 @@ void func_1504BE2C(Actor *actor, u16 *arg1, f32 *arg2, s8 *arg3) {
     }
     actor->unk_54 *= 0.5f;
     if (actor->animationId.uh == 0x2C || actor->animationId.uh == 0xE0) {
-        *arg3 = gActorPad->stick_y >> 1;
+        *tilt = gActorPad->stick_y >> 1;
     } else {
         if (!(random_u32() & 0x3F)) {
             ((Game77BE0TimerState *)actor->extension)->unk_14 = random_u32() % 25000U - 0x30D4;
         }
-        D_800CC2B2 = ((Game77BE0TimerState *)actor->extension)->unk_14;
+        gActorAimYawTarget = ((Game77BE0TimerState *)actor->extension)->unk_14;
         if (actor->extension->hangover != 0) {
-            D_800CC2B2 /= 3;
+            gActorAimYawTarget /= 3;
         }
     }
     if (gCutsceneState[0] == 0 && actor->extension->hangover == 0) {
@@ -734,7 +734,7 @@ void func_1504BE2C(Actor *actor, u16 *arg1, f32 *arg2, s8 *arg3) {
 
 void player_play_idle(void);
 
-s32 func_1504C078(void) {
+s32 player_try_play_idle(void) {
     ActorExtension *extension;
 
     extension = gActorCurrent->extension;
@@ -745,123 +745,128 @@ s32 func_1504C078(void) {
     return 0x3E7;
 }
 
-s32 func_1504C0B8(void) {
+s32 player_tunnel_walk_animation(void) {
     if ((gLevel == LEVEL_W2_LIFTTUNNEL) || (gLevel == LEVEL_W2_FLAMETUNNEL)) {
         return 0x18B;
     }
     return 0x1B;
 }
-void func_15064A14(void *);
-s32 func_15064B94(u8 *, f32, f32, s32, f32);
+void player_play_parent_animation(void *);
+s32 player_play_special_movement_animation(u8 *, f32, f32, s32, f32);
 
-void func_1504C0E8(Actor *arg0, s32 arg1, f32 arg2) {
+void player_update_movement_animation(Actor *actor, s32 requestedAnimation, f32 inputSpeed) {
     f32 blend;
     f32 start;
-    f32 vel;
+    f32 blendedSpeed;
     s32 pressed;
     f32 speed;
     s32 anim;
-    ActorExtension *st;
+    ActorExtension *extension;
 
-    f32 diff;
+    f32 yawStep;
 
-    if ((s16)D_800CC2B2 == 0 && (st = arg0->extension, st->aimYawOffset >= -29) && st->aimYawOffset < 30) {
-        st->aimYawOffset = 0;
+    if ((s16)gActorAimYawTarget == 0 && (extension = actor->extension, extension->aimYawOffset >= -29) &&
+         extension->aimYawOffset < 30) {
+        extension->aimYawOffset = 0;
     } else {
-        st = arg0->extension;
-        diff = (s16)D_800CC2B2 - st->aimYawOffset;
-        diff = (gActorTimeStep / D_800CC2B4) * diff;
-        st->aimYawOffset += (s16)(s32)diff;
+        extension = actor->extension;
+        yawStep = (s16)gActorAimYawTarget - extension->aimYawOffset;
+        yawStep = (gActorTimeStep / gActorAimYawDivisor) * yawStep;
+        extension->aimYawOffset += (s16)(s32)yawStep;
     }
-    st = arg0->extension;
-    if (st->unk6B != 0) {
+    extension = actor->extension;
+    if (extension->unk6B != 0) {
         return;
     }
     anim = 999;
-    if (arg0->parentIndexPlusOne != 0 && arg0->stunned == 0) {
-        func_15064A14(arg0);
+    if (actor->parentIndexPlusOne != 0 && actor->stunned == 0) {
+        player_play_parent_animation(actor);
         return;
     }
-    if (arg0->counter3 == 0 && arg0->stunned == 0 && arg0->in_water == 0) {
-        if (arg0->counter5 == 0 && st->actionStage != 3) {
-            arg0->counter2 = 1;
-            arg0->unk100 &= 0xF3;
+    if (actor->counter3 == 0 && actor->stunned == 0 && actor->in_water == 0) {
+        if (actor->counter5 == 0 && extension->actionStage != 3) {
+            actor->counter2 = 1;
+            actor->unk100 &= 0xF3;
             D_800CC2BC |= 0x80;
             speed = 1.0f;
             start = 0.0f;
             blend = 4.0f;
-            vel = arg0->xz_velocity * 0.4f + arg2 * 0.6f;
-            st = arg0->extension;
-            if (st->bitten > 0 || st->transport != 0 || arg0->carriedActor >= 100 || arg1 != 0 ||
-                (st->walkAttributes & 3) || st->currentAction != 0 || st->injured != 0 ||
-                st->drunkenness > 0 || st->environmentSuit != 0) {
-                if (func_15064B94((u8 *)arg0, vel, vel, arg1, arg2) != 0) {
+            blendedSpeed = actor->xz_velocity * 0.4f + inputSpeed * 0.6f;
+            extension = actor->extension;
+            if (extension->bitten > 0 || extension->transport != 0 || actor->carriedActor >= 100 ||
+                 requestedAnimation != 0 ||
+                (extension->walkAttributes & 3) || extension->currentAction != 0 || extension->injured != 0 ||
+                extension->drunkenness > 0 || extension->environmentSuit != 0) {
+                if (player_play_special_movement_animation((u8 *)actor, blendedSpeed, blendedSpeed,
+                     requestedAnimation, inputSpeed) != 0) {
                     return;
                 }
-                st = arg0->extension;
+                extension = actor->extension;
             }
             pressed = gActorPad->button & 0x2000;
-            if (pressed == 0 || D_800CC2B1 != 0 || st->currentAction != 0 || (st->transport & 0xF) == 1) {
-                if (arg0->xz_velocity > 4.0f) {
-                    st->dwalk = 0;
-                    st = arg0->extension;
+            if (pressed == 0 || D_800CC2B1 != 0 || extension->currentAction != 0 ||
+                 (extension->transport & 0xF) == 1) {
+                if (actor->xz_velocity > 4.0f) {
+                    extension->dwalk = 0;
+                    extension = actor->extension;
                 }
-                pressed = st->transport;
-                if ((st->transport == 1 || pressed == 0x81) && vel > 1.0f) {
-                    arg2 = 10.0f;
+                pressed = extension->transport;
+                if ((extension->transport == 1 || pressed == 0x81) && blendedSpeed > 1.0f) {
+                    inputSpeed = 10.0f;
                     anim = 0x302;
-                    speed = arg0->xz_velocity / 7.0f + 0.2f;
-                    if (arg0->xz_velocity > 23.0f) {
+                    speed = actor->xz_velocity / 7.0f + 0.2f;
+                    if (actor->xz_velocity > 23.0f) {
                         anim = 0x303;
-                        speed = arg0->xz_velocity / 23.0f + 0.3f;
+                        speed = actor->xz_velocity / 23.0f + 0.3f;
                     }
-                } else if (st->chased > 0 && vel >= 5.0f) {
+                } else if (extension->chased > 0 && blendedSpeed >= 5.0f) {
                     anim = 0x2B;
-                    speed = vel / 12.0f;
-                } else if (st->chasing > 0 && vel >= 5.0f) {
+                    speed = blendedSpeed / 12.0f;
+                } else if (extension->chasing > 0 && blendedSpeed >= 5.0f) {
                     anim = 0xDF;
-                    speed = vel / 12.0f;
-                } else if (arg0->waterY != -10000.0f && arg0->y_position < arg0->waterY &&
-                           arg0->xz_velocity >= 1.0f && st->transport == 0) {
-                    speed = vel / 18.0f + 0.2f;
+                    speed = blendedSpeed / 12.0f;
+                } else if (actor->waterY != -10000.0f && actor->y_position < actor->waterY &&
+                           actor->xz_velocity >= 1.0f && extension->transport == 0) {
+                    speed = blendedSpeed / 18.0f + 0.2f;
                     anim = 0x8B;
-                    arg0->speedPercent = 0x4B;
-                } else if (vel > 14.0f) {
+                    actor->speedPercent = 0x4B;
+                } else if (blendedSpeed > 14.0f) {
                     anim = (gLevel != LEVEL_W2_OUTSIDE_MOLEHOLE) ? 2 : 0x1B2;
-                    speed = vel / 23.0f + 0.8f;
-                } else if (vel > 6.0f || (arg2 < 1.0f && arg0->xz_velocity > 1.0f)) {
+                    speed = blendedSpeed / 23.0f + 0.8f;
+                } else if (blendedSpeed > 6.0f || (inputSpeed < 1.0f && actor->xz_velocity > 1.0f)) {
                     anim = 1;
-                    speed = vel * 0.125f + 0.3f;
-                } else if (vel > 1.0f) {
+                    speed = blendedSpeed * 0.125f + 0.3f;
+                } else if (blendedSpeed > 1.0f) {
                     blend = 15.0f;
-                    anim = (arg0->id == 0x80) ? 1 : 0;
-                    speed = vel * 0.125f + 0.1f;
+                    anim = (actor->id == 0x80) ? 1 : 0;
+                    speed = blendedSpeed * 0.125f + 0.1f;
                 } else {
-                    anim = func_1504C078();
+                    anim = player_try_play_idle();
                 }
-                if (arg0->heightAboveGround > 60.0f && arg0->extension->transport == 0) {
+                if (actor->heightAboveGround > 60.0f && actor->extension->transport == 0) {
                     speed = 0.5f;
                     anim = 0x38;
-                    arg0->unk100 |= 0x10;
+                    actor->unk100 |= 0x10;
                 }
-                if (arg0->xz_velocity > 18.0f && arg0->extension->actionStage != 1 && arg0->extension->actionStage != 3 && arg2 == 0.0f &&
-                    arg0->heightAboveGround == 0.0f && D_800CC27C == 0) {
+                if (actor->xz_velocity > 18.0f && actor->extension->actionStage != 1 &&
+                     actor->extension->actionStage != 3 && inputSpeed == 0.0f &&
+                    actor->heightAboveGround == 0.0f && D_800CC27C == 0) {
                     speed = 0.5f;
                     anim = 0x21;
                     blend = 3.0f;
-                    arg0->disable_run = 8;
-                    arg0->counter5 = 0x11;
+                    actor->disable_run = 8;
+                    actor->counter5 = 0x11;
                 }
             } else if (pressed != 0) {
-                if (arg0->xz_velocity < 3.0f) {
-                    st->dwalk = 1;
+                if (actor->xz_velocity < 3.0f) {
+                    extension->dwalk = 1;
                 }
-                if (arg0->stickSpeed > 2.6f && (st = arg0->extension)->dwalk != 0) {
-                    st->duckTilt = 1;
-                    arg0->speedPercent = 0x28;
+                if (actor->stickSpeed > 2.6f && (extension = actor->extension)->dwalk != 0) {
+                    extension->duckTilt = 1;
+                    actor->speedPercent = 0x28;
                     blend = 5.0f;
-                    speed = arg0->stickSpeed / 15.0f + 0.5f;
-                    anim = func_1504C0B8();
+                    speed = actor->stickSpeed / 15.0f + 0.5f;
+                    anim = player_tunnel_walk_animation();
                 } else {
                     blend = 6.0f;
                     speed = 1.5f;
@@ -870,11 +875,11 @@ void func_1504C0E8(Actor *arg0, s32 arg1, f32 arg2) {
             }
         }
         if (anim != 999) {
-            actor_play_animation((u8 *)arg0, anim & 0xFFFF, speed, blend, start, 0.0f, 0);
+            actor_play_animation((u8 *)actor, anim & 0xFFFF, speed, blend, start, 0.0f, 0);
         }
-    } else if (arg0->animationId.uh == 0x21 && D_800CC2B1 == 0 && arg0->stickSpeed == 0.0f &&
+    } else if (actor->animationId.uh == 0x21 && D_800CC2B1 == 0 && actor->stickSpeed == 0.0f &&
                (gActorPad->button & 0x2000)) {
-        actor_play_animation((u8 *)arg0, 0x16, 1.5f, 6.0f, 0.0f, 0.0f, 0);
+        actor_play_animation((u8 *)actor, 0x16, 1.5f, 6.0f, 0.0f, 0.0f, 0);
     }
 }
 

@@ -189,7 +189,7 @@ typedef struct Game83300RiderRecord562FC {
 struct Game83300State585F0;
 u8 actor_turn_towards(struct Game83300State585F0 *, u8, u16);
 u32 actor_find_action_by_kind(s32, Actor *);
-void func_150649A0(u32, u32);
+void actor_copy_animation_time(u32, u32);
 void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 void actor_play_animation(Actor *, u16, f32, f32, f32, f32, s32);
 
@@ -240,7 +240,7 @@ void actor_update_carried(Actor *self) {
         if (gActors[index].animationId.uh == 0x117) {
             variant = 2;
         }
-        func_150649A0(index, gDebugActorIndex);
+        actor_copy_animation_time(index, gDebugActorIndex);
     } else if (self->id == 0x8C) {
         self->parentJoint = 4;
         if (self->unk21C < 10) {
@@ -253,7 +253,7 @@ void actor_update_carried(Actor *self) {
         if (gActors[index].animationId.uh == 0x1A7) {
             variant = 2;
         }
-        func_150649A0(index, gDebugActorIndex);
+        actor_copy_animation_time(index, gDebugActorIndex);
     } else if (self->id == 0xA8 || self->id == 0xA9) {
         self->parentJoint = 9;
         linked = 1;

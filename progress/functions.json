@@ -44337,7 +44337,7 @@
           },
           "size_bytes": 116,
           "state": "matched",
-          "symbol": "func_15063390",
+          "symbol": "player_target_heading",
           "vram": "0x15063390"
         }
       },
@@ -44355,7 +44355,7 @@
           },
           "size_bytes": 224,
           "state": "matched",
-          "symbol": "func_15063404",
+          "symbol": "player_equip_action_9",
           "vram": "0x15063404"
         }
       },
@@ -44373,7 +44373,7 @@
           },
           "size_bytes": 140,
           "state": "matched",
-          "symbol": "func_150634E4",
+          "symbol": "player_unequip_action_9",
           "vram": "0x150634E4"
         }
       },
@@ -44391,7 +44391,7 @@
           },
           "size_bytes": 184,
           "state": "matched",
-          "symbol": "func_15063570",
+          "symbol": "player_equip_shotgun",
           "vram": "0x15063570"
         }
       },
@@ -44463,7 +44463,7 @@
           },
           "size_bytes": 124,
           "state": "matched",
-          "symbol": "func_150639BC",
+          "symbol": "player_cpu_aim_yaw_error",
           "vram": "0x150639BC"
         }
       },
@@ -44481,7 +44481,7 @@
           },
           "size_bytes": 300,
           "state": "matched",
-          "symbol": "func_15063A38",
+          "symbol": "player_update_held_aim_yaw",
           "vram": "0x15063A38"
         }
       },
@@ -44499,7 +44499,7 @@
           },
           "size_bytes": 252,
           "state": "matched",
-          "symbol": "func_15063B64",
+          "symbol": "player_explode_held_grenade",
           "vram": "0x15063B64"
         }
       },
@@ -44517,7 +44517,7 @@
           },
           "size_bytes": 548,
           "state": "matched",
-          "symbol": "func_15063C60",
+          "symbol": "actor_find_child_by_id",
           "vram": "0x15063C60"
         }
       },
@@ -44535,7 +44535,7 @@
           },
           "size_bytes": 284,
           "state": "matched",
-          "symbol": "func_15063E84",
+          "symbol": "player_try_action_transition",
           "vram": "0x15063E84"
         }
       },
@@ -44553,7 +44553,7 @@
           },
           "size_bytes": 568,
           "state": "matched",
-          "symbol": "func_15063FA0",
+          "symbol": "player_throw_from_view",
           "vram": "0x15063FA0"
         }
       },
@@ -44571,7 +44571,7 @@
           },
           "size_bytes": 212,
           "state": "matched",
-          "symbol": "func_150641D8",
+          "symbol": "player_pick_attack_animation",
           "vram": "0x150641D8"
         }
       },
@@ -44607,7 +44607,7 @@
           },
           "size_bytes": 116,
           "state": "matched",
-          "symbol": "func_150649A0",
+          "symbol": "actor_copy_animation_time",
           "vram": "0x150649A0"
         }
       },
@@ -44625,7 +44625,7 @@
           },
           "size_bytes": 384,
           "state": "matched",
-          "symbol": "func_15064A14",
+          "symbol": "player_play_parent_animation",
           "vram": "0x15064A14"
         }
       },
@@ -44643,7 +44643,7 @@
           },
           "size_bytes": 3784,
           "state": "matched",
-          "symbol": "func_15064B94",
+          "symbol": "player_play_special_movement_animation",
           "vram": "0x15064B94"
         }
       },
@@ -86175,7 +86175,7 @@
           },
           "size_bytes": 588,
           "state": "matched",
-          "symbol": "func_1504BE2C",
+          "symbol": "player_update_drunk_movement",
           "vram": "0x1504BE2C"
         }
       },
@@ -86193,7 +86193,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "func_1504C078",
+          "symbol": "player_try_play_idle",
           "vram": "0x1504C078"
         }
       },
@@ -86211,7 +86211,7 @@
           },
           "size_bytes": 48,
           "state": "matched",
-          "symbol": "func_1504C0B8",
+          "symbol": "player_tunnel_walk_animation",
           "vram": "0x1504C0B8"
         }
       },
@@ -86229,7 +86229,7 @@
           },
           "size_bytes": 1900,
           "state": "matched",
-          "symbol": "func_1504C0E8",
+          "symbol": "player_update_movement_animation",
           "vram": "0x1504C0E8"
         }
       },

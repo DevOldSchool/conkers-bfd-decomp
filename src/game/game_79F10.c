@@ -159,7 +159,7 @@ void actor_start_pulsing_tint(Actor *, s32, s32, s32, s32, s32);
 void actor_end_pulsing_tint(Actor *);
 void func_1504BA38(void *);
 void func_1504BB88(Actor *);
-void func_1504C0E8(u8 *, s32, f32);
+void player_update_movement_animation(u8 *, s32, f32);
 void func_1504C9E4(Actor *, s8, u8);
 void func_1504CA60(Actor *);
 void func_1505250C(void *, s32);
@@ -193,7 +193,7 @@ s32 sound_actor_is_playing(void *, s32);
 s32 actor_collide_with_triangles(f32, f32, f32, void *, s32, s32);
 f32 func_1504B0FC(void *, f32);
 void func_1504BC38(void *);
-void func_1504BE2C(Actor *, u16 *, f32 *, s8 *);
+void player_update_drunk_movement(Actor *, u16 *, f32 *, s8 *);
 void func_15052260(void *);
 void actor_keep_in_zone_set(Actor *, s32);
 void actor_run_script_movement(void *);
@@ -252,8 +252,8 @@ void player_update(Actor *arg0) {
     gActorPadPressed = gControllerPressed[gDebugActorIndex];
     gActorButtonsHeld = gActorPad->button;
     D_800CC2B1 = 0;
-    D_800CC2B2 = 0;
-    D_800CC2B4 = 4.0f;
+    gActorAimYawTarget = 0;
+    gActorAimYawDivisor = 4.0f;
     prevHeading = arg0->moveAngle;
     inputBlocked = 0;
     savedInput = *gActorPad;
@@ -651,7 +651,7 @@ void player_update(Actor *arg0) {
     }
     turnMode = 0xC;
     if ((arg0->extension->drunkenness > 0) || (arg0->extension->currentAction == 3)) {
-        func_1504BE2C(arg0, &heading, &speed, &tilt);
+        player_update_drunk_movement(arg0, &heading, &speed, &tilt);
     }
     func_1504C9E4(arg0, tilt, arg0->extension->currentAction);
     if (arg0->stunned == 0) {
@@ -1666,7 +1666,7 @@ void player_update(Actor *arg0) {
         arg0->counter5 = 0xC8;
     }
     arg0->extension->duckTilt = 0;
-    func_1504C0E8((u8 *) arg0, animation, speed);
+    player_update_movement_animation((u8 *) arg0, animation, speed);
     {
         f32 dx;
         f32 dz;

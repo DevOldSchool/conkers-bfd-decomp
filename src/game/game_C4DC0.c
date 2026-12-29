@@ -138,9 +138,9 @@ void area_attack_apply(f32, f32, f32, s32, s32, u16, s32, s32);
 void actor_play_animation(void *, u16, f32, f32, f32, f32, s32);
 void actor_fade(Actor *, u8, u8, u8, u8);
 void player_change_kind(void *, s32, s32, f32);
-void func_15063404(void *);
-void func_150634E4(void *);
-void func_15063570(void *);
+void player_equip_action_9(void *);
+void player_unequip_action_9(void *);
+void player_equip_shotgun(void *);
 void *actor_find_child(void *, s32);
 s32 actor_find_script_command(s32, s32);
 void player_die(void *, s32);
@@ -811,14 +811,14 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     case 0x6C:
         if (arg2[2] == 9) {
-            func_15063404(actor);
+            player_equip_action_9(actor);
         } else if (arg2[2] == 0x3B) {
-            func_15063570(actor);
+            player_equip_shotgun(actor);
         }
         break;
     case 0x6D:
         if (arg2[2] == 9) {
-            func_150634E4(actor);
+            player_unequip_action_9(actor);
         }
         break;
     case 0x6A:

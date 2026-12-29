@@ -383,7 +383,7 @@ void actor_impact_burst_upper_body(s32 arg0, Actor *arg1, s32 arg2) {
 }
 void actor_hide_body(u8 *);
 void player_die(void *, s32);
-void func_15063B64(void *);
+void player_explode_held_grenade(void *);
 
 void actor_impact_gib(s32 arg0, void *arg1, s8 *arg2) {
     switch (((Actor *)arg1)->id) {
@@ -433,7 +433,7 @@ void actor_impact_gib(s32 arg0, void *arg1, s8 *arg2) {
         actor_hide_body(arg1);
         player_die(arg1, 6);
         if (((Actor *)arg1)->extension != NULL && ((Actor *)arg1)->extension->grenadeThrowStage != 0) {
-            func_15063B64(arg1);
+            player_explode_held_grenade(arg1);
         }
         break;
     }
