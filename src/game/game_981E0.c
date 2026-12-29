@@ -609,7 +609,7 @@ void actor_event_play_surface_sound(void) {
     type = gActorCurrent->id;
     definition = gModelDescriptors[type];
     requestedKind = (u32)gActorEventParameter >> 24;
-    kind = (definition->linkedCount != 0) ? *D_80086CAC[definition->linkedList] : type;
+    kind = (definition->linkedCount != 0) ? *gActorRepresentationModelLists[definition->linkedList] : type;
     gActorEventPendingSound = 0;
     switch (gActorEventParameter & 0xC000) {
     case 0x4000:

@@ -1370,7 +1370,7 @@ typedef struct PathNode {
 typedef struct ModelDescriptor {
     /* 0x00 */ s16 boxHeight;  // from the origin of matrix boxMatrix to the top along its second axis, times y_scale
     /* 0x02 */ s16 shadowSize;  // times xz_scale, 0 for no shadow
-    /* 0x04 */ u8 linkedCount; /* models listed in D_80086CAC[linkedList], 0 for the model alone */
+    /* 0x04 */ u8 linkedCount; /* models listed in gActorRepresentationModelLists[linkedList], 0 for the model alone */
     /* 0x05 */ u8 linkedList;
     /* 0x06 */ s16 modelOffsetY;  // the model is drawn this far above y_position, before y_scale
     /* 0x08 */ u8 choices[2][3];

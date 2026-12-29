@@ -874,21 +874,22 @@ typedef struct PlacedObjectType {
     u16 effectFlags;
 } PlacedObjectType;
 
-/* One entry of the lists gAttachmentSets points at, 0x10 bytes. actor_add_attachment_set and actor_remove_attachment_set of game_AEB40 read the
- * bytes; when unk_03 is not zero, attachment_create of game_5D2C0 reads the three halfwords. */
-typedef struct GameAEB40Entry {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-    u8 unk_03;      // 0, 1 or 2: selects how the entry is handled
+/* One entry of the lists gAttachmentSets points at, 0x10 bytes. actor_add_attachment_set and
+ * actor_remove_attachment_set of game_AEB40 read the bytes. When kind is not zero,
+ * attachment_create of game_5D2C0 reads the three halfwords. */
+typedef struct AttachmentSetEntry {
+    u8 modelIndex;
+    u8 joint;
+    u8 stateOrCallback;
+    u8 kind;               // 0, 1 or 2: selects how the entry is handled
     u8 unk_04;
     u8 unk_05;
-    u8 unk_06;      // read when unk_03 is 0 or 2
-    u8 unk_07;      // read when unk_03 is not 0
-    u16 unk_08[3];  // read when unk_03 is not 0
-    u8 unk_0E;      // read when unk_03 is not 0
-    u8 unk_0F;      // read when unk_03 is not 0
-} GameAEB40Entry;
+    u8 animationIdOrSet;   // read when kind is 0 or 2
+    u8 flags;              // read when kind is not 0
+    u16 animations[3];     // read when kind is not 0
+    u8 parentId;           // read when kind is not 0
+    u8 parentJoint;        // read when kind is not 0
+} AttachmentSetEntry;
 
 /* One move of an actor's move set, 0x28 bytes: the default set gDefaultMoves, the set D_8009A6D8 that the hit rules
  * switch to, and the sets loaded with an actor. From src/game/game_83300.c, which reads them. */

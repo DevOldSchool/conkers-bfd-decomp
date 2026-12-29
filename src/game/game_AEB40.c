@@ -574,8 +574,8 @@ s32 actor_allocate_animation(Actor *, s32, s32, f32);
 s32 actor_prepare_representation_model(Actor *, s32, s32, s32);
 s32 actor_add_attachment_set(s32, s32, f32, s32);
 s32 player_get_stat(s16, s16);
-struct GameAEB40CommandState;
-void func_15083384(struct GameAEB40CommandState *, s32);
+struct ActorAppearanceState;
+void actor_apply_appearance(struct ActorAppearanceState *, s32);
 void actor_allocate_view_lights(Actor *);
 s32 func_15084CB0(s32);
 s32 actor_create_start_effects(Actor *);
@@ -723,7 +723,7 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
         actor->health = player_get_stat(actor->playerIndex, 4);
         actor->unkB2 = D_800D2132;
         func_150829D8(actor);
-        func_15083384((struct GameAEB40CommandState *)actor, player_get_stat(index, 1));
+        actor_apply_appearance((struct ActorAppearanceState *)actor, player_get_stat(index, 1));
     }
     if (((actor->drawFlags & 0xC) == 8) || ((actor->drawFlags & 0xC) == 0xC)) {
         actor_allocate_view_lights(actor);
@@ -800,51 +800,51 @@ void actor_allocate_view_lights(Actor *actor) {
         actor->ambientLight = light_alloc_ambient();
     }
 }
-typedef struct GameAEB40CommandState {
-    u8 pad00[0x94];
-    u32 flags;
-    u8 pad98[0x284];
-    u8 *nested;
-} GameAEB40CommandState;
+typedef struct ActorAppearanceState {
+    u8 unk_0[0x94];
+    u32 hiddenParts;
+    u8 unk_98[0x284];
+    u8 *extension;
+} ActorAppearanceState;
 s32 actor_add_attachment_set(s32, s32, f32, s32);
 
-void func_15083384(GameAEB40CommandState *arg0, s32 arg1) {
-    s32 command = -1;
+void actor_apply_appearance(ActorAppearanceState *actor, s32 appearance) {
+    s32 attachmentSet = -1;
 
-    switch (arg1) {
+    switch (appearance) {
     case 37:
     case 38:
-        if (arg0->nested != 0) {
-            arg0->nested[0x1B2] = 1;
+        if (actor->extension != 0) {
+            actor->extension[0x1B2] = 1;
         }
         break;
     case 9:
-        arg0->flags |= 2;
+        actor->hiddenParts |= 2;
         break;
     case 13:
-        command = 0x76;
+        attachmentSet = 0x76;
         break;
     case 14:
-        command = 0x78;
+        attachmentSet = 0x78;
         break;
     case 15:
-        command = 0x77;
-        arg0->flags |= 2;
+        attachmentSet = 0x77;
+        actor->hiddenParts |= 2;
         break;
     case 29:
     case 30:
     case 31:
     case 32: {
-        s32 group = arg1 - 29;
+        s32 group = appearance - 29;
 
-        arg0->flags = 0x1E;
+        actor->hiddenParts = 0x1E;
         if (group < 2) {
-            arg0->flags &= ~0x14;
+            actor->hiddenParts &= ~0x14;
         } else {
-            arg0->flags &= ~8;
+            actor->hiddenParts &= ~8;
         }
         if (group >> 1) {
-            arg0->flags &= ~2;
+            actor->hiddenParts &= ~2;
         }
     }
         break;
@@ -860,61 +860,61 @@ void func_15083384(GameAEB40CommandState *arg0, s32 arg1) {
     case 26:
     case 27:
     case 28: {
-        s32 group = (arg1 - 17) >> 2;
+        s32 group = (appearance - 17) >> 2;
 
-        arg0->flags = 0x3E;
+        actor->hiddenParts = 0x3E;
         switch (group) {
-        case 0: arg0->flags &= ~4; break;
-        case 1: arg0->flags &= ~8; break;
-        case 2: arg0->flags &= ~0x10; break;
+        case 0: actor->hiddenParts &= ~4; break;
+        case 1: actor->hiddenParts &= ~8; break;
+        case 2: actor->hiddenParts &= ~0x10; break;
         }
-        switch (arg1 - (group << 2) - 17) {
-        case 1: arg0->flags &= ~2; break;
-        case 2: arg0->flags &= ~0x20; break;
-        case 3: arg0->flags &= ~0x22; break;
+        switch (appearance - (group << 2) - 17) {
+        case 1: actor->hiddenParts &= ~2; break;
+        case 2: actor->hiddenParts &= ~0x20; break;
+        case 3: actor->hiddenParts &= ~0x22; break;
         }
     }
         break;
     }
-    if (command != -1) {
-        actor_add_attachment_set((s32)arg0, command, 0.0f, 0);
+    if (attachmentSet != -1) {
+        actor_add_attachment_set((s32)actor, attachmentSet, 0.0f, 0);
     }
 }
 typedef struct {
     u8 *entries;
     u8 count;
-    u8 pad5[3];
-} GameAEB40EntryList;
+    u8 unk_5[3];
+} AttachmentSet;
 
-extern GameAEB40EntryList gAttachmentSets[];
+extern AttachmentSet gAttachmentSets[];
 s32 actor_spawn_child(s32, s32, s32, s32, s32, s32, s32, s32, f32);
 s32 attachment_create(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8 *, s32, s32, s32);
 
-s32 actor_add_attachment_set(s32 arg0, s32 arg1, f32 animationSpeed, s32 lifetime) {
+s32 actor_add_attachment_set(s32 actor, s32 setId, f32 animationSpeed, s32 lifetime) {
     u8 *entry;
     s32 index;
     s32 result;
     u8 *entries;
 
-    arg1 -= 1;
+    setId -= 1;
     result = 0;
-    entries = gAttachmentSets[arg1].entries;
-    for (index = 0; index < gAttachmentSets[arg1].count; index++) {
+    entries = gAttachmentSets[setId].entries;
+    for (index = 0; index < gAttachmentSets[setId].count; index++) {
         entry = entries + index * 0x10;
         if (entry[3] == 0) {
-            result = actor_spawn_child(arg0, entry[1], entry[0], 0,
+            result = actor_spawn_child(actor, entry[1], entry[0], 0,
                                     entry[2], entry[4], entry[5], entry[6], animationSpeed);
         } else {
-            s32 special;
+            s32 animationSet;
 
             if (entry[3] == 2) {
-                special = entry[6];
+                animationSet = entry[6];
             } else {
-                special = -1;
+                animationSet = -1;
             }
-            result = attachment_create(arg0, entry[0], entry[1], entry[7],
-                                   entry[4], entry[5], lifetime, arg1 + 1,
-                                   entry[2], entry + 8, special,
+            result = attachment_create(actor, entry[0], entry[1], entry[7],
+                                   entry[4], entry[5], lifetime, setId + 1,
+                                   entry[2], entry + 8, animationSet,
                                    entry[0xE], entry[0xF]);
         }
     }
@@ -925,30 +925,30 @@ void actor_remove_attachments_by_id(void *, s32);
 Actor *actor_find_active_by_id(s32);
 void actor_remove(Actor *, s32);
 
-void actor_remove_attachment_set(Actor *arg0, s32 arg1) {
-    s32 var_s1;
-    Actor *temp_v0;
-    GameAEB40EntryList *temp_s2;
+void actor_remove_attachment_set(Actor *actor, s32 setOrEntry) {
+    s32 index;
+    Actor *child;
+    AttachmentSet *set;
     s32 first;
 
-    actor_remove_attachments_by_id(arg0, arg1);
-    arg1 -= 1;
-    temp_s2 = &gAttachmentSets[arg1];
-    first = (s32)temp_s2->entries;
-    var_s1 = 0;
-    if ((s32)temp_s2->count > 0) {
-        arg1 = first;
+    actor_remove_attachments_by_id(actor, setOrEntry);
+    setOrEntry -= 1;
+    set = &gAttachmentSets[setOrEntry];
+    first = (s32)set->entries;
+    index = 0;
+    if ((s32)set->count > 0) {
+        setOrEntry = first;
         do {
-            if (((GameAEB40Entry *)arg1)->unk_03 == 0) {
-                temp_v0 = actor_find_active_by_id(((GameAEB40Entry *)arg1)->unk_00);
-                if ((temp_v0 != NULL) &&
-                    (temp_v0->parentIndexPlusOne == (((s32)(arg0 - gActors)) + 1))) {
-                    actor_remove(temp_v0, 0);
+            if (((AttachmentSetEntry *)setOrEntry)->kind == 0) {
+                child = actor_find_active_by_id(((AttachmentSetEntry *)setOrEntry)->modelIndex);
+                if ((child != NULL) &&
+                    (child->parentIndexPlusOne == (((s32)(actor - gActors)) + 1))) {
+                    actor_remove(child, 0);
                 }
             }
-            var_s1 += 1;
-            arg1 += 0x10;
-        } while (var_s1 < (s32)temp_s2->count);
+            index += 1;
+            setOrEntry += 0x10;
+        } while (index < (s32)set->count);
     }
 }
 s32 func_1502B020(s32, s32, ...);
@@ -1048,7 +1048,7 @@ void actor_apply_character_defaults(Actor *actor, s32 modelIndex, SpawnRecord *s
         actor->textureIndex[1] = defaults->texture1;
         actor->shadowSize = defaults->shadowSize;
         if (defaults->linkedCount != 0) {
-            actor->representationModels = D_80086CAC[defaults->linkedList];
+            actor->representationModels = gActorRepresentationModelLists[defaults->linkedList];
             actor->automaticRepresentationCount = defaults->linkedCount;
         }
         actor->representationCount =
@@ -1064,21 +1064,21 @@ u8 *actor_find_free(void);
 void func_150615DC(void *);
 void actor_assign_model(s32, s32, s32);
 
-s32 actor_spawn_child(s32 arg0, s32 parentJoint, s32 modelIndex, s32 arg3,
-    s32 arg4, s32 arg5, s32 arg6, s32 arg7, f32 animationSpeed) {
+s32 actor_spawn_child(s32 parentAddress, s32 parentJoint, s32 modelIndex, s32 arg3,
+    s32 interactionState, s32 childFlags, s32 inheritScale, s32 animationId, f32 animationSpeed) {
     Actor *parent;
     Actor *actor;
     s32 mode;
     s32 index;
     u32 restore;
 
-    parent = (Actor *)arg0;
+    parent = (Actor *)parentAddress;
     model_load_bank11_defaults(modelIndex, 0);
     model_load_animation_routes(modelIndex, 0);
     actor = (Actor *)actor_find_free();
     actor->unique_id = 0xFF - (actor - gActors);
     actor->unkAB = arg3;
-    actor->interaction_state = arg4;
+    actor->interaction_state = interactionState;
     func_150615DC(actor);
     actor->scriptKey = 1;
     actor->health = 1;
@@ -1096,7 +1096,7 @@ s32 actor_spawn_child(s32 arg0, s32 parentJoint, s32 modelIndex, s32 arg3,
     actor->unk_1E0[0] = parent->unk_1E0[0];
     actor->unk_1E0[1] = parent->unk_1E0[1];
     actor->unk_1E0[2] = parent->unk_1E0[2];
-    if (arg6 == 0) {
+    if (inheritScale == 0) {
         actor->xz_scale = 1.0f;
         actor->y_scale = 1.0f;
         actor->targetXzScale = 1.0f;
@@ -1107,15 +1107,15 @@ s32 actor_spawn_child(s32 arg0, s32 parentJoint, s32 modelIndex, s32 arg3,
         actor->targetXzScale = parent->targetXzScale;
         actor->targetYScale = parent->targetYScale;
     }
-    actor->unk101 = arg6;
-    actor->unk_AC = arg5;
+    actor->unk101 = inheritScale;
+    actor->unk_AC = childFlags;
     model_load_bank11_defaults(modelIndex, 0);
-    if (arg5 & 1) {
+    if (childFlags & 1) {
         actor->noShoveFlags |= 0x4000;
         actor->scaledRadius = actor->xz_scale * (f32)gModelDescriptors[modelIndex]->radius;
     }
     mode = 0;
-    if (arg5 & 2) {
+    if (childFlags & 2) {
         mode = 1;
     }
     for (index = 0; index <= gViewLastIndex; index++) {
@@ -1135,7 +1135,7 @@ s32 actor_spawn_child(s32 arg0, s32 parentJoint, s32 modelIndex, s32 arg3,
     }
     actor_apply_character_defaults(actor, modelIndex, 0);
     actor_assign_model(actor - gActors, modelIndex, 1);
-    actor_allocate_animation(actor, arg7, mode, animationSpeed);
+    actor_allocate_animation(actor, animationId, mode, animationSpeed);
     if (restore != 0) {
         gCutsceneActorsOnly = 1;
     }
@@ -1378,7 +1378,7 @@ void actor_load_representation_resources(u8 *spawnRecord, s32 arg1, s32 arg2) {
         if (modelCount == 0) {
             modelCount = 1;
         } else {
-            modelIndices = D_80086CAC[defaults->linkedList];
+            modelIndices = gActorRepresentationModelLists[defaults->linkedList];
         }
         modelOffset = 0;
         modelEntry = modelIndices;
@@ -1612,7 +1612,7 @@ typedef s32 (*ShotFilterCallback)(Actor *, void *, s32);
 /*
  * This unit's complete .data section, 0x80086C90-0x8008723C plus
  * end-of-object padding to 0x80087240, in address order. game_200930 reads
- * gShotFilterCallbacks and game_981E0 reads D_80086CAC; both keep their extern.
+ * gShotFilterCallbacks and game_981E0 reads gActorRepresentationModelLists; both keep their extern.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 /* Hit filters shot_cast_ray calls by index; handlers of later units. */
@@ -1626,68 +1626,85 @@ s32 (*gShotFilterCallbacks[5])(Actor *, void *, s32) = {
 /* Unreferenced by native code; two zero words. */
 s32 D_80086CA4[] = { 0, 0 };
 /* Model index lists, indexed by the defaults byte at +5. */
-u8 *D_80086CAC[] = {
-    NULL, (u8 *)D_8009CDD0, (u8 *)D_8009CDE0, (u8 *)D_8009CDD8, (u8 *)D_8009CDE8, (u8 *)D_8009CDEC,
+u8 *gActorRepresentationModelLists[] = {
+    NULL, (u8 *)gActorModel0Representations, (u8 *)gActorModel58Representations,
+    (u8 *)gActorModel150Representations, (u8 *)gActorModel84Representations, (u8 *)gActorModel90Representations,
 };
 /* Command entry lists (16-byte entries) and their counts. */
-GameAEB40EntryList gAttachmentSets[] = {
-    { (u8 *)D_8009CDF0, 1 }, { (u8 *)D_8009CE20, 1 }, { (u8 *)D_8009CE30, 1 },
-    { (u8 *)D_8009CE40, 1 }, { (u8 *)D_8009CE50, 1 }, { (u8 *)D_8009CE60, 1 },
-    { (u8 *)D_8009CE70, 1 }, { (u8 *)D_8009CE80, 1 }, { (u8 *)D_8009CE90, 1 },
-    { (u8 *)D_8009CEB0, 1 }, { (u8 *)D_8009CED0, 2 }, { (u8 *)D_8009CEA0, 1 },
-    { (u8 *)D_8009CEC0, 1 }, { (u8 *)D_8009CEF0, 2 }, { (u8 *)D_8009CF10, 1 },
-    { (u8 *)D_8009CF20, 1 }, { (u8 *)D_8009D260, 1 }, { (u8 *)D_8009CE10, 1 },
-    { (u8 *)D_8009D270, 1 }, { (u8 *)D_8009D540, 1 }, { (u8 *)D_8009CF30, 1 },
-    { (u8 *)D_8009CFB0, 1 }, { (u8 *)D_8009D570, 1 }, { (u8 *)D_8009D530, 1 },
-    { (u8 *)D_8009D500, 1 }, { (u8 *)D_8009D2F0, 1 }, { (u8 *)D_8009D5C0, 1 },
-    { (u8 *)D_8009D290, 1 }, { (u8 *)D_8009CF40, 1 }, { (u8 *)D_8009CF50, 1 },
-    { (u8 *)D_8009D000, 1 }, { (u8 *)D_8009D010, 1 }, { (u8 *)D_8009D4D0, 1 },
-    { (u8 *)D_8009D1D0, 1 }, { (u8 *)D_8009D1E0, 1 }, { (u8 *)D_8009CFC0, 1 },
-    { (u8 *)D_8009D5A0, 1 }, { (u8 *)D_8009D5B0, 1 }, { (u8 *)D_8009D180, 1 },
-    { (u8 *)D_8009D190, 1 }, { (u8 *)D_8009D1B0, 1 }, { (u8 *)D_8009D1C0, 1 },
-    { (u8 *)D_8009D280, 1 }, { (u8 *)D_8009CFF0, 1 }, { (u8 *)D_8009D590, 1 },
-    { (u8 *)D_8009D3B0, 1 }, { (u8 *)D_8009D1A0, 1 }, { (u8 *)D_8009D8C0, 1 },
-    { (u8 *)D_8009D370, 1 }, { (u8 *)D_8009D380, 1 }, { (u8 *)D_8009D170, 1 },
-    { (u8 *)D_8009D5D0, 1 }, { (u8 *)D_8009D020, 1 }, { (u8 *)D_8009D470, 1 },
-    { (u8 *)D_8009D030, 1 }, { (u8 *)D_8009D450, 2 }, { (u8 *)D_8009D3C0, 1 },
-    { (u8 *)D_8009D040, 1 }, { (u8 *)D_8009D050, 1 }, { (u8 *)D_8009D3E0, 1 },
-    { (u8 *)D_8009D420, 1 }, { (u8 *)D_8009D400, 1 }, { (u8 *)D_8009D410, 1 },
-    { (u8 *)D_8009D080, 1 }, { (u8 *)D_8009D070, 1 }, { (u8 *)D_8009D090, 1 },
-    { (u8 *)D_8009D130, 1 }, { (u8 *)D_8009D1F0, 1 }, { (u8 *)D_8009D220, 1 },
-    { (u8 *)D_8009D140, 1 }, { (u8 *)D_8009D160, 1 }, { (u8 *)D_8009D230, 1 },
-    { (u8 *)D_8009D240, 1 }, { (u8 *)D_8009D250, 1 }, { (u8 *)D_8009D0F0, 1 },
-    { (u8 *)D_8009D120, 1 }, { (u8 *)D_8009D0A0, 1 }, { (u8 *)D_8009D0C0, 1 },
-    { (u8 *)D_8009D390, 1 }, { (u8 *)D_8009D0D0, 1 }, { (u8 *)D_8009D3D0, 1 },
-    { (u8 *)D_8009D0E0, 1 }, { (u8 *)D_8009D100, 1 }, { (u8 *)D_8009D110, 1 },
-    { (u8 *)D_8009D3A0, 1 }, { (u8 *)D_8009D4A0, 1 }, { (u8 *)D_8009D4B0, 1 },
-    { (u8 *)D_8009D4E0, 1 }, { (u8 *)D_8009D510, 1 }, { (u8 *)D_8009D550, 1 },
-    { (u8 *)D_8009D2A0, 1 }, { (u8 *)D_8009D520, 1 }, { (u8 *)D_8009D560, 1 },
-    { (u8 *)D_8009D150, 1 }, { (u8 *)D_8009D5E0, 1 }, { (u8 *)D_8009D5F0, 1 },
-    { (u8 *)D_8009D580, 1 }, { (u8 *)D_8009D600, 1 }, { (u8 *)D_8009D720, 1 },
-    { (u8 *)D_8009D710, 1 }, { (u8 *)D_8009D200, 1 }, { (u8 *)D_8009D210, 1 },
-    { (u8 *)D_8009D320, 1 }, { (u8 *)D_8009D300, 1 }, { (u8 *)D_8009D360, 1 },
-    { (u8 *)D_8009D610, 1 }, { (u8 *)D_8009D620, 1 }, { (u8 *)D_8009D630, 1 },
-    { (u8 *)D_8009D640, 1 }, { (u8 *)D_8009D8D0, 1 }, { (u8 *)D_8009D8E0, 1 },
-    { (u8 *)D_8009D650, 1 }, { (u8 *)D_8009D6E0, 1 }, { (u8 *)D_8009D6F0, 1 },
-    { (u8 *)D_8009D700, 1 }, { (u8 *)D_8009D310, 1 }, { (u8 *)D_8009D340, 1 },
-    { (u8 *)D_8009D660, 1 }, { (u8 *)D_8009D670, 1 }, { (u8 *)D_8009D680, 1 },
-    { (u8 *)D_8009D690, 1 }, { (u8 *)D_8009D6D0, 1 }, { (u8 *)D_8009D6A0, 1 },
-    { (u8 *)D_8009D6C0, 1 }, { (u8 *)D_8009D730, 1 }, { (u8 *)D_8009D740, 1 },
-    { (u8 *)D_8009D750, 1 }, { (u8 *)D_8009D760, 1 }, { (u8 *)D_8009D770, 1 },
-    { (u8 *)D_8009D440, 1 }, { (u8 *)D_8009CE00, 1 }, { (u8 *)D_8009D8A0, 1 },
-    { (u8 *)D_8009D780, 1 }, { (u8 *)D_8009D480, 1 }, { (u8 *)D_8009D8B0, 1 },
-    { (u8 *)D_8009D0B0, 1 }, { (u8 *)D_8009D790, 1 }, { (u8 *)D_8009D7A0, 1 },
-    { (u8 *)D_8009D7B0, 1 }, { (u8 *)D_8009CFA0, 1 }, { (u8 *)D_8009CF80, 1 },
-    { (u8 *)D_8009D7D0, 1 }, { (u8 *)D_8009D330, 1 }, { (u8 *)D_8009D350, 1 },
-    { (u8 *)D_8009CF90, 1 }, { (u8 *)D_8009CFE0, 1 }, { (u8 *)D_8009D430, 1 },
-    { (u8 *)D_8009D7E0, 1 }, { (u8 *)D_8009D7F0, 1 }, { (u8 *)D_8009D810, 1 },
-    { (u8 *)D_8009D830, 1 }, { (u8 *)D_8009D840, 1 }, { (u8 *)D_8009D860, 1 },
-    { (u8 *)D_8009D870, 1 }, { (u8 *)D_8009D880, 1 }, { (u8 *)D_8009D890, 1 },
-    { (u8 *)D_8009D850, 1 }, { (u8 *)D_8009D3F0, 1 }, { (u8 *)D_8009D490, 1 },
-    { (u8 *)D_8009D4C0, 1 }, { (u8 *)D_8009D6B0, 1 }, { (u8 *)D_8009D800, 1 },
-    { (u8 *)D_8009D820, 1 }, { (u8 *)D_8009CF60, 1 }, { (u8 *)D_8009CF70, 1 },
-    { (u8 *)D_8009D4F0, 1 }, { (u8 *)D_8009D8F0, 1 }, { (u8 *)D_8009D2B0, 1 },
-    { (u8 *)D_8009D2D0, 1 }, { (u8 *)D_8009D2E0, 1 }, { (u8 *)D_8009D2C0, 1 },
-    { (u8 *)D_8009D060, 1 }, { (u8 *)D_8009D7C0, 1 }, { (u8 *)D_8009CFD0, 1 },
-    { (u8 *)D_8009D900, 1 },
+AttachmentSet gAttachmentSets[] = {
+    { (u8 *)gAttachmentSet1Rigid, 1 }, { (u8 *)gAttachmentSet2Child, 1 }, { (u8 *)gAttachmentSet3Rigid, 1 },
+    { (u8 *)gAttachmentSet4Rigid, 1 },
+    { (u8 *)gAttachmentSet5ExpressionAnimated, 1 },
+    { (u8 *)gAttachmentSet6ExpressionRigid, 1 },
+    { (u8 *)gAttachmentSet7ExpressionRigid, 1 }, { (u8 *)gAttachmentSet8Rigid, 1 }, { (u8 *)gAttachmentSet9Rigid, 1 },
+    { (u8 *)gAttachmentSet10ExpressionRigid, 1 },
+    { (u8 *)gAttachmentSet11ExpressionMixedPair, 2 },
+    { (u8 *)gAttachmentSet12Rigid, 1 },
+    { (u8 *)gAttachmentSet13Rigid, 1 }, { (u8 *)gAttachmentSet14RigidPair, 2 }, { (u8 *)gAttachmentSet15Child, 1 },
+    { (u8 *)gAttachmentSet16Rigid, 1 }, { (u8 *)gAttachmentSet17Child, 1 }, { (u8 *)gAttachmentSet18Rigid, 1 },
+    { (u8 *)gAttachmentSet19Animated, 1 }, { (u8 *)gAttachmentSet20Rigid, 1 }, { (u8 *)gAttachmentSet21Rigid, 1 },
+    { (u8 *)gAttachmentSet22Rigid, 1 }, { (u8 *)gAttachmentSet23Rigid, 1 }, { (u8 *)gAttachmentSet24Rigid, 1 },
+    { (u8 *)gAttachmentSet25Rigid, 1 }, { (u8 *)gAttachmentSet26Animated, 1 }, { (u8 *)gAttachmentSet27Rigid, 1 },
+    { (u8 *)gAttachmentSet28Animated, 1 }, { (u8 *)gAttachmentSet29Rigid, 1 }, { (u8 *)gAttachmentSet30Rigid, 1 },
+    { (u8 *)gAttachmentSet31Animated, 1 }, { (u8 *)gAttachmentSet32Rigid, 1 }, { (u8 *)gAttachmentSet33Rigid, 1 },
+    { (u8 *)gAttachmentSet34Rigid, 1 }, { (u8 *)gAttachmentSet35Animated, 1 }, { (u8 *)gAttachmentSet36Rigid, 1 },
+    { (u8 *)gAttachmentSet37Rigid, 1 }, { (u8 *)gAttachmentSet38Rigid, 1 }, { (u8 *)gAttachmentSet39Rigid, 1 },
+    { (u8 *)gAttachmentSet40Rigid, 1 }, { (u8 *)gAttachmentSet41Rigid, 1 }, { (u8 *)gAttachmentSet42Rigid, 1 },
+    { (u8 *)gAttachmentSet43Animated, 1 }, { (u8 *)gAttachmentSet44Rigid, 1 }, { (u8 *)gAttachmentSet45Rigid, 1 },
+    { (u8 *)gAttachmentSet46Child, 1 }, { (u8 *)gAttachmentSet47Rigid, 1 }, { (u8 *)gAttachmentSet48Rigid, 1 },
+    { (u8 *)gAttachmentSet49Rigid, 1 }, { (u8 *)gAttachmentSet50Rigid, 1 }, { (u8 *)gAttachmentSet51Animated, 1 },
+    { (u8 *)gAttachmentSet52Rigid, 1 }, { (u8 *)gAttachmentSet53Rigid, 1 }, { (u8 *)gAttachmentSet54Child, 1 },
+    { (u8 *)gAttachmentSet55Animated, 1 }, { (u8 *)gAttachmentSet56RigidPair, 2 }, { (u8 *)gAttachmentSet57Rigid, 1 },
+    { (u8 *)gAttachmentSet58Animated, 1 }, { (u8 *)gAttachmentSet59Animated, 1 }, { (u8 *)gAttachmentSet60Rigid, 1 },
+    { (u8 *)gAttachmentSet61Rigid, 1 }, { (u8 *)gAttachmentSet62Rigid, 1 }, { (u8 *)gAttachmentSet63Rigid, 1 },
+    { (u8 *)gAttachmentSet64Animated, 1 },
+    { (u8 *)gAttachmentSet65Animated, 1 },
+    { (u8 *)gAttachmentSet66Animated, 1 },
+    { (u8 *)gAttachmentSet67Animated, 1 }, { (u8 *)gAttachmentSet68Rigid, 1 }, { (u8 *)gAttachmentSet69Rigid, 1 },
+    { (u8 *)gAttachmentSet70Animated, 1 }, { (u8 *)gAttachmentSet71Animated, 1 }, { (u8 *)gAttachmentSet72Rigid, 1 },
+    { (u8 *)gAttachmentSet73Rigid, 1 }, { (u8 *)gAttachmentSet74Rigid, 1 }, { (u8 *)gAttachmentSet75Rigid, 1 },
+    { (u8 *)gAttachmentSet76Rigid, 1 }, { (u8 *)gAttachmentSet77Rigid, 1 }, { (u8 *)gAttachmentSet78Rigid, 1 },
+    { (u8 *)gAttachmentSet79Child, 1 }, { (u8 *)gAttachmentSet80Rigid, 1 }, { (u8 *)gAttachmentSet81Rigid, 1 },
+    { (u8 *)gAttachmentSet82Rigid, 1 }, { (u8 *)gAttachmentSet83Rigid, 1 }, { (u8 *)gAttachmentSet84Animated, 1 },
+    { (u8 *)gAttachmentSet85Child, 1 }, { (u8 *)gAttachmentSet86Rigid, 1 }, { (u8 *)gAttachmentSet87Rigid, 1 },
+    { (u8 *)gAttachmentSet88Rigid, 1 }, { (u8 *)gAttachmentSet89Rigid, 1 }, { (u8 *)gAttachmentSet90Rigid, 1 },
+    { (u8 *)gAttachmentSet91Animated, 1 }, { (u8 *)gAttachmentSet92Rigid, 1 }, { (u8 *)gAttachmentSet93Rigid, 1 },
+    { (u8 *)gAttachmentSet94Animated, 1 }, { (u8 *)gAttachmentSet95Rigid, 1 }, { (u8 *)gAttachmentSet96Rigid, 1 },
+    { (u8 *)gAttachmentSet97Rigid, 1 }, { (u8 *)gAttachmentSet98Rigid, 1 }, { (u8 *)gAttachmentSet99Rigid, 1 },
+    { (u8 *)gAttachmentSet100Rigid, 1 }, { (u8 *)gAttachmentSet101Rigid, 1 }, { (u8 *)gAttachmentSet102Rigid, 1 },
+    { (u8 *)gAttachmentSet103Animated, 1 },
+    { (u8 *)gAttachmentSet104Animated, 1 },
+    { (u8 *)gAttachmentSet105Rigid, 1 },
+    { (u8 *)gAttachmentSet106Rigid, 1 }, { (u8 *)gAttachmentSet107Rigid, 1 }, { (u8 *)gAttachmentSet108Rigid, 1 },
+    { (u8 *)gAttachmentSet109Rigid, 1 }, { (u8 *)gAttachmentSet110Rigid, 1 }, { (u8 *)gAttachmentSet111Rigid, 1 },
+    { (u8 *)gAttachmentSet112Rigid, 1 }, { (u8 *)gAttachmentSet113Rigid, 1 }, { (u8 *)gAttachmentSet114Rigid, 1 },
+    { (u8 *)gAttachmentSet115Rigid, 1 },
+    { (u8 *)gAttachmentSet116Animated, 1 },
+    { (u8 *)gAttachmentSet117Animated, 1 },
+    { (u8 *)gAttachmentSet118AppearanceRigid, 1 },
+    { (u8 *)gAttachmentSet119AppearanceRigid, 1 },
+    { (u8 *)gAttachmentSet120AppearanceRigid, 1 },
+    { (u8 *)gAttachmentSet121Rigid, 1 }, { (u8 *)gAttachmentSet122Rigid, 1 }, { (u8 *)gAttachmentSet123Rigid, 1 },
+    { (u8 *)gAttachmentSet124Rigid, 1 }, { (u8 *)gAttachmentSet125Rigid, 1 }, { (u8 *)gAttachmentSet126Rigid, 1 },
+    { (u8 *)gAttachmentSet127Rigid, 1 }, { (u8 *)gAttachmentSet128Rigid, 1 }, { (u8 *)gAttachmentSet129Rigid, 1 },
+    { (u8 *)gAttachmentSet130Rigid, 1 }, { (u8 *)gAttachmentSet131Rigid, 1 }, { (u8 *)gAttachmentSet132Animated, 1 },
+    { (u8 *)gAttachmentSet133Rigid, 1 }, { (u8 *)gAttachmentSet134Child, 1 }, { (u8 *)gAttachmentSet135Rigid, 1 },
+    { (u8 *)gAttachmentSet136Rigid, 1 }, { (u8 *)gAttachmentSet137Rigid, 1 }, { (u8 *)gAttachmentSet138Rigid, 1 },
+    { (u8 *)gAttachmentSet139Rigid, 1 }, { (u8 *)gAttachmentSet140Rigid, 1 }, { (u8 *)gAttachmentSet141Rigid, 1 },
+    { (u8 *)gAttachmentSet142Rigid, 1 },
+    { (u8 *)gAttachmentSet143Animated, 1 },
+    { (u8 *)gAttachmentSet144Animated, 1 },
+    { (u8 *)gAttachmentSet145Rigid, 1 }, { (u8 *)gAttachmentSet146Rigid, 1 }, { (u8 *)gAttachmentSet147Rigid, 1 },
+    { (u8 *)gAttachmentSet148Rigid, 1 }, { (u8 *)gAttachmentSet149Rigid, 1 }, { (u8 *)gAttachmentSet150Rigid, 1 },
+    { (u8 *)gAttachmentSet151Rigid, 1 }, { (u8 *)gAttachmentSet152Rigid, 1 }, { (u8 *)gAttachmentSet153Rigid, 1 },
+    { (u8 *)gAttachmentSet154Rigid, 1 }, { (u8 *)gAttachmentSet155Rigid, 1 }, { (u8 *)gAttachmentSet156Rigid, 1 },
+    { (u8 *)gAttachmentSet157Rigid, 1 }, { (u8 *)gAttachmentSet158Rigid, 1 }, { (u8 *)gAttachmentSet159Child, 1 },
+    { (u8 *)gAttachmentSet160Rigid, 1 }, { (u8 *)gAttachmentSet161Rigid, 1 }, { (u8 *)gAttachmentSet162Rigid, 1 },
+    { (u8 *)gAttachmentSet163Rigid, 1 }, { (u8 *)gAttachmentSet164Rigid, 1 }, { (u8 *)gAttachmentSet165Rigid, 1 },
+    { (u8 *)gAttachmentSet166Rigid, 1 }, { (u8 *)gAttachmentSet167Rigid, 1 }, { (u8 *)gAttachmentSet168Animated, 1 },
+    { (u8 *)gAttachmentSet169Animated, 1 },
+    { (u8 *)gAttachmentSet170Rigid, 1 },
+    { (u8 *)gAttachmentSet171Animated, 1 },
+    { (u8 *)gAttachmentSet172Animated, 1 }, { (u8 *)gAttachmentSet173Rigid, 1 }, { (u8 *)gAttachmentSet174Rigid, 1 },
+    { (u8 *)gAttachmentSet175Rigid, 1 },
 };

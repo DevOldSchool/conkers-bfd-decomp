@@ -4158,7 +4158,7 @@ s32 spawn_find_index_by_id(u8);
 void *memory_alloc(s32, s32, s32, s32);
 void bzero(void *, u32);
 s32 actor_spawn(SpawnRecord *, s32, s32, s32, s32);
-void func_15083384(void *, s32);
+void actor_apply_appearance(void *, s32);
 void actor_play_animation(void *, u16, f32, f32, f32, f32, s32);
 
 void menu_spawn_character(s32 arg0, s32 arg1) {
@@ -4207,7 +4207,7 @@ void menu_spawn_character(s32 arg0, s32 arg1) {
         if (model == 0x3B) {
             actor->textureIndex[0] = arg0 + 1;
         }
-        func_15083384(actor, gMenuCharacterTable[arg1].appearance);
+        actor_apply_appearance(actor, gMenuCharacterTable[arg1].appearance);
         actor_play_animation(actor, 0xF, 1.0f, 0.0f, 0.0f, 0.0f, 0);
     }
 }

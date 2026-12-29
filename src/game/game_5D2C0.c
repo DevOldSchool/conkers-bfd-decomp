@@ -424,16 +424,16 @@ void attachment_update_all(void) {
 s32 attachment_load_model(ActorAttachment *, Actor *);
 void attachment_apply_actor_effects(ActorAttachment *, Actor *);
 
-ActorAttachment *attachment_create(Actor *arg0, s32 arg1, s32 joint, s32 flags,
-                           s32 arg4, s32 arg5, s32 lifetime, s32 arg7,
-                           s32 callback, u16 *arg9, s32 animationSet, s32 parentId,
+ActorAttachment *attachment_create(Actor *actor, s32 modelIndex, s32 joint, s32 flags,
+                           s32 arg4, s32 arg5, s32 lifetime, s32 setId,
+                           s32 callback, u16 *animations, s32 animationSet, s32 parentId,
                            s32 parentJoint) {
     ActorAttachment *node;
     ActorAttachment *next;
     s32 failed;
     s32 owner;
 
-    owner = arg0->unique_id;
+    owner = actor->unique_id;
     if (owner == 0) {
         return 0;
     }
@@ -441,8 +441,8 @@ ActorAttachment *attachment_create(Actor *arg0, s32 arg1, s32 joint, s32 flags,
         node = gActorAttachments;
         while (node != 0) {
             next = node->next;
-            if ((owner == node->actorId) && (arg7 == node->id) &&
-                (arg1 == node->type)) {
+            if ((owner == node->actorId) && (setId == node->id) &&
+                (modelIndex == node->type)) {
                 return 0;
             }
             node = next;
@@ -459,8 +459,8 @@ ActorAttachment *attachment_create(Actor *arg0, s32 arg1, s32 joint, s32 flags,
     node->next = gActorAttachments;
     node->previous = 0;
     gActorAttachments = node;
-    node->actorId = arg0->unique_id;
-    node->type = arg1;
+    node->actorId = actor->unique_id;
+    node->type = modelIndex;
     node->joint = joint;
     node->displayLists = 0;
     node->vertices[0] = 0;
@@ -469,7 +469,7 @@ ActorAttachment *attachment_create(Actor *arg0, s32 arg1, s32 joint, s32 flags,
     node->opacity = 0xFF;
     node->placement = 0;
     node->flags = flags;
-    node->id = arg7;
+    node->id = setId;
     node->scale = 1.0f;
     node->callback = callback;
     node->unk_38 = 0;
@@ -478,9 +478,9 @@ ActorAttachment *attachment_create(Actor *arg0, s32 arg1, s32 joint, s32 flags,
     node->loaded = 0;
     node->textures[0] = 0;
     node->textures[1] = 0;
-    node->animations[0] = arg9[0];
-    node->animations[1] = arg9[1];
-    node->animations[2] = arg9[2];
+    node->animations[0] = animations[0];
+    node->animations[1] = animations[1];
+    node->animations[2] = animations[2];
     node->animationSet = animationSet;
     node->model = 0;
     node->unk_15 = arg4;
@@ -506,13 +506,13 @@ ActorAttachment *attachment_create(Actor *arg0, s32 arg1, s32 joint, s32 flags,
         node->lifetime = lifetime;
     }
     if (failed == 0) {
-        failed |= attachment_load_model(node, arg0);
+        failed |= attachment_load_model(node, actor);
     }
     if (failed != 0) {
         attachment_destroy(node, 1);
         return 0;
     }
-    attachment_apply_actor_effects(node, arg0);
+    attachment_apply_actor_effects(node, actor);
     return node;
 }
 extern void *memory_alloc(s32 arg0, s32 arg1, s32 arg2, s32 arg3);

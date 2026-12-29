@@ -296,7 +296,7 @@ u8 *actor_get_expression_action_table(Actor *actor, s32 *countOut) {
         if (countOut != 0) {
             *countOut = 5;
         }
-        return (u8 *)D_8009D910;
+        return (u8 *)gExpressionAttachmentSetIds;
     }
     if (countOut != 0) {
         *countOut = 0;
