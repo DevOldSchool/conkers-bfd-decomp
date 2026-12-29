@@ -283,9 +283,9 @@ void actor_create_glow(Actor *actor) {
     packet.velocity = gVectorZero;
     packet.fadeTime = 1;
     packet.fadeRate = 0xFF;
-    packet.unk_22 = 1;
+    packet.resizeTime = 1;
     packet.gravity = 0.0f;
-    packet.unk_24 = 1.0f;
+    packet.resizeRate = 1.0f;
     if (random_u32() & 1) {
         flags1 = 0x40;
     } else {
@@ -297,8 +297,8 @@ void actor_create_glow(Actor *actor) {
         flags2 = 0;
     }
     packet.flags = flags2 | flags1 | 0x8000 | 0x4000 | 0x40000;
-    packet.unk_60 = 6;
-    packet.unk_61 = 6;
+    packet.primMode = 6;
+    packet.envMode = 6;
     packet.updateCallback = 0x25;
     packet.expiredCallback = -1;
     packet.drawCallback = -1;
@@ -440,8 +440,8 @@ void actor_mist_trail_update(TimedEffect *emitter) {
         packet.fadeTime = 0x23;
         packet.fadeRate = 7;
         packet.flags = 0x90DE07;
-        packet.unk_60 = 8;
-        packet.unk_61 = 6;
+        packet.primMode = 8;
+        packet.envMode = 6;
         packet.updateCallback = 0x20;
         packet.expiredCallback = -1;
         packet.geometryClear = 0;
@@ -449,7 +449,7 @@ void actor_mist_trail_update(TimedEffect *emitter) {
         packet.frameSpeed = 0;
         packet.drawCallback = -1;
         packet.callbackSet = 0;
-        packet.unk_22 = 0x23;
+        packet.resizeTime = 0x23;
         packet.red = 0xDD;
         packet.green = 0xD3;
         packet.blue = 0xCD;
@@ -461,7 +461,7 @@ void actor_mist_trail_update(TimedEffect *emitter) {
         packet.offset.x = 0.0f;
         packet.offset.y = 0.0f;
         packet.offset.z = 0.0f;
-        packet.unk_24 = 1.029834f;
+        packet.resizeRate = 1.029834f;
         do {
             f32 t;
             SpriteEffect *result;

@@ -191,7 +191,7 @@ void muzzle_flash_sprite_create(s32 lifetime, s32 alpha, f32 halfSize, Vec3f *po
     descriptor.position = *position;
     descriptor.fadeTime = 3;
     descriptor.fadeRate = 0x55;
-    descriptor.unk_22 = 1;
+    descriptor.resizeTime = 1;
     descriptor.offset.x = 0.0f;
     descriptor.offset.y = 0.0f;
     descriptor.offset.z = 0.0f;
@@ -199,7 +199,7 @@ void muzzle_flash_sprite_create(s32 lifetime, s32 alpha, f32 halfSize, Vec3f *po
     descriptor.velocity.y = 0.0f;
     descriptor.velocity.z = 0.0f;
     descriptor.gravity = 0.0f;
-    descriptor.unk_24 = 1.0f;
+    descriptor.resizeRate = 1.0f;
     first = (random_u32() & 1) ? 0x40 : 0;
     if (random_u32() & 1) {
         second = 0x80;
@@ -207,8 +207,8 @@ void muzzle_flash_sprite_create(s32 lifetime, s32 alpha, f32 halfSize, Vec3f *po
         second = 0;
     }
     descriptor.flags = second | 1 | first | 0x8000 | 0x4000 | 0x200 | 0x40000 | 0x800000;
-    descriptor.unk_60 = 6;
-    descriptor.unk_61 = 8;
+    descriptor.primMode = 6;
+    descriptor.envMode = 8;
     descriptor.updateCallback = -1;
     descriptor.expiredCallback = -1;
     descriptor.drawCallback = -1;

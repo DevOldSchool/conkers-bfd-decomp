@@ -53,16 +53,16 @@ void actor_side_dust_update(TimedEffect *arg0) {
             packet.frameSpeed = 0;
             packet.colorAlpha = 0xFF;
             packet.intensity = 0xFF;
-            packet.unk_60 = 3;
-            packet.unk_61 = 3;
+            packet.primMode = 3;
+            packet.envMode = 3;
             packet.flags = 0xE05;
             packet.gravity = 0.0f;
             packet.updateCallback = 0xA;
             packet.expiredCallback = -1;
             packet.fadeTime = 0x19;
             packet.fadeRate = 0xA;
-            packet.unk_22 = 0x23;
-            packet.unk_24 = 1.02f;
+            packet.resizeTime = 0x23;
+            packet.resizeRate = 1.02f;
             factor = 0.9709f;
             do {
                 angle = (random_u32() % 51U) - 0x82;

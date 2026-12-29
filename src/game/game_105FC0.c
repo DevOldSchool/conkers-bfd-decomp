@@ -875,8 +875,8 @@ void func_150DA67C(Game105FC0State *arg0, Game105FC0Hit *arg1, Vec3f *arg2) {
                 packet.fadeTime = 0x2E;
                 packet.fadeRate = 5;
                 packet.flags = 0x90DE07;
-                packet.unk_60 = 8;
-                packet.unk_61 = 6;
+                packet.primMode = 8;
+                packet.envMode = 6;
                 packet.updateCallback = 0x24;
                 packet.expiredCallback = -1;
                 packet.geometryClear = 0;
@@ -884,7 +884,7 @@ void func_150DA67C(Game105FC0State *arg0, Game105FC0Hit *arg1, Vec3f *arg2) {
                 packet.frameSpeed = 0;
                 packet.drawCallback = -1;
                 packet.callbackSet = 0;
-                packet.unk_22 = 0x2E;
+                packet.resizeTime = 0x2E;
                 packet.red = 0xDD;
                 packet.green = 0xD3;
                 packet.blue = 0xCD;
@@ -893,7 +893,7 @@ void func_150DA67C(Game105FC0State *arg0, Game105FC0Hit *arg1, Vec3f *arg2) {
                 packet.green2 = 0x55;
                 packet.blue2 = 0x5A;
                 packet.intensity = 0xFF;
-                packet.unk_24 = 1.038235f;
+                packet.resizeRate = 1.038235f;
                 packet.offset.x = 0.0f;
                 packet.offset.y = 0.0f;
                 packet.offset.z = 0.0f;

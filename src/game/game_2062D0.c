@@ -223,9 +223,9 @@ void *liquid_drop_create(f32 *position, f32 *velocity, u8 kind, f32 gravity,
     packet.position = *(Vec3f *)position;
     packet.offset = gVectorZero;
     packet.velocity = *(Vec3f *)velocity;
-    packet.unk_22 = 1;
+    packet.resizeTime = 1;
     packet.gravity = gravity;
-    packet.unk_24 = 1.0f;
+    packet.resizeRate = 1.0f;
     if (arg10 != 0) mask = 0x10000;
     else mask = 0;
     if (random_u32() & 1) random1 = 0x80;
@@ -247,8 +247,8 @@ void *liquid_drop_create(f32 *position, f32 *velocity, u8 kind, f32 gravity,
         packet.fadeTime = 0x12;
         packet.fadeRate = 0xE;
     }
-    packet.unk_60 = 6;
-    packet.unk_61 = 8;
+    packet.primMode = 6;
+    packet.envMode = 8;
     packet.drawCallback = -1;
     if (arg7 != 0) packet.updateCallback = 0x21;
     else packet.updateCallback = 0x22;
@@ -1175,11 +1175,11 @@ void *liquid_mist_create(u8 kind, f32 *position, f32 *velocity, f32 arg3, f32 ar
     packet.fadeTime = fadeTime;
     packet.fadeRate = fadeRate;
     if (timer == -1) {
-        packet.unk_22 = 1;
+        packet.resizeTime = 1;
     } else {
-        packet.unk_22 = timer;
+        packet.resizeTime = timer;
     }
-    packet.unk_24 = arg4;
+    packet.resizeRate = arg4;
     random1 = (random_u32() & 1) ? 0x80 : 0;
     random2 = (random_u32() & 1) ? 0x40 : 0;
     // RULE-EXCEPTION: reuse, timed and mode take the packet's timed and mode bits after the extension's; separate locals grow the frame (addiu sp,sp,-192 at 0x151DB5D0 becomes -200) and score 686, swapped names score 45
@@ -1187,8 +1187,8 @@ void *liquid_mist_create(u8 kind, f32 *position, f32 *velocity, f32 arg3, f32 ar
     mode = arg11 ? 0x1000 : 0;
     // RULE-EXCEPTION: split flag bits, the reference ORs 0x6 and 0xCE00 with the temps of the split form (0x151DB8B4 or $t9,$v0,$v1; 0x151DB8B8 ori $t4,$t9,0x6); 6 | 0xCE00 renumbers them and scores 160, the folded 0x84CE06 scores 655
     packet.flags = mode | timed | 2 | 4 | random2 | random1 | 0x8000 | 0x4000 | 0x800 | 0x400 | 0x200 | 0x40000 | 0x800000;
-    packet.unk_60 = 8;
-    packet.unk_61 = 6;
+    packet.primMode = 8;
+    packet.envMode = 6;
     packet.updateCallback = 5;
     packet.expiredCallback = -1;
     packet.drawCallback = -1;
@@ -1419,15 +1419,15 @@ void liquid_hit_sprite_create(Vec3f *position, f32 arg1, u8 alpha,
     packet.velocity = gVectorZero;
     packet.fadeTime = 4;
     packet.fadeRate = 0x3F;
-    packet.unk_22 = 1;
+    packet.resizeTime = 1;
     packet.gravity = 0.0f;
-    packet.unk_24 = 1.0f;
+    packet.resizeRate = 1.0f;
     random1 = (random_u32() & 1) ? 0x80 : 0;
     random2 = (random_u32() & 1) ? 0x40 : 0;
     flags = (gLiquidModeFlags[kind] != 0) ? 0x800000 : 0;
     packet.flags = flags | 1 | random2 | random1 | 0x8000 | 0x4000 | 0x200 | 0x10000;
-    packet.unk_60 = 6;
-    packet.unk_61 = 8;
+    packet.primMode = 6;
+    packet.envMode = 8;
     packet.updateCallback = -1;
     packet.expiredCallback = -1;
     packet.drawCallback = -1;

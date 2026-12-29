@@ -361,8 +361,8 @@ typedef struct SpriteEffect {
     u8 texture;
     s16 fadeTime;
     s16 fadeRate;
-    s16 unk_32;
-    f32 unk_34;
+    s16 resizeTime;
+    f32 resizeRate;
     f32 halfWidth;
     f32 halfHeight;
     Vec3f position;
@@ -371,8 +371,8 @@ typedef struct SpriteEffect {
     f32 gravity;
     s32 flags;
     s16 *visibility;
-    u8 unk_70;
-    u8 unk_71;
+    u8 primMode;
+    u8 envMode;
     s8 updateCallback;              // row of gSpriteEffectUpdateCallbacks, -1 for none
     s8 expiredCallback;              // row of gSpriteEffectExpiredCallbacks, -1 for none
     s8 drawCallback;              // row of gSpriteEffectDrawCallbacks, -1 for none
@@ -528,8 +528,8 @@ typedef struct SpriteEffectParams {
     u8 texture;
     s16 fadeTime;
     s16 fadeRate;
-    s16 unk_22;
-    f32 unk_24;
+    s16 resizeTime;
+    f32 resizeRate;
     f32 halfWidth;
     f32 halfHeight;
     Vec3f position;
@@ -538,8 +538,8 @@ typedef struct SpriteEffectParams {
     f32 gravity;
     u32 flags;
     s16 *visibility;
-    u8 unk_60;
-    u8 unk_61;
+    u8 primMode;
+    u8 envMode;
     s8 updateCallback;
     s8 expiredCallback;
     s8 drawCallback;

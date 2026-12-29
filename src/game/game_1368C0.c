@@ -232,9 +232,9 @@ void line_emitter_emit_sprites(Game1368C0EmitterOwner *arg0, Vec3f *arg1,
     spawn.velocity.z = arg5->z * speed;
     spawn.fadeTime = 5;
     spawn.fadeRate = 0x33;
-    spawn.unk_22 = 1;
+    spawn.resizeTime = 1;
     spawn.gravity = 0.0f;
-    spawn.unk_24 = 1.0f;
+    spawn.resizeRate = 1.0f;
     if (random_u32() & 1) {
         flag40 = 0x40;
     } else {
@@ -246,8 +246,8 @@ void line_emitter_emit_sprites(Game1368C0EmitterOwner *arg0, Vec3f *arg1,
         flag80 = 0;
     }
     spawn.flags = flag80 | 5 | flag40 | 0x8000 | 0x4000 | 0x200;
-    spawn.unk_60 = 6;
-    spawn.unk_61 = 6;
+    spawn.primMode = 6;
+    spawn.envMode = 6;
     spawn.updateCallback = -1;
     spawn.expiredCallback = -1;
     spawn.drawCallback = -1;
@@ -551,8 +551,8 @@ void actor_twin_smoke_update(TimedEffect *arg0) {
         spawn.fadeTime = 0x19;
         spawn.fadeRate = 0xA;
         spawn.flags = 0xCE05;
-        spawn.unk_60 = 3;
-        spawn.unk_61 = 3;
+        spawn.primMode = 3;
+        spawn.envMode = 3;
         spawn.updateCallback = 0x10;
         spawn.expiredCallback = -1;
         spawn.drawCallback = -1;
@@ -560,7 +560,7 @@ void actor_twin_smoke_update(TimedEffect *arg0) {
         spawn.frame = 0;
         spawn.frameSpeed = 0;
         spawn.callbackSet = 0;
-        spawn.unk_22 = 0x19;
+        spawn.resizeTime = 0x19;
         spawn.red = 0xDD;
         spawn.green = 0xD3;
         spawn.blue = 0xCD;
@@ -571,7 +571,7 @@ void actor_twin_smoke_update(TimedEffect *arg0) {
         spawn.alpha = 0xFF;
         spawn.intensity = 0xFF;
         extra = 0.910801f;
-        spawn.unk_24 = 1.043206f;
+        spawn.resizeRate = 1.043206f;
         spawn.offset.x = 0.0f;
         spawn.offset.y = 0.0f;
         spawn.offset.z = 0.0f;

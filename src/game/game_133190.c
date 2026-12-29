@@ -123,10 +123,10 @@ Game133190BeamInstance *electric_arc_create(Game133190Beam *arg0, s32 arg1, u8 a
         descriptor.velocity = gVectorZero;
         descriptor.fadeTime = 1;
         descriptor.fadeRate = 0xFF;
-        descriptor.unk_22 = 1;
+        descriptor.resizeTime = 1;
         descriptor.flags = 0xC000;
-        descriptor.unk_60 = 6;
-        descriptor.unk_61 = 6;
+        descriptor.primMode = 6;
+        descriptor.envMode = 6;
         descriptor.updateCallback = -1;
         descriptor.expiredCallback = -1;
         descriptor.drawCallback = -1;
@@ -135,7 +135,7 @@ Game133190BeamInstance *electric_arc_create(Game133190Beam *arg0, s32 arg1, u8 a
         descriptor.viewMask = 0xFF;
         descriptor.minSize = 0;
         descriptor.gravity = 0.0f;
-        descriptor.unk_24 = 1.0f;
+        descriptor.resizeRate = 1.0f;
         descriptor.maxSize = 1000000.0f;
         descriptor.halfHeight = arg0->scale * 0.07692308f * 200.0f;
         descriptor.halfWidth = descriptor.halfHeight;

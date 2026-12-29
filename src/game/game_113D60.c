@@ -803,8 +803,8 @@ void smoke_column_update(TimedEffect *arg0) {
         packet.fadeTime = 0x73;
         packet.fadeRate = 2;
         packet.flags = 0x80DE07;
-        packet.unk_60 = 8;
-        packet.unk_61 = 6;
+        packet.primMode = 8;
+        packet.envMode = 6;
         packet.updateCallback = 0x19;
         packet.expiredCallback = -1;
         extension.field0 = 0;
@@ -814,7 +814,7 @@ void smoke_column_update(TimedEffect *arg0) {
         packet.frameSpeed = 0;
         packet.drawCallback = -1;
         packet.callbackSet = 0;
-        packet.unk_22 = 0x73;
+        packet.resizeTime = 0x73;
         packet.red = 0x24;
         packet.green = 0x22;
         packet.blue = 0x11;
@@ -823,7 +823,7 @@ void smoke_column_update(TimedEffect *arg0) {
         packet.green2 = 0x93;
         packet.blue2 = 0xAA;
         packet.intensity = 0xFF;
-        packet.unk_24 = 1.022418f;
+        packet.resizeRate = 1.022418f;
         packet.position = state->position;
         speedScale = 0.001f;
         packet.offset.x = 0.0f;
@@ -1007,8 +1007,8 @@ void distant_blast_dust_source_update(TimedEffect *arg0) {
         descriptor.frame = 0;
         descriptor.frameSpeed = 0;
         descriptor.flags = 0x801E05;
-        descriptor.unk_60 = 3;
-        descriptor.unk_61 = 3;
+        descriptor.primMode = 3;
+        descriptor.envMode = 3;
         descriptor.updateCallback = 0x1A;
         descriptor.expiredCallback = -1;
         descriptor.offset.x = 0.0f;
@@ -1023,10 +1023,10 @@ void distant_blast_dust_source_update(TimedEffect *arg0) {
         descriptor.velocity.z = 0.0f;
         do {
             spin = 0.9701f;
-            descriptor.unk_22 = descriptor.timer = (random_u32() & 0xF) + 0x28;
+            descriptor.resizeTime = descriptor.timer = (random_u32() & 0xF) + 0x28;
             descriptor.alpha = random_u32() % 119U + 100;
             descriptor.halfWidth = descriptor.halfHeight = random_fraction() * 59.0f + 80.0f;
-            descriptor.unk_24 = (random_fraction() * 3727.0f + 99979.0f) * 0.00001f;
+            descriptor.resizeRate = (random_fraction() * 3727.0f + 99979.0f) * 0.00001f;
             descriptor.flags &= ~0xC0;
             flip = (random_u32() & 1) ? 0x80 : 0;
             descriptor.flags |= ((random_u32() & 1) ? 0x40 : 0) | flip;

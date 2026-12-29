@@ -617,8 +617,8 @@ void gun_smoke_update(GunSmokeEmitter *emitter) {
         packet.fadeTime = 0x46;
         packet.fadeRate = 3;
         packet.flags = 0x90DE07;
-        packet.unk_60 = 8;
-        packet.unk_61 = 6;
+        packet.primMode = 8;
+        packet.envMode = 6;
         packet.updateCallback = 0x20;
         packet.expiredCallback = -1;
         packet.geometryClear = 0;
@@ -626,7 +626,7 @@ void gun_smoke_update(GunSmokeEmitter *emitter) {
         packet.frameSpeed = 0;
         packet.drawCallback = -1;
         packet.callbackSet = 0;
-        packet.unk_22 = 0x46;
+        packet.resizeTime = 0x46;
         packet.red = 0xDD;
         packet.green = 0xD3;
         packet.blue = 0xCD;
@@ -638,7 +638,7 @@ void gun_smoke_update(GunSmokeEmitter *emitter) {
         packet.offset.x = 0.0f;
         packet.offset.y = 0.0f;
         packet.offset.z = 0.0f;
-        packet.unk_24 = 1.02555f;
+        packet.resizeRate = 1.02555f;
         do {
             GunSmokeSprite *result;
 

@@ -71,6 +71,7 @@
 | Impact spray, bite drips and drops on a grabbed actor, waiting for review | [Impact spray and the remaining joint drip emitters](impact_drip_names.md) |
 | Actor fragment model lists and explosion effects, waiting for review | [Actor fragment profiles, ground callbacks and explosion effects](actor_fragment_names.md) |
 | Stuffing sprites and ground contact, waiting for review | [Stuffing sprites, damping and ground contact](stuffing_landing_names.md) |
+| Sprite colour selection, size and cutscene flashes, waiting for review | [Sprite colour selection, size and cutscene flashes](sprite_color_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

@@ -67,13 +67,13 @@ void func_1518CD20(void *arg0, u8 arg1, s32 group) {
         spawn.fadeTime = 25;
         spawn.fadeRate = 10;
         spawn.flags = 0x80CE07;
-        spawn.unk_60 = 8;
-        spawn.unk_61 = 6;
+        spawn.primMode = 8;
+        spawn.envMode = 6;
         spawn.updateCallback = 16;
         spawn.expiredCallback = -1;
         spawn.drawCallback = -1;
         spawn.callbackSet = 0;
-        spawn.unk_24 = 1.040569f;
+        spawn.resizeRate = 1.040569f;
         extra = 0.853381f;
         do {
             f32 speed;
@@ -93,7 +93,7 @@ void func_1518CD20(void *arg0, u8 arg1, s32 group) {
             flags = flag2 | flag;
             spawn.flags |= flags;
             speed = (random_fraction() * 202.0f + 250.0f) * 0.001f;
-            spawn.unk_22 = spawn.timer = random_u32() % 26U + 25;
+            spawn.resizeTime = spawn.timer = random_u32() % 26U + 25;
             spawn.halfHeight = random_fraction() * 105.0f + 150.0f;
             spawn.halfWidth = spawn.halfHeight;
             spawn.position = transformed[i];

@@ -727,12 +727,12 @@ void func_150BD070(u8 owner, s32 list) {
             smoke.texture = 0x6C;
             smoke.fadeTime = 0x23;
             smoke.fadeRate = 7;
-            smoke.unk_24 = 1.012537f;
+            smoke.resizeRate = 1.012537f;
             smoke.offset = gVectorZero;
             smoke.flags = 7 | ((random_u32() & 1) ? 0x40 : 0) | ((random_u32() & 1) ? 0x80 : 0) | 0x8000 | 0x4000 | 0x800 | 0x400 | 0x200 | 0x20000 | 0x800000;
             smoke.visibility = 0;
-            smoke.unk_60 = 8;
-            smoke.unk_61 = 6;
+            smoke.primMode = 8;
+            smoke.envMode = 6;
             smoke.updateCallback = 0x10;
             smoke.expiredCallback = -1;
             smoke.drawCallback = -1;
@@ -742,7 +742,7 @@ void func_150BD070(u8 owner, s32 list) {
             smoke.maxSize = 0.0f;
             scale = 0.917015f;
             while (count > 0) {
-                smoke.unk_22 = smoke.timer = (random_u32() % 31) + 30;
+                smoke.resizeTime = smoke.timer = (random_u32() % 31) + 30;
                 smoke.alpha = (random_u32() % 101) + 155;
                 smoke.halfWidth = smoke.halfHeight = (random_fraction() * 755.0f) + 1262.0f;
                 zone_random_point(zones[random_u32() & 1], &smoke.position);

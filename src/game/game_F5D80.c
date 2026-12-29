@@ -419,8 +419,8 @@ void impact_ring_emit_sprite(ImpactRingEmitter *emitter, Vec3f *position, u8 yaw
     packet.timer = random_u32() % 81U + 25;
     packet.frame = 0;
     packet.frameSpeed = 0;
-    packet.unk_60 = 5;
-    packet.unk_61 = 5;
+    packet.primMode = 5;
+    packet.envMode = 5;
     packet.red = 0;
     packet.green = 0;
     packet.blue = 0;
@@ -438,8 +438,8 @@ void impact_ring_emit_sprite(ImpactRingEmitter *emitter, Vec3f *position, u8 yaw
     packet.gravity = (random_fraction() * 550.0f + -1416.0f) * 0.001f;
     packet.fadeTime = 20;
     packet.fadeRate = 12;
-    packet.unk_22 = 0;
-    packet.unk_24 = 1.0f;
+    packet.resizeTime = 0;
+    packet.resizeRate = 1.0f;
     flip0 = (random_u32() & 1) ? 0x40 : 0;
     flip1 = (random_u32() & 1) ? 0x80 : 0;
     packet.flags = 7 | flip1 | flip0 | 0x200;
@@ -770,8 +770,8 @@ s32 arc_point_stomp_dust(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 p
     packet.colorAlpha = 0xFF;
     packet.alpha = (random_u32() % 156U) + 0x64;
     packet.intensity = 0xFF;
-    packet.unk_60 = 3;
-    packet.unk_61 = 3;
+    packet.primMode = 3;
+    packet.envMode = 3;
     size = (random_fraction() * 401.0f) + 800.0f;
     packet.halfWidth = size;
     packet.halfHeight = size;
@@ -794,8 +794,8 @@ s32 arc_point_stomp_dust(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 p
     packet.expiredCallback = -1;
     packet.fadeTime = 0x19;
     packet.fadeRate = 0xA;
-    packet.unk_22 = 0x20;
-    packet.unk_24 = 1.04f;
+    packet.resizeTime = 0x20;
+    packet.resizeRate = 1.04f;
     damping = 0.95100003f;
     sprite = sprite_effect_create(&packet, 1U, 4, ((u8 *)&eventKey)[3], 1);
     if (sprite != 0) {

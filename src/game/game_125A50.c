@@ -319,10 +319,10 @@ void damage_stages_advance(Game125A50Owner *arg0) {
             smoke.offset = gVectorZero;
             smoke.fadeTime = 8;
             smoke.fadeRate = 0x1F;
-            smoke.unk_22 = 1;
+            smoke.resizeTime = 1;
             smoke.flags = 0x1C207;
-            smoke.unk_60 = 6;
-            smoke.unk_61 = 5;
+            smoke.primMode = 6;
+            smoke.envMode = 5;
             smoke.updateCallback = -1;
             smoke.expiredCallback = -1;
             smoke.drawCallback = -1;
@@ -330,7 +330,7 @@ void damage_stages_advance(Game125A50Owner *arg0) {
             smoke.visibility = 0;
             smoke.viewMask = 0xFF;
             smoke.minSize = 0;
-            smoke.unk_24 = 1.0f;
+            smoke.resizeRate = 1.0f;
             smoke.maxSize = 0.0f;
             do {
                 u32 random1;

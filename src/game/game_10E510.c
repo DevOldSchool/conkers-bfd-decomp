@@ -94,8 +94,8 @@ void placed_object_smoke_emitter_update(TimedEffect *arg0) {
             descriptor.fadeTime = 0x21;
             descriptor.fadeRate = 7;
             descriptor.flags = 0x1CE05;
-            descriptor.unk_60 = 6;
-            descriptor.unk_61 = 8;
+            descriptor.primMode = 6;
+            descriptor.envMode = 8;
             descriptor.updateCallback = 0x10;
             descriptor.expiredCallback = -1;
             descriptor.geometryClear = 0;
@@ -104,7 +104,7 @@ void placed_object_smoke_emitter_update(TimedEffect *arg0) {
             descriptor.gravity = 0.0f;
             descriptor.drawCallback = -1;
             descriptor.callbackSet = 0;
-            descriptor.unk_22 = 0x27;
+            descriptor.resizeTime = 0x27;
             descriptor.red = 0xDD;
             descriptor.green = 0xD3;
             descriptor.blue = 0xCD;
@@ -114,7 +114,7 @@ void placed_object_smoke_emitter_update(TimedEffect *arg0) {
             descriptor.blue2 = 0x5A;
             descriptor.intensity = 0xFF;
             extra = 0.962339f;
-            descriptor.unk_24 = 1.011462f;
+            descriptor.resizeRate = 1.011462f;
             sources[0] = D_800A0FE4[payload->index];
             sources[1] = D_800A0FFC[payload->index];
             targets[0] = &descriptor.position.x;

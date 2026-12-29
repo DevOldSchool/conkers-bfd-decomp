@@ -46047,7 +46047,7 @@
           },
           "size_bytes": 408,
           "state": "matched",
-          "symbol": "func_1513137C",
+          "symbol": "sprite_effect_get_prim_color",
           "vram": "0x1513137C"
         }
       },
@@ -46065,7 +46065,7 @@
           },
           "size_bytes": 312,
           "state": "matched",
-          "symbol": "func_15131514",
+          "symbol": "sprite_effect_get_env_color",
           "vram": "0x15131514"
         }
       },
@@ -46083,7 +46083,7 @@
           },
           "size_bytes": 96,
           "state": "matched",
-          "symbol": "func_1513164C",
+          "symbol": "sprite_effect_get_colors",
           "vram": "0x1513164C"
         }
       },
@@ -46227,7 +46227,7 @@
           },
           "size_bytes": 20,
           "state": "matched",
-          "symbol": "func_15131814",
+          "symbol": "sprite_effect_skip_draw",
           "vram": "0x15131814"
         }
       },
@@ -46425,7 +46425,7 @@
           },
           "size_bytes": 200,
           "state": "matched",
-          "symbol": "func_15131C84",
+          "symbol": "sprite_advance_size_pulse",
           "vram": "0x15131C84"
         }
       },
@@ -46461,7 +46461,7 @@
           },
           "size_bytes": 80,
           "state": "matched",
-          "symbol": "func_15131D9C",
+          "symbol": "sprite_effect_pulse_size",
           "vram": "0x15131D9C"
         }
       },
@@ -46479,7 +46479,7 @@
           },
           "size_bytes": 248,
           "state": "matched",
-          "symbol": "func_15131DEC",
+          "symbol": "sprite_effect_update_cutscene_flash",
           "vram": "0x15131DEC"
         }
       },
@@ -46497,7 +46497,7 @@
           },
           "size_bytes": 748,
           "state": "matched",
-          "symbol": "func_15131EE4",
+          "symbol": "sprite_effect_create_cutscene_flash",
           "vram": "0x15131EE4"
         }
       },

@@ -201,8 +201,8 @@ void *func_1519203C(Vec3f *position, Vec3f *direction,
     spawn.offset.z = 0.0f;
     spawn.velocity = *direction;
     spawn.gravity = speed;
-    spawn.unk_22 = 1;
-    spawn.unk_24 = 1.0f;
+    spawn.resizeTime = 1;
+    spawn.resizeRate = 1.0f;
     if (random_u32() & 1) {
         first = 0x40;
     } else {
@@ -217,8 +217,8 @@ void *func_1519203C(Vec3f *position, Vec3f *direction,
     spawn.timer = (s16)lifetime + 0x12;
     spawn.fadeTime = 0x12;
     spawn.fadeRate = 0xE;
-    spawn.unk_60 = 6;
-    spawn.unk_61 = 8;
+    spawn.primMode = 6;
+    spawn.envMode = 8;
     spawn.updateCallback = 0xF;
     spawn.expiredCallback = -1;
     spawn.drawCallback = -1;
@@ -242,7 +242,7 @@ void *func_1519203C(Vec3f *position, Vec3f *direction,
     }
     return effect;
 }
-/* The payload of sprites whose half sizes func_15131C84 makes swing. */
+/* The payload of sprites whose half sizes sprite_advance_size_pulse makes swing. */
 typedef struct Game1BF090Pulse {
     f32 base;
     u8 phase[2];
@@ -250,12 +250,13 @@ typedef struct Game1BF090Pulse {
     f32 amplitude[2];
 } Game1BF090Pulse;
 
-void func_15131C84(u8 *, s8 *, f32, f32 *, f32 *, f32 *);
+void sprite_advance_size_pulse(u8 *, s8 *, f32, f32 *, f32 *, f32 *);
 
 s32 func_15192308(s32 arg0, s32 arg1) {
     Game1BF090Pulse *pulse = (Game1BF090Pulse *)((SpriteEffect *)arg0 + 1);
 
-    func_15131C84(pulse->phase, pulse->phaseStep, pulse->base, pulse->amplitude, &((SpriteEffect *)arg0)->halfWidth, &((SpriteEffect *)arg0)->halfHeight);
+    sprite_advance_size_pulse(pulse->phase, pulse->phaseStep, pulse->base, pulse->amplitude,
+                              &((SpriteEffect *)arg0)->halfWidth, &((SpriteEffect *)arg0)->halfHeight);
     return 1;
 }
 typedef struct Game1BF090FloatVector {

@@ -575,7 +575,7 @@ void spark_burst_create(Vec3f *arg0, u8 arg1, s32 group) {
     spawn.position = *arg0;
     spawn.fadeTime = 3;
     spawn.fadeRate = 0x55;
-    spawn.unk_22 = 1;
+    spawn.resizeTime = 1;
     spawn.offset.x = 0.0f;
     spawn.offset.y = 0.0f;
     spawn.offset.z = 0.0f;
@@ -583,10 +583,10 @@ void spark_burst_create(Vec3f *arg0, u8 arg1, s32 group) {
     spawn.velocity.y = 0.0f;
     spawn.velocity.z = 0.0f;
     spawn.gravity = 0.0f;
-    spawn.unk_24 = 1.0f;
+    spawn.resizeRate = 1.0f;
     spawn.flags = 1 | ((random_u32() & 1) ? 0x40 : 0) | ((random_u32() & 1) ? 0x80 : 0) | 0x8000 | 0x4000 | 0x200;
-    spawn.unk_60 = 6;
-    spawn.unk_61 = 6;
+    spawn.primMode = 6;
+    spawn.envMode = 6;
     spawn.updateCallback = -1;
     spawn.expiredCallback = -1;
     spawn.drawCallback = -1;
@@ -681,7 +681,7 @@ void spark_burst_small_create(Vec3f *arg0, u8 arg1, s32 group) {
     spawn.position = *arg0;
     spawn.fadeTime = 2;
     spawn.fadeRate = 0x7F;
-    spawn.unk_22 = 1;
+    spawn.resizeTime = 1;
     spawn.offset.x = 0.0f;
     spawn.offset.y = 0.0f;
     spawn.offset.z = 0.0f;
@@ -689,10 +689,10 @@ void spark_burst_small_create(Vec3f *arg0, u8 arg1, s32 group) {
     spawn.velocity.y = 0.0f;
     spawn.velocity.z = 0.0f;
     spawn.gravity = 0.0f;
-    spawn.unk_24 = 1.0f;
+    spawn.resizeRate = 1.0f;
     spawn.flags = 1 | ((random_u32() & 1) ? 0x40 : 0) | ((random_u32() & 1) ? 0x80 : 0) | 0x8000 | 0x4000 | 0x200;
-    spawn.unk_60 = 6;
-    spawn.unk_61 = 6;
+    spawn.primMode = 6;
+    spawn.envMode = 6;
     spawn.updateCallback = -1;
     spawn.expiredCallback = -1;
     spawn.drawCallback = -1;

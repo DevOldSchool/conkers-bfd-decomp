@@ -83,16 +83,16 @@ void actor_joint_dust_pair_update(Game1DEF60Emitter *arg0) {
             descriptor.frameSpeed = 0;
             descriptor.colorAlpha = 0xFF;
             descriptor.intensity = 0xFF;
-            descriptor.unk_60 = 3;
-            descriptor.unk_61 = 3;
+            descriptor.primMode = 3;
+            descriptor.envMode = 3;
             descriptor.gravity = 0.0f;
             descriptor.flags = 0xE05;
             descriptor.updateCallback = 0xA;
             descriptor.expiredCallback = -1;
             descriptor.fadeTime = 0x1E;
             descriptor.fadeRate = 8;
-            descriptor.unk_22 = 0x32;
-            descriptor.unk_24 = 1.0270001f;
+            descriptor.resizeTime = 0x32;
+            descriptor.resizeRate = 1.0270001f;
             spin = 0.924f;
             do {
                 descriptor.timer = random_u32() % 41U + 0x1E;

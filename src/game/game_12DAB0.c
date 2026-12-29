@@ -317,12 +317,12 @@ Game12DAB0Beam *beam_effect_create_for_actor(Game12DAB0Owner *owner, Vec3f *star
             sparkDescriptor.gravity = 0.0f;
             sparkDescriptor.fadeTime = 1;
             sparkDescriptor.fadeRate = 0xFF;
-            sparkDescriptor.unk_22 = 1;
-            sparkDescriptor.unk_24 = 1.0f;
+            sparkDescriptor.resizeTime = 1;
+            sparkDescriptor.resizeRate = 1.0f;
             sparkDescriptor.flags = (hasLifetime ? 1 : 0) | ((random_u32() & 1) ? 0x40 : 0) |
                                       ((random_u32() & 1) ? 0x80 : 0) | 0x8000 | 0x4000;
-            sparkDescriptor.unk_60 = 6;
-            sparkDescriptor.unk_61 = 6;
+            sparkDescriptor.primMode = 6;
+            sparkDescriptor.envMode = 6;
             sparkDescriptor.updateCallback = 0xB;
             sparkDescriptor.expiredCallback = -1;
             sparkDescriptor.drawCallback = 0;
@@ -422,12 +422,12 @@ Game12DAB0Beam *beam_effect_create_for_actor(Game12DAB0Owner *owner, Vec3f *star
             puffDescriptor.gravity = 0.0f;
             puffDescriptor.fadeTime = 1;
             puffDescriptor.fadeRate = 0xFF;
-            puffDescriptor.unk_22 = 1;
-            puffDescriptor.unk_24 = 1.0f;
+            puffDescriptor.resizeTime = 1;
+            puffDescriptor.resizeRate = 1.0f;
             puffDescriptor.flags = (hasLifetime ? 1 : 0) | ((random_u32() & 1) ? 0x40 : 0) |
                                      ((random_u32() & 1) ? 0x80 : 0) | 0x8000 | 0x4000;
-            puffDescriptor.unk_60 = 6;
-            puffDescriptor.unk_61 = 6;
+            puffDescriptor.primMode = 6;
+            puffDescriptor.envMode = 6;
             puffDescriptor.updateCallback = -1;
             puffDescriptor.expiredCallback = -1;
             puffDescriptor.drawCallback = 1;

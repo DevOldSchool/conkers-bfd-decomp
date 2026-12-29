@@ -66,8 +66,8 @@ s32 arc_point_buga_burst_dust(s32 arg0, s32 arg1, f32 positionX, f32 positionY, 
     packet.colorAlpha = 0xFF;
     packet.alpha = (random_u32() % 101U) + 0x64;
     packet.intensity = 0xFF;
-    packet.unk_60 = 3;
-    packet.unk_61 = 3;
+    packet.primMode = 3;
+    packet.envMode = 3;
     size = (random_fraction() * 401.0f) + 404.0f;
     packet.halfWidth = size;
     packet.halfHeight = size;
@@ -90,8 +90,8 @@ s32 arc_point_buga_burst_dust(s32 arg0, s32 arg1, f32 positionX, f32 positionY, 
     packet.expiredCallback = -1;
     packet.fadeTime = 0x1E;
     packet.fadeRate = 8;
-    packet.unk_22 = 0x46;
-    packet.unk_24 = 1.0196f;
+    packet.resizeTime = 0x46;
+    packet.resizeRate = 1.0196f;
     damping = 0.95091f;
     sprite = sprite_effect_create(&packet, 1U, 4, ((u8 *)&eventKey)[3], 1);
     if (sprite != 0) {

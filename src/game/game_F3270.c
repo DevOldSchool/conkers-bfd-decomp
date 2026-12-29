@@ -190,11 +190,11 @@ void blood_drip_emit_bubbles_4(f32 x, f32 y, f32 z, f32 arg3,
     burst.frameSpeed = 0;
     burst.frame = 0;
     burst.intensity = 0xFF;
-    burst.unk_22 = 0;
-    burst.unk_24 = 0.0f;
+    burst.resizeTime = 0;
+    burst.resizeRate = 0.0f;
     burst.flags = 0x3207;
-    burst.unk_60 = 5;
-    burst.unk_61 = 5;
+    burst.primMode = 5;
+    burst.envMode = 5;
     burst.updateCallback = 4;
     burst.expiredCallback = -1;
     burst.position.x = x;

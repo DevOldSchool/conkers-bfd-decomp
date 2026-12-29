@@ -203,8 +203,8 @@ void stuffing_create_hit(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5
         packet.fadeTime = 0x14;
         packet.fadeRate = 0xC;
         packet.flags = 0x80D207;
-        packet.unk_60 = 8;
-        packet.unk_61 = 6;
+        packet.primMode = 8;
+        packet.envMode = 6;
         packet.updateCallback = 0x10;
         packet.geometryClear = 0;
         packet.frame = 0;
@@ -212,8 +212,8 @@ void stuffing_create_hit(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5
         packet.expiredCallback = -1;
         packet.drawCallback = -1;
         packet.callbackSet = 0;
-        packet.unk_22 = 1;
-        packet.unk_24 = 1.0f;
+        packet.resizeTime = 1;
+        packet.resizeRate = 1.0f;
         packet.red = 0xE2;
         packet.green = 0xB2;
         packet.blue = 0x60;
@@ -287,8 +287,8 @@ s32 stuffing_sprite_create(Vec3f *position, Vec3f *velocity,
     timed = (lifetime == -1) ? 0 : 1;
     flipY = (random_u32() & 1) ? 0x80 : 0;
     packet.flags = flipY | timed | 2 | 4 | flipX | 0x8000 | 0x4000 | 0x200 | 0x800000;
-    packet.unk_60 = 8;
-    packet.unk_61 = 6;
+    packet.primMode = 8;
+    packet.envMode = 6;
     if (testLanding != 0) {
         packet.updateCallback = 0x1D;
     } else {
@@ -296,7 +296,7 @@ s32 stuffing_sprite_create(Vec3f *position, Vec3f *velocity,
     }
     packet.expiredCallback = -1;
     packet.drawCallback = -1;
-    packet.unk_22 = 1;
+    packet.resizeTime = 1;
     packet.callbackSet = 0;
     landing.flags = 1;
     landing.callback = 0;
@@ -308,7 +308,7 @@ s32 stuffing_sprite_create(Vec3f *position, Vec3f *velocity,
     packet.green2 = 0xF;
     packet.blue2 = 0;
     packet.intensity = 0xFF;
-    packet.unk_24 = 1.0f;
+    packet.resizeRate = 1.0f;
     landing.speed = 0.703f;
     packet.position = *position;
     packet.offset.x = 0.0f;

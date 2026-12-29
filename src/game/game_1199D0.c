@@ -71,8 +71,8 @@ void green_vapor_vent_update(TimedEffect *arg0) {
         packet.fadeTime = 0x46;
         packet.fadeRate = 3;
         packet.flags = 0x80DE07;
-        packet.unk_60 = 8;
-        packet.unk_61 = 6;
+        packet.primMode = 8;
+        packet.envMode = 6;
         extension.field0 = 0;
         extension.field1 = 0;
         packet.geometryClear = 0;
@@ -82,7 +82,7 @@ void green_vapor_vent_update(TimedEffect *arg0) {
         packet.expiredCallback = -1;
         packet.drawCallback = -1;
         packet.callbackSet = 0;
-        packet.unk_22 = 0x46;
+        packet.resizeTime = 0x46;
         packet.red = 0x47;
         packet.green = 0xC2;
         packet.blue = 0;
@@ -91,7 +91,7 @@ void green_vapor_vent_update(TimedEffect *arg0) {
         packet.green2 = 0x49;
         packet.blue2 = 0;
         packet.intensity = 0xFF;
-        packet.unk_24 = 1.021029f;
+        packet.resizeRate = 1.021029f;
         packet.position = state->position;
         packet.offset.x = 0.0f;
         packet.offset.y = 0.0f;

@@ -2544,11 +2544,11 @@ s32 flamethrower_trail_update_emit(CharacterFlamethrowerActor *arg0) {
             particle.offset.z = 0.0f;
             particle.fadeTime = state->particle.fadeTime;
             particle.fadeRate = state->particle.fadeRate;
-            particle.unk_22 = 1;
-            particle.unk_24 = 1.0f;
+            particle.resizeTime = 1;
+            particle.resizeRate = 1.0f;
             particle.flags = 0xC207;
-            particle.unk_60 = 6;
-            particle.unk_61 = 8;
+            particle.primMode = 6;
+            particle.envMode = 8;
             particle.updateCallback = -1;
             particle.expiredCallback = -1;
             particle.drawCallback = -1;

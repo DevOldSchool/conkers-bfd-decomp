@@ -249,8 +249,8 @@ s32 arc_point_ground_impact_dust(s32 arg0, s32 arg1, f32 positionX, f32 position
     packet.colorAlpha = 0xFF;
     packet.alpha = (random_u32() % 156U) + 0x64;
     packet.intensity = 0xFF;
-    packet.unk_60 = 3;
-    packet.unk_61 = 3;
+    packet.primMode = 3;
+    packet.envMode = 3;
     size = (random_fraction() * 401.0f) + 300.0f;
     packet.halfWidth = size;
     packet.halfHeight = size;
@@ -272,8 +272,8 @@ s32 arc_point_ground_impact_dust(s32 arg0, s32 arg1, f32 positionX, f32 position
     packet.expiredCallback = -1;
     packet.fadeTime = 0xA;
     packet.fadeRate = 0x19;
-    packet.unk_22 = 0x1B;
-    packet.unk_24 = 1.04f;
+    packet.resizeTime = 0x1B;
+    packet.resizeRate = 1.04f;
     damping = 0.901f;
     sprite = sprite_effect_create(&packet, 1U, 4, ((u8 *)&eventKey)[3], 1);
     if (sprite != 0) {

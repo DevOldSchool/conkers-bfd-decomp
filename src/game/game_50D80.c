@@ -1274,7 +1274,7 @@ void swinging_lamp_send_toggle(void);
 void * actor_joint_9_line_emitter_create(void *, s16, s8, s8, f32, s32, u8, s32);
 s32 placed_object_line_emitter_create(s32, s16, s8, s8, f32, s32, u8, s32);
 void * actor_twin_smoke_create(void *, s16, u8, s32);
-void * func_15131EE4(void *, f32, u8, s32);
+void * sprite_effect_create_cutscene_flash(void *, f32, u8, s32);
 void * ground_stain_create_growing(f32, f32, u8, u8, s16, s32, void *, u8, u8, u8, s32);
 void blood_trail_create_with_drops(s32, s32, s32, s16, u8, s32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
@@ -2288,7 +2288,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
 
                     matrix_transform_offset((f32 *) &offsets[command->variant], &pos.x,
                                             (s32) trackActor->jointMatrices);
-                    func_15131EE4(&pos, 0.646f, sceneIndex, 0);
+                    sprite_effect_create_cutscene_flash(&pos, 0.646f, sceneIndex, 0);
                 }
                 break;
             case 19:
@@ -2303,7 +2303,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                     point = &points[command->variant];
                     matrix_transform_offset((f32 *) point, &pos.x,
                                             (s32)&trackActor->jointMatrices[bones[command->variant]]);
-                    func_15131EE4(&pos, 6.9900002f, sceneIndex, 0);
+                    sprite_effect_create_cutscene_flash(&pos, 6.9900002f, sceneIndex, 0);
                 }
                 break;
             case 20:

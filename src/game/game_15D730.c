@@ -26,46 +26,46 @@ typedef struct {
  */
 const Game15D730Args gSpriteEffectTypes = { 43, 71, 82 };
 
-typedef struct Game15D730ColorState {
+typedef struct SpriteEffectDrawState {
     u8 unk_0[0x10];
-    s32 geometry0;
-    s32 geometry1;
+    s32 geometrySet;
+    s32 geometryClear;
     u16 modes;
     u8 unk_1A[2];
-    s32 texture1C;
+    s32 frame;
     u8 unk_20[4];
-    u8 field24;
-    u8 field25;
-    u8 field26;
-    u8 field27;
-    u8 field28;
-    u8 field29;
-    u8 field2A;
-    u8 field2B;
-    u8 field2C;
-    u8 textureIndex;
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 colorAlpha;
+    u8 red2;
+    u8 green2;
+    u8 blue2;
+    u8 alpha;
+    u8 intensity;
+    u8 texture;
     u8 unk_2E[0xA];
-    f32 width;
-    f32 height;
+    f32 halfWidth;
+    f32 halfHeight;
     Vec3f position;
     Vec3f offset;
     u8 unk_58[0x10];
     s32 flags;
     s16 *visibility;
-    u8 mode70;
-    u8 mode71;
+    u8 primMode;
+    u8 envMode;
     u8 unk_72[2];
-    s8 callback74;
+    s8 drawCallback;
     u8 unk_75;
     u8 viewMask;
     u8 unk_77;
     s16 minSize;
     u8 unk_7A[2];
     f32 maxSize;
-} Game15D730ColorState;
+} SpriteEffectDrawState;
 
-void func_1513137C(s16 *, s16 *, s16 *, s16 *, Game15D730ColorState *);
-void func_15131514(s16 *, s16 *, s16 *, s16 *, Game15D730ColorState *);
+void sprite_effect_get_prim_color(s16 *, s16 *, s16 *, s16 *, SpriteEffectDrawState *);
+void sprite_effect_get_env_color(s16 *, s16 *, s16 *, s16 *, SpriteEffectDrawState *);
 
 typedef struct SpriteGroundCopy {
     s32 words[9];
@@ -246,7 +246,7 @@ void sprite_effect_update(SpriteUpdateState *state) {
     }
 }
 s32 view_project_point(f32 *, f32 *, f32 *, f32 *, f32 *, u8);
-void func_1513164C(s16 *, s16 *, s16 *, s16 *, s16 *, s16 *, s16 *, s16 *, Game15D730ColorState *);
+void sprite_effect_get_colors(s16 *, s16 *, s16 *, s16 *, s16 *, s16 *, s16 *, s16 *, SpriteEffectDrawState *);
 void light_tint_color_at(s32, s32, s32, s32, s32, u8 *, u32, s32);
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
@@ -255,8 +255,8 @@ Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
 s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
-Gfx *sprite_effect_draw(Gfx *gdl, Game15D730ColorState *arg1, s16 arg2) {
-    if ((arg1->flags & 0x40000) && !(arg1->viewMask & (1 << arg2))) {
+Gfx *sprite_effect_draw(Gfx *gdl, SpriteEffectDrawState *sprite, s16 viewIndex) {
+    if ((sprite->flags & 0x40000) && !(sprite->viewMask & (1 << viewIndex))) {
         return gdl;
     } else {
         GameRenderView *view;
@@ -278,27 +278,27 @@ Gfx *sprite_effect_draw(Gfx *gdl, Game15D730ColorState *arg1, s16 arg2) {
         f32 scale;
 
         flag = 1;
-        preset = arg1->modes & 0xFF;
-        combine = (arg1->modes & 0xFF00) >> 8;
-        if (arg1->flags & 0x8000) {
-            if (arg1->callback74 != -1 &&
-                 gSpriteEffectDrawCallbacks[arg1->callback74]((SpriteUpdateState *)arg1, arg2) == 0) {
+        preset = sprite->modes & 0xFF;
+        combine = (sprite->modes & 0xFF00) >> 8;
+        if (sprite->flags & 0x8000) {
+            if (sprite->drawCallback != -1 &&
+                 gSpriteEffectDrawCallbacks[sprite->drawCallback]((SpriteUpdateState *)sprite, viewIndex) == 0) {
                 return gdl;
             }
         }
-        if (arg1->flags & 0x20000) {
-            if (arg1->visibility != NULL && !(arg1->visibility[1] & (1 << arg2))) {
+        if (sprite->flags & 0x20000) {
+            if (sprite->visibility != NULL && !(sprite->visibility[1] & (1 << viewIndex))) {
                 return gdl;
             }
         }
-        if (arg1->flags & 0x1000) {
-            position.x = arg1->position.x + arg1->offset.x;
-            position.y = arg1->position.y + arg1->offset.y;
-            position.z = arg1->position.z + arg1->offset.z;
+        if (sprite->flags & 0x1000) {
+            position.x = sprite->position.x + sprite->offset.x;
+            position.y = sprite->position.y + sprite->offset.y;
+            position.z = sprite->position.z + sprite->offset.z;
         } else {
-            position = arg1->position;
+            position = sprite->position;
         }
-        if (view_project_point(&position.x, screen, &depth, &w, &scale, arg2) != 0) {
+        if (view_project_point(&position.x, screen, &depth, &w, &scale, viewIndex) != 0) {
             f32 sizeX;
             f32 sizeY;
             f32 xl;
@@ -306,23 +306,23 @@ Gfx *sprite_effect_draw(Gfx *gdl, Game15D730ColorState *arg1, s16 arg2) {
             f32 xh;
             f32 yh;
 
-            view = &gViews[arg2];
-            sizeX = arg1->width * scale * view->zoomedSpriteScaleX * 16.949001f;
-            sizeY = arg1->height * scale * view->zoomedSpriteScaleY * 16.949001f;
-            if (arg1->flags & 0x200000) {
-                if (arg1->maxSize < sizeX) {
-                    sizeX = arg1->maxSize;
+            view = &gViews[viewIndex];
+            sizeX = sprite->halfWidth * scale * view->zoomedSpriteScaleX * 16.949001f;
+            sizeY = sprite->halfHeight * scale * view->zoomedSpriteScaleY * 16.949001f;
+            if (sprite->flags & 0x200000) {
+                if (sprite->maxSize < sizeX) {
+                    sizeX = sprite->maxSize;
                 }
-                if (arg1->maxSize < sizeY) {
-                    sizeY = arg1->maxSize;
+                if (sprite->maxSize < sizeY) {
+                    sizeY = sprite->maxSize;
                 }
             }
-            if (arg1->flags & 0x400000) {
-                if (sizeX < arg1->minSize) {
-                    sizeX = arg1->minSize;
+            if (sprite->flags & 0x400000) {
+                if (sizeX < sprite->minSize) {
+                    sizeX = sprite->minSize;
                 }
-                if (sizeY < arg1->minSize) {
-                    sizeY = arg1->minSize;
+                if (sizeY < sprite->minSize) {
+                    sizeY = sprite->minSize;
                 }
             }
             xl = screen[0] - sizeX;
@@ -348,9 +348,10 @@ Gfx *sprite_effect_draw(Gfx *gdl, Game15D730ColorState *arg1, s16 arg2) {
                     gDPPipeSync(gdl++);
                     flag = 0;
                 }
-                gDPSetPrimDepth(gdl++, (s32)((depth * scale * gViews[arg2].viewports[gFrameBufferIndex].vp.vscale[2] +
-                                             gViews[arg2].viewports[gFrameBufferIndex].vp.vtrans[2]) * 32.0f), 0);
-                info = &gTextureSources[arg1->textureIndex];
+                gDPSetPrimDepth(gdl++,
+                                (s32)((depth * scale * gViews[viewIndex].viewports[gFrameBufferIndex].vp.vscale[2] +
+                                             gViews[viewIndex].viewports[gFrameBufferIndex].vp.vtrans[2]) * 32.0f), 0);
+                info = &gTextureSources[sprite->texture];
                 textureWidth = info->width;
                 textureHeight = info->height;
                 width = xh - xl;
@@ -367,171 +368,174 @@ Gfx *sprite_effect_draw(Gfx *gdl, Game15D730ColorState *arg1, s16 arg2) {
                 }
                 s = 0;
                 t = 0;
-                if (arg1->flags & 0x40) {
+                if (sprite->flags & 0x40) {
                     s = (info->width - 1) << 5;
                     dsdx = -dsdx & 0xFFFF;
                 }
-                if (arg1->flags & 0x80) {
+                if (sprite->flags & 0x80) {
                     t = (info->height - 1) << 5;
                     dtdy = -dtdy & 0xFFFF;
                 }
-                if (arg1->flags & 0x10000) {
+                if (sprite->flags & 0x10000) {
                     u8 color[4];
 
-                    func_1513137C(&red, &green, &blue, &alpha, arg1);
-                    light_tint_color_at(arg2, position.x, position.y, position.z, 0xFF, color, 0, 0);
+                    sprite_effect_get_prim_color(&red, &green, &blue, &alpha, sprite);
+                    light_tint_color_at(viewIndex, position.x, position.y, position.z, 0xFF, color, 0, 0);
                     envRed = color[0];
                     envGreen = color[1];
                     envBlue = color[2];
-                    envAlpha = arg1->field2B;
+                    envAlpha = sprite->alpha;
                 } else {
-                    func_1513164C(&red, &green, &blue, &alpha,
-                                  &envRed, &envGreen, &envBlue, &envAlpha, arg1);
+                    sprite_effect_get_colors(&red, &green, &blue, &alpha,
+                                  &envRed, &envGreen, &envBlue, &envAlpha, sprite);
                 }
                 gdl = render_set_combine_mode(gdl, combine, &flag);
-                gdl = render_set_geometry_mode(gdl, arg1->geometry0, arg1->geometry1 | 0x10000 | 0x100000);
+                gdl = render_set_geometry_mode(gdl, sprite->geometrySet, sprite->geometryClear | 0x10000 | 0x100000);
                 gdl = render_set_prim_color(gdl, 0, 0, red, green, blue, alpha, &flag);
                 gdl = render_set_env_color(gdl, envRed, envGreen, envBlue, envAlpha, &flag);
-                gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[arg1->textureIndex], arg1->texture1C, 2, 0, 0,
-                                           arg1->textureIndex, 0, 0, &flag, (arg1->flags & 0x800000) ? 0x3E : 3);
-                gdl = render_set_other_mode(gdl, ((arg1->flags & 0x100) ? 0x100000 : 0) | gTextureLutMode | 0x2000 | 0xC00 | 0x80 | 0x20,
-                                    gRenderModes[preset][0] | gRenderModes[preset][1] | 4, &flag);
+                gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[sprite->texture], sprite->frame, 2,
+                                           0, 0, sprite->texture, 0, 0, &flag,
+                                           (sprite->flags & 0x800000) ? 0x3E : 3);
+                gdl = render_set_other_mode(gdl,
+                                            ((sprite->flags & 0x100) ? 0x100000 : 0) | gTextureLutMode |
+                                            0x2000 | 0xC00 | 0x80 | 0x20,
+                                            gRenderModes[preset][0] | gRenderModes[preset][1] | 4, &flag);
                 gSPScisTextureRectangle(gdl++, (s32)xl, (s32)yl, (s32)xh, (s32)yh, 0, s, t, dsdx, dtdy);
             }
         }
     }
     return gdl;
 }
-void func_1513137C(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3, Game15D730ColorState *arg4) {
-    s16 temp_v0;
-    s16 temp_v0_2;
-    s16 temp_v0_3;
+void sprite_effect_get_prim_color(s16 *red, s16 *green, s16 *blue, s16 *alpha, SpriteEffectDrawState *sprite) {
+    s16 black;
+    s16 transparent;
+    s16 blackWithAlpha;
 
-    switch (arg4->mode70) {
+    switch (sprite->primMode) {
     case 1:
-        *arg2 = 0;
-        temp_v0 = *arg2;
-        *arg1 = temp_v0;
-        *arg0 = temp_v0;
-        *arg3 = (s16) ((s32) (arg4->field27 * arg4->field2B) >> 8);
+        *blue = 0;
+        black = *blue;
+        *green = black;
+        *red = black;
+        *alpha = (s16) ((s32) (sprite->colorAlpha * sprite->alpha) >> 8);
         return;
     case 2:
-        *arg0 = (s16) arg4->field24;
-        *arg1 = (s16) arg4->field25;
-        *arg2 = (s16) arg4->field26;
-        *arg3 = (s16) ((s32) (arg4->field27 * arg4->field2B) >> 8);
+        *red = (s16) sprite->red;
+        *green = (s16) sprite->green;
+        *blue = (s16) sprite->blue;
+        *alpha = (s16) ((s32) (sprite->colorAlpha * sprite->alpha) >> 8);
         return;
     case 3:
-        *arg0 = (s16) arg4->field28;
-        *arg1 = (s16) arg4->field29;
-        *arg2 = (s16) arg4->field2A;
-        *arg3 = (s16) ((s32) (arg4->field27 * arg4->field2B) >> 8);
+        *red = (s16) sprite->red2;
+        *green = (s16) sprite->green2;
+        *blue = (s16) sprite->blue2;
+        *alpha = (s16) ((s32) (sprite->colorAlpha * sprite->alpha) >> 8);
         return;
     case 4:
     case 6:
-        *arg3 = 0;
-        temp_v0_2 = *arg3;
-        *arg2 = temp_v0_2;
-        *arg1 = temp_v0_2;
-        *arg0 = temp_v0_2;
+        *alpha = 0;
+        transparent = *alpha;
+        *blue = transparent;
+        *green = transparent;
+        *red = transparent;
         return;
     case 5:
-        *arg2 = 0;
-        temp_v0_3 = *arg2;
-        *arg1 = temp_v0_3;
-        *arg0 = temp_v0_3;
-        *arg3 = (s16) arg4->field2B;
+        *blue = 0;
+        blackWithAlpha = *blue;
+        *green = blackWithAlpha;
+        *red = blackWithAlpha;
+        *alpha = (s16) sprite->alpha;
         return;
     case 7:
-        *arg0 = (s16) arg4->field24;
-        *arg1 = (s16) arg4->field25;
-        *arg2 = (s16) arg4->field26;
-        *arg3 = (s16) arg4->field2B;
+        *red = (s16) sprite->red;
+        *green = (s16) sprite->green;
+        *blue = (s16) sprite->blue;
+        *alpha = (s16) sprite->alpha;
         return;
     case 8:
-        *arg0 = (s16) arg4->field24;
-        *arg1 = (s16) arg4->field25;
-        *arg2 = (s16) arg4->field26;
-        *arg3 = 0;
+        *red = (s16) sprite->red;
+        *green = (s16) sprite->green;
+        *blue = (s16) sprite->blue;
+        *alpha = 0;
         return;
     default:
-        *arg0 = (s16) ((s32) (arg4->field24 * arg4->field2C) >> 8);
-        *arg1 = (s16) ((s32) (arg4->field25 * arg4->field2C) >> 8);
-        *arg2 = (s16) ((s32) (arg4->field26 * arg4->field2C) >> 8);
-        *arg3 = 0;
+        *red = (s16) ((s32) (sprite->red * sprite->intensity) >> 8);
+        *green = (s16) ((s32) (sprite->green * sprite->intensity) >> 8);
+        *blue = (s16) ((s32) (sprite->blue * sprite->intensity) >> 8);
+        *alpha = 0;
         return;
     }
 }
-void func_15131514(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3, Game15D730ColorState *arg4) {
-    s16 temp_v0;
-    s16 temp_v0_3;
-    u8 temp_v0_2;
-    u8 temp_v0_4;
-    u8 temp_v0_5;
+void sprite_effect_get_env_color(s16 *red, s16 *green, s16 *blue, s16 *alpha, SpriteEffectDrawState *sprite) {
+    s16 black;
+    s16 blackWithAlpha;
+    u8 intensity;
+    u8 gray;
+    u8 defaultGray;
 
-    switch (arg4->mode71) {
+    switch (sprite->envMode) {
     case 1:
     case 5:
-        *arg2 = 0;
-        temp_v0 = *arg2;
-        *arg1 = temp_v0;
-        *arg0 = temp_v0;
-        *arg3 = 0;
+        *blue = 0;
+        black = *blue;
+        *green = black;
+        *red = black;
+        *alpha = 0;
         return;
     case 2:
-        temp_v0_2 = arg4->field2C;
-        *arg2 = (s16) temp_v0_2;
-        *arg1 = (s16) temp_v0_2;
-        *arg0 = (s16) temp_v0_2;
-        *arg3 = 0;
+        intensity = sprite->intensity;
+        *blue = (s16) intensity;
+        *green = (s16) intensity;
+        *red = (s16) intensity;
+        *alpha = 0;
         return;
     case 8:
-        *arg2 = 0;
-        temp_v0_3 = *arg2;
-        *arg1 = temp_v0_3;
-        *arg0 = temp_v0_3;
-        *arg3 = (s16) arg4->field2B;
+        *blue = 0;
+        blackWithAlpha = *blue;
+        *green = blackWithAlpha;
+        *red = blackWithAlpha;
+        *alpha = (s16) sprite->alpha;
         return;
     case 3:
-        *arg0 = (s16) arg4->field24;
-        *arg1 = (s16) arg4->field25;
-        *arg2 = (s16) arg4->field26;
-        *arg3 = 0;
+        *red = (s16) sprite->red;
+        *green = (s16) sprite->green;
+        *blue = (s16) sprite->blue;
+        *alpha = 0;
         return;
     case 4:
     case 6:
-        *arg0 = (s16) arg4->field28;
-        *arg1 = (s16) arg4->field29;
-        *arg2 = (s16) arg4->field2A;
-        *arg3 = (s16) arg4->field2B;
+        *red = (s16) sprite->red2;
+        *green = (s16) sprite->green2;
+        *blue = (s16) sprite->blue2;
+        *alpha = (s16) sprite->alpha;
         return;
     case 7:
-        temp_v0_4 = arg4->field2C;
-        *arg2 = (s16) temp_v0_4;
-        *arg1 = (s16) temp_v0_4;
-        *arg0 = (s16) temp_v0_4;
-        *arg3 = (s16) arg4->field2B;
+        gray = sprite->intensity;
+        *blue = (s16) gray;
+        *green = (s16) gray;
+        *red = (s16) gray;
+        *alpha = (s16) sprite->alpha;
         return;
     case 9:
-        *arg0 = (s16) arg4->field24;
-        *arg1 = (s16) arg4->field25;
-        *arg2 = (s16) arg4->field26;
-        *arg3 = (s16) arg4->field2B;
+        *red = (s16) sprite->red;
+        *green = (s16) sprite->green;
+        *blue = (s16) sprite->blue;
+        *alpha = (s16) sprite->alpha;
         return;
     default:
-        temp_v0_5 = arg4->field2C;
-        *arg2 = (s16) temp_v0_5;
-        *arg1 = (s16) temp_v0_5;
-        *arg0 = (s16) temp_v0_5;
-        *arg3 = (s16) ((s32) (arg4->field27 * arg4->field2B) >> 8);
+        defaultGray = sprite->intensity;
+        *blue = (s16) defaultGray;
+        *green = (s16) defaultGray;
+        *red = (s16) defaultGray;
+        *alpha = (s16) ((s32) (sprite->colorAlpha * sprite->alpha) >> 8);
         return;
     }
 }
-void func_1513164C(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3,
-                   s16 *arg4, s16 *arg5, s16 *arg6, s16 *arg7,
-                   Game15D730ColorState *arg8) {
-    func_15131514(arg4, arg5, arg6, arg7, arg8);
-    func_1513137C(arg0, arg1, arg2, arg3, arg8);
+void sprite_effect_get_colors(s16 *red, s16 *green, s16 *blue, s16 *alpha,
+                              s16 *envRed, s16 *envGreen, s16 *envBlue, s16 *envAlpha,
+                              SpriteEffectDrawState *sprite) {
+    sprite_effect_get_env_color(envRed, envGreen, envBlue, envAlpha, sprite);
+    sprite_effect_get_prim_color(red, green, blue, alpha, sprite);
 }
 void vector_damp_vertical(Vec3f *, f32);
 
@@ -579,7 +583,7 @@ void sprite_effect_call_free(SpriteEffect *arg0) {
     }
     gSpriteEffectFreeCallbacks[var_v0]();
 }
-s32 func_15131814(s32 arg0, s32 arg1) {
+s32 sprite_effect_skip_draw(s32 sprite, s32 viewIndex) {
     return 0;
 }
 /* Call context: effect_cos_byte: unique active project prototype */
@@ -714,7 +718,7 @@ void sprite_effect_call_event(SpriteEffect *arg0, s32 arg1, u8 arg2) {
 }
 /* Call context: effect_cos_byte: unique active project prototype */
 
-void func_15131C84(u8 *phase, s8 *phaseStep, f32 base, f32 *amplitude, f32 *halfWidth, f32 *halfHeight) {
+void sprite_advance_size_pulse(u8 *phase, s8 *phaseStep, f32 base, f32 *amplitude, f32 *halfWidth, f32 *halfHeight) {
     phase[0] += phaseStep[0] * gFrameTicks;
     phase[1] += phaseStep[1] * gFrameTicks;
     *halfWidth = base + amplitude[0] * effect_cos_byte(phase[0] - 0x40);
@@ -728,43 +732,44 @@ void sprite_effect_send_event(void *arg0, u8 arg1) {
     sp1C = gSpriteEffectTypes;
     effect_send_event(&sp1C, 3, arg0, arg1);
 }
-/* The payload of sprites whose half sizes func_15131C84 makes swing. */
-typedef struct Game15D730Pulse {
+/* The payload of sprites whose half sizes sprite_advance_size_pulse makes swing. */
+typedef struct SpriteSizePulse {
     u8 phase[2];
     s8 phaseStep[2];
     f32 base;
     f32 amplitude[2];
-} Game15D730Pulse;
+} SpriteSizePulse;
 
-void func_15131C84(u8 *, s8 *, f32, f32 *, f32 *, f32 *);
+void sprite_advance_size_pulse(u8 *, s8 *, f32, f32 *, f32 *, f32 *);
 
-s32 func_15131D9C(SpriteEffect *arg0, s32 arg1) {
-    Game15D730Pulse *pulse = (Game15D730Pulse *)(arg0 + 1);
+s32 sprite_effect_pulse_size(SpriteEffect *sprite, s32 previousPosition) {
+    SpriteSizePulse *pulse = (SpriteSizePulse *)(sprite + 1);
 
-    func_15131C84(pulse->phase, pulse->phaseStep, pulse->base, pulse->amplitude, &arg0->halfWidth, &arg0->halfHeight);
+    sprite_advance_size_pulse(pulse->phase, pulse->phaseStep, pulse->base, pulse->amplitude, &sprite->halfWidth,
+                              &sprite->halfHeight);
     return 1;
 }
 
-typedef struct Game131EE4Fade {
+typedef struct CutsceneSpriteFade {
     f32 elapsed;
     f32 duration;
     f32 scale;
     f32 brightness;
     f32 decay;
-} Game131EE4Fade;
+} CutsceneSpriteFade;
 
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-s32 func_15131DEC(SpriteEffect *arg0, s32 arg1) {
-    Game131EE4Fade *fade = (Game131EE4Fade *)(arg0 + 1);
-    f32 temp_fa0;
+s32 sprite_effect_update_cutscene_flash(SpriteEffect *sprite, s32 previousPosition) {
+    CutsceneSpriteFade *fade = (CutsceneSpriteFade *)(sprite + 1);
+    f32 halfSize;
     f32 elapsed;
 
     elapsed = fade->elapsed;
-    temp_fa0 = fade->scale * sqrtf(elapsed);
-    arg0->halfHeight = temp_fa0;
-    arg0->halfWidth = temp_fa0;
-    arg0->alpha = (u32)(fade->brightness - (fade->decay * elapsed * elapsed));
+    halfSize = fade->scale * sqrtf(elapsed);
+    sprite->halfHeight = halfSize;
+    sprite->halfWidth = halfSize;
+    sprite->alpha = (u32)(fade->brightness - (fade->decay * elapsed * elapsed));
     fade->elapsed = elapsed + gFrameTimeStep;
     if (fade->duration < fade->elapsed) {
         return 0;
@@ -773,15 +778,15 @@ s32 func_15131DEC(SpriteEffect *arg0, s32 arg1) {
 }
 f32 random_fraction(void);
 
-void *func_15131EE4(void *arg0, f32 arg1, u8 arg2, s32 group) {
+void *sprite_effect_create_cutscene_flash(void *position, f32 scale, u8 eventKey, s32 group) {
     SpriteEffectParams spawn;
-    Game131EE4Fade fade;
+    CutsceneSpriteFade fade;
     SpriteEffect *result;
-    s32 secondFlag;
-    s32 firstFlag;
+    s32 flipY;
+    s32 flipX;
 
     fade.elapsed = 0.0f;
-    fade.scale = 594.49f * arg1;
+    fade.scale = 594.49f * scale;
     fade.duration = 2.0f * random_fraction() + 5.0f;
     fade.brightness = random_fraction() * 15.0f + 240.0f;
     fade.decay = fade.brightness / (fade.duration * fade.duration);
@@ -800,21 +805,21 @@ void *func_15131EE4(void *arg0, f32 arg1, u8 arg2, s32 group) {
     spawn.green = 0xFF;
     spawn.blue = 0xFF;
     spawn.intensity = 0xFF;
-    spawn.position = *(Vec3f *)arg0;
+    spawn.position = *(Vec3f *)position;
     spawn.offset = gVectorZero;
     spawn.fadeTime = 1;
     spawn.fadeRate = 0xFF;
-    spawn.unk_22 = 1;
-    spawn.unk_24 = 1.0f;
-    firstFlag = (random_u32() & 1) ? 0x40 : 0;
+    spawn.resizeTime = 1;
+    spawn.resizeRate = 1.0f;
+    flipX = (random_u32() & 1) ? 0x40 : 0;
     if (random_u32() & 1) {
-        secondFlag = 0x80;
+        flipY = 0x80;
     } else {
-        secondFlag = 0;
+        flipY = 0;
     }
-    spawn.flags = secondFlag | 0x4C000 | firstFlag;
-    spawn.unk_60 = 6;
-    spawn.unk_61 = 6;
+    spawn.flags = flipY | 0x4C000 | flipX;
+    spawn.primMode = 6;
+    spawn.envMode = 6;
     spawn.updateCallback = 0x27;
     spawn.expiredCallback = -1;
     spawn.drawCallback = -1;
@@ -826,7 +831,7 @@ void *func_15131EE4(void *arg0, f32 arg1, u8 arg2, s32 group) {
     spawn.halfWidth = 0.0f;
     spawn.halfHeight = 0.0f;
     spawn.gravity = 0.0f;
-    result = sprite_effect_create_with_ground(&spawn, 1, 0, sizeof(fade), arg2, group);
+    result = sprite_effect_create_with_ground(&spawn, 1, 0, sizeof(fade), eventKey, group);
     if (result != 0) {
         memcpy(result + 1, &fade, sizeof(fade));
     }
@@ -949,8 +954,8 @@ Game15D730Update gSpriteEffectUpdateCallbacks[] = {
     (Game15D730Update)liquid_drop_land,
     (Game15D730Update)func_150DA628,
     (Game15D730Update)actor_glow_update,
-    (Game15D730Update)func_15131D9C,
-    (Game15D730Update)func_15131DEC,
+    (Game15D730Update)sprite_effect_pulse_size,
+    (Game15D730Update)sprite_effect_update_cutscene_flash,
 };
 Game15D730Kill gSpriteEffectExpiredCallbacks[] = {
     (Game15D730Kill)func_150C1198,
@@ -959,7 +964,7 @@ Game15D730Spawn gSpriteEffectDrawCallbacks[] = {
     (Game15D730Spawn)func_1510281C,
     (Game15D730Spawn)func_15102884,
     (Game15D730Spawn)func_15104620,
-    (Game15D730Spawn)func_15131814,
+    (Game15D730Spawn)sprite_effect_skip_draw,
 };
 void (*gSpriteEffectFreeLaterCallbacks[])(void) = {
     (Game15D730Hook)sprite_effect_free_later,

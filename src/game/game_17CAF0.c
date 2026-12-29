@@ -1461,10 +1461,10 @@ void sprite_effect_emit(SpriteEmission *emission, u8 viewMask, u8 eventKey, s32 
     packet.expiredCallback = emission->callbacks[1];
     packet.fadeTime = emission->fadeTime;
     packet.fadeRate = emission->fadeRate;
-    packet.unk_60 = emission->unk_62;
-    packet.unk_61 = emission->unk_63;
-    packet.unk_22 = emission->unk_2A;
-    packet.unk_24 = emission->unk_2C;
+    packet.primMode = emission->unk_62;
+    packet.envMode = emission->unk_63;
+    packet.resizeTime = emission->unk_2A;
+    packet.resizeRate = emission->unk_2C;
     packet.viewMask = viewMask;
     if (count != 0) {
         do {

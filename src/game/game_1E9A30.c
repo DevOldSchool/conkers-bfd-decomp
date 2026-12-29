@@ -516,12 +516,12 @@ void blood_spray_emit_smoke(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 ar
         particle.fadeTime = 0x14;
         particle.fadeRate = 0xC;
         particle.flags = ((random_u32() & 1) ? 0x40 : 0) | (((random_u32() & 1) ? 0x80 : 0) | 7) | 0x8000 | 0x4000 | 0x1000 | 0x800 | 0x400 | 0x200;
-        particle.unk_60 = 3;
-        particle.unk_61 = 3;
+        particle.primMode = 3;
+        particle.envMode = 3;
         particle.expiredCallback = -1;
         particle.drawCallback = -1;
         particle.callbackSet = 7;
-        particle.unk_22 = 0x22;
+        particle.resizeTime = 0x22;
         particle.red = 0xDD;
         particle.green = 0xD3;
         particle.blue = 0xCD;
@@ -530,7 +530,7 @@ void blood_spray_emit_smoke(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 ar
         particle.green2 = 0x55;
         particle.blue2 = 0x5A;
         scale = 0.934719f;
-        particle.unk_24 = 1.034358f;
+        particle.resizeRate = 1.034358f;
         particle.alpha = random_u32() % 156U + 0x64;
         particle.intensity = 0xFF;
         particle.timer = random_u32() % 18U + 0x19;

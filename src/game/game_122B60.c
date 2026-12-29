@@ -219,8 +219,8 @@ void actor_joint_5_smoke_update(TimedEffect *arg0) {
             dz = end.z - start.z;
             packet.offset = gVectorZero;
             packet.flags = 0x84CE07;
-            packet.unk_60 = 8;
-            packet.unk_61 = 6;
+            packet.primMode = 8;
+            packet.envMode = 6;
             packet.updateCallback = 0x10;
             packet.expiredCallback = -1;
             packet.drawCallback = -1;
@@ -230,10 +230,10 @@ void actor_joint_5_smoke_update(TimedEffect *arg0) {
             packet.minSize = 1000;
             packet.maxSize = 1000.0f;
             tail = 0.973034f;
-            packet.unk_24 = 1.022472f;
+            packet.resizeRate = 1.022472f;
             do {
                 n = (s16)(random_u32() % 21U + 20);
-                packet.unk_22 = n;
+                packet.resizeTime = n;
                 packet.fadeTime = n;
                 packet.fadeRate = 255 / n;
                 packet.timer = n;

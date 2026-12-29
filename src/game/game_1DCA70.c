@@ -221,8 +221,8 @@ s32 arc_point_dinosaur_ground_dust(s32 arg0, s32 arg1, f32 positionX, f32 positi
     packet.colorAlpha = 0xFF;
     packet.alpha = (random_u32() % 156U) + 0x64;
     packet.intensity = 0xFF;
-    packet.unk_60 = 3;
-    packet.unk_61 = 3;
+    packet.primMode = 3;
+    packet.envMode = 3;
     packet.halfHeight = (random_fraction() * 202.0f) + 101.0f;
     packet.position.x = positionX;
     packet.position.y = positionY;
@@ -245,8 +245,8 @@ s32 arc_point_dinosaur_ground_dust(s32 arg0, s32 arg1, f32 positionX, f32 positi
     packet.expiredCallback = -1;
     packet.fadeTime = 0xF;
     packet.fadeRate = 0x11;
-    packet.unk_22 = 0x19;
-    packet.unk_24 = 1.04f;
+    packet.resizeTime = 0x19;
+    packet.resizeRate = 1.04f;
     damping = 0.94900006f;
     sprite = sprite_effect_create(&packet, 1U, 4, ((u8 *)&eventKey)[3], 1);
     if (sprite != 0) {

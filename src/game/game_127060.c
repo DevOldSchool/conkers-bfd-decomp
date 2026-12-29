@@ -467,11 +467,11 @@ void actor_create_joint_5_splash(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
         drop.offset = gVectorZero;
         drop.fadeTime = 1;
         drop.fadeRate = 0xFF;
-        drop.unk_22 = 1;
-        drop.unk_24 = 1.0f;
+        drop.resizeTime = 1;
+        drop.resizeRate = 1.0f;
         drop.flags = 0x4C000 | ((random_u32() & 1) ? 0x40 : 0) | ((random_u32() & 1) ? 0x80 : 0);
-        drop.unk_60 = 6;
-        drop.unk_61 = 6;
+        drop.primMode = 6;
+        drop.envMode = 6;
         drop.updateCallback = 0x27;
         drop.expiredCallback = -1;
         drop.drawCallback = -1;

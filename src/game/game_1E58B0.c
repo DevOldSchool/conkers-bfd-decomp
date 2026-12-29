@@ -199,13 +199,13 @@ void *rocket_create_sprite(ModelEffect *rocket) {
     descriptor.velocity = gVectorZero;
     descriptor.fadeTime = 1;
     descriptor.fadeRate = 0xFF;
-    descriptor.unk_22 = 1;
+    descriptor.resizeTime = 1;
     descriptor.gravity = 0.0f;
-    descriptor.unk_24 = 1.0f;
+    descriptor.resizeRate = 1.0f;
     flags = ((random_u32() & 1) ? 0x40 : 0) | ((random_u32() & 1) ? 0x80 : 0);
     descriptor.flags = flags | 0x8000 | 0x4000 | 0x40000 | 0x800000;
-    descriptor.unk_60 = 6;
-    descriptor.unk_61 = 5;
+    descriptor.primMode = 6;
+    descriptor.envMode = 5;
     descriptor.updateCallback = -1;
     descriptor.expiredCallback = -1;
     descriptor.drawCallback = -1;

@@ -308,8 +308,8 @@ void actor_death_model_0d_create_sprite(Vec3f *center, f32 *height, f32 *radius,
     descriptor.colorAlpha = 0xFF;
     descriptor.alpha = (random_u32() % 51U) + 0x64;
     descriptor.intensity = 0xFF;
-    descriptor.unk_60 = 3;
-    descriptor.unk_61 = 3;
+    descriptor.primMode = 3;
+    descriptor.envMode = 3;
     descriptor.halfWidth = *radius * 20.0f;
     descriptor.halfHeight = *height * 20.0f;
     descriptor.position = *center;
@@ -327,10 +327,10 @@ void actor_death_model_0d_create_sprite(Vec3f *center, f32 *height, f32 *radius,
     descriptor.expiredCallback = -1;
     descriptor.fadeTime = 0x19;
     descriptor.fadeRate = 0xA;
-    descriptor.unk_22 = 0x28;
+    descriptor.resizeTime = 0x28;
     descriptor.drawCallback = -1;
     descriptor.callbackSet = 0;
-    descriptor.unk_24 = 1.009518f;
+    descriptor.resizeRate = 1.009518f;
     sprite_effect_create(&descriptor, 1, 0, eventKey, group);
 }
 f32 random_fraction(void);
@@ -363,8 +363,8 @@ s32 arc_point_model_0d_sprite(s32 arg0, s32 arg1, f32 x, f32 y, f32 z,
     descriptor.colorAlpha = 0xFF;
     descriptor.alpha = (random_u32() % 71U) + 0x3C;
     descriptor.intensity = 0xFF;
-    descriptor.unk_60 = 3;
-    descriptor.unk_61 = 3;
+    descriptor.primMode = 3;
+    descriptor.envMode = 3;
     descriptor.halfWidth = descriptor.halfHeight = (random_fraction() * 15738.0f + 24699.0f) * 0.01f;
     descriptor.position.x = x;
     descriptor.position.y = y;
@@ -388,10 +388,10 @@ s32 arc_point_model_0d_sprite(s32 arg0, s32 arg1, f32 x, f32 y, f32 z,
     descriptor.expiredCallback = -1;
     descriptor.fadeTime = 0x1C;
     descriptor.fadeRate = 9;
-    descriptor.unk_22 = 0x19;
+    descriptor.resizeTime = 0x19;
     descriptor.drawCallback = -1;
     descriptor.callbackSet = 0;
-    descriptor.unk_24 = 1.033333f;
+    descriptor.resizeRate = 1.033333f;
     object = sprite_effect_create(&descriptor, 1, 4, (u8)eventKey, 1);
     if (object != 0) {
         memcpy(object + 1, &damping, 4);

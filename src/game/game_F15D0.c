@@ -99,16 +99,16 @@ void actor_fuse_effect_create(Actor *owner, s16 arg1, u8 arg2, s32 group) {
         packet.position = gVectorZero;
         packet.offset = gVectorZero;
         packet.velocity = gVectorZero;
-        packet.unk_22 = 1;
+        packet.resizeTime = 1;
         packet.gravity = 0.0f;
-        packet.unk_24 = 1.0f;
+        packet.resizeRate = 1.0f;
         packet.flags = ((random_u32() & 1) ? 0x40 : 0) |
             ((random_u32() & 1) ? 0x80 : 0) | 0x4000 | 0x8000;
         packet.timer = 0x12C;
         packet.fadeTime = 1;
         packet.fadeRate = 0xFF;
-        packet.unk_60 = 6;
-        packet.unk_61 = 8;
+        packet.primMode = 6;
+        packet.envMode = 8;
         packet.drawCallback = -1;
         packet.updateCallback = 0x26;
         packet.expiredCallback = -1;

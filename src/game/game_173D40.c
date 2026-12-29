@@ -239,8 +239,8 @@ s32 arc_point_conker_ground_dust(s32 arg0, s32 arg1, f32 positionX, f32 position
     packet.colorAlpha = 0xFF;
     packet.alpha = (random_u32() % 101U) + 0x64;
     packet.intensity = 0xFF;
-    packet.unk_60 = 3;
-    packet.unk_61 = 3;
+    packet.primMode = 3;
+    packet.envMode = 3;
     packet.halfHeight = (random_fraction() * 95.0f) + 101.0f;
     packet.position.x = positionX;
     packet.position.y = positionY;
@@ -262,8 +262,8 @@ s32 arc_point_conker_ground_dust(s32 arg0, s32 arg1, f32 positionX, f32 position
     packet.expiredCallback = -1;
     packet.fadeTime = 0x14;
     packet.fadeRate = 0xC;
-    packet.unk_22 = 0x1B;
-    packet.unk_24 = 1.02f;
+    packet.resizeTime = 0x1B;
+    packet.resizeRate = 1.02f;
     damping = 0.94000006f;
     sprite = sprite_effect_create(&packet, 1U, 4, ((u8 *)&eventKey)[3], 1);
     if (sprite != 0) {

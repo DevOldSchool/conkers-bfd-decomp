@@ -181,8 +181,8 @@ void func_150C0C38(GameEDE60Emitter *arg0) {
                 packet.fadeTime = 0x1E;
                 packet.fadeRate = 8;
                 packet.flags = 0x80DE01;
-                packet.unk_60 = 8;
-                packet.unk_61 = 6;
+                packet.primMode = 8;
+                packet.envMode = 6;
                 packet.updateCallback = -1;
                 packet.expiredCallback = 0;
                 packet.drawCallback = -1;
@@ -209,8 +209,8 @@ void func_150C0C38(GameEDE60Emitter *arg0) {
                     packet.flags &= ~0xC0;
                     flip = random_u32() & 1 ? 0x80 : 0;
                     packet.flags |= (random_u32() & 1 ? 0x40 : 0) | flip;
-                    packet.timer = packet.unk_22 = random_u32() % 22U + 0x46;
-                    packet.unk_24 = 1.035227f;
+                    packet.timer = packet.resizeTime = random_u32() % 22U + 0x46;
+                    packet.resizeRate = 1.035227f;
                     arg0->entries[index].resource = sprite_effect_create_with_ground(&packet, 1, NULL, 4, arg0->field0C, arg0->group);
                     if (arg0->entries[index].resource != NULL) {
                         memcpy((SpriteEffect *)arg0->entries[index].resource + 1, &owner, 4);

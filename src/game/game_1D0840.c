@@ -652,8 +652,8 @@ void blood_drip_emit_red_sprite(f32 x, f32 y, f32 z, f32 velocityX, f32 velocity
     packet.blue2 = 0;
     packet.fadeTime = 1;
     packet.fadeRate = 0xFF;
-    packet.unk_22 = 1;
-    packet.unk_24 = 1.0f;
+    packet.resizeTime = 1;
+    packet.resizeRate = 1.0f;
     packet.halfWidth = packet.halfHeight = random_fraction() * 50.0f + 500.0f;
     packet.position.x = x;
     packet.position.y = y;
@@ -662,8 +662,8 @@ void blood_drip_emit_red_sprite(f32 x, f32 y, f32 z, f32 velocityX, f32 velocity
     packet.velocity.x = -velocityX * scale;
     packet.velocity.y = -velocityY * scale;
     packet.flags = 0xD;
-    packet.unk_60 = 1;
-    packet.unk_61 = 1;
+    packet.primMode = 1;
+    packet.envMode = 1;
     packet.velocity.z = -velocityZ * scale;
     packet.gravity = 0.0f;
     if (random_u32() & 1) {
@@ -702,8 +702,8 @@ s32 sprite_spark_begin_fade(u8 *sprite, s32 arg1) {
     }
     if (((SpriteEffect *)sprite)->timer < fade->colorLimit) {
         ((SpriteEffect *)sprite)->updateCallback = 1;
-        ((SpriteEffect *)sprite)->unk_70 = 2;
-        ((SpriteEffect *)sprite)->unk_71 = 2;
+        ((SpriteEffect *)sprite)->primMode = 2;
+        ((SpriteEffect *)sprite)->envMode = 2;
         ((SpriteEffect *)sprite)->intensity = ((SpriteEffect *)sprite)->timer * fade->colorRate;
         ((SpriteEffect *)sprite)->modes = 0x5203;
     }

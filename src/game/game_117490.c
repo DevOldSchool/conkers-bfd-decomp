@@ -108,11 +108,11 @@ void blood_spray_emit_bubble(Vec3f *start, Vec3f *end,
     particle.frameSpeed = 0;
     particle.frame = 0;
     particle.intensity = 0xFF;
-    particle.unk_22 = 0;
-    particle.unk_24 = 0.0f;
+    particle.resizeTime = 0;
+    particle.resizeRate = 0.0f;
     particle.flags = 0x1207;
-    particle.unk_60 = 5;
-    particle.unk_61 = 5;
+    particle.primMode = 5;
+    particle.envMode = 5;
     particle.updateCallback = 4;
     particle.expiredCallback = -1;
     particle.offset.x = 0.0f;

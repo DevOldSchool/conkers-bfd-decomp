@@ -20,11 +20,11 @@ void explosion_burst_create(void *arg0, void *arg1, f32 arg2, u8 arg3, s32 group
     LightSettings flash;
     Vec3i pos;
 
-    spawn.fadeTime = spawn.unk_22 = spawn.timer = (random_u32() % 31U) + 20;
-    spawn.fadeRate = 0xFF / spawn.unk_22;
+    spawn.fadeTime = spawn.resizeTime = spawn.timer = (random_u32() % 31U) + 20;
+    spawn.fadeRate = 0xFF / spawn.resizeTime;
     spawn.alpha = 0xFF;
     spawn.halfWidth = spawn.halfHeight = (random_fraction() * 608.0f + 808.0f) * arg2;
-    spawn.unk_24 = (random_fraction() * 18.0f + 1016.0f) * 0.001f;
+    spawn.resizeRate = (random_fraction() * 18.0f + 1016.0f) * 0.001f;
     spawn.texture = 0x16;
     spawn.modes = 0x2001;
     spawn.geometrySet = 0x200005;
@@ -34,8 +34,8 @@ void explosion_burst_create(void *arg0, void *arg1, f32 arg2, u8 arg3, s32 group
     spawn.colorAlpha = 0xFF;
     spawn.intensity = 0xFF;
     spawn.flags = 0x800E05;
-    spawn.unk_60 = 3;
-    spawn.unk_61 = 3;
+    spawn.primMode = 3;
+    spawn.envMode = 3;
     spawn.updateCallback = -1;
     spawn.expiredCallback = -1;
     spawn.offset.x = 0.0f;

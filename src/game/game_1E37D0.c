@@ -457,13 +457,13 @@ void projectile_create_sprite(Actor *actor, u8 eventKey, s32 group) {
         secondFlag = 0;
     }
     spawn.flags = secondFlag | 1 | firstFlag | 0x8000 | 0x4000 | 0x800 | 0x400 | 0x200 | 0x10000;
-    spawn.unk_60 = 3;
-    spawn.unk_61 = 3;
+    spawn.primMode = 3;
+    spawn.envMode = 3;
     spawn.updateCallback = -1;
     spawn.expiredCallback = -1;
     spawn.drawCallback = -1;
     spawn.callbackSet = 0;
-    spawn.unk_22 = 0x28;
+    spawn.resizeTime = 0x28;
     spawn.red = 0xDD;
     spawn.green = 0xD3;
     spawn.blue = 0xCD;
@@ -473,7 +473,7 @@ void projectile_create_sprite(Actor *actor, u8 eventKey, s32 group) {
     spawn.blue2 = 0x5A;
     spawn.intensity = 0xFF;
     spawn.gravity = 0.0f;
-    spawn.unk_24 = 1.056747f;
+    spawn.resizeRate = 1.056747f;
     spawn.position.x = actor->x_position;
     spawn.position.y = actor->y_position;
     spawn.position.z = actor->z_position;
@@ -597,13 +597,13 @@ void *trail_create_with_linked_sprite(void *source, u8 selector, u32 sourceSize,
         packet.velocity = gVectorZero;
         packet.fadeTime = 1;
         packet.fadeRate = 0xFF;
-        packet.unk_22 = 1;
+        packet.resizeTime = 1;
         packet.gravity = 0.0f;
-        packet.unk_24 = 1.0f;
+        packet.resizeRate = 1.0f;
         firstFlag = (random_u32() & 1) ? 0x40 : 0;
         packet.flags = ((random_u32() & 1) ? 0x80 : 0) | firstFlag | 0x8000 | 0x4000 | 0x40000;
-        packet.unk_60 = 6;
-        packet.unk_61 = 5;
+        packet.primMode = 6;
+        packet.envMode = 5;
         packet.updateCallback = -1;
         packet.expiredCallback = -1;
         packet.drawCallback = -1;

@@ -67,8 +67,8 @@ void func_150D6730(Game103BE0Owner *owner, u8 arg1, s32 group) {
     packet.fadeTime = 0xF;
     packet.fadeRate = 0x11;
     packet.flags = 0x84DE01;
-    packet.unk_60 = 8;
-    packet.unk_61 = 6;
+    packet.primMode = 8;
+    packet.envMode = 6;
     packet.updateCallback = 0x1E;
     packet.expiredCallback = -1;
     packet.drawCallback = -1;
@@ -78,10 +78,10 @@ void func_150D6730(Game103BE0Owner *owner, u8 arg1, s32 group) {
     packet.offset.x = 0.0f;
     packet.offset.y = 0.0f;
     packet.offset.z = 0.0f;
-    packet.unk_24 = 1.062733f;
+    packet.resizeRate = 1.062733f;
     do {
         packet.alpha = random_u32() % 156U + 100;
-        packet.unk_22 = packet.timer = random_u32() % 14U + 8;
+        packet.resizeTime = packet.timer = random_u32() % 14U + 8;
         packet.halfWidth = packet.halfHeight = random_fraction() * 207.0f + 238.0f;
         random1 = random_u32();
         random0 = random_u32();
@@ -127,13 +127,13 @@ void func_150D6730(Game103BE0Owner *owner, u8 arg1, s32 group) {
         packetB.offset = gVectorZero;
         packetB.fadeTime = 1;
         packetB.fadeRate = 0xFF;
-        packetB.unk_22 = 1;
-        packetB.unk_24 = 1.0f;
+        packetB.resizeTime = 1;
+        packetB.resizeRate = 1.0f;
         random1 = (random_u32() & 1) ? 0x40 : 0;
         random0 = (random_u32() & 1) ? 0x80 : 0;
         packetB.flags = random0 | 0x4C000 | random1;
-        packetB.unk_60 = 6;
-        packetB.unk_61 = 6;
+        packetB.primMode = 6;
+        packetB.envMode = 6;
         packetB.updateCallback = 0x1F;
         packetB.expiredCallback = -1;
         packetB.drawCallback = -1;

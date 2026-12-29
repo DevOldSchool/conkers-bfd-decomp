@@ -7432,3 +7432,13 @@ particle_spread_init_six_stream_base = 0x150D64E8; // type:func
 stuffing_create_burst = 0x151C61A0; // type:func
 stuffing_emit_sprites = 0x15154684; // type:func
 sprite_effect_check_ground = 0x151319C4; // type:func
+
+// Sprite colour selection, size and cutscene flashes. Evidence: docs/evidence/names/sprite_color_names.md
+sprite_effect_get_prim_color = 0x1513137C; // type:func
+sprite_effect_get_env_color = 0x15131514; // type:func
+sprite_effect_get_colors = 0x1513164C; // type:func
+sprite_effect_skip_draw = 0x15131814; // type:func
+sprite_advance_size_pulse = 0x15131C84; // type:func
+sprite_effect_pulse_size = 0x15131D9C; // type:func
+sprite_effect_update_cutscene_flash = 0x15131DEC; // type:func
+sprite_effect_create_cutscene_flash = 0x15131EE4; // type:func

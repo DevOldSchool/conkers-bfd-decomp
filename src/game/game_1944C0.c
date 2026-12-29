@@ -14,9 +14,9 @@
  */
 
 
-struct Game15D730ColorState;
+struct SpriteEffectDrawState;
 
-Gfx *sprite_effect_draw(Gfx *, struct Game15D730ColorState *, s16);
+Gfx *sprite_effect_draw(Gfx *, struct SpriteEffectDrawState *, s16);
 Gfx *text_box_draw(Gfx *, TextBoxEffect *, s16);
 
 typedef void (*EffectNodeCallback)(EffectLink *);

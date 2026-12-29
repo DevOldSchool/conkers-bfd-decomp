@@ -66,10 +66,10 @@ void func_151082D0(Game135780Emitter *arg0) {
             packet.velocity.z = 0.0f;
             packet.gravity = 0.0f;
             packet.fadeRate = 0xFF;
-            packet.unk_22 = 1;
-            packet.unk_24 = 1.0f;
-            packet.unk_60 = 6;
-            packet.unk_61 = 6;
+            packet.resizeTime = 1;
+            packet.resizeRate = 1.0f;
+            packet.primMode = 6;
+            packet.envMode = 6;
             packet.updateCallback = 0x18;
             packet.expiredCallback = -1;
             packet.drawCallback = -1;

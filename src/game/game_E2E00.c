@@ -212,7 +212,7 @@ void func_150B5E34(void *arg0, u8 arg1, s32 group) {
     spawn.position = *(Vec3f *)arg0;
     spawn.fadeTime = 3;
     spawn.fadeRate = 0x55;
-    spawn.unk_22 = 1;
+    spawn.resizeTime = 1;
     spawn.offset.x = 0.0f;
     spawn.offset.y = 0.0f;
     spawn.offset.z = 0.0f;
@@ -220,7 +220,7 @@ void func_150B5E34(void *arg0, u8 arg1, s32 group) {
     spawn.velocity.y = 0.0f;
     spawn.velocity.z = 0.0f;
     spawn.gravity = 0.0f;
-    spawn.unk_24 = 1.0f;
+    spawn.resizeRate = 1.0f;
     if (random_u32() & 1) {
         var_v1 = 0x40;
     } else {
@@ -232,8 +232,8 @@ void func_150B5E34(void *arg0, u8 arg1, s32 group) {
         var_v0 = 0;
     }
     spawn.flags = var_v0 | 1 | var_v1 | 0x8000 | 0x4000 | 0x200;
-    spawn.unk_60 = 6;
-    spawn.unk_61 = 6;
+    spawn.primMode = 6;
+    spawn.envMode = 6;
     spawn.updateCallback = -1;
     spawn.expiredCallback = -1;
     spawn.drawCallback = -1;

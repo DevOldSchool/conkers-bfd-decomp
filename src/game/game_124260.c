@@ -71,10 +71,10 @@ void *aim_marker_create(Actor *owner) {
             descriptor.velocity = gVectorZero;
             descriptor.fadeTime = 1;
             descriptor.fadeRate = 255;
-            descriptor.unk_22 = 1;
+            descriptor.resizeTime = 1;
             descriptor.flags = 0x64C000;
-            descriptor.unk_60 = 8;
-            descriptor.unk_61 = 6;
+            descriptor.primMode = 8;
+            descriptor.envMode = 6;
             descriptor.updateCallback = -1;
             descriptor.expiredCallback = -1;
             descriptor.drawCallback = 3;
@@ -88,7 +88,7 @@ void *aim_marker_create(Actor *owner) {
             descriptor.blue2 = 255;
             descriptor.alpha = 255;
             descriptor.gravity = 0.0f;
-            descriptor.unk_24 = 1.0f;
+            descriptor.resizeRate = 1.0f;
             descriptor.maxSize = 20.0f;
             target->children[0] = sprite_effect_create_with_ground(&descriptor, 1, 0, 0, result->effect.unk_0C, result->effect.link.group);
             descriptor.red2 = 255;

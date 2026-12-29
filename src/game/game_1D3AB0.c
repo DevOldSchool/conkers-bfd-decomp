@@ -62,11 +62,11 @@ s32 flame_column_update(u8 *column) {
             packet.blue2 = 0xFF;
             packet.fadeTime = 0xC;
             packet.fadeRate = 0x15;
-            packet.unk_22 = 1;
-            packet.unk_24 = 1.0f;
+            packet.resizeTime = 1;
+            packet.resizeRate = 1.0f;
             packet.flags = 0xC207;
-            packet.unk_60 = 6;
-            packet.unk_61 = 8;
+            packet.primMode = 6;
+            packet.envMode = 8;
             packet.updateCallback = -1;
             packet.expiredCallback = -1;
             packet.drawCallback = -1;
