@@ -7,81 +7,81 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_subranges.md
  */
 
-s32 func_150DB630(BeamEffect *arg0) {
-    f32 value;
-    Game108320Payload *source;
+s32 cutscene_track_ring_update_alpha(BeamEffect *beam) {
+    f32 alpha;
+    TrackRingValues *source;
 
-    source = (Game108320Payload *)(arg0 + 1);
-    if (*((Game108320Payload *)(arg0 + 1))->alpha > 255.0f) {
-        arg0->alpha = 0xFF;
+    source = (TrackRingValues *)(beam + 1);
+    if (*((TrackRingValues *)(beam + 1))->alpha > 255.0f) {
+        beam->alpha = 0xFF;
     } else {
-        value = *source->alpha;
-        if (value < 0.0f) {
-            arg0->alpha = 0;
+        alpha = *source->alpha;
+        if (alpha < 0.0f) {
+            beam->alpha = 0;
         } else {
-            arg0->alpha = (u32)value;
+            beam->alpha = (u32)alpha;
         }
     }
     return 1;
 }
 
-typedef struct Game108AE0Vertex {
+typedef struct TrackRingVertex {
     s16 x, y, z, flag;
     u8 attributes[8];
-} Game108AE0Vertex;
+} TrackRingVertex;
 
-typedef struct Game108AE0Owner {
-    u8 pad0[0xC0];
-    Game108AE0Vertex template[4];
+typedef struct TrackRingGeometry {
+    u8 unk_0[0xC0];
+    TrackRingVertex templateVertices[4];
     u8 *buffers[4];
-    Game108320Payload values;
-} Game108AE0Owner;
+    TrackRingValues values;
+} TrackRingGeometry;
 
 void *memcpy(void *, const void *, u32);
 void double_buffer_get(void *, s16, s32, void **, u8 *);
 
-void *func_150DB714(Game108AE0Owner *owner, s16 bufferIndex) {
+void *cutscene_track_ring_vertices(TrackRingGeometry *owner, s16 bufferIndex) {
     void *vertices;
     void *result;
-    f32 cosine;
+    f32 axisZ;
     s32 angle;
-    f32 sine;
+    f32 axisX;
     f32 offsetX;
     f32 offsetZ;
-    Game108320Payload *values;
+    TrackRingValues *values;
     u8 fresh;
 
     double_buffer_get(owner->buffers, bufferIndex, 0x40, &vertices, &fresh);
     result = vertices;
     if (vertices != 0) {
         if (fresh != 0) {
-            memcpy(owner->buffers[bufferIndex], owner->template, 0x40U);
-            memcpy(owner->buffers[bufferIndex] + 0x40, owner->template, 0x40U);
+            memcpy(owner->buffers[bufferIndex], owner->templateVertices, 0x40U);
+            memcpy(owner->buffers[bufferIndex] + 0x40, owner->templateVertices, 0x40U);
         }
     } else {
         return 0;
     }
     angle = (s32)(*(owner->values.yaw) * 0.7111111f);
     values = &owner->values;
-    sine = effect_cos_byte((u8)angle);
-    cosine = effect_cos_byte((u8)(angle - 0x40));
-    offsetX = *values->halfWidth * sine;
-    offsetZ = -*values->halfWidth * cosine;
-    ((Game108AE0Vertex *)vertices)[0].x = (s32)(values->position->x + offsetX);
-    ((Game108AE0Vertex *)vertices)[0].y = (s32)(values->position->y + *values->halfHeight);
-    ((Game108AE0Vertex *)vertices)[0].z = (s32)(values->position->z + offsetZ);
-    ((Game108AE0Vertex *)vertices)[0].flag = 0;
-    ((Game108AE0Vertex *)vertices)[1].x = (s32)(values->position->x + offsetX);
-    ((Game108AE0Vertex *)vertices)[1].y = (s32)(values->position->y - *values->halfHeight);
-    ((Game108AE0Vertex *)vertices)[1].z = (s32)(values->position->z + offsetZ);
-    ((Game108AE0Vertex *)vertices)[1].flag = 0;
-    ((Game108AE0Vertex *)vertices)[2].x = (s32)(values->position->x - offsetX);
-    ((Game108AE0Vertex *)vertices)[2].y = (s32)(values->position->y - *values->halfHeight);
-    ((Game108AE0Vertex *)vertices)[2].z = (s32)(values->position->z - offsetZ);
-    ((Game108AE0Vertex *)vertices)[2].flag = 0;
-    ((Game108AE0Vertex *)vertices)[3].x = (s32)(values->position->x - offsetX);
-    ((Game108AE0Vertex *)vertices)[3].y = (s32)(values->position->y + *values->halfHeight);
-    ((Game108AE0Vertex *)vertices)[3].z = (s32)(values->position->z - offsetZ);
-    ((Game108AE0Vertex *)vertices)[3].flag = 0;
+    axisX = effect_cos_byte((u8)angle);
+    axisZ = effect_cos_byte((u8)(angle - 0x40));
+    offsetX = *values->halfWidth * axisX;
+    offsetZ = -*values->halfWidth * axisZ;
+    ((TrackRingVertex *)vertices)[0].x = (s32)(values->position->x + offsetX);
+    ((TrackRingVertex *)vertices)[0].y = (s32)(values->position->y + *values->halfHeight);
+    ((TrackRingVertex *)vertices)[0].z = (s32)(values->position->z + offsetZ);
+    ((TrackRingVertex *)vertices)[0].flag = 0;
+    ((TrackRingVertex *)vertices)[1].x = (s32)(values->position->x + offsetX);
+    ((TrackRingVertex *)vertices)[1].y = (s32)(values->position->y - *values->halfHeight);
+    ((TrackRingVertex *)vertices)[1].z = (s32)(values->position->z + offsetZ);
+    ((TrackRingVertex *)vertices)[1].flag = 0;
+    ((TrackRingVertex *)vertices)[2].x = (s32)(values->position->x - offsetX);
+    ((TrackRingVertex *)vertices)[2].y = (s32)(values->position->y - *values->halfHeight);
+    ((TrackRingVertex *)vertices)[2].z = (s32)(values->position->z - offsetZ);
+    ((TrackRingVertex *)vertices)[2].flag = 0;
+    ((TrackRingVertex *)vertices)[3].x = (s32)(values->position->x - offsetX);
+    ((TrackRingVertex *)vertices)[3].y = (s32)(values->position->y + *values->halfHeight);
+    ((TrackRingVertex *)vertices)[3].z = (s32)(values->position->z - offsetZ);
+    ((TrackRingVertex *)vertices)[3].flag = 0;
     return result;
 }

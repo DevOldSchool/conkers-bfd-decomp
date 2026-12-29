@@ -2003,7 +2003,7 @@ s32 func_1514A4EC(void *);
 s32 func_1514A594(void *);
 s32 joint_particle_move_and_blend_endpoints(void *);
 s32 joint_particle_move_endpoints(void *);
-s32 func_150DB114(void *);
+s32 cutscene_joint_ring_update(void *);
 s32 flame_jet_beam_move(void *);
 s32 func_151AC9EC(BeamEffect *);
 s32 body_drip_update_attached(u8 *);
@@ -2042,7 +2042,7 @@ s32 func_1514A498(void *);
 s32 joint_particle_scale_and_fade(void *);
 s32 joint_particle_scale_height_and_fade(void *);
 s32 joint_particle_vary_size_and_frame_speed(void *);
-s32 func_150DB630(void *);
+s32 cutscene_track_ring_update_alpha(void *);
 s32 flame_jet_beam_grow_and_fade(void *);
 s32 joint_particle_approach_fixed_size(u8 *);
 s32 flame_flicker(u8 *);
@@ -2081,8 +2081,8 @@ void * func_15149FD0(void *, s16);
 void * beam_build_vertices_to_progress(void *, s16);
 void * joint_particle_build_swing_vertices(void *, s16);
 void * joint_particle_build_segment_vertices(void *, s16);
-void * func_150DB2D8(void *, s16);
-void * func_150DB714(void *, s16);
+void * cutscene_joint_ring_vertices(void *, s16);
+void * cutscene_track_ring_vertices(void *, s16);
 void * flame_jet_beam_build_vertices(void *, s16);
 void * flame_build_vertices(void *, s16);
 void * func_151AC810(void *, s16);
@@ -2175,7 +2175,7 @@ s32 (*gBeamEffectUpdateCallbacks[])(void *) = {
     (BeamUpdateCallback)func_1514A594,
     (BeamUpdateCallback)joint_particle_move_and_blend_endpoints,
     (BeamUpdateCallback)joint_particle_move_endpoints,
-    (BeamUpdateCallback)func_150DB114,
+    (BeamUpdateCallback)cutscene_joint_ring_update,
     (BeamUpdateCallback)flame_jet_beam_move,
     (BeamUpdateCallback)func_151AC9EC,
     (BeamUpdateCallback)body_drip_update_attached,
@@ -2220,7 +2220,7 @@ s32 (*gBeamEffectUpdateCallbacks2[])(void *) = {
     (BeamUpdateCallback)joint_particle_scale_and_fade,
     (BeamUpdateCallback)joint_particle_scale_height_and_fade,
     (BeamUpdateCallback)joint_particle_vary_size_and_frame_speed,
-    (BeamUpdateCallback)func_150DB630,
+    (BeamUpdateCallback)cutscene_track_ring_update_alpha,
     (BeamUpdateCallback)flame_jet_beam_grow_and_fade,
     (BeamUpdateCallback)joint_particle_approach_fixed_size,
     (BeamUpdateCallback)flame_flicker,
@@ -2268,8 +2268,8 @@ BeamVertexCallback gBeamEffectVertexCallbacks[] = {
     (BeamVertexCallback)beam_build_vertices_to_progress,
     (BeamVertexCallback)joint_particle_build_swing_vertices,
     (BeamVertexCallback)joint_particle_build_segment_vertices,
-    (BeamVertexCallback)func_150DB2D8,
-    (BeamVertexCallback)func_150DB714,
+    (BeamVertexCallback)cutscene_joint_ring_vertices,
+    (BeamVertexCallback)cutscene_track_ring_vertices,
     (BeamVertexCallback)flame_jet_beam_build_vertices,
     (BeamVertexCallback)flame_build_vertices,
     (BeamVertexCallback)func_151AC810,

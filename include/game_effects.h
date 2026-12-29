@@ -1612,14 +1612,14 @@ typedef struct ExplosionDebrisState {
     s16 flameLifeRange;
 } ExplosionDebrisState;
 
-/* The payload of the picture that func_150DB518 stands up: where its owner keeps the values. */
-typedef struct Game108320Payload {
+/* The payload of the picture that cutscene_create_track_ring stands up: where its owner keeps the values. */
+typedef struct TrackRingValues {
     Vec3f *position;
     f32 *yaw;               // degrees
     f32 *halfWidth;
     f32 *halfHeight;
     f32 *alpha;             // 0 to 255
-} Game108320Payload;
+} TrackRingValues;
 
 /* The bursts of twin_jets_create_timed (game_127060) and twin_jets_create (game_1E9A30): a timed effect that lists two
  * flickering beams and two flares, and what each of those keeps. */

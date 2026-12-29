@@ -498,7 +498,7 @@ Gfx *air_bubbles_draw(Gfx *dl) {
     for (i = 0; i < 6; i++) {
         if (gAirBubbles[i].state == 1 || gAirBubbles[i].state == 2) {
             if (first != 0) {
-                flat_asset_load(D_80091840.image.id, &loaded, 3, 0);
+                flat_asset_load(gAirBubbleBurstTexture.image.id, &loaded, 3, 0);
                 first = 0;
                 dl = (Gfx *)texture_source_load((s32)dl, &gAirBubbleTexture,
                                           0, &sprite, 0, 0, 0, 2, 3);
@@ -529,7 +529,7 @@ Gfx *air_bubbles_draw(Gfx *dl) {
             sprite.flags = flags;
             if (first != 0) {
                 first = 0;
-                dl = (Gfx *)texture_source_load((s32)dl, &D_80091840,
+                dl = (Gfx *)texture_source_load((s32)dl, &gAirBubbleBurstTexture,
                                           0, &sprite, 0, 0, 0, 2, 3);
             }
             dl = (Gfx *)sprite_draw((s32)dl, &sprite, (f32)x, (f32)y);

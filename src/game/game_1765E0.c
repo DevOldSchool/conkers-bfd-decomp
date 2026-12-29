@@ -232,7 +232,7 @@ void lightning_beam_sparks_update(TimedEffect *);
 void flamethrower_timer_update(void *);
 void actor_electric_shock_update(TimedEffect *);
 void scatter_effect_update(void *);
-void func_151082D0(void *);
+void red_arc_emitter_tick(void *);
 void actor_gunfire_update(u8 *);
 void smoke_column_update(TimedEffect *);
 void explosion_emitter_update(TimedEffect *);
@@ -362,7 +362,7 @@ void actor_liquid_stream_event(s32, s32, u8);
 void zone_liquid_column_event(void *, s32 *, u8);
 void scatter_effect_event(void *, s32, u8);
 void actor_electric_shock_event(u8 *, u8 *, u8);
-void func_151087FC(u8 *, u8, u8);
+void red_arc_emitter_event(u8 *, u8, u8);
 void actor_gunfire_event(TimedEffect *, EffectEvent *, u8);
 void death_drip_event(void *, void *, u8);
 void actor_ground_spray_event(void *, void *, u8);
@@ -474,7 +474,7 @@ Game1765E0Hook2 gTimedEffectTickCallbacks[] = {
     (Game1765E0Hook2)flamethrower_timer_update,
     (Game1765E0Hook2)actor_electric_shock_update,
     (Game1765E0Hook2)scatter_effect_update,
-    (Game1765E0Hook2)func_151082D0,
+    (Game1765E0Hook2)red_arc_emitter_tick,
     (Game1765E0Hook2)actor_gunfire_update,
     (Game1765E0Hook2)smoke_column_update,
     (Game1765E0Hook2)explosion_emitter_update,
@@ -732,7 +732,7 @@ void (*gTimedEffectEventCallbacks[])(void *, void *, u8) = {
     NULL,
     (Game1765E0Event)scatter_effect_event,
     (Game1765E0Event)actor_electric_shock_event,
-    (Game1765E0Event)func_151087FC,
+    (Game1765E0Event)red_arc_emitter_event,
     (Game1765E0Event)actor_gunfire_event,
     NULL,
     death_drip_event,

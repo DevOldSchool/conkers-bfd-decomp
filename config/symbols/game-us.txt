@@ -476,7 +476,7 @@ gAttachedEffectKind0 = 0x800A5FCC; // size:0x8
 //   the width of the records D_8009055C and D_8009057C; a pointer
 //   of gPlacedObjectTextureSequences enters gLevelSegmentTextureIds at its sixth element.
 // - No code and no pointer names D_8009025C, D_80090268, D_8009030C,
-//   D_80090394, D_800903A0, D_800907D4, D_800907E0 and D_800917BC, so the
+//   gUnusedAirBubbleTexture, gUnusedChestnutTexture, gUnusedLiquidDropTexture102, gUnusedLiquidTexture103 and D_800917BC, so the
 //   reference has no symbol there and the object before each would run over
 //   it.
 // - gThroneImage2 is the file's last object; the twelve bytes after it up to
@@ -493,8 +493,8 @@ gAirGaugeAtLeast480Texture = 0x80090270; // size:0x4
 gSharedTextureIds = 0x80090298; // size:0x74
 D_8009030C = 0x8009030C; // size:0x4
 gLevelSegmentTextureIds = 0x80090324; // size:0x34
-D_80090394 = 0x80090394; // size:0xC
-D_800903A0 = 0x800903A0; // size:0xC
+gUnusedAirBubbleTexture = 0x80090394; // size:0xC
+gUnusedChestnutTexture = 0x800903A0; // size:0xC
 // game_981E0's last switch table. game_75E60's code builds the address
 // 0x8009A020 inside it (as D_8009A220 - 0x200, see config/relocs/game-us.txt),
 // and without a size the disassembly cuts the table there.
@@ -509,8 +509,8 @@ jtbl_800993C0 = 0x800993C0; // type:jtbl size:0x3C
 // floats and their pointer word would carry no relocation.
 D_8009055C = 0x8009055C; // type:u32 size:0xC
 D_8009057C = 0x8009057C; // type:u32 size:0xC
-D_800907D4 = 0x800907D4; // size:0xC
-D_800907E0 = 0x800907E0; // size:0xC
+gUnusedLiquidDropTexture102 = 0x800907D4; // size:0xC
+gUnusedLiquidTexture103 = 0x800907E0; // size:0xC
 gTextureSources = 0x80090B60; // size:0x9B4
 D_800917BC = 0x800917BC; // size:0x1C
 gThroneImage2 = 0x80091948; // size:0xC
@@ -8553,3 +8553,128 @@ level_update_actor_sound_cooldowns = 0x150FCFB0; // type:func
 
 // Sound effects mix. Evidence: docs/evidence/names/sound_filter_names.md
 gSoundFxMixOffset = 0x80041FD8;
+
+// Effect texture sources and air bubble burst. Evidence: docs/evidence/names/effect_texture_sources_names.md
+gEffectBrownFragmentBurstTextureIds = 0x80090358;
+gEffectBrownFragmentBurstTexture = 0x80090388;
+gEffectWhiteGlintTexture = 0x800904FC;
+gEffectBrownChipTexture = 0x8009052C;
+gEffectChestnutSpriteTextureIds = 0x800905FC;
+gEffectChestnutSpriteTexture = 0x80090600;
+gEffectSpinningStarSpriteTextureIds = 0x80090620;
+gEffectSpinningStarSpriteTexture = 0x80090634;
+gEffectBlueArcSpriteTextureIds = 0x80090808;
+gEffectBlueArcSpriteTexture = 0x8009080C;
+gEffectDarkBlueDropTexture = 0x800905C0;
+gEffectAmberOrbTexture = 0x800905A8;
+gEffectLightBlueOrbTexture = 0x800905B4;
+gEffectBrownOrbTexture = 0x800905CC;
+gEffectAmberRingTexture = 0x800905D8;
+gEffectYellowOrbTexture = 0x800905E4;
+gEffectBlackSpriteMaskTexture = 0x800905F0;
+gEffectWhiteSparkleTexture = 0x80090420;
+gEffectGoldDropsTexture = 0x8009042C;
+gEffectGoldDropPairTexture = 0x80090438;
+gEffectGoldDropStreaksTexture = 0x80090444;
+gEffectOrangeBeamTexture = 0x80090450;
+gEffectGoldSplashTextureIds = 0x80090480;
+gEffectGoldSplashTexture = 0x80090494;
+gEffectGoldVerticalDropTexture = 0x800904C0;
+gEffectPaleSplash38TextureIds = 0x800904A0;
+gEffectPaleSplash38Texture = 0x800904B4;
+gEffectOrangeHorizontalDropTexture = 0x800904CC;
+gEffectSilverRedSplashTextureIds = 0x8009071C;
+gEffectSilverRedSplashTexture = 0x80090730;
+gEffectRedVerticalDropTexture = 0x8009075C;
+gEffectImpactSparksTexture = 0x800904D8;
+gEffectGreenSpeckleTexture = 0x800904E4;
+gEffectBrownSpeckleTexture = 0x800904F0;
+gEffectMulticolorPuffTexture = 0x80090508;
+gEffectPaleSplash46TextureIds = 0x80090768;
+gEffectPaleSplash46Texture = 0x8009077C;
+gEffectSilverDropsTextureIds = 0x80090788;
+gEffectSilverDrops48Texture = 0x8009078C;
+gEffectSilverDrops49Texture = 0x80090798;
+gEffectYellowVerticalDropTexture = 0x80090710;
+gEffectGreenVerticalDropTexture = 0x800907EC;
+gEffectRedCrosshairTexture = 0x80091834;
+gEffectGoldPointedMarkTexture = 0x80091864;
+gEffectGoldRoundMarkTexture = 0x80091870;
+gEffectBrownPointedMarkTexture = 0x80091888;
+gEffectBrownRoundMarkTexture = 0x80091894;
+gEffectBluePointedMarkTexture = 0x800918B8;
+gEffectBrownStarMarkTexture = 0x800918C4;
+gEffectSoftDiscTexture = 0x800918D0;
+gEffectWideSilhouetteTexture = 0x8009184C;
+gEffectTallSilhouetteTexture = 0x80091858;
+gEffectRedBeamTexture = 0x8009045C;
+gEffectBlueBeamTexture = 0x80090468;
+gAirBubbleBurstTexture = 0x80091840;
+gUnusedLiquidDropTexture102Ids = 0x800907AC;
+gUnusedLiquidTexture103Ids = 0x800907C0;
+
+// Cutscene ring beams. Evidence: docs/evidence/names/cutscene_ring_beams_names.md
+cutscene_create_joint_ring = 0x150DAE70; // type:func
+cutscene_joint_ring_update = 0x150DB114; // type:func
+cutscene_joint_ring_vertices = 0x150DB2D8; // type:func
+gJointRingOrigins = 0x80088910;
+gJointRingTargets = 0x8008891C;
+gJointRingJoints = 0x80088928;
+gJointRingDeltaScales = 0x8008892C;
+gJointRingLifetimes = 0x80088930;
+gJointRingInitialSizes = 0x80088934;
+gJointRingGrowthRates = 0x80088938;
+gJointRingVelocityFactors = 0x8008893C;
+gJointRingAlphaSteps = 0x80088940;
+gJointRingWidthRates = 0x80088944;
+gJointRingHeightRates = 0x80088948;
+cutscene_create_track_ring = 0x150DB518; // type:func
+cutscene_track_ring_update_alpha = 0x150DB630; // type:func
+cutscene_track_ring_vertices = 0x150DB714; // type:func
+gCutsceneRingTextureIds = 0x800915BC;
+
+// Red arc sprite and texture frames. Evidence: docs/evidence/names/red_arc_sprite_and_texture_frames_names.md
+red_arc_emitter_tick = 0x151082D0; // type:func
+red_arc_sprite_update = 0x15108658; // type:func
+red_arc_emitter_event = 0x151087FC; // type:func
+gWhiteShardTextureIds = 0x80090740;
+gRubbleMarkTextureIds = 0x800915D0;
+gPaleRubbleMarkTextureIds = 0x800915D4;
+gGoldBeadTextureIds = 0x80090828;
+gBrownOrbTextureIds = 0x8009082C;
+gAmberRingTextureIds = 0x80090830;
+gYellowSplatTextureIds = 0x80090858;
+gGoldSpeckledBeadTextureIds = 0x8009081C;
+gWhiteHorizontalStreakTextureIds = 0x800908A4;
+gTrailStripTextureIds = 0x800908FC;
+gLongRedDropTextureIds = 0x80090914;
+gSlowBulletBeamTextureIds = 0x80090A28;
+gGrayGradientTextureIds = 0x80090A34;
+gEmptySlot32TextureIds = 0x80090840;
+gBranchingCrackTextureIds = 0x80090844;
+gThreeWayCrackTextureIds = 0x80090848;
+gRadialCracksTextureIds = 0x8009084C;
+gConcentricCracksTextureIds = 0x80090850;
+gConcentricCracks68TextureIds = 0x80090928;
+gForkedCrack69TextureIds = 0x8009092C;
+gForkedCrack70TextureIds = 0x80090930;
+gForkedCrack72TextureIds = 0x80090934;
+gForkedCrack73TextureIds = 0x80090938;
+gForkedCrack74TextureIds = 0x8009093C;
+gGoldPointedMarkTextureIds = 0x800909FC;
+gBrownPointedMarkTextureIds = 0x80090A00;
+gGoldRoundMarkTextureIds = 0x80090A04;
+gBrownRoundMarkTextureIds = 0x80090A08;
+gBlueStripedConeTextureIds = 0x80090A3C;
+gGreenStripedConeTextureIds = 0x80090A40;
+gRedStripedConeTextureIds = 0x80090A44;
+gYellowStripedConeTextureIds = 0x80090A48;
+gBrownVerticalDropTextureIds = 0x80090AAC;
+gWhiteVerticalDropTextureIds = 0x80090AB4;
+gRedVerticalDropTextureIds = 0x80090AB8;
+gBlueVerticalDropTextureIds = 0x80090ABC;
+gRedArcPairTextureIds = 0x80090A0C;
+gYellowFlameEyesTextureIds = 0x80090B18;
+gAngledEyePairTextureIds = 0x80090B2C;
+gRoundEyePairTextureIds = 0x80090B30;
+gDollarSignTextureIds = 0x80090B5C;

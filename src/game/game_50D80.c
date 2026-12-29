@@ -1253,7 +1253,7 @@ void cutscene_hop_marker_to_x(f32);
 void caption_create_subtitle(u8, u8 *, s16, u8, s32);
 void caption_create_typed(u8, u8 *, s16, u8, s32);
 void caption_create_white(u8, u8 *, s16, u8, s32);
-void func_150DB518(s32, s32, s32, s32, s32, s16, u8, s32);
+void cutscene_create_track_ring(s32, s32, s32, s32, s32, s16, u8, s32);
 void cutscene_create_flame_jet(void *, s32, u8);
 void cutscene_flash_joint_2(void *, u8, u8, s32);
 void shot_tracer_create(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, s16, u16, s8, s16, s16, s32, u8, u8,
@@ -1325,7 +1325,7 @@ void collision_get_actor_ground(Game71820Hit *, void *);
 f32 random_fraction();                                /* extern */
 void cutscene_launch_model_with_trail(Vec3f *, Vec3f *, u8, s32);
 void *actor_create_mosaic_filter(void *, s16, u8, s32);
-void func_150DAE70(void *, s32, u8, s32);
+void cutscene_create_joint_ring(void *, s32, u8, s32);
 void actor_death_model_34_explosion(void *, u8, s32);
 void actor_create_side_muzzle_flash(void *, u8, u8, u8, s32);
 void cutscene_fire_joint_14(void *, s32, s32);
@@ -2012,7 +2012,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             delta = cutscene_find_event((u32) command, command->type, track, &handle, 1, command->id, 0, 0, 0, 0,
                                         sceneSlot) - eventTime;
             if (command->mode == 0) {
-                func_150DB518((s32) trackPosition, (s32) &gCutsceneTrackStates[sceneSlot][track].yaw,
+                cutscene_create_track_ring((s32) trackPosition, (s32) &gCutsceneTrackStates[sceneSlot][track].yaw,
                               (s32) &gCutsceneTrackStates[sceneSlot][track].unk_18,
                               (s32) &gCutsceneTrackStates[sceneSlot][track].unk_1C,
                               (s32) &gCutsceneTrackStates[sceneSlot][track].unk_20, delta, sceneIndex, 0);
@@ -2453,7 +2453,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             cutscene_emit_positive_z_spray(sceneIndex);
             cutscene_emit_spray_lines(sceneIndex);
         } else if (command->id == 0x31) {
-            func_150DAE70(trackActor, 0, sceneIndex, 0);
+            cutscene_create_joint_ring(trackActor, 0, sceneIndex, 0);
         } else if (command->id == 0x33) {
             s32 speed;
             s32 yaw;

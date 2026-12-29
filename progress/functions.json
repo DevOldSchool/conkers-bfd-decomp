@@ -69051,7 +69051,7 @@
           },
           "size_bytes": 904,
           "state": "matched",
-          "symbol": "func_151082D0",
+          "symbol": "red_arc_emitter_tick",
           "vram": "0x151082D0"
         }
       },
@@ -69069,7 +69069,7 @@
           },
           "size_bytes": 420,
           "state": "matched",
-          "symbol": "func_15108658",
+          "symbol": "red_arc_sprite_update",
           "vram": "0x15108658"
         }
       },
@@ -69087,7 +69087,7 @@
           },
           "size_bytes": 84,
           "state": "matched",
-          "symbol": "func_151087FC",
+          "symbol": "red_arc_emitter_event",
           "vram": "0x151087FC"
         }
       },
@@ -69933,7 +69933,7 @@
           },
           "size_bytes": 228,
           "state": "matched",
-          "symbol": "func_150DB630",
+          "symbol": "cutscene_track_ring_update_alpha",
           "vram": "0x150DB630"
         }
       },
@@ -69951,7 +69951,7 @@
           },
           "size_bytes": 716,
           "state": "matched",
-          "symbol": "func_150DB714",
+          "symbol": "cutscene_track_ring_vertices",
           "vram": "0x150DB714"
         }
       },
@@ -88065,7 +88065,7 @@
           },
           "size_bytes": 676,
           "state": "matched",
-          "symbol": "func_150DAE70",
+          "symbol": "cutscene_create_joint_ring",
           "vram": "0x150DAE70"
         }
       },
@@ -88083,7 +88083,7 @@
           },
           "size_bytes": 452,
           "state": "matched",
-          "symbol": "func_150DB114",
+          "symbol": "cutscene_joint_ring_update",
           "vram": "0x150DB114"
         }
       },
@@ -88101,7 +88101,7 @@
           },
           "size_bytes": 576,
           "state": "matched",
-          "symbol": "func_150DB2D8",
+          "symbol": "cutscene_joint_ring_vertices",
           "vram": "0x150DB2D8"
         }
       },
@@ -88119,7 +88119,7 @@
           },
           "size_bytes": 280,
           "state": "matched",
-          "symbol": "func_150DB518",
+          "symbol": "cutscene_create_track_ring",
           "vram": "0x150DB518"
         }
       },

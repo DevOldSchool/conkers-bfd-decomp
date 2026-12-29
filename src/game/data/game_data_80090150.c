@@ -30,14 +30,14 @@
  *   the next object ("count by fit" below): gPlacedObjectTexturePairs, gCutsceneBoneTextureIds, the
  *   five three-frame tables gMuzzleFlashTextureStart, gRocketSprite96Start, gRocketSprite97Start, gRocketSprite98Start
  *   and gRocketSprite99Start, gTextureSources[189] to [206] with their frame tables
- *   D_80090B18 to D_80090B5C, gTrailMotionTextureIds and gGroundShadowTextureIds.
+ *   gYellowFlameEyesTextureIds to gDollarSignTextureIds, gTrailMotionTextureIds and gGroundShadowTextureIds.
  * - 156 bytes are read by no code ("not read" below) and are defined because
  *   they lie inside the run: D_8009025C, D_80090268, five words of
- *   gSharedTextureIds, D_8009030C, D_80090394, D_800903A0, D_800907AC to
- *   D_800907E0, D_800917BC and the last eight bytes of gEffectMode3Texture.
+ *   gSharedTextureIds, D_8009030C, gUnusedAirBubbleTexture, gUnusedChestnutTexture, gUnusedLiquidDropTexture102Ids to
+ *   gUnusedLiquidTexture103, D_800917BC and the last eight bytes of gEffectMode3Texture.
  * - A word that code reads by its own address mostly compiles the same as a
  *   variable and as an array element with a constant index, so the id words
- *   and lists up to D_80090358 are split where the readers name them. The
+ *   and lists up to gEffectBrownFragmentBurstTextureIds are split where the readers name them. The
  *   code decides three cases: gSharedTextureIds and gLevelSegmentTextureIds are one object each
  *   (units load their address and read at offsets), and the five words that
  *   air_gauge_update reads in gAirGaugeBelow960Texture to gAirGaugeAtLeast480Texture are variables (see the
@@ -128,18 +128,18 @@ s32 gLevelSegmentTextureIds[13] = {
 };
 
 /* Single texture records, each after its frame table if its image is a table. gEffectTextureSources, the pointer table
- * of game_1944C0, names 50 of the records from here to D_8009080C and 13 more from D_80091834; the comments
- * say who reads the others. */
-u32 D_80090358[12] = {
+ * of game_1944C0, names 50 of the records from here to gEffectBlueArcSpriteTexture
+ * and 13 more from gEffectRedCrosshairTexture; the comments say who reads the others. */
+u32 gEffectBrownFragmentBurstTextureIds[12] = {
     0xCFD, 0xCFE, 0xCFF, 0xD00, 0xD01, 0xD02, 0xCF7, 0xCF8, 0xCF9, 0xCFA,
     0xCFB, 0xCFC,
 };
-TextureSource D_80090388 = { { (u32)D_80090358 }, 12, 0, 44, 44, 0, 2 };
+TextureSource gEffectBrownFragmentBurstTexture = { { (u32)gEffectBrownFragmentBurstTextureIds }, 12, 0, 44, 44, 0, 2 };
 
 /* Not read: two records that no instruction and no data word names. The first has the same bytes as
  * gAirBubbleTexture. */
-TextureSource D_80090394 = { { 0x4B2 }, 1, 0, 32, 32, 5, 2 };
-TextureSource D_800903A0 = { { 0x619 }, 1, 0, 32, 32, 0, 2 };
+TextureSource gUnusedAirBubbleTexture = { { 0x4B2 }, 1, 0, 32, 32, 5, 2 };
+TextureSource gUnusedChestnutTexture = { { 0x619 }, 1, 0, 32, 32, 0, 2 };
 
 /* A resolved texture that flare_draw_sprites of game_1AB530 passes to texture_load_resolved. */
 ResolvedTexture gLensFlareTexture = { 0xBB5, 64, 64, 4, 1, 0, 0 };
@@ -162,28 +162,28 @@ TextureSource gBoilerStreamDropTexture = { { (u32)gBoilerStreamDropTextureIds },
 
 /* The flame jet and character flamethrower share gFlameJetParticleTexture. The shot impact path uses
  * gShotImpactKind8Texture. moving_effect_draw tests the source pointer against gPuffTexture. */
-TextureSource D_80090420 = { { 0x52F }, 1, 0, 16, 16, 3, 1 };
-TextureSource D_8009042C = { { 0xB05 }, 1, 0, 32, 32, 0, 3 };
-TextureSource D_80090438 = { { 0xB06 }, 1, 0, 32, 32, 0, 3 };
-TextureSource D_80090444 = { { 0xB07 }, 1, 0, 32, 32, 0, 3 };
-TextureSource D_80090450 = { { 0x11FC }, 1, 0, 64, 16, 0, 3 };
-TextureSource D_8009045C = { { 0x11FE }, 1, 0, 64, 16, 0, 3 };
-TextureSource D_80090468 = { { 0x11FD }, 1, 0, 64, 16, 0, 3 };
+TextureSource gEffectWhiteSparkleTexture = { { 0x52F }, 1, 0, 16, 16, 3, 1 };
+TextureSource gEffectGoldDropsTexture = { { 0xB05 }, 1, 0, 32, 32, 0, 3 };
+TextureSource gEffectGoldDropPairTexture = { { 0xB06 }, 1, 0, 32, 32, 0, 3 };
+TextureSource gEffectGoldDropStreaksTexture = { { 0xB07 }, 1, 0, 32, 32, 0, 3 };
+TextureSource gEffectOrangeBeamTexture = { { 0x11FC }, 1, 0, 64, 16, 0, 3 };
+TextureSource gEffectRedBeamTexture = { { 0x11FE }, 1, 0, 64, 16, 0, 3 };
+TextureSource gEffectBlueBeamTexture = { { 0x11FD }, 1, 0, 64, 16, 0, 3 };
 TextureSource gDripSpriteTexture = { { 0x105D }, 1, 0, 16, 64, 0, 3 };
-u32 D_80090480[5] = { 0xB0B, 0xB0C, 0xB0D, 0xB0E, 0xB0F };
-TextureSource D_80090494 = { { (u32)D_80090480 }, 5, 0, 32, 32, 0, 3 };
-u32 D_800904A0[5] = { 0xE4C, 0xE4D, 0xE4E, 0xE4F, 0xE50 };
-TextureSource D_800904B4 = { { (u32)D_800904A0 }, 5, 0, 32, 32, 0, 3 };
-TextureSource D_800904C0 = { { 0xB0A }, 1, 0, 16, 64, 0, 3 };
-TextureSource D_800904CC = { { 0xABE }, 1, 0, 32, 16, 0, 3 };
-TextureSource D_800904D8 = { { 0x681 }, 1, 0, 16, 16, 0, 3 };
-TextureSource D_800904E4 = { { 0xA9E }, 1, 0, 32, 32, 0, 3 };
-TextureSource D_800904F0 = { { 0x4AC }, 1, 0, 32, 32, 0, 3 };
-TextureSource D_800904FC = { { 0x1043 }, 1, 0, 32, 32, 3, 1 };
-TextureSource D_80090508 = { { 0x1E30 }, 1, 0, 32, 32, 0, 3 };
+u32 gEffectGoldSplashTextureIds[5] = { 0xB0B, 0xB0C, 0xB0D, 0xB0E, 0xB0F };
+TextureSource gEffectGoldSplashTexture = { { (u32)gEffectGoldSplashTextureIds }, 5, 0, 32, 32, 0, 3 };
+u32 gEffectPaleSplash38TextureIds[5] = { 0xE4C, 0xE4D, 0xE4E, 0xE4F, 0xE50 };
+TextureSource gEffectPaleSplash38Texture = { { (u32)gEffectPaleSplash38TextureIds }, 5, 0, 32, 32, 0, 3 };
+TextureSource gEffectGoldVerticalDropTexture = { { 0xB0A }, 1, 0, 16, 64, 0, 3 };
+TextureSource gEffectOrangeHorizontalDropTexture = { { 0xABE }, 1, 0, 32, 16, 0, 3 };
+TextureSource gEffectImpactSparksTexture = { { 0x681 }, 1, 0, 16, 16, 0, 3 };
+TextureSource gEffectGreenSpeckleTexture = { { 0xA9E }, 1, 0, 32, 32, 0, 3 };
+TextureSource gEffectBrownSpeckleTexture = { { 0x4AC }, 1, 0, 32, 32, 0, 3 };
+TextureSource gEffectWhiteGlintTexture = { { 0x1043 }, 1, 0, 32, 32, 3, 1 };
+TextureSource gEffectMulticolorPuffTexture = { { 0x1E30 }, 1, 0, 32, 32, 0, 3 };
 TextureSource gFlameJetParticleTexture = { { 0xBA6 }, 1, 0, 16, 16, 0, 3 };
 TextureSource gShotImpactKind8Texture = { { 0x1C2B }, 1, 0, 16, 16, 0, 3 };
-TextureSource D_8009052C = { { 0x4BD }, 1, 0, 16, 16, 5, 2 };
+TextureSource gEffectBrownChipTexture = { { 0x4BD }, 1, 0, 16, 16, 5, 2 };
 u32 gPuffTextureIds[1] = { 0x721 };
 TextureSource gPuffTexture = { { (u32)gPuffTextureIds }, 1, 0, 32, 32, 3, 1 };
 
@@ -205,23 +205,23 @@ u32 D_80090598[1] = { 0x4B4 };
 TextureSource D_8009059C = { { (u32)D_80090598 }, 1, 0, 16, 32, 3, 1 };
 
 /* Named by gEffectTextureSources. */
-TextureSource D_800905A8 = { { 0xF85 }, 1, 0, 16, 16, 0, 3 };
-TextureSource D_800905B4 = { { 0x103E }, 1, 0, 16, 16, 0, 3 };
-TextureSource D_800905C0 = { { 0x1C62 }, 1, 0, 16, 16, 0, 3 };
-TextureSource D_800905CC = { { 0xD0C }, 1, 0, 16, 16, 0, 3 };
-TextureSource D_800905D8 = { { 0xFDE }, 1, 0, 16, 16, 0, 3 };
-TextureSource D_800905E4 = { { 0xF81 }, 1, 0, 16, 16, 0, 3 };
-TextureSource D_800905F0 = { { 0x3F4 }, 1, 0, 64, 64, 3, 1 };
-u32 D_800905FC[1] = { 0x619 };
-TextureSource D_80090600 = { { (u32)D_800905FC }, 1, 0, 32, 32, 0, 2 };
+TextureSource gEffectAmberOrbTexture = { { 0xF85 }, 1, 0, 16, 16, 0, 3 };
+TextureSource gEffectLightBlueOrbTexture = { { 0x103E }, 1, 0, 16, 16, 0, 3 };
+TextureSource gEffectDarkBlueDropTexture = { { 0x1C62 }, 1, 0, 16, 16, 0, 3 };
+TextureSource gEffectBrownOrbTexture = { { 0xD0C }, 1, 0, 16, 16, 0, 3 };
+TextureSource gEffectAmberRingTexture = { { 0xFDE }, 1, 0, 16, 16, 0, 3 };
+TextureSource gEffectYellowOrbTexture = { { 0xF81 }, 1, 0, 16, 16, 0, 3 };
+TextureSource gEffectBlackSpriteMaskTexture = { { 0x3F4 }, 1, 0, 64, 64, 3, 1 };
+u32 gEffectChestnutSpriteTextureIds[1] = { 0x619 };
+TextureSource gEffectChestnutSpriteTexture = { { (u32)gEffectChestnutSpriteTextureIds }, 1, 0, 32, 32, 0, 2 };
 
 /* Drawn by tumbling_strip_load_frame of game_1A7490. */
 u32 gTumblingStripTextureIds[2] = { 0xBAE, 0xBAC };
 TextureSource gTumblingStripTexture = { { (u32)gTumblingStripTextureIds }, 2, 0, 32, 44, 2, 1 };
 
 /* Named by gEffectTextureSources. The four tables at gSwarmLargeProjectionIds stand before their four records. */
-u32 D_80090620[5] = { 0x1090, 0x1091, 0x1092, 0x1093, 0x1094 };
-TextureSource D_80090634 = { { (u32)D_80090620 }, 5, 0, 16, 16, 0, 2 };
+u32 gEffectSpinningStarSpriteTextureIds[5] = { 0x1090, 0x1091, 0x1092, 0x1093, 0x1094 };
+TextureSource gEffectSpinningStarSpriteTexture = { { (u32)gEffectSpinningStarSpriteTextureIds }, 5, 0, 16, 16, 0, 2 };
 u32 gSwarmLargeProjectionIds[2] = { 0x3B4, 0x3B3 };
 u32 gSwarmMediumProjectionIds[2] = { 0x3AC, 0x3AB };
 u32 gSwarmNonnegativeSideIds[2] = { 0x3B2, 0x3B1 };
@@ -236,13 +236,13 @@ TextureSource gSplashSpriteTexture = { { (u32)gSplashSpriteTextureIds }, 10, 0, 
 u32 gRadialSpriteDecalTextureIds[10] = { 0xED9, 0xEDF, 0xEE0, 0xEE1, 0xEE2, 0xEDA, 0xEDB, 0xEDC, 0xEDD, 0xEDE };
 TextureSource gRadialSpriteDecalTexture = { { (u32)gRadialSpriteDecalTextureIds }, 10, 0, 64, 64, 4, 1 };
 TextureSource gDeathDripBurstTexture = { { 0x1C03 }, 1, 0, 32, 32, 0, 3 };
-TextureSource D_80090710 = { { 0x1C02 }, 1, 0, 16, 64, 0, 3 };
-u32 D_8009071C[5] = { 0x79E, 0x79F, 0x7A0, 0x7A1, 0x7A2 };
-TextureSource D_80090730 = { { (u32)D_8009071C }, 5, 0, 32, 32, 0, 3 };
+TextureSource gEffectYellowVerticalDropTexture = { { 0x1C02 }, 1, 0, 16, 64, 0, 3 };
+u32 gEffectSilverRedSplashTextureIds[5] = { 0x79E, 0x79F, 0x7A0, 0x7A1, 0x7A2 };
+TextureSource gEffectSilverRedSplashTexture = { { (u32)gEffectSilverRedSplashTextureIds }, 5, 0, 32, 32, 0, 3 };
 
 /* Frame tables of eight gTextureSources entries. */
 u32 gDebrisGroundTexture4Ids[1] = { 0x79B }; /* [4] */
-u32 D_80090740[1] = { 0x79C }; /* [5] */
+u32 gWhiteShardTextureIds[1] = { 0x79C }; /* [5] */
 u32 gLiquidSplatTexture0Ids[1] = { 0x3FE }; /* [0] */
 u32 gLiquidSplatTexture1Ids[1] = { 0x3FF }; /* [1] */
 u32 gLiquidSplatTexture2Ids[1] = { 0x400 }; /* [2] */
@@ -250,13 +250,13 @@ u32 gLiquidSplatTexture143Ids[1] = { 0xE51 }; /* [143] */
 u32 gLiquidSplatTexture144Ids[1] = { 0xE52 }; /* [144] */
 u32 gLiquidSplatTexture145Ids[1] = { 0xE53 }; /* [145] */
 
-/* Named by gEffectTextureSources. D_8009078C and D_80090798 share one frame table. */
-TextureSource D_8009075C = { { 0x401 }, 1, 0, 16, 64, 0, 3 };
-u32 D_80090768[5] = { 0xE4C, 0xE4D, 0xE4E, 0xE4F, 0xE50 };
-TextureSource D_8009077C = { { (u32)D_80090768 }, 5, 0, 32, 32, 0, 3 };
-u32 D_80090788[1] = { 0x1C27 };
-TextureSource D_8009078C = { { (u32)D_80090788 }, 1, 0, 32, 32, 0, 3 };
-TextureSource D_80090798 = { { (u32)D_80090788 }, 1, 0, 32, 32, 0, 3 };
+/* Named by gEffectTextureSources. gEffectSilverDrops48Texture and gEffectSilverDrops49Texture share one frame table. */
+TextureSource gEffectRedVerticalDropTexture = { { 0x401 }, 1, 0, 16, 64, 0, 3 };
+u32 gEffectPaleSplash46TextureIds[5] = { 0xE4C, 0xE4D, 0xE4E, 0xE4F, 0xE50 };
+TextureSource gEffectPaleSplash46Texture = { { (u32)gEffectPaleSplash46TextureIds }, 5, 0, 32, 32, 0, 3 };
+u32 gEffectSilverDropsTextureIds[1] = { 0x1C27 };
+TextureSource gEffectSilverDrops48Texture = { { (u32)gEffectSilverDropsTextureIds }, 1, 0, 32, 32, 0, 3 };
+TextureSource gEffectSilverDrops49Texture = { { (u32)gEffectSilverDropsTextureIds }, 1, 0, 32, 32, 0, 3 };
 
 /* Frame tables of two gTextureSources entries. */
 u32 gLiquidSplatTexture8Ids[1] = { 0x544 }; /* [8] */
@@ -264,36 +264,36 @@ u32 gLiquidSplatTexture9Ids[1] = { 0x545 }; /* [9] */
 
 /* Not read: two records of five frames with their frame tables. No instruction and no data word names the
  * records. The same ten ids are the frame tables of gTextureSources[102] and [103]. */
-u32 D_800907AC[5] = { 0x102F, 0x1030, 0x1031, 0x1032, 0x1033 };
-u32 D_800907C0[5] = { 0x1034, 0x1035, 0x1036, 0x1037, 0x1038 };
-TextureSource D_800907D4 = { { (u32)D_800907AC }, 5, 0, 32, 32, 0, 3 };
-TextureSource D_800907E0 = { { (u32)D_800907C0 }, 5, 0, 32, 32, 0, 3 };
+u32 gUnusedLiquidDropTexture102Ids[5] = { 0x102F, 0x1030, 0x1031, 0x1032, 0x1033 };
+u32 gUnusedLiquidTexture103Ids[5] = { 0x1034, 0x1035, 0x1036, 0x1037, 0x1038 };
+TextureSource gUnusedLiquidDropTexture102 = { { (u32)gUnusedLiquidDropTexture102Ids }, 5, 0, 32, 32, 0, 3 };
+TextureSource gUnusedLiquidTexture103 = { { (u32)gUnusedLiquidTexture103Ids }, 5, 0, 32, 32, 0, 3 };
 
 /* Named by gEffectTextureSources; moving_effect_draw compares a source with gBlueEnvMovingTexture. */
-TextureSource D_800907EC = { { 0x102E }, 1, 0, 16, 64, 0, 3 };
+TextureSource gEffectGreenVerticalDropTexture = { { 0x102E }, 1, 0, 16, 64, 0, 3 };
 u32 gBlueEnvMovingTextureIds[1] = { 0x103C };
 TextureSource gBlueEnvMovingTexture = { { (u32)gBlueEnvMovingTextureIds }, 1, 0, 32, 32, 4, 1 };
-u32 D_80090808[1] = { 0x103D };
-TextureSource D_8009080C = { { (u32)D_80090808 }, 1, 0, 16, 16, 5, 2 };
+u32 gEffectBlueArcSpriteTextureIds[1] = { 0x103D };
+TextureSource gEffectBlueArcSpriteTexture = { { (u32)gEffectBlueArcSpriteTextureIds }, 1, 0, 16, 16, 5, 2 };
 
 /* Frame tables of gTextureSources entries, with the entry's index beside each. */
 u32 gBlastDustTextureIds[1] = { 0x721 }; /* [22] */
-u32 D_8009081C[1] = { 0xD93 }; /* [37] */
+u32 gGoldSpeckledBeadTextureIds[1] = { 0xD93 }; /* [37] */
 u32 gLiquidSplatTexture13Ids[1] = { 0x1C26 }; /* [13] */
 u32 gLiquidSplatTexture14Ids[1] = { 0x1C27 }; /* [14] */
-u32 D_80090828[1] = { 0xF80 }; /* [10] */
-u32 D_8009082C[1] = { 0xD0C }; /* [11] */
-u32 D_80090830[1] = { 0xFDE }; /* [12] */
+u32 gGoldBeadTextureIds[1] = { 0xF80 }; /* [10] */
+u32 gBrownOrbTextureIds[1] = { 0xD0C }; /* [11] */
+u32 gAmberRingTextureIds[1] = { 0xFDE }; /* [12] */
 u32 gPullStreamRibbonTextureIds[1] = { 0x4A9 }; /* [24] */
 u32 gBoilerStreamRibbonTextureIds[1] = { 0xFDB }; /* [25] */
 u32 gLiquidColumnTextureIds1[1] = { 0xE36 }; /* [26] */
-u32 D_80090840[1] = { 0x4B8 }; /* [32] */
-u32 D_80090844[1] = { 0x4B9 }; /* [33] */
-u32 D_80090848[1] = { 0x4BA }; /* [34] */
-u32 D_8009084C[1] = { 0x4BB }; /* [35] */
-u32 D_80090850[1] = { 0x4BC }; /* [36] */
+u32 gEmptySlot32TextureIds[1] = { 0x4B8 }; /* [32] */
+u32 gBranchingCrackTextureIds[1] = { 0x4B9 }; /* [33] */
+u32 gThreeWayCrackTextureIds[1] = { 0x4BA }; /* [34] */
+u32 gRadialCracksTextureIds[1] = { 0x4BB }; /* [35] */
+u32 gConcentricCracksTextureIds[1] = { 0x4BC }; /* [36] */
 u32 gImpactRingSpriteTextureIds[1] = { 0x4C0 }; /* [38] */
-u32 D_80090858[1] = { 0x1C03 }; /* [18] */
+u32 gYellowSplatTextureIds[1] = { 0x1C03 }; /* [18] */
 u32 gFlameColumnParticleTextureIds[1] = { 0xBA6 }; /* [40] */
 u32 gGroundDustTextureIds[1] = { 0x721 }; /* [41] */
 u32 gGunSmokeTextureIds[1] = { 0x71F }; /* [108] */
@@ -310,29 +310,29 @@ u32 gLiquidSplatTexture49Ids[1] = { 0x187 }; /* [49] */
 u32 gLiquidSplatTexture50Ids[1] = { 0x188 }; /* [50] */
 u32 gLiquidTexture51Ids[1] = { 0x189 }; /* [51] */
 u32 gLiquidDropTexture52Ids[1] = { 0x18A }; /* [52] */
-u32 D_800908A4[1] = { 0x183 }; /* [53] */
+u32 gWhiteHorizontalStreakTextureIds[1] = { 0x183 }; /* [53] */
 u32 gRopeLineTextureIds[1] = { 0x184 }; /* [54] */
 u32 gGroundGlowTextureIds[20] = {
     0xED9, 0xED9, 0xEDF, 0xEDF, 0xEE0, 0xEE0, 0xEE1, 0xEE1, 0xEE2, 0xEE2,
     0xEDA, 0xEDA, 0xEDB, 0xEDB, 0xEDC, 0xEDC, 0xEDD, 0xEDD, 0xEDE, 0xEDE,
 }; /* [56] */
-u32 D_800908FC[1] = { 0x1C2C }; /* [57] */
+u32 gTrailStripTextureIds[1] = { 0x1C2C }; /* [57] */
 u32 gBloodSplatTexture58Ids[1] = { 0xFAE }; /* [58] */
 u32 gBloodSplatTexture59Ids[1] = { 0xFAF }; /* [59] */
 u32 gBloodSplatTexture60Ids[1] = { 0xFB0 }; /* [60] */
 u32 gBloodSplatTexture61Ids[1] = { 0xFB1 }; /* [61] */
 u32 gJointSprayTexture62Ids[1] = { 0x40A }; /* [62] */
-u32 D_80090914[1] = { 0x403 }; /* [63] */
+u32 gLongRedDropTextureIds[1] = { 0x403 }; /* [63] */
 u32 gZoneDarkSpriteSmallTextureIds[1] = { 0x408 }; /* [64] */
 u32 gBulletBeamTextureIds[1] = { 0x11FE }; /* [65] */
 u32 gColoredTrailTextureIds[1] = { 0x1041 }; /* [66] */
 u32 gImpactRingTextureIds[1] = { 0xDC5 }; /* [67] */
-u32 D_80090928[1] = { 0xA68 }; /* [68] */
-u32 D_8009092C[1] = { 0xA66 }; /* [69] */
-u32 D_80090930[1] = { 0xA67 }; /* [70], [71] */
-u32 D_80090934[1] = { 0xA63 }; /* [72] */
-u32 D_80090938[1] = { 0xA64 }; /* [73] */
-u32 D_8009093C[1] = { 0xA65 }; /* [74] */
+u32 gConcentricCracks68TextureIds[1] = { 0xA68 }; /* [68] */
+u32 gForkedCrack69TextureIds[1] = { 0xA66 }; /* [69] */
+u32 gForkedCrack70TextureIds[1] = { 0xA67 }; /* [70], [71] */
+u32 gForkedCrack72TextureIds[1] = { 0xA63 }; /* [72] */
+u32 gForkedCrack73TextureIds[1] = { 0xA64 }; /* [73] */
+u32 gForkedCrack74TextureIds[1] = { 0xA65 }; /* [74] */
 u32 gBugaGroundTexture75Ids[1] = { 0x1272 }; /* [75] */
 u32 gBugaGroundTexture76Ids[1] = { 0x1271 }; /* [76] */
 u32 gGroundImpactTexture77Ids[1] = { 0x126F }; /* [77] */
@@ -379,24 +379,24 @@ u32 gZoneFlareTexture104Ids[1] = { 0x11F }; /* [104] */
 u32 gExpressionFlareTextureIds[1] = { 0x173 }; /* [105] */
 u32 gGroundBeamTextureIds[1] = { 0xFD8 }; /* [106] */
 u32 gFlameColumnTextureIds[1] = { 0x916 }; /* [107] */
-u32 D_800909FC[1] = { 0x4C2 }; /* [109] */
-u32 D_80090A00[1] = { 0x4BF }; /* [110] */
-u32 D_80090A04[1] = { 0x4C1 }; /* [111] */
-u32 D_80090A08[1] = { 0x4BE }; /* [112] */
-u32 D_80090A0C[3] = { 0x1DF, 0x1DD, 0x1DE }; /* [116] */
+u32 gGoldPointedMarkTextureIds[1] = { 0x4C2 }; /* [109] */
+u32 gBrownPointedMarkTextureIds[1] = { 0x4BF }; /* [110] */
+u32 gGoldRoundMarkTextureIds[1] = { 0x4C1 }; /* [111] */
+u32 gBrownRoundMarkTextureIds[1] = { 0x4BE }; /* [112] */
+u32 gRedArcPairTextureIds[3] = { 0x1DF, 0x1DD, 0x1DE }; /* [116] */
 u32 gLiquidDropTexture117Ids[1] = { 0xE4A }; /* [117] */
 u32 gLiquidHitTexture118Ids[1] = { 0xE4B }; /* [118] */
 u32 gLiquidHitTexture119Ids[1] = { 0x406 }; /* [119] */
 u32 gTargetRingTextureIds[1] = { 0xDD0 }; /* [121] */
-u32 D_80090A28[1] = { 0xC80 }; /* [122] */
+u32 gSlowBulletBeamTextureIds[1] = { 0xC80 }; /* [122] */
 u32 gSightSideReadyTextureIds[1] = { 0x3D1 }; /* [123] */
 u32 gSightSideShotTextureIds[1] = { 0x3D2 }; /* [124] */
-u32 D_80090A34[1] = { 0x11D6 }; /* [125] */
+u32 gGrayGradientTextureIds[1] = { 0x11D6 }; /* [125] */
 u32 gZoneFlareTexture126Ids[1] = { 0x235 }; /* [126] */
-u32 D_80090A3C[1] = { 0x1C47 }; /* [129] */
-u32 D_80090A40[1] = { 0x1C48 }; /* [130] */
-u32 D_80090A44[1] = { 0x1C49 }; /* [131] */
-u32 D_80090A48[1] = { 0x1C4A }; /* [132] */
+u32 gBlueStripedConeTextureIds[1] = { 0x1C47 }; /* [129] */
+u32 gGreenStripedConeTextureIds[1] = { 0x1C48 }; /* [130] */
+u32 gRedStripedConeTextureIds[1] = { 0x1C49 }; /* [131] */
+u32 gYellowStripedConeTextureIds[1] = { 0x1C4A }; /* [132] */
 u32 gBankBulletHoleTextureIds[1] = { 0xC82 }; /* [133] */
 u32 gDamageSmokeTextureIds[1] = { 0xDD4 }; /* [134] */
 u32 gTripwireBlue55Segment4Ids[1] = { 0xB98 }; /* [135] */
@@ -421,11 +421,11 @@ u32 gLiquidTexture159Ids[1] = { 0x538 }; /* [159] */
 u32 gLiquidSplatTexture160Ids[1] = { 0x539 }; /* [160] */
 u32 gLiquidSplatTexture161Ids[1] = { 0x53A }; /* [161] */
 u32 gLiquidSplatTexture162Ids[1] = { 0x53B }; /* [162] */
-u32 D_80090AAC[1] = { 0x53C }; /* [163] */
+u32 gBrownVerticalDropTextureIds[1] = { 0x53C }; /* [163] */
 u32 gDripBeamTexture164Ids[1] = { 0x1C02 }; /* [164] */
-u32 D_80090AB4[1] = { 0x7A3 }; /* [165] */
-u32 D_80090AB8[1] = { 0x401 }; /* [166] */
-u32 D_80090ABC[1] = { 0x105D }; /* [167] */
+u32 gWhiteVerticalDropTextureIds[1] = { 0x7A3 }; /* [165] */
+u32 gRedVerticalDropTextureIds[1] = { 0x401 }; /* [166] */
+u32 gBlueVerticalDropTextureIds[1] = { 0x105D }; /* [167] */
 u32 gDripBeamTexture168Ids[1] = { 0xE40 }; /* [168] */
 u32 gDripBeamTexture169Ids[1] = { 0x1C5F }; /* [169] */
 u32 gDripBeamTexture170Ids[1] = { 0xD3B }; /* [170] */
@@ -450,13 +450,13 @@ u32 gLiquidSplatTexture187Ids[1] = { 0xB07 }; /* [187] */
 u32 gGroundTrackTextureIds[1] = { 0x6C5 }; /* [188] */
 
 /* Frame tables of gTextureSources[189] to [206]. Those entries are in the table by fit only, and so are these. */
-u32 D_80090B18[1] = { 0x10DF }; /* [189] */
+u32 gYellowFlameEyesTextureIds[1] = { 0x10DF }; /* [189] */
 u32 gCanyonBeamTextureIds[1] = { 0x4FC }; /* [190] */
 u32 gCanyonSlowBeamTextureIds[1] = { 0x4FD }; /* [191] */
 u32 gLiquidColumnTextureIds2[1] = { 0x405 }; /* [192] */
 u32 gCutsceneMarkerTextureIds[1] = { 0xE28 }; /* [193] */
-u32 D_80090B2C[1] = { 0x506 }; /* [194] */
-u32 D_80090B30[1] = { 0x508 }; /* [195] */
+u32 gAngledEyePairTextureIds[1] = { 0x506 }; /* [194] */
+u32 gRoundEyePairTextureIds[1] = { 0x508 }; /* [195] */
 u32 gHudDigit0FrameIds[1] = { 0x8B2 }; /* [196] */
 u32 gHudDigit1FrameIds[1] = { 0x890 }; /* [197] */
 u32 gHudDigit2FrameIds[1] = { 0x8AB }; /* [198] */
@@ -467,7 +467,7 @@ u32 gHudDigit6FrameIds[1] = { 0x8A2 }; /* [202] */
 u32 gHudDigit7FrameIds[1] = { 0x8A1 }; /* [203] */
 u32 gHudDigit8FrameIds[1] = { 0x880 }; /* [204] */
 u32 gHudDigit9FrameIds[1] = { 0x88F }; /* [205] */
-u32 D_80090B5C[1] = { 0x7F6 }; /* [206] */
+u32 gDollarSignTextureIds[1] = { 0x7F6 }; /* [206] */
 
 /* Frame tables that stand after gTextureSources, which points at them: declared here, defined below. */
 extern u32 gSmallSplatTexture27Ids[1];
@@ -479,9 +479,9 @@ extern u32 gLiquidSplatTexture16Ids[1];
 extern u32 gLiquidTexture17Ids[1];
 extern u32 gFlameTexture19Ids[5];
 extern u32 gFlameTexture20Ids[5];
-extern u32 D_800915BC[5];
-extern u32 D_800915D0[1];
-extern u32 D_800915D4[1];
+extern u32 gCutsceneRingTextureIds[5];
+extern u32 gRubbleMarkTextureIds[1];
+extern u32 gPaleRubbleMarkTextureIds[1];
 extern u32 gJointFlareTextureIds[1];
 extern u32 gTripwireFlareTextureIds[1];
 
@@ -499,25 +499,25 @@ TextureSource gTextureSources[207] = {
     /*   2 */ { { (u32)gLiquidSplatTexture2Ids }, 1, 0, 32, 32, 0, 3 },
     /*   3 */ { { (u32)gJointFlareTextureIds }, 1, 0, 64, 64, 4, 1 },
     /*   4 */ { { (u32)gDebrisGroundTexture4Ids }, 1, 0, 32, 32, 0, 3 },
-    /*   5 */ { { (u32)D_80090740 }, 1, 0, 32, 32, 0, 3 },
-    /*   6 */ { { (u32)D_800915D0 }, 1, 0, 32, 32, 0, 3 },
-    /*   7 */ { { (u32)D_800915D4 }, 1, 0, 32, 32, 0, 3 },
+    /*   5 */ { { (u32)gWhiteShardTextureIds }, 1, 0, 32, 32, 0, 3 },
+    /*   6 */ { { (u32)gRubbleMarkTextureIds }, 1, 0, 32, 32, 0, 3 },
+    /*   7 */ { { (u32)gPaleRubbleMarkTextureIds }, 1, 0, 32, 32, 0, 3 },
     /*   8 */ { { (u32)gLiquidSplatTexture8Ids }, 1, 0, 32, 32, 0, 3 },
     /*   9 */ { { (u32)gLiquidSplatTexture9Ids }, 1, 0, 32, 32, 0, 3 },
-    /*  10 */ { { (u32)D_80090828 }, 1, 0, 16, 16, 0, 3 },
-    /*  11 */ { { (u32)D_8009082C }, 1, 0, 16, 16, 0, 3 },
-    /*  12 */ { { (u32)D_80090830 }, 1, 0, 16, 16, 0, 3 },
+    /*  10 */ { { (u32)gGoldBeadTextureIds }, 1, 0, 16, 16, 0, 3 },
+    /*  11 */ { { (u32)gBrownOrbTextureIds }, 1, 0, 16, 16, 0, 3 },
+    /*  12 */ { { (u32)gAmberRingTextureIds }, 1, 0, 16, 16, 0, 3 },
     /*  13 */ { { (u32)gLiquidSplatTexture13Ids }, 1, 0, 32, 32, 0, 3 },
     /*  14 */ { { (u32)gLiquidSplatTexture14Ids }, 1, 0, 32, 32, 0, 3 },
     /*  15 */ { { (u32)gLiquidSplatTexture15Ids }, 1, 0, 32, 32, 0, 3 },
     /*  16 */ { { (u32)gLiquidSplatTexture16Ids }, 1, 0, 32, 32, 0, 3 },
     /*  17 */ { { (u32)gLiquidTexture17Ids }, 1, 0, 32, 32, 0, 3 },
-    /*  18 */ { { (u32)D_80090858 }, 1, 0, 32, 32, 0, 3 },
+    /*  18 */ { { (u32)gYellowSplatTextureIds }, 1, 0, 32, 32, 0, 3 },
     /*  19 */ { { (u32)gFlameTexture19Ids }, 5, 0, 16, 32, 0, 3 },
     /*  20 */ { { (u32)gFlameTexture20Ids }, 5, 0, 16, 32, 0, 3 },
     /*  21 */ { { (u32)gTripwireFlareTextureIds }, 1, 0, 64, 64, 4, 1 },
     /*  22 */ { { (u32)gBlastDustTextureIds }, 1, 0, 32, 32, 3, 1 },
-    /*  23 */ { { (u32)D_800915BC }, 5, 0, 64, 64, 4, 1 },
+    /*  23 */ { { (u32)gCutsceneRingTextureIds }, 5, 0, 64, 64, 4, 1 },
     /*  24 */ { { (u32)gPullStreamRibbonTextureIds }, 1, 0, 32, 32, 0, 3 },
     /*  25 */ { { (u32)gBoilerStreamRibbonTextureIds }, 1, 0, 32, 64, 0, 2 },
     /*  26 */ { { (u32)gLiquidColumnTextureIds1 }, 1, 0, 32, 64, 0, 2 },
@@ -526,12 +526,12 @@ TextureSource gTextureSources[207] = {
     /*  29 */ { { (u32)gLargeSplatTexture29Ids }, 1, 0, 32, 32, 0, 3 },
     /*  30 */ { { (u32)gLargeSplatTexture30Ids }, 1, 0, 32, 32, 0, 3 },
     /*  31 */ { { (u32)gMissileSmokeTextureIds }, 1, 0, 32, 32, 3, 1 },
-    /*  32 */ { { (u32)D_80090840 }, 1, 0, 64, 64, 3, 1 },
-    /*  33 */ { { (u32)D_80090844 }, 1, 0, 64, 64, 3, 1 },
-    /*  34 */ { { (u32)D_80090848 }, 1, 0, 64, 64, 3, 1 },
-    /*  35 */ { { (u32)D_8009084C }, 1, 0, 64, 64, 3, 1 },
-    /*  36 */ { { (u32)D_80090850 }, 1, 0, 64, 64, 3, 1 },
-    /*  37 */ { { (u32)D_8009081C }, 1, 0, 16, 16, 0, 3 },
+    /*  32 */ { { (u32)gEmptySlot32TextureIds }, 1, 0, 64, 64, 3, 1 },
+    /*  33 */ { { (u32)gBranchingCrackTextureIds }, 1, 0, 64, 64, 3, 1 },
+    /*  34 */ { { (u32)gThreeWayCrackTextureIds }, 1, 0, 64, 64, 3, 1 },
+    /*  35 */ { { (u32)gRadialCracksTextureIds }, 1, 0, 64, 64, 3, 1 },
+    /*  36 */ { { (u32)gConcentricCracksTextureIds }, 1, 0, 64, 64, 3, 1 },
+    /*  37 */ { { (u32)gGoldSpeckledBeadTextureIds }, 1, 0, 16, 16, 0, 3 },
     /*  38 */ { { (u32)gImpactRingSpriteTextureIds }, 1, 0, 16, 16, 5, 2 },
     /*  39 */ { { (u32)gParticleRampTextureIds }, 1, 0, 32, 32, 0, 3 },
     /*  40 */ { { (u32)gFlameColumnParticleTextureIds }, 1, 0, 16, 16, 0, 3 },
@@ -547,28 +547,28 @@ TextureSource gTextureSources[207] = {
     /*  50 */ { { (u32)gLiquidSplatTexture50Ids }, 1, 0, 32, 32, 0, 3 },
     /*  51 */ { { (u32)gLiquidTexture51Ids }, 1, 0, 32, 32, 0, 3 },
     /*  52 */ { { (u32)gLiquidDropTexture52Ids }, 1, 0, 16, 16, 0, 3 },
-    /*  53 */ { { (u32)D_800908A4 }, 1, 0, 64, 16, 0, 3 },
+    /*  53 */ { { (u32)gWhiteHorizontalStreakTextureIds }, 1, 0, 64, 16, 0, 3 },
     /*  54 */ { { (u32)gRopeLineTextureIds }, 1, 0, 16, 16, 0, 3 },
     /*  55 */ { { 0x734 }, 1, 0, 32, 64, 2, 1 },
     /*  56 */ { { (u32)gGroundGlowTextureIds }, 20, 0, 64, 64, 4, 1 },
-    /*  57 */ { { (u32)D_800908FC }, 1, 0, 32, 16, 3, 2 },
+    /*  57 */ { { (u32)gTrailStripTextureIds }, 1, 0, 32, 16, 3, 2 },
     /*  58 */ { { (u32)gBloodSplatTexture58Ids }, 1, 0, 32, 32, 0, 3 },
     /*  59 */ { { (u32)gBloodSplatTexture59Ids }, 1, 0, 32, 32, 0, 3 },
     /*  60 */ { { (u32)gBloodSplatTexture60Ids }, 1, 0, 16, 16, 0, 3 },
     /*  61 */ { { (u32)gBloodSplatTexture61Ids }, 1, 0, 16, 16, 0, 3 },
     /*  62 */ { { (u32)gJointSprayTexture62Ids }, 1, 0, 16, 16, 0, 3 },
-    /*  63 */ { { (u32)D_80090914 }, 1, 0, 16, 64, 0, 3 },
+    /*  63 */ { { (u32)gLongRedDropTextureIds }, 1, 0, 16, 64, 0, 3 },
     /*  64 */ { { (u32)gZoneDarkSpriteSmallTextureIds }, 1, 0, 16, 16, 0, 3 },
     /*  65 */ { { (u32)gBulletBeamTextureIds }, 1, 0, 64, 16, 0, 3 },
     /*  66 */ { { (u32)gColoredTrailTextureIds }, 1, 0, 32, 16, 4, 1 },
     /*  67 */ { { (u32)gImpactRingTextureIds }, 1, 0, 32, 64, 2, 1 },
-    /*  68 */ { { (u32)D_80090928 }, 1, 0, 64, 64, 3, 1 },
-    /*  69 */ { { (u32)D_8009092C }, 1, 0, 64, 64, 3, 1 },
-    /*  70 */ { { (u32)D_80090930 }, 1, 0, 64, 64, 3, 1 },
-    /*  71 */ { { (u32)D_80090930 }, 1, 0, 64, 64, 3, 1 },
-    /*  72 */ { { (u32)D_80090934 }, 1, 0, 64, 64, 3, 1 },
-    /*  73 */ { { (u32)D_80090938 }, 1, 0, 64, 64, 3, 1 },
-    /*  74 */ { { (u32)D_8009093C }, 1, 0, 64, 64, 3, 1 },
+    /*  68 */ { { (u32)gConcentricCracks68TextureIds }, 1, 0, 64, 64, 3, 1 },
+    /*  69 */ { { (u32)gForkedCrack69TextureIds }, 1, 0, 64, 64, 3, 1 },
+    /*  70 */ { { (u32)gForkedCrack70TextureIds }, 1, 0, 64, 64, 3, 1 },
+    /*  71 */ { { (u32)gForkedCrack70TextureIds }, 1, 0, 64, 64, 3, 1 },
+    /*  72 */ { { (u32)gForkedCrack72TextureIds }, 1, 0, 64, 64, 3, 1 },
+    /*  73 */ { { (u32)gForkedCrack73TextureIds }, 1, 0, 64, 64, 3, 1 },
+    /*  74 */ { { (u32)gForkedCrack74TextureIds }, 1, 0, 64, 64, 3, 1 },
     /*  75 */ { { (u32)gBugaGroundTexture75Ids }, 1, 0, 32, 32, 0, 3 },
     /*  76 */ { { (u32)gBugaGroundTexture76Ids }, 1, 0, 32, 32, 0, 3 },
     /*  77 */ { { (u32)gGroundImpactTexture77Ids }, 1, 0, 32, 32, 0, 3 },
@@ -603,30 +603,30 @@ TextureSource gTextureSources[207] = {
     /* 106 */ { { (u32)gGroundBeamTextureIds }, 1, 0, 16, 64, 0, 3 },
     /* 107 */ { { (u32)gFlameColumnTextureIds }, 1, 0, 32, 32, 0, 3 },
     /* 108 */ { { (u32)gGunSmokeTextureIds }, 1, 0, 32, 32, 4, 1 },
-    /* 109 */ { { (u32)D_800909FC }, 1, 0, 16, 32, 5, 2 },
-    /* 110 */ { { (u32)D_80090A00 }, 1, 0, 16, 32, 5, 2 },
-    /* 111 */ { { (u32)D_80090A04 }, 1, 0, 16, 16, 5, 2 },
-    /* 112 */ { { (u32)D_80090A08 }, 1, 0, 16, 16, 5, 2 },
+    /* 109 */ { { (u32)gGoldPointedMarkTextureIds }, 1, 0, 16, 32, 5, 2 },
+    /* 110 */ { { (u32)gBrownPointedMarkTextureIds }, 1, 0, 16, 32, 5, 2 },
+    /* 111 */ { { (u32)gGoldRoundMarkTextureIds }, 1, 0, 16, 16, 5, 2 },
+    /* 112 */ { { (u32)gBrownRoundMarkTextureIds }, 1, 0, 16, 16, 5, 2 },
     /* 113 */ { { (u32)gFlameTexture113Ids }, 5, 0, 16, 32, 0, 3 },
     /* 114 */ { { (u32)gSightCorner114TextureIds }, 1, 0, 32, 32, 4, 1 },
     /* 115 */ { { (u32)gSightCorner115TextureIds }, 1, 0, 32, 32, 4, 1 },
-    /* 116 */ { { (u32)D_80090A0C }, 3, 0, 64, 32, 0, 2 },
+    /* 116 */ { { (u32)gRedArcPairTextureIds }, 3, 0, 64, 32, 0, 2 },
     /* 117 */ { { (u32)gLiquidDropTexture117Ids }, 1, 0, 32, 32, 0, 3 },
     /* 118 */ { { (u32)gLiquidHitTexture118Ids }, 1, 0, 32, 32, 0, 3 },
     /* 119 */ { { (u32)gLiquidHitTexture119Ids }, 1, 0, 32, 32, 0, 3 },
     /* 120 */ { { (u32)gLinkedTrailTextureIds }, 1, 0, 256, 1, 4, 1 },
     /* 121 */ { { (u32)gTargetRingTextureIds }, 1, 0, 64, 64, 4, 1 },
-    /* 122 */ { { (u32)D_80090A28 }, 1, 0, 32, 32, 4, 1 },
+    /* 122 */ { { (u32)gSlowBulletBeamTextureIds }, 1, 0, 32, 32, 4, 1 },
     /* 123 */ { { (u32)gSightSideReadyTextureIds }, 1, 0, 64, 32, 3, 2 },
     /* 124 */ { { (u32)gSightSideShotTextureIds }, 1, 0, 64, 32, 3, 2 },
-    /* 125 */ { { (u32)D_80090A34 }, 1, 0, 16, 16, 0, 3 },
+    /* 125 */ { { (u32)gGrayGradientTextureIds }, 1, 0, 16, 16, 0, 3 },
     /* 126 */ { { (u32)gZoneFlareTexture126Ids }, 1, 0, 64, 64, 4, 1 },
     /* 127 */ { { (u32)gJointStrandTextureIds }, 1, 0, 32, 32, 0, 3 },
     /* 128 */ { { (u32)gGunfireScreenTextureIds }, 1, 0, 32, 32, 0, 3 },
-    /* 129 */ { { (u32)D_80090A3C }, 1, 0, 32, 32, 2, 1 },
-    /* 130 */ { { (u32)D_80090A40 }, 1, 0, 32, 32, 2, 1 },
-    /* 131 */ { { (u32)D_80090A44 }, 1, 0, 32, 32, 2, 1 },
-    /* 132 */ { { (u32)D_80090A48 }, 1, 0, 32, 32, 2, 1 },
+    /* 129 */ { { (u32)gBlueStripedConeTextureIds }, 1, 0, 32, 32, 2, 1 },
+    /* 130 */ { { (u32)gGreenStripedConeTextureIds }, 1, 0, 32, 32, 2, 1 },
+    /* 131 */ { { (u32)gRedStripedConeTextureIds }, 1, 0, 32, 32, 2, 1 },
+    /* 132 */ { { (u32)gYellowStripedConeTextureIds }, 1, 0, 32, 32, 2, 1 },
     /* 133 */ { { (u32)gBankBulletHoleTextureIds }, 1, 0, 32, 32, 0, 3 },
     /* 134 */ { { (u32)gDamageSmokeTextureIds }, 1, 0, 32, 32, 0, 3 },
     /* 135 */ { { (u32)gTripwireBlue55Segment4Ids }, 1, 0, 32, 64, 2, 1 },
@@ -657,11 +657,11 @@ TextureSource gTextureSources[207] = {
     /* 160 */ { { (u32)gLiquidSplatTexture160Ids }, 1, 0, 32, 32, 0, 3 },
     /* 161 */ { { (u32)gLiquidSplatTexture161Ids }, 1, 0, 32, 32, 0, 3 },
     /* 162 */ { { (u32)gLiquidSplatTexture162Ids }, 1, 0, 32, 32, 0, 3 },
-    /* 163 */ { { (u32)D_80090AAC }, 1, 0, 16, 64, 0, 3 },
+    /* 163 */ { { (u32)gBrownVerticalDropTextureIds }, 1, 0, 16, 64, 0, 3 },
     /* 164 */ { { (u32)gDripBeamTexture164Ids }, 1, 0, 16, 64, 0, 3 },
-    /* 165 */ { { (u32)D_80090AB4 }, 1, 0, 16, 64, 0, 3 },
-    /* 166 */ { { (u32)D_80090AB8 }, 1, 0, 16, 64, 0, 3 },
-    /* 167 */ { { (u32)D_80090ABC }, 1, 0, 16, 64, 0, 3 },
+    /* 165 */ { { (u32)gWhiteVerticalDropTextureIds }, 1, 0, 16, 64, 0, 3 },
+    /* 166 */ { { (u32)gRedVerticalDropTextureIds }, 1, 0, 16, 64, 0, 3 },
+    /* 167 */ { { (u32)gBlueVerticalDropTextureIds }, 1, 0, 16, 64, 0, 3 },
     /* 168 */ { { (u32)gDripBeamTexture168Ids }, 1, 0, 16, 64, 0, 3 },
     /* 169 */ { { (u32)gDripBeamTexture169Ids }, 1, 0, 16, 64, 0, 3 },
     /* 170 */ { { (u32)gDripBeamTexture170Ids }, 1, 0, 16, 64, 0, 3 },
@@ -683,13 +683,13 @@ TextureSource gTextureSources[207] = {
     /* 186 */ { { (u32)gLiquidSplatTexture186Ids }, 1, 0, 32, 32, 0, 3 },
     /* 187 */ { { (u32)gLiquidSplatTexture187Ids }, 1, 0, 32, 32, 0, 3 },
     /* 188 */ { { (u32)gGroundTrackTextureIds }, 1, 0, 32, 32, 0, 3 },
-    /* 189 */ { { (u32)D_80090B18 }, 1, 0, 16, 16, 0, 3 },
+    /* 189 */ { { (u32)gYellowFlameEyesTextureIds }, 1, 0, 16, 16, 0, 3 },
     /* 190 */ { { (u32)gCanyonBeamTextureIds }, 1, 0, 32, 32, 0, 3 },
     /* 191 */ { { (u32)gCanyonSlowBeamTextureIds }, 1, 0, 32, 32, 0, 3 },
     /* 192 */ { { (u32)gLiquidColumnTextureIds2 }, 1, 0, 32, 64, 0, 2 },
     /* 193 */ { { (u32)gCutsceneMarkerTextureIds }, 1, 0, 16, 16, 0, 3 },
-    /* 194 */ { { (u32)D_80090B2C }, 1, 0, 16, 16, 0, 2 },
-    /* 195 */ { { (u32)D_80090B30 }, 1, 0, 16, 16, 0, 2 },
+    /* 194 */ { { (u32)gAngledEyePairTextureIds }, 1, 0, 16, 16, 0, 2 },
+    /* 195 */ { { (u32)gRoundEyePairTextureIds }, 1, 0, 16, 16, 0, 2 },
     /* 196 */ { { (u32)gHudDigit0FrameIds }, 1, 0, 32, 32, 0, 3 },
     /* 197 */ { { (u32)gHudDigit1FrameIds }, 1, 0, 32, 32, 0, 3 },
     /* 198 */ { { (u32)gHudDigit2FrameIds }, 1, 0, 32, 32, 0, 3 },
@@ -700,7 +700,7 @@ TextureSource gTextureSources[207] = {
     /* 203 */ { { (u32)gHudDigit7FrameIds }, 1, 0, 32, 32, 0, 3 },
     /* 204 */ { { (u32)gHudDigit8FrameIds }, 1, 0, 32, 32, 0, 3 },
     /* 205 */ { { (u32)gHudDigit9FrameIds }, 1, 0, 32, 32, 0, 3 },
-    /* 206 */ { { (u32)D_80090B5C }, 1, 0, 32, 32, 0, 3 },
+    /* 206 */ { { (u32)gDollarSignTextureIds }, 1, 0, 32, 32, 0, 3 },
 };
 
 /* A resolved texture: texture_get_image of game_16EE20 reads its image word. The eight bytes after that word are
@@ -731,9 +731,9 @@ ResolvedTexture gTrailMotionTexture = { 0, 16, 64, 0, 3, 1, 0 };
 ResolvedTexture gFlameJetTexture = { 0x916, 32, 32, 0, 3, 1, 0 };
 
 /* Frame tables of three gTextureSources entries. */
-u32 D_800915BC[5] = { 0x101E, 0x101F, 0x1020, 0x1021, 0x1022 }; /* [23] */
-u32 D_800915D0[1] = { 0x364 }; /* [6] */
-u32 D_800915D4[1] = { 0xE11 }; /* [7] */
+u32 gCutsceneRingTextureIds[5] = { 0x101E, 0x101F, 0x1020, 0x1021, 0x1022 }; /* [23] */
+u32 gRubbleMarkTextureIds[1] = { 0x364 }; /* [6] */
+u32 gPaleRubbleMarkTextureIds[1] = { 0xE11 }; /* [7] */
 
 /* The font icons: 20 records with their frame tables, read by text_draw of game_6EA90. The first nine
  * have a frames member of 0 and are drawn with frame 0. gTextIconB2, gTextIconB4, gTextIconB3 and gTextIconB5
@@ -812,22 +812,23 @@ TextureSource gDemoBottomIntensityImage = { { 0x9F4 }, 1, 0, 32, 32, 4, 1 };
 TextureSource gEndPictureColorImage = { { 0x9CA }, 1, 0, 32, 32, 0, 3 };
 TextureSource gEndPictureIntensityImage = { { 0x9B2 }, 1, 0, 32, 32, 4, 1 };
 
-/* Named by gEffectTextureSources, except D_80091840, which air_bubbles_draw of game_BC510 draws. game_111A00 and
- * game_1CDEC0 also store gShotImpactKind17Texture and gShotImpactSharedTexture in particle descriptors, and game_111A00 gShotImpactDefaultTexture. */
-TextureSource D_80091834 = { { 0x1101 }, 1, 0, 32, 32, 0, 3 };
-TextureSource D_80091840 = { { 0x4B5 }, 1, 0, 32, 32, 5, 2 };
-TextureSource D_8009184C = { { 0x443 }, 1, 0, 64, 64, 4, 1 };
-TextureSource D_80091858 = { { 0xEBF }, 1, 0, 64, 64, 4, 0 };
-TextureSource D_80091864 = { { 0x4C2 }, 1, 0, 16, 32, 5, 2 };
-TextureSource D_80091870 = { { 0x4C1 }, 1, 0, 16, 16, 5, 2 };
+/* Named by gEffectTextureSources, except gAirBubbleBurstTexture, which air_bubbles_draw of game_BC510 draws.
+ * game_111A00 and game_1CDEC0 also store gShotImpactKind17Texture and gShotImpactSharedTexture
+ * in particle descriptors, and game_111A00 gShotImpactDefaultTexture. */
+TextureSource gEffectRedCrosshairTexture = { { 0x1101 }, 1, 0, 32, 32, 0, 3 };
+TextureSource gAirBubbleBurstTexture = { { 0x4B5 }, 1, 0, 32, 32, 5, 2 };
+TextureSource gEffectWideSilhouetteTexture = { { 0x443 }, 1, 0, 64, 64, 4, 1 };
+TextureSource gEffectTallSilhouetteTexture = { { 0xEBF }, 1, 0, 64, 64, 4, 0 };
+TextureSource gEffectGoldPointedMarkTexture = { { 0x4C2 }, 1, 0, 16, 32, 5, 2 };
+TextureSource gEffectGoldRoundMarkTexture = { { 0x4C1 }, 1, 0, 16, 16, 5, 2 };
 TextureSource gShotImpactKind17Texture = { { 0x4C0 }, 1, 0, 16, 16, 5, 2 };
-TextureSource D_80091888 = { { 0x4BF }, 1, 0, 16, 32, 5, 2 };
-TextureSource D_80091894 = { { 0x4BE }, 1, 0, 16, 16, 5, 2 };
+TextureSource gEffectBrownPointedMarkTexture = { { 0x4BF }, 1, 0, 16, 32, 5, 2 };
+TextureSource gEffectBrownRoundMarkTexture = { { 0x4BE }, 1, 0, 16, 16, 5, 2 };
 TextureSource gShotImpactSharedTexture = { { 0x4BD }, 1, 0, 16, 16, 5, 2 };
 TextureSource gShotImpactDefaultTexture = { { 0x4C4 }, 1, 0, 16, 16, 5, 2 };
-TextureSource D_800918B8 = { { 0x4C3 }, 1, 0, 16, 32, 5, 2 };
-TextureSource D_800918C4 = { { 0x4C5 }, 1, 0, 32, 32, 5, 2 };
-TextureSource D_800918D0 = { { 0x11A9 }, 1, 0, 64, 64, 4, 1 };
+TextureSource gEffectBluePointedMarkTexture = { { 0x4C3 }, 1, 0, 16, 32, 5, 2 };
+TextureSource gEffectBrownStarMarkTexture = { { 0x4C5 }, 1, 0, 32, 32, 5, 2 };
+TextureSource gEffectSoftDiscTexture = { { 0x11A9 }, 1, 0, 64, 64, 4, 1 };
 
 /* Seven records that game_E4070 stores in effect descriptors. */
 TextureSource gBarnOverlayTopImage = { { 0x1154 }, 1, 0, 64, 64, 3, 1 };
