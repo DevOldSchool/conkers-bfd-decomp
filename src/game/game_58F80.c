@@ -282,7 +282,7 @@ typedef struct Game58F80Sprite {
     void *output;
 } Game58F80Sprite;
 s32 texture_source_load();
-void *func_15095760(void *, s16 *);
+void *sprite_draw_projected(void *, s16 *);
 
 Gfx *actor_draw_sprite(Gfx *gdl, s32 arg1) {
     Game58F80Sprite sprite;
@@ -309,10 +309,10 @@ Gfx *actor_draw_sprite(Gfx *gdl, s32 arg1) {
             height = width = scale * 15;
         }
         texture = actor_get_sprite_texture(arg1);
-        gSPDisplayList(gdl++, D_800873D0);
+        gSPDisplayList(gdl++, gSpriteDrawSetupDL);
         gDPPipeSync(gdl++);
     }
-    gdl = (Gfx *)texture_source_load((s32)gdl, D_8008CA4C[texture], angle, &sprite, 0, 0, 0, 2, 3);
+    gdl = (Gfx *)texture_source_load((s32)gdl, gEffectTextureSources[texture], angle, &sprite, 0, 0, 0, 2, 3);
     sprite.x = gActors[arg1].x_position;
     half = scale / 2;
     sprite.y = gActors[arg1].y_position + half;
@@ -321,8 +321,8 @@ Gfx *actor_draw_sprite(Gfx *gdl, s32 arg1) {
     sprite.width = width;
     sprite.height = height;
     sprite.z = gActors[arg1].z_position;
-    gdl = func_15095760(gdl, &sprite.x);
-    gSPDisplayList(gdl++, D_80087408);
+    gdl = sprite_draw_projected(gdl, &sprite.x);
+    gSPDisplayList(gdl++, gSpriteDrawEndDL);
     return gdl;
 }
 
@@ -335,7 +335,7 @@ void actor_advance_sprite_frame(s32 actorIndex) {
         pos = gActors[actorIndex].spriteFrame;
         delta = gActors[actorIndex].spriteFrameStep;
         if (gActors[actorIndex].opacity != 0) {
-            limit = D_8008CA4C[actor_get_sprite_texture(actorIndex)]->frames << 8;
+            limit = gEffectTextureSources[actor_get_sprite_texture(actorIndex)]->frames << 8;
             pos += delta;
             if (pos >= limit) {
                 pos -= limit;

@@ -165,7 +165,7 @@ s32 memory_alloc_block(s32, s32, s32, s32, s32);
 void memory_set_tag(void *, s32);
 void rom_read(s32, s32, s32, s32);
 s32 math_approximate_length(s32, s32, s32);
-void func_15170500(s32, s32, s32, s32, s32, u8, s32);
+void particle_sprite_create_ground_scatter(s32, s32, s32, s32, s32, u8, s32);
 f32 cosf(f32);
 f32 sinf(f32);
 
@@ -333,7 +333,8 @@ void ground_sprites_build_visible(s32 x, s32 y, s32 z, s32 radius, f32 angle, s3
                                           gGroundSpriteTextureIds[slot] == 0) {
                         if (gGroundSprites[i].touched != 0x21) {
                             gGroundSprites[i].touched = 0x21;
-                            func_15170500(gGroundSprites[i].x, gGroundSprites[i].y + 0x44, gGroundSprites[i].z, 0, 0, 0xFF, 0);
+                            particle_sprite_create_ground_scatter(gGroundSprites[i].x, gGroundSprites[i].y + 0x44,
+                                gGroundSprites[i].z, 0, 0, 0xFF, 0);
                         }
                     }
                 }
@@ -345,7 +346,8 @@ void ground_sprites_build_visible(s32 x, s32 y, s32 z, s32 radius, f32 angle, s3
                 } else {
                     if (dist < 48 && gGroundSpriteTextureIds[slot] == 0) {
                         gGroundSprites[i].touched = 0x22;
-                        func_15170500(gGroundSprites[i].x, gGroundSprites[i].y + 0x44, gGroundSprites[i].z, 0, 0, 0xFF, 0);
+                        particle_sprite_create_ground_scatter(gGroundSprites[i].x, gGroundSprites[i].y + 0x44,
+                            gGroundSprites[i].z, 0, 0, 0xFF, 0);
                     }
                     v[3].v.flag = gGroundSprites[i].height;
                 }
@@ -446,7 +448,8 @@ void ground_sprites_build_visible(s32 x, s32 y, s32 z, s32 radius, f32 angle, s3
         // local grows the 0xD8 frame to 0xE0, every other variable tried scores at least 15 more.
         count = VTX(gFrameBufferIndex)[i].v.flag;
         if (count % 26 == 0 && gGroundSpriteTextureIds[count / 26] == 0) {
-            func_15170500(VTX(gFrameBufferIndex)[i].v.ob[0], VTX(gFrameBufferIndex)[i].v.ob[1] + 0x44, VTX(gFrameBufferIndex)[i].v.ob[2], 0, 1, 0xFF, 0);
+            particle_sprite_create_ground_scatter(VTX(gFrameBufferIndex)[i].v.ob[0],
+                VTX(gFrameBufferIndex)[i].v.ob[1] + 0x44, VTX(gFrameBufferIndex)[i].v.ob[2], 0, 1, 0xFF, 0);
         }
     }
     angle *= 0.01745329238f;

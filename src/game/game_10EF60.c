@@ -111,8 +111,8 @@ void func_150E1AB0(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f
             effect->timeout = -1;
         }
         for (i = 0; i < 2; i++) {
-            width = (D_8008CA4C[effect->material]->width - 1) << 5;
-            height = (D_8008CA4C[effect->material]->height - 1) << 5;
+            width = (gEffectTextureSources[effect->material]->width - 1) << 5;
+            height = (gEffectTextureSources[effect->material]->height - 1) << 5;
             effect->quads[i][2].u = 0x2000;
             effect->quads[i][2].v = 0x2000;
             effect->quads[i][2].zero = 0;
@@ -437,7 +437,7 @@ Gfx *func_150E28DC(Gfx *gdl, Game10EF60Effect *arg1, s16 arg2) {
                 arg1->quads[gFrameBufferIndex][i].pos[j] = corners[i][j];
             }
         }
-        gdl = (Gfx *)texture_source_load((s32)gdl, D_8008CA4C[arg1->material], 0, &owner, 0, 0, 0, 2, 3);
+        gdl = (Gfx *)texture_source_load((s32)gdl, gEffectTextureSources[arg1->material], 0, &owner, 0, 0, 0, 2, 3);
         flag = 0;
         gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x504A50, &flag);
         gSPVertex(gdl++, arg1->quads[gFrameBufferIndex], 4, 0);

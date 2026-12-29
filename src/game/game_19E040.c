@@ -113,7 +113,7 @@ void func_15170B90(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 group) {
         packet.random[1] = (f32)((s32)random_u32() >> 16) * 0.0000762939453125f;
         packet.random[2] = (f32)((s32)random_u32() >> 16) * 0.0000762939453125f;
         packet.texture = texture;
-        func_15168BE4((struct Game1944C0State *)&packet, arg4, group);
+        animated_effect_create_from_state((struct AnimatedModelCreateState *)&packet, arg4, group);
         index++;
     } while (index != 6);
     func_151718F0(originX, originY - 80.0f, originZ, 70.0f, 500,
@@ -192,7 +192,7 @@ void func_15170F4C(u8 *arg0, u8 arg1, s32 group) {
         packet.random[1] = random_fraction() * 4.0f - 2.0f;
         packet.random[2] = random_fraction() * 10.0f - 5.0f;
         packet.texture = texture;
-        func_15168BE4((struct Game1944C0State *)&packet, arg1, group);
+        animated_effect_create_from_state((struct AnimatedModelCreateState *)&packet, arg1, group);
         index++;
         entry++;
     } while (index < count);
@@ -261,6 +261,6 @@ void func_15171200(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f
         size = (f32)(random_u32() & 0xFFFF) * 1.5258789e-05f * range + arg6;
         packet.flags[5] = (packet.scale[1] + packet.scale[0] + size) * 6.666667f + 20.0f;
         packet.scale[2] = size;
-        func_15168BE4((struct Game1944C0State *)&packet, arg12, group);
+        animated_effect_create_from_state((struct AnimatedModelCreateState *)&packet, arg12, group);
     }
 }

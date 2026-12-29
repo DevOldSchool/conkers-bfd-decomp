@@ -189,7 +189,7 @@ void func_151794C8(void) {
     D_800DD438[2] = z;
     D_800DD438[1] = y;
 }
-void func_1516865C(u8 *, u8, u8, u8, u8);
+void upright_sprite_init_vertices(u8 *, u8, u8, u8, u8);
 
 void func_15179600(s32 arg0, s32 arg1) {
     s32 x;
@@ -208,7 +208,7 @@ void func_15179600(s32 arg0, s32 arg1) {
     *(s16 *)(packet + 0x8A) = 0x33;
     packet[0xA2] = 1;
     *(s16 *)(packet + 0x98) = 0;
-    func_1516865C(packet, 0xFF, 0xFF, 0xFF, 0x50);
+    upright_sprite_init_vertices(packet, 0xFF, 0xFF, 0xFF, 0x50);
     camera = gCameras;
     base_x = (s32)camera->position.x;
     base_y = (s32)camera->position.y;
@@ -232,7 +232,7 @@ void func_15179600(s32 arg0, s32 arg1) {
     packet[0xA1] = random + 0xA;
     *(s32 *)(packet + 0x80) = arg1;
     *(s16 *)(packet + 0x84) = D_800DD436;
-    effect = func_15168800(packet, 0xFF, 0);
+    effect = upright_sprite_create(packet, 0xFF, 0);
     if (effect != 0) {
         *(void **)((u8 *)(s32)D_800DD440 + (D_800DD436 * 4)) = effect;
         D_800DD436 += 1;
@@ -366,7 +366,7 @@ void func_15179AB8(void) {
     }
 }
 s32 collision_get_level_height(s32, s32, s32, s32 *);
-void func_1516865C(u8 *, u8, u8, u8, u8);
+void upright_sprite_init_vertices(u8 *, u8, u8, u8, u8);
 
 void func_15179B14(s32 arg0) {
     s16 baseX;
@@ -401,8 +401,8 @@ void func_15179B14(s32 arg0) {
                 packet[0xA0] = 0x12;
                 *(u16 *)(packet + 0x98) = 0x9804;
                 packet[0xA1] = 0;
-                func_1516865C(packet, 0xFF, 0xFF, 0xFF, 0xFF);
-                func_15168800(packet, 0xFF, 0);
+                upright_sprite_init_vertices(packet, 0xFF, 0xFF, 0xFF, 0xFF);
+                upright_sprite_create(packet, 0xFF, 0);
             }
             count++;
         } while (count != arg0);

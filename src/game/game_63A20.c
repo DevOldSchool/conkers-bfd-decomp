@@ -70,8 +70,8 @@ ActorAttachment *actor_find_attachment(Actor *, s32, s32);
 void func_15036570(s32, void *, void *);
 struct Game18A8F0LightOutput;
 Gfx *lights_write_commands(Gfx *, const struct Game18A8F0LightOutput *, u8, u8, const Ambient *);
-struct GameC2350Owner;
-s32 texture_source_load(s32, TextureSource *, s32, struct GameC2350Owner *, s32, s32, s32, s32, s32);
+struct SpriteDrawState;
+s32 texture_source_load(s32, TextureSource *, s32, struct SpriteDrawState *, s32, s32, s32, s32, s32);
 
 typedef struct Game63A20Command {
     u32 w0;

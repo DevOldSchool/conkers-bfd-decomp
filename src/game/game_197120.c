@@ -47,7 +47,7 @@ typedef struct Game197120Debris {
 } Game197120Debris;
 
 f32 math_atan2(f32, f32);
-void func_151709B4(s32, s32, s32, s32, f32, u8, s32);
+void particle_sprite_scatter_upward(s32, s32, s32, s32, f32, u8, s32);
 void func_15171200(s32, s32, f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, u8, s32);
 void func_151718F0(f32, f32, f32, f32, s32, f32, s32, s32, u8, s32);
 void shared_model_release(s32);
@@ -109,7 +109,7 @@ void func_15169C70(Game197120Debris *arg0) {
         if (arg0->kind == 3) {
             func_15171200(2, 0xCB, arg0->x, arg0->y, arg0->z, 6.0f,
                           0.5f, 1.0f, 60.0f, 5, 0x3C, -0.7f, arg0->field_C, arg0->group);
-            func_151709B4(arg0->x, arg0->y + 10.0f, arg0->z, 4, arg0->velY * 200.0f,
+            particle_sprite_scatter_upward(arg0->x, arg0->y + 10.0f, arg0->z, 4, arg0->velY * 200.0f,
                           arg0->field_C, arg0->group);
             shared_model_release(arg0->sound);
             effect_destroy(arg0);
@@ -150,7 +150,7 @@ void func_15169C70(Game197120Debris *arg0) {
                     arg0->spinX = ((f32)((s32)random_u32() >> 16) * 0.00015258789f) + 40.0f;
                 }
             } else if (arg0->kind == 5) {
-                func_151709B4(arg0->x, arg0->y + 10.0f, arg0->z, 4, arg0->velY * 200.0f,
+                particle_sprite_scatter_upward(arg0->x, arg0->y + 10.0f, arg0->z, 4, arg0->velY * 200.0f,
                               arg0->field_C, arg0->group);
             }
         }
@@ -253,43 +253,43 @@ void func_1516A538(u8 *arg0) {
                       arg0[0xC], arg0[1]);
     }
 }
-void func_1516F94C(s32, s32);
+void particle_sprite_scale_velocity_xz(s32, s32);
 s32 collision_get_level_height(s32, s32, s32, s32 *);
 
-s32 func_1516A648(u8 *arg0) {
+s32 particle_sprite_update_bounce(u8 *arg0) {
     s32 value;
     s32 height;
 
-    value = ((Game19A8B0Motion *)arg0)->alpha;
-    if (((Game19A8B0Motion *)arg0)->active != 0) {
+    value = ((ParticleSprite *)arg0)->alpha;
+    if (((ParticleSprite *)arg0)->active != 0) {
         if (value != 0xFF) {
             value = (s32)((u32)value + (u32)gFrameTicks * 0x10U);
             if (value >= 0x100) {
                 value = 0xFF;
             }
-            ((Game19A8B0Motion *)arg0)->alpha = value;
+            ((ParticleSprite *)arg0)->alpha = value;
         }
     } else if (value != 0) {
         value = (s32)((u32)value - (u32)gFrameTicks * 4U);
         if (value < 0) {
             value = 0;
         }
-        ((Game19A8B0Motion *)arg0)->alpha = value;
+        ((ParticleSprite *)arg0)->alpha = value;
     }
-    if ((((Game19A8B0Motion *)arg0)->active == 0) && (value == 0)) {
+    if ((((ParticleSprite *)arg0)->active == 0) && (value == 0)) {
         return 1;
     }
-    ((Game19A8B0Motion *)arg0)->velocityY -= 0x12C;
-    func_1516F864((Game19A8B0Motion *)arg0);
-    height = (s32)((u32)collision_get_level_height(((Game19A8B0Motion *)arg0)->x, ((Game19A8B0Motion *)arg0)->y,
-                           ((Game19A8B0Motion *)arg0)->z, 0) + 0xAU);
-    ((Game19A8B0Motion *)arg0)->sizeHigh = height >> 8;
+    ((ParticleSprite *)arg0)->velocityY -= 0x12C;
+    particle_sprite_advance_xz((ParticleSprite *)arg0);
+    height = (s32)((u32)collision_get_level_height(((ParticleSprite *)arg0)->x, ((ParticleSprite *)arg0)->y,
+                           ((ParticleSprite *)arg0)->z, 0) + 0xAU);
+    ((ParticleSprite *)arg0)->sizeHigh = height >> 8;
     /* Redundant for u8 storage; omitting it shifts IDO's later scratch registers. */
-    ((Game19A8B0Motion *)arg0)->sizeLow = height & 0xFFFF;
-    if (((Game19A8B0Motion *)arg0)->y < height) {
-        ((Game19A8B0Motion *)arg0)->y = height;
-        ((Game19A8B0Motion *)arg0)->velocityY = (s32)((f32)((Game19A8B0Motion *)arg0)->velocityY * -0.5f);
-        func_1516F94C((s32)arg0, 0xE6);
+    ((ParticleSprite *)arg0)->sizeLow = height & 0xFFFF;
+    if (((ParticleSprite *)arg0)->y < height) {
+        ((ParticleSprite *)arg0)->y = height;
+        ((ParticleSprite *)arg0)->velocityY = (s32)((f32)((ParticleSprite *)arg0)->velocityY * -0.5f);
+        particle_sprite_scale_velocity_xz((s32)arg0, 0xE6);
     }
     return 0;
 }

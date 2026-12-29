@@ -314,7 +314,7 @@ void memory_free(s32);
 s32 strlen(const void *);
 void *text_draw(void *, f32, f32, const void *, s32, s32, s32, s32, f32, f32, s32);
 void text_measure(const void *, s32 *, s32 *, s32 *);
-s32 func_1509563C(f32, f32, f32, f32 *, f32 *, f32 *, f32 *, f32);
+s32 sprite_project_point(f32, f32, f32, f32 *, f32 *, f32 *, f32 *, f32);
 void *image_draw_blocks(void *, TextureSource *, s32, s32, s32, s32, f32, s32);
 
 Gfx *hud_draw_queued_layouts(Gfx *dl) {
@@ -361,7 +361,9 @@ Gfx *hud_draw_queued_layouts(Gfx *dl) {
                 pulse = (s32)text->attachedObject;
                 if (pulse != 0) {
                     gViewCurrent = 0;
-                    visible = func_1509563C(((Game70200Anchor *)pulse)->x, ((Game70200Anchor *)pulse)->y + (f32)text->yOrVerticalOffset, ((Game70200Anchor *)pulse)->z, &projected_x, &projected_y,
+                    visible = sprite_project_point(((Game70200Anchor *)pulse)->x,
+                        ((Game70200Anchor *)pulse)->y + (f32)text->yOrVerticalOffset, ((Game70200Anchor *)pulse)->z,
+                        &projected_x, &projected_y,
                                             &projected_z, &projected_w, 30000.0f);
                     if (visible != 0) {
                         text->x = projected_x;

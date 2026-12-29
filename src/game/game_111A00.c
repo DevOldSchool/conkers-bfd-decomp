@@ -54,7 +54,7 @@ const f32 D_800A111C[3] = { 0.33f, 1.0f, 2.0f };
 
 void bzero(void *, s32);
 s32 guRandom(void);
-void func_1516865C(u8 *, u8, u8, u8, u8);
+void upright_sprite_init_vertices(u8 *, u8, u8, u8, u8);
 void spark_burst_create(f32 *, u8, s32);
 void func_150E4E04(f32, f32, f32, s32, s32, s32, s32);
 void func_15171D4C(f32, f32, f32, s16, u16, u8, f32, s32, s32, s32, s32, s32, u8, s32);
@@ -122,8 +122,8 @@ void func_150E4550(f32 positionX, f32 positionY, f32 positionZ, s32 arg3, s32 ar
         packet.scaleX = 1;
         packet.scaleY = 1;
         packet.alpha = 0xFF;
-        func_1516865C(&packet, 0xB4, 0xB4, 0xB4, 0xFF);
-        func_15168800(&packet, 0xFF, 0);
+        upright_sprite_init_vertices(&packet, 0xB4, 0xB4, 0xB4, 0xFF);
+        upright_sprite_create(&packet, 0xFF, 0);
     }
 }
 

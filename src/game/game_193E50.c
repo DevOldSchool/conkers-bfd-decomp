@@ -81,7 +81,7 @@ void func_15166B50(void *arg0) {
         f32 scale = 4000.0f;
         Game1944C0MovingEffectParams effect;
 
-        effect.source = D_8008CA4C[0];
+        effect.source = gEffectTextureSources[0];
         effect.unk_04 = 0;
         effect.unk_08 = 4;
         effect.frame = 0;

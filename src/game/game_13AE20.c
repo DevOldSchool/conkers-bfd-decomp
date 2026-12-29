@@ -281,14 +281,14 @@ GroundShadowCommand *ground_shadow_draw(GroundShadowCommand *dl, GroundShadowSta
     s32 opacity;
     s32 address;
     GroundShadowSource *source;
-    // RULE-EXCEPTION: alias pointer, the reference loads D_800DD1B4 with lui $t4/lw at 0x1510E188/0x1510E1A0 and stores it through a separate lui $at/sw at 0x1510E1A4/0x1510E1B4; storing to D_800DD1B4 directly hoists one shared address register (score 1735); aliasing the load as well scores 10
-    s32 *cache = &D_800DD1B4;
+    // RULE-EXCEPTION: alias pointer, the reference loads gEffectLastImage with lui $t4/lw at 0x1510E188/0x1510E1A0 and stores it through a separate lui $at/sw at 0x1510E1A4/0x1510E1B4; storing to gEffectLastImage directly hoists one shared address register (score 1735); aliasing the load as well scores 10
+    s32 *cache = &gEffectLastImage;
 
     if (shadow->visible != 0) {
         matrix_translate_fixed(&shadow->matrices[gFrameBufferIndex], shadow->x, shadow->z, shadow->y);
         { GroundShadowCommand *command = dl++; command->first =
             0xDA380003; command->second = (u32)&shadow->matrices[gFrameBufferIndex]; }
-        if (D_800DD1B4 != shadow->texture) {
+        if (gEffectLastImage != shadow->texture) {
             *cache = shadow->texture;
             address = flat_asset_load(gGroundShadowTextureIds[shadow->texture], 0, 0x3E, 0);
             { GroundShadowCommand *command = dl++; command->first = 0xE7000000; command->second = 0; }
@@ -307,10 +307,10 @@ GroundShadowCommand *ground_shadow_draw(GroundShadowCommand *dl, GroundShadowSta
             opacity = (source->unk_8A * source->unk_8B[arg2] + 0xFF) >> 8;
             break;
         }
-        // RULE-EXCEPTION: reuse, alpha holds the combined alpha; a separate local loads D_800DD1C6 directly instead of through the a0 address at 0x1510E2B0 (score 475)
+        // RULE-EXCEPTION: reuse, alpha holds the combined alpha; a separate local loads gRenderPrimAlpha directly instead of through the a0 address at 0x1510E2B0 (score 475)
         alpha = (alpha * opacity + 0xFF) >> 8;
-        if (alpha != D_800DD1C6) {
-            D_800DD1C6 = alpha;
+        if (alpha != gRenderPrimAlpha) {
+            gRenderPrimAlpha = alpha;
             { GroundShadowCommand *command = dl++; command->first = 0xE7000000; command->second = 0; }
             { GroundShadowCommand *command = dl++; command->first = 0xFA000100; command->second = alpha & 0xFF; }
         }

@@ -250,7 +250,7 @@ typedef struct Game1B9210EffectPacket {
     u8 padA5[3];
 } Game1B9210EffectPacket;
 
-void func_1516865C(void *, u8, u8, u8, u8);
+void upright_sprite_init_vertices(void *, u8, u8, u8, u8);
 
 s32 func_1518C57C(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     Game1B9210EffectPacket packet;
@@ -270,8 +270,8 @@ s32 func_1518C57C(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     packet.field98 = 0xC;
     packet.fieldA1 = 0;
     packet.field96 = (s32)arg4;
-    func_1516865C(&packet, 0xFF, 0xFF, 0xFF, 0xFF);
-    func_15168800(&packet, arg0->unk_0C, arg0->link.group);
+    upright_sprite_init_vertices(&packet, 0xFF, 0xFF, 0xFF, 0xFF);
+    upright_sprite_create(&packet, arg0->unk_0C, arg0->link.group);
     motion->update = 4;
     return 1;
 }
@@ -299,8 +299,8 @@ s32 func_1518C69C(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
     packet.field98 = 0xC;
     packet.fieldA1 = 0;
     packet.field96 = (s32)arg4;
-    func_1516865C(&packet, 0xFF, 0xFF, 0xFF, 0xFF);
-    func_15168800(&packet, arg0->unk_0C, arg0->link.group);
+    upright_sprite_init_vertices(&packet, 0xFF, 0xFF, 0xFF, 0xFF);
+    upright_sprite_create(&packet, arg0->unk_0C, arg0->link.group);
     motion->update = 4;
     {
         u8 kind;

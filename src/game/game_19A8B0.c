@@ -12,11 +12,11 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_state_lifecycle_groups.md
  */
 
-/* Colour fade of a sprite effect in func_1516E8CC, two ramps of thresholds that each end at 0, with a colour per threshold. Then the start and end offsets, and a random mask for the end z, of six emitters on a model joint (func_1516DB90).
+/* Colour fade of a sprite effect in particle_sprite_update_color_ramp, two ramps of thresholds that each end at 0, with a colour per threshold. Then the start and end offsets, and a random mask for the end z, of six emitters on a model joint (particle_emitter_update).
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const u8 D_800A6E00[11] = { 255, 40, 35, 30, 25, 20, 15, 0, 255, 40, 0 };
-const u8 D_800A6E0C[11][3] = {
+const u8 gParticleSpriteColorThresholds[11] = { 255, 40, 35, 30, 25, 20, 15, 0, 255, 40, 0 };
+const u8 gParticleSpriteColorKeys[11][3] = {
     { 255, 255, 0 },
     { 255, 255, 0 },
     { 255, 128, 0 },
@@ -29,7 +29,7 @@ const u8 D_800A6E0C[11][3] = {
     { 90, 90, 90 },
     { 0, 0, 0 },
 };
-const s16 D_800A6E30[6][7] = {
+const s16 gParticleEmitterJointOffsets[6][7] = {
     { 0, 0, 34, 0, 0, 96, 0 },
     { 0, 0, 190, 0, 0, 0, 0 },
     { 0, 10, 20, 0, 10, 120, 0 },
@@ -38,49 +38,58 @@ const s16 D_800A6E30[6][7] = {
     { 0, 50, -30, 0, -260, 390, 127 },
 };
 
-void func_1516D99C(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
+void particle_emitter_create(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
+                             s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
+                             s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
 
-void func_1516D4E8(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, u8 arg7, u8 arg8, u8 arg9, u8 arg10, u8 arg11, u8 arg12, u8 arg13, u8 arg14, u8 arg15, u8 arg16, u8 arg17, u8 arg18, u8 arg19, u8 arg20, u8 arg21, u8 arg22, s16 arg23, s16 arg24, u8 arg25, s16 arg26, s32 arg27, s32 arg28, u8 arg29, s32 arg30);
+void particle_sprite_create(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, u8 arg7, u8 arg8,
+                            u8 arg9, u8 arg10, u8 arg11, u8 arg12, u8 arg13, u8 arg14, u8 arg15, u8 arg16, u8 arg17,
+                            u8 arg18, u8 arg19, u8 arg20, u8 arg21, u8 arg22, s16 arg23, s16 arg24, u8 arg25,
+                            s16 arg26, s32 arg27, s32 arg28, u8 arg29, s32 arg30);
 
 s32 guRandom();
 
-void func_1516D400(void) {
+void particle_emitter_advance_cooldowns(void) {
     s32 i;
     s32 v;
 
     for (i = 0; i < 4; i++) {
-        if (D_800DD2A0[i] < 0xFF) {
-            v = D_800DD2A0[i] + gFrameSteps;
+        if (gParticleEmitterElapsedSteps[i] < 0xFF) {
+            v = gParticleEmitterElapsedSteps[i] + gFrameSteps;
             if (v >= 0x100) {
                 v = 0xFF;
             }
-            D_800DD2A0[i] = v;
+            gParticleEmitterElapsedSteps[i] = v;
         }
     }
 }
 
 TriggerVolume *trigger_volume_create_following(s32, s32, s32, s32, s32, s32, s32, s16 *, s16 *);
 
-void func_1516D4E8(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, u8 arg7, u8 alpha, u8 arg9, u8 arg10, u8 arg11, u8 arg12, u8 velocityXHigh, u8 velocityXLow, u8 velocityZHigh, u8 velocityZLow, u8 xFraction, u8 zFraction, u8 arg19, u8 arg20, u8 arg21, u8 arg22, s16 scaleX, s16 scaleY, u8 active, s16 velocityY, s32 arg27, s32 action, u8 arg29, s32 group) {
-    Game19A8B0Motion *result;
+void particle_sprite_create(s16 x, s16 y, s16 z, u8 textureIndex, u8 frame, u8 red, u8 green, u8 blue, u8 alpha,
+                            u8 envRed, u8 envGreen, u8 envBlue, u8 updateIndex, u8 velocityXHigh, u8 velocityXLow,
+                            u8 velocityZHigh, u8 velocityZLow, u8 xFraction, u8 zFraction, u8 sizeHigh, u8 sizeLow,
+                            u8 arg21, u8 arg22, s16 scaleX, s16 scaleY, u8 active, s16 velocityY, s32 alternate,
+                            s32 action, u8 arg29, s32 group) {
+    ParticleSprite *result;
     s32 kind;
 
-    kind = arg27 ? 0x67 : 0x12;
+    kind = alternate ? 0x67 : 0x12;
     result = effect_create(kind, group, 0x34, 0, arg29, 1);
     if (result != 0) {
-        result->x = arg0;
-        result->y = arg1;
-        result->z = arg2;
-        result->pad1A[0] = arg3;
-        result->pad1A[1] = arg4;
-        result->pad1A[2] = arg5;
-        result->pad1A[3] = arg6;
-        result->pad1A[4] = arg7;
+        result->x = x;
+        result->y = y;
+        result->z = z;
+        result->imageAndColor[0] = textureIndex;
+        result->imageAndColor[1] = frame;
+        result->imageAndColor[2] = red;
+        result->imageAndColor[3] = green;
+        result->imageAndColor[4] = blue;
         result->alpha = alpha;
-        result->pad20[0] = arg9;
-        result->pad20[1] = arg10;
-        result->pad20[2] = arg11;
-        result->kind = arg12;
+        result->environmentRgb[0] = envRed;
+        result->environmentRgb[1] = envGreen;
+        result->environmentRgb[2] = envBlue;
+        result->kind = updateIndex;
         result->scaleX = scaleX;
         result->scaleY = scaleY;
         result->active = active;
@@ -92,8 +101,8 @@ void func_1516D4E8(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, u8 arg5, u8 a
         result->velocityZLow = velocityZLow;
         result->xFraction = xFraction;
         result->zFraction = zFraction;
-        result->sizeHigh = arg19;
-        result->sizeLow = arg20;
+        result->sizeHigh = sizeHigh;
+        result->sizeLow = sizeLow;
         result->unk_2E = arg21;
         result->unk_2F = arg22;
         if (action != 0) {
@@ -105,40 +114,40 @@ void func_1516D4E8(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, u8 arg5, u8 a
 }
 
 
-void func_1516D678(Game19A8B0Motion *arg0) {
+void particle_sprite_update(ParticleSprite *sprite) {
     s32 value;
     TriggerVolume *link;
 
-    value = arg0->active;
+    value = sprite->active;
     if (value != 0) {
         value -= gFrameTicks;
         if (value < 0) {
             value = 0;
         }
-        arg0->active = value;
+        sprite->active = value;
     }
-    if (D_8008CBA0[arg0->kind](arg0) == 1) {
-        link = arg0->link;
+    if (gParticleSpriteUpdates[sprite->kind](sprite) == 1) {
+        link = sprite->link;
         if (link != 0) {
             link->timer = 0;
         }
-        effect_destroy(arg0);
+        effect_destroy(sprite);
         return;
     }
-    value = arg0->y;
+    value = sprite->y;
     value <<= 8;
-    value += arg0->yFraction;
-    value += arg0->velocityY * gFrameTicks;
-    arg0->y = value >> 8;
+    value += sprite->yFraction;
+    value += sprite->velocityY * gFrameTicks;
+    sprite->y = value >> 8;
     value = (u8)value;
-    arg0->yFraction = value;
+    sprite->yFraction = value;
 }
-typedef struct Game19A8B0Command {
+typedef struct ParticleSpriteCommand {
     u32 word0;
     u32 word1;
-} Game19A8B0Command;
+} ParticleSpriteCommand;
 
-typedef struct Game19A8B0Sprite {
+typedef struct ParticleSpriteDrawParams {
     s16 x;
     s16 y;
     s16 z;
@@ -149,14 +158,14 @@ typedef struct Game19A8B0Sprite {
     u8 flags;
     u8 unk_E[2];
     s32 unk_10;
-} Game19A8B0Sprite;
+} ParticleSpriteDrawParams;
 
 s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 void *render_set_other_mode(void *, s32, s32, u8 *);
-void *func_15095760(void *, Game19A8B0Sprite *);
+void *sprite_draw_projected(void *, ParticleSpriteDrawParams *);
 
-Game19A8B0Command *func_1516D738(Game19A8B0Command *gdl, Game19A8B0Motion *arg1, s32 arg2) {
-    Game19A8B0Sprite sprite;
+ParticleSpriteCommand *particle_sprite_draw(ParticleSpriteCommand *gdl, ParticleSprite *particle, s32 arg2) {
+    ParticleSpriteDrawParams sprite;
     TextureSource *resources[2];
     s32 sync;
     s32 frame;
@@ -169,10 +178,10 @@ Game19A8B0Command *func_1516D738(Game19A8B0Command *gdl, Game19A8B0Motion *arg1,
     u32 image;
 
     sync = 0;
-    D_800D2DAB = 0;
-    resource = D_8008CA4C[arg1->pad1A[0]];
+    gSpriteSkipPrimColor = 0;
+    resource = gEffectTextureSources[particle->imageAndColor[0]];
     resources[0] = resource;
-    frame = arg1->pad1A[1];
+    frame = particle->imageAndColor[1];
     // RULE-EXCEPTION: dead image lookup (ruling of 2026-12-26): nothing reads image, so the compiler deletes the
     // lookup. func_151720C4 in game_19F150.c runs the same lookup before it draws, to compare the image with the last one
     // drawn. Without it frame loses $t0 (0x1516D77C lbu $t0,0x1B($s0)) and the stack frame is 0x90 instead of 0x98
@@ -181,133 +190,140 @@ Game19A8B0Command *func_1516D738(Game19A8B0Command *gdl, Game19A8B0Motion *arg1,
     if (image >= 0x10000000U) {
         image = resource->image.table[frame];
     }
-    gdl = (Game19A8B0Command *)render_load_texture((s32)gdl, (s32)resources[0], frame << 8,
+    gdl = (ParticleSpriteCommand *)render_load_texture((s32)gdl, (s32)resources[0], frame << 8,
         2, 0x100, 0x100, 0, 6, (s32)&sprite, (u8 *)&sync, 3);
     mode = resources[0]->format == 5 ? 2 : 1;
-    if (mode != D_800DD1BC) {
+    if (mode != gEffectBlendMode) {
         if (sync == 0) {
-            { Game19A8B0Command *command = gdl++; command->word0 = _SHIFTL(0xE7, 24, 8); command->word1 = 0; }
+            { ParticleSpriteCommand *command = gdl++; command->word0 = _SHIFTL(0xE7, 24, 8); command->word1 = 0; }
             sync = 1;
         }
-        D_800DD1BC = mode;
+        gEffectBlendMode = mode;
         if (mode == 1) {
             renderFlags = 0;
-            { Game19A8B0Command *command = gdl++; command->word0 = 0xFC30B261; command->word1 = 0x5566FF7F; }
+            { ParticleSpriteCommand *command = gdl++; command->word0 = 0xFC30B261; command->word1 = 0x5566FF7F; }
         } else {
             renderFlags = 0x100000;
-            { Game19A8B0Command *command = gdl++; command->word0 = 0xFC30B5FF; command->word1 = 0x5FFEFE38; }
+            { ParticleSpriteCommand *command = gdl++; command->word0 = 0xFC30B5FF; command->word1 = 0x5FFEFE38; }
         }
     }
     gdl = render_set_other_mode(gdl, renderFlags | gTextureLutMode | 0x2000 | 0xC00, 0x5049DC, (u8 *)&sync);
-    sprite.x = arg1->x;
-    sprite.y = arg1->y;
-    sprite.z = arg1->z;
-    sprite.scaleX = arg1->scaleX;
-    sprite.scaleY = arg1->scaleY;
-    sprite.alpha = arg1->alpha;
+    sprite.x = particle->x;
+    sprite.y = particle->y;
+    sprite.z = particle->z;
+    sprite.scaleX = particle->scaleX;
+    sprite.scaleY = particle->scaleY;
+    sprite.alpha = particle->alpha;
     sprite.flags = 0;
-    D_800D2DA8 = arg1->pad1A[2];
-    D_800D2DA9 = arg1->pad1A[3];
-    D_800D2DAA = arg1->pad1A[4];
-    red = arg1->pad20[0];
-    green = arg1->pad20[1];
-    blue = arg1->pad20[2];
-    if (red != D_800DD1C8 || green != D_800DD1CA || blue != D_800DD1CC) {
-        D_800DD1C8 = red;
-        D_800DD1CA = green;
-        D_800DD1CC = blue;
+    gSpritePrimRed = particle->imageAndColor[2];
+    gSpritePrimGreen = particle->imageAndColor[3];
+    gSpritePrimBlue = particle->imageAndColor[4];
+    red = particle->environmentRgb[0];
+    green = particle->environmentRgb[1];
+    blue = particle->environmentRgb[2];
+    if (red != gRenderEnvRed || green != gRenderEnvGreen || blue != gRenderEnvBlue) {
+        gRenderEnvRed = red;
+        gRenderEnvGreen = green;
+        gRenderEnvBlue = blue;
         if (sync == 0) {
-            { Game19A8B0Command *command = gdl++; command->word0 = _SHIFTL(0xE7, 24, 8); command->word1 = 0; }
+            { ParticleSpriteCommand *command = gdl++; command->word0 = _SHIFTL(0xE7, 24, 8); command->word1 = 0; }
         }
-        { Game19A8B0Command *command = gdl++; command->word0 = 0xFB000000; command->word1 = _SHIFTL(red, 24, 8) | _SHIFTL(green, 16, 8) | _SHIFTL(blue, 8, 8) | _SHIFTL(0, 0, 8); }
+        { ParticleSpriteCommand *command = gdl++; command->word0 = 0xFB000000; command->word1 = _SHIFTL(red, 24, 8) | _SHIFTL(green, 16, 8) | _SHIFTL(blue, 8, 8) | _SHIFTL(0, 0, 8); }
     }
-    return func_15095760(gdl, &sprite);
+    return sprite_draw_projected(gdl, &sprite);
 }
 
-// arg41 is a u8: lbu 0xC7($sp) + slti 4 at 0x1516DB40 and sb 3 to its home at 0x1516DB54; func_1516FE1C stores it as its own li 1 at 0x1516FF30.
-void func_1516D99C(s16 arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14, s32 arg15, s32 arg16, s32 arg17, s32 arg18, s32 arg19, s32 arg20, s32 arg21, s32 arg22, s32 arg23, s32 arg24, s32 arg25, s32 arg26, s32 arg27, s32 arg28, s32 arg29, s32 arg30, s32 arg31, s32 arg32, s32 arg33, s32 arg34, s32 arg35, s32 arg36, s32 arg37, s32 arg38, s32 arg39, s32 arg40, u8 arg41, s32 arg42, s32 arg43, s32 arg44, s32 arg45, s32 arg46, u8 arg47, s32 group) {
-    s32 var_a0;
+// arg41 is a u8: lbu 0xC7($sp) + slti 4 at 0x1516DB40 and sb 3 to its home at 0x1516DB54; particle_emitter_create_impact_pair stores it as its own li 1 at 0x1516FF30.
+void particle_emitter_create(s16 x, s16 y, s16 z, s32 textureIndex, s32 frame, s32 red, s32 green, s32 blue,
+                             s32 alpha, s32 envRed, s32 envGreen, s32 envBlue, s32 updateIndex, s32 arg13,
+                             s32 arg14, s32 arg15, s32 arg16, s32 arg17, s32 arg18, s32 arg19, s32 arg20, s32 arg21,
+                             s32 arg22, s32 arg23, s32 arg24, s32 arg25, s32 arg26, s32 scaleX, s32 scaleY,
+                             s32 scaleTargetX, s32 scaleTargetY, s32 lifetime, s32 arg32, s32 arg33, s32 actorIndex,
+                             s32 arg35, s32 angle, s32 spread, s32 flags, s32 interval, s32 probability,
+                             u8 burstSize, s32 arg42, s32 arg43, s32 alternate, s32 arg45, s32 arg46, u8 arg47,
+                             s32 group) {
+    s32 type;
     u16 timer;
-    Game19A8B0Emitter *temp_v0;
+    ParticleSpriteEmitter *emitter;
 
-    if (arg44 != 0) {
-        var_a0 = 0x66;
+    if (alternate != 0) {
+        type = 0x66;
     } else {
-        var_a0 = 0x11;
+        type = 0x11;
     }
-    temp_v0 = effect_create(var_a0, group, 0x4C, 0, (u8) (s32) arg47, 1U);
-    if (temp_v0 != 0) {
-        temp_v0->x = arg0;
-        temp_v0->y = arg1;
-        temp_v0->z = arg2;
-        temp_v0->scaleX = ((s16 *)&arg27)[1];
-        temp_v0->scaleY = ((s16 *)&arg28)[1];
-        temp_v0->scaleTargetX = ((s16 *)&arg29)[1];
-        temp_v0->scaleTargetY = ((s16 *)&arg30)[1];
-        temp_v0->data[0x0] = ((u8 *)&arg3)[3];
-        temp_v0->data[0x1] = ((u8 *)&arg4)[3];
-        temp_v0->data[0x2] = ((u8 *)&arg5)[3];
-        temp_v0->data[0x3] = ((u8 *)&arg6)[3];
-        temp_v0->data[0x4] = ((u8 *)&arg7)[3];
-        temp_v0->data[0x6] = ((u8 *)&arg9)[3];
-        temp_v0->data[0x7] = ((u8 *)&arg10)[3];
-        temp_v0->data[0x8] = ((u8 *)&arg11)[3];
-        temp_v0->data[0x5] = ((u8 *)&arg8)[3];
-        temp_v0->data[0x9] = ((u8 *)&arg12)[3];
-        temp_v0->data[0xA] = ((u8 *)&arg13)[3];
-        temp_v0->data[0xB] = ((u8 *)&arg14)[3];
-        temp_v0->data[0xC] = ((u8 *)&arg15)[3];
-        temp_v0->data[0xD] = ((u8 *)&arg16)[3];
-        temp_v0->data[0xE] = ((u8 *)&arg17)[3];
-        temp_v0->data[0xF] = ((u8 *)&arg18)[3];
-        temp_v0->data[0x10] = ((u8 *)&arg19)[3];
-        temp_v0->data[0x11] = ((u8 *)&arg20)[3];
-        temp_v0->data[0x12] = ((u8 *)&arg21)[3];
-        temp_v0->data[0x13] = ((u8 *)&arg22)[3];
-        temp_v0->data[0x14] = ((u8 *)&arg23)[3];
-        temp_v0->data[0x15] = ((u8 *)&arg24)[3];
-        temp_v0->data[0x16] = ((u8 *)&arg25)[3];
-        timer = ((u16 *)&arg31)[1];
-        temp_v0->data[0x17] = ((u8 *)&arg26)[3];
-        temp_v0->timer = timer;
-        temp_v0->data[0x18] = timer;
-        temp_v0->data[0x19] = ((u8 *)&arg32)[3];
-        temp_v0->data[0x1A] = ((u8 *)&arg33)[3];
-        temp_v0->data[0x1B] = ((u8 *)&arg34)[3];
-        temp_v0->data[0x1C] = ((u8 *)&arg35)[3];
-        temp_v0->angle = ((s16 *)&arg36)[1];
-        temp_v0->spread = ((u16 *)&arg37)[1];
-        temp_v0->flags = ((u16 *)&arg38)[1];
-        temp_v0->data[0x1D] = ((u8 *)&arg39)[3];
-        temp_v0->data[0x1E] = 0;
-        temp_v0->data[0x1F] = ((u8 *)&arg40)[3];
-        if ((arg44 != 0) && (arg41 >= 4)) {
-            arg41 = 3;
+    emitter = effect_create(type, group, 0x4C, 0, (u8) (s32) arg47, 1U);
+    if (emitter != 0) {
+        emitter->x = x;
+        emitter->y = y;
+        emitter->z = z;
+        emitter->scaleX = ((s16 *)&scaleX)[1];
+        emitter->scaleY = ((s16 *)&scaleY)[1];
+        emitter->scaleTargetX = ((s16 *)&scaleTargetX)[1];
+        emitter->scaleTargetY = ((s16 *)&scaleTargetY)[1];
+        emitter->data[0x0] = ((u8 *)&textureIndex)[3];
+        emitter->data[0x1] = ((u8 *)&frame)[3];
+        emitter->data[0x2] = ((u8 *)&red)[3];
+        emitter->data[0x3] = ((u8 *)&green)[3];
+        emitter->data[0x4] = ((u8 *)&blue)[3];
+        emitter->data[0x6] = ((u8 *)&envRed)[3];
+        emitter->data[0x7] = ((u8 *)&envGreen)[3];
+        emitter->data[0x8] = ((u8 *)&envBlue)[3];
+        emitter->data[0x5] = ((u8 *)&alpha)[3];
+        emitter->data[0x9] = ((u8 *)&updateIndex)[3];
+        emitter->data[0xA] = ((u8 *)&arg13)[3];
+        emitter->data[0xB] = ((u8 *)&arg14)[3];
+        emitter->data[0xC] = ((u8 *)&arg15)[3];
+        emitter->data[0xD] = ((u8 *)&arg16)[3];
+        emitter->data[0xE] = ((u8 *)&arg17)[3];
+        emitter->data[0xF] = ((u8 *)&arg18)[3];
+        emitter->data[0x10] = ((u8 *)&arg19)[3];
+        emitter->data[0x11] = ((u8 *)&arg20)[3];
+        emitter->data[0x12] = ((u8 *)&arg21)[3];
+        emitter->data[0x13] = ((u8 *)&arg22)[3];
+        emitter->data[0x14] = ((u8 *)&arg23)[3];
+        emitter->data[0x15] = ((u8 *)&arg24)[3];
+        emitter->data[0x16] = ((u8 *)&arg25)[3];
+        timer = ((u16 *)&lifetime)[1];
+        emitter->data[0x17] = ((u8 *)&arg26)[3];
+        emitter->timer = timer;
+        emitter->data[0x18] = timer;
+        emitter->data[0x19] = ((u8 *)&arg32)[3];
+        emitter->data[0x1A] = ((u8 *)&arg33)[3];
+        emitter->data[0x1B] = ((u8 *)&actorIndex)[3];
+        emitter->data[0x1C] = ((u8 *)&arg35)[3];
+        emitter->angle = ((s16 *)&angle)[1];
+        emitter->spread = ((u16 *)&spread)[1];
+        emitter->flags = ((u16 *)&flags)[1];
+        emitter->data[0x1D] = ((u8 *)&interval)[3];
+        emitter->data[0x1E] = 0;
+        emitter->data[0x1F] = ((u8 *)&probability)[3];
+        if ((alternate != 0) && (burstSize >= 4)) {
+            burstSize = 3;
         }
-        temp_v0->data[0x20] = arg41;
-        temp_v0->data[0x21] = ((u8 *)&arg42)[3];
-        temp_v0->data[0x22] = ((u8 *)&arg43)[3];
-        temp_v0->data[0x23] = ((u8 *)&arg45)[3];
-        temp_v0->data[0x24] = ((u8 *)&arg46)[3];
+        emitter->data[0x20] = burstSize;
+        emitter->data[0x21] = ((u8 *)&arg42)[3];
+        emitter->data[0x22] = ((u8 *)&arg43)[3];
+        emitter->data[0x23] = ((u8 *)&arg45)[3];
+        emitter->data[0x24] = ((u8 *)&arg46)[3];
     }
 }
 
-typedef union Game19A8B0Velocity {
+typedef union ParticleSpriteVelocity {
     s32 word;
     u8 bytes[4];
-} Game19A8B0Velocity;
+} ParticleSpriteVelocity;
 
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void func_15170034(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3);
+void particle_emitter_random_direction(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3);
 
-void func_1516DB90(void *arg0) {
-    Game19A8B0Emitter *emitter;
+void particle_emitter_update(void *arg0) {
+    ParticleSpriteEmitter *emitter;
     s32 i;
     // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x17C that no instruction touches; without this local the frame is 0x180 not 0x188 (score 474)
     s32 offset;
     s32 velocityY;
     f32 distance;
-    Game19A8B0Velocity velocity;
+    ParticleSpriteVelocity velocity;
     s32 velocityXHigh;
     s32 velocityXLow;
     s32 velocityZHigh;
@@ -401,14 +417,14 @@ void func_1516DB90(void *arg0) {
                     if (gActors[emitter->data[0x1B]].jointMatrices == NULL) {
                         continue;
                     }
-                    startX = D_800A6E30[emitter->x][0];
-                    startY = D_800A6E30[emitter->x][1];
-                    startZ = D_800A6E30[emitter->x][2];
-                    endX = D_800A6E30[emitter->x][3];
-                    endY = D_800A6E30[emitter->x][4];
-                    endZ = D_800A6E30[emitter->x][5];
-                    if (D_800A6E30[emitter->x][6] != 0) {
-                        endZ += random_u32() & D_800A6E30[emitter->x][6];
+                    startX = gParticleEmitterJointOffsets[emitter->x][0];
+                    startY = gParticleEmitterJointOffsets[emitter->x][1];
+                    startZ = gParticleEmitterJointOffsets[emitter->x][2];
+                    endX = gParticleEmitterJointOffsets[emitter->x][3];
+                    endY = gParticleEmitterJointOffsets[emitter->x][4];
+                    endZ = gParticleEmitterJointOffsets[emitter->x][5];
+                    if (gParticleEmitterJointOffsets[emitter->x][6] != 0) {
+                        endZ += random_u32() & gParticleEmitterJointOffsets[emitter->x][6];
                     }
                     matrix_transform_point(gActors[emitter->data[0x1B]].jointMatrices[emitter->data[0x23]], startX, startY, startZ, &startX, &startY, &startZ);
                     matrix_transform_point(gActors[emitter->data[0x1B]].jointMatrices[emitter->data[0x23]], endX, endY, endZ, &endX, &endY, &endZ);
@@ -432,7 +448,7 @@ void func_1516DB90(void *arg0) {
                     z = startZ;
                 }
                 if (emitter->flags & 8) {
-                    func_15170034(emitter->flags, &dx, &dy, &dz);
+                    particle_emitter_random_direction(emitter->flags, &dx, &dy, &dz);
                     magnitude = emitter->data[0x21] * 16;
                     distance = emitter->data[0x22];
                     // RULE-EXCEPTION: operand order, distance is multiplied first here but second for x/z (0x1516E1B0 mul.s $f10,$f22,$f18; 0x1516E1F4 mul.s $f18,$f0,$f22); dy * distance scores 20
@@ -528,7 +544,7 @@ void func_1516DB90(void *arg0) {
                 red0 = emitter->data[2];
                 green0 = emitter->data[3];
                 blue0 = emitter->data[4];
-                func_1516D4E8(x, y, z, emitter->data[0], emitter->data[1], red0, green0, blue0,
+                particle_sprite_create(x, y, z, emitter->data[0], emitter->data[1], red0, green0, blue0,
                     emitter->data[5], red1, green1, blue1, emitter->data[9],
                     velocityXHigh, velocityXLow, velocityZHigh, velocityZLow, red2, green2,
                     blue2, alpha2, emitter->data[0x12], emitter->data[0x13], scaleX, scaleY,
@@ -547,15 +563,15 @@ void func_1516DB90(void *arg0) {
         effect_destroy(emitter);
     }
 }
-void func_1516E778(u32 arg0, s32 arg1, s32 arg2, u8 arg3, s32 group) {
-    func_1516D99C((s16)(arg0 >> 16), (s16)(arg0 & 0xFFFF), 0, (u8) arg2,
+void particle_emitter_create_at_track_position(u32 position, s32 duration, s32 textureIndex, u8 arg3, s32 group) {
+    particle_emitter_create((s16)(position >> 16), (s16)(position & 0xFFFF), 0, (u8) textureIndex,
         0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0,
-        8, 8, 1, 0, 0, 0, 0, 0x155, 0x155, 0x155, 0x155, arg1,
+        8, 8, 1, 0, 0, 0, 0, 0x155, 0x155, 0x155, 0x155, duration,
         0x1E, 0, 0xFF, 0x28, 0x168, 0x18, 0x21, 4, 0, 1,
         0, 0, 0, 0, 0, arg3, group);
 }
 
-s32 func_1516E8CC(Game19A8B0Motion *arg0) {
+s32 particle_sprite_update_color_ramp(ParticleSprite *sprite) {
     s32 value;
     s32 progress;
     s32 index;
@@ -565,53 +581,53 @@ s32 func_1516E8CC(Game19A8B0Motion *arg0) {
     f32 amount;
     f32 remaining;
 
-    cursor = arg0;
-    value = arg0->alpha;
-    if (arg0->active != 0) {
+    cursor = sprite;
+    value = sprite->alpha;
+    if (sprite->active != 0) {
         if (value != 0xFF) {
             value += gFrameTicks << 5;
             if (value >= 0x100) {
                 value = 0xFF;
             }
-            arg0->alpha = value;
+            sprite->alpha = value;
         }
     } else if (value != 0) {
         value -= gFrameTicks * 0x10;
         if (value < 0) {
             value = 0;
         }
-        arg0->alpha = value;
+        sprite->alpha = value;
     }
-    if (arg0->active == 0 && value == 0) {
+    if (sprite->active == 0 && value == 0) {
         return 1;
     }
-    value = arg0->scaleX;
+    value = sprite->scaleX;
     value += gFrameTicks * 0xA;
-    arg0->scaleY = value;
-    arg0->scaleX = value;
-    progress = arg0->active;
-    if (arg0->active == 0) {
-        progress = arg0->active + (arg0->alpha >> 5);
+    sprite->scaleY = value;
+    sprite->scaleX = value;
+    progress = sprite->active;
+    if (sprite->active == 0) {
+        progress = sprite->active + (sprite->alpha >> 5);
     } else {
         progress += 8;
     }
-    index = (u8)arg0->velocityXHigh;
-    if (index < (u8)arg0->velocityXHigh + 8) {
-        threshold = D_800A6E00 + index;
+    index = (u8)sprite->velocityXHigh;
+    if (index < (u8)sprite->velocityXHigh + 8) {
+        threshold = gParticleSpriteColorThresholds + index;
         do {
             if (progress >= *threshold) {
                 amount = (f32)(progress - *threshold) / (f32)(threshold[-1] - *threshold);
-                cursor = D_800A6E0C[index];
+                cursor = gParticleSpriteColorKeys[index];
                 color = cursor;
                 remaining = 1.0f - amount;
-                arg0->pad1A[2] = (u32)((f32)(u32)color[0] * remaining + (f32)(u32)color[-3] * amount);
-                arg0->pad1A[3] = (u32)((f32)(u32)color[1] * remaining + (f32)(u32)color[-2] * amount);
-                arg0->pad1A[4] = (u32)((f32)(u32)color[2] * remaining + (f32)(u32)color[-1] * amount);
+                sprite->imageAndColor[2] = (u32)((f32)(u32)color[0] * remaining + (f32)(u32)color[-3] * amount);
+                sprite->imageAndColor[3] = (u32)((f32)(u32)color[1] * remaining + (f32)(u32)color[-2] * amount);
+                sprite->imageAndColor[4] = (u32)((f32)(u32)color[2] * remaining + (f32)(u32)color[-1] * amount);
                 break;
             }
             index++;
             threshold++;
-        } while (index < (u8)((Game19A8B0Motion *)cursor)->velocityXHigh + 8);
+        } while (index < (u8)((ParticleSprite *)cursor)->velocityXHigh + 8);
     }
     return 0;
 }
@@ -619,232 +635,234 @@ s32 func_1516E8CC(Game19A8B0Motion *arg0) {
 void func_1516ECA4(void) {
 }
 
-s32 func_1516ECAC(Game19A8B0Motion *arg0) {
+s32 particle_sprite_update_scaled_fade(ParticleSprite *sprite) {
     s32 size;
     s32 product;
     s32 var_v1;
 
-    var_v1 = arg0->alpha;
-    if (arg0->active != 0) {
+    var_v1 = sprite->alpha;
+    if (sprite->active != 0) {
         if (var_v1 != 0xFF) {
             var_v1 += gFrameTicks << 7;
             if ((s32) var_v1 >= 0x100) {
                 var_v1 = 0xFF;
             }
-            arg0->alpha = var_v1;
+            sprite->alpha = var_v1;
         }
     } else if (var_v1 != 0) {
-        var_v1 -= gFrameTicks * (u8)arg0->velocityXHigh;
+        var_v1 -= gFrameTicks * (u8)sprite->velocityXHigh;
         if ((s32) var_v1 < 0) {
             var_v1 = 0;
         }
-        arg0->alpha = var_v1;
+        sprite->alpha = var_v1;
     }
-    if ((arg0->active == 0) && (var_v1 == 0)) {
+    if ((sprite->active == 0) && (var_v1 == 0)) {
         return 1;
     }
-    size = (arg0->sizeHigh << 8) | arg0->sizeLow;
+    size = (sprite->sizeHigh << 8) | sprite->sizeLow;
     product = size * var_v1;
-    arg0->scaleY = product >> 7;
-    arg0->scaleX = product >> 7;
+    sprite->scaleY = product >> 7;
+    sprite->scaleX = product >> 7;
     return 0;
 }
 
-void func_1516ED68(s32 arg0, s32 arg1, u8 arg2, s32 group) {
-    s32 state;
+void particle_emitter_create_for_model_58(s32 actorIndex, s32 duration, u8 arg2, s32 group) {
+    s32 modelId;
 
-    state = (&D_800CC2D4)[arg0 * 0x32C];
-    if (state != 0x3A) {
+    modelId = (&gFirstActorModelId)[actorIndex * 0x32C];
+    if (modelId != 0x3A) {
         return;
     }
-    func_1516D99C(5, 0, 0, 4, 0, 0xFF, 0xFF, 0xFF,
+    particle_emitter_create(5, 0, 0, 4, 0, 0xFF, 0xFF, 0xFF,
         0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 8,
-        0, 0, 0, 0, 0, 0, 0, 0x124, 0x124, 0, 0, arg1,
-        0, 0, arg0, 0xC, 0, 0, 0x81, 2, 0, 1,
+        0, 0, 0, 0, 0, 0, 0, 0x124, 0x124, 0, 0, duration,
+        0, 0, actorIndex, 0xC, 0, 0, 0x81, 2, 0, 1,
         0, 0, 0, 5, 0, arg2, group);
 }
-void func_1516EED4(s32 arg0, s32 arg1, u8 arg2, s32 group) {
-    if (arg0 < 4 && D_800DD2A0[arg0] >= arg1) {
-        D_800DD2A0[arg0] = 0;
-        func_1516D99C(0, 0, 0, 4, 0, 0xFF, 0xFF, 0xFF,
+void particle_emitter_create_if_ready(s32 actorIndex, s32 interval, u8 arg2, s32 group) {
+    if (actorIndex < 4 && gParticleEmitterElapsedSteps[actorIndex] >= interval) {
+        gParticleEmitterElapsedSteps[actorIndex] = 0;
+        particle_emitter_create(0, 0, 0, 4, 0, 0xFF, 0xFF, 0xFF,
             0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0,
             0, 0, 0, 0, 0, 0, 0, 0x200, 0x200, 0, 0, 0x1E,
-            0, 0, arg0, 0x14, 0, 0, 0x81, 8, 0, 1,
+            0, 0, actorIndex, 0x14, 0, 0, 0x81, 8, 0, 1,
             0, 0, 0, 0xC, 0, arg2, group);
     }
 }
-typedef struct Game19A8B0Table {
+typedef struct ParticleSpriteProfileTable {
     u8 value[11];
-} Game19A8B0Table;
+} ParticleSpriteProfileTable;
 
-extern Game19A8B0Table D_8008CBC4;
-extern Game19A8B0Table D_8008CBD0;
-extern Game19A8B0Table D_8008CBDC;
-extern Game19A8B0Table D_8008CBE8;
-void func_1516F94C(s32, s32);
+extern ParticleSpriteProfileTable gParticleSpriteVelocityFactors;
+extern ParticleSpriteProfileTable gParticleSpriteGrowthRates;
+extern ParticleSpriteProfileTable gParticleSpriteAlphaLimits;
+extern ParticleSpriteProfileTable gParticleSpriteFadeRates;
+void particle_sprite_scale_velocity_xz(s32, s32);
 
-s32 func_1516F024(Game19A8B0Motion *arg0) {
+s32 particle_sprite_update_profile(ParticleSprite *sprite) {
     s32 unused[2];
     s32 alpha;
     s32 limit;
     s32 mode;
-    Game19A8B0Table damping;
-    Game19A8B0Table growth;
-    Game19A8B0Table maximum;
-    Game19A8B0Table fade;
+    ParticleSpriteProfileTable damping;
+    ParticleSpriteProfileTable growth;
+    ParticleSpriteProfileTable maximum;
+    ParticleSpriteProfileTable fade;
     s32 size;
 
-    damping = D_8008CBC4;
-    growth = D_8008CBD0;
-    maximum = D_8008CBDC;
-    fade = D_8008CBE8;
-    mode = arg0->sizeHigh;
-    alpha = arg0->alpha;
-    if (arg0->active != 0) {
+    damping = gParticleSpriteVelocityFactors;
+    growth = gParticleSpriteGrowthRates;
+    maximum = gParticleSpriteAlphaLimits;
+    fade = gParticleSpriteFadeRates;
+    mode = sprite->sizeHigh;
+    alpha = sprite->alpha;
+    if (sprite->active != 0) {
         limit = maximum.value[mode];
         if (alpha != limit) {
             alpha += gFrameTicks * 0x10;
             if (limit < alpha) {
                 alpha = limit;
             }
-            arg0->alpha = alpha;
+            sprite->alpha = alpha;
         }
     } else if (alpha != 0) {
         alpha -= gFrameTicks * fade.value[mode];
         if (alpha < 0) {
             alpha = 0;
         }
-        arg0->alpha = alpha;
+        sprite->alpha = alpha;
     }
-    if (arg0->active == 0 && alpha == 0) {
+    if (sprite->active == 0 && alpha == 0) {
         return 1;
     }
-    func_1516F864(arg0);
-    size = arg0->scaleX;
+    particle_sprite_advance_xz(sprite);
+    size = sprite->scaleX;
     size += gFrameTicks * growth.value[mode];
-    arg0->scaleY = size;
-    arg0->scaleX = size;
+    sprite->scaleY = size;
+    sprite->scaleX = size;
     if (mode == 3) {
-        arg0->velocityY = 0x64;
+        sprite->velocityY = 0x64;
     }
-    func_1516F94C((s32)arg0, damping.value[mode]);
+    particle_sprite_scale_velocity_xz((s32)sprite, damping.value[mode]);
     return 0;
 }
 
-void func_1516F1C0(s32 arg0, s32 arg1, u8 arg2, s32 group) {
-    func_1516D99C(2, 0, 0, 0x2D, 0, 0xFF, 0xFF, 0xFF,
+void particle_emitter_create_ground_single(s32 actorIndex, s32 duration, u8 arg2, s32 group) {
+    particle_emitter_create(2, 0, 0, 0x2D, 0, 0xFF, 0xFF, 0xFF,
         0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1,
-        0, 0, 0, 0, 0, 0, 0, 0x50, 0x50, 0, 0, arg1,
-        0xA, 0xA, arg0, 0x3C, 0, 0, 0x81, 4, 0, 1,
+        0, 0, 0, 0, 0, 0, 0, 0x50, 0x50, 0, 0, duration,
+        0xA, 0xA, actorIndex, 0x3C, 0, 0, 0x81, 4, 0, 1,
         0, 0, 0, 4, 2, arg2, group);
 }
-void func_1516F2F8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 group) {
-    func_1516D99C(3, 0, 0, 0x2B, 0, 0xFF, 0xFF, 0xFF,
+void particle_emitter_create_ground_pair(s32 actorIndex, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 group) {
+    particle_emitter_create(3, 0, 0, 0x2B, 0, 0xFF, 0xFF, 0xFF,
         0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 2,
         0, 0, 0, 0, 0, 0, 0, 0x50, 0x50, 0, 0, arg1,
-        4, 4, (u8) arg0, 0x10, 0, 0, 0x81, 4, 0, 1,
+        4, 4, (u8) actorIndex, 0x10, 0, 0, 0x81, 4, 0, 1,
         0, 0, 0, 1, 0, arg4, group);
-    func_1516D99C(3, 0, 0, 0x2B, 0, 0xFF, 0xFF, 0xFF,
+    particle_emitter_create(3, 0, 0, 0x2B, 0, 0xFF, 0xFF, 0xFF,
         0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 3,
         0, 0, 0, 0, 0, 0, 0, 0x50, 0x50, 0, 0, 7,
-        4, 4, (u8) arg0, arg2, 0, 0, 0x81, 5, 0, 1,
+        4, 4, (u8) actorIndex, arg2, 0, 0, 0x81, 5, 0, 1,
         0, 0, 0, 1, arg3, arg4, group);
 }
 
-void func_1516F548(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5, u8 arg6, s32 arg7, s32 arg8, u8 arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14, u8 arg15, s32 group) {
-    func_1516D99C(arg0, arg1, arg2, 0xD, 0, 0x67, 0x17, 0xD,
+void particle_emitter_create_with_sound(s32 x, s32 y, s32 z, s32 arg3, u8 arg4, s32 arg5, u8 arg6, s32 arg7,
+                                        s32 arg8, u8 arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14,
+                                        u8 arg15, s32 group) {
+    particle_emitter_create(x, y, z, 0xD, 0, 0x67, 0x17, 0xD,
         0, 0, 0x12, 0, 2, arg4, 0, arg6, 0, 0, 0, arg10,
         0, 0, 0, 0, 0, 0, 0, (s16)((arg7 << 12) / 4096), (s16)((arg7 << 12) / 4096),
         (s16)((arg8 << 12) / 4096), (s16)((arg8 << 12) / 4096), (u16)arg3, arg9,
         0x14, 0xFF, 0x10, (s16)arg5, 0xC8, 1, 0, 0, 1,
         0, 0, 0, 0, 0, arg15, group);
-    func_1516D99C(arg0, arg1, arg2,
+    particle_emitter_create(x, y, z,
         0xD, 0, 0x67, 0x17, 0xD, 0, 0, 0x12, 0, 2,
         arg4, 0, arg6, 0, 0, 0, arg11, 0, 0, 0, 0, 0, 0, 0,
         (s16)((arg7 << 12) / 4096), (s16)((arg7 << 12) / 4096), (s16)((arg8 << 12) / 4096), (s16)((arg8 << 12) / 4096),
         (u16)arg3, arg9, 0x14, 0xFF, 0x10, (s16)arg5,
         0xC8, 1, 6, 0, 1, 0, 0, 0, 0, 0, arg15, group);
-    sound_start_dynamic(7, arg0, arg1, arg2,
+    sound_start_dynamic(7, x, y, z,
         0x36B0, 0x3E8, 0x64, &D_1000EBC4, arg3, 0, 0, 0);
 }
 
-void func_1516F864(Game19A8B0Motion *arg0) {
+void particle_sprite_advance_xz(ParticleSprite *sprite) {
     s32 x;
     s32 velocity;
     s32 z;
 
-    x = arg0->x;
+    x = sprite->x;
     x <<= 8;
-    x += arg0->xFraction;
-    velocity = arg0->velocityXHigh;
+    x += sprite->xFraction;
+    velocity = sprite->velocityXHigh;
     velocity <<= 8;
-    velocity += arg0->velocityXLow;
+    velocity += sprite->velocityXLow;
     x += velocity * gFrameTicks;
-    arg0->x = x >> 8;
+    sprite->x = x >> 8;
     x = (u8)x;
-    arg0->xFraction = x;
-    z = arg0->z;
+    sprite->xFraction = x;
+    z = sprite->z;
     z <<= 8;
-    z += arg0->zFraction;
-    velocity = arg0->velocityZHigh;
+    z += sprite->zFraction;
+    velocity = sprite->velocityZHigh;
     velocity <<= 8;
-    velocity += arg0->velocityZLow;
+    velocity += sprite->velocityZLow;
     z += velocity * gFrameTicks;
-    arg0->z = z >> 8;
+    sprite->z = z >> 8;
     z = (u8)z;
-    arg0->zFraction = z;
+    sprite->zFraction = z;
 }
 
-void func_1516F8EC(Game19A8B0Motion *arg0, s32 arg1) {
+void particle_sprite_scale_velocity_x(ParticleSprite *sprite, s32 factor) {
     s32 temp_v0;
 
-    temp_v0 = arg0->velocityXHigh;
+    temp_v0 = sprite->velocityXHigh;
     temp_v0 <<= 8;
-    temp_v0 += arg0->velocityXLow;
-    temp_v0 *= arg1;
+    temp_v0 += sprite->velocityXLow;
+    temp_v0 *= factor;
     temp_v0 >>= 8;
-    arg0->velocityXHigh = (s8)(temp_v0 >> 8);
+    sprite->velocityXHigh = (s8)(temp_v0 >> 8);
     temp_v0 = (u8)temp_v0;
-    arg0->velocityXLow = temp_v0;
+    sprite->velocityXLow = temp_v0;
 }
-void func_1516F91C(Game19A8B0Motion *arg0, s32 arg1) {
+void particle_sprite_scale_velocity_z(ParticleSprite *sprite, s32 factor) {
     s32 temp_v0;
 
-    temp_v0 = arg0->velocityZHigh;
+    temp_v0 = sprite->velocityZHigh;
     temp_v0 <<= 8;
-    temp_v0 += arg0->velocityZLow;
-    temp_v0 *= arg1;
+    temp_v0 += sprite->velocityZLow;
+    temp_v0 *= factor;
     temp_v0 >>= 8;
-    arg0->velocityZHigh = (s8)(temp_v0 >> 8);
+    sprite->velocityZHigh = (s8)(temp_v0 >> 8);
     temp_v0 = (u8)temp_v0;
-    arg0->velocityZLow = temp_v0;
+    sprite->velocityZLow = temp_v0;
 }
-void func_1516F94C(s32 arg0, s32 arg1) {
-    func_1516F8EC((void *)arg0, arg1);
-    func_1516F91C((void *)arg0, arg1);
+void particle_sprite_scale_velocity_xz(s32 sprite, s32 factor) {
+    particle_sprite_scale_velocity_x((void *)sprite, factor);
+    particle_sprite_scale_velocity_z((void *)sprite, factor);
 }
-void func_1516F984(Game19A8B0Motion *arg0, s32 arg1) {
+void particle_sprite_scale_velocity(ParticleSprite *sprite, s32 factor) {
     s32 temp_t6;
     s32 velocityY;
 
-    func_1516F94C((s32)arg0, arg1);
-    temp_t6 = arg1;
-    velocityY = arg0->velocityY;
+    particle_sprite_scale_velocity_xz((s32)sprite, factor);
+    temp_t6 = factor;
+    velocityY = sprite->velocityY;
     velocityY = (velocityY * temp_t6) >> 8;
-    arg0->velocityY = (s16)velocityY;
+    sprite->velocityY = (s16)velocityY;
 }
-s32 func_1516F9C4(Game19A8B0Motion *arg0) {
+s32 particle_sprite_update_damped(ParticleSprite *sprite) {
     s32 alpha;
     s32 scale;
 
-    alpha = arg0->alpha;
-    if (arg0->active != 0) {
+    alpha = sprite->alpha;
+    if (sprite->active != 0) {
         if (alpha != 0xFF) {
             alpha += gFrameTicks * 0x10;
             if (alpha >= 0x100) {
                 alpha = 0xFF;
             }
-            arg0->alpha = alpha;
+            sprite->alpha = alpha;
         }
     } else {
         if (alpha != 0) {
@@ -852,27 +870,27 @@ s32 func_1516F9C4(Game19A8B0Motion *arg0) {
             if (alpha < 0) {
                 alpha = 0;
             }
-            arg0->alpha = alpha;
+            sprite->alpha = alpha;
         }
         scale = alpha << 9;
-        arg0->scaleY = scale >> 8;
-        arg0->scaleX = scale >> 8;
+        sprite->scaleY = scale >> 8;
+        sprite->scaleX = scale >> 8;
     }
-    if (arg0->active == 0 && alpha == 0) {
+    if (sprite->active == 0 && alpha == 0) {
         return 1;
     }
-    func_1516F864(arg0);
-    func_1516F984(arg0, 0xF0);
+    particle_sprite_advance_xz(sprite);
+    particle_sprite_scale_velocity(sprite, 0xF0);
     return 0;
 }
-void func_1516FA88(s16 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, s32 group) {
-    func_1516D99C(arg0, arg1, arg2, 0x1B, 0, 0xFF, 0xFF, 0xFF,
+void particle_emitter_create_damped_burst(s16 x, s16 y, s16 z, s32 arg3, u8 arg4, s32 group) {
+    particle_emitter_create(x, y, z, 0x1B, 0, 0xFF, 0xFF, 0xFF,
         0, 0xFF, 0xFF, 0xFF, 3, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0x400, 0x400, 0, 0, 2,
         0, 0, 0xFF, 0xF, 0, 0, 9, 0, 0xFF, 0xA, 0x5A,
         5, arg3, 0, 0, arg4, group);
 }
-typedef struct Game19A8B0Color {
+typedef struct ParticleSpriteColorState {
     u8 pad0[0x14];
     s16 scaleX;
     s16 scaleY;
@@ -886,75 +904,75 @@ typedef struct Game19A8B0Color {
     u8 phase;
     s8 scaleXStep, scaleYStep;
     u8 fadeShift;
-} Game19A8B0Color;
+} ParticleSpriteColorState;
 
-s32 func_1516FBCC(Game19A8B0Color *arg0) {
+s32 particle_sprite_update_scale_steps(ParticleSpriteColorState *sprite) {
     s32 value;
     s16 scale;
     s32 color;
     s32 target;
 
-    value = arg0->alpha;
-    if (arg0->active != 0) {
+    value = sprite->alpha;
+    if (sprite->active != 0) {
         if (value != 0xFF) {
             value += gFrameTicks * 0x10;
             if (value >= 0x100) {
                 value = 0xFF;
             }
-            arg0->alpha = value;
+            sprite->alpha = value;
         }
     } else if (value != 0) {
-        value -= gFrameTicks << arg0->fadeShift;
+        value -= gFrameTicks << sprite->fadeShift;
         if (value < 0) {
             value = 0;
         }
-        arg0->alpha = value;
+        sprite->alpha = value;
     }
-    if (arg0->active == 0 && value == 0) {
+    if (sprite->active == 0 && value == 0) {
         return 1;
     }
-    value = arg0->scaleXStep;
+    value = sprite->scaleXStep;
     value *= gFrameTicks;
-    arg0->scaleX += value;
-    value = arg0->scaleYStep;
+    sprite->scaleX += value;
+    value = sprite->scaleYStep;
     value *= gFrameTicks;
-    scale = arg0->scaleX;
-    arg0->scaleY += value;
+    scale = sprite->scaleX;
+    sprite->scaleY += value;
     if (scale <= 0 || scale <= 0) {
-        arg0->scaleY = 0;
-        arg0->scaleX = arg0->scaleY;
+        sprite->scaleY = 0;
+        sprite->scaleX = sprite->scaleY;
         return 1;
     }
-    value = arg0->phase;
+    value = sprite->phase;
     value += gFrameTicks;
     if (value >= 0x80) {
         value = 0x7F;
     }
-    color = arg0->fromRed;
-    arg0->phase = value;
+    color = sprite->fromRed;
+    sprite->phase = value;
     value *= 2;
-    target = arg0->toRed;
-    arg0->red = (((target - color) * value) >> 8) + color;
-    color = arg0->fromGreen;
-    target = arg0->toGreen;
-    arg0->green = (((target - color) * value) >> 8) + color;
-    color = arg0->fromBlue;
-    target = arg0->toBlue;
-    arg0->blue = (((target - color) * value) >> 8) + color;
+    target = sprite->toRed;
+    sprite->red = (((target - color) * value) >> 8) + color;
+    color = sprite->fromGreen;
+    target = sprite->toGreen;
+    sprite->green = (((target - color) * value) >> 8) + color;
+    color = sprite->fromBlue;
+    target = sprite->toBlue;
+    sprite->blue = (((target - color) * value) >> 8) + color;
     return 0;
 }
-s32 func_1516FD50(Game19A8B0Motion *arg0) {
+s32 particle_sprite_update_vertical_acceleration(ParticleSprite *sprite) {
     s32 alpha;
     s32 scale;
 
-    alpha = arg0->alpha;
-    if (arg0->active != 0) {
+    alpha = sprite->alpha;
+    if (sprite->active != 0) {
         if (alpha != 0xFF) {
             alpha += gFrameTicks * 0x10;
             if (alpha >= 0x100) {
                 alpha = 0xFF;
             }
-            arg0->alpha = alpha;
+            sprite->alpha = alpha;
         }
     } else {
         if (alpha != 0) {
@@ -962,21 +980,21 @@ s32 func_1516FD50(Game19A8B0Motion *arg0) {
             if (alpha < 0) {
                 alpha = 0;
             }
-            arg0->alpha = alpha;
+            sprite->alpha = alpha;
         }
         scale = alpha << 9;
-        arg0->scaleY = scale >> 8;
-        arg0->scaleX = scale >> 8;
+        sprite->scaleY = scale >> 8;
+        sprite->scaleX = scale >> 8;
     }
-    if (arg0->active == 0 && alpha == 0) {
+    if (sprite->active == 0 && alpha == 0) {
         return 1;
     }
-    func_1516F864(arg0);
-    arg0->velocityY += (s8)arg0->sizeHigh;
+    particle_sprite_advance_xz(sprite);
+    sprite->velocityY += (s8)sprite->sizeHigh;
     return 0;
 }
 
-void func_1516FE1C(s32 arg0, s32 arg1, u8 arg2, s32 group) {
+void particle_emitter_create_impact_pair(s32 actorIndex, s32 duration, u8 arg2, s32 group) {
     s32 kind;
     s16 upper;
     s16 lower;
@@ -985,7 +1003,7 @@ void func_1516FE1C(s32 arg0, s32 arg1, u8 arg2, s32 group) {
     s32 index;
     s32 flags;
 
-    actor = &gActors[arg0];
+    actor = &gActors[actorIndex];
     flags = 0;
     index = 0;
     if (actor->interaction_state == 1) {
@@ -997,7 +1015,7 @@ void func_1516FE1C(s32 arg0, s32 arg1, u8 arg2, s32 group) {
         upper = (s32)&actor->x_position >> 16;
         lower = (s32)&actor->x_position & 0xFFFF;
         // RULE-EXCEPTION: reuse, the value stays in $a0 (li a0,255 at 0x1516FEC8, andi s4,a0,0xff at 0x1516FED4); a separate local scores 1039
-        arg0 = 0xFF;
+        actorIndex = 0xFF;
         mode = 0x21;
         // RULE-EXCEPTION: uninitialised read, kind is never stored on this path (lw s2,0xFC(sp) at 0x1516FED0); initialising it scores 272
     }
@@ -1006,45 +1024,45 @@ void func_1516FE1C(s32 arg0, s32 arg1, u8 arg2, s32 group) {
             kind = 0x1B;
             flags = 8;
         }
-        func_1516D99C(upper, lower, 0, 0, 0, 0, 0, 0, 0, 0,
+        particle_emitter_create(upper, lower, 0, 0, 0, 0, 0, 0, 0, 0,
             0, 0, 0, flags, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-            0xAA, 0xAA, 0xAA, 0xAA, arg1 & 0xFFFF, 0x1E, 0,
-            arg0 & 0xFF, 0x1E, 0x168, 0x18, mode & 0xFFFF, 4,
+            0xAA, 0xAA, 0xAA, 0xAA, duration & 0xFFFF, 0x1E, 0,
+            actorIndex & 0xFF, 0x1E, 0x168, 0x18, mode & 0xFFFF, 4,
             0, 1, 0, 0, 0, kind, 0, arg2, group);
         index++;
     } while (index != 2);
 }
 
-void func_15170034(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
+void particle_emitter_random_direction(s32 flags, f32 *outX, f32 *outY, f32 *outZ) {
     s32 mask;
     f32 other;
     f32 sine;
     f32 cosine;
     s32 angle;
 
-    mask = (arg0 & 0x40) ? 0x3F : 0x7F;
+    mask = (flags & 0x40) ? 0x3F : 0x7F;
     angle = random_u32() & mask;
-    *arg2 = math_cos_byte(angle);
+    *outY = math_cos_byte(angle);
     cosine = math_sin_byte(angle);
     angle = random_u32() & 0xFF;
     sine = math_cos_byte(angle);
     other = math_sin_byte(angle);
-    *arg1 = cosine * other;
-    *arg3 = cosine * sine;
+    *outX = cosine * other;
+    *outZ = cosine * sine;
 }
-typedef struct Game19A8B0Float3 {
+typedef struct ParticleSquareValues {
     f32 value[3];
-} Game19A8B0Float3;
+} ParticleSquareValues;
 
-typedef struct Game19A8B0Color3 {
+typedef struct ParticleSquarePalette {
     u8 value[3][3];
-} Game19A8B0Color3;
+} ParticleSquarePalette;
 
-extern Game19A8B0Float3 D_8008CBF4;
-extern Game19A8B0Float3 D_8008CC00;
-extern Game19A8B0Color3 D_8008CC0C;
+extern ParticleSquareValues D_8008CBF4;
+extern ParticleSquareValues gParticleSquareSizeRanges;
+extern ParticleSquarePalette gParticleSquareColors;
 
-void func_151700D8(f32 (*arg0)[3], f32 arg1, f32 arg2, s32 arg3, f32 arg4, s32 arg5,
+void particle_sprite_scatter_on_square(f32 (*vertices)[3], f32 arg1, f32 arg2, s32 arg3, f32 scale, s32 paletteIndex,
                    s32 arg6, s32 arg7, u8 arg8, s32 group) {
     s32 i;
     s32 j;
@@ -1071,15 +1089,15 @@ void func_151700D8(f32 (*arg0)[3], f32 arg1, f32 arg2, s32 arg3, f32 arg4, s32 a
     u32 rnd;
     u32 rnd0;
     s32 count;
-    Game19A8B0Float3 base = D_8008CBF4; // The ROM copies this table too (0x15170130-0x1517015C) and never reads it.
-    Game19A8B0Float3 range = D_8008CC00;
-    Game19A8B0Color3 colors = D_8008CC0C;
+    ParticleSquareValues base = D_8008CBF4; // The ROM copies this table too (0x15170130-0x1517015C) and never reads it.
+    ParticleSquareValues range = gParticleSquareSizeRanges;
+    ParticleSquarePalette colors = gParticleSquareColors;
 
-    baseLife = 731.0f * arg4;
-    lifeRange = 836.0f * arg4;
-    sizeBase = 143.0f * arg4;
-    sizeRange = range.value[arg5] * arg4;
-    vertex = arg0;
+    baseLife = 731.0f * scale;
+    lifeRange = 836.0f * scale;
+    sizeBase = 143.0f * scale;
+    sizeRange = range.value[paletteIndex] * scale;
+    vertex = vertices;
     for (i = 0; i < 4; i++, vertex++) {
         if (i != 3) {
             j = i + 1;
@@ -1091,7 +1109,7 @@ void func_151700D8(f32 (*arg0)[3], f32 arg1, f32 arg2, s32 arg3, f32 arg4, s32 a
         } else {
             count = arg7;
         }
-        next = arg0[j];
+        next = vertices[j];
         mx = ((((*vertex)[0] + next[0]) * 0.5f) - arg1) * 2.0f;
         mz = ((((*vertex)[2] + next[2]) * 0.5f) - arg2) * 2.0f;
         mxHi = (mx >> 8) & 0xFF;
@@ -1116,15 +1134,17 @@ void func_151700D8(f32 (*arg0)[3], f32 arg1, f32 arg2, s32 arg3, f32 arg4, s32 a
             rnd = random_u32();
             life = rnd % lifeRange + baseLife;
             rnd0 = random_u32();
-            func_1516D4E8((s16)x, (s16)y, (s16)z, 0xD, 0, colors.value[arg5][0], colors.value[arg5][1],
-                colors.value[arg5][2], 0, 0, 0, 0,
+            particle_sprite_create((s16)x, (s16)y, (s16)z, 0xD, 0, colors.value[paletteIndex][0],
+                                   colors.value[paletteIndex][1],
+                colors.value[paletteIndex][2], 0, 0, 0, 0,
                 2, mxHi, mxLo, mzHi, mzLo, 0, 0, arg3, 0, 0, 0, (s16)life, (s16)life, size,
                 rnd0 % sizeRange + sizeBase, 0, 0, arg8, group);
         }
     }
 }
 
-void func_15170500(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5, s32 group) {
+void particle_sprite_create_ground_scatter(s32 originX, s32 originY, s32 originZ, s32 facingAngle, s32 arg4,
+                                           u8 arg5, s32 group) {
     f32 x;
     f32 y;
     f32 z;
@@ -1137,10 +1157,10 @@ void func_15170500(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5, s3
     s32 random;
 
     if (arg4 == 0) {
-        arg3 = D_800CC34A;
+        facingAngle = gFirstActorFacingAngle;
     }
     random = guRandom() % 50;
-    angle = arg3;
+    angle = facingAngle;
     x = math_cos_byte(angle);
     cosine = math_sin_byte(angle);
     z = -cosine;
@@ -1155,67 +1175,72 @@ void func_15170500(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5, s3
         vx = (s32) (x * 256.0f);
         vz = (s32) (z * 256.0f);
         vy = (s32) (y * 256.0f);
-        func_1516D4E8((s16) arg0, (s16) arg1, (s16) arg2, 0x2A, 0, 0xFF, 0xFF, 0xFF, 0, 0, 0, 0, 6, vx >> 8, vx & 0xFF, vz >> 8, vz & 0xFF, 0, 0, 0, 0, 0, 1, 0x200, 0x166, 0xFF, vy - 0x32, 0, 0, (u8) (s32) arg5, group);
+        particle_sprite_create((s16) originX, (s16) originY, (s16) originZ, 0x2A, 0, 0xFF, 0xFF, 0xFF, 0, 0, 0, 0,
+                               6, vx >> 8, vx & 0xFF, vz >> 8, vz & 0xFF, 0, 0, 0, 0, 0, 1, 0x200, 0x166, 0xFF,
+                               vy - 0x32, 0, 0, (u8) (s32) arg5, group);
         return;
     }
     vx = (s32) (x * 256.0f);
     vz = (s32) (z * 256.0f);
     vy = (s32) (y * 256.0f);
-    func_1516D99C((s16) arg0, (s16) arg1, (s16) arg2, 0x2A, 0, 0xFF, 0xFF, 0xFF, 0, 0, 0, 0, 6, vx >> 8, vx & 0xFF, vz >> 8, vz & 0xFF, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x200, 0x166, 0, 0, 0x14, 0, 0, 0xFF, 0xFF, vy - 0x32, 0xC8, 9, 1, 0, 1, 0x32, 0x14, 0, 0, 0, (u8) (s32) arg5, group);
+    particle_emitter_create((s16) originX, (s16) originY, (s16) originZ, 0x2A, 0, 0xFF, 0xFF, 0xFF, 0, 0, 0, 0, 6,
+                            vx >> 8, vx & 0xFF, vz >> 8, vz & 0xFF, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x200, 0x166, 0,
+                            0, 0x14, 0, 0, 0xFF, 0xFF, vy - 0x32, 0xC8, 9, 1, 0, 1, 0x32, 0x14, 0, 0, 0,
+                            (u8) (s32) arg5, group);
 }
 
 
-s32 func_151707E0(Game19A8B0Motion *arg0) {
+s32 particle_sprite_update_random_drag(ParticleSprite *sprite) {
     s32 unused;
     s32 guRandom(void);
     s32 value;
     s32 x;
     s32 z;
 
-    value = arg0->alpha;
-    if (arg0->active != 0) {
+    value = sprite->alpha;
+    if (sprite->active != 0) {
         if (value == 0) {
-            arg0->active = (random_u32() % 25U) + 0xC8;
+            sprite->active = (random_u32() % 25U) + 0xC8;
         }
         if (value != 0xFE) {
             value += (u32)gFrameTicks << 6;
             if (value >= 0xFF) {
                 value = 0xFE;
             }
-            arg0->alpha = value;
+            sprite->alpha = value;
         }
     } else if (value != 0) {
         value -= (u32)gFrameTicks * 0x10;
         if (value < 0) {
             value = 0;
         }
-        arg0->alpha = value;
+        sprite->alpha = value;
     }
-    if (arg0->active == 0 && value == 0) {
+    if (sprite->active == 0 && value == 0) {
         return 1;
     }
-    func_1516F864(arg0);
-    if (arg0->unk_2F != 0) {
-        func_1516F8EC(arg0, (guRandom() % 32) + 0xE6);
-        func_1516F91C(arg0, (guRandom() % 32) + 0xE6);
+    particle_sprite_advance_xz(sprite);
+    if (sprite->unk_2F != 0) {
+        particle_sprite_scale_velocity_x(sprite, (guRandom() % 32) + 0xE6);
+        particle_sprite_scale_velocity_z(sprite, (guRandom() % 32) + 0xE6);
     } else {
-        x = arg0->velocityXHigh;
+        x = sprite->velocityXHigh;
         x *= 256;
-        x += arg0->velocityXLow;
-        z = arg0->velocityXHigh;
+        x += sprite->velocityXLow;
+        z = sprite->velocityXHigh;
         z *= 256;
-        z += arg0->velocityXLow;
+        z += sprite->velocityXLow;
         if (x * x + z * z >= 0x7D1) {
-            func_1516F8EC(arg0, (guRandom() % 32) + 0xDC);
-            func_1516F91C(arg0, (guRandom() % 32) + 0xDC);
+            particle_sprite_scale_velocity_x(sprite, (guRandom() % 32) + 0xDC);
+            particle_sprite_scale_velocity_z(sprite, (guRandom() % 32) + 0xDC);
         }
     }
-    arg0->velocityY = 0;
+    sprite->velocityY = 0;
     return 0;
 }
 
 
-void func_151709B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, u8 arg5, s32 group) {
+void particle_sprite_scatter_upward(s32 originX, s32 originY, s32 originZ, s32 count, f32 speed, u8 arg5, s32 group) {
     s32 i;
     f32 x;
     f32 y;
@@ -1223,19 +1248,20 @@ void func_151709B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, u8 arg5, s3
     s32 vx;
     s32 vy;
     s32 vz;
-    s16 sx = arg0;
-    s16 sy = arg1;
-    s16 sz = arg2;
+    s16 sx = originX;
+    s16 sy = originY;
+    s16 sz = originZ;
 
-    for (i = 0; i < arg3; i++) {
-        func_15170034(0x40, &x, &y, &z);
-        x *= arg4;
-        y *= 2.0f * arg4;
-        z *= arg4;
+    for (i = 0; i < count; i++) {
+        particle_emitter_random_direction(0x40, &x, &y, &z);
+        x *= speed;
+        y *= 2.0f * speed;
+        z *= speed;
         vx = (s32)x;
         vz = (s32)z;
         vy = (s32)y;
-        func_1516D4E8(sx, sy, sz, 0x2F, 0, 0xFF, 0xFF, 0xFF, 0, 0xFF, 0, 0, 7, vx >> 8, vx & 0xFF, vz >> 8, vz & 0xFF, 0, 0, 0, 0, 0, 0, 0x200, 0x200, 0x28, vy, 0, 0, arg5, group);
+        particle_sprite_create(sx, sy, sz, 0x2F, 0, 0xFF, 0xFF, 0xFF, 0, 0xFF, 0, 0, 7, vx >> 8, vx & 0xFF, vz >> 8,
+                               vz & 0xFF, 0, 0, 0, 0, 0, 0, 0x200, 0x200, 0x28, vy, 0, 0, arg5, group);
     }
 }
 
@@ -1244,36 +1270,37 @@ void func_151709B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, u8 arg5, s3
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  * The two display lists are the start and end lists of this unit's entries in game_1944C0's table.
  * The byte tables and vectors after the callback table are copied whole into the frames of
- * func_1516F024 and func_151700D8, the code IDO emits for local initializers.
+ * particle_sprite_update_profile and particle_sprite_scatter_on_square, the code IDO emits for local initializers.
  */
 
-Gfx D_8008CB70[] = {
-    gsSPDisplayList(D_800873D0),
+Gfx gParticleSpriteSetupDL[] = {
+    gsSPDisplayList(gSpriteDrawSetupDL),
     gsDPSetCombineLERP(PRIMITIVE, ENVIRONMENT, TEXEL0, ENVIRONMENT, PRIMITIVE, 0, TEXEL0, 0,
                        PRIMITIVE, ENVIRONMENT, TEXEL0, ENVIRONMENT, PRIMITIVE, 0, TEXEL0, 0),
     gsDPSetRenderMode(G_RM_AA_ZB_XLU_SURF, G_RM_AA_ZB_XLU_SURF2),
     gsSPEndDisplayList(),
 };
 
-Gfx D_8008CB90[] = {
-    gsSPDisplayList(D_80087408),
+Gfx gParticleSpriteEndDL[] = {
+    gsSPDisplayList(gSpriteDrawEndDL),
     gsSPEndDisplayList(),
 };
-s32 (*D_8008CBA0[])(Game19A8B0Motion *) = {
-    func_1516E8CC,
-    func_1516ECAC,
-    func_1516F024,
-    func_1516F9C4,
-    (s32 (*)(Game19A8B0Motion *))func_1516FBCC,
-    func_1516FD50,
-    func_151707E0,
-    (s32 (*)(Game19A8B0Motion *))func_1516A648,
-    (s32 (*)(Game19A8B0Motion *))func_150BF0F4,
+s32 (*gParticleSpriteUpdates[])(ParticleSprite *) = {
+    particle_sprite_update_color_ramp,
+    particle_sprite_update_scaled_fade,
+    particle_sprite_update_profile,
+    particle_sprite_update_damped,
+    (s32 (*)(ParticleSprite *))particle_sprite_update_scale_steps,
+    particle_sprite_update_vertical_acceleration,
+    particle_sprite_update_random_drag,
+    (s32 (*)(ParticleSprite *))particle_sprite_update_bounce,
+    (s32 (*)(ParticleSprite *))particle_sprite_update_alpha_steps,
 };
-Game19A8B0Table D_8008CBC4 = { { 250, 250, 235, 235, 250, 250, 220, 210, 210, 220, 210 } };
-Game19A8B0Table D_8008CBD0 = { { 16, 7, 7, 7, 20, 8, 40, 40, 40, 20, 20 } };
-Game19A8B0Table D_8008CBDC = { { 255, 255, 255, 255, 190, 170, 120, 200, 60, 120, 200 } };
-Game19A8B0Table D_8008CBE8 = { { 8, 2, 10, 1, 8, 10, 255, 10, 2, 255, 10 } };
-Game19A8B0Float3 D_8008CBF4 = { { 143.0f, 30.0f, 30.0f } };
-Game19A8B0Float3 D_8008CC00 = { { 571.0f, 130.0f, 130.0f } };
-Game19A8B0Color3 D_8008CC0C = { { { 134, 106, 60 }, { 200, 190, 180 }, { 255, 210, 128 } } };
+ParticleSpriteProfileTable gParticleSpriteVelocityFactors = { { 250, 250, 235, 235, 250, 250, 220, 210, 210, 220,
+    210 } };
+ParticleSpriteProfileTable gParticleSpriteGrowthRates = { { 16, 7, 7, 7, 20, 8, 40, 40, 40, 20, 20 } };
+ParticleSpriteProfileTable gParticleSpriteAlphaLimits = { { 255, 255, 255, 255, 190, 170, 120, 200, 60, 120, 200 } };
+ParticleSpriteProfileTable gParticleSpriteFadeRates = { { 8, 2, 10, 1, 8, 10, 255, 10, 2, 255, 10 } };
+ParticleSquareValues D_8008CBF4 = { { 143.0f, 30.0f, 30.0f } };
+ParticleSquareValues gParticleSquareSizeRanges = { { 571.0f, 130.0f, 130.0f } };
+ParticleSquarePalette gParticleSquareColors = { { { 134, 106, 60 }, { 200, 190, 180 }, { 255, 210, 128 } } };

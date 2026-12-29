@@ -127,7 +127,7 @@ s32 D_80090324[13] = {
     0x768, 0x769, 0x76A,
 };
 
-/* Single texture records, each after its frame table if its image is a table. D_8008CA4C, the pointer table
+/* Single texture records, each after its frame table if its image is a table. gEffectTextureSources, the pointer table
  * of game_1944C0, names 50 of the records from here to D_8009080C and 13 more from D_80091834; the comments
  * say who reads the others. */
 u32 D_80090358[12] = {
@@ -141,14 +141,14 @@ TextureSource D_80090388 = { { (u32)D_80090358 }, 12, 0, 44, 44, 0, 2 };
 TextureSource D_80090394 = { { 0x4B2 }, 1, 0, 32, 32, 5, 2 };
 TextureSource D_800903A0 = { { 0x619 }, 1, 0, 32, 32, 0, 2 };
 
-/* A resolved texture that func_1517E4A8 of game_1AB530 passes to func_150950D4. */
+/* A resolved texture that func_1517E4A8 of game_1AB530 passes to texture_load_resolved. */
 ResolvedTexture D_800903AC = { 0xBB5, 64, 64, 4, 1, 0, 0 };
 
 /* Drawn by func_150368C4 of game_63A20. */
 u32 D_800903B8[1] = { 0x50D };
 TextureSource D_800903BC = { { (u32)D_800903B8 }, 1, 0, 32, 16, 0, 2 };
 
-/* Named by D_8008CA4C. game_109220 also stores D_800903C8 in an effect descriptor, and air_bubbles_draw of
+/* Named by gEffectTextureSources. game_109220 also stores D_800903C8 in an effect descriptor, and air_bubbles_draw of
  * game_BC510 draws D_800903D4. */
 TextureSource D_800903C8 = { { 0x714 }, 1, 0, 16, 16, 3, 1 };
 TextureSource D_800903D4 = { { 0x4B2 }, 1, 0, 32, 32, 5, 2 };
@@ -160,7 +160,7 @@ TextureSource D_800903F4 = { { (u32)D_800903E0 }, 5, 0, 32, 32, 0, 3 };
 u32 D_80090400[5] = { 0xFD3, 0xFD4, 0xFD5, 0xFD6, 0xFD7 };
 TextureSource D_80090414 = { { (u32)D_80090400 }, 5, 0, 32, 32, 0, 3 };
 
-/* Named by D_8008CA4C. effects/characterflamethrower and game_108E90 also store D_80090514 in a descriptor
+/* Named by gEffectTextureSources. effects/characterflamethrower and game_108E90 also store D_80090514 in a descriptor
  * and game_111A00 D_80090520; moving_effect_draw of game_1944C0 compares a source with D_8009053C. */
 TextureSource D_80090420 = { { 0x52F }, 1, 0, 16, 16, 3, 1 };
 TextureSource D_8009042C = { { 0xB05 }, 1, 0, 32, 32, 0, 3 };
@@ -204,7 +204,7 @@ TextureSource D_8009058C = { { (u32)D_80090588 }, 1, 0, 16, 16, 3, 1 };
 u32 D_80090598[1] = { 0x4B4 };
 TextureSource D_8009059C = { { (u32)D_80090598 }, 1, 0, 16, 32, 3, 1 };
 
-/* Named by D_8008CA4C. */
+/* Named by gEffectTextureSources. */
 TextureSource D_800905A8 = { { 0xF85 }, 1, 0, 16, 16, 0, 3 };
 TextureSource D_800905B4 = { { 0x103E }, 1, 0, 16, 16, 0, 3 };
 TextureSource D_800905C0 = { { 0x1C62 }, 1, 0, 16, 16, 0, 3 };
@@ -219,7 +219,7 @@ TextureSource D_80090600 = { { (u32)D_800905FC }, 1, 0, 32, 32, 0, 2 };
 u32 D_8009060C[2] = { 0xBAE, 0xBAC };
 TextureSource D_80090614 = { { (u32)D_8009060C }, 2, 0, 32, 44, 2, 1 };
 
-/* Named by D_8008CA4C. The four tables at D_80090640 stand before their four records. */
+/* Named by gEffectTextureSources. The four tables at D_80090640 stand before their four records. */
 u32 D_80090620[5] = { 0x1090, 0x1091, 0x1092, 0x1093, 0x1094 };
 TextureSource D_80090634 = { { (u32)D_80090620 }, 5, 0, 16, 16, 0, 2 };
 u32 D_80090640[2] = { 0x3B4, 0x3B3 };
@@ -250,7 +250,7 @@ u32 D_80090750[1] = { 0xE51 }; /* [143] */
 u32 D_80090754[1] = { 0xE52 }; /* [144] */
 u32 D_80090758[1] = { 0xE53 }; /* [145] */
 
-/* Named by D_8008CA4C. D_8009078C and D_80090798 share one frame table. */
+/* Named by gEffectTextureSources. D_8009078C and D_80090798 share one frame table. */
 TextureSource D_8009075C = { { 0x401 }, 1, 0, 16, 64, 0, 3 };
 u32 D_80090768[5] = { 0xE4C, 0xE4D, 0xE4E, 0xE4F, 0xE50 };
 TextureSource D_8009077C = { { (u32)D_80090768 }, 5, 0, 32, 32, 0, 3 };
@@ -269,7 +269,7 @@ u32 D_800907C0[5] = { 0x1034, 0x1035, 0x1036, 0x1037, 0x1038 };
 TextureSource D_800907D4 = { { (u32)D_800907AC }, 5, 0, 32, 32, 0, 3 };
 TextureSource D_800907E0 = { { (u32)D_800907C0 }, 5, 0, 32, 32, 0, 3 };
 
-/* Named by D_8008CA4C; moving_effect_draw compares a source with D_800907FC. */
+/* Named by gEffectTextureSources; moving_effect_draw compares a source with D_800907FC. */
 TextureSource D_800907EC = { { 0x102E }, 1, 0, 16, 64, 0, 3 };
 u32 D_800907F8[1] = { 0x103C };
 TextureSource D_800907FC = { { (u32)D_800907F8 }, 1, 0, 32, 32, 4, 1 };
@@ -812,7 +812,7 @@ TextureSource D_80091810 = { { 0x9F4 }, 1, 0, 32, 32, 4, 1 };
 TextureSource D_8009181C = { { 0x9CA }, 1, 0, 32, 32, 0, 3 };
 TextureSource D_80091828 = { { 0x9B2 }, 1, 0, 32, 32, 4, 1 };
 
-/* Named by D_8008CA4C, except D_80091840, which air_bubbles_draw of game_BC510 draws. game_111A00 and
+/* Named by gEffectTextureSources, except D_80091840, which air_bubbles_draw of game_BC510 draws. game_111A00 and
  * game_1CDEC0 also store D_8009187C and D_800918A0 in particle descriptors, and game_111A00 D_800918AC. */
 TextureSource D_80091834 = { { 0x1101 }, 1, 0, 32, 32, 0, 3 };
 TextureSource D_80091840 = { { 0x4B5 }, 1, 0, 32, 32, 5, 2 };

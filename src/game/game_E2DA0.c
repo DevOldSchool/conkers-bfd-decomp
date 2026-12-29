@@ -16,6 +16,6 @@ GameE2DA0Output *func_150B58F0(GameE2DA0Output *arg0, s32 arg1) {
         return arg0;
     }
     arg0->type = 0x1A;
-    arg0->value = *(u16 *)((u8 *)&D_800CC34A + arg1 * 0x32C);
+    arg0->value = *(u16 *)((u8 *)&gFirstActorFacingAngle + arg1 * 0x32C);
     return arg0 + 1;
 }

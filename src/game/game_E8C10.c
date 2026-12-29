@@ -122,7 +122,7 @@ typedef struct GameE8C10EffectPacket {
     u8 padA3[5];
 } GameE8C10EffectPacket;
 
-void func_1516865C(u8 *, u8, u8, u8, u8);
+void upright_sprite_init_vertices(u8 *, u8, u8, u8, u8);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void *liquid_trail_create(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
 
@@ -170,8 +170,8 @@ s32 func_150BBB5C(Actor *arg0) {
         packet.field98 = 0x34;
         packet.field80 = alpha;
         packet.fieldA1 = 0;
-        func_1516865C((u8 *)&packet, 0xFF, 0xFF, 0xFF, 0xFF);
-        func_15168800(&packet, 0xFF, 0);
+        upright_sprite_init_vertices((u8 *)&packet, 0xFF, 0xFF, 0xFF, 0xFF);
+        upright_sprite_create(&packet, 0xFF, 0);
         particle.modelIndex = 1;
         particle.timer = 0x78;
         particle.flags = 0x29E9;

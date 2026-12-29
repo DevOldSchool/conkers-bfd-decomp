@@ -39,7 +39,7 @@ void actor_create_ground_puff(s32 arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4, 
         if (arg3 != 0) {
             arg2 += random_u32() % arg3;
         }
-        effect.source = D_8008CA4C[0];
+        effect.source = gEffectTextureSources[0];
         effect.unk_04 = arg2;
         effect.unk_08 = arg5;
         effect.frame = 0;

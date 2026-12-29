@@ -104,7 +104,7 @@ typedef struct Game175250Color {
 void double_buffer_get(void **, s16, s32, void **, u8 *);
 Vec3f *camera_get_position(s32);
 u32 texture_get_image(s32, s32, s32, u8);
-s32 func_150950D4(Gfx *, void *, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 texture_load_resolved(Gfx *, void *, s32, s32, s32, s32, s32, s32, s32, s32);
 void effect_get_prim_color(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
 void effect_get_env_color(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
@@ -146,10 +146,11 @@ Gfx *trail_motion_draw(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
             camera = camera_get_position(arg2);
             points = arg0->points;
             texture = texture_get_image(0, motion->texture, 0, 2);
-            if (texture != D_800DD1B0) {
+            if (texture != gRenderLastTexture) {
                 D_800915A4.image = D_80091564[motion->texture];
-                gdl = (Gfx *)func_150950D4(gdl, &D_800915A4, 0, 0, 0, 0, 2, 0x100, 0x100, (motion->flags & 0x80) ? 0x3E : 3);
-                D_800DD1B0 = texture;
+                gdl = (Gfx *)texture_load_resolved(gdl, &D_800915A4, 0, 0, 0, 0, 2, 0x100, 0x100,
+                       (motion->flags & 0x80) ? 0x3E : 3);
+                gRenderLastTexture = texture;
             }
             effect_get_prim_color(&first.red, &first.green, &first.blue, &first.alpha, 0, 0, 0, 0, 0, 0, 0,
                           motion->alpha, motion->intensity, motion->primMode);

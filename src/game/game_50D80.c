@@ -1280,12 +1280,15 @@ void matrix_transform_offset(const f32 *, f32 *, s32);
 void func_15148F1C(u8, f32, f32, f32, s32, s32, s32, f32, s16, f32, f32, u8);
 s32 attached_effect_kind_includes(s16, s16);
 void animated_effect_create(void *, u8, s32);
-void func_1516D99C(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
-void func_1516E778(u32, s32, s32, u8, s32);
-void func_1516ED68(s32, s32, u8, s32);
-void func_1516F1C0(s32, s32, u8, s32);
-void func_1516F2F8(s32, s32, s32, s32, u8, s32);
-void func_1516F548(s32, s32, s32, s32, u8, s32, u8, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
+void particle_emitter_create(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
+                             s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
+                             s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
+void particle_emitter_create_at_track_position(u32, s32, s32, u8, s32);
+void particle_emitter_create_for_model_58(s32, s32, u8, s32);
+void particle_emitter_create_ground_single(s32, s32, u8, s32);
+void particle_emitter_create_ground_pair(s32, s32, s32, s32, u8, s32);
+void particle_emitter_create_with_sound(s32, s32, s32, s32, u8, s32, u8, s32, s32, u8, s32, s32, s32, s32, s32, u8,
+                                        s32);
 void func_15170B90(s32, s32, s32, s32, u8, s32);
 void func_15170EC4(s32, u8, s32);
 void func_151711C4(u8 *);
@@ -1471,7 +1474,8 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                 b2 = colours[index][5];
                 scale = volume >> 3;
                 fade = ((volume * 40) / 4096) & 0xFF;
-                func_1516D99C((s16) ((s32) trackPosition >> 16), (s16) ((s32) trackPosition & 0xFFFF), 0, 0x1B, 0,
+                particle_emitter_create((s16) ((s32) trackPosition >> 16), (s16) ((s32) trackPosition & 0xFFFF), 0,
+                                        0x1B, 0,
                               r1, g1, b1, r2, g2, b2, 0, 1, 6, 0, 0, 0, 0, 0, scale >> 8, scale & 0xFF, 0, 0, 0xA,
                               0, 0, 0, 0, 0, 0, 0, delta, fade, fade, 0xFF, 0xE, 8, 8, 0x25, 0, 0xFF, 8, 0, 0,
                               sceneSlot, 0, 0, sceneIndex, 0);
@@ -1578,7 +1582,8 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             if (command->mode == 0) {
                 switch (command->value) {
                 case 0:
-                    func_1516E778((u32) trackPosition, delta, command->variant, sceneIndex, 0);
+                    particle_emitter_create_at_track_position((u32) trackPosition, delta, command->variant,
+                        sceneIndex, 0);
                     break;
                 case 1:
                     func_150BEF7C(delta);
@@ -1608,12 +1613,14 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                     velocityX = 14.0f * sine;
                     velocityY = 0xB00;
                     velocityZ = 14.0f * cosine;
-                    func_1516F548(x + 20.0f, y + 475.0f, z, delta, velocityX, velocityY, velocityZ, 0xC8, 0x32,
+                    particle_emitter_create_with_sound(x + 20.0f, y + 475.0f, z, delta, velocityX, velocityY,
+                        velocityZ, 0xC8, 0x32,
                                   0xA, 6, 7, 0xBE, 0xBE, 0xBE, sceneIndex, 0);
                     velocityX = -23.0f * sine;
                     velocityY = 0x800;
                     velocityZ = -23.0f * cosine;
-                    func_1516F548(x - 24.0f, y + 476.0f, z, delta, velocityX, velocityY, velocityZ, 0xC8, 0x32,
+                    particle_emitter_create_with_sound(x - 24.0f, y + 476.0f, z, delta, velocityX, velocityY,
+                        velocityZ, 0xC8, 0x32,
                                   0xA, 6, 7, 0xBE, 0xBE, 0xBE, sceneIndex, 0);
                     break;
                 }
@@ -2044,7 +2051,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             delta = cutscene_find_event((u32) command, command->type, track, &handle, 1, command->id, 0, 0, 0, 0,
                                         sceneSlot) - eventTime;
             if (command->mode == 0) {
-                func_1516F2F8(trackActor - gActors, delta, delta, 0, sceneIndex, 0);
+                particle_emitter_create_ground_pair(trackActor - gActors, delta, delta, 0, sceneIndex, 0);
             }
         } else if (command->id == 0x22) {
             s32 delta;
@@ -2056,7 +2063,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             delta = cutscene_find_event((u32) command, command->type, track, &handle, 1, command->id, 0, 0, 0, 0,
                                         sceneSlot) - eventTime;
             if (command->mode == 0) {
-                func_1516F1C0(trackActor - gActors, delta, sceneIndex, 0);
+                particle_emitter_create_ground_single(trackActor - gActors, delta, sceneIndex, 0);
             }
         } else if (command->id == 0x52) {
             if (trackActor == NULL) {
@@ -2568,7 +2575,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             if (command->mode == 0) {
                 delta = cutscene_find_event((u32) command, command->type, track, &handle, 1, command->id, 0, 0, 0,
                                             0, sceneSlot) - eventTime;
-                func_1516ED68(trackActor - gActors, delta, sceneIndex, 0);
+                particle_emitter_create_for_model_58(trackActor - gActors, delta, sceneIndex, 0);
             }
         } else if (command->id == 0x39) {
             s32 delta;

@@ -21,7 +21,7 @@ s16 *func_150344A0(s16 *arg0, s32 arg1) {
     return arg0 + 4;
 }
 void func_1503453C(s32 arg0) {
-    switch ((&D_800CC2D4)[arg0 * 0x32C]) {
+    switch ((&gFirstActorModelId)[arg0 * 0x32C]) {
     case 0:
     case 1:
     case 2:

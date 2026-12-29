@@ -8,7 +8,7 @@
  * and game_197F20.
  * No US code or data word refers to the colours, and no reader was found in the EU,
  * debug or ECTS builds.
- * game_19A8B0 reads the entry before a given one of D_800A6E00; for entry 0 that would
+ * game_19A8B0 reads the entry before a given one of gParticleSpriteColorThresholds; for entry 0 that would
  * be the zero byte at 0x800A6DFF, which is not one of these.
  * Evidence: docs/evidence/data-layout/game_unread_data.md
  */

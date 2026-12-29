@@ -1411,7 +1411,7 @@ typedef struct Game1944C0MovingEffect {
     EffectLink link;
     u8 unk_0C[4];
     struct TextureSource *source;
-    s32 unk_14;             // with flag 0x100 the draw function reads a row of gRenderModes (low half) and the argument of render_set_combine_mode (high half); update callbacks use it their own way, see func_15168B44
+    s32 unk_14;             // with flag 0x100 the draw function reads a row of gRenderModes (low half) and the argument of render_set_combine_mode (high half); update callbacks use it their own way, see moving_effect_fade_after_delay
     s32 unk_18;
     s16 frame, step;
     s16 x, y, z;
@@ -1752,7 +1752,7 @@ typedef struct SoundSource {
     u16 handle;             // of the sound itself, sound_stop stops it
 } SoundSource;
 
-typedef struct Game19A8B0Motion {
+typedef struct ParticleSprite {
     u8 pad0[0xE];
     s16 x;
     s16 y;
@@ -1760,9 +1760,9 @@ typedef struct Game19A8B0Motion {
     s16 scaleX;
     s16 scaleY;
     s16 velocityY;
-    u8 pad1A[5];
+    u8 imageAndColor[5];
     u8 alpha;
-    u8 pad20[3];
+    u8 environmentRgb[3];
     u8 kind;
     u8 active;
     u8 yFraction;
@@ -1777,7 +1777,7 @@ typedef struct Game19A8B0Motion {
     s8 unk_2E;
     u8 unk_2F;
     struct TriggerVolume *link;
-} Game19A8B0Motion;
+} ParticleSprite;
 
 /* What follows the TimedEffect that holds the ropes of `actor`, some of them to `other`: reins_create makes it. */
 typedef struct Game1DF510Grip {
@@ -1823,7 +1823,7 @@ typedef struct Game1944C0AnimatedEffect {
     u8 unk_25;
 } Game1944C0AnimatedEffect;
 
-typedef struct Game19A8B0Emitter {
+typedef struct ParticleSpriteEmitter {
     u8 type;                // this and the next 0xB bytes are an EffectLink
     u8 owner;               // EffectLink.group: 0 or 1
     u8 unk_2[0xA];
@@ -1840,9 +1840,9 @@ typedef struct Game19A8B0Emitter {
     u16 spread;
     u16 timer;
     u16 flags;
-    u8 data[0x25];          // mostly byte arguments of func_1516D99C; 0x18 the first timer, 0x1B an actor index or 0xFF, 0x1E the time left
+    u8 data[0x25];          // mostly byte arguments of particle_emitter_create; 0x18 the first timer, 0x1B an actor index or 0xFF, 0x1E the time left
     u8 pad49[3];
-} Game19A8B0Emitter;
+} ParticleSpriteEmitter;
 
 /* Object type 0x5E, a picture on the screen: func_15169900 makes it. */
 typedef struct Game196DB0RenderEffect {
@@ -2001,10 +2001,10 @@ typedef struct Game1844C0Transform {
 } Game1844C0Transform;
 
 /*
- * What func_15168800 copies behind the link header of a type 0xE effect, one
- * upright textured sprite; func_150A6860 draws it and func_15168870 steps it.
+ * What upright_sprite_create copies behind the link header of a type 0xE effect, one
+ * upright textured sprite; func_150A6860 draws it and upright_sprite_update steps it.
  */
-typedef struct Game1944C0SpritePacket {
+typedef struct UprightSpritePacket {
     Vtx vertices[2][4];     // by gFrameBufferIndex
     s32 unk_80;
     s16 unk_84;
@@ -2018,20 +2018,20 @@ typedef struct Game1944C0SpritePacket {
     s16 unk_9A;
     s16 unk_9C;             // two angles, of which the high byte is used
     s16 unk_9E;
-    u8 texture;             // row of D_8008CA4C
+    u8 texture;             // row of gEffectTextureSources
     u8 unk_A1;
     s8 callback;            // row of gMovingEffectUpdateCallbacks, -1 for none
     s8 unk_A3;
     u8 alpha;
     u8 unk_A5[3];
-} Game1944C0SpritePacket;   // size 0xA8
+} UprightSpritePacket;   // size 0xA8
 
-/* Type 0xE: what func_15168800 makes of the packet. */
+/* Type 0xE: what upright_sprite_create makes of the packet. */
 typedef struct Game1C0840Effect {
     EffectLink link;
     u8 unk_0C;
     u8 unk_0D[3];
-    Game1944C0SpritePacket packet;
+    UprightSpritePacket packet;
 } Game1C0840Effect;         // size 0xB8
 
 /* How a spark ends: once the timer is below a limit, colour and alpha are timer * rate and the size changes by sizeRate

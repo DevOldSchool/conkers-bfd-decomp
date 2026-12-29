@@ -51,7 +51,7 @@ void func_15008930(s32 arg0) {
             var_s1 += 1;
         } while (var_s0 != var_s2);
     }
-    D_800DD1B0 = -1;
+    gRenderLastTexture = -1;
 }
 
 /*

@@ -398,7 +398,7 @@ void func_151AD174(void *arg0) {
 }
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-s32 func_15094FE8(s32, TextureSource *, s32, void *, s32, s32, s32, s32, s32, s32, s32);
+s32 texture_source_load_with_offset(s32, TextureSource *, s32, void *, s32, s32, s32, s32, s32, s32, s32);
 
 Gfx *func_151AD92C(Gfx *gdl, Game1D9F10Line *line, s32 arg2) {
     u16 index;
@@ -486,7 +486,8 @@ Gfx *func_151AD92C(Gfx *gdl, Game1D9F10Line *line, s32 arg2) {
     gSPClearGeometryMode(gdl++, G_CULL_FRONT);
     gSPTexture(gdl++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
     gDPPipeSync(gdl++);
-    gdl = (Gfx *)func_15094FE8((s32)gdl, &gTextureSources[line->texture], 0, NULL, 0, 0, 0, 0, 0x100, 0x100, 0x3E);
+    gdl = (Gfx *)texture_source_load_with_offset((s32)gdl, &gTextureSources[line->texture], 0, NULL, 0, 0, 0, 0,
+           0x100, 0x100, 0x3E);
     gDPSetCombineMode(gdl++, G_CC_MODULATEIA, G_CC_MODULATEIA);
     gDPSetOtherMode(gdl++, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0xF, 0x552078);
     s = (width + 0x100) << 5;

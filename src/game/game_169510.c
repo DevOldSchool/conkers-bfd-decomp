@@ -1520,7 +1520,7 @@ Gfx *render_set_combine_mode(Gfx *gdl, u8 arg1, u8 *arg2) {
     const u8 *p;
 
     v0 = func_15143044(arg1, 0);
-    if (v0 != D_800DD1BE) {
+    if (v0 != gEffectCombineMode) {
         if (*arg2 == 1) {
             gDPPipeSync(gdl++);
             *arg2 = 0;
@@ -1529,7 +1529,7 @@ Gfx *render_set_combine_mode(Gfx *gdl, u8 arg1, u8 *arg2) {
         gDPSetCombine(gdl++,
             GCCc0w0(p[0], p[2], p[4], p[6]) | GCCc1w0(p[8], p[10]),
             GCCc0w1(p[1], p[3], p[5], p[7]) | GCCc1w1(p[9], p[12], p[14], p[11], p[13], p[15]));
-        D_800DD1BE = v0;
+        gEffectCombineMode = v0;
     }
     return gdl;
 }

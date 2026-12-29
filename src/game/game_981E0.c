@@ -1418,11 +1418,11 @@ void actor_event_set_matrix_physics(void) {
 void func_1506DDB8(void) {
 }
 extern s32 func_15178E50(s32 arg0);
-void func_1516EED4(s32 arg0, s32 arg1, u8 arg2, s32 arg3);
+void particle_emitter_create_if_ready(s32 arg0, s32 arg1, u8 arg2, s32 arg3);
 
 void func_1506DDC0(void) {
     if (func_15178E50(gLevel) != 0) {
-        func_1516EED4(gDebugActorIndex, gActorEventParameter, 0xFF, 0);
+        particle_emitter_create_if_ready(gDebugActorIndex, gActorEventParameter, 0xFF, 0);
     }
 }
 void actor_create_ground_puff(u8, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -1434,8 +1434,8 @@ void actor_event_two_ground_puffs(void) {
         actor_create_ground_puff(gDebugActorIndex, 0xA, 0x12, 0xC, 0x199, 4, 0xAA, 0xFF, 0);
     }
 }
-void func_1516F1C0(s32, s32, u8, s32);
-void func_1516F2F8(s32, s32, s32, s32, u8, s32);
+void particle_emitter_create_ground_single(s32, s32, u8, s32);
+void particle_emitter_create_ground_pair(s32, s32, s32, s32, u8, s32);
 void func_151875E0(f32, f32, f32, s32, s32, s32, f32, f32);
 void func_150AFDB0(void);
 void func_150AFE64(s32);
@@ -1463,22 +1463,22 @@ void actor_event_ground_effect(void) {
         }
         return;
     case 2:
-        func_1516F1C0(gDebugActorIndex, 0x10, 0xFF, 0);
+        particle_emitter_create_ground_single(gDebugActorIndex, 0x10, 0xFF, 0);
         return;
     case 3:
-        func_1516F1C0(gDebugActorIndex, 0x28, 0xFF, 0);
+        particle_emitter_create_ground_single(gDebugActorIndex, 0x28, 0xFF, 0);
         return;
     case 4:
-        func_1516F1C0(gDebugActorIndex, 0x28, 0xFF, 0);
+        particle_emitter_create_ground_single(gDebugActorIndex, 0x28, 0xFF, 0);
         return;
     case 5:
-        func_1516F2F8(gDebugActorIndex, 30, 20, 2, 0xFF, 0);
+        particle_emitter_create_ground_pair(gDebugActorIndex, 30, 20, 2, 0xFF, 0);
         return;
     case 6:
-        func_1516F2F8(gDebugActorIndex, 18, 12, 2, 0xFF, 0);
+        particle_emitter_create_ground_pair(gDebugActorIndex, 18, 12, 2, 0xFF, 0);
         return;
     case 7:
-        func_1516F2F8(gDebugActorIndex, 60, 120, 2, 0xFF, 0);
+        particle_emitter_create_ground_pair(gDebugActorIndex, 60, 120, 2, 0xFF, 0);
         return;
     case 8:
         actor_create_large_square_effect();
@@ -1493,7 +1493,7 @@ void actor_event_ground_effect(void) {
         actor_create_small_square_effect();
         return;
     case 12:
-        func_1516F2F8(gDebugActorIndex, 18, 12, 0, 0xFF, 0);
+        particle_emitter_create_ground_pair(gDebugActorIndex, 18, 12, 0, 0xFF, 0);
         return;
     case 13:
         func_150AFDB0();
@@ -1502,7 +1502,7 @@ void actor_event_ground_effect(void) {
 }
 
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void func_151700D8(f32 (*)[3], f32, f32, s32, f32, s32, s32, s32, u8, s32);
+void particle_sprite_scatter_on_square(f32 (*)[3], f32, f32, s32, f32, s32, s32, s32, u8, s32);
 void func_151875E0(f32, f32, f32, s32, s32, s32, f32, f32);
 
 void actor_create_large_square_effect(void) {
@@ -1543,7 +1543,7 @@ void actor_create_large_square_effect(void) {
         }
         pos_x = gActorCurrent->x_position;
         pos_z = gActorCurrent->z_position;
-        func_151700D8(vertices, pos_x, pos_z, 4, gActorCurrent->xz_scale, 0, 4, 4, 0xFF, 0);
+        particle_sprite_scatter_on_square(vertices, pos_x, pos_z, 4, gActorCurrent->xz_scale, 0, 4, 4, 0xFF, 0);
     }
 }
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
@@ -1585,7 +1585,7 @@ void actor_create_small_square_effect(void) {
         }
         pos_x = gActorCurrent->x_position;
         pos_z = gActorCurrent->z_position;
-        func_151700D8(vertices, pos_x, pos_z, 5, gActorCurrent->xz_scale * 0.5f, 0, 4, 4, 0xFF, 0);
+        particle_sprite_scatter_on_square(vertices, pos_x, pos_z, 5, gActorCurrent->xz_scale * 0.5f, 0, 4, 4, 0xFF, 0);
     }
 }
 s32 sound_actor_is_playing(s32);
@@ -4348,11 +4348,11 @@ void actor_impact_thrown_object(Actor *arg0, Actor *arg1, s32 arg2) {
 void func_15074DEC(Actor *arg0, s32 arg1, s32 arg2) {
     arg0->unk2E8 = 1;
 }
-void func_1516FE1C(s32, s32, u8, s32);
+void particle_emitter_create_impact_pair(s32, s32, u8, s32);
 void *joint_emitter_create_preset(void *, s16, s16, u8, u8, s32, const void *);
 
 void actor_impact_smoke_create(s32 arg0, void *owner, s32 arg2) {
-    func_1516FE1C((Actor *)owner - gActors, 0xB4, 0xFF, 0);
+    particle_emitter_create_impact_pair((Actor *)owner - gActors, 0xB4, 0xFF, 0);
     joint_emitter_create_preset(owner, 0xB, 0, 1, 0xFF, 0, "mvmt_imp_set_up_smoke");
 }
 

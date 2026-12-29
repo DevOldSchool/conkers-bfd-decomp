@@ -263,7 +263,7 @@ Gfx *text_box_draw(Gfx *gdl, TextBoxEffect *arg1, s16 arg2) {
     // RULE-EXCEPTION: compiler-deleted reads (ruling of 2026-12-25): texWidth and texHeight are read here
     // and never used. The ROM has no instruction for these reads; it only reserves two homes that no instruction touches
     // (frame 0x98) and keeps the converted D_8009055C[0].width and .height in $f0 and $f2 and the camera width in $f14. The same reads
-    // next to the D_800D2DA8 store give the same bytes, so the names and the position are a guess. Without them the frame is
+    // next to the gSpritePrimRed store give the same bytes, so the names and the position are a guess. Without them the frame is
     // 0x90 (score 1067); declared but unread scores 135.
     f32 texWidth = D_8009055C[0].width;
     f32 texHeight = D_8009055C[0].height;
@@ -279,7 +279,7 @@ Gfx *text_box_draw(Gfx *gdl, TextBoxEffect *arg1, s16 arg2) {
     if (D_800E0BDC == 0) {
         return gdl;
     }
-    D_800D2DA8 = D_800D2DA9 = D_800D2DAA = 0;
+    gSpritePrimRed = gSpritePrimGreen = gSpritePrimBlue = 0;
     scale = D_800E0BDC + 1;
     sprite.flip = 0;
     sprite.alpha = (scale * 64) >> 8;
@@ -356,11 +356,11 @@ Gfx *text_box_draw(Gfx *gdl, TextBoxEffect *arg1, s16 arg2) {
         return original;
     }
     if (dim != 0) {
-        D_800D2DA8 = D_800D2DA9 = D_800D2DAA = 0;
+        gSpritePrimRed = gSpritePrimGreen = gSpritePrimBlue = 0;
     } else {
-        D_800D2DA8 = arg1->config->rgb[0];
-        D_800D2DA9 = arg1->config->rgb[1];
-        D_800D2DAA = arg1->config->rgb[2];
+        gSpritePrimRed = arg1->config->rgb[0];
+        gSpritePrimGreen = arg1->config->rgb[1];
+        gSpritePrimBlue = arg1->config->rgb[2];
     }
     sprite.flip = 0;
     if (dim != 0) {

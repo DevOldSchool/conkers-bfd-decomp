@@ -10,6 +10,6 @@ void func_150089D0(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        D_800DD2A0[i] = 0xFF;
+        gParticleEmitterElapsedSteps[i] = 0xFF;
     }
 }

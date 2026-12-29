@@ -11,7 +11,7 @@
 typedef struct GameFECC0Command { u32 w0, w1; } GameFECC0Command;
 void *view_set_scissor(void *, s16, s32, s32, s32, s32);
 void *render_set_color_image(void *);
-s32 func_150950D4(s32, ResolvedTexture *, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 texture_load_resolved(s32, ResolvedTexture *, s32, s32, s32, s32, s32, s32, s32, s32);
 void matrix_to_fixed(void *, s32);
 void matrix_multiply(void *, void *, void *);
 void func_151102CC(void *, f32, f32, f32);
@@ -44,7 +44,7 @@ GameFECC0Command *func_150D1810(GameFECC0Command *arg0, s32 arg1, s32 arg2, s32 
     { GameFECC0Command *command = arg0++; command->w0 = 0xFCFFFFFF; command->w1 = 0xFFFCF279; }
     arg0 = view_set_scissor(arg0, gViewCurrent, 0, 0, 0, 0);
     arg0 = render_set_color_image(arg0);
-    arg0 = (GameFECC0Command *) func_150950D4((s32) arg0, &sp64, 0, 0, 0, 0, 2, 0x100, 0x100, 3);
+    arg0 = (GameFECC0Command *) texture_load_resolved((s32) arg0, &sp64, 0, 0, 0, 0, 2, 0x100, 0x100, 3);
     func_151102CC(spC0, 0.0f, 0.0f, arg6);
     matrix_multiply(spC0, gViews[gViewCurrent].matrix, sp80);
     matrix_to_fixed(sp80, (s32) (D_800DBEB0 + (((gViewCurrent * 2) + gFrameBufferIndex) << 6)));

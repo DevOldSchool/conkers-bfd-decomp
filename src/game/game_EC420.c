@@ -27,8 +27,10 @@ const GameEC420Head D_800A010C = { 1.0f };
 void level_w1_bronto_cavern_update(s32 arg0) {
 
 }
-/* Call context: func_1516D99C: matched US definition in src/game/game_19A8B0.c */
-void func_1516D99C(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
+/* Call context: particle_emitter_create: matched US definition in src/game/game_19A8B0.c */
+void particle_emitter_create(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
+                             s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
+                             s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
 
 void func_150BEF7C(s32 arg0) {
     s32 var_s0;
@@ -37,7 +39,7 @@ void func_150BEF7C(s32 arg0) {
     var_s0 = 0x17C;
     var_s1 = 0;
     do {
-        func_1516D99C(
+        particle_emitter_create(
             0x1FDB, 0x25, (s16)var_s0, 0xD,
             0, 0x50, 0x8F, 0,
             0, 0, 0, 0,
@@ -56,8 +58,8 @@ void func_150BEF7C(s32 arg0) {
     } while (var_s1 != 2);
 }
 
-s32 func_150BF0F4(void *arg0) {
-    Game19A8B0Motion *motion = arg0;
+s32 particle_sprite_update_alpha_steps(void *arg0) {
+    ParticleSprite *motion = arg0;
     s32 var_v1;
     s32 var_v0;
 

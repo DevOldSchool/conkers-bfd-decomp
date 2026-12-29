@@ -35,7 +35,7 @@ void func_1518CA80(Game1B9F30Input *arg0, u8 arg1) {
     packet.lifetime = arg0->lifetime;
     packet.alpha = arg0->alpha;
     packet.fade = arg0->callback;
-    packet.source = D_8008CA4C[0];
+    packet.source = gEffectTextureSources[0];
     packet.frame = 0;
     packet.step = 0x100;
     if (arg1 == 1) {

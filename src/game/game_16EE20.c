@@ -767,58 +767,61 @@ Gfx *render_set_geometry_mode(Gfx *gdl, s32 arg1, s32 arg2) {
 
 Gfx *render_set_env_color(Gfx *gdl, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 *arg5) {
 
-    if ((arg1 != D_800DD1C8) || (arg2 != D_800DD1CA) || (arg3 != D_800DD1CC) || (arg4 != D_800DD1CE)) {
+    if ((arg1 != gRenderEnvRed) || (arg2 != gRenderEnvGreen) || (arg3 != gRenderEnvBlue) ||
+         (arg4 != gRenderEnvAlpha)) {
         if (*arg5 == 1) {
             gDPPipeSync(gdl++);
             *arg5 = 0;
         }
         gDPSetEnvColor(gdl++, arg1, arg2, arg3, arg4);
-        D_800DD1C8 = arg1;
-        D_800DD1CA = arg2;
-        D_800DD1CC = arg3;
-        D_800DD1CE = arg4;
+        gRenderEnvRed = arg1;
+        gRenderEnvGreen = arg2;
+        gRenderEnvBlue = arg3;
+        gRenderEnvAlpha = arg4;
     }
     return gdl;
 }
 
 Gfx *render_set_prim_color(Gfx *gdl, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, u8 *arg7) {
 
-    if ((arg1 != D_800DD204) || (arg2 != D_800DD206) || (arg3 != D_800DD1C0) || (arg4 != D_800DD1C2) || (arg5 != D_800DD1C4) || (arg6 != D_800DD1C6)) {
+    if ((arg1 != gRenderPrimMinLevel) || (arg2 != gRenderPrimLodFraction) || (arg3 != gRenderPrimRed) ||
+         (arg4 != gRenderPrimGreen) || (arg5 != gRenderPrimBlue) || (arg6 != gRenderPrimAlpha)) {
         if (*arg7 == 1) {
             gDPPipeSync(gdl++);
             *arg7 = 0;
         }
         gDPSetPrimColor(gdl++, arg1, arg2, arg3, arg4, arg5, arg6);
-        D_800DD204 = arg1;
-        D_800DD206 = arg2;
-        D_800DD1C0 = arg3;
-        D_800DD1C2 = arg4;
-        D_800DD1C4 = arg5;
-        D_800DD1C6 = arg6;
+        gRenderPrimMinLevel = arg1;
+        gRenderPrimLodFraction = arg2;
+        gRenderPrimRed = arg3;
+        gRenderPrimGreen = arg4;
+        gRenderPrimBlue = arg5;
+        gRenderPrimAlpha = arg6;
     }
     return gdl;
 }
-s32 func_15094FE8();
+s32 texture_source_load_with_offset();
 u32 texture_get_image(s32, s32, s32, u8);               /* extern */
 
 s32 render_load_texture(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, u8 arg7, s32 arg8, u8 *arg9, s32 arg10) {
     u32 texture;
 
     texture = texture_get_image(arg1, arg6, arg2 >> 16, arg7);
-    if ((texture != D_800DD1B0) || (arg3 != D_800DD208) || (arg4 != D_800DD20C) || (arg5 != D_800DD210) || (arg8 != D_800DD214)) {
+    if ((texture != gRenderLastTexture) || (arg3 != gRenderTextureWrapMode) || (arg4 != gRenderTextureOffsetS) ||
+         (arg5 != gRenderTextureOffsetT) || (arg8 != gRenderTextureOwnerKey)) {
         if (*arg9 == 1) {
             *arg9 = 0;
         }
         if ((gLevel == LEVEL_W5_THRONE_ROOM) || (gLevel == LEVEL_W2_HARBOUR) || (gLevel == LEVEL_THE_WINDMILL) || (gLevel == LEVEL_W1_WINDMILL_EXPLODED) || (gLevel == LEVEL_W1_BRONTO_CAVERN) || (gMultiplayer != 0)) {
             arg10 = 3;
         }
-        arg0 = func_15094FE8(arg0, arg1, arg2 >> 8, arg8, 0, 0, 0, arg3, arg4, arg5, arg10);
-        D_800DD1B0 = texture;
-        D_800DD208 = arg3;
-        D_800DD20C = arg4;
-        D_800DD210 = arg5;
-        // rom-evidence: lw $t7,0x0($a0) at 0x15142F9C and sw $t7,0x0($a0) at 0x15142FA4 load and store D_800DD214 itself; arg8 scores 610
-        D_800DD214 = D_800DD214;
+        arg0 = texture_source_load_with_offset(arg0, arg1, arg2 >> 8, arg8, 0, 0, 0, arg3, arg4, arg5, arg10);
+        gRenderLastTexture = texture;
+        gRenderTextureWrapMode = arg3;
+        gRenderTextureOffsetS = arg4;
+        gRenderTextureOffsetT = arg5;
+        // rom-evidence: lw $t7,0x0($a0) at 0x15142F9C and sw $t7,0x0($a0) at 0x15142FA4 load and store gRenderTextureOwnerKey itself; arg8 scores 610
+        gRenderTextureOwnerKey = gRenderTextureOwnerKey;
     }
     return arg0;
 }

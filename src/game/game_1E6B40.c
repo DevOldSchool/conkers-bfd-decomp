@@ -65,7 +65,7 @@ void func_151B9690(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5, f
             red = green = blue = 0xFF;
             break;
     }
-    packet.source = D_8008CA4C[arg0];
+    packet.source = gEffectTextureSources[arg0];
     packet.unk_04 = (arg13 << 16) | (initialHeight & 0xFFFF);
     packet.unk_08 = arg1;
     packet.frame = 0;

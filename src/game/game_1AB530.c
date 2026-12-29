@@ -160,7 +160,7 @@ typedef struct Game1AB530Sprite {
 } Game1AB530Sprite;
 
 union Game1AB530DisplayCommand *func_1517EA4C(union Game1AB530DisplayCommand *);
-s32 func_150950D4(s32, void *, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 texture_load_resolved(s32, void *, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 sprite_draw(s32, void *, f32, f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -219,15 +219,16 @@ s32 func_1517E4A8(s32 arg0, FlareNode *arg1, s32 arg2, s32 arg3, s32 arg4, s32 a
         glow->level = glow->level + step;
     }
     if (dist < 200000 && glow->level > 0 && fabsf(glow->screenX) < 2000.0f && fabsf(glow->screenY) < 2000.0f) {
-        D_800D2DA8 = 0xFF;
-        D_800D2DA9 = 0xFF;
-        D_800D2DAA = 0xFF;
+        gSpritePrimRed = 0xFF;
+        gSpritePrimGreen = 0xFF;
+        gSpritePrimBlue = 0xFF;
         sprite.texture = &D_800903AC;
         sprite.red = 0;
         sprite.green = 0;
         sprite.blue = 0;
         if (D_800DDD60 == 0) {
-            arg0 = func_150950D4((s32)func_1517EA4C((union Game1AB530DisplayCommand *)arg0), &D_800903AC, 0, 0, 0, 0, 2, 0x100, 0x100, 3);
+            arg0 = texture_load_resolved((s32)func_1517EA4C((union Game1AB530DisplayCommand *)arg0), &D_800903AC, 0,
+                                         0, 0, 0, 2, 0x100, 0x100, 3);
             D_800DDD60 = 1;
         }
         val = glow->intensity;
@@ -240,7 +241,7 @@ s32 func_1517E4A8(s32 arg0, FlareNode *arg1, s32 arg2, s32 arg3, s32 arg4, s32 a
             sprite.alpha = val;
             sprite.width = ((f32)(target << 12) * D_800380A0) / 255.0f;
             sprite.height = ((f32)(target << 12) * D_800380A4) / 255.0f;
-            D_800D2DAB = 0;
+            gSpriteSkipPrimColor = 0;
             arg0 = sprite_draw(arg0, &sprite, fx, fy);
             {
                 u32 *cmd = (u32 *)arg0;
@@ -311,7 +312,7 @@ s32 flare_project_point(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4) {
     *arg4 = 0.0f;
     return 0;
 }
-s32 func_1509563C(f32, f32, f32, f32 *, f32 *, f32 *, f32 *, f32);
+s32 sprite_project_point(f32, f32, f32, f32 *, f32 *, f32 *, f32 *, f32);
 f32 sqrtf(f32);
 __pragma(1, sqrtf);
 
@@ -324,7 +325,7 @@ s32 func_1517EC1C(FlareNode *arg0, s32 *arg1) {
     f32 ratio;
     f32 projected;
     f32 distance;
-    if (func_1509563C(arg0->position[0], arg0->position[1], arg0->position[2],
+    if (sprite_project_point(arg0->position[0], arg0->position[1], arg0->position[2],
                       &arg0->screenX, &arg0->screenY, &projected, &distance, 4000.0f) == 1) {
         if (arg0->flags & 4) {
             dx = arg0->position[0] - gCameras->position.x;

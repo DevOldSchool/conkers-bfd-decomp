@@ -908,9 +908,11 @@ s32 func_150C3D48(s32 arg0) {
 }
 void memory_free(void *);
 void func_151EF040(s32, s32 *);
-void func_151709B4(s32, s32, s32, s32, f32, u8, s32);
+void particle_sprite_scatter_upward(s32, s32, s32, s32, f32, u8, s32);
 void func_15171200(s32, s32, f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, u8, s32);
-void func_1516D99C(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
+void particle_emitter_create(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
+                             s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
+                             s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
 
 void func_150C3D5C(Actor *arg0) {
     s32 check;
@@ -934,10 +936,10 @@ void func_150C3D5C(Actor *arg0) {
     func_15171200(3, 0xCB, arg0->x_position, arg0->y_position,
                    arg0->z_position, 10.0f, 1.0f, 2.0f, 60.0f, 3,
                    60, -0.7f, 255, 0);
-    func_151709B4((s32)arg0->x_position,
+    particle_sprite_scatter_upward((s32)arg0->x_position,
                    (s32)(arg0->y_position + 20.0f),
                    (s32)arg0->z_position, 10, 2000.0f, 255, 0);
-    func_1516D99C((s16)(s32)arg0->x_position,
+    particle_emitter_create((s16)(s32)arg0->x_position,
                    (s16)(s32)arg0->y_position,
                    (s16)(s32)arg0->z_position,
                    0xD, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 255, 0, 0, 0,

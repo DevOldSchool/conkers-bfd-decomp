@@ -9,7 +9,7 @@
  */
 
 void bzero(void *, s32);
-void func_1516865C(void *, u8, u8, u8, u8);
+void upright_sprite_init_vertices(void *, u8, u8, u8, u8);
 
 /* The payload of the timed effect whose end drip_emitter_expire handles. */
 typedef struct Game1C0840Place {
@@ -23,7 +23,7 @@ typedef struct Game1C0840Place {
 void drip_emitter_expire(TimedEffect *arg0) {
     Game1C0840Place *pos = (Game1C0840Place *)(arg0 + 1);
     s16 height;
-    Game1944C0SpritePacket packet;
+    UprightSpritePacket packet;
 
     bzero(&packet, 0xA8);
     height = pos->height;
@@ -44,8 +44,8 @@ void drip_emitter_expire(TimedEffect *arg0) {
     packet.unk_A3 = pos->unk_08;
     packet.flags = 0x4880;
     packet.alpha = 0x80;
-    func_1516865C(&packet, 0xFF, 0xFF, 0xFF, 0x80);
-    func_15168800(&packet, arg0->unk_0C, arg0->link.group);
+    upright_sprite_init_vertices(&packet, 0xFF, 0xFF, 0xFF, 0x80);
+    upright_sprite_create(&packet, arg0->unk_0C, arg0->link.group);
     arg0->timer = (random_u32() & 0x7F) + 0x64;
 }
 void liquid_ripple_create(u8, f32, s16, s32, f32 *, u8, s32);

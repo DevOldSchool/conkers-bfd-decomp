@@ -502,7 +502,7 @@ void actor_script_skip_if_behind_target(void) {
     angle = math_heading(other->x_position - gActorCurrent->x_position,
                         gActorCurrent->z_position - other->z_position, 0);
     if (((((u16) angle >> 8) -
-           (*(u16 *)((u8 *)&D_800CC34A + gActorCurrent->unk222 * 0x32C) >> 8) +
+           (*(u16 *)((u8 *)&gFirstActorFacingAngle + gActorCurrent->unk222 * 0x32C) >> 8) +
           gActorScriptArgument1) & 0xFF) < gActorScriptArgument1 * 2) {
         actor_script_skip_to(gActorScriptArgument0);
     }
@@ -1919,7 +1919,7 @@ void actor_script_skip_if_player_attached(void) {
 }
 
 void actor_script_skip_by_target_id(void) {
-    if (gActorScriptArgument1 == *(&D_800CC2D4 + (gActorCurrent->unk222 * 0x32C))) {
+    if (gActorScriptArgument1 == *(&gFirstActorModelId + (gActorCurrent->unk222 * 0x32C))) {
         gActorScriptArgument2 ^= 1;
     }
     if (gActorScriptArgument2 != 0) {
@@ -1982,7 +1982,7 @@ void actor_script_set_angles(void) {
         gActorCurrent->targetAngle = gActorCurrent->moveAngle;
         break;
     case 7:
-        gActorCurrent->moveAngle = *(u16 *)((u8 *)&D_800CC34A + gActorCurrent->unk222 * 0x32C) + angle;
+        gActorCurrent->moveAngle = *(u16 *)((u8 *)&gFirstActorFacingAngle + gActorCurrent->unk222 * 0x32C) + angle;
         break;
     case 8:
         gActorCurrent->moveAngle = gActorCurrent->facingAngle;

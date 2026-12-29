@@ -6,7 +6,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
 
-void func_1516D4E8(s16, s16, s16, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, s16, s16, u8, s16, s32, s32, u8, s32);
+void particle_sprite_create(s16, s16, s16, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8,
+                            u8, u8, s16, s16, u8, s16, s32, s32, u8, s32);
 
 typedef struct Game19EDA0Color {
     u8 red, green, blue;
@@ -56,7 +57,7 @@ void func_151718F0(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4,
                 dxLo = dx & 0xFF;
                 x = (s32)(arg3 * sine + arg0);
                 life = (random_u32() & 0xF) + 0xA;
-                func_1516D4E8((s16)x, (s16)(s32)arg1,
+                particle_sprite_create((s16)x, (s16)(s32)arg1,
                     (s16)(s32)z, 0xD, 0, colors[arg6].red, colors[arg6].green, colors[arg6].blue,
                     0, 0, 0, 0, 2, dxHi, dxLo,
                     dzHi, dzLo, 0, 0, 5, 0, 0, 0, (s16)size, (s16)size,

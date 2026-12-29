@@ -120,7 +120,7 @@ void swarm_create(u8 count, s32 resource, u8 arg2, s32 x, s32 y, s32 z, s32 arg6
     emitter->unk_34 = arg2;
     emitter->unk_37 = arg9;
     emitter->unk_2E = 0;
-    data.resource = D_8008CA64;
+    data.resource = gEffectTextureSource6;
     data.target = emitter;
     data.field26 = 0;
     data.field28 = 0;
@@ -289,6 +289,6 @@ void swarm_update_member(Game1A5440Actor *member) {
             index = 9;
         }
     }
-    member->data.resource = D_8008CA4C[index];
+    member->data.resource = gEffectTextureSources[index];
     member->data.field1C ^= 0x100;
 }

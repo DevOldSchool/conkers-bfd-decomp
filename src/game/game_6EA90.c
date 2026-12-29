@@ -137,7 +137,7 @@ Gfx *text_draw(Gfx *dl, f32 x, f32 y, const u8 *text, u8 red, u8 green, u8 blue,
     s32 dtdy;
     f32 w;
     s32 phase;
-    // RULE-EXCEPTION: compiler-deleted, the reference spills &text[i] to 0x90 (0x15041964) and D_80087408 to 0x94; without this initialiser the two slots swap. `iy = y;` before or at the top of the loop gives the same code
+    // RULE-EXCEPTION: compiler-deleted, the reference spills &text[i] to 0x90 (0x15041964) and gSpriteDrawEndDL to 0x94; without this initialiser the two slots swap. `iy = y;` before or at the top of the loop gives the same code
     s32 iy = y;
     f32 h;
     s32 overflow;
@@ -372,8 +372,8 @@ Gfx *text_draw(Gfx *dl, f32 x, f32 y, const u8 *text, u8 red, u8 green, u8 blue,
                     sprite.alpha = alpha;
                     sprite.scaleX = scaleX * scale;
                     sprite.scaleY = scaleY * scale;
-                    gSPDisplayList(dl++, D_800873D0);
-                    D_800D2DAB = 1;
+                    gSPDisplayList(dl++, gSpriteDrawSetupDL);
+                    gSpriteSkipPrimColor = 1;
                     gDPSetOtherMode(dl++, G_AD_DISABLE | G_CD_MAGICSQ | G_CK_NONE | G_TC_FILT | G_TF_BILERP | G_TT_NONE | G_TL_TILE | G_TD_CLAMP | G_TP_NONE | G_CYC_1CYCLE | G_PM_NPRIMITIVE | 0xF,
                                     gRenderModes[0x19][0] | gRenderModes[0x19][1] | G_ZS_PRIM);
                     if (opaque == 0) {
@@ -381,12 +381,12 @@ Gfx *text_draw(Gfx *dl, f32 x, f32 y, const u8 *text, u8 red, u8 green, u8 blue,
                     }
                     frame <<= 8;
                     dl = (Gfx *)texture_source_load((s32)dl, image, frame, &sprite, 0, 0, 0, 2, 3);
-                    if (D_800D2CA0 != 0x80000000) {
+                    if (gSpriteTextureImage != 0x80000000) {
                         dl = (Gfx *)sprite_draw((s32)dl, &sprite, x, y - lift);
                     }
-                    gSPDisplayList(dl++, D_80087408);
+                    gSPDisplayList(dl++, gSpriteDrawEndDL);
                     gSPDisplayList(dl++, D_800859A0);
-                    D_800D2DAB = 0;
+                    gSpriteSkipPrimColor = 0;
                     y -= dy;
                     x += dx * 0.5f;
                 } else {

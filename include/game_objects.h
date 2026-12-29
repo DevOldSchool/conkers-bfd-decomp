@@ -682,7 +682,7 @@ typedef struct AirGaugeModel {
     u8 count;  // vertices
 } AirGaugeModel;
 
-/* One image to load, filled from a TextureSource by texture_source_resolve and drawn by func_150950D4. */
+/* One image to load, filled from a TextureSource by texture_source_resolve and drawn by texture_load_resolved. */
 typedef struct ResolvedTexture {
     u32 image;  // a texture id when below 0x10000000, otherwise an address
     u16 width;

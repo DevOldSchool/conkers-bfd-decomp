@@ -265,9 +265,9 @@ s32 texture_source_load();
 s32 func_1517A9A8(s32 arg0, s32 arg1) {
     Game1A7490Owner owner;
 
-    if (D_800DD1B0 != arg1) {
+    if (gRenderLastTexture != arg1) {
         arg0 = texture_source_load(arg0, &D_80090614, arg1 << 8, &owner, 0, 0, 0, 2, 3);
-        D_800DD1B0 = arg1;
+        gRenderLastTexture = arg1;
     }
     return arg0;
 }

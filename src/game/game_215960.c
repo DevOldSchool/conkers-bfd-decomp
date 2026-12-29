@@ -1499,8 +1499,8 @@ void *image_set_tile(Gfx *arg0, TextureSource *arg1, s32 *arg2) {
     s32 fmt;
     s32 size;
 
-    size = arg1->width * arg1->height + D_8009DEB0[arg1->size];
-    size >>= D_8009DEB4[arg1->size];
+    size = arg1->width * arg1->height + gTextureLoadRoundBias[arg1->size];
+    size >>= gTextureLoadCountShift[arg1->size];
     *arg2 = size;
     masks = 1;
     for (i = 2; i < arg1->width; i *= 2) {
@@ -1512,8 +1512,9 @@ void *image_set_tile(Gfx *arg0, TextureSource *arg1, s32 *arg2) {
     }
     fmt = arg1->format;
     gDPPipeSync(arg0++);
-    gDPSetTile(arg0++, fmt, D_8009DEBC[arg1->size], 0, 0, G_TX_LOADTILE, 0, 0, 0, 0, 0, 0, 0);
-    gDPSetTile(arg0++, fmt, arg1->size, ((arg1->width * D_8009DEB8[arg1->size]) + 7) >> 3, 0, G_TX_RENDERTILE, 0,
+    gDPSetTile(arg0++, fmt, gTextureLoadTexelSizes[arg1->size], 0, 0, G_TX_LOADTILE, 0, 0, 0, 0, 0, 0, 0);
+    gDPSetTile(arg0++, fmt, arg1->size, ((arg1->width * gTextureTileLineFactors[arg1->size]) + 7) >> 3, 0,
+               G_TX_RENDERTILE, 0,
                G_TX_CLAMP, maskt, G_TX_NOLOD, G_TX_CLAMP, masks, G_TX_NOLOD);
     {
         Gfx *tileSize = arg0++;
@@ -1566,7 +1567,7 @@ Game215960Command *image_draw_blocks(Game215960Command *arg0, TextureSource *arg
             }
             if (address != (s32)0x80000000) {
                 gDPPipeSync(arg0++);
-                gDPSetTextureImage(arg0++, arg1->format, D_8009DEBC[arg1->size], 1, address);
+                gDPSetTextureImage(arg0++, arg1->format, gTextureLoadTexelSizes[arg1->size], 1, address);
                 gDPLoadBlock(arg0++, G_TX_LOADTILE, 0, 0, blockSize - 1, 0);
                 { Game215960Command *command = arg0++; command->w0 = (_SHIFTL(0xE4, 24, 8) | _SHIFTL(MAX((s16)(((arg2 + width) << 2)), 0), 12, 12) | _SHIFTL(MAX((s16)(((arg3 + height) << 2)), 0), 0, 12)); command->w1 = (_SHIFTL((0), 24, 3) | _SHIFTL(MAX((s16)((arg2 << 2)), 0), 12, 12) | _SHIFTL(MAX((s16)((arg3 << 2)), 0), 0, 12)); { Game215960Command *command = arg0++; command->w0 = _SHIFTL(0xE1, 24, 8); command->w1 = (u32)((_SHIFTL(((0) - (((s16)((arg2 << 2)) < 0) ? (((s16)(dsdx) < 0) ? (MAX((((s16)((arg2 << 2)) * (s16)(dsdx)) >> 7), 0)) : (MIN((((s16)((arg2 << 2)) * (s16)(dsdx)) >> 7), 0))) : 0)), 16, 16) | _SHIFTL(((0) - ((((arg3 << 2)) < 0) ? (((s16)(dtdy) < 0) ? (MAX((((s16)((arg3 << 2)) * (s16)(dtdy)) >> 7), 0)) : (MIN((((s16)((arg3 << 2)) * (s16)(dtdy)) >> 7), 0))) : 0)), 0, 16))); } { Game215960Command *command = arg0++; command->w0 = _SHIFTL(0xF1, 24, 8); command->w1 = (u32)((_SHIFTL((dsdx), 16, 16) | _SHIFTL((dtdy), 0, 16))); } }
             }

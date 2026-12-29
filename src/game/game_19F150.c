@@ -61,7 +61,7 @@ void func_15171D4C(f32 positionX, f32 arg1, f32 positionZ, s16 arg3,
     if (object != 0) {
         if (!(arg9 & 2)) {
             if (func_15172B20((s32)object->unk_10, positionX, arg1, positionZ, yaw, arg7, arg8,
-                              D_8008CA4C[object->field_58]->width) == 0) {
+                              gEffectTextureSources[object->field_58]->width) == 0) {
                 effect_destroy(object);
             }
         } else {
@@ -71,9 +71,9 @@ void func_15171D4C(f32 positionX, f32 arg1, f32 positionZ, s16 arg3,
             object->unk_10[0].v.ob[2] = object->unk_10[1].v.ob[2] = positionZ - (f32)arg8;
             object->unk_10[2].v.ob[2] = object->unk_10[3].v.ob[2] = (f32)arg8 + positionZ;
             object->unk_10[0].v.tc[0] = object->unk_10[3].v.tc[0] = 0x2000;
-            object->unk_10[1].v.tc[0] = object->unk_10[2].v.tc[0] = (D_8008CA4C[arg5]->width + 0x100) << 5;
+            object->unk_10[1].v.tc[0] = object->unk_10[2].v.tc[0] = (gEffectTextureSources[arg5]->width + 0x100) << 5;
             object->unk_10[0].v.tc[1] = object->unk_10[1].v.tc[1] = 0x2000;
-            object->unk_10[2].v.tc[1] = object->unk_10[3].v.tc[1] = (D_8008CA4C[arg5]->height + 0x100) << 5;
+            object->unk_10[2].v.tc[1] = object->unk_10[3].v.tc[1] = (gEffectTextureSources[arg5]->height + 0x100) << 5;
         }
     }
 }
@@ -93,7 +93,7 @@ void func_15171F04(f32 positionX, f32 positionY, f32 positionZ, s32 surface,
     if (object != 0) {
         if (func_151725FC(&object->unk_10[0].v, surface, positionX, positionY,
                           positionZ, 0.0f, arg7,
-                          D_8008CA4C[object->field_58]->width) == 0) {
+                          gEffectTextureSources[object->field_58]->width) == 0) {
             effect_destroy(object);
         }
     }
@@ -123,7 +123,7 @@ void func_15171FC0(Game19F150Object *arg0) {
                 }
             }
             arg0->field_52 += arg0->field_54;
-            frames = D_8008CA4C[arg0->field_58]->frames;
+            frames = gEffectTextureSources[arg0->field_58]->frames;
             if (((s16) arg0->field_52 / 256) >= (s32) frames) {
                 if (arg0->field_59 & 4) {
                     arg0->field_50 = -3;
@@ -162,7 +162,7 @@ Gfx *func_151720C4(Gfx *gdl, Game19F150Object *arg1, s32 arg2) {
 
     changed = 1;
     if (arg1->field_50 >= 2) {
-        descriptor = D_8008CA4C[arg1->field_58];
+        descriptor = gEffectTextureSources[arg1->field_58];
         frame = arg1->field_52 >> 8;
         word = descriptor->image.id;
         data = word;
@@ -170,13 +170,13 @@ Gfx *func_151720C4(Gfx *gdl, Game19F150Object *arg1, s32 arg2) {
             data = ((u32 *)word)[frame];
             frame = 0;
         }
-        if (data != D_800DD1B4 || frame != D_800DD1B8) {
+        if (data != gEffectLastImage || frame != gEffectLastFrame) {
             gdl = (Gfx *)texture_source_load((s32)gdl, descriptor, arg1->field_52, &owner, 0, 0, 0, 2, 3);
-            D_800DD1B4 = data;
-            D_800DD1B8 = frame;
+            gEffectLastImage = data;
+            gEffectLastFrame = frame;
         }
-        cycle = D_800DD1BC & 0xF;
-        combine = D_800DD1BC & 0xF0;
+        cycle = gEffectBlendMode & 0xF;
+        combine = gEffectBlendMode & 0xF0;
         if (!(arg1->field_59 & 1)) {
             wantCycle = 1;
         } else {
@@ -260,7 +260,7 @@ Gfx *func_151720C4(Gfx *gdl, Game19F150Object *arg1, s32 arg2) {
                 break;
             }
         }
-        D_800DD1BC = cycle | combine;
+        gEffectBlendMode = cycle | combine;
         red = (arg1->field_56 >> 8) & 0xF8;
         green = (arg1->field_56 >> 3) & 0xF8;
         blue = (arg1->field_56 << 2) & 0xF8;
@@ -269,11 +269,12 @@ Gfx *func_151720C4(Gfx *gdl, Game19F150Object *arg1, s32 arg2) {
         } else {
             alpha = arg1->field_50 * 10;
         }
-        if (red != D_800DD1C0 || green != D_800DD1C2 || blue != D_800DD1C4 || alpha != D_800DD1C6) {
-            D_800DD1C0 = red;
-            D_800DD1C2 = green;
-            D_800DD1C4 = blue;
-            D_800DD1C6 = alpha;
+        if (red != gRenderPrimRed || green != gRenderPrimGreen || blue != gRenderPrimBlue ||
+             alpha != gRenderPrimAlpha) {
+            gRenderPrimRed = red;
+            gRenderPrimGreen = green;
+            gRenderPrimBlue = blue;
+            gRenderPrimAlpha = alpha;
             if (changed) {
                 gDPPipeSync(gdl++);
             }
