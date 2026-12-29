@@ -260,8 +260,8 @@ void sprite_compute_screen_rect(void *arg0, f32 arg1, f32 arg2, f32 arg3, s32 ar
     } else {
         return;
     }
-    scaleX *= D_800380A0;
-    scaleY *= D_800380A4;
+    scaleX *= gScreenScaleX;
+    scaleY *= gScreenScaleY;
     if (arg4 != 0) {
         scaleX *= gViews[gViewCurrent].zoomedSpriteScaleX;
         scaleY *= gViews[gViewCurrent].zoomedSpriteScaleY;

@@ -60627,7 +60627,7 @@
           },
           "size_bytes": 460,
           "state": "matched",
-          "symbol": "func_150415E0",
+          "symbol": "text_icon_metrics",
           "vram": "0x150415E0"
         }
       },
@@ -60681,7 +60681,7 @@
           },
           "size_bytes": 272,
           "state": "matched",
-          "symbol": "func_15042C40",
+          "symbol": "font_glyph_index",
           "vram": "0x15042C40"
         }
       },

@@ -50,6 +50,7 @@
 | Asset directory reads and relocation, waiting for review | [Path lookup, entry caching and loading into a caller buffer](asset_directories_names.md) |
 | Player context actions, dialogue and voices, waiting for review | [Context action dialogue](action_dialogue_names.md) |
 | Held actions, aim offsets and player animation, waiting for review | [Held actions and player motion](held_actions_names.md) |
+| Font metrics, inline icons and screen scaling, waiting for review | [Glyphs and inline text icons](text_icons_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

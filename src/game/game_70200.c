@@ -340,7 +340,7 @@ Gfx *hud_draw_queued_layouts(Gfx *dl) {
     text = (Game70200TextNode *)D_800CBD64;
     frameCounter++;
     if (text != NULL) {
-        gSPDisplayList(dl++, D_800859A0);
+        gSPDisplayList(dl++, gTextDrawSetupDL);
         gDPSetOtherMode(dl++, 0x002C3F, 0x00504240);
         while (text != NULL) {
             if (text->kindSelector == 0) {
@@ -426,7 +426,7 @@ Gfx *hud_draw_queued_layouts(Gfx *dl) {
                 }
                 dl = image_draw_blocks(dl, &gHudImage, text->x, text->yOrVerticalOffset, effect->tileColumns,
                                    effect->tileRows, scale, 0);
-                gSPDisplayList(dl++, D_800859A0);
+                gSPDisplayList(dl++, gTextDrawSetupDL);
                 gDPSetOtherMode(dl++, 0x002C3F, 0x00504240);
                 if (effect->flagsRaw & 2) {
                     gHudImage.width = 0x20;

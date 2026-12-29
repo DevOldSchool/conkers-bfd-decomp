@@ -42,8 +42,8 @@ VideoMode D_8002ABE0 = {
 void video_init(void) {
     gScreenWidth = 0x124;
     gScreenHeight = 0xD8;
-    D_800380A0 = (f32)gScreenWidth / 292.0f;
-    D_800380A4 = (f32)gScreenHeight / 216.0f;
+    gScreenScaleX = (f32)gScreenWidth / 292.0f;
+    gScreenScaleY = (f32)gScreenHeight / 216.0f;
     gDepthBuffer = (u16 *)memory_alloc(gScreenWidth * gScreenHeight * 2, 0xFF, 3, 0);
     framebuffer_fill(0, 0, 0);
     func_85015FBC(gScreenWidth, gScreenHeight);

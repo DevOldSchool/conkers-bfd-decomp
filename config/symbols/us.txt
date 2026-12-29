@@ -660,3 +660,7 @@ views_set_layouts = 0x15015FBC; // type:func
 
 // Start of GAME data used by main_thread. See docs/evidence/names/level_texture_loads_names.md
 gLevelAssetLists = 0x80082B20;
+
+// Screen scaling shared with GAME. See docs/evidence/names/text_icons_names.md
+gScreenScaleX = 0x800380A0;
+gScreenScaleY = 0x800380A4;

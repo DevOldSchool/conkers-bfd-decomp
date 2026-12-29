@@ -106,7 +106,7 @@ s32 task_list_update_and_draw(Gfx **gdl, u16 cancel, u16 select) {
     width = 0;
     height = 0;
     count = task_count_named();
-    gSPDisplayList((*gdl)++, D_800859A0);
+    gSPDisplayList((*gdl)++, gTextDrawSetupDL);
     visible = count < 19 ? count : 19;
     y = 1;
     if (gTaskListResetTicks == 0 && (buttons & 0x20) && (buttons & 0x10)) {

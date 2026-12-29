@@ -736,48 +736,48 @@ u32 D_800915D0[1] = { 0x364 }; /* [6] */
 u32 D_800915D4[1] = { 0xE11 }; /* [7] */
 
 /* The font icons: 20 records with their frame tables, read by text_draw of game_6EA90. The first nine
- * have a frames member of 0 and are drawn with frame 0. D_800916AC, D_800916C8, D_800916E4 and D_80091700
- * say three frames, but the reader asks for frame (D_800CBD4E >> 8) & 3, so their tables have four words. */
-u32 D_800915D8[1] = { 0x874 };
-TextureSource D_800915DC = { { (u32)D_800915D8 }, 0, 0, 32, 32, 0, 3 };
-u32 D_800915E8[1] = { 0x878 };
-TextureSource D_800915EC = { { (u32)D_800915E8 }, 0, 0, 32, 32, 0, 3 };
-u32 D_800915F8[1] = { 0x1E33 };
-TextureSource D_800915FC = { { (u32)D_800915F8 }, 0, 0, 16, 32, 0, 2 };
-u32 D_80091608[1] = { 0xB7D };
-TextureSource D_8009160C = { { (u32)D_80091608 }, 0, 0, 32, 16, 0, 2 };
-u32 D_80091618[1] = { 0xE54 };
-TextureSource D_8009161C = { { (u32)D_80091618 }, 0, 0, 32, 16, 0, 2 };
-u32 D_80091628[1] = { 0xBA9 };
-TextureSource D_8009162C = { { (u32)D_80091628 }, 0, 0, 32, 32, 0, 2 };
-u32 D_80091638[1] = { 0xEA0 };
-TextureSource D_8009163C = { { (u32)D_80091638 }, 0, 0, 32, 32, 0, 2 };
-u32 D_80091648[1] = { 0x1257 };
-TextureSource D_8009164C = { { (u32)D_80091648 }, 0, 0, 32, 32, 0, 2 };
-u32 D_80091658[1] = { 0x699 };
-TextureSource D_8009165C = { { (u32)D_80091658 }, 0, 0, 32, 32, 0, 2 };
-u32 D_80091668[10] = { 0x7E7, 0x7E8, 0x7E9, 0x7EA, 0x7EB, 0x7EC, 0x7EB, 0x7EA, 0x7E9, 0x7E8 };
-TextureSource D_80091690 = { { (u32)D_80091668 }, 10, 0, 32, 32, 0, 3 };
-u32 D_8009169C[4] = { 0x1000, 0x1001, 0x1002, 0x1003 };
-TextureSource D_800916AC = { { (u32)D_8009169C }, 3, 0, 16, 16, 0, 2 };
-u32 D_800916B8[4] = { 0x108B, 0x108C, 0x108D, 0x108E };
-TextureSource D_800916C8 = { { (u32)D_800916B8 }, 3, 0, 16, 16, 0, 2 };
-u32 D_800916D4[4] = { 0x10E0, 0x10E1, 0x10E2, 0x10E3 };
-TextureSource D_800916E4 = { { (u32)D_800916D4 }, 3, 0, 16, 16, 0, 2 };
-u32 D_800916F0[4] = { 0xBFD, 0xBFE, 0xBFF, 0xC00 };
-TextureSource D_80091700 = { { (u32)D_800916F0 }, 3, 0, 16, 16, 0, 2 };
-u32 D_8009170C[1] = { 0x1081 };
-TextureSource D_80091710 = { { (u32)D_8009170C }, 1, 0, 16, 16, 0, 2 };
-u32 D_8009171C[1] = { 0xD21 };
-TextureSource D_80091720 = { { (u32)D_8009171C }, 1, 0, 16, 16, 0, 2 };
-u32 D_8009172C[1] = { 0xEA2 };
-TextureSource D_80091730 = { { (u32)D_8009172C }, 1, 0, 16, 16, 0, 2 };
-u32 D_8009173C[1] = { 0x11B7 };
-TextureSource D_80091740 = { { (u32)D_8009173C }, 1, 0, 16, 16, 0, 2 };
-u32 D_8009174C[1] = { 0xCED };
-TextureSource D_80091750 = { { (u32)D_8009174C }, 1, 0, 32, 16, 0, 2 };
-u32 D_8009175C[2] = { 0x67B, 0x67C };
-TextureSource D_80091764 = { { (u32)D_8009175C }, 2, 0, 16, 16, 0, 2 };
+ * have a frames member of 0 and are drawn with frame 0. gTextIconB2, gTextIconB4, gTextIconB3 and gTextIconB5
+ * say three frames, but the reader asks for frame (gTextIconPhase >> 8) & 3, so their tables have four words. */
+u32 gTextIconA8Ids[1] = { 0x874 };
+TextureSource gTextIconA8 = { { (u32)gTextIconA8Ids }, 0, 0, 32, 32, 0, 3 };
+u32 gTextIconA9Ids[1] = { 0x878 };
+TextureSource gTextIconA9 = { { (u32)gTextIconA9Ids }, 0, 0, 32, 32, 0, 3 };
+u32 gTextIconAEIds[1] = { 0x1E33 };
+TextureSource gTextIconAE = { { (u32)gTextIconAEIds }, 0, 0, 16, 32, 0, 2 };
+u32 gTextIconAFIds[1] = { 0xB7D };
+TextureSource gTextIconAF = { { (u32)gTextIconAFIds }, 0, 0, 32, 16, 0, 2 };
+u32 gTextIconB0Ids[1] = { 0xE54 };
+TextureSource gTextIconB0 = { { (u32)gTextIconB0Ids }, 0, 0, 32, 16, 0, 2 };
+u32 gTextIconAAIds[1] = { 0xBA9 };
+TextureSource gTextIconAA = { { (u32)gTextIconAAIds }, 0, 0, 32, 32, 0, 2 };
+u32 gTextIconABIds[1] = { 0xEA0 };
+TextureSource gTextIconAB = { { (u32)gTextIconABIds }, 0, 0, 32, 32, 0, 2 };
+u32 gTextIconACIds[1] = { 0x1257 };
+TextureSource gTextIconAC = { { (u32)gTextIconACIds }, 0, 0, 32, 32, 0, 2 };
+u32 gTextIconADIds[1] = { 0x699 };
+TextureSource gTextIconAD = { { (u32)gTextIconADIds }, 0, 0, 32, 32, 0, 2 };
+u32 gTextIconB1Ids[10] = { 0x7E7, 0x7E8, 0x7E9, 0x7EA, 0x7EB, 0x7EC, 0x7EB, 0x7EA, 0x7E9, 0x7E8 };
+TextureSource gTextIconB1 = { { (u32)gTextIconB1Ids }, 10, 0, 32, 32, 0, 3 };
+u32 gTextIconB2Ids[4] = { 0x1000, 0x1001, 0x1002, 0x1003 };
+TextureSource gTextIconB2 = { { (u32)gTextIconB2Ids }, 3, 0, 16, 16, 0, 2 };
+u32 gTextIconB4Ids[4] = { 0x108B, 0x108C, 0x108D, 0x108E };
+TextureSource gTextIconB4 = { { (u32)gTextIconB4Ids }, 3, 0, 16, 16, 0, 2 };
+u32 gTextIconB3Ids[4] = { 0x10E0, 0x10E1, 0x10E2, 0x10E3 };
+TextureSource gTextIconB3 = { { (u32)gTextIconB3Ids }, 3, 0, 16, 16, 0, 2 };
+u32 gTextIconB5Ids[4] = { 0xBFD, 0xBFE, 0xBFF, 0xC00 };
+TextureSource gTextIconB5 = { { (u32)gTextIconB5Ids }, 3, 0, 16, 16, 0, 2 };
+u32 gTextIconB6Ids[1] = { 0x1081 };
+TextureSource gTextIconB6 = { { (u32)gTextIconB6Ids }, 1, 0, 16, 16, 0, 2 };
+u32 gTextIconB7Ids[1] = { 0xD21 };
+TextureSource gTextIconB7 = { { (u32)gTextIconB7Ids }, 1, 0, 16, 16, 0, 2 };
+u32 gTextIconB8Ids[1] = { 0xEA2 };
+TextureSource gTextIconB8 = { { (u32)gTextIconB8Ids }, 1, 0, 16, 16, 0, 2 };
+u32 gTextIconB9Ids[1] = { 0x11B7 };
+TextureSource gTextIconB9 = { { (u32)gTextIconB9Ids }, 1, 0, 16, 16, 0, 2 };
+u32 gTextIconBAIds[1] = { 0xCED };
+TextureSource gTextIconBA = { { (u32)gTextIconBAIds }, 1, 0, 32, 16, 0, 2 };
+u32 gTextIconBBIds[2] = { 0x67B, 0x67C };
+TextureSource gTextIconBB = { { (u32)gTextIconBBIds }, 2, 0, 16, 16, 0, 2 };
 
 /* Texture ids that ground_shadow_draw of game_13AE20 indexes with a byte of its object. Count by fit: three words
  * reach gPlacedObjectBounceTextures. */

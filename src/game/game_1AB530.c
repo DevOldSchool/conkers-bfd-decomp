@@ -239,8 +239,8 @@ s32 func_1517E4A8(s32 arg0, FlareNode *arg1, s32 arg2, s32 arg3, s32 arg4, s32 a
             fy = glow->screenY - (dy * (i * 2 + 2)) / 5.0f;
             fy += (f32)target * 0.015625f;
             sprite.alpha = val;
-            sprite.width = ((f32)(target << 12) * D_800380A0) / 255.0f;
-            sprite.height = ((f32)(target << 12) * D_800380A4) / 255.0f;
+            sprite.width = ((f32)(target << 12) * gScreenScaleX) / 255.0f;
+            sprite.height = ((f32)(target << 12) * gScreenScaleY) / 255.0f;
             gSpriteSkipPrimColor = 0;
             arg0 = sprite_draw(arg0, &sprite, fx, fy);
             {

@@ -498,7 +498,7 @@ Gfx *text_box_draw_lines(Gfx *gdl, TextBoxEffect *box, u8 red, u8 green, u8 blue
 
         x = box->screenX - box->textHalfWidth;
         y = box->screenY - box->textHalfHeight;
-        gSPDisplayList(gdl++, D_800859A0);
+        gSPDisplayList(gdl++, gTextDrawSetupDL);
         first = 1;
         while (text->text[index] == '\n') {
             index++;

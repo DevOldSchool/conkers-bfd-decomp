@@ -12,106 +12,106 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_record_glyph_emitter_groups.md
  */
 
-typedef struct Game6EA90Glyph {
+typedef struct TextGlyphMetrics {
     u8 width;
     u8 height;
     u8 xOffset;
     u8 yOffset;
-} Game6EA90Glyph;
+} TextGlyphMetrics;
 
 /*
- * This unit's .data from 0x80085930: the 95 characters func_15042C40 maps to glyph
+ * This unit's .data from 0x80085930: the 95 characters font_glyph_index maps to glyph
  * indices, then pointers to the glyph bitmap and glyph metric buffers (95 x 224 and
  * 95 x 4 bytes in .bss), with end-of-object padding to 0x800859A0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 
 u8 gGlyphCharacters[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ&\\^:,$\"=!.>#{([<-%+?})];/~'\304\344\326\366\334\374\337\300\340\302\342\307\347\311\351\310\353\312\352\313\352\316\356\317\357\324\364\333\364\331\372@";
-GlyphBitmap *gGlyphBitmaps[] = { D_800C68B0 };
-u8 *gGlyphMetrics[] = { D_800CBBD0 };
+GlyphBitmap *gGlyphBitmaps[] = { gFontGlyphPixels };
+u8 *gGlyphMetrics[] = { gFontGlyphMetrics };
 
-void func_150415E0(s32 arg0, s32 *arg1, s32 *arg2, f32 *arg3, s32 *arg4, f32 *arg5) {
-    if ((arg0 >= 0xA8) && (arg0 < 0x100)) {
-        *arg5 = 1.0f;
-        switch (arg0) {
+void text_icon_metrics(s32 code, s32 *width, s32 *height, f32 *lift, s32 *opaque, f32 *scale) {
+    if ((code >= 0xA8) && (code < 0x100)) {
+        *scale = 1.0f;
+        switch (code) {
             case 0xA8:
             case 0xA9:
-                *arg1 = 0x20;
-                *arg2 = 0x12;
-                *arg3 = 3.1f;
-                *arg4 = 1;
+                *width = 0x20;
+                *height = 0x12;
+                *lift = 3.1f;
+                *opaque = 1;
                 break;
             case 0xAA:
             case 0xAB:
             case 0xAC:
             case 0xAD:
-                *arg1 = 0x20;
-                *arg2 = 0x1B;
-                *arg3 = 2.0f;
-                *arg4 = 1;
-                *arg5 = 0.603f;
+                *width = 0x20;
+                *height = 0x1B;
+                *lift = 2.0f;
+                *opaque = 1;
+                *scale = 0.603f;
                 break;
             case 0xAE:
-                *arg1 = 0x10;
-                *arg2 = 0x11;
-                *arg3 = -1.6f;
-                *arg4 = 1;
+                *width = 0x10;
+                *height = 0x11;
+                *lift = -1.6f;
+                *opaque = 1;
                 break;
             case 0xAF:
             case 0xB0:
-                *arg1 = 0x2E;
-                *arg2 = 0x10;
-                *arg3 = 2.0f;
-                *arg4 = 1;
+                *width = 0x2E;
+                *height = 0x10;
+                *lift = 2.0f;
+                *opaque = 1;
                 break;
             case 0xB6:
             case 0xB7:
             case 0xB8:
             case 0xB9:
-                *arg1 = 0x10;
-                *arg2 = 0xC;
-                *arg3 = 2.0f;
-                *arg4 = 0;
+                *width = 0x10;
+                *height = 0xC;
+                *lift = 2.0f;
+                *opaque = 0;
                 break;
             case 0xBA:
-                *arg4 = 0;
-                *arg3 = 0.2f;
-                *arg1 = 0x37;
-                *arg2 = 0xC;
+                *opaque = 0;
+                *lift = 0.2f;
+                *width = 0x37;
+                *height = 0xC;
                 break;
             case 0xB1:
-                *arg1 = 0x26;
-                *arg2 = 0x18;
-                *arg3 = 2.0f;
-                *arg4 = 1;
-                *arg5 = 0.726f;
+                *width = 0x26;
+                *height = 0x18;
+                *lift = 2.0f;
+                *opaque = 1;
+                *scale = 0.726f;
                 break;
             default:
-                *arg1 = 0xC;
-                *arg2 = 0x10;
-                *arg3 = 2.0f;
-                *arg4 = 0;
+                *width = 0xC;
+                *height = 0x10;
+                *lift = 2.0f;
+                *opaque = 0;
                 break;
         }
     } else {
-        *arg3 = 0.0f;
-        *arg1 = 0;
-        *arg2 = 0;
+        *lift = 0.0f;
+        *width = 0;
+        *height = 0;
     }
 }
 
-typedef struct Game6EA90Sprite {
-    u8 unk_00[6];
+typedef struct TextIconSprite {
+    u8 unk_0[6];
     s16 scaleX;
     s16 scaleY;
     u8 alpha;
-    u8 unk_0B[2];
+    u8 unk_B[2];
     u8 flip;
-    u8 unk_0E[2];
+    u8 unk_E[2];
     void *data;
-} Game6EA90Sprite;
+} TextIconSprite;
 
-s32 func_15042C40(u8);
+s32 font_glyph_index(u8);
 f32 cosf(f32);
 s32 texture_source_load(s32, void *, s32, void *, s32, s32, s32, s32, s32);
 s32 sprite_draw(s32, void *, f32, f32);
@@ -120,7 +120,7 @@ Gfx *text_draw(Gfx *dl, f32 x, f32 y, const u8 *text, u8 red, u8 green, u8 blue,
                                 u8 alpha, f32 scaleX, f32 scaleY, s32 count) {
     u8 glyph;
     TextureSource *image;
-    Game6EA90Sprite sprite;
+    TextIconSprite sprite;
     s32 frame;
     GameRenderView *view;
     f32 sx;
@@ -164,19 +164,19 @@ Gfx *text_draw(Gfx *dl, f32 x, f32 y, const u8 *text, u8 red, u8 green, u8 blue,
     view = (GameRenderView *)((u8 *)gViews + gViewCurrent * sizeof(GameRenderView));
     scaleX *= view->spriteScaleX;
     scaleY *= view->spriteScaleY;
-    scaleX *= D_800380A0;
-    scaleY *= D_800380A4;
+    scaleX *= gScreenScaleX;
+    scaleY *= gScreenScaleY;
     prevWidth = prevHeight = -1;
     width = 0;
     i = 0;
     gDPPipeSync(dl++);
     gDPSetPrimColor(dl++, 1, 0, red, green, blue, alpha);
-    D_800CBD57 = red;
-    D_800CBD58 = green;
-    D_800CBD59 = blue;
-    D_800CBD5A = alpha;
-    D_800CBD5B = 0;
-    D_800CBD5D = 0;
+    gTextPrimRed = red;
+    gTextPrimGreen = green;
+    gTextPrimBlue = blue;
+    gTextPrimAlpha = alpha;
+    gTextPulseEnabled = 0;
+    gTextWaveEnabled = 0;
     r = red;
     g = green;
     b = blue;
@@ -185,56 +185,56 @@ Gfx *text_draw(Gfx *dl, f32 x, f32 y, const u8 *text, u8 red, u8 green, u8 blue,
     baseGreen = green;
     baseBlue = blue;
     wavePhase = 0;
-    D_800CBD5E += gFrameTicks * 6;
+    gTextWavePhase += gFrameTicks * 6;
     glyph = 0;
     pulse = 0.0f;
     sw = scaleX;
     th = scaleY;
     while (i < count) {
         start = dl;
-        if (r != D_800CBD57 || g != D_800CBD58 || b != D_800CBD59 || baseAlpha != D_800CBD5A) {
-            D_800CBD57 = r;
-            D_800CBD58 = g;
-            D_800CBD59 = b;
-            D_800CBD5A = baseAlpha;
-            alpha = D_800CBD5A;
-            gDPSetPrimColor(dl++, 1, 0, D_800CBD57, D_800CBD58, D_800CBD59, D_800CBD5A);
+        if (r != gTextPrimRed || g != gTextPrimGreen || b != gTextPrimBlue || baseAlpha != gTextPrimAlpha) {
+            gTextPrimRed = r;
+            gTextPrimGreen = g;
+            gTextPrimBlue = b;
+            gTextPrimAlpha = baseAlpha;
+            alpha = gTextPrimAlpha;
+            gDPSetPrimColor(dl++, 1, 0, gTextPrimRed, gTextPrimGreen, gTextPrimBlue, gTextPrimAlpha);
         }
-        if (D_800CBD5B != 0) {
-            red = D_800CBD57;
-            green = D_800CBD58;
-            blue = D_800CBD59;
-            alpha = (D_800CBD5A - 0x7F) * pulse + 127.0f;
-            if (D_800CBD5A < alpha) {
-                alpha = D_800CBD5A;
+        if (gTextPulseEnabled != 0) {
+            red = gTextPrimRed;
+            green = gTextPrimGreen;
+            blue = gTextPrimBlue;
+            alpha = (gTextPrimAlpha - 0x7F) * pulse + 127.0f;
+            if (gTextPrimAlpha < alpha) {
+                alpha = gTextPrimAlpha;
             }
             gDPSetPrimColor(dl++, 1, 0, red, green, blue, alpha);
         }
-        if (D_800CBD5D != 0) {
-            phase = D_800CBD5E + wavePhase;
+        if (gTextWaveEnabled != 0) {
+            phase = gTextWavePhase + wavePhase;
             wobble = (cosf((phase & 0xFF) * 0.024543693f) + 1.0f) * 1.5f;
             wavePhase += 0x4E;
         }
         // RULE-EXCEPTION: frame, the reference reserves the word at 0x124 that no instruction touches; without this local the frame is 0x1b0 not 0x1b8. An unused u8 gives the same code
         c = text[i];
         if (c == 0xBC) {
-            D_800CBD50 = 0xFF;
+            gTextControlCode = 0xFF;
         } else {
             font = 0;
-            glyph = func_15042C40(c);
+            glyph = font_glyph_index(c);
             if (glyph >= 0xA1) {
-                D_800CBD50 = glyph;
+                gTextControlCode = glyph;
             } else {
-                D_800CBD50 = 0xFF;
+                gTextControlCode = 0xFF;
             }
         }
-        switch (D_800CBD50) {
+        switch (gTextControlCode) {
             case 0xA1:
-                D_800CBD5B = 0;
+                gTextPulseEnabled = 0;
                 r = baseRed;
                 g = baseGreen;
                 b = baseBlue;
-                D_800CBD5D = 0;
+                gTextWaveEnabled = 0;
                 break;
             case 0xA2:
                 r = 0xFF;
@@ -257,92 +257,92 @@ Gfx *text_draw(Gfx *dl, f32 x, f32 y, const u8 *text, u8 red, u8 green, u8 blue,
                 b = 0;
                 break;
             case 0xA6:
-                D_800CBD5B = 1;
-                D_800CBD5C += gFrameTicks * 8;
-                pulse = (cosf(D_800CBD5C * 0.024543693f) + 1.0f) * 0.5f;
+                gTextPulseEnabled = 1;
+                gTextPulsePhase += gFrameTicks * 8;
+                pulse = (cosf(gTextPulsePhase * 0.024543693f) + 1.0f) * 0.5f;
                 break;
             case 0xA7:
-                D_800CBD5D = 1;
+                gTextWaveEnabled = 1;
                 break;
             case 0xA8:
-                image = &D_800915DC;
+                image = &gTextIconA8;
                 frame = 0;
                 break;
             case 0xA9:
-                image = &D_800915EC;
+                image = &gTextIconA9;
                 frame = 0;
                 break;
             case 0xAE:
-                image = &D_800915FC;
+                image = &gTextIconAE;
                 frame = 0;
                 break;
             case 0xAF:
-                image = &D_8009160C;
+                image = &gTextIconAF;
                 frame = 0;
                 break;
             case 0xB0:
-                image = &D_8009161C;
+                image = &gTextIconB0;
                 frame = 0;
                 break;
             case 0xAA:
-                image = &D_8009162C;
+                image = &gTextIconAA;
                 frame = 0;
                 break;
             case 0xAB:
-                image = &D_8009163C;
+                image = &gTextIconAB;
                 frame = 0;
                 break;
             case 0xAC:
-                image = &D_8009164C;
+                image = &gTextIconAC;
                 frame = 0;
                 break;
             case 0xAD:
-                image = &D_8009165C;
+                image = &gTextIconAD;
                 frame = 0;
                 break;
             case 0xB2:
-                image = &D_800916AC;
-                frame = (D_800CBD4E >> 8) & 3;
+                image = &gTextIconB2;
+                frame = (gTextIconPhase >> 8) & 3;
                 break;
             case 0xB4:
-                image = &D_800916C8;
-                frame = (D_800CBD4E >> 8) & 3;
+                image = &gTextIconB4;
+                frame = (gTextIconPhase >> 8) & 3;
                 break;
             case 0xB3:
-                image = &D_800916E4;
-                frame = (D_800CBD4E >> 8) & 3;
+                image = &gTextIconB3;
+                frame = (gTextIconPhase >> 8) & 3;
                 break;
             case 0xB5:
-                image = &D_80091700;
-                frame = (D_800CBD4E >> 8) & 3;
+                image = &gTextIconB5;
+                frame = (gTextIconPhase >> 8) & 3;
                 break;
             case 0xB6:
-                image = &D_80091710;
+                image = &gTextIconB6;
                 frame = 0;
                 break;
             case 0xB7:
-                image = &D_80091720;
+                image = &gTextIconB7;
                 frame = 0;
                 break;
             case 0xB8:
-                image = &D_80091730;
+                image = &gTextIconB8;
                 frame = 0;
                 break;
             case 0xB9:
-                image = &D_80091740;
+                image = &gTextIconB9;
                 frame = 0;
                 break;
             case 0xBA:
-                image = &D_80091750;
+                image = &gTextIconBA;
                 frame = 0;
                 break;
             case 0xBB:
-                image = &D_80091764;
-                frame = (D_800CBD4E >> 10) & 1;
+                image = &gTextIconBB;
+                frame = (gTextIconPhase >> 10) & 1;
                 break;
             case 0xB1:
-                frame = (D_800CBD4E >> 8) % 10;
-                image = &D_80091690;
+                frame = (gTextIconPhase >> 8) % 10;
+                image = &gTextIconB1;
                 break;
         }
         gDPPipeSync(dl++);
@@ -350,7 +350,7 @@ Gfx *text_draw(Gfx *dl, f32 x, f32 y, const u8 *text, u8 red, u8 green, u8 blue,
         if (font != 1) {
             draw = 0;
             if (glyph == 0x60) {
-                x += 4.0f * D_800380A0;
+                x += 4.0f * gScreenScaleX;
             } else if (glyph < 0xA1 || glyph >= 0xA8) {
                 if (glyph >= 0xA8 && glyph < 0x100) {
                     f32 lift;
@@ -359,14 +359,14 @@ Gfx *text_draw(Gfx *dl, f32 x, f32 y, const u8 *text, u8 red, u8 green, u8 blue,
                     f32 dx;
                     f32 dy;
 
-                    func_150415E0(glyph, &width, &height, &lift, &opaque, &scale);
-                    if (D_800CBD5D != 0) {
+                    text_icon_metrics(glyph, &width, &height, &lift, &opaque, &scale);
+                    if (gTextWaveEnabled != 0) {
                         lift += wobble;
                     }
                     view = (GameRenderView *)((u8 *)gViews + gViewCurrent * sizeof(GameRenderView));
-                    dx = view->spriteScaleX * ((width >> 1) * scale) * D_800380A0;
+                    dx = view->spriteScaleX * ((width >> 1) * scale) * gScreenScaleX;
                     x += dx;
-                    dy = view->spriteScaleY * ((height >> 1) * scale) * D_800380A4;
+                    dy = view->spriteScaleY * ((height >> 1) * scale) * gScreenScaleY;
                     y += dy;
                     sprite.flip = 0;
                     sprite.alpha = alpha;
@@ -385,7 +385,7 @@ Gfx *text_draw(Gfx *dl, f32 x, f32 y, const u8 *text, u8 red, u8 green, u8 blue,
                         dl = (Gfx *)sprite_draw((s32)dl, &sprite, x, y - lift);
                     }
                     gSPDisplayList(dl++, gSpriteDrawEndDL);
-                    gSPDisplayList(dl++, D_800859A0);
+                    gSPDisplayList(dl++, gTextDrawSetupDL);
                     gSpriteSkipPrimColor = 0;
                     y -= dy;
                     x += dx * 0.5f;
@@ -399,18 +399,19 @@ Gfx *text_draw(Gfx *dl, f32 x, f32 y, const u8 *text, u8 red, u8 green, u8 blue,
         if (draw) {
             GlyphBitmap **bank;
 
-            width = ((Game6EA90Glyph *)gGlyphMetrics[font])[glyph].width;
-            height = ((Game6EA90Glyph *)gGlyphMetrics[font])[glyph].height;
+            width = ((TextGlyphMetrics *)gGlyphMetrics[font])[glyph].width;
+            height = ((TextGlyphMetrics *)gGlyphMetrics[font])[glyph].height;
             sx = scaleX * 0.00024414062f;
             sy = scaleY * 0.00024414062f;
             off = 0.0f;
-            if (D_800CBD5D != 0) {
+            if (gTextWaveEnabled != 0) {
                 off += wobble;
             }
-            x += ((Game6EA90Glyph *)gGlyphMetrics[font])[glyph].xOffset * D_800380A0 * sx;
-            y += (((Game6EA90Glyph *)gGlyphMetrics[font])[glyph].yOffset - off) * D_800380A4 * sy;
+            x += ((TextGlyphMetrics *)gGlyphMetrics[font])[glyph].xOffset * gScreenScaleX * sx;
+            y += (((TextGlyphMetrics *)gGlyphMetrics[font])[glyph].yOffset - off) * gScreenScaleY * sy;
             view = (GameRenderView *)((u8 *)gViews + gViewCurrent * sizeof(GameRenderView));
-            if (view->left <= x + width * D_800380A0 && x < view->right && view->top <= y + height * D_800380A4 &&
+            if (view->left <= x + width * gScreenScaleX && x < view->right &&
+                 view->top <= y + height * gScreenScaleY &&
                 y < view->bottom) {
                 // RULE-EXCEPTION: frame, the reference reserves a home at 0xe0 that no instruction touches; without this local the frame is 0x1b0 not 0x1b8, and an unused local does not match either
                 bank = &gGlyphBitmaps[font];
@@ -429,8 +430,8 @@ Gfx *text_draw(Gfx *dl, f32 x, f32 y, const u8 *text, u8 red, u8 green, u8 blue,
                 gSPScisTextureRectangle(dl++, (s32)(x * 4), iy << 2, (s32)(x * 4 + w * 4), ((s32)h + iy) << 2, 3, 0,
                                         ((32 - (s32)((y - iy) * 32.0f)) * 4096) / th, dsdx, dtdy);
             }
-            y -= (((Game6EA90Glyph *)gGlyphMetrics[font])[glyph].yOffset - off) * D_800380A4 * sx;
-            x += (((Game6EA90Glyph *)gGlyphMetrics[font])[glyph].width - 1) * D_800380A0 * sy;
+            y -= (((TextGlyphMetrics *)gGlyphMetrics[font])[glyph].yOffset - off) * gScreenScaleY * sx;
+            x += (((TextGlyphMetrics *)gGlyphMetrics[font])[glyph].width - 1) * gScreenScaleX * sy;
         }
         i++;
         prevWidth = width;
@@ -470,7 +471,7 @@ void text_measure(const u8 *text, s32 *width, s32 *height, s32 *depth) {
                 continue;
             }
             font = 0;
-            glyph = func_15042C40(text[i]);
+            glyph = font_glyph_index(text[i]);
             // The compiler deletes this test, because font is always 0 here, so the ROM does not show it. The form follows
             // text_draw, which draws the same glyph codes and does run the test (0x15041EB0) (ruling of 2026-12-23).
             if (font != 1) {
@@ -489,7 +490,7 @@ void text_measure(const u8 *text, s32 *width, s32 *height, s32 *depth) {
                         f32 scale;
                         s32 extent;
 
-                        func_150415E0(glyph, &advance, &glyphHeight, &lift, &opaque, &scale);
+                        text_icon_metrics(glyph, &advance, &glyphHeight, &lift, &opaque, &scale);
                         *width += advance * scale;
                         extent = (s32)((s32)(glyphHeight * scale) - lift) + 1;
                         if (lineHeight < extent) {
@@ -518,9 +519,9 @@ void text_measure(const u8 *text, s32 *width, s32 *height, s32 *depth) {
                 draw = 1;
             }
             if (draw) {
-                *width += ((Game6EA90Glyph *)gGlyphMetrics[font])[glyph].width + ((Game6EA90Glyph *)gGlyphMetrics[font])[glyph].xOffset - 1;
-                if (((Game6EA90Glyph *)gGlyphMetrics[font])[glyph].height + ((Game6EA90Glyph *)gGlyphMetrics[font])[glyph].yOffset >= lineHeight) {
-                    lineHeight = ((Game6EA90Glyph *)gGlyphMetrics[font])[glyph].height + ((Game6EA90Glyph *)gGlyphMetrics[font])[glyph].yOffset;
+                *width += ((TextGlyphMetrics *)gGlyphMetrics[font])[glyph].width + ((TextGlyphMetrics *)gGlyphMetrics[font])[glyph].xOffset - 1;
+                if (((TextGlyphMetrics *)gGlyphMetrics[font])[glyph].height + ((TextGlyphMetrics *)gGlyphMetrics[font])[glyph].yOffset >= lineHeight) {
+                    lineHeight = ((TextGlyphMetrics *)gGlyphMetrics[font])[glyph].height + ((TextGlyphMetrics *)gGlyphMetrics[font])[glyph].yOffset;
                 }
             }
             i++;
@@ -529,24 +530,24 @@ void text_measure(const u8 *text, s32 *width, s32 *height, s32 *depth) {
             *width = maxWidth;
         }
         *height += lineHeight;
-        *width *= D_800380A0;
-        *height *= D_800380A4;
-        *depth *= D_800380A0;
+        *width *= gScreenScaleX;
+        *height *= gScreenScaleY;
+        *depth *= gScreenScaleX;
     }
 }
 
-s32 func_15042C40(u8 arg0) {
-    u8 c;
-    s32 i;
+s32 font_glyph_index(u8 code) {
+    u8 folded;
+    s32 index;
 
-    c = ((arg0 >= 0x61) && (arg0 < 0x7B)) ? arg0 - 0x20 : arg0;
-    if (arg0 == 0x20) {
+    folded = ((code >= 0x61) && (code < 0x7B)) ? code - 0x20 : code;
+    if (code == 0x20) {
         return 0x60;
     }
-    for (i = 0; i < 0x5F; i++) {
-        if (c == gGlyphCharacters[i]) {
-            return i;
+    for (index = 0; index < 0x5F; index++) {
+        if (folded == gGlyphCharacters[index]) {
+            return index;
         }
     }
-    return arg0;
+    return code;
 }

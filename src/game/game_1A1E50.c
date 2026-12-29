@@ -39,7 +39,7 @@ void level_update_scenery(s32 level, s32 arg1) {
         ground_sprites_update_visible();
         pulse_tracks_update();
     }
-    D_800CBD4E += gFrameTicks << 6;
+    gTextIconPhase += gFrameTicks << 6;
 }
 typedef union Game1A1E50DisplayCommand {
     struct {
