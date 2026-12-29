@@ -2022,7 +2022,7 @@ void flame_jet_emit_moving_effects(CharacterFlamethrowerActor *arg0, Vec3f *arg1
     packet.flags = 0x12;
     packet.frame = 0;
     packet.step = 0;
-    packet.source = &D_80090514;
+    packet.source = &gFlameJetParticleTexture;
     packet.lifetime = 300;
     do {
         speed = random_fraction() * preset->speed_range + preset->speed;

@@ -32,6 +32,7 @@
 | Impact rings and point callbacks, waiting for review | [Impact ring and arc names](impact_ring_names.md) |
 | Spark lines, pipe debris and class display lists, waiting for review | [Spark line and display list names](spark_line_names.md) |
 | Puff motion, falling fragments and flames, waiting for review | [Puff and flame names](puff_flame_names.md) |
+| Falling liquid streams, jets and drip effects, waiting for review | [Liquid stream and drip names](liquid_stream_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

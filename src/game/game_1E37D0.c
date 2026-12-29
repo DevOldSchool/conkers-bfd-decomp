@@ -42,9 +42,9 @@ typedef struct Game1E37D0Spawn {
     TrailEffectParams params;
 } Game1E37D0Spawn;
 
-struct Game174BF0Packet;
+struct TrailGroundPacket;
 void *memcpy(void *, const void *, u32);
-void *trail_effect_create(TrailEffectParams *, s32, s32, s32, s32, s32, s32, s32, struct Game174BF0Packet *, u8, s32);
+void *trail_effect_create(TrailEffectParams *, s32, s32, s32, s32, s32, s32, s32, struct TrailGroundPacket *, u8, s32);
 
 void func_151B6320(Actor *arg0, u8 arg1, s32 group) {
     Game1E37D0Spawn local;

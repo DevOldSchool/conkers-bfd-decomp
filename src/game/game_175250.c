@@ -546,8 +546,8 @@ void trail_motion_free(void *arg0) {
 
 s32 actor_trail_grow_from_box(TrailEffect *);
 s32 actor_trail_fade(TrailEffect *);
-s32 func_150AED9C(TrailEffect *);
-s32 func_150AF1C0(TrailEffect *);
+s32 death_drip_trail_fade(TrailEffect *);
+s32 trail_ring_burst_fade(TrailEffect *);
 s32 func_150C251C(TrailEffect *);
 s32 func_150C1978(TrailEffect *);
 s32 pipe_trail_fade(TrailEffect *);
@@ -557,8 +557,8 @@ s32 spray_trail_check_water(TrailEffect *);
 s32 edge_trail_fade(TrailEffect *);
 s32 func_1514B844(TrailEffect *);
 s32 actor_trail_hit_ground(TrailEffect *, s32, s32, s32, f32);
-s32 func_150DDFAC(TrailEffect *, s32, s32, s32, f32, void *);
-s32 func_150DE12C(TrailEffect *, s32, s32, s32, f32, void *);
+s32 trail_hit_create_large_splat(TrailEffect *, s32, s32, s32, f32, void *);
+s32 trail_hit_create_small_splat(TrailEffect *, s32, s32, s32, f32, void *);
 s32 pipe_trail_hit_ground(TrailEffect *, s32, s32, s32, f32, s32);
 s32 surface_splash_trail_hit_ground(TrailEffect *, s32, s32, s32, f32, s32);
 s32 liquid_trail_hit_ground(TrailEffect *, s32, s32, s32, f32, s32);
@@ -583,8 +583,8 @@ s32 (*gTrailMotionUpdateCallbacks[])() = {
 s32 (*gTrailMotionUpdateCallbacks2[])() = {
     NULL,
     (Game175250Callback)actor_trail_fade,
-    (Game175250Callback)func_150AED9C,
-    (Game175250Callback)func_150AF1C0,
+    (Game175250Callback)death_drip_trail_fade,
+    (Game175250Callback)trail_ring_burst_fade,
     (Game175250Callback)func_150C251C,
     (Game175250Callback)func_150C1978,
     (Game175250Callback)trail_motion_fade,
@@ -602,8 +602,8 @@ s32 (*gTrailMotionHitCallbacks[])(void *, f32, f32, f32, f32, void *) = {
     NULL,
     (Game175250HitCallback)trail_motion_stop_on_hit,
     (Game175250HitCallback)actor_trail_hit_ground,
-    (Game175250HitCallback)func_150DDFAC,
-    (Game175250HitCallback)func_150DE12C,
+    (Game175250HitCallback)trail_hit_create_large_splat,
+    (Game175250HitCallback)trail_hit_create_small_splat,
     (Game175250HitCallback)pipe_trail_hit_ground,
     (Game175250HitCallback)surface_splash_trail_hit_ground,
     (Game175250HitCallback)liquid_trail_hit_ground,

@@ -492,7 +492,7 @@ void placed_object_face_camera_y(PlacedObject *object) {
 
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void actor_play_sound(s32, void *);
-void func_150DDED0(void *);
+void boiler_lift_schedule_stream(void *);
 
 #define SQ(x) ((x) * (x))
 
@@ -577,8 +577,8 @@ void placed_object_update_boiler_lift(PlacedObject *object) {
                     timer = 50;
                     count++;
                     // RULE-EXCEPTION: always-true test, the reference tests the function address (0x1511C190 beqz $v0); a direct call scores 1177
-                    if (func_150DDED0 != NULL) {
-                        (*func_150DDED0)(object);
+                    if (boiler_lift_schedule_stream != NULL) {
+                        (*boiler_lift_schedule_stream)(object);
                     }
                 }
                 if (actor != NULL) {

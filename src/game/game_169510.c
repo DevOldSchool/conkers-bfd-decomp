@@ -1962,8 +1962,8 @@ typedef void (*Game169510Event)(void *, s32, u8);
 s32 quad_effect_update_fade_out(QuadEffect *);
 s32 func_150B961C(void *);
 s32 func_150BA35C(void *);
-s32 func_150AEDD8(void *);
-s32 func_150DE2A4(void *);
+s32 quad_effect_fade_32_slot_4(void *);
+s32 quad_effect_fade_32_slot_5(void *);
 s32 quad_effect_fade_from_tail(void *);
 s8 actor_state_update_surface_mark(QuadEffect *);
 s8 actor_state_update_mark_8(QuadEffect *);
@@ -2127,8 +2127,8 @@ s32 (*gQuadEffectUpdateCallbacks[])(u8 *) = {
     (Game169510Callback)quad_effect_update_fade_out,
     (Game169510Callback)func_150B961C,
     (Game169510Callback)func_150BA35C,
-    (Game169510Callback)func_150AEDD8,
-    (Game169510Callback)func_150DE2A4,
+    (Game169510Callback)quad_effect_fade_32_slot_4,
+    (Game169510Callback)quad_effect_fade_32_slot_5,
     (Game169510Callback)quad_effect_fade_from_tail,
     (Game169510Callback)actor_state_update_surface_mark,
     (Game169510Callback)actor_state_update_mark_8,

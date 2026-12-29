@@ -1336,69 +1336,69 @@ void motion_trail_emit(MotionTrailEmission *emission, u8 eventKey) {
         } while (count != 0);
     }
 }
-typedef struct Game153298Config {
+typedef struct MovingEffectEmission {
     Vec3f position;
     s16 countBase, countRange, yawBase, yawRange, pitchBase, pitchRange;
     f32 speedBase, speedRange;
-    s16 lifeBase, lifeRange, sizeBase, sizeRange;
-    s8 mode;
-    u8 kind;
-    s16 fadeBase, fadeRange, field2E;
-    s16 field30, field32, field34, field36;
-    s32 flags;
-    u8 color, alpha;
-} Game153298Config;
+    s16 lifeBase, lifeRange, gravityBase, gravityRange;
+    s8 callback;
+    u8 flags;
+    s16 fadeBase, fadeRange, frameStep;
+    s16 scaleXBase, scaleXRange, scaleYBase, scaleYRange;
+    s32 source;
+    u8 intensity, alpha;
+} MovingEffectEmission;
 
-void moving_effect_emit(Game153298Config *arg0, u8 arg1, s32 group) {
+void moving_effect_emit(MovingEffectEmission *emission, u8 eventKey, s32 group) {
     MovingEffectParams packet;
     f32 speed;
-    f32 cosinePitch;
-    f32 sineYaw;
-    f32 cosineYaw;
-    f32 sinePitch;
+    f32 pitchSine;
+    f32 yawCosine;
+    f32 yawSine;
+    f32 pitchCosine;
     f32 horizontal;
     s16 yaw;
     s16 pitch;
     s32 count;
 
-    packet.x = (s32)arg0->position.x;
-    packet.y = (s32)arg0->position.y;
-    packet.z = (s32)arg0->position.z;
-    packet.fx = (u16)(s32)(arg0->position.x * 256.0f);
-    packet.fz = (u16)(s32)(arg0->position.y * 256.0f);
-    packet.fy = (u16)(s32)(arg0->position.z * 256.0f);
-    packet.red = arg0->color;
-    packet.green = arg0->color;
-    packet.blue = arg0->color;
+    packet.x = (s32)emission->position.x;
+    packet.y = (s32)emission->position.y;
+    packet.z = (s32)emission->position.z;
+    packet.fx = (u16)(s32)(emission->position.x * 256.0f);
+    packet.fz = (u16)(s32)(emission->position.y * 256.0f);
+    packet.fy = (u16)(s32)(emission->position.z * 256.0f);
+    packet.red = emission->intensity;
+    packet.green = emission->intensity;
+    packet.blue = emission->intensity;
     packet.env0 = 0;
     packet.env1 = 0;
     packet.env2 = 0;
-    packet.alpha = arg0->alpha;
-    packet.callback = arg0->mode;
-    packet.flags = arg0->kind;
+    packet.alpha = emission->alpha;
+    packet.callback = emission->callback;
+    packet.flags = emission->flags;
     packet.frame = 0;
-    packet.step = arg0->field2E;
-    packet.source = (void *)arg0->flags;
-    count = random_u32() % (u32)(arg0->countRange + 1) + arg0->countBase;
+    packet.step = emission->frameStep;
+    packet.source = (void *)emission->source;
+    count = random_u32() % (u32)(emission->countRange + 1) + emission->countBase;
     if (count != 0) {
         do {
-            yaw = random_u32() % (u32)(arg0->yawRange + 1) + arg0->yawBase;
-            pitch = random_u32() % (u32)(arg0->pitchRange + 1) + arg0->pitchBase;
-            sinePitch = effect_cos_byte(pitch);
-            cosinePitch = effect_cos_byte(pitch - 64);
-            sineYaw = effect_cos_byte(yaw);
-            cosineYaw = effect_cos_byte(yaw - 64);
-            speed = random_fraction() * arg0->speedRange + arg0->speedBase;
-            packet.lifetime = random_u32() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
-            horizontal = speed * sinePitch;
-            packet.vx = (s32)(horizontal * cosineYaw);
-            packet.vy = (s32)(-speed * cosinePitch);
-            packet.vz = (s32)(horizontal * sineYaw);
-            packet.gravity = random_u32() % (u32)(arg0->sizeRange + 1) + arg0->sizeBase;
-            packet.fade = random_u32() % (u32)(arg0->fadeRange + 1) + arg0->fadeBase;
-            packet.scaleX = random_u32() % (u32)(arg0->field32 + 1) + arg0->field30;
-            packet.scaleY = random_u32() % (u32)(arg0->field36 + 1) + arg0->field34;
-            moving_effect_create(&packet, 0, 0, -1, arg1, group);
+            yaw = random_u32() % (u32)(emission->yawRange + 1) + emission->yawBase;
+            pitch = random_u32() % (u32)(emission->pitchRange + 1) + emission->pitchBase;
+            pitchCosine = effect_cos_byte(pitch);
+            pitchSine = effect_cos_byte(pitch - 64);
+            yawCosine = effect_cos_byte(yaw);
+            yawSine = effect_cos_byte(yaw - 64);
+            speed = random_fraction() * emission->speedRange + emission->speedBase;
+            packet.lifetime = random_u32() % (u32)(emission->lifeRange + 1) + emission->lifeBase;
+            horizontal = speed * pitchCosine;
+            packet.vx = (s32)(horizontal * yawSine);
+            packet.vy = (s32)(-speed * pitchSine);
+            packet.vz = (s32)(horizontal * yawCosine);
+            packet.gravity = random_u32() % (u32)(emission->gravityRange + 1) + emission->gravityBase;
+            packet.fade = random_u32() % (u32)(emission->fadeRange + 1) + emission->fadeBase;
+            packet.scaleX = random_u32() % (u32)(emission->scaleXRange + 1) + emission->scaleXBase;
+            packet.scaleY = random_u32() % (u32)(emission->scaleYRange + 1) + emission->scaleYBase;
+            moving_effect_create(&packet, 0, 0, -1, eventKey, group);
             count--;
         } while (count != 0);
     }

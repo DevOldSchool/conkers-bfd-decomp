@@ -186,7 +186,7 @@ typedef void (*Game1765E0Event)(void *, void *, u8);
 
 void death_drip_expire(void *);
 void drip_emitter_expire(TimedEffect *);
-void func_150DDF88(void *);
+void boiler_lift_stream_start(void *);
 void func_151A18DC(TimedEffect *);
 void func_151A1EE8(TimedEffect *);
 void disc_flame_emitter_expire(void *);
@@ -194,7 +194,7 @@ void joint_trail_pair_expire(s32);
 void flamethrower_timer_create_trail(void *);
 void explosion_aftermath_expire(TimedEffect *);
 void func_150DEBE0(s32);
-void func_150DBC60(TimedEffect *);
+void cutscene_flame_jet_emit_trails(TimedEffect *);
 void ground_bits_ring_update(void *);
 void func_151A11E4(void *);
 void func_151A1998(void *);
@@ -426,7 +426,7 @@ Gfx gTimedEffectEndDL[] = {
 Game1765E0Hook2 gTimedEffectExpiredCallbacks[] = {
     (Game1765E0Hook2)death_drip_expire,
     (Game1765E0Hook2)drip_emitter_expire,
-    (Game1765E0Hook2)func_150DDF88,
+    (Game1765E0Hook2)boiler_lift_stream_start,
     (Game1765E0Hook2)func_151A18DC,
     (Game1765E0Hook2)func_151A1EE8,
     (Game1765E0Hook2)disc_flame_emitter_expire,
@@ -436,7 +436,7 @@ Game1765E0Hook2 gTimedEffectExpiredCallbacks[] = {
     (Game1765E0Hook2)func_150DEBE0,
 };
 Game1765E0Hook2 gTimedEffectTickCallbacks[] = {
-    (Game1765E0Hook2)func_150DBC60,
+    (Game1765E0Hook2)cutscene_flame_jet_emit_trails,
     (Game1765E0Hook2)ground_bits_ring_update,
     (Game1765E0Hook2)func_151A11E4,
     (Game1765E0Hook2)func_151A1998,

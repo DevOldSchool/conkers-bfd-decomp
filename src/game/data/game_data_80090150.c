@@ -148,20 +148,20 @@ ResolvedTexture D_800903AC = { 0xBB5, 64, 64, 4, 1, 0, 0 };
 u32 D_800903B8[1] = { 0x50D };
 TextureSource D_800903BC = { { (u32)D_800903B8 }, 1, 0, 32, 16, 0, 2 };
 
-/* Named by gEffectTextureSources. game_109220 also stores D_800903C8 in an effect descriptor, and air_bubbles_draw of
- * game_BC510 draws gAirBubbleTexture. */
-TextureSource D_800903C8 = { { 0x714 }, 1, 0, 16, 16, 3, 1 };
+/* gEffectTextureSources includes both. liquid_stream_create selects gPullStreamDropTexture for the pull targets.
+ * air_bubbles_draw uses gAirBubbleTexture. */
+TextureSource gPullStreamDropTexture = { { 0x714 }, 1, 0, 16, 16, 3, 1 };
 TextureSource gAirBubbleTexture = { { 0x4B2 }, 1, 0, 32, 32, 5, 2 };
 
-/* gExpandingQuadTexture is the record expanding_quad_draw_setup of game_193430 selects; game_109220 stores D_80090414 in an effect
- * descriptor. */
+/* expanding_quad_draw_setup selects gExpandingQuadTexture.
+ * The boiler lift streams use gBoilerStreamDropTexture. */
 u32 gExpandingQuadTextureIds[5] = { 0x910, 0x911, 0x912, 0x913, 0x914 };
 TextureSource gExpandingQuadTexture = { { (u32)gExpandingQuadTextureIds }, 5, 0, 32, 32, 0, 3 };
-u32 D_80090400[5] = { 0xFD3, 0xFD4, 0xFD5, 0xFD6, 0xFD7 };
-TextureSource D_80090414 = { { (u32)D_80090400 }, 5, 0, 32, 32, 0, 3 };
+u32 gBoilerStreamDropTextureIds[5] = { 0xFD3, 0xFD4, 0xFD5, 0xFD6, 0xFD7 };
+TextureSource gBoilerStreamDropTexture = { { (u32)gBoilerStreamDropTextureIds }, 5, 0, 32, 32, 0, 3 };
 
-/* Named by gEffectTextureSources. effects/characterflamethrower and game_108E90 also store D_80090514 in a descriptor
- * and game_111A00 gShotImpactKind8Texture; moving_effect_draw of game_1944C0 compares a source with gPuffTexture. */
+/* The flame jet and character flamethrower share gFlameJetParticleTexture. The shot impact path uses
+ * gShotImpactKind8Texture. moving_effect_draw tests the source pointer against gPuffTexture. */
 TextureSource D_80090420 = { { 0x52F }, 1, 0, 16, 16, 3, 1 };
 TextureSource D_8009042C = { { 0xB05 }, 1, 0, 32, 32, 0, 3 };
 TextureSource D_80090438 = { { 0xB06 }, 1, 0, 32, 32, 0, 3 };
@@ -181,7 +181,7 @@ TextureSource D_800904E4 = { { 0xA9E }, 1, 0, 32, 32, 0, 3 };
 TextureSource D_800904F0 = { { 0x4AC }, 1, 0, 32, 32, 0, 3 };
 TextureSource D_800904FC = { { 0x1043 }, 1, 0, 32, 32, 3, 1 };
 TextureSource D_80090508 = { { 0x1E30 }, 1, 0, 32, 32, 0, 3 };
-TextureSource D_80090514 = { { 0xBA6 }, 1, 0, 16, 16, 0, 3 };
+TextureSource gFlameJetParticleTexture = { { 0xBA6 }, 1, 0, 16, 16, 0, 3 };
 TextureSource gShotImpactKind8Texture = { { 0x1C2B }, 1, 0, 16, 16, 0, 3 };
 TextureSource D_8009052C = { { 0x4BD }, 1, 0, 16, 16, 5, 2 };
 u32 gPuffTextureIds[1] = { 0x721 };
@@ -235,7 +235,7 @@ u32 gSplashSpriteTextureIds[10] = { 0xE5E, 0xE64, 0xE65, 0xE66, 0xE67, 0xE5F, 0x
 TextureSource gSplashSpriteTexture = { { (u32)gSplashSpriteTextureIds }, 10, 0, 16, 16, 4, 1 };
 u32 gRadialSpriteDecalTextureIds[10] = { 0xED9, 0xEDF, 0xEE0, 0xEE1, 0xEE2, 0xEDA, 0xEDB, 0xEDC, 0xEDD, 0xEDE };
 TextureSource gRadialSpriteDecalTexture = { { (u32)gRadialSpriteDecalTextureIds }, 10, 0, 64, 64, 4, 1 };
-TextureSource D_80090704 = { { 0x1C03 }, 1, 0, 32, 32, 0, 3 };
+TextureSource gDeathDripBurstTexture = { { 0x1C03 }, 1, 0, 32, 32, 0, 3 };
 TextureSource D_80090710 = { { 0x1C02 }, 1, 0, 16, 64, 0, 3 };
 u32 D_8009071C[5] = { 0x79E, 0x79F, 0x7A0, 0x7A1, 0x7A2 };
 TextureSource D_80090730 = { { (u32)D_8009071C }, 5, 0, 32, 32, 0, 3 };
@@ -284,8 +284,8 @@ u32 D_80090824[1] = { 0x1C27 }; /* [14] */
 u32 D_80090828[1] = { 0xF80 }; /* [10] */
 u32 D_8009082C[1] = { 0xD0C }; /* [11] */
 u32 D_80090830[1] = { 0xFDE }; /* [12] */
-u32 D_80090834[1] = { 0x4A9 }; /* [24] */
-u32 D_80090838[1] = { 0xFDB }; /* [25] */
+u32 gPullStreamRibbonTextureIds[1] = { 0x4A9 }; /* [24] */
+u32 gBoilerStreamRibbonTextureIds[1] = { 0xFDB }; /* [25] */
 u32 D_8009083C[1] = { 0xE36 }; /* [26] */
 u32 D_80090840[1] = { 0x4B8 }; /* [32] */
 u32 D_80090844[1] = { 0x4B9 }; /* [33] */
@@ -470,10 +470,10 @@ u32 D_80090B58[1] = { 0x88F }; /* [205] */
 u32 D_80090B5C[1] = { 0x7F6 }; /* [206] */
 
 /* Frame tables that stand after gTextureSources, which points at them: declared here, defined below. */
-extern u32 D_80091520[1];
-extern u32 D_80091524[1];
-extern u32 D_80091528[1];
-extern u32 D_8009152C[1];
+extern u32 gSmallSplatTexture27Ids[1];
+extern u32 gSmallSplatTexture28Ids[1];
+extern u32 gLargeSplatTexture29Ids[1];
+extern u32 gLargeSplatTexture30Ids[1];
 extern u32 D_80091530[1];
 extern u32 D_80091534[1];
 extern u32 D_80091538[1];
@@ -518,13 +518,13 @@ TextureSource gTextureSources[207] = {
     /*  21 */ { { (u32)D_800917E8 }, 1, 0, 64, 64, 4, 1 },
     /*  22 */ { { (u32)D_80090818 }, 1, 0, 32, 32, 3, 1 },
     /*  23 */ { { (u32)D_800915BC }, 5, 0, 64, 64, 4, 1 },
-    /*  24 */ { { (u32)D_80090834 }, 1, 0, 32, 32, 0, 3 },
-    /*  25 */ { { (u32)D_80090838 }, 1, 0, 32, 64, 0, 2 },
+    /*  24 */ { { (u32)gPullStreamRibbonTextureIds }, 1, 0, 32, 32, 0, 3 },
+    /*  25 */ { { (u32)gBoilerStreamRibbonTextureIds }, 1, 0, 32, 64, 0, 2 },
     /*  26 */ { { (u32)D_8009083C }, 1, 0, 32, 64, 0, 2 },
-    /*  27 */ { { (u32)D_80091520 }, 1, 0, 32, 32, 0, 3 },
-    /*  28 */ { { (u32)D_80091524 }, 1, 0, 32, 32, 0, 3 },
-    /*  29 */ { { (u32)D_80091528 }, 1, 0, 32, 32, 0, 3 },
-    /*  30 */ { { (u32)D_8009152C }, 1, 0, 32, 32, 0, 3 },
+    /*  27 */ { { (u32)gSmallSplatTexture27Ids }, 1, 0, 32, 32, 0, 3 },
+    /*  28 */ { { (u32)gSmallSplatTexture28Ids }, 1, 0, 32, 32, 0, 3 },
+    /*  29 */ { { (u32)gLargeSplatTexture29Ids }, 1, 0, 32, 32, 0, 3 },
+    /*  30 */ { { (u32)gLargeSplatTexture30Ids }, 1, 0, 32, 32, 0, 3 },
     /*  31 */ { { (u32)D_80090B04 }, 1, 0, 32, 32, 3, 1 },
     /*  32 */ { { (u32)D_80090840 }, 1, 0, 64, 64, 3, 1 },
     /*  33 */ { { (u32)D_80090844 }, 1, 0, 64, 64, 3, 1 },
@@ -708,10 +708,10 @@ TextureSource gTextureSources[207] = {
 ResolvedTexture D_80091514 = { 0x1C3D, 64, 16, 0, 3, 1, 0 };
 
 /* Frame tables of nine gTextureSources entries. */
-u32 D_80091520[1] = { 0x3B6 }; /* [27] */
-u32 D_80091524[1] = { 0x3B7 }; /* [28] */
-u32 D_80091528[1] = { 0xFD9 }; /* [29] */
-u32 D_8009152C[1] = { 0xFDA }; /* [30] */
+u32 gSmallSplatTexture27Ids[1] = { 0x3B6 }; /* [27] */
+u32 gSmallSplatTexture28Ids[1] = { 0x3B7 }; /* [28] */
+u32 gLargeSplatTexture29Ids[1] = { 0xFD9 }; /* [29] */
+u32 gLargeSplatTexture30Ids[1] = { 0xFDA }; /* [30] */
 u32 D_80091530[1] = { 0x1C5C }; /* [15] */
 u32 D_80091534[1] = { 0x1C5D }; /* [16] */
 u32 D_80091538[1] = { 0x1C5E }; /* [17] */

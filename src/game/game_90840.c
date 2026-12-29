@@ -1175,7 +1175,7 @@ s32 func_15080CF4(void);
 s32 actor_add_attachment_set(void *, s32, f32, s32);
 Actor *actor_find_by_id(u8);
 void func_150D8B88(void *);
-void *func_150DBD70(u8);
+void *liquid_stream_create(u8);
 void actor_start_effect_fuse(void *);
 void gun_smoke_stop(void *);
 void gun_smoke_create(void *, u8, s16, u8, s32);
@@ -1537,11 +1537,11 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                 if (gLevel == LEVEL_W1_ROCK_SOLID) {
                     ((Game90840Inner *)actor->extension)->field_28 = gZones[12].x;
                     ((Game90840Inner *)actor->extension)->field_2C = gZones[12].z;
-                    func_150DBD70(5);
+                    liquid_stream_create(5);
                 } else {
                     ((Game90840Inner *)actor->extension)->field_28 = gZones[2].x;
                     ((Game90840Inner *)actor->extension)->field_2C = gZones[2].z;
-                    func_150DBD70(0);
+                    liquid_stream_create(0);
                 }
                 actor->moveAngle = 0xC000;
                 speed = 1.05f;

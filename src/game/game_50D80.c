@@ -1254,7 +1254,7 @@ void caption_create_subtitle(u8, u8 *, s16, u8, s32);
 void caption_create_typed(u8, u8 *, s16, u8, s32);
 void caption_create_white(u8, u8 *, s16, u8, s32);
 void func_150DB518(s32, s32, s32, s32, s32, s16, u8, s32);
-void func_150DB9E0(void *, s32, u8);
+void cutscene_create_flame_jet(void *, s32, u8);
 void func_150E06D8(void *, u8, u8, s32);
 void shot_tracer_create(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, s16, u16, s8, s16, s16, s32, u8, u8,
                         s32, u8, u8, f32, f32, f32, f32, f32, f32);
@@ -2489,7 +2489,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             } else {
                 kind = command->mode;
             }
-            func_150DB9E0(trackActor, kind, sceneIndex);
+            cutscene_create_flame_jet(trackActor, kind, sceneIndex);
         } else if (command->id == 0x26) {
             s32 delta;
             void *handle;
