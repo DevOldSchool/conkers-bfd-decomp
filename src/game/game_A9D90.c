@@ -332,14 +332,14 @@ void player_respawn(Actor *actor) {
     s32 saved;
     s8 player;
     s8 state;
-    s8 actorState;
+    s8 savedTeamPlusOne;
     s8 mode;
     s32 choice;
     s32 slot;
 
     saved = actor->extension->attackCount;
     state = actor->extension->unk_1B0;
-    actorState = actor->unk_328;
+    savedTeamPlusOne = actor->teamPlusOne;
     mode = actor->extension->unk_1AF;
     if (gMultiplayer != 0) {
         player = actor->extension->unk_11B;
@@ -365,7 +365,7 @@ void player_respawn(Actor *actor) {
     actor_spawn(&gSpawnRecords[slot], slot, 0, 0, 0);
     actor->extension->unk_1B0 = state;
     actor->extension->unk_1AF = mode;
-    actor->unk_328 = actorState;
+    actor->teamPlusOne = savedTeamPlusOne;
     if (gViewLastIndex >= slot) {
         camera_init(&gCameras[slot], slot, D_800BE9F2, (s8)player);
         wipe_reset(slot);
@@ -527,7 +527,7 @@ s32 actor_create_death_effect(Actor *owner) {
     case 0xAD:
     case 0xAE:
     case 0xAF:
-        owner->unk_328 = 0;
+        owner->teamPlusOne = 0;
         actor_detach_all_parts(owner, 0);
         actor_create_death_drips(owner);
         return 1;

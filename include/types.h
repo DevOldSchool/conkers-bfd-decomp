@@ -697,7 +697,7 @@ struct Actor {
     /* 0x31C */ ActorExtension *extension;  // extra 0x1C0-byte state; NULL for most actors
     u8  pad320[0x4];
     /* 0x324 */ void *lookJoints;  // up to three joints that turn to a look target: yaw, pitch and speeds of each, 0x48 bytes; NULL if the model has none
-    s8  unk_328;  // team + 1, 0 if none
+    s8  teamPlusOne;  // team + 1, 0 if none
     u8  pad329[0x3];
 };
 

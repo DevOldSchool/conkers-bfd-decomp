@@ -970,7 +970,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         actor->arrivalDistance = arg2[2];
         break;
     case 0x7D:
-        actor->unk_328 = arg2[2] + 1;
+        actor->teamPlusOne = arg2[2] + 1;
         break;
     case 0x7E:
         ((struct GameC4DC0Owner *)actor->extension)->unk_7C = arg2[2];

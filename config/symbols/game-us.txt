@@ -567,7 +567,7 @@ gMatchPartnerCount = 0x8008FD70; // size:0x1
 gMenuFadeSpeed = 0x8008FD74; // size:0x1
 gMatchFirstAppearance = 0x8008FD7C; // size:0x1
 gMenuStep = 0x8008FD80; // size:0x1
-D_8008FD84 = 0x8008FD84; // size:0x1
+gCutsceneFrontendSkipRequest = 0x8008FD84; // size:0x1
 gMatchSlotCount = 0x8008FD88; // size:0x1
 gPlayerCountWithBots = 0x8008FD8C; // size:0x1
 gPlayerCount = 0x8008FD90; // size:0x1
@@ -9011,3 +9011,22 @@ path_nodes_group_at_height = 0x15085DA8; // type:func
 path_nodes_find_nearest = 0x15085DF8; // type:func
 gPathNodeSearchHint = 0x8008729C;
 gPathSearchDistance = 0x800D2354;
+
+// Tank controls and turret aim. Evidence: docs/evidence/names/tank_controls_names.md
+tank_update = 0x150ED748; // type:func
+tank_hide_in_first_person = 0x150ED578; // type:func
+tank_scroll_tracks = 0x150ED638; // type:func
+tank_angle_delta = 0x150ED1D0; // type:func
+tank_relative_yaw = 0x150ED234; // type:func
+tank_pitch_correction = 0x150ED298; // type:func
+actor_update_immune_aim_view = 0x150EEC84; // type:func
+actor_update_immune_scripted_movement = 0x150EEDA8; // type:func
+
+// Cutscene control flags and actor tracks. Evidence: docs/evidence/names/cutscene_actor_tracks_names.md
+gCutsceneHideLevel = 0x800C3662;
+gCutsceneSkipCameraRestore = 0x800C3680;
+gCutsceneFadeAtEnd = 0x800C3C8B;
+gCutsceneActionRestoreTicks = 0x800C3A58;
+gCutsceneLipSyncActorIndex = 0x800D18D0;
+gActorParentUniqueIdBase = 0x800CBFDF;
+gCollisionExcludedActorPlusOne = 0x800D35DC;

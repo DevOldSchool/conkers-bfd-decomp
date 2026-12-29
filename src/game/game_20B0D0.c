@@ -575,7 +575,7 @@ loaded:
     if (gCutsceneState[0] == 1) {
         D_8008FE24 = 0;
         if (gMenuTicks < 0x546 && gPlayerPadPressed[0] != 0) {
-            D_8008FD84 = 1;
+            gCutsceneFrontendSkipRequest = 1;
         }
     } else {
         if (D_8008FEFC > 0) {
@@ -4218,7 +4218,7 @@ void menu_characters_reset(void) {
     for (i = 0; i < 4; i++) {
         gMenuCharacters[i] = NULL;
     }
-    D_8008FD84 = 0;
+    gCutsceneFrontendSkipRequest = 0;
 }
 s32 fade_covers_all_views(void);                                /* extern */
 

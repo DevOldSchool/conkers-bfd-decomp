@@ -988,7 +988,7 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
         } else if (record->value == 0x55) {
             texture_swings_set_target(record->unk_4);
         } else if (record->value == 0x59) {
-            D_800C3C8B = 1;
+            gCutsceneFadeAtEnd = 1;
         } else if (record->value == 0x5A) {
             gDebugActorIndex = actor - gActors;
             if (actor->id == 0x53) {
@@ -1136,7 +1136,7 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
         // RULE-EXCEPTION: empty test, the reference compares the value with 0x6B and returns handled; without it scores 415
         } else if (record->value == 0x6B) { // rom-evidence: 0x1502634C li at,107; 0x15026350 beq s0,at to the common return
         } else if (record->value == 0x6D) {
-            D_800C3662 = !record->unk_4;
+            gCutsceneHideLevel = !record->unk_4;
         } else if (record->value == 0x74) {
             gFrameTimeDivisor = record->unk_5;
         } else if (record->value == 0x6F) {
@@ -1159,7 +1159,7 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
             }
         } else if (record->value == 0x7B) {
             if (gLevel == LEVEL_FRONTEND) {
-                D_800C3680 = 1;
+                gCutsceneSkipCameraRestore = 1;
             }
         } else if (record->value == 0x7D) {
             if (actor != NULL) {
@@ -1169,7 +1169,7 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
             }
         } else if (record->value == 0x7E) {
             if (actor != NULL) {
-                D_800D18D0 = actor - gActors;
+                gCutsceneLipSyncActorIndex = actor - gActors;
             }
         } else if (record->value == 0x7F) {
             gSkyUseHarbourReturnTiles = 1;

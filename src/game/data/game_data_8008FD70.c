@@ -23,7 +23,7 @@
  * Read by: game_20B0D0 (everything but gHudScaleX and gHudScaleY) and game_20B050 (gPlayerCountWithBots, gPlayerCount,
  * gTitleLoadStep). Twelve of the first 28 variables have a reader besides game_20B0D0; apart from game_20B050
  * these are game_215960 and 37 units that link before game_20B050:
- *   gMatchFirstAppearance: game_215960.  D_8008FD84: game_49D30.  gTitleLoadStep: game_20B050.
+ *   gMatchFirstAppearance: game_215960.  gCutsceneFrontendSkipRequest: game_49D30.  gTitleLoadStep: game_20B050.
  *   gPlayerCountWithBots (29 units): game_3BA70, game_43820, game_43D00, game_71820, game_77BE0, game_80B80, game_83300,
  *     game_981E0, game_A9820, game_A9D90, game_AC030, game_AEB40, game_B2220, game_B4080, game_BC510, game_C4DC0,
  *     game_CCD00, game_FBBF0, game_100810, game_1028F0, game_11A680, game_144C70, game_147470, game_1483E0,
@@ -55,14 +55,14 @@ void menu_update_credits(void);
 void menu_update_credits_end(void);
 
 /* The width of each variable is that of its loads and stores; the bytes after a one- or two-byte variable are
- * alignment. D_8008FD84, gMatchRestart, gBotCount, gTeamSizeShift and D_8008FDDC are only stored or have their
+ * alignment. gMatchRestart, gBotCount, gTeamSizeShift and D_8008FDDC are only stored or have their
  * address taken. */
 s8 gMatchPartnerCount = 0;
 u8 gMenuFadeSpeed = 8;
 s32 gMatchTicksLeft = 1000;
 s8 gMatchFirstAppearance = 0;
 u8 gMenuStep = 0;
-s8 D_8008FD84 = 0;
+s8 gCutsceneFrontendSkipRequest = 0;
 s8 gMatchSlotCount = 1;
 /* The number of players, which 30 units read (game_20B0D0 and the 29 the header names). */
 s8 gPlayerCountWithBots = 1;

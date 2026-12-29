@@ -25,5 +25,5 @@ void actors_reset(void) {
     gActorShotRequestsPending = 0;
     bzero(&gModelAnimationState, 0x18);
     gModelAnimationState.scrollStep = 1;
-    D_800D18D0 = 0;
+    gCutsceneLipSyncActorIndex = 0;
 }

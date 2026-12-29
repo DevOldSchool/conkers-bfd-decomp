@@ -1329,7 +1329,8 @@ Gfx *hud_draw_match_players(Gfx *dl) {
                 gDPPipeSync(dl++);
                 gDPSetCombineLERP(dl++, 1, 0, ENVIRONMENT, 0, 0, 0, 0, ENVIRONMENT, 1, 0, ENVIRONMENT, 0, 0, 0, 0, ENVIRONMENT);
                 for (j = 0; j != 25; j++) {
-                    if (j == i || (j < gPlayerCountWithBots && player_get_stat(j, 3) > 0) || gActors[j].unk_328 != 0) {
+                    if (j == i || (j < gPlayerCountWithBots && player_get_stat(j, 3) > 0) ||
+                         gActors[j].teamPlusOne != 0) {
                         gDPPipeSync(dl++);
                         centerY = y + 3.4f;
                         centerX = x + 3.6f;
@@ -1525,8 +1526,8 @@ Gfx *radar_draw(Gfx *dl, s32 step, s16 *rows, s32 mode, u8 zoomed) {
                     continue;
                 }
                 actor = &gActors[j];
-                if (actor->interaction_state != 0 && actor->unk_328 != 0) {
-                    team = actor->unk_328 - 1;
+                if (actor->interaction_state != 0 && actor->teamPlusOne != 0) {
+                    team = actor->teamPlusOne - 1;
                     if (j < gPlayerCountWithBots) {
                         if (player_get_stat(j, 3) <= 0) {
                             team = -1;

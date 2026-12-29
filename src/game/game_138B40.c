@@ -85,7 +85,7 @@ Gfx *level_draw(Gfx *gdl, s16 viewport) {
     player = &gCameras[viewport];
     D_800BEBA0 = 1;
     skip = 0;
-    if (gCutsceneState[0] == 1 && D_800C3662 != 0) {
+    if (gCutsceneState[0] == 1 && gCutsceneHideLevel != 0) {
         skip = 1;
     }
     if (gPlayersOutMask & (1 << viewport)) {

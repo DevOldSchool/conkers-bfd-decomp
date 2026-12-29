@@ -122,7 +122,7 @@ void actors_update(void) {
         }
         gActorCurrent = p;
         p->unk12 += 1;
-        D_800D35DC = i + 1;
+        gCollisionExcludedActorPlusOne = i + 1;
         gSavedActorFrameTicks = 0;
         result = 0;
         if (gMultiplayer != 0) {
@@ -237,10 +237,10 @@ void actors_update(void) {
     action_dialogue_update();
     gActorCurrent = gActors;
     gDebugActorIndex = 0;
-    D_800D35DC = 0;
+    gCollisionExcludedActorPlusOne = 0;
 }
 void bzero(void *, s32);
-void func_150ED578(void *);
+void tank_hide_in_first_person(void *);
 
 void actors_update_late(void) {
     s32 i;
@@ -266,7 +266,7 @@ void actors_update_late(void) {
             switch (p[4]) {
             case 0x28:
             case 0x77:
-                func_150ED578(p);
+                tank_hide_in_first_person(p);
                 break;
             }
         }
@@ -1016,9 +1016,9 @@ void level_w1_raptor_nest_actor_pre_update(s32);
 void level_w1_raptor_nest_actor_post_update(s32);
 void actor_update_transport(Actor *);
 void func_150E0BE0(Actor *);
-void func_150ED748(Actor *);
-void func_150EEC84(Actor *);
-void func_150EEDA8(Actor *);
+void tank_update(Actor *);
+void actor_update_immune_aim_view(Actor *);
+void actor_update_immune_scripted_movement(Actor *);
 void func_150F34F4(Actor *);
 
 s32 D_80086000 = 0;
@@ -1033,8 +1033,8 @@ ActorStateCallback gActorStateCallbacks[43] = {
     (ActorStateCallback)func_150C3994, func_150F34F4, NULL, NULL,
     (ActorStateCallback)func_150C3574, (ActorStateCallback)actor_remove_if_dead, func_150E0BE0,
      actor_remove_at_animation_end,
-    actor_update_anvil_or_crossbow, NULL, func_150ED748, func_150CE740,
-    actor_update_transport, projectile_update_motion_and_hits, NULL, func_150EEDA8,
-    func_150BDB70, func_150EEC84, func_150C3230, actor_update_corpse,
+    actor_update_anvil_or_crossbow, NULL, tank_update, func_150CE740,
+    actor_update_transport, projectile_update_motion_and_hits, NULL, actor_update_immune_scripted_movement,
+    func_150BDB70, actor_update_immune_aim_view, func_150C3230, actor_update_corpse,
     (ActorStateCallback)actor_update_split_half, player_update_shrinking_death, actor_update_sinking_death,
 };

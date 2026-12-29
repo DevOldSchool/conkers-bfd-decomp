@@ -176,6 +176,8 @@
 | Electric arc curves and owner links, waiting for review | [Bézier tangents, jitter points, joint and surface attachments and chain release](electric_arc_curve_names.md) |
 | Actor scripts, hit voices and death actions, waiting for review | [Model entries, fallback keys, command inputs and the shared actor timer](actor_script_inputs_names.md) |
 | Path node searches and height groups, waiting for review | [Height boundaries, nearest nodes, penalized routes and the two distance results](path_node_search_names.md) |
+| Tank controls and turret aim, waiting for review | [Track movement, first-person hiding, shot correction and aim-view actors](tank_controls_names.md) |
+| Cutscene control flags and actor tracks, waiting for review | [Skip requests, camera restoration, lip sync, actor identity and movement](cutscene_actor_tracks_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and
@@ -593,8 +595,8 @@ settled. `screen_effect_create` and `func_15167D84` are defined in two of them
 | `ModelListBurst` | `effects/blood.c` |
 
 `flags34` of `SparkParams` and `OutwardSparkParams` keeps its old
-name, because those structs use `flags` for another member. In `func_150ED748` and
-`func_1515FBC4` `arg0` stays, because a local is called `actor`.
+name, because those structs use `flags` for another member. In `func_1515FBC4`,
+`arg0` stays because a local is called `actor`.
 
 ## Recorded, but not applied
 

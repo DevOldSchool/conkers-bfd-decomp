@@ -54075,7 +54075,7 @@
           },
           "size_bytes": 100,
           "state": "matched",
-          "symbol": "func_150ED1D0",
+          "symbol": "tank_angle_delta",
           "vram": "0x150ED1D0"
         }
       },
@@ -54093,7 +54093,7 @@
           },
           "size_bytes": 100,
           "state": "matched",
-          "symbol": "func_150ED234",
+          "symbol": "tank_relative_yaw",
           "vram": "0x150ED234"
         }
       },
@@ -54111,7 +54111,7 @@
           },
           "size_bytes": 736,
           "state": "matched",
-          "symbol": "func_150ED298",
+          "symbol": "tank_pitch_correction",
           "vram": "0x150ED298"
         }
       },
@@ -54129,7 +54129,7 @@
           },
           "size_bytes": 192,
           "state": "matched",
-          "symbol": "func_150ED578",
+          "symbol": "tank_hide_in_first_person",
           "vram": "0x150ED578"
         }
       },
@@ -54147,7 +54147,7 @@
           },
           "size_bytes": 272,
           "state": "matched",
-          "symbol": "func_150ED638",
+          "symbol": "tank_scroll_tracks",
           "vram": "0x150ED638"
         }
       },
@@ -54165,7 +54165,7 @@
           },
           "size_bytes": 5436,
           "state": "matched",
-          "symbol": "func_150ED748",
+          "symbol": "tank_update",
           "vram": "0x150ED748"
         }
       },
@@ -54183,7 +54183,7 @@
           },
           "size_bytes": 292,
           "state": "matched",
-          "symbol": "func_150EEC84",
+          "symbol": "actor_update_immune_aim_view",
           "vram": "0x150EEC84"
         }
       },
@@ -54201,7 +54201,7 @@
           },
           "size_bytes": 88,
           "state": "matched",
-          "symbol": "func_150EEDA8",
+          "symbol": "actor_update_immune_scripted_movement",
           "vram": "0x150EEDA8"
         }
       },
@@ -93500,7 +93500,7 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "d7fe38441e4b7a10193b79d2dd25688c407765049f223c3170d964e2f6b198df",
+            "assembly_sha256": "4e56c82bc6dd249f991857b69228e0d3f3c9f4d2621faca62bfe498ac825eca9",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "ae19597257807c5db472150bf02abf66d6c23c0bc969dfe40383805b77acbc26",
             "verified_revision": "working-tree"

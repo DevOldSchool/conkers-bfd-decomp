@@ -33,7 +33,7 @@ void cutscene_update_lip_sync(void) {
                 if (var_a2 == 0) {
                     var_a2 = 0x14;
                 }
-                actor_set_mouth_shape(&gActors[D_800D18D0],
+                actor_set_mouth_shape(&gActors[gCutsceneLipSyncActorIndex],
                               buffer[3] - 1, var_a2);
             }
         } while (voice_read_text(buffer, 0x100) != 0);

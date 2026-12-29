@@ -160,7 +160,7 @@ void thrown_object_update(Actor *actor) {
                 maxDist = 30.0f;
             }
             race_entry_update(index, 0, dist);
-            actor->unk_328 = 1;
+            actor->teamPlusOne = 1;
             if (actor->unk221 == -1) {
                 other = race_entry_find_nearest_in_direction(index, dir, &blend, &tracking);
                 if (actor->owner != 0 && other == &gActors[actor->owner - 1]) {

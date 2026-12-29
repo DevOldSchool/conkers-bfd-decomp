@@ -8,7 +8,7 @@
  */
 
 void event_sound_tick_actor_cooldowns(void);
-void func_150ED638(void *, s32, s32);
+void tank_scroll_tracks(void *, s32, s32);
 
 void level_wmp_beach_update(s32 arg0) {
     Actor *var_s0;
@@ -18,7 +18,7 @@ void level_wmp_beach_update(s32 arg0) {
         var_s0 = gActors;
         do {
             if (var_s0->id == 0x28) {
-                func_150ED638(var_s0, 0x14, 0x14);
+                tank_scroll_tracks(var_s0, 0x14, 0x14);
             }
             var_s0++;
         } while (var_s0 != &gAreaAttackActor);

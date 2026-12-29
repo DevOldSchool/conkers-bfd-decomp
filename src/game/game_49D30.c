@@ -239,23 +239,23 @@ void cutscene_reset_slot(s32 owner) {
     gCutsceneAllowAnimationEvents[owner] = 0;
     gCutsceneUseActorDrawDistance[owner] = 0;
     gCutsceneActorsOnly = 0;
-    D_800C3662 = 0;
+    gCutsceneHideLevel = 0;
     gCutsceneEndHoldState = 0;
     gCutsceneSkipFadeDisabled = 0;
     gCutsceneNextIndexPlusOne = 0;
-    D_800C3A58 = 0;
+    gCutsceneActionRestoreTicks = 0;
     gCutsceneYawOffset = zero;
     gCutsceneLastFadeMode = -1;
-    D_800C3C8B = 0;
+    gCutsceneFadeAtEnd = 0;
     gCutsceneReturnYaw = initial_value;
     gCutsceneBlendYaw = initial_value;
     gCutsceneBlendDuration = 0;
-    D_800C3680 = 0;
+    gCutsceneSkipCameraRestore = 0;
     gCutsceneWasSkipped = 0;
     gCutsceneChainLiftPercent = 0x64;
     gCutscenePauseScoreAdjustment = -1;
     cutscene_clear_text_slots();
-    D_8008FD84 = 0;
+    gCutsceneFrontendSkipRequest = 0;
     gCutsceneAssumeWatched = 0;
 }
 s32 asset_load_relocated(u32 *, s32, s32 *, s32, ...);
@@ -580,10 +580,10 @@ void cutscene_skip(s32 owner) {
 }
 s32 cutscene_is_watched(s32, s32);
 
-s32 cutscene_can_skip(s32 arg0) {
+s32 cutscene_can_skip(s32 owner) {
     if (gLevel == LEVEL_FRONTEND) {
-        if (D_8008FD84 != 0) {
-            D_8008FD84 = 0;
+        if (gCutsceneFrontendSkipRequest != 0) {
+            gCutsceneFrontendSkipRequest = 0;
             return 1;
         }
         if (gCutsceneIndex[0] != 5) {
@@ -600,9 +600,9 @@ s32 cutscene_can_skip(s32 arg0) {
         if (gChapterReplayMode != 0) {
             return 1;
         }
-        if ((cutscene_is_watched(gLevel, gCutsceneIndex[arg0]) != 0) &&
-            ((gCutsceneSkipChain != 0) || ((s32)(*(u32 *)((u32)gCutsceneTime + ((u32)arg0 << 2)) + 0x1EU) <
-                *(s32 *)((u32)gCutsceneLength + ((u32)arg0 << 2))))) {
+        if ((cutscene_is_watched(gLevel, gCutsceneIndex[owner]) != 0) &&
+            ((gCutsceneSkipChain != 0) || ((s32)(*(u32 *)((u32)gCutsceneTime + ((u32)owner << 2)) + 0x1EU) <
+                *(s32 *)((u32)gCutsceneLength + ((u32)owner << 2))))) {
             return 1;
         }
     }
@@ -623,7 +623,7 @@ void cutscene_update_skip(s32 owner) {
         if (cutscene_can_skip(owner) == 0) {
             return;
         }
-        D_8008FD84 = 0;
+        gCutsceneFrontendSkipRequest = 0;
         if (gCutsceneLength[owner] - gCutsceneTime[owner] < 0x5B) {
             return;
         }
@@ -669,8 +669,8 @@ void cutscene_update_skip(s32);
 s32 func_151F2CDC(void);
 
 void cutscene_update(s32 owner) {
-    if (D_800C3A58 != 0) {
-        D_800C3A58 -= 1;
+    if (gCutsceneActionRestoreTicks != 0) {
+        gCutsceneActionRestoreTicks -= 1;
     }
     gCutscenePreviousTime[owner] = gCutsceneTime[owner];
     if (gCutsceneState[owner] == 1) {
@@ -792,7 +792,7 @@ void cutscene_end(s32 arg0, s32 owner) {
         gCutsceneActorsOnly = 0;
         cutscene_restore_actor_expressions(owner);
         cutscene_destroy_text_boxes();
-        D_800C3662 = 0;
+        gCutsceneHideLevel = 0;
         gCutsceneBlockPause = 0;
         cutscene_restore_player(owner);
         cutscene_restore_camera_and_objects(owner);
@@ -821,10 +821,10 @@ void cutscene_end(s32 arg0, s32 owner) {
             }
             return;
         }
-        if (D_800C3C8B != 0) {
+        if (gCutsceneFadeAtEnd != 0) {
             fade_start(0, 0, 0, 0x1E, 0, 0);
         }
-        D_8008FD84 = 0;
+        gCutsceneFrontendSkipRequest = 0;
         gCutsceneAssumeWatched = 0;
         gCutsceneIsGeneric = 0;
     }
@@ -867,10 +867,10 @@ void cutscene_restore_camera_and_objects(s32 sceneSlot) {
         }
     }
     if (gCutsceneNextIndexPlusOne == 0 && gCutsceneIsGeneric == 0) {
-        if (D_800C3680 == 0) {
+        if (gCutsceneSkipCameraRestore == 0) {
             camera_push_command(owner, 6, (void *)sceneSlot);
         } else {
-            D_800C3680 = 0;
+            gCutsceneSkipCameraRestore = 0;
         }
     }
     if (gCutsceneKeepSpawnedActors[sceneSlot] == 0) {
@@ -887,7 +887,7 @@ void cutscene_restore_camera_and_objects(s32 sceneSlot) {
         actor++;
     } while (actor != &gAreaAttackActor);
     if (gCutsceneNextIndexPlusOne == 0) {
-        D_800C3A58 = 2;
+        gCutsceneActionRestoreTicks = 2;
         gCutsceneOriginSet = 0;
         gCutsceneOriginYaw = gCutsceneSavedOriginYaw;
         gCutsceneOrigin.x = gCutsceneSavedOrigin[0];
@@ -1488,19 +1488,19 @@ void cutscene_cache_path_segment(s32 track, s32 segment, s32 owner) {
     }
     CURVE(owner, track).unk_3C[0] = segment;
 }
-typedef struct Game49D30Prop {
-    f32 unk_00[3];
+typedef struct CutsceneTrackProp {
+    f32 angles[3];
     u8 unk_0C[4];
     s16 position[3];
     u8 unk_16[0x16];
-    f32 unk_2C[3];
+    f32 scales[3];
     u8 unk_38[0x16];
-    u8 unk_4E;
+    u8 transformSource;
     u8 unk_4F[0x20];
-    u8 unk_6F;
+    u8 viewMask;
     u8 unk_70[0x1A];
-    u8 unk_8A;
-} Game49D30Prop;
+    u8 alpha;
+} CutsceneTrackProp;
 
 s32 cutscene_find_camera_track(s32, s32);
 void camera_process_commands(void *);
@@ -1512,7 +1512,7 @@ void cutscene_apply_tracks(s32 sceneSlot) {
     Camera *owner;
     f32 field3C;
     f32 field40;
-    Game49D30Prop *model;
+    CutsceneTrackProp *model;
     f32 limited;
     s32 alpha;
 
@@ -1622,7 +1622,7 @@ void cutscene_apply_tracks(s32 sceneSlot) {
                     gCutsceneCameraPacket.unk_30 = field3C;
                     gCutsceneCameraPacket.unk_34 = field40;
                 } else if (gCutsceneTrackChannels[sceneSlot][i].index == 3) {
-                    Game49D30Prop *target = placed_object_find_by_id(gCutsceneTrackChannels[sceneSlot][i].target);
+                    CutsceneTrackProp *target = placed_object_find_by_id(gCutsceneTrackChannels[sceneSlot][i].target);
                     if (target == NULL) {
                         continue;
                     }
@@ -1651,31 +1651,31 @@ void cutscene_apply_tracks(s32 sceneSlot) {
                 if (model == NULL) {
                     continue;
                 }
-                model->unk_4E = 0;
+                model->transformSource = 0;
                 // RULE-EXCEPTION: same-value store, the reference stores the cleared byte twice (sb $t0,0x6F($v0) at 0x15021498 and 0x1502149C); a single `&=` scores 650
-                model->unk_6F = model->unk_6F &= ~0x80;
+                model->viewMask = model->viewMask &= ~0x80;
                 model->position[0] = TRACK(sceneSlot, i).x;
                 model->position[1] = TRACK(sceneSlot, i).y + TRACK(sceneSlot, i).height;
                 model->position[2] = TRACK(sceneSlot, i).z;
-                model->unk_00[0] = TRACK(sceneSlot, i).unk_C;
-                model->unk_00[1] = TRACK(sceneSlot, i).yaw;
-                model->unk_00[2] = TRACK(sceneSlot, i).unk_14;
+                model->angles[0] = TRACK(sceneSlot, i).unk_C;
+                model->angles[1] = TRACK(sceneSlot, i).yaw;
+                model->angles[2] = TRACK(sceneSlot, i).unk_14;
                 if (-9999.0f != TRACK(sceneSlot, i).unk_18) {
-                    model->unk_2C[0] = TRACK(sceneSlot, i).unk_18 * 0.01f;
+                    model->scales[0] = TRACK(sceneSlot, i).unk_18 * 0.01f;
                 }
                 if (-9999.0f != TRACK(sceneSlot, i).unk_1C) {
-                    model->unk_2C[1] = TRACK(sceneSlot, i).unk_1C * 0.01f;
+                    model->scales[1] = TRACK(sceneSlot, i).unk_1C * 0.01f;
                 }
                 if (-9999.0f != TRACK(sceneSlot, i).unk_20) {
-                    model->unk_2C[2] = TRACK(sceneSlot, i).unk_20 * 0.01f;
+                    model->scales[2] = TRACK(sceneSlot, i).unk_20 * 0.01f;
                 }
                 alpha = TRACK(sceneSlot, i).unk_34;
                 if (alpha >= 0x100) {
-                    model->unk_8A = 0xFF;
+                    model->alpha = 0xFF;
                 } else if (alpha < 0) {
-                    model->unk_8A = 0;
+                    model->alpha = 0;
                 } else {
-                    model->unk_8A = alpha;
+                    model->alpha = alpha;
                 }
             } else if (gCutsceneTrackChannels[sceneSlot][i].kind == 2) {
                 cutscene_move_actor(actor_find_by_id(gCutsceneTrackChannels[sceneSlot][i].index), sceneSlot, i);
@@ -1704,8 +1704,8 @@ typedef struct {
 } CutsceneLookSelection;
 
 
-typedef struct Game49D30PlacedActor {
-    s32 kind;
+typedef struct CutsceneTrackActor {
+    s32 interactionState;
     u8 id[0x10];
     f32 x;
     f32 y;
@@ -1719,15 +1719,15 @@ typedef struct Game49D30PlacedActor {
     f32 speed;
     f32 yaw;
     u8 unk_44[0x10];
-    f32 field54;
+    f32 unk_54;
     u8 unk_58[0x1E];
-    u16 rotY;
-    u16 rotX;
-    u16 rotZ;
+    u16 moveAngle;
+    u16 targetAngle;
+    u16 facingAngle;
     u8 unk_7C[0x31];
     u8 inWater;
     u8 unk_AE[0x4];
-    s16 fieldB2;
+    s16 unk_B2;
     u8 unk_B4[0x4];
     f32 pitch;
     u8 unk_BC[0x8];
@@ -1737,65 +1737,65 @@ typedef struct Game49D30PlacedActor {
     u8 unk_CE[0x2];
     u8 attackMoveIndexPlusOne;
     u8 unk_D1[0x47];
-    f32 floorY;
+    f32 waterY;
     u8 unk_11C[0x30];
-    f32 scaleX;
-    f32 scaleZ;
-    f32 scaleX2;
-    f32 scaleZ2;
+    f32 xzScale;
+    f32 yScale;
+    f32 targetXzScale;
+    f32 targetYScale;
     u8 unk_15C[0x24];
     f32 groundY;
-    u8 field184[4];
-    u8 field188[4];
-    u8 field18C[0x16];
-    u8 field1A2[0x2A];
+    u8 groundMaterialStorage[4];
+    u8 groundTriangleStorage[4];
+    u8 groundVerticesStorage[0x16];
+    u8 groundLayerStorage[0x2A];
     f32 fallStartY;
     u8 unk_1D0[0x14C];
     f32 *speedOut;
-} Game49D30PlacedActor;
+} CutsceneTrackActor;
 
 void collision_query_ground_in_range(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 void actor_fade(Actor *, u8, u8, u8, u8);
 
-void cutscene_move_actor(void *arg0, s32 arg1, s32 arg2) {
-    s32 i;
+void cutscene_move_actor(void *target, s32 sceneSlot, s32 selectedTrack) {
+    s32 track;
     f32 ground;
     s32 start;
     s32 end;
-    Game49D30PlacedActor *actor;
+    CutsceneTrackActor *actor;
     s16 angle;
     f32 old[3];
     s32 slot;
     s32 scaled;
     f32 yaw;
 
-    if (gCutsceneState[arg1] == 1) {
+    if (gCutsceneState[sceneSlot] == 1) {
         gCutsceneActorsOnly = 0;
-        if (arg2 != -1) {
-            start = arg2;
-            end = arg2 + 1;
+        if (selectedTrack != -1) {
+            start = selectedTrack;
+            end = selectedTrack + 1;
         } else {
             start = 0;
-            end = gCutsceneTrackCount[arg1];
+            end = gCutsceneTrackCount[sceneSlot];
         }
-        for (i = start; i < end; i++) {
-            if (((u16 *)gCutscenePathPointCounts[arg1])[i] == 0) {
+        for (track = start; track < end; track++) {
+            if (((u16 *)gCutscenePathPointCounts[sceneSlot])[track] == 0) {
                 continue;
             }
-            if (gCutsceneTrackChannels[arg1][i].kind != 2) {
+            if (gCutsceneTrackChannels[sceneSlot][track].kind != 2) {
                 continue;
             }
-            actor = actor_find_by_id(gCutsceneTrackChannels[arg1][i].index);
-            if (actor == NULL || actor != arg0) {
+            actor = actor_find_by_id(gCutsceneTrackChannels[sceneSlot][track].index);
+            if (actor == NULL || actor != target) {
                 continue;
             }
-            slot = (Actor *)arg0 - gActors;
+            slot = (Actor *)target - gActors;
             old[0] = actor->x;
             old[1] = actor->y;
             old[2] = actor->z;
-            actor->x = gCutsceneTrackStates[arg1][i].x;
-            actor->y = gCutsceneTrackStates[arg1][i].y + gCutsceneTrackStates[arg1][i].height;
-            actor->z = gCutsceneTrackStates[arg1][i].z;
+            actor->x = gCutsceneTrackStates[sceneSlot][track].x;
+            actor->y = gCutsceneTrackStates[sceneSlot][track].y + gCutsceneTrackStates[sceneSlot][track].height;
+            actor->z = gCutsceneTrackStates[sceneSlot][track].z;
             actor->fallStartY = actor->y;
             if (gCutsceneSkipState == 0) {
                 actor->speed = (actor->x - old[0]) * (actor->x - old[0]) + (actor->z - old[2]) * (actor->z - old[2]);
@@ -1808,40 +1808,42 @@ void cutscene_move_actor(void *arg0, s32 arg1, s32 arg2) {
             if (actor->speedOut != NULL) {
                 *actor->speedOut = actor->speed + actor->speed;
             }
-            actor->field54 = 0.0f;
+            actor->unk_54 = 0.0f;
             actor->rootOffsetY = 0;
-            D_800D35DC = slot + 1;
-            collision_query_ground_in_range((s32)actor->field188, (s32)actor->field18C, &ground, (s32)&actor->floorY,
-                          (s32)actor->field184, (s32)actor->field1A2, actor->x, actor->y, actor->z, actor->y, 0,
-                          (s32)actor, -10000.0f, ((Game49D30PlacedActor *)arg0)->y);
-            D_800D35DC = 0;
+            gCollisionExcludedActorPlusOne = slot + 1;
+            collision_query_ground_in_range((s32)actor->groundTriangleStorage, (s32)actor->groundVerticesStorage,
+                                            &ground, (s32)&actor->waterY,
+                          (s32)actor->groundMaterialStorage, (s32)actor->groundLayerStorage, actor->x, actor->y,
+                           actor->z, actor->y, 0,
+                          (s32)actor, -10000.0f, ((CutsceneTrackActor *)target)->y);
+            gCollisionExcludedActorPlusOne = 0;
             actor->groundY = ground;
             actor->attackMoveIndexPlusOne = 0;
             actor->heightAboveGround = actor->y - actor->groundY;
-            if (actor->kind == 1) {
-                if (actor->floorY != -10000.0f && actor->y < actor->floorY) {
+            if (actor->interactionState == 1) {
+                if (actor->waterY != -10000.0f && actor->y < actor->waterY) {
                     actor->inWater = 1;
                 } else {
                     actor->inWater = 0;
-                    actor->fieldB2 = 0;
+                    actor->unk_B2 = 0;
                 }
             }
             scaled = 0;
-            if (gCutsceneTrackStates[arg1][i].unk_18 != -9999.0f) {
-                actor->scaleX = gCutsceneTrackStates[arg1][i].unk_18 * 0.01f;
-                actor->scaleX2 = gCutsceneTrackStates[arg1][i].unk_18 * 0.01f;
+            if (gCutsceneTrackStates[sceneSlot][track].unk_18 != -9999.0f) {
+                actor->xzScale = gCutsceneTrackStates[sceneSlot][track].unk_18 * 0.01f;
+                actor->targetXzScale = gCutsceneTrackStates[sceneSlot][track].unk_18 * 0.01f;
                 scaled = 1;
             }
-            if (gCutsceneTrackStates[arg1][i].unk_1C != -9999.0f) {
-                actor->scaleZ = gCutsceneTrackStates[arg1][i].unk_1C * 0.01f;
-                actor->scaleZ2 = gCutsceneTrackStates[arg1][i].unk_1C * 0.01f;
+            if (gCutsceneTrackStates[sceneSlot][track].unk_1C != -9999.0f) {
+                actor->yScale = gCutsceneTrackStates[sceneSlot][track].unk_1C * 0.01f;
+                actor->targetYScale = gCutsceneTrackStates[sceneSlot][track].unk_1C * 0.01f;
                 scaled = 1;
             }
             if (scaled) {
-                actor_set_scale((Actor *)actor, actor->scaleX, actor->scaleZ);
+                actor_set_scale((Actor *)actor, actor->xzScale, actor->yScale);
             }
-            actor->pitch = gCutsceneTrackStates[arg1][i].unk_C;
-            yaw = gCutsceneTrackStates[arg1][i].yaw + 180.0f;
+            actor->pitch = gCutsceneTrackStates[sceneSlot][track].unk_C;
+            yaw = gCutsceneTrackStates[sceneSlot][track].yaw + 180.0f;
             while (yaw >= 360.0f) {
                 yaw -= 360.0f;
             }
@@ -1849,16 +1851,16 @@ void cutscene_move_actor(void *arg0, s32 arg1, s32 arg2) {
                 yaw += 360.0f;
             }
             angle = (u32)(yaw * 182.04445f) - 0x4000;
-            actor->rotX = angle;
-            actor->rotZ = angle;
-            actor->rotY = angle;
+            actor->targetAngle = angle;
+            actor->facingAngle = angle;
+            actor->moveAngle = angle;
             actor->yaw = yaw;
-            actor->roll = gCutsceneTrackStates[arg1][i].unk_14;
-            gCutsceneTrackStates[arg1][i].unk_34 =
-                gCutsceneTrackStates[arg1][i].unk_34 < 0.0f ? 0.0f
-                : gCutsceneTrackStates[arg1][i].unk_34 > 255.0f ? 255.0f
-                : gCutsceneTrackStates[arg1][i].unk_34;
-            actor_fade((Actor *)actor, 1, (u8)gCutsceneTrackStates[arg1][i].unk_34, 0, 0);
+            actor->roll = gCutsceneTrackStates[sceneSlot][track].unk_14;
+            gCutsceneTrackStates[sceneSlot][track].unk_34 =
+                gCutsceneTrackStates[sceneSlot][track].unk_34 < 0.0f ? 0.0f
+                : gCutsceneTrackStates[sceneSlot][track].unk_34 > 255.0f ? 255.0f
+                : gCutsceneTrackStates[sceneSlot][track].unk_34;
+            actor_fade((Actor *)actor, 1, (u8)gCutsceneTrackStates[sceneSlot][track].unk_34, 0, 0);
             actor->prevX = actor->x;
             actor->prevY = actor->y;
             actor->prevZ = actor->z;
@@ -2187,36 +2189,36 @@ void cutscene_run_actor_state_callback(s32 *actor) {
     }
 }
 
-s32 cutscene_controls_actor(Actor *arg0) {
-    s32 set;
-    s32 i;
-    s32 owner;
-    u8 team;
+s32 cutscene_controls_actor(Actor *actor) {
+    s32 sceneSlot;
+    s32 track;
+    s32 parentIndexPlusOne;
+    u8 actorId;
 
-    set = 0;
-    if (arg0 == NULL) {
+    sceneSlot = 0;
+    if (actor == NULL) {
         return 0;
     }
-    if (arg0->interaction_state == 0) {
+    if (actor->interaction_state == 0) {
         return 0;
     }
-    if (gCutscenePathPointCounts[set] == NULL) {
+    if (gCutscenePathPointCounts[sceneSlot] == NULL) {
         return 0;
     }
-    if (arg0->drawType == 4) {
-        set = 1;
+    if (actor->drawType == 4) {
+        sceneSlot = 1;
     }
-    owner = arg0->parentIndexPlusOne;
-    if (owner != 0) {
-        team = *(u8 *)((u32)&D_800CBFDF + owner * 0x32C);
+    parentIndexPlusOne = actor->parentIndexPlusOne;
+    if (parentIndexPlusOne != 0) {
+        actorId = *(u8 *)((u32)&gActorParentUniqueIdBase + parentIndexPlusOne * 0x32C);
     } else {
-        team = arg0->unique_id;
+        actorId = actor->unique_id;
     }
-    for (i = 0; i < gCutsceneTrackCount[set]; i++) {
-        if ((((u16 *)gCutscenePathPointCounts[set])[i] != 0) &&
-            (gCutsceneTrackChannels[set][i].kind == 2) &&
-            (gCutsceneTrackChannels[set][i].index == team)) {
-            if (owner == 0) {
+    for (track = 0; track < gCutsceneTrackCount[sceneSlot]; track++) {
+        if ((((u16 *)gCutscenePathPointCounts[sceneSlot])[track] != 0) &&
+            (gCutsceneTrackChannels[sceneSlot][track].kind == 2) &&
+            (gCutsceneTrackChannels[sceneSlot][track].index == actorId)) {
+            if (parentIndexPlusOne == 0) {
                 return 1;
             }
             return 2;
@@ -2269,7 +2271,7 @@ void cutscene_transform_paths(s32 owner) {
                 cutscene_set_origin(origin->x, origin->y, origin->z, 0.0f);
             }
             if (gCutsceneTrackChannels[owner][i].index == 0) {
-                Game49D30PlacedActor *character = actor_find_by_id(gCutsceneTrackChannels[owner][i].target);
+                CutsceneTrackActor *character = actor_find_by_id(gCutsceneTrackChannels[owner][i].target);
                 if (character == NULL) {
                     return;
                 }
@@ -2277,7 +2279,7 @@ void cutscene_transform_paths(s32 owner) {
                 y = character->y;
                 z = character->z;
             } else if (gCutsceneTrackChannels[owner][i].index == 1) {
-                Game49D30Prop *prop;
+                CutsceneTrackProp *prop;
 
                 // RULE-EXCEPTION: once-used copy, the reference loads the id with lb into $v0 at 0x15022CF8 and narrows it with andi into $a0; passing the field directly emits lbu $a0 and scores 838 (frame 0xB0)
                 id = gCutsceneTrackChannels[owner][i].target;

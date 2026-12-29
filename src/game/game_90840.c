@@ -1312,7 +1312,7 @@ s32 player_dispatch_context_action(Actor *actor, s32 held, s32 pressed, f32 dela
         } else {
             actor->extension->currentAction = 0;
         }
-        if (D_800C3A58 != 0) {
+        if (gCutsceneActionRestoreTicks != 0) {
             if (actor->extension->actionStage == 1 || actor->extension->actionStage == 2) {
                 anim = gHeldItemActionAnimations[index][1];
                 actor->counter5 = 0xFF;
@@ -1639,7 +1639,7 @@ s32 player_dispatch_context_action(Actor *actor, s32 held, s32 pressed, f32 dela
     case 9: {
         s16 delta;
 
-        if (D_800C3A58 != 0) {
+        if (gCutsceneActionRestoreTicks != 0) {
             if (actor->extension->actionStage == 1 || actor->extension->actionStage == 2) {
                 player_equip_action_9(actor);
             } else {
@@ -2451,7 +2451,7 @@ s32 player_dispatch_context_action(Actor *actor, s32 held, s32 pressed, f32 dela
     }
         break;
     case 0x3B:
-        if (D_800C3A58 != 0) {
+        if (gCutsceneActionRestoreTicks != 0) {
             if (desired == actor->extension->currentAction) {
                 actor_add_attachment_set(actor, 0x89, 1.0f, 0);
                 actor->extension->actionStage = 2;
@@ -2816,7 +2816,7 @@ s32 player_dispatch_context_action(Actor *actor, s32 held, s32 pressed, f32 dela
                 other->scriptKey = mode;
                 other->scriptCommand = 0;
                 ((PlayerActionState *)actor->extension)->unk_199 = 1;
-                if (kind != other->animationId.uh || (D_800C3A58 != 0 && boost != 0)) {
+                if (kind != other->animationId.uh || (gCutsceneActionRestoreTicks != 0 && boost != 0)) {
                     actor_gunfire_create(other, actor, 0, kind);
                     sound_stop_actor(other);
                     if (actor->id == 0x80 && !(random_u32() & 3)) {
@@ -2830,7 +2830,7 @@ s32 player_dispatch_context_action(Actor *actor, s32 held, s32 pressed, f32 dela
                     next = quietAnim;
                     sound_stop_actor_channel2(other);
                 }
-            } else if (D_800C3A58 != 0 && boost != other->scriptKey && boost != 0) {
+            } else if (gCutsceneActionRestoreTicks != 0 && boost != other->scriptKey && boost != 0) {
                 other->scriptKey = boost;
                 other->scriptCommand = 0;
             } else if (((PlayerActionState *)actor->extension)->unk_199 == 1) {
