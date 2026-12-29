@@ -58,6 +58,7 @@
 | Lightning bolt shape and actor joint callbacks, waiting for review | [Attach a lightning bolt to a joint and cache its endpoint](joint_lightning_names.md) |
 | Side muzzle flashes, actor glow and mist, waiting for review | [Follow side flashes and the glow, mist and light on actor 18](side_flashes_names.md) |
 | Lens flare placement, depth tests and draw tables, waiting for review | [Place, project and draw lens flare sprites](lens_flares_names.md) |
+| Sky modes, face selection and color storage, waiting for review | [Choose and draw the sky for each view](sky_modes_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

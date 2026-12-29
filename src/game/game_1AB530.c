@@ -280,7 +280,7 @@ FlareDisplayCommand *flare_append_draw_setup(FlareDisplayCommand *displayList) {
 
 #undef FLARE_COMMAND
 
-void func_15110360(s32, void *, f32, f32, f32);
+void sky_build_view_matrix(s32, void *, f32, f32, f32);
 void matrix_transform_point_w(void *, f32, f32, f32, f32 *, f32 *, f32 *, f32 *);
 
 s32 flare_project_point(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4) {
@@ -299,7 +299,7 @@ s32 flare_project_point(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4) {
     pitch = -gCameras[gViewCurrent].pitch;
     yaw = -gCameras[gViewCurrent].viewYaw;
     roll = gCameras[gViewCurrent].roll;
-    func_15110360(gViewCurrent, transform, pitch, yaw, roll);
+    sky_build_view_matrix(gViewCurrent, transform, pitch, yaw, roll);
     cameraX = gViews[gViewCurrent].field0C;
     cameraY = gViews[gViewCurrent].field10;
     matrix_transform_point_w(transform, arg0, arg1, arg2, &x, &y, &z, &w);

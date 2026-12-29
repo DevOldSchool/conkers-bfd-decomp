@@ -459,7 +459,7 @@ void game_update_overlays(void) {
 }
 void view_update_scale(s32);
 Gfx *level_draw(Gfx *, s16);
-s32 func_1510FEA0(s32, s32);
+s32 sky_draw_view(s32, s32);
 Gfx *view_begin_lighting(Gfx *, s32);
 void *view_set_scissor(void *, s16, s32, s32, s32, s32);
 
@@ -473,7 +473,7 @@ Gfx *view_draw_level(Gfx *arg0, s16 viewport) {
     if (D_80084480 != 0) {
         return arg0;
     }
-    arg0 = (Gfx *)func_1510FEA0((s32)arg0, gLevel);
+    arg0 = (Gfx *)sky_draw_view((s32)arg0, gLevel);
     if ((fade_is_opaque(viewport) != 0) || (gPlayersOutMask & (1 << viewport))) {
         return arg0;
     }

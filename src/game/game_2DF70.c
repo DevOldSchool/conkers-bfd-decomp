@@ -28,7 +28,7 @@ void level_texture_orbit_reset(void) {
 
 s32 memory_alloc(s32, s32, s32, s32);
 s32 flat_asset_load(s32, s32 *, s32, s32);
-void func_15111858(void);
+void sky_generate_points(void);
 s32 asset_load_path(void **, s32, ...);
 
 void sky_init_level(s32 level) {
@@ -44,9 +44,9 @@ void sky_init_level(s32 level) {
     u32 *table;
     s32 count;
 
-    D_800DBEA8[0] = gSceneHeader->color[0];
-    D_800DBEA8[1] = gSceneHeader->color[1];
-    D_800DBEA8[2] = gSceneHeader->color[2];
+    gSkyFillColor[0] = gSceneHeader->color[0];
+    gSkyFillColor[1] = gSceneHeader->color[1];
+    gSkyFillColor[2] = gSceneHeader->color[2];
     if (gMultiplayer != 0 && gSceneHeader->mode == 4) {
         gSceneHeader->mode = 2;
     }
@@ -64,14 +64,14 @@ void sky_init_level(s32 level) {
         asset_load_path(&D_800DBE80, 2, 0xD, gSceneHeader->selection);
         if (gMemoryExpanded != 0) {
             for (i = 0; i < 0x168; i++) {
-                flat_asset_load(*D_800891BC[gSceneHeader->selection] + i, NULL, 0x3F, 0);
+                flat_asset_load(*gSkyFaceBases[gSceneHeader->selection] + i, NULL, 0x3F, 0);
             }
         }
-        D_800DBEB0 = (u8 *) memory_alloc((gViewLastIndex + 1) * 0x80, 1, 2, 0);
+        gSkyMatrices = (u8 *) memory_alloc((gViewLastIndex + 1) * 0x80, 1, 2, 0);
         if (gLevel == LEVEL_W3_HAUNTED_HOUSE) {
-            D_800DBEAB = 1;
+            gSkyLoadBeyondLimit = 1;
         } else {
-            D_800DBEAB = 0;
+            gSkyLoadBeyondLimit = 0;
         }
     } else if (mode == 2) {
         D_800DBE80 = (void *) memory_alloc(0x1000, 1, 1, 0);
@@ -247,7 +247,7 @@ void sky_init_level(s32 level) {
             table[i * 4 + 1] = color;
             table[i * 4] = color;
         }
-        D_800DBEB0 = (u8 *) memory_alloc((gViewLastIndex + 1) * 0x80, 1, 1, 0);
+        gSkyMatrices = (u8 *) memory_alloc((gViewLastIndex + 1) * 0x80, 1, 1, 0);
         for (i = 0; i <= gViewLastIndex; i++) {
             gSkyVertices[i][0] = (Vtx *) memory_alloc(8 * sizeof(Vtx), 1, 1, 0);
             gSkyVertices[i][1] = gSkyVertices[i][0] + 4;
@@ -275,12 +275,12 @@ void sky_init_level(s32 level) {
             }
         }
     } else if (mode == 1) {
-        func_15111858();
+        sky_generate_points();
     }
     if (gTaskDoneBits[TASK_HARBOUR_RETURN >> 3] & (1 << (TASK_HARBOUR_RETURN & 7))) {
-        D_800DBEAC = 1;
+        gSkyUseHarbourReturnTiles = 1;
     } else {
-        D_800DBEAC = 0;
+        gSkyUseHarbourReturnTiles = 0;
     }
 }
 

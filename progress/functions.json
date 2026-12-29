@@ -45741,7 +45741,7 @@
           },
           "size_bytes": 1068,
           "state": "matched",
-          "symbol": "func_1510FEA0",
+          "symbol": "sky_draw_view",
           "vram": "0x1510FEA0"
         }
       },
@@ -45759,7 +45759,7 @@
           },
           "size_bytes": 148,
           "state": "matched",
-          "symbol": "func_151102CC",
+          "symbol": "sky_build_rotation",
           "vram": "0x151102CC"
         }
       },
@@ -45777,7 +45777,7 @@
           },
           "size_bytes": 104,
           "state": "matched",
-          "symbol": "func_15110360",
+          "symbol": "sky_build_view_matrix",
           "vram": "0x15110360"
         }
       },
@@ -45795,7 +45795,7 @@
           },
           "size_bytes": 380,
           "state": "matched",
-          "symbol": "func_151103C8",
+          "symbol": "sky_draw_solid",
           "vram": "0x151103C8"
         }
       },
@@ -45813,7 +45813,7 @@
           },
           "size_bytes": 188,
           "state": "matched",
-          "symbol": "func_15110544",
+          "symbol": "sky_fill_rect",
           "vram": "0x15110544"
         }
       },
@@ -45831,7 +45831,7 @@
           },
           "size_bytes": 168,
           "state": "matched",
-          "symbol": "func_15110600",
+          "symbol": "sky_draw_level_fill",
           "vram": "0x15110600"
         }
       },
@@ -45849,7 +45849,7 @@
           },
           "size_bytes": 540,
           "state": "matched",
-          "symbol": "func_151106A8",
+          "symbol": "sky_clear_depth",
           "vram": "0x151106A8"
         }
       },
@@ -45867,7 +45867,7 @@
           },
           "size_bytes": 1080,
           "state": "matched",
-          "symbol": "func_151108C4",
+          "symbol": "sky_get_draw_limit",
           "vram": "0x151108C4"
         }
       },
@@ -45885,7 +45885,7 @@
           },
           "size_bytes": 2608,
           "state": "matched",
-          "symbol": "func_15110CFC",
+          "symbol": "sky_draw_face_tiles",
           "vram": "0x15110CFC"
         }
       },
@@ -45903,7 +45903,7 @@
           },
           "size_bytes": 300,
           "state": "matched",
-          "symbol": "func_1511172C",
+          "symbol": "sky_set_selection",
           "vram": "0x1511172C"
         }
       },
@@ -45921,7 +45921,7 @@
           },
           "size_bytes": 668,
           "state": "matched",
-          "symbol": "func_15111858",
+          "symbol": "sky_generate_points",
           "vram": "0x15111858"
         }
       },
@@ -45939,7 +45939,7 @@
           },
           "size_bytes": 2604,
           "state": "matched",
-          "symbol": "func_15111AF4",
+          "symbol": "sky_draw_tiled",
           "vram": "0x15111AF4"
         }
       },
@@ -72387,7 +72387,7 @@
           },
           "size_bytes": 816,
           "state": "matched",
-          "symbol": "func_150D1810",
+          "symbol": "sky_draw_gradient",
           "vram": "0x150D1810"
         }
       },
@@ -72675,7 +72675,7 @@
           },
           "size_bytes": 256,
           "state": "matched",
-          "symbol": "func_150F9AB0",
+          "symbol": "sky_draw_points",
           "vram": "0x150F9AB0"
         }
       },

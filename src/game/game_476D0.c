@@ -49,7 +49,7 @@ void views_init(s32 arg0, s32 arg1) {
     }
     D_800BE617 = 1;
     D_800BE614 = 1;
-    D_800BE635 = 0;
+    gSkyClearBlack = 0;
     views_set_clip_planes(arg1);
 }
 

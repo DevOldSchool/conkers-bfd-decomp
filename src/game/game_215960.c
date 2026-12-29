@@ -829,7 +829,7 @@ Game215960Command *hud_draw(Game215960Command *gdl) {
         s32 start;
 
         if (gLevel == LEVEL_W2_HARBOUR) {
-            s32 id = D_800891BC[gSceneHeader->selection][2];
+            s32 id = gSkyFaceBases[gSceneHeader->selection][2];
 
             for (i = 0; i < 0x48; i++, id++) {
                 if (id != (s32)D_1647 && id != (s32)D_1648 && id != (s32)(D_1648 + 1) &&
@@ -842,7 +842,7 @@ Game215960Command *hud_draw(Game215960Command *gdl) {
             start = 0;
         }
         for (i = start; i < 0x168; i++) {
-            flat_asset_release(D_800891BC[gSceneHeader->selection][2] + i);
+            flat_asset_release(gSkyFaceBases[gSceneHeader->selection][2] + i);
         }
     }
     if (D_800900B8 < 5) {

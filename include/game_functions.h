@@ -67,7 +67,7 @@ struct Game1C1150Event;
 struct Game1C1150Data;
 struct Game1C1150Position;
 struct Game125A50Position;
-struct GameFECC0Command;
+struct SkyGradientCommand;
 struct CharacterFlamethrowerControl;
 struct CharacterFlamethrowerPanel;
 struct Game1BD8B0Inner;
@@ -689,7 +689,7 @@ void func_15195738(s32, s32, s32);
 s32 drifting_models_take_request(void);
 void func_150B6450(s32, s32, u8);
 void func_1510550C(s32, s32, u8);
-struct GameFECC0Command *func_150D1810(struct GameFECC0Command *, s32, s32, s32, f32, s32, f32);
+struct SkyGradientCommand *sky_draw_gradient(struct SkyGradientCommand *, s32, s32, s32, f32, s32, f32);
 /* Scene callbacks in game_32F10's table D_80082B40. */
 void level_w1_cog_land_camera_init(struct Game32F60State *);
 void level_the_windmill_camera_init(s32);

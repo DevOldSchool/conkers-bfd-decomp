@@ -343,8 +343,8 @@ void cutscene_init_level(s32 level) {
         gCutsceneTextSlots[i].owner = 0;
         gCutsceneTextSlots[i].descriptor.count = 0;
     }
-    D_800C3681 = 0;
-    D_800C3682 = 0;
+    gCutsceneSkipSky = 0;
+    gSkyUseDarkFill = 0;
     gCutsceneBlockPause = 0;
 }
 

@@ -1712,18 +1712,18 @@ void light_set_pendulum_position(LightEffect *arg0, Vec3f *arg1, s32 arg2, f32 a
     arg0->light->position[1] = (s16)(s32)locals.output[1];
     arg0->light->position[2] = (s16)(s32)locals.output[2];
 }
-void func_1511172C(s32);
+void sky_set_selection(s32);
 
 void level_set_flare_lighting(u8 enabled) {
     gLevelFlareEnabled = enabled;
     if (enabled != 0) {
         switch (gLevel) {
         case LEVEL_W1_COG_LAND:
-            func_1511172C(4);
+            sky_set_selection(4);
             return;
         case LEVEL_THE_WINDMILL:
             point_light_set_group_disabled(0xA, 1);
-            func_1511172C(4);
+            sky_set_selection(4);
         case LEVEL_W5_BANK_ENTRANCE:
             gAmbientLightColor[0] = gFlareOnAmbientColor[0];
             gAmbientLightColor[1] = gFlareOnAmbientColor[1];
@@ -1744,7 +1744,7 @@ void level_set_flare_lighting(u8 enabled) {
     case LEVEL_W1_DOG_FISH:
     case LEVEL_W1_BARN_OUTSIDE:
     case LEVEL_W5_BANK_ENTRANCE:
-        func_1511172C(6);
+        sky_set_selection(6);
         gAmbientLightColor[0] = gFlareOffAmbientColor[0];
         gAmbientLightColor[1] = gFlareOffAmbientColor[1];
         gAmbientLightColor[2] = gFlareOffAmbientColor[2];
@@ -1753,10 +1753,10 @@ void level_set_flare_lighting(u8 enabled) {
         gSceneHeader->color[2] = 0xFF;
         return;
     case LEVEL_W1_COG_LAND:
-        func_1511172C(6);
+        sky_set_selection(6);
         return;
     case LEVEL_W1_TRAINING:
-        func_1511172C(1);
+        sky_set_selection(1);
         return;
     default:
         return;

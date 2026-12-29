@@ -1074,9 +1074,9 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
         } else if (record->value == 0x62) {
             gSceneHeader->mode = 0;
         } else if (record->value == 0x7C) {
-            D_800C3681 = !record->unk_4;
+            gCutsceneSkipSky = !record->unk_4;
         } else if (record->value == 0x84) {
-            D_800C3682 = !record->unk_4;
+            gSkyUseDarkFill = !record->unk_4;
         } else if (record->value == 0x85) {
             gCutsceneBlockPause = !record->unk_4;
         } else if (record->value == 0x63) {
@@ -1172,7 +1172,7 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
                 D_800D18D0 = actor - gActors;
             }
         } else if (record->value == 0x7F) {
-            D_800DBEAC = 1;
+            gSkyUseHarbourReturnTiles = 1;
         } else if (record->value == 0x80) {
             gLoadScreenWhite = record->unk_4;
         } else if (record->value == 0x81) {

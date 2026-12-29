@@ -155,15 +155,15 @@ void func_151738C4(s32 level) {
     if (gSceneHeader->fogPreset == -1) {
         if (gCameras->specialFlags & 1) {
             func_151733E4(6, 6, level, 0, -1);
-            D_800DBEA8[0] = D_800DD2E4[0];
-            D_800DBEA8[1] = D_800DD2E4[1];
-            D_800DBEA8[2] = D_800DD2E4[2];
+            gSkyFillColor[0] = D_800DD2E4[0];
+            gSkyFillColor[1] = D_800DD2E4[1];
+            gSkyFillColor[2] = D_800DD2E4[2];
             return;
         }
         func_151733E4(0, 0, level, 0, -1);
-        D_800DBEA8[0] = gSceneHeader->color[0];
-        D_800DBEA8[1] = gSceneHeader->color[1];
-        D_800DBEA8[2] = gSceneHeader->color[2];
+        gSkyFillColor[0] = gSceneHeader->color[0];
+        gSkyFillColor[1] = gSceneHeader->color[1];
+        gSkyFillColor[2] = gSceneHeader->color[2];
     }
 }
 

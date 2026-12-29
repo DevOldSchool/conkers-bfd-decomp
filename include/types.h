@@ -1316,8 +1316,8 @@ typedef struct SceneHeader {
     /* 0x2 */ u16 nearPlane;
     u8  unk_4;
     u8  color[3];
-    u8  mode;  // index into D_800891D8
-    u8  selection;  // index into D_800891BC
+    u8  mode;  // index into gSkyDrawCallbacks
+    u8  selection;  // index into gSkyFaceBases
     u8  initializer;  // index into gLevelInitCallbacks, 0 for none
     u8  updateCallback;  // index into gLevelUpdateCallbacks, 0 for none
     u8  firstDrawCallback;  // index into gLevelFirstDrawCallbacks, 0 for none
