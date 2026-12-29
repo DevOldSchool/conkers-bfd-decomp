@@ -337,7 +337,7 @@ s32 func_15063A38(Actor *arg0, s32 arg1, s32 arg2) {
     return 0;
 }
 ActorAttachment *actor_find_attachment(Actor *, s32, s32);
-void func_1506AC8C(void *, s32, void *);
+void actor_dispatch_projectile_effect(void *, s32, void *);
 void matrix_transform_offset(const f32 *, f32 *, s32);
 
 typedef struct Game90840ActionPacket {
@@ -366,7 +366,7 @@ void func_15063B64(Actor *actor) {
         }
         packet.actorIndex = (actor - gActors) + 1;
         packet.actor = actor;
-        func_1506AC8C(actor, 0xB, &packet);
+        actor_dispatch_projectile_effect(actor, 0xB, &packet);
         actor_remove_attachment_set(actor, animation);
         count = actor->extension->grenade_count;
         if (count != 0) {
@@ -2128,7 +2128,7 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                         anims[0] = 0xE7;
                         anims[1] = 0x22B;
                         actor->extension->attackCount++;
-                        func_1506AC8C(actor, 9, anims);
+                        actor_dispatch_projectile_effect(actor, 9, anims);
                     }
                 } else {
                     anim = func_15063E84(actor, 0xE4, 1, 0, pressed);

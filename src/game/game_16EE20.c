@@ -2132,11 +2132,11 @@ s32 actor_ray_hits_ellipsoid(Vec3f *arg0, Vec3f *arg1, Game145AD8Actor *arg2, Ve
     }
 }
 
-s32 func_15145C90(s32 arg0) {
-    if (arg0 < 0) {
+s32 placed_object_allows_surface_mark(s32 objectIndex) {
+    if (objectIndex < 0) {
         return 1;
     }
-    return ((gPlacedObjects[arg0].viewMask & 0x80) == 0x80) & 0xFF;
+    return ((gPlacedObjects[objectIndex].viewMask & 0x80) == 0x80) & 0xFF;
 }
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 

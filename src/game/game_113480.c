@@ -23,7 +23,7 @@ void *memcpy(void *, const void *, u32);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 void *beam_effect_create(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
 f32 vec3f_dot(Vec3f *, Vec3f *);
-s32 func_15145C90(s32);
+s32 placed_object_allows_surface_mark(s32);
 
 void *func_150E5FD0(Vec3f *arg0, Vec3f *arg1, f32 arg2, f32 width, f32 height, u8 arg5, s32 group, u8 arg7, u8 alpha,
                     s16 life, s8 arg10) {
@@ -59,7 +59,7 @@ void *func_150E5FD0(Vec3f *arg0, Vec3f *arg1, f32 arg2, f32 width, f32 height, u
     if ((arg7 != 0) &&
         (collision_cast_ray(arg0->x, arg0->y, arg0->z, arg1->x, arg1->y, arg1->z, impact.surface, &impact.surfaceIndex,
                        &impact.point.x, &impact.point.y, &impact.point.z, NULL, &hitObject, NULL, 0.0f) != 0) &&
-        (func_15145C90(hitObject) != 0)) {
+        (placed_object_allows_surface_mark(hitObject) != 0)) {
         impact.flags |= 1;
         offset.x = impact.point.x - packet.position.x;
         offset.y = impact.point.y - packet.position.y;

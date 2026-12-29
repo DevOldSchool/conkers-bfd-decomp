@@ -364,7 +364,7 @@ typedef struct GameDC6B0Link {
 
 void *model_effect_create_with_params(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
 void vector_to_yaw_pitch(Vec3f *, f32 *, f32 *);
-void *func_151B7328(void *, u8, u32, u8, s32);
+void *trail_create_with_linked_sprite(void *, u8, u32, u8, s32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 
 void func_150B0094(Vec3f *arg0, Vec3f *arg1, u8 arg2, s32 group) {
@@ -417,7 +417,7 @@ void func_150B0094(Vec3f *arg0, Vec3f *arg1, u8 arg2, s32 group) {
             slot = (void **)(created + 1);
             memcpy(slot, &link.zero, 4);
             link.object = created;
-            *slot = func_151B7328(&link, 1, sizeof(link), arg2, group);
+            *slot = trail_create_with_linked_sprite(&link, 1, sizeof(link), arg2, group);
         }
     }
 }

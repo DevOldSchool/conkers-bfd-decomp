@@ -975,7 +975,7 @@ void func_15052EF0(Actor *);
 void func_150536E8(Actor *);
 void func_1505371C(Actor *);
 void func_15053894(u8 *);
-void func_150538CC(Actor *);
+void thrown_object_update(Actor *);
 void func_150548D8(s32);
 void func_150548E4(Actor *);
 void func_15054A0C(Actor *);
@@ -1009,7 +1009,7 @@ void (*D_80086004[2])(void *) = { NULL, (void (*)(void *))level_w1_raptor_nest_a
 void (*D_8008600C[2])(void *) = { NULL, (void (*)(void *))level_w1_raptor_nest_actor_post_update };
 Game77BE0StateCallback gActorStateCallbacks[43] = {
     NULL, player_update, func_15052590, (Game77BE0StateCallback)func_15053894,
-    func_150538CC, (Game77BE0StateCallback)func_150548D8, (Game77BE0StateCallback)func_15052458, func_150B12FC,
+    thrown_object_update, (Game77BE0StateCallback)func_150548D8, (Game77BE0StateCallback)func_15052458, func_150B12FC,
     func_1505371C, (Game77BE0StateCallback)func_150B1484, func_150B19E0, (Game77BE0StateCallback)func_150B17DC,
     func_150528C8, func_150536E8, NULL, func_15052EF0,
     func_150B10F0, func_15052590, func_150548E4, (Game77BE0StateCallback)func_150C3994,

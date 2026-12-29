@@ -526,7 +526,7 @@ typedef struct Game150D1CConfig {
 } Game150D1CConfig;
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 void math_spherical_to_vector(s16, s16, f32, void *);
-s32 func_15145C90(s32);
+s32 placed_object_allows_surface_mark(s32);
 void liquid_splat_create(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 
 void liquid_splat_emit_by_rays(Game150D1CConfig *arg0, u8 arg1, s32 group) {
@@ -546,7 +546,7 @@ void liquid_splat_emit_by_rays(Game150D1CConfig *arg0, u8 arg1, s32 group) {
             if (collision_cast_ray(arg0->origin.x, arg0->origin.y, arg0->origin.z,
                     direction.x, direction.y, direction.z, 0, triangle,
                     &point.x, &point.y, &point.z, &distance, &surface, 0, 0.0f) != 0 &&
-                func_15145C90(surface) != 0 && distance < arg0->maxDistance) {
+                placed_object_allows_surface_mark(surface) != 0 && distance < arg0->maxDistance) {
                 liquid_splat_create(arg0->kind, random_fraction() * arg0->sizeRange + arg0->sizeBase,
                     (random_u32() % 156U) + 100, triangle, &point.x,
                     (random_u32() % (u32)(arg0->lifeRange + 1)) + arg0->lifeBase,

@@ -485,7 +485,7 @@ void func_150E0870(void *, u8, s32);
 void func_150F1D10(u8 *, u8, s32);
 void actor_burst_into_parts(void *, u8, u8, u8, u8, u8, u8, s32);
 void actor_hide_body(u8 *);
-void func_151A6C90(void *, u8, s32);
+void actor_create_debris_explosion(void *, u8, s32);
 void func_151BA518(void *, s32, s32);
 void actor_create_explosion(Actor *, u8, s32);
 void func_151CFA4C(void *, u8, s32);
@@ -589,7 +589,7 @@ s32 actor_create_death_effect(Actor *owner) {
         break;
     case 0x4F:
     case 0x83:
-        func_151A6C90(owner, 0xFF, 1);
+        actor_create_debris_explosion(owner, 0xFF, 1);
         break;
     case 0x34:
         func_150E0870(owner, 0xFF, 1);

@@ -457,7 +457,7 @@ typedef struct Game1D4E00Beam {
 
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
-s32 func_15145C90(s32);
+s32 placed_object_allows_surface_mark(s32);
 s32 vector_get_perpendiculars(void *, void *, void *);
 
 s32 func_151A87F8(Game1D4E00Beam *arg0) {
@@ -483,7 +483,7 @@ s32 func_151A87F8(Game1D4E00Beam *arg0) {
             dy = arg0->position.y - (owner->y_position + data->offset.y);
             dz = arg0->position.z - (owner->z_position + data->offset.z);
             if (collision_cast_ray(arg0->position.x, arg0->position.y, arg0->position.z, dx, dy, dz, 0, 0, &arg0->endpoint.x, &arg0->endpoint.y, &arg0->endpoint.z, 0, &hit, 0, 0.0f) != 0) {
-                if (func_15145C90(hit) != 0) {
+                if (placed_object_allows_surface_mark(hit) != 0) {
                     data->flag25 |= 1;
                 } else {
                     arg0->flags &= ~2;

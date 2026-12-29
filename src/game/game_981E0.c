@@ -734,7 +734,7 @@ s32 actor_find_target_in_front(void *, u16 *, u8, u8, u8);
 f32 math_atan2(f32, f32);
 void *memory_alloc(s32, s32, s32, s32);
 void bzero(void *, s32);
-void func_1506AC8C(void *, s32, s32);
+void actor_dispatch_projectile_effect(void *, s32, s32);
 u8 *actor_state_effect_create(void *, u8, s32);
 void sound_play_at_actor_channel2(s32, u8 *, u32, s32, s32);
 f32 sqrtf(f32);
@@ -1002,12 +1002,12 @@ void *thrown_object_create(f32 arg0, f32 arg1, f32 arg2, f32 gravity, u8 arg4, s
     switch (arg5)
     {
         case 1:
-            func_1506AC8C(actor, 1, 0);
+            actor_dispatch_projectile_effect(actor, 1, 0);
             actor_attach_effect((s32) actor_state_effect_create(actor, 1, 0), (s32) actor, 0x13);
             break;
 
         case 15:
-            func_1506AC8C(actor, 0xD, 0);
+            actor_dispatch_projectile_effect(actor, 0xD, 0);
             break;
 
         case 13:
@@ -1018,11 +1018,11 @@ void *thrown_object_create(f32 arg0, f32 arg1, f32 arg2, f32 gravity, u8 arg4, s
         case 9:
 
         case 10:
-            func_1506AC8C(actor, 0xC, 0);
+            actor_dispatch_projectile_effect(actor, 0xC, 0);
             break;
 
         case 0:
-            func_1506AC8C(actor, 8, 0);
+            actor_dispatch_projectile_effect(actor, 8, 0);
             actor_attach_effect((s32) actor_state_effect_create(actor, 1, 0), (s32) actor, 0x13);
             break;
 
@@ -3954,7 +3954,7 @@ s32 attachment_update_dynamic_sound(void *, s32, s32 *, s32, s32, s32, s16 *);
 s32 D_1000EE70(void *, s32, s32 *, s32, s32, s32 *, s32);
 void sound_change_dynamic_owner(void *, void *, void *, void *, void *, s32);
 void func_150F16DC(void *, u8, u8, u8, s32);
-void func_1506AC8C(void *, s32, s32);
+void actor_dispatch_projectile_effect(void *, s32, s32);
 
 #define PATH_POINTS(o) (gSpawnPaths[(o)->spawnIndex])
 
@@ -4088,7 +4088,7 @@ void actor_event_spawn_projectile(void) {
             PATH_POINTS(&gActors[index])[1].y = 0x3D4;
             PATH_POINTS(&gActors[index])[1].z = gFirstActorZ;
             gActors[index].unique_id = 0xFF - index;
-            func_1506AC8C(&gActors[index], 0xC, 0);
+            actor_dispatch_projectile_effect(&gActors[index], 0xC, 0);
             {
                 s32 random = random_u32();
 

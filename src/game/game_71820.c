@@ -1215,7 +1215,7 @@ typedef struct Game71820CollisionState {
     u16 index;
 } Game71820CollisionState;
 
-s32 func_15145C90(s32);
+s32 placed_object_allows_surface_mark(s32);
 
 void collision_get_actor_ground(Game71820Hit *arg0, Game71820CollisionState *arg1) {
     s32 index;
@@ -1251,7 +1251,7 @@ void collision_get_actor_ground(Game71820Hit *arg0, Game71820CollisionState *arg
 
         arg0->active = 2;
         arg0->field20 = &gPlacedObjects[index];
-        if (func_15145C90(index) != 0) {
+        if (placed_object_allows_surface_mark(index) != 0) {
             active = 1;
         } else {
             active = 0;

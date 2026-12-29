@@ -691,7 +691,7 @@ extern GlyphBitmap *gGlyphBitmaps[];
 extern u8 *gGlyphMetrics[];
 
 /* src/game/game_97F90.c */
-extern void (*D_80086110[])(void *, s32);
+extern void (*gProjectileEffectCallbacks[])(void *, s32);
 
 /* src/game/game_981E0.c */
 extern void (*gActorCallbacks[])(s32);
@@ -2421,10 +2421,10 @@ extern f32 D_800CC234;
 extern f32 D_800CC238;
 extern f32 D_800CC23C;
 extern s32 D_800CC250;
-extern f32 D_800CC254;
-extern f32 D_800CC258;
-extern f32 D_800CC25C;
-extern s32 D_800CC260;
+extern f32 gThrownPreGroundX;
+extern f32 gThrownPreGroundY;
+extern f32 gThrownPreGroundZ;
+extern s32 gThrownHitMask;
 extern s16 gActorTimeStepPercent;
 extern s32 gActorTouchMask;
 extern u8 D_800CC26C;
@@ -2506,8 +2506,8 @@ extern struct17 *D_800D1510;
 extern s32 D_800D1548;
 extern Actor *gActorCurrent;
 extern f32 gActorTimeStep;
-extern f32 D_800D1560[];
-extern f32 D_800D1570[];
+extern f32 gProjectileEffectStart[];
+extern f32 gProjectileEffectEnd[];
 extern s32 gActorEventParameter;
 extern u16 D_800D1582;
 extern u8 D_800D1583;

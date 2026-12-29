@@ -1590,7 +1590,7 @@ void actor_burst_into_parts(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
 s32 blood_get_hit_axes(Vec3f *, Vec3f *, Vec3f *, s32, s32, Vec3f *, Vec3f *, Vec3f *);
 void liquid_hit_sprite_create(Vec3f *, f32, u8, s16, u8, u8, s32);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
-s32 func_15145C90(s32);
+s32 placed_object_allows_surface_mark(s32);
 
 void blood_create_hit(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, u8 arg3, u8 arg4, s32 group) {
     Vec3f start;
@@ -1673,7 +1673,7 @@ void blood_create_hit(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, u8 arg3, u8 arg4, s
                                (dir.y * 100) + (side.y * splatX) + (up.y * splatZ),
                                (dir.z * 100) + (side.z * splatX) + (up.z * splatZ),
                                NULL, vertices, &position.x, &position.y, &position.z, &height, &surface, NULL, 0.0f) != 0) &&
-                (func_15145C90(surface) != 0) && (height < 1999.0f)) {
+                (placed_object_allows_surface_mark(surface) != 0) && (height < 1999.0f)) {
                 liquid_splat_create(kind, (random_fraction() * 16) + 25, (random_u32() % 156U) + 0x64,
                               vertices, &position.x, (random_u32() % 101U) + 0x64, 1, 1, 1, arg4, group);
             }

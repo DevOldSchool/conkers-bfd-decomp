@@ -16,7 +16,8 @@ typedef struct Game1E37D0FourChoices {
     s32 values[4];
 } Game1E37D0FourChoices;
 
-/* Four texture ids. func_151B7328 picks one at random; the values are those of D_800A09C0 in game_100810.
+/* trail_create_with_linked_sprite picks one of the four source indices at random.
+ * The values match D_800A09C0 in game_100810.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const Game1E37D0FourChoices D_800AA460 = { { 96, 97, 98, 99 } };
@@ -35,7 +36,7 @@ typedef struct Game1E37D0TrailState {
 } Game1E37D0TrailState;
 
 /* The effect gets a 0x30-byte payload, of which the first 0x2C bytes are copied.
- * The state and params start at sp+0x44 and sp+0x74 in func_151B6320. */
+ * The state and params start at sp+0x44 and sp+0x74 in projectile_create_actor_trail. */
 typedef struct Game1E37D0Spawn {
     Game1E37D0TrailState state;
     u8 unk_2C[4];
@@ -46,18 +47,18 @@ struct TrailGroundPacket;
 void *memcpy(void *, const void *, u32);
 void *trail_effect_create(TrailEffectParams *, s32, s32, s32, s32, s32, s32, s32, struct TrailGroundPacket *, u8, s32);
 
-void func_151B6320(Actor *arg0, u8 arg1, s32 group) {
+void projectile_create_actor_trail(Actor *actor, u8 eventKey, s32 group) {
     Game1E37D0Spawn local;
     TrailEffect *result;
 
     local.params.capacity = 0xA;
-    local.params.position.x = arg0->x_position;
-    local.params.position.y = arg0->y_position;
-    local.params.position.z = arg0->z_position;
+    local.params.position.x = actor->x_position;
+    local.params.position.y = actor->y_position;
+    local.params.position.z = actor->z_position;
     local.params.timer = 0x12C;
     local.params.flags = 6;
-    local.state.target = arg0;
-    local.state.id = arg0->unique_id;
+    local.state.target = actor;
+    local.state.id = actor->unique_id;
     local.state.position = local.params.position;
     local.state.distance = 0.0f;
     local.state.height = 0.0f;
@@ -66,7 +67,7 @@ void func_151B6320(Actor *arg0, u8 arg1, s32 group) {
     local.state.yaw = 0.0f;
     local.params.callbackSet = 0xD;
     result = trail_effect_create(&local.params, 0x30, 0x1C, 0xB,
-                                 0xB, 0xB, 0, 0, NULL, arg1, group);
+                                 0xB, 0xB, 0, 0, NULL, eventKey, group);
     if (result != NULL) {
         memcpy(result->data, &local.state, sizeof(local.state));
     }
@@ -432,7 +433,7 @@ void func_151B70B4(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
 
 f32 random_fraction(void);
 
-void func_151B7144(Actor *arg0, u8 arg1, s32 group) {
+void projectile_create_sprite(Actor *actor, u8 eventKey, s32 group) {
     SpriteEffectParams spawn;
     s32 secondFlag;
     s32 firstFlag;
@@ -473,9 +474,9 @@ void func_151B7144(Actor *arg0, u8 arg1, s32 group) {
     spawn.intensity = 0xFF;
     spawn.gravity = 0.0f;
     spawn.unk_24 = 1.056747f;
-    spawn.position.x = arg0->x_position;
-    spawn.position.y = arg0->y_position;
-    spawn.position.z = arg0->z_position;
+    spawn.position.x = actor->x_position;
+    spawn.position.y = actor->y_position;
+    spawn.position.z = actor->z_position;
     spawn.offset.x = 0.0f;
     spawn.offset.y = 0.0f;
     spawn.offset.z = 0.0f;
@@ -485,7 +486,7 @@ void func_151B7144(Actor *arg0, u8 arg1, s32 group) {
     spawn.velocity.x = 0.0f;
     spawn.velocity.y = 0.0f;
     spawn.velocity.z = 0.0f;
-    sprite_effect_create_with_ground(&spawn, 1, 0, 0, arg1, group);
+    sprite_effect_create_with_ground(&spawn, 1, 0, 0, eventKey, group);
 }
 
 typedef struct Game1E37D0RingEntry {
@@ -496,7 +497,7 @@ typedef struct Game1E37D0RingEntry {
 } Game1E37D0RingEntry;
 
 /* The selector chooses both the position callback and the copied target.
- * func_1506AC0C passes an EffectOwner. func_150B0094 passes a GameDC6B0Link,
+ * projectile_start_linked_sprite_trail passes an EffectOwner. func_150B0094 passes a GameDC6B0Link,
  * with a model pointer in the first word and zero in the second. */
 typedef union Game1E37D0RingTarget {
     EffectOwner owner;
@@ -535,7 +536,7 @@ void (*D_8008FB98[])(void *, s32, u8) = {
     NULL,
 };
 
-void *func_151B7328(void *arg0, u8 arg1, u32 arg2, u8 arg3, s32 group) {
+void *trail_create_with_linked_sprite(void *source, u8 selector, u32 sourceSize, u8 eventKey, s32 group) {
     TrailEffectParams config; // trail_effect_create copies 0x1C bytes, including the unwritten last word.
     f32 size;
     Game1E37D0RingState initial;
@@ -547,15 +548,15 @@ void *func_151B7328(void *arg0, u8 arg1, u32 arg2, u8 arg3, s32 group) {
 
     initial.linked = 0;
     initial.data = 0;
-    initial.selector = arg1;
+    initial.selector = selector;
     config.capacity = 0x14;
     config.position = gVectorZero;
     config.timer = 0x12C;
     config.flags = 0x14;
     config.callbackSet = 0x10;
     config.updateCallback3 = 2;
-    result = trail_effect_create(&config, arg2 + 0x10, 0x14, 0, 0xE, 0xE,
-                                 0, 0, NULL, arg3, group);
+    result = trail_effect_create(&config, sourceSize + 0x10, 0x14, 0, 0xE, 0xE,
+                                 0, 0, NULL, eventKey, group);
     if (result != 0) {
         state = result->data;
         memcpy(state, &initial, sizeof(initial));
@@ -566,8 +567,8 @@ void *func_151B7328(void *arg0, u8 arg1, u32 arg2, u8 arg3, s32 group) {
         // it state takes $v1 (score 15).
         if (firstFlag == 0) {
         }
-        memcpy(&((Game1E37D0RingBlock *)state)->target, arg0, arg2);
-        if (D_8008FB90[arg1](result, &result->position) == 0) {
+        memcpy(&((Game1E37D0RingBlock *)state)->target, source, sourceSize);
+        if (D_8008FB90[selector](result, &result->position) == 0) {
             effect_destroy(result);
             return 0;
         }
@@ -608,7 +609,7 @@ void *func_151B7328(void *arg0, u8 arg1, u32 arg2, u8 arg3, s32 group) {
         packet.callbackSet = 0;
         packet.visibility = 0;
         packet.viewMask = 0xFF;
-        state->linked = sprite_effect_create_with_ground(&packet, 1, 0, 0, arg3, group);
+        state->linked = sprite_effect_create_with_ground(&packet, 1, 0, 0, eventKey, group);
     }
     return result;
 }

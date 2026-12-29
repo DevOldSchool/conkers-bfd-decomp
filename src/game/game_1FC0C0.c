@@ -8,16 +8,16 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_helper_pairs.md
  */
 
-s32 func_151CEC10(Vec3f *arg0, Actor *arg1, void *arg2) {
+s32 trail_get_actor_or_sprite_position(Vec3f *position, Actor *actor, void *sprite) {
     s32 var_v0;
 
     var_v0 = 1;
-    if (arg2 != 0) {
-        *arg0 = ((SpriteEffect *)arg2)->position;
+    if (sprite != 0) {
+        *position = ((SpriteEffect *)sprite)->position;
     } else {
-        arg0->x = arg1->x_position;
-        arg0->y = arg1->y_position;
-        arg0->z = arg1->z_position;
+        position->x = actor->x_position;
+        position->y = actor->y_position;
+        position->z = actor->z_position;
     }
     return var_v0;
 }
@@ -95,7 +95,7 @@ s32 func_151CEC54(TrailObj *arg0) {
     }
     if (gFrameTicks > 0) {
         prev = arg0->pos;
-        if (func_151CEC10((Vec3f *)&arg0->pos, (Actor *)sub, unk8) != 0) {
+        if (trail_get_actor_or_sprite_position((Vec3f *)&arg0->pos, (Actor *)sub, unk8) != 0) {
             if (!(arg0->flags & 4)) {
                 prev = arg0->pos;
             } else if (!(info->flags & 1)) {

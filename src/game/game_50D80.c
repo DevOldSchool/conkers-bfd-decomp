@@ -1312,7 +1312,7 @@ void radial_sprite_emitter_create(s32, s32, s16, s16, s16, s16, s16, s16, s16, s
 void attached_gun_muzzle_flash_create(s32, s32, s16, u8, s32);
 void muzzle_flash_small_light_create(Vec3f *, u8, s32);
 void sight_flash_zoom_bar(s32);
-void func_151D5648(f32 *, u8, s32);
+void cutscene_create_explosion_flash(f32 *, u8, s32);
 void * rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 void smoke_vent_create(void *, s16, u8, u8, u8, s32);
 void func_151F2BA8(void);
@@ -1338,7 +1338,7 @@ s32 attachment_transform_points(void *, void *, s32, const f32 **, f32 **, s32);
 void liquid_trail_emit(LiquidTrailAngles *, LiquidTrailEmission *, s32, u8, s32);
 void actor_create_joint_10_pieces(void *, u8, s32);
 void func_1519EA78(f32 *, u16, f32, u8, s32);
-void func_151A6F00(Game50D80Smoke *, u8, u8, s32);
+void explosion_emit_debris(Game50D80Smoke *, u8, u8, s32);
 void *bite_blood_create(void *, u8 *, s16, u8, s32);
 void spark_burst_create(f32 *, u8, s32);
 void *twin_gun_fire(void *, u8, u8, void *, s16, u8, s32);
@@ -2176,7 +2176,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                 pos.x = trackPosition->x;
                 pos.y = trackPosition->y;
                 pos.z = trackPosition->z;
-                func_151D5648(&pos.x, sceneIndex, 1);
+                cutscene_create_explosion_flash(&pos.x, sceneIndex, 1);
                 break;
             }
             case 9:
@@ -2358,7 +2358,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             smoke.unk_48 = 0;
             smoke.unk_4C = -3.0f;
             smoke.unk_50 = 6.0f;
-            func_151A6F00(&smoke, 1, sceneIndex, 1);
+            explosion_emit_debris(&smoke, 1, sceneIndex, 1);
         } else if (command->id == 0x4E) {
             Game50D80Smoke smoke;
 
@@ -2387,7 +2387,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             smoke.unk_48 = 0;
             smoke.unk_4C = -4.0f;
             smoke.unk_50 = 8.0f;
-            func_151A6F00(&smoke, 1, sceneIndex, 1);
+            explosion_emit_debris(&smoke, 1, sceneIndex, 1);
         } else if (command->id == 0x4F) {
             LiquidTrailEmission config;
             LiquidTrailAngles angles;

@@ -90,12 +90,12 @@ void moving_spark_continue_fade(u8 *spark) {
     ((MovingEffect *)spark)->env0 = grey;
 }
 
-void func_151A7908(ModelEffect *arg0) {
-    Game1D43B0Entry *temp_v0;
+void explosion_debris_expire(ModelEffect *model) {
+    ExplosionDebrisState *state;
 
-    temp_v0 = (Game1D43B0Entry *)(arg0 + 1);
-    if (((Game1D43B0Entry *)(arg0 + 1))->field_4 != 0) {
-        effect_destroy(temp_v0->field_4);
-        temp_v0->field_4 = 0;
+    state = (ExplosionDebrisState *)(model + 1);
+    if (((ExplosionDebrisState *)(model + 1))->trail != 0) {
+        effect_destroy(state->trail);
+        state->trail = 0;
     }
 }

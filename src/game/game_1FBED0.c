@@ -52,7 +52,7 @@ f32 random_fraction(void);
 void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 
-void *func_151CEAAC(Actor *owner, s32 arg1, u8 arg2, u8 arg3, s32 group) {
+void *trail_create_from_actor_or_sprite(Actor *owner, s32 sprite, u8 alternate, u8 eventKey, s32 group) {
     TrailEffectParams params;
     Game1FBED0Link link;
     TrailEffect *result;
@@ -72,10 +72,10 @@ void *func_151CEAAC(Actor *owner, s32 arg1, u8 arg2, u8 arg3, s32 group) {
     }
     link.one0 = 1.0f;
     link.one1 = 1.0f;
-    link.arg1 = arg1;
+    link.arg1 = sprite;
     link.zero0 = 0.0f;
     link.zero1 = 0.0f;
-    if (arg2 != 0) {
+    if (alternate != 0) {
         mode = 2;
     } else {
         mode = 0;
@@ -84,13 +84,13 @@ void *func_151CEAAC(Actor *owner, s32 arg1, u8 arg2, u8 arg3, s32 group) {
     link.random0 = random_fraction() * 400.0f + 400.0f;
     random = random_fraction();
     link.random1 = (random + random) * 3.1415927f;
-    if (func_151CEC10(&params.position, owner, (void *)arg1) == 0) {
+    if (trail_get_actor_or_sprite_position(&params.position, owner, (void *)sprite) == 0) {
         params.position.x = 0.0f;
         params.position.y = 0.0f;
         params.position.z = 0.0f;
     }
     result = trail_effect_create(&params, (void *)0x28, 0x28,
-                           0, 0xF, 0xF, 0, 0, 0, arg3, group);
+                           0, 0xF, 0xF, 0, 0, 0, eventKey, group);
     if (result != 0) {
         memcpy(result->data, &link, 0x28);
     }

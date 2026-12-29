@@ -33,7 +33,7 @@ typedef struct Game10C170Effect {
 void *memcpy(void *, const void *, u32);
 void *model_effect_create_with_params(ModelEffectParams *, s32, s32, void *, s32, u8, s32);
 void *model_effect_create_expanding(void *, f32, f32, f32, f32, u8, s32);
-void func_151A6F00(s16 *, u8, u8, s32);
+void explosion_emit_debris(s16 *, u8, u8, s32);
 void explosion_shake_views(void *, f32, f32, f32, u8, u8, s32);
 void explosion_sparks_create(f32 *, u8, s32);
 f32 random_fraction(void);
@@ -172,7 +172,7 @@ void explosion_with_aftermath_create(f32 *arg0, u8 arg1, s32 group) {
         smoke.unk_44 = -0.7f;
         smoke.unk_48 = -0.62f;
         smoke.unk_4C = -5.0f;
-        func_151A6F00(&smoke.count, 0, arg1, group);
+        explosion_emit_debris(&smoke.count, 0, arg1, group);
         {
             Vec3f position;
 

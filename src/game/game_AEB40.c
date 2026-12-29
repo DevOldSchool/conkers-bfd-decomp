@@ -253,10 +253,10 @@ void actor_apply_shot_part_damage(Actor *actor, u16 priority, u8 distant) {
     }
 }
 void func_15104608(f32, f32, f32, s32);
-void func_1506AC8C(void *, s32, s32);
+void actor_dispatch_projectile_effect(void *, s32, s32);
 void func_150D728C(void *, void *, f32 *, u8, s32);
 s32 tank_factory_test_shot_segment(Vec3f *, f32 *, void *);
-void func_151D3480(void *, f32 *, void *, s32, u8, s32);
+void shot_create_surface_impact(void *, f32 *, void *, s32, u8, s32);
 void vector_to_yaw_pitch(void *, f32 *, f32 *);
 void spark_trail_burst_create_large(void *, u8, s32, void *);
 void func_150B6754(u8, s32);
@@ -329,20 +329,20 @@ s32 shot_apply_hit(Actor *shooter, ShotRayHit *shot, u32 attackIndex) {
         case 10:
             effect = -1;
             func_15104608(shot->hit.x, shot->hit.y, shot->hit.z, shooter->owner);
-            func_1506AC8C(shooter, 2, 0);
+            actor_dispatch_projectile_effect(shooter, 2, 0);
             break;
         default:
             effect = 5;
             break;
         }
         if (effect != -1) {
-            func_151D3480(&shot->hit, &shot->end.x, shot->surface, effect & 0xFF, 0xFF, 1);
+            shot_create_surface_impact(&shot->hit, &shot->end.x, shot->surface, effect & 0xFF, 0xFF, 1);
         }
         return 1;
     }
     actor = shot->actor;
     if (attackIndex == 5 || attackIndex == 9 || attackIndex == 10) {
-        func_1506AC8C(shooter, 3, 0);
+        actor_dispatch_projectile_effect(shooter, 3, 0);
     }
     if (actor->health == 0) {
         alive = 1;

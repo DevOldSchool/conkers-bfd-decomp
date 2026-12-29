@@ -93,7 +93,7 @@ void func_150D728C(void *, void *, f32 *, u8, s32);
 void race_entry_free_extra(s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-void func_150538CC(Actor *actor) {
+void thrown_object_update(Actor *actor) {
     s8 done;
     u16 elapsed;
     Actor *other;
@@ -312,9 +312,9 @@ void func_150538CC(Actor *actor) {
     if (actor->unk103 != 0) {
         actor_apply_gravity(actor);
     }
-    D_800CC254 = actor->x_position;
-    D_800CC258 = actor->y_position;
-    D_800CC25C = actor->z_position;
+    gThrownPreGroundX = actor->x_position;
+    gThrownPreGroundY = actor->y_position;
+    gThrownPreGroundZ = actor->z_position;
     prevY = actor->y_position;
     actor_update_ground(actor, actor->old_y_position);
     actor_update_landing(actor, actor->groundY);
@@ -363,7 +363,7 @@ void func_150538CC(Actor *actor) {
         if (actor->attackMoveIndexPlusOne != 0) {
             found = actor_test_attack(actor, gDebugActorIndex);
             if (found != 0) {
-                D_800CC260 = found;
+                gThrownHitMask = found;
                 actor->disable_run = 1;
                 flags |= 8;
                 actor->xz_velocity *= 0.3f;
@@ -449,9 +449,9 @@ void func_150538CC(Actor *actor) {
             } else {
                 Vec3f offset;
 
-                offset.x = D_800CC254 - actor->old_x_position;
-                offset.y = D_800CC258 - actor->old_y_position;
-                offset.z = D_800CC25C - actor->old_z_position;
+                offset.x = gThrownPreGroundX - actor->old_x_position;
+                offset.y = gThrownPreGroundY - actor->old_y_position;
+                offset.z = gThrownPreGroundZ - actor->old_z_position;
                 if (vector_normalize(&offset, &offset, NULL, NULL) != 0) {
                     func_150D728C(NULL, (Vec3f *)&actor->x_position, &offset, 0xFF, 1);
                 }

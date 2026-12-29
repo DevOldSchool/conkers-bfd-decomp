@@ -957,7 +957,7 @@ void func_151B6254(ModelEffect *);
 s32 impact_ring_fragment_update(ModelEffect *);
 s32 swinging_beam_lamp_swing(ModelEffect *);
 s32 rocket_update(ModelEffect *);
-s32 func_151D3D50(u8 *);
+s32 shot_impact_model_swing(u8 *);
 s32 func_151B8B40(void *);
 s32 model_effect_update_expanding(u8 *);
 s32 func_150F23E0(ModelEffect *);
@@ -973,20 +973,20 @@ s32 func_150B963C(void *);
 s32 falling_fragment_split_at_ground(void *);
 s32 fragment_test_ground_height(void *);
 s32 fragment_fade_by_height_and_time(void *);
-s32 func_151A73EC(void *);
+s32 explosion_debris_update_trail(void *);
 s32 func_150C7670(void *);
 s32 func_150F4A38(void *);
 s32 func_150B89E0(void *, f32, f32, f32, f32, s32);
 s32 func_150BCFB8(ModelEffect *, s32, s32, s32, f32);
 s32 model_effect_bounce_on_ground(void *, s32, s32, s32, f32, void *);
-s32 func_151A743C(void *, f32, s32, f32, f32);
+s32 explosion_debris_hit_ground(void *, f32, s32, f32, f32);
 s32 pipe_fragment_hit_ground(void *, s32, s32, s32, f32);
 s32 head_model_land(void *, s32, s32, s32, f32, s32);
 s32 head_part_land(void *, s32, s32, s32, f32, s32);
 s32 func_150C01DC(void *, s32, s32, s32, f32);
 s32 func_150C0648(ModelEffect *, f32, f32, f32, f32, s32);
 s32 func_150B8F44(void *, void *, f32, f32, f32);
-void func_151A7908(void *);
+void explosion_debris_expire(void *);
 void func_151B5FCC(ModelEffect *);
 s32 func_150B9D14(void *, void *);
 s32 func_150C773C(void *, s32);
@@ -1018,7 +1018,7 @@ Game15F680Update gModelEffectUpdateCallbacks[] = {
     (Game15F680Update)swinging_beam_lamp_swing,
     (Game15F680Update)rocket_update,
     (Game15F680Update)func_150AE2A0,
-    (Game15F680Update)func_151D3D50,
+    (Game15F680Update)shot_impact_model_swing,
     (Game15F680Update)model_effect_move_and_test_ground,
     (Game15F680Update)func_151B8B40,
     (Game15F680Update)model_effect_update_expanding,
@@ -1038,7 +1038,7 @@ Game15F680Update gModelEffectUpdateCallbacks2[] = {
     (Game15F680Update)falling_fragment_split_at_ground,
     (Game15F680Update)fragment_test_ground_height,
     (Game15F680Update)fragment_fade_by_height_and_time,
-    (Game15F680Update)func_151A73EC,
+    (Game15F680Update)explosion_debris_update_trail,
     (Game15F680Update)func_150C7670,
     (Game15F680Update)func_150F4A38,
 };
@@ -1047,7 +1047,7 @@ s32 (*gModelEffectGroundCallbacks[])(void *, f32, f32, f32, f32, void *) = {
     (Game15F680MotionCallback)func_150B89E0,
     (Game15F680MotionCallback)func_150BCFB8,
     (Game15F680MotionCallback)model_effect_bounce_on_ground,
-    (Game15F680MotionCallback)func_151A743C,
+    (Game15F680MotionCallback)explosion_debris_hit_ground,
     (Game15F680MotionCallback)pipe_fragment_hit_ground,
     (Game15F680MotionCallback)model_effect_bounce,
     (Game15F680MotionCallback)model_effect_stop_on_ground,
@@ -1068,7 +1068,7 @@ s32 (*gModelEffectWallCallbacks[])(void *, void *, f32, f32, f32) = {
 };
 Game15F680Cleanup gModelEffectExpiredCallbacks[] = {
     NULL,
-    (Game15F680Cleanup)func_151A7908,
+    (Game15F680Cleanup)explosion_debris_expire,
     (Game15F680Cleanup)func_151B5FCC,
 };
 Game15F680Update D_80089988[] = {

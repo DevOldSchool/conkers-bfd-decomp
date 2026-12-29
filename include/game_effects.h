@@ -1601,15 +1601,15 @@ typedef struct ActorEffectHandler {
     s32 timer;              // what actor_start_effect_handler sets the object's timer to; when not positive, actor_start_ground_effect makes no object and calls handler(actor, its second argument, 0, effect index) at once
 } ActorEffectHandler;
 
-/* The payload of the models that func_151A6F00 throws; func_151A7908 frees the linked effect. */
-typedef struct Game1D43B0Entry {
-    f32 field_0;
-    void *field_4;
-    u8 spawn;
-    u8 alternate;
-    s16 first;
-    s16 last;
-} Game1D43B0Entry;
+/* The payload of the models that explosion_emit_debris throws; explosion_debris_expire frees the linked effect. */
+typedef struct ExplosionDebrisState {
+    f32 settleVelocity;
+    void *trail;
+    u8 spawnFlames;
+    u8 useExpiry;
+    s16 flameLifeBase;
+    s16 flameLifeRange;
+} ExplosionDebrisState;
 
 /* The payload of the picture that func_150DB518 stands up: where its owner keeps the values. */
 typedef struct Game108320Payload {
@@ -1884,11 +1884,11 @@ typedef struct Game16DC80Reach {
     Vec3f position;
 } Game16DC80Reach;
 
-/* What follows the TimedEffect that func_1506AA48 makes. */
-typedef struct Game97AA0Packet {
+/* What follows the TimedEffect that projectile_start_flamethrower_timer makes. */
+typedef struct FlamethrowerTimerParams {
     EffectOwner owner;
     s32 animations[2];      // animationId of the actor while the effect lasts
-} Game97AA0Packet;
+} FlamethrowerTimerParams;
 
 /* Type 0x32, game_1890A0.c: actor_velocity_effect_create allocates it, attached to its actor as kind 0x16. Measures how the actor moves. */
 typedef struct Game1890A0Effect {

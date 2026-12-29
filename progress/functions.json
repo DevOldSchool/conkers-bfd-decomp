@@ -13179,7 +13179,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "func_15145C90",
+          "symbol": "placed_object_allows_surface_mark",
           "vram": "0x15145C90"
         }
       },
@@ -67305,7 +67305,7 @@
           },
           "size_bytes": 68,
           "state": "matched",
-          "symbol": "func_151CEC10",
+          "symbol": "trail_get_actor_or_sprite_position",
           "vram": "0x151CEC10"
         }
       },
@@ -70365,7 +70365,7 @@
           },
           "size_bytes": 268,
           "state": "matched",
-          "symbol": "func_1506A5F0",
+          "symbol": "projectile_emit_debris",
           "vram": "0x1506A5F0"
         }
       },
@@ -70383,7 +70383,7 @@
           },
           "size_bytes": 40,
           "state": "matched",
-          "symbol": "func_1506A6FC",
+          "symbol": "projectile_start_drip",
           "vram": "0x1506A6FC"
         }
       },
@@ -70401,7 +70401,7 @@
           },
           "size_bytes": 60,
           "state": "matched",
-          "symbol": "func_1506A724",
+          "symbol": "projectile_explode_on_surface",
           "vram": "0x1506A724"
         }
       },
@@ -70419,7 +70419,7 @@
           },
           "size_bytes": 60,
           "state": "matched",
-          "symbol": "func_1506A760",
+          "symbol": "projectile_explode_at_midpoint",
           "vram": "0x1506A760"
         }
       },
@@ -70437,7 +70437,7 @@
           },
           "size_bytes": 160,
           "state": "matched",
-          "symbol": "func_1506A79C",
+          "symbol": "projectile_impact_model_34",
           "vram": "0x1506A79C"
         }
       },
@@ -70455,7 +70455,7 @@
           },
           "size_bytes": 40,
           "state": "matched",
-          "symbol": "func_1506A83C",
+          "symbol": "projectile_start_lit_trail",
           "vram": "0x1506A83C"
         }
       },
@@ -70473,7 +70473,7 @@
           },
           "size_bytes": 260,
           "state": "matched",
-          "symbol": "func_1506A864",
+          "symbol": "projectile_create_light",
           "vram": "0x1506A864"
         }
       },
@@ -70491,7 +70491,7 @@
           },
           "size_bytes": 160,
           "state": "matched",
-          "symbol": "func_1506A968",
+          "symbol": "projectile_impact_model_4d",
           "vram": "0x1506A968"
         }
       },
@@ -70509,7 +70509,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "func_1506AA08",
+          "symbol": "projectile_start_sprite_and_trail",
           "vram": "0x1506AA08"
         }
       },
@@ -70527,7 +70527,7 @@
           },
           "size_bytes": 152,
           "state": "matched",
-          "symbol": "func_1506AA48",
+          "symbol": "projectile_start_flamethrower_timer",
           "vram": "0x1506AA48"
         }
       },
@@ -72003,7 +72003,7 @@
           },
           "size_bytes": 72,
           "state": "matched",
-          "symbol": "func_151A7908",
+          "symbol": "explosion_debris_expire",
           "vram": "0x151A7908"
         }
       },
@@ -74817,7 +74817,7 @@
           },
           "size_bytes": 624,
           "state": "matched",
-          "symbol": "func_151A6C90",
+          "symbol": "actor_create_debris_explosion",
           "vram": "0x151A6C90"
         }
       },
@@ -74835,7 +74835,7 @@
           },
           "size_bytes": 1260,
           "state": "matched",
-          "symbol": "func_151A6F00",
+          "symbol": "explosion_emit_debris",
           "vram": "0x151A6F00"
         }
       },
@@ -74853,7 +74853,7 @@
           },
           "size_bytes": 80,
           "state": "matched",
-          "symbol": "func_151A73EC",
+          "symbol": "explosion_debris_update_trail",
           "vram": "0x151A73EC"
         }
       },
@@ -74871,7 +74871,7 @@
           },
           "size_bytes": 468,
           "state": "matched",
-          "symbol": "func_151A743C",
+          "symbol": "explosion_debris_hit_ground",
           "vram": "0x151A743C"
         }
       },
@@ -78147,7 +78147,7 @@
           },
           "size_bytes": 1152,
           "state": "matched",
-          "symbol": "func_151BB61C",
+          "symbol": "explosion_create_along_segment",
           "vram": "0x151BB61C"
         }
       },
@@ -78165,7 +78165,7 @@
           },
           "size_bytes": 1096,
           "state": "matched",
-          "symbol": "func_151BBA9C",
+          "symbol": "explosion_create_at_segment_center",
           "vram": "0x151BBA9C"
         }
       },
@@ -78183,7 +78183,7 @@
           },
           "size_bytes": 216,
           "state": "matched",
-          "symbol": "func_151BBEE4",
+          "symbol": "explosion_create_orange_light",
           "vram": "0x151BBEE4"
         }
       },
@@ -78201,7 +78201,7 @@
           },
           "size_bytes": 184,
           "state": "matched",
-          "symbol": "func_151BBFBC",
+          "symbol": "explosion_create_large_scorch",
           "vram": "0x151BBFBC"
         }
       },
@@ -78237,7 +78237,7 @@
           },
           "size_bytes": 620,
           "state": "matched",
-          "symbol": "func_151BC104",
+          "symbol": "projectile_create_lit_trail",
           "vram": "0x151BC104"
         }
       },
@@ -78363,7 +78363,7 @@
           },
           "size_bytes": 156,
           "state": "matched",
-          "symbol": "func_1506AAE0",
+          "symbol": "projectile_emit_actor_hits",
           "vram": "0x1506AAE0"
         }
       },
@@ -78381,7 +78381,7 @@
           },
           "size_bytes": 72,
           "state": "matched",
-          "symbol": "func_1506AB7C",
+          "symbol": "projectile_explode_missile_1",
           "vram": "0x1506AB7C"
         }
       },
@@ -78399,7 +78399,7 @@
           },
           "size_bytes": 72,
           "state": "matched",
-          "symbol": "func_1506ABC4",
+          "symbol": "projectile_explode_missile_2",
           "vram": "0x1506ABC4"
         }
       },
@@ -78417,7 +78417,7 @@
           },
           "size_bytes": 76,
           "state": "matched",
-          "symbol": "func_1506AC0C",
+          "symbol": "projectile_start_linked_sprite_trail",
           "vram": "0x1506AC0C"
         }
       },
@@ -78435,7 +78435,7 @@
           },
           "size_bytes": 52,
           "state": "matched",
-          "symbol": "func_1506AC58",
+          "symbol": "projectile_start_actor_trail",
           "vram": "0x1506AC58"
         }
       },
@@ -78453,7 +78453,7 @@
           },
           "size_bytes": 164,
           "state": "matched",
-          "symbol": "func_1506AC8C",
+          "symbol": "actor_dispatch_projectile_effect",
           "vram": "0x1506AC8C"
         }
       },
@@ -83799,7 +83799,7 @@
           },
           "size_bytes": 2256,
           "state": "matched",
-          "symbol": "func_151D3480",
+          "symbol": "shot_create_surface_impact",
           "vram": "0x151D3480"
         }
       },
@@ -83817,7 +83817,7 @@
           },
           "size_bytes": 180,
           "state": "matched",
-          "symbol": "func_151D3D50",
+          "symbol": "shot_impact_model_swing",
           "vram": "0x151D3D50"
         }
       },
@@ -84177,7 +84177,7 @@
           },
           "size_bytes": 204,
           "state": "matched",
-          "symbol": "func_151D5648",
+          "symbol": "cutscene_create_explosion_flash",
           "vram": "0x151D5648"
         }
       },
@@ -84393,7 +84393,7 @@
           },
           "size_bytes": 4108,
           "state": "matched",
-          "symbol": "func_150538CC",
+          "symbol": "thrown_object_update",
           "vram": "0x150538CC"
         }
       },
@@ -84951,7 +84951,7 @@
           },
           "size_bytes": 256,
           "state": "matched",
-          "symbol": "func_151B6320",
+          "symbol": "projectile_create_actor_trail",
           "vram": "0x151B6320"
         }
       },
@@ -85041,7 +85041,7 @@
           },
           "size_bytes": 484,
           "state": "matched",
-          "symbol": "func_151B7144",
+          "symbol": "projectile_create_sprite",
           "vram": "0x151B7144"
         }
       },
@@ -85059,7 +85059,7 @@
           },
           "size_bytes": 848,
           "state": "matched",
-          "symbol": "func_151B7328",
+          "symbol": "trail_create_with_linked_sprite",
           "vram": "0x151B7328"
         }
       },
@@ -87615,7 +87615,7 @@
           },
           "size_bytes": 176,
           "state": "matched",
-          "symbol": "func_150E0348",
+          "symbol": "projectile_create_drip",
           "vram": "0x150E0348"
         }
       },
@@ -89019,7 +89019,7 @@
           },
           "size_bytes": 356,
           "state": "matched",
-          "symbol": "func_151CEAAC",
+          "symbol": "trail_create_from_actor_or_sprite",
           "vram": "0x151CEAAC"
         }
       },

@@ -144,7 +144,7 @@ typedef struct CharacterFlamethrowerState {
     s8 unk_151;
     s16 unk_152;
     char unk_154[4];
-    s32 unk158;             // unk158 and unk15C: Game97AA0Packet.animations
+    s32 unk158;             // unk158 and unk15C: FlamethrowerTimerParams.animations
     s32 unk15C;
 } CharacterFlamethrowerState;
 
@@ -3567,7 +3567,7 @@ void flamethrower_timer_create_trail(void *arg0) {
 
     firstScale = 0.1f;
     secondScale = 0.05f;
-    owner = ((Game97AA0Packet *)((TimedEffect *)arg0 + 1))->owner.actor;
+    owner = ((FlamethrowerTimerParams *)((TimedEffect *)arg0 + 1))->owner.actor;
     preset.values.field004 = owner;
     preset.values.field008 = owner->unique_id;
     preset.values.field010 = -147.0f;
@@ -3660,7 +3660,7 @@ void flamethrower_timer_create_trail(void *arg0) {
     result = flamethrower_trail_create(8, &preset.setup, ((TimedEffect *)arg0)->unk_0C, ((TimedEffect *)arg0)->link.group);
     if (result != NULL) {
         state = ((CharacterFlamethrowerActor *)result)->state;
-        memcpy(&state->unk158, ((Game97AA0Packet *)((TimedEffect *)arg0 + 1))->animations, 8U);
+        memcpy(&state->unk158, ((FlamethrowerTimerParams *)((TimedEffect *)arg0 + 1))->animations, 8U);
     }
 }
 void flamethrower_timer_update(TimedEffect *arg0) {

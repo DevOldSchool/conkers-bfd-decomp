@@ -7,71 +7,71 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_recovered_pointer_helper_groups_continued.md
  */
 
-typedef struct Game1D43B0Link {
+typedef struct ExplosionDebrisTrail {
     f32 *x, *y, *z;
-    f32 size;
-    f32 scale;
+    f32 radius;
+    f32 rate;
     s16 duration;
-    u8 field16, field17;
-    u8 pad18[4];
-} Game1D43B0Link;
+    u8 flags, emitter;
+    u8 unk_18[4];
+} ExplosionDebrisTrail;
 
-typedef struct Game1D43B0Emitter {
+typedef struct ExplosionDebrisParams {
     s16 count;
-    u8 pad2[2];
+    u8 unk_2[2];
     Vec3f position;
     s16 timer;
-    u8 pad12[2];
+    u8 unk_12[2];
     f32 radius;
+    s16 azimuthBase, azimuthRange;
     s16 pitchBase, pitchRange;
-    s16 yawBase, yawRange;
     f32 speedBase, speedRange;
     f32 upBase, upRange;
     Vec3f direction;
     f32 sizeBase, sizeRange;
+    f32 gravityBase, gravityRange;
     f32 spinBase, spinRange;
-    f32 rollBase, rollRange;
-    u8 spawn, alternate;
-    s16 first, last;
-} Game1D43B0Emitter;
+    u8 spawnFlames, useExpiry;
+    s16 flameLifeBase, flameLifeRange;
+} ExplosionDebrisParams;
 
 void *memcpy(void *, const void *, u32);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 f32 random_fraction();
 
-void func_151A6F00(Game1D43B0Emitter *arg0, u8 arg1, u8 arg2, s32 group) {
+void explosion_emit_debris(ExplosionDebrisParams *params, u8 velocityMode, u8 eventKey, s32 group) {
     ModelEffect *result;
     ModelEffectParams desc;
     s16 count;
-    Game1D43B0Entry entry;
+    ExplosionDebrisState entry;
     f32 size;
-    u8 pitch;
-    f32 sinPitch, cosPitch;
-    u8 yaw;
-    f32 sinYaw, cosYaw;
+    u8 azimuth;
+    f32 sinAzimuth, cosAzimuth;
+    u8 pitchDown;
+    f32 sinPitchDown, cosPitchDown;
     f32 speed, horizontal;
-    Game1D43B0Entry *state;
+    ExplosionDebrisState *state;
     void *linked;
-    Game1D43B0Link link;
+    ExplosionDebrisTrail link;
 
-    count = arg0->count;
+    count = params->count;
     desc.scale.x = 1.0f;
     desc.scale.y = 1.0f;
     desc.scale.z = 1.0f;
     desc.flags = 0x21E9;
     desc.callbackSet = 0;
-    desc.timer = arg0->timer;
+    desc.timer = params->timer;
     desc.unk_04 = 0.2f;
     desc.modelIndex = 0x1B;
     desc.rotation.x = 0.0f;
     desc.rotation.y = 0.0f;
     desc.rotation.z = 0.0f;
     desc.rotationSpeed.y = 0.0f;
-    entry.field_0 = -18.0f;
-    entry.spawn = arg0->spawn;
-    entry.alternate = arg0->alternate;
-    entry.first = arg0->first;
-    entry.last = arg0->last;
+    entry.settleVelocity = -18.0f;
+    entry.spawnFlames = params->spawnFlames;
+    entry.useExpiry = params->useExpiry;
+    entry.flameLifeBase = params->flameLifeBase;
+    entry.flameLifeRange = params->flameLifeRange;
     desc.visibility = 0;
     desc.alpha = 0xFF;
     desc.updateCallback = 1;
@@ -88,66 +88,66 @@ void func_151A6F00(Game1D43B0Emitter *arg0, u8 arg1, u8 arg2, s32 group) {
     desc.fadeTime = 0x20;
     desc.fadeRate = 7;
     while (count--) {
-        pitch = random_u32() % (u32)(arg0->pitchRange + 1) + arg0->pitchBase;
-        yaw = random_u32() % (u32)(arg0->yawRange + 1) + arg0->yawBase;
-        sinPitch = effect_cos_byte(pitch - 64);
-        cosPitch = effect_cos_byte(pitch);
-        sinYaw = effect_cos_byte(yaw - 64);
-        cosYaw = effect_cos_byte(yaw);
-        speed = random_fraction() * arg0->radius;
-        horizontal = speed * cosYaw;
-        desc.position.x = arg0->position.x + horizontal * sinPitch;
-        desc.position.y = arg0->position.y - speed * sinYaw;
-        desc.position.z = arg0->position.z + horizontal * cosPitch;
-        switch (arg1) {
+        azimuth = random_u32() % (u32)(params->azimuthRange + 1) + params->azimuthBase;
+        pitchDown = random_u32() % (u32)(params->pitchRange + 1) + params->pitchBase;
+        sinAzimuth = effect_cos_byte(azimuth - 64);
+        cosAzimuth = effect_cos_byte(azimuth);
+        sinPitchDown = effect_cos_byte(pitchDown - 64);
+        cosPitchDown = effect_cos_byte(pitchDown);
+        speed = random_fraction() * params->radius;
+        horizontal = speed * cosPitchDown;
+        desc.position.x = params->position.x + horizontal * sinAzimuth;
+        desc.position.y = params->position.y - speed * sinPitchDown;
+        desc.position.z = params->position.z + horizontal * cosAzimuth;
+        switch (velocityMode) {
         case 0: {
-            f32 a;
-            a = random_fraction() * arg0->speedRange + arg0->speedBase;
-            speed = random_fraction() * arg0->upRange + arg0->upBase;
-            desc.velocity.x = a * sinPitch;
+            f32 horizontalSpeed;
+            horizontalSpeed = random_fraction() * params->speedRange + params->speedBase;
+            speed = random_fraction() * params->upRange + params->upBase;
+            desc.velocity.x = horizontalSpeed * sinAzimuth;
             desc.velocity.y = speed;
-            desc.velocity.z = a * cosPitch;
+            desc.velocity.z = horizontalSpeed * cosAzimuth;
         }
             break;
         case 1: {
-            f32 h;
-            speed = random_fraction() * arg0->speedRange + arg0->speedBase;
-            h = speed * cosYaw;
-            desc.velocity.x = h * sinPitch;
-            desc.velocity.y = -speed * sinYaw;
-            desc.velocity.z = h * cosPitch;
+            f32 radialSpeed;
+            speed = random_fraction() * params->speedRange + params->speedBase;
+            radialSpeed = speed * cosPitchDown;
+            desc.velocity.x = radialSpeed * sinAzimuth;
+            desc.velocity.y = -speed * sinPitchDown;
+            desc.velocity.z = radialSpeed * cosAzimuth;
         }
             break;
         case 2:
-            desc.velocity = arg0->direction;
+            desc.velocity = params->direction;
             break;
         case 3:
-            speed = random_fraction() * arg0->speedRange + arg0->speedBase;
-            desc.velocity.x = arg0->direction.x * speed;
-            desc.velocity.y = arg0->direction.y * speed;
-            desc.velocity.z = arg0->direction.z * speed;
+            speed = random_fraction() * params->speedRange + params->speedBase;
+            desc.velocity.x = params->direction.x * speed;
+            desc.velocity.y = params->direction.y * speed;
+            desc.velocity.z = params->direction.z * speed;
             break;
         }
-        size = desc.unk_08 = desc.unk_0C = random_fraction() * arg0->sizeRange + arg0->sizeBase;
+        size = desc.unk_08 = desc.unk_0C = random_fraction() * params->sizeRange + params->sizeBase;
         desc.unk_00 = size * 30.0f;
-        desc.gravity = random_fraction() * arg0->spinRange + arg0->spinBase;
-        desc.rotationSpeed.x = random_fraction() * arg0->rollRange + arg0->rollBase;
-        desc.rotationSpeed.z = random_fraction() * arg0->rollRange + arg0->rollBase;
-        result = model_effect_create(&desc, 0, 0, 0x10, arg2, group);
+        desc.gravity = random_fraction() * params->gravityRange + params->gravityBase;
+        desc.rotationSpeed.x = random_fraction() * params->spinRange + params->spinBase;
+        desc.rotationSpeed.z = random_fraction() * params->spinRange + params->spinBase;
+        result = model_effect_create(&desc, 0, 0, 0x10, eventKey, group);
         if (result != NULL) {
-            state = (Game1D43B0Entry *)(result + 1);
+            state = (ExplosionDebrisState *)(result + 1);
             memcpy(state, &entry, 0x10);
             link.x = &result->position.x;
             link.y = &result->position.y;
             link.z = &result->position.z;
-            link.size = 15.0f * desc.unk_0C;
+            link.radius = 15.0f * desc.unk_0C;
             link.duration = 0x12C;
-            link.field16 = 0;
-            link.field17 = 1;
-            link.scale = 0.358f;
-            state->field_4 = NULL;
-            linked = blood_trail_create(&link, 4, arg2, group);
-            state->field_4 = linked;
+            link.flags = 0;
+            link.emitter = 1;
+            link.rate = 0.358f;
+            state->trail = NULL;
+            linked = blood_trail_create(&link, 4, eventKey, group);
+            state->trail = linked;
             if (linked != NULL) {
                 memcpy((BloodTrailEffect *)linked + 1, &size, 4);
             }
@@ -155,88 +155,88 @@ void func_151A6F00(Game1D43B0Emitter *arg0, u8 arg1, u8 arg2, s32 group) {
     }
 }
 typedef struct {
-    f32 field_0;
-    void *field_4;
-    u8 spawn;
-    u8 alternate;
-    s16 first;
-    s16 last;
-} Game1D4140Entry;
+    f32 settleVelocity;
+    void *trail;
+    u8 spawnFlames;
+    u8 useExpiry;
+    s16 flameLifeBase;
+    s16 flameLifeRange;
+} ExplosionDebrisContact;
 
-typedef struct Game1D4140State {
-    u8 pad_0[0x10];
-    f32 base_height;
+typedef struct ExplosionDebrisModel {
+    u8 unk_0[0x10];
+    f32 heightOffset;
     f32 bounce;
     f32 scale;
-    u8 pad1C[0x20];
-    f32 height;
-    u8 pad40[4];
-    f32 velocity_x;
-    f32 velocity_y;
-    f32 velocity_z;
-    f32 rotation_x;
-    f32 rotation_y;
-    f32 rotation_z;
-    u8 pad5C[4];
+    u8 unk_1C[0x20];
+    f32 y;
+    u8 unk_40[4];
+    f32 velocityX;
+    f32 velocityY;
+    f32 velocityZ;
+    f32 spinX;
+    f32 spinY;
+    f32 spinZ;
+    u8 unk_5C[4];
     s32 flags;
-    s16 field_64;
-    u8 pad_66[0x10A];
-    Game1D4140Entry field_170;
-} Game1D4140State;
+    s16 timer;
+    u8 unk_66[0x10A];
+    ExplosionDebrisContact state;
+} ExplosionDebrisModel;
 
-s32 func_151A73EC(Game1D4140State *arg0) {
-    Game1D4140Entry *temp_v0;
+s32 explosion_debris_update_trail(ExplosionDebrisModel *model) {
+    ExplosionDebrisContact *state;
 
-    temp_v0 = &arg0->field_170;
-    if (arg0->field_64 < 0x20) {
-        if (temp_v0->field_4 != 0) {
-            effect_destroy(temp_v0->field_4);
-            temp_v0->field_4 = 0;
+    state = &model->state;
+    if (model->timer < 0x20) {
+        if (state->trail != 0) {
+            effect_destroy(state->trail);
+            state->trail = 0;
         }
     }
     return 1;
 }
 void flames_create_in_circle(f32, f32, f32, f32, s16, f32, f32, f32, f32, s16, s16, u8);
 
-s32 func_151A743C(Game1D4140State *arg0, f32 arg1, s32 arg2, f32 arg3, f32 arg4) {
-    Game1D4140Entry *state;
-    u8 alternate;
+s32 explosion_debris_hit_ground(ExplosionDebrisModel *model, f32 x, s32 arg2, f32 z, f32 floorY) {
+    ExplosionDebrisContact *state;
+    u8 expiredCallback;
 
-    state = &arg0->field_170;
-    arg0->height = arg0->base_height + arg4;
-    if (arg0->field_170.field_4 != 0) {
-        effect_destroy(state->field_4);
-        state->field_4 = 0;
+    state = &model->state;
+    model->y = model->heightOffset + floorY;
+    if (model->state.trail != 0) {
+        effect_destroy(state->trail);
+        state->trail = 0;
     }
-    if (state->field_0 < arg0->velocity_y) {
-        arg0->flags &= ~7;
-        arg0->flags &= ~8;
-        arg0->flags &= ~0x40;
-        arg0->flags &= ~0x20;
-        arg0->velocity_x = 0.0f;
-        arg0->velocity_y = 0.0f;
-        arg0->velocity_z = 0.0f;
-        if (arg0->field_64 >= 0x21) {
-            arg0->field_64 = 0x20;
+    if (state->settleVelocity < model->velocityY) {
+        model->flags &= ~7;
+        model->flags &= ~8;
+        model->flags &= ~0x40;
+        model->flags &= ~0x20;
+        model->velocityX = 0.0f;
+        model->velocityY = 0.0f;
+        model->velocityZ = 0.0f;
+        if (model->timer >= 0x21) {
+            model->timer = 0x20;
         }
-        if (state->spawn != 0) {
-            alternate = 0;
-            if (state->alternate != 0) {
-                alternate = 1;
+        if (state->spawnFlames != 0) {
+            expiredCallback = 0;
+            if (state->useExpiry != 0) {
+                expiredCallback = 1;
             }
-            flames_create_in_circle(arg1, arg4, arg3, arg0->scale * 35.0f,
+            flames_create_in_circle(x, floorY, z, model->scale * 35.0f,
                          random_u32() % 3U + 2,
-                         arg0->scale, arg0->scale * 0.5f,
-                         arg0->scale, arg0->scale * 0.5f,
-                         state->first, state->last, alternate);
+                         model->scale, model->scale * 0.5f,
+                         model->scale, model->scale * 0.5f,
+                         state->flameLifeBase, state->flameLifeRange, expiredCallback);
         }
     } else {
-        arg0->velocity_x *= arg0->bounce;
-        arg0->velocity_y = -arg0->velocity_y * arg0->bounce;
-        arg0->velocity_z *= arg0->bounce;
-        arg0->rotation_x *= arg0->bounce;
-        arg0->rotation_y *= arg0->bounce;
-        arg0->rotation_z *= arg0->bounce;
+        model->velocityX *= model->bounce;
+        model->velocityY = -model->velocityY * model->bounce;
+        model->velocityZ *= model->bounce;
+        model->spinX *= model->bounce;
+        model->spinY *= model->bounce;
+        model->spinZ *= model->bounce;
     }
     return 1;
 }

@@ -37,6 +37,7 @@
 | Rocket attachments and missile smoke, waiting for review | [Rocket and missile trail names](rocket_trails_names.md) |
 | Tank Factory and Canyon projectile effects, waiting for review | [Projectile zones and Canyon effect names](rocket_zones_names.md) |
 | Gun muzzles, smoke and carried weapons, waiting for review | [Gun and smoke names](gun_muzzles_names.md) |
+| Thrown objects, projectile impacts and explosion debris, waiting for review | [Projectile effect names](projectile_effects_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

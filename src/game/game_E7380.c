@@ -55,7 +55,7 @@ typedef struct GameE7380Spray {
 s32 zone_point_in_neutral_subtype(s32, s16, s16, s16);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 void *quad_effect_create_on_triangle_with_lights(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
-s32 func_15145C90(s32);
+s32 placed_object_allows_surface_mark(s32);
 f32 random_fraction(void);
 void func_151511FC(GameE7380Spray *, u8, s32);
 void menu_check_code(void);
@@ -105,7 +105,7 @@ void func_150B9ED0(void *arg0, f32 arg1, f32 arg2, u8 arg3, s32 group) {
             if (found == 0) {
                 return;
             }
-            if (func_15145C90(surface) != 0) {
+            if (placed_object_allows_surface_mark(surface) != 0) {
                 particle.texture = 6;
                 particle.callbackSet = 0;
                 particle.flags = 0x9F01;

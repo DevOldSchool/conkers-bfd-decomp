@@ -643,7 +643,7 @@ void liquid_drop_emit_in_cone(void *, Game1FC830BurstConfig *, s32, u8, s32);
 void liquid_trail_emit_in_cone(void *, Game1FC830SprayConfig *, void *, u8, s32);
 s32 particle_cone_normalize(void *);
 void particle_cone_random_direction(u8 *, f32, f32 *);
-void *func_151CEAAC(void *, s32, u8, u8, s32);
+void *trail_create_from_actor_or_sprite(void *, s32, u8, u8, s32);
 
 void actor_create_joint_2_spray(Actor *arg0, u8 arg1, s32 group) {
     Vec3f position;
@@ -769,7 +769,7 @@ void actor_create_joint_2_spray(Actor *arg0, u8 arg1, s32 group) {
                 packet.gravity = random_fraction() * 1.34f + -2.329f;
                 result = sprite_effect_create_with_ground(&packet, 1, NULL, 4, arg1, group);
                 if (result != NULL) {
-                    result->unk_A8 = func_151CEAAC(NULL, (s32)result, 0, arg1, group);
+                    result->unk_A8 = trail_create_from_actor_or_sprite(NULL, (s32)result, 0, arg1, group);
                 }
                 count--;
             }

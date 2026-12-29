@@ -221,7 +221,7 @@ typedef struct GameE5E90Target {
 s32 zone_point_in_neutral_subtype(s32, s16, s16, s16);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *,
                   s32 *, void *, f32);
-s32 func_15145C90(s32);
+s32 placed_object_allows_surface_mark(s32);
 void func_15151670(GameE5E90SurfaceBurst *, u8, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -245,7 +245,7 @@ s32 func_150B8F44(GameE5E90Object *arg0, GameE5E90Target *arg1, f32 arg2, f32 ar
             delta.z = arg0->origin.z - arg4;
             if (collision_cast_ray(arg2, arg3, arg4, delta.x, delta.y, delta.z, NULL, surface.data,
                               &hit.x, &hit.y, &hit.z, NULL, &id, NULL, 0.0f) != 0) {
-                switch (func_15145C90(id)) {
+                switch (placed_object_allows_surface_mark(id)) {
                 case 0:
                     break;
                 default:

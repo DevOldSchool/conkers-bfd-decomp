@@ -8,30 +8,30 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_continued.md
  */
 
-typedef struct Game97F90Release {
+typedef struct ProjectileMissileRelease {
     s32 owner;              // an actor pointer
     Vec3f position;
     s32 index;
-} Game97F90Release;
+} ProjectileMissileRelease;
 
 void actor_create_hit_effects(void *, void *, void *, s32, u8, s32);
 
-void func_1506AAE0(s32 arg0, s32 arg1) {
-    u8 *temp_s1;
-    s32 temp_t9;
-    s32 var_s0;
+void projectile_emit_actor_hits(s32 arg0, s32 arg1) {
+    u8 *target;
+    s32 nextMask;
+    s32 hitMask;
 
-    var_s0 = D_800CC260;
-    temp_s1 = (u8 *)gActors;
-    if (var_s0 != 0) {
+    hitMask = gThrownHitMask;
+    target = (u8 *)gActors;
+    if (hitMask != 0) {
         do {
-            if (var_s0 & 1) {
-                actor_create_hit_effects(temp_s1, &D_800D1560, &D_800D1570, 0, 0xFF, 1);
+            if (hitMask & 1) {
+                actor_create_hit_effects(target, &gProjectileEffectStart, &gProjectileEffectEnd, 0, 0xFF, 1);
             }
-            temp_t9 = var_s0 >> 1;
-            var_s0 = temp_t9;
-            temp_s1 += 0x32C;
-            if (var_s0 == 0) {
+            nextMask = hitMask >> 1;
+            hitMask = nextMask;
+            target += 0x32C;
+            if (hitMask == 0) {
                 break;
             }
         } while (1);
@@ -39,66 +39,66 @@ void func_1506AAE0(s32 arg0, s32 arg1) {
 }
 extern void missile_explode();
 
-void func_1506AB7C(s32 arg0, Game97F90Release *arg1) {
-    missile_explode(arg0, arg1->owner, (u8 *)&arg1->position, 1, arg1->index, 0xFF, 1);
+void projectile_explode_missile_1(s32 missile, ProjectileMissileRelease *release) {
+    missile_explode(missile, release->owner, (u8 *)&release->position, 1, release->index, 0xFF, 1);
 }
-void func_1506ABC4(s32 arg0, Game97F90Release *arg1) {
-    missile_explode(arg0, arg1->owner, (u8 *)&arg1->position, 2, arg1->index, 0xFF, 1);
+void projectile_explode_missile_2(s32 missile, ProjectileMissileRelease *release) {
+    missile_explode(missile, release->owner, (u8 *)&release->position, 2, release->index, 0xFF, 1);
 }
-void *func_151B7328(void *, u8, u32, u8, s32);
+void *trail_create_with_linked_sprite(void *, u8, u32, u8, s32);
 
-void func_1506AC0C(void *arg0, s32 arg1) {
+void projectile_start_linked_sprite_trail(void *actor, s32 arg1) {
     EffectOwner owner;
 
-    owner.actor = arg0;
+    owner.actor = actor;
     owner.actorKey = owner.actor->unique_id;
-    func_151B7328(&owner, 0, sizeof(owner), 0xFF, 1);
+    trail_create_with_linked_sprite(&owner, 0, sizeof(owner), 0xFF, 1);
 }
-void *func_151CEAAC(s32 arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4);
+void *trail_create_from_actor_or_sprite(s32 arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4);
 
-void func_1506AC58(s32 owner, s32 arg1) {
-    func_151CEAAC(owner, 0, 1, 0xFF, 1);
+void projectile_start_actor_trail(s32 owner, s32 arg1) {
+    trail_create_from_actor_or_sprite(owner, 0, 1, 0xFF, 1);
 }
 
-void func_1506AC8C(void *arg0, s32 arg1, s32 arg2) {
+void actor_dispatch_projectile_effect(void *actor, s32 effectIndex, s32 payload) {
     void (*callback)(void *, s32);
 
-    if ((arg1 >= 0) && (arg1 < 0xF)) {
-        D_800D1560[0] = ((Actor *)arg0)->old_x_position;
-        D_800D1560[1] = ((Actor *)arg0)->old_y_position;
-        D_800D1560[2] = ((Actor *)arg0)->old_z_position;
-        D_800D1570[0] = D_800CC254;
-        D_800D1570[1] = D_800CC258;
-        D_800D1570[2] = D_800CC25C;
-        callback = D_80086110[arg1];
+    if ((effectIndex >= 0) && (effectIndex < 0xF)) {
+        gProjectileEffectStart[0] = ((Actor *)actor)->old_x_position;
+        gProjectileEffectStart[1] = ((Actor *)actor)->old_y_position;
+        gProjectileEffectStart[2] = ((Actor *)actor)->old_z_position;
+        gProjectileEffectEnd[0] = gThrownPreGroundX;
+        gProjectileEffectEnd[1] = gThrownPreGroundY;
+        gProjectileEffectEnd[2] = gThrownPreGroundZ;
+        callback = gProjectileEffectCallbacks[effectIndex];
         if (callback != 0) {
-            callback(arg0, arg2);
+            callback(actor, payload);
         }
     }
 }
 
-typedef void (*Game97F90Callback)(void *, s32);
+typedef void (*ProjectileEffectCallback)(void *, s32);
 
 /*
  * This unit's complete .data section, 0x80086110-0x8008614C plus
- * end-of-object padding to 0x80086150: the fifteen handlers func_1506AC8C
+ * end-of-object padding to 0x80086150: the fifteen handlers actor_dispatch_projectile_effect
  * dispatches (its bound check allows 0-14).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-void (*D_80086110[])(void *, s32) = {
-    (Game97F90Callback)func_1506A5F0,
-    (Game97F90Callback)func_1506A6FC,
-    func_1506A724,
-    func_1506A760,
-    (Game97F90Callback)func_1506A79C,
-    (Game97F90Callback)func_1506A83C,
-    func_1506A864,
-    (Game97F90Callback)func_1506A968,
-    func_1506AA08,
-    (Game97F90Callback)func_1506AA48,
-    (Game97F90Callback)func_1506AAE0,
-    (Game97F90Callback)func_1506AB7C,
-    func_1506AC0C,
-    (Game97F90Callback)func_1506AC58,
-    (Game97F90Callback)func_1506ABC4,
+void (*gProjectileEffectCallbacks[])(void *, s32) = {
+    (ProjectileEffectCallback)projectile_emit_debris,
+    (ProjectileEffectCallback)projectile_start_drip,
+    projectile_explode_on_surface,
+    projectile_explode_at_midpoint,
+    (ProjectileEffectCallback)projectile_impact_model_34,
+    (ProjectileEffectCallback)projectile_start_lit_trail,
+    projectile_create_light,
+    (ProjectileEffectCallback)projectile_impact_model_4d,
+    projectile_start_sprite_and_trail,
+    (ProjectileEffectCallback)projectile_start_flamethrower_timer,
+    (ProjectileEffectCallback)projectile_emit_actor_hits,
+    (ProjectileEffectCallback)projectile_explode_missile_1,
+    projectile_start_linked_sprite_trail,
+    (ProjectileEffectCallback)projectile_start_actor_trail,
+    (ProjectileEffectCallback)projectile_explode_missile_2,
 };

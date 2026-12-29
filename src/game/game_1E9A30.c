@@ -388,7 +388,7 @@ void func_151BD21C(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
         }
     }
 }
-/* The light func_151BC104 makes: update row 14, then its owner. */
+/* The light projectile_create_lit_trail makes: update row 14, then its owner. */
 typedef struct Game1E9A30Light {
     LightEffect light;
     u8 target[0x10];

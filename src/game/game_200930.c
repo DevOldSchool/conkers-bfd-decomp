@@ -22,12 +22,12 @@ void *bullet_hole_create(f32, u8, void *, f32 *, s16, u8, u8, s32, u8, s32);
 void * model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 void vector_to_yaw_pitch(void *, f32 *, f32 *);
-s32 func_15145C90(s32);
+s32 placed_object_allows_surface_mark(s32);
 
 void colored_trail_emit(Game152B38Config *, u8, s32);
 s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
 
-typedef struct Game200930TransformPacket {
+typedef struct ShotModelParams {
     f32 unk_00;
     f32 unk_04;
     f32 unk_08;
@@ -61,92 +61,96 @@ typedef struct Game200930TransformPacket {
     u8 unk_71;
     s16 fadeTime;
     s16 fadeRate;
-} Game200930TransformPacket;
+} ShotModelParams;
 
-typedef struct Game200930SurfacePoints {
+typedef struct ShotImpactSurface {
     s16 words[9];
-} Game200930SurfacePoints;
-typedef struct Game200930ImpactMotion {
+} ShotImpactSurface;
+typedef struct ShotImpactMotion {
     s16 timer;
-    u8 pad2[2];
+    u8 unk_2[2];
     f32 angle;
     f32 rate;
     f32 amplitude;
-} Game200930ImpactMotion;
+} ShotImpactMotion;
 
-typedef struct Game200930ImpactEffect {
+typedef struct ShotImpactModel {
     u8 unk_0[0x170];
-    Game200930ImpactMotion motion;
-} Game200930ImpactEffect;
+    ShotImpactMotion motion;
+} ShotImpactModel;
 
-void func_151D3480(f32 *arg0, f32 *arg1, void *arg2, u8 arg3, u8 arg4, s32 group) {
+void shot_create_surface_impact(f32 *origin, f32 *direction, void *triangle, u8 kind, u8 eventKey, s32 group) {
     Vec3f position;
-    Game200930SurfacePoints surface;
+    ShotImpactSurface surface;
     u8 hasSurface;
-    s32 surfaceKind;
-    u8 material;
-    s32 impactKind;
+    s32 objectIndex;
+    u8 allowMark;
+    s32 modelIndex;
     s32 scatter;
 
-    if (arg3 >= 6) {
+    if (kind >= 6) {
         return;
     }
-    switch (arg3) {
+    switch (kind) {
     case 4:
-        impactKind = 0xC;
+        modelIndex = 0xC;
         break;
     case 2:
-        impactKind = 0x57;
+        modelIndex = 0x57;
         break;
     case 3:
-        impactKind = 0x58;
+        modelIndex = 0x58;
         break;
     case 0:
-        impactKind = 0x34;
+        modelIndex = 0x34;
         break;
     case 1:
-        impactKind = 0x4D;
+        modelIndex = 0x4D;
         break;
     case 5:
     default:
-        impactKind = 0;
+        modelIndex = 0;
         break;
     }
-    if (arg2 == 0) {
+    if (triangle == 0) {
         void *hitObject;
         f32 hitDistance;
 
-        if (collision_cast_ray(arg0[0] - arg1[0], arg0[1] - arg1[1], arg0[2] - arg1[2], arg1[0], arg1[1], arg1[2], &hitObject, &surface.words[0], &position.x, &position.y, &position.z, &hitDistance, &surfaceKind, 0, 0.0f) != 0) {
+        if (collision_cast_ray(origin[0] - direction[0], origin[1] - direction[1], origin[2] - direction[2],
+             direction[0], direction[1], direction[2], &hitObject, &surface.words[0], &position.x, &position.y,
+             &position.z, &hitDistance, &objectIndex, 0, 0.0f) != 0) {
             hasSurface = 1;
         } else {
             hasSurface = 0;
-            surfaceKind = -1;
+            objectIndex = -1;
         }
     } else {
-        surfaceKind = -1;
-        position = *(Vec3f *)arg0;
-        surface = *(Game200930SurfacePoints *)arg2;
+        objectIndex = -1;
+        position = *(Vec3f *)origin;
+        surface = *(ShotImpactSurface *)triangle;
         hasSurface = 1;
     }
-    material = func_15145C90(surfaceKind);
-    if ((random_u32() & 1) || (material == 0)) {
+    allowMark = placed_object_allows_surface_mark(objectIndex);
+    if ((random_u32() & 1) || (allowMark == 0)) {
         scatter = 1;
     } else {
         scatter = 0;
     }
-    if (arg3 == 1) {
+    if (kind == 1) {
         s32 sound;
 
         if (scatter != 0) {
             sound = (random_u32() % 3U) + 0x459;
             if (gViewLastIndex == 0) {
-                sound_start_dynamic(sound, (s16)arg0[0], (s16)arg0[1], (s16)arg0[2], 0x4000, 0x4B0, 0x320, D_1000EC24, 0x28, 0, 0, 0);
+                sound_start_dynamic(sound, (s16)origin[0], (s16)origin[1], (s16)origin[2], 0x4000, 0x4B0, 0x320,
+                                    D_1000EC24, 0x28, 0, 0, 0);
                 sound = 0x106;
             }
         } else {
             sound = 0xB0;
         }
-        sound_start_at_position(0, sound, 0x6590U, (s16)((random_u32() % 500U) - 0xFA), 0, 0, (s32)arg0[0], (s32)arg0[1], (s32)arg0[2], 0x1F4, 0x320);
+        sound_start_at_position(0, sound, 0x6590U, (s16)((random_u32() % 500U) - 0xFA), 0, 0, (s32)origin[0],
+                                (s32)origin[1], (s32)origin[2], 0x1F4, 0x320);
     }
     if (random_fraction() < gEffectViewScale) {
         Game152B38Config emitter;
@@ -155,7 +159,7 @@ void func_151D3480(f32 *arg0, f32 *arg1, void *arg2, u8 arg3, u8 arg4, s32 group
         detail = gEffectViewShift;
         emitter.countBase = 5 >> detail;
         emitter.countRange = 4 >> detail;
-        emitter.position = *(Vec3f *)arg0;
+        emitter.position = *(Vec3f *)origin;
         emitter.sizeBase = 8.25f;
         emitter.sizeRange = 5.8599997f;
         emitter.spreadBase = 0;
@@ -205,13 +209,13 @@ void func_151D3480(f32 *arg0, f32 *arg1, void *arg2, u8 arg3, u8 arg4, s32 group
         emitter.unk_71 = 0;
         emitter.unk_72 = -1;
         emitter.unk_73 = -1;
-        colored_trail_emit(&emitter, arg4, group);
+        colored_trail_emit(&emitter, eventKey, group);
     }
-    if ((impactKind != 0) && (gViewLastIndex < 2)) {
-        Game200930TransformPacket packet;
+    if ((modelIndex != 0) && (gViewLastIndex < 2)) {
+        ShotModelParams packet;
 
-        packet.position = *(Vec3i *)arg0;
-        vector_to_yaw_pitch(arg1, &packet.rotation.y, &packet.rotation.x);
+        packet.position = *(Vec3i *)origin;
+        vector_to_yaw_pitch(direction, &packet.rotation.y, &packet.rotation.x);
         packet.unk_00 = 1.0f;
         packet.unk_04 = 1.0f;
         packet.unk_08 = packet.unk_0C = 0.65f;
@@ -219,7 +223,7 @@ void func_151D3480(f32 *arg0, f32 *arg1, void *arg2, u8 arg3, u8 arg4, s32 group
         packet.scale[0] = 1.0f;
         packet.scale[1] = 1.0f;
         packet.scale[2] = 1.0f;
-        packet.modelIndex = impactKind;
+        packet.modelIndex = modelIndex;
         packet.callbackSet = 0;
         packet.visibility = 0;
         packet.alpha = 0xFF;
@@ -241,7 +245,7 @@ void func_151D3480(f32 *arg0, f32 *arg1, void *arg2, u8 arg3, u8 arg4, s32 group
             f32 sp7C;
             f32 speed;
 
-            if (vector_normalize(arg1, &normal.x, &sp80, &sp7C) != 0) {
+            if (vector_normalize(direction, &normal.x, &sp80, &sp7C) != 0) {
                 speed = (random_fraction() * 12.0f) + 3.0f;
                 packet.timer = (random_u32() % 11U) + 0x1E;
                 packet.velocity[0] = -normal.x * speed;
@@ -253,11 +257,11 @@ void func_151D3480(f32 *arg0, f32 *arg1, void *arg2, u8 arg3, u8 arg4, s32 group
                 packet.gravity = ((random_fraction() * 449.0f) + -744.0f) * 0.001f;
                 packet.flags = 0x39E8;
                 packet.updateCallback = 8;
-                model_effect_create((ModelEffectParams *)&packet, 3, 0xFF, 0, arg4, group);
+                model_effect_create((ModelEffectParams *)&packet, 3, 0xFF, 0, eventKey, group);
             }
         } else {
-            Game200930ImpactMotion aux;
-            Game200930ImpactEffect *effect;
+            ShotImpactMotion aux;
+            ShotImpactModel *effect;
 
             aux.timer = (random_u32() & 0xF) + 0x14;
             aux.angle = 0;
@@ -271,14 +275,15 @@ void func_151D3480(f32 *arg0, f32 *arg1, void *arg2, u8 arg3, u8 arg4, s32 group
             packet.flags = 0x3980;
             packet.updateCallback = 0xC;
             packet.gravity = 0;
-            effect = model_effect_create((ModelEffectParams *)&packet, 3, 0xFF, 0x10, arg4, group);
+            effect = model_effect_create((ModelEffectParams *)&packet, 3, 0xFF, 0x10, eventKey, group);
             if (effect != NULL) {
                 memcpy(&effect->motion, &aux, sizeof(aux));
             }
         }
     }
-    if ((hasSurface != 0) && (material != 0)) {
-        bullet_hole_create((random_fraction() * 20.0f) + 15.0f, 0xFF, &surface.words[0], &position.x, 0x12C, 1, 1, 0, arg4, group);
+    if ((hasSurface != 0) && (allowMark != 0)) {
+        bullet_hole_create((random_fraction() * 20.0f) + 15.0f, 0xFF, &surface.words[0], &position.x, 0x12C, 1, 1,
+                           0, eventKey, group);
     }
 }
 
@@ -286,24 +291,25 @@ void func_151D3480(f32 *arg0, f32 *arg1, void *arg2, u8 arg3, u8 arg4, s32 group
 f32 sinf(f32);
 f32 math_wrap_two_pi(f32);                             /* extern */
 
-s32 func_151D3D50(u8 *arg0) {
+s32 shot_impact_model_swing(u8 *model) {
     typedef struct {
         s16 timer;
-        u8 pad2[2];
+        u8 unk_2[2];
         f32 angle;
         f32 rate;
         f32 amplitude;
-    } Game200930Swing;
-    Game200930Swing *temp_v0;
+    } ShotImpactSwing;
+    ShotImpactSwing *motion;
 
-    temp_v0 = (Game200930Swing *)((ModelEffect *)arg0 + 1);
-    if (temp_v0->timer > 0) {
-        temp_v0->angle += temp_v0->rate * gFrameTimeStep;
-        temp_v0->angle = math_wrap_two_pi(temp_v0->angle);
-        ((ModelEffect *)arg0)->rotation.y = ((ModelEffect *)arg0)->rotationSpeed.y + (sinf(temp_v0->angle) * temp_v0->amplitude);
-        temp_v0->timer = (s16) (temp_v0->timer - gFrameTicks);
+    motion = (ShotImpactSwing *)((ModelEffect *)model + 1);
+    if (motion->timer > 0) {
+        motion->angle += motion->rate * gFrameTimeStep;
+        motion->angle = math_wrap_two_pi(motion->angle);
+        ((ModelEffect *)model)->rotation.y =
+            ((ModelEffect *)model)->rotationSpeed.y + (sinf(motion->angle) * motion->amplitude);
+        motion->timer = (s16) (motion->timer - gFrameTicks);
     } else {
-        ((ModelEffect *)arg0)->rotation = ((ModelEffect *)arg0)->rotationSpeed;
+        ((ModelEffect *)model)->rotation = ((ModelEffect *)model)->rotationSpeed;
     }
     return 1;
 }
@@ -424,7 +430,7 @@ void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 void shell_casing_create(void *arg0, Vec3f *arg1, s32 arg2, Actor *owner,
                    f32 arg4, s32 arg5, s32 group) {
     f32 random;
-    Game200930TransformPacket packet;
+    ShotModelParams packet;
     f32 speed;
 
     {
@@ -927,18 +933,18 @@ void *model_effect_create_expanding(void *, f32, f32, f32, f32, u8, s32);
 f32 random_fraction(void);
 void explosion_sparks_create(f32 *, u8, s32);
 
-void func_151D5648(f32 *arg0, u8 arg1, s32 group) {
+void cutscene_create_explosion_flash(f32 *position, u8 eventKey, s32 group) {
     u32 random;
-    f32 random_float;
-    u32 random_value;
+    f32 lifetimeRoll;
+    u32 alpha;
 
-    explosion_sparks_create(arg0, arg1, group);
-    explosion_light_create(arg0, arg1, group);
-    random_float = random_fraction();
+    explosion_sparks_create(position, eventKey, group);
+    explosion_light_create(position, eventKey, group);
+    lifetimeRoll = random_fraction();
     random = random_u32();
-    random_value = (random % 56U) + 0xC8;
-    model_effect_create_expanding(arg0, (random_float * 4.0f) + 12.0f, 1.6409999f,
-                  (f32)random_value, 0.0f, arg1, group);
+    alpha = (random % 56U) + 0xC8;
+    model_effect_create_expanding(position, (lifetimeRoll * 4.0f) + 12.0f, 1.6409999f,
+                  (f32)alpha, 0.0f, eventKey, group);
 }
 void matrix_transform_offsets(s32 *, s32 *, s32, s32);
 void shell_casing_create(void *, Vec3f *, s32, Actor *, f32, s32, s32);

@@ -667,16 +667,16 @@ typedef struct Game1E73B0Spray {
 
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *,
                   f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
-s32 func_15145C90(s32);
+s32 placed_object_allows_surface_mark(s32);
 void particle_streams_emit_from_triangle(ParticleSurfaceEmitter *, u8, s32);
 void model_effect_emit_from_surface(void *, void *, void *, u32, u8, s32);
 void explosion_play_sound(s32, f32, f32, f32, s32);
 s32 triangle_get_normal(void *, void *, void *, void *);
-void func_151BBEE4(Vec3f *, u8, s32);
-void func_151BBFBC(s32, s32, u8, s32);
+void explosion_create_orange_light(Vec3f *, u8, s32);
+void explosion_create_large_scorch(s32, s32, u8, s32);
 void explosion_smoke_create(void *, u8, s32);
 
-void func_151BB61C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
+void explosion_create_along_segment(s32 actor, f32 *start, f32 *end, u8 eventKey, s32 group) {
     ParticleTriangle surface;
     Vec3f hit;
     Vec3f delta;
@@ -686,22 +686,22 @@ void func_151BB61C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
     Vec3f facing;
     ParticleSurfaceEmitter burst;
 
-    if (arg0 != 0) {
-        explosion_play_sound(0, arg1[0], arg1[1], arg1[2], 0);
-        delta.x = arg2[0] - arg1[0];
-        delta.y = arg2[1] - arg1[1];
-        delta.z = arg2[2] - arg1[2];
-        explosion_large_shake(arg1, arg3, group);
-        explosion_large_rumble(arg1, arg3, group);
-        explosion_fireball_create(arg1, arg3, group);
-        func_151BBEE4((Vec3f *)arg1, arg3, group);
-        if (collision_cast_ray(arg1[0], arg1[1], arg1[2], delta.x, delta.y, delta.z, NULL, surface.values,
+    if (actor != 0) {
+        explosion_play_sound(0, start[0], start[1], start[2], 0);
+        delta.x = end[0] - start[0];
+        delta.y = end[1] - start[1];
+        delta.z = end[2] - start[2];
+        explosion_large_shake(start, eventKey, group);
+        explosion_large_rumble(start, eventKey, group);
+        explosion_fireball_create(start, eventKey, group);
+        explosion_create_orange_light((Vec3f *)start, eventKey, group);
+        if (collision_cast_ray(start[0], start[1], start[2], delta.x, delta.y, delta.z, NULL, surface.values,
                           &hit.x, &hit.y, &hit.z, NULL, &id, NULL, 0.0f) != 0) {
-            if (func_15145C90(id) != 0) {
-                func_151BBFBC((s32)&surface, (s32)&hit, arg3, group);
+            if (placed_object_allows_surface_mark(id) != 0) {
+                explosion_create_large_scorch((s32)&surface, (s32)&hit, eventKey, group);
             }
             if (triangle_get_normal(&surface, &normal, &tangent, &facing) != 0 && facing.y < 0.0f) {
-                explosion_smoke_create(&hit, arg3, group);
+                explosion_smoke_create(&hit, eventKey, group);
             }
             burst.axis.x = -delta.x;
             burst.axis.y = -delta.y;
@@ -730,7 +730,7 @@ void func_151BB61C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
             burst.config.damping = 0.88000005f;
             burst.config.gravityBase = -0.39800003f;
             burst.config.gravityRange = 0.39100003f;
-            particle_streams_emit_from_triangle(&burst, arg3, group);
+            particle_streams_emit_from_triangle(&burst, eventKey, group);
             {
             const s32 indices[9] = { 4, 4, 7, 8, 24, 25, 29, 30, 32 };
             const f32 factors[9] = { 1.0f, 1.0f, 0.15f, 0.15f, 1.0f, 1.0f, 0.097f, 1.0f, 0.2f };
@@ -753,7 +753,7 @@ void func_151BB61C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
             spray.sizeBase = 0.499f;
             spray.sizeRange = 0.70100003f;
             spray.spinRange = 21.502f;
-            model_effect_emit_from_surface(&spray, (void *)indices, (void *)factors, 9, arg3, group);
+            model_effect_emit_from_surface(&spray, (void *)indices, (void *)factors, 9, eventKey, group);
             }
         }
     }
@@ -772,13 +772,13 @@ void explosion_play_sound(s32, f32, f32, f32, s32);
 s32 triangle_get_normal(void *, void *, void *, void *);
 void particle_spread_create(s16 *, u8, s32);
 void model_effect_emit(void *, const void *, const void *, u32, f32, u8, u8, s32);
-void func_151BBEE4(Vec3f *, u8, s32);
-void func_151BBFBC(s32, s32, u8, s32);
+void explosion_create_orange_light(Vec3f *, u8, s32);
+void explosion_create_large_scorch(s32, s32, u8, s32);
 void explosion_smoke_create(void *, u8, s32);
 s32 collision_find_ground(f32 *, u16, f32, void *);
 void collision_get_actor_ground(void *, void *);
 
-void func_151BBA9C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
+void explosion_create_at_segment_center(s32 actor, f32 *start, f32 *end, u8 eventKey, s32 group) {
     Vec3f center;
     Game1E73B0Effect effect;
     f32 contact[8];
@@ -789,15 +789,15 @@ void func_151BBA9C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
     Vec3f tangent;
     Vec3f facing;
 
-    if (arg0 != 0) {
-        center.x = (arg2[0] + arg1[0]) * 0.5f;
-        center.y = (arg2[1] + arg1[1]) * 0.5f;
-        center.z = (arg2[2] + arg1[2]) * 0.5f;
-        explosion_fireball_create(&center.x, arg3, group);
-        explosion_large_shake(&center.x, arg3, group);
-        explosion_large_rumble(&center.x, arg3, group);
+    if (actor != 0) {
+        center.x = (end[0] + start[0]) * 0.5f;
+        center.y = (end[1] + start[1]) * 0.5f;
+        center.z = (end[2] + start[2]) * 0.5f;
+        explosion_fireball_create(&center.x, eventKey, group);
+        explosion_large_shake(&center.x, eventKey, group);
+        explosion_large_rumble(&center.x, eventKey, group);
         explosion_play_sound(1, center.x, center.y, center.z, 0);
-        func_151BBEE4(&center, arg3, group);
+        explosion_create_orange_light(&center, eventKey, group);
         effect.field00 = 0;
         effect.field02 = 0xFF;
         effect.field04 = -0x40;
@@ -828,8 +828,8 @@ void func_151BBA9C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
         } else {
             effect.field58 = 0;
         }
-        particle_spread_create(&effect.field00, arg3, group);
-        collision_get_actor_ground(&ground, (void *)arg0);
+        particle_spread_create(&effect.field00, eventKey, group);
+        collision_get_actor_ground(&ground, (void *)actor);
         probe.x = center.x;
         probe.y = center.y + 100.0f;
         probe.z = center.z;
@@ -837,9 +837,9 @@ void func_151BBA9C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
             hit.x = probe.x;
             hit.y = ground;
             hit.z = probe.z;
-            func_151BBFBC((s32)contact, (s32)&hit, arg3, group);
+            explosion_create_large_scorch((s32)contact, (s32)&hit, eventKey, group);
             if (triangle_get_normal(contact, &normal, &tangent, &facing) != 0 && facing.y < 0.0f) {
-                explosion_smoke_create(&hit, arg3, group);
+                explosion_smoke_create(&hit, eventKey, group);
             }
         }
         {
@@ -863,7 +863,7 @@ void func_151BBA9C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
             config.sizeBase = 0.24800001f;
             config.sizeRange = 0.09900001f;
             config.spinRange = 22.859001f;
-            model_effect_emit(&config, first, second, 3, 0.0f, 1, arg3, group);
+            model_effect_emit(&config, first, second, 3, 0.0f, 1, eventKey, group);
         }
     }
 }
@@ -880,7 +880,7 @@ const Vec3f D_800AA79C = { -45.0f, -58.0f, -300.0f };
 const Game1EB6C0Choices D_800AA7A8 = { { 96, 97, 98, 99 } };
 
 
-void func_151BBEE4(Vec3f *arg0, u8 arg1, s32 group) {
+void explosion_create_orange_light(Vec3f *center, u8 eventKey, s32 group) {
     LightSettings descriptor;
     s32 position[3];
 
@@ -888,18 +888,18 @@ void func_151BBEE4(Vec3f *arg0, u8 arg1, s32 group) {
     descriptor.updateCallback = -1;
     descriptor.timer = (random_u32() & 0xF) + 5;
     descriptor.callbackSet = 0;
-    position[0] = (s32)arg0->x;
-    position[1] = (s32)arg0->y;
-    position[2] = (s32)arg0->z;
+    position[0] = (s32)center->x;
+    position[1] = (s32)center->y;
+    position[2] = (s32)center->z;
     light_effect_create(&descriptor, position,
                   (random_u32() % 21U) + 0x1E,
-                  0xFF, 0x61, 0x36, 0xFF, 0, 0, arg1, group);
+                  0xFF, 0x61, 0x36, 0xFF, 0, 0, eventKey, group);
 }
 
 f32 random_fraction(void);
 void *scorch_mark_create(f32, s32, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
 
-void func_151BBFBC(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
+void explosion_create_large_scorch(s32 surface, s32 position, u8 eventKey, s32 arg3) {
     struct {
         s32 pad0;
         f32 scale;
@@ -911,9 +911,9 @@ void func_151BBFBC(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
     locals.random_value = random_u32();
     scorch_mark_create((locals.scale * 75.0f) + 75.0f,
                   ((locals.random_value % 56U) + 0xC8) & 0xFF,
-                  arg0, arg1,
+                  surface, position,
                   (random_u32() % 205U) + 0x12B,
-                  1, 1, 0, 0, 0, (s32)arg2, 0);
+                  1, 1, 0, 0, 0, (s32)eventKey, 0);
 }
 void func_151BC074(Actor *actor) {
     if (actor != 0) {
@@ -968,7 +968,7 @@ typedef struct Game1E73B0GlowPayload {
     Game1E73B0Link link;
 } Game1E73B0GlowPayload;
 
-void func_151BC104(Game1E73B0Owner *owner, u8 arg1, s32 group) {
+void projectile_create_lit_trail(Game1E73B0Owner *owner, u8 eventKey, s32 group) {
     if (gViewLastIndex < 2 && gPlayerCountWithBots < 5) {
         BloodTrailEffect *spark_result;
         Game1E73B0Spark spark;
@@ -986,7 +986,7 @@ void func_151BC104(Game1E73B0Owner *owner, u8 arg1, s32 group) {
         spark.field19 = 0;
         sparkLink.owner = owner;
         sparkLink.id = owner->id;
-        spark_result = blood_trail_create(&spark, 8, arg1, group);
+        spark_result = blood_trail_create(&spark, 8, eventKey, group);
         if (spark_result != NULL) {
             memcpy(spark_result + 1, &sparkLink, 8);
         }
@@ -1016,7 +1016,7 @@ void func_151BC104(Game1E73B0Owner *owner, u8 arg1, s32 group) {
         track.field18 = 0.0f;
         track.field20 = -16384.0f;
         track.field1C = -16384.0f;
-        track_result = trail_effect_create(&spawn, (void *)0x28, 0x14, 0xA, 0xA, 0xA, 0, 0, 0, arg1, group);
+        track_result = trail_effect_create(&spawn, (void *)0x28, 0x14, 0xA, 0xA, 0xA, 0, 0, 0, eventKey, group);
         if (track_result != NULL) {
             memcpy(track_result->data, &track, 0x24);
         }
@@ -1026,7 +1026,8 @@ void func_151BC104(Game1E73B0Owner *owner, u8 arg1, s32 group) {
         glow.settings.updateCallback = 0xE;
         glow.settings.timer = 0x12C;
         glow.settings.callbackSet = 0x1F;
-        glow_result = light_effect_create_at_pointers(&glow.settings, &owner->x, &owner->y, &owner->z, 0, 0, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, 8, arg1, group);
+        glow_result = light_effect_create_at_pointers(&glow.settings, &owner->x, &owner->y, &owner->z, 0, 0, 0x28,
+            0xFF, 0xFF, 0xFF, 0xFF, 0, 8, eventKey, group);
         if (glow_result != 0) {
             memcpy(&((Game1E73B0GlowPayload *)(glow_result + 1))->link, &glowLink, 8);
         }

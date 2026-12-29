@@ -25,39 +25,39 @@ void func_150E0300(void) {
     }
 }
 
-void func_150E0348(Actor *arg0, u8 arg1, s32 group) {
+void projectile_create_drip(Actor *actor, u8 eventKey, s32 group) {
     struct {
-        s32 sp18;
-        s32 sp1C;
-        u8 sp20;
-        u8 pad21[3];
-        void *sp24;
-        s8 sp28;
-        u8 pad29[3];
-        Vec3f sp2C;
-        f32 sp38;
-        f32 sp3C;
-        s16 sp40;
-        s8 sp42;
-        s8 sp43;
-        s8 sp44;
-        s8 sp45;
+        s32 frame0;
+        s32 frame1;
+        u8 actorKey;
+        u8 unk_9[3];
+        void *owner;
+        s8 joint;
+        u8 unk_11[3];
+        Vec3f offset;
+        f32 radius;
+        f32 rate;
+        s16 timer;
+        s8 flags;
+        s8 emitter;
+        s8 updateCallback;
+        s8 callbackSet;
     } packet;
 
-    packet.sp18 = 0;
-    packet.sp1C = 0;
-    packet.sp20 = arg0->unique_id;
-    packet.sp28 = 0;
-    packet.sp24 = arg0;
-    packet.sp2C = gVectorZero;
-    packet.sp40 = 0x12C;
-    packet.sp42 = 0x1B;
-    packet.sp43 = 0xB;
-    packet.sp44 = -1;
-    packet.sp45 = 0;
-    packet.sp38 = 10.900001f;
-    packet.sp3C = 0.23121f;
-    blood_drip_create(&packet, 0, arg1, group);
+    packet.frame0 = 0;
+    packet.frame1 = 0;
+    packet.actorKey = actor->unique_id;
+    packet.joint = 0;
+    packet.owner = actor;
+    packet.offset = gVectorZero;
+    packet.timer = 0x12C;
+    packet.flags = 0x1B;
+    packet.emitter = 0xB;
+    packet.updateCallback = -1;
+    packet.callbackSet = 0;
+    packet.radius = 10.900001f;
+    packet.rate = 0.23121f;
+    blood_drip_create(&packet, 0, eventKey, group);
 }
 /* Call context: random_u32: unique active declaration in the allowed source */
 /* Call context: random_fraction: unique active declaration in the allowed source */

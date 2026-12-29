@@ -75,7 +75,7 @@ typedef struct PipeExplodeMessage {
 } PipeExplodeMessage;
 
 void camera_shake(Camera *, s32, s32);
-void func_151A6F00(s16 *, u8, u8, s32);
+void explosion_emit_debris(s16 *, u8, u8, s32);
 void arc_run_vertical_callback(f32, f32, f32, f32, s16, s16, s16, s16, u8, s32, f32, s32, u8);
 void line_effect_emit(void *, u8);
 void motion_trail_emit(void *, u8);
@@ -115,7 +115,7 @@ void pipe_explosion_create(u8 pipeIndex, u8 eventKey) {
     smoke.spinRange = -2.6000001f;
     smoke.rollBase = -5.0f;
     smoke.rollRange = 10.0f;
-    func_151A6F00(&smoke.count, 0, eventKey, 1);
+    explosion_emit_debris(&smoke.count, 0, eventKey, 1);
     count = (random_u32() & 1) + 1;
     while (count--) {
         size = random_fraction() * 73.0f + 31.0f;

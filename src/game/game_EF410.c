@@ -641,7 +641,7 @@ void actor_play_animation(void *, u16, f32, f32, f32, f32, s32);
 void func_1507C324(void *, void *);
 void bot_add_danger_area(f32, f32, f32, f32);
 void actor_remove(u8 *, s32);
-void func_1506AC8C(void *, s32, void *);
+void actor_dispatch_projectile_effect(void *, s32, void *);
 
 typedef struct GameEF410Release {
     void *owner;
@@ -725,7 +725,7 @@ void func_150C3230(Actor *actor) {
             } else {
                 reason = 0xE;
             }
-            func_1506AC8C(actor, reason, &release);
+            actor_dispatch_projectile_effect(actor, reason, &release);
             actor_remove((u8 *)actor, 1);
         }
     }
@@ -848,7 +848,7 @@ void func_150C3574(Actor *arg0) {
 }
 void actor_update_physics(u8 *);
 void actor_remove(u8 *, s32);
-void func_1506AC8C(void *, s32, void *);
+void actor_dispatch_projectile_effect(void *, s32, void *);
 void func_150C1660(f32, f32, f32, u8);
 void func_150C3D5C(Actor *);
 void motion_trail_start(u8 *, s32, s32);
@@ -879,7 +879,7 @@ void func_150C3994(Actor *actor) {
                           0, 0xFF, 0);
             func_150C1660(actor->x_position, actor->y_position + 30.0f,
                           actor->z_position, 0xFF);
-            func_1506AC8C(actor, 6, NULL);
+            actor_dispatch_projectile_effect(actor, 6, NULL);
         } else {
             motion_trail_start((u8 *)actor, 0x64, 0);
         }

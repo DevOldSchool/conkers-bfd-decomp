@@ -8,117 +8,117 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_table_runs.md
  */
 
-void func_151A6F00(s16 *, u8, u8, s32);
+void explosion_emit_debris(s16 *, u8, u8, s32);
 
 typedef struct {
-    s16 type;
-    u8 pad02[2];
+    s16 count;
+    u8 unk_2[2];
     f32 x;
     f32 y;
     f32 z;
-    s16 angle;
-    u8 pad12[2];
-    f32 field14;
-    s16 field18;
-    s16 field1A;
-    s16 field1C;
-    s16 field1E;
-    f32 field20;
-    f32 field24;
-    u8 pad28[8];
-    f32 field30;
-    f32 field34;
-    f32 field38;
-    f32 field3C;
-    f32 field40;
-    f32 field44;
-    f32 field48;
-    f32 field4C;
-    f32 field50;
-    s8 field54;
-    s8 field55;
-    s16 field56;
-    s16 field58;
-} Game97AA0Effect;
+    s16 timer;
+    u8 unk_12[2];
+    f32 radius;
+    s16 azimuthBase;
+    s16 azimuthRange;
+    s16 pitchBase;
+    s16 pitchRange;
+    f32 speedBase;
+    f32 speedRange;
+    u8 unk_28[8];
+    f32 directionX;
+    f32 directionY;
+    f32 directionZ;
+    f32 sizeBase;
+    f32 sizeRange;
+    f32 gravityBase;
+    f32 gravityRange;
+    f32 spinBase;
+    f32 spinRange;
+    s8 spawnFlames;
+    s8 useExpiry;
+    s16 flameLifeBase;
+    s16 flameLifeRange;
+} ProjectileDebrisParams;
 
-void func_1506A5F0(Actor *arg0, s32 arg1) {
-    Game97AA0Effect effect;
+void projectile_emit_debris(Actor *actor, s32 arg1) {
+    ProjectileDebrisParams debris;
 
-    effect.type = 3;
-    effect.x = arg0->x_position;
-    effect.y = arg0->y_position;
-    effect.z = arg0->z_position;
-    effect.angle = 0x5A;
-    effect.field18 = 0;
-    effect.field1A = 0xFF;
-    effect.field1C = -0x40;
-    effect.field1E = 0x28;
-    effect.field14 = 151.5f;
-    effect.field20 = 15.1f;
-    effect.field24 = 25.2f;
-    effect.field30 = 0.0f;
-    effect.field34 = 0.0f;
-    effect.field38 = 0.0f;
-    effect.field3C = 0.388f;
-    effect.field40 = 0.24300002f;
-    effect.field44 = -1.0200001f;
-    effect.field48 = 0;
-    effect.field4C = -4.0f;
-    effect.field50 = 8.0f;
-    effect.field54 = 0;
-    effect.field55 = 0;
-    effect.field56 = 0x32;
-    effect.field58 = 0x19;
-    func_151A6F00(&effect.type, 1, 0xFF, 1);
+    debris.count = 3;
+    debris.x = actor->x_position;
+    debris.y = actor->y_position;
+    debris.z = actor->z_position;
+    debris.timer = 0x5A;
+    debris.azimuthBase = 0;
+    debris.azimuthRange = 0xFF;
+    debris.pitchBase = -0x40;
+    debris.pitchRange = 0x28;
+    debris.radius = 151.5f;
+    debris.speedBase = 15.1f;
+    debris.speedRange = 25.2f;
+    debris.directionX = 0.0f;
+    debris.directionY = 0.0f;
+    debris.directionZ = 0.0f;
+    debris.sizeBase = 0.388f;
+    debris.sizeRange = 0.24300002f;
+    debris.gravityBase = -1.0200001f;
+    debris.gravityRange = 0;
+    debris.spinBase = -4.0f;
+    debris.spinRange = 8.0f;
+    debris.spawnFlames = 0;
+    debris.useExpiry = 0;
+    debris.flameLifeBase = 0x32;
+    debris.flameLifeRange = 0x19;
+    explosion_emit_debris(&debris.count, 1, 0xFF, 1);
 }
 
-void func_1506A6FC(void *arg0, u8 arg1) {
-    func_150E0348(arg0, 0xFF, 1);
+void projectile_start_drip(void *actor, u8 arg1) {
+    projectile_create_drip(actor, 0xFF, 1);
 }
-void func_151BB61C(void *, void *, void *, u8, s32);
+void explosion_create_along_segment(void *, void *, void *, u8, s32);
 
-void func_1506A724(void *arg0, s32 arg1) {
-    func_151BB61C(arg0, &D_800D1560, &D_800D1570, 0xFF, 1);
+void projectile_explode_on_surface(void *actor, s32 arg1) {
+    explosion_create_along_segment(actor, &gProjectileEffectStart, &gProjectileEffectEnd, 0xFF, 1);
 }
-void func_151BBA9C(void *, void *, void *, u8, s32);
+void explosion_create_at_segment_center(void *, void *, void *, u8, s32);
 
-void func_1506A760(void *arg0, s32 arg1) {
-    func_151BBA9C(arg0, &D_800D1560, &D_800D1570, 0xFF, 1);
+void projectile_explode_at_midpoint(void *actor, s32 arg1) {
+    explosion_create_at_segment_center(actor, &gProjectileEffectStart, &gProjectileEffectEnd, 0xFF, 1);
 }
-void func_151D3480(f32 *, f32 *, s32, u8, u8, s32);
+void shot_create_surface_impact(f32 *, f32 *, s32, u8, u8, s32);
 
-void func_1506A79C(Actor *arg0, s32 arg1) {
-    f32 sp2C[3];
-    f32 sp20[3];
+void projectile_impact_model_34(Actor *actor, s32 arg1) {
+    f32 position[3];
+    f32 delta[3];
 
-    sp2C[0] = arg0->x_position;
-    sp2C[1] = arg0->y_position;
-    sp2C[2] = arg0->z_position;
-    sp20[0] = D_800D1570[0] - D_800D1560[0];
-    sp20[1] = D_800D1570[1] - D_800D1560[1];
-    sp20[2] = D_800D1570[2] - D_800D1560[2];
-    func_151D3480(sp2C, sp20, 0, 0, 0xFF, 1);
+    position[0] = actor->x_position;
+    position[1] = actor->y_position;
+    position[2] = actor->z_position;
+    delta[0] = gProjectileEffectEnd[0] - gProjectileEffectStart[0];
+    delta[1] = gProjectileEffectEnd[1] - gProjectileEffectStart[1];
+    delta[2] = gProjectileEffectEnd[2] - gProjectileEffectStart[2];
+    shot_create_surface_impact(position, delta, 0, 0, 0xFF, 1);
 }
-void func_151BC104(s32 arg0, u8 arg1, s32 arg2);
+void projectile_create_lit_trail(s32 arg0, u8 arg1, s32 arg2);
 
-void func_1506A83C(s32 owner, u8 arg1) {
-    func_151BC104(owner, 0xFF, 1);
+void projectile_start_lit_trail(s32 owner, u8 arg1) {
+    projectile_create_lit_trail(owner, 0xFF, 1);
 }
 typedef struct {
     s32 position[3];
     f32 values[4];
     LightSettings descriptor;
-} Game97AA0Spawn;
+} ProjectileLightParams;
 
 void *memcpy(void *, const void *, u32);
 
-void func_1506A864(void *arg0, s32 arg1) {
+void projectile_create_light(void *actor, s32 arg1) {
     LightEffect *result;
-    Game97AA0Spawn spawn;
+    ProjectileLightParams spawn;
 
-    spawn.position[0] = (s32)((Actor *)arg0)->x_position;
-    spawn.position[1] = (s32)(((Actor *)arg0)->y_position + 50.0f);
-    spawn.position[2] = (s32)((Actor *)arg0)->z_position;
+    spawn.position[0] = (s32)((Actor *)actor)->x_position;
+    spawn.position[1] = (s32)(((Actor *)actor)->y_position + 50.0f);
+    spawn.position[2] = (s32)((Actor *)actor)->z_position;
     spawn.values[0] = 0.0f;
     spawn.values[2] = 0.0f;
     spawn.descriptor.flags = 2;
@@ -134,35 +134,35 @@ void func_1506A864(void *arg0, s32 arg1) {
         memcpy(result + 1, spawn.values, 0x10);
     }
 }
-void func_1506A968(Actor *arg0, s32 arg1) {
-    f32 sp2C[3];
-    f32 sp20[3];
+void projectile_impact_model_4d(Actor *actor, s32 arg1) {
+    f32 position[3];
+    f32 delta[3];
 
-    sp2C[0] = arg0->x_position;
-    sp2C[1] = arg0->y_position;
-    sp2C[2] = arg0->z_position;
-    sp20[0] = D_800D1570[0] - D_800D1560[0];
-    sp20[1] = D_800D1570[1] - D_800D1560[1];
-    sp20[2] = D_800D1570[2] - D_800D1560[2];
-    func_151D3480(sp2C, sp20, 0, 1, 0xFF, 1);
+    position[0] = actor->x_position;
+    position[1] = actor->y_position;
+    position[2] = actor->z_position;
+    delta[0] = gProjectileEffectEnd[0] - gProjectileEffectStart[0];
+    delta[1] = gProjectileEffectEnd[1] - gProjectileEffectStart[1];
+    delta[2] = gProjectileEffectEnd[2] - gProjectileEffectStart[2];
+    shot_create_surface_impact(position, delta, 0, 1, 0xFF, 1);
 }
-extern void func_151B7144(void *arg0, u8 arg1, s32 arg2);
+extern void projectile_create_sprite(void *arg0, u8 arg1, s32 arg2);
 
-void func_1506AA08(void *arg0, s32 arg1) {
-    func_151B7144(arg0, 0xFF, 1);
-    func_151B6320(arg0, 0xFF, 1);
+void projectile_start_sprite_and_trail(void *actor, s32 arg1) {
+    projectile_create_sprite(actor, 0xFF, 1);
+    projectile_create_actor_trail(actor, 0xFF, 1);
 }
 void *memcpy(void *, const void *, u32);
-void func_1506AA48(void *actor, void *arg1) {
+void projectile_start_flamethrower_timer(void *actor, void *animations) {
     typedef struct { s32 words[2]; } Copy2;
-    TimedEffect *temp_v0;
-    Game97AA0Packet packet;
+    TimedEffect *timer;
+    FlamethrowerTimerParams packet;
 
     packet.owner.actor = actor;
     packet.owner.actorKey = ((Actor *)actor)->unique_id;
-    *(Copy2 *)packet.animations = *(Copy2 *)arg1;
-    temp_v0 = timer_callback_object_create(0xA, 7, 0x23, -1, 1, 0x21, 0x10, 0xFF, 1);
-    if (temp_v0 != 0) {
-        memcpy(temp_v0 + 1, &packet, 0x10);
+    *(Copy2 *)packet.animations = *(Copy2 *)animations;
+    timer = timer_callback_object_create(0xA, 7, 0x23, -1, 1, 0x21, 0x10, 0xFF, 1);
+    if (timer != 0) {
+        memcpy(timer + 1, &packet, 0x10);
     }
 }
