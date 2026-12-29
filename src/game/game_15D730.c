@@ -846,8 +846,8 @@ u8 bubble_update(u8 *, s32);
 s32 liquid_mist_update(void *, s32);
 s32 dinosaur_ground_dust_update(SpriteEffect *, s32);
 s32 buga_ground_dust_update(SpriteEffect *, s32);
-s32 func_150CC8D4(SpriteEffect *, s32);
-s32 func_150CAC28(SpriteEffect *, s32);
+s32 ground_impact_dust_update(SpriteEffect *, s32);
+s32 stomp_dust_update(SpriteEffect *, s32);
 s32 func_151025F4(SpriteEffect *, s32);
 s32 bubble_column_particle_update(SpriteEffect *, s32);
 s32 func_15192308(s32, s32);
@@ -918,8 +918,8 @@ Game15D730Update gSpriteEffectUpdateCallbacks[] = {
     (Game15D730Update)liquid_mist_update,
     (Game15D730Update)dinosaur_ground_dust_update,
     (Game15D730Update)buga_ground_dust_update,
-    (Game15D730Update)func_150CC8D4,
-    (Game15D730Update)func_150CAC28,
+    (Game15D730Update)ground_impact_dust_update,
+    (Game15D730Update)stomp_dust_update,
     (Game15D730Update)sprite_effect_damp_horizontal,
     (Game15D730Update)func_151025F4,
     (Game15D730Update)bubble_column_particle_update,

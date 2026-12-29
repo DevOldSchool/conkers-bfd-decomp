@@ -19,7 +19,7 @@ typedef struct GameE0F60Position {
 
 void camera_shake(Camera *, s32, s32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
-void func_1514C858(f32, f32, f32, f32, s16, s16, s16, s16, u8, s32, f32, s32, u8);
+void arc_run_vertical_callback(f32, f32, f32, f32, s16, s16, s16, s16, u8, s32, f32, s32, u8);
 void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 
 /* The point actor_create_joint_25_impact passes to matrix_transform_offset, which reads three floats.
@@ -35,7 +35,7 @@ void actor_create_joint_25_impact(Actor *arg0, u8 arg1) {
         camera_shake(&gCameras[D_800BE9E8], 6, 1);
         position.fieldE = (arg0->facingAngle >> 8) + 0x40;
         matrix_transform_offset(D_8009FBC0, &position.x, (s32)&arg0->jointMatrices[25]);
-        func_1514C858(position.x, position.y, position.z, 10.0f,
+        arc_run_vertical_callback(position.x, position.y, position.z, 10.0f,
                        position.fieldE, 0, 0xFF,
                        (random_u32() % 31U) + 0x28, 8, 0, 0.0f, 0,
                        arg1);

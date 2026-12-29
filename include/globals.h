@@ -747,9 +747,9 @@ extern s32 D_80088800;
 extern s32 *D_80088810[2];
 
 /* src/game/game_F5D80.c */
-extern void (*D_80088858[])(void *, f32 *, u8, f32, f32);
-extern s32 (*D_80088860[])(void *);
-extern void (*D_80088864[])(void *, f32);
+extern void (*gImpactRingEmitCallbacks[])(void *, f32 *, u8, f32, f32);
+extern s32 (*gImpactRingCheckCallbacks[])(void *);
+extern void (*gImpactRingUpdateCallbacks[])(void *, f32);
 
 /* src/game/game_FA360.c */
 extern s32 D_80088870;
@@ -1655,9 +1655,9 @@ extern const s16 D_8009FC84[3];
 extern const Vec3f D_8009FD30;
 extern const Vec3f D_8009FD3C;
 extern const Vec3f D_8009FD48;
-extern const f32 D_8009FF40[12];
-extern const f32 D_8009FF70[12];
-extern const f32 D_8009FFA0[12];
+extern const f32 gEdgeTrailCorners[12];
+extern const f32 gEdgeTrailDirectionStarts[12];
+extern const f32 gEdgeTrailDirectionEnds[12];
 extern const s32 D_800A0010[10];
 extern const f32 D_800A0038[10];
 extern const s32 D_800A0060[1];
@@ -1668,7 +1668,7 @@ extern const Vec3f D_800A0378[4];
 extern const u8 D_800A03A8[4];
 extern f32 D_800A041C;
 extern f32 D_800A045C;
-extern const f32 D_800A0500[5][2];
+extern const f32 gImpactRingProfilePoints[5][2];
 extern const f32 gBugaJoint47GroundOffset[3];
 extern const f32 gBugaJoint40GroundOffset[3];
 extern const f32 D_800A07F0[3];

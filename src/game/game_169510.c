@@ -1970,7 +1970,7 @@ s8 actor_state_update_mark_8(QuadEffect *);
 s8 actor_state_update_mark_9(QuadEffect *);
 s32 quad_effect_fade_32_slot_10(QuadEffect *);
 s32 quad_effect_fade_32_slot_11(QuadEffect *);
-s32 func_150CA9D0(QuadEffect *);
+s32 stomp_quad_fade(QuadEffect *);
 s32 quad_effect_fade_out(void *);
 s32 actor_state_detach_surface_mark(void *);
 s32 actor_state_detach_mark_8(void *);
@@ -2035,7 +2035,7 @@ s32 liquid_splash_sprite_update_2(BeamEffect *);
 s32 func_150E679C(void *);
 s32 dinosaur_ground_mark_update(u8 *);
 s32 buga_ground_mark_update(void *);
-s32 func_150CC638(u8 *);
+s32 ground_impact_mark_update(u8 *);
 s32 func_150C2FCC(void *);
 s32 ground_stain_update_growing(void *);
 s32 func_151B1478(void *);
@@ -2135,7 +2135,7 @@ s32 (*gQuadEffectUpdateCallbacks[])(u8 *) = {
     (Game169510Callback)actor_state_update_mark_9,
     (Game169510Callback)quad_effect_fade_32_slot_10,
     (Game169510Callback)quad_effect_fade_32_slot_11,
-    (Game169510Callback)func_150CA9D0,
+    (Game169510Callback)stomp_quad_fade,
     (Game169510Callback)quad_effect_fade_out,
 };
 s32 (*gQuadEffectExpiredCallbacks[])(u8 *) = {
@@ -2213,7 +2213,7 @@ s32 (*gBeamEffectUpdateCallbacks2[])(void *) = {
     (Game169510Update)func_150E679C,
     (Game169510Update)dinosaur_ground_mark_update,
     (Game169510Update)buga_ground_mark_update,
-    (Game169510Update)func_150CC638,
+    (Game169510Update)ground_impact_mark_update,
     (Game169510Update)func_150C2FCC,
     (Game169510Update)ground_stain_update_growing,
     (Game169510Update)func_151B1478,

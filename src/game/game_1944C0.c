@@ -1227,7 +1227,7 @@ struct ScreenEffect;
 void *moving_effect_draw(void *, struct MovingEffect *, s16);
 /* Draw callbacks of other units: game_functions.h has no Gfx type. */
 Gfx *tether_line_draw(Gfx *, void *, s16);
-Gfx *func_150C8DB8(Gfx *, void *, s16);
+Gfx *impact_ring_draw(Gfx *, void *, s16);
 Gfx *shot_tracer_draw(Gfx *, struct ShotTracer *, s16);
 Gfx *electric_arc_draw(Gfx *, u8 *, s16);
 Gfx *quad_effect_draw(Gfx *, struct Game169510DrawOwner *, s16);
@@ -1243,8 +1243,8 @@ Gfx *func_151AD92C(Gfx *, struct Game1D9F10Line *, s32);
 Gfx *holten_rope_draw(Gfx *, struct HoltenRopeEffect *, s16);
 extern Gfx D_80088768[];
 extern Gfx D_80088790[];
-extern Gfx D_80088828[];
-extern Gfx D_80088848[];
+extern Gfx gImpactRingSetupDL[];
+extern Gfx gImpactRingEndDL[];
 extern Gfx gShotTracerSetupDL[];
 extern Gfx D_80088BE0[];
 extern Gfx D_80088C00[];
@@ -1517,8 +1517,8 @@ EffectClass gEffectTypes[104] = {
         (EffectEventCallback)func_151ACB94, NULL, NULL, NULL, NULL, -1,
     },
     /* 49 */ {
-        (EffectNodeCallback)func_150C8A68, NULL, (EffectDrawCallback)func_150C8DB8, NULL,
-        D_80088828, NULL, NULL, NULL, NULL, D_80088848, NULL, NULL, 1,
+        (EffectNodeCallback)impact_ring_update, NULL, (EffectDrawCallback)impact_ring_draw, NULL,
+        gImpactRingSetupDL, NULL, NULL, NULL, NULL, gImpactRingEndDL, NULL, NULL, 1,
     },
     /* 50 */ {
         (EffectNodeCallback)actor_velocity_effect_update, NULL, NULL, NULL, NULL, NULL, NULL,

@@ -768,53 +768,55 @@ void func_150BD070(u8 owner, s32 list) {
 }
 f32 random_fraction(void);
 void matrix_transform_offset(const f32 *, f32 *, s32);
-void func_1514C470(f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, u8);
+void arc_run_line_callback(f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, u8);
 
-void func_150BD740(Actor *arg0, u8 arg1, s32 arg2) {
-    f32 pointsA[12];
-    f32 pointsB[12];
-    f32 pointsC[12];
+void actor_emit_edge_trails(Actor *actor, u8 eventKey, s32 arg2) {
+    f32 corners[12];
+    f32 directionStarts[12];
+    f32 directionEnds[12];
     s32 i;
     f32 direction1[3];
     f32 direction0[3];
     f32 *start0;
     f32 *end0;
-    f32 width0;
+    f32 count0;
     f32 *start1;
     f32 *end1;
-    f32 width1;
+    f32 count1;
 
-    if (arg0 != 0) {
-        if (arg0->jointMatrices != 0) {
+    if (actor != 0) {
+        if (actor->jointMatrices != 0) {
             for (i = 0; i < 4; i++) {
-                matrix_transform_offset((f32 *)&D_8009FF40[i * 3], &pointsA[i * 3], (s32)arg0->jointMatrices);
-                matrix_transform_offset((f32 *)&D_8009FF70[i * 3], &pointsB[i * 3], (s32)arg0->jointMatrices);
-                matrix_transform_offset((f32 *)&D_8009FFA0[i * 3], &pointsC[i * 3], (s32)arg0->jointMatrices);
+                matrix_transform_offset((f32 *)&gEdgeTrailCorners[i * 3], &corners[i * 3], (s32)actor->jointMatrices);
+                matrix_transform_offset((f32 *)&gEdgeTrailDirectionStarts[i * 3], &directionStarts[i * 3],
+                                        (s32)actor->jointMatrices);
+                matrix_transform_offset((f32 *)&gEdgeTrailDirectionEnds[i * 3], &directionEnds[i * 3],
+                                        (s32)actor->jointMatrices);
             }
-            direction0[0] = pointsC[6] - pointsB[6];
-            direction0[1] = pointsC[7] - pointsB[7];
-            direction0[2] = pointsC[8] - pointsB[8];
-            start0 = &pointsA[6];
-            end0 = &pointsA[9];
-            width0 = (random_fraction() * 6.0f) + 14.0f;
-            func_1514C470(start0[0], start0[1], start0[2], end0[0], end0[1], end0[2],
-                           width0, 0xD, 0, 0.0f, (s32)direction0, arg1);
-            direction1[0] = pointsC[9] - pointsB[9];
-            direction1[1] = pointsC[10] - pointsB[10];
-            direction1[2] = pointsC[11] - pointsB[11];
-            start1 = &pointsA[9];
-            end1 = &pointsA[0];
-            width1 = (random_fraction() * 6.0f) + 14.0f;
-            func_1514C470(start1[0], start1[1], start1[2], end1[0], end1[1], end1[2],
-                           width1, 0xD, 0, 0.0f, (s32)direction1, arg1);
+            direction0[0] = directionEnds[6] - directionStarts[6];
+            direction0[1] = directionEnds[7] - directionStarts[7];
+            direction0[2] = directionEnds[8] - directionStarts[8];
+            start0 = &corners[6];
+            end0 = &corners[9];
+            count0 = (random_fraction() * 6.0f) + 14.0f;
+            arc_run_line_callback(start0[0], start0[1], start0[2], end0[0], end0[1], end0[2],
+                           count0, 0xD, 0, 0.0f, (s32)direction0, eventKey);
+            direction1[0] = directionEnds[9] - directionStarts[9];
+            direction1[1] = directionEnds[10] - directionStarts[10];
+            direction1[2] = directionEnds[11] - directionStarts[11];
+            start1 = &corners[9];
+            end1 = &corners[0];
+            count1 = (random_fraction() * 6.0f) + 14.0f;
+            arc_run_line_callback(start1[0], start1[1], start1[2], end1[0], end1[1], end1[2],
+                           count1, 0xD, 0, 0.0f, (s32)direction1, eventKey);
         }
     }
 }
 f32 random_fraction(void);
 
-s32 func_150BD954(s32 arg0, s32 arg1, f32 arg2, f32 y, f32 arg4,
+s32 arc_point_edge_trail(s32 arg0, s32 arg1, f32 x, f32 y, f32 z,
                    f32 arg5, f32 arg6, f32 arg7, s32 arg8, s32 arg9,
-                   f32 arg10, s32 arg11, f32 arg12, f32 *arg13, u8 arg14) {
+                   f32 arg10, s32 arg11, f32 arg12, f32 *directionData, u8 eventKey) {
     f32 *direction;
     TrailEffectParams params;
     TrailMotionParams motion;
@@ -832,14 +834,14 @@ s32 func_150BD954(s32 arg0, s32 arg1, f32 arg2, f32 y, f32 arg4,
     render.envMode = 9;
     params.callbackSet = 1;
     params.flags = 1;
-    params.position.x = arg2;
+    params.position.x = x;
     params.position.y = y;
     motion.unk_14 = y;
     motion.texture = 9;
     motion.intensity = 0xFF;
     motion.flags = 8;
-    params.position.z = arg4;
-    direction = arg13;
+    params.position.z = z;
+    direction = directionData;
     scale = ((random_fraction() * 127.0f) + 85.0f) * 0.001f;
     motion.velocity.x = direction[0] * scale;
     motion.velocity.y = direction[1] * scale;
@@ -849,17 +851,17 @@ s32 func_150BD954(s32 arg0, s32 arg1, f32 arg2, f32 y, f32 arg4,
     params.timer = (random_u32() % 31U) + 0x27;
     motion.width = ((random_fraction() * 602.0f) + 407.0f) * 0.01f;
     motion.gravity = ((random_fraction() * 356.0f) + 1017.0f) * 0.001f;
-    trail_effect_create_with_motion(&params, &motion, 0, 1, 0xB, 0, 0, 0, 0, 0, 0, &render, 0, arg14, 1);
+    trail_effect_create_with_motion(&params, &motion, 0, 1, 0xB, 0, 0, 0, 0, 0, 0, &render, 0, eventKey, 1);
     return 1;
 }
-s32 func_150BDB3C(TrailEffect *arg0) {
-    s32 temp_t6;
+s32 edge_trail_fade(TrailEffect *trail) {
+    s32 alphaLimit;
     TrailMotion *motion;
 
-    motion = arg0->data;
-    temp_t6 = arg0->timer * 8;
-    if (temp_t6 < motion->alpha) {
-        motion->alpha = temp_t6;
+    motion = trail->data;
+    alphaLimit = trail->timer * 8;
+    if (alphaLimit < motion->alpha) {
+        motion->alpha = alphaLimit;
     }
     return 1;
 }

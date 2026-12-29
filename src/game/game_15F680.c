@@ -950,11 +950,11 @@ typedef s32 (*Game15F680Sweep)(void *, void *, f32, f32, f32);
 typedef void (*Game15F680Hook)(void);
 
 s32 model_effect_move_with_gravity_and_spin(ModelEffect *);
-s32 func_150CCCB4(ModelEffect *);
-s32 func_150CB008(ModelEffect *);
+s32 ground_impact_fragment_update(ModelEffect *);
+s32 stomp_fragment_update(ModelEffect *);
 void func_151B5E94(void *);
 void func_151B6254(ModelEffect *);
-s32 func_150CA07C(ModelEffect *);
+s32 impact_ring_fragment_update(ModelEffect *);
 s32 swinging_beam_lamp_swing(ModelEffect *);
 s32 rocket_update(ModelEffect *);
 s32 func_151D3D50(u8 *);
@@ -1009,11 +1009,11 @@ Game15F680Update gModelEffectUpdateCallbacks[] = {
     NULL,
     (Game15F680Update)model_effect_move_and_collide,
     (Game15F680Update)model_effect_move_with_gravity_and_spin,
-    (Game15F680Update)func_150CCCB4,
-    (Game15F680Update)func_150CB008,
+    (Game15F680Update)ground_impact_fragment_update,
+    (Game15F680Update)stomp_fragment_update,
     (Game15F680Update)func_151B5E94,
     (Game15F680Update)func_151B6254,
-    (Game15F680Update)func_150CA07C,
+    (Game15F680Update)impact_ring_fragment_update,
     (Game15F680Update)model_effect_move,
     (Game15F680Update)swinging_beam_lamp_swing,
     (Game15F680Update)rocket_update,

@@ -50,7 +50,7 @@ typedef struct RockGroundModelParams {
 } RockGroundModelParams;
 
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
-void func_1514C2F0(f32, f32, f32, f32, u8, s8, s16, u8, s32, f32, s32, u8);
+void arc_run_stepped_callback(f32, f32, f32, f32, u8, s8, s16, u8, s32, f32, s32, u8);
 f32 random_fraction(void);
 
 void rock_ground_effect(Actor *owner, s32 eventParam, s32 arcAngle) {
@@ -73,7 +73,7 @@ void rock_ground_effect(Actor *owner, s32 eventParam, s32 arcAngle) {
         arcAngle = ((s32)owner->moveAngle >> 8) + 0x40;
         arcAngle &= 0xFF;
         radius = average * 70.0f;
-        func_1514C2F0(position.x, owner->groundY, position.z,
+        arc_run_stepped_callback(position.x, owner->groundY, position.z,
                       radius, arcAngle, eventParam == 1 ? 0x10 : -0x10, 8, 0, 0, radius * 4.04f, 0, 0xFF);
         expanding_quad_create(-1, (s32)position.x,
                       (s32)((f32)(s32)owner->groundY + 2.0f),

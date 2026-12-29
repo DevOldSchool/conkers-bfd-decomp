@@ -76,7 +76,7 @@ typedef struct PipeExplodeMessage {
 
 void camera_shake(Camera *, s32, s32);
 void func_151A6F00(s16 *, u8, u8, s32);
-void func_1514C858(f32, f32, f32, f32, s16, s16, s16, s16, u8, s32, f32, s32, u8);
+void arc_run_vertical_callback(f32, f32, f32, f32, s16, s16, s16, s16, u8, s32, f32, s32, u8);
 void line_effect_emit(void *, u8);
 void motion_trail_emit(void *, u8);
 void *func_150B3F5C(void *, Vec3f *, s16);
@@ -119,7 +119,8 @@ void func_150B2740(u8 arg0, u8 arg1) {
     count = (random_u32() & 1) + 1;
     while (count--) {
         size = random_fraction() * 73.0f + 31.0f;
-        func_1514C858(D_8009F920[arg0].position.x, D_8009F920[arg0].position.y, D_8009F920[arg0].position.z,
+        arc_run_vertical_callback(D_8009F920[arg0].position.x, D_8009F920[arg0].position.y,
+                                  D_8009F920[arg0].position.z,
                       size, D_8009F920[arg0].angle + 0x40, 0, 0xFF,
                       random_u32() % 3U + 4, 9, 0, 0.009615385f, 0, arg1);
     }

@@ -554,7 +554,7 @@ s32 func_150B378C(TrailEffect *);
 s32 trail_motion_fade_by_eight(TrailEffect *);
 s32 trail_motion_fade_by_sixteen(TrailEffect *);
 s32 spray_trail_check_water(TrailEffect *);
-s32 func_150BDB3C(TrailEffect *);
+s32 edge_trail_fade(TrailEffect *);
 s32 func_1514B844(TrailEffect *);
 s32 actor_trail_hit_ground(TrailEffect *, s32, s32, s32, f32);
 s32 func_150DDFAC(TrailEffect *, s32, s32, s32, f32, void *);
@@ -592,7 +592,7 @@ s32 (*gTrailMotionUpdateCallbacks2[])() = {
     (Game175250Callback)trail_motion_fade_by_eight,
     (Game175250Callback)trail_motion_fade_by_sixteen,
     (Game175250Callback)spray_trail_check_water,
-    (Game175250Callback)func_150BDB3C,
+    (Game175250Callback)edge_trail_fade,
     (Game175250Callback)func_1514B844,
 };
 s32 (*gTrailMotionEndCallbacks[])() = {

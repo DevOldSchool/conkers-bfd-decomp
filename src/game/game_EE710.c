@@ -8,7 +8,7 @@
  */
 
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
-void func_1514C2F0(f32, f32, f32, f32, u8, s8, s16, u8, s32, f32, s32, u8);
+void arc_run_stepped_callback(f32, f32, f32, f32, u8, s8, s16, u8, s32, f32, s32, u8);
 f32 random_fraction(void);
 
 typedef struct FootSpawned {
@@ -49,7 +49,8 @@ void heavy_step_effect_create(Actor *owner, u8 arg1) {
     }
     matrix_get_position((void *)(s32)owner->jointMatrices, joint, &position.x);
     radius = scale * 80.0f;
-    func_1514C2F0(position.x, owner->groundY, position.z, radius, 0, 0x10, 0x10, 0, 0, radius * 4.0f, 0, 0xFF);
+    arc_run_stepped_callback(position.x, owner->groundY, position.z, radius, 0, 0x10, 0x10, 0, 0, radius * 4.0f, 0,
+                             0xFF);
     expanding_quad_create(-1, (s32)position.x, (s32)((f32)(s32)owner->groundY + 2.0f), (s32)position.z, 0xB, 0x13,
                           0, 0xFF, 0);
     particle.modelIndex = 5;

@@ -29,6 +29,7 @@
 | Rain, spray and actor trails, waiting for review | [Rain and trail names](rain_trail_names.md) |
 | Actor ground effects and release queues, waiting for review | [Ground effect selectors, joint probes and release callbacks](ground_effect_names.md) |
 | Shot tracers, bullet sweeps and surface impacts, waiting for review | [Tracers, sweeps and bullet hit effects](shot_tracer_names.md) |
+| Impact rings and point callbacks, waiting for review | [Impact ring and arc names](impact_ring_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

@@ -1247,7 +1247,7 @@ void func_150C2424(u8);
 void func_150C2804(s32, s32, s32, s16, u8, s32);
 void actor_fuse_effect_create(u8 *, s16, u8, s32);
 void func_150C7020(u8 *, s16, s32, s32);
-void func_150CA930(Vec3f *);
+void stomp_emit_dust_ring(Vec3f *);
 void func_150CF680(s16, u8, s32);
 void func_150CFC38(f32);
 void caption_create_subtitle(u8, u8 *, s16, u8, s32);
@@ -1294,7 +1294,7 @@ void func_15170B90(s32, s32, s32, s32, u8, s32);
 void func_15170EC4(s32, u8, s32);
 void func_151711C4(u8 *);
 void func_15171600(void *, u8, s32);
-void func_15171BF4(u8 *, u8);
+void cutscene_emit_actor_burst(u8 *, u8);
 void swarm_create(u8, s32, u8, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1518B264(void *, f32, f32, s32, u8);
 void func_1518B2A8(f32 *, f32, f32, s32, u16, s32, u8);
@@ -2091,7 +2091,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                         point.x = probe.x;
                         point.y = hit.height;
                         point.z = probe.z;
-                        func_150CA930(&point);
+                        stomp_emit_dust_ring(&point);
                     }
                 }
                 break;
@@ -2543,7 +2543,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             if (trackObject != NULL) {
                 func_15171600(trackObject, sceneIndex, 0);
             } else if (trackActor != NULL) {
-                func_15171BF4((u8 *) trackActor, sceneIndex);
+                cutscene_emit_actor_burst((u8 *) trackActor, sceneIndex);
             }
         } else if (command->id == 0x29) {
             if (trackObject != NULL) {

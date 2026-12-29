@@ -204,10 +204,10 @@ void func_150C2290(u8 arg0) {
     func_15151A38(packet.floats, arg0, 1);
 }
 f32 random_fraction(void);
-void func_1514C470(f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, u8);
+void arc_run_line_callback(f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, u8);
 
 void func_150C2424(u8 arg0) {
-    func_1514C470(
+    arc_run_line_callback(
         8500.0f,
         -490.0f,
         -328.0f,
@@ -221,7 +221,7 @@ void func_150C2424(u8 arg0) {
         0,
         arg0
     );
-    func_1514C470(
+    arc_run_line_callback(
         8843.0f,
         -560.0f,
         -580.0f,
