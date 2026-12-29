@@ -74,9 +74,9 @@ Gfx *lights_draw_nearest(Gfx *, s32, s32, s32, s32, u32, struct Game18A8F0LightO
                    Ambient *, u8 *, s32, u8 *, s32, PointLight **);
 Gfx *func_150A5378(Gfx *, Gfx *, u8 *, s32, s32, s32);
 Gfx *func_150A50C0(Gfx *, Gfx *, u8 *, s32, s32, s32);
-Gfx *func_1512E5F0(Gfx *, Camera *);
+Gfx *camera_copy_depth_row(Gfx *, Camera *);
 Gfx *lights_write_commands(Gfx *, const struct Game18A8F0LightOutput *, u8, u8, const Ambient *);
-Gfx *func_151742EC(Gfx *, s32);
+Gfx *depth_samples_process(Gfx *, s32);
 
 Gfx *level_draw(Gfx *gdl, s16 viewport) {
     Camera *player;
@@ -146,7 +146,7 @@ Gfx *level_draw(Gfx *gdl, s16 viewport) {
                     }
                     D_800BEBA0 = 0;
                     if (player->depthRowValid != 0 && (player->availableModes & 8)) {
-                        gdl = func_1512E5F0(gdl, player);
+                        gdl = camera_copy_depth_row(gdl, player);
                         gDPPipeSync(gdl++);
                     }
                 } else {
@@ -166,7 +166,7 @@ Gfx *level_draw(Gfx *gdl, s16 viewport) {
             gSPDisplayList(gdl++, D_800B0E08);
         }
     }
-    gdl = func_151742EC(gdl, viewport);
+    gdl = depth_samples_process(gdl, viewport);
     gDPPipeSync(gdl++);
     return gdl;
 }

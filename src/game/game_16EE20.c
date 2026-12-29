@@ -87,12 +87,12 @@ void cow_ground_decal(Actor *arg0, s32 arg1, s32 arg2);
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 
-/* One zero word. This unit does not read it. func_151742EC of game_1A11B0 indexes it as a table of colour
- * callbacks, in a call that never runs: the GAME code has no call to func_151745F0, the only function that sets
+/* One zero word. This unit does not read it. depth_samples_process of game_1A11B0 indexes it as a table of colour
+ * callbacks, in a call that never runs: the GAME code has no call to depth_sample_queue, the only function that sets
  * the index, and the GAME data no pointer to it. Whether the word is an object of its own or entry 0 of one
  * 13-entry table with gActorGroundEffectSelectors the ROM does not show; the callbacks from gActorGroundEffectSelectors on take other arguments
  * than that call passes. */
-void (*D_8008A080[1])(void *, s32, s32, s32) = { NULL };
+void (*gDepthSampleColorCallbacks[1])(void *, s32, s32, s32) = { NULL };
 
 /* The effect selector of each kind of actor model: actor_get_effect_selector_callback_index gives the index, 0 to 11, and entry 11 is null.
  * actor_start_ground_effect calls an entry with the value of ground_material_get_effect_kind and the actor; the result is an index into

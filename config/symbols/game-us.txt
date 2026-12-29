@@ -8263,3 +8263,15 @@ follow_trail_draw = 0x151D80C4; // type:func
 follow_trail_unlink = 0x151D8764; // type:func
 follow_trail_strip_free_later = 0x151D8780; // type:func
 follow_trail_strip_free = 0x151D87AC; // type:func
+
+// Camera depth rows and projected colour samples. Evidence: docs/evidence/names/depth_readback_names.md
+camera_copy_depth_row = 0x1512E5F0; // type:func
+depth_sample_copy_pixels = 0x15173D00; // type:func
+depth_samples_process = 0x151742EC; // type:func
+depth_sample_queue = 0x151745F0; // type:func
+gDepthSampleRequests = 0x800DD348;
+gDepthSampleProjectedZ = 0x800DD300;
+gDepthSamplePixels = 0x800DD310;
+gDepthSampleColorPixels = 0x800DD328;
+gDepthSampleLastColor = 0x800DD340;
+gDepthSampleColorCallbacks = 0x8008A080;

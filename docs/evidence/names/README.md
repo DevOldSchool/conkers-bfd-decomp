@@ -122,6 +122,7 @@
 | Attachment trail points, flares and sound, waiting for review | [Attachment 0x5D starts a strip that tapers according to the actor's speed.](attachment_trail_names.md) |
 | Context action 3 and its aimed stream, waiting for review | [The player controls the launch speed with the held button mask. Bots send a speed event.](aimed_stream_names.md) |
 | Follow trails on actor joints, waiting for review | [A timer tracks a point on a joint. A second effect samples the point and draws a fading strip.](follow_trail_names.md) |
+| Camera depth rows and projected colour samples, waiting for review | [level_draw can copy a camera row and processes a separate queue of three point samples.](depth_readback_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

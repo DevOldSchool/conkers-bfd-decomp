@@ -43635,7 +43635,7 @@
           },
           "size_bytes": 1516,
           "state": "matched",
-          "symbol": "func_15173D00",
+          "symbol": "depth_sample_copy_pixels",
           "vram": "0x15173D00"
         }
       },
@@ -43653,7 +43653,7 @@
           },
           "size_bytes": 772,
           "state": "matched",
-          "symbol": "func_151742EC",
+          "symbol": "depth_samples_process",
           "vram": "0x151742EC"
         }
       },
@@ -43671,7 +43671,7 @@
           },
           "size_bytes": 160,
           "state": "matched",
-          "symbol": "func_151745F0",
+          "symbol": "depth_sample_queue",
           "vram": "0x151745F0"
         }
       },
@@ -92847,7 +92847,7 @@
           },
           "size_bytes": 752,
           "state": "matched",
-          "symbol": "func_1512E5F0",
+          "symbol": "camera_copy_depth_row",
           "vram": "0x1512E5F0"
         }
       },

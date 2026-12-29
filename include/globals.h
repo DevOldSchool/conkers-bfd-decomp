@@ -178,7 +178,7 @@ extern s32 gPlacedObjectLoopTextures[3];
 extern f32 D_800859C8[4];
 extern u8 D_800859D8[8];
 extern s32 (*D_8008845C[15])(s32, s32 *); /* game_data_80088420.c; only game_DAFA0.s reads it */
-extern void (*D_8008A080[1])(void *, s32, s32, s32); /* game_16EE20.c; game_1A11B0.c indexes it, see there */
+extern void (*gDepthSampleColorCallbacks[1])(void *, s32, s32, s32); /* Indexed by depth_samples_process. */
 
 /* The eleven tables of display-list pairs in game_data_80082FA0.c. They stand here, outside the generated
  * section below, because hoist-externs cannot see the type Gfx there. */
@@ -2928,10 +2928,10 @@ extern u16 D_800DD2EE;
 extern s16 gFogBlendFraction;
 extern s16 gFogNearPlane;
 extern s16 gFogFarPlane;
-extern s32 D_800DD300[];
-extern u16 D_800DD310[3][4];
-extern u16 D_800DD328[3][4];
-extern s32 D_800DD340;
+extern s32 gDepthSampleProjectedZ[];
+extern u16 gDepthSamplePixels[3][4];
+extern u16 gDepthSampleColorPixels[3][4];
+extern s32 gDepthSampleLastColor;
 extern u8 D_800DD404;
 extern u8 gLevelTextureFrame;
 extern u8 gLevelTextureFrameTicks;
