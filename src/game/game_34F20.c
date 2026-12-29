@@ -176,7 +176,7 @@ void level_load(void) {
     gFlareBeamCount = 0;
     gJointTrailPairWatch = 0;
     func_15008840();
-    D_8003E384 = 1;
+    gAudioFreeUnusedBanksRequested = 1;
     resource = gLevelEntrances[0];
     slot = respawn_find_checkpoint((s32)&resource);
     if (gMenuScreen == 2) {

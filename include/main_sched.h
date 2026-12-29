@@ -28,7 +28,7 @@ extern u8 gShuttingDown;
 extern OSThread D_80031AE0;
 extern OSThread piThread;
 extern OSMesgQueue gGraphicsTaskQueue;
-extern OSMesgQueue D_8003B200;
+extern OSMesgQueue gAudioTaskQueue;
 extern OSMesgQueue gSchedulerQueue;
 extern OSMesgQueue *D_8003B230;
 extern SchedulerClient *gSchedulerClients;

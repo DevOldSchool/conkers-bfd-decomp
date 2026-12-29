@@ -724,3 +724,31 @@ gAudioHeapStorage = 0x80044B20;
 music_omit_on_skip = 0x8000E134; // type:func
 music_set_rock_solid_door_state = 0x8000E75C; // type:func
 music_clear_channel_cue = 0x8000E8C4; // type:func
+
+// Audio manager storage. Evidence: docs/evidence/names/audio_manager_storage_names.md
+gAudioCommandIndex = 0x8002AE4C;
+gAudioEffectParameters = 0x8002AE54;
+aspMainDataStart = 0x8002C960;
+gAudioDriverGlobalsPtr = 0x8003E380;
+gAudioFreeUnusedBanksRequested = 0x8003E384;
+gAudioSlots = 0x8003E388;
+gAudioDriverGlobals = 0x8003E640;
+gAudioBufferSampleCapacity = 0x80040F90;
+gAudioMaxCommands = 0x80040F94;
+gAudioTaskQueue = 0x8003B200;
+gAudioMessages = 0x8003E5E8;
+gAudioCompletionMessages = 0x8003E620;
+gAudioDmaRequests = 0x80040F98;
+gAudioDmaMessages = 0x800412B0;
+gAudioBankRequests = 0x80041330;
+gAudioBankMessages = 0x80041708;
+
+// Audio callback addresses. Evidence: docs/evidence/names/audio_runtime_callbacks_names.md
+audio_thread_runtime = 0x10009400; // type:func
+audio_dma_new_runtime = 0x10009980; // type:func
+audio_dma_read_runtime = 0x100097CC; // type:func
+audio_bank_fetch_new_runtime = 0x10009FFC; // type:func
+audio_bank_fetch_runtime = 0x10009CBC; // type:func
+audio_bank_release_runtime = 0x10009B2C; // type:func
+audio_bank_release_now_runtime = 0x10009B4C; // type:func
+audio_bank_retain_runtime = 0x10009B90; // type:func

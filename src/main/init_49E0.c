@@ -73,7 +73,7 @@ void scheduler_thread(void *arg0) {
             }
             arg0 = (void *)(u32)gAudioTaskRunning;
             if ((arg0 == 0) && (gAudioTimerPending == 0)) {
-                if (osRecvMesg(&D_8003B200, (void **)&gSchedulerAudioTask, 0) == 0) {
+                if (osRecvMesg(&gAudioTaskQueue, (void **)&gSchedulerAudioTask, 0) == 0) {
                     delay = 200000;
                     if ((gGraphicsTaskState != 0) || ((osAiGetStatus() & 0x80000000U) == 0)) {
                         delay = 20000;

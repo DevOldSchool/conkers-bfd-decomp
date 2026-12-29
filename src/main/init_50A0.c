@@ -56,7 +56,7 @@ void scheduler_init(OSMesgQueue *queue) {
     D_8003B239 = 0;
     D_8003B23A = 0;
     osCreateMesgQueue(&gGraphicsTaskQueue, D_8003B660, 3);
-    osCreateMesgQueue(&D_8003B200, D_8003B670, 1);
+    osCreateMesgQueue(&gAudioTaskQueue, D_8003B670, 1);
     osCreateMesgQueue(&gSchedulerQueue, D_8003B680, 8);
     video_init();
     osViSetEvent(&gSchedulerQueue, 0, 1);

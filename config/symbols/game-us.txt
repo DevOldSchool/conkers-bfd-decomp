@@ -9165,3 +9165,6 @@ actor_script_fade_music_pair = 0x150762B0; // type:func
 actor_script_noop_70 = 0x15076760; // type:func
 actor_script_noop_108 = 0x1507BB20; // type:func
 gFirstActorScriptState = 0x800CC521;
+
+// Audio manager storage. Evidence: docs/evidence/names/audio_manager_storage_names.md
+gAudioFreeUnusedBanksRequested = 0x8003E384;

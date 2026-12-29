@@ -178,7 +178,7 @@ the canonical map.
 unit's first object. The unit reads and writes `0x8002AE40` (`sb`/`lbu` at
 `0x8000939C`, `0x800093D8`), `0x8002AE44`, `0x8002AE48`, `0x8002AE4C` and
 `0x8002AE50` (19 `%lo` rows in `8F90.s`), and copies the parameter block at
-`0x8002AE54` by value: the copy loop starts at `%lo(D_8002AE54)`
+`0x8002AE54` by value: the copy loop starts at `%lo(gAudioEffectParameters)`
 (`0x80009050`) and ends at `$t0 + 0x210` (`0x80009094`), so the object is
 528 bytes (`s32 [2][66]`) and ends at `0x8002B064`. Each set is a libultra
 reverb description (section count, length, then eight words per section):
