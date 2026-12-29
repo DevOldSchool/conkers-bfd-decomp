@@ -1531,8 +1531,8 @@ EffectClass gEffectTypes[104] = {
         (EffectDestroyCallback)holten_rope_free_later, (EffectDestroyCallback)holten_rope_free, 1,
     },
     /* 52 */ {
-        (EffectNodeCallback)func_1515FFEC, NULL, NULL, NULL, NULL, NULL, NULL,
-        (EffectEventCallback)func_15160090, NULL, NULL, NULL, NULL, -1,
+        (EffectNodeCallback)colour_framebuffer_update, NULL, NULL, NULL, NULL, NULL, NULL,
+        (EffectEventCallback)colour_framebuffer_event, NULL, NULL, NULL, NULL, -1,
     },
     /* 53 */ {
         (EffectNodeCallback)light_effect_update, NULL, NULL, NULL, NULL, NULL, NULL,

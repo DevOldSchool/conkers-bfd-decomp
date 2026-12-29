@@ -3080,7 +3080,7 @@
             "verified_revision": "working-tree"
           },
           "state": "matched",
-          "symbol": "func_1515FF74",
+          "symbol": "colour_framebuffer_create",
           "vram": "0x1515FF74"
         }
       },
@@ -3097,7 +3097,7 @@
             "verified_revision": "working-tree"
           },
           "state": "matched",
-          "symbol": "func_1515FFEC",
+          "symbol": "colour_framebuffer_update",
           "vram": "0x1515FFEC"
         }
       },
@@ -3114,7 +3114,7 @@
             "verified_revision": "working-tree"
           },
           "state": "matched",
-          "symbol": "func_15160090",
+          "symbol": "colour_framebuffer_event",
           "vram": "0x15160090"
         }
       },
@@ -3131,7 +3131,7 @@
             "verified_revision": "working-tree"
           },
           "state": "matched",
-          "symbol": "func_151600D8",
+          "symbol": "colour_framebuffer_read_tuning",
           "vram": "0x151600D8"
         }
       },
@@ -9417,7 +9417,7 @@
           },
           "size_bytes": 116,
           "state": "matched",
-          "symbol": "func_151CBB6C",
+          "symbol": "sight_pulse_event",
           "vram": "0x151CBB6C"
         }
       },
@@ -56397,7 +56397,7 @@
           },
           "size_bytes": 1124,
           "state": "matched",
-          "symbol": "func_151A5170",
+          "symbol": "framebuffer_pulse_draw_tiles",
           "vram": "0x151A5170"
         }
       },
@@ -62589,7 +62589,7 @@
           },
           "size_bytes": 176,
           "state": "matched",
-          "symbol": "func_150CE150",
+          "symbol": "actor_create_mosaic_filter",
           "vram": "0x150CE150"
         }
       },
@@ -62607,7 +62607,7 @@
           },
           "size_bytes": 592,
           "state": "matched",
-          "symbol": "func_150CE200",
+          "symbol": "actor_mosaic_project",
           "vram": "0x150CE200"
         }
       },
@@ -62625,7 +62625,7 @@
           },
           "size_bytes": 580,
           "state": "matched",
-          "symbol": "func_150CE450",
+          "symbol": "actor_mosaic_apply",
           "vram": "0x150CE450"
         }
       },
@@ -62643,7 +62643,7 @@
           },
           "size_bytes": 172,
           "state": "matched",
-          "symbol": "func_150CE694",
+          "symbol": "actor_mosaic_event",
           "vram": "0x150CE694"
         }
       },
@@ -85275,7 +85275,7 @@
           },
           "size_bytes": 88,
           "state": "matched",
-          "symbol": "func_150AF738",
+          "symbol": "cutscene_create_grayscale_filter",
           "vram": "0x150AF738"
         }
       },
@@ -85293,7 +85293,7 @@
           },
           "size_bytes": 52,
           "state": "matched",
-          "symbol": "func_150AF790",
+          "symbol": "colour_framebuffer_grayscale_from_green",
           "vram": "0x150AF790"
         }
       },

@@ -1237,7 +1237,7 @@ void voice_play(s32, s32, s32);
 void * memcpy(void *, const void *, u32);
 s32 cutscene_find_event(u32, s32, s32, void **, s32, s32, s32, s32, s32, s32, s32);
 void actor_hide_head(void *);
-void func_150AF738(s16, u8, void *);
+void cutscene_create_grayscale_filter(s16, u8, void *);
 void haybot_ground_effect(void *, s32, s32);
 void hay_covered_haybot_ground_effect(Actor *, u8, s32);
 void particle_emitter_create_mirrored_z_pair(s32);
@@ -1324,7 +1324,7 @@ s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);      /* extern */
 void collision_get_actor_ground(Game71820Hit *, void *);
 f32 random_fraction();                                /* extern */
 void cutscene_launch_model_with_trail(Vec3f *, Vec3f *, u8, s32);
-void *func_150CE150(void *, s16, u8, s32);
+void *actor_create_mosaic_filter(void *, s16, u8, s32);
 void func_150DAE70(void *, s32, u8, s32);
 void actor_death_model_34_explosion(void *, u8, s32);
 void actor_create_side_muzzle_flash(void *, u8, u8, u8, s32);
@@ -1668,7 +1668,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             if (command->mode == 0) {
                 delta = cutscene_find_event((u32) command, command->type, track, &handle, 1, command->id, 0, 0, 0,
                                             0, sceneSlot) - eventTime;
-                func_150CE150(trackActor, delta, sceneIndex, 0);
+                actor_create_mosaic_filter(trackActor, delta, sceneIndex, 0);
             }
         } else if (command->id == 0x65) {
             s8 value[4];  // only element 0 is used; the length is a guess
@@ -1757,7 +1757,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                     s16 counters[2];
                     Game50D80Effect *object;
 
-                    func_150AF738(delta, sceneIndex, (void *) 1);
+                    cutscene_create_grayscale_filter(delta, sceneIndex, (void *) 1);
                     counters[0] = 0;
                     counters[1] = 0;
                     object = timer_callback_object_create(delta, -1, 0x4B, -1, 1, 0, 4, sceneIndex, 1);

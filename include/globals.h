@@ -247,7 +247,7 @@ extern void (*D_8008F89C[])(struct CharacterFlamethrowerActor *);
 extern s32 (*gFlamethrowerTrailAttackCallbacks[])(struct CharacterFlamethrowerActor *);
 extern void (*gFlamethrowerTrailMoveSoundCallbacks[])(struct CharacterFlamethrowerActor *);
 extern s32 (*gFlamethrowerTrailContinueCallbacks[])(struct CharacterFlamethrowerActor *);
-extern void (*D_8008F900[])(s32, void *, s16, s32);
+extern void (*gFramebufferPulseDrawCallbacks[])(s32, void *, s16, s32);
 extern void (*gScatterEffectEmitCallbacks[])(ScatterEffect *, f32 *, f32, u8);
 extern s32 (*gHoltenRopeEndCallbacks[])(HoltenRopeEffect *, void *, s32);
 extern s32 (*gHoltenRopeUpdateCallbacks[])(HoltenRopeEffect *);
@@ -326,8 +326,8 @@ extern s16 (*gFlamethrowerTrailStartSoundCallbacks[])(void);
 extern void (*gFlamethrowerTrailStopSoundCallbacks[])(void);
 
 /* src/game/effects/colourframebuffer.c */
-extern s32 (*D_8008B0D0[])(void *);
-extern void (*D_8008B0E4[])(void *, s32, u8);
+extern s32 (*gColourFramebufferUpdateCallbacks[])(void *);
+extern void (*gColourFramebufferEventCallbacks[])(void *, s32, u8);
 
 /* src/game/effects/effects_sight.c */
 extern void (*gSightEventCallbacks[])(ScreenEffect *, EffectEvent *, u8);
@@ -574,7 +574,7 @@ extern u8 D_8008F8D0[];
 extern void (*gParticleStreamBurstCallbacks[])(SpriteEffect *);
 
 /* src/game/game_1D2480.c */
-extern void (*D_8008F904[])(void *, s32, u8);
+extern void (*gFramebufferPulseEventCallbacks[])(void *, s32, u8);
 
 /* src/game/game_1D4E00.c */
 extern void (*gLightningBoltFreeLaterCallbacks[])(s32);
@@ -1671,7 +1671,7 @@ extern f32 D_800A045C;
 extern const f32 gImpactRingProfilePoints[5][2];
 extern const f32 gBugaJoint47GroundOffset[3];
 extern const f32 gBugaJoint40GroundOffset[3];
-extern const f32 D_800A07F0[3];
+extern const f32 gActorMosaicJointOffset[3];
 extern const u8 D_800A0810[8];
 extern const u8 D_800A0818[4][2];
 extern const f32 D_800A08F0[6][3];

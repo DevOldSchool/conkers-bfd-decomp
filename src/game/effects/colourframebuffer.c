@@ -8,26 +8,26 @@
  */
 
 typedef struct ColourFramebufferPayload {
-    u8 unk_00;
-    s8 unk_01;
-    s8 unk_02;
+    u8 flags;
+    s8 updateCallback;
+    s8 applyCallback;
     u8 unk_03;
-    s16 timer;              // counted down while bit 0 of unk_00 is set
-    u8 unk_06;              // row of D_8008B0E4
+    s16 timer;              // counted down while bit 0 of flags is set
+    u8 eventCallback;              // row of gColourFramebufferEventCallbacks
     u8 unk_07;
 } ColourFramebufferPayload;
 
 typedef struct ColourFramebufferEffect {
     EffectLink link;
-    u8 padC[2];
+    u8 unk_C[2];
     ColourFramebufferPayload payload;
-    u8 pad16[2];
+    u8 unk_16[2];
 } ColourFramebufferEffect;
 
 s32 fade_get_opacity(s32);
 s32 wipe_is_open(s32);
 
-void colour_framebuffer_run_effects(s32 arg0) {
+void colour_framebuffer_run_effects(s32 pixels) {
     u8 row;
 
     for (row = 0; row < 2; row++) {
@@ -36,19 +36,19 @@ void colour_framebuffer_run_effects(s32 arg0) {
         gEffectWalkDepth++;
         while (effect != NULL) {
             gEffectWalkNext[gEffectWalkDepth] = effect->link.next;
-            if (effect->payload.unk_00 & 4) {
-                effect->payload.unk_00 &= ~4;
-            } else if (effect->payload.unk_02 != -1) {
+            if (effect->payload.flags & 4) {
+                effect->payload.flags &= ~4;
+            } else if (effect->payload.applyCallback != -1) {
                 u8 enabled = 1;
 
-                if ((effect->payload.unk_00 & 2) && gCutsceneState[0] == 1) {
+                if ((effect->payload.flags & 2) && gCutsceneState[0] == 1) {
                     enabled = 0;
                 }
-                if ((effect->payload.unk_00 & 8) && (wipe_is_open(0) == 0 || fade_get_opacity(0) != 0)) {
+                if ((effect->payload.flags & 8) && (wipe_is_open(0) == 0 || fade_get_opacity(0) != 0)) {
                     enabled = 0;
                 }
                 if (enabled) {
-                    gColourFramebufferCallbacks[effect->payload.unk_02](effect, arg0);
+                    gColourFramebufferCallbacks[effect->payload.applyCallback](effect, pixels);
                 }
             }
             effect = (ColourFramebufferEffect *)gEffectWalkNext[gEffectWalkDepth];
@@ -59,109 +59,114 @@ void colour_framebuffer_run_effects(s32 arg0) {
 
 void *memcpy(void *, const void *, u32);
 
-ColourFramebufferEffect *func_1515FF74(void *arg0, s32 arg1, u8 arg2, s32 group) {
+ColourFramebufferEffect *colour_framebuffer_create(void *descriptor, s32 payloadSize, u8 eventKey, s32 group) {
     ColourFramebufferEffect *effect;
 
-    effect = effect_create(0x34, group, arg1 + sizeof(ColourFramebufferEffect), 1, arg2, 1);
+    effect = effect_create(0x34, group, payloadSize + sizeof(ColourFramebufferEffect), 1, eventKey, 1);
     if (effect == 0) {
         return 0;
     }
-    memcpy(&effect->payload, arg0, sizeof(effect->payload));
+    memcpy(&effect->payload, descriptor, sizeof(effect->payload));
     return effect;
 }
 typedef s32 (*ColourFramebufferCallback)(void *);
 
-void func_1515FFEC(ColourFramebufferEffect *arg0) {
-    ColourFramebufferEffect *p = arg0;
+void colour_framebuffer_update(ColourFramebufferEffect *effect) {
+    ColourFramebufferEffect *current = effect;
     u8 finished = 0;
 
-    if (p->payload.unk_00 & 1) {
-        p->payload.timer -= gFrameTicks;
-        if (p->payload.timer < 0) {
+    if (current->payload.flags & 1) {
+        current->payload.timer -= gFrameTicks;
+        if (current->payload.timer < 0) {
             finished = 1;
         }
     }
     if (finished == 0) {
-        s8 callback = p->payload.unk_01;
+        s8 callback = current->payload.updateCallback;
         if (callback != -1) {
-            if (D_8008B0D0[callback](arg0) == 0) {
+            if (gColourFramebufferUpdateCallbacks[callback](effect) == 0) {
                 finished = 1;
             }
         }
     }
     if (finished) {
-        effect_destroy(arg0);
+        effect_destroy(effect);
     }
 }
 
-void func_15160090(ColourFramebufferEffect *arg0, s32 arg1, u8 arg2) {
-    void (*temp_v0)(void *, s32, u8);
+void colour_framebuffer_event(ColourFramebufferEffect *effect, s32 event, u8 code) {
+    void (*callback)(void *, s32, u8);
 
-    temp_v0 = D_8008B0E4[arg0->payload.unk_06];
-    if (temp_v0 != 0) {
-        temp_v0(arg0, arg1, arg2);
+    callback = gColourFramebufferEventCallbacks[effect->payload.eventCallback];
+    if (callback != 0) {
+        callback(effect, event, code);
     }
 }
 
-s32 func_151600D8(u8 *arg0) {
+s32 colour_framebuffer_read_tuning(u8 *effect) {
     f32 *values;
-    s32 index;
+    s32 value;
     s32 selector;
 
     selector = 0;
-    values = (f32 *)((ColourFramebufferEffect *)arg0 + 1);
-    index = tuning_value_get(selector++, "pos s", -0x7D0, 0x7D0, 0, "../Effects/ColourFrameBuffer/colourframebuffer.c", 0x1C4);
-    values[0] = (f32)index * 0.001f;
-    index = tuning_value_get(selector++, "pos t", -0x7D0, 0x7D0, 0, "../Effects/ColourFrameBuffer/colourframebuffer.c", 0x1C9);
-    values[1] = (f32)index * 0.001f;
-    index = tuning_value_get(selector++, "size s", 0, 0x7D0, 0x1F4, "../Effects/ColourFrameBuffer/colourframebuffer.c", 0x1CE);
-    values[2] = (f32)index * 0.001f;
-    index = tuning_value_get(selector++, "size t", 0, 0x7D0, 0x1F4, "../Effects/ColourFrameBuffer/colourframebuffer.c", 0x1D3);
-    values[3] = (f32)index * 0.001f;
-    *(s32 *)(values + 4) = tuning_value_get(selector, "pixelation", 0, 0x10000, 0x10000, "../Effects/ColourFrameBuffer/colourframebuffer.c", 0x1D9);
+    values = (f32 *)((ColourFramebufferEffect *)effect + 1);
+    value = tuning_value_get(selector++, "pos s", -0x7D0, 0x7D0, 0,
+                             "../Effects/ColourFrameBuffer/colourframebuffer.c", 0x1C4);
+    values[0] = (f32)value * 0.001f;
+    value = tuning_value_get(selector++, "pos t", -0x7D0, 0x7D0, 0,
+                             "../Effects/ColourFrameBuffer/colourframebuffer.c", 0x1C9);
+    values[1] = (f32)value * 0.001f;
+    value = tuning_value_get(selector++, "size s", 0, 0x7D0, 0x1F4,
+                             "../Effects/ColourFrameBuffer/colourframebuffer.c", 0x1CE);
+    values[2] = (f32)value * 0.001f;
+    value = tuning_value_get(selector++, "size t", 0, 0x7D0, 0x1F4,
+                             "../Effects/ColourFrameBuffer/colourframebuffer.c", 0x1D3);
+    values[3] = (f32)value * 0.001f;
+    *(s32 *)(values + 4) = tuning_value_get(selector, "pixelation", 0, 0x10000, 0x10000,
+                             "../Effects/ColourFrameBuffer/colourframebuffer.c", 0x1D9);
     return 1;
 }
 typedef struct {
-    s32 field_0;
-} ColourFramebufferArgs;
+    s32 value;
+} ColourFramebufferType;
 
-/* The one-entry texture list that color_framebuffer_send_event copies and passes to effect_send_event.
+/* The one-entry effect type list that color_framebuffer_send_event copies and passes to effect_send_event.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const ColourFramebufferArgs D_800A6670 = { 52 };
+const ColourFramebufferType gColourFramebufferType = { 52 };
 
-void effect_send_event(ColourFramebufferArgs *, s32, s32, u8);
+void effect_send_event(ColourFramebufferType *, s32, s32, u8);
 
-void color_framebuffer_send_event(s32 arg0, u8 arg1) {
-    ColourFramebufferArgs sp1C;
+void color_framebuffer_send_event(s32 event, u8 code) {
+    ColourFramebufferType type;
 
-    sp1C = D_800A6670;
-    effect_send_event(&sp1C, 1, arg0, arg1);
+    type = gColourFramebufferType;
+    effect_send_event(&type, 1, event, code);
 }
 
 /*
  * This unit's complete .data section, 0x8008B0D0-0x8008B0F0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-s32 func_151600D8(u8 *);
-s32 func_150CE200(void *);
-void func_150CE450(void *, s32);
+s32 colour_framebuffer_read_tuning(u8 *);
+s32 actor_mosaic_project(void *);
+void actor_mosaic_apply(void *, s32);
 void sight_warp_apply(void *, void *);
-void func_150AF790(s32, s32);
+void colour_framebuffer_grayscale_from_green(s32, s32);
 void sight_framebuffer_event(void *, EffectEvent *, u8);
-void func_150CE694(void *, void *, u8);
+void actor_mosaic_event(void *, void *, u8);
 
-s32 (*D_8008B0D0[])(void *) = {
-    (ColourFramebufferCallback)func_151600D8,
-    func_150CE200,
+s32 (*gColourFramebufferUpdateCallbacks[])(void *) = {
+    (ColourFramebufferCallback)colour_framebuffer_read_tuning,
+    actor_mosaic_project,
 };
 void (*gColourFramebufferCallbacks[])(ColourFramebufferEffect *, s32) = {
-    (void (*)(ColourFramebufferEffect *, s32))func_150CE450,
+    (void (*)(ColourFramebufferEffect *, s32))actor_mosaic_apply,
     (void (*)(ColourFramebufferEffect *, s32))sight_warp_apply,
-    (void (*)(ColourFramebufferEffect *, s32))func_150AF790,
+    (void (*)(ColourFramebufferEffect *, s32))colour_framebuffer_grayscale_from_green,
 };
-void (*D_8008B0E4[])(void *, s32, u8) = {
+void (*gColourFramebufferEventCallbacks[])(void *, s32, u8) = {
     NULL,
     (void (*)(void *, s32, u8))sight_framebuffer_event,
-    (void (*)(void *, s32, u8))func_150CE694,
+    (void (*)(void *, s32, u8))actor_mosaic_event,
 };

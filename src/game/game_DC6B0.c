@@ -128,29 +128,29 @@ s32 sprite_effect_sway_and_damp(s32 sprite, s32 arg1) {
     return 1;
 }
 struct ColourFramebufferEffect;
-struct ColourFramebufferEffect *func_1515FF74(void *, s32, u8, s32);
+struct ColourFramebufferEffect *colour_framebuffer_create(void *, s32, u8, s32);
 
-void func_150AF738(s16 arg0, u8 arg1, void *arg2) {
+void cutscene_create_grayscale_filter(s16 lifetime, u8 eventKey, void *group) {
     struct {
-        s8 sp18;
-        s8 sp19;
-        s8 sp1A;
-        u8 pad1B;
-        s16 sp1C;
-        s8 sp1E;
-    } locals;
+        s8 flags;
+        s8 updateCallback;
+        s8 applyCallback;
+        u8 unk_3;
+        s16 timer;
+        s8 eventCallback;
+    } descriptor;
 
-    locals.sp18 = 1;
-    locals.sp19 = -1;
-    locals.sp1A = 2;
-    locals.sp1E = 0;
-    locals.sp1C = arg0;
-    func_1515FF74(&locals.sp18, 0, arg1, (s32) arg2);
+    descriptor.flags = 1;
+    descriptor.updateCallback = -1;
+    descriptor.applyCallback = 2;
+    descriptor.eventCallback = 0;
+    descriptor.timer = lifetime;
+    colour_framebuffer_create(&descriptor.flags, 0, eventKey, (s32) group);
 }
 void func_150B1DB0(s32 arg0, s32 arg1, s32 arg2);
 
-void func_150AF790(s32 arg0, s32 arg1) {
-    func_150B1DB0(arg1, arg1 + 0x1ECC0, arg1);
+void colour_framebuffer_grayscale_from_green(s32 effect, s32 pixels) {
+    func_150B1DB0(pixels, pixels + 0x1ECC0, pixels);
 }
 typedef struct CutscenePuffTimers {
     s16 puff;

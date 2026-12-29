@@ -1469,12 +1469,12 @@ void sight_create_dot(Camera *camera, u8 updateAlpha) {
         memcpy(object + 1, &payload, 0x58);
     }
 }
-void *func_1515FF74(void *, s32, u8, s32);
+void *colour_framebuffer_create(void *, s32, u8, s32);
 
 typedef struct SightWarpEffect {
     u8 unk_00[0x18];
-    u8 unk_18[0x18];
-    u8 unk_30[0x480];
+    u8 payload[0x18];
+    u8 pixelBuffer[0x480];
 } SightWarpEffect;
 
 void sight_create_corners_65(Camera *camera, u8 updateAlpha) {
@@ -1549,33 +1549,33 @@ void sight_create_corners_65(Camera *camera, u8 updateAlpha) {
     }
     if (gMultiplayer == 0) {
         struct {
-            s8 type, color, flags;
+            s8 flags, updateCallback, applyCallback;
             u8 unk_03;
-            s16 time;
-            s8 enabled;
+            s16 timer;
+            s8 eventCallback;
             u8 unk_07;
-        } icon;
+        } filter;
         struct {
             Camera *owner;
             GameRenderView *screen;
             void *pixels;
-            s32 x, y;
+            s32 left, topOffset;
         } warp;
         SightWarpEffect *effect;
 
         warp.owner = camera;
         warp.screen = &gViews[camera->viewIndex];
-        warp.x = (s32)(warp.screen->center_x - 12.0f);
-        warp.y = (s32)(warp.screen->center_y - 12.0f) * gScreenWidth;
-        icon.type = 0xE;
-        icon.color = -1;
-        icon.flags = 1;
-        icon.time = 0x12C;
-        icon.enabled = 1;
-        effect = func_1515FF74(&icon, 0x498, 0xFF, 1);
+        warp.left = (s32)(warp.screen->center_x - 12.0f);
+        warp.topOffset = (s32)(warp.screen->center_y - 12.0f) * gScreenWidth;
+        filter.flags = 0xE;
+        filter.updateCallback = -1;
+        filter.applyCallback = 1;
+        filter.timer = 0x12C;
+        filter.eventCallback = 1;
+        effect = colour_framebuffer_create(&filter, 0x498, 0xFF, 1);
         if (effect != NULL) {
-            warp.pixels = effect->unk_30;
-            memcpy(effect->unk_18, &warp, 0x14);
+            warp.pixels = effect->pixelBuffer;
+            memcpy(effect->payload, &warp, 0x14);
         }
     }
 }
@@ -1584,8 +1584,8 @@ typedef struct SightWarpState {
     Camera *owner;
     GameRenderView *screen;
     u16 *pixels;
-    s32 rowOffset;
-    s32 columnOffset;
+    s32 left;
+    s32 topOffset;
 } SightWarpState;
 
 typedef struct SightWarpObject {
@@ -1597,7 +1597,7 @@ f32 math_quarter_circle_height(f32, f32, f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-void sight_warp_apply(SightWarpObject *arg0, void *arg1) {
+void sight_warp_apply(SightWarpObject *effect, void *pixels) {
     SightWarpState *state;
     GameRenderView *screen;
 
@@ -1607,7 +1607,7 @@ void sight_warp_apply(SightWarpObject *arg0, void *arg1) {
     if (gPauseEndFrames != 0) {
         return;
     }
-    state = &arg0->warp;
+    state = &effect->warp;
     screen = state->screen;
     {
         s32 row;
@@ -1615,10 +1615,10 @@ void sight_warp_apply(SightWarpObject *arg0, void *arg1) {
         s32 source;
 
         row = 0;
-        source = state->rowOffset + state->columnOffset;
+        source = state->left + state->topOffset;
         destination = 0;
         do {
-            memcpy(state->pixels + destination, (u16 *)arg1 + source, 0x30);
+            memcpy(state->pixels + destination, (u16 *)pixels + source, 0x30);
             row++;
             destination += 0x18;
             source += gScreenWidth;
@@ -1652,10 +1652,10 @@ void sight_warp_apply(SightWarpObject *arg0, void *arg1) {
                     src[1] = (s32)(y * weight * 12.0f + 12.0f) * 0x18;
                     src[2] = (s32)(12.0f - x * weight * 12.0f);
                     src[3] = (s32)(12.0f - y * weight * 12.0f) * 0x18;
-                    *((u16 *)arg1 + dst[1] + dst[0]) = *(state->pixels + src[0] + src[1]);
-                    *((u16 *)arg1 + dst[1] + dst[2]) = *(state->pixels + src[2] + src[1]);
-                    *((u16 *)arg1 + dst[3] + dst[2]) = *(state->pixels + src[2] + src[3]);
-                    *((u16 *)arg1 + dst[3] + dst[0]) = *(state->pixels + src[0] + src[3]);
+                    *((u16 *)pixels + dst[1] + dst[0]) = *(state->pixels + src[0] + src[1]);
+                    *((u16 *)pixels + dst[1] + dst[2]) = *(state->pixels + src[2] + src[1]);
+                    *((u16 *)pixels + dst[3] + dst[2]) = *(state->pixels + src[2] + src[3]);
+                    *((u16 *)pixels + dst[3] + dst[0]) = *(state->pixels + src[0] + src[3]);
                     x += 0.083333336f;
                 }
             }
@@ -1663,21 +1663,21 @@ void sight_warp_apply(SightWarpObject *arg0, void *arg1) {
     }
 }
 
-typedef struct SightEffect {
-    u8 pad0[0x18];
+typedef struct SightFramebufferEffect {
+    u8 unk_0[0x18];
     Camera *owner;
-} SightEffect;
+} SightFramebufferEffect;
 
-void sight_framebuffer_event(SightEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    if (arg2 == 0x21) {
-        if (arg1->subject.object == arg0->owner) {
-            effect_destroy(arg0);
+void sight_framebuffer_event(SightFramebufferEffect *effect, EffectEvent *event, u8 code) {
+    if (code == 0x21) {
+        if (event->subject.object == effect->owner) {
+            effect_destroy(effect);
         }
-    } else if (arg2 == 0) {
-        Actor *actor = arg1->subject.actor;
+    } else if (code == 0) {
+        Actor *actor = event->subject.actor;
 
-        if (actor->camera == arg0->owner) {
-            effect_destroy(arg0);
+        if (actor->camera == effect->owner) {
+            effect_destroy(effect);
         }
     }
 }
@@ -1860,21 +1860,21 @@ s32 sight_update_side_sprite(ScreenEffect *sprite) {
     state->readyAlpha += (255.0f - previousAlpha) * 0.67600006f;
     return 1;
 }
-typedef struct SightEffect20 {
-    u8 pad0[0x20];
+typedef struct SightPulseEffect {
+    u8 unk_0[0x20];
     Camera *owner;
-} SightEffect20;
+} SightPulseEffect;
 
-void func_151CBB6C(SightEffect20 *arg0, EffectEvent *arg1, u8 arg2) {
-    if (arg2 == 0x21) {
-        if (arg1->subject.object == arg0->owner) {
-            effect_destroy(arg0);
+void sight_pulse_event(SightPulseEffect *effect, EffectEvent *event, u8 code) {
+    if (code == 0x21) {
+        if (event->subject.object == effect->owner) {
+            effect_destroy(effect);
         }
-    } else if (arg2 == 0) {
-        Actor *actor = arg1->subject.actor;
+    } else if (code == 0) {
+        Actor *actor = event->subject.actor;
 
-        if (actor->camera == arg0->owner) {
-            effect_destroy(arg0);
+        if (actor->camera == effect->owner) {
+            effect_destroy(effect);
         }
     }
 }
@@ -2268,13 +2268,13 @@ void sight_create_single_sprite(Camera *camera, u8 envRed, u8 envGreen, u8 envBl
 }
 void *memcpy(void *, const void *, u32);
 
-void sight_create_framebuffer_effect(Camera *arg0) {
-    SightEffect20 *object;
+void sight_create_framebuffer_effect(Camera *camera) {
+    SightPulseEffect *object;
     Camera *owner;
 
     if (gMultiplayer != 0) {
-        owner = arg0;
-        object = (SightEffect20 *)framebuffer_pulse_create(0, 0, 0, 0xFF, 0, arg0->viewIndex, 1, 4);
+        owner = camera;
+        object = (SightPulseEffect *)framebuffer_pulse_create(0, 0, 0, 0xFF, 0, camera->viewIndex, 1, 4);
         if (object != NULL) {
             memcpy(&object->owner, &owner, sizeof(owner));
         }

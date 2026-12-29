@@ -7819,3 +7819,24 @@ gSightPanelTexture181Ids = 0x80090AF4;
 gSightPanelTexture182Ids = 0x80090AF8;
 gSightPanelTexture183Ids = 0x80090AFC;
 gSightPanelTexture184Ids = 0x80090B00;
+
+// Framebuffer filters, actor mosaic and camera pulse. Evidence: docs/evidence/names/framebuffer_filters_names.md
+colour_framebuffer_create = 0x1515FF74; // type:func
+colour_framebuffer_update = 0x1515FFEC; // type:func
+colour_framebuffer_event = 0x15160090; // type:func
+colour_framebuffer_read_tuning = 0x151600D8; // type:func
+gColourFramebufferUpdateCallbacks = 0x8008B0D0;
+gColourFramebufferEventCallbacks = 0x8008B0E4;
+gColourFramebufferType = 0x800A6670;
+cutscene_create_grayscale_filter = 0x150AF738; // type:func
+colour_framebuffer_grayscale_from_green = 0x150AF790; // type:func
+actor_create_mosaic_filter = 0x150CE150; // type:func
+actor_mosaic_project = 0x150CE200; // type:func
+gActorMosaicJointOffset = 0x800A07F0;
+actor_mosaic_apply = 0x150CE450; // type:func
+actor_mosaic_event = 0x150CE694; // type:func
+framebuffer_pulse_draw_tiles = 0x151A5170; // type:func
+sight_pulse_event = 0x151CBB6C; // type:func
+gFramebufferPulseDrawCallbacks = 0x8008F900;
+gFramebufferPulseEventCallbacks = 0x8008F904;
+gFramebufferPulseType = 0x800A8D70;
