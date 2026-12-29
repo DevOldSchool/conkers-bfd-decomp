@@ -172,6 +172,8 @@
 | Race path targets and camera updates, waiting for review | [Node codes, jump speeds, lap limits and script context](race_path_targets_names.md) |
 | Actor flight and transport, waiting for review | [Turn roll, airborne movement, catching a rider and race item charges](actor_flight_and_transport_names.md) |
 | Animation event inputs and actor look modes, waiting for review | [Animation filters, walk choices, height checks and event parameter aliases](animation_event_inputs_names.md) |
+| Projectile origins and muzzle flash offsets, waiting for review | [Thrown object joints, rocket and twin flashes, drips and debris](actor_projectile_offsets_names.md) |
+| Electric arc curves and owner links, waiting for review | [Bézier tangents, jitter points, joint and surface attachments and chain release](electric_arc_curve_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

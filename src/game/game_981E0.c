@@ -9,12 +9,12 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_dispatcher_callback_groups.md
  */
 
-typedef struct Game981E0SpawnOffset {
+typedef struct ThrownObjectSpawnOffset {
     s16 x;
     s16 y;
     s16 z;
     s16 bone;
-} Game981E0SpawnOffset;
+} ThrownObjectSpawnOffset;
 
 /* Front tables: the event ids that actor_run_animation_events's loop looks for (ended by 0), the turn table, two lists of
  * eight animation ids from which player_pick_drunk_walk picks one at random, and one move number for each of the 19 thrown
@@ -59,7 +59,7 @@ const u8 D_80099AC4[19] = {
  * actor_callback_wound_spray_and_pieces. The name passed by actor_impact_smoke_create follows them as a string literal.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Game981E0SpawnOffset D_80099AD8[19] = {
+const ThrownObjectSpawnOffset gThrownObjectSpawnOffsets[19] = {
     { -2, -14, 60, 4 },
     { -2, -14, 60, 4 },
     { -1, -22, 77, 9 },
@@ -80,12 +80,12 @@ const Game981E0SpawnOffset D_80099AD8[19] = {
     { 0, 0, 0, 9 },
     { -1, -22, 77, 9 },
 };
-const Vec3f D_80099B70 = { 0.0f, 12.0f, 120.0f };
-const Vec3f D_80099B7C = { 0.0f, 27.0f, 215.0f };
-const Vec3f D_80099B88 = { 0.0f, 0.0f, 544.0f };
-const Vec3f D_80099B94 = { 0.0f, 0.0f, 700.0f };
-const Vec3f D_80099BA0 = { 0.0f, 0.0f, 278.0f };
-const Vec3f D_80099BAC = { 0.0f, 0.0f, 556.0f };
+const Vec3f gActorRocketFlashStart = { 0.0f, 12.0f, 120.0f };
+const Vec3f gActorRocketFlashEnd = { 0.0f, 27.0f, 215.0f };
+const Vec3f gActorMuzzleFlashStart = { 0.0f, 0.0f, 544.0f };
+const Vec3f gActorMuzzleFlashEnd = { 0.0f, 0.0f, 700.0f };
+const Vec3f gActorTwinFlashStart = { 0.0f, 0.0f, 278.0f };
+const Vec3f gActorTwinFlashEnd = { 0.0f, 0.0f, 556.0f };
 
 typedef struct {
     f32 time;
@@ -740,7 +740,8 @@ void sound_play_at_actor_channel2(s32, u8 *, u32, s32, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void *thrown_object_create(f32 arg0, f32 arg1, f32 arg2, f32 gravity, u8 arg4, s32 arg5, f32 arg6, f32 arg7, f32 *arg8, s32 arg9, s32 arg10)
+void *thrown_object_create(f32 yaw, f32 horizontalSpeed, f32 verticalSpeed, f32 gravity, u8 initialCounter,
+                           s32 kind, f32 minimumHeight, f32 scale, f32 *position, s32 launchFlags, s32 skipAttack)
 {
     Actor *actor;
     u16 direction;
@@ -801,11 +802,11 @@ void *thrown_object_create(f32 arg0, f32 arg1, f32 arg2, f32 gravity, u8 arg4, s
     actor->interaction_state = 4;
     actor->health = 1;
     actor->facingAngle = gActorCurrent->facingAngle;
-    if (arg8 != 0)
+    if (position != 0)
     {
-        actor->x_position = arg8[0];
-        actor->y_position = arg8[1];
-        actor->z_position = arg8[2];
+        actor->x_position = position[0];
+        actor->y_position = position[1];
+        actor->z_position = position[2];
     }
     else
         if (gActorCurrent->jointMatrices == 0)
@@ -819,25 +820,26 @@ void *thrown_object_create(f32 arg0, f32 arg1, f32 arg2, f32 gravity, u8 arg4, s
         bones = gActorCurrent->jointMatrices;
         if (gActorMatricesFixed != 0)
         {
-            guMtxL2F(matrix, (s32) (bones + D_80099AD8[arg5].bone));
+            guMtxL2F(matrix, (s32) (bones + gThrownObjectSpawnOffsets[kind].bone));
             bones = &matrix;
         }
         else
         {
-            bones = bones + D_80099AD8[arg5].bone;
+            bones = bones + gThrownObjectSpawnOffsets[kind].bone;
         }
-        matrix_transform_point(bones, D_80099AD8[arg5].x, D_80099AD8[arg5].y, D_80099AD8[arg5].z, &x, &y, &z);
+        matrix_transform_point(bones, gThrownObjectSpawnOffsets[kind].x, gThrownObjectSpawnOffsets[kind].y,
+                               gThrownObjectSpawnOffsets[kind].z, &x, &y, &z);
         actor->x_position = x;
         actor->y_position = y;
         actor->z_position = z;
     }
-    if ((arg6 != 0.0f) && (actor->y_position < (gActorCurrent->y_position + arg6)))
+    if ((minimumHeight != 0.0f) && (actor->y_position < (gActorCurrent->y_position + minimumHeight)))
     {
-        actor->y_position = gActorCurrent->y_position + arg6;
+        actor->y_position = gActorCurrent->y_position + minimumHeight;
     }
     actor->shadowSize = 0x6E;
     actor->unique_id = 0xFF - (actor - gActors);
-    if ((arg5 == 0) || (arg5 == 1))
+    if ((kind == 0) || (kind == 1))
     {
         actor->drawType = 2;
         actor->unk103 = 1;
@@ -855,7 +857,7 @@ void *thrown_object_create(f32 arg0, f32 arg1, f32 arg2, f32 gravity, u8 arg4, s
             actor->lightCounts[0] = 1;
         }
         actor->ambientLight = light_alloc_ambient();
-        switch (arg5)
+        switch (kind)
         {
             case 2:
                 animation = 0x2A;
@@ -901,10 +903,11 @@ void *thrown_object_create(f32 arg0, f32 arg1, f32 arg2, f32 gravity, u8 arg4, s
 
         actor_add_attachment_set(actor, animation, 1.0f, 0);
     }
-    angle = ((s16) (arg0 * 182.04445f)) - 0x4000;
-    if ((((((gMultiplayer != 0) && (!(arg9 & 1))) && (arg5 != 5)) && (arg5 != 9)) && (arg5 != 10)) && (arg5 != 4))
+    angle = ((s16) (yaw * 182.04445f)) - 0x4000;
+    if ((((((gMultiplayer != 0) && (!(launchFlags & 1))) && (kind != 5)) && (kind != 9)) && (kind != 10)) &&
+         (kind != 4))
     {
-        heading = math_heading(arg1, arg2, 0);
+        heading = math_heading(horizontalSpeed, verticalSpeed, 0);
         direction = heading;
         found = actor_find_target_in_front(actor, &direction, heading >> 8, 0xFF, 0x14);
         index = found & 0xFF;
@@ -912,30 +915,31 @@ void *thrown_object_create(f32 arg0, f32 arg1, f32 arg2, f32 gravity, u8 arg4, s
         {
             target = &gActors[index];
             targetY = target->y_position;
-            time = actor_distance_xz(gActorCurrent, target) / arg1;
+            time = actor_distance_xz(gActorCurrent, target) / horizontalSpeed;
             angle = direction;
-            if ((arg5 == 2) || (arg5 == 18))
+            if ((kind == 2) || (kind == 18))
             {
                 targetY -= 30.0f;
             }
-            arg2 = (targetY - gActorCurrent->y_position) / time;
+            verticalSpeed = (targetY - gActorCurrent->y_position) / time;
             gravity = 0.0f;
         }
     }
-    if (arg9 & 2)
+    if (launchFlags & 2)
     {
         angle = math_heading(gActors[0].x_position - actor->x_position, actor->z_position - gActors[0].z_position, 0);
     }
-    if (arg9 & 4)
+    if (launchFlags & 4)
     {
-        arg2 = ((gActors[0].y_position + 60.0f) - actor->y_position) / (actor_distance_xz(actor, gActors) / arg1);
+        verticalSpeed = ((gActors[0].y_position + 60.0f) - actor->y_position) / (actor_distance_xz(actor,
+                         gActors) / horizontalSpeed);
     }
-    if (arg9 & 8)
+    if (launchFlags & 8)
     {
         spread = (u16)(random_u32() % 4608);
         angle = (angle + spread) - 0x900;
     }
-    if (arg9 & 0x10)
+    if (launchFlags & 0x10)
     {
         leader = &gActors[gActorCurrent->unk222];
         math_heading_offset(leader->moveAngle, leader->xz_velocity * 4.0f, 0.0f, &offsetX, &offsetZ, &offsetY);
@@ -948,27 +952,27 @@ void *thrown_object_create(f32 arg0, f32 arg1, f32 arg2, f32 gravity, u8 arg4, s
         horizontal = sqrtf((delta.z * delta.z) + (delta.x * delta.x));
         pitch = math_atan2(height, horizontal) * 10430.378f;
         angle = math_heading(delta.z, -delta.x, 0);
-        math_heading_offset((s16) pitch, arg1, 0.0f, &arg1, &arg2, &unusedOut);
-        arg2 = -arg2;
+        math_heading_offset((s16) pitch, horizontalSpeed, 0.0f, &horizontalSpeed, &verticalSpeed, &unusedOut);
+        verticalSpeed = -verticalSpeed;
     }
     actor->facingAngle = angle;
     actor->moveAngle = angle;
     actor->yaw = ((s16) ((u16) angle + 0x4000)) * 0.005493164f;
     actor->gravity = gravity;
-    actor->y_velocity = arg2;
-    actor->xz_velocity = arg1;
-    actor->counter5 = arg4;
+    actor->y_velocity = verticalSpeed;
+    actor->xz_velocity = horizontalSpeed;
+    actor->counter5 = initialCounter;
     actor->counter3 = 0;
     actor->groundedUpdates = 0;
     actor->counter2 = 0xFF;
-    if (arg9 & 0x20)
+    if (launchFlags & 0x20)
     {
         actor->homingTarget = (actor->counter2 = gActorCurrent->unk222);
     }
     actor->homingHalfAngle = 0x26;
-    if (arg10 == 0)
+    if (skipAttack == 0)
     {
-        actor->attackMoveIndexPlusOne = D_80099AC4[arg5] + 1;
+        actor->attackMoveIndexPlusOne = D_80099AC4[kind] + 1;
     }
     actor->heightAboveGround = 100.0f;
     actor->attackMoveTimeLeft = 255.0f;
@@ -983,23 +987,23 @@ void *thrown_object_create(f32 arg0, f32 arg1, f32 arg2, f32 gravity, u8 arg4, s
     actor->scriptKey = 0;
     actor->immune = 0xFF;
     actor->noShoveFlags = 0x100E;
-    if (arg10 != 0)
+    if (skipAttack != 0)
     {
         actor->noShoveFlags |= 0x8000;
         actor->extension = memory_alloc(0x1C0, 1, 0, 0);
         bzero(actor->extension, 0x1C0);
         actor->unk103 = 1;
     }
-    actor->xz_scale = arg7;
-    actor->y_scale = arg7;
+    actor->xz_scale = scale;
+    actor->y_scale = scale;
     actor->drawFlags = gActorCurrent->drawFlags & 0xC;
-    actor->unk278 = arg5;
-    actor->unk284 = arg10;
-    if ((arg5 == 2) || (arg5 == 18))
+    actor->unk278 = kind;
+    actor->unk284 = skipAttack;
+    if ((kind == 2) || (kind == 18))
     {
         actor->unk282 = 0x3C;
     }
-    switch (arg5)
+    switch (kind)
     {
         case 1:
             actor_dispatch_projectile_effect(actor, 1, 0);
@@ -2498,12 +2502,12 @@ void actor_callback_launch_rocket(s32 arg0) {
     Actor *partner;
     Actor *self;
     struct { s32 ignoredCount; Actor *owner; Actor *partner; u8 *source; } request;
-    Vec3f input;
-    Vec3f second;
+    Vec3f flashStart;
+    Vec3f flashEnd;
     f32 ranges[2];
     f32 transformed[3];
-    f32 *inputPointer;
-    f32 *outputPointer;
+    f32 *startPointer;
+    f32 *positionPointer;
     s32 index;
     u32 secondRandom;
     u32 firstRandom;
@@ -2565,17 +2569,17 @@ void actor_callback_launch_rocket(s32 arg0) {
     }
     self = gActorCurrent;
     if (self->jointMatrices != NULL && (self->hiddenViews & 0xF) != 0xF) {
-        input = D_80099B70;
-        second = D_80099B7C;
+        flashStart = gActorRocketFlashStart;
+        flashEnd = gActorRocketFlashEnd;
         ranges[0] = random_fraction() * 30.0f + 40.0f;
         ranges[1] = random_fraction() * 2.512f + 3.5900002f;
-        inputPointer = &input.x;
-        outputPointer = transformed;
-        matrix_transform_offsets((s32 *)&inputPointer, (s32 *)&outputPointer,
+        startPointer = &flashStart.x;
+        positionPointer = transformed;
+        matrix_transform_offsets((s32 *)&startPointer, (s32 *)&positionPointer,
                       (s32)&gActorCurrent->jointMatrices[4], 1);
         firstRandom = random_u32();
         secondRandom = random_u32();
-        muzzle_flash_create((s32)gActorCurrent, 4, (s32)&input, (s32)&second,
+        muzzle_flash_create((s32)gActorCurrent, 4, (s32)&flashStart, (s32)&flashEnd,
                       ranges, firstRandom % 5U + 5, secondRandom % 56U + 200,
                       random_fraction() * 510.0f + 1296.0f,
                       (s32)transformed, 0xFF, 0, -1, 0xFF, 1);
@@ -2760,22 +2764,22 @@ void matrix_transform_offset(const f32 *, f32 *, s32);
 void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 
 void actor_callback_muzzle_flash(s32 arg0) {
-    Vec3f input;
-    Vec3f second;
+    Vec3f flashStart;
+    Vec3f flashEnd;
     f32 ranges[2];
     f32 transformed[3];
     LightSettings descriptor;
     s32 position[3];
 
-    input = D_80099B88;
-    second = D_80099B94;
+    flashStart = gActorMuzzleFlashStart;
+    flashEnd = gActorMuzzleFlashEnd;
     if ((gActorCurrent->jointMatrices != 0) &&
         ((gActorCurrent->hiddenViews & 0xF) != 0xF)) {
         ranges[0] = random_fraction() * 101.0f + 151.0f;
         ranges[1] = random_fraction() * 4.0f + 4.0f;
-        matrix_transform_offset(&input.x, transformed,
+        matrix_transform_offset(&flashStart.x, transformed,
                       (s32)&gActorCurrent->jointMatrices[1]);
-        muzzle_flash_create((s32)gActorCurrent, 1, (s32)&input, (s32)&second,
+        muzzle_flash_create((s32)gActorCurrent, 1, (s32)&flashStart, (s32)&flashEnd,
                       ranges, random_u32() % 6U + 5,
                       random_u32() % 156U + 100,
                       random_fraction() * 2496.0f + 3496.0f,
@@ -2796,24 +2800,24 @@ void actor_create_twin_muzzle_flash(s32 arg0);
 
 void explosion_shake_views(f32 *, f32, f32, f32, u8, u8, s32);
 
-void actor_create_twin_muzzle_flash(s32 arg0) {
-    Vec3f input;
-    Vec3f second;
+void actor_create_twin_muzzle_flash(s32 firstJoint) {
+    Vec3f flashStart;
+    Vec3f flashEnd;
     f32 ranges[2];
     Vec3f transformed;
     LightSettings descriptor;
     s32 position[3];
 
-    input = D_80099BA0;
-    second = D_80099BAC;
+    flashStart = gActorTwinFlashStart;
+    flashEnd = gActorTwinFlashEnd;
     if ((gActorCurrent->jointMatrices != 0) &&
         ((gActorCurrent->hiddenViews & 0xF) != 0xF)) {
         ranges[0] = random_fraction() * 180.0f + 150.0f;
         ranges[1] = 2.0f * random_fraction() + 2.5f;
-        matrix_transform_offset(&input.x, (f32 *)&transformed,
-                      (s32)&gActorCurrent->jointMatrices[((u8 *)&arg0)[3] != 0 ? 1 : 2]);
-        muzzle_flash_create((s32)gActorCurrent, ((u8 *)&arg0)[3] != 0 ? 1 : 2,
-                      (s32)&input, (s32)&second, ranges,
+        matrix_transform_offset(&flashStart.x, (f32 *)&transformed,
+                      (s32)&gActorCurrent->jointMatrices[((u8 *)&firstJoint)[3] != 0 ? 1 : 2]);
+        muzzle_flash_create((s32)gActorCurrent, ((u8 *)&firstJoint)[3] != 0 ? 1 : 2,
+                      (s32)&flashStart, (s32)&flashEnd, ranges,
                       random_u32() % 5U + 5,
                       random_u32() % 156U + 100,
                       random_fraction() * 4000.0f + 4000.0f,
@@ -3012,10 +3016,10 @@ void actor_callback_sparks_at_foot(s32 arg0) {
 }
 
 /* The tables of the next functions; they stand after the four joint numbers above in the ROM. */
-const f32 D_80099BBC[3] = { 0.0f, 17.0f, 7.0f };
+const f32 gActorStunnedDripOffset[3] = { 0.0f, 17.0f, 7.0f };
 const f32 gWoundSprayAndPiecesOffsets[3][3] = { { 0.0f, 2.0f, 145.0f }, { 62.0f, 11.0f, 114.0f }, { -62.0f, 11.0f, 114.0f } };
-const s32 D_80099BEC[6] = { 57, 17, 18, 19, 20, 21 };
-const f32 D_80099C04[6] = { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
+const s32 gActorWoundPieceModels[6] = { 57, 17, 18, 19, 20, 21 };
+const f32 gActorWoundPieceScales[6] = { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
 void actor_create_joint_5_splash(u8 *arg0, u8 arg1, u8 arg2, s32 arg3);
 
 void actor_callback_joint_5_splash_0(s32 arg0) {
@@ -3049,7 +3053,7 @@ void actor_callback_drip_over_stunned_player(s32 arg0) {
         (gActors[0].stunned != 0) &&
         (gActors[0].health > 0)) {
         collision_get_actor_ground(locals.packet, gActorCurrent);
-        matrix_transform_offset(D_80099BBC, &locals.result,
+        matrix_transform_offset(gActorStunnedDripOffset, &locals.result,
                       (s32)&gActorCurrent->jointMatrices[15]);
         liquid_wound_spray_create_small(&locals.result, locals.packet, 0, 0xFF, 1);
     }
@@ -3092,7 +3096,7 @@ void actor_callback_wound_spray_and_pieces(s32 arg0) {
             config.sizeBase = 0.096f;
             config.sizeRange = 0.07f;
             config.spinRange = 21.892f;
-            model_effect_emit(&config, D_80099BEC, D_80099C04,
+            model_effect_emit(&config, gActorWoundPieceModels, gActorWoundPieceScales,
                           6, 25.0f, 0, 0xFF, 1);
         }
     }

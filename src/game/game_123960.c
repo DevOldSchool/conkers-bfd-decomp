@@ -68,7 +68,8 @@ void joint_arcs_update(Game123960Object *arg0) {
                 color[3] = random_u32() % 101U + 0x9B;
                 actor_joint_electric_arc_create(actor, 0, D_800A1B30, random_u32() & 0xFF,
                     random_u32() % 43U - 0x32, random_u32() % 18U + 5, 4, 27.0f,
-                    random_fraction() * 16.0f + 20.0f, 0, 2, (struct Game133190Color *)color, arg0->flags0C, arg0->flags01);
+                    random_fraction() * 16.0f + 20.0f, 0, 2, (struct ElectricArcColor *)color, arg0->flags0C,
+                                    arg0->flags01);
                 count--;
             } while (count > 0);
             }

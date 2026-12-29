@@ -388,7 +388,7 @@ extern u8 gShotgunJoint;
 
 /* src/game/game_133190.c */
 extern s32 (*gElectricArcUpdateCallbacks[])(void *, u8 *);
-extern void (*D_80088C18[])(void *);
+extern void (*gElectricArcReleaseCallbacks[])(void *);
 extern void (*gElectricArcEventCallbacks[])(void *, s32, u8, s32);
 extern void (*gElectricArcChainEventCallbacks[])(void *, s32, u8);
 
@@ -1404,16 +1404,16 @@ extern const u8 gDrunkWalkAnimations[8];
 extern const u8 gHangoverWalkAnimations[8];
 extern const u8 D_80099AC4[19];
 extern const u8 D_80099AD1[]; /* D_80099AC4[13] */
-extern const Vec3f D_80099B70;
-extern const Vec3f D_80099B7C;
-extern const Vec3f D_80099B88;
-extern const Vec3f D_80099B94;
-extern const Vec3f D_80099BA0;
-extern const Vec3f D_80099BAC;
-extern const f32 D_80099BBC[3];
+extern const Vec3f gActorRocketFlashStart;
+extern const Vec3f gActorRocketFlashEnd;
+extern const Vec3f gActorMuzzleFlashStart;
+extern const Vec3f gActorMuzzleFlashEnd;
+extern const Vec3f gActorTwinFlashStart;
+extern const Vec3f gActorTwinFlashEnd;
+extern const f32 gActorStunnedDripOffset[3];
 extern const f32 gWoundSprayAndPiecesOffsets[3][3];
-extern const s32 D_80099BEC[6];
-extern const f32 D_80099C04[6];
+extern const s32 gActorWoundPieceModels[6];
+extern const f32 gActorWoundPieceScales[6];
 extern const u8 D_8009A120[25];
 extern const f32 gMathCosTable[65];
 extern const ActorHitRule *gActorHitRuleSets[56];

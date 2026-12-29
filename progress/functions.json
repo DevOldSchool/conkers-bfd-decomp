@@ -34491,7 +34491,7 @@
           },
           "size_bytes": 12,
           "state": "matched",
-          "symbol": "func_151061E0",
+          "symbol": "electric_arc_curve_points",
           "vram": "0x151061E0"
         }
       },
@@ -34509,7 +34509,7 @@
           },
           "size_bytes": 40,
           "state": "matched",
-          "symbol": "func_151061EC",
+          "symbol": "electric_arc_draw_points",
           "vram": "0x151061EC"
         }
       },
@@ -34617,7 +34617,7 @@
           },
           "size_bytes": 44,
           "state": "matched",
-          "symbol": "func_15106558",
+          "symbol": "bezier_weight_derivative_0",
           "vram": "0x15106558"
         }
       },
@@ -34635,7 +34635,7 @@
           },
           "size_bytes": 56,
           "state": "matched",
-          "symbol": "func_15106584",
+          "symbol": "bezier_weight_derivative_1",
           "vram": "0x15106584"
         }
       },
@@ -34653,7 +34653,7 @@
           },
           "size_bytes": 48,
           "state": "matched",
-          "symbol": "func_151065BC",
+          "symbol": "bezier_weight_derivative_2",
           "vram": "0x151065BC"
         }
       },
@@ -34671,7 +34671,7 @@
           },
           "size_bytes": 36,
           "state": "matched",
-          "symbol": "func_151065EC",
+          "symbol": "bezier_weight_derivative_3",
           "vram": "0x151065EC"
         }
       },
@@ -34851,7 +34851,7 @@
           },
           "size_bytes": 24,
           "state": "matched",
-          "symbol": "func_15107604",
+          "symbol": "electric_arc_clear_chain_child",
           "vram": "0x15107604"
         }
       },
@@ -34959,7 +34959,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "func_151078E4",
+          "symbol": "electric_arc_surface_event",
           "vram": "0x151078E4"
         }
       },
@@ -34977,7 +34977,7 @@
           },
           "size_bytes": 252,
           "state": "matched",
-          "symbol": "func_15107924",
+          "symbol": "electric_arc_follow_surface",
           "vram": "0x15107924"
         }
       },
@@ -35067,7 +35067,7 @@
           },
           "size_bytes": 268,
           "state": "matched",
-          "symbol": "func_15107E48",
+          "symbol": "electric_arc_follow_joint",
           "vram": "0x15107E48"
         }
       },
@@ -35085,7 +35085,7 @@
           },
           "size_bytes": 68,
           "state": "matched",
-          "symbol": "func_15107F54",
+          "symbol": "electric_arc_joint_position",
           "vram": "0x15107F54"
         }
       },
@@ -35103,7 +35103,7 @@
           },
           "size_bytes": 72,
           "state": "matched",
-          "symbol": "func_15107F98",
+          "symbol": "electric_arc_joint_event",
           "vram": "0x15107F98"
         }
       },

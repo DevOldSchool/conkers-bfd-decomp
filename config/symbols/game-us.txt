@@ -8954,3 +8954,30 @@ actor_event_copy_script_argument = 0x1506DB30; // type:func
 gActorEventParameterLowHalf = 0x800D1582;
 gActorEventParameterLowByte = 0x800D1583;
 gActorFirstHasHit = 0x800CC3D7;
+
+// Projectile origins and muzzle flash offsets. Evidence: docs/evidence/names/actor_projectile_offsets_names.md
+gThrownObjectSpawnOffsets = 0x80099AD8;
+gActorRocketFlashStart = 0x80099B70;
+gActorRocketFlashEnd = 0x80099B7C;
+gActorMuzzleFlashStart = 0x80099B88;
+gActorMuzzleFlashEnd = 0x80099B94;
+gActorTwinFlashStart = 0x80099BA0;
+gActorTwinFlashEnd = 0x80099BAC;
+gActorStunnedDripOffset = 0x80099BBC;
+gActorWoundPieceModels = 0x80099BEC;
+gActorWoundPieceScales = 0x80099C04;
+
+// Electric arc curves and owner links. Evidence: docs/evidence/names/electric_arc_curve_names.md
+electric_arc_curve_points = 0x151061E0; // type:func
+electric_arc_draw_points = 0x151061EC; // type:func
+bezier_weight_derivative_0 = 0x15106558; // type:func
+bezier_weight_derivative_1 = 0x15106584; // type:func
+bezier_weight_derivative_2 = 0x151065BC; // type:func
+bezier_weight_derivative_3 = 0x151065EC; // type:func
+electric_arc_follow_surface = 0x15107924; // type:func
+electric_arc_follow_joint = 0x15107E48; // type:func
+electric_arc_joint_position = 0x15107F54; // type:func
+electric_arc_surface_event = 0x151078E4; // type:func
+electric_arc_joint_event = 0x15107F98; // type:func
+gElectricArcReleaseCallbacks = 0x80088C18;
+electric_arc_clear_chain_child = 0x15107604; // type:func
