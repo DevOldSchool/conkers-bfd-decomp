@@ -47,9 +47,9 @@ typedef struct Game77BE0AttachmentActor {
     u16 attachment;
 } Game77BE0AttachmentActor;
 
-typedef struct Game77BE0Inner {
+typedef struct ActorUpdateExtension {
     u8 unk_0[0x1C];
-    f32 unk_1C;
+    f32 waterRiseSpeed;
     u8 unk_20;
     u8 unk_21;
     s8 unk_22;
@@ -59,17 +59,17 @@ typedef struct Game77BE0Inner {
     u8 unk_58[0x10];
     s16 unk_68;
     u8 unk_6A[0x2B];
-    u8 unk_95;
+    u8 climbZone;
     u8 unk_96[0x8A];
     u8 unk_120;
     u8 unk_121[0x74];
     s8 unk_195;
     u8 unk_196[2];
     u8 unk_198;
-} Game77BE0Inner;
+} ActorUpdateExtension;
 
 void bzero(void *, s32);
-s32 func_1504C8BC(void *);
+s32 actor_prepare_update_ticks(void *);
 void func_1504AF10(Game77BE0AttachmentActor *, s32, s32);
 void actor_remove(u8 *, s32);
 void actors_scroll_textures(void);
@@ -92,9 +92,9 @@ void actors_update(void) {
     gActorUpdateCount++;
     gActorUpdateSteps += gFrameSteps;
     gDebugActorIndex = 0;
-    D_800CC2BC = 0;
+    gPlayerUpdateFlags = 0;
     spawns_update(gLevel, 0, 0);
-    D_800CC2B8 ^= 1;
+    gActorUpdateParity ^= 1;
     for (i = 0; i < 25; i++) {
         p = &gActors[i];
         if (p->interaction_state == 0) {
@@ -120,19 +120,19 @@ void actors_update(void) {
         gActorCurrent = p;
         p->unk12 += 1;
         D_800D35DC = i + 1;
-        D_800CC2BA = 0;
+        gSavedActorFrameTicks = 0;
         result = 0;
         if (gMultiplayer != 0) {
-            result = func_1504C8BC(p);
+            result = actor_prepare_update_ticks(p);
             if (result == 0) {
                 continue;
             }
         }
         limit = 2.0f;
         if (i < gPlayerCountWithBots) {
-            ((Game77BE0Inner *)p->extension)->unk_195 -= gFrameTicks;
-            if (((Game77BE0Inner *)p->extension)->unk_195 < 0) {
-                ((Game77BE0Inner *)p->extension)->unk_195 = 0;
+            ((ActorUpdateExtension *)p->extension)->unk_195 -= gFrameTicks;
+            if (((ActorUpdateExtension *)p->extension)->unk_195 < 0) {
+                ((ActorUpdateExtension *)p->extension)->unk_195 = 0;
             }
             p->extension->slamLanded = 0;
             if (i < 4) {
@@ -176,7 +176,7 @@ void actors_update(void) {
             gSlideClass = 0;
         }
         if (gSceneHeader->actorPreUpdateCallback != 0) {
-            D_80086004[gSceneHeader->actorPreUpdateCallback](p);
+            gActorPreUpdateCallbacks[gSceneHeader->actorPreUpdateCallback](p);
         }
         if (!(p->taskAttributes & 0x200)) {
             if (gActorStateCallbacks[p->interaction_state] != NULL) {
@@ -192,7 +192,7 @@ void actors_update(void) {
         }
         p->hasUpdated = 1;
         if (result == 2) {
-            gFrameTicks = (u16)D_800CC2BA;
+            gFrameTicks = (u16)gSavedActorFrameTicks;
             gFrameTimeStep = gFrameTicks * 0.5f;
             if (gFrameTimeStep != 0.0f) {
                 gFrameTimeStepInverse = 1.0f / gFrameTimeStep;
@@ -205,7 +205,7 @@ void actors_update(void) {
             p->moved = 1;
         }
         if (gSceneHeader->actorPostUpdateCallback != 0) {
-            D_8008600C[gSceneHeader->actorPostUpdateCallback](p);
+            gActorPostUpdateCallbacks[gSceneHeader->actorPostUpdateCallback](p);
         }
     }
     {
@@ -224,9 +224,9 @@ void actors_update(void) {
                     gPlacedObjects[gActorLedgeContacts[j] - 1].flags |= 0x84;
                     gPlacedObjectContactMasks[gActorLedgeContacts[j] - 1] |= 1 << j;
                 }
-                ((Game77BE0Inner *)p->extension)->unk_56 = 5;
-            } else if (((Game77BE0Inner *)p->extension)->unk_56 != 0) {
-                ((Game77BE0Inner *)p->extension)->unk_56--;
+                ((ActorUpdateExtension *)p->extension)->unk_56 = 5;
+            } else if (((ActorUpdateExtension *)p->extension)->unk_56 != 0) {
+                ((ActorUpdateExtension *)p->extension)->unk_56--;
             }
         }
     }
@@ -311,7 +311,7 @@ void func_1504AF10(Game77BE0AttachmentActor *arg0, s32 arg1, s32 arg2) {
         }
     }
 }
-void func_15052408(void *);
+void player_leave_water(void *);
 void actor_update_water_current(s32);
 void actor_play_sound(s32, void *);
 void player_die(void *, s32);
@@ -321,13 +321,15 @@ f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
 
-f32 func_1504B0FC(Actor *arg0, f32 arg1) {
-    s8 boost;
-    // RULE-EXCEPTION: uninitialised read, target is stored only in the in_water == 1 branch (0x1504B2B4-0x1504B2D4 swc1 0x70($sp)) but 0x1504B80C lwc1 $ft5,0x70($sp) reads it on the other path too; target = 0.0f scores 6147
-    f32 target;
+f32 player_update_swimming(Actor *actor, f32 waterDelta) {
+    s8 stickY;
+    // RULE-EXCEPTION: uninitialised read, only in_water == 1 stores targetPitch (0x1504B2B4-0x1504B2D4 swc1
+    // 0x70($sp)). The other path also reads it (0x1504B80C lwc1 $ft5,0x70($sp)).
+    // Setting targetPitch to 0.0f scores 6147.
+    f32 targetPitch;
     f32 depth;
-    f32 result;
-    s8 stick;
+    f32 swimSpeed;
+    s8 stickX;
     f32 step;
     f32 excess;
     f32 normalX;
@@ -336,178 +338,180 @@ f32 func_1504B0FC(Actor *arg0, f32 arg1) {
     f32 x;
     f32 pitch;
 
-    result = 0.0f;
-    ((Game77BE0Inner *)arg0->extension)->unk_68 = 0;
-    arg0->unk_110 = 0;
-    if (arg0->stunned == 0 && arg0->health != 0 && arg0->extension->aimState == 0) {
-        stick = gActorPad->stick_x;
-        boost = gActorPad->stick_y;
+    swimSpeed = 0.0f;
+    ((ActorUpdateExtension *)actor->extension)->unk_68 = 0;
+    actor->unk_110 = 0;
+    if (actor->stunned == 0 && actor->health != 0 && actor->extension->aimState == 0) {
+        stickX = gActorPad->stick_x;
+        stickY = gActorPad->stick_y;
     } else {
-        stick = 0;
-        boost = 0;
+        stickX = 0;
+        stickY = 0;
     }
-    if (((Game77BE0Inner *)arg0->extension)->unk_22 > 100) {
-        boost = 80;
+    if (((ActorUpdateExtension *)actor->extension)->unk_22 > 100) {
+        stickY = 80;
     }
-    depth = (arg0->y_position - ((arg0->waterY - 60.0f) - 170.0f)) * 2.0f;
-    if ((((Game77BE0Inner *)arg0->extension)->unk_20 & 1) || ((Game77BE0Inner *)arg0->extension)->unk_21 != 0) {
-        arg0->unkB2 = 0;
+    depth = (actor->y_position - ((actor->waterY - 60.0f) - 170.0f)) * 2.0f;
+    if ((((ActorUpdateExtension *)actor->extension)->unk_20 & 1) ||
+        ((ActorUpdateExtension *)actor->extension)->unk_21 != 0) {
+        actor->airUsedTicks = 0;
         if (depth < 400.0f) {
             step = 8.0f * gActorTimeStep;
-            if (boost > 10) {
-                boost = 10;
+            if (stickY > 10) {
+                stickY = 10;
             }
             if (depth + step > 400.0f) {
                 step = 400.0f - depth;
             }
-            arg0->y_position += step;
+            actor->y_position += step;
         }
     }
     // RULE-EXCEPTION: constant spelling, 1U keeps the constant in $v1 across the in_water tests (0x1504B22C li $v1,1); plain 1 scores 2735
-    if (arg0->in_water == 1U) {
-        arg0->fallStartY = arg0->y_position;
-        if (arg0->waterY == -10000.0f) {
-            func_15052408(arg0);
+    if (actor->in_water == 1U) {
+        actor->fallStartY = actor->y_position;
+        if (actor->waterY == -10000.0f) {
+            player_leave_water(actor);
             return 0.0f;
         }
-        if (boost != 0 || ((arg0->waterY - 60.0f) - 175.0f) < arg0->y_position) {
-            target = boost * 2.25f;
+        if (stickY != 0 || ((actor->waterY - 60.0f) - 175.0f) < actor->y_position) {
+            targetPitch = stickY * 2.25f;
         } else {
-            target = arg0->pitch;
+            targetPitch = actor->pitch;
         }
-        if (((Game77BE0Inner *)arg0->extension)->unk_21 != 0) {
-            target = 0.0f;
+        if (((ActorUpdateExtension *)actor->extension)->unk_21 != 0) {
+            targetPitch = 0.0f;
         }
-        actor_update_water_current((s32)arg0);
-        if ((arg0->stunned != 0 && (arg0->health != 0 || arg0->y_velocity >= 60.0f)) ||
-            arg0->animationId.uh == 0x262) {
+        actor_update_water_current((s32)actor);
+        if ((actor->stunned != 0 && (actor->health != 0 || actor->y_velocity >= 60.0f)) ||
+            actor->animationId.uh == 0x262) {
             return 0.0f;
         }
-        if (depth > 0.0f && arg0->animationId.uh != 0x22) {
+        if (depth > 0.0f && actor->animationId.uh != 0x22) {
             if (depth > 300.0f) {
                 depth = 300.0f;
             }
-            arg0->y_position += depth * arg1 * 0.002997f;
+            actor->y_position += depth * waterDelta * 0.002997f;
         }
-    } else if ((arg0->gravity < 0.0f && arg0->y_velocity > 0.0f) ||
-               (arg0->gravity > 0.0f && arg0->y_velocity < 0.0f)) {
-        arg0->gravity = 0.0f;
-        arg0->y_velocity = 0.0f;
+    } else if ((actor->gravity < 0.0f && actor->y_velocity > 0.0f) ||
+               (actor->gravity > 0.0f && actor->y_velocity < 0.0f)) {
+        actor->gravity = 0.0f;
+        actor->y_velocity = 0.0f;
     }
-    if (arg0->in_water != 1U || arg0->heightAboveGround >= 10.0f ||
-        arg0->y_position < (arg0->waterY - 60.0f) + 20.0f) {
-        if (arg0->in_water == 1U) {
-            if ((((arg0->waterY - 50.0f) < arg0->boxFrontY) || (((Game77BE0Inner *)arg0->extension)->unk_20 & 1)) &&
-                arg0->health != 0) {
-                if (arg0->unkB2 > 30) {
-                    if (arg0->unkB2 > 1500) {
-                        actor_play_sound(0x1A7, arg0);
-                    } else if (arg0->unkB2 > 720) {
-                        actor_play_sound(0x168, arg0);
+    if (actor->in_water != 1U || actor->heightAboveGround >= 10.0f ||
+        actor->y_position < (actor->waterY - 60.0f) + 20.0f) {
+        if (actor->in_water == 1U) {
+            if ((((actor->waterY - 50.0f) < actor->boxFrontY) ||
+                 (((ActorUpdateExtension *)actor->extension)->unk_20 & 1)) &&
+                actor->health != 0) {
+                if (actor->airUsedTicks > 30) {
+                    if (actor->airUsedTicks > 1500) {
+                        actor_play_sound(0x1A7, actor);
+                    } else if (actor->airUsedTicks > 720) {
+                        actor_play_sound(0x168, actor);
                     }
                 }
-                arg0->unkB2 = 0;
+                actor->airUsedTicks = 0;
             } else {
-                arg0->unkB2 += gFrameTicks;
-                if (arg0->unkB2 > 1560 || (arg0->health == 0 && arg0->extension->deathStage == 0)) {
-                    arg0->unkB2 -= 60;
-                    if (arg0->health >= 2) {
-                        if (arg0->health == 4) {
-                            actor_play_sound(0x499, arg0);
+                actor->airUsedTicks += gFrameTicks;
+                if (actor->airUsedTicks > 1560 || (actor->health == 0 && actor->extension->deathStage == 0)) {
+                    actor->airUsedTicks -= 60;
+                    if (actor->health >= 2) {
+                        if (actor->health == 4) {
+                            actor_play_sound(0x499, actor);
                         }
-                        arg0->health--;
+                        actor->health--;
                     } else {
-                        arg0->health = 0;
-                        if (arg0->stunned != 0) {
-                            arg0->gravity = 0.0f;
-                            player_die(arg0, 4);
+                        actor->health = 0;
+                        if (actor->stunned != 0) {
+                            actor->gravity = 0.0f;
+                            player_die(actor, 4);
                         } else {
-                            player_die(arg0, 3);
+                            player_die(actor, 3);
                         }
                     }
-                } else if (arg0->unkB2 > 1440 && arg0->unkB2 < 1500) {
-                    arg0->unkB2 += 120;
-                    if (arg0->health < 4) {
-                        actor_play_sound(0x499, arg0);
+                } else if (actor->airUsedTicks > 1440 && actor->airUsedTicks < 1500) {
+                    actor->airUsedTicks += 120;
+                    if (actor->health < 4) {
+                        actor_play_sound(0x499, actor);
                     }
                 }
             }
-            if ((arg0->y_velocity != 0.0f || arg0->gravity != 0.0f) && arg0->gravity < 0.0f &&
-                arg0->y_velocity > 0.0f) {
-                arg0->gravity = 0.0f;
-                arg0->y_velocity = 0.0f;
+            if ((actor->y_velocity != 0.0f || actor->gravity != 0.0f) && actor->gravity < 0.0f &&
+                actor->y_velocity > 0.0f) {
+                actor->gravity = 0.0f;
+                actor->y_velocity = 0.0f;
             }
-            if (((arg0->waterY - 60.0f) - 175.0f) < arg0->y_position && arg0->animationId.uh != 0x28) {
-                if (((Game77BE0Inner *)arg0->extension)->unk_1C < 2.5f) {
-                    ((Game77BE0Inner *)arg0->extension)->unk_1C += 0.05f;
+            if (((actor->waterY - 60.0f) - 175.0f) < actor->y_position && actor->animationId.uh != 0x28) {
+                if (((ActorUpdateExtension *)actor->extension)->waterRiseSpeed < 2.5f) {
+                    ((ActorUpdateExtension *)actor->extension)->waterRiseSpeed += 0.05f;
                 }
             } else {
-                ((Game77BE0Inner *)arg0->extension)->unk_1C = 0.0f;
+                ((ActorUpdateExtension *)actor->extension)->waterRiseSpeed = 0.0f;
             }
-            arg0->y_position += ((Game77BE0Inner *)arg0->extension)->unk_1C * gActorTimeStep;
-            excess = arg0->y_position - ((arg0->waterY - 60.0f) + 14.0f);
+            actor->y_position += ((ActorUpdateExtension *)actor->extension)->waterRiseSpeed * gActorTimeStep;
+            excess = actor->y_position - ((actor->waterY - 60.0f) + 14.0f);
             if (excess > 0.0f) {
                 excess *= 0.65f;
-                arg0->y_position -= excess;
-                ((Game77BE0Inner *)arg0->extension)->unk_1C = 0.0f;
+                actor->y_position -= excess;
+                ((ActorUpdateExtension *)actor->extension)->waterRiseSpeed = 0.0f;
             }
-            if (((arg0->waterY - 60.0f) - 75.0f) < arg0->y_position) {
-                target -= 30.0f;
+            if (((actor->waterY - 60.0f) - 75.0f) < actor->y_position) {
+                targetPitch -= 30.0f;
             }
         }
-        if (arg0->animationId.uh == 0x22 && target < -20.0f) {
-            target = -20.0f;
+        if (actor->animationId.uh == 0x22 && targetPitch < -20.0f) {
+            targetPitch = -20.0f;
         }
-        if (arg0->heightAboveGround < 40.0f) {
-            collision_get_slope_direction(arg0->groundTriangle, arg0->groundVertices, &normalX, &normalZ, &length,
+        if (actor->heightAboveGround < 40.0f) {
+            collision_get_slope_direction(actor->groundTriangle, actor->groundVertices, &normalX, &normalZ, &length,
                                           &x, &pitch);
-            // RULE-EXCEPTION: dead store, the reference stores the result to x's home (0x1504B7F0 swc1 $fv0,0x4C($sp))
-            x = actor_slope_angles(arg0, x, pitch, &pitch, 180.0f);
-            if (pitch < arg0->pitch) {
-                arg0->pitch += (pitch - arg0->pitch) * 0.2f;
+            // RULE-EXCEPTION: dead store, the reference writes x's home (0x1504B7F0 swc1 $fv0,0x4C($sp))
+            x = actor_slope_angles(actor, x, pitch, &pitch, 180.0f);
+            if (pitch < actor->pitch) {
+                actor->pitch += (pitch - actor->pitch) * 0.2f;
             }
         }
-        arg0->unk_BC = target - arg0->pitch;
-        if (fabsf(arg0->unk_BC) < 2.7f * gActorTimeStep) {
-            arg0->pitch = target;
+        actor->unk_BC = targetPitch - actor->pitch;
+        if (fabsf(actor->unk_BC) < 2.7f * gActorTimeStep) {
+            actor->pitch = targetPitch;
         } else {
-            if (arg0->unk_BC > 2.7f) {
-                arg0->unk_BC = 2.7f;
+            if (actor->unk_BC > 2.7f) {
+                actor->unk_BC = 2.7f;
             }
-            if (arg0->unk_BC < -2.7f) {
-                arg0->unk_BC = -2.7f;
+            if (actor->unk_BC < -2.7f) {
+                actor->unk_BC = -2.7f;
             }
-            arg0->pitch += arg0->unk_BC * gActorTimeStep;
+            actor->pitch += actor->unk_BC * gActorTimeStep;
         }
-        if (arg0->pitch < -90.0f) {
-            arg0->pitch = -90.0f;
+        if (actor->pitch < -90.0f) {
+            actor->pitch = -90.0f;
         }
-        if (arg0->pitch > 90.0f) {
-            arg0->pitch = 90.0f;
+        if (actor->pitch > 90.0f) {
+            actor->pitch = 90.0f;
         }
-        if (((Game77BE0Inner *)arg0->extension)->unk_21 == 0) {
-            if ((stick + 8) / 18 != 0) {
-                arg0->moveAngle -= ((stick + 8) / 18 * gActorTimeStepPercent << 8) / 100;
-                arg0->unk7E = 23;
+        if (((ActorUpdateExtension *)actor->extension)->unk_21 == 0) {
+            if ((stickX + 8) / 18 != 0) {
+                actor->moveAngle -= ((stickX + 8) / 18 * gActorTimeStepPercent << 8) / 100;
+                actor->unk7E = 23;
             }
-            result = arg0->target_speed;
+            swimSpeed = actor->target_speed;
         }
         // RULE-EXCEPTION: value-neutral (s8) cast, it gives this 1 its own register (0x1504B910 li $t8,1; 0x1504B974 sb $t8,0x80($s0)) and leaves $v1 to the 1U of the in_water tests; without it those tests load 1 into $at (38 instruction diff lines)
-        *(s8 *)&arg0->counter2 = 1;
+        *(s8 *)&actor->counter2 = 1;
     } else {
-        func_15052408(arg0);
-        if (arg0->xz_velocity > 16.0f) {
-            arg0->xz_velocity = 16.0f;
+        player_leave_water(actor);
+        if (actor->xz_velocity > 16.0f) {
+            actor->xz_velocity = 16.0f;
         }
-        result = arg0->xz_velocity;
+        swimSpeed = actor->xz_velocity;
     }
-    if (((Game77BE0Inner *)arg0->extension)->unk_95 != 0) {
-        arg0->y_position = arg0->old_y_position;
-        if ((arg0->waterY != -10000.0f && arg0->y_position < arg0->waterY - 60.0f) == 0) {
-            arg0->in_water = 0;
+    if (((ActorUpdateExtension *)actor->extension)->climbZone != 0) {
+        actor->y_position = actor->old_y_position;
+        if ((actor->waterY != -10000.0f && actor->y_position < actor->waterY - 60.0f) == 0) {
+            actor->in_water = 0;
         }
     }
-    return result;
+    return swimSpeed;
 }
 
 void func_1504BA38(Actor *arg0) {
@@ -572,104 +576,108 @@ void func_1504BB88(Actor *arg0) {
     }
 }
 typedef struct {
-    u8 pad0[8];
+    u8 unk_0[8];
     s16 unk_8;
     u8 unk_A;
-    u8 unk_B;
+    u8 drunkSwayPhase;
     u8 unk_C[2];
     u16 unk_E;
     s16 unk_10;
     u8 unk_12[2];
-    u16 unk_14;
+    u16 drunkAimYaw;
     u8 unk_16;
     u8 unk_17[0x25];
     u8 unk_3C;
     u8 unk_3D[7];
-    s8 field44;
-    u8 pad45[5];
-    s8 field4A;
-    s8 field4B;
-    u8 pad4C[6];
-    u8 field52;
-    u8 pad53;
-    s8 field54;
-    s8 field55;
-    u8 pad56[0x34];
-    s16 field_8A;
-    u16 field_8C;
-    s8 field_8E;
-    s8 field_8F;
-    u8 pad90[0x10E];
-    u16 field19E;
-    u16 field1A0;
-} Game77BE0TimerState;
+    s8 cameraJolt;
+    u8 unk_45[5];
+    s8 chased;
+    s8 chasing;
+    u8 unk_4C[6];
+    u8 strafeUpdates;
+    u8 unk_53;
+    s8 noCollisionTicks;
+    s8 jumpGraceUpdates;
+    u8 unk_56[0x34];
+    s16 heldButtons;
+    u16 pressedButtons;
+    s8 heldButtonsTicks;
+    s8 pressedButtonsTicks;
+    u8 unk_90[0x10E];
+    u16 attackDelay;
+    u16 unk_1A0;
+} PlayerTimerExtension;
 
-typedef struct Game77BE0State {
-    u8 pad0[0x54];
+typedef struct PlayerTimerActor {
+    u8 unk_0[0x54];
     f32 unk_54;
     u8 unk_58[0x2C];
     u16 unk_84;
     u8 unk_86[3];
-    u8 field89;
-    u8 field8A;
-    u8 pad8B[0x1F];
+    u8 disable_run;
+    u8 disable_jump;
+    u8 unk_8B[0x1F];
     u8 unk_AA;
     u8 unk_AB[3];
-    u8 fieldAE;
-    u8 padAF[0x58];
-    u8 field107;
-    u8 pad108[0x1D];
-    u8 field125;
-    u8 pad126[0xAA];
-    s8 field1D0;
-    u8 pad1D1[0x57];
-    u8 field228;
-    u8 pad229[0x4D];
+    u8 coastUpdates;
+    u8 unk_AF[0x58];
+    u8 hasHit;
+    u8 unk_108[0x1D];
+    u8 immune;
+    u8 unk_126[0xAA];
+    s8 wantedBlendTime;
+    u8 unk_1D1[0x57];
+    u8 inputBlockTime;
+    u8 unk_229[0x4D];
     u8 unk_276;
     u8 unk_277[0xB];
     s16 unk_282;
     u8 unk_284[0x98];
-    Game77BE0TimerState *field_31C;
-} Game77BE0State;
+    PlayerTimerExtension *extension;
+} PlayerTimerActor;
 
-void func_1504BC38(Game77BE0State *arg0) {
+void player_update_timers(PlayerTimerActor *actor) {
 
-    if (arg0->field89 != 0 && arg0->field89 < 250) {
-        if (gFrameSteps >= arg0->field89) arg0->field89 = 0;
-        else arg0->field89 = arg0->field89 - gFrameSteps;
+    if (actor->disable_run != 0 && actor->disable_run < 250) {
+        if (gFrameSteps >= actor->disable_run) actor->disable_run = 0;
+        else actor->disable_run = actor->disable_run - gFrameSteps;
     }
-    if (arg0->field228 != 0) {
-        s32 timer = arg0->field228;
-        if (gFrameSteps >= arg0->field228) arg0->field228 = 0;
-        else arg0->field228 = timer - gFrameSteps;
+    if (actor->inputBlockTime != 0) {
+        s32 timer = actor->inputBlockTime;
+        if (gFrameSteps >= actor->inputBlockTime) actor->inputBlockTime = 0;
+        else actor->inputBlockTime = timer - gFrameSteps;
     }
-    if (arg0->fieldAE != 0) arg0->fieldAE = arg0->fieldAE - 1;
-    if (arg0->field8A != 255) {
-        if (gFrameSteps >= arg0->field8A) arg0->field8A = 0;
-        else arg0->field8A = arg0->field8A - gFrameSteps;
+    if (actor->coastUpdates != 0) actor->coastUpdates = actor->coastUpdates - 1;
+    if (actor->disable_jump != 255) {
+        if (gFrameSteps >= actor->disable_jump) actor->disable_jump = 0;
+        else actor->disable_jump = actor->disable_jump - gFrameSteps;
     }
-    if (arg0->field125 != 255) {
-        if (gFrameSteps >= arg0->field125) arg0->field125 = 0;
-        else arg0->field125 = arg0->field125 - gFrameSteps;
+    if (actor->immune != 255) {
+        if (gFrameSteps >= actor->immune) actor->immune = 0;
+        else actor->immune = actor->immune - gFrameSteps;
     }
-    if (arg0->field_31C->field4A > 0) arg0->field_31C->field4A = arg0->field_31C->field4A - gFrameSteps;
-    if (arg0->field_31C->field4B > 0) arg0->field_31C->field4B = arg0->field_31C->field4B - gFrameSteps;
-    if (arg0->field_31C->field44 > 0) arg0->field_31C->field44 = arg0->field_31C->field44 - gFrameSteps;
-    if (arg0->field107 != 0) arg0->field107 = arg0->field107 - 1;
-    if (arg0->field1D0 > 0) arg0->field1D0 = arg0->field1D0 - gFrameSteps;
-    if (arg0->field_31C->field54 > 0) arg0->field_31C->field54 = arg0->field_31C->field54 - gFrameSteps;
-    if (arg0->field_31C->field55 != 0) arg0->field_31C->field55 = arg0->field_31C->field55 - 1;
-    arg0->field_31C->field52 >>= 1;
-    if (arg0->field_31C->field19E != 0) {
-        if (gFrameTicks < arg0->field_31C->field19E) arg0->field_31C->field19E = arg0->field_31C->field19E - gFrameTicks;
-        else arg0->field_31C->field19E = 0;
+    if (actor->extension->chased > 0) actor->extension->chased = actor->extension->chased - gFrameSteps;
+    if (actor->extension->chasing > 0) actor->extension->chasing = actor->extension->chasing - gFrameSteps;
+    if (actor->extension->cameraJolt > 0)
+        actor->extension->cameraJolt = actor->extension->cameraJolt - gFrameSteps;
+    if (actor->hasHit != 0) actor->hasHit = actor->hasHit - 1;
+    if (actor->wantedBlendTime > 0) actor->wantedBlendTime = actor->wantedBlendTime - gFrameSteps;
+    if (actor->extension->noCollisionTicks > 0)
+        actor->extension->noCollisionTicks = actor->extension->noCollisionTicks - gFrameSteps;
+    if (actor->extension->jumpGraceUpdates != 0)
+        actor->extension->jumpGraceUpdates = actor->extension->jumpGraceUpdates - 1;
+    actor->extension->strafeUpdates >>= 1;
+    if (actor->extension->attackDelay != 0) {
+        if (gFrameTicks < actor->extension->attackDelay)
+            actor->extension->attackDelay = actor->extension->attackDelay - gFrameTicks;
+        else actor->extension->attackDelay = 0;
     }
-    if (arg0->field_31C->field1A0 != 0) {
-        if (gFrameTicks < arg0->field_31C->field1A0) {
-            arg0->field_31C->field1A0 = arg0->field_31C->field1A0 - gFrameTicks;
+    if (actor->extension->unk_1A0 != 0) {
+        if (gFrameTicks < actor->extension->unk_1A0) {
+            actor->extension->unk_1A0 = actor->extension->unk_1A0 - gFrameTicks;
             return;
         }
-        arg0->field_31C->field1A0 = 0;
+        actor->extension->unk_1A0 = 0;
     }
 }
 
@@ -681,7 +689,7 @@ void player_update_drunk_movement(Actor *actor, u16 *heading, f32 *speed, s8 *ti
     f32 sway;
     f32 phase;
 
-    phase = ((Game77BE0TimerState *)actor->extension)->unk_B * 0.024543693f;
+    phase = ((PlayerTimerExtension *)actor->extension)->drunkSwayPhase * 0.024543693f;
     gActorAimYawDivisor = 16.0f;
     if (actor->extension->hangover != 0) {
         if (actor->extension->hangover == 0) {
@@ -706,7 +714,7 @@ void player_update_drunk_movement(Actor *actor, u16 *heading, f32 *speed, s8 *ti
     if (swayHeading) {
         *heading += sway;
     }
-    ((Game77BE0TimerState *)actor->extension)->unk_B += 2;
+    ((PlayerTimerExtension *)actor->extension)->drunkSwayPhase += 2;
     if (actor->extension->hangover != 0) {
         actor->speedPercent = 0x19;
     } else if (actor->animationId.uh == 0xA7) {
@@ -719,9 +727,9 @@ void player_update_drunk_movement(Actor *actor, u16 *heading, f32 *speed, s8 *ti
         *tilt = gActorPad->stick_y >> 1;
     } else {
         if (!(random_u32() & 0x3F)) {
-            ((Game77BE0TimerState *)actor->extension)->unk_14 = random_u32() % 25000U - 0x30D4;
+            ((PlayerTimerExtension *)actor->extension)->drunkAimYaw = random_u32() % 25000U - 0x30D4;
         }
-        gActorAimYawTarget = ((Game77BE0TimerState *)actor->extension)->unk_14;
+        gActorAimYawTarget = ((PlayerTimerExtension *)actor->extension)->drunkAimYaw;
         if (actor->extension->hangover != 0) {
             gActorAimYawTarget /= 3;
         }
@@ -787,7 +795,7 @@ void player_update_movement_animation(Actor *actor, s32 requestedAnimation, f32 
         if (actor->counter5 == 0 && extension->actionStage != 3) {
             actor->counter2 = 1;
             actor->unk100 &= 0xF3;
-            D_800CC2BC |= 0x80;
+            gPlayerUpdateFlags |= 0x80;
             speed = 1.0f;
             start = 0.0f;
             blend = 4.0f;
@@ -883,56 +891,57 @@ void player_update_movement_animation(Actor *actor, s32 requestedAnimation, f32 
     }
 }
 
-void func_1504C854(Game77BE0State *arg0) {
-    s8 temp_v1;
-    s8 temp_v1_2;
-    Game77BE0TimerState *temp_v0;
-    Game77BE0TimerState *temp_v0_2;
+void player_update_stored_buttons(PlayerTimerActor *actor) {
+    s8 heldTicks;
+    s8 pressedTicks;
+    PlayerTimerExtension *held;
+    PlayerTimerExtension *pressed;
 
-    gActorButtonsPressed = arg0->field_31C->field_8C;
-    temp_v0 = arg0->field_31C;
-    temp_v1 = temp_v0->field_8E;
-    if (temp_v1 > 0) {
-        temp_v0->field_8E = temp_v1 - gFrameSteps;
+    gActorButtonsPressed = actor->extension->pressedButtons;
+    held = actor->extension;
+    heldTicks = held->heldButtonsTicks;
+    if (heldTicks > 0) {
+        held->heldButtonsTicks = heldTicks - gFrameSteps;
     } else {
-        temp_v0->field_8A = 0;
+        held->heldButtons = 0;
     }
-    temp_v0_2 = arg0->field_31C;
-    temp_v1_2 = temp_v0_2->field_8F;
-    if (temp_v1_2 > 0) {
-        temp_v0_2->field_8F = temp_v1_2 - gFrameSteps;
+    pressed = actor->extension;
+    pressedTicks = pressed->pressedButtonsTicks;
+    if (pressedTicks > 0) {
+        pressed->pressedButtonsTicks = pressedTicks - gFrameSteps;
         return;
     }
-    temp_v0_2->field_8C = 0;
+    pressed->pressedButtons = 0;
 }
 
-s32 func_1504C8BC(void *arg0) {
+s32 actor_prepare_update_ticks(void *actor) {
     ActorExtension *extension;
 
-    extension = ((Actor *)arg0)->extension;
+    extension = ((Actor *)actor)->extension;
     if (extension == 0) {
         return 1;
     }
-    if (((Actor *)arg0)->jointMatrices != NULL || gLevel == LEVEL_WMP_VOLCANO_RACE || ((Actor *)arg0)->interaction_state == 0x25) {
-        extension->pad1A8 = 0;
+    if (((Actor *)actor)->jointMatrices != NULL || gLevel == LEVEL_WMP_VOLCANO_RACE ||
+        ((Actor *)actor)->interaction_state == 0x25) {
+        extension->deferredTicks = 0;
         return 1;
     }
-    if ((((Actor *)arg0)->playerIndex & 1) == D_800CC2B8) {
-        if (extension->pad1A8 != 0) {
-            D_800CC2BA = (s16)gFrameTicks;
-            gFrameTicks += (u32)((Actor *)arg0)->extension->pad1A8;
+    if ((((Actor *)actor)->playerIndex & 1) == gActorUpdateParity) {
+        if (extension->deferredTicks != 0) {
+            gSavedActorFrameTicks = (s16)gFrameTicks;
+            gFrameTicks += (u32)((Actor *)actor)->extension->deferredTicks;
             gFrameTimeStep = (f32)gFrameTicks * 0.5f;
             if (gFrameTimeStep != 0.0f) {
                 gFrameTimeStepInverse = 1.0f / gFrameTimeStep;
             } else {
                 gFrameTimeStepInverse = 0.0f;
             }
-            ((Actor *)arg0)->extension->pad1A8 = 0;
+            ((Actor *)actor)->extension->deferredTicks = 0;
             return 2;
         }
         return 1;
     }
-    extension->pad1A8 += (u32)gFrameTicks;
+    extension->deferredTicks += (u32)gFrameTicks;
     return 0;
 }
 void func_1504C9E4(Actor *arg0, s8 aimPitch, u8 arg2) {
@@ -1010,8 +1019,8 @@ void func_150EEDA8(Actor *);
 void func_150F34F4(Actor *);
 
 s32 D_80086000 = 0;
-void (*D_80086004[2])(void *) = { NULL, (void (*)(void *))level_w1_raptor_nest_actor_pre_update };
-void (*D_8008600C[2])(void *) = { NULL, (void (*)(void *))level_w1_raptor_nest_actor_post_update };
+void (*gActorPreUpdateCallbacks[2])(void *) = { NULL, (void (*)(void *))level_w1_raptor_nest_actor_pre_update };
+void (*gActorPostUpdateCallbacks[2])(void *) = { NULL, (void (*)(void *))level_w1_raptor_nest_actor_post_update };
 Game77BE0StateCallback gActorStateCallbacks[43] = {
     NULL, player_update, func_15052590, (Game77BE0StateCallback)func_15053894,
     thrown_object_update, (Game77BE0StateCallback)func_150548D8, (Game77BE0StateCallback)func_15052458, func_150B12FC,

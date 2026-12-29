@@ -223,8 +223,8 @@ void thrown_object_update(Actor *actor) {
             actor->unk103 = 1;
             actor->xz_velocity = 0.0f;
         }
-        actor->unkB2++;
-        if (actor->unkB2 &= 1) {
+        actor->airUsedTicks++;
+        if (actor->airUsedTicks &= 1) {
             actor->counter5++;
         }
         if (gMatchOver != 0 || gMenuScreen != 0) {

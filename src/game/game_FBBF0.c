@@ -48,7 +48,7 @@ void func_150CE740(Actor *arg0) {
         var_a1 = 0;
         if (gMultiplayer != 0) {
             if (arg0->extension->computerControlled != 0) {
-                func_1504C854(arg0);
+                player_update_stored_buttons(arg0);
             } else {
                 gActorButtonsPressed = gControllerPressed[gDebugActorIndex];
             }

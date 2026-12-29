@@ -418,7 +418,7 @@ void player_lose_life(s32 arg0) {
     if (player_get_stat(index.word, 3) != 0) {
         player_set_stat(index.halves[1], 5, gStartingHealth);
         actor = (Actor *)((s32)gActors + arg0 * 0x32C);
-        actor->unkB2 = 0;
+        actor->airUsedTicks = 0;
         if (gMultiplayer != 0) {
             if (gMatchOver == 0) {
                 player_respawn(actor);

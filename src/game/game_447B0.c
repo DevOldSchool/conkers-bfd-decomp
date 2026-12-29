@@ -33,7 +33,7 @@ void player_state_init(s16 arg0, s16 arg1) {
         func_1501748C(arg1);
     }
     gPlayerMask = arg1;
-    D_800D2132 = 0;
+    gLevelChangeAirUsedTicks = 0;
 }
 void func_1501748C(s16 arg0) {
 

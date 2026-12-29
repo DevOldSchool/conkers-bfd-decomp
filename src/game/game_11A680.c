@@ -297,7 +297,7 @@ void func_150ED748(Actor *arg0) {
         actor->extension->availableAction = flags;
         actor->extension->currentAction = flags;
     } else if (gDebugActorIndex < gPlayerCountWithBots) {
-        func_1504C854((struct Game77BE0State *)arg0);
+        player_update_stored_buttons((struct PlayerTimerActor *)arg0);
         if ((idx < 4) && (gPlayerControllers[idx]->button & 0x2000)) {
             gActorButtonsPressed = 0x2000;
         }

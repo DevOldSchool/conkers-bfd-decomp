@@ -2516,13 +2516,13 @@ void cutscene_restore_player(s32 owner) {
                 player->gravity = 0.0f;
                 if (((player->waterY - 50.0f) < (f32)player->boxFrontY) ||
                     (((Game49D30Inner235DC *)player->extension)->field20 & 1)) {
-                    player->unkB2 = 0;
+                    player->airUsedTicks = 0;
                     air_bubbles_reset(extension, (u8 *)gActors);
                 }
             } else {
                 groundY = player->groundY;
                 player->in_water = 0;
-                player->unkB2 = 0;
+                player->airUsedTicks = 0;
                 player->y_velocity = -4.0f;
                 player->y_position = groundY;
                 player->fallStartY = groundY;

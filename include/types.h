@@ -85,7 +85,7 @@ typedef struct {
     s16 unk_18;
     u8  injured;
     u8  pad1B;
-    f32 waterRiseSpeed;  // rise per time step near the water surface, func_1504B0FC
+    f32 waterRiseSpeed;  // rise per time step near the water surface, player_update_swimming
     u8  pad20;
     u8  unk_21;
     u8  pad22;
@@ -219,7 +219,7 @@ typedef struct {
     u16 unk1A0;
     u8  pad1A2[0x4];
     /* 0x1A6 */ u16 extraHeight;  // added to the actor's height by actor_get_size; one attachment type adds 0xAA
-    u8  pad1A8;  // game ticks that func_1504C8BC has kept back
+    u8  deferredTicks;  // game ticks that actor_prepare_update_ticks has kept back
     u8  unk1A9;
     /* 0x1AA */ s16 attackCount;  // attacks counted for the accuracy percentage: shots, grenade throws, starts of action 0x15, about one per second of flame, and amounts added by scripts; hits are divided by it, and it breaks score ties (fewer is better); kept across a respawn
     u8  onFire;
@@ -421,11 +421,11 @@ struct Actor {
     u8  unkAB;
     u8  unk_AC;
     /* 0xAD */  u8  in_water;
-    u8  unkAE;
+    u8  coastUpdates;
     u8  padAF;
     /* 0xB0 */ s8  floatWeight;  // percent; below 50 the actor floats, 1.2 lower in the water per point, from 50 it sinks; 0 for no floating
     u8  padB1;
-    u16 unkB2;  // (oxygen?)
+    u16 airUsedTicks;  // player air gauge, reused as a toggle by thrown objects
     /* 0xB4 */ f32 animationTime;  // copy of the time of the actor's animation state
     /* 0xB8 */ f32 pitch;  // degrees about the model's X axis, positive tips the front down
     f32 unk_BC;
@@ -544,7 +544,7 @@ struct Actor {
     /* 0x1CA */ u8  health;
     u8  unk1CB;
     /* 0x1CC */ f32 fallStartY;  // height that falls are measured from; 70000 or 1000000 forces a long fall, -100000 prevents one
-    s8  unk1D0;
+    s8  wantedBlendTime;
     /* 0x1D1 */ s8  aimPitch;  // 200/65536 turn per unit, positive is down
     u16 pad1D2;
     /* 0x1D4 */ f32 (*jointMatrices)[4][4];  // one 4x4 matrix per joint, NULL while not drawn; actor_matrices_to_fixed turns them into fixed-point Mtx in place
@@ -1349,8 +1349,8 @@ typedef struct SceneHeader {
     /* 0x42 */ u8  fogColor[4];  // red, green, blue; nothing reads the fourth byte
     /* 0x46 */ s8  fogPreset;  // entry of gFogPresets (fog color, fog range and both planes), -1 for the values of this header; fog is drawn only if fogEnd of the header is not 0
     u8  unk_47[0x2];
-    /* 0x49 */ u8  actorPreUpdateCallback;  // index into D_80086004, 0 for none; called for each actor before its update
-    /* 0x4A */ u8  actorPostUpdateCallback;  // index into D_8008600C, 0 for none; called for each actor after its update
+    /* 0x49 */ u8  actorPreUpdateCallback;  // index into gActorPreUpdateCallbacks, 0 for none
+    /* 0x4A */ u8  actorPostUpdateCallback;  // index into gActorPostUpdateCallbacks, 0 for none
     u8  assetList;  // index into gLevelAssetLists, 0 for none
 } SceneHeader;
 

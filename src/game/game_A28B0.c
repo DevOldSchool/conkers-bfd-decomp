@@ -612,8 +612,8 @@ void actor_script_set_scale(void) {
 void actor_script_set_interaction_state(void) {
     gActorCurrent->interaction_state = gActorScriptArgument0;
 }
-void func_15076E10(void) {
-    gActorCurrent->unk1D0 = gActorScriptArgument0;
+void actor_script_set_blend_and_move_flags(void) {
+    gActorCurrent->wantedBlendTime = gActorScriptArgument0;
     gActorCurrent->moveFlags = (u16) (gActorCurrent->moveFlags | gActorScriptArgument1);
 }
 void func_15076E48(void) {
@@ -2463,7 +2463,7 @@ void (*gActorScriptCommands[])(void) = {
     actor_script_clear_no_shove_flags, actor_script_change_move_flags, actor_script_go_to_path_point, actor_script_set_movement_rates,
     actor_script_next_path_point, func_150779A8, actor_script_skip_if_near, actor_script_go_to_player,
     func_1507BB20, actor_script_move_unless_at_point, actor_script_play_sound_with_volume, actor_script_patrol,
-    func_15076E10, func_15076E48, actor_script_skip_by_available_action, actor_script_press_b,
+    actor_script_set_blend_and_move_flags, func_15076E48, actor_script_skip_by_available_action, actor_script_press_b,
     actor_script_wait_until_ready, actor_script_hop_randomly, actor_script_press_buttons, actor_script_remove_time_1000,
     actor_script_set_root_offset, actor_script_scatter, actor_script_clear_task_attributes, actor_script_skip_if_target_slower,
     func_15077174, actor_script_set_float_weight, actor_script_go_to_target, actor_script_set_health,

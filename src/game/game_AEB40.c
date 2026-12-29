@@ -631,7 +631,7 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
         ((GameAEB40NestedState *)actor->extension)->unk_1B8 = 5.0f;
     }
     actor->unique_id = spawnRecord->id;
-    actor->unk1D0 = 2;
+    actor->wantedBlendTime = 2;
     actor->xz_scale = spawnRecord->xzScale;
     actor->y_scale = spawnRecord->yScale;
     actor->targetXzScale = spawnRecord->xzScale;
@@ -721,7 +721,7 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
     }
     if (actor->playerIndex != 0xFF) {
         actor->health = player_get_stat(actor->playerIndex, 4);
-        actor->unkB2 = D_800D2132;
+        actor->airUsedTicks = gLevelChangeAirUsedTicks;
         actor_init_no_shove_flags(actor);
         actor_apply_appearance((struct ActorAppearanceState *)actor, player_get_stat(index, 1));
     }

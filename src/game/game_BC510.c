@@ -214,7 +214,7 @@ void air_bubbles_update(void) {
         gAirBubbleTicks = value;
     }
     if (gActors[0].in_water != 0) {
-        value = gActors[0].unkB2;
+        value = gActors[0].airUsedTicks;
     } else {
         value = 0;
     }
@@ -584,7 +584,7 @@ void air_gauge_update(void) {
     u16 id;
 
     if (gActors[0].in_water != 0) {
-        level = gActors[0].unkB2;
+        level = gActors[0].airUsedTicks;
     } else {
         level = 0;
     }
@@ -605,7 +605,7 @@ void air_gauge_update(void) {
         gAirGauge.alpha = 0;
         return;
     }
-    gAirGauge.progress = gActors[0].unkB2 / 720.0f;
+    gAirGauge.progress = gActors[0].airUsedTicks / 720.0f;
     if (gAirGauge.progress > 1.0f) {
         gAirGauge.progress = 1.0f;
     }

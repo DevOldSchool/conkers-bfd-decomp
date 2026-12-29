@@ -695,12 +695,12 @@ void zone_apply_actor_effect(Zone *event, Actor *actor, s32 slot, s64 prevBits) 
             }
             *timer += gFrameTicks;
             if (*timer >= 31) {
-                if (actor->unkB2 > 1440) {
-                    actor->unkB2 = 1200;
-                } else if (actor->unkB2 < 241) {
-                    actor->unkB2 = 90;
+                if (actor->airUsedTicks > 1440) {
+                    actor->airUsedTicks = 1200;
+                } else if (actor->airUsedTicks < 241) {
+                    actor->airUsedTicks = 90;
                 } else {
-                    actor->unkB2 -= 240;
+                    actor->airUsedTicks -= 240;
                 }
                 *timer = 0;
             }

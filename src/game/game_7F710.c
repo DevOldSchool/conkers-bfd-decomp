@@ -72,45 +72,45 @@ void func_15052260(Game7F710MotionObject *arg0) {
     }
 }
 typedef struct {
-    u8 pad_0[0x95];
-    s8 field_95;
-} Game7F710Nested;
+    u8 unk_0[0x95];
+    s8 climbZone;
+} SwimExitExtension;
 
 typedef struct {
-    u8 pad_0[0x24];
-    f32 field_24;
-    u8 pad_28[0x14];
-    f32 field_3C;
-    u8 pad_40[0x41];
-    s8 field_81;
-    u8 pad_82[1];
-    s8 field_83;
-    u8 pad_84[5];
-    s8 field_89;
-    u8 pad_8A[0x23];
-    s8 field_AD;
-    u8 pad_AE[4];
-    s16 field_B2;
-    u8 pad_B4[4];
-    f32 field_B8;
-    u8 pad_BC[0x10E];
-    u8 field_1CA;
-    u8 pad_1CB[0x151];
-    Game7F710Nested *field_31C;
-} Game7F710State;
+    u8 unk_0[0x24];
+    f32 gravity;
+    u8 unk_28[0x14];
+    f32 xz_velocity;
+    u8 unk_40[0x41];
+    s8 counter3;
+    u8 unk_82[1];
+    s8 counter5;
+    u8 unk_84[5];
+    s8 disable_run;
+    u8 unk_8A[0x23];
+    s8 in_water;
+    u8 unk_AE[4];
+    s16 airUsedTicks;
+    u8 unk_B4[4];
+    f32 pitch;
+    u8 unk_BC[0x10E];
+    u8 health;
+    u8 unk_1CB[0x151];
+    SwimExitExtension *extension;
+} SwimExitActor;
 
-void func_15052408(Game7F710State *arg0) {
-    arg0->field_B2 = 0;
-    arg0->field_31C->field_95 = 0;
-    if (arg0->field_1CA != 0) {
-        arg0->field_81 = 0;
-        arg0->field_83 = 0;
-        arg0->field_89 = 6;
+void player_leave_water(SwimExitActor *actor) {
+    actor->airUsedTicks = 0;
+    actor->extension->climbZone = 0;
+    if (actor->health != 0) {
+        actor->counter3 = 0;
+        actor->counter5 = 0;
+        actor->disable_run = 6;
     }
-    arg0->field_AD = 0;
-    arg0->field_24 = 4.0f;
-    arg0->field_B8 = 0.0f;
-    arg0->field_3C = 15.0f;
+    actor->in_water = 0;
+    actor->gravity = 4.0f;
+    actor->pitch = 0.0f;
+    actor->xz_velocity = 15.0f;
 }
 void func_15052458(s32 arg0) {
 

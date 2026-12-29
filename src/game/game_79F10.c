@@ -191,8 +191,8 @@ void rope_rider_release(void *);
 s32 sound_actor_channel2_is_playing(void *);
 s32 sound_actor_is_playing(void *, s32);
 s32 actor_collide_with_triangles(f32, f32, f32, void *, s32, s32);
-f32 func_1504B0FC(void *, f32);
-void func_1504BC38(void *);
+f32 player_update_swimming(void *, f32);
+void player_update_timers(void *);
 void player_update_drunk_movement(Actor *, u16 *, f32 *, s8 *);
 void func_15052260(void *);
 void actor_keep_in_zone_set(Actor *, s32);
@@ -257,7 +257,7 @@ void player_update(Actor *arg0) {
     prevHeading = arg0->moveAngle;
     inputBlocked = 0;
     savedInput = *gActorPad;
-    D_800CC2BC = 1;
+    gPlayerUpdateFlags = 1;
     arg0->extension->strafing = 0;
     if (arg0->extension->computerControlled != 0) {
         if (arg0->stunned == 0) {
@@ -273,7 +273,7 @@ void player_update(Actor *arg0) {
             player_update_first_person(arg0, gActorPad);
             player_update_aim_view(arg0, gActorPad);
         }
-        func_1504C854(arg0);
+        player_update_stored_buttons(arg0);
     } else {
         arg0->extension->heldButtons = gActorPad->button;
         gActorButtonsPressed = gControllerPressed[gDebugActorIndex];
@@ -291,7 +291,7 @@ void player_update(Actor *arg0) {
         if (prevHeading != arg0->moveAngle) {
         }
         inputBlocked = 1;
-        D_800CC2BC |= 2;
+        gPlayerUpdateFlags |= 2;
     }
     if ((arg0->stunned != 0) && (arg0->health != 0)) {
         if (((arg0->extension->breakStun & 1) && (gActorButtonsPressed & 0x8000)) ||
@@ -328,7 +328,7 @@ void player_update(Actor *arg0) {
         gActorPad->stick_y = 0;
         gActorPad->button = 0;
         gActorButtonsPressed = 0;
-        D_800CC2BC |= 4;
+        gPlayerUpdateFlags |= 4;
     }
     player_update_idle_state(arg0);
     func_1504BB88(arg0);
@@ -339,7 +339,7 @@ void player_update(Actor *arg0) {
         gActorPad->button = 0;
         gActorButtonsPressed = 0;
         inputBlocked = 1;
-        D_800CC2BC |= 8;
+        gPlayerUpdateFlags |= 8;
     }
     if (arg0->health == 0) {
         arg0->disable_run = 0x14;
@@ -360,7 +360,7 @@ void player_update(Actor *arg0) {
             s32 mode;
 
             mode = arg0->extension->currentAction;
-            D_800CC2BC |= 0x10;
+            gPlayerUpdateFlags |= 0x10;
             heading = math_heading(gActorPad->stick_x, gActorPad->stick_y, 0);
             speed = controller_stick_magnitude(gActorPad);
             if (arg0->extension->transport == 2) {
@@ -520,7 +520,7 @@ void player_update(Actor *arg0) {
         } else {
             heading = 0;
             speed = 0.0f;
-            D_800CC2BC |= 0x20;
+            gPlayerUpdateFlags |= 0x20;
             if ((arg0->extension->currentAction == 2) || (arg0->extension->currentAction == 0x12) || (arg0->extension->currentAction == 0x13) ||
                 (arg0->extension->currentAction == 0x10) || (arg0->extension->currentAction == 0xA) || (arg0->extension->currentAction == 0x34) ||
                 ((gActorPad->button & 0x10) && (arg0->extension->currentAction == 0x16)) || (arg0->extension->currentAction == 9) ||
@@ -552,12 +552,12 @@ void player_update(Actor *arg0) {
                     arg0->moveAngle = arg0->facingAngle;
                 }
             } else if ((arg0->extension->currentAction != 0x14) && (arg0->extension->currentAction != 0x3F)) {
-                D_800CC2BC |= 0x100;
+                gPlayerUpdateFlags |= 0x100;
                 gActorPad->button &= ~0x2000;
                 gActorButtonsPressed &= ~0x2000;
             }
             if (arg0->extension->currentAction != 9) {
-                D_800CC2BC |= 0x200;
+                gPlayerUpdateFlags |= 0x200;
                 gActorPad->button &= ~0x8000;
                 gActorButtonsPressed &= ~0x8000;
             }
@@ -627,7 +627,7 @@ void player_update(Actor *arg0) {
         gActorButtonsPressed = 0;
         inputBlocked = 1;
         arg0->extension->doorWalkTimer -= gFrameSteps;
-        D_800CC2BC |= 0x40;
+        gPlayerUpdateFlags |= 0x40;
     }
     if (arg0->extension->unk6B != 0) {
         func_15052260(arg0);
@@ -677,7 +677,7 @@ void player_update(Actor *arg0) {
         if (arg0->in_water != 0) {
             f32 swimSpeed;
 
-            swimSpeed = func_1504B0FC(arg0, dip);
+            swimSpeed = player_update_swimming(arg0, dip);
             heading = arg0->extension->wantedHeading;
             if (((Game79F10ActorState *)arg0->extension)->unk_22 >= 0) {
                 ((Game79F10ActorState *)arg0->extension)->unk_22 -= gFrameSteps;
@@ -725,7 +725,7 @@ void player_update(Actor *arg0) {
         if ((arg0->disable_run != 0) || (arg0->counter3 > 120)) {
             speed = 0.0f;
         }
-        func_1504BC38(arg0);
+        player_update_timers(arg0);
         divisor = 4.0f;
         limit = 0.0f;
         if ((arg0->in_water != 0) && (arg0->extension->unk_21 == 0)) {
@@ -864,7 +864,7 @@ void player_update(Actor *arg0) {
                     } else {
                         speed = 0.0f;
                         step = 0;
-                        if (arg0->unkAE == 0) {
+                        if (arg0->coastUpdates == 0) {
                             arg0->xz_velocity -= 2.0f;
                         }
                     }
@@ -972,7 +972,7 @@ void player_update(Actor *arg0) {
         player_choose_animation(arg0, gActorPad);
     } else {
         if (arg0->in_water != 0) {
-            func_1504B0FC(arg0, dip);
+            player_update_swimming(arg0, dip);
         }
         if (arg0->stunned != 0xFF) {
             player_update_context_action(arg0, gActorPad->button, gActorButtonsPressed, arg0->heightAboveGround, 0);
@@ -1575,7 +1575,7 @@ void player_update(Actor *arg0) {
             ((Game79F10ActorState *)arg0->extension)->unk_22 = 0;
             if (gLevelStartKind == 0) {
                 arg0->extension->unk_21 = 1;
-                arg0->unkB2 = 0;
+                arg0->airUsedTicks = 0;
             }
             if ((((Game79F10ActorState *)arg0->extension)->unk_20 & 1) && (gMultiplayer == 0)) {
                 actor_add_attachment_set((s32) arg0, 0x38, 0.0f, 0);

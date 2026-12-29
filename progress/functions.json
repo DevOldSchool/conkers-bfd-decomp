@@ -25869,7 +25869,7 @@
           },
           "size_bytes": 56,
           "state": "matched",
-          "symbol": "func_15076E10",
+          "symbol": "actor_script_set_blend_and_move_flags",
           "vram": "0x15076E10"
         }
       },
@@ -86085,7 +86085,7 @@
           },
           "size_bytes": 2364,
           "state": "matched",
-          "symbol": "func_1504B0FC",
+          "symbol": "player_update_swimming",
           "vram": "0x1504B0FC"
         }
       },
@@ -86157,7 +86157,7 @@
           },
           "size_bytes": 500,
           "state": "matched",
-          "symbol": "func_1504BC38",
+          "symbol": "player_update_timers",
           "vram": "0x1504BC38"
         }
       },
@@ -86247,7 +86247,7 @@
           },
           "size_bytes": 104,
           "state": "matched",
-          "symbol": "func_1504C854",
+          "symbol": "player_update_stored_buttons",
           "vram": "0x1504C854"
         }
       },
@@ -86265,7 +86265,7 @@
           },
           "size_bytes": 296,
           "state": "matched",
-          "symbol": "func_1504C8BC",
+          "symbol": "actor_prepare_update_ticks",
           "vram": "0x1504C8BC"
         }
       },
@@ -88155,7 +88155,7 @@
           },
           "size_bytes": 80,
           "state": "matched",
-          "symbol": "func_15052408",
+          "symbol": "player_leave_water",
           "vram": "0x15052408"
         }
       },

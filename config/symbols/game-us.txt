@@ -8851,3 +8851,20 @@ gLedgeBehindAngle = 0x800CBD98;
 gLedgeHangX = 0x800CBDFC;
 gLedgeHangZ = 0x800CBD90;
 gActorLedgeContacts = 0x800CBDA0;
+
+// Actor updates and stored input. Evidence: docs/evidence/names/actor_update_timers_names.md
+actor_prepare_update_ticks = 0x1504C8BC; // type:func
+gActorUpdateParity = 0x800CC2B8;
+gSavedActorFrameTicks = 0x800CC2BA;
+gActorPreUpdateCallbacks = 0x80086004;
+gActorPostUpdateCallbacks = 0x8008600C;
+gPlayerUpdateFlags = 0x800CC2BC;
+player_update_timers = 0x1504BC38; // type:func
+player_update_stored_buttons = 0x1504C854; // type:func
+actor_script_set_blend_and_move_flags = 0x15076E10; // type:func
+
+// Swimming and air use. Evidence: docs/evidence/names/swim_air_names.md
+player_update_swimming = 0x1504B0FC; // type:func
+player_leave_water = 0x15052408; // type:func
+gFirstActorAirUsedTicks = 0x800CC382;
+gLevelChangeAirUsedTicks = 0x800D2132;

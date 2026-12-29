@@ -942,7 +942,7 @@ void actor_update_wanted_animation(Actor *arg0, f32 arg1) {
         rate = 0.0f;
     }
     actor_play_animation(arg0, arg0->wantedAnimation, rate,
-                 (f32)arg0->unk1D0, 0.0f, 0.0f, 0);
+                 (f32)arg0->wantedBlendTime, 0.0f, 0.0f, 0);
     if (arg0->animationRateControl == 0xFF) {
         fade = (f32)gMusicBeatLevels[gMusicBeatPlayer][0];
         if (fade >= 0.0f) {
@@ -3996,7 +3996,7 @@ void actor_reset(Actor *arg0) {
     arg0->groundVertices[2][2] = 0;
 }
 
-void func_15052408(void *);
+void player_leave_water(void *);
 void player_update_context_action(Actor *, s32, s32, f32, s32);
 void func_15052F58(s32, s32);
 void actor_fade(Actor *, u8, u8, u8, u8);
@@ -4052,7 +4052,7 @@ void player_choose_animation(Actor *actor, OSContPad *input) {
             anim = 0;
             if ((gActorButtonsPressed & 0x8000) && (gLevel != LEVEL_W1_TRAINING || ((struct Game83300ActorState *)actor->extension)->unk_8 <= 0) &&
                 actor->waterY - 60.0f - 30.0f < actor->y_position) {
-                func_15052408(actor);
+                player_leave_water(actor);
                 actor->extension->jumpStage = 0;
                 if (((struct Game83300ActorState *)actor->extension)->unk_7B != 7 && ((struct Game83300ActorState *)actor->extension)->unk_7B != 8) {
                     actor->extension->jumpStage = 1;
@@ -4062,7 +4062,7 @@ void player_choose_animation(Actor *actor, OSContPad *input) {
                     actor->xz_velocity = 0.0f;
                     actor->disable_run = 0xFF;
                 }
-                actor->unkAE = 0xC;
+                actor->coastUpdates = 0xC;
                 actor->y_velocity = 46.0f;
                 actor->gravity = 3.3f;
                 actor->counter3 = 2;

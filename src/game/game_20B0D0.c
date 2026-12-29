@@ -2134,7 +2134,7 @@ void match_start(void) {
     gStartingLives = gOptions[2];
     gStartingGrenades = 3;
     gStartingScore = 0;
-    D_800D2132 = 0;
+    gLevelChangeAirUsedTicks = 0;
     gMatchScoreTarget = gOptions[4];
     if (gOptions[3] >= 3) {
         gStartingLives = 99;

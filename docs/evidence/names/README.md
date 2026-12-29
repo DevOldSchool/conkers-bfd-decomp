@@ -162,6 +162,8 @@
 | Slopes and player contact, waiting for review | [Local tilt, slide speeds, strafe headings, push and carry targets and pull origin](slope_motion_names.md) |
 | Triangle and box tests, waiting for review | [Triangle rejection, plane equation, dimensions, half sizes and aspect ratios](triangle_box_names.md) |
 | Ledges and collision layers, waiting for review | [Layer traversal, placed object lists, push controls and ledge results](ledge_queries_names.md) |
+| Actor updates and stored input, waiting for review | [Scene callbacks, alternating updates, button timers and requested animation blends](actor_update_timers_names.md) |
+| Swimming and air use, waiting for review | [Swimming, leaving the water and preserving air use on a level change](swim_air_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and
