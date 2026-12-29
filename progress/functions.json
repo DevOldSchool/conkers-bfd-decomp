@@ -85545,7 +85545,7 @@
           },
           "size_bytes": 56,
           "state": "matched",
-          "symbol": "func_151CD35C",
+          "symbol": "liquid_column_send_start",
           "vram": "0x151CD35C"
         }
       },
@@ -85563,7 +85563,7 @@
           },
           "size_bytes": 56,
           "state": "matched",
-          "symbol": "func_151CD394",
+          "symbol": "liquid_column_send_stop",
           "vram": "0x151CD394"
         }
       },
@@ -85617,7 +85617,7 @@
           },
           "size_bytes": 328,
           "state": "matched",
-          "symbol": "func_151CD674",
+          "symbol": "liquid_column_update_points",
           "vram": "0x151CD674"
         }
       },
@@ -85635,7 +85635,7 @@
           },
           "size_bytes": 984,
           "state": "matched",
-          "symbol": "func_151CD7BC",
+          "symbol": "liquid_column_emit",
           "vram": "0x151CD7BC"
         }
       },
@@ -85653,7 +85653,7 @@
           },
           "size_bytes": 652,
           "state": "matched",
-          "symbol": "func_151CDB94",
+          "symbol": "liquid_column_fade",
           "vram": "0x151CDB94"
         }
       },
@@ -85671,7 +85671,7 @@
           },
           "size_bytes": 1628,
           "state": "matched",
-          "symbol": "func_151CDE20",
+          "symbol": "liquid_column_draw",
           "vram": "0x151CDE20"
         }
       },
@@ -85707,7 +85707,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "func_151CE49C",
+          "symbol": "liquid_column_free_later",
           "vram": "0x151CE49C"
         }
       },
@@ -85725,7 +85725,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "func_151CE4DC",
+          "symbol": "liquid_column_free",
           "vram": "0x151CE4DC"
         }
       },
@@ -85743,7 +85743,7 @@
           },
           "size_bytes": 280,
           "state": "matched",
-          "symbol": "func_151CE51C",
+          "symbol": "liquid_column_check_actor",
           "vram": "0x151CE51C"
         }
       },
@@ -85761,7 +85761,7 @@
           },
           "size_bytes": 156,
           "state": "matched",
-          "symbol": "func_151CE634",
+          "symbol": "liquid_column_find",
           "vram": "0x151CE634"
         }
       },

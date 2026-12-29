@@ -8321,3 +8321,18 @@ gJointSprayTarget = 0x800AAF90;
 joint_spray_destroy_trail = 0x151D0ED8; // type:func
 joint_spray_sprite_free_later = 0x151D0F08; // type:func
 joint_spray_sprite_free = 0x151D0F34; // type:func
+
+// Liquid column events, motion and contact. Evidence: docs/evidence/names/liquid_column_names.md
+liquid_column_send_start = 0x151CD35C; // type:func
+liquid_column_send_stop = 0x151CD394; // type:func
+liquid_column_update_points = 0x151CD674; // type:func
+liquid_column_emit = 0x151CD7BC; // type:func
+liquid_column_fade = 0x151CDB94; // type:func
+liquid_column_draw = 0x151CDE20; // type:func
+gLiquidColumnTextureSources = 0x800AAEE0;
+gLiquidColumnTextureIds1 = 0x8009083C;
+gLiquidColumnTextureIds2 = 0x80090B24;
+liquid_column_find = 0x151CE634; // type:func
+liquid_column_check_actor = 0x151CE51C; // type:func
+liquid_column_free_later = 0x151CE49C; // type:func
+liquid_column_free = 0x151CE4DC; // type:func

@@ -39,7 +39,7 @@ void event_27_create_effects(void);
 void *actor_find_by_id(u8);
 s32 character_fire_create(void *, u8, s16, s8, s8, s8, u8, s32, u8, s32);
 s32 placed_object_smoke_emitter_create(u8, u8, s32);
-void func_151CD35C(s32);
+void liquid_column_send_start(s32);
 void music_post_cue(u32, s32);
 void *actor_electric_shock_create(void *, s16, u8, s32);
 void particle_emitter_create_mirrored_z_pair(s32);
@@ -168,7 +168,7 @@ s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
         placed_object_smoke_emitter_create(arg1->args[0], 0xFF, 1);
         break;
     case 18:
-        func_151CD35C(arg1->args[0]);
+        liquid_column_send_start(arg1->args[0]);
         break;
     case 16:
         music_post_cue(0x10, 0);
@@ -257,7 +257,7 @@ s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
 void func_150B3DD0(void);
 void func_150C5C9C(void *);
 void aim_marker_request_removal(Actor *);
-void func_151CD394(s32);
+void liquid_column_send_stop(s32);
 void scrolling_overlay_fade_out(s16);
 void dog_fish_destroy_animated_quads(void);
 void ground_fire_sweep_stop(s32);
@@ -287,7 +287,7 @@ s32 event_dispatch_effect_native_4(s32 arg0, s32 *arg1) {
         light_effect_send_event(0x26, 0x18, 0);
         return;
     case 18:
-        func_151CD394(arg1[1]);
+        liquid_column_send_stop(arg1[1]);
         return;
     case 2:
         D_800D9920 = 0;

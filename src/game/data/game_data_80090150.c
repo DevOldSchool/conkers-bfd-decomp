@@ -286,7 +286,7 @@ u32 D_8009082C[1] = { 0xD0C }; /* [11] */
 u32 D_80090830[1] = { 0xFDE }; /* [12] */
 u32 gPullStreamRibbonTextureIds[1] = { 0x4A9 }; /* [24] */
 u32 gBoilerStreamRibbonTextureIds[1] = { 0xFDB }; /* [25] */
-u32 D_8009083C[1] = { 0xE36 }; /* [26] */
+u32 gLiquidColumnTextureIds1[1] = { 0xE36 }; /* [26] */
 u32 D_80090840[1] = { 0x4B8 }; /* [32] */
 u32 D_80090844[1] = { 0x4B9 }; /* [33] */
 u32 D_80090848[1] = { 0x4BA }; /* [34] */
@@ -453,7 +453,7 @@ u32 gGroundTrackTextureIds[1] = { 0x6C5 }; /* [188] */
 u32 D_80090B18[1] = { 0x10DF }; /* [189] */
 u32 gCanyonBeamTextureIds[1] = { 0x4FC }; /* [190] */
 u32 gCanyonSlowBeamTextureIds[1] = { 0x4FD }; /* [191] */
-u32 D_80090B24[1] = { 0x405 }; /* [192] */
+u32 gLiquidColumnTextureIds2[1] = { 0x405 }; /* [192] */
 u32 gCutsceneMarkerTextureIds[1] = { 0xE28 }; /* [193] */
 u32 D_80090B2C[1] = { 0x506 }; /* [194] */
 u32 D_80090B30[1] = { 0x508 }; /* [195] */
@@ -520,7 +520,7 @@ TextureSource gTextureSources[207] = {
     /*  23 */ { { (u32)D_800915BC }, 5, 0, 64, 64, 4, 1 },
     /*  24 */ { { (u32)gPullStreamRibbonTextureIds }, 1, 0, 32, 32, 0, 3 },
     /*  25 */ { { (u32)gBoilerStreamRibbonTextureIds }, 1, 0, 32, 64, 0, 2 },
-    /*  26 */ { { (u32)D_8009083C }, 1, 0, 32, 64, 0, 2 },
+    /*  26 */ { { (u32)gLiquidColumnTextureIds1 }, 1, 0, 32, 64, 0, 2 },
     /*  27 */ { { (u32)gSmallSplatTexture27Ids }, 1, 0, 32, 32, 0, 3 },
     /*  28 */ { { (u32)gSmallSplatTexture28Ids }, 1, 0, 32, 32, 0, 3 },
     /*  29 */ { { (u32)gLargeSplatTexture29Ids }, 1, 0, 32, 32, 0, 3 },
@@ -686,7 +686,7 @@ TextureSource gTextureSources[207] = {
     /* 189 */ { { (u32)D_80090B18 }, 1, 0, 16, 16, 0, 3 },
     /* 190 */ { { (u32)gCanyonBeamTextureIds }, 1, 0, 32, 32, 0, 3 },
     /* 191 */ { { (u32)gCanyonSlowBeamTextureIds }, 1, 0, 32, 32, 0, 3 },
-    /* 192 */ { { (u32)D_80090B24 }, 1, 0, 32, 64, 0, 2 },
+    /* 192 */ { { (u32)gLiquidColumnTextureIds2 }, 1, 0, 32, 64, 0, 2 },
     /* 193 */ { { (u32)gCutsceneMarkerTextureIds }, 1, 0, 16, 16, 0, 3 },
     /* 194 */ { { (u32)D_80090B2C }, 1, 0, 16, 16, 0, 2 },
     /* 195 */ { { (u32)D_80090B30 }, 1, 0, 16, 16, 0, 2 },

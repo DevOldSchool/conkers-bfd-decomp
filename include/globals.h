@@ -2082,7 +2082,7 @@ extern const f32 gSightZoomHalfHeights[5];
 extern const f32 gSightZoomBarX[5];
 extern const f32 gSightMinZoomOffsets[5][2];
 extern const f32 gSightInverseZoomRanges[5][2];
-extern const s32 D_800AAEE0[3];
+extern const s32 gLiquidColumnTextureSources[3];
 extern const f32 gModel25DeathPieceOffsets[7][3];
 extern const Model25DeathPieces gModel25DeathPieceModels;
 extern const Vec3f gJointStrandStarts[2];

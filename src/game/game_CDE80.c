@@ -659,7 +659,7 @@ void zone_fire_tracer(void *, s32, void *, u8);
 void sound_play_at_actor(s32, void *, s32, s32, s32);
 void tripwire_beams_check_actor(void *, s32);
 void zone_dispatch_action(void *, void *);
-void func_151CE51C(void *, void *);
+void liquid_column_check_actor(void *, void *);
 
 void zone_apply_actor_effect(Zone *event, Actor *actor, s32 slot, s64 prevBits) {
     u8 *color;
@@ -713,7 +713,7 @@ void zone_apply_actor_effect(Zone *event, Actor *actor, s32 slot, s64 prevBits) 
         zone_dispatch_action(actor, event);
         break;
     case 10:
-        func_151CE51C(actor, event);
+        liquid_column_check_actor(actor, event);
         break;
     }
 }

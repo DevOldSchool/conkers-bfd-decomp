@@ -434,8 +434,8 @@ s32 life_pickup_create(Vec3f *, f32, u8, u8, u8, s32, s32);
 void tripwire_beam_send_command(s32, void *);
 void sight_create_full(Camera *, u8, s8, u8, s32);
 void sight_remove(void *);
-void func_151CD35C(s32);
-void func_151CD394(s32);
+void liquid_column_send_start(s32);
+void liquid_column_send_stop(s32);
 void menu_start_title(void);
 void game_end(s32);
 void func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -745,7 +745,7 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
                 light_effect_send_event(0x28, 0x17, 0);
                 break;
             case 6:
-                func_151CD35C(record->unk_5);
+                liquid_column_send_start(record->unk_5);
                 break;
             case 7:
                 point_light_set_group_disabled(3, record->unk_5 ? 0 : 1);
@@ -786,7 +786,7 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
                 effect_send_event_to_all(0, 0x4F);
                 break;
             case 18:
-                func_151CD394(record->unk_5);
+                liquid_column_send_stop(record->unk_5);
                 break;
             case 19:
                 point_light_set_group_disabled(0xB, 0);

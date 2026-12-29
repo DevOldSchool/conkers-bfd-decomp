@@ -10,10 +10,9 @@
  * game_173D40; it is not defined there because a second unit, game_1FA770, reads it too, and the rule for a
  * table in its only reader asks for one reader.
  * Candidates: game_174BF0; game_175250, which links after it and reads neither list; an object of its own.
- * Read by: game_174BF0 (trail_effect_send_event), game_1FA770 (func_151CE634).
+ * Read by: game_174BF0 (trail_effect_send_event), game_1FA770 (liquid_column_find).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-/* Two effect kinds: trail_effect_send_event passes the list with its length, 2, to effect_send_event, and func_151CE634 walks
- * the effect lists of both. */
+/* trail_effect_send_event passes both kinds to effect_send_event. liquid_column_find walks both lists. */
 const s32 gTrailEffectTypes[2] = { 77, 34 };
