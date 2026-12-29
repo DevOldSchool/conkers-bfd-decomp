@@ -2612,7 +2612,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
     return 1;
 }
 void *memory_alloc(s32, s32, s32, s32);
-s32 func_1000E134(s32);
+s32 music_omit_on_skip(s32);
 void music_change(s32, s32, s32);
 s32 music_set_channels_percent(s32, s32, s32);
 void music_set_volume(s32, s32, s32);
@@ -2716,7 +2716,7 @@ s32 cutscene_handle_skip_aware_event(CutsceneEventRecord *event, s32 track, s32 
         }
     } else if (event->kind == 8) {
         if (event->unk_4 == 0) {
-            if (skipping != 0 && func_1000E134(event->value) != 0) {
+            if (skipping != 0 && music_omit_on_skip(event->value) != 0) {
                 return 1;
             }
             music_change(event->value, 0, 0);

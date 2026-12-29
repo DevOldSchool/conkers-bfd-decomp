@@ -188,6 +188,9 @@
 | Beam vertex and motion callbacks, waiting for review | [Upright quads, timed size targets, fading and segment motion](beam_vertex_and_motion_names.md) |
 | Joint trail particles and shutdown, waiting for review | [Joint offsets, particle width, end fades and owner events](joint_trail_particle_names.md) |
 | Wake trail points and attachment slots, waiting for review | [Trail geometry, two independent restart slots and owner events](wake_trail_points_names.md) |
+| Music channel updates, waiting for review | [Sequence notifications, control changes and tune callbacks](music_channel_updates_names.md) |
+| Sequence playback and storage, waiting for review | [Pause events, player slots, sequence buffers and audio heap](sequence_player_storage_names.md) |
+| Music records and GAME requests, waiting for review | [Player gains, cutscene skips, door state and the channel cue](music_record_gains_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

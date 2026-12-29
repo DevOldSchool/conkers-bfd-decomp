@@ -9151,3 +9151,11 @@ wake_trail_draw = 0x1519FE6C; // type:func
 wake_trail_free_later = 0x1519F108; // type:func
 wake_trail_free = 0x1519F168; // type:func
 wake_trail_event = 0x151A0950; // type:func
+
+// Audio heap storage. Evidence: docs/evidence/names/sequence_player_storage_names.md
+gAudioHeapStorage = 0x80044B20;
+
+// Music records and GAME requests. Evidence: docs/evidence/names/music_record_gains_names.md
+music_omit_on_skip = 0x1000E134; // type:func
+music_set_rock_solid_door_state = 0x1000E75C; // type:func
+music_clear_channel_cue = 0x1000E8C4; // type:func

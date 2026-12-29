@@ -539,7 +539,7 @@ void func_15173C90(s32, s32, s32);
 void pulse_track_set_level(s32, f32);
 void placed_object_sync_door_group(void *, s32);
 s32 cutscene_has_object_track(s32, s32);
-void func_1000E75C(s32);
+void music_set_rock_solid_door_state(s32);
 void placed_object_play_sound(void *, s32, s32, s16, s32, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -657,7 +657,7 @@ void placed_object_update_y_door(PlacedObject *door, s32 initialMode) {
         }
         index = (door->settings.w >> 24) & 0xFF;
         if (gLevel == LEVEL_W1_BRONTO_CAVERN) {
-            func_1000E75C(255.0f - fabsf(((angle - (f32)openAngle) * 255.0f) / (f32)openAngle));
+            music_set_rock_solid_door_state(255.0f - fabsf(((angle - (f32)openAngle) * 255.0f) / (f32)openAngle));
             return;
         }
         if (index != 0) {

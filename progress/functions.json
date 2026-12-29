@@ -95721,7 +95721,7 @@
           },
           "size_bytes": 504,
           "state": "matched",
-          "symbol": "func_8000B638",
+          "symbol": "music_update_cue_and_cavern",
           "vram": "0x8000B638"
         }
       },
@@ -95775,7 +95775,7 @@
           },
           "size_bytes": 228,
           "state": "matched",
-          "symbol": "func_8000BA18",
+          "symbol": "music_update_near_cue_channels",
           "vram": "0x8000BA18"
         }
       },
@@ -95793,7 +95793,7 @@
           },
           "size_bytes": 236,
           "state": "matched",
-          "symbol": "func_8000BAFC",
+          "symbol": "music_update_far_cue_channels",
           "vram": "0x8000BAFC"
         }
       },
@@ -95811,7 +95811,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "func_8000BBE8",
+          "symbol": "music_init_channel_control",
           "vram": "0x8000BBE8"
         }
       },
@@ -95883,7 +95883,7 @@
           },
           "size_bytes": 480,
           "state": "matched",
-          "symbol": "func_8000C350",
+          "symbol": "music_update_frontend_cue",
           "vram": "0x8000C350"
         }
       },
@@ -96243,7 +96243,7 @@
           },
           "size_bytes": 72,
           "state": "matched",
-          "symbol": "func_8000E134",
+          "symbol": "music_omit_on_skip",
           "vram": "0x8000E134"
         }
       },
@@ -96369,7 +96369,7 @@
           },
           "size_bytes": 88,
           "state": "matched",
-          "symbol": "func_8000E704",
+          "symbol": "music_send_control_5c",
           "vram": "0x8000E704"
         }
       },
@@ -96387,7 +96387,7 @@
           },
           "size_bytes": 20,
           "state": "matched",
-          "symbol": "func_8000E75C",
+          "symbol": "music_set_rock_solid_door_state",
           "vram": "0x8000E75C"
         }
       },
@@ -96441,7 +96441,7 @@
           },
           "size_bytes": 44,
           "state": "matched",
-          "symbol": "func_8000E8C4",
+          "symbol": "music_clear_channel_cue",
           "vram": "0x8000E8C4"
         }
       },
@@ -97575,7 +97575,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "func_800085B8",
+          "symbol": "sequence_set_channel_notifications",
           "vram": "0x800085B8"
         }
       },
@@ -97791,7 +97791,7 @@
           },
           "size_bytes": 152,
           "state": "matched",
-          "symbol": "func_80008A94",
+          "symbol": "sequence_send_control_5c",
           "vram": "0x80008A94"
         }
       },
@@ -97953,7 +97953,7 @@
           },
           "size_bytes": 56,
           "state": "matched",
-          "symbol": "func_80008F58",
+          "symbol": "sequence_pause",
           "vram": "0x80008F58"
         }
       },

@@ -129,7 +129,7 @@ void audio_create_manager(AudioDriverConfig *c, s32 pri, AudioDeviceConfig *amc)
     u32 i;
     f32 fsize;
 
-    voice_init((s32)&D_8003E370);
+    voice_init((s32)&gAudioHeap);
     c->dma = D_10009980;
     c->outputRate = osAiSetFrequency(amc->frequency);
     c->fetch = D_10009FFC;

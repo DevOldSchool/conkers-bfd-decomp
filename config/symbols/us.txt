@@ -23,7 +23,7 @@ __libm_qnan_f = 0x8002C920; // size:0x4
 // init_B1B0's .data, with the size of each definition, so that the report's
 // reference reads the sequence table as words and as one object.
 // See docs/evidence/data-layout/main_unit_data.md.
-D_8002B070 = 0x8002B070; // size:0x4
+gMusicRockSolidState = 0x8002B070; // size:0x4
 gMusicTuneInfo = 0x8002B074; // type:u32 size:0x960
 gMusicBeatModes = 0x8002B9D4; // size:0x20
 gMusicBeatMasks = 0x8002B9F4; // size:0x10
@@ -696,3 +696,31 @@ rspbootTextStart = 0x100290D0;
 rspbootTextEnd = 0x100291A0;
 gGraphicsOutputBuffer = 0x80038090;
 gGraphicsOutputBufferEnd = 0x80038094;
+
+// Music channel updates. Evidence: docs/evidence/names/music_channel_updates_names.md
+sequence_set_channel_notifications = 0x800085B8; // type:func
+sequence_send_control_5c = 0x80008A94; // type:func
+music_send_control_5c = 0x8000E704; // type:func
+music_update_cue_and_cavern = 0x8000B638; // type:func
+music_update_near_cue_channels = 0x8000BA18; // type:func
+music_update_far_cue_channels = 0x8000BAFC; // type:func
+music_init_channel_control = 0x8000BBE8; // type:func
+music_update_frontend_cue = 0x8000C350; // type:func
+gMusicPlayerRecordsEnd = 0x800417BC;
+gMusicBeatTimeCopy = 0x80041880;
+
+// Sequence playback and storage. Evidence: docs/evidence/names/sequence_player_storage_names.md
+sequence_pause = 0x80008F58; // type:func
+gSequencePlayersEnd = 0x8003C90C;
+gSequenceStreams = 0x8003CA58;
+gSequenceFile = 0x8003CD40;
+gSequenceLengths = 0x8003C910;
+gSequenceLoadedIds = 0x8003CA3C;
+gSequenceBuffers = 0x8003CA48;
+gAudioHeap = 0x8003E370;
+gAudioHeapStorage = 0x80044B20;
+
+// Music records and GAME requests. Evidence: docs/evidence/names/music_record_gains_names.md
+music_omit_on_skip = 0x8000E134; // type:func
+music_set_rock_solid_door_state = 0x8000E75C; // type:func
+music_clear_channel_cue = 0x8000E8C4; // type:func

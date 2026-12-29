@@ -639,7 +639,7 @@ void player_play_idle(void) {
 }
 
 void music_post_cue(u32, s32);
-void func_1000E8C4(s32);
+void music_clear_channel_cue(s32);
 void music_change(s32, s32, s32);
 void music_stop(s32, s32);
 void sound_stop_actor_channel2(s32);
@@ -682,7 +682,7 @@ void player_idle_apply_frame_flags(void *actor) {
         if ((changed & flags & 2) == 2) {
             music_post_cue(1, 0);
         } else if ((changed & previousFlags & 2) == 2) {
-            func_1000E8C4(1);
+            music_clear_channel_cue(1);
         }
         if ((changed & flags & 4) == 4) {
             if (gPlayerIdleMusicTrack == 0) {
