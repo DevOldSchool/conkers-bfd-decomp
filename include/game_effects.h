@@ -1119,7 +1119,7 @@ typedef struct FlatQuadEffect {
 /* Type 0x21, game_1BA670.c: joint_emitter_create allocates it. Emits particles from the joints of an actor. */
 typedef struct JointEmitterEffect {
     EffectLink link;
-    u8 unk_0C;              // the fifth argument of effect_create
+    u8 eventKey;              // the fifth argument of effect_create
     u8 unk_0D[3];
     s32 flags;              // bit 0: update
     s32 unk_14;
@@ -1131,16 +1131,16 @@ typedef struct JointEmitterEffect {
     s8 callback;            // -1 for none
     u8 table;               // which emitters run; joint_emitter_set_table changes it
     u8 unk_23;
-    f32 unk_24;
-    s32 unk_28;
-    u8 unk_2C;
-    u8 unk_2D;
+    f32 spawnAccumulator;
+    s32 activeCount;
+    u8 mode;
+    u8 emitterMode;
     u8 unk_2E[2];
-    void *unk_30;
+    void *scaleLink;
     f32 scale;
     Vec3f position;
     u8 unk_44[4];
-    u8 slots[0x960];        // 100 slots, see Game1BA670Slot of game_1BA670.c
+    u8 slots[0x960];        // 100 slots, see JointEmitterSlot of game_1BA670.c
     u8 unk_9A8[0x44];
 } JointEmitterEffect;       // size 0x9EC
 
@@ -1249,45 +1249,45 @@ typedef struct Game1BDC20Emitter {
     s16 lifeRange;
 } Game1BDC20Emitter;
 
-/* Emitter data of src/game/game_1BA670.c, which joint_emitter_update walks from D_8008D5E0: a record gives rows of
- * emitter pointers and id groups, an emitter its points and its definition. The data is in
+/* joint_emitter_update reads gJointEmitterProfiles for rows of emitter pointers
+ * and animation groups. Each emitter has points and a particle definition. See
  * src/game/data/game_data_8008D690.c. */
-typedef struct Game1BA670Def {
-    f32 maxA;
-    f32 minA;
-    f32 maxB;
-    f32 minB;
-    f32 alternateB;
-    f32 maxC;
-    f32 minC;
-    Vec3f unk_1C;
-    s16 unk_28;
-    s16 unk_2A;
-    f32 unk_2C;
-    f32 unk_30;
-    s16 lifeMin;
-    s16 lifeRange;
-    u8 kind;
-    u8 subKind;
-    u8 layer;
-    u8 color[4];
-    u8 spawner;
-} Game1BA670Def;
+typedef struct JointParticleDefinition {
+    f32 widthEnd;
+    f32 widthStart;
+    f32 heightPivot;
+    f32 heightStart;
+    f32 heightEnd;
+    f32 maxFrameSpeed;
+    f32 minFrameSpeed;
+    Vec3f gravityDragShrink;
+    s16 fadeThreshold;
+    s16 alphaPerTick;
+    f32 endpointBlend;
+    f32 swing;
+    s16 releaseLifeMin;
+    s16 releaseLifeRange;
+    u8 updateCallback;
+    u8 updateCallback2;
+    u8 vertexCallback;
+    u8 releaseCallbacks[4];
+    u8 setupCallback;
+} JointParticleDefinition;
 
-typedef struct Game1BA670Point {
+typedef struct JointEmitterPoint {
     Vec3f offset;
     s16 bone;
     u8 unk_E[2];  // not read
-} Game1BA670Point;
+} JointEmitterPoint;
 
-typedef struct Game1BA670Emitter {
-    Game1BA670Def *def;
-    s32 count;
-    Game1BA670Point *points;
+typedef struct JointEmitterConfig {
+    JointParticleDefinition *def;
+    s32 slotCount;
+    JointEmitterPoint *points;
     f32 rate;
-    s32 max;
-    s16 lifeMin;
-    s16 lifeRange;
+    s32 activeLimit;
+    s16 holdMin;
+    s16 holdRange;
     u8 shape;
     u8 mode;
     u8 unk_1A[2];  // not read
@@ -1296,22 +1296,22 @@ typedef struct Game1BA670Emitter {
     f32 offsetY;
     Vec3f local;
     u8 bone;
-} Game1BA670Emitter;
+} JointEmitterConfig;
 
-typedef struct Game1BA670Group {
+typedef struct JointEmitterAnimationGroup {
     s16 count;
     u8 unk_2[2];  // not read
-    u8 *ids;
-} Game1BA670Group;
+    u8 *animationIds;
+} JointEmitterAnimationGroup;
 
-/* A 12-byte record that D_8008D5E0 points at: unk_0 holds six rows of unk_4 + 2 emitter pointers, unk_8 the unk_4
- * id groups that pick an entry of a row. */
-typedef struct Game1BA670Record {
-    Game1BA670Emitter **unk_0;
-    s16 unk_4;
+/* Each profile points to six representation rows. Each row has
+ * groupCount + 2 entries. The animation groups select the first columns. */
+typedef struct JointEmitterProfile {
+    JointEmitterConfig **rows;
+    s16 groupCount;
     s16 unk_6;  // not read
-    Game1BA670Group *unk_8;
-} Game1BA670Record;
+    JointEmitterAnimationGroup *animationGroups;
+} JointEmitterProfile;
 
 /* lives_display_create copies gLivesDigitTextures and selects values[digit] for each displayed digit. */
 typedef struct LivesDigitTextures {
@@ -1472,11 +1472,11 @@ typedef struct CharacterFireDamage {
     struct Actor *source;
 } CharacterFireDamage;
 
-/* D_800A74D4: the one effect kind of joint_emitter_send_event (game_1BC650), which copies the whole struct to a local and passes
- * the address of value as a list of length 1 to effect_send_event. */
-typedef struct Game1BC650DispatchDescriptor {
+/* joint_emitter_send_event copies gJointEmitterEventKind to the stack
+ * and passes its value as a list of length 1 to effect_send_event. */
+typedef struct JointEmitterEventKind {
     s32 value;
-} Game1BC650DispatchDescriptor;
+} JointEmitterEventKind;
 
 /* gFlameEmitterTemplates: an emitter template of zone_create_flame_emitter (game_40490), 0x38 bytes; the level object's word 0x18 picks one. */
 typedef struct FlameEmitterTemplate {

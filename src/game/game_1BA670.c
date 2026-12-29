@@ -8,197 +8,198 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_code_selected_callback_groups.md
  */
 
-typedef struct Game1BA670Node {
+typedef struct JointEmitterNode {
     EffectLink link;
-    u8 padC[0xC];
+    u8 unk_C[0xC];
     Actor *owner;
-    u8 group;
-} Game1BA670Node;
+    u8 actorKey;
+} JointEmitterNode;
 
-typedef struct Game1BA670Spawn {
+typedef struct JointEmitterParams {
     Actor *owner;
-    u8 group;
+    u8 actorKey;
     s16 duration;
-    u8 enabled;
-    s8 direction;
-    u8 mode;
-} Game1BA670Spawn;
+    u8 timerFlags;
+    s8 callback;
+    u8 table;
+} JointEmitterParams;
 
-void *joint_emitter_create(Game1BA670Spawn *arg0, u8 arg1);
+void *joint_emitter_create(JointEmitterParams *arg0, u8 arg1);
 
-void *joint_emitter_create_preset(Actor *owner, s16 arg1, s16 duration, u8 arg3, u8 arg4, s32 arg5, const void *arg6) {
-    Game1BA670Spawn spawn;
+void *joint_emitter_create_preset(Actor *owner, s16 preset, s16 duration, u8 removeExisting, u8 eventKey, s32 group,
+                                  const void *label) {
+    JointEmitterParams spawn;
     s32 row;
 
     if (owner == NULL) {
         return NULL;
     }
-    if (arg3) {
+    if (removeExisting) {
         for (row = 0; row < 2; row++) {
-            Game1BA670Node *node = (Game1BA670Node *)gEffectLists[row][0x21];
+            JointEmitterNode *node = (JointEmitterNode *)gEffectLists[row][0x21];
             gEffectWalkDepth++;
             while (node != NULL) {
                 gEffectWalkNext[gEffectWalkDepth] = node->link.next;
-                if (node->owner == owner || node->group == owner->unique_id) {
+                if (node->owner == owner || node->actorKey == owner->unique_id) {
                     effect_destroy(node);
                 }
-                node = (Game1BA670Node *)gEffectWalkNext[gEffectWalkDepth];
+                node = (JointEmitterNode *)gEffectWalkNext[gEffectWalkDepth];
             }
             gEffectWalkDepth--;
         }
     }
     spawn.owner = owner;
-    spawn.group = owner->unique_id;
-    switch (arg1) {
+    spawn.actorKey = owner->unique_id;
+    switch (preset) {
     case 10:
         spawn.duration = 0x4B;
-        spawn.enabled = owner->health ? 1 : 0;
-        spawn.direction = 1;
-        spawn.mode = 7;
-        return joint_emitter_create(&spawn, arg4);
+        spawn.timerFlags = owner->health ? 1 : 0;
+        spawn.callback = 1;
+        spawn.table = 7;
+        return joint_emitter_create(&spawn, eventKey);
     case 11:
         spawn.duration = 0x4B;
-        spawn.enabled = owner->health ? 1 : 0;
-        spawn.direction = 0;
-        spawn.mode = 1;
-        return joint_emitter_create(&spawn, arg4);
+        spawn.timerFlags = owner->health ? 1 : 0;
+        spawn.callback = 0;
+        spawn.table = 1;
+        return joint_emitter_create(&spawn, eventKey);
     case 12:
         spawn.duration = 0x4B;
-        spawn.enabled = owner->health ? 1 : 0;
-        spawn.direction = 1;
-        spawn.mode = 7;
-        return joint_emitter_create(&spawn, arg4);
+        spawn.timerFlags = owner->health ? 1 : 0;
+        spawn.callback = 1;
+        spawn.table = 7;
+        return joint_emitter_create(&spawn, eventKey);
     case 1:
         spawn.duration = 0x1F4;
-        spawn.enabled = 1;
-        spawn.direction = 0;
-        spawn.mode = 1;
-        return joint_emitter_create(&spawn, arg4);
+        spawn.timerFlags = 1;
+        spawn.callback = 0;
+        spawn.table = 1;
+        return joint_emitter_create(&spawn, eventKey);
     case 2:
         spawn.duration = 0xBB8;
-        spawn.enabled = 1;
-        spawn.direction = 1;
-        spawn.mode = 7;
-        return joint_emitter_create(&spawn, arg4);
+        spawn.timerFlags = 1;
+        spawn.callback = 1;
+        spawn.table = 7;
+        return joint_emitter_create(&spawn, eventKey);
     case 3:
         spawn.duration = 0xC8;
-        spawn.enabled = 1;
-        spawn.direction = -1;
-        spawn.mode = 8;
-        return joint_emitter_create(&spawn, arg4);
+        spawn.timerFlags = 1;
+        spawn.callback = -1;
+        spawn.table = 8;
+        return joint_emitter_create(&spawn, eventKey);
     case 4:
         spawn.duration = 0xC8;
-        spawn.enabled = 1;
-        spawn.direction = -1;
-        spawn.mode = 9;
-        return joint_emitter_create(&spawn, arg4);
+        spawn.timerFlags = 1;
+        spawn.callback = -1;
+        spawn.table = 9;
+        return joint_emitter_create(&spawn, eventKey);
     case 5:
         spawn.duration = 0xBB8;
-        spawn.enabled = 0;
-        spawn.direction = -1;
-        spawn.mode = 2;
-        return joint_emitter_create(&spawn, arg4);
+        spawn.timerFlags = 0;
+        spawn.callback = -1;
+        spawn.table = 2;
+        return joint_emitter_create(&spawn, eventKey);
     case 6:
         spawn.duration = 0xBB8;
-        spawn.enabled = 0;
-        spawn.direction = -1;
-        spawn.mode = 3;
-        return joint_emitter_create(&spawn, arg4);
+        spawn.timerFlags = 0;
+        spawn.callback = -1;
+        spawn.table = 3;
+        return joint_emitter_create(&spawn, eventKey);
     case 7:
         spawn.duration = 0xBB8;
-        spawn.enabled = 0;
-        spawn.direction = -1;
-        spawn.mode = 4;
-        return joint_emitter_create(&spawn, arg4);
+        spawn.timerFlags = 0;
+        spawn.callback = -1;
+        spawn.table = 4;
+        return joint_emitter_create(&spawn, eventKey);
     case 8:
         spawn.duration = 0xBB8;
-        spawn.enabled = 0;
-        spawn.direction = -1;
-        spawn.mode = 5;
-        return joint_emitter_create(&spawn, arg4);
+        spawn.timerFlags = 0;
+        spawn.callback = -1;
+        spawn.table = 5;
+        return joint_emitter_create(&spawn, eventKey);
     case 9:
         spawn.duration = 0xBB8;
-        spawn.enabled = 0;
-        spawn.direction = -1;
-        spawn.mode = 6;
-        return joint_emitter_create(&spawn, arg4);
+        spawn.timerFlags = 0;
+        spawn.callback = -1;
+        spawn.table = 6;
+        return joint_emitter_create(&spawn, eventKey);
     case 13:
         spawn.duration = duration;
-        spawn.enabled = (duration == 999) ? 0 : 1;
-        spawn.direction = -1;
-        spawn.mode = 10;
-        return joint_emitter_create(&spawn, arg4);
+        spawn.timerFlags = (duration == 999) ? 0 : 1;
+        spawn.callback = -1;
+        spawn.table = 10;
+        return joint_emitter_create(&spawn, eventKey);
     case 14:
         spawn.duration = duration;
-        spawn.enabled = 1;
-        spawn.direction = -1;
-        spawn.mode = 11;
-        return joint_emitter_create(&spawn, arg4);
+        spawn.timerFlags = 1;
+        spawn.callback = -1;
+        spawn.table = 11;
+        return joint_emitter_create(&spawn, eventKey);
     case 15:
         spawn.duration = duration;
-        spawn.enabled = (duration == 999) ? 0 : 1;
-        spawn.direction = -1;
-        spawn.mode = 12;
-        return joint_emitter_create(&spawn, arg4);
+        spawn.timerFlags = (duration == 999) ? 0 : 1;
+        spawn.callback = -1;
+        spawn.table = 12;
+        return joint_emitter_create(&spawn, eventKey);
     case 16:
         spawn.duration = duration;
-        spawn.enabled = (duration == 999) ? 0 : 1;
-        spawn.direction = -1;
-        spawn.mode = 13;
-        return joint_emitter_create(&spawn, arg4);
+        spawn.timerFlags = (duration == 999) ? 0 : 1;
+        spawn.callback = -1;
+        spawn.table = 13;
+        return joint_emitter_create(&spawn, eventKey);
     case 17:
         spawn.duration = 0x12C;
-        spawn.enabled = 1;
-        spawn.direction = -1;
-        spawn.mode = 14;
-        return joint_emitter_create(&spawn, arg4);
+        spawn.timerFlags = 1;
+        spawn.callback = -1;
+        spawn.table = 14;
+        return joint_emitter_create(&spawn, eventKey);
     case 18:
         spawn.duration = duration;
-        spawn.enabled = 1;
-        spawn.direction = -1;
-        spawn.mode = 15;
-        return joint_emitter_create(&spawn, arg4);
+        spawn.timerFlags = 1;
+        spawn.callback = -1;
+        spawn.table = 15;
+        return joint_emitter_create(&spawn, eventKey);
     }
     return NULL;
 }
 
-typedef struct Game1BA670Motion {
-    f32 maxA;
-    f32 minA;
-    f32 targetA;
-    f32 maxB;
-    f32 minB;
-    f32 alternateB;
-    f32 targetB;
-    s16 timerA;
-    s16 timerB;
-    f32 maxC;
-    f32 minC;
+typedef struct JointParticleMotion {
+    f32 widthEnd;
+    f32 widthStart;
+    f32 targetWidth;
+    f32 heightPivot;
+    f32 heightStart;
+    f32 heightEnd;
+    f32 targetHeight;
+    s16 widthTimer;
+    s16 heightTimer;
+    f32 maxFrameSpeed;
+    f32 minFrameSpeed;
     u8 unk_28[4];
-    s16 timerC;
+    s16 frameSpeedTimer;
     u8 unk_2E[2];
     Vec3f velocity;
-    Vec3f unk_3C;
-    s16 unk_48;
-    s16 unk_4A;
-    f32 unk_4C;
-    f32 unk_50;
-    Game1BA670Def *def;
-} Game1BA670Motion;
+    Vec3f gravityDragShrink;
+    s16 fadeThreshold;
+    s16 alphaPerTick;
+    f32 endpointBlend;
+    f32 swing;
+    JointParticleDefinition *def;
+} JointParticleMotion;
 
-typedef struct Game1BA670Effect {
+typedef struct JointParticleBeam {
     u8 unk_0[0x1C];
-    s16 unk_1C;
+    s16 timer;
     u8 unk_1E[0x16];
     Vec3f position;
     Vec3f previous;
     u8 unk_4C[0xC];
     s32 flags;
     u8 unk_5C[0xB4];
-    Game1BA670Motion motion;
-} Game1BA670Effect;
+    JointParticleMotion motion;
+} JointParticleBeam;
 
-typedef struct Game1BA670Packet {
+typedef struct JointParticleBeamParams {
     s8 texture;
     u8 callbackSet;
     s16 modes;
@@ -217,116 +218,116 @@ typedef struct Game1BA670Packet {
     u8 unk_46[2];
     s32 visibility;
     u8 unk_4C[0xC];
-} Game1BA670Packet;
+} JointParticleBeamParams;
 
 
-typedef struct Game1BA670Slot {
-    Game1BA670Effect *effect;
+typedef struct JointEmitterSlot {
+    JointParticleBeam *effect;
     s32 timer;
     Vec3f offset;
-    struct Game1BA670Slot *next;
-} Game1BA670Slot;
+    struct JointEmitterSlot *next;
+} JointEmitterSlot;
 
-typedef struct Game1BA670Link {
+typedef struct JointEmitterScaleLink {
     u8 unk_0[0x18];
-    f32 *unk_18;
-} Game1BA670Link;
+    f32 *percent;
+} JointEmitterScaleLink;
 
-typedef struct Game1BA670State {
+typedef struct JointEmitterState {
     u8 unk_0[0x10];
     s32 flags;
     u8 unk_14[4];
     Actor *owner;
-    u8 group;
+    u8 actorKey;
     u8 unk_1D;
     s16 timer;
     u8 timerFlags;
     s8 callback;
     u8 table;
     u8 unk_23;
-    f32 field_24;
-    s32 field_28;
+    f32 spawnAccumulator;
+    s32 activeCount;
     u8 mode;
     u8 emitterMode;
     u8 unk_2E[2];
-    Game1BA670Link *link;
+    JointEmitterScaleLink *scaleLink;
     f32 scale;
     Vec3f position;
     u8 unk_44[4];
-    Game1BA670Slot slots[100];
-} Game1BA670State;
+    JointEmitterSlot slots[100];
+} JointEmitterState;
 
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void *beam_effect_create(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
 f32 random_fraction(void);
 void *memcpy(void *, const void *, u32);
-typedef void (*Game1BA670Callback)(s8 *, u8 *, s8 *, s8 *, s8 *, u8 *, s16 *);
-typedef s32 (*Game1BA670StateCallback)(struct JointEmitterEffect *);
-void joint_emitter_update(void *arg0) {
-    Game1BA670State *state = arg0;
+typedef void (*JointParticleSetupCallback)(s8 *, u8 *, s8 *, s8 *, s8 *, u8 *, s16 *);
+typedef s32 (*JointEmitterExpiryCallback)(struct JointEmitterEffect *);
+void joint_emitter_update(void *effect) {
+    JointEmitterState *state = effect;
     s8 kill;
 
     kill = 0;
     if (!(state->flags & 1)) {
-        if (state->field_28 != 0) {
+        if (state->activeCount != 0) {
             joint_emitter_clear(state);
             state->mode = 1;
         }
         return;
     }
-    if (state->owner != NULL && state->owner->interaction_state != 0 && state->owner->unique_id == state->group) {
+    if (state->owner != NULL && state->owner->interaction_state != 0 && state->owner->unique_id == state->actorKey) {
         u8 mode;
-        s32 count;
-        Game1BA670Record *table;
-        Game1BA670Emitter **row;
-        Game1BA670Emitter *emitter;
+        s32 groupCount;
+        JointEmitterProfile *profile;
+        JointEmitterConfig **row;
+        JointEmitterConfig *emitter;
         s32 found;
-        u8 reset;
+        u8 modeChanged;
         s16 i;
-        Game1BA670Slot *slot;
-        Game1BA670Slot *prev;
-        Game1BA670Slot *first;
+        JointEmitterSlot *slot;
+        JointEmitterSlot *cursor;
+        JointEmitterSlot *previous;
         s32 index;
-        s32 free;
+        s32 freeCount;
         u8 isFree;
 
-        if (state->link != NULL) {
-            state->scale = *state->link->unk_18 * 0.01f;
+        if (state->scaleLink != NULL) {
+            state->scale = *state->scaleLink->percent * 0.01f;
         }
         if (state->timerFlags & 1) {
             state->timer -= gFrameTicks;
             if (state->timer < 0) {
                 if (state->callback != -1) {
-                    kill = D_8008D628[state->callback]((struct JointEmitterEffect *)state);
+                    kill = gJointEmitterExpiryCallbacks[state->callback]((struct JointEmitterEffect *)state);
                 } else {
                     kill = 1;
                 }
             }
         }
-        prev = NULL;
+        cursor = NULL;
         if (state->owner->hiddenViews & (1 << gViewCurrent)) {
             if (!(state->mode & 1)) {
                 joint_emitter_clear(state);
                 state->mode |= 1;
             }
         } else {
-            reset = 0;
-            free = 0;
-            first = NULL;
-            table = D_8008D5E0[state->table];
+            modeChanged = 0;
+            freeCount = 0;
+            previous = NULL;
+            profile = gJointEmitterProfiles[state->table];
             if (state->owner->jointMatrices != NULL && (state->owner->hiddenViews & 0xF) != 0xF) {
                 mode = 4;
-                count = table->unk_4;
-                row = table->unk_0 + state->owner->representationIndex * (count + 2);
-                emitter = row[count];
+                groupCount = profile->groupCount;
+                row = profile->rows + state->owner->representationIndex * (groupCount + 2);
+                emitter = row[groupCount];
                 i = 0;
                 found = 0;
-                while (!found && i < table->unk_4) {
+                while (!found && i < profile->groupCount) {
                     s16 j;
 
-                    for (j = 0; !found && j < table->unk_8[i].count; j++) {
-                        if (state->owner->animationId.uh == table->unk_8[i].ids[j]) {
+                    for (j = 0; !found && j < profile->animationGroups[i].count; j++) {
+                        if (state->owner->animationId.uh == profile->animationGroups[i].animationIds[j]) {
                             found = 1;
                             emitter = row[i];
                         }
@@ -334,13 +335,14 @@ void joint_emitter_update(void *arg0) {
                     i++;
                 }
             } else {
-                emitter = (table->unk_0 + state->owner->representationIndex * (table->unk_4 + 2))[table->unk_4 + 1];
+                emitter = (profile->rows + state->owner->representationIndex * (profile->groupCount + 2))
+                    [profile->groupCount + 1];
                 mode = 2;
             }
             if (!(state->mode & 8) && (state->mode != mode || emitter->mode != state->emitterMode)) {
                 joint_emitter_clear(state);
-                reset = 1;
-                state->field_24 = emitter->max;
+                modeChanged = 1;
+                state->spawnAccumulator = emitter->activeLimit;
             }
             if (mode == 2) {
                 state->position.x = state->owner->x_position;
@@ -351,7 +353,7 @@ void joint_emitter_update(void *arg0) {
                               emitter->local.z, &state->position.x, &state->position.y, &state->position.z);
             }
             slot = state->slots;
-            for (index = 0; index < emitter->count; index++, slot++) {
+            for (index = 0; index < emitter->slotCount; index++, slot++) {
                 isFree = 1;
                 if (slot->effect) {
                     slot->effect->previous = slot->effect->position;
@@ -366,7 +368,7 @@ void joint_emitter_update(void *arg0) {
                     }
                     slot->timer -= gFrameTicks;
                     if (slot->timer < 0) {
-                        Game1BA670Motion *active = &slot->effect->motion;
+                        JointParticleMotion *active = &slot->effect->motion;
 
                         active->velocity.x = (slot->effect->position.x -
                                               slot->effect->previous.x) * gFrameTimeStepInverse;
@@ -383,59 +385,62 @@ void joint_emitter_update(void *arg0) {
                             active->velocity.z = -10.0f;
                         }
                         active->velocity.y = 0.0f;
-                        beam_effect_set_callbacks(slot->effect, active->def->color[0], active->def->color[1],
-                                      active->def->color[2], active->def->color[3]);
-                        slot->effect->unk_1C =
-                            random_u32() % (active->def->lifeRange + 1) + active->def->lifeMin;
+                        beam_effect_set_callbacks(slot->effect, active->def->releaseCallbacks[0],
+                            active->def->releaseCallbacks[1],
+                            active->def->releaseCallbacks[2], active->def->releaseCallbacks[3]);
+                        slot->effect->timer =
+                            random_u32() % (active->def->releaseLifeRange + 1) + active->def->releaseLifeMin;
                         slot->effect->flags |= 1;
                         slot->effect = NULL;
-                        state->field_28--;
+                        state->activeCount--;
                     } else {
                         isFree = 0;
                     }
                 }
                 if (isFree) {
-                    free++;
-                    if (first == NULL) {
-                        first = slot;
+                    freeCount++;
+                    if (previous == NULL) {
+                        previous = slot;
                     }
-                    slot->next = prev;
-                    prev = slot;
+                    slot->next = cursor;
+                    cursor = slot;
                 }
             }
-            if (free != 0) {
-                state->field_24 += emitter->rate;
-                if (state->field_24 > 1.0f) {
-                    Game1BA670Packet packet;
-                    Game1BA670Motion motion;
-                    Game1BA670Def *def;
-                    u8 ok;
-                    u8 layer;
+            if (freeCount != 0) {
+                state->spawnAccumulator += emitter->rate;
+                if (state->spawnAccumulator > 1.0f) {
+                    JointParticleBeamParams packet;
+                    JointParticleMotion motion;
+                    JointParticleDefinition *def;
+                    u8 canCreate;
+                    u8 flips;
 
                     def = emitter->def;
-                    ok = 1;
-                    first->next = prev;
+                    canCreate = 1;
+                    previous->next = cursor;
                     packet.frame = 0;
-                    motion.maxC = def->maxC;
-                    motion.minC = def->minC;
-                    motion.timerC = 0;
-                    packet.frameSpeed = (def->maxC + def->minC) * 0.5f;
-                    motion.unk_3C.x = def->unk_1C.x;
-                    motion.unk_3C.y = def->unk_1C.y;
-                    motion.unk_3C.z = def->unk_1C.z;
-                    motion.unk_4C = def->unk_2C;
-                    motion.unk_50 = def->unk_30;
-                    motion.unk_48 = def->unk_28;
-                    motion.unk_4A = def->unk_2A;
-                    motion.maxA = def->maxA * state->scale;
-                    motion.minA = def->minA * state->scale;
-                    motion.timerA = 0;
-                    motion.targetA = packet.range[0] = reset ? (motion.maxA + motion.minA) * 0.5f : 0.0f;
-                    motion.maxB = def->maxB * state->scale;
-                    motion.minB = def->minB * state->scale;
-                    motion.alternateB = def->alternateB * state->scale;
-                    motion.timerB = 0;
-                    motion.targetB = packet.range[1] = reset ? (motion.maxB + motion.minB) * 0.5f : 0.0f;
+                    motion.maxFrameSpeed = def->maxFrameSpeed;
+                    motion.minFrameSpeed = def->minFrameSpeed;
+                    motion.frameSpeedTimer = 0;
+                    packet.frameSpeed = (def->maxFrameSpeed + def->minFrameSpeed) * 0.5f;
+                    motion.gravityDragShrink.x = def->gravityDragShrink.x;
+                    motion.gravityDragShrink.y = def->gravityDragShrink.y;
+                    motion.gravityDragShrink.z = def->gravityDragShrink.z;
+                    motion.endpointBlend = def->endpointBlend;
+                    motion.swing = def->swing;
+                    motion.fadeThreshold = def->fadeThreshold;
+                    motion.alphaPerTick = def->alphaPerTick;
+                    motion.widthEnd = def->widthEnd * state->scale;
+                    motion.widthStart = def->widthStart * state->scale;
+                    motion.widthTimer = 0;
+                    motion.targetWidth = packet.range[0] =
+                        modeChanged ? (motion.widthEnd + motion.widthStart) * 0.5f : 0.0f;
+                    motion.heightPivot = def->heightPivot * state->scale;
+                    motion.heightStart = def->heightStart * state->scale;
+                    motion.heightEnd = def->heightEnd * state->scale;
+                    motion.heightTimer = 0;
+                    motion.targetHeight = packet.range[1] =
+                        modeChanged ? (motion.heightPivot + motion.heightStart) * 0.5f : 0.0f;
                     motion.def = def;
                     packet.unk_34.x = 1.0f;
                     packet.unk_34.y = 0.0f;
@@ -443,20 +448,23 @@ void joint_emitter_update(void *arg0) {
                     packet.flags = 0x40000000;
                     packet.alpha = 0xFF;
                     packet.intensity = 0xFF;
-                    while (ok && free != 0 && !(state->field_24 < 1.0f) && state->field_28 < emitter->max) {
-                        u32 skip = random_u32() % (free + 1);
+                    while (canCreate && freeCount != 0 && !(state->spawnAccumulator < 1.0f) &&
+                            state->activeCount < emitter->activeLimit) {
+                        u32 skip = random_u32() % (freeCount + 1);
 
                         while (skip--) {
-                            first = prev;
-                            prev = prev->next;
+                            previous = cursor;
+                            cursor = cursor->next;
                         }
-                        D_8008D620[def->spawner](&packet.texture, &layer, (s8 *)&packet.color[0], (s8 *)&packet.color[1],
-                                                 (s8 *)&packet.color[2], &packet.color[3], &packet.modes);
-                        prev->effect = beam_effect_create((BeamEffectParams *)&packet, def->kind, def->subKind, 0, def->layer, layer,
-                                                     0x58, 0xFF, 0);
-                        if (prev->effect != NULL) {
-                            memcpy(&prev->effect->motion, &motion, 0x58);
-                            prev->effect->flags |= 0x40000000;
+                        gJointParticleSetupCallbacks[def->setupCallback](&packet.texture, &flips,
+                            (s8 *)&packet.color[0], (s8 *)&packet.color[1],
+                            (s8 *)&packet.color[2], &packet.color[3], &packet.modes);
+                        cursor->effect = beam_effect_create((BeamEffectParams *)&packet, def->updateCallback,
+                            def->updateCallback2, 0, def->vertexCallback, flips,
+                            0x58, 0xFF, 0);
+                        if (cursor->effect != NULL) {
+                            memcpy(&cursor->effect->motion, &motion, 0x58);
+                            cursor->effect->flags |= 0x40000000;
                             if (emitter->mode == 2 || mode == 2) {
                                 switch (emitter->shape) {
                                 case 1: {
@@ -475,9 +483,9 @@ void joint_emitter_update(void *arg0) {
                                     cosPitch = effect_cos_byte(pitch);
                                     sinYaw = effect_cos_byte(yaw - 0x40);
                                     cosYaw = effect_cos_byte(yaw);
-                                    prev->offset.x = radius * cosPitch * sinYaw;
-                                    prev->offset.y = -radius * sinPitch;
-                                    prev->offset.z = radius * cosPitch * cosYaw;
+                                    cursor->offset.x = radius * cosPitch * sinYaw;
+                                    cursor->offset.y = -radius * sinPitch;
+                                    cursor->offset.z = radius * cosPitch * cosYaw;
                                 } break;
                                 case 2: {
                                     u8 angle;
@@ -485,31 +493,32 @@ void joint_emitter_update(void *arg0) {
 
                                     angle = random_u32() & 0xFF;
                                     radius = random_fraction() * emitter->radius;
-                                    prev->offset.x = effect_cos_byte(angle) * radius;
-                                    prev->offset.y = random_fraction() * emitter->height;
-                                    prev->offset.z = -effect_cos_byte(angle - 0x40) * radius;
+                                    cursor->offset.x = effect_cos_byte(angle) * radius;
+                                    cursor->offset.y = random_fraction() * emitter->height;
+                                    cursor->offset.z = -effect_cos_byte(angle - 0x40) * radius;
                                 } break;
                                 }
-                                prev->effect->position.x = state->position.x + prev->offset.x;
-                                prev->effect->position.y = state->position.y + prev->offset.y;
-                                prev->effect->position.z = state->position.z + prev->offset.z;
+                                cursor->effect->position.x = state->position.x + cursor->offset.x;
+                                cursor->effect->position.y = state->position.y + cursor->offset.y;
+                                cursor->effect->position.z = state->position.z + cursor->offset.z;
                             } else {
-                                matrix_transform_offset(&emitter->points[prev - state->slots].offset.x, &prev->effect->position.x,
-                                              (s32)&state->owner->jointMatrices[emitter->points[prev - state->slots].bone]);
+                                matrix_transform_offset(&emitter->points[cursor - state->slots].offset.x,
+                                    &cursor->effect->position.x,
+                                    (s32)&state->owner->jointMatrices[emitter->points[cursor - state->slots].bone]);
                             }
-                            prev->effect->previous = prev->effect->position;
-                            prev->timer = random_u32() % (emitter->lifeRange + 1) + emitter->lifeMin;
-                            prev = prev->next;
-                            first->next = prev;
-                            state->field_28++;
+                            cursor->effect->previous = cursor->effect->position;
+                            cursor->timer = random_u32() % (emitter->holdRange + 1) + emitter->holdMin;
+                            cursor = cursor->next;
+                            previous->next = cursor;
+                            state->activeCount++;
                         } else {
-                            ok = 0;
+                            canCreate = 0;
                         }
-                        free--;
-                        state->field_24 -= 1.0f;
+                        freeCount--;
+                        state->spawnAccumulator -= 1.0f;
                     }
-                    while (state->field_24 > 1.0f) {
-                        state->field_24 -= 1.0f;
+                    while (state->spawnAccumulator > 1.0f) {
+                        state->spawnAccumulator -= 1.0f;
                     }
                 }
             }
@@ -538,46 +547,46 @@ s32 func_1518E298(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 void bzero(void *, s32);
 
-void joint_emitter_clear(Game1BA670State *arg0) {
-    Game1BA670Slot *slot;
+void joint_emitter_clear(JointEmitterState *state) {
+    JointEmitterSlot *slot;
     s32 i;
 
-    slot = arg0->slots;
-    arg0->field_28 = 0;
-    arg0->field_24 = 0.0f;
+    slot = state->slots;
+    state->activeCount = 0;
+    state->spawnAccumulator = 0.0f;
     for (i = 0; i < 100; i++, slot++) {
         if (slot->effect != 0) {
             effect_destroy(slot->effect);
         }
     }
-    bzero(arg0->slots, sizeof(arg0->slots));
+    bzero(state->slots, sizeof(state->slots));
 }
 
-void joint_emitter_set_table(Game1BA670State *arg0, u8 table) {
-    if (arg0->table != table) {
-        joint_emitter_clear(arg0);
-        arg0->table = table;
+void joint_emitter_set_table(JointEmitterState *state, u8 table) {
+    if (state->table != table) {
+        joint_emitter_clear(state);
+        state->table = table;
     }
 }
 
-void *joint_emitter_create(Game1BA670Spawn *arg0, u8 arg1) {
+void *joint_emitter_create(JointEmitterParams *params, u8 eventKey) {
     JointEmitterEffect *result;
 
-    if (arg0->owner->id == 0x96) {
+    if (params->owner->id == 0x96) {
         return 0;
     }
-    result = effect_create(0x21, 1, 0x9EC, 1, arg1, 1);
+    result = effect_create(0x21, 1, 0x9EC, 1, eventKey, 1);
     if (result == 0) {
         return 0;
     }
-    memcpy(&result->actor, arg0, 0xC);
-    result->unk_28 = 0;
-    result->unk_2C = 8;
-    result->unk_2D = 4;
-    result->unk_30 = 0;
+    memcpy(&result->actor, params, 0xC);
+    result->activeCount = 0;
+    result->mode = 8;
+    result->emitterMode = 4;
+    result->scaleLink = 0;
     result->flags = 1;
     result->unk_14 = 0;
-    result->unk_24 = 0.0f;
+    result->spawnAccumulator = 0.0f;
     result->position.x = 0.0f;
     result->position.y = 0.0f;
     result->position.z = 0.0f;
@@ -593,14 +602,15 @@ void *joint_emitter_create(Game1BA670Spawn *arg0, u8 arg1) {
  * This unit's complete .data section, 0x8008D5E0-0x8008D630.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game1BA670Record *D_8008D5E0[] = {
-    &D_8008F780, &D_8008F78C, &D_8008F7A4, &D_8008F7B0,
-    &D_8008F7D4, &D_8008F7BC, &D_8008F7C8, &D_8008F798,
-    &D_8008F7E0, &D_8008F7EC, &D_8008F7F8, &D_8008F804,
-    &D_8008F810, &D_8008F81C, &D_8008F828, &D_8008F834,
+JointEmitterProfile *gJointEmitterProfiles[] = {
+    &gJointEmitterProfile0, &gJointEmitterProfile1, &gJointEmitterProfile2, &gJointEmitterProfile3,
+    &gJointEmitterProfile4, &gJointEmitterProfile5, &gJointEmitterProfile6, &gJointEmitterProfile7,
+    &gJointEmitterProfile8, &gJointEmitterProfile9, &gJointEmitterProfile10, &gJointEmitterProfile11,
+    &gJointEmitterProfile12, &gJointEmitterProfile13, &gJointEmitterProfile14, &gJointEmitterProfile15,
 };
-void (*D_8008D620[])(s8 *, u8 *, s8 *, s8 *, s8 *, u8 *, s16 *) = {
-    func_1518E524,
-    (Game1BA670Callback)func_1518E5D8,
+void (*gJointParticleSetupCallbacks[])(s8 *, u8 *, s8 *, s8 *, s8 *, u8 *, s16 *) = {
+    joint_particle_setup_flame,
+    (JointParticleSetupCallback)joint_particle_setup_smoke,
 };
-Game1BA670StateCallback D_8008D628[] = { effect_character_body_fire_to_smoke, effect_character_tail_fire_to_smoke };
+JointEmitterExpiryCallback gJointEmitterExpiryCallbacks[] = { effect_character_body_fire_to_smoke,
+    effect_character_tail_fire_to_smoke };

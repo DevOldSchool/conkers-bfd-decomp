@@ -82,27 +82,27 @@ s32 func_1518F384(u8 *arg0) {
 }
 extern void effect_send_event(s32 *arg0, s32 arg1, s32 arg2, u8 arg3);
 
-void joint_emitter_send_event(s32 arg0, u8 arg1) {
-    Game1BC650DispatchDescriptor sp1C = D_800A74D4;
+void joint_emitter_send_event(s32 event, u8 code) {
+    JointEmitterEventKind kind = gJointEmitterEventKind;
 
-    effect_send_event(&sp1C.value, 1, arg0, arg1);
+    effect_send_event(&kind.value, 1, event, code);
 }
 void effect_follow_owner_event(void *, u8, void *, void *, void *);
 
-void joint_emitter_event(JointEmitterEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    s32 first;
-    s32 second;
-    u8 first_kind;
-    u8 second_kind;
+void joint_emitter_event(JointEmitterEffect *emitter, EffectEvent *event, u8 code) {
+    s32 ownerAddress;
+    s32 eventAddress;
+    u8 ownerKey;
+    u8 subjectKey;
 
-    effect_follow_owner_event(arg1, arg2, &arg0->actor, &arg0->actorKey, arg0);
-    if (arg2 == 0x49) {
-        first = (s32)arg0->actor;
-        second = arg1->subject.address;
-        first_kind = arg0->actorKey;
-        second_kind = arg1->unk_04.key;
-        if ((first == second) || (first_kind == second_kind)) {
-            effect_destroy(arg0);
+    effect_follow_owner_event(event, code, &emitter->actor, &emitter->actorKey, emitter);
+    if (code == 0x49) {
+        ownerAddress = (s32)emitter->actor;
+        eventAddress = event->subject.address;
+        ownerKey = emitter->actorKey;
+        subjectKey = event->unk_04.key;
+        if ((ownerAddress == eventAddress) || (ownerKey == subjectKey)) {
+            effect_destroy(emitter);
         }
     }
 }

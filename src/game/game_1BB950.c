@@ -10,72 +10,74 @@
  */
 
 
-void joint_emitter_release(JointEmitterEffect *arg0) {
-    joint_emitter_clear((struct Game1BA670State *)arg0);
-    actor_detach_effect(arg0, arg0->actor);
+void joint_emitter_release(JointEmitterEffect *emitter) {
+    joint_emitter_clear((struct JointEmitterState *)emitter);
+    actor_detach_effect(emitter, emitter->actor);
 }
-void joint_emitter_free_later(void *arg0) {
-    joint_emitter_release(arg0);
-    effect_free_later(arg0);
+void joint_emitter_free_later(void *emitter) {
+    joint_emitter_release(emitter);
+    effect_free_later(emitter);
 }
-void joint_emitter_free(void *arg0) {
-    joint_emitter_release(arg0);
-    effect_free(arg0);
+void joint_emitter_free(void *emitter) {
+    joint_emitter_release(emitter);
+    effect_free(emitter);
 }
 
-void func_1518E524(s8 *arg0, u8 *arg1, s8 *arg2, s8 *arg3, s8 *arg4, u8 *arg5, s16 *arg6) {
-    s32 temp_v1;
+void joint_particle_setup_flame(s8 *texture, u8 *flips, s8 *red, s8 *green, s8 *blue, u8 *colorAlpha, s16 *modes) {
+    s32 variant;
 
-    *arg1 = 2;
+    *flips = 2;
     if (random_u32() & 1) {
-        *arg1 |= 1;
+        *flips |= 1;
     }
-    temp_v1 = random_u32() & 1;
-    switch (temp_v1) {                              /* irregular */
+    variant = random_u32() & 1;
+    switch (variant) {                              /* irregular */
     case 0:
-        *arg0 = 0x13;
+        *texture = 0x13;
         break;
     case 1:
-        *arg0 = 0x14;
+        *texture = 0x14;
         break;
     }
-    *arg2 = 0;
-    *arg3 = 0;
-    *arg4 = 0;
-    *arg5 = 0xFF;
-    *arg6 = 0x301;
+    *red = 0;
+    *green = 0;
+    *blue = 0;
+    *colorAlpha = 0xFF;
+    *modes = 0x301;
 }
 /* Call context: color_palette_random: unique active project prototype */
 void color_palette_random(u8, u8 *, u8 *, u8 *);
 
-void func_1518E5D8(s8 *arg0, u8 *arg1, u8 *arg2, u8 *arg3, u8 *arg4, u8 *arg5, s16 *arg6) {
-    s32 var_v0;
+void joint_particle_setup_smoke(s8 *texture, u8 *flips, u8 *red, u8 *green, u8 *blue, u8 *colorAlpha, s16 *modes) {
+    s32 palette;
 
     if (random_u32() & 1) {
-        *arg1 |= 1;
+        *flips |= 1;
     }
-    *arg0 = 0x16;
+    *texture = 0x16;
     if (random_u32() & 1) {
-        var_v0 = 3;
+        palette = 3;
     } else {
-        var_v0 = 4;
+        palette = 4;
     }
-    color_palette_random(var_v0, arg2, arg3, arg4);
-    *arg5 = 0xC8;
-    *arg6 = 0x401;
+    color_palette_random(palette, red, green, blue);
+    *colorAlpha = 0xC8;
+    *modes = 0x401;
 }
 void *joint_emitter_create_preset(s32, s16, s16, u8, u8, s32, const void *);
 
-s32 effect_character_body_fire_to_smoke(JointEmitterEffect *arg0) {
-    joint_emitter_create_preset((s32)arg0->actor, 3, 0, 0, arg0->unk_0C, arg0->link.group, D_800A7460);
-    arg0->timer = 0x80;
-    arg0->callback = -1;
+s32 effect_character_body_fire_to_smoke(JointEmitterEffect *emitter) {
+    joint_emitter_create_preset((s32)emitter->actor, 3, 0, 0, emitter->eventKey, emitter->link.group,
+                                gBodyFireToSmokeName);
+    emitter->timer = 0x80;
+    emitter->callback = -1;
     return 0;
 }
-s32 effect_character_tail_fire_to_smoke(JointEmitterEffect *arg0) {
-    joint_emitter_create_preset((s32)arg0->actor, 4, 0, 0, arg0->unk_0C, arg0->link.group, D_800A749C);
-    arg0->timer = 0x80;
-    arg0->callback = -1;
+s32 effect_character_tail_fire_to_smoke(JointEmitterEffect *emitter) {
+    joint_emitter_create_preset((s32)emitter->actor, 4, 0, 0, emitter->eventKey, emitter->link.group,
+                                gTailFireToSmokeName);
+    emitter->timer = 0x80;
+    emitter->callback = -1;
     return 0;
 }
 f32 sqrtf(f32);

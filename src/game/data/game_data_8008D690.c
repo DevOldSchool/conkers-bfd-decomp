@@ -9,15 +9,15 @@
  * before both and defines only the 16 pointers that lead here.
  * Candidates: a unit linked from game_1BC650 to game_1BFCB0, or an object of
  * its own; no unit in that stretch refers to the block.
- * Read by: game_1BA670 (joint_emitter_update), through its table D_8008D5E0. No
+ * Read by: game_1BA670 (joint_emitter_update), through its table gJointEmitterProfiles. No
  * code addresses the block directly, and the only words outside it that
  * point into it are those 16 pointers.
  * Limits of the evidence:
- * - No code found selects table index 0, so the record D_8008F780, its rows
- *   D_8008F2C0, the emitter D_8008ED80[0] and the definition D_8008E940[0] are
+ * - No code found selects table index 0, so the record gJointEmitterProfile0, its rows
+ *   gJointEmitterRows0, the emitter gJointEmitterConfigs[0] and the definition gJointParticleDefinitions[0] are
  *   pointed at but not reached.
- * - The last point of D_8008D690 (0x8008D9C0) is covered by no emitter count.
- * - The emitter that uses D_8008E5F0 with a count of 72 reads past the 53
+ * - The last point of gJointEmitterPoints1And8 (0x8008D9C0) is covered by no emitter count.
+ * - The emitter that uses gJointEmitterPoints14And15 with a count of 72 reads past the 53
  *   points of that array into the definitions, as the code and the ROM have
  *   it; the values are kept.
  * - Six rows for each record is the extent of its pointer array; the reader
@@ -26,7 +26,7 @@
  */
 
 /* Points of the emitters: an offset and a bone. */
-Game1BA670Point D_8008D690[52] = {
+JointEmitterPoint gJointEmitterPoints1And8[52] = {
     { { 26.0f, 0.0f, 0.0f }, 1, { 0, 0 } },
     { { 0.0f, 0.0f, -22.0f }, 1, { 0, 0 } },
     { { -29.0f, 0.0f, 9.0f }, 1, { 0, 0 } },
@@ -81,7 +81,7 @@ Game1BA670Point D_8008D690[52] = {
     { { -32.0f, -14.0f, -6.0f }, 25, { 0, 0 } },
 };
 
-Game1BA670Point D_8008D9D0[29] = {
+JointEmitterPoint gJointEmitterPoints7And9[29] = {
     { { 19.0f, -26.0f, -41.0f }, 26, { 0, 0 } },
     { { -9.0f, -32.0f, -9.0f }, 26, { 0, 0 } },
     { { -42.0f, -13.0f, -28.0f }, 26, { 0, 0 } },
@@ -113,7 +113,7 @@ Game1BA670Point D_8008D9D0[29] = {
     { { -32.0f, -14.0f, -6.0f }, 25, { 0, 0 } },
 };
 
-Game1BA670Point D_8008DBA0[72] = {
+JointEmitterPoint gJointEmitterShared72Points[72] = {
     { { -27.0f, 0.0f, 0.0f }, 1, { 0, 0 } },
     { { -27.0f, 19.0f, -13.0f }, 1, { 0, 0 } },
     { { -5.0f, 19.0f, 22.0f }, 1, { 0, 0 } },
@@ -188,7 +188,7 @@ Game1BA670Point D_8008DBA0[72] = {
     { { 0.0f, 18.0f, -10.0f }, 45, { 0, 0 } },
 };
 
-Game1BA670Point D_8008E020[57] = {
+JointEmitterPoint gJointEmitterPoints10[57] = {
     { { 0.0f, 0.0f, -110.0f }, 1, { 0, 0 } },
     { { 52.0f, 0.0f, -82.0f }, 1, { 0, 0 } },
     { { 79.0f, 19.0f, -66.0f }, 1, { 0, 0 } },
@@ -248,7 +248,7 @@ Game1BA670Point D_8008E020[57] = {
     { { 34.0f, 21.0f, 3.0f }, 26, { 0, 0 } },
 };
 
-Game1BA670Point D_8008E3B0[14] = {
+JointEmitterPoint gJointEmitterPoints11[14] = {
     { { 0.0f, 0.0f, 114.0f }, 1, { 0, 0 } },
     { { -44.0f, 8.0f, 114.0f }, 1, { 0, 0 } },
     { { -91.0f, 19.0f, 86.0f }, 1, { 0, 0 } },
@@ -265,7 +265,7 @@ Game1BA670Point D_8008E3B0[14] = {
     { { -38.0f, 121.0f, 71.0f }, 11, { 0, 0 } },
 };
 
-Game1BA670Point D_8008E490[11] = {
+JointEmitterPoint gJointEmitterPoints12[11] = {
     { { 0.0f, 31.0f, 0.0f }, 13, { 0, 0 } },
     { { 35.0f, 2.0f, 28.0f }, 13, { 0, 0 } },
     { { 17.0f, 2.0f, -31.0f }, 13, { 0, 0 } },
@@ -279,7 +279,7 @@ Game1BA670Point D_8008E490[11] = {
     { { 34.0f, 21.0f, 3.0f }, 17, { 0, 0 } },
 };
 
-Game1BA670Point D_8008E540[11] = {
+JointEmitterPoint gJointEmitterPoints13[11] = {
     { { 0.0f, 31.0f, 0.0f }, 22, { 0, 0 } },
     { { -35.0f, 2.0f, 28.0f }, 22, { 0, 0 } },
     { { -17.0f, 2.0f, -31.0f }, 22, { 0, 0 } },
@@ -293,7 +293,7 @@ Game1BA670Point D_8008E540[11] = {
     { { 34.0f, 21.0f, 3.0f }, 26, { 0, 0 } },
 };
 
-Game1BA670Point D_8008E5F0[53] = {
+JointEmitterPoint gJointEmitterPoints14And15[53] = {
     { { 26.0f, 0.0f, 0.0f }, 1, { 0, 0 } },
     { { 26.0f, 0.0f, 0.0f }, 1, { 0, 0 } },
     { { 0.0f, 0.0f, -22.0f }, 1, { 0, 0 } },
@@ -350,7 +350,7 @@ Game1BA670Point D_8008E5F0[53] = {
 };
 
 /* The 17 particle definitions. */
-Game1BA670Def D_8008E940[17] = {
+JointParticleDefinition gJointParticleDefinitions[17] = {
     { 22.6f, 13.786f, 57.969f, 42.714f, 118.763f, 25137.0f, 6733.0f, { 0.5f, 0.455f, 0.05f }, 32, 8, 0.85f, 0.262f, 47, 0, 0, 9, 5, { 7, 7, 0, 5 }, 0 },
     { 22.6f, 13.786f, 2.3883228f, 1.7598168f, 4.8930354f, 25137.0f, 6733.0f, { 0.0f, 0.815f, 0.034f }, 17, 15, 0.85f, 0.262f, 11, 17, 0, 9, 6, { 8, 7, 0, 6 }, 0 },
     { 19.1196f, 11.662956f, 41.737682f, 30.754082f, 85.50936f, 25137.0f, 6733.0f, { 0.243f, 0.295f, 0.037f }, 37, 6, 0.575f, 0.332f, 42, 23, 0, 9, 5, { 7, 7, 0, 5 }, 0 },
@@ -371,224 +371,272 @@ Game1BA670Def D_8008E940[17] = {
 };
 
 /* The 24 emitters. */
-Game1BA670Emitter D_8008ED80[24] = {
-    { &D_8008E940[0], 72, D_8008DBA0, 4.0f, 72, 10, 0, 1, 1, { 0, 0 }, 1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
-    { &D_8008E940[1], 51, D_8008D690, 5.0f, 13, 15, 10, 2, 2, { 0, 0 }, 22.1f, 47.1f, 0.0f, { 0.0f, -24.3f, -17.6f }, 1 },
-    { &D_8008E940[2], 51, D_8008D690, 5.0f, 23, 17, 33, 1, 1, { 0, 0 }, 1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
-    { &D_8008E940[3], 51, D_8008D690, 5.0f, 51, 12, 8, 1, 1, { 0, 0 }, 1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
-    { &D_8008E940[4], 72, D_8008DBA0, 0.919f, 2, 8, 2, 1, 1, { 0, 0 }, 1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
-    { &D_8008E940[5], 72, D_8008DBA0, 2.096f, 12, 22, 4, 1, 1, { 0, 0 }, 1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
-    { &D_8008E940[6], 72, D_8008DBA0, 4.0f, 13, 13, 4, 1, 1, { 0, 0 }, 1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
-    { &D_8008E940[7], 72, D_8008DBA0, 5.0f, 72, 3, 0, 1, 1, { 0, 0 }, 1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
-    { &D_8008E940[8], 72, D_8008DBA0, 2.363f, 3, 10, 4, 2, 4, { 0, 0 }, 28.8f, 65.8f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
-    { &D_8008E940[9], 20, NULL, 5.5f, 7, 8, 8, 1, 2, { 0, 0 }, 110.3f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
-    { &D_8008E940[10], 20, NULL, 5.0f, 13, 10, 11, 1, 2, { 0, 0 }, 30.8f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
-    { &D_8008E940[11], 20, NULL, 5.0f, 14, 7, 14, 1, 2, { 0, 0 }, 27.4f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 4 },
-    { &D_8008E940[12], 20, NULL, 5.0f, 13, 12, 7, 1, 2, { 0, 0 }, 37.7f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
-    { &D_8008E940[1], 29, D_8008D9D0, 5.0f, 13, 15, 10, 2, 1, { 0, 0 }, 22.1f, 47.1f, 0.0f, { 0.0f, -24.3f, -17.6f }, 1 },
-    { &D_8008E940[2], 29, D_8008D9D0, 5.0f, 23, 17, 33, 1, 1, { 0, 0 }, 1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
-    { &D_8008E940[3], 29, D_8008D9D0, 5.0f, 51, 12, 8, 1, 1, { 0, 0 }, 1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
-    { &D_8008E940[13], 51, D_8008D690, 1.5f, 51, 18, 10, 1, 1, { 0, 0 }, 1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
-    { &D_8008E940[13], 29, D_8008D9D0, 1.5f, 29, 18, 10, 1, 1, { 0, 0 }, 1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
-    { &D_8008E940[14], 57, D_8008E020, 5.0f, 57, 3, 13, 1, 1, { 0, 0 }, 1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
-    { &D_8008E940[14], 14, D_8008E3B0, 5.0f, 14, 3, 13, 1, 1, { 0, 0 }, 1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
-    { &D_8008E940[14], 11, D_8008E490, 5.0f, 11, 3, 13, 1, 1, { 0, 0 }, 1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
-    { &D_8008E940[14], 11, D_8008E540, 5.0f, 11, 3, 13, 1, 1, { 0, 0 }, 1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
-    { &D_8008E940[15], 72, D_8008E5F0, 4.0f, 72, 10, 0, 1, 1, { 0, 0 }, 1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
-    { &D_8008E940[16], 51, &D_8008E5F0[1], 5.0f, 51, 12, 8, 1, 1, { 0, 0 }, 1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
+JointEmitterConfig gJointEmitterConfigs[24] = {
+    { &gJointParticleDefinitions[0], 72, gJointEmitterShared72Points, 4.0f, 72, 10, 0, 1, 1, { 0, 0 },
+      1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
+    { &gJointParticleDefinitions[1], 51, gJointEmitterPoints1And8, 5.0f, 13, 15, 10, 2, 2, { 0, 0 },
+      22.1f, 47.1f, 0.0f, { 0.0f, -24.3f, -17.6f }, 1 },
+    { &gJointParticleDefinitions[2], 51, gJointEmitterPoints1And8, 5.0f, 23, 17, 33, 1, 1, { 0, 0 },
+      1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
+    { &gJointParticleDefinitions[3], 51, gJointEmitterPoints1And8, 5.0f, 51, 12, 8, 1, 1, { 0, 0 },
+      1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
+    { &gJointParticleDefinitions[4], 72, gJointEmitterShared72Points, 0.919f, 2, 8, 2, 1, 1, { 0, 0 },
+      1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
+    { &gJointParticleDefinitions[5], 72, gJointEmitterShared72Points, 2.096f, 12, 22, 4, 1, 1, { 0, 0 },
+      1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
+    { &gJointParticleDefinitions[6], 72, gJointEmitterShared72Points, 4.0f, 13, 13, 4, 1, 1, { 0, 0 },
+      1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
+    { &gJointParticleDefinitions[7], 72, gJointEmitterShared72Points, 5.0f, 72, 3, 0, 1, 1, { 0, 0 },
+      1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
+    { &gJointParticleDefinitions[8], 72, gJointEmitterShared72Points, 2.363f, 3, 10, 4, 2, 4, { 0, 0 },
+      28.8f, 65.8f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
+    { &gJointParticleDefinitions[9], 20, NULL, 5.5f, 7, 8, 8, 1, 2, { 0, 0 },
+      110.3f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
+    { &gJointParticleDefinitions[10], 20, NULL, 5.0f, 13, 10, 11, 1, 2, { 0, 0 },
+      30.8f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
+    { &gJointParticleDefinitions[11], 20, NULL, 5.0f, 14, 7, 14, 1, 2, { 0, 0 },
+      27.4f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 4 },
+    { &gJointParticleDefinitions[12], 20, NULL, 5.0f, 13, 12, 7, 1, 2, { 0, 0 },
+      37.7f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
+    { &gJointParticleDefinitions[1], 29, gJointEmitterPoints7And9, 5.0f, 13, 15, 10, 2, 1, { 0, 0 },
+      22.1f, 47.1f, 0.0f, { 0.0f, -24.3f, -17.6f }, 1 },
+    { &gJointParticleDefinitions[2], 29, gJointEmitterPoints7And9, 5.0f, 23, 17, 33, 1, 1, { 0, 0 },
+      1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
+    { &gJointParticleDefinitions[3], 29, gJointEmitterPoints7And9, 5.0f, 51, 12, 8, 1, 1, { 0, 0 },
+      1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
+    { &gJointParticleDefinitions[13], 51, gJointEmitterPoints1And8, 1.5f, 51, 18, 10, 1, 1, { 0, 0 },
+      1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
+    { &gJointParticleDefinitions[13], 29, gJointEmitterPoints7And9, 1.5f, 29, 18, 10, 1, 1, { 0, 0 },
+      1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
+    { &gJointParticleDefinitions[14], 57, gJointEmitterPoints10, 5.0f, 57, 3, 13, 1, 1, { 0, 0 },
+      1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
+    { &gJointParticleDefinitions[14], 14, gJointEmitterPoints11, 5.0f, 14, 3, 13, 1, 1, { 0, 0 },
+      1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
+    { &gJointParticleDefinitions[14], 11, gJointEmitterPoints12, 5.0f, 11, 3, 13, 1, 1, { 0, 0 },
+      1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
+    { &gJointParticleDefinitions[14], 11, gJointEmitterPoints13, 5.0f, 11, 3, 13, 1, 1, { 0, 0 },
+      1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
+    { &gJointParticleDefinitions[15], 72, gJointEmitterPoints14And15, 4.0f, 72, 10, 0, 1, 1, { 0, 0 },
+      1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
+    { &gJointParticleDefinitions[16], 51, &gJointEmitterPoints14And15[1], 5.0f, 51, 12, 8, 1, 1, { 0, 0 },
+      1.0f, 1.0f, 0.0f, { 0.0f, 0.0f, 0.0f }, 0 },
 };
 
-/* For each record six rows of emitter pointers: one for each id group, a default and one for an owner
+/* For each record six rows of emitter pointers: one for each animation group, a default and one for an owner
  * without bones or with all four low bits of its flags74 set. */
-Game1BA670Emitter *D_8008F2C0[12] = {
-    &D_8008ED80[0], &D_8008ED80[0],
-    &D_8008ED80[0], &D_8008ED80[0],
-    &D_8008ED80[0], &D_8008ED80[0],
-    &D_8008ED80[0], &D_8008ED80[0],
-    &D_8008ED80[0], &D_8008ED80[0],
-    &D_8008ED80[0], &D_8008ED80[0],
+JointEmitterConfig *gJointEmitterRows0[12] = {
+    &gJointEmitterConfigs[0], &gJointEmitterConfigs[0],
+    &gJointEmitterConfigs[0], &gJointEmitterConfigs[0],
+    &gJointEmitterConfigs[0], &gJointEmitterConfigs[0],
+    &gJointEmitterConfigs[0], &gJointEmitterConfigs[0],
+    &gJointEmitterConfigs[0], &gJointEmitterConfigs[0],
+    &gJointEmitterConfigs[0], &gJointEmitterConfigs[0],
 };
 
-Game1BA670Emitter *D_8008F2F0[30] = {
-    &D_8008ED80[2], &D_8008ED80[3], &D_8008ED80[1], &D_8008ED80[2], &D_8008ED80[2],
-    &D_8008ED80[2], &D_8008ED80[3], &D_8008ED80[1], &D_8008ED80[2], &D_8008ED80[2],
-    &D_8008ED80[2], &D_8008ED80[3], &D_8008ED80[1], &D_8008ED80[2], &D_8008ED80[2],
-    &D_8008ED80[2], &D_8008ED80[3], &D_8008ED80[1], &D_8008ED80[2], &D_8008ED80[2],
-    &D_8008ED80[2], &D_8008ED80[3], &D_8008ED80[1], &D_8008ED80[2], &D_8008ED80[2],
-    &D_8008ED80[2], &D_8008ED80[3], &D_8008ED80[1], &D_8008ED80[2], &D_8008ED80[2],
+JointEmitterConfig *gJointEmitterRows1[30] = {
+    &gJointEmitterConfigs[2], &gJointEmitterConfigs[3], &gJointEmitterConfigs[1], &gJointEmitterConfigs[2],
+        &gJointEmitterConfigs[2],
+    &gJointEmitterConfigs[2], &gJointEmitterConfigs[3], &gJointEmitterConfigs[1], &gJointEmitterConfigs[2],
+        &gJointEmitterConfigs[2],
+    &gJointEmitterConfigs[2], &gJointEmitterConfigs[3], &gJointEmitterConfigs[1], &gJointEmitterConfigs[2],
+        &gJointEmitterConfigs[2],
+    &gJointEmitterConfigs[2], &gJointEmitterConfigs[3], &gJointEmitterConfigs[1], &gJointEmitterConfigs[2],
+        &gJointEmitterConfigs[2],
+    &gJointEmitterConfigs[2], &gJointEmitterConfigs[3], &gJointEmitterConfigs[1], &gJointEmitterConfigs[2],
+        &gJointEmitterConfigs[2],
+    &gJointEmitterConfigs[2], &gJointEmitterConfigs[3], &gJointEmitterConfigs[1], &gJointEmitterConfigs[2],
+        &gJointEmitterConfigs[2],
 };
 
-Game1BA670Emitter *D_8008F368[30] = {
-    &D_8008ED80[14], &D_8008ED80[15], &D_8008ED80[13], &D_8008ED80[14], &D_8008ED80[14],
-    &D_8008ED80[14], &D_8008ED80[15], &D_8008ED80[13], &D_8008ED80[14], &D_8008ED80[14],
-    &D_8008ED80[14], &D_8008ED80[15], &D_8008ED80[13], &D_8008ED80[14], &D_8008ED80[14],
-    &D_8008ED80[14], &D_8008ED80[15], &D_8008ED80[13], &D_8008ED80[14], &D_8008ED80[14],
-    &D_8008ED80[14], &D_8008ED80[15], &D_8008ED80[13], &D_8008ED80[14], &D_8008ED80[14],
-    &D_8008ED80[14], &D_8008ED80[15], &D_8008ED80[13], &D_8008ED80[14], &D_8008ED80[14],
+JointEmitterConfig *gJointEmitterRows7[30] = {
+    &gJointEmitterConfigs[14], &gJointEmitterConfigs[15], &gJointEmitterConfigs[13], &gJointEmitterConfigs[14],
+        &gJointEmitterConfigs[14],
+    &gJointEmitterConfigs[14], &gJointEmitterConfigs[15], &gJointEmitterConfigs[13], &gJointEmitterConfigs[14],
+        &gJointEmitterConfigs[14],
+    &gJointEmitterConfigs[14], &gJointEmitterConfigs[15], &gJointEmitterConfigs[13], &gJointEmitterConfigs[14],
+        &gJointEmitterConfigs[14],
+    &gJointEmitterConfigs[14], &gJointEmitterConfigs[15], &gJointEmitterConfigs[13], &gJointEmitterConfigs[14],
+        &gJointEmitterConfigs[14],
+    &gJointEmitterConfigs[14], &gJointEmitterConfigs[15], &gJointEmitterConfigs[13], &gJointEmitterConfigs[14],
+        &gJointEmitterConfigs[14],
+    &gJointEmitterConfigs[14], &gJointEmitterConfigs[15], &gJointEmitterConfigs[13], &gJointEmitterConfigs[14],
+        &gJointEmitterConfigs[14],
 };
 
-Game1BA670Emitter *D_8008F3E0[18] = {
-    &D_8008ED80[4], &D_8008ED80[5], &D_8008ED80[8],
-    &D_8008ED80[4], &D_8008ED80[5], &D_8008ED80[8],
-    &D_8008ED80[4], &D_8008ED80[5], &D_8008ED80[8],
-    &D_8008ED80[4], &D_8008ED80[5], &D_8008ED80[8],
-    &D_8008ED80[4], &D_8008ED80[5], &D_8008ED80[8],
-    &D_8008ED80[4], &D_8008ED80[5], &D_8008ED80[8],
+JointEmitterConfig *gJointEmitterRows2[18] = {
+    &gJointEmitterConfigs[4], &gJointEmitterConfigs[5], &gJointEmitterConfigs[8],
+    &gJointEmitterConfigs[4], &gJointEmitterConfigs[5], &gJointEmitterConfigs[8],
+    &gJointEmitterConfigs[4], &gJointEmitterConfigs[5], &gJointEmitterConfigs[8],
+    &gJointEmitterConfigs[4], &gJointEmitterConfigs[5], &gJointEmitterConfigs[8],
+    &gJointEmitterConfigs[4], &gJointEmitterConfigs[5], &gJointEmitterConfigs[8],
+    &gJointEmitterConfigs[4], &gJointEmitterConfigs[5], &gJointEmitterConfigs[8],
 };
 
-Game1BA670Emitter *D_8008F428[18] = {
-    &D_8008ED80[7], &D_8008ED80[6], &D_8008ED80[6],
-    &D_8008ED80[7], &D_8008ED80[6], &D_8008ED80[6],
-    &D_8008ED80[7], &D_8008ED80[6], &D_8008ED80[6],
-    &D_8008ED80[7], &D_8008ED80[6], &D_8008ED80[6],
-    &D_8008ED80[7], &D_8008ED80[6], &D_8008ED80[6],
-    &D_8008ED80[7], &D_8008ED80[6], &D_8008ED80[6],
+JointEmitterConfig *gJointEmitterRows3[18] = {
+    &gJointEmitterConfigs[7], &gJointEmitterConfigs[6], &gJointEmitterConfigs[6],
+    &gJointEmitterConfigs[7], &gJointEmitterConfigs[6], &gJointEmitterConfigs[6],
+    &gJointEmitterConfigs[7], &gJointEmitterConfigs[6], &gJointEmitterConfigs[6],
+    &gJointEmitterConfigs[7], &gJointEmitterConfigs[6], &gJointEmitterConfigs[6],
+    &gJointEmitterConfigs[7], &gJointEmitterConfigs[6], &gJointEmitterConfigs[6],
+    &gJointEmitterConfigs[7], &gJointEmitterConfigs[6], &gJointEmitterConfigs[6],
 };
 
-Game1BA670Emitter *D_8008F470[12] = {
-    &D_8008ED80[10], &D_8008ED80[10],
-    &D_8008ED80[10], &D_8008ED80[10],
-    &D_8008ED80[10], &D_8008ED80[10],
-    &D_8008ED80[10], &D_8008ED80[10],
-    &D_8008ED80[10], &D_8008ED80[10],
-    &D_8008ED80[10], &D_8008ED80[10],
+JointEmitterConfig *gJointEmitterRows5[12] = {
+    &gJointEmitterConfigs[10], &gJointEmitterConfigs[10],
+    &gJointEmitterConfigs[10], &gJointEmitterConfigs[10],
+    &gJointEmitterConfigs[10], &gJointEmitterConfigs[10],
+    &gJointEmitterConfigs[10], &gJointEmitterConfigs[10],
+    &gJointEmitterConfigs[10], &gJointEmitterConfigs[10],
+    &gJointEmitterConfigs[10], &gJointEmitterConfigs[10],
 };
 
-Game1BA670Emitter *D_8008F4A0[18] = {
-    &D_8008ED80[11], &D_8008ED80[12], &D_8008ED80[12],
-    &D_8008ED80[11], &D_8008ED80[12], &D_8008ED80[12],
-    &D_8008ED80[11], &D_8008ED80[12], &D_8008ED80[12],
-    &D_8008ED80[11], &D_8008ED80[12], &D_8008ED80[12],
-    &D_8008ED80[11], &D_8008ED80[12], &D_8008ED80[12],
-    &D_8008ED80[11], &D_8008ED80[12], &D_8008ED80[12],
+JointEmitterConfig *gJointEmitterRows6[18] = {
+    &gJointEmitterConfigs[11], &gJointEmitterConfigs[12], &gJointEmitterConfigs[12],
+    &gJointEmitterConfigs[11], &gJointEmitterConfigs[12], &gJointEmitterConfigs[12],
+    &gJointEmitterConfigs[11], &gJointEmitterConfigs[12], &gJointEmitterConfigs[12],
+    &gJointEmitterConfigs[11], &gJointEmitterConfigs[12], &gJointEmitterConfigs[12],
+    &gJointEmitterConfigs[11], &gJointEmitterConfigs[12], &gJointEmitterConfigs[12],
+    &gJointEmitterConfigs[11], &gJointEmitterConfigs[12], &gJointEmitterConfigs[12],
 };
 
-Game1BA670Emitter *D_8008F4E8[12] = {
-    &D_8008ED80[9], &D_8008ED80[9],
-    &D_8008ED80[9], &D_8008ED80[9],
-    &D_8008ED80[9], &D_8008ED80[9],
-    &D_8008ED80[9], &D_8008ED80[9],
-    &D_8008ED80[9], &D_8008ED80[9],
-    &D_8008ED80[9], &D_8008ED80[9],
+JointEmitterConfig *gJointEmitterRows4[12] = {
+    &gJointEmitterConfigs[9], &gJointEmitterConfigs[9],
+    &gJointEmitterConfigs[9], &gJointEmitterConfigs[9],
+    &gJointEmitterConfigs[9], &gJointEmitterConfigs[9],
+    &gJointEmitterConfigs[9], &gJointEmitterConfigs[9],
+    &gJointEmitterConfigs[9], &gJointEmitterConfigs[9],
+    &gJointEmitterConfigs[9], &gJointEmitterConfigs[9],
 };
 
-Game1BA670Emitter *D_8008F518[30] = {
-    &D_8008ED80[16], &D_8008ED80[16], &D_8008ED80[16], &D_8008ED80[16], &D_8008ED80[16],
-    &D_8008ED80[16], &D_8008ED80[16], &D_8008ED80[16], &D_8008ED80[16], &D_8008ED80[16],
-    &D_8008ED80[16], &D_8008ED80[16], &D_8008ED80[16], &D_8008ED80[16], &D_8008ED80[16],
-    &D_8008ED80[16], &D_8008ED80[16], &D_8008ED80[16], &D_8008ED80[16], &D_8008ED80[16],
-    &D_8008ED80[16], &D_8008ED80[16], &D_8008ED80[16], &D_8008ED80[16], &D_8008ED80[16],
-    &D_8008ED80[16], &D_8008ED80[16], &D_8008ED80[16], &D_8008ED80[16], &D_8008ED80[16],
+JointEmitterConfig *gJointEmitterRows8[30] = {
+    &gJointEmitterConfigs[16], &gJointEmitterConfigs[16], &gJointEmitterConfigs[16], &gJointEmitterConfigs[16],
+        &gJointEmitterConfigs[16],
+    &gJointEmitterConfigs[16], &gJointEmitterConfigs[16], &gJointEmitterConfigs[16], &gJointEmitterConfigs[16],
+        &gJointEmitterConfigs[16],
+    &gJointEmitterConfigs[16], &gJointEmitterConfigs[16], &gJointEmitterConfigs[16], &gJointEmitterConfigs[16],
+        &gJointEmitterConfigs[16],
+    &gJointEmitterConfigs[16], &gJointEmitterConfigs[16], &gJointEmitterConfigs[16], &gJointEmitterConfigs[16],
+        &gJointEmitterConfigs[16],
+    &gJointEmitterConfigs[16], &gJointEmitterConfigs[16], &gJointEmitterConfigs[16], &gJointEmitterConfigs[16],
+        &gJointEmitterConfigs[16],
+    &gJointEmitterConfigs[16], &gJointEmitterConfigs[16], &gJointEmitterConfigs[16], &gJointEmitterConfigs[16],
+        &gJointEmitterConfigs[16],
 };
 
-Game1BA670Emitter *D_8008F590[30] = {
-    &D_8008ED80[17], &D_8008ED80[17], &D_8008ED80[17], &D_8008ED80[17], &D_8008ED80[17],
-    &D_8008ED80[17], &D_8008ED80[17], &D_8008ED80[17], &D_8008ED80[17], &D_8008ED80[17],
-    &D_8008ED80[17], &D_8008ED80[17], &D_8008ED80[17], &D_8008ED80[17], &D_8008ED80[17],
-    &D_8008ED80[17], &D_8008ED80[17], &D_8008ED80[17], &D_8008ED80[17], &D_8008ED80[17],
-    &D_8008ED80[17], &D_8008ED80[17], &D_8008ED80[17], &D_8008ED80[17], &D_8008ED80[17],
-    &D_8008ED80[17], &D_8008ED80[17], &D_8008ED80[17], &D_8008ED80[17], &D_8008ED80[17],
+JointEmitterConfig *gJointEmitterRows9[30] = {
+    &gJointEmitterConfigs[17], &gJointEmitterConfigs[17], &gJointEmitterConfigs[17], &gJointEmitterConfigs[17],
+        &gJointEmitterConfigs[17],
+    &gJointEmitterConfigs[17], &gJointEmitterConfigs[17], &gJointEmitterConfigs[17], &gJointEmitterConfigs[17],
+        &gJointEmitterConfigs[17],
+    &gJointEmitterConfigs[17], &gJointEmitterConfigs[17], &gJointEmitterConfigs[17], &gJointEmitterConfigs[17],
+        &gJointEmitterConfigs[17],
+    &gJointEmitterConfigs[17], &gJointEmitterConfigs[17], &gJointEmitterConfigs[17], &gJointEmitterConfigs[17],
+        &gJointEmitterConfigs[17],
+    &gJointEmitterConfigs[17], &gJointEmitterConfigs[17], &gJointEmitterConfigs[17], &gJointEmitterConfigs[17],
+        &gJointEmitterConfigs[17],
+    &gJointEmitterConfigs[17], &gJointEmitterConfigs[17], &gJointEmitterConfigs[17], &gJointEmitterConfigs[17],
+        &gJointEmitterConfigs[17],
 };
 
-Game1BA670Emitter *D_8008F608[12] = {
-    &D_8008ED80[18], &D_8008ED80[18],
-    &D_8008ED80[18], &D_8008ED80[18],
-    &D_8008ED80[18], &D_8008ED80[18],
-    &D_8008ED80[18], &D_8008ED80[18],
-    &D_8008ED80[18], &D_8008ED80[18],
-    &D_8008ED80[18], &D_8008ED80[18],
+JointEmitterConfig *gJointEmitterRows10[12] = {
+    &gJointEmitterConfigs[18], &gJointEmitterConfigs[18],
+    &gJointEmitterConfigs[18], &gJointEmitterConfigs[18],
+    &gJointEmitterConfigs[18], &gJointEmitterConfigs[18],
+    &gJointEmitterConfigs[18], &gJointEmitterConfigs[18],
+    &gJointEmitterConfigs[18], &gJointEmitterConfigs[18],
+    &gJointEmitterConfigs[18], &gJointEmitterConfigs[18],
 };
 
-Game1BA670Emitter *D_8008F638[12] = {
-    &D_8008ED80[19], &D_8008ED80[19],
-    &D_8008ED80[19], &D_8008ED80[19],
-    &D_8008ED80[19], &D_8008ED80[19],
-    &D_8008ED80[19], &D_8008ED80[19],
-    &D_8008ED80[19], &D_8008ED80[19],
-    &D_8008ED80[19], &D_8008ED80[19],
+JointEmitterConfig *gJointEmitterRows11[12] = {
+    &gJointEmitterConfigs[19], &gJointEmitterConfigs[19],
+    &gJointEmitterConfigs[19], &gJointEmitterConfigs[19],
+    &gJointEmitterConfigs[19], &gJointEmitterConfigs[19],
+    &gJointEmitterConfigs[19], &gJointEmitterConfigs[19],
+    &gJointEmitterConfigs[19], &gJointEmitterConfigs[19],
+    &gJointEmitterConfigs[19], &gJointEmitterConfigs[19],
 };
 
-Game1BA670Emitter *D_8008F668[12] = {
-    &D_8008ED80[20], &D_8008ED80[20],
-    &D_8008ED80[20], &D_8008ED80[20],
-    &D_8008ED80[20], &D_8008ED80[20],
-    &D_8008ED80[20], &D_8008ED80[20],
-    &D_8008ED80[20], &D_8008ED80[20],
-    &D_8008ED80[20], &D_8008ED80[20],
+JointEmitterConfig *gJointEmitterRows12[12] = {
+    &gJointEmitterConfigs[20], &gJointEmitterConfigs[20],
+    &gJointEmitterConfigs[20], &gJointEmitterConfigs[20],
+    &gJointEmitterConfigs[20], &gJointEmitterConfigs[20],
+    &gJointEmitterConfigs[20], &gJointEmitterConfigs[20],
+    &gJointEmitterConfigs[20], &gJointEmitterConfigs[20],
+    &gJointEmitterConfigs[20], &gJointEmitterConfigs[20],
 };
 
-Game1BA670Emitter *D_8008F698[12] = {
-    &D_8008ED80[21], &D_8008ED80[21],
-    &D_8008ED80[21], &D_8008ED80[21],
-    &D_8008ED80[21], &D_8008ED80[21],
-    &D_8008ED80[21], &D_8008ED80[21],
-    &D_8008ED80[21], &D_8008ED80[21],
-    &D_8008ED80[21], &D_8008ED80[21],
+JointEmitterConfig *gJointEmitterRows13[12] = {
+    &gJointEmitterConfigs[21], &gJointEmitterConfigs[21],
+    &gJointEmitterConfigs[21], &gJointEmitterConfigs[21],
+    &gJointEmitterConfigs[21], &gJointEmitterConfigs[21],
+    &gJointEmitterConfigs[21], &gJointEmitterConfigs[21],
+    &gJointEmitterConfigs[21], &gJointEmitterConfigs[21],
+    &gJointEmitterConfigs[21], &gJointEmitterConfigs[21],
 };
 
-Game1BA670Emitter *D_8008F6C8[12] = {
-    &D_8008ED80[22], &D_8008ED80[22],
-    &D_8008ED80[22], &D_8008ED80[22],
-    &D_8008ED80[22], &D_8008ED80[22],
-    &D_8008ED80[22], &D_8008ED80[22],
-    &D_8008ED80[22], &D_8008ED80[22],
-    &D_8008ED80[22], &D_8008ED80[22],
+JointEmitterConfig *gJointEmitterRows14[12] = {
+    &gJointEmitterConfigs[22], &gJointEmitterConfigs[22],
+    &gJointEmitterConfigs[22], &gJointEmitterConfigs[22],
+    &gJointEmitterConfigs[22], &gJointEmitterConfigs[22],
+    &gJointEmitterConfigs[22], &gJointEmitterConfigs[22],
+    &gJointEmitterConfigs[22], &gJointEmitterConfigs[22],
+    &gJointEmitterConfigs[22], &gJointEmitterConfigs[22],
 };
 
-Game1BA670Emitter *D_8008F6F8[12] = {
-    &D_8008ED80[23], &D_8008ED80[23],
-    &D_8008ED80[23], &D_8008ED80[23],
-    &D_8008ED80[23], &D_8008ED80[23],
-    &D_8008ED80[23], &D_8008ED80[23],
-    &D_8008ED80[23], &D_8008ED80[23],
-    &D_8008ED80[23], &D_8008ED80[23],
+JointEmitterConfig *gJointEmitterRows15[12] = {
+    &gJointEmitterConfigs[23], &gJointEmitterConfigs[23],
+    &gJointEmitterConfigs[23], &gJointEmitterConfigs[23],
+    &gJointEmitterConfigs[23], &gJointEmitterConfigs[23],
+    &gJointEmitterConfigs[23], &gJointEmitterConfigs[23],
+    &gJointEmitterConfigs[23], &gJointEmitterConfigs[23],
+    &gJointEmitterConfigs[23], &gJointEmitterConfigs[23],
 };
 
-/* Owner ids of the groups. */
-u8 D_8008F728[7] = { 15, 0, 1, 11, 233, 33, 54 };
+/* Animation ids compared with the owner's animationId. */
+u8 gJointEmitterSharedAnimations0[7] = { 15, 0, 1, 11, 233, 33, 54 };
 
-u8 D_8008F730[1] = { 2 };
+u8 gJointEmitterSharedAnimations1[1] = { 2 };
 
-u8 D_8008F734[6] = { 50, 56, 57, 55, 105, 207 };
+u8 gJointEmitterSharedAnimations2[6] = { 50, 56, 57, 55, 105, 207 };
 
-u8 D_8008F73C[10] = { 0, 4, 7, 9, 12, 13, 14, 15, 16, 17 };
+u8 gJointEmitterAnimations2[10] = { 0, 4, 7, 9, 12, 13, 14, 15, 16, 17 };
 
-u8 D_8008F748[2] = { 2, 6 };
+u8 gJointEmitterAnimations3[2] = { 2, 6 };
 
-u8 D_8008F74C[1] = { 2 };
+u8 gJointEmitterAnimations6[1] = { 2 };
 
-Game1BA670Group D_8008F750[3] = {
-    { 7, { 0, 0 }, D_8008F728 },
-    { 1, { 0, 0 }, D_8008F730 },
-    { 6, { 0, 0 }, D_8008F734 },
+JointEmitterAnimationGroup gJointEmitterSharedGroups[3] = {
+    { 7, { 0, 0 }, gJointEmitterSharedAnimations0 },
+    { 1, { 0, 0 }, gJointEmitterSharedAnimations1 },
+    { 6, { 0, 0 }, gJointEmitterSharedAnimations2 },
 };
 
-Game1BA670Group D_8008F768[1] = {
-    { 10, { 0, 0 }, D_8008F73C },
+JointEmitterAnimationGroup gJointEmitterGroups2[1] = {
+    { 10, { 0, 0 }, gJointEmitterAnimations2 },
 };
 
-Game1BA670Group D_8008F770[1] = {
-    { 2, { 0, 0 }, D_8008F748 },
+JointEmitterAnimationGroup gJointEmitterGroups3[1] = {
+    { 2, { 0, 0 }, gJointEmitterAnimations3 },
 };
 
-Game1BA670Group D_8008F778[1] = {
-    { 1, { 0, 0 }, D_8008F74C },
+JointEmitterAnimationGroup gJointEmitterGroups6[1] = {
+    { 1, { 0, 0 }, gJointEmitterAnimations6 },
 };
 
-/* The 16 records that D_8008D5E0 of game_1BA670 points at. */
-Game1BA670Record D_8008F780 = { D_8008F2C0, 0, 0, NULL };
-Game1BA670Record D_8008F78C = { D_8008F2F0, 3, 0, D_8008F750 };
-Game1BA670Record D_8008F798 = { D_8008F368, 3, 0, D_8008F750 };
-Game1BA670Record D_8008F7A4 = { D_8008F3E0, 1, 0, D_8008F768 };
-Game1BA670Record D_8008F7B0 = { D_8008F428, 1, 0, D_8008F770 };
-Game1BA670Record D_8008F7BC = { D_8008F470, 0, 0, NULL };
-Game1BA670Record D_8008F7C8 = { D_8008F4A0, 1, 0, D_8008F778 };
-Game1BA670Record D_8008F7D4 = { D_8008F4E8, 0, 0, NULL };
-Game1BA670Record D_8008F7E0 = { D_8008F518, 3, 0, D_8008F750 };
-Game1BA670Record D_8008F7EC = { D_8008F590, 3, 0, D_8008F750 };
-Game1BA670Record D_8008F7F8 = { D_8008F608, 0, 0, NULL };
-Game1BA670Record D_8008F804 = { D_8008F638, 0, 0, NULL };
-Game1BA670Record D_8008F810 = { D_8008F668, 0, 0, NULL };
-Game1BA670Record D_8008F81C = { D_8008F698, 0, 0, NULL };
-Game1BA670Record D_8008F828 = { D_8008F6C8, 0, 0, NULL };
-Game1BA670Record D_8008F834 = { D_8008F6F8, 0, 0, NULL };
+/* The 16 records that gJointEmitterProfiles of game_1BA670 points at. */
+JointEmitterProfile gJointEmitterProfile0 = { gJointEmitterRows0, 0, 0, NULL };
+JointEmitterProfile gJointEmitterProfile1 = { gJointEmitterRows1, 3, 0, gJointEmitterSharedGroups };
+JointEmitterProfile gJointEmitterProfile7 = { gJointEmitterRows7, 3, 0, gJointEmitterSharedGroups };
+JointEmitterProfile gJointEmitterProfile2 = { gJointEmitterRows2, 1, 0, gJointEmitterGroups2 };
+JointEmitterProfile gJointEmitterProfile3 = { gJointEmitterRows3, 1, 0, gJointEmitterGroups3 };
+JointEmitterProfile gJointEmitterProfile5 = { gJointEmitterRows5, 0, 0, NULL };
+JointEmitterProfile gJointEmitterProfile6 = { gJointEmitterRows6, 1, 0, gJointEmitterGroups6 };
+JointEmitterProfile gJointEmitterProfile4 = { gJointEmitterRows4, 0, 0, NULL };
+JointEmitterProfile gJointEmitterProfile8 = { gJointEmitterRows8, 3, 0, gJointEmitterSharedGroups };
+JointEmitterProfile gJointEmitterProfile9 = { gJointEmitterRows9, 3, 0, gJointEmitterSharedGroups };
+JointEmitterProfile gJointEmitterProfile10 = { gJointEmitterRows10, 0, 0, NULL };
+JointEmitterProfile gJointEmitterProfile11 = { gJointEmitterRows11, 0, 0, NULL };
+JointEmitterProfile gJointEmitterProfile12 = { gJointEmitterRows12, 0, 0, NULL };
+JointEmitterProfile gJointEmitterProfile13 = { gJointEmitterRows13, 0, 0, NULL };
+JointEmitterProfile gJointEmitterProfile14 = { gJointEmitterRows14, 0, 0, NULL };
+JointEmitterProfile gJointEmitterProfile15 = { gJointEmitterRows15, 0, 0, NULL };

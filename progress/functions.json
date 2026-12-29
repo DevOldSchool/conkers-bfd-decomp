@@ -74007,7 +74007,7 @@
           },
           "size_bytes": 180,
           "state": "matched",
-          "symbol": "func_1518E524",
+          "symbol": "joint_particle_setup_flame",
           "vram": "0x1518E524"
         }
       },
@@ -74025,7 +74025,7 @@
           },
           "size_bytes": 148,
           "state": "matched",
-          "symbol": "func_1518E5D8",
+          "symbol": "joint_particle_setup_smoke",
           "vram": "0x1518E5D8"
         }
       },

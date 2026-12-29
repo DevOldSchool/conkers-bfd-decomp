@@ -82,6 +82,7 @@
 | Twin gun attachment points and saved shot paths, waiting for review | [Twin gun attachment points and saved shot paths](twin_gun_offsets_names.md) |
 | Slow bullets and their cutscene trail, waiting for review | [Slow bullets and their cutscene trail](slow_bullet_trail_names.md) |
 | Joint handler selectors and look callbacks, waiting for review | [Joint handler selectors and look callbacks](joint_handler_lists_names.md) |
+| Joint particle profiles and animation groups, waiting for review | [Joint particle profiles and animation groups](joint_emitter_profiles_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and
