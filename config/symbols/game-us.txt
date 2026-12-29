@@ -8008,3 +8008,15 @@ gViewSetupDL = 0x8002C930;
 
 // Per-view angles, frustum planes and projection scales. Evidence: docs/evidence/names/view_projection_names.md
 gViewOrthoMatrix = 0x800D9B28;
+
+// Fog presets, screen color and clip planes. Evidence: docs/evidence/names/fog_blend_names.md
+fog_blend_presets = 0x151733E4; // type:func
+fog_get_scene_preset = 0x15173994; // type:func
+fog_update_sky_color = 0x151738C4; // type:func
+gFogUsesPreset = 0x800DD2E0;
+gFogBlendFraction = 0x800DD2F0;
+gFogColor = 0x800DD2E4;
+gFogStart = 0x800DD2EC;
+gFogEnd = 0x800DD2E8;
+gFogNearPlane = 0x800DD2F2;
+gFogFarPlane = 0x800DD2F4;

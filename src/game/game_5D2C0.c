@@ -732,7 +732,7 @@ s32 attachment_draw(Game5D2C0Command *dl, ActorAttachment *arg1, Actor *arg2, s3
     if (fogMode == 0) {
         { Game5D2C0Command *g = dl++; g->w0 = 0xF8000000; g->w1 = (SHL(fogR, 24, 8) | SHL(fogG, 16, 8) | SHL(fogB, 8, 8) | SHL(fogA, 0, 8)); }
     } else {
-        { Game5D2C0Command *g = dl++; g->w0 = 0xF8000000; g->w1 = (SHL(D_800DD2E4[0], 24, 8) | SHL(D_800DD2E4[1], 16, 8) | SHL(D_800DD2E4[2], 8, 8) | SHL(fogA, 0, 8)); }
+        { Game5D2C0Command *g = dl++; g->w0 = 0xF8000000; g->w1 = (SHL(gFogColor[0], 24, 8) | SHL(gFogColor[1], 16, 8) | SHL(gFogColor[2], 8, 8) | SHL(fogA, 0, 8)); }
     }
     { Game5D2C0Command *g = dl++; g->w0 = 0xF8000000; g->w1 = (SHL(fogR, 24, 8) | SHL(fogG, 16, 8) | SHL(fogB, 8, 8) | SHL(fogA, 0, 8)); }
     { Game5D2C0Command *g = dl++; g->w0 = 0xFA00F200; g->w1 = (SHL(primR, 24, 8) | SHL(primG, 16, 8) | SHL(primB, 8, 8) | SHL(0, 0, 8)); }

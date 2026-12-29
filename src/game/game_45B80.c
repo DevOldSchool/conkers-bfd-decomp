@@ -362,7 +362,7 @@ void view_multiply_matrices(s32);
 void placed_object_update_visibility(s32);
 void func_1511FC20(s32);
 void motion_trails_update(s32);
-void func_151738C4(s32);
+void fog_update_sky_color(s32);
 void cutscene_run_events(s32, s32);
 void level_update_scenery(s32, s32);
 
@@ -421,7 +421,7 @@ s32 level_update(void) {
     }
     placed_objects_build_draw_matrices();
     motion_trails_update(1);
-    func_151738C4(gLevel);
+    fog_update_sky_color(gLevel);
     actor_update_ground_shadows();
     placed_objects_update_shadows();
     if (gActorShotRequestsPending != 0) {

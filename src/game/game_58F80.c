@@ -618,7 +618,7 @@ void *actor_draw_model(Game58F80Command *dl, s32 arg1, void *viewport, s32 arg3,
                     if (fogMode == 0) {
                         { Game58F80Command *g = dl++; g->first = 0xF8000000; g->second = (SHL(fogR, 24, 8) | SHL(fogG, 16, 8) | SHL(fogB, 8, 8) | SHL(fogA, 0, 8)); }
                     } else {
-                        { Game58F80Command *g = dl++; g->first = 0xF8000000; g->second = (SHL(D_800DD2E4[0], 24, 8) | SHL(D_800DD2E4[1], 16, 8) | SHL(D_800DD2E4[2], 8, 8) | SHL(fogA, 0, 8)); }
+                        { Game58F80Command *g = dl++; g->first = 0xF8000000; g->second = (SHL(gFogColor[0], 24, 8) | SHL(gFogColor[1], 16, 8) | SHL(gFogColor[2], 8, 8) | SHL(fogA, 0, 8)); }
                     }
                     { Game58F80Command *g = dl++; g->first = 0xFA00F200; g->second = (SHL(primR, 24, 8) | SHL(primG, 16, 8) | SHL(primB, 8, 8) | SHL(0, 0, 8)); }
                     { Game58F80Command *g = dl++; g->first = 0xFB000000; g->second = (SHL(envR, 24, 8) | SHL(envG, 16, 8) | SHL(envB, 8, 8) | SHL(arg4, 0, 8)); }
@@ -675,11 +675,11 @@ void actor_get_draw_rgb(s32 actorIndex, void *color) {
 void matrix_transform_point_w(void *, f32, f32, f32, f32 *, f32 *, f32 *, f32 *);
 
 void actor_set_fog_alpha(Actor *actor, s32 *color, s32 viewport) {
-    f32 far;
-    f32 near;
+    f32 fogStartInverseW;
+    f32 fogEndInverseW;
     f32 step;
-    f32 first;
-    f32 last;
+    f32 inverseFar;
+    f32 inverseNear;
     f32 x;
     f32 y;
     f32 z;
@@ -687,29 +687,29 @@ void actor_set_fog_alpha(Actor *actor, s32 *color, s32 viewport) {
     f32 amount;
 
     if (gFarPlane != 0.0f) {
-        first = 1.0f / gFarPlane;
+        inverseFar = 1.0f / gFarPlane;
     } else {
-        first = 0.001f;
+        inverseFar = 0.001f;
     }
     if (gNearPlane != 0.0f) {
-        last = 1.0f / gNearPlane;
+        inverseNear = 1.0f / gNearPlane;
     } else {
-        last = 0.001f;
+        inverseNear = 0.001f;
     }
-    step = (first - last) * 0.001f;
-    near = (f32)(u32)D_800DD2E8 * step + last;
-    far = (f32)(u32)D_800DD2EC * step + last;
+    step = (inverseFar - inverseNear) * 0.001f;
+    fogEndInverseW = (f32)(u32)gFogEnd * step + inverseNear;
+    fogStartInverseW = (f32)(u32)gFogStart * step + inverseNear;
     matrix_transform_point_w(gViewCombinedMatrices + (viewport << 6), actor->x_position,
                  actor->y_position, actor->z_position, &x, &y, &z, &w);
     w = (w != 0.0f) ? 1.0f / w : 0.001f;
     if (w < 0) {
         amount = 0;
-    } else if (w >= far) {
+    } else if (w >= fogStartInverseW) {
         amount = 0;
-    } else if (w <= near) {
+    } else if (w <= fogEndInverseW) {
         amount = 1.0f;
     } else {
-        amount = (w - far) / (near - far);
+        amount = (w - fogStartInverseW) / (fogEndInverseW - fogStartInverseW);
     }
     color[3] = (1.0f - amount) * 255.0f;
 }

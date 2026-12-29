@@ -8,18 +8,18 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_slot_view_controller_groups.md
  */
 
-typedef struct Game1A0790Output {
+typedef struct FogPreset {
     u8 color[4];
     u16 fogStart;
-    u16 field6;
+    u16 unk_6;
     u16 fogEnd;
-    u16 fieldA;
-    s16 fieldC;
-    s16 fieldE;
-} Game1A0790Output;
+    u16 unk_A;
+    s16 nearPlane;
+    s16 farPlane;
+} FogPreset;
 
-void func_151733E4(s32, s32, s32, s32, s32);
-extern Game1A0790Output gFogPresets[];
+void fog_blend_presets(s32, s32, s32, s32, s32);
+extern FogPreset gFogPresets[];
 
 void fog_init_level(s32 level) {
     s8 fogPreset;
@@ -32,19 +32,19 @@ void fog_init_level(s32 level) {
     gFogPresets[0].color[2] = gSceneHeader->fogColor[2];
     gFogPresets[0].color[3] = gSceneHeader->fogColor[3];
     gFogPresets[0].fogStart = gSceneHeader->fogStart;
-    gFogPresets[0].field6 = gSceneHeader->unk_3C;
+    gFogPresets[0].unk_6 = gSceneHeader->unk_3C;
     gFogPresets[0].fogEnd = gSceneHeader->fogEnd;
-    gFogPresets[0].fieldA = gSceneHeader->unk_40;
-    gFogPresets[0].fieldC = gSceneHeader->nearPlane;
-    gFogPresets[0].fieldE = gSceneHeader->farPlane;
+    gFogPresets[0].unk_A = gSceneHeader->unk_40;
+    gFogPresets[0].nearPlane = gSceneHeader->nearPlane;
+    gFogPresets[0].farPlane = gSceneHeader->farPlane;
     if (gSceneHeader->fogPreset != -1) {
-        D_800DD2E0 = 1;
+        gFogUsesPreset = 1;
         fogPreset = gSceneHeader->fogPreset;
-        func_151733E4((s32)fogPreset, (s32)fogPreset, level, 0, -1);
+        fog_blend_presets((s32)fogPreset, (s32)fogPreset, level, 0, -1);
         return;
     }
-    D_800DD2E0 = 0;
-    func_151733E4(0, 0, level, 0, -1);
+    gFogUsesPreset = 0;
+    fog_blend_presets(0, 0, level, 0, -1);
 }
 
 // RULE-EXCEPTION: unreachable tail after the return (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test,
@@ -59,47 +59,47 @@ Gfx *func_151733D8(Gfx *arg0, s32 arg1) {
     return arg0;
 }
 
-s8 func_15173994(s32);
+s8 fog_get_scene_preset(s32);
 
-void func_151733E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void fog_blend_presets(s32 firstPreset, s32 secondPreset, s32 level, s32 fraction, s32 outputPreset) {
     s32 i = 0;
     s32 *index;
-    Game1A0790Output *out;
+    FogPreset *out;
     s16 from;
     s32 j;
     s16 to;
-    u16 *near;
-    u16 *far;
-    u16 *field8;
-    u16 *fieldA;
-    s16 *fieldC;
-    s16 *fieldE;
-    s32 start;
-    s32 end;
+    u16 *outFogStart;
+    u16 *outField6;
+    u16 *outFogEnd;
+    u16 *outFieldA;
+    s16 *outNearPlane;
+    s16 *outFarPlane;
+    s32 startColor;
+    s32 endColor;
 
-    D_800DD2F0 = arg3;
-    if (arg4 == -1) {
-        out = (Game1A0790Output *)D_800DD2E4;
-        near = &D_800DD2EC;
-        far = &D_800DD2EE;
-        field8 = &D_800DD2E8;
-        fieldA = &D_800DD2EA;
-        fieldC = &D_800DD2F2;
-        fieldE = &D_800DD2F4;
+    gFogBlendFraction = fraction;
+    if (outputPreset == -1) {
+        out = (FogPreset *)gFogColor;
+        outFogStart = &gFogStart;
+        outField6 = &D_800DD2EE;
+        outFogEnd = &gFogEnd;
+        outFieldA = &D_800DD2EA;
+        outNearPlane = &gFogNearPlane;
+        outFarPlane = &gFogFarPlane;
     } else {
-        out = &gFogPresets[arg4];
-        near = &out->fogStart;
-        far = &out->field6;
-        field8 = &out->fogEnd;
-        fieldA = &out->fieldA;
-        fieldC = &out->fieldC;
-        fieldE = &out->fieldE;
+        out = &gFogPresets[outputPreset];
+        outFogStart = &out->fogStart;
+        outField6 = &out->unk_6;
+        outFogEnd = &out->fogEnd;
+        outFieldA = &out->unk_A;
+        outNearPlane = &out->nearPlane;
+        outFarPlane = &out->farPlane;
     }
     while (i < 2) {
         if (i == 0) {
-            index = &arg0;
+            index = &firstPreset;
         } else {
-            index = &arg1;
+            index = &secondPreset;
         }
         switch (*index) {
         case 0x7C:
@@ -109,7 +109,7 @@ void func_151733E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             *index = 2;
             break;
         case 0x7E:
-            *index = func_15173994(arg2);
+            *index = fog_get_scene_preset(level);
             break;
         case 0x7F:
             *index = 2;
@@ -118,66 +118,70 @@ void func_151733E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         i++;
     }
     for (j = 0; j < 4; j++) {
-        start = gFogPresets[arg0].color[j];
-        end = gFogPresets[arg1].color[j];
-        out->color[j] = (end - start) * arg3 / 4096 + start;
+        startColor = gFogPresets[firstPreset].color[j];
+        endColor = gFogPresets[secondPreset].color[j];
+        out->color[j] = (endColor - startColor) * fraction / 4096 + startColor;
     }
-    *near = (gFogPresets[arg1].fogStart - gFogPresets[arg0].fogStart) * arg3 / 4096 + gFogPresets[arg0].fogStart;
-    *far = (gFogPresets[arg1].field6 - gFogPresets[arg0].field6) * arg3 / 4096 + gFogPresets[arg0].field6;
-    *field8 = (gFogPresets[arg1].fogEnd - gFogPresets[arg0].fogEnd) * arg3 / 4096 + gFogPresets[arg0].fogEnd;
-    *fieldA = (gFogPresets[arg1].fieldA - gFogPresets[arg0].fieldA) * arg3 / 4096 + gFogPresets[arg0].fieldA;
-    if (gFogPresets[arg0].fieldC == -1) {
+    *outFogStart = (gFogPresets[secondPreset].fogStart - gFogPresets[firstPreset].fogStart) * fraction / 4096 +
+        gFogPresets[firstPreset].fogStart;
+    *outField6 = (gFogPresets[secondPreset].unk_6 - gFogPresets[firstPreset].unk_6) * fraction / 4096 +
+        gFogPresets[firstPreset].unk_6;
+    *outFogEnd = (gFogPresets[secondPreset].fogEnd - gFogPresets[firstPreset].fogEnd) * fraction / 4096 +
+        gFogPresets[firstPreset].fogEnd;
+    *outFieldA = (gFogPresets[secondPreset].unk_A - gFogPresets[firstPreset].unk_A) * fraction / 4096 +
+        gFogPresets[firstPreset].unk_A;
+    if (gFogPresets[firstPreset].nearPlane == -1) {
         from = gSceneHeader->nearPlane;
     } else {
-        from = gFogPresets[arg0].fieldC;
+        from = gFogPresets[firstPreset].nearPlane;
     }
-    if (gFogPresets[arg1].fieldC == -1) {
+    if (gFogPresets[secondPreset].nearPlane == -1) {
         to = gSceneHeader->nearPlane;
     } else {
-        to = gFogPresets[arg1].fieldC;
+        to = gFogPresets[secondPreset].nearPlane;
     }
-    *fieldC = (to - from) * arg3 / 4096 + from;
-    if (gFogPresets[arg0].fieldE == -1) {
+    *outNearPlane = (to - from) * fraction / 4096 + from;
+    if (gFogPresets[firstPreset].farPlane == -1) {
         from = gSceneHeader->farPlane;
     } else {
-        from = gFogPresets[arg0].fieldE;
+        from = gFogPresets[firstPreset].farPlane;
     }
-    if (gFogPresets[arg1].fieldE == -1) {
+    if (gFogPresets[secondPreset].farPlane == -1) {
         to = gSceneHeader->farPlane;
     } else {
-        to = gFogPresets[arg1].fieldE;
+        to = gFogPresets[secondPreset].farPlane;
     }
-    *fieldE = (to - from) * arg3 / 4096 + from;
+    *outFarPlane = (to - from) * fraction / 4096 + from;
 }
 
 
-void func_151738C4(s32 level) {
+void fog_update_sky_color(s32 level) {
     if (gSceneHeader->fogPreset == -1) {
         if (gCameras->specialFlags & 1) {
-            func_151733E4(6, 6, level, 0, -1);
-            gSkyFillColor[0] = D_800DD2E4[0];
-            gSkyFillColor[1] = D_800DD2E4[1];
-            gSkyFillColor[2] = D_800DD2E4[2];
+            fog_blend_presets(6, 6, level, 0, -1);
+            gSkyFillColor[0] = gFogColor[0];
+            gSkyFillColor[1] = gFogColor[1];
+            gSkyFillColor[2] = gFogColor[2];
             return;
         }
-        func_151733E4(0, 0, level, 0, -1);
+        fog_blend_presets(0, 0, level, 0, -1);
         gSkyFillColor[0] = gSceneHeader->color[0];
         gSkyFillColor[1] = gSceneHeader->color[1];
         gSkyFillColor[2] = gSceneHeader->color[2];
     }
 }
 
-s8 func_15173994(s32 arg0) {
+s8 fog_get_scene_preset(s32 arg0) {
     return gSceneHeader->fogPreset;
 }
 
 /*
  * This unit's complete .data section, 0x8008CC70-0x8008CD00: the nine output
- * settings func_151733E4 interpolates between (entry 0 is the live copy
+ * settings fog_blend_presets interpolates between (entry 0 is the live copy
  * fog_init_level fills from the scene).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game1A0790Output gFogPresets[] = {
+FogPreset gFogPresets[] = {
     { { 0, 0, 0, 0 }, 0, 0, 0, 0, 0, 0 },
     { { 8, 7, 37, 0 }, 821, 943, 1041, 948, 100, 17602 },
     { { 255, 52, 0, 0 }, 935, 943, 1075, 948, 100, 17602 },

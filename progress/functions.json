@@ -54903,7 +54903,7 @@
           },
           "size_bytes": 1248,
           "state": "matched",
-          "symbol": "func_151733E4",
+          "symbol": "fog_blend_presets",
           "vram": "0x151733E4"
         }
       },
@@ -54921,7 +54921,7 @@
           },
           "size_bytes": 208,
           "state": "matched",
-          "symbol": "func_151738C4",
+          "symbol": "fog_update_sky_color",
           "vram": "0x151738C4"
         }
       },
@@ -54939,7 +54939,7 @@
           },
           "size_bytes": 28,
           "state": "matched",
-          "symbol": "func_15173994",
+          "symbol": "fog_get_scene_preset",
           "vram": "0x15173994"
         }
       },
