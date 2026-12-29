@@ -859,7 +859,7 @@ void func_151BD79C(SpriteEffect *, s32);
 s32 bubble_update_wobble(u8 *, s32);
 u8 bubble_update_wobble_and_surface(u8 *, s32);
 s32 func_150AF6E4(s32, s32);
-void func_151B8BE0(void *, void *);
+void sprite_effect_bob_and_wobble(void *, void *);
 s32 func_15108658(SpriteEffect *, s32);
 s32 func_150E8824(s32, s32);
 s32 func_150D6CC4(SpriteEffect *, s32);
@@ -933,7 +933,7 @@ Game15D730Update gSpriteEffectUpdateCallbacks[] = {
     (Game15D730Update)bubble_update_wobble,
     (Game15D730Update)bubble_update_wobble_and_surface,
     (Game15D730Update)func_150AF6E4,
-    (Game15D730Update)func_151B8BE0,
+    (Game15D730Update)sprite_effect_bob_and_wobble,
     (Game15D730Update)func_15108658,
     (Game15D730Update)func_150E8824,
     (Game15D730Update)sprite_effect_damp_vertical,

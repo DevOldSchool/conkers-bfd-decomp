@@ -176,15 +176,15 @@ s32 liquid_pick_drop_texture_kind_12(void) {
     textures = *(s32 *)gLiquidDropTexturesKind12;
     return ((u8 *)&textures)[random_u32() & 3];
 }
-typedef struct Game1D9014Motion {
+typedef struct LiquidDropMotion {
     f32 size;
     u8 angleX, angleY;
     s8 stepX, stepY;
     f32 amplitudeX, amplitudeY;
     f32 scaleX, scaleY;
     u8 kind, flags;
-    u8 pad1A[2];
-} Game1D9014Motion;
+    u8 unk_1A[2];
+} LiquidDropMotion;
 
 void *memcpy(void *, const void *, u32);
 f32 random_fraction(void);
@@ -195,7 +195,7 @@ void *liquid_drop_create(f32 *position, f32 *velocity, u8 kind, f32 gravity,
                    u8 arg14, s32 group) {
     SpriteEffect *result;
     SpriteEffectParams packet;
-    Game1D9014Motion motion;
+    LiquidDropMotion motion;
     // RULE-EXCEPTION: reuse, mode holds the blend, special and motion bits and timed the visible and motion enable bits in turn (as in liquid_mist_create); separate locals grow the frame (addiu sp,sp,-200 at 0x151D9014 becomes -208) and score 699-729, other pairings score 30-155
     s32 timed;
     s32 mode;
@@ -299,18 +299,18 @@ s32 liquid_drop_update(s32 actor, s32 arg1) {
     }
     return var_v1;
 }
-s32 liquid_drop_update_wobble(void *arg0, void *arg1) {
-    Game1D9014Motion *motion;
+s32 liquid_drop_update_wobble(void *effect, void *sprite) {
+    LiquidDropMotion *motion;
 
-    arg1 = arg0;
-    motion = (Game1D9014Motion *)((SpriteEffect *)arg1 + 1);
+    sprite = effect;
+    motion = (LiquidDropMotion *)((SpriteEffect *)sprite + 1);
     if (motion->flags & 1) {
         return 1;
     }
     motion->angleX += motion->stepX * gFrameTicks;
     motion->angleY += motion->stepY * gFrameTicks;
-    ((SpriteEffect *)arg1)->halfWidth = effect_cos_byte((u8)(motion->angleX - 0x40)) * motion->amplitudeX + motion->size;
-    ((SpriteEffect *)arg1)->halfHeight = effect_cos_byte((u8)(motion->angleY - 0x40)) * motion->amplitudeY + motion->size;
+    ((SpriteEffect *)sprite)->halfWidth = effect_cos_byte((u8)(motion->angleX - 0x40)) * motion->amplitudeX + motion->size;
+    ((SpriteEffect *)sprite)->halfHeight = effect_cos_byte((u8)(motion->angleY - 0x40)) * motion->amplitudeY + motion->size;
     return 1;
 }
 s32 vector_is_in_world(f32 *);
@@ -325,7 +325,7 @@ s32 liquid_drop_land(SpriteEffect *actor, Vec3f *arg1) {
     Vec3f point;
     f32 damping;
     f32 average;
-    Game1D9014Motion *motion;
+    LiquidDropMotion *motion;
 
     active = 1;
     if (actor->position.y < arg1->y) {
@@ -335,7 +335,7 @@ s32 liquid_drop_land(SpriteEffect *actor, Vec3f *arg1) {
         if (vector_is_in_world(&point.x) == 0) return 0;
         if (collision_find_ground(&point.x, 0, actor->position.y, &actor->ground) != 0) {
             point.y = actor->ground.height + 2.0f;
-            if (((Game1D9014Motion *)(actor + 1))->flags & 2) {
+            if (((LiquidDropMotion *)(actor + 1))->flags & 2) {
                 damping = 0.39900002f;
                 actor->position.y = actor->halfHeight * 0.060000002f + point.y;
                 actor->velocity.x *= damping;
@@ -351,7 +351,7 @@ s32 liquid_drop_land(SpriteEffect *actor, Vec3f *arg1) {
             } else {
                 active = 0;
                 average = (actor->halfWidth + actor->halfHeight) * 0.5f;
-                motion = (Game1D9014Motion *)(actor + 1);
+                motion = (LiquidDropMotion *)(actor + 1);
                 if (actor->ground.active == 3) {
                     liquid_splash_create(motion->kind, motion->scaleY * average,
                         actor->alpha, (s32)actor->ground.points, &point.x, actor->unk_0C, actor->link.group);

@@ -958,7 +958,7 @@ s32 impact_ring_fragment_update(ModelEffect *);
 s32 swinging_beam_lamp_swing(ModelEffect *);
 s32 rocket_update(ModelEffect *);
 s32 shot_impact_model_swing(u8 *);
-s32 func_151B8B40(void *);
+s32 model_effect_bob_and_spin(void *);
 s32 model_effect_update_expanding(u8 *);
 s32 lab_model_update_swing(ModelEffect *);
 s32 func_150E971C(void *);
@@ -1020,7 +1020,7 @@ Game15F680Update gModelEffectUpdateCallbacks[] = {
     (Game15F680Update)func_150AE2A0,
     (Game15F680Update)shot_impact_model_swing,
     (Game15F680Update)model_effect_move_and_test_ground,
-    (Game15F680Update)func_151B8B40,
+    (Game15F680Update)model_effect_bob_and_spin,
     (Game15F680Update)model_effect_update_expanding,
     (Game15F680Update)lab_model_update_swing,
     (Game15F680Update)func_150E971C,

@@ -418,7 +418,7 @@ void animated_model_effect_send_event(s32 arg0, u8 arg1) {
 typedef s32 (*Game1844C0Update)(AnimatedModelEffect *);
 
 s32 func_151BECB8(void *);
-s32 func_151B8C54(u8 *);
+s32 animated_model_effect_bob_and_spin(u8 *);
 s32 func_150FB29C(struct AnimatedModelEffect *);
 s32 func_151BEB20(struct AnimatedModelEffect *);
 s32 func_151D6E60(u8 *);
@@ -451,7 +451,7 @@ Gfx gAnimatedModelEndDL[] = {
 Game1844C0Update gAnimatedModelEffectUpdateCallbacks[] = {
     (Game1844C0Update)animated_model_effect_move,
     (Game1844C0Update)func_151BECB8,
-    (Game1844C0Update)func_151B8C54,
+    (Game1844C0Update)animated_model_effect_bob_and_spin,
     (Game1844C0Update)func_150FB29C,
 };
 Game1844C0Update gAnimatedModelEffectUpdateCallbacks2[] = {

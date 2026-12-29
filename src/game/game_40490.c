@@ -8,14 +8,14 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_early_callback_state_groups.md
  */
 
-typedef s32 (*Game40490SimpleCallback)(Zone *);
+typedef s32 (*ZoneSubtypeCallback)(Zone *);
 
 void motion_trail_reset(void) {
     gMotionTrailBuffer = 0;
     gMotionTrailAlpha = 0;
     gMotionTrailMode = 0;
 }
-typedef void (*Game40490DispatchCallback)(Zone *, void *);
+typedef void (*ZoneInitCallback)(Zone *, void *);
 
 void zones_run_init(void) {
     gWeightedZones = NULL;
@@ -26,7 +26,7 @@ void zones_run_init(void) {
         for (i = 0; i < gZoneCount; i++) {
             Zone *base = gZones;
             s32 index = base[i].kindAndShape;
-            Game40490DispatchCallback callback = gZoneInitCallbacks[(index >> 2) & 0xFF];
+            ZoneInitCallback callback = gZoneInitCallbacks[(index >> 2) & 0xFF];
 
             if (callback != 0) {
                 callback(&base[i], callback);
@@ -73,8 +73,8 @@ f32 fabsf(f32);
  * the object-type dispatch table zones_run_init indexes by the type byte, the six-byte
  * initializer IDO emits for func_150130B4's local objectIds array (0x80082E98, so the table
  * is defined ahead of that function), and the sub-type callback tables of
- * zone_run_type_12_callback, zone_run_type_3_callback, func_15013C38 (six entries, bounds-checked),
- * func_15013FC4 and zone_create_electric_effect (two entries, bounds-checked).
+ * zone_run_type_12_callback, zone_run_type_3_callback, zone_spawn_bobbing_effects (six entries, bounds-checked),
+ * zone_run_type_12_effect and zone_create_electric_effect (two entries, bounds-checked).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 s32 zone_run_type_12_callback(Zone *);
@@ -87,12 +87,12 @@ s32 zone_create_rotating_lights(Zone *);
 s32 zone_create_beam_fan_emitter(Zone *);
 s32 func_150130B4(Zone *arg0);
 void (*gZoneInitCallbacks[])(Zone *, void *) = {
-    NULL, NULL, NULL, (Game40490DispatchCallback)zone_run_type_3_callback, NULL, NULL, NULL, NULL, NULL, NULL,
-    NULL, NULL, (Game40490DispatchCallback)zone_run_type_12_callback, NULL, NULL, NULL, NULL,
-    (Game40490DispatchCallback)func_150130B4, (Game40490DispatchCallback)func_15014144,
-    (Game40490DispatchCallback)zone_create_explosion_emitter, (Game40490DispatchCallback)zone_create_bullet_sweep_emitter,
-    (Game40490DispatchCallback)zone_create_moving_light_emitter, (Game40490DispatchCallback)zone_create_rotating_lights,
-    (Game40490DispatchCallback)zone_create_beam_fan_emitter, NULL, NULL,
+    NULL, NULL, NULL, (ZoneInitCallback)zone_run_type_3_callback, NULL, NULL, NULL, NULL, NULL, NULL,
+    NULL, NULL, (ZoneInitCallback)zone_run_type_12_callback, NULL, NULL, NULL, NULL,
+    (ZoneInitCallback)func_150130B4, (ZoneInitCallback)func_15014144,
+    (ZoneInitCallback)zone_create_explosion_emitter, (ZoneInitCallback)zone_create_bullet_sweep_emitter,
+    (ZoneInitCallback)zone_create_moving_light_emitter, (ZoneInitCallback)zone_create_rotating_lights,
+    (ZoneInitCallback)zone_create_beam_fan_emitter, NULL, NULL,
 };
 s32 func_150130B4(Zone *arg0) {
     Game40490SceneParameters parameters;
@@ -248,20 +248,20 @@ s32 func_150130B4(Zone *arg0) {
     }
     return 1;
 }
-s32 zone_run_type_12_callback(Zone *arg0) {
-    Game40490SimpleCallback callback;
+s32 zone_run_type_12_callback(Zone *zone) {
+    ZoneSubtypeCallback callback;
     s32 index;
 
-    index = arg0->subType;
+    index = zone->subType;
     callback = gZoneType12Callbacks[index];
     if (callback != 0) {
-        callback(arg0);
+        callback(zone);
     }
     return 1;
 }
-s32 func_1501374C(Zone *arg0) {
-    arg0->flags |= 4;
-    zone_create_colored_trail_emitter(arg0);
+s32 zone_init_colored_trail(Zone *zone) {
+    zone->flags |= 4;
+    zone_create_colored_trail_emitter(zone);
     return 1;
 }
 void *memcpy(void *, const void *, u32);
@@ -317,14 +317,14 @@ s32 zone_create_bubble_column(Zone *arg0) {
     }
     return 1;
 }
-s32 zone_run_type_3_callback(Zone *arg0) {
-    Game40490SimpleCallback callback;
+s32 zone_run_type_3_callback(Zone *zone) {
+    ZoneSubtypeCallback callback;
     s32 index;
 
-    index = arg0->subType;
+    index = zone->subType;
     callback = gZoneType3Callbacks[index];
     if (callback != 0) {
-        callback(arg0);
+        callback(zone);
     }
     return 1;
 }
@@ -418,16 +418,16 @@ s32 zone_create_flame_emitter(Zone *zone) {
     }
     return 1;
 }
-typedef void (*Game40490Callback)(Zone *, f32);
+typedef void (*ZoneBobbingSpawner)(Zone *, f32);
 
 
-s32 func_15013C38(Zone *state) {
-    Game40490Callback callback;
-    f32 callback_value;
+s32 zone_spawn_bobbing_effects(Zone *zone) {
+    ZoneBobbingSpawner callback;
+    f32 density;
     s32 index;
 
-    index = state->unk_18.w;
-    state->flags |= 4;
+    index = zone->unk_18.w;
+    zone->flags |= 4;
     if ((gTaskDoneBits[TASK_BEACH_ASSAULT >> 3] & (1 << (TASK_BEACH_ASSAULT & 7))) && (gLevel == LEVEL_W2_HARBOUR)) {
         return 1;
     }
@@ -438,10 +438,10 @@ s32 func_15013C38(Zone *state) {
     if (index >= 6) {
         return 1;
     }
-    callback = D_80082F28[index];
+    callback = gZoneBobbingSpawners[index];
     if (callback != 0) {
-        callback_value = 0.001f * (f32)state->unk_1C.w;
-        callback(state, callback_value);
+        density = 0.001f * (f32)zone->unk_1C.w;
+        callback(zone, density);
     }
     return 1;
 }
@@ -528,18 +528,18 @@ s32 zone_create_flame(Zone *zone) {
 }
 s32 zone_create_liquid_column(s32 arg0, u8 arg1, s32 arg2);
 
-s32 func_15013F9C(s32 arg0) {
-    zone_create_liquid_column(arg0, 0xFF, 1);
+s32 zone_init_liquid_column(s32 zone) {
+    zone_create_liquid_column(zone, 0xFF, 1);
     return 1;
 }
-s32 func_15013FC4(Zone *arg0) {
-    Game40490SimpleCallback callback;
+s32 zone_run_type_12_effect(Zone *zone) {
+    ZoneSubtypeCallback callback;
     s32 index;
 
-    index = arg0->unk_18.ub[3];
-    callback = D_80082F40[index];
+    index = zone->unk_18.ub[3];
+    callback = gZoneType12EffectCallbacks[index];
     if (callback != 0) {
-        callback(arg0);
+        callback(zone);
     }
     return 1;
 }
@@ -934,15 +934,15 @@ s32 zone_create_beam_fan_emitter(Zone *arg0) {
 }
 void weighted_zone_prepend(WeightedZone **, WeightedZone *);
 
-s32 func_150150A4(s32 zone) {
-    WeightedZone *temp_v0;
+s32 zone_register_weighted_area(s32 zone) {
+    WeightedZone *entry;
 
-    temp_v0 = weighted_zone_create(zone);
-    if (temp_v0 == 0) {
+    entry = weighted_zone_create(zone);
+    if (entry == 0) {
         return 1;
     }
-    weighted_zone_prepend(&gWeightedZones, temp_v0);
-    *&gWeightedZoneArea += temp_v0->area;
+    weighted_zone_prepend(&gWeightedZones, entry);
+    *&gWeightedZoneArea += entry->area;
     return 1;
 }
 void *memcpy(void *, const void *, u32);
@@ -1186,27 +1186,28 @@ s32 func_150156F4(Zone *arg0) {
 }
 
 s32 (*gZoneType12Callbacks[])(Zone *) = {
-    NULL, NULL, NULL, NULL, NULL, func_1501374C, zone_create_bubble_column, NULL,
-    (Game40490SimpleCallback)zone_create_tripwire_beam, func_15013FC4, (Game40490SimpleCallback)func_15013F9C,
+    NULL, NULL, NULL, NULL, NULL, zone_init_colored_trail, zone_create_bubble_column, NULL,
+    (ZoneSubtypeCallback)zone_create_tripwire_beam, zone_run_type_12_effect,
+     (ZoneSubtypeCallback)zone_init_liquid_column,
 };
 s32 (*gZoneType3Callbacks[])(Zone *) = {
-    NULL, NULL, NULL, zone_create_flame_emitter, (Game40490SimpleCallback)func_151A9060, func_150156F4,
-    zone_create_electric_arc_emitter, NULL, (Game40490SimpleCallback)func_15013C38,
-    (Game40490SimpleCallback)func_150150A4, (Game40490SimpleCallback)zone_create_green_vapor_emitter, NULL, NULL,
-    (Game40490SimpleCallback)func_15013D38, zone_create_flame, NULL,
-    (Game40490SimpleCallback)func_15014040, (Game40490SimpleCallback)zone_create_ground_beam_emitter,
-    (Game40490SimpleCallback)func_15014220, (Game40490SimpleCallback)func_150142AC,
-    (Game40490SimpleCallback)zone_create_electric_danger, NULL,
-     (Game40490SimpleCallback)spray_emitter_create_across_diameter,
+    NULL, NULL, NULL, zone_create_flame_emitter, (ZoneSubtypeCallback)func_151A9060, func_150156F4,
+    zone_create_electric_arc_emitter, NULL, (ZoneSubtypeCallback)zone_spawn_bobbing_effects,
+    (ZoneSubtypeCallback)zone_register_weighted_area, (ZoneSubtypeCallback)zone_create_green_vapor_emitter, NULL, NULL,
+    (ZoneSubtypeCallback)func_15013D38, zone_create_flame, NULL,
+    (ZoneSubtypeCallback)func_15014040, (ZoneSubtypeCallback)zone_create_ground_beam_emitter,
+    (ZoneSubtypeCallback)func_15014220, (ZoneSubtypeCallback)func_150142AC,
+    (ZoneSubtypeCallback)zone_create_electric_danger, NULL,
+     (ZoneSubtypeCallback)spray_emitter_create_across_diameter,
 };
-Game40490Callback D_80082F28[] = {
-    (Game40490Callback)func_1500C2F0, (Game40490Callback)func_1500C8D0,
-    (Game40490Callback)func_1500CE4C, (Game40490Callback)func_1500D3AC,
-    (Game40490Callback)func_1500D8C8, (Game40490Callback)func_1500DE88,
+ZoneBobbingSpawner gZoneBobbingSpawners[] = {
+    (ZoneBobbingSpawner)zone_spawn_from_nine_models, (ZoneBobbingSpawner)zone_spawn_dark_bobbing_sprites,
+    (ZoneBobbingSpawner)zone_spawn_bobbing_beams, (ZoneBobbingSpawner)zone_spawn_bobbing_model_53,
+    (ZoneBobbingSpawner)zone_spawn_from_fourteen_models, (ZoneBobbingSpawner)zone_spawn_red_bobbing_sprites,
 };
-s32 (*D_80082F40[])(Zone *) = {
-    (Game40490SimpleCallback)zone_store_flamethrower_zone, NULL, NULL, (Game40490SimpleCallback)func_1501407C,
-    zone_create_flame_column, (Game40490SimpleCallback)zone_create_electric_effect, NULL, NULL,
-    (Game40490SimpleCallback)zone_create_electric_effect, (Game40490SimpleCallback)zone_create_damage_stages, NULL, NULL,
+s32 (*gZoneType12EffectCallbacks[])(Zone *) = {
+    (ZoneSubtypeCallback)zone_store_flamethrower_zone, NULL, NULL, (ZoneSubtypeCallback)func_1501407C,
+    zone_create_flame_column, (ZoneSubtypeCallback)zone_create_electric_effect, NULL, NULL,
+    (ZoneSubtypeCallback)zone_create_electric_effect, (ZoneSubtypeCallback)zone_create_damage_stages, NULL, NULL,
 };
 void (*gElectricZoneMakers[])(void) = { (void (*)(void))zone_create_electric_rectangle, (void (*)(void))zone_create_electric_ring };

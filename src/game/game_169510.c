@@ -2026,7 +2026,7 @@ s32 flamethrower_beam_move(void *);
 s32 func_1514C258(s32);
 s32 func_1514C288(s32);
 s32 beam_effect_grow_by_xz_rates(void *);
-s32 func_151B8CFC(u8 *);
+s32 beam_effect_bob_and_spin(u8 *);
 s32 func_150F7E20(u8 *);
 s32 func_15141928(void *);
 s32 target_ring_beam_update(u8 *);
@@ -2201,7 +2201,7 @@ s32 (*gBeamEffectUpdateCallbacks[])(void *) = {
     (BeamUpdateCallback)func_1514C258,
     (BeamUpdateCallback)func_1514C288,
     (BeamUpdateCallback)beam_effect_grow_by_xz_rates,
-    (BeamUpdateCallback)func_151B8CFC,
+    (BeamUpdateCallback)beam_effect_bob_and_spin,
     (BeamUpdateCallback)func_150F7E20,
     (BeamUpdateCallback)func_15141928,
     (BeamUpdateCallback)target_ring_beam_update,

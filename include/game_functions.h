@@ -757,12 +757,12 @@ void level_wmp_volcano_race_init(void);
 void level_wmp_main_war_init(void);
 /* Callbacks of other units in game_40490's object-type tables. */
 s32 spray_emitter_create_across_diameter(struct SpraySource *);
-void func_1500C2F0(void *, f32);
-void func_1500C8D0(Zone *, f32);
-void func_1500CE4C(Zone *, f32);
-void func_1500D3AC(void *, f32);
-void func_1500D8C8(void *, f32);
-void func_1500DE88(Zone *, f32);
+void zone_spawn_from_nine_models(void *, f32);
+void zone_spawn_dark_bobbing_sprites(Zone *, f32);
+void zone_spawn_bobbing_beams(Zone *, f32);
+void zone_spawn_bobbing_model_53(void *, f32);
+void zone_spawn_from_fourteen_models(void *, f32);
+void zone_spawn_red_bobbing_sprites(Zone *, f32);
 void zone_create_electric_ring(void *);
 s32 zone_create_green_vapor_emitter(Zone *);
 s32 zone_create_damage_stages(void *);

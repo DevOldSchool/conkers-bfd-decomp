@@ -6451,3 +6451,25 @@ target_ring_beam_event = 0x150F31D4; // type:func
 target_ring_beam_update = 0x150F3214; // type:func
 target_ring_beam_vertices = 0x150F337C; // type:func
 gTargetRingTextureIds = 0x80090A24;
+
+// Zone placement and bobbing effects. Evidence: docs/evidence/names/zone_bobbing_names.md
+gZoneBobbingSpawners = 0x80082F28;
+zone_spawn_bobbing_effects = 0x15013C38; // type:func
+zone_sample_xz_and_heights = 0x15008340; // type:func
+zone_spawn_from_nine_models = 0x1500C2F0; // type:func
+zone_spawn_dark_bobbing_sprites = 0x1500C8D0; // type:func
+zone_spawn_bobbing_beams = 0x1500CE4C; // type:func
+zone_spawn_bobbing_model_53 = 0x1500D3AC; // type:func
+zone_spawn_from_fourteen_models = 0x1500D8C8; // type:func
+zone_spawn_red_bobbing_sprites = 0x1500DE88; // type:func
+gZoneDarkSpriteSmallTextureIds = 0x80090918;
+gZoneDarkSpriteLargeTextureIds = 0x80090978;
+model_effect_bob_and_spin = 0x151B8B40; // type:func
+sprite_effect_bob_and_wobble = 0x151B8BE0; // type:func
+animated_model_effect_bob_and_spin = 0x151B8C54; // type:func
+beam_effect_bob_and_spin = 0x151B8CFC; // type:func
+zone_init_colored_trail = 0x1501374C; // type:func
+zone_init_liquid_column = 0x15013F9C; // type:func
+zone_run_type_12_effect = 0x15013FC4; // type:func
+gZoneType12EffectCallbacks = 0x80082F40;
+zone_register_weighted_area = 0x150150A4; // type:func

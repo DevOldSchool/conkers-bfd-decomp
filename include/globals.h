@@ -210,7 +210,7 @@ struct Game1844C0RenderActor;
 struct Game185560RenderActor;
 extern void (*gZoneLightEffectCallbacks[])(PointLight *, s32);
 extern void (*gZoneAmbientEffectCallbacks[])(s32);
-extern void (*D_80082F28[])(Zone *, f32);
+extern void (*gZoneBobbingSpawners[])(Zone *, f32);
 extern AttachmentCallback gAttachmentCallbacks[];
 extern void (*gActorEventCallbacks[])(void);
 extern struct Game13D350Command *(*D_800891D8[])(struct Game13D350Command *, f32, f32, f32, f32, f32, f32, s32);
@@ -655,7 +655,7 @@ extern void (*gLevelInitCallbacks[])(void);
 extern void (*gZoneInitCallbacks[])(Zone *, void *);
 extern s32 (*gZoneType12Callbacks[])(Zone *);
 extern s32 (*gZoneType3Callbacks[])(Zone *);
-extern s32 (*D_80082F40[])(Zone *);
+extern s32 (*gZoneType12EffectCallbacks[])(Zone *);
 extern void (*gElectricZoneMakers[])(void);
 
 /* src/game/game_48B10.c */
