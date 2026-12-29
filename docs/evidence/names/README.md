@@ -149,6 +149,8 @@
 | Actor sound events and cooldowns, waiting for review | [Four event cooldowns, paired variants, delayed callbacks and the two actor handles](event_actor_sound_names.md) |
 | Sound handles, dynamic volume slots and variant masks, waiting for review | [No-decay test, handle scan boundary, sample bank and variant history](sound_handles_names.md) |
 | Sound filter and effects routing, waiting for review | [Filter defaults, release of the second filter and sequence effect mix](sound_filter_names.md) |
+| Debugger input, pages and thread display, waiting for review | [Pad transitions, register and stack pages and framebuffer geometry](debugger_ui_state_names.md) |
+| Debugger formatting tables, waiting for review | [Field padding, flags, digit alphabets and floating-point output](debugger_format_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

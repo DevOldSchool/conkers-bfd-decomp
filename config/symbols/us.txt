@@ -38,17 +38,17 @@ func_16001A64 = 0x16001A64; // type:func size:0x8
 func_80005298 = 0x80005298; // type:func size:0x8
 
 // Debugger formatter payloads and compiler alignment: docs/evidence/debugger/debugger_printf_rodata.md
-D_16003C70 = 0x16003C70; // size:0x21
-D_16003C94 = 0x16003C94; // size:0x21
-D_16003CB8 = 0x16003CB8; // size:0x11
-D_16003CCC = 0x16003CCC; // size:0x11
-D_16004800 = 0x16004800; // size:0x4
-D_16004804 = 0x16004804; // size:0x6
-D_1600480C = 0x1600480C; // size:0x18
-D_16004828 = 0x16004828; // size:0x48
-D_16004870 = 0x16004870; // size:0x4
-D_16004874 = 0x16004874; // size:0x4
-D_16004878 = 0x16004878; // size:0x2
+gDebuggerFormatSpaces = 0x16003C70; // size:0x21
+gDebuggerFormatZeroes = 0x16003C94; // size:0x21
+gDebuggerLowerDigits = 0x16003CB8; // size:0x11
+gDebuggerUpperDigits = 0x16003CCC; // size:0x11
+gDebuggerLengthModifiers = 0x16004800; // size:0x4
+gDebuggerFormatFlags = 0x16004804; // size:0x6
+gDebuggerFormatFlagMasks = 0x1600480C; // size:0x18
+gDebuggerDecimalScalePowers = 0x16004828; // size:0x48
+gDebuggerNanText = 0x16004870; // size:0x4
+gDebuggerInfinityText = 0x16004874; // size:0x4
+gDebuggerZeroDigit = 0x16004878; // size:0x2
 D_16004950 = 0x16004950; // size:0x8
 
 // Debugger UI payloads: ROM NUL boundaries and glyph format are documented in
@@ -166,34 +166,34 @@ D_160047F4 = 0x160047F4; // size:0x1
 
 // Reconstructed UI storage; payload extents follow the access map and source
 // definitions. Reserved names do not claim an original allocation or purpose.
-D_160036F0 = 0x160036F0; // size:0x18
-D_16003708 = 0x16003708; // size:0xE4
-D_160037F0 = 0x160037F0; // size:0x55
-D_16003848 = 0x16003848; // size:0x40
-D_16003888 = 0x16003888; // size:0x1
-D_1600388C = 0x1600388C; // size:0x2
-D_16003890 = 0x16003890; // size:0x4
-D_16003894 = 0x16003894; // size:0x4
-D_16003898 = 0x16003898; // size:0x4
-D_1600389C = 0x1600389C; // size:0x4
-D_160038A0 = 0x160038A0; // size:0x4
-D_160038A4 = 0x160038A4; // size:0x1
-D_160038A8 = 0x160038A8; // size:0x4
+gDebuggerPads = 0x160036F0; // size:0x18
+gDebuggerActivityNames = 0x16003708; // size:0xE4
+gDebuggerRegisterDescriptors = 0x160037F0; // size:0x55
+gDebuggerExceptionNames = 0x16003848; // size:0x40
+gDebuggerFrameBufferIndex = 0x16003888; // size:0x1
+gDebuggerColor = 0x1600388C; // size:0x2
+gDebuggerPressed = 0x16003890; // size:0x4
+gDebuggerHeld = 0x16003894; // size:0x4
+gDebuggerPreviousHeld = 0x16003898; // size:0x4
+gDebuggerThread = 0x1600389C; // size:0x4
+gDebuggerFirstTextRow = 0x160038A0; // size:0x4
+gDebuggerGameSyscall = 0x160038A4; // size:0x1
+gDebuggerFrameWidth = 0x160038A8; // size:0x4
 D_160038AC = 0x160038AC; // size:0x80
 D_1600392C = 0x1600392C; // size:0x80
 D_160039AC = 0x160039AC; // size:0x80
 D_16003A2C = 0x16003A2C; // size:0x80
-D_16003AF0 = 0x16003AF0; // size:0x4
-D_16003AF4 = 0x16003AF4; // size:0x1
-D_16003AF8 = 0x16003AF8; // size:0x10
-D_16003B08 = 0x16003B08; // size:0x10
-D_16003B1C = 0x16003B1C; // size:0x1
-D_16003B20 = 0x16003B20; // size:0x8
-D_16003B28 = 0x16003B28; // size:0x1
-D_16003B30 = 0x16003B30; // size:0x18
-D_16003B48 = 0x16003B48; // size:0x4
-D_16003B4C = 0x16003B4C; // size:0x4
-D_16003B50 = 0x16003B50; // size:0x28
+gDebuggerPcPageValid = 0x16003AF0; // size:0x4
+gDebuggerPage = 0x16003AF4; // size:0x1
+gDebuggerDrawCallbacks = 0x16003AF8; // size:0x10
+gDebuggerInputCallbacks = 0x16003B08; // size:0x10
+gDebuggerMenuSelection = 0x16003B1C; // size:0x1
+gDebuggerMenuLabels = 0x16003B20; // size:0x8
+gDebuggerRegisterPage = 0x16003B28; // size:0x1
+gDebuggerFpCauseNames = 0x16003B30; // size:0x18
+gDebuggerRegisterLabelTemplate = 0x16003B48; // size:0x4
+gDebuggerStackWordOffset = 0x16003B4C; // size:0x4
+gDebuggerDecimalPowers = 0x16003B50; // size:0x28
 debuggerVideoRecords = 0x16003B78; // size:0xF0
 debuggerReserved37EC = 0x160037EC; // size:0x4
 debuggerReserved3AAC = 0x16003AAC; // size:0x44
@@ -685,3 +685,8 @@ gSoundFilterMegaMix = 0x80042794;
 gSoundFilterTime = 0x80042798;
 gSoundFxMixOffset = 0x80041FD8;
 gSoundFxBus = 0x80041FD9;
+
+// Debugger input, pages and thread display. Evidence: docs/evidence/names/debugger_ui_state_names.md
+gDebuggerStickY = 0x160036F3;
+
+// Debugger formatting tables. Evidence: docs/evidence/names/debugger_format_names.md

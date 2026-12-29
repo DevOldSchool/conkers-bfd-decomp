@@ -36,10 +36,10 @@
 #include <PR/libaudio.h>
 
 extern Mtx D_89470; /* physical address of gMatrixIdentity */
-extern OSContPad D_160036F0[4];
-extern OSThread *D_1600389C;
-extern u8 D_16003C70[33];
-extern u8 D_16003C94[33];
+extern OSContPad gDebuggerPads[4];
+extern OSThread *gDebuggerThread;
+extern u8 gDebuggerFormatSpaces[33];
+extern u8 gDebuggerFormatZeroes[33];
 extern OSThread *__osActiveQueue;
 extern OSThread *__osRunningThread;
 extern const Gfx gViewSetupDL[5]; /* src/main/data/main_data_8002C930.c: original file unknown */
@@ -269,40 +269,40 @@ extern ThreeByteIndices gLifePickupModelCallbackSets;
 #include "game_vec.h"
 
 /* src/debugger/debugger_0000.c */
-extern u8 D_160037F0[];
-extern const u8 *D_16003848[16];
-extern u8 D_16003888;
-extern u16 D_1600388C;
-extern s32 D_16003890;
-extern s32 D_16003894;
-extern s32 D_16003898;
-extern s32 D_160038A0;
-extern u8 D_160038A4;
-extern s32 D_160038A8;
+extern u8 gDebuggerRegisterDescriptors[];
+extern const u8 *gDebuggerExceptionNames[16];
+extern u8 gDebuggerFrameBufferIndex;
+extern u16 gDebuggerColor;
+extern s32 gDebuggerPressed;
+extern s32 gDebuggerHeld;
+extern s32 gDebuggerPreviousHeld;
+extern s32 gDebuggerFirstTextRow;
+extern u8 gDebuggerGameSyscall;
+extern s32 gDebuggerFrameWidth;
 extern u32 D_160038AC[32];
 extern u32 D_1600392C[32];
 extern u32 D_160039AC[32];
 extern u32 D_16003A2C[32];
-extern s32 D_16003AF0;
-extern u8 D_16003AF4;
-extern void (*D_16003AF8[4])(void);
-extern s32 (*D_16003B08[4])(void);
-extern s8 D_16003B1C;
-extern const u8 *D_16003B20[2];
-extern s8 D_16003B28;
-extern const u8 *D_16003B30[6];
-extern s32 D_16003B4C;
+extern s32 gDebuggerPcPageValid;
+extern u8 gDebuggerPage;
+extern void (*gDebuggerDrawCallbacks[4])(void);
+extern s32 (*gDebuggerInputCallbacks[4])(void);
+extern s8 gDebuggerMenuSelection;
+extern const u8 *gDebuggerMenuLabels[2];
+extern s8 gDebuggerRegisterPage;
+extern const u8 *gDebuggerFpCauseNames[6];
+extern s32 gDebuggerStackWordOffset;
 
 /* src/debugger/debugger_1AD0.c */
-extern u8 D_16003CB8[17];
-extern u8 D_16003CCC[17];
-extern const u8 D_16004800[4];
-extern const u8 D_16004804[6];
-extern const u32 D_1600480C[6];
-extern const f64 D_16004828[9];
-extern const u8 D_16004870[4];
-extern const u8 D_16004874[4];
-extern const u8 D_16004878[2];
+extern u8 gDebuggerLowerDigits[17];
+extern u8 gDebuggerUpperDigits[17];
+extern const u8 gDebuggerLengthModifiers[4];
+extern const u8 gDebuggerFormatFlags[6];
+extern const u32 gDebuggerFormatFlagMasks[6];
+extern const f64 gDebuggerDecimalScalePowers[9];
+extern const u8 gDebuggerNanText[4];
+extern const u8 gDebuggerInfinityText[4];
+extern const u8 gDebuggerZeroDigit[2];
 
 /* src/game/effects/blood.c */
 extern const s32 *gFragmentModelsByProfile[];
@@ -790,7 +790,7 @@ extern u8 D_11AD;
 extern u8 D_15000000;
 extern u8 D_150AD770[];
 extern u8 D_151FA130;
-extern s8 D_160036F3;
+extern s8 gDebuggerStickY;
 extern u32 D_160039E8;
 extern u32 D_16003A68;
 extern const u8 D_16003CE0[];

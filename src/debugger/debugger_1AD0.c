@@ -9,17 +9,17 @@
  */
 
 /* Reviewed formatter data: docs/evidence/debugger/us_debugger_source_units.md. */
-u8 D_16003C70[33] = "                                ";
-u8 D_16003C94[33] = "00000000000000000000000000000000";
-u8 D_16003CB8[17] = "0123456789abcdef";
-u8 D_16003CCC[17] = "0123456789ABCDEF";
-const u8 D_16004800[4] = "hlL";
-const u8 D_16004804[6] = " +-#0";
-const u32 D_1600480C[6] = {1, 2, 4, 8, 16, 0};
-const f64 D_16004828[9] = {10.0, 100.0, 10000.0, 1e8, 1e16, 1e32, 1e64, 1e128, 1e256};
-const u8 D_16004870[4] = "NaN";
-const u8 D_16004874[4] = "Inf";
-const u8 D_16004878[2] = "0";
+u8 gDebuggerFormatSpaces[33] = "                                ";
+u8 gDebuggerFormatZeroes[33] = "00000000000000000000000000000000";
+u8 gDebuggerLowerDigits[17] = "0123456789abcdef";
+u8 gDebuggerUpperDigits[17] = "0123456789ABCDEF";
+const u8 gDebuggerLengthModifiers[4] = "hlL";
+const u8 gDebuggerFormatFlags[6] = " +-#0";
+const u32 gDebuggerFormatFlagMasks[6] = {1, 2, 4, 8, 16, 0};
+const f64 gDebuggerDecimalScalePowers[9] = {10.0, 100.0, 10000.0, 1e8, 1e16, 1e32, 1e64, 1e128, 1e256};
+const u8 gDebuggerNanText[4] = "NaN";
+const u8 gDebuggerInfinityText[4] = "Inf";
+const u8 gDebuggerZeroDigit[2] = "0";
 
 void *func_16001AD0(void *dst, const void *src, u32 count) {
     u8 *out = dst;
@@ -84,8 +84,8 @@ void func_160021FC(ConkerPft *px, va_list *args, u8 type, u8 *buffer);
 #define FLAGS_ZERO 16
 #undef NULL
 #define NULL ((void *)0)
-#define spaces D_16003C70
-#define zeroes D_16003C94
+#define spaces gDebuggerFormatSpaces
+#define zeroes gDebuggerFormatZeroes
 
 #define ISDIGIT(x) ((x >= '0' && x <= '9'))
 
@@ -148,8 +148,8 @@ s32 func_16001BB4(void *(*prout)(void *, const u8 *, u32), void *arg, const u8 *
 
 		fmt = ++s;
 
-		for (x.flags = 0; (t = func_10022F14(D_16004804, *s)) != NULL; s++) {
-			x.flags |= D_1600480C[t - D_16004804];
+		for (x.flags = 0; (t = func_10022F14(gDebuggerFormatFlags, *s)) != NULL; s++) {
+			x.flags |= gDebuggerFormatFlagMasks[t - gDebuggerFormatFlags];
 		}
 
 		if (*s == '*') {
@@ -174,7 +174,7 @@ s32 func_16001BB4(void *(*prout)(void *, const u8 *, u32), void *arg, const u8 *
 			ATOI(x.prec, s);
 		}
 
-		x.qual = func_10022F14(D_16004800, *s) ? *s++ : '\0';
+		x.qual = func_10022F14(gDebuggerLengthModifiers, *s) ? *s++ : '\0';
 
 		if (x.qual == 'l' && *s == 'l') {
 			x.qual = 'L';
@@ -360,7 +360,7 @@ void func_1600288C(ConkerPft *args, u8 type)
 	err = func_16002D2C(&exp, &args->v.ld);
 
 	if (err > 0) {
-		func_16001AD0(args->s, err == 2 ? D_16004870 : D_16004874, args->n1 = 3);
+		func_16001AD0(args->s, err == 2 ? gDebuggerNanText : gDebuggerInfinityText, args->n1 = 3);
 		return;
 	}
 
@@ -383,7 +383,7 @@ void func_1600288C(ConkerPft *args, u8 type)
 
 			for (i = 0; n > 0; n >>= 1, i++) {
 				if ((n & 1) != 0) {
-					ldval *= D_16004828[i];
+					ldval *= gDebuggerDecimalScalePowers[i];
 				}
 			}
 		} else if (exp > 0) {
@@ -394,7 +394,7 @@ void func_1600288C(ConkerPft *args, u8 type)
 
 			for (n = exp, i = 0; n > 0; n >>= 1, i++) {
 				if (n & 1) {
-					factor *= D_16004828[i];
+					factor *= gDebuggerDecimalScalePowers[i];
 				}
 			}
 
@@ -504,7 +504,7 @@ void func_16002DE4(ConkerPft *px, u8 code, u8 *p, s16 nsig, s16 xexp)
 	const u8 point = '.';
 
 	if (nsig <= 0) {
-		p = (u8 *)D_16004878;
+		p = (u8 *)gDebuggerZeroDigit;
 		nsig = 1;
 	}
 
@@ -677,7 +677,7 @@ void func_160033A8(ConkerPft *px, u8 code) {
     int i;
     unsigned long long ullval;
 
-    digs = (code == 'X') ? D_16003CCC : D_16003CB8;
+    digs = (code == 'X') ? gDebuggerUpperDigits : gDebuggerLowerDigits;
 
     base = (code == 'o') ? 8 : ((code != 'x' && code != 'X') ? 10 : 16);
     i = 24;
