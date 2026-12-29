@@ -24,58 +24,58 @@ s32 trail_get_actor_or_sprite_position(Vec3f *position, Actor *actor, void *spri
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-typedef struct { f32 x, y, z; } TrailVec3;
-typedef struct { f32 x, z; } TrailVec2;
+typedef struct { f32 x, y, z; } RibbonTrailPosition;
+typedef struct { f32 x, z; } RibbonTrailVector;
 typedef struct { f32 w[4]; } TrailQuad;
 
 typedef struct {
-    s32 unk0;
-    u8 pad4[0x37];
-    u8 unk3B;
-} TrailSub;
+    s32 interactionState;
+    u8 unk_4[0x37];
+    u8 actorKey;
+} RibbonTrailActor;
 
 typedef struct {
-    TrailSub *sub;
-    u8 unk4;
-    u8 pad5[3];
-    void *unk8;
-    TrailVec2 scaled;
-    TrailVec2 normal;
+    RibbonTrailActor *actor;
+    u8 actorKey;
+    u8 unk_5[3];
+    void *sprite;
+    RibbonTrailVector scaled;
+    RibbonTrailVector normal;
     u8 flags;
-} TrailInfo;
+} RibbonTrailState;
 
 typedef struct {
-    TrailVec3 pos;
+    RibbonTrailPosition pos;
     f32 dist;
     f32 invLen;
-    f32 unk14;
-    TrailVec2 scaled;
-    TrailVec2 normal;
-} TrailEntry;
+    f32 wave;
+    RibbonTrailVector scaled;
+    RibbonTrailVector normal;
+} RibbonTrailPoint;
 
-typedef struct TrailObj {
-    u8 pad0[0x10];
-    TrailVec3 pos;
-    u8 pad1C[2];
+typedef struct RibbonTrailRing {
+    u8 unk_0[0x10];
+    RibbonTrailPosition pos;
+    u8 unk_1C[2];
     u16 flags;
-    u8 pad20[5];
-    u8 count;
-    u8 pad26[6];
-    s8 num;
+    u8 unk_20[5];
+    u8 capacity;
+    u8 unk_26[6];
+    s8 count;
     s8 tail;
     s8 head;
-    u8 pad2F[0x65];
-    TrailEntry *entries;
-    TrailInfo *info;
-} TrailObj;
+    u8 unk_2F[0x65];
+    RibbonTrailPoint *entries;
+    RibbonTrailState *info;
+} RibbonTrailRing;
 
-s32 func_151CEC54(TrailObj *arg0) {
-    TrailInfo *info;
-    TrailEntry *entries;
-    TrailSub *sub;
-    void *unk8;
-    TrailVec3 prev;
-    TrailVec3 delta;
+s32 ribbon_trail_sample(RibbonTrailRing *trail) {
+    RibbonTrailState *info;
+    RibbonTrailPoint *entries;
+    RibbonTrailActor *actor;
+    void *sprite;
+    RibbonTrailPosition prev;
+    RibbonTrailPosition delta;
     f32 dist;
     f32 len;
     f32 inv;
@@ -84,23 +84,23 @@ s32 func_151CEC54(TrailObj *arg0) {
     f32 nx;
     f32 nz;
 
-    info = arg0->info;
-    entries = arg0->entries;
-    sub = info->sub;
-    unk8 = info->unk8;
-    if (sub != NULL) {
-        if (sub->unk0 == 0 || sub->unk3B != info->unk4) {
+    info = trail->info;
+    entries = trail->entries;
+    actor = info->actor;
+    sprite = info->sprite;
+    if (actor != NULL) {
+        if (actor->interactionState == 0 || actor->actorKey != info->actorKey) {
             return 0;
         }
     }
     if (gFrameTicks > 0) {
-        prev = arg0->pos;
-        if (trail_get_actor_or_sprite_position((Vec3f *)&arg0->pos, (Actor *)sub, unk8) != 0) {
-            if (!(arg0->flags & 4)) {
-                prev = arg0->pos;
+        prev = trail->pos;
+        if (trail_get_actor_or_sprite_position((Vec3f *)&trail->pos, (Actor *)actor, sprite) != 0) {
+            if (!(trail->flags & 4)) {
+                prev = trail->pos;
             } else if (!(info->flags & 1)) {
-                dx = arg0->pos.x - prev.x;
-                dz = arg0->pos.z - prev.z;
+                dx = trail->pos.x - prev.x;
+                dz = trail->pos.z - prev.z;
                 len = sqrtf(dx * dx + dz * dz);
                 if (len != 0.0f) {
                     inv = 1.0f / len;
@@ -113,20 +113,20 @@ s32 func_151CEC54(TrailObj *arg0) {
                     info->scaled.z = nz * 51.0f;
                 }
             }
-            arg0->flags |= 4;
+            trail->flags |= 4;
         } else {
-            arg0->flags &= ~4;
+            trail->flags &= ~4;
             return 1;
         }
-        delta.x = arg0->pos.x - prev.x;
-        delta.y = arg0->pos.y - prev.y;
-        delta.z = arg0->pos.z - prev.z;
+        delta.x = trail->pos.x - prev.x;
+        delta.y = trail->pos.y - prev.y;
+        delta.z = trail->pos.z - prev.z;
         dist = vector_length(&delta);
         if (dist > 0.0001f) {
-            TrailEntry *e;
+            RibbonTrailPoint *e;
 
-            e = &entries[arg0->head];
-            e->pos = arg0->pos;
+            e = &entries[trail->head];
+            e->pos = trail->pos;
             e->dist = dist;
             len = sqrtf(delta.x * delta.x + delta.z * delta.z);
             if (len == 0.0f) {
@@ -134,24 +134,24 @@ s32 func_151CEC54(TrailObj *arg0) {
             } else {
                 e->invLen = 1.0f / len;
             }
-            e->unk14 = 0.0f;
+            e->wave = 0.0f;
             e->scaled = info->scaled;
             e->normal = info->normal;
-            arg0->head++;
-            if (arg0->head == arg0->count) {
-                arg0->head = 0;
+            trail->head++;
+            if (trail->head == trail->capacity) {
+                trail->head = 0;
             }
-            arg0->num++;
-            if (arg0->head == arg0->tail) {
-                arg0->tail++;
-                if (arg0->tail == arg0->count) {
-                    arg0->tail = 0;
+            trail->count++;
+            if (trail->head == trail->tail) {
+                trail->tail++;
+                if (trail->tail == trail->capacity) {
+                    trail->tail = 0;
                 }
-                arg0->num--;
+                trail->count--;
             }
-            if ((info->flags & 2) && arg0->num >= 3) {
-                TrailEntry *e1;
-                TrailEntry *e2;
+            if ((info->flags & 2) && trail->count >= 3) {
+                RibbonTrailPoint *e1;
+                RibbonTrailPoint *e2;
                 f32 headInv;
                 s16 j;
                 s16 k;
@@ -161,20 +161,20 @@ s32 func_151CEC54(TrailObj *arg0) {
                 f32 d2x;
                 f32 midInv;
                 f32 scale;
-                TrailVec2 n;
+                RibbonTrailVector n;
                 f32 lenSq;
 
-                j = arg0->head - 1;
+                j = trail->head - 1;
                 if (j < 0) {
-                    j = arg0->count - 1;
+                    j = trail->capacity - 1;
                 }
                 j = j - 1;
                 if (j < 0) {
-                    j = arg0->count - 1;
+                    j = trail->capacity - 1;
                 }
                 k = j - 1;
                 if (k < 0) {
-                    k = arg0->count - 1;
+                    k = trail->capacity - 1;
                 }
                 e1 = &entries[j];
                 e2 = &entries[k];

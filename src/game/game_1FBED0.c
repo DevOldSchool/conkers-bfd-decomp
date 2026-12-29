@@ -33,20 +33,20 @@ s32 func_151CEA20(void *arg0) {
     }
     return 1;
 }
-typedef struct Game1FBED0Link {
+typedef struct RibbonTrailInit {
     void *owner;
-    u8 type;
-    u8 pad5[3];
-    s32 arg1;
-    f32 zero0;
-    f32 one0;
-    f32 zero1;
-    f32 one1;
-    u8 mode;
-    u8 pad1D[3];
-    f32 random0;
-    f32 random1;
-} Game1FBED0Link;
+    u8 actorKey;
+    u8 unk_5[3];
+    s32 sprite;
+    f32 offsetX;
+    f32 offsetZ;
+    f32 normalX;
+    f32 normalZ;
+    u8 flags;
+    u8 unk_1D[3];
+    f32 limit;
+    f32 phase;
+} RibbonTrailInit;
 
 f32 random_fraction(void);
 void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
@@ -54,7 +54,7 @@ void *memcpy(void *, const void *, u32);
 
 void *trail_create_from_actor_or_sprite(Actor *owner, s32 sprite, u8 alternate, u8 eventKey, s32 group) {
     TrailEffectParams params;
-    Game1FBED0Link link;
+    RibbonTrailInit link;
     TrailEffect *result;
     f32 random;
     s8 mode;
@@ -66,24 +66,24 @@ void *trail_create_from_actor_or_sprite(Actor *owner, s32 sprite, u8 alternate, 
     params.updateCallback3 = 3;
     link.owner = owner;
     if (owner != 0) {
-        link.type = owner->unique_id;
+        link.actorKey = owner->unique_id;
     } else {
-        link.type = 0;
+        link.actorKey = 0;
     }
-    link.one0 = 1.0f;
-    link.one1 = 1.0f;
-    link.arg1 = sprite;
-    link.zero0 = 0.0f;
-    link.zero1 = 0.0f;
+    link.offsetZ = 1.0f;
+    link.normalZ = 1.0f;
+    link.sprite = sprite;
+    link.offsetX = 0.0f;
+    link.normalX = 0.0f;
     if (alternate != 0) {
         mode = 2;
     } else {
         mode = 0;
     }
-    link.mode = mode;
-    link.random0 = random_fraction() * 400.0f + 400.0f;
+    link.flags = mode;
+    link.limit = random_fraction() * 400.0f + 400.0f;
     random = random_fraction();
-    link.random1 = (random + random) * 3.1415927f;
+    link.phase = (random + random) * 3.1415927f;
     if (trail_get_actor_or_sprite_position(&params.position, owner, (void *)sprite) == 0) {
         params.position.x = 0.0f;
         params.position.y = 0.0f;

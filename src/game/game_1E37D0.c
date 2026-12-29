@@ -12,43 +12,43 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
  */
 
-typedef struct Game1E37D0FourChoices {
+typedef struct LinkedTrailSpriteTextures {
     s32 values[4];
-} Game1E37D0FourChoices;
+} LinkedTrailSpriteTextures;
 
 /* trail_create_with_linked_sprite picks one of the four source indices at random.
  * The values match D_800A09C0 in game_100810.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Game1E37D0FourChoices D_800AA460 = { { 96, 97, 98, 99 } };
+const LinkedTrailSpriteTextures gLinkedTrailSpriteTextures = { { 96, 97, 98, 99 } };
 
-typedef struct Game1E37D0TrailState {
+typedef struct ProjectileTrailState {
     Actor *target;
-    u8 id;
+    u8 actorKey;
     u8 unk_5[3];
     Vec3f position;
-    f32 distance;
-    f32 height;
-    f32 speed;
-    f32 roll;
-    f32 yaw;
+    f32 samples;
+    f32 age;
+    f32 textureTarget;
+    f32 texture;
+    f32 pathDistance;
     u8 unk_28[4];
-} Game1E37D0TrailState;
+} ProjectileTrailState;
 
 /* The effect gets a 0x30-byte payload, of which the first 0x2C bytes are copied.
  * The state and params start at sp+0x44 and sp+0x74 in projectile_create_actor_trail. */
-typedef struct Game1E37D0Spawn {
-    Game1E37D0TrailState state;
+typedef struct ProjectileTrailSpawn {
+    ProjectileTrailState state;
     u8 unk_2C[4];
     TrailEffectParams params;
-} Game1E37D0Spawn;
+} ProjectileTrailSpawn;
 
 struct TrailGroundPacket;
 void *memcpy(void *, const void *, u32);
 void *trail_effect_create(TrailEffectParams *, s32, s32, s32, s32, s32, s32, s32, struct TrailGroundPacket *, u8, s32);
 
 void projectile_create_actor_trail(Actor *actor, u8 eventKey, s32 group) {
-    Game1E37D0Spawn local;
+    ProjectileTrailSpawn local;
     TrailEffect *result;
 
     local.params.capacity = 0xA;
@@ -58,13 +58,13 @@ void projectile_create_actor_trail(Actor *actor, u8 eventKey, s32 group) {
     local.params.timer = 0x12C;
     local.params.flags = 6;
     local.state.target = actor;
-    local.state.id = actor->unique_id;
+    local.state.actorKey = actor->unique_id;
     local.state.position = local.params.position;
-    local.state.distance = 0.0f;
-    local.state.height = 0.0f;
-    local.state.roll = -16384.0f;
-    local.state.speed = -16384.0f;
-    local.state.yaw = 0.0f;
+    local.state.samples = 0.0f;
+    local.state.age = 0.0f;
+    local.state.texture = -16384.0f;
+    local.state.textureTarget = -16384.0f;
+    local.state.pathDistance = 0.0f;
     local.params.callbackSet = 0xD;
     result = trail_effect_create(&local.params, 0x30, 0x1C, 0xB,
                                  0xB, 0xB, 0, 0, NULL, eventKey, group);
@@ -73,165 +73,165 @@ void projectile_create_actor_trail(Actor *actor, u8 eventKey, s32 group) {
     }
 }
 
-/* Trail row 0xB writes these points in func_151B65D4, ages them in
- * func_151B6420 and uses texture for the first coordinate in func_151B6928. */
-typedef struct Game1B6420Record {
+/* Trail row 0xB writes these points in projectile_trail_sample, ages them in
+ * projectile_trail_age and uses texture for the first coordinate in projectile_trail_draw. */
+typedef struct ProjectileTrailPoint {
     Vec3f position;
     f32 countdown;
     u8 intensity;
     u8 unk_11[3];
     f32 texture;
-    f32 time;
-} Game1B6420Record;
+    f32 pathDistance;
+} ProjectileTrailPoint;
 
-s32 func_151B6420(TrailEffect *actor) {
-    Game1B6420Record *records;
-    Game1B6420Record *record;
+s32 projectile_trail_age(TrailEffect *trail) {
+    ProjectileTrailPoint *records;
+    ProjectileTrailPoint *record;
     s32 index;
     s32 intensity;
-    f32 baseTime;
-    f32 diff;
+    f32 tailDistance;
+    f32 distance;
 
-    records = actor->points;
-    if (actor->count < 2 && (actor->flags & 8)) {
+    records = trail->points;
+    if (trail->count < 2 && (trail->flags & 8)) {
         return 0;
     }
-    index = actor->head;
-    if (index != actor->tail) {
+    index = trail->head;
+    if (index != trail->tail) {
         do {
             index--;
             if (index < 0) {
-                index = actor->capacity - 1;
+                index = trail->capacity - 1;
             }
             record = &records[index];
             record->countdown -= gFrameTimeStep;
-            if (record->countdown < 0.0f && index != actor->tail) {
+            if (record->countdown < 0.0f && index != trail->tail) {
                 do {
-                    actor->tail++;
-                    if (actor->tail == actor->capacity) {
-                        actor->tail = 0;
+                    trail->tail++;
+                    if (trail->tail == trail->capacity) {
+                        trail->tail = 0;
                     }
-                    actor->count--;
-                } while (index != actor->tail);
+                    trail->count--;
+                } while (index != trail->tail);
             }
-        } while (index != actor->tail);
+        } while (index != trail->tail);
     }
-    if (actor->count > 0) {
-        index = actor->tail;
-        baseTime = records[index].time;
+    if (trail->count > 0) {
+        index = trail->tail;
+        tailDistance = records[index].pathDistance;
         do {
             record = &records[index];
-            diff = record->time - baseTime;
-            intensity = diff * 0.49400002f;
+            distance = record->pathDistance - tailDistance;
+            intensity = distance * 0.49400002f;
             if (intensity >= 0x9C) {
                 record->intensity = 0x9B;
             } else {
                 record->intensity = intensity;
             }
             index++;
-            if (index >= actor->capacity) {
+            if (index >= trail->capacity) {
                 index = 0;
             }
-        } while (index != actor->head);
+        } while (index != trail->head);
     }
-    if (actor->count > 0) {
-        actor->unk_54 = records[actor->tail].position;
+    if (trail->count > 0) {
+        trail->unk_54 = records[trail->tail].position;
     } else {
-        actor->unk_54.x = 0.0f;
-        actor->unk_54.y = 0.0f;
-        actor->unk_54.z = 0.0f;
+        trail->unk_54.x = 0.0f;
+        trail->unk_54.y = 0.0f;
+        trail->unk_54.z = 0.0f;
     }
     return 1;
 }
 
-s32 func_151B65D4(TrailEffect *arg0) {
-    Game1E37D0TrailState *state;
-    Game1B6420Record *entries;
+s32 projectile_trail_sample(TrailEffect *trail) {
+    ProjectileTrailState *state;
+    ProjectileTrailPoint *entries;
     Actor *target;
     Vec3f delta;
-    Game1B6420Record *entry;
+    ProjectileTrailPoint *entry;
     f32 stepX;
     f32 stepY;
     f32 stepZ;
     Vec3f position;
     // RULE-EXCEPTION: frame, the reference reserves a home at 0x80 that no instruction touches; without this local the spill slots shift up a word (0x151B6718 swc1 $f2,88(sp) becomes 92(sp)), frame 0xb8 either way (score 24)
-    f32 offset;
+    f32 lifetime;
     f32 dist;
     f32 inv;
-    f32 height;
-    f32 heightStep;
-    f32 roll;
-    f32 yaw;
-    f32 startRoll;
+    f32 age;
+    f32 ageStep;
+    f32 texture;
+    f32 pathDistance;
+    f32 startTexture;
 
-    state = arg0->data;
-    entries = arg0->points;
+    state = trail->data;
+    entries = trail->points;
     target = state->target;
-    if (target->interaction_state == 0 || target->unique_id != state->id || target->xz_velocity < 15.0f) {
-        arg0->updateCallback2 = 0;
-        arg0->flags |= 8;
+    if (target->interaction_state == 0 || target->unique_id != state->actorKey || target->xz_velocity < 15.0f) {
+        trail->updateCallback2 = 0;
+        trail->flags |= 8;
         return 1;
     }
-    arg0->position.x = target->x_position;
-    arg0->position.y = target->y_position;
-    arg0->position.z = target->z_position;
-    delta.x = arg0->position.x - state->position.x;
-    delta.y = arg0->position.y - state->position.y;
-    delta.z = arg0->position.z - state->position.z;
+    trail->position.x = target->x_position;
+    trail->position.y = target->y_position;
+    trail->position.z = target->z_position;
+    delta.x = trail->position.x - state->position.x;
+    delta.y = trail->position.y - state->position.y;
+    delta.z = trail->position.z - state->position.z;
     dist = vector_length(&delta);
-    state->distance += dist * 0.003722f * gFrameTimeStep;
-    state->speed += dist * 4.409548f;
-    if (state->distance > 1.0f) {
-        f32 rollDelta;
-        f32 rollStep;
+    state->samples += dist * 0.003722f * gFrameTimeStep;
+    state->textureTarget += dist * 4.409548f;
+    if (state->samples > 1.0f) {
+        f32 textureDelta;
+        f32 textureStep;
 
-        inv = 1.0f / state->distance;
-        height = state->height + gFrameTimeStep;
+        inv = 1.0f / state->samples;
+        age = state->age + gFrameTimeStep;
         position = state->position;
-        startRoll = state->roll;
-        roll = startRoll;
-        yaw = state->yaw;
-        heightStep = -(height * inv);
+        startTexture = state->texture;
+        texture = startTexture;
+        pathDistance = state->pathDistance;
+        ageStep = -(age * inv);
         stepX = delta.x * inv;
         stepY = delta.y * inv;
         stepZ = delta.z * inv;
-        rollDelta = state->speed - startRoll;
-        rollStep = rollDelta * inv;
+        textureDelta = state->textureTarget - startTexture;
+        textureStep = textureDelta * inv;
         do {
-            entry = &entries[arg0->head];
+            entry = &entries[trail->head];
             entry->position = position;
             entry->intensity = 0x9B;
-            entry->texture = roll;
-            offset = 13.0f - height;
-            entry->countdown = offset;
-            height += heightStep;
+            entry->texture = texture;
+            lifetime = 13.0f - age;
+            entry->countdown = lifetime;
+            age += ageStep;
             while (entry->texture > 16384.0f) {
                 entry->texture -= 32768.0f;
             }
-            entry->time = yaw;
-            arg0->head++;
-            if (arg0->head == arg0->capacity) {
-                arg0->head = 0;
+            entry->pathDistance = pathDistance;
+            trail->head++;
+            if (trail->head == trail->capacity) {
+                trail->head = 0;
             }
-            arg0->count++;
-            if (arg0->head == arg0->tail) {
-                arg0->tail++;
-                if (arg0->tail == arg0->capacity) {
-                    arg0->tail = 0;
+            trail->count++;
+            if (trail->head == trail->tail) {
+                trail->tail++;
+                if (trail->tail == trail->capacity) {
+                    trail->tail = 0;
                 }
-                arg0->count--;
+                trail->count--;
             }
             position.x += stepX;
             position.y += stepY;
             position.z += stepZ;
-            roll += rollStep;
-            yaw += dist * inv;
-            state->distance -= 1.0f;
-        } while (state->distance > 1.0f);
+            texture += textureStep;
+            pathDistance += dist * inv;
+            state->samples -= 1.0f;
+        } while (state->samples > 1.0f);
         state->position = position;
-        state->roll = roll;
-        state->yaw = yaw;
-        state->height = height;
+        state->texture = texture;
+        state->pathDistance = pathDistance;
+        state->age = age;
     }
     return 1;
 }
@@ -245,9 +245,9 @@ Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
-Gfx *func_151B6928(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
+Gfx *projectile_trail_draw(TrailEffect *trail, Gfx *gdl, s16 viewport) {
     Vtx_t *vtx;
-    Game1B6420Record *records;
+    ProjectileTrailPoint *records;
     Vec3f *camera;
     u8 flag;
     Vec3f next;
@@ -264,33 +264,33 @@ Gfx *func_151B6928(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
     s32 curAlpha;
     s32 nextAlpha;
 
-    if (arg0->count >= 2) {
-        double_buffer_get(arg0->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
+    if (trail->count >= 2) {
+        double_buffer_get(trail->buffers, viewport, (trail->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
         if (vtx != NULL) {
-            records = arg0->points;
-            camera = camera_get_position(arg2);
+            records = trail->points;
+            camera = camera_get_position(viewport);
             flag = 1;
             gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[31], 0, 0, 0, 0, 0x1F, 0, 0, &flag, 3);
             gdl = render_set_env_color(gdl, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
             gdl = render_set_combine_mode(gdl, 0x4E, &flag);
             gdl = render_set_geometry_mode(gdl, 0x200005, 0x1F0600);
             gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, gRenderModes[3][0] | gRenderModes[3][1], &flag);
-            if (arg0->flags & 2) {
-                index = arg0->head - 1;
+            if (trail->flags & 2) {
+                index = trail->head - 1;
                 if (index < 0) {
-                    index = arg0->capacity - 1;
+                    index = trail->capacity - 1;
                 }
-                cur = arg0->position;
+                cur = trail->position;
                 curAlpha = 0x80;
                 curTexture = 0.0f;
             } else {
-                previous = arg0->head - 1;
+                previous = trail->head - 1;
                 if (previous < 0) {
-                    previous = arg0->capacity - 1;
+                    previous = trail->capacity - 1;
                 }
                 index = previous - 1;
                 if (index < 0) {
-                    index = arg0->capacity - 1;
+                    index = trail->capacity - 1;
                 }
                 cur = records[previous].position;
                 curAlpha = records[previous].intensity;
@@ -390,43 +390,43 @@ Gfx *func_151B6928(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
                 previous = index;
                 index--;
                 if (index < 0) {
-                    index = arg0->capacity - 1;
+                    index = trail->capacity - 1;
                 }
-                if (previous != arg0->tail) {
+                if (previous != trail->tail) {
                     cur = next;
                     next = records[index].position;
                     nextAlpha = records[index].intensity;
                     nextTexture = records[index].texture;
                 }
-            } while (previous != arg0->tail);
+            } while (previous != trail->tail);
         }
     }
     return gdl;
 }
-void func_151B70B4(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void projectile_trail_event(TrailEffect *trail, EffectEvent *event, u8 kind) {
     EffectOwner *target;
     s32 current;
     s32 value;
 
-    target = arg0->data;
+    target = trail->data;
     current = (s32)target->actor;
-    if (arg2 == 0) {
-        if (current == arg1->subject.address) {
-            u16 *flags = &arg0->flags;
+    if (kind == 0) {
+        if (current == event->subject.address) {
+            u16 *flags = &trail->flags;
 
-            arg0->updateCallback2 = 0;
+            trail->updateCallback2 = 0;
             *flags |= 8;
         }
-    } else if (arg2 == 0x2D) {
-        value = arg1->subject.address;
+    } else if (kind == 0x2D) {
+        value = event->subject.address;
         if ((s32)target->actor == value) {
-            target->actor = arg1->unk_04.actor;
-            target->actorKey = arg1->unk_09;
+            target->actor = event->unk_04.actor;
+            target->actorKey = event->unk_09;
             return;
         }
-        if ((s32)target->actor == arg1->unk_04.address) {
+        if ((s32)target->actor == event->unk_04.address) {
             target->actor = (Actor *)value;
-            target->actorKey = arg1->unk_08;
+            target->actorKey = event->unk_08;
         }
     }
 }
@@ -489,64 +489,65 @@ void projectile_create_sprite(Actor *actor, u8 eventKey, s32 group) {
     sprite_effect_create_with_ground(&spawn, 1, 0, 0, eventKey, group);
 }
 
-typedef struct Game1E37D0RingEntry {
+typedef struct LinkedTrailPoint {
     Vec3f position;
     f32 distance;
-    u8 state;
-    u8 pad11[3];
-} Game1E37D0RingEntry;
+    u8 alpha;
+    u8 unk_11[3];
+} LinkedTrailPoint;
 
 /* The selector chooses both the position callback and the copied target.
- * projectile_start_linked_sprite_trail passes an EffectOwner. func_150B0094 passes a GameDC6B0Link,
- * with a model pointer in the first word and zero in the second. */
-typedef union Game1E37D0RingTarget {
+ * projectile_start_linked_sprite_trail passes an EffectOwner.
+ * cutscene_launch_model_with_trail passes a CutsceneModelTrailTarget with a model pointer
+ * in the first word and zero in the second. */
+typedef union LinkedTrailTarget {
     EffectOwner owner;
     ModelEffect *model;
-} Game1E37D0RingTarget;
+} LinkedTrailTarget;
 
-typedef struct Game1E37D0RingState {
-    SpriteEffect *linked;
-    Game1E37D0RingTarget *data;
+typedef struct LinkedTrailState {
+    SpriteEffect *sprite;
+    LinkedTrailTarget *data;
     u8 selector;
-} Game1E37D0RingState;
+} LinkedTrailState;
 
-typedef struct Game1E37D0RingBlock {
-    Game1E37D0RingState state;
+typedef struct LinkedTrailPayload {
+    LinkedTrailState state;
     u8 unk_C[4];
-    Game1E37D0RingTarget target;
-} Game1E37D0RingBlock;
+    LinkedTrailTarget target;
+} LinkedTrailPayload;
 
-typedef s32 (*Game1E37D0RingCallback)(TrailEffect *, Vec3f *);
+typedef s32 (*LinkedTrailPositionCallback)(TrailEffect *, Vec3f *);
 
-s32 func_151B7678(TrailEffect *, Vec3f *);
-s32 func_151B76CC(TrailEffect *, Vec3f *);
-void func_151B8318(void *, s32, u8);
+s32 linked_trail_get_actor_position(TrailEffect *, Vec3f *);
+s32 linked_trail_get_model_position(TrailEffect *, Vec3f *);
+void linked_trail_actor_event(void *, s32, u8);
 
 /*
  * This unit's complete .data section, 0x8008FB90-0x8008FBA0. Both tables use the
- * same selector. The link from func_150B0094 uses row 1 and has no event handler.
+ * same selector. The link from cutscene_launch_model_with_trail uses row 1 and has no event handler.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game1E37D0RingCallback D_8008FB90[] = {
-    func_151B7678,
-    func_151B76CC,
+LinkedTrailPositionCallback gLinkedTrailPositionCallbacks[] = {
+    linked_trail_get_actor_position,
+    linked_trail_get_model_position,
 };
-void (*D_8008FB98[])(void *, s32, u8) = {
-    func_151B8318,
+void (*gLinkedTrailEventCallbacks[])(void *, s32, u8) = {
+    linked_trail_actor_event,
     NULL,
 };
 
 void *trail_create_with_linked_sprite(void *source, u8 selector, u32 sourceSize, u8 eventKey, s32 group) {
     TrailEffectParams config; // trail_effect_create copies 0x1C bytes, including the unwritten last word.
     f32 size;
-    Game1E37D0RingState initial;
-    Game1E37D0RingState *state;
+    LinkedTrailState initial;
+    LinkedTrailState *state;
     SpriteEffectParams packet;
-    Game1E37D0FourChoices choices;
+    LinkedTrailSpriteTextures choices;
     TrailEffect *result;
     s32 firstFlag;
 
-    initial.linked = 0;
+    initial.sprite = 0;
     initial.data = 0;
     initial.selector = selector;
     config.capacity = 0x14;
@@ -560,19 +561,19 @@ void *trail_create_with_linked_sprite(void *source, u8 selector, u32 sourceSize,
     if (result != 0) {
         state = result->data;
         memcpy(state, &initial, sizeof(initial));
-        state->data = &((Game1E37D0RingBlock *)state)->target;
+        state->data = &((LinkedTrailPayload *)state)->target;
         // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
         // here, so its wording and position are a guess (other deleted tests also match) and firstFlag is not set yet.
         // It keeps firstFlag's $v1 busy in this block, so state is reloaded into $a3 at 0x151B73FC-0x151B7404; without
         // it state takes $v1 (score 15).
         if (firstFlag == 0) {
         }
-        memcpy(&((Game1E37D0RingBlock *)state)->target, source, sourceSize);
-        if (D_8008FB90[selector](result, &result->position) == 0) {
+        memcpy(&((LinkedTrailPayload *)state)->target, source, sourceSize);
+        if (gLinkedTrailPositionCallbacks[selector](result, &result->position) == 0) {
             effect_destroy(result);
             return 0;
         }
-        choices = D_800AA460;
+        choices = gLinkedTrailSpriteTextures;
         packet.texture = choices.values[random_u32() & 3];
         packet.modes = 0x1303;
         packet.geometrySet = 0x200005;
@@ -609,137 +610,137 @@ void *trail_create_with_linked_sprite(void *source, u8 selector, u32 sourceSize,
         packet.callbackSet = 0;
         packet.visibility = 0;
         packet.viewMask = 0xFF;
-        state->linked = sprite_effect_create_with_ground(&packet, 1, 0, 0, eventKey, group);
+        state->sprite = sprite_effect_create_with_ground(&packet, 1, 0, 0, eventKey, group);
     }
     return result;
 }
 
-s32 func_151B7678(TrailEffect *arg0, Vec3f *arg1) {
-    Game1E37D0RingState *container;
+s32 linked_trail_get_actor_position(TrailEffect *trail, Vec3f *position) {
+    LinkedTrailState *container;
     EffectOwner *owner;
     Actor *actor;
 
-    container = arg0->data;
+    container = trail->data;
     owner = &container->data->owner;
     actor = owner->actor;
     if ((actor->interaction_state == 0) || (actor->unique_id != owner->actorKey)) {
         return 0;
     }
-    arg1->x = actor->x_position;
-    arg1->y = actor->y_position;
-    arg1->z = actor->z_position;
+    position->x = actor->x_position;
+    position->y = actor->y_position;
+    position->z = actor->z_position;
     return 1;
 }
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void matrix_rotate(f32 *, f32, f32, f32);
 
-typedef struct Game1E37D0TransformLocals {
-    u8 pad0[4];
+typedef struct LinkedTrailTransform {
+    u8 unk_0[4];
     f32 matrix[12];
     f32 translation[3];
-    u8 pad40[4];
-} Game1E37D0TransformLocals;
+    u8 unk_40[4];
+} LinkedTrailTransform;
 
-s32 func_151B76CC(TrailEffect *arg0, Vec3f *arg1) {
-    Game1E37D0RingTarget *target;
-    Game1E37D0RingState *root;
-    ModelEffect *data;
-    Game1E37D0TransformLocals local;
+s32 linked_trail_get_model_position(TrailEffect *trail, Vec3f *position) {
+    LinkedTrailTarget *target;
+    LinkedTrailState *root;
+    ModelEffect *model;
+    LinkedTrailTransform local;
 
-    root = arg0->data;
+    root = trail->data;
     target = root->data;
-    data = target->model;
-    matrix_rotate(local.matrix, data->rotation.x,
-                    data->rotation.y, data->rotation.z);
-    local.translation[0] = data->position.x;
-    local.translation[1] = data->position.y;
-    local.translation[2] = data->position.z;
-    local.matrix[0] *= data->unk_18;
-    local.matrix[1] *= data->unk_18;
-    local.matrix[2] *= data->unk_18;
-    local.matrix[4] *= data->unk_1C;
-    local.matrix[5] *= data->unk_1C;
-    local.matrix[6] *= data->unk_1C;
-    local.matrix[8] *= data->unk_18;
-    local.matrix[9] *= data->unk_18;
-    local.matrix[10] *= data->unk_18;
-    matrix_transform_point(local.matrix, 0.0f, 0.0f, -250.0f, &arg1->x,
-                  &arg1->y, &arg1->z);
+    model = target->model;
+    matrix_rotate(local.matrix, model->rotation.x,
+                    model->rotation.y, model->rotation.z);
+    local.translation[0] = model->position.x;
+    local.translation[1] = model->position.y;
+    local.translation[2] = model->position.z;
+    local.matrix[0] *= model->unk_18;
+    local.matrix[1] *= model->unk_18;
+    local.matrix[2] *= model->unk_18;
+    local.matrix[4] *= model->unk_1C;
+    local.matrix[5] *= model->unk_1C;
+    local.matrix[6] *= model->unk_1C;
+    local.matrix[8] *= model->unk_18;
+    local.matrix[9] *= model->unk_18;
+    local.matrix[10] *= model->unk_18;
+    matrix_transform_point(local.matrix, 0.0f, 0.0f, -250.0f, &position->x,
+                  &position->y, &position->z);
     return 1;
 }
 
-s32 func_151B77F4(TrailEffect *arg0) {
-    Game1E37D0RingState *state;
-    Game1E37D0RingEntry *entries;
+s32 linked_trail_sample(TrailEffect *trail) {
+    LinkedTrailState *state;
+    LinkedTrailPoint *entries;
     Vec3f previous;
     Vec3f delta;
     f32 distance;
 
-    state = arg0->data;
-    entries = arg0->points;
+    state = trail->data;
+    entries = trail->points;
     if (gFrameTicks > 0) {
-        previous = arg0->position;
-        if (D_8008FB90[state->selector](arg0, &arg0->position) == 0) {
+        previous = trail->position;
+        if (gLinkedTrailPositionCallbacks[state->selector](trail, &trail->position) == 0) {
             return 0;
         }
-        if (state->linked != 0) {
-            state->linked->position = arg0->position;
+        if (state->sprite != 0) {
+            state->sprite->position = trail->position;
         }
-        delta.x = arg0->position.x - previous.x;
-        delta.y = arg0->position.y - previous.y;
-        delta.z = arg0->position.z - previous.z;
+        delta.x = trail->position.x - previous.x;
+        delta.y = trail->position.y - previous.y;
+        delta.z = trail->position.z - previous.z;
         distance = vector_length(&delta);
         {
-            Game1E37D0RingEntry *entry = &entries[arg0->head];
+            LinkedTrailPoint *entry = &entries[trail->head];
 
-            entry->position = arg0->position;
+            entry->position = trail->position;
             entry->distance = distance;
-            entry->state = 0xFF;
+            entry->alpha = 0xFF;
         }
-        arg0->head++;
-        if (arg0->head == arg0->capacity) {
-            arg0->head = 0;
+        trail->head++;
+        if (trail->head == trail->capacity) {
+            trail->head = 0;
         }
-        arg0->count++;
-        if (arg0->head == arg0->tail) {
-            arg0->tail++;
-            if (arg0->tail == arg0->capacity) {
-                arg0->tail = 0;
+        trail->count++;
+        if (trail->head == trail->tail) {
+            trail->tail++;
+            if (trail->tail == trail->capacity) {
+                trail->tail = 0;
             }
-            arg0->count--;
+            trail->count--;
         }
     }
     return 1;
 }
 
-s32 func_151B7998(TrailEffect *arg0) {
-    Game1E37D0RingEntry *entries;
+s32 linked_trail_trim(TrailEffect *trail) {
+    LinkedTrailPoint *entries;
     f32 total;
     f32 inverse;
     s32 count;
 
-    entries = arg0->points;
-    count = arg0->count;
+    entries = trail->points;
+    count = trail->count;
     if (count >= 2) {
         f32 limit;
         s32 index;
         s32 current;
-        Game1E37D0RingEntry *entry;
+        LinkedTrailPoint *entry;
 
         total = 0.0f;
-        index = arg0->head - 1;
-        if (index < 0) index = arg0->capacity - 1;
-        if (index != arg0->tail) {
+        index = trail->head - 1;
+        if (index < 0) index = trail->capacity - 1;
+        if (index != trail->tail) {
             limit = 1198.0f;
             do {
                 current = index;
                 index--;
-                if (index < 0) index = arg0->capacity - 1;
+                if (index < 0) index = trail->capacity - 1;
                 entry = &entries[current];
                 total += entry->distance;
                 if (limit < total) {
                     if (entry->distance != 0) {
-                        Game1E37D0RingEntry *previous;
+                        LinkedTrailPoint *previous;
                         f32 ratio;
                         f32 px, py, pz;
                         f32 dx, dy, dz;
@@ -753,19 +754,19 @@ s32 func_151B7998(TrailEffect *arg0) {
                         previous->position.z = pz - dz * ratio;
                         entry->distance *= 1.0f - ratio;
                     }
-                    if (index != arg0->tail) {
+                    if (index != trail->tail) {
                         do {
-                            arg0->tail++;
-                            if (arg0->tail == arg0->capacity) {
-                                arg0->tail = 0;
+                            trail->tail++;
+                            if (trail->tail == trail->capacity) {
+                                trail->tail = 0;
                             }
-                            arg0->count--;
-                        } while (index != arg0->tail);
+                            trail->count--;
+                        } while (index != trail->tail);
                     }
                     total = limit;
                 }
-            } while (index != arg0->tail);
-            count = arg0->count;
+            } while (index != trail->tail);
+            count = trail->count;
         }
         if (total != 0) {
             inverse = 1.0f / total;
@@ -778,29 +779,29 @@ s32 func_151B7998(TrailEffect *arg0) {
         f32 remaining;
         s32 index;
 
-        index = arg0->head;
+        index = trail->head;
         remaining = total;
         scale = 255.0f * inverse;
         do {
-            Game1E37D0RingEntry *entry;
+            LinkedTrailPoint *entry;
 
             index--;
-            if (index < 0) index = arg0->capacity - 1;
+            if (index < 0) index = trail->capacity - 1;
             entry = &entries[index];
-            entry->state = remaining * scale;
+            entry->alpha = remaining * scale;
             remaining -= entry->distance;
-        } while (index != arg0->tail);
+        } while (index != trail->tail);
     }
     return 1;
 }
 
-Gfx *func_151B7C38(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
+Gfx *linked_trail_draw(TrailEffect *trail, Gfx *gdl, s16 viewport) {
     Vec3f next;
     Vec3f cur;
     s32 index;
     s32 previous;
     Vec3f *camera;
-    Game1E37D0RingEntry *entries;
+    LinkedTrailPoint *entries;
     Vec3f toCamera;
     Vec3f delta;
     Vec3f normal;
@@ -810,32 +811,32 @@ Gfx *func_151B7C38(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
     u8 nextAlpha;
     Vtx_t *vtx;
 
-    if (arg0->count < 2) {
+    if (trail->count < 2) {
         return gdl;
     }
-    entries = arg0->points;
-    double_buffer_get(arg0->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
+    entries = trail->points;
+    double_buffer_get(trail->buffers, viewport, (trail->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
     if (vtx == NULL) {
         return gdl;
     }
-    camera = camera_get_position(arg2);
+    camera = camera_get_position(viewport);
     flag = 1;
     gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[120], 0, 0, 0, 0, 0x78, 0, 0, &flag, 3);
     gdl = render_set_geometry_mode(gdl, 0x200005, 0x1F0600);
     gdl = render_set_combine_mode(gdl, 0x56, &flag);
     gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, gRenderModes[3][0] | gRenderModes[3][1], &flag);
-    previous = arg0->head - 1;
+    previous = trail->head - 1;
     if (previous < 0) {
-        previous = arg0->capacity - 1;
+        previous = trail->capacity - 1;
     }
     index = previous - 1;
     if (index < 0) {
-        index = arg0->capacity - 1;
+        index = trail->capacity - 1;
     }
     cur = entries[previous].position;
-    curAlpha = entries[previous].state;
+    curAlpha = entries[previous].alpha;
     next = entries[index].position;
-    nextAlpha = entries[index].state;
+    nextAlpha = entries[index].alpha;
     delta.x = cur.x - next.x;
     delta.y = cur.y - next.y;
     delta.z = cur.z - next.z;
@@ -916,40 +917,40 @@ Gfx *func_151B7C38(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
         previous = index;
         index--;
         if (index < 0) {
-            index = arg0->capacity - 1;
+            index = trail->capacity - 1;
         }
-        if (previous != arg0->tail) {
+        if (previous != trail->tail) {
             cur = entries[previous].position;
             next = entries[index].position;
-            nextAlpha = entries[index].state;
+            nextAlpha = entries[index].alpha;
         }
-    } while (previous != arg0->tail);
+    } while (previous != trail->tail);
     return gdl;
 }
 
-void func_151B82CC(TrailEffect *arg0, s32 arg1, u8 arg2) {
-    Game1E37D0RingState *state;
-    void (*temp_v1)(void *, s32, u8);
+void linked_trail_event(TrailEffect *trail, s32 event, u8 kind) {
+    LinkedTrailState *state;
+    void (*callback)(void *, s32, u8);
 
-    state = arg0->data;
-    temp_v1 = D_8008FB98[state->selector];
-    if (temp_v1 != 0) {
-        temp_v1(arg0, arg1, arg2);
+    state = trail->data;
+    callback = gLinkedTrailEventCallbacks[state->selector];
+    if (callback != 0) {
+        callback(trail, event, kind);
     }
 }
 
-void func_151B8318(void *arg0, s32 arg1, u8 arg2) {
-    Game1E37D0RingState *state;
+void linked_trail_actor_event(void *trail, s32 event, u8 kind) {
+    LinkedTrailState *state;
     EffectOwner *owner;
     s32 value;
 
-    state = ((TrailEffect *)arg0)->data;
+    state = ((TrailEffect *)trail)->data;
     owner = &state->data->owner;
-    if (arg2 == 0) {
-        value = ((EffectEvent *)arg1)->subject.address;
+    if (kind == 0) {
+        value = ((EffectEvent *)event)->subject.address;
         if ((value == (s32)owner->actor) ||
-            (((EffectEvent *)arg1)->unk_04.key == owner->actorKey)) {
-            effect_destroy(arg0);
+            (((EffectEvent *)event)->unk_04.key == owner->actorKey)) {
+            effect_destroy(trail);
         }
     }
 }

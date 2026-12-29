@@ -992,9 +992,9 @@ s32 func_150B9D14(void *, void *);
 s32 func_150C773C(void *, s32);
 s32 func_151B9310(s32, void *);
 void rocket_free_later(void *);
-void func_150B02F0(void *);
+void cutscene_model_with_trail_free_later(void *);
 void rocket_free(void *);
-void func_150B031C(void *);
+void cutscene_model_with_trail_free(void *);
 void rocket_receive_event(u8 *, u8 *, u8);
 void fragment_model_event(void *, s32, u8);
 void func_150F4CFC(void *, u8, u8);
@@ -1095,7 +1095,7 @@ void (*gModelEffectFreeLaterCallbacks[])(void) = {
     (Game15F680Hook)model_effect_free_later,
     (Game15F680Hook)model_effect_free_later,
     (Game15F680Hook)model_effect_free_later,
-    (Game15F680Hook)func_150B02F0,
+    (Game15F680Hook)cutscene_model_with_trail_free_later,
     (Game15F680Hook)model_effect_free_later,
 };
 void (*gModelEffectFreeCallbacks[])(void) = {
@@ -1106,7 +1106,7 @@ void (*gModelEffectFreeCallbacks[])(void) = {
     (Game15F680Hook)model_effect_free,
     (Game15F680Hook)model_effect_free,
     (Game15F680Hook)model_effect_free,
-    (Game15F680Hook)func_150B031C,
+    (Game15F680Hook)cutscene_model_with_trail_free,
     (Game15F680Hook)model_effect_free,
 };
 void (*gModelEffectEventCallbacks[])(void *, void *, u8) = {

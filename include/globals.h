@@ -590,7 +590,7 @@ extern u8 D_8008FB80;
 extern u8 D_8008FB84;
 
 /* src/game/game_1E37D0.c */
-extern void (*D_8008FB98[])(void *, s32, u8);
+extern void (*gLinkedTrailEventCallbacks[])(void *, s32, u8);
 
 /* src/game/game_1EF500.c */
 extern void (*gBulletEndCallbacks[])(s32);

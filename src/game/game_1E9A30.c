@@ -22,66 +22,66 @@ s32 blood_trail_check_owner(BloodTrailEffect *trail) {
     return result;
 }
 
-void func_151BC5A4(BloodTrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void blood_trail_owner_event(BloodTrailEffect *trail, EffectEvent *event, u8 kind) {
     s32 actor;
-    EffectOwner *temp_v0;
+    EffectOwner *owner;
 
-    actor = (s32)((EffectOwner *)(arg0 + 1))->actor;
-    if (arg2 == 0) {
-        if ((actor == arg1->subject.address) || (((EffectOwner *)(arg0 + 1))->actorKey == arg1->unk_04.key)) {
-            effect_destroy(arg0);
+    actor = (s32)((EffectOwner *)(trail + 1))->actor;
+    if (kind == 0) {
+        if ((actor == event->subject.address) || (((EffectOwner *)(trail + 1))->actorKey == event->unk_04.key)) {
+            effect_destroy(trail);
         }
     } else {
-        temp_v0 = (EffectOwner *)(arg0 + 1);
-        if (arg2 == 0x2D) {
-            if ((s32)temp_v0->actor == arg1->subject.address) {
-                temp_v0->actor = (Actor *)arg1->unk_04.address;
-                temp_v0->actorKey = arg1->unk_09;
-            } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
-                temp_v0->actor = (Actor *)arg1->subject.address;
-                temp_v0->actorKey = arg1->unk_08;
+        owner = (EffectOwner *)(trail + 1);
+        if (kind == 0x2D) {
+            if ((s32)owner->actor == event->subject.address) {
+                owner->actor = (Actor *)event->unk_04.address;
+                owner->actorKey = event->unk_09;
+            } else if ((s32)owner->actor == event->unk_04.address) {
+                owner->actor = (Actor *)event->subject.address;
+                owner->actorKey = event->unk_08;
             }
         }
     }
 }
-typedef struct Game1E9A30Trail {
+typedef struct LitProjectileTrailPoint {
     Vec3f position;
     s16 lifetime;
     u8 alpha;
-    u8 pad_F;
+    u8 unk_F;
     f32 texture;
-} Game1E9A30Trail;
+} LitProjectileTrailPoint;
 
-s32 func_151BC64C(TrailEffect *actor) {
-    Game1E9A30Trail *entries;
-    Game1E9A30Trail *entry;
+s32 lit_projectile_trail_age(TrailEffect *trail) {
+    LitProjectileTrailPoint *entries;
+    LitProjectileTrailPoint *entry;
     s32 cursor;
     s16 lifetime;
     s32 opacity;
 
-    entries = actor->points;
-    if ((actor->count < 2) && (actor->flags & 8)) {
+    entries = trail->points;
+    if ((trail->count < 2) && (trail->flags & 8)) {
         return 0;
     }
-    cursor = actor->head;
-    if (cursor != actor->tail) {
+    cursor = trail->head;
+    if (cursor != trail->tail) {
         do {
             cursor--;
             if (cursor < 0) {
-                cursor = actor->capacity - 1;
+                cursor = trail->capacity - 1;
             }
             entry = &entries[cursor];
             entry->lifetime -= gFrameTicks;
             lifetime = entry->lifetime;
             if (lifetime < 0) {
-                if (cursor != actor->tail) {
+                if (cursor != trail->tail) {
                     do {
-                        actor->tail += 1;
-                        if (actor->tail == actor->capacity) {
-                            actor->tail = 0;
+                        trail->tail += 1;
+                        if (trail->tail == trail->capacity) {
+                            trail->tail = 0;
                         }
-                        actor->count -= 1;
-                    } while (cursor != actor->tail);
+                        trail->count -= 1;
+                    } while (cursor != trail->tail);
                 }
             } else if (lifetime < 0xA) {
                 opacity = lifetime * 0x19;
@@ -89,107 +89,107 @@ s32 func_151BC64C(TrailEffect *actor) {
                     entry->alpha = opacity;
                 }
             }
-        } while (cursor != actor->tail);
+        } while (cursor != trail->tail);
     }
-    if (actor->count > 0) {
-        actor->unk_54 = entries[actor->tail].position;
+    if (trail->count > 0) {
+        trail->unk_54 = entries[trail->tail].position;
     } else {
-        actor->unk_54.x = 0.0f;
-        actor->unk_54.y = 0.0f;
-        actor->unk_54.z = 0.0f;
+        trail->unk_54.x = 0.0f;
+        trail->unk_54.y = 0.0f;
+        trail->unk_54.z = 0.0f;
     }
     return 1;
 }
 
-typedef struct Game1E9A30TrailPart {
-    Actor *unk_0;
-    u8 unk_4;
+typedef struct LitProjectileTrailState {
+    Actor *owner;
+    u8 actorKey;
     u8 unk_5[3];
-    Vec3f unk_8;
-    f32 unk_14;
-    f32 unk_18;
-    f32 unk_1C;
-    f32 unk_20;
-} Game1E9A30TrailPart;
-s32 func_151BC794(TrailEffect *arg0) {
-    Game1E9A30TrailPart *part;
-    Game1E9A30Trail *entries;
-    Actor *header;
+    Vec3f position;
+    f32 samples;
+    f32 age;
+    f32 textureTarget;
+    f32 texture;
+} LitProjectileTrailState;
+s32 lit_projectile_trail_sample(TrailEffect *trail) {
+    LitProjectileTrailState *state;
+    LitProjectileTrailPoint *entries;
+    Actor *actor;
     Vec3f delta;
     f32 distance;
 
-    part = arg0->data;
-    entries = arg0->points;
-    header = part->unk_0;
-    if ((header->interaction_state == 0) || (header->unique_id != part->unk_4)) {
-        arg0->flags |= 8;
+    state = trail->data;
+    entries = trail->points;
+    actor = state->owner;
+    if ((actor->interaction_state == 0) || (actor->unique_id != state->actorKey)) {
+        trail->flags |= 8;
         return 1;
     }
-    arg0->position.x = header->x_position;
-    arg0->position.y = header->y_position;
-    arg0->position.z = header->z_position;
-    delta.x = arg0->position.x - part->unk_8.x;
-    delta.y = arg0->position.y - part->unk_8.y;
-    delta.z = arg0->position.z - part->unk_8.z;
+    trail->position.x = actor->x_position;
+    trail->position.y = actor->y_position;
+    trail->position.z = actor->z_position;
+    delta.x = trail->position.x - state->position.x;
+    delta.y = trail->position.y - state->position.y;
+    delta.z = trail->position.z - state->position.z;
     distance = vector_length(&delta);
-    part->unk_14 += distance * 0.048708f * gFrameTimeStep;
-    part->unk_1C += distance * 9.708836f;
-    if (part->unk_14 > 1.0f) {
+    state->samples += distance * 0.048708f * gFrameTimeStep;
+    state->textureTarget += distance * 9.708836f;
+    if (state->samples > 1.0f) {
         f32 scale;
-        f32 height;
-        f32 heightStep;
+        f32 age;
+        f32 ageStep;
         Vec3f position;
         f32 stepX;
         f32 stepY;
         f32 stepZ;
-        f32 angle;
-        f32 angleStep;
-        Game1E9A30Trail *entry;
-        f32 turn;
+        f32 texture;
+        f32 textureStep;
+        LitProjectileTrailPoint *entry;
+        f32 textureDelta;
 
-        scale = 1.0f / part->unk_14;
-        height = part->unk_18 + gFrameTimeStep;
-        position = part->unk_8;
-        angle = part->unk_20;
-        heightStep = -(height * scale);
+        scale = 1.0f / state->samples;
+        age = state->age + gFrameTimeStep;
+        position = state->position;
+        texture = state->texture;
+        ageStep = -(age * scale);
         stepX = delta.x * scale;
         stepY = delta.y * scale;
         stepZ = delta.z * scale;
-        turn = part->unk_1C - part->unk_20;
-        angleStep = turn * scale;
+        textureDelta = state->textureTarget - state->texture;
+        textureStep = textureDelta * scale;
         do {
-            entry = &entries[arg0->head];
+            entry = &entries[trail->head];
             entry->position = position;
             entry->lifetime = 0xC;
             entry->alpha = 0x64;
-            entry->texture = angle;
-            if (angle > 16384.0f) {
+            entry->texture = texture;
+            if (texture > 16384.0f) {
                 do {
                     entry->texture -= 32768.0f;
                 } while (entry->texture > 16384.0f);
             }
-            arg0->head += 1;
-            if (arg0->head == arg0->capacity) {
-                arg0->head = 0;
+            trail->head += 1;
+            if (trail->head == trail->capacity) {
+                trail->head = 0;
             }
-            arg0->count += 1;
-            if (arg0->head == arg0->tail) {
-                arg0->tail += 1;
-                if (arg0->tail == arg0->capacity) {
-                    arg0->tail = 0;
+            trail->count += 1;
+            if (trail->head == trail->tail) {
+                trail->tail += 1;
+                if (trail->tail == trail->capacity) {
+                    trail->tail = 0;
                 }
-                arg0->count -= 1;
+                trail->count -= 1;
             }
-            angle += angleStep;
+            texture += textureStep;
             position.x += stepX;
             position.y += stepY;
-            height += heightStep;
+            age += ageStep;
             position.z += stepZ;
-            part->unk_14 -= 1.0f;
-        } while (part->unk_14 > 1.0f);
-        part->unk_8 = position;
-        part->unk_20 = angle;
-        part->unk_18 = height;
+            state->samples -= 1.0f;
+        } while (state->samples > 1.0f);
+        state->position = position;
+        state->texture = texture;
+        state->age = age;
     }
     return 1;
 }
@@ -203,9 +203,9 @@ Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
-Gfx *func_151BCA90(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
+Gfx *lit_projectile_trail_draw(TrailEffect *trail, Gfx *gdl, s16 viewport) {
     Vtx_t *vtx;
-    Game1E9A30Trail *records;
+    LitProjectileTrailPoint *records;
     Vec3f *camera;
     u8 flag;
     Vec3f next;
@@ -222,33 +222,33 @@ Gfx *func_151BCA90(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
     s32 curAlpha;
     s32 nextAlpha;
 
-    if (arg0->count >= 2) {
-        double_buffer_get(arg0->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
+    if (trail->count >= 2) {
+        double_buffer_get(trail->buffers, viewport, (trail->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
         if (vtx != NULL) {
-            records = arg0->points;
-            camera = camera_get_position(arg2);
+            records = trail->points;
+            camera = camera_get_position(viewport);
             flag = 1;
             gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[31], 0, 0, 0, 0, 0x1F, 0, 0, &flag, 3);
             gdl = render_set_env_color(gdl, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
             gdl = render_set_combine_mode(gdl, 0x4E, &flag);
             gdl = render_set_geometry_mode(gdl, 0x200005, 0x1F0600);
             gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, gRenderModes[3][0] | gRenderModes[3][1], &flag);
-            if (arg0->flags & 2) {
-                index = arg0->head - 1;
+            if (trail->flags & 2) {
+                index = trail->head - 1;
                 if (index < 0) {
-                    index = arg0->capacity - 1;
+                    index = trail->capacity - 1;
                 }
-                cur = arg0->position;
+                cur = trail->position;
                 curAlpha = 0x80;
                 curTexture = 0.0f;
             } else {
-                previous = arg0->head - 1;
+                previous = trail->head - 1;
                 if (previous < 0) {
-                    previous = arg0->capacity - 1;
+                    previous = trail->capacity - 1;
                 }
                 index = previous - 1;
                 if (index < 0) {
-                    index = arg0->capacity - 1;
+                    index = trail->capacity - 1;
                 }
                 cur = records[previous].position;
                 curAlpha = records[previous].alpha;
@@ -348,43 +348,43 @@ Gfx *func_151BCA90(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
                 previous = index;
                 index--;
                 if (index < 0) {
-                    index = arg0->capacity - 1;
+                    index = trail->capacity - 1;
                 }
-                if (previous != arg0->tail) {
+                if (previous != trail->tail) {
                     cur = next;
                     next = records[index].position;
                     nextAlpha = records[index].alpha;
                     nextTexture = records[index].texture;
                 }
-            } while (previous != arg0->tail);
+            } while (previous != trail->tail);
         }
     }
     return gdl;
 }
-void func_151BD21C(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    Game1E9A30TrailPart *target;
+void lit_projectile_trail_event(TrailEffect *trail, EffectEvent *event, u8 kind) {
+    LitProjectileTrailState *target;
     s32 current;
     s32 value;
 
-    target = arg0->data;
-    current = (s32)target->unk_0;
-    if (arg2 == 0) {
-        if (current == arg1->subject.address || arg1->unk_04.key == target->unk_4) {
-            u16 *flags = &arg0->flags;
+    target = trail->data;
+    current = (s32)target->owner;
+    if (kind == 0) {
+        if (current == event->subject.address || event->unk_04.key == target->actorKey) {
+            u16 *flags = &trail->flags;
 
-            arg0->updateCallback2 = 0;
+            trail->updateCallback2 = 0;
             *flags |= 8;
         }
-    } else if (arg2 == 0x2D) {
-        value = arg1->subject.address;
-        if (value == (s32)target->unk_0) {
-            target->unk_0 = (Actor *)arg1->unk_04.address;
-            target->unk_4 = arg1->unk_09;
+    } else if (kind == 0x2D) {
+        value = event->subject.address;
+        if (value == (s32)target->owner) {
+            target->owner = (Actor *)event->unk_04.address;
+            target->actorKey = event->unk_09;
             return;
         }
-        if ((s32)target->unk_0 == arg1->unk_04.address) {
-            target->unk_0 = (Actor *)value;
-            target->unk_4 = arg1->unk_08;
+        if ((s32)target->owner == event->unk_04.address) {
+            target->owner = (Actor *)value;
+            target->actorKey = event->unk_08;
         }
     }
 }

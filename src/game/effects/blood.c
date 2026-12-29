@@ -62,7 +62,7 @@ const s32 D_800A3EF0[9] = { 2, 3, 50, 23, 23, 51, 51, 26, 26 };
 const s32 D_800A3F14[20] = { 10, 8, 8, 8, 8, 8, 8, 10, 8, 8, 12, 8, 8, 7, 10, 8, 9, 8, 7, 9 };
 const s32 D_800A3F64[20] = { 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 11, 11, 13, 11, 11, 11, 11, 10, 11 };
 
-void func_151BC5A4(BloodTrailEffect *arg0, EffectEvent *arg1, u8 arg2);
+void blood_trail_owner_event(BloodTrailEffect *arg0, EffectEvent *arg1, u8 arg2);
 void fragment_small_bits_burst(s32 arg0, u8 arg1, s32 arg2);
 
 enum {
@@ -500,7 +500,7 @@ void blood_trail_update(BloodTrailEffect *trail) {
 }
 void blood_trail_event(BloodTrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
     if (arg0->callbackSet == 1) {
-        func_151BC5A4(arg0, arg1, arg2);
+        blood_trail_owner_event(arg0, arg1, arg2);
     }
 }
 void blood_trail_emit_none(f32 arg0, f32 arg1, s32 arg2, s32 arg3) {

@@ -1323,7 +1323,7 @@ void func_151F2D6C(s32, s32);
 s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);      /* extern */
 void collision_get_actor_ground(Game71820Hit *, void *);
 f32 random_fraction();                                /* extern */
-void func_150B0094(Vec3f *, Vec3f *, u8, s32);
+void cutscene_launch_model_with_trail(Vec3f *, Vec3f *, u8, s32);
 void *func_150CE150(void *, s16, u8, s32);
 void func_150DAE70(void *, s32, u8, s32);
 void func_150E0870(void *, u8, s32);
@@ -1544,7 +1544,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                 to.x = gCutsceneTrackStates[sceneSlot][track].x;
                 to.y = gCutsceneTrackStates[sceneSlot][track].y + gCutsceneTrackStates[sceneSlot][track].height;
                 to.z = gCutsceneTrackStates[sceneSlot][track].z;
-                func_150B0094(&from, &to, sceneIndex, 1);
+                cutscene_launch_model_with_trail(&from, &to, sceneIndex, 1);
             }
                 break;
             case 0:

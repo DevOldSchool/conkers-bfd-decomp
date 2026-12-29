@@ -244,8 +244,8 @@ s32 missile_smoke_trail_age(void *);
 s32 func_150B40E8(void *);
 s32 colored_trail_update_points(TrailEffect *);
 s32 func_151CD674(TrailEffect *);
-s32 func_151BC64C(u8 *);
-s32 func_151B6420(TrailEffect *);
+s32 lit_projectile_trail_age(u8 *);
+s32 projectile_trail_age(TrailEffect *);
 s32 flamethrower_trail_update_points(void *);
 s32 func_151D792C(TrailEffect *);
 s32 func_150D8E4C(void *);
@@ -258,18 +258,18 @@ s32 missile_smoke_trail_update(void *);
 s32 func_150B4294(void *);
 s32 colored_trail_update_fade(TrailEffect *);
 s32 func_151CD7BC(void *);
-s32 func_151BC794(void *);
-s32 func_151B65D4(TrailEffect *);
+s32 lit_projectile_trail_sample(void *);
+s32 projectile_trail_sample(TrailEffect *);
 s32 flamethrower_trail_update_emit(void *);
 s32 func_150D3A68(void *);
-s32 func_151B77F4(TrailEffect *);
-s32 func_151CEC54(void *);
+s32 linked_trail_sample(TrailEffect *);
+s32 ribbon_trail_sample(void *);
 s32 func_151D7A38(void *);
 s32 func_151D15D0(u8 *);
 s32 func_1519A9A4(void *);
 s32 func_150D3FD4(void *);
-s32 func_151B7998(TrailEffect *);
-s32 func_151CF120(void *);
+s32 linked_trail_trim(TrailEffect *);
+s32 ribbon_trail_trim_and_wave(void *);
 s32 func_151D7CD0(void *);
 s32 func_150D942C(void *);
 s32 func_151D197C(void *);
@@ -281,12 +281,12 @@ Gfx * liquid_stream_draw(void *, Gfx *, s16);
 Gfx * missile_smoke_trail_draw(TrailEffect *, Gfx *, s16);
 Gfx * func_150B4710(void *, Gfx *, s16);
 Gfx * colored_trail_draw(TrailEffect *, Gfx *, s16);
-Gfx * func_151BCA90(u8 *, Gfx *, s16);
-Gfx *func_151B6928(TrailEffect *, Gfx *, s16);
+Gfx * lit_projectile_trail_draw(u8 *, Gfx *, s16);
+Gfx *projectile_trail_draw(TrailEffect *, Gfx *, s16);
 Gfx * flamethrower_trail_draw(void *, Gfx *, s16);
 Gfx * func_150D4300(void *, Gfx *, s16);
-Gfx *func_151B7C38(TrailEffect *, Gfx *, s16);
-Gfx * func_151CF380(void *, Gfx *, s16);
+Gfx *linked_trail_draw(TrailEffect *, Gfx *, s16);
+Gfx * ribbon_trail_draw(void *, Gfx *, s16);
 Gfx * func_151D80C4(void *, Gfx *, s16);
 Gfx * func_150D9C7C(u8 *, Gfx *, s16);
 Gfx * func_151D1C98(u8 *, Gfx *, s16);
@@ -299,7 +299,7 @@ void func_150B3E74(void *);
 void func_151CE49C(void *);
 void flamethrower_trail_free_later(void *);
 void func_150D4BD4(void *);
-void func_151B83A0(void *);
+void linked_trail_free_later(void *);
 void func_151D8780(void *);
 void func_151D2258(void *);
 void func_150DA4E0(void *);
@@ -310,7 +310,7 @@ void func_150B3EE8(void *);
 void func_151CE4DC(void *);
 void flamethrower_trail_free(void *);
 void func_150D4C00(void *);
-void func_151B83CC(void *);
+void linked_trail_free(void *);
 void func_151D87AC(void *);
 void func_151D2284(void *);
 void func_150DA50C(TrailEffect *, EffectEvent *, u8);
@@ -319,12 +319,12 @@ void func_1519E1F4(void *, void *, u8);
 void func_151A0950(void *, void *, u8);
 void missile_smoke_trail_event(TrailEffect *, EffectEvent *, u8);
 void func_150B538C(TrailEffect *, s32, u8);
-void func_151BD21C(void *, void *, u8);
-void func_151B70B4(TrailEffect *, EffectEvent *, u8);
+void lit_projectile_trail_event(void *, void *, u8);
+void projectile_trail_event(TrailEffect *, EffectEvent *, u8);
 void flamethrower_trail_event(void *, void *, u8);
 void func_150D49C0(TrailEffect *, EffectEvent *, u8);
-void func_151B82CC(TrailEffect *, s32, u8);
-void func_151CF844(TrailEffect *, s32, u8);
+void linked_trail_event(TrailEffect *, s32, u8);
+void ribbon_trail_event(TrailEffect *, s32, u8);
 s32 liquid_stream_update(u8 *, s32);
 s32 func_1519FE6C(u8 *, s32, s16);
 s32 func_151CDE20(u8 *, s32, s16);
@@ -359,8 +359,8 @@ s32 (*gTrailEffectUpdateCallbacks[])(TrailEffect *, s32) = {
     (TrailUpdateCallback)func_150B40E8,
     (TrailUpdateCallback)colored_trail_update_points,
     (TrailUpdateCallback)func_151CD674,
-    (TrailUpdateCallback)func_151BC64C,
-    (TrailUpdateCallback)func_151B6420,
+    (TrailUpdateCallback)lit_projectile_trail_age,
+    (TrailUpdateCallback)projectile_trail_age,
     (TrailUpdateCallback)flamethrower_trail_update_points,
     (TrailUpdateCallback)func_151D792C,
     (TrailUpdateCallback)func_150D8E4C,
@@ -376,20 +376,20 @@ s32 (*gTrailEffectUpdateCallbacks2[])(TrailEffect *, s32) = {
     (TrailUpdateCallback)func_150B4294,
     (TrailUpdateCallback)colored_trail_update_fade,
     (TrailUpdateCallback)func_151CD7BC,
-    (TrailUpdateCallback)func_151BC794,
-    (TrailUpdateCallback)func_151B65D4,
+    (TrailUpdateCallback)lit_projectile_trail_sample,
+    (TrailUpdateCallback)projectile_trail_sample,
     (TrailUpdateCallback)flamethrower_trail_update_emit,
     (TrailUpdateCallback)func_150D3A68,
-    (TrailUpdateCallback)func_151B77F4,
-    (TrailUpdateCallback)func_151CEC54,
+    (TrailUpdateCallback)linked_trail_sample,
+    (TrailUpdateCallback)ribbon_trail_sample,
     (TrailUpdateCallback)func_151D7A38,
     (TrailUpdateCallback)func_151D15D0,
 };
 s32 (*gTrailEffectUpdateCallbacks3[])(TrailEffect *, s32) = {
     (TrailUpdateCallback)func_1519A9A4,
     (TrailUpdateCallback)func_150D3FD4,
-    (TrailUpdateCallback)func_151B7998,
-    (TrailUpdateCallback)func_151CF120,
+    (TrailUpdateCallback)linked_trail_trim,
+    (TrailUpdateCallback)ribbon_trail_trim_and_wave,
     (TrailUpdateCallback)func_151D7CD0,
     (TrailUpdateCallback)func_150D942C,
     (TrailUpdateCallback)func_151D197C,
@@ -406,12 +406,12 @@ s32 (*gTrailEffectDrawCallbacks[])(TrailEffect *, s32, s16) = {
     (TrailDrawCallback)func_150B4710,
     (TrailDrawCallback)colored_trail_draw,
     (TrailDrawCallback)func_151CDE20,
-    (TrailDrawCallback)func_151BCA90,
-    (TrailDrawCallback)func_151B6928,
+    (TrailDrawCallback)lit_projectile_trail_draw,
+    (TrailDrawCallback)projectile_trail_draw,
     (TrailDrawCallback)flamethrower_trail_draw,
     (TrailDrawCallback)func_150D4300,
-    (TrailDrawCallback)func_151B7C38,
-    (TrailDrawCallback)func_151CF380,
+    (TrailDrawCallback)linked_trail_draw,
+    (TrailDrawCallback)ribbon_trail_draw,
     (TrailDrawCallback)func_151D80C4,
     (TrailDrawCallback)func_150D9C7C,
     (TrailDrawCallback)func_151D1C98,
@@ -433,7 +433,7 @@ void (*gTrailEffectFreeLaterCallbacks[])(void) = {
     (TrailFreeCallback)trail_effect_free_later,
     (TrailFreeCallback)flamethrower_trail_free_later,
     (TrailFreeCallback)func_150D4BD4,
-    (TrailFreeCallback)func_151B83A0,
+    (TrailFreeCallback)linked_trail_free_later,
     (TrailFreeCallback)trail_effect_free_later,
     (TrailFreeCallback)func_151D8780,
     (TrailFreeCallback)func_151D2258,
@@ -455,7 +455,7 @@ void (*gTrailEffectFreeCallbacks[])(void) = {
     (TrailFreeCallback)trail_effect_free,
     (TrailFreeCallback)flamethrower_trail_free,
     (TrailFreeCallback)func_150D4C00,
-    (TrailFreeCallback)func_151B83CC,
+    (TrailFreeCallback)linked_trail_free,
     (TrailFreeCallback)trail_effect_free,
     (TrailFreeCallback)func_151D87AC,
     (TrailFreeCallback)func_151D2284,
@@ -473,10 +473,10 @@ void (*gTrailEffectEventCallbacks[])(TrailEffect *, s32, u8) = {
     func_150B538C,
     NULL,
     NULL,
-    (TrailEventCallback)func_151BD21C,
-    (TrailEventCallback)func_151B70B4,
+    (TrailEventCallback)lit_projectile_trail_event,
+    (TrailEventCallback)projectile_trail_event,
     (TrailEventCallback)flamethrower_trail_event,
     (TrailEventCallback)func_150D49C0,
-    (TrailEventCallback)func_151B82CC,
-    func_151CF844,
+    (TrailEventCallback)linked_trail_event,
+    ribbon_trail_event,
 };

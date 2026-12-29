@@ -357,33 +357,33 @@ void level_the_windmill_update(s32 arg0) {
     func_150AF200(0xDF, 0xDE);
 }
 
-typedef struct GameDC6B0Link {
+typedef struct CutsceneModelTrailTarget {
     ModelEffect *object;
     s32 zero;
-} GameDC6B0Link;
+} CutsceneModelTrailTarget;
 
 void *model_effect_create_with_params(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
 void vector_to_yaw_pitch(Vec3f *, f32 *, f32 *);
 void *trail_create_with_linked_sprite(void *, u8, u32, u8, s32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 
-void func_150B0094(Vec3f *arg0, Vec3f *arg1, u8 arg2, s32 group) {
+void cutscene_launch_model_with_trail(Vec3f *start, Vec3f *end, u8 eventKey, s32 group) {
     ModelEffectParams packet;
     Vec3f delta;
     f32 length;
     f32 inverse_length;
     ModelEffect *created;
-    GameDC6B0Link link;
-    void **slot;
+    CutsceneModelTrailTarget link;
+    void **trailSlot;
 
     link.zero = 0;
-    delta.x = arg1->x - arg0->x;
-    delta.y = arg1->y - arg0->y;
-    delta.z = arg1->z - arg0->z;
+    delta.x = end->x - start->x;
+    delta.y = end->y - start->y;
+    delta.z = end->z - start->z;
     if (vector_normalize(&delta.x, &delta.x, &length, &inverse_length) != 0) {
         packet.unk_04 = packet.unk_00 = 1.0f;
         packet.unk_08 = packet.unk_0C = 0.7f;
-        packet.position = *arg0;
+        packet.position = *start;
         packet.velocity.x = delta.x * 80.0f;
         packet.velocity.y = delta.y * 80.0f;
         packet.velocity.z = delta.z * 80.0f;
@@ -412,32 +412,32 @@ void func_150B0094(Vec3f *arg0, Vec3f *arg1, u8 arg2, s32 group) {
         packet.fadeRate = 0xFF;
         packet.soundHandle = 0;
         packet.gravity = 0.0f;
-        created = model_effect_create_with_params(&packet, 3, 0xFF, 0, 4, arg2, group);
+        created = model_effect_create_with_params(&packet, 3, 0xFF, 0, 4, eventKey, group);
         if (created != 0) {
-            slot = (void **)(created + 1);
-            memcpy(slot, &link.zero, 4);
+            trailSlot = (void **)(created + 1);
+            memcpy(trailSlot, &link.zero, 4);
             link.object = created;
-            *slot = trail_create_with_linked_sprite(&link, 1, sizeof(link), arg2, group);
+            *trailSlot = trail_create_with_linked_sprite(&link, 1, sizeof(link), eventKey, group);
         }
     }
 }
-void func_150B02C0(ModelEffect *arg0);
+void cutscene_model_release_trail(ModelEffect *arg0);
 
-void func_150B02C0(ModelEffect *arg0) {
-    void **field_170 = (void **)(arg0 + 1);
+void cutscene_model_release_trail(ModelEffect *model) {
+    void **trailSlot = (void **)(model + 1);
 
-    if (*field_170 != 0) {
-        effect_destroy((void *)*field_170);
+    if (*trailSlot != 0) {
+        effect_destroy((void *)*trailSlot);
     }
 }
 
-void func_150B02F0(void *arg0) {
-    func_150B02C0(arg0);
-    model_effect_free_later(arg0);
+void cutscene_model_with_trail_free_later(void *model) {
+    cutscene_model_release_trail(model);
+    model_effect_free_later(model);
 }
-void func_150B031C(void *arg0) {
-    func_150B02C0(arg0);
-    model_effect_free(arg0);
+void cutscene_model_with_trail_free(void *model) {
+    cutscene_model_release_trail(model);
+    model_effect_free(model);
 }
 typedef struct GameDC6B0Burst {
     s16 count, countRange;

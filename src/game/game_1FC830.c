@@ -13,19 +13,19 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families.md
  */
 
-typedef struct Game1FC830RibbonOffset {
+typedef struct RibbonDrawOffset {
     f32 x;
     f32 z;
-} Game1FC830RibbonOffset;
+} RibbonDrawOffset;
 
-typedef struct Game1FC830RibbonPoint {
+typedef struct RibbonDrawPoint {
     Vec3f position;
-    u8 padC[8];
-    f32 width;
-    Game1FC830RibbonOffset offset;
+    u8 unk_C[8];
+    f32 wave;
+    RibbonDrawOffset offset;
     f32 directionX;
     f32 directionZ;
-} Game1FC830RibbonPoint;
+} RibbonDrawPoint;
 
 void double_buffer_get(void *, s16, s32, void **, u8 *);
 Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
@@ -33,7 +33,7 @@ Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
-typedef struct Game1FC830Ribbon {
+typedef struct RibbonDrawRing {
     u8 unk_00[0x25];
     u8 capacity;
     u8 unk_26[6];
@@ -41,60 +41,60 @@ typedef struct Game1FC830Ribbon {
     s8 tail;
     s8 head;
     u8 unk_2F[0x55];
-    u8 unk_84[0x10];
-    Game1FC830RibbonPoint *points;
+    u8 buffers[0x10];
+    RibbonDrawPoint *points;
     Actor **target;
-} Game1FC830Ribbon;
+} RibbonDrawRing;
 
-Gfx *func_151CF380(Game1FC830Ribbon *arg0, Gfx *gdl, s16 arg2) {
+Gfx *ribbon_trail_draw(RibbonDrawRing *trail, Gfx *gdl, s16 viewport) {
     Actor **state;
     Vec3f next;
     Vec3f first;
     s32 index;
     s32 previous;
-    Game1FC830RibbonPoint *points;
+    RibbonDrawPoint *points;
     u8 flag;
     f32 firstX;
     f32 firstZ;
     f32 nextX;
     f32 nextZ;
-    f32 firstWidth;
-    f32 nextWidth;
-    Game1FC830RibbonOffset nextOffset;
-    Game1FC830RibbonOffset firstOffset;
+    f32 firstWave;
+    f32 nextWave;
+    RibbonDrawOffset nextOffset;
+    RibbonDrawOffset firstOffset;
     Vtx_t *vtx;
 
-    if (arg0->count < 2) {
+    if (trail->count < 2) {
         return gdl;
     }
-    state = arg0->target;
-    points = arg0->points;
+    state = trail->target;
+    points = trail->points;
     if (*state != NULL && (*state)->jointMatrices == NULL) {
         return gdl;
     }
-    double_buffer_get(arg0->unk_84, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
+    double_buffer_get(trail->buffers, viewport, (trail->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
     flag = 1;
     gdl = render_set_env_color(gdl, 0xED, 0xD2, 0x85, 0xC8, &flag);
     gdl = render_set_geometry_mode(gdl, 0x200005, 0x1F0600);
     gdl = render_set_combine_mode(gdl, 0x54, &flag);
     gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, gRenderModes[1][0] | gRenderModes[1][1], &flag);
-    previous = arg0->head - 1;
+    previous = trail->head - 1;
     if (previous < 0) {
-        previous = arg0->capacity - 1;
+        previous = trail->capacity - 1;
     }
     index = previous - 1;
     if (index < 0) {
-        index = arg0->capacity - 1;
+        index = trail->capacity - 1;
     }
     first = points[previous].position;
-    firstWidth = points[previous].width;
-    firstX = firstWidth * points[previous].directionX;
-    firstZ = firstWidth * points[previous].directionZ;
+    firstWave = points[previous].wave;
+    firstX = firstWave * points[previous].directionX;
+    firstZ = firstWave * points[previous].directionZ;
     firstOffset = points[previous].offset;
     next = points[index].position;
-    nextWidth = points[index].width;
-    nextX = nextWidth * points[index].directionX;
-    nextZ = nextWidth * points[index].directionZ;
+    nextWave = points[index].wave;
+    nextX = nextWave * points[index].directionX;
+    nextZ = nextWave * points[index].directionZ;
     nextOffset = points[index].offset;
     vtx->ob[0] = first.x + firstOffset.x + firstX;
     vtx->ob[1] = first.y;
@@ -122,33 +122,33 @@ Gfx *func_151CF380(Game1FC830Ribbon *arg0, Gfx *gdl, s16 arg2) {
         previous = index;
         index--;
         if (index < 0) {
-            index = arg0->capacity - 1;
+            index = trail->capacity - 1;
         }
-        if (previous != arg0->tail) {
+        if (previous != trail->tail) {
             // RULE-EXCEPTION: compiler-deleted, nothing after the pre-loop vertices reads first or firstOffset, so this in-loop refresh of both is dead; without first the score is 6026, without firstOffset 4856, without both 7422 (frame 0x90 not 0xa0)
             first = points[previous].position;
-            // RULE-EXCEPTION: compiler-deleted, dead recompute whose loads end the uopt block after nextZ, giving the reference frame 0xa0 (two temp words) and its address registers; without it the frame is 0x98 (score 1059); a firstWidth/firstX/firstZ triple also scores 0
-            firstX = points[previous].width * points[previous].directionX;
+            // RULE-EXCEPTION: compiler-deleted, dead recompute whose loads end the uopt block after nextZ, giving the reference frame 0xa0 (two temp words) and its address registers; without it the frame is 0x98 (score 1059); a firstWave/firstX/firstZ triple also scores 0
+            firstX = points[previous].wave * points[previous].directionX;
             // RULE-EXCEPTION: compiler-deleted, second half of the dead recompute above; without it the frame is 0x98 (score 1059)
-            firstZ = points[previous].width * points[previous].directionZ;
+            firstZ = points[previous].wave * points[previous].directionZ;
             next = points[index].position;
-            nextWidth = points[index].width;
-            nextX = nextWidth * points[index].directionX;
-            nextZ = nextWidth * points[index].directionZ;
+            nextWave = points[index].wave;
+            nextX = nextWave * points[index].directionX;
+            nextZ = nextWave * points[index].directionZ;
             nextOffset = points[index].offset;
             firstOffset = points[previous].offset;
         }
-    } while (previous != arg0->tail);
+    } while (previous != trail->tail);
     return gdl;
 }
 void effect_follow_owner_event(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 
-void func_151CF844(TrailEffect *arg0, s32 arg1, u8 arg2) {
-    void *temp_v0;
+void ribbon_trail_event(TrailEffect *trail, s32 event, u8 kind) {
+    void *state;
 
-    temp_v0 = arg0->data;
-    if (*(s32 *)temp_v0 != 0) {
-        effect_follow_owner_event(arg1, (s32) arg2, (s32) temp_v0, (s32) temp_v0 + 4, (s32) arg0);
+    state = trail->data;
+    if (*(s32 *)state != 0) {
+        effect_follow_owner_event(event, (s32) kind, (s32) state, (s32) state + 4, (s32) trail);
     }
 }
 
