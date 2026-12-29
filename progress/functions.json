@@ -30819,7 +30819,7 @@
           },
           "size_bytes": 128,
           "state": "matched",
-          "symbol": "func_1507D158",
+          "symbol": "player_run_script_command_three",
           "vram": "0x1507D158"
         }
       },
@@ -91275,7 +91275,7 @@
           },
           "size_bytes": 544,
           "state": "matched",
-          "symbol": "func_15089F9C",
+          "symbol": "bot_choose_visible_player",
           "vram": "0x15089F9C"
         }
       },
@@ -91455,7 +91455,7 @@
           },
           "size_bytes": 640,
           "state": "matched",
-          "symbol": "func_1508BF14",
+          "symbol": "bot_assign_team_targets",
           "vram": "0x1508BF14"
         }
       },
@@ -91743,7 +91743,7 @@
           },
           "size_bytes": 100,
           "state": "matched",
-          "symbol": "func_1508EBF8",
+          "symbol": "player_set_script_key_command",
           "vram": "0x1508EBF8"
         }
       },
@@ -91761,7 +91761,7 @@
           },
           "size_bytes": 100,
           "state": "matched",
-          "symbol": "func_1508EC5C",
+          "symbol": "player_set_pressed_buttons_command",
           "vram": "0x1508EC5C"
         }
       },

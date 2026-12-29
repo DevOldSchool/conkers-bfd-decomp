@@ -312,11 +312,11 @@ void player_die(Actor *arg0, s32 arg1) {
 }
 s32 event_script_command(s32, s32, s32, ...);
 
-void func_1507D158(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    u8 temp_v0;
+void player_run_script_command_three(s32 player, s32 command, s32 first, s32 second, s32 third) {
+    u8 spawnIndex;
 
-    temp_v0 = (&D_800CC40F)[arg0 * 0x32C];
-    event_script_command(3, temp_v0 | 0x2000, arg1, arg2, arg3, arg4);
+    spawnIndex = (&gActorFirstSpawnIndex)[player * 0x32C];
+    event_script_command(3, spawnIndex | 0x2000, command, first, second, third);
 }
 void camera_init(Camera *, u32, s16, s32);
 void actor_remove(u8 *, s32);
@@ -392,7 +392,7 @@ void player_respawn(Actor *actor) {
         actor->immune = 0x96;
         actor->extension->unk_1B1 = actor->immune;
         if (gLevel == LEVEL_WMP_VOLCANO_RACE) {
-            func_1507D158(slot, 0x78, 0, 0, 0);
+            player_run_script_command_three(slot, 0x78, 0, 0, 0);
             race_place_player_on_track(actor);
         }
     }

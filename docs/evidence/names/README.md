@@ -168,6 +168,8 @@
 | Scripted actors and carried flags, waiting for review | [State callbacks, carried team flags and placed object links](scripted_actor_contacts_names.md) |
 | Actor death states, waiting for review | [Model flag dispatch, facing, corpse time, sinking, shrinkage and sound choices](actor_death_states_names.md) |
 | Child actors and projectile attachment, waiting for review | [Platform triggers, animation synchronization, crossbows, anvil and knife hits](actor_child_props_names.md) |
+| Bot target selection and fire timing, waiting for review | [Team costs, sight scoring, skill tables and player script inputs](bot_target_selection_names.md) |
+| Race path targets and camera updates, waiting for review | [Node codes, jump speeds, lap limits and script context](race_path_targets_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

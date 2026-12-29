@@ -8904,3 +8904,28 @@ actor_sync_child_animation_time = 0x1507C324; // type:func
 actor_update_anvil_or_crossbow = 0x15054A94; // type:func
 projectile_update_motion_and_hits = 0x1505528C; // type:func
 projectile_attach_knife_at_joint = 0x15055260; // type:func
+
+// Bot target selection and fire timing. Evidence: docs/evidence/names/bot_target_selection_names.md
+bot_choose_visible_player = 0x15089F9C; // type:func
+bot_assign_team_targets = 0x1508BF14; // type:func
+gBotPlayerCostScales = 0x800872B0;
+gBotAimRates = 0x800872F8;
+gBotNodeAimThresholds = 0x800872C4;
+gBotFireIntervalLimits = 0x800872D0;
+gBotFireHoldLimits = 0x800872D8;
+gBotFirstShotDelays = 0x800872E0;
+sMatchItemAttachmentCursor = 0x80087340;
+gActorFirstSpawnIndex = 0x800CC40F;
+player_set_script_key_command = 0x1508EBF8; // type:func
+player_set_pressed_buttons_command = 0x1508EC5C; // type:func
+player_run_script_command_three = 0x1507D158; // type:func
+
+// Race path targets and camera updates. Evidence: docs/evidence/names/race_path_targets_names.md
+gRaceTargetX = 0x800D239C;
+gRaceTargetY = 0x800D23A0;
+gRaceTargetZ = 0x800D23A4;
+gActorFirstYaw = 0x800CC310;
+gRaceJumpSpeedIndex = 0x800D2390;
+gRaceCameraUpdatePending = 0x800D23A9;
+gRaceLapLimit = 0x800E0BE7;
+gCurrentEventScriptKey = 0x800D2E48;

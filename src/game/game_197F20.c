@@ -584,7 +584,7 @@ void text_box_update_position(TextBoxEffect *box) {
         if (box->initialised == 0) {
             box->baseX = x;
             box->baseY = y;
-            box->yaw = ((f32 (*)[0x32C / 4])&D_800CC310)[box->config->actorIndex][0] - gCameras->yaw - 180.0f;
+            box->yaw = ((f32 (*)[0x32C / 4])&gActorFirstYaw)[box->config->actorIndex][0] - gCameras->yaw - 180.0f;
             box->initialised = 1;
         }
         value = box->yaw;

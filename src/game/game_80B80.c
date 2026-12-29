@@ -186,9 +186,9 @@ void thrown_object_update(Actor *actor) {
                 other = NULL;
             }
             if (other == NULL || dist > 1000000.0f || mode == 0xE) {
-                dx = D_800D239C - actor->x_position;
-                dy = D_800D23A0 + 100.0f - actor->y_position;
-                dz = D_800D23A4 - actor->z_position;
+                dx = gRaceTargetX - actor->x_position;
+                dy = gRaceTargetY + 100.0f - actor->y_position;
+                dz = gRaceTargetZ - actor->z_position;
                 gRaceEntries[index].trackSide += (blend - gRaceEntries[index].trackSide) * 0.125f;
                 gRaceEntries[index].group = tracking;
             } else {

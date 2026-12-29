@@ -69,7 +69,7 @@ extern u16 gPlayersOutMask;
 extern u16 gPlayersOutFading;
 extern u8 gPlayersOutAlpha[4];
 extern u16 gPlayerMask;
-extern s8 D_800D23A9;
+extern s8 gRaceCameraUpdatePending;
 extern s16 D_800D3674;
 extern u8 gViewFieldOfViewPending;
 extern u8 gViewClipPlanesPending;

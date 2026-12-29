@@ -39,7 +39,7 @@ void timer_display_set_enabled(s32);
 s32 bot_table_init(void);
 s32 bot_update_enemy_ranking(void);
 s32 bot_table_update(void);
-s32 func_1508BF14(void);
+s32 bot_assign_team_targets(void);
 s32 func_1508C194(s32);
 s32 bot_aim_at_target(s32, s32, s32, s32, s32, s32);
 s32 match_items_init(void);
@@ -93,7 +93,7 @@ s32 event_command_match_and_spring(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
     case 6:
         return bot_table_update();
     case 7:
-        return func_1508BF14();
+        return bot_assign_team_targets();
     case 8:
         return func_1508C194(arg2->first);
     case 9:
@@ -184,7 +184,7 @@ f32 func_150CF040(s32, s32);
 s8 bot_get_next_player(void);
 s32 bot_get_next_index(void);
 s32 bot_update_sight(s32, s32);
-s32 func_15089F9C(s32);
+s32 bot_choose_visible_player(s32);
 s32 bot_get_action_range(s32);
 s32 race_entry_get_side(u8 *);
 s32 race_entry_get_progress(s32);
@@ -213,7 +213,7 @@ s32 event_query_match_and_spring(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
     case 5:
         return gBotSkill;
     case 6:
-        return func_15089F9C(arg2->first);
+        return bot_choose_visible_player(arg2->first);
     case 7:
         return bot_get_action_range(arg2->first);
     case 8:

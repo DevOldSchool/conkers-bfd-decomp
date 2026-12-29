@@ -1363,7 +1363,7 @@ typedef struct PathNode {
     /* 0x8 */ u8 radius;
     /* 0x9 */ u8 links[5];
     /* 0xE */ u8 type;
-    /* 0xF */ u8 unk_F;
+    /* 0xF */ u8 raceCode;
 } PathNode;
 
 /* Per-model defaults, gModelDescriptors[model]: bank 0x11's first relocated pointer,
@@ -1609,12 +1609,12 @@ typedef struct BotPoint {
  */
 typedef struct BotTable {
     u8  pad00[4];
-    s32 unk_04;
+    s32 currentPlayer;
     u8  pad08[4];
     s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-    /* 0x18 */ s32 seenInactiveMask;  // one bit per actor without its unk_14 bit that had its last update; stays set when the actor gets the unk_14 bit back
+    s32 playerCount;
+    s32 activeMask;
+    /* 0x18 */ s32 seenInactiveMask;  // one bit per actor without its activeMask bit that had its last update; stays set when the actor gets the activeMask bit back
     s32 unk_1C[16];
     s32 unk_5C[16];
     /* 0x9C */ s32 pathGroups[16];  // node group for the height of the actor (func_15085DA8), -1 when not updated
@@ -1623,7 +1623,7 @@ typedef struct BotTable {
     s32 unk_15C[16];
     s32 unk_19C[16];
     u8  pad1DC[0x40];
-    s32 unk_21C[16];
+    s32 aimTicks[16];
     s32 unk_25C[16];
     /* 0x29C */ s32 fireTimers[16];  // 1/60 s since the current firing interval began, negative while the first shot is delayed
     u8  pad2DC[0x40];
@@ -1632,8 +1632,8 @@ typedef struct BotTable {
     /* 0x39C */ s32 health[16];  // 0 when not updated
     /* 0x3DC */ s32 lastAttacker[16];  // actor index, plus 0x80 in the update after the hit; also 0 before the first hit
     s32 unk_41C[16];
-    s32 unk_45C[16];
-    s32 unk_49C[16];
+    s32 chosenTargetCosts[16];
+    s32 chosenTargets[16];
     /* 0x4DC */ s32 grenadeCounts[16];
     s32 unk_51C[16];
     /* 0x55C */ s32 exitNodes[16];  // id of a path node outside the BotPoint circle the actor is in, -1 for none
@@ -1642,7 +1642,7 @@ typedef struct BotTable {
     /* 0x9DC */ s32 enemyCosts[256];  // weighted distances in the order of enemyRanking
     s32 unk_DDC[16];
     u8  padE1C[0x48];
-    s32 unk_E64[16];
+    s32 teams[16];
     /* 0xEA4 */ s32 itemCount;
     /* 0xEA8 */ s32 itemPlaceCount;
     /* 0xEAC */ s32 itemReturnTime;  // 1/60 s until a taken or left item appears again
@@ -1665,7 +1665,7 @@ typedef struct BotTable {
     /* 0x15B4 */ u8  enemyWeights[0x100];  // 16 per actor, factor of the enemy cost in units of 1/255
     /* 0x16B4 */ f32 frameTime;  // gFrameTicks (1/60 s since the last update), but 1 instead of 0
     /* 0x16B8 */ f32 playerCostScale;  // factor on the cost of local players, from the bot level
-    /* 0x16BC */ s16 tableId;  // id of the script whose data this table is (D_800D2E48), 0xB7 to 0xBE without 0xBC
+    /* 0x16BC */ s16 tableId;  // id of the script whose data this table is (gCurrentEventScriptKey), 0xB7 to 0xBE without 0xBC
     u8  pad16BE[2];
     /* 0x16C0 */ s32 sightMasks[16];  // bit n: line of sight to actor n that crosses no link between type 1 path nodes; bit 16 + n: line of sight to actor n
     /* 0x1700 */ u8  sightActorA;  // pair whose line of sight was tested last

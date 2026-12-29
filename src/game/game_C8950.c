@@ -262,7 +262,7 @@ void task_run_scripts(s32 mode) {
     if ((s32)gEventScripts.count > 0) {
         do {
             key = node->key & 0x3FF;
-            D_800D2E48 = key;
+            gCurrentEventScriptKey = key;
             flags = node->key;
             marked = flags & TASK_FLAG_PURGE;
             if (marked != 0) {

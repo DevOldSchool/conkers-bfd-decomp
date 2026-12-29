@@ -204,7 +204,7 @@ void menu_update_in_play(void) {
             }
         }
     }
-    if ((gPaused == 0) && (D_800D2E48 != 0xC7)) {
+    if ((gPaused == 0) && (gCurrentEventScriptKey != 0xC7)) {
         gPlayTicks += gFrameTicks;
         if (gPlayTicks >= 60) {
             gPlayTicks -= 60;

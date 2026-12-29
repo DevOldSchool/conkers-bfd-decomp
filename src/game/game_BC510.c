@@ -1268,7 +1268,7 @@ Gfx *hud_draw_match_players(Gfx *dl) {
         }
     }
     if ((gMatchHudFlags & 0x80) && gRaceEntries != NULL) {
-        total = D_800E0BE7;
+        total = gRaceLapLimit;
         for (i = 0; i <= gViewLastIndex; i++) {
             y = (s32)gViews[i].top + 5;
             hud_set_primary_rgba(0xFF, 0xFF, 0xFF, 0xFF);

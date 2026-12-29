@@ -526,7 +526,7 @@ typedef struct MatchSettings {
     u8 unk_00;
     /* 0x1 */ s8 lives;  // at least 1; with a time limit every player gets 99 instead
     /* 0x2 */ s8 timeLimit;  // minutes; below 3 for none
-    /* 0x3 */ u8 botLevel;  // 0 to 4, column of the bot tables from D_800872B0
+    /* 0x3 */ u8 botLevel;  // 0 to 4, column of the bot tables from gBotPlayerCostScales
     /* 0x4 */ u8 showRadar;  // the round map of the actors near each player, radar_draw
     u8 unk_05;  // the meaning of unk_05 and unk_06 depends on the mode, see match_options_load
     u8 unk_06;
@@ -563,7 +563,7 @@ typedef struct RaceEntry {
     f32 cameraY;
     f32 cameraZ;
     u8  cameraNodes[4];
-    u8  unk_48;
+    u8  stickSpeed;
     s8  cameraActive;
     u8  cameraNode;
     u8  cameraNextNode;

@@ -21,14 +21,14 @@ RaceEntry *gRaceEntries = NULL;
 /* Unreferenced by native code; three zero words. */
 s32 D_800872A4[] = { 0, 0, 0 };
 /* Five-entry tables indexed by gBotSkill. */
-f32 D_800872B0[] = { 1.5f, 1.2f, 0.8f, 0.4f, 0.15f };
-s16 D_800872C4[] = { -1, -1, 600, 240, 0 };
-s8 D_800872D0[] = { 80, 70, 60, 60, 45 };
-s8 D_800872D8[] = { 10, 20, 30, 60, 45 };
-s8 D_800872E0[] = { 120, 80, 40, 10, 0 };
+f32 gBotPlayerCostScales[] = { 1.5f, 1.2f, 0.8f, 0.4f, 0.15f };
+s16 gBotNodeAimThresholds[] = { -1, -1, 600, 240, 0 };
+s8 gBotFireIntervalLimits[] = { 80, 70, 60, 60, 45 };
+s8 gBotFireHoldLimits[] = { 10, 20, 30, 60, 45 };
+s8 gBotFirstShotDelays[] = { 120, 80, 40, 10, 0 };
 s8 gBotAccuracyChances[] = { 10, 20, 50, 80, 100 };
 s8 D_800872F0[] = { 30, 25, 20, 15, 15 };
-f32 D_800872F8[] = { 0.05f, 0.1f, 0.125f, 0.25f, 1.0f };
+f32 gBotAimRates[] = { 0.05f, 0.1f, 0.125f, 0.25f, 1.0f };
 /* Unreferenced by native code. */
 f32 D_8008730C[] = { 0.0f, 0.025f, 0.05f, 0.075f, 0.0f };
 /* Three ranges for each gBotSkill value. */
@@ -197,9 +197,9 @@ void race_entries_create(s32 arg0, s32 arg1, s32 arg2) {
         if (node != 255) {
             candidate = &gPathNodes[node];
             if (candidate->type == 0 &&
-                ((gRaceReversed == 0 && candidate->unk_F >= priority) ||
-                 (gRaceReversed != 0 && priority >= candidate->unk_F))) {
-                priority = candidate->unk_F & 255;
+                ((gRaceReversed == 0 && candidate->raceCode >= priority) ||
+                 (gRaceReversed != 0 && priority >= candidate->raceCode))) {
+                priority = candidate->raceCode & 255;
                 chosen = node;
             }
         }
@@ -268,7 +268,7 @@ f32 sinf(f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void race_entry_update(s32 arg0, s32 arg1, f32 arg2) {
+void race_entry_update(s32 entryIndex, s32 stickSpeed, f32 lookaheadStep) {
     f32 startX;
     f32 startZ;
     f32 actorX;
@@ -305,11 +305,11 @@ void race_entry_update(s32 arg0, s32 arg1, f32 arg2) {
     iterations = 0;
     entries = gRaceEntries;
     if (entries != NULL) {
-        entry = &entries[arg0];
+        entry = &entries[entryIndex];
         actor = &gActors[entry->actor];
         actorX = actor->x_position;
         actorZ = actor->z_position;
-        D_800D2390 = 0;
+        gRaceJumpSpeedIndex = 0;
         if (entry->state == 0) {
             entry->trackSide = 0.5f;
         } else {
@@ -381,29 +381,29 @@ void race_entry_update(s32 arg0, s32 arg1, f32 arg2) {
         entry->speed = magnitude * 4.0f / entry->frames;
         if (entry->state != 0) {
             bcopy(entry, &copy, sizeof(copy));
-            race_entry_advance(&copy, 2.0f * arg2);
+            race_entry_advance(&copy, 2.0f * lookaheadStep);
             race_entry_get_curve(&copy, xs, ys, zs);
-            D_800D239C = math_catmull_rom(xs, 0, copy.phase);
-            D_800D23A0 = math_catmull_rom(ys, 0, copy.phase);
-            D_800D23A4 = math_catmull_rom(zs, 0, copy.phase);
-            if (arg0 < gRaceEntryCount) {
+            gRaceTargetX = math_catmull_rom(xs, 0, copy.phase);
+            gRaceTargetY = math_catmull_rom(ys, 0, copy.phase);
+            gRaceTargetZ = math_catmull_rom(zs, 0, copy.phase);
+            if (entryIndex < gRaceEntryCount) {
                 f32 angle;
 
-                if (arg1 == 0) {
-                    angle = D_800CC310 * 0.01745;
-                    D_800D239C = sinf(angle) * 300.0f + actor->x_position;
-                    D_800D23A0 = actor->y_position;
-                    D_800D23A4 = cosf(angle) * 300.0f + actor->z_position;
+                if (stickSpeed == 0) {
+                    angle = gActorFirstYaw * 0.01745;
+                    gRaceTargetX = sinf(angle) * 300.0f + actor->x_position;
+                    gRaceTargetY = actor->y_position;
+                    gRaceTargetZ = cosf(angle) * 300.0f + actor->z_position;
                 }
-                gSpawnPaths[actor->spawnIndex][1].x = D_800D239C;
-                gSpawnPaths[actor->spawnIndex][1].y = D_800D23A0;
-                gSpawnPaths[actor->spawnIndex][1].z = D_800D23A4;
-                actor->stickSpeed = arg1;
-                if (D_800D2390 == 1) {
+                gSpawnPaths[actor->spawnIndex][1].x = gRaceTargetX;
+                gSpawnPaths[actor->spawnIndex][1].y = gRaceTargetY;
+                gSpawnPaths[actor->spawnIndex][1].z = gRaceTargetZ;
+                actor->stickSpeed = stickSpeed;
+                if (gRaceJumpSpeedIndex == 1) {
                     actor->y_velocity = 75.0f;
-                } else if (D_800D2390 == 2) {
+                } else if (gRaceJumpSpeedIndex == 2) {
                     actor->y_velocity = 55.0f;
-                } else if (D_800D2390 == 3) {
+                } else if (gRaceJumpSpeedIndex == 3) {
                     actor->y_velocity = 65.0f;
                 }
                 actor->pathPointIndex = 0;
@@ -431,15 +431,15 @@ void race_entry_update(s32 arg0, s32 arg1, f32 arg2) {
                 entry->trackSide = 0.0f;
             }
         }
-        entry->unk_48 = arg1;
-        D_800D23A9 = 1;
-        if (entry->state == 0 && entry->unk_48 > 0 && !(gPlayersOutMask & (1 << entry->actor))) {
+        entry->stickSpeed = stickSpeed;
+        gRaceCameraUpdatePending = 1;
+        if (entry->state == 0 && entry->stickSpeed > 0 && !(gPlayersOutMask & (1 << entry->actor))) {
             entry->elapsed += gFrameTicks;
         }
         if (entry->state >= 2 && actor->extension->computerControlled == 0) {
             race_entry_give_to_script(entry, actor, 0xD);
         }
-        if (arg0 == 0) {
+        if (entryIndex == 0) {
             for (i = 0; i < gRaceEntryCount; i++) {
                 order[i] = i;
                 scores[i] = gRaceEntries[i].steps + gRaceEntries[i].phase;
@@ -478,23 +478,23 @@ void race_camera_update_finish(RaceEntry *, void *);
 void race_camera_update_path(RaceEntry *, void *, s32);
 
 void race_update_cameras(void) {
-    s32 var_s0;
-    RaceEntry *temp_a0;
-    Actor *temp_a1;
+    s32 index;
+    RaceEntry *entry;
+    Actor *actor;
 
-    D_800D23A9 = 0;
+    gRaceCameraUpdatePending = 0;
     if (gRaceEntries != NULL) {
-        for (var_s0 = 0; var_s0 < gRaceEntryCount; var_s0++) {
-            temp_a0 = &gRaceEntries[var_s0];
-            temp_a1 = gActors;
-            temp_a1 += temp_a0->actor;
-            if (temp_a1->camera != NULL) {
-                if (temp_a0->state >= 2) {
-                    race_camera_update_finish(temp_a0, temp_a1);
-                } else if (temp_a0->unk_48 == 0) {
-                    race_camera_update_path(temp_a0, temp_a1, 0);
-                } else if (temp_a0->cameraActive != 0) {
-                    race_camera_update_path(temp_a0, temp_a1, 1);
+        for (index = 0; index < gRaceEntryCount; index++) {
+            entry = &gRaceEntries[index];
+            actor = gActors;
+            actor += entry->actor;
+            if (actor->camera != NULL) {
+                if (entry->state >= 2) {
+                    race_camera_update_finish(entry, actor);
+                } else if (entry->stickSpeed == 0) {
+                    race_camera_update_path(entry, actor, 0);
+                } else if (entry->cameraActive != 0) {
+                    race_camera_update_path(entry, actor, 1);
                 }
             }
         }
@@ -864,7 +864,7 @@ void race_entry_reset(RaceEntry *arg0) {
     arg0->directionZ = 1.0f;
 }
 
-u8 race_find_next_node(u8 arg0, u8 arg1, s8 arg2) {
+u8 race_find_next_node(u8 previous, u8 current, s8 group) {
     u8 best;
     u8 alternate;
     s32 wanted;
@@ -874,18 +874,18 @@ u8 race_find_next_node(u8 arg0, u8 arg1, s8 arg2) {
 
     best = 0xFF;
     alternate = 0xFF;
-    if (arg2 != 0) {
+    if (group != 0) {
         wanted = 1;
     } else {
         wanted = 2;
     }
-    node = &gPathNodes[arg1];
+    node = &gPathNodes[current];
     for (i = 0; i < 5; i++) {
-        if (node->links[i] != 0xFF && node->links[i] != arg0) {
+        if (node->links[i] != 0xFF && node->links[i] != previous) {
             other = &gPathNodes[node->links[i]];
             if (other->type == 0) {
-                if (wanted != other->unk_F) {
-                    if (best == 0xFF || other->unk_F != 0) {
+                if (wanted != other->raceCode) {
+                    if (best == 0xFF || other->raceCode != 0) {
                         best = node->links[i];
                     }
                 } else {
@@ -899,7 +899,7 @@ u8 race_find_next_node(u8 arg0, u8 arg1, s8 arg2) {
     }
     return best;
 }
-s32 race_entry_advance(RaceEntry *entry, f32 arg1) {
+s32 race_entry_advance(RaceEntry *entry, f32 phaseStep) {
     f32 phase;
     s16 *best;
     s32 duration;
@@ -914,7 +914,7 @@ s32 race_entry_advance(RaceEntry *entry, f32 arg1) {
     s32 alternateKind;
 
     changed = 0;
-    entry->phase += arg1;
+    entry->phase += phaseStep;
     phase = entry->phase;
     if (phase < 0.0f) {
         entry->phase = phase + 1.0f;
@@ -931,31 +931,31 @@ s32 race_entry_advance(RaceEntry *entry, f32 arg1) {
         entry->nodes[3] = race_find_next_node(entry->nodes[1], entry->nodes[2], entry->group);
         changed = 1;
         if (gRaceReversed == 0) {
-            kind = gPathNodes[entry->nodes[1]].unk_F;
+            kind = gPathNodes[entry->nodes[1]].raceCode;
             if (kind == 5) {
-                D_800D2390 = 1;
-                kind = gPathNodes[entry->nodes[1]].unk_F;
+                gRaceJumpSpeedIndex = 1;
+                kind = gPathNodes[entry->nodes[1]].raceCode;
             }
             if (kind == 6) {
-                D_800D2390 = 2;
+                gRaceJumpSpeedIndex = 2;
             }
         } else {
-            alternateKind = gPathNodes[entry->nodes[1]].unk_F;
+            alternateKind = gPathNodes[entry->nodes[1]].raceCode;
             if (alternateKind == 7) {
-                D_800D2390 = 1;
-                alternateKind = gPathNodes[entry->nodes[1]].unk_F;
+                gRaceJumpSpeedIndex = 1;
+                alternateKind = gPathNodes[entry->nodes[1]].raceCode;
             }
             if (alternateKind == 8) {
-                D_800D2390 = 2;
-                alternateKind = gPathNodes[entry->nodes[1]].unk_F;
+                gRaceJumpSpeedIndex = 2;
+                alternateKind = gPathNodes[entry->nodes[1]].raceCode;
             }
             if (alternateKind == 9) {
-                D_800D2390 = 3;
+                gRaceJumpSpeedIndex = 3;
             }
         }
     }
     if (changed != 0) {
-        laps = D_800E0BE7;
+        laps = gRaceLapLimit;
         entry->steps += changed;
         actor = entry->actor;
         entry->lap = entry->steps / entry->length;
@@ -1038,7 +1038,7 @@ void race_place_player_on_track(Actor *arg0) {
                 if (link != 0xFF) {
                     target = &gPathNodes[link];
                     if (target->type == 4) {
-                        again = target->unk_F;
+                        again = target->raceCode;
                     }
                 }
             }
@@ -1105,7 +1105,7 @@ u8 path_node_find_link(u8 arg0, u8 arg1, u8 arg2, u8 arg3) {
         if (entry->links[i] != 0xFF && entry->links[i] != arg2) {
             neighbor = &gPathNodes[entry->links[i]];
             if (neighbor->type == arg1 || arg1 == 0xFF) {
-                if (neighbor->unk_F == arg3) {
+                if (neighbor->raceCode == arg3) {
                     return entry->links[i];
                 }
                 fallback = entry->links[i];
@@ -1170,7 +1170,7 @@ void race_camera_update_finish(RaceEntry *arg0, void *arg1) {
     if (arg0->state == 2) {
         for (i = 0; i < gPathNodeCount; i++) {
             node = &gPathNodes[i];
-            if (node->type == 5 && node->unk_F == 2) {
+            if (node->type == 5 && node->raceCode == 2) {
                 arg0->cameraNode = i;
                 arg0->cameraNextNode = i;
                 for (j = 0; j < 5; j++) {
@@ -1178,7 +1178,8 @@ void race_camera_update_finish(RaceEntry *arg0, void *arg1) {
                         nextNode = &gPathNodes[node->links[j]];
                         // The ROM unrolls this five-link loop by four. IDO sizes the body by
                         // operation count, and `== 0` / `!= 0` here make it too large for that.
-                        if ((!gRaceReversed && nextNode->unk_F == 3) || (gRaceReversed && nextNode->unk_F != 3)) {
+                        if ((!gRaceReversed && nextNode->raceCode == 3) ||
+                             (gRaceReversed && nextNode->raceCode != 3)) {
                             arg0->cameraNextNode = node->links[j];
                         }
                     }
@@ -1285,7 +1286,7 @@ void race_camera_update_path(RaceEntry *arg0, void *arg1, s32 arg2) {
         next = gRaceReversed + 1;
         for (i = 0; i < gPathNodeCount; i++) {
             p = &gPathNodes[i];
-            if (p->type == 6 && p->unk_F == next) {
+            if (p->type == 6 && p->raceCode == next) {
                 arg0->cameraNodes[0] = i;
                 i = gPathNodeCount;
             }
@@ -1363,7 +1364,7 @@ s32 bot_table_init(void) {
     s32 id;
     void *resource;
 
-    id = D_800D2E48;
+    id = gCurrentEventScriptKey;
     resource = task_get_script_bss(id);
     if (resource == NULL) return 0;
     switch (id) {
@@ -1399,9 +1400,9 @@ s32 bot_table_init(void) {
     gBotTable->actorCursor = 0;
     gBotTable->rankingCursor = 0;
     gBotTable->tableId = id;
-    gBotTable->playerCostScale = D_800872B0[gBotSkill];
+    gBotTable->playerCostScale = gBotPlayerCostScales[gBotSkill];
     gBotTable->pointCount = 0;
-    scales = D_800872F8;
+    scales = gBotAimRates;
     for (i = 0; i < 16; i++) {
         gBotTable->sightMasks[i] = 0;
         gBotTable->aimRate[i] = scales[gBotSkill];
@@ -1415,8 +1416,8 @@ s32 bot_table_init(void) {
 
 f32 sinf(f32);
 
-s32 func_15089F9C(s32 arg0) {
-    s32 *cursor;
+s32 bot_choose_visible_player(s32 player) {
+    s32 *teams;
     s32 mask;
     s32 count;
     s32 index;
@@ -1432,10 +1433,10 @@ s32 func_15089F9C(s32 arg0) {
     f32 dx;
     f32 dz;
 
-    cursor = gBotTable->unk_E64;
-    mask = gBotTable->unk_14;
-    count = gBotTable->unk_10;
-    if (gBotTable->unk_15C[arg0] == 0) {
+    teams = gBotTable->teams;
+    mask = gBotTable->activeMask;
+    count = gBotTable->playerCount;
+    if (gBotTable->unk_15C[player] == 0) {
         minimum = 750.0f;
         maximum = 3500.0f;
     } else {
@@ -1446,11 +1447,11 @@ s32 func_15089F9C(s32 arg0) {
     result = -1;
     for (index = 0; index < count; index++) {
         bit = 1 << index;
-        if (cursor[index] != 3 && (mask & bit) &&
-            (gBotTable->sightMasks[arg0] & (bit << 16))) {
+        if (teams[index] != 3 && (mask & bit) &&
+            (gBotTable->sightMasks[player] & (bit << 16))) {
             other = &gActors[index];
             if (other != NULL) {
-                actor = &gActors[arg0];
+                actor = &gActors[player];
                 dx = actor->x_position - other->x_position;
                 dz = actor->z_position - other->z_position;
                 distance = sqrtf(dx * dx + dz * dz);
@@ -1498,16 +1499,16 @@ s32 bot_update_enemy_ranking(void) {
     Actor *other;
     Actor *me;
 
-    cursor = gBotTable->unk_E64;
-    mask = gBotTable->unk_14;
-    count = gBotTable->unk_10;
+    cursor = gBotTable->teams;
+    mask = gBotTable->activeMask;
+    count = gBotTable->playerCount;
     states = gBotTable->unk_15C;
     active = gBotTable->health;
     teams = gBotTable->pathGroups;
     links = gBotTable->enemyRanking;
     costs = gBotTable->enemyCosts;
     gBotTable->rankingCursor++;
-    if (gBotTable->rankingCursor == gBotTable->unk_10) {
+    if (gBotTable->rankingCursor == gBotTable->playerCount) {
         gBotTable->rankingCursor = 0;
     }
     idx = gBotTable->rankingCursor;
@@ -1595,8 +1596,8 @@ s32 bot_update_enemy_ranking(void) {
     return 0;
 }
 s32 match_item_drop(s32, s32);
-void func_1508EBF8(s32, s32);
-void func_1508EC5C(s32, s32);
+void player_set_script_key_command(s32, s32);
+void player_set_pressed_buttons_command(s32, s32);
 void bots_find_danger_exits(void);
 s32 bot_aim_at_target(s32, s32, s32, s32, s32, s32);
 f32 random_fraction(void);
@@ -1622,8 +1623,8 @@ s32 bot_table_update(void) {
     s32 *targets;
     s32 *links;
     s32 *modes;
-    s32 *timers21C;
-    s32 *timers29C;
+    s32 *aimTicks;
+    s32 *fireTimers;
     s32 *timers25C;
     s32 *timers41C;
     s32 *inputs;
@@ -1635,15 +1636,15 @@ s32 bot_table_update(void) {
     s32 index;
 
     result = 0;
-    activeMask = gBotTable->unk_14;
+    activeMask = gBotTable->activeMask;
     seenMask = gBotTable->seenInactiveMask;
-    count = gBotTable->unk_10;
-    teams = gBotTable->unk_E64;
+    count = gBotTable->playerCount;
+    teams = gBotTable->teams;
     flags35C = gBotTable->deathHandled;
     targets = gBotTable->aimTargetPlusTwo;
     modes = gBotTable->unk_19C;
-    timers21C = gBotTable->unk_21C;
-    timers29C = gBotTable->fireTimers;
+    aimTicks = gBotTable->aimTicks;
+    fireTimers = gBotTable->fireTimers;
     timers25C = gBotTable->unk_25C;
     timers41C = gBotTable->unk_41C;
     inputs = gBotTable->lastAttacker;
@@ -1668,11 +1669,11 @@ s32 bot_table_update(void) {
             if (team != 0 && gBotTable->tableId == 0xB9) {
                 actor->zoneSetId = 1;
             }
-            previous = timers29C[i];
+            previous = fireTimers[i];
             // RULE-EXCEPTION: compiler-deleted, dead store; without a non-constant def uopt hoists `trigger = 0` to the targets-block head, trigger lives across calls in $s5 instead of $a2 (ref 1508AD14 or $a2,$zero,$zero) (score 415); other dead non-constant stores also score 0
             trigger = previous;
-            timers21C[i] += gFrameTicks;
-            timers29C[i] += gFrameTicks;
+            aimTicks[i] += gFrameTicks;
+            fireTimers[i] += gFrameTicks;
             timers25C[i] -= gFrameTicks;
             if (timers25C[i] <= 0) {
                 timers25C[i] = 0;
@@ -1686,7 +1687,7 @@ s32 bot_table_update(void) {
                 timers1574[i] = 0;
             }
             if (modes[i] == 3 && (timers25C[i] & 0x1F) >= 0x1D) {
-                func_1508EC5C(i, 0x8000);
+                player_set_pressed_buttons_command(i, 0x8000);
             }
             inputs[i] = gPlayerLastAttackers[i];
             gPlayerLastAttackers[i] &= 0x7F;
@@ -1728,21 +1729,21 @@ s32 bot_table_update(void) {
                 s32 limit;
 
                 limit = 0;
-                // RULE-EXCEPTION: goto, the skip adds uopt blocks so &timers21C[i] gets $s7 and &flags35C[i] $s6 (ref 1508A8A0 addu $s7,$t8,$s0); the plain if scores 75 with the two swapped
-                if (modes[i] == 1 || timers21C[i] >= 0x1E) {
+                // RULE-EXCEPTION: goto, the skip adds uopt blocks so &aimTicks[i] gets $s7 and &flags35C[i] $s6 (ref 1508A8A0 addu $s7,$t8,$s0); the plain if scores 75 with the two swapped
+                if (modes[i] == 1 || aimTicks[i] >= 0x1E) {
                     goto targeted;
                 }
                 state = actor->scriptKey;
                 actor->unk222 = targets[i] - 2;
                 if (state != 4 && state != 5) {
-                    func_1508EBF8(i, 4);
+                    player_set_script_key_command(i, 4);
                 }
                 if (state == 4) {
-                    timers21C[i] = 0;
+                    aimTicks[i] = 0;
                 }
                 if (state == 5) {
-                    timers21C[i] = 0x1E;
-                    gBotTable->aimRate[i] = D_800872F8[gBotSkill];
+                    aimTicks[i] = 0x1E;
+                    gBotTable->aimRate[i] = gBotAimRates[gBotSkill];
                     gBotTable->aimX[i] = random_fraction() * 50.0f + actor->x_position;
                     gBotTable->aimY[i] = actor->y_position + 40.0f;
                     gBotTable->aimZ[i] = random_fraction() * 50.0f + actor->z_position;
@@ -1757,23 +1758,23 @@ s32 bot_table_update(void) {
             targeted:
                 idle = 0;
                 trigger = 0;
-                if (D_800872D0[gBotSkill] < timers29C[i]) {
-                    timers29C[i] = 0;
+                if (gBotFireIntervalLimits[gBotSkill] < fireTimers[i]) {
+                    fireTimers[i] = 0;
                     previous = -1;
                 }
-                if (timers29C[i] >= 0 && previous < 0) {
+                if (fireTimers[i] >= 0 && previous < 0) {
                     trigger = 1;
                 }
-                if (D_800872C4[gBotSkill] != -1 && timers21C[i] >= D_800872C4[gBotSkill]) {
+                if (gBotNodeAimThresholds[gBotSkill] != -1 && aimTicks[i] >= gBotNodeAimThresholds[gBotSkill]) {
                     limit = 1;
                 }
                 gBotTable->aimSide[i] += (gBotTable->wantedAimSide[i] - gBotTable->aimSide[i]) >> 2;
                 gBotTable->aimDrop[i] += (gBotTable->wantedAimDrop[i] - gBotTable->aimDrop[i]) >> 2;
                 if (bot_aim_at_target(i, targets[i] - 2, trigger, limit, gBotTable->aimSide[i], gBotTable->aimDrop[i]) != 0 &&
                     modes[i] != 1) {
-                    timers21C[i] = 0;
+                    aimTicks[i] = 0;
                 }
-                if (timers29C[i] == 0) {
+                if (fireTimers[i] == 0) {
                     gBotTable->wantedAimSide[i] = 0;
                     gBotTable->wantedAimDrop[i] = 0;
                     if (gBotAccuracyChances[gBotSkill] < (s32)(random_fraction() * 100.0f)) {
@@ -1791,7 +1792,7 @@ s32 bot_table_update(void) {
                 }
             }
             if (idle && gBotTable->tableId != 0xB8) {
-                timers29C[i] = -D_800872E0[gBotSkill];
+                fireTimers[i] = -gBotFirstShotDelays[gBotSkill];
             }
             hit = actor->moveFlags & 0x200;
             actor->moveFlags &= ~0x200;
@@ -2008,8 +2009,8 @@ s32 bot_choose_target(void) {
     f32 value;
 
     mode = 1;
-    count = gBotTable->unk_10;
-    current = gBotTable->unk_04;
+    count = gBotTable->playerCount;
+    current = gBotTable->currentPlayer;
     active = gBotTable->health;
     neighbors = gBotTable->enemyRanking;
     costs = gBotTable->enemyCosts;
@@ -2054,7 +2055,7 @@ s32 bot_choose_target(void) {
             index++;
         } while (index != count);
     }
-    gBotTable->unk_49C[current] = winner;
+    gBotTable->chosenTargets[current] = winner;
     if (winner != -1) {
         f32 dx;
         f32 dz;
@@ -2066,9 +2067,9 @@ s32 bot_choose_target(void) {
         dx = actor->x_position - other->x_position;
         dz = actor->z_position - other->z_position;
         distance = sqrtf(dx * dx + dz * dz);
-        gBotTable->unk_45C[current] = (s32)distance;
+        gBotTable->chosenTargetCosts[current] = (s32)distance;
     } else {
-        gBotTable->unk_45C[current] = minimum;
+        gBotTable->chosenTargetCosts[current] = minimum;
     }
     return 0;
 }
@@ -2136,7 +2137,7 @@ void bot_init_enemy_weights(void) {
     }
 }
 
-s32 func_1508BF14(void) {
+s32 bot_assign_team_targets(void) {
     s32 player;
     s32 count;
     s32 pass;
@@ -2146,30 +2147,30 @@ s32 func_1508BF14(void) {
     s32 *weights;
     s32 i;
     s32 j;
-    s8 counters[16];
+    s8 assignments[16];
     s32 k;
     s32 weight;
     s32 end;
     s32 *modes;
-    s32 *flags;
-    s32 *outValue;
-    s32 *outIndex;
+    s32 *health;
+    s32 *chosenCosts;
+    s32 *chosenTargets;
     s32 best;
     s32 bestIndex;
 
-    player = gBotTable->unk_04;
-    count = gBotTable->unk_10;
+    player = gBotTable->currentPlayer;
+    count = gBotTable->playerCount;
     modes = gBotTable->unk_15C;
-    flags = gBotTable->health;
-    teams = gBotTable->unk_E64;
-    outValue = gBotTable->unk_45C;
-    outIndex = gBotTable->unk_49C;
+    health = gBotTable->health;
+    teams = gBotTable->teams;
+    chosenCosts = gBotTable->chosenTargetCosts;
+    chosenTargets = gBotTable->chosenTargets;
     team = teams[player];
     table = gBotTable->enemyRanking;
     weights = gBotTable->enemyCosts;
     i = 0;
     while (i < count) {
-        counters[i++] = 0;
+        assignments[i++] = 0;
     }
     for (pass = 0; pass < 2; pass++) {
         for (i = 0; i < count; i++) {
@@ -2183,7 +2184,7 @@ s32 func_1508BF14(void) {
                     bestIndex = -1;
                     best = 10000000;
                     for (j = 0; j < count; j++) {
-                        if (flags[j] > 0 && team != teams[j]) {
+                        if (health[j] > 0 && team != teams[j]) {
                             weight = -1;
                             k = j * 16;
                             end = k + 16;
@@ -2196,7 +2197,7 @@ s32 func_1508BF14(void) {
                                 }
                             }
                             if (weight != -1) {
-                                weight <<= counters[j];
+                                weight <<= assignments[j];
                                 if (weight < best) {
                                     best = weight;
                                     bestIndex = j;
@@ -2204,9 +2205,9 @@ s32 func_1508BF14(void) {
                             }
                         }
                     }
-                    counters[bestIndex]++;
-                    outValue[i] = best;
-                    outIndex[i] = bestIndex;
+                    assignments[bestIndex]++;
+                    chosenCosts[i] = best;
+                    chosenTargets[i] = bestIndex;
                 }
             }
         }
@@ -2280,7 +2281,7 @@ void bot_test_sight(s32 arg0, s32 arg1) {
             }
         } else if (from->type == 0x1F) {
             y0 = from->y + 80.0f;
-        } else if (to->inner->flag84 && D_800872C4[gBotSkill] != -1) {
+        } else if (to->inner->flag84 && gBotNodeAimThresholds[gBotSkill] != -1) {
             x0 = from->pointX;
             y0 = from->pointY;
             z0 = from->pointZ;
@@ -2297,7 +2298,7 @@ void bot_test_sight(s32 arg0, s32 arg1) {
             }
         } else if (to->type == 0x1F) {
             y1 = to->y + 80.0f;
-        } else if (fromFlag && D_800872C4[gBotSkill] != -1) {
+        } else if (fromFlag && gBotNodeAimThresholds[gBotSkill] != -1) {
             x1 = to->pointX;
             y1 = to->pointY;
             z1 = to->pointZ;
@@ -2346,7 +2347,7 @@ s32 bot_update_sight(s32 arg0, s32 arg1) {
 
     a = gBotTable->sightActorA;
     b = gBotTable->sightActorB;
-    ids = gBotTable->unk_E64;
+    ids = gBotTable->teams;
     if (arg1 != 0) {
         for (i = 0; i < gPlayerCount; i++) {
             ox = gActors[i].x_position;
@@ -2742,7 +2743,7 @@ s32 bot_aim_at_target(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5
                 ((GameB4080CameraLink *)actor->extension)->buttons = 0x2000;
                 if (mode == 1) {
                     actor->extension->heldButtonsTicks = 2;
-                    if (D_800872D8[gBotSkill] < gBotTable->fireTimers[arg0]) {
+                    if (gBotFireHoldLimits[gBotSkill] < gBotTable->fireTimers[arg0]) {
                         ((GameB4080CameraLink *)actor->extension)->buttons &= ~0x2000;
                         actor->extension->heldButtonsTicks = 0;
                     }
@@ -2849,7 +2850,7 @@ s32 match_items_init(void) {
     s32 *sixth = gBotTable->dropTimers;
     s32 i;
 
-    for (i = 0; i < gBotTable->unk_10; i++) {
+    for (i = 0; i < gBotTable->playerCount; i++) {
         first[i] = -1;
     }
     for (i = 0; i < gBotTable->itemCount; i++) {
@@ -2965,7 +2966,7 @@ s32 match_items_update(void) {
     Actor *other;
     s32 k;
     s32 n;
-    static s8 D_80087340 = 0;
+    static s8 sMatchItemAttachmentCursor = 0;
 
     assigned = gBotTable->heldItems;
     markers = gBotTable->itemObjects;
@@ -2980,7 +2981,7 @@ s32 match_items_update(void) {
     posX = gBotTable->dropX;
     posY = gBotTable->dropY;
     posZ = gBotTable->dropZ;
-    for (i = 0; i < gBotTable->unk_10; i++) {
+    for (i = 0; i < gBotTable->playerCount; i++) {
         actor = &gActors[i];
         if (gBotTable->tableId == 0xB9 && actor->team != 0) {
             continue;
@@ -3046,7 +3047,7 @@ s32 match_items_update(void) {
                 }
             }
         }
-        if (D_80087340 == i && gBotTable->tableId != 0xB8) {
+        if (sMatchItemAttachmentCursor == i && gBotTable->tableId != 0xB8) {
             s32 found;
 
             sound = player_action_get_attachment(next);
@@ -3091,7 +3092,7 @@ s32 match_items_update(void) {
                 }
             }
             if (sound != 0x55) {
-                for (k = gBotTable->unk_10; k < 25; k++) {
+                for (k = gBotTable->playerCount; k < 25; k++) {
                     other = &gActors[k];
                     // RULE-EXCEPTION: interchangeable, split skips keep found in $s5 and actor in $s6; one && condition scores 415 (other splits also score 0)
                     if (other->interaction_state == 0) {
@@ -3110,9 +3111,9 @@ s32 match_items_update(void) {
             }
         }
     }
-    D_80087340++;
-    if (D_80087340 >= gBotTable->unk_10) {
-        D_80087340 = 0;
+    sMatchItemAttachmentCursor++;
+    if (sMatchItemAttachmentCursor >= gBotTable->playerCount) {
+        sMatchItemAttachmentCursor = 0;
     }
     for (i = 0; i < gBotTable->itemCount; i++) {
         marker = placed_object_find_by_id(markers[i]);
@@ -3371,7 +3372,7 @@ s32 player_take_over_bot(s32 arg0, s32 arg1) {
             actors_swap(&gActors[arg1], actor);
             if (gLevel == LEVEL_WMP_RAPTOR && actor->carriedActor >= 0x64) {
                 other = actor->carriedActor - 0x64;
-                links = task_get_script_bss(D_800D2E48);
+                links = task_get_script_bss(gCurrentEventScriptKey);
                 if (links != NULL) {
                     s32 index = actor - gActors;
                     s32 slot;
@@ -3395,23 +3396,23 @@ s32 player_take_over_bot(s32 arg0, s32 arg1) {
 }
 s32 event_script_command(s32, s32, s32, ...);
 
-void player_run_script_command(s32 arg0, s32 arg1, s32 arg2) {
-    u8 temp_v0;
+void player_run_script_command(s32 player, s32 command, s32 value) {
+    u8 spawnIndex;
 
-    temp_v0 = (&D_800CC40F)[arg0 * 0x32C];
-    event_script_command(1, temp_v0 | 0x2000, arg1, arg2);
+    spawnIndex = (&gActorFirstSpawnIndex)[player * 0x32C];
+    event_script_command(1, spawnIndex | 0x2000, command, value);
 }
-void func_1508EBF8(s32 arg0, s32 arg1) {
-    u8 temp_v0;
+void player_set_script_key_command(s32 player, s32 key) {
+    u8 spawnIndex;
 
-    temp_v0 = (&D_800CC40F)[arg0 * 0x32C];
-    event_script_command(1, temp_v0 | 0x2000, 0x14, arg1);
+    spawnIndex = (&gActorFirstSpawnIndex)[player * 0x32C];
+    event_script_command(1, spawnIndex | 0x2000, 0x14, key);
 }
-void func_1508EC5C(s32 arg0, s32 arg1) {
-    u8 temp_v0;
+void player_set_pressed_buttons_command(s32 player, s32 buttons) {
+    u8 spawnIndex;
 
-    temp_v0 = (&D_800CC40F)[arg0 * 0x32C];
-    event_script_command(1, temp_v0 | 0x2000, 0x61, arg1);
+    spawnIndex = (&gActorFirstSpawnIndex)[player * 0x32C];
+    event_script_command(1, spawnIndex | 0x2000, 0x61, buttons);
 }
 
 typedef struct GameB4080Group {

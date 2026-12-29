@@ -37,7 +37,7 @@ void game_run_level(void) {
     gPlayersOutMask = 0;
     gPlayersOutFading = 0;
     *(s32 *)gPlayersOutAlpha = 0;
-    D_800D23A9 = 0;
+    gRaceCameraUpdatePending = 0;
     if (game_update_message() != 0) {
         do {
         } while (game_update_message() != 0);
@@ -393,7 +393,7 @@ s32 level_update(void) {
     cutscene_run_events(0, 0);
     cutscene_apply_tracks(0);
     cutscene_check_end(0);
-    if (D_800D23A9 != 0) {
+    if (gRaceCameraUpdatePending != 0) {
         race_update_cameras();
     }
     camera_update_all();

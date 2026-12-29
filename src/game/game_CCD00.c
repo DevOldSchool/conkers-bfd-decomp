@@ -57,7 +57,7 @@ s32 task_command(s32 arg0, s32 arg1, s32 *arg2) {
             return 0;
         }
         node3->key |= TASK_FLAG_PURGE;
-        if (arg0 == D_800D2E48) {
+        if (arg0 == gCurrentEventScriptKey) {
             event_script_abandon();
             return 0;
         }
