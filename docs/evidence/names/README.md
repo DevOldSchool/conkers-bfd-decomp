@@ -69,6 +69,7 @@
 | Joint spray correction, actor velocity and animated fragments, waiting for review | [Joint spray correction and animated fragment motion](actor_motion_piece_names.md) |
 | Joint spray timing and two cutscene bubble emitters, waiting for review | [Joint spray timing and the two cutscene bubble paths](spray_bubble_names.md) |
 | Impact spray, bite drips and drops on a grabbed actor, waiting for review | [Impact spray and the remaining joint drip emitters](impact_drip_names.md) |
+| Actor fragment model lists and explosion effects, waiting for review | [Actor fragment profiles, ground callbacks and explosion effects](actor_fragment_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and
@@ -426,7 +427,7 @@ and its members carry the names of the effect's members. The one difference is
 | - | `func_15153F18` (`arg0`) | `Game17CAF0AngleRanges` | each member is used as `rand % (range + 1) + base` |
 | - | `func_15153F18` (`arg1`) | `Game153CCCConfig` | each member is used as `rand % (range + 1) + base` |
 | - | `func_15151D6C` | `Game151D6CConfig` | each member is used as `rand * range + base` |
-| - | `func_1515080C` | `Game15080CConfig` | each member is used as `rand % (range + 1) + base` |
+| - | `func_1515080C` | `ModelListBurst` | each member is used as `rand % (range + 1) + base` |
 
 `ModelEffect.modelIndex` got its name here: `func_1513264C` gives it to
 `model_resource_load_by_lookup_selector`.
@@ -483,7 +484,7 @@ settled. `screen_effect_create` and `func_15167D84` are defined in two of them
 | `Game152B38Config` | `game_1CE2F0.c` |
 | `LiquidTrailEmission`, `LiquidTrailAngles` | `effects/blood.c`, `game_16EE20.c`, `game_1DC150.c` |
 | `Game151D6CConfig` | `game_1E73B0.c` |
-| `Game15080CConfig` | `effects/blood.c` |
+| `ModelListBurst` | `effects/blood.c` |
 
 `flags34` of `SparkParams` and `OutwardSparkParams` keeps its old
 name, because those structs use `flags` for another member. In `func_150ED748` and

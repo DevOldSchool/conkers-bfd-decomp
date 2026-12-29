@@ -780,7 +780,7 @@ typedef struct Game151D6CConfig {
 } Game151D6CConfig;         // size 0x58
 
 /* Argument of model_effect_emit_each. */
-typedef struct Game15080CConfig {
+typedef struct ModelListBurst {
     s32 countBase, countRange;
     Vec3f position;
     s16 yawBase, yawRange;
@@ -790,8 +790,8 @@ typedef struct Game15080CConfig {
     s16 lifeBase, lifeRange;
     f32 sizeBase, sizeRange;
     f32 spinRange, chance;
-    u8 unk_40;
-} Game15080CConfig;         // size 0x44
+    u8 groundCallback;
+} ModelListBurst;         // size 0x44
 
 /* Argument of rumble_effect_create, copied into the type 0x3F effect of game_205C90.c from `flags` on. */
 typedef struct Game205C90EffectParams {

@@ -225,7 +225,8 @@ typedef struct BeeCavernHit {
     void *field20;
 } BeeCavernHit;
 void collision_get_actor_ground(void *, void *);
-void model_effect_emit_each(Game15080CConfig *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
+void model_effect_emit_each(ModelListBurst *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, void *, f32,
+                            u8, u8, u8, s32);
 void model_effect_emit(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
 void liquid_trail_emit(LiquidTrailAngles *, LiquidTrailEmission *, void *, u8, s32);
 
@@ -235,7 +236,7 @@ void actor_death_model_79_burst(void *actor, u8 eventKey, s32 group) {
     f32 lower;
     f32 radius;
     BeeCavernHit hit;
-    Game15080CConfig primary;
+    ModelListBurst primary;
     Game152190Config secondary;
 
     if (actor != NULL) {
@@ -259,7 +260,7 @@ void actor_death_model_79_burst(void *actor, u8 eventKey, s32 group) {
         primary.sizeRange = 0.0f;
         primary.spinRange = 14.098001f;
         primary.chance = 1.0f;
-        primary.unk_40 = 0xB;
+        primary.groundCallback = 0xB;
         model_effect_emit_each(&primary, gModel79DeathPieceModels, gModel79DeathPieceScales, 10, NULL, 0, 0, 1, -1,
                                &hit, 55.0f, 0, 0, eventKey, group);
         secondary.countBase = 0x11;

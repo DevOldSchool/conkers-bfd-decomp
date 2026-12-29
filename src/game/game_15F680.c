@@ -839,11 +839,11 @@ s32 model_effect_bounce_with_sound(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32
     }
     return 1;
 }
-s32 func_15133D20(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
-    model_effect_bounce_until_slow(arg0, arg1, arg2, arg3, arg4, arg5);
+s32 fragment_bounce_with_sound(void *effect, f32 priorX, f32 priorY, f32 priorZ, f32 groundHeight, s32 points) {
+    model_effect_bounce_until_slow(effect, priorX, priorY, priorZ, groundHeight, points);
     if (random_u32() & 1) {
         sound_play((random_u32() % 10U) + 0x1B8, 0x5DC0U, 0, 0, 0,
-                      (s32)arg1, (s32)arg2, (s32)arg3, 0x1F4, 0x3E8);
+                      (s32)priorX, (s32)priorY, (s32)priorZ, 0x1F4, 0x3E8);
     }
     return 1;
 }
@@ -1058,7 +1058,7 @@ s32 (*gModelEffectGroundCallbacks[])(void *, f32, f32, f32, f32, void *) = {
     (Game15F680MotionCallback)head_model_land,
     (Game15F680MotionCallback)head_part_land,
     (Game15F680MotionCallback)model_effect_bounce_until_slow,
-    (Game15F680MotionCallback)func_15133D20,
+    (Game15F680MotionCallback)fragment_bounce_with_sound,
     (Game15F680MotionCallback)model_effect_bounce_with_sound,
     (Game15F680MotionCallback)func_150C01DC,
     (Game15F680MotionCallback)func_150C0648,

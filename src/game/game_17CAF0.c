@@ -403,8 +403,9 @@ void func_15150400(Game150400Config *arg0, s16 *arg1, u8 arg2, s32 group) {
 }
 void *memory_alloc(s32, s32, s32, s32);
 
-void model_effect_emit_each(Game15080CConfig *arg0, const s32 *arg1, const f32 *arg2, s32 arg3, void *arg4, u32 arg5, u8 callbackSet, u8 arg7,
-                   s8 drawCallback, s32 arg9, f32 arg10, u8 arg11, u8 arg12, u8 arg13, s32 group) {
+void model_effect_emit_each(ModelListBurst *burst, const s32 *models, const f32 *scales, s32 modelCount,
+                            void *payload, u32 payloadSize, u8 callbackSet, u8 arg7,
+                            s8 drawCallback, s32 ground, f32 radius, u8 arg11, u8 arg12, u8 eventKey, s32 group) {
     s32 j;
     ModelEffectParams desc;
     u8 *used;
@@ -416,11 +417,11 @@ void model_effect_emit_each(Game15080CConfig *arg0, const s32 *arg1, const f32 *
     s16 yaw;
     s16 pitch;
 
-    used = memory_alloc(arg3, 2, 2, 1);
+    used = memory_alloc(modelCount, 2, 2, 1);
     if (used == NULL) {
         return;
     }
-    for (j = 0; j < arg3; j++) {
+    for (j = 0; j < modelCount; j++) {
         used[j] = 0;
     }
     {
@@ -428,7 +429,7 @@ void model_effect_emit_each(Game15080CConfig *arg0, const s32 *arg1, const f32 *
         s32 flagB;
         s32 flagC;
 
-        remaining = arg3;
+        remaining = modelCount;
         desc.unk_00 = 1.0f;
         desc.scale.x = 1.0f;
         desc.scale.y = 1.0f;
@@ -438,9 +439,9 @@ void model_effect_emit_each(Game15080CConfig *arg0, const s32 *arg1, const f32 *
         flagA = arg11 ? 0x4000 : 0;
         // RULE-EXCEPTION: layout, flagB, flagC and the flags store must share a line; split, lui $at,0x1 at 0x15150904 drops into the beqz delay slot at 0x15150908 (120 split, 120 with any two of the three joined)
         flagB = arg7 ? 0x80 : 0; flagC = arg12 ? 0x100000 : 0; desc.flags = flagC | 0x68 | flagB | (1 << 13) | (1 << 12) | (1 << 11) | (1 << 8) | 0x10000 | flagA;
-        count = random_u32() % (arg0->countRange + 1) + arg0->countBase;
-        if (arg3 < count) {
-            count = arg3;
+        count = random_u32() % (burst->countRange + 1) + burst->countBase;
+        if (modelCount < count) {
+            count = modelCount;
         }
     }
     desc.callbackSet = callbackSet;
@@ -459,20 +460,21 @@ void model_effect_emit_each(Game15080CConfig *arg0, const s32 *arg1, const f32 *
     desc.fadeRate = 0x15;
     desc.drawCallback = drawCallback;
     while (count != 0) {
-        yaw = random_u32() % (arg0->yawRange + 1) + arg0->yawBase;
-        pitch = random_u32() % (arg0->pitchRange + 1) + arg0->pitchBase;
-        math_spherical_to_vector(yaw, pitch, random_fraction() * arg0->speedRange + arg0->speedBase, &desc.velocity.x);
-        math_spherical_to_vector(yaw, pitch, arg10, &desc.position.x);
-        desc.position.x += arg0->position.x;
-        desc.position.y += arg0->position.y;
-        desc.position.z += arg0->position.z;
+        yaw = random_u32() % (burst->yawRange + 1) + burst->yawBase;
+        pitch = random_u32() % (burst->pitchRange + 1) + burst->pitchBase;
+        math_spherical_to_vector(yaw, pitch, random_fraction() * burst->speedRange + burst->speedBase,
+                                 &desc.velocity.x);
+        math_spherical_to_vector(yaw, pitch, radius, &desc.position.x);
+        desc.position.x += burst->position.x;
+        desc.position.y += burst->position.y;
+        desc.position.z += burst->position.z;
         desc.rotation.x = random_fraction() * 360.0f;
         desc.rotation.y = random_fraction() * 360.0f;
         desc.rotation.z = random_fraction() * 360.0f;
-        desc.rotationSpeed.x = random_fraction() * (arg0->spinRange + arg0->spinRange) - arg0->spinRange;
-        desc.rotationSpeed.z = random_fraction() * (arg0->spinRange + arg0->spinRange) - arg0->spinRange;
-        desc.gravity = random_fraction() * arg0->gravityRange + arg0->gravityBase;
-        desc.timer = random_u32() % (arg0->lifeRange + 1) + arg0->lifeBase;
+        desc.rotationSpeed.x = random_fraction() * (burst->spinRange + burst->spinRange) - burst->spinRange;
+        desc.rotationSpeed.z = random_fraction() * (burst->spinRange + burst->spinRange) - burst->spinRange;
+        desc.gravity = random_fraction() * burst->gravityRange + burst->gravityBase;
+        desc.timer = random_u32() % (burst->lifeRange + 1) + burst->lifeBase;
         {
             s32 skip;
 
@@ -487,30 +489,30 @@ void model_effect_emit_each(Game15080CConfig *arg0, const s32 *arg1, const f32 *
                 if (skip != 0) {
                     skip--;
                     i++;
-                    if (i >= arg3) {
+                    if (i >= modelCount) {
                         i = 0;
                     }
                 } else {
                     done = 1;
                 }
             } while (done == 0);
-            desc.modelIndex = arg1[i];
-            desc.unk_08 = desc.unk_0C = (arg0->sizeBase + random_fraction() * arg0->sizeRange) * arg2[i];
+            desc.modelIndex = models[i];
+            desc.unk_08 = desc.unk_0C = (burst->sizeBase + random_fraction() * burst->sizeRange) * scales[i];
             remaining--;
             used[i] = 1;
         }
-        if (random_fraction() < arg0->chance) {
+        if (random_fraction() < burst->chance) {
             desc.flags |= 1;
-            desc.groundCallback = arg0->unk_40;
+            desc.groundCallback = burst->groundCallback;
             desc.updateCallback = 0xD;
         } else {
             desc.flags &= ~1;
             desc.groundCallback = 0;
             desc.updateCallback = 8;
         }
-        result = model_effect_create_with_params(&desc, 3, 0xFF, arg9, arg5, arg13, group);
-        if (arg4 != NULL && result != NULL) {
-            memcpy(result + 0x170, arg4, arg5);
+        result = model_effect_create_with_params(&desc, 3, 0xFF, ground, payloadSize, eventKey, group);
+        if (payload != NULL && result != NULL) {
+            memcpy(result + 0x170, payload, payloadSize);
         }
         count--;
     }

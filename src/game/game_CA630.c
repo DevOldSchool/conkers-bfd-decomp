@@ -51,7 +51,7 @@ void explosion_with_aftermath_create(f32 *, u8, s32);
 void func_150E81A8(u8, u8, s32);
 void distant_blast_create(void);
 void scrolling_overlay_create(s16);
-void func_150D5A6C(void *, u8, s32);
+void actor_explode_into_fragments(void *, u8, s32);
 
 s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
     s32 result = 0;
@@ -248,7 +248,7 @@ s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
     case 32: {
         void *object = actor_find_by_spawn_index(arg1->args[0] & 0xFFF);
 
-        func_150D5A6C(object, 0xFF, 1);
+        actor_explode_into_fragments(object, 0xFF, 1);
     }
         break;
     }

@@ -20,47 +20,48 @@ typedef struct {
     s32 value[2];
 } Blood38424Ids2;
 
-typedef struct BloodA24CLookup {
+typedef struct FragmentTeamTextures {
     u16 values[4];
-} BloodA24CLookup;
+} FragmentTeamTextures;
 
 /* Tables of the fragment and burst effects. The ROM has them in two runs, with the two strings of
  * blood_spray_power_from_tuning and then the 20 fragment profiles at D_800A3FD8 between them. The compiler writes
  * tables and string literals in source order, so the second run is defined after blood_spray_power_from_tuning.
  * Only the profiles are not defined here.
  *
- * First run, indexed by the profile number actor_get_fragment_effect_profile_index gives an actor's model (0 to 19): D_80089A20
- * points to the 20 lists of fragment model ids, D_800A3F14 gives their lengths and D_800A3F64 the
- * variant passed on with each; D_800A3C30 holds the fragment scales, all 1.0 (actor_burst_into_parts,
- * player_burst_on_ground; game_1028F0 reads the lists and lengths as well).
+ * First run, indexed by the actor fragment profile (0 to 19). gFragmentModelsByProfile
+ * points to the fragment model lists. gFragmentModelCounts and gFragmentGroundCallbacks give the lengths
+ * and ground callbacks. gFragmentScales holds the unit scales for actor_burst_into_parts and
+ * player_burst_on_ground. game_1028F0 reads the lists and lengths as well.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const f32 D_800A3C30[15] = {
+const f32 gFragmentScales[15] = {
     1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f,
     1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f,
 };
-const s32 D_800A3C6C[10] = { 2, 3, 58, 59, 59, 61, 61, 62, 60, 60 };
-const s32 D_800A3C94[8] = { 2, 3, 48, 146, 146, 145, 49, 49 };
-const s32 D_800A3CB4[8] = { 2, 3, 68, 70, 70, 71, 69, 69 };
-const s32 D_800A3CD4[8] = { 2, 3, 73, 73, 75, 76, 74, 74 };
-const s32 D_800A3CF4[8] = { 2, 3, 129, 128, 127, 127, 126, 126 };
-const s32 D_800A3D14[8] = { 2, 3, 178, 160, 160, 161, 159, 159 };
-const s32 D_800A3D34[8] = { 2, 3, 178, 157, 157, 158, 156, 156 };
-const s32 D_800A3D54[10] = { 2, 3, 58, 142, 142, 61, 61, 143, 144, 144 };
-const s32 D_800A3D7C[8] = { 2, 3, 187, 172, 172, 174, 173, 173 };
-const s32 D_800A3D9C[8] = { 2, 3, 188, 175, 175, 177, 176, 176 };
-const s32 D_800A3DBC[12] = { 149, 149, 150, 151, 149, 149, 45, 46, 45, 46, 149, 149 };
-const s32 D_800A3DEC[8] = { 2, 3, 152, 153, 153, 155, 154, 154 };
-const s32 D_800A3E0C[8] = { 2, 3, 192, 192, 194, 195, 193, 193 };
-const s32 D_800A3E2C[7] = { 231, 231, 216, 216, 231, 215, 215 };
-const s32 D_800A3E48[10] = { 2, 3, 220, 220, 219, 219, 219, 218, 217, 217 };
-const s32 D_800A3E70[8] = { 2, 3, 222, 222, 232, 68, 221, 221 };
-const s32 D_800A3E90[9] = { 226, 226, 225, 225, 223, 227, 229, 224, 224 };
-const s32 D_800A3EB4[8] = { 226, 226, 213, 213, 211, 214, 212, 212 };
-const s32 D_800A3ED4[7] = { 14, 14, 14, 14, 14, 14, 14 };
-const s32 D_800A3EF0[9] = { 2, 3, 50, 23, 23, 51, 51, 26, 26 };
-const s32 D_800A3F14[20] = { 10, 8, 8, 8, 8, 8, 8, 10, 8, 8, 12, 8, 8, 7, 10, 8, 9, 8, 7, 9 };
-const s32 D_800A3F64[20] = { 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 11, 11, 13, 11, 11, 11, 11, 10, 11 };
+const s32 gConkerFragmentModels[10] = { 2, 3, 58, 59, 59, 61, 61, 62, 60, 60 };
+const s32 gWeaselFragmentModels[8] = { 2, 3, 48, 146, 146, 145, 49, 49 };
+const s32 gTedizFragmentModels[8] = { 2, 3, 68, 70, 70, 71, 69, 69 };
+const s32 gSoldierFragmentModels[8] = { 2, 3, 73, 73, 75, 76, 74, 74 };
+const s32 gUgaBugaFragmentModels[8] = { 2, 3, 129, 128, 127, 127, 126, 126 };
+const s32 gBrownHatFragmentModels[8] = { 2, 3, 178, 160, 160, 161, 159, 159 };
+const s32 gBonnetFragmentModels[8] = { 2, 3, 178, 157, 157, 158, 156, 156 };
+const s32 gBlackOutfitFragmentModels[10] = { 2, 3, 58, 142, 142, 61, 61, 143, 144, 144 };
+const s32 gPurpleDressZombieFragmentModels[8] = { 2, 3, 187, 172, 172, 174, 173, 173 };
+const s32 gDarkSuitZombieFragmentModels[8] = { 2, 3, 188, 175, 175, 177, 176, 176 };
+const s32 gRoboSpiderFragmentModels[12] = { 149, 149, 150, 151, 149, 149, 45, 46, 45, 46, 149, 149 };
+const s32 gTntImpFragmentModels[8] = { 2, 3, 152, 153, 153, 155, 154, 154 };
+const s32 gHelmetWeaselFragmentModels[8] = { 2, 3, 192, 192, 194, 195, 193, 193 };
+const s32 gRockFragmentModels[7] = { 231, 231, 216, 216, 231, 215, 215 };
+const s32 gDecoratedSoldierFragmentModels[10] = { 2, 3, 220, 220, 219, 219, 219, 218, 217, 217 };
+const s32 gBroadShoulderTedizFragmentModels[8] = { 2, 3, 222, 222, 232, 68, 221, 221 };
+const s32 gUnrobedGreggFragmentModels[9] = { 226, 226, 225, 225, 223, 227, 229, 224, 224 };
+const s32 gHoodedGreggFragmentModels[8] = { 226, 226, 213, 213, 211, 214, 212, 212 };
+const s32 gModelABFragmentModels[7] = { 14, 14, 14, 14, 14, 14, 14 };
+const s32 gModel9AFragmentModels[9] = { 2, 3, 50, 23, 23, 51, 51, 26, 26 };
+const s32 gFragmentModelCounts[20] = { 10, 8, 8, 8, 8, 8, 8, 10, 8, 8, 12, 8, 8, 7, 10, 8, 9, 8, 7, 9 };
+const s32 gFragmentGroundCallbacks[20] = { 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 11, 11, 13, 11, 11, 11, 11,
+    10, 11 };
 
 void blood_trail_owner_event(BloodTrailEffect *arg0, EffectEvent *arg1, u8 arg2);
 void fragment_small_bits_burst(s32 arg0, u8 arg1, s32 arg2);
@@ -108,10 +109,10 @@ enum {
  * Descriptive role: actor_get_fragment_effect_profile_index.
  * Actor model byte +0x04 selects a shared 20-entry descriptor/fragment
  * profile, or 99 when unsupported. The profile indexes D_800A3FD8,
- * D_80089A20 and D_800A3F14; it is not a bank or model ID.
+ * gFragmentModelsByProfile and gFragmentModelCounts; it is not a bank or model ID.
  */
-s32 actor_get_fragment_effect_profile_index(Actor *arg0) {
-    switch (arg0->id) {
+s32 actor_get_fragment_effect_profile_index(Actor *actor) {
+    switch (actor->id) {
     case MODEL_SHC_SOLDIER_DECORATED_UNIFORM:
     case MODEL_SHC_SOLDIER_DECORATED_UNIFORM_VARIANT:
         return 0xE;
@@ -917,7 +918,7 @@ const Vec3f D_800A4234[3] = {
     { 4.36975f, 22.8435f, 17.31975f },
     { -2.76875f, 8.011f, 10.78625f },
 };
-const BloodA24CLookup D_800A4258 = { { 131, 129, 130, 132 } };
+const FragmentTeamTextures gWeaselFragmentTeamTextures = { { 131, 129, 130, 132 } };
 const s32 D_800A4260[1] = { 57 };
 const f32 D_800A4264[1] = { 1.0f };
 const s32 D_800A4268[2] = { 57, 101 };
@@ -1520,39 +1521,39 @@ void ground_points_run_callback(Vec3f *, f32, f32, void *, s32, u8, s8 *, u8, s3
 void func_151C61A0(s32, s32, u8, s32);
 void fragment_large_bits_burst(Vec3i *, u8, s32);
 
-void actor_burst_into_parts(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
-                   u8 arg5, u8 arg6, s32 group) {
+void actor_burst_into_parts(Actor *actor, u8 emitSplats, u8 emitGroundPoints, u8 emitModels, u8 emitBits,
+                            u8 trimLastTwo, u8 eventKey, s32 group) {
     Vec3f position;
     f32 unused0;
     f32 unused1;
-    f32 halfHeight;
+    f32 meanScale;
     Blood36C3CHit hit;
-    s32 kind;
+    s32 profile;
     Blood36C3CSpray spray;
     s8 heavy;
 
-    if (arg0 == NULL) {
+    if (actor == NULL) {
         return;
     }
-    halfHeight = (arg0->xz_scale + arg0->y_scale) * 0.5f;
-    actor_get_collision_cylinder(arg0, &position, &unused0, &unused1);
-    kind = actor_get_fragment_effect_profile_index(arg0);
-    if (kind == 0x63) {
+    meanScale = (actor->xz_scale + actor->y_scale) * 0.5f;
+    actor_get_collision_cylinder(actor, &position, &unused0, &unused1);
+    profile = actor_get_fragment_effect_profile_index(actor);
+    if (profile == 0x63) {
         return;
     }
-    collision_get_actor_ground(&hit, arg0);
-    if (arg3 != 0) {
-        actor_emit_fragments(&position, D_80089A20[kind], D_800A3C30,
-                      ((arg5 != 0) || ((kind == 4) && (arg0->id != 0x16)))
-                          ? D_800A3F14[kind] - 2
-                          : D_800A3F14[kind],
-                      halfHeight, kind, D_800A3F64[kind], (u8 *)arg0, &hit, arg6,
+    collision_get_actor_ground(&hit, actor);
+    if (emitModels != 0) {
+        actor_emit_fragments(&position, gFragmentModelsByProfile[profile], gFragmentScales,
+                      ((trimLastTwo != 0) || ((profile == 4) && (actor->id != 0x16)))
+                          ? gFragmentModelCounts[profile] - 2
+                          : gFragmentModelCounts[profile],
+                      meanScale, profile, gFragmentGroundCallbacks[profile], (u8 *)actor, &hit, eventKey,
                       group);
     }
-    if (D_800A3FD8[kind].variant == 2) {
+    if (D_800A3FD8[profile].variant == 2) {
         return;
     }
-    if (arg1 != 0) {
+    if (emitSplats != 0) {
         spray.countBase = 0xC;
         spray.countRange = 3;
         spray.origin = position;
@@ -1565,29 +1566,29 @@ void actor_burst_into_parts(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
         spray.maxDistance = 998.0f;
         spray.sizeBase = 25.0f;
         spray.sizeRange = 10.0f;
-        if ((&D_800A3FF8 == &D_800A3FD8[kind]) || (&D_800A40C8 == &D_800A3FD8[kind]) ||
-            (&D_800A40F8 == &D_800A3FD8[kind])) {
+        if ((&D_800A3FF8 == &D_800A3FD8[profile]) || (&D_800A40C8 == &D_800A3FD8[profile]) ||
+            (&D_800A40F8 == &D_800A3FD8[profile])) {
             spray.kind = 1;
         } else {
             spray.kind = 0;
         }
-        liquid_splat_emit_by_rays(&spray, arg6, group);
+        liquid_splat_emit_by_rays(&spray, eventKey, group);
     }
-    if (arg2 != 0) {
-        if ((&D_800A3FF8 == &D_800A3FD8[kind]) || (&D_800A40C8 == &D_800A3FD8[kind]) ||
-            (&D_800A40F8 == &D_800A3FD8[kind])) {
+    if (emitGroundPoints != 0) {
+        if ((&D_800A3FF8 == &D_800A3FD8[profile]) || (&D_800A40C8 == &D_800A3FD8[profile]) ||
+            (&D_800A40F8 == &D_800A3FD8[profile])) {
             heavy = 1;
         } else {
             heavy = 0;
         }
         ground_points_run_callback(&position, position.y - 300.0f, 300.0f, &hit,
-                      (random_u32() % 6U) + 0x12, 0, &heavy, arg6, group);
+                      (random_u32() % 6U) + 0x12, 0, &heavy, eventKey, group);
     }
-    if (arg4 != 0) {
-        if ((&D_800A3FF8 == &D_800A3FD8[kind]) || (&D_800A40C8 == &D_800A3FD8[kind])) {
-            func_151C61A0((s32)&position, (s32)&hit, arg6, group);
+    if (emitBits != 0) {
+        if ((&D_800A3FF8 == &D_800A3FD8[profile]) || (&D_800A40C8 == &D_800A3FD8[profile])) {
+            func_151C61A0((s32)&position, (s32)&hit, eventKey, group);
         } else {
-            fragment_large_bits_burst((Vec3i *)&position, arg6, group);
+            fragment_large_bits_burst((Vec3i *)&position, eventKey, group);
         }
     }
 }
@@ -1789,14 +1790,14 @@ void actor_hide_body(void *);
 void *pulsing_model_2_create(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, s16, u8, s32, f32, u8, u8, u8, s32);
 void *pulsing_model_3_create(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, s16, u8, s32, f32, u8, u8, u8, s32);
 
-void player_burst_on_ground(Blood36C3CActor *arg0, u8 arg1, s32 group) {
+void player_burst_on_ground(Blood36C3CActor *actor, u8 eventKey, s32 group) {
     Vec3f position;
     f32 unused0;
     f32 unused1;
-    f32 halfHeight;
+    f32 meanScale;
     Vec3f probe;
     Blood3783CHit hit;
-    s32 kind;
+    s32 profile;
     u8 heavy;
     Vec3f origin;
     Vec3f velocity;
@@ -1804,16 +1805,16 @@ void player_burst_on_ground(Blood36C3CActor *arg0, u8 arg1, s32 group) {
     Vec3f spin;
     Blood3783CSpawn spawn;
 
-    if (arg0 == NULL) {
+    if (actor == NULL) {
         return;
     }
-    kind = actor_get_fragment_effect_profile_index((Actor *)arg0);
-    if (kind == 0x63) {
+    profile = actor_get_fragment_effect_profile_index((Actor *)actor);
+    if (profile == 0x63) {
         return;
     }
-    halfHeight = (arg0->xzScale + arg0->yScale) * 0.5f;
-    actor_get_collision_cylinder(arg0, &position, &unused0, &unused1);
-    collision_get_actor_ground(&hit, arg0);
+    meanScale = (actor->xzScale + actor->yScale) * 0.5f;
+    actor_get_collision_cylinder(actor, &position, &unused0, &unused1);
+    collision_get_actor_ground(&hit, actor);
     probe.x = position.x;
     probe.y = position.y + 100.0f;
     probe.z = position.z;
@@ -1831,18 +1832,18 @@ void player_burst_on_ground(Blood36C3CActor *arg0, u8 arg1, s32 group) {
         heavy = 0;
         probe = position;
     }
-    actor_emit_fragments(&position, D_80089A20[kind] + 2, D_800A3C30,
-                  D_800A3F14[kind] - 2, halfHeight, kind, D_800A3F64[kind],
-                  (u8 *)arg0, &hit, arg1, group);
-    if (D_800A3FD8[kind].variant != 2) {
-        fragment_large_bits_burst((Vec3i *)&position, arg1, group);
+    actor_emit_fragments(&position, gFragmentModelsByProfile[profile] + 2, gFragmentScales,
+                  gFragmentModelCounts[profile] - 2, meanScale, profile, gFragmentGroundCallbacks[profile],
+                  (u8 *)actor, &hit, eventKey, group);
+    if (D_800A3FD8[profile].variant != 2) {
+        fragment_large_bits_burst((Vec3i *)&position, eventKey, group);
         if (heavy != 0) {
             ground_stain_create_growing(((random_fraction() * 25.0f) + 75.0f) * 0.001f,
                           ((random_fraction() * 106.0f) + 75.0f) * 0.00001f,
                           (random_u32() % 101U) + 0x9B,
                           (random_u32() % 101U) + 0x64,
                           (random_u32() % 56U) + 0xCB, (s32)hit.geometry,
-                          &probe, 1, 1, arg1, group);
+                          &probe, 1, 1, eventKey, group);
             if (random_u32() & 1) {
                 spawn = pulsing_model_2_create;
             } else {
@@ -1862,10 +1863,10 @@ void player_burst_on_ground(Blood36C3CActor *arg0, u8 arg1, s32 group) {
             spin.z = 0.0f;
             spawn(&origin, &velocity,
                   ((random_fraction() * 101.0f) + 600.0f) * 0.001f, &rotation,
-                  &spin, 0.0f, 1000, 0xFF, 0xFF, 1.0f, 3, 0, arg1, group);
+                  &spin, 0.0f, 1000, 0xFF, 0xFF, 1.0f, 3, 0, eventKey, group);
         }
     }
-    actor_hide_body(arg0);
+    actor_hide_body(actor);
 }
 s32 vector_normalize(Vec3f *, Vec3f *, f32 *, f32 *);
 s32 vector_get_perpendiculars(void *, void *, void *);
@@ -2860,92 +2861,93 @@ void head_burst_create_profile_1_12_13(Actor *owner, f32 *arg1, void *arg2, u8 a
     }
 }
 
-typedef struct BloodA24CDescriptor {
+typedef struct FragmentBurst {
     s32 countBase, countRange;
     Vec3f position;
     s16 yawBase, yawRange, pitchBase, pitchRange;
-    f32 magnitude, magnitudeRange, gravityBase, gravityRange;
-    s16 lifetime, lifetimeRange;
-    f32 sizeBase, sizeRange, spinRange, probability;
-    u8 variant;
-    u8 pad41[3];
-} BloodA24CDescriptor;
+    f32 speedBase, speedRange, gravityBase, gravityRange;
+    s16 lifeBase, lifeRange;
+    f32 sizeBase, sizeRange, spinRange, chance;
+    u8 groundCallback;
+    u8 unk_41[3];
+} FragmentBurst;
 
-typedef struct BloodA24CHeader {
-    s32 tag;                // events 0x45 left, counted down by fragment_model_event
-    u16 value;
-    u8 kind, pad7;
-    s32 mode;
-} BloodA24CHeader;
+typedef struct FragmentPayload {
+    s32 eventsLeft;                // events 0x45 left, counted down by fragment_model_event
+    u16 texture;
+    u8 segment, unk_7;
+    s32 minUsers;
+} FragmentPayload;
 
 void model_effect_send_event(s32, u8);
-void model_effect_emit_each(BloodA24CDescriptor *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
+void model_effect_emit_each(FragmentBurst *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, void *, f32,
+                            u8, u8, u8, s32);
 
-void actor_emit_fragments(Vec3f *arg0, const s32 *arg1, const f32 *arg2, s32 arg3,
-                   f32 arg4, u8 arg5, u8 arg6, u8 *arg7, void *arg8,
-                   u8 arg9, s32 group) {
-    BloodA24CDescriptor descriptor;
-    BloodA24CHeader header;
-    s32 mode;
+void actor_emit_fragments(Vec3f *position, const s32 *models, const f32 *scales, s32 modelCount,
+                          f32 meanScale, u8 profile, u8 groundCallback, u8 *actor, void *ground,
+                          u8 eventKey, s32 group) {
+    FragmentBurst descriptor;
+    FragmentPayload header;
+    s32 drawCallback;
 
     descriptor.countBase = 0x28;
     descriptor.countRange = 0;
-    descriptor.position = *arg0;
-    descriptor.sizeBase = 1 * arg4;
+    descriptor.position = *position;
+    descriptor.sizeBase = 1 * meanScale;
     descriptor.yawBase = 0;
     descriptor.yawRange = 0xFF;
-    descriptor.lifetime = 0x1E0;
-    descriptor.lifetimeRange = 0xF0;
-    descriptor.variant = arg6;
-    descriptor.sizeRange = 0 * arg4;
-    header.tag = 4;
-    mode = -1;
+    descriptor.lifeBase = 0x1E0;
+    descriptor.lifeRange = 0xF0;
+    descriptor.groundCallback = groundCallback;
+    descriptor.sizeRange = 0 * meanScale;
+    header.eventsLeft = 4;
+    drawCallback = -1;
     descriptor.pitchBase = -0x40;
     descriptor.pitchRange = 0xC;
-    descriptor.magnitudeRange = 5.0f;
-    descriptor.probability = 1.0f;
-    descriptor.magnitude = 13.0f;
+    descriptor.speedRange = 5.0f;
+    descriptor.chance = 1.0f;
+    descriptor.speedBase = 13.0f;
     descriptor.gravityBase = -1.0070001f;
     descriptor.gravityRange = 0.252f;
     descriptor.spinRange = 16.102001f;
-    if (arg5 != 1) {
-        if (arg5 != 0xD) {
-            if (arg5 == 0x13 && gLevel == LEVEL_W3_HAUNTED_HOUSE) {
-                descriptor.probability = 0.0f;
+    if (profile != 1) {
+        if (profile != 0xD) {
+            if (profile == 0x13 && gLevel == LEVEL_W3_HAUNTED_HOUSE) {
+                descriptor.chance = 0.0f;
             }
         } else {
             descriptor.pitchBase = -0x2E;
             descriptor.pitchRange = 0x14;
-            descriptor.magnitude = 15.0f;
-            descriptor.magnitudeRange = 8.0f;
+            descriptor.speedBase = 15.0f;
+            descriptor.speedRange = 8.0f;
             descriptor.gravityBase = -1.2620001f;
             descriptor.gravityRange = 0.49f;
             descriptor.spinRange = 12.911f;
         }
     } else {
-        BloodA24CLookup lookup;
-        u8 index;
+        FragmentTeamTextures lookup;
+        u8 team;
 
-        lookup = D_800A4258;
-        index = arg7[0x128];
-        if (index >= 4) {
-            index = 3;
+        lookup = gWeaselFragmentTeamTextures;
+        team = actor[0x128];
+        if (team >= 4) {
+            team = 3;
         }
-        header.value = lookup.values[index];
-        header.kind = 6;
-        header.mode = 3;
-        mode = 1;
+        header.texture = lookup.values[team];
+        header.segment = 6;
+        header.minUsers = 3;
+        drawCallback = 1;
     }
     {
-        s32 enabled;
+        s32 multiplayer;
 
         if (gMultiplayer != 0) {
-            enabled = 1;
+            multiplayer = 1;
         } else {
-            enabled = 0;
+            multiplayer = 0;
         }
-        model_effect_emit_each(&descriptor, arg1, arg2, arg3, &header, 0xC,
-                      6, 1, mode, arg8, 5.0f, 1, enabled, arg9, group);
+        model_effect_emit_each(&descriptor, models, scales, modelCount, &header, 0xC,
+                      6, 1, drawCallback, ground, 5.0f, 1, multiplayer, eventKey, group);
     }
     model_effect_send_event(0, 0x45);
 }
@@ -3297,12 +3299,12 @@ void head_burst_create_profile_8_9(Actor *owner, f32 *arg1, u8 arg2, void *arg3,
     }
 }
 
-void fragment_model_event(ModelEffect *arg0, s32 arg1, u8 arg2) {
-    s32 *counter = &((BloodA24CHeader *)(arg0 + 1))->tag;
+void fragment_model_event(ModelEffect *effect, s32 event, u8 code) {
+    s32 *counter = &((FragmentPayload *)(effect + 1))->eventsLeft;
 
-    if (arg2 == 0x45) {
+    if (code == 0x45) {
         if (--*counter < 0) {
-            arg0->flags |= 0x80;
+            effect->flags |= 0x80;
         }
     }
 }
@@ -3484,15 +3486,16 @@ void blood_spray_free_owned(u8 *);
  * This unit's complete .data section, 0x80089A20-0x80089BBC plus end-of-object
  * padding to 0x80089BC0: 20 pointers to id lists in .rodata, the
  * particle callback tables and four kind groups. game_1028F0 also reads
- * D_80089A20.
+ * gFragmentModelsByProfile.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-const s32 *D_80089A20[] = {
-    D_800A3C6C, D_800A3C94, D_800A3CB4, D_800A3CD4,
-    D_800A3CF4, D_800A3D14, D_800A3D34, D_800A3D54,
-    D_800A3D7C, D_800A3D9C, D_800A3DBC, D_800A3DEC,
-    D_800A3E0C, D_800A3E2C, D_800A3E48, D_800A3E70,
-    D_800A3E90, D_800A3EB4, D_800A3ED4, D_800A3EF0,
+const s32 *gFragmentModelsByProfile[] = {
+    gConkerFragmentModels, gWeaselFragmentModels, gTedizFragmentModels, gSoldierFragmentModels,
+    gUgaBugaFragmentModels, gBrownHatFragmentModels, gBonnetFragmentModels, gBlackOutfitFragmentModels,
+    gPurpleDressZombieFragmentModels, gDarkSuitZombieFragmentModels, gRoboSpiderFragmentModels, gTntImpFragmentModels,
+    gHelmetWeaselFragmentModels, gRockFragmentModels, gDecoratedSoldierFragmentModels,
+        gBroadShoulderTedizFragmentModels,
+    gUnrobedGreggFragmentModels, gHoodedGreggFragmentModels, gModelABFragmentModels, gModel9AFragmentModels,
 };
 void (*gBloodDripEmitCallbacks[])(f32, f32, f32, f32, f32, f32, void *) = {
     (BloodEmitter)blood_drip_emit_none,

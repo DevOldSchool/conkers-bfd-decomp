@@ -47,7 +47,8 @@ typedef struct Model44TrailBurst {
 void sound_play_at_actor_channel2(s32, void *, s32, s32, s32);
 void sound_stop_actor(void *);
 void collision_get_actor_ground(Game71820Hit *, void *);
-void model_effect_emit_each(Game15080CConfig *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, s32, f32, u8, u8, u8, s32);
+void model_effect_emit_each(ModelListBurst *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, s32, f32, u8,
+                            u8, u8, s32);
 void model_effect_emit(Game152190Config *, const s32 *, const f32 *, u32, f32, u8, u8, s32);
 void trail_motion_emit(Model44TrailBurst *, u8, s32);
 
@@ -65,7 +66,7 @@ void actor_death_model_44_burst(Model44DeathActor *actor, u8 eventKey, s32 group
         actor_get_collision_cylinder(actor, &position, &upper, &lower);
         collision_get_actor_ground(&hit, actor);
         {
-            Game15080CConfig burst;
+            ModelListBurst burst;
 
             burst.countBase = 5;
             burst.countRange = 5;
@@ -85,7 +86,7 @@ void actor_death_model_44_burst(Model44DeathActor *actor, u8 eventKey, s32 group
             burst.sizeRange = 0 * radius;
             burst.spinRange = 20.248001f;
             burst.chance = 1.0f;
-            burst.unk_40 = 0xB;
+            burst.groundCallback = 0xB;
             model_effect_emit_each(&burst, (s32 *)gModel44DeathPieceModels, (f32 *)gModel44DeathPieceScales, 0xC,
                                    NULL, 0, 0, 1, -1, (s32)&hit, 20.0f, 0, 0, eventKey, group);
         }

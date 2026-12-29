@@ -207,7 +207,7 @@ void func_15063168(void *);
 s32 actor_event_resolve_sound(void *, s32 *, s32);
 void player_die(void *, s32);
 void func_1507FEA0(void *);
-void func_150D5A6C(void *, u8, s32);
+void actor_explode_into_fragments(void *, u8, s32);
 void player_update_aim_view(Actor *, OSContPad *);
 s32 player_update_first_person(Actor *, OSContPad *);
 
@@ -1336,7 +1336,7 @@ void player_update(Actor *arg0) {
                     if (arg0->extension->cameraJolt <= 0) {
                         if ((arg0->health == 1) || ((difference > 0x5E00) && (difference < 0xA200))) {
                             arg0->health = 0;
-                            func_150D5A6C(arg0, 0xFF, 1);
+                            actor_explode_into_fragments(arg0, 0xFF, 1);
                             player_die(arg0, 8);
                         } else if (arg0->health != 0) {
                             if (gMultiplayer == 0) {
@@ -1400,7 +1400,7 @@ void player_update(Actor *arg0) {
         } else if (arg0->extension->transport == 2) {
             if (ground == -10000.0f) {
                 arg0->health = 0;
-                func_150D5A6C(arg0, 0xFF, 1);
+                actor_explode_into_fragments(arg0, 0xFF, 1);
                 player_die(arg0, 8);
             }
             if (arg0->extension->unk_50 <= 0) {

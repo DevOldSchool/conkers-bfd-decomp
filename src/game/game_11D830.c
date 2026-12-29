@@ -712,7 +712,8 @@ void model_7b_update_textures(Actor *actor) {
 }
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void model_effect_emit(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
-void model_effect_emit_each(Game15080CConfig *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
+void model_effect_emit_each(ModelListBurst *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, void *, f32,
+                            u8, u8, u8, s32);
 void *model_effect_create_expanding(void *, f32, f32, f32, f32, u8, s32);
 void explosion_shake_views(void *, f32, f32, f32, u8, u8, s32);
 void explosion_sparks_create(void *, u8, s32);
@@ -743,7 +744,7 @@ void actor_death_model_4a_explosion(Model4ADeathActor *actor, u8 eventKey, s32 g
         model_effect_create_expanding(&position, random_fraction() * 4.0f + 12.0f, 1.6409999f,
                      (f32)(random_u32() % 56U + 200), 0.0f, eventKey, group);
         {
-            Game15080CConfig first;
+            ModelListBurst first;
 
             first.countBase = 3;
             first.countRange = 0;
@@ -763,7 +764,7 @@ void actor_death_model_4a_explosion(Model4ADeathActor *actor, u8 eventKey, s32 g
             // RULE-EXCEPTION: * 0, the reference multiplies by zero (0x150F1F58 mtc1 $zero,$ft0; 0x150F1F68 mul.s $ft1,$ft0,$fv1); 0.0f * scale folds away and scores 1492
             first.sizeRange = 0 * scale;
             first.chance = 0.0f;
-            first.unk_40 = 12;
+            first.groundCallback = 12;
             first.spinRange = 8.990001f;
             model_effect_emit_each(&first, gModel4ADeathPieceModels, gModel4ADeathPieceScales, 3, NULL, 0, 0, 1, -1,
                                    NULL, 0.0f, 0, 0, eventKey, group);
