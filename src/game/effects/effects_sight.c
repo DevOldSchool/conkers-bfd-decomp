@@ -1077,21 +1077,21 @@ s32 light_effect_joint_test_neutral_expression(LightEffect *arg0) {
     }
     return 1;
 }
-s32 flare_beam_test_neutral_expression(FlareBeamEffect *arg0, s8 *arg1) {
-    s32 var_v0;
-    s32 temp_t7;
+s32 flare_beam_test_neutral_expression(FlareBeamEffect *flare, s8 *visible) {
+    s32 success;
+    s32 show;
     Actor *target;
 
-    var_v0 = 1;
-    temp_t7 = 1;
-    target = ((Game18A094Inner *)(arg0 + 1))->target;
+    success = 1;
+    show = 1;
+    target = ((JointFlareAttachment *)(flare + 1))->target;
     if (target->expression == 0) {
-        *arg1 = temp_t7;
+        *visible = show;
     } else {
-        arg0->beam.flags = arg0->beam.flags & ~2;
-        *arg1 = 0;
+        flare->beam.flags = flare->beam.flags & ~2;
+        *visible = 0;
     }
-    return var_v0;
+    return success;
 }
 void sight_create_corners_5d(Camera *, u8);
 void sight_create_corners_65(Camera *, u8);

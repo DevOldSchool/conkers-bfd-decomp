@@ -11,55 +11,59 @@
 void *memcpy(void *, const void *, u32);
 s32 flare_beam_effect_create(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
 
-s32 flare_beam_create_on_joint(BeamEffectParams *arg0, void *arg1, void *arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6) {
+s32 flare_beam_create_on_joint(BeamEffectParams *params, void *shape, void *attachment, u8 updateCallback,
+                               u8 updateCallback2, u8 expiredCallback, u8 flips) {
     s32 result;
 
-    ((FlareBeamState *)arg1)->callbackSet = 0xB;
-    result = flare_beam_effect_create(arg1, 0x80, arg0, arg3, arg4, arg5, arg6, -1, 0xFF, 1);
+    ((FlareBeamState *)shape)->callbackSet = 0xB;
+    result = flare_beam_effect_create(shape, 0x80, params, updateCallback, updateCallback2, expiredCallback, flips,
+                                      -1, 0xFF, 1);
     if (result != 0) {
-        FlareBeamEffect *inner = (FlareBeamEffect *)result + 1;
+        FlareBeamEffect *destination = (FlareBeamEffect *)result + 1;
 
-        memcpy(inner, arg2, 0x20);
+        memcpy(destination, attachment, 0x20);
     } else {
         return 0;
     }
     return result;
 }
-typedef s32 (*Game18A094Callback)(void *, u8 *);
+typedef s32 (*JointFlareTest)(void *, u8 *);
 void *actor_find_by_id(u8);
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
-s32 flare_beam_update_on_joint(FlareBeamEffect *arg0) {
-    Game18A094Inner *inner = (Game18A094Inner *)(arg0 + 1);
+s32 flare_beam_update_on_joint(FlareBeamEffect *flare) {
+    JointFlareAttachment *attachment = (JointFlareAttachment *)(flare + 1);
 
-    if (inner->target == NULL) {
-        if ((inner->target = actor_find_by_id(inner->id)) == NULL) {
+    if (attachment->target == NULL) {
+        if ((attachment->target = actor_find_by_id(attachment->actorKey)) == NULL) {
             return 0;
         }
     }
-    if (inner->target->interaction_state != 0 && inner->target->unique_id == inner->id) {
-        if (inner->callback != -1) {
-            u8 value;
+    if (attachment->target->interaction_state != 0 && attachment->target->unique_id == attachment->actorKey) {
+        if (attachment->visibilityTest != -1) {
+            u8 visible;
 
-            if (gFlareBeamVisibilityTests[inner->callback](arg0, &value) != 0) {
-                if (value == 0) {
+            if (gFlareBeamVisibilityTests[attachment->visibilityTest](flare, &visible) != 0) {
+                if (visible == 0) {
                     return 1;
                 }
             } else {
                 return 0;
             }
         }
-        if (inner->target->jointMatrices != NULL) {
-            f32 (*frame)[4] = inner->target->jointMatrices[inner->frameIndex];
+        if (attachment->target->jointMatrices != NULL) {
+            f32 (*matrix)[4] = attachment->target->jointMatrices[attachment->jointIndex];
 
-            matrix_transform_point(frame, inner->posA[0], inner->posA[1], inner->posA[2],
-                          &arg0->beam.position.x, &arg0->beam.position.y, &arg0->beam.position.z);
-            matrix_transform_point(frame, inner->posB[0], inner->posB[1], inner->posB[2],
-                          &arg0->beam.unk_40.x, &arg0->beam.unk_40.y, &arg0->beam.unk_40.z);
-            arg0->beam.flags |= 2;
-            arg0->beam.flags &= ~4;
+            matrix_transform_point(matrix, attachment->startOffset[0], attachment->startOffset[1],
+                                   attachment->startOffset[2],
+                          &flare->beam.position.x, &flare->beam.position.y, &flare->beam.position.z);
+            matrix_transform_point(matrix, attachment->endOffset[0], attachment->endOffset[1],
+                                   attachment->endOffset[2],
+                          &flare->beam.unk_40.x, &flare->beam.unk_40.y, &flare->beam.unk_40.z);
+            flare->beam.flags |= 2;
+            flare->beam.flags &= ~4;
         } else {
-            arg0->beam.flags &= ~2;
+            flare->beam.flags &= ~2;
         }
     } else {
         return 0;
@@ -67,90 +71,90 @@ s32 flare_beam_update_on_joint(FlareBeamEffect *arg0) {
     return 1;
 }
 
-s32 func_1518A214(FlareBeamEffect *arg0, s8 *arg1) {
+s32 flare_beam_test_texture_index(FlareBeamEffect *flare, s8 *visible) {
     s32 mode;
-    FlareBeamState *scale = &arg0->flare;
-    f32 value;
+    FlareBeamState *shape = &flare->flare;
+    f32 tint;
 
-    mode = ((Game18A094Inner *)(arg0 + 1))->target->textureIndex[0] - 0xF;
+    mode = ((JointFlareAttachment *)(flare + 1))->target->textureIndex[0] - 0xF;
     switch (mode) {
     default:
-        value = 0.6f;
-        scale->nearTint = value;
-        scale->farTint = value;
-        arg0->beam.blue = 0;
-        arg0->beam.green = 0;
-        arg0->beam.red = 0xFF;
-        *(u8 *)arg1 = 1;
+        tint = 0.6f;
+        shape->nearTint = tint;
+        shape->farTint = tint;
+        flare->beam.blue = 0;
+        flare->beam.green = 0;
+        flare->beam.red = 0xFF;
+        *(u8 *)visible = 1;
         break;
     case 0:
-        arg0->beam.flags &= ~2;
-        *(u8 *)arg1 = 0;
+        flare->beam.flags &= ~2;
+        *(u8 *)visible = 0;
         break;
     case 1:
-        value = 0.3f;
-        scale->nearTint = value;
-        scale->farTint = value;
-        arg0->beam.red = 0x80;
-        arg0->beam.green = 0;
-        arg0->beam.blue = 0;
-        *(u8 *)arg1 = 1;
+        tint = 0.3f;
+        shape->nearTint = tint;
+        shape->farTint = tint;
+        flare->beam.red = 0x80;
+        flare->beam.green = 0;
+        flare->beam.blue = 0;
+        *(u8 *)visible = 1;
         break;
     case 2:
-        value = 0.6f;
-        scale->nearTint = value;
-        scale->farTint = value;
-        arg0->beam.red = 0xFF;
-        arg0->beam.green = 0;
-        arg0->beam.blue = 0;
-        *(u8 *)arg1 = 1;
+        tint = 0.6f;
+        shape->nearTint = tint;
+        shape->farTint = tint;
+        flare->beam.red = 0xFF;
+        flare->beam.green = 0;
+        flare->beam.blue = 0;
+        *(u8 *)visible = 1;
         break;
     }
     return 1;
 }
-s32 func_1518A2E8(FlareBeamEffect *arg0, s8 *arg1) {
-    s32 var_v0;
-    u8 temp_t0;
+s32 flare_beam_test_blink(FlareBeamEffect *flare, s8 *visible) {
+    s32 success;
+    u8 show;
 
-    temp_t0 = 1;
-    var_v0 = 1;
-    if (((Game18A094Inner *)(arg0 + 1))->target->blinkControl[0] != 0) {
-        arg0->beam.flags = arg0->beam.flags & ~2;
-        *arg1 = 0;
+    show = 1;
+    success = 1;
+    if (((JointFlareAttachment *)(flare + 1))->target->blinkControl[0] != 0) {
+        flare->beam.flags = flare->beam.flags & ~2;
+        *visible = 0;
     } else {
-        *arg1 = temp_t0;
+        *visible = show;
     }
-    return var_v0;
+    return success;
 }
-s32 func_1518A324(FlareBeamEffect *arg0, s8 *arg1) {
-    s32 var_v0;
-    s32 temp_t0;
+s32 flare_beam_test_expression(FlareBeamEffect *flare, s8 *visible) {
+    s32 success;
+    s32 show;
 
-    var_v0 = 1;
-    temp_t0 = 1;
-    if (((Game18A094Inner *)(arg0 + 1))->target->expression == 0) {
-        arg0->beam.flags = arg0->beam.flags & ~2;
-        *arg1 = 0;
+    success = 1;
+    show = 1;
+    if (((JointFlareAttachment *)(flare + 1))->target->expression == 0) {
+        flare->beam.flags = flare->beam.flags & ~2;
+        *visible = 0;
     } else {
-        *arg1 = temp_t0;
+        *visible = show;
     }
-    return var_v0;
+    return success;
 }
-void func_1518A360(FlareBeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    Actor *temp_v1;
-    Game18A094Inner *temp_v0;
+void flare_beam_joint_event(FlareBeamEffect *flare, EffectEvent *event, u8 code) {
+    Actor *first;
+    JointFlareAttachment *attachment;
 
-    temp_v0 = (Game18A094Inner *)(arg0 + 1);
-    if (arg2 == 0x2D) {
-        temp_v1 = arg1->subject.actor;
-        if (temp_v1 == temp_v0->target) {
-            temp_v0->target = arg1->unk_04.actor;
-            temp_v0->id = arg1->unk_09;
+    attachment = (JointFlareAttachment *)(flare + 1);
+    if (code == 0x2D) {
+        first = event->subject.actor;
+        if (first == attachment->target) {
+            attachment->target = event->unk_04.actor;
+            attachment->actorKey = event->unk_09;
             return;
         }
-        if (temp_v0->target == arg1->unk_04.actor) {
-            temp_v0->target = temp_v1;
-            temp_v0->id = arg1->unk_08;
+        if (attachment->target == event->unk_04.actor) {
+            attachment->target = first;
+            attachment->actorKey = event->unk_08;
         }
     }
 }
@@ -160,8 +164,8 @@ void func_1518A360(FlareBeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 s32 (*gFlareBeamVisibilityTests[])(void *, u8 *) = {
-    (Game18A094Callback)func_1518A214,
-    (Game18A094Callback)func_1518A2E8,
-    (Game18A094Callback)func_1518A324,
-    (Game18A094Callback)flare_beam_test_neutral_expression,
+    (JointFlareTest)flare_beam_test_texture_index,
+    (JointFlareTest)flare_beam_test_blink,
+    (JointFlareTest)flare_beam_test_expression,
+    (JointFlareTest)flare_beam_test_neutral_expression,
 };

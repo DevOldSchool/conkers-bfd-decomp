@@ -7893,3 +7893,15 @@ flare_beam_set_16_free = 0x150F64B0; // type:func
 flare_beam_first_stage_event = 0x150D7420; // type:func
 flare_beam_second_stage_event = 0x150D74DC; // type:func
 flare_beam_third_stage_event = 0x150D758C; // type:func
+
+// Joint flare attachments and visibility tests. Evidence: docs/evidence/names/joint_flare_tests_names.md
+flare_beam_test_texture_index = 0x1518A214; // type:func
+flare_beam_test_blink = 0x1518A2E8; // type:func
+flare_beam_test_expression = 0x1518A324; // type:func
+flare_beam_joint_event = 0x1518A360; // type:func
+gActorWhiteLightOffset = 0x800A58A0;
+gExpressionLightOffset = 0x800A5934;
+gExpressionFlareStart = 0x800A5940;
+gExpressionFlareEnd = 0x800A594C;
+gJointFlareTextureIds = 0x800917E4;
+gExpressionFlareTextureIds = 0x800909F0;

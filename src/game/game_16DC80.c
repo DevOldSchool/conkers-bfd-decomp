@@ -535,7 +535,7 @@ void lightning_beam_flare_free(void *);
 void twin_jet_glow_free(void *);
 void flare_beam_set_16_free(void *);
 void lightning_beam_flare_event(void *, u8 *, u8);
-void func_1518A360(u8 *, u8 *, u8);
+void flare_beam_joint_event(u8 *, u8 *, u8);
 void flare_beam_first_stage_event(BeamEffect *, u8 *, u8);
 void flare_beam_second_stage_event(BeamEffect *, u8 *, u8);
 void flare_beam_third_stage_event(BeamEffect *, u8 *, u8);
@@ -605,7 +605,7 @@ void (*gFlareBeamEventCallbacks[])(u8 *, u8 *, u8) = {
     NULL,
     NULL,
     (FlareBeamEventCallback)lightning_beam_flare_event,
-    (FlareBeamEventCallback)func_1518A360,
+    (FlareBeamEventCallback)flare_beam_joint_event,
     (FlareBeamEventCallback)flare_beam_first_stage_event,
     (FlareBeamEventCallback)flare_beam_second_stage_event,
     (FlareBeamEventCallback)flare_beam_third_stage_event,

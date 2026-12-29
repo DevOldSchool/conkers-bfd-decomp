@@ -43725,7 +43725,7 @@
           },
           "size_bytes": 212,
           "state": "matched",
-          "symbol": "func_1518A214",
+          "symbol": "flare_beam_test_texture_index",
           "vram": "0x1518A214"
         }
       },
@@ -43743,7 +43743,7 @@
           },
           "size_bytes": 60,
           "state": "matched",
-          "symbol": "func_1518A2E8",
+          "symbol": "flare_beam_test_blink",
           "vram": "0x1518A2E8"
         }
       },
@@ -43761,7 +43761,7 @@
           },
           "size_bytes": 60,
           "state": "matched",
-          "symbol": "func_1518A324",
+          "symbol": "flare_beam_test_expression",
           "vram": "0x1518A324"
         }
       },
@@ -43779,7 +43779,7 @@
           },
           "size_bytes": 96,
           "state": "matched",
-          "symbol": "func_1518A360",
+          "symbol": "flare_beam_joint_event",
           "vram": "0x1518A360"
         }
       },

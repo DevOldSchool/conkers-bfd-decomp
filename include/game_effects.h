@@ -2070,15 +2070,15 @@ typedef struct CharacterFlamethrowerPanel {
 } CharacterFlamethrowerPanel;
 
 /* Payload of a FlareBeamEffect with update row 2 of gBeamEffectUpdateCallbacks, flare_beam_update_on_joint, that flare_beam_create_on_joint makes: both ends follow a joint of an actor. */
-typedef struct Game18A094Inner {
-    f32 posA[3];
-    f32 posB[3];
+typedef struct JointFlareAttachment {
+    f32 startOffset[3];
+    f32 endOffset[3];
     struct Actor *target;
-    u8 frameIndex;
-    u8 id;
-    s8 callback;
+    u8 jointIndex;
+    u8 actorKey;
+    s8 visibilityTest;
     u8 unk_1F;
-} Game18A094Inner;
+} JointFlareAttachment;
 
 /* Bank-01 model header: seven relocated offset/size regions, data follows. */
 typedef struct ModelStreamHeader {

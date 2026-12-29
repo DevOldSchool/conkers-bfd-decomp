@@ -376,7 +376,7 @@ u32 gSightCorner115TextureIds[1] = { 0xD1B }; /* [115] */
 u32 D_800909C4[5] = { 0x102F, 0x1030, 0x1031, 0x1032, 0x1033 }; /* [102] */
 u32 D_800909D8[5] = { 0x1034, 0x1035, 0x1036, 0x1037, 0x1038 }; /* [103] */
 u32 D_800909EC[1] = { 0x11F }; /* [104] */
-u32 D_800909F0[1] = { 0x173 }; /* [105] */
+u32 gExpressionFlareTextureIds[1] = { 0x173 }; /* [105] */
 u32 D_800909F4[1] = { 0xFD8 }; /* [106] */
 u32 gFlameColumnTextureIds[1] = { 0x916 }; /* [107] */
 u32 D_800909FC[1] = { 0x4C2 }; /* [109] */
@@ -482,7 +482,7 @@ extern u32 gFlameTexture20Ids[5];
 extern u32 D_800915BC[5];
 extern u32 D_800915D0[1];
 extern u32 D_800915D4[1];
-extern u32 D_800917E4[1];
+extern u32 gJointFlareTextureIds[1];
 extern u32 gTripwireFlareTextureIds[1];
 
 /* Texture records by texture number. game_10A350, game_15D730, game_15F680, game_169510, game_16EE20,
@@ -497,7 +497,7 @@ TextureSource gTextureSources[207] = {
     /*   0 */ { { (u32)D_80090744 }, 1, 0, 32, 32, 0, 3 },
     /*   1 */ { { (u32)D_80090748 }, 1, 0, 32, 32, 0, 3 },
     /*   2 */ { { (u32)D_8009074C }, 1, 0, 32, 32, 0, 3 },
-    /*   3 */ { { (u32)D_800917E4 }, 1, 0, 64, 64, 4, 1 },
+    /*   3 */ { { (u32)gJointFlareTextureIds }, 1, 0, 64, 64, 4, 1 },
     /*   4 */ { { (u32)D_8009073C }, 1, 0, 32, 32, 0, 3 },
     /*   5 */ { { (u32)D_80090740 }, 1, 0, 32, 32, 0, 3 },
     /*   6 */ { { (u32)D_800915D0 }, 1, 0, 32, 32, 0, 3 },
@@ -599,7 +599,7 @@ TextureSource gTextureSources[207] = {
     /* 102 */ { { (u32)D_800909C4 }, 5, 0, 32, 32, 0, 3 },
     /* 103 */ { { (u32)D_800909D8 }, 5, 0, 32, 32, 0, 3 },
     /* 104 */ { { (u32)D_800909EC }, 1, 0, 32, 32, 0, 3 },
-    /* 105 */ { { (u32)D_800909F0 }, 1, 0, 64, 64, 4, 1 },
+    /* 105 */ { { (u32)gExpressionFlareTextureIds }, 1, 0, 64, 64, 4, 1 },
     /* 106 */ { { (u32)D_800909F4 }, 1, 0, 16, 64, 0, 3 },
     /* 107 */ { { (u32)gFlameColumnTextureIds }, 1, 0, 32, 32, 0, 3 },
     /* 108 */ { { (u32)gGunSmokeTextureIds }, 1, 0, 32, 32, 4, 1 },
@@ -799,7 +799,7 @@ s32 D_800917BC[7] = { 0x14D, 0x14E, 0x14F, 0x150, 0x151, 0x152, 0x153 };
 s32 gPlacedObjectLoopTextures[3] = { 0xFF, 0x100, 0x101 };
 
 /* Frame tables of two gTextureSources entries. */
-u32 D_800917E4[1] = { 0xE20 }; /* [3] */
+u32 gJointFlareTextureIds[1] = { 0xE20 }; /* [3] */
 u32 gTripwireFlareTextureIds[1] = { 0xE21 }; /* [21] */
 
 /* Six records of the score display: menu_draw_boot_logos, menu_draw_demo and menu_draw_end_picture of game_215960 pass their

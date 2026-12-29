@@ -11,7 +11,7 @@
 /* Two effect attachment points and, between them, the two ends of a beam.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Vec3f D_800A58A0 = { 0.0f, 75.0f, 96.0f };
+const Vec3f gActorWhiteLightOffset = { 0.0f, 75.0f, 96.0f };
 const Vec3f gSet60RayStartOffset = { 0.0f, 66.0f, 50.0f };
 const Vec3f gSet60RayEndOffset = { 0.0f, 66.0f, 274.0f };
 const Vec3f gSet60JointLightOffset = { 0.0f, 31.0f, 73.0f };
@@ -543,7 +543,7 @@ PointLight *point_light_create(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 void actor_start_effect_red_flare_beams(Actor *actor) {
     FlareBeamState flare;
     BeamEffectParams beam;
-    Game18A094Inner attachment;
+    JointFlareAttachment attachment;
     s32 allocated;
 
     beam.texture = 3;
@@ -572,20 +572,20 @@ void actor_start_effect_red_flare_beams(Actor *actor) {
     flare.nearTint = 0.75f;
     flare.farTint = 0.25f;
     flare.falloff = 0.000001f;
-    attachment.id = actor->unique_id;
+    attachment.actorKey = actor->unique_id;
     attachment.target = actor;
-    attachment.posA[0] = 0.0f;
-    attachment.posA[1] = 0.0f;
-    attachment.posB[0] = 0.0f;
-    attachment.posB[1] = 0.0f;
-    attachment.frameIndex = 0x2B;
+    attachment.startOffset[0] = 0.0f;
+    attachment.startOffset[1] = 0.0f;
+    attachment.endOffset[0] = 0.0f;
+    attachment.endOffset[1] = 0.0f;
+    attachment.jointIndex = 0x2B;
     flare.alpha[0] = 0;
     flare.alpha[1] = 0;
     flare.alpha[2] = 0;
     flare.alpha[3] = 0;
-    attachment.callback = 1;
-    attachment.posA[2] = 25.0f;
-    attachment.posB[2] = 75.0f;
+    attachment.visibilityTest = 1;
+    attachment.startOffset[2] = 25.0f;
+    attachment.endOffset[2] = 75.0f;
     flare.size = 1.0f;
     allocated = flare_beam_create_on_joint(&beam, &flare, &attachment, 2, 0U, 0U, 0U);
     actor_attach_effect(allocated, (s32)actor, 9);
@@ -615,24 +615,25 @@ void actor_start_effect_red_flare_beams(Actor *actor) {
     flare.farTint = 0.6f;
     flare.farHeight = 16.0f;
     flare.falloff = 0.000001f;
-    attachment.id = actor->unique_id;
+    attachment.actorKey = actor->unique_id;
     attachment.target = actor;
-    attachment.frameIndex = 5;
+    attachment.jointIndex = 5;
     flare.alpha[0] = 0;
     flare.alpha[1] = 0;
     flare.alpha[2] = 0;
     flare.alpha[3] = 0;
-    attachment.callback = 0;
-    attachment.posA[1] = 10.0f;
-    attachment.posA[0] = 0.0f;
-    attachment.posB[0] = 0.0f;
-    attachment.posA[2] = -70.0f;
-    attachment.posB[1] = 20.0f;
-    attachment.posB[2] = -140.0f;
+    attachment.visibilityTest = 0;
+    attachment.startOffset[1] = 10.0f;
+    attachment.startOffset[0] = 0.0f;
+    attachment.endOffset[0] = 0.0f;
+    attachment.startOffset[2] = -70.0f;
+    attachment.endOffset[1] = 20.0f;
+    attachment.endOffset[2] = -140.0f;
     flare.size = 1.0f;
     allocated = flare_beam_create_on_joint(&beam, &flare, &attachment, 2, 0U, 0U, 0U);
     actor_attach_effect(allocated, (s32)actor, 0xA);
-    light_effect_create_at_joint(actor, 5, &attachment.posA, 2, 0x12C, 0x28, 0xFF, 0, 0, 0xFF, 0, 1, 0, 0, 0xFF, 1);
+    light_effect_create_at_joint(actor, 5, &attachment.startOffset, 2, 0x12C, 0x28, 0xFF, 0, 0, 0xFF, 0, 1, 0, 0,
+                                 0xFF, 1);
 }
 
 void func_1514D96C(s32 arg0) {
@@ -752,7 +753,8 @@ void actor_start_effect_vehicle_set_16(void) {
 }
 
 void actor_start_effect_white_light(void *actor) {
-    light_effect_create_at_joint(actor, 2, (Vec3f *)&D_800A58A0, 2, 0x12C, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, -1, 0, 0, 0xFF, 1);
+    light_effect_create_at_joint(actor, 2, (Vec3f *)&gActorWhiteLightOffset, 2, 0x12C, 0x28, 0xFF, 0xFF, 0xFF, 0xFF,
+                                 0, -1, 0, 0, 0xFF, 1);
 }
 
 void actor_start_effect_random_sparks(void *owner) {
@@ -858,7 +860,7 @@ void actor_start_effect_join_actor_9(Actor *arg0) {
 void actor_start_effect_orange_beam_20(Actor *actor) {
     FlareBeamState flare;
     BeamEffectParams beam;
-    Game18A094Inner attachment;
+    JointFlareAttachment attachment;
 
     beam.texture = 3;
     beam.frame = 0;
@@ -886,20 +888,20 @@ void actor_start_effect_orange_beam_20(Actor *actor) {
     flare.nearTint = 0.5f;
     flare.farTint = 0.5f;
     flare.falloff = 1e-06f;
-    attachment.id = actor->unique_id;
-    attachment.posA[0] = 35.0f;
-    attachment.posA[1] = 27.0f;
-    attachment.posB[0] = 35.0f;
-    attachment.posB[1] = 27.0f;
+    attachment.actorKey = actor->unique_id;
+    attachment.startOffset[0] = 35.0f;
+    attachment.startOffset[1] = 27.0f;
+    attachment.endOffset[0] = 35.0f;
+    attachment.endOffset[1] = 27.0f;
     attachment.target = actor;
-    attachment.frameIndex = 6;
+    attachment.jointIndex = 6;
     flare.alpha[0] = 0;
     flare.alpha[1] = 0;
     flare.alpha[2] = 0;
     flare.alpha[3] = 0;
-    attachment.callback = -1;
-    attachment.posA[2] = 59.0f;
-    attachment.posB[2] = 559.0f;
+    attachment.visibilityTest = -1;
+    attachment.startOffset[2] = 59.0f;
+    attachment.endOffset[2] = 559.0f;
     flare.size = 1.0f;
     actor_attach_effect(flare_beam_create_on_joint(&beam, &flare, &attachment, 2, 0U, 0U, 0U), (s32)actor, 6);
     actor_point_trail_create(actor, 5, -1, 0xFF, 1);
@@ -908,7 +910,7 @@ void actor_start_effect_orange_beam_20(Actor *actor) {
 void actor_start_effect_orange_beam_16(Actor *actor) {
     FlareBeamState flare;
     BeamEffectParams beam;
-    Game18A094Inner attachment;
+    JointFlareAttachment attachment;
 
     beam.texture = 3;
     beam.frame = 0;
@@ -936,20 +938,20 @@ void actor_start_effect_orange_beam_16(Actor *actor) {
     flare.nearTint = 0.5f;
     flare.farTint = 0.5f;
     flare.falloff = 1e-06f;
-    attachment.id = actor->unique_id;
-    attachment.posA[0] = 35.0f;
-    attachment.posA[1] = 27.0f;
-    attachment.posB[0] = 35.0f;
-    attachment.posB[1] = 27.0f;
+    attachment.actorKey = actor->unique_id;
+    attachment.startOffset[0] = 35.0f;
+    attachment.startOffset[1] = 27.0f;
+    attachment.endOffset[0] = 35.0f;
+    attachment.endOffset[1] = 27.0f;
     attachment.target = actor;
-    attachment.frameIndex = 6;
+    attachment.jointIndex = 6;
     flare.alpha[0] = 0;
     flare.alpha[1] = 0;
     flare.alpha[2] = 0;
     flare.alpha[3] = 0;
-    attachment.callback = -1;
-    attachment.posA[2] = 59.0f;
-    attachment.posB[2] = 559.0f;
+    attachment.visibilityTest = -1;
+    attachment.startOffset[2] = 59.0f;
+    attachment.endOffset[2] = 559.0f;
     flare.size = 1.0f;
     actor_attach_effect(flare_beam_create_on_joint(&beam, &flare, &attachment, 2, 0U, 0U, 0U), (s32)actor, 6);
     actor_point_trail_create(actor, 5, -1, 0xFF, 1);
@@ -958,7 +960,7 @@ void actor_start_effect_orange_beam_16(Actor *actor) {
 void actor_start_effect_yellow_beam(Actor *actor) {
     FlareBeamState flare;
     BeamEffectParams beam;
-    Game18A094Inner attachment;
+    JointFlareAttachment attachment;
 
     beam.texture = 3;
     beam.frame = 0;
@@ -986,20 +988,20 @@ void actor_start_effect_yellow_beam(Actor *actor) {
     flare.farWidth = 25.0f;
     flare.nearTint = 0.9f;
     flare.falloff = 1e-06f;
-    attachment.id = actor->unique_id;
-    attachment.posA[0] = 0.0f;
-    attachment.posA[1] = 0.0f;
-    attachment.posB[0] = 0.0f;
-    attachment.posB[1] = 0.0f;
+    attachment.actorKey = actor->unique_id;
+    attachment.startOffset[0] = 0.0f;
+    attachment.startOffset[1] = 0.0f;
+    attachment.endOffset[0] = 0.0f;
+    attachment.endOffset[1] = 0.0f;
     attachment.target = actor;
-    attachment.frameIndex = 0xC;
+    attachment.jointIndex = 0xC;
     flare.alpha[0] = 0;
     flare.alpha[1] = 0;
     flare.alpha[2] = 0;
     flare.alpha[3] = 0;
-    attachment.callback = 2;
-    attachment.posA[2] = 100.0f;
-    attachment.posB[2] = 600.0f;
+    attachment.visibilityTest = 2;
+    attachment.startOffset[2] = 100.0f;
+    attachment.endOffset[2] = 600.0f;
     flare.size = 1.0f;
     actor_attach_effect(flare_beam_create_on_joint(&beam, &flare, &attachment, 2, 3U, 0U, 0U), (s32)actor, 7);
     {
@@ -1061,9 +1063,9 @@ void actor_start_effect_emitter_7(void *owner) {
 /* Attachment points and beam ends of the later effects.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Vec3f D_800A5934 = { 0.0f, 90.0f, 0.0f };
-const Vec3f D_800A5940 = { 0.0f, 70.0f, 0.0f };
-const Vec3f D_800A594C = { 0.0f, 120.0f, 0.0f };
+const Vec3f gExpressionLightOffset = { 0.0f, 90.0f, 0.0f };
+const Vec3f gExpressionFlareStart = { 0.0f, 70.0f, 0.0f };
+const Vec3f gExpressionFlareEnd = { 0.0f, 120.0f, 0.0f };
 const Vec3f gVehicleWhiteLightOffset = { 0.0f, 112.0f, 151.0f };
 const Vec3f gVehicleRedLightOffset = { 0.0f, 74.0f, -161.0f };
 const Vec3f gJoint5LightRayStart = { 52.0f, 0.0f, 80.0f };
@@ -1345,45 +1347,46 @@ void actor_start_effect_velocity(Actor *arg0) {
 }
 
 typedef struct {
-    f32 sp68;
-    f32 sp6C;
-    f32 sp70;
-    f32 sp74;
-    f32 sp78;
-    f32 sp7C;
-    f32 sp80;
-    f32 sp84;
-    f32 sp88;
-    u8 pad8C[0x24];
-    f32 spB0;
-    u8 padB4[8];
-    u8 spBC;
-    u8 spBD;
-    u8 spBE;
-    u8 spBF;
-    u8 kindC0;
-    u8 padC1[3];
-} Game179F30EECCParticle;
+    f32 nearWidth;
+    f32 nearHeight;
+    f32 farWidth;
+    f32 farHeight;
+    f32 nearOffset;
+    f32 farOffset;
+    f32 nearTint;
+    f32 farTint;
+    f32 falloff;
+    u8 unk_24[0x24];
+    f32 size;
+    u8 unk_4C[8];
+    u8 alpha0;
+    u8 alpha1;
+    u8 alpha2;
+    u8 alpha3;
+    u8 callbackSet;
+    u8 unk_59[3];
+} ExpressionFlareShape;
 
 typedef struct {
-    Vec3f first;
-    Vec3f second;
+    Vec3f startOffset;
+    Vec3f endOffset;
     void *owner;
-    u8 mode;
-    u8 ownerId;
-    u8 kind;
-    u8 pad1F;
-} Game179F30EECCAttachment;
+    u8 jointIndex;
+    u8 actorKey;
+    u8 visibilityTest;
+    u8 unk_1F;
+} ExpressionFlareAttachment;
 
-void actor_start_effect_expression_light(Actor *arg0) {
+void actor_start_effect_expression_light(Actor *actor) {
     LightEffect *effect;
 
-    effect = light_effect_create_at_joint(arg0, 1, (Vec3f *)&D_800A5934, 2, 0x12C, 2, 0xFF, 0, 0, 0xFF, 0, 3, 0, 0, 0xFF, 1);
-    actor_attach_effect((s32)effect, (s32)arg0, 0x19);
+    effect = light_effect_create_at_joint(actor, 1, (Vec3f *)&gExpressionLightOffset, 2, 0x12C, 2, 0xFF, 0, 0, 0xFF,
+                                          0, 3, 0, 0, 0xFF, 1);
+    actor_attach_effect((s32)effect, (s32)actor, 0x19);
     {
         BeamEffectParams emitter;
-        Game179F30EECCParticle particle;
-        Game179F30EECCAttachment attachment;
+        ExpressionFlareShape shape;
+        ExpressionFlareAttachment attachment;
 
         emitter.texture = 0x69;
         emitter.flags = 0x04ED200A;
@@ -1416,27 +1419,27 @@ void actor_start_effect_expression_light(Actor *arg0) {
         emitter.groundMaterial = 0;
         emitter.fadeTime = 1;
         emitter.fadeRate = 0xFF;
-        particle.sp6C = 95.0f;
-        particle.sp68 = 95.0f;
-        particle.sp74 = 65.0f;
-        particle.sp70 = 65.0f;
-        particle.sp78 = 0.15f;
-        particle.sp7C = 0.15f;
-        particle.sp80 = 0.7f;
-        particle.sp84 = 0.4f;
-        particle.sp88 = 0.000001f;
-        attachment.ownerId = arg0->unique_id;
-        attachment.owner = arg0;
-        attachment.first = D_800A5940;
-        attachment.second = D_800A594C;
-        attachment.mode = 1;
-        particle.spBC = 0;
-        particle.spBD = 0;
-        particle.spBE = 0;
-        particle.spBF = 0;
-        particle.spB0 = 1.0f;
-        attachment.kind = 3;
-        flare_beam_create_on_joint(&emitter, &particle, &attachment, 2, 0U, 0U, 0U);
+        shape.nearHeight = 95.0f;
+        shape.nearWidth = 95.0f;
+        shape.farHeight = 65.0f;
+        shape.farWidth = 65.0f;
+        shape.nearOffset = 0.15f;
+        shape.farOffset = 0.15f;
+        shape.nearTint = 0.7f;
+        shape.farTint = 0.4f;
+        shape.falloff = 0.000001f;
+        attachment.actorKey = actor->unique_id;
+        attachment.owner = actor;
+        attachment.startOffset = gExpressionFlareStart;
+        attachment.endOffset = gExpressionFlareEnd;
+        attachment.jointIndex = 1;
+        shape.alpha0 = 0;
+        shape.alpha1 = 0;
+        shape.alpha2 = 0;
+        shape.alpha3 = 0;
+        shape.size = 1.0f;
+        attachment.visibilityTest = 3;
+        flare_beam_create_on_joint(&emitter, &shape, &attachment, 2, 0U, 0U, 0U);
     }
 }
 void actor_start_effect_vehicle_set_1d(void) {
