@@ -9,21 +9,21 @@
 void *memory_alloc(s32, s32, s32, s32);
 void bcopy(void *, void *, s32);
 
-void func_15004D50(void) {
-    Vtx **var_s1;
-    void *temp_v0;
-    s32 var_s0;
+void slingshot_init_band_vertices(void) {
+    Vtx **nextSet;
+    void *vertices;
+    s32 view;
 
-    D_800C3FC0[0] = D_80084300;
-    var_s0 = 1;
+    gSlingshotBandVertexSets[0] = gSlingshotBandVertices;
+    view = 1;
     if (gViewLastIndex > 0) {
-        var_s1 = &D_800C3FC0[1];
+        nextSet = &gSlingshotBandVertexSets[1];
         do {
-            temp_v0 = memory_alloc(0x50, 1, 2, 0);
-            *var_s1 = temp_v0;
-            bcopy(D_800C3FC0[0], temp_v0, 0x50);
-            var_s0 += 1;
-            var_s1 += 1;
-        } while (gViewLastIndex >= var_s0);
+            vertices = memory_alloc(0x50, 1, 2, 0);
+            *nextSet = vertices;
+            bcopy(gSlingshotBandVertexSets[0], vertices, 0x50);
+            view += 1;
+            nextSet += 1;
+        } while (gViewLastIndex >= view);
     }
 }

@@ -43,7 +43,7 @@ void collision_load_level(s32);
 void collision_build_trees(void);
 void func_150039B0(s32);
 void placed_object_cache_mesh_pointers(void);
-void func_15004D50(void);
+void slingshot_init_band_vertices(void);
 void detached_parts_reset(void);
 void actor_matrices_alloc(void);
 void actor_attachments_reset(void);
@@ -265,7 +265,7 @@ void level_load(void) {
     func_1501748C(gPlayerMask);
     creature_flock_reset();
     detached_parts_reset();
-    func_15004D50();
+    slingshot_init_band_vertices();
     cutscene_start_pending();
     if (gMultiplayer == 0) {
         player_set_stat(0, 9, gStoryScore);

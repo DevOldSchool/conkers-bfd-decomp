@@ -144,9 +144,9 @@ TextureSource gUnusedChestnutTexture = { { 0x619 }, 1, 0, 32, 32, 0, 2 };
 /* A resolved texture that flare_draw_sprites of game_1AB530 passes to texture_load_resolved. */
 ResolvedTexture gLensFlareTexture = { 0xBB5, 64, 64, 4, 1, 0, 0 };
 
-/* Drawn by func_150368C4 of game_63A20. */
-u32 D_800903B8[1] = { 0x50D };
-TextureSource D_800903BC = { { (u32)D_800903B8 }, 1, 0, 32, 16, 0, 2 };
+/* Drawn by slingshot_draw_bands of game_63A20. */
+u32 gSlingshotBandTextureIds[1] = { 0x50D };
+TextureSource gSlingshotBandTexture = { { (u32)gSlingshotBandTextureIds }, 1, 0, 32, 16, 0, 2 };
 
 /* gEffectTextureSources includes both. liquid_stream_create selects gPullStreamDropTexture for the pull targets.
  * air_bubbles_draw uses gAirBubbleTexture. */

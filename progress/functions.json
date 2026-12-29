@@ -5607,7 +5607,7 @@
           },
           "size_bytes": 176,
           "state": "matched",
-          "symbol": "func_15004D50",
+          "symbol": "slingshot_init_band_vertices",
           "vram": "0x15004D50"
         }
       },
@@ -64191,7 +64191,7 @@
           },
           "size_bytes": 852,
           "state": "matched",
-          "symbol": "func_15036570",
+          "symbol": "slingshot_update_band_anchor",
           "vram": "0x15036570"
         }
       },
@@ -64209,7 +64209,7 @@
           },
           "size_bytes": 940,
           "state": "matched",
-          "symbol": "func_150368C4",
+          "symbol": "slingshot_draw_bands",
           "vram": "0x150368C4"
         }
       },

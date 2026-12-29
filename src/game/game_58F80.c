@@ -17,7 +17,7 @@
 typedef struct Game58F80Command { u32 first, second; } Game58F80Command;
 Gfx *actor_draw_sprite(Gfx *, s32);
 s32 actor_draw(s32, s32, s32, s32, s32);
-void *func_150368C4(s32, s32, s32);
+void *slingshot_draw_bands(s32, s32, s32);
 s32 attachment_draw_all(s32, s32, s32);
 
 Game58F80Command *actor_draw_all(Game58F80Command *commands, s32 mode, s16 viewport) {
@@ -49,7 +49,7 @@ Game58F80Command *actor_draw_all(Game58F80Command *commands, s32 mode, s16 viewp
             commands = (Game58F80Command *)actor_draw_sprite((Gfx *)commands, index);
         } else {
             commands = (Game58F80Command *)actor_draw((s32)commands, index, viewport, mode, 0);
-            if (index == 0) commands = func_150368C4((s32)commands, index, viewport);
+            if (index == 0) commands = slingshot_draw_bands((s32)commands, index, viewport);
         }
     }
     gLastActivity = 0x01FFFFFF;

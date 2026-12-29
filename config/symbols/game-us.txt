@@ -336,7 +336,7 @@ D_800A2F84 = 0x800A2F84; // size:0x6
 // game_b21b0_jump_table.md.
 // The last one, D_8009D954 (7 bytes), has no size here: it reaches the end of its
 // object's .rodata with the zeros behind it, like D_80087240 in .data.
-D_80084300 = 0x80084300; // size:0x50
+gSlingshotBandVertices = 0x80084300; // size:0x50
 gGunAimOffset1 = 0x800A19E0; // size:0xC
 D_8009D920 = 0x8009D920; // size:0x15
 D_8009D938 = 0x8009D938; // size:0x5
@@ -8689,3 +8689,13 @@ gThoughtDotTexture = 0x8009058C;
 gTallSpeechTailTextureIds = 0x80090598;
 gTallSpeechTailTexture = 0x8009059C;
 gTextBoxHudAlpha = 0x800E0BDC;
+
+// Slingshot bands. Evidence: docs/evidence/names/slingshot_bands_names.md
+slingshot_init_band_vertices = 0x15004D50; // type:func
+slingshot_update_band_anchor = 0x15036570; // type:func
+slingshot_draw_bands = 0x150368C4; // type:func
+gSlingshotBandSetupDL = 0x80084350;
+gSlingshotBandTextureIds = 0x800903B8;
+gSlingshotBandTexture = 0x800903BC;
+gSlingshotBandVertexSets = 0x800C3FC0;
+gSlingshotBandAnchorPositions = 0x800C3FC4;
