@@ -1092,7 +1092,7 @@ extern u8 gCutsceneFlashJoint;
 extern void (*D_80088A20[3])(Vec3f *);
 extern void (*D_80088A2C[2])(Vec3f *, s32);
 extern u8 gGunAimJoint1;
-extern PlacedObjectBehavior D_80088C90[89];
+extern PlacedObjectBehavior gPlacedObjectBehaviors[89];
 extern u8 D_80089123;
 extern s16 gPlacedObjectMotionSounds[16][6];
 extern s16 gPlacedObjectMotionSoundsFromClosing[][6];

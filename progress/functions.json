@@ -54669,7 +54669,7 @@
           },
           "size_bytes": 1384,
           "state": "matched",
-          "symbol": "func_150D6730",
+          "symbol": "actor_create_volcano_race_burst",
           "vram": "0x150D6730"
         }
       },
@@ -54687,7 +54687,7 @@
           },
           "size_bytes": 44,
           "state": "matched",
-          "symbol": "func_150D6C98",
+          "symbol": "volcano_race_burst_get_position",
           "vram": "0x150D6C98"
         }
       },
@@ -54705,7 +54705,7 @@
           },
           "size_bytes": 412,
           "state": "matched",
-          "symbol": "func_150D6CC4",
+          "symbol": "volcano_race_smoke_update",
           "vram": "0x150D6CC4"
         }
       },
@@ -54723,7 +54723,7 @@
           },
           "size_bytes": 172,
           "state": "matched",
-          "symbol": "func_150D6E60",
+          "symbol": "volcano_race_smoke_event",
           "vram": "0x150D6E60"
         }
       },
@@ -54741,7 +54741,7 @@
           },
           "size_bytes": 348,
           "state": "matched",
-          "symbol": "func_150D6F0C",
+          "symbol": "volcano_race_flash_update",
           "vram": "0x150D6F0C"
         }
       },
@@ -54759,7 +54759,7 @@
           },
           "size_bytes": 184,
           "state": "matched",
-          "symbol": "func_150D7068",
+          "symbol": "volcano_race_flash_event",
           "vram": "0x150D7068"
         }
       },
@@ -81819,7 +81819,7 @@
           },
           "size_bytes": 468,
           "state": "matched",
-          "symbol": "func_1511DD98",
+          "symbol": "placed_object_play_sway_contact_sounds",
           "vram": "0x1511DD98"
         }
       },
@@ -88713,7 +88713,7 @@
           },
           "size_bytes": 68,
           "state": "matched",
-          "symbol": "func_151D6970",
+          "symbol": "volcano_race_create_sway_contact_effects",
           "vram": "0x151D6970"
         }
       },

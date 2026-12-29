@@ -551,7 +551,7 @@ gActorGroundEffectHandlers = 0x8008A0B4; // size:0xA0
 D_8008A154 = 0x8008A154; // size:0xC
 D_8008A160 = 0x8008A160; // size:0x6C
 
-D_80088C90 = 0x80088C90; // size:0x42C
+gPlacedObjectBehaviors = 0x80088C90; // size:0x42C
 gFlareOnAmbientColor = 0x800886F0; // size:0x3
 gFlareOnSceneColor = 0x800886F4; // size:0x3
 gFlareOffAmbientColor = 0x800886F8; // size:0x3
@@ -8182,3 +8182,13 @@ trail_motion_water_hit_noop = 0x15189FD0; // type:func
 // Smoke vents, ground vapor and their drop bursts. Evidence: docs/evidence/names/smoke_vent_names.md
 smoke_vent_create_initial_burst = 0x151DC6A0; // type:func
 gGroundVaporHit = 0x800D9860;
+
+// Swaying object contact in the Volcano Race. Evidence: docs/evidence/names/placed_object_sway_contact_names.md
+placed_object_play_sway_contact_sounds = 0x1511DD98; // type:func
+volcano_race_create_sway_contact_effects = 0x151D6970; // type:func
+actor_create_volcano_race_burst = 0x150D6730; // type:func
+volcano_race_burst_get_position = 0x150D6C98; // type:func
+volcano_race_smoke_update = 0x150D6CC4; // type:func
+volcano_race_smoke_event = 0x150D6E60; // type:func
+volcano_race_flash_update = 0x150D6F0C; // type:func
+volcano_race_flash_event = 0x150D7068; // type:func

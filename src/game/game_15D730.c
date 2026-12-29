@@ -868,8 +868,8 @@ s32 sprite_effect_sway_and_damp(s32, s32);
 void sprite_effect_bob_and_wobble(void *, void *);
 s32 func_15108658(SpriteEffect *, s32);
 s32 func_150E8824(s32, s32);
-s32 func_150D6CC4(SpriteEffect *, s32);
-s32 func_150D6F0C(u8 *, s32);
+s32 volcano_race_smoke_update(SpriteEffect *, s32);
+s32 volcano_race_flash_update(u8 *, s32);
 s32 gun_smoke_sprite_update(s32, s32);
 s32 liquid_drop_update(s32, s32);
 s32 liquid_drop_land(SpriteEffect *, Vec3f *);
@@ -886,8 +886,8 @@ void func_151012B0(u8 *);
 void func_15101350(u8 *);
 void func_151D0F34(void *);
 void blood_spray_smoke_event(void *, void *, u8);
-void func_150D6E60(void *, void *, u8);
-void func_150D7068(void *, void *, u8);
+void volcano_race_smoke_event(void *, void *, u8);
+void volcano_race_flash_event(void *, void *, u8);
 void actor_glow_event(void *, void *, u8);
 
 /*
@@ -946,8 +946,8 @@ Game15D730Update gSpriteEffectUpdateCallbacks[] = {
     (Game15D730Update)sprite_effect_test_landing,
     (Game15D730Update)sprite_effect_damp_and_test_landing,
     (Game15D730Update)sprite_effect_damp_horizontal_and_test_landing,
-    (Game15D730Update)func_150D6CC4,
-    (Game15D730Update)func_150D6F0C,
+    (Game15D730Update)volcano_race_smoke_update,
+    (Game15D730Update)volcano_race_flash_update,
     (Game15D730Update)gun_smoke_sprite_update,
     (Game15D730Update)liquid_drop_update,
     (Game15D730Update)liquid_drop_update_wobble,
@@ -1006,7 +1006,7 @@ void (*gSpriteEffectEventCallbacks[])(void *, s32, u8) = {
     NULL,
     NULL,
     (Game15D730Callback)blood_spray_smoke_event,
-    (Game15D730Callback)func_150D6E60,
-    (Game15D730Callback)func_150D7068,
+    (Game15D730Callback)volcano_race_smoke_event,
+    (Game15D730Callback)volcano_race_flash_event,
     (Game15D730Callback)actor_glow_event,
 };

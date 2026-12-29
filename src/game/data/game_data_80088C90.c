@@ -129,7 +129,7 @@ void placed_object_fade_by_camera_distance(PlacedObject *arg0);
 void placed_object_follow_actor_12(PlacedObject *arg0);
 
 /* The update and contact callbacks of each kind of placed object, and whether contact is tested for all actors. */
-PlacedObjectBehavior D_80088C90[89] = {
+PlacedObjectBehavior gPlacedObjectBehaviors[89] = {
     { NULL, NULL, 0 },
     { placed_object_update_lift, placed_object_contact_lift, 0 },
     { placed_object_update_lift, NULL, 0 },

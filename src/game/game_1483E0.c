@@ -1265,32 +1265,32 @@ void placed_object_swing_to_right_angle(PlacedObject *object) {
 void sound_play_at_actor_overlap(u16, void *, s32, s32, s32);
 void sound_play_at_actor_delayed(u16, void *, s32, s32, s32, s32);
 
-void func_1511DD98(PlacedObject *arg0, Actor *arg1) {
+void placed_object_play_sway_contact_sounds(PlacedObject *object, Actor *player) {
     s32 sound;
     s32 volume;
-    s32 type_3B;
-    s32 type_80;
+    s32 isModel3B;
+    s32 isModel80;
 
     volume = 0x6590;
-    type_3B = arg1->id == 0x3B;
-    type_80 = arg1->id == 0x80;
+    isModel3B = player->id == 0x3B;
+    isModel80 = player->id == 0x80;
     sound = 0;
-    switch (arg0->modelIndex) {
+    switch (object->modelIndex) {
     case 0x39:
     case 0x5C:
     case 0x5D:
     case 0x5E:
-        if (type_3B) {
-            sound_play_at_actor_overlap(0x542, arg1, 0x6590, 100, 1000);
-        } else if (type_80) {
-            sound_play_at_actor_overlap(0x567, arg1, 0x6590, 100, 1000);
+        if (isModel3B) {
+            sound_play_at_actor_overlap(0x542, player, 0x6590, 100, 1000);
+        } else if (isModel80) {
+            sound_play_at_actor_overlap(0x567, player, 0x6590, 100, 1000);
         }
         sound = 0x2B0;
         break;
     case 0x3A:
-        if (type_3B) {
+        if (isModel3B) {
             sound = (random_u32() & 1) + 0x53E;
-        } else if (type_80) {
+        } else if (isModel80) {
             sound = 0x567;
         } else {
             sound = 0x60A;
@@ -1327,13 +1327,13 @@ void func_1511DD98(PlacedObject *arg0, Actor *arg1) {
         break;
     case 0x53:
         sound = 0x2AF;
-        if (type_80) {
-            sound_play_at_actor_delayed(0x567, arg1, 0x7D00, 100, 1000, 30);
+        if (isModel80) {
+            sound_play_at_actor_delayed(0x567, player, 0x7D00, 100, 1000, 30);
         }
         break;
     case 0x56:
-        if (type_80) {
-            sound_play_at_actor_overlap(0x567, arg1, 0x6590, 100, 1000);
+        if (isModel80) {
+            sound_play_at_actor_overlap(0x567, player, 0x6590, 100, 1000);
         }
         sound = 0x5AE;
         break;
@@ -1350,17 +1350,17 @@ void func_1511DD98(PlacedObject *arg0, Actor *arg1) {
         break;
     }
     if (sound != 0) {
-        sound_play_at_actor_overlap(sound, arg1, volume, 100, 1000);
+        sound_play_at_actor_overlap(sound, player, volume, 100, 1000);
     }
 }
-typedef struct Game1483E0SwayState {
+typedef struct PlacedObjectSwayState {
     u16 angleX;
     u16 angleZ;
     u16 mode;
     u16 phase;
     f32 amplitude;
     f32 scale;
-} Game1483E0SwayState;
+} PlacedObjectSwayState;
 
 typedef struct Game1483E0SwayBoss {
     u8 unk_0000[0x1FE4];
@@ -1371,10 +1371,10 @@ void bzero(void *, s32);
 void *task_get_script_bss(s32);
 void *actor_find_attachment(void *, s32, s32);
 void actor_get_size(void *, s16 *, s16 *, s16 *);
-void func_151D6970(s32, s32);
+void volcano_race_create_sway_contact_effects(s32, s32);
 
 void placed_object_update_sway(PlacedObject *object) {
-    Game1483E0SwayState *state;
+    PlacedObjectSwayState *state;
     s32 i;
     f32 radius;
     f32 dist;
@@ -1459,8 +1459,8 @@ void placed_object_update_sway(PlacedObject *object) {
                     object->y - radius < player->y_position + height) {
                     object->unk_80.w = player->unique_id;
                     state->mode = 3;
-                    func_1511DD98(object, player);
-                    func_151D6970((s32)player, (s32)object);
+                    placed_object_play_sway_contact_sounds(object, player);
+                    volcano_race_create_sway_contact_effects((s32)player, (s32)object);
                     break;
                 }
             }

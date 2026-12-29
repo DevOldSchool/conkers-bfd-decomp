@@ -17,7 +17,7 @@ and all other scene fields retain their exact values. The existing native unit
 The full `func_150039E0` span proves the 68-byte stride, both bank-0B and bank-0C
 load paths, field reads and runtime writes. Kind and index at 12/16 feed model
 selection and sharing; the callback selector at 20 is converted through
-`D_80088C90` when below 65535, otherwise copied as a pointer. Script selector 51
+`gPlacedObjectBehaviors` when below 65535, otherwise copied as a pointer. Script selector 51
 becomes runtime byte 0x72; the complete `func_151149AC` span compares that byte
 when resolving a script selector. State 52 becomes byte 0x6E and contributes to
 initial byte 0x6F. Flags 60 become byte 0x70; `func_150045C4` reads its low bit to

@@ -360,12 +360,12 @@ typedef struct {
     f32 bounceChance;
 } Joint5DropBurst;
 typedef struct {
-    f32 field0, field4, field8, fieldC, field10;
-} Game127060DropExtra;
+    f32 elapsed, duration, scale, brightness, decay;
+} Joint5FlashFade;
 typedef struct {
-    u8 pad0[0xA8];
-    Game127060DropExtra extra;
-} Game127060DropObject;
+    u8 unk_0[0xA8];
+    Joint5FlashFade fade;
+} Joint5FlashSprite;
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void collision_get_actor_ground(void *, void *);
 void liquid_trail_emit(LiquidTrailAngles *, LiquidTrailEmission *, void *, u8, s32);
@@ -441,53 +441,53 @@ void actor_create_joint_5_splash(Actor *actor, u8 offsetIndex, u8 eventKey, s32 
         liquid_drop_emit(splash.angles, &splash.position.x, (s32)&hit, eventKey, group);
     }
     {
-        SpriteEffectParams drop;
-        Game127060DropExtra extra;
-        Game127060DropObject *object;
+        SpriteEffectParams flash;
+        Joint5FlashFade fade;
+        Joint5FlashSprite *flashSprite;
 
-        extra.field0 = 0.0f;
-        extra.field8 = 1369.4299f;
-        extra.field4 = random_fraction() * 3.0f + 10.0f;
-        extra.fieldC = random_fraction() * 100.0f + 100.0f;
-        extra.field10 = extra.fieldC / (extra.field4 * extra.field4);
-        drop.alpha = extra.fieldC;
-        drop.texture = 0x79;
-        drop.modes = 0x4403;
-        drop.geometrySet = 0x200005;
-        drop.geometryClear = 0;
-        drop.frame = 0;
-        drop.frameSpeed = 0;
-        drop.red2 = 0xDC;
-        drop.green2 = 0xDC;
-        drop.blue2 = 0xFF;
-        drop.colorAlpha = 0xFF;
-        drop.red = 0xFF;
-        drop.green = 0xFF;
-        drop.blue = 0xFF;
-        drop.intensity = 0xFF;
-        drop.position = position;
-        drop.offset = gVectorZero;
-        drop.fadeTime = 1;
-        drop.fadeRate = 0xFF;
-        drop.resizeTime = 1;
-        drop.resizeRate = 1.0f;
-        drop.flags = 0x4C000 | ((random_u32() & 1) ? 0x40 : 0) | ((random_u32() & 1) ? 0x80 : 0);
-        drop.primMode = 6;
-        drop.envMode = 6;
-        drop.updateCallback = 0x27;
-        drop.expiredCallback = -1;
-        drop.drawCallback = -1;
-        drop.callbackSet = 0;
-        drop.visibility = 0;
-        drop.viewMask = 0xFF;
-        drop.velocity = gVectorZero;
-        drop.timer = 0x12C;
-        drop.halfWidth = 0.0f;
-        drop.halfHeight = 0.0f;
-        drop.gravity = 0.0f;
-        object = sprite_effect_create_with_ground(&drop, 1, 0, 0x14, eventKey, group);
-        if (object != NULL) {
-            memcpy(&object->extra, &extra, sizeof(extra));
+        fade.elapsed = 0.0f;
+        fade.scale = 1369.4299f;
+        fade.duration = random_fraction() * 3.0f + 10.0f;
+        fade.brightness = random_fraction() * 100.0f + 100.0f;
+        fade.decay = fade.brightness / (fade.duration * fade.duration);
+        flash.alpha = fade.brightness;
+        flash.texture = 0x79;
+        flash.modes = 0x4403;
+        flash.geometrySet = 0x200005;
+        flash.geometryClear = 0;
+        flash.frame = 0;
+        flash.frameSpeed = 0;
+        flash.red2 = 0xDC;
+        flash.green2 = 0xDC;
+        flash.blue2 = 0xFF;
+        flash.colorAlpha = 0xFF;
+        flash.red = 0xFF;
+        flash.green = 0xFF;
+        flash.blue = 0xFF;
+        flash.intensity = 0xFF;
+        flash.position = position;
+        flash.offset = gVectorZero;
+        flash.fadeTime = 1;
+        flash.fadeRate = 0xFF;
+        flash.resizeTime = 1;
+        flash.resizeRate = 1.0f;
+        flash.flags = 0x4C000 | ((random_u32() & 1) ? 0x40 : 0) | ((random_u32() & 1) ? 0x80 : 0);
+        flash.primMode = 6;
+        flash.envMode = 6;
+        flash.updateCallback = 0x27;
+        flash.expiredCallback = -1;
+        flash.drawCallback = -1;
+        flash.callbackSet = 0;
+        flash.visibility = 0;
+        flash.viewMask = 0xFF;
+        flash.velocity = gVectorZero;
+        flash.timer = 0x12C;
+        flash.halfWidth = 0.0f;
+        flash.halfHeight = 0.0f;
+        flash.gravity = 0.0f;
+        flashSprite = sprite_effect_create_with_ground(&flash, 1, 0, 0x14, eventKey, group);
+        if (flashSprite != NULL) {
+            memcpy(&flashSprite->fade, &fade, sizeof(fade));
         }
     }
     spark_burst_create(&position, eventKey, group);

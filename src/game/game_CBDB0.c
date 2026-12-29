@@ -106,9 +106,9 @@ s32 event_command_placed_object(s32 objectId, s32 arg1, GameCBDB0Query *arg2) {
         placed_object_create_shot_impact(object);
         break;
     case 10:
-        object->update = D_80088C90[args[2]].update;
-        object->contact = D_80088C90[args[2]].contact;
-        object->contactForAllActors = D_80088C90[args[2]].contactForAllActors;
+        object->update = gPlacedObjectBehaviors[args[2]].update;
+        object->contact = gPlacedObjectBehaviors[args[2]].contact;
+        object->contactForAllActors = gPlacedObjectBehaviors[args[2]].contactForAllActors;
         break;
     case 11:
         func_15173C90(args[2], args[3], object->objectId);

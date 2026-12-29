@@ -107,7 +107,7 @@ typedef struct FlyerPreset {
     f32 secondRadius;
 } FlyerPreset;
 
-/* Callbacks of one kind of placed object, D_80088C90 holds them. */
+/* Callbacks of one kind of placed object, gPlacedObjectBehaviors holds them. */
 typedef struct PlacedObjectBehavior {
     void (*update)(PlacedObject *);
     void (*contact)(PlacedObject *, Actor *);

@@ -117,9 +117,9 @@ void placed_objects_load(s32 level, s32 arg1) {
                 flagged = 1;
             }
             callbackId = list[index].callback.id;
-            object->update = D_80088C90[callbackId].update;
-            object->contact = D_80088C90[list[index].callback.id].contact;
-            object->contactForAllActors = D_80088C90[list[index].callback.id].contactForAllActors;
+            object->update = gPlacedObjectBehaviors[callbackId].update;
+            object->contact = gPlacedObjectBehaviors[list[index].callback.id].contact;
+            object->contactForAllActors = gPlacedObjectBehaviors[list[index].callback.id].contactForAllActors;
             if (list[index].callback.id == 0x16) {
                 special = 1;
             }

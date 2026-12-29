@@ -13,11 +13,11 @@
 const u8 gMoneyCaptionText[4] = "500";
 const u8 gMoneyCaptionFormat[5] = "$ %d";
 
-extern void func_150D6730(s32 arg0, u8 arg1, s32 arg2);
+extern void actor_create_volcano_race_burst(s32 arg0, u8 arg1, s32 arg2);
 
-void func_151D6970(s32 owner, s32 arg1) {
+void volcano_race_create_sway_contact_effects(s32 owner, s32 object) {
     if ((gLevel == LEVEL_W1_VOLCANO_RACE) || (gLevel == LEVEL_WMP_VOLCANO_RACE)) {
-        func_150D6730(owner, 0xFF, 1);
+        actor_create_volcano_race_burst(owner, 0xFF, 1);
     }
 }
 typedef struct {

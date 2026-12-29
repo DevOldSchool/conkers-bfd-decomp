@@ -81,7 +81,7 @@ Sizes, in `config/symbols/game-us.txt`, each the size of the definition:
 | `D_80095CE0` | `GroundSpriteTexture[69]` | 0x2B2 | code reads members of an entry by their own addresses; padding follows |
 | `D_800A9020` | `Game1D92F0Selection[6]` | 0x1E | code reads the second and fourth byte of a row by their own addresses; two padding bytes follow |
 | `D_800A925C`, `D_800A5760`, `D_800A5770`, `D_800A6060`, `D_8008FA60`, `D_8008D684`, `D_80087280`, `D_80087414` | as defined | 0xC, 0x8, 0x8, 0xC, 0x8, 0x8, 0x8, 0x14 | each is its file's last object, and the zero bytes after it are the padding of the section |
-| `D_80088C90` | `PlacedObjectBehavior[89]` | 0x42C | its file's last object; four zero bytes of section padding follow |
+| `gPlacedObjectBehaviors` | `PlacedObjectBehavior[89]` | 0x42C | its file's last object; four zero bytes of section padding follow |
 | `D_8008851C` | `u16[6]` | 0xC | its file's last object; eight zero bytes of section padding follow |
 | `D_800A2CD0`, `D_800A2CE8`, `D_800A2CEC`, `D_800A2D04` | `u8[7][3]`, `u8[1][3]`, `u8[7][3]`, `u8[7][3]` | 0x15, 0x3, 0x15, 0x15 | padding follows each |
 | `D_8009FC84`, `D_8009FC8C` | `s16[3]`, `s32[3]` | 0x6, 0xC | padding follows the first; code reads the low half of each word of the second |
@@ -1121,7 +1121,7 @@ objects. The zero bytes look like `game_6EA90`'s end padding, which would make
 the list the start of `game_70200`'s `.data`, but an unread 8-byte variable in
 their place would keep it in `game_6EA90`'s; all 64 bytes rest on position.
 
-`game_data_80088C90.c`: the table `D_80088C90` of 12-byte
+`game_data_80088C90.c`: the table `gPlacedObjectBehaviors` of 12-byte
 `PlacedObjectBehavior` records (`update`, `contact`, and a word that says
 whether contact is tested for all actors). `func_150039E0` of `game_30E90`
 indexes it with the handler id of a level placement record, where an id of
