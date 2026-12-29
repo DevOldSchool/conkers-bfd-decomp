@@ -89,8 +89,8 @@ void actors_update(void) {
     f32 limit;
 
     D_800BE9EC = 0;
-    D_800D1548++;
-    D_800CC250 += gFrameSteps;
+    gActorUpdateCount++;
+    gActorUpdateSteps += gFrameSteps;
     gDebugActorIndex = 0;
     D_800CC2BC = 0;
     spawns_update(gLevel, 0, 0);

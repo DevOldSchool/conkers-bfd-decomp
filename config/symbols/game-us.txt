@@ -6833,3 +6833,20 @@ gAttachmentSet170Rigid = 0x8009D2E0;
 gAttachmentSet173Rigid = 0x8009D7C0;
 gAttachmentSet174Rigid = 0x8009CFD0;
 gAttachmentSet175Rigid = 0x8009D900;
+
+// Spawn records, paths and actor sound slots. Evidence: docs/evidence/names/spawn_setup_names.md
+spawns_load_level = 0x150169A0; // type:func
+gSpawnPrefixCount = 0x800D2101;
+spawns_load_paths = 0x15017114; // type:func
+model_reset_resource_tables = 0x15004F30; // type:func
+spawns_choose_record_id = 0x15083DA0; // type:func
+spawns_try_record = 0x150825C0; // type:func
+gActorUpdateCount = 0x800D1548;
+gActorUpdateSteps = 0x800CC250;
+actor_init_no_shove_flags = 0x150829D8; // type:func
+actor_randomize_model_94_animation = 0x15084C30; // type:func
+spawns_load_actor_sound_tables = 0x15016850; // type:func
+gActorSoundTableCount = 0x800BE590;
+gActorSoundTableModels = 0x800BE598;
+gActorSoundTables = 0x800BE5A8;
+actor_find_sound_table = 0x15084CB0; // type:func

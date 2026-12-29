@@ -838,7 +838,8 @@ void actor_run_script_movement(Actor *arg0) {
         }
         turnResult = actor_turn_towards((struct Game83300State585F0 *)arg0, accel, angle);
         rate2 = arg0->deceleration / 10.0f;
-        if (arg0->hopVelocity != 0 && arg0->heightAboveGround == 0.0f && !(arg0->hopVelocity & 3 & D_800D1548)) {
+        if (arg0->hopVelocity != 0 && arg0->heightAboveGround == 0.0f &&
+             !(arg0->hopVelocity & 3 & gActorUpdateCount)) {
             arg0->animationId.uh = 0xFF;
             arg0->y_velocity = arg0->hopVelocity;
         }
@@ -1663,7 +1664,7 @@ void actor_move(Actor *arg0) {
 
     speed = arg0->xz_velocity;
     angle = arg0->moveAngle;
-    if (D_800D1548 == 1) {
+    if (gActorUpdateCount == 1) {
         return;
     }
     if (arg0->motionFlags & 8) {

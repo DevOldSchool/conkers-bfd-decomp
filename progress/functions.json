@@ -5625,7 +5625,7 @@
           },
           "size_bytes": 176,
           "state": "matched",
-          "symbol": "func_15004F30",
+          "symbol": "model_reset_resource_tables",
           "vram": "0x15004F30"
         }
       },
@@ -42825,7 +42825,7 @@
           },
           "size_bytes": 924,
           "state": "matched",
-          "symbol": "func_150825C0",
+          "symbol": "spawns_try_record",
           "vram": "0x150825C0"
         }
       },
@@ -42861,7 +42861,7 @@
           },
           "size_bytes": 108,
           "state": "matched",
-          "symbol": "func_150829D8",
+          "symbol": "actor_init_no_shove_flags",
           "vram": "0x150829D8"
         }
       },
@@ -43041,7 +43041,7 @@
           },
           "size_bytes": 108,
           "state": "matched",
-          "symbol": "func_15083DA0",
+          "symbol": "spawns_choose_record_id",
           "vram": "0x15083DA0"
         }
       },
@@ -43275,7 +43275,7 @@
           },
           "size_bytes": 128,
           "state": "matched",
-          "symbol": "func_15084C30",
+          "symbol": "actor_randomize_model_94_animation",
           "vram": "0x15084C30"
         }
       },
@@ -43293,7 +43293,7 @@
           },
           "size_bytes": 80,
           "state": "matched",
-          "symbol": "func_15084CB0",
+          "symbol": "actor_find_sound_table",
           "vram": "0x15084CB0"
         }
       },
@@ -63921,7 +63921,7 @@
           },
           "size_bytes": 336,
           "state": "matched",
-          "symbol": "func_15016850",
+          "symbol": "spawns_load_actor_sound_tables",
           "vram": "0x15016850"
         }
       },
@@ -63939,7 +63939,7 @@
           },
           "size_bytes": 1908,
           "state": "matched",
-          "symbol": "func_150169A0",
+          "symbol": "spawns_load_level",
           "vram": "0x150169A0"
         }
       },
@@ -63957,7 +63957,7 @@
           },
           "size_bytes": 492,
           "state": "matched",
-          "symbol": "func_15017114",
+          "symbol": "spawns_load_paths",
           "vram": "0x15017114"
         }
       },

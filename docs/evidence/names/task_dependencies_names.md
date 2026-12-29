@@ -39,7 +39,7 @@ scenes and converts the task list length in bytes to a count.
 | --- | --- | --- |
 | `func_1509CC94` | `chapter_complete_start_dependencies` | Receives the selected task in a0 from chapter_start. The US instructions leave a0 intact through the call to task_complete_dependencies, despite the old-style declaration at the call site. |
 | `D_8008FDAC` | `gChapterTaskOverride` | The selected task ID when the override mode is nonzero. This also supplies the level and default entrance. |
-| `D_8008FDB4` | `gChapterOverrideMode` | A nonzero value bypasses the chapter lookup. Mode 2 also replaces the entrance with gDemoEntrance. |
+| `D_8008FDB4` | `gChapterOverrideMode` | A nonzero value bypasses the chapter lookup. Mode 2 briefly writes gDemoEntrance to gLevelEntrances[0]. The [level change](../../../src/game/game_49BE0.c) in case 6 writes the task entrance back. [Level load](../../../src/game/game_34F20.c) selects the demo entrance separately for menu screen 2. |
 
 ## Individual dependencies
 

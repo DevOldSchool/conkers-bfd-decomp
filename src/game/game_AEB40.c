@@ -441,8 +441,8 @@ s32 shot_apply_hit(Actor *shooter, ShotRayHit *shot, u32 attackIndex) {
 s32 view_test_box(void *, void *, f32, f32, f32, f32, f32, f32);
 s32 actor_spawn(SpawnRecord *, s32, s32, s32, s32);
 
-s32 func_150825C0(s32 arg0, s32 arg1) {
-    f32 radius;
+s32 spawns_try_record(s32 index, s32 arg1) {
+    f32 radiusSquared;
     s32 i;
     u8 flags;
     u8 mode;
@@ -451,29 +451,29 @@ s32 func_150825C0(s32 arg0, s32 arg1) {
     f32 dx;
     f32 dz;
 
-    if (gSpawnStates[arg0] != 0) {
+    if (gSpawnStates[index] != 0) {
         return 0;
     }
-    if (gSpawnRecords[arg0].inactive == 1) {
+    if (gSpawnRecords[index].inactive == 1) {
         return 0;
     }
-    if (gSpawnRecords[arg0].x == 0x7FFF) {
+    if (gSpawnRecords[index].x == 0x7FFF) {
         return 0;
     }
-    if (gSpawnDelays[arg0]) {
-        gSpawnDelays[arg0] = (gFrameSteps >= gSpawnDelays[arg0]) ? 0 : gSpawnDelays[arg0] - gFrameSteps;
+    if (gSpawnDelays[index]) {
+        gSpawnDelays[index] = (gFrameSteps >= gSpawnDelays[index]) ? 0 : gSpawnDelays[index] - gFrameSteps;
         return 0;
     }
-    flags = gSpawnRecords[arg0].spawnFlags;
-    if (arg0 >= 5) {
+    flags = gSpawnRecords[index].spawnFlags;
+    if (index >= 5) {
         mode = flags & 6;
         if (mode != 0) {
             if (mode == 2) {
-                radius = 422500.0f;
+                radiusSquared = 422500.0f;
             } else if (mode == 4) {
-                radius = 1690000.0f;
+                radiusSquared = 1690000.0f;
             } else {
-                radius = 7562500.0f;
+                radiusSquared = 7562500.0f;
             }
             blocked = 1;
             for (i = 0; i < gPlayerCountWithBots; i++) {
@@ -484,12 +484,12 @@ s32 func_150825C0(s32 arg0, s32 arg1) {
                     continue;
                 }
                 if ((1 << gActors[i].playerIndex) & gPlayerState.playerMask) {
-                    dx = gActors[i].x_position - gSpawnRecords[arg0].x;
-                    dz = gActors[i].z_position - gSpawnRecords[arg0].z;
+                    dx = gActors[i].x_position - gSpawnRecords[index].x;
+                    dz = gActors[i].z_position - gSpawnRecords[index].z;
                     // RULE-EXCEPTION: in-place update, the reference squares dx and dz in their own registers (0x150827C8 mul.s $f0,$f0,$f0); dx * dx + dz * dz scores 30
                     dx *= dx;
                     dz *= dz;
-                    if (dx + dz <= radius) {
+                    if (dx + dz <= radiusSquared) {
                         blocked = 0;
                         break;
                     }
@@ -503,8 +503,8 @@ s32 func_150825C0(s32 arg0, s32 arg1) {
     if (flags & 8) {
         allowed = 1;
         for (i = 0; i <= gViewLastIndex; i++) {
-            if (view_test_box(&gViews[i], gViewMatricesFloat + i * 0x40, gSpawnRecords[arg0].x,
-                              gSpawnRecords[arg0].y + 150, gSpawnRecords[arg0].z, 150.0f, 150.0f,
+            if (view_test_box(&gViews[i], gViewMatricesFloat + i * 0x40, gSpawnRecords[index].x,
+                              gSpawnRecords[index].y + 150, gSpawnRecords[index].z, 150.0f, 150.0f,
                               20000.0f) != 0) {
                 allowed = 0;
             }
@@ -513,35 +513,35 @@ s32 func_150825C0(s32 arg0, s32 arg1) {
             return 0;
         }
     }
-    return actor_spawn(&gSpawnRecords[arg0], arg0, 0, 0, 0);
+    return actor_spawn(&gSpawnRecords[index], index, 0, 0, 0);
 }
-s32 func_150825C0(s32, s32);
+s32 spawns_try_record(s32, s32);
 
-void spawns_update(s32 level, s32 arg1, s32 arg2) {
+void spawns_update(s32 level, s32 arg1, s32 prefix) {
     s32 current;
     s32 end;
     s32 start;
 
-    if (arg2 != 0) {
+    if (prefix != 0) {
         start = 0;
-        end = D_800D2101;
+        end = gSpawnPrefixCount;
     } else {
-        start = D_800D2101;
+        start = gSpawnPrefixCount;
         end = gSpawnRecordCount;
     }
     current = start;
     if (start < end) {
         do {
-            func_150825C0(current, arg1);
+            spawns_try_record(current, arg1);
             current++;
         } while (current != end);
     }
 }
 
-void func_150829D8(Actor *arg0) {
-    arg0->noShoveFlags &= 0xF7FFFFFD;
-    arg0->noShoveFlags |= 4;
-    if ((arg0->extension != 0) && (((GameAEB40NestedState *)arg0->extension)->field_56 == 0)) {
+void actor_init_no_shove_flags(Actor *actor) {
+    actor->noShoveFlags &= 0xF7FFFFFD;
+    actor->noShoveFlags |= 4;
+    if ((actor->extension != 0) && (((GameAEB40NestedState *)actor->extension)->field_56 == 0)) {
         switch (gLevel) {
             case LEVEL_W1_BULL_PADDOCK:
             case LEVEL_W2_BOILERROOM:
@@ -558,7 +558,7 @@ void func_150829D8(Actor *arg0) {
             case LEVEL_W1_RAPTOR_NEST_FLOODED:
                 break;
             default:
-                arg0->noShoveFlags |= 2;
+                actor->noShoveFlags |= 2;
                 break;
         }
     }
@@ -577,9 +577,9 @@ s32 player_get_stat(s16, s16);
 struct ActorAppearanceState;
 void actor_apply_appearance(struct ActorAppearanceState *, s32);
 void actor_allocate_view_lights(Actor *);
-s32 func_15084CB0(s32);
+s32 actor_find_sound_table(s32);
 s32 actor_create_start_effects(Actor *);
-void func_15084C30(Actor *);
+void actor_randomize_model_94_animation(Actor *);
 u8 *actor_find_free(void);
 
 s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
@@ -722,7 +722,7 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
     if (actor->playerIndex != 0xFF) {
         actor->health = player_get_stat(actor->playerIndex, 4);
         actor->unkB2 = D_800D2132;
-        func_150829D8(actor);
+        actor_init_no_shove_flags(actor);
         actor_apply_appearance((struct ActorAppearanceState *)actor, player_get_stat(index, 1));
     }
     if (((actor->drawFlags & 0xC) == 8) || ((actor->drawFlags & 0xC) == 0xC)) {
@@ -730,7 +730,7 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
     } else {
         actor->ambientLight = 0;
     }
-    actor->soundTableIndex = func_15084CB0(model);
+    actor->soundTableIndex = actor_find_sound_table(model);
     if (gMultiplayer != 0) {
         variant = player_get_team(actor->playerIndex);
         if (variant >= 4) {
@@ -772,7 +772,7 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
             alloc->unk_04 = 1.0f;
         }
     }
-    func_15084C30(actor);
+    actor_randomize_model_94_animation(actor);
     return index + 1;
 }
 void *light_alloc_array(s32);                              /* extern */
@@ -1142,26 +1142,26 @@ s32 actor_spawn_child(s32 parentAddress, s32 parentJoint, s32 modelIndex, s32 ar
     return (s32)actor;
 }
 
-s32 func_15083DA0(void) {
-    s32 var_v0;
-    s32 var_v1;
+s32 spawns_choose_record_id(void) {
+    s32 index;
+    s32 candidate;
     s32 temp_v1;
 
-    var_v1 = 1;
-    var_v0 = 0;
+    candidate = 1;
+    index = 0;
     if ((s32) gSpawnRecordCount > 0) {
         do {
-            if (var_v1 == gSpawnRecords[var_v0].id) {
-                var_v1 += 1;
-                var_v0 = 0;
+            if (candidate == gSpawnRecords[index].id) {
+                candidate += 1;
+                index = 0;
             }
-            var_v0 += 1;
-        } while (var_v0 < (s32) gSpawnRecordCount);
+            index += 1;
+        } while (index < (s32) gSpawnRecordCount);
     }
-    if (var_v1 >= 0x100) {
-        var_v1 = 0xFF;
+    if (candidate >= 0x100) {
+        candidate = 0xFF;
     }
-    return var_v1;
+    return candidate;
 }
 s32 spawn_find_index_by_id(u8 arg0) {
     s32 i;
@@ -1577,27 +1577,27 @@ void model_update_release_timers(void) {
     }
 }
 
-void func_15084C30(Actor *arg0) {
+void actor_randomize_model_94_animation(Actor *actor) {
     struct {
-        u32 pad;
-        struct197 *ptr;
+        u32 unk_0;
+        struct197 *animation;
     } local;
-    f32 value;
+    f32 animationTime;
 
-    if (arg0->id == 0x94) {
-        local.ptr = arg0->animation;
-        value = (f32)(random_u32() % (u32)(s32)local.ptr->duration);
-        local.ptr->animationTime = value;
+    if (actor->id == 0x94) {
+        local.animation = actor->animation;
+        animationTime = (f32)(random_u32() % (u32)(s32)local.animation->duration);
+        local.animation->animationTime = animationTime;
     }
 }
 
-s32 func_15084CB0(s32 arg0) {
+s32 actor_find_sound_table(s32 model) {
     s32 i;
     s32 result;
 
     result = 0;
-    for (i = 0; i < D_800BE590; i++) {
-        if (arg0 == D_800BE598[i]) {
+    for (i = 0; i < gActorSoundTableCount; i++) {
+        if (model == gActorSoundTableModels[i]) {
             result = i;
             break;
         }

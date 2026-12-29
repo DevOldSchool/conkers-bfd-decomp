@@ -237,8 +237,9 @@ typedef struct {
 } ActorExtension;
 
 /*
- * One spawn record, 48 bytes. gSpawnRecords holds gSpawnRecordCount of them: five for the players, then bank 0E's list of
- * the current scene. actor_spawn builds an actor from one and keeps its address in Actor.spawnRecord.
+ * One spawn record, 48 bytes. gSpawnRecords holds gSpawnRecordCount of them: a fixed prefix of five or
+ * sixteen records, then bank 0E's list of the current scene. actor_spawn builds an actor from one
+ * and keeps its address in Actor.spawnRecord.
  * Evidence: docs/evidence/data-layout/us_spawn_records.md
  */
 typedef struct SpawnRecord {
@@ -661,7 +662,7 @@ struct Actor {
     s8  unk285;
     s8  unk286;
     s8  unk287;
-    /* 0x288 */ u8  soundTableIndex;  // index in D_800BE5A8
+    /* 0x288 */ u8  soundTableIndex;  // index in gActorSoundTables
     u8  pad289[0x3];
     /* 0x28C */ void *representationVertices[7][2]; // vertex buffers, one per frame, for each entry of representationModels
     /* 0x2C4 */ u8  *representationModels;  // model ids

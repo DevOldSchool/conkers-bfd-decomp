@@ -255,7 +255,7 @@ void placed_object_update_cavern_mesh_motion(Game150BF21CObj *object) {
     }
 }
 void actor_remove(u8 *, s32);
-s32 func_150825C0(s32, s32);
+s32 spawns_try_record(s32, s32);
 s32 spawn_find_index_by_id(u8);
 void *actor_find_by_id(u8);
 void func_1511B51C(void *);
@@ -289,7 +289,7 @@ void placed_object_update_cavern_rotation_and_scroll(u8 *object) {
             if (actor == 0) {
                 index = spawn_find_index_by_id(0x14);
                 gSpawnRecords[index].inactive = 0;
-                func_150825C0(index, 0);
+                spawns_try_record(index, 0);
                 actor = actor_find_by_id(0x14);
             }
             if (actor->scriptKey != 2) {
@@ -314,7 +314,7 @@ void placed_object_update_cavern_rotation_and_scroll(u8 *object) {
             if (actor == 0) {
                 index = spawn_find_index_by_id(0x14);
                 gSpawnRecords[index].inactive = 0;
-                func_150825C0(index, 0);
+                spawns_try_record(index, 0);
                 actor = actor_find_by_id(0x14);
             }
             /* Preserve the null test in the original US routine. */

@@ -243,7 +243,7 @@ void func_150B19E0(Actor *arg0) {
     }
     if (arg0->carrierActor != 0) {
         actor_update_carried((u8 *)arg0);
-        if ((D_800B86A4[arg0->carrierActor * 0x32C] == 0 || (D_800CC250 & 4)) && arg0->unk21C >= 9) {
+        if ((D_800B86A4[arg0->carrierActor * 0x32C] == 0 || (gActorUpdateSteps & 4)) && arg0->unk21C >= 9) {
             target = -20.0f;
         }
     }

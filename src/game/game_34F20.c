@@ -117,7 +117,7 @@ void placed_objects_load(s32, s32);
 void placed_objects_init(s32);
 void cameras_init_level(s32, s32);
 void creature_flock_reset(void);
-void func_150169A0(s32);
+void spawns_load_level(s32);
 void zones_load(s32);
 void player_set_stat(s16, s16, s32);
 void zone_check_actor(void *);
@@ -238,7 +238,7 @@ void level_load(void) {
     effect_lists_reset(1);
     func_15008930(1);
     respawn_load_points(gLevel);
-    func_150169A0(gLevel);
+    spawns_load_level(gLevel);
     cameras_init_level(gLevel, resource);
     players_reset_size();
     func_150006E0(gLevel);

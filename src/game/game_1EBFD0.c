@@ -120,7 +120,7 @@ s32 func_151BECB8(Game1EBFD0Owner *arg0) {
                 }
             }
             actor++;
-        } while (actor != (Actor *)&D_800D1548);
+        } while (actor != (Actor *)&gActorUpdateCount);
     }
     return ready;
 }

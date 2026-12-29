@@ -205,7 +205,7 @@ void cutscene_start(s32, s32, s32, s32, s32);
 void func_15055C88(Actor *);
 void player_set_context_action(Actor *, Zone *, s32, s32, s32);
 void func_150806A8(s32);
-void func_150829D8(Actor *);
+void actor_init_no_shove_flags(Actor *);
 void zone_apply_camera_flags(Camera *, Zone **, s32);
 void zone_spawn_creatures(Zone *, s32);
 void camera_push_command(void *, s32, void *);
@@ -250,7 +250,7 @@ void zone_check_actor(Actor *actor) {
     if (actor->playerIndex != 0xFF) {
         func_150806A8(actor->playerIndex);
     }
-    func_150829D8(actor);
+    actor_init_no_shove_flags(actor);
     actor->minWaterY = -10000;
     D_800D3278 = 0;
     slotIndex = actor - gActors;

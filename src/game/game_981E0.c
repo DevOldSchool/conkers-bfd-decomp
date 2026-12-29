@@ -1626,7 +1626,7 @@ s32 actor_event_resolve_sound(Actor *arg0, s32 *arg1, s32 arg2) {
         // linked addresses and one member offset, and a separate entry grows its stack frame from 48 to 56 bytes. The US ROM
         // alone does not show it, it has the masked id in $v1 and the entry in $v0 (0x1506E54C). With a variable of its own
         // the mask at 0x1506E48C sinks below the switch (score 2030); without index one spill slot moves (score 36).
-        id = D_800BE5A8[arg0->soundTableIndex][index];
+        id = gActorSoundTables[arg0->soundTableIndex][index];
         if (id == 0) {
             return 0;
         }

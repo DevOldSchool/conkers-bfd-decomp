@@ -499,7 +499,7 @@ void player_update(Actor *arg0) {
                 if (arg0->disable_run == 0) {
                     f32 wave;
 
-                    wave = ((D_800CC250 * 0xC) & 0xFF) * 0.024543693f;
+                    wave = ((gActorUpdateSteps * 0xC) & 0xFF) * 0.024543693f;
                     if (speed < 5.0f) {
                         heading = arg0->moveAngle - gActorCameraYaw;
                     }
@@ -1998,8 +1998,8 @@ void func_15051558(Actor *arg0, f32 arg1, f32 arg2, u16 arg3) {
             }
             rate = 0.4f;
             if (arg0->extension->cameraJolt > 0) {
-                // RULE-EXCEPTION: in-place update, the two statements consume the temps the reference shows (0x15051F0C lui $t8, 0x15051F30 andi $t2,$v0,0x4); w = (D_800CC250 & 4) - 2 shifts them (150)
-                w = D_800CC250 & 4;
+                // RULE-EXCEPTION: in-place update, the two statements consume the temps the reference shows (0x15051F0C lui $t8, 0x15051F30 andi $t2,$v0,0x4); w = (gActorUpdateSteps & 4) - 2 shifts them (150)
+                w = gActorUpdateSteps & 4;
                 w -= 2;
                 w = w * (arg0->extension->cameraJolt << 1);
                 bonus += w;
