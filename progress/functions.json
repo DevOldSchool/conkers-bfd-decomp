@@ -4341,7 +4341,7 @@
           },
           "size_bytes": 80,
           "state": "matched",
-          "symbol": "func_15005A60",
+          "symbol": "camera_run_level_init",
           "vram": "0x15005A60"
         }
       },
@@ -4683,7 +4683,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "func_15005EE0",
+          "symbol": "camera_init_distance_2_angle_1",
           "vram": "0x15005EE0"
         }
       },
@@ -4701,7 +4701,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "func_15005F20",
+          "symbol": "camera_init_distance_3_angle_1",
           "vram": "0x15005F20"
         }
       },
@@ -5079,7 +5079,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "func_15006170",
+          "symbol": "camera_init_presets_0_and_2",
           "vram": "0x15006170"
         }
       },
@@ -49521,7 +49521,7 @@
           },
           "size_bytes": 104,
           "state": "matched",
-          "symbol": "func_15194AB4",
+          "symbol": "actor_hide_upper_body",
           "vram": "0x15194AB4"
         }
       },
@@ -49719,7 +49719,7 @@
           },
           "size_bytes": 840,
           "state": "matched",
-          "symbol": "func_151951E0",
+          "symbol": "player_split_in_two",
           "vram": "0x151951E0"
         }
       },
@@ -68619,7 +68619,7 @@
           },
           "size_bytes": 112,
           "state": "matched",
-          "symbol": "func_150D13A0",
+          "symbol": "actor_update_split_half",
           "vram": "0x150D13A0"
         }
       },
@@ -78777,7 +78777,7 @@
           },
           "size_bytes": 208,
           "state": "matched",
-          "symbol": "func_150D10E4",
+          "symbol": "blood_spray_create_for_split_half",
           "vram": "0x150D10E4"
         }
       },
@@ -92115,7 +92115,7 @@
           },
           "size_bytes": 116,
           "state": "matched",
-          "symbol": "func_151298C0",
+          "symbol": "camera_init_point_state",
           "vram": "0x151298C0"
         }
       },

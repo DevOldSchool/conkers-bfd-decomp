@@ -1322,7 +1322,7 @@ typedef struct SceneHeader {
     u8  updateCallback;  // index into gLevelUpdateCallbacks, 0 for none
     u8  firstDrawCallback;  // index into gLevelFirstDrawCallbacks, 0 for none
     u8  secondDrawCallback;  // index into gLevelSecondDrawCallbacks, 0 for none
-    /* 0xE */ u8  cameraInitCallback;  // index into D_80082B40, 0 for none
+    /* 0xE */ u8  cameraInitCallback;  // index into gLevelCameraInitCallbacks, 0 for none
     /* 0xF */ u8  cameraUpdateCallback;  // index into gLevelCameraUpdateCallbacks, 0 for none
     /* 0x10 */ u8  flarePosition;  // index into gLevelFlarePositions, 0 for none
     s8  unk_11;

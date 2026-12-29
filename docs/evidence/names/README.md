@@ -130,6 +130,10 @@
 | Liquid column events, motion and contact, waiting for review | [The timed effect at a liquid column zone starts a falling strip, stops emission and disables the zone when the strip is freed.](liquid_column_names.md) |
 | Climbable ropes and rider motion, waiting for review | [Neutral zone subtype 5 pairs an actor with a numbered rope. The rope moves its points and a separate effect positions the rider.](climb_rope_names.md) |
 | Dino Arena reins and Holten rope callbacks, waiting for review | [The reins in Dino Arena use three ropes while held and two plus a separate line when loose. The callbacks in effects/holtenrope.c select the anchors, shape and drawing settings.](reins_names.md) |
+| Camera setup from the scene header, waiting for review | [The header selects a camera initializer once per view. Some rows apply a distance preset and others supply their own height and distance.](level_camera_init_names.md) |
+| Cog Land lighting and the two scrolling tiles, waiting for review | [The setup and update paths use different rows from the scene header. Cog Land initializes five timed emitters and records eight light values. U Bend and Poo Boss advance the same two tiles at different rates.](level_visuals_names.md) |
+| Camera zones and placed object alpha, waiting for review | [The U Bend and Warboss camera updates each smooth three opacity values and pass the results to placed objects through the event system.](zone_object_alpha_names.md) |
+| U Bend split and spray motion, waiting for review | [The two actor masks, state 40 and the sprays on the cut](u_bend_split_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

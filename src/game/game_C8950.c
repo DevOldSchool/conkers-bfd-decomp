@@ -316,7 +316,7 @@ loop_tail:
     }
     D_800D3858 = 0;
 }
-s32 D_800D2F60[20];
+s32 gEventScriptArguments[20];
 
 // descriptor and first are named parameters: the reference re-reads both with va_arg
 // and keeps first in the a2 home (sw t4,0x38(sp) at 0x1509BEA8, lw a1,0x38(sp) at 0x1509BF8C).
@@ -325,25 +325,25 @@ s32 event_script_query(s32 count, s32 descriptor, s32 first, ...) {
     va_list args;
     s32 type;
     s32 index;
-    s32 old_count;
+    s32 savedCount;
 
     va_start(args, count); // RULE-EXCEPTION: va_start, the reference walks the list from count's home (addiu t6,sp,0x37 at 0x1509BE64); va_start(args, first) scores 2480, 3811 without the va_arg re-reads
     // RULE-EXCEPTION: reuse, the reference reads descriptor through the va_list (lw a3,0(v0) at 0x1509BE6C); a separate local scores 13
     descriptor = va_arg(args, s32);
-    old_count = gEventArgumentCount;
+    savedCount = gEventArgumentCount;
     type = ((descriptor & 0xF000) >> 12) - 1;
     descriptor &= 0xFFF;
     // RULE-EXCEPTION: reuse, the reference stores the value read here into the a2 home (sw t4,0x38(sp) at 0x1509BEA8); a separate local scores 45
     first = va_arg(args, s32);
-    D_800D2F60[0] = descriptor;
-    D_800D2F60[1] = first;
+    gEventScriptArguments[0] = descriptor;
+    gEventScriptArguments[1] = first;
     for (index = 0; index < count; index++) {
-        D_800D2F60[index + 2] = va_arg(args, s32);
+        gEventScriptArguments[index + 2] = va_arg(args, s32);
     }
     va_end(args);
     gEventArgumentCount = count + 2;
-    result = gEventQueryHandlers[type](descriptor, first, D_800D2F60);
-    gEventArgumentCount = old_count;
+    result = gEventQueryHandlers[type](descriptor, first, gEventScriptArguments);
+    gEventArgumentCount = savedCount;
     return result;
 }
 
@@ -356,25 +356,25 @@ s32 event_script_command(s32 count, s32 descriptor, s32 first, ...) {
     va_list args;
     s32 type;
     s32 index;
-    s32 old_count;
+    s32 savedCount;
 
     va_start(args, count); // RULE-EXCEPTION: va_start, the reference walks the list from count's home (addiu t6,sp,0x37 at 0x1509BFD4); va_start(args, first) scores 2480
     // RULE-EXCEPTION: reuse, the reference reads descriptor through the va_list (lw a3,0(v0) at 0x1509BFDC); a separate local scores 13
     descriptor = va_arg(args, s32);
-    old_count = gEventArgumentCount;
+    savedCount = gEventArgumentCount;
     type = ((descriptor & 0xF000) >> 12) - 1;
     descriptor &= 0xFFF;
     // RULE-EXCEPTION: reuse, the reference stores the value read here into the a2 home (sw t4,0x38(sp) at 0x1509C018); a separate local scores 45
     first = va_arg(args, s32);
-    D_800D2F60[0] = descriptor;
-    D_800D2F60[1] = first;
+    gEventScriptArguments[0] = descriptor;
+    gEventScriptArguments[1] = first;
     for (index = 0; index < count; index++) {
-        D_800D2F60[index + 2] = va_arg(args, s32);
+        gEventScriptArguments[index + 2] = va_arg(args, s32);
     }
     va_end(args);
     gEventArgumentCount = count + 2;
-    result = gEventCommandHandlers[type](descriptor, first, D_800D2F60);
-    gEventArgumentCount = old_count;
+    result = gEventCommandHandlers[type](descriptor, first, gEventScriptArguments);
+    gEventArgumentCount = savedCount;
     return result;
 }
 

@@ -335,23 +335,23 @@ void actor_impact_lose_head(s32 arg0, s32 arg1, s32 arg2) {
 /* Call context: actor_add_attachment_set: unique active project prototype */
 s32 actor_add_attachment_set(void *, s32, s32, s32);
 
-void func_15194AB4(Actor *arg0) {
-    s32 var_a1;
-    u8 temp_v0;
+void actor_hide_upper_body(Actor *actor) {
+    s32 attachmentSet;
+    u8 modelId;
 
-    temp_v0 = arg0->id;
-    arg0->hiddenJoints = (arg0->hiddenJoints | 0xFFFE);
-    var_a1 = -1;
-    switch (temp_v0) {                              /* irregular */
+    modelId = actor->id;
+    actor->hiddenJoints = (actor->hiddenJoints | 0xFFFE);
+    attachmentSet = -1;
+    switch (modelId) {                              /* irregular */
     case 0x75:
-        var_a1 = 0x73;
+        attachmentSet = 0x73;
         break;
     case 0x80:
-        var_a1 = 0x72;
+        attachmentSet = 0x72;
         break;
     }
-    if (var_a1 != -1) {
-        actor_add_attachment_set(arg0, var_a1, 0x3F800000, 0);
+    if (attachmentSet != -1) {
+        actor_add_attachment_set(actor, attachmentSet, 0x3F800000, 0);
     }
 }
 void actor_create_neck_spray(void *, s32, u8);
@@ -361,15 +361,15 @@ void actor_burst_into_parts();
  * The shared effect-profile index is used by the guarded actor_create_neck_spray call.
  * The following calls also run when the selector returns unsupported (99).
  */
-void actor_burst_upper_body(void *arg0) {
+void actor_burst_upper_body(void *actor) {
     s32 effectProfileIndex;
 
-    effectProfileIndex = actor_get_fragment_effect_profile_index(arg0);
+    effectProfileIndex = actor_get_fragment_effect_profile_index(actor);
     if (effectProfileIndex != 0x63) {
-        actor_create_neck_spray(arg0, effectProfileIndex, 0);
+        actor_create_neck_spray(actor, effectProfileIndex, 0);
     }
-    actor_burst_into_parts(arg0, 1, 1, 1, 1, 1, 0xFF, 1);
-    func_15194AB4(arg0);
+    actor_burst_into_parts(actor, 1, 1, 1, 1, 1, 0xFF, 1);
+    actor_hide_upper_body(actor);
 }
 void actor_burst_upper_body(void *);
 
@@ -594,7 +594,7 @@ void actor_start_impact_fire(Actor *attacker, s32 owner, u8 dealDamage) {
     }
 }
 
-typedef struct Game1C1150Actor {
+typedef struct SplitBodyActor {
     s32 state;
     u8 id;
     u8 unk_5[0xF];
@@ -609,8 +609,8 @@ typedef struct Game1C1150Actor {
     u8 unk_44[8];
     f32 animationSpeed;
     u8 unk_50[0x18];
-    u8 textureIndex[6];
-    u8 blinkTimer[8];
+    u8 textureAndBlink[6];
+    u8 unk_6E[8];
     u16 moveAngle;
     u8 unk_78[2];
     u16 facingAngle;
@@ -620,67 +620,67 @@ typedef struct Game1C1150Actor {
     s32 hiddenJoints;
     u8 unk_A0[0x18];
     f32 pitch;
-    f32 unk_BC;
+    f32 pitchStep;
     u8 unk_C0[0x38];
-    s32 unk_F8;
+    s32 noShoveFlags;
     u8 unk_FC[8];
     u8 stunned;
-    u8 actionPhase[0x20];
+    u8 unk_105[0x20];
     u8 immune;
-    u8 homingTarget[0x22];
-    f32 unk_148;
+    u8 unk_126[0x22];
+    f32 rollStep;
     f32 xzScale;
     f32 yScale;
     u8 unk_154[0x76];
     u8 health;
-} Game1C1150Actor;
+} SplitBodyActor;
 
 u8 *actor_find_free(void);
 s32 actor_allocate_animation(u8 *, s32, s32, f32);
-void func_150D10E4(u8 *, u8);
+void blood_spray_create_for_split_half(u8 *, u8);
 
-void func_151951E0(Game1C1150Actor *arg0) {
-    Game1C1150Actor *child;
+void player_split_in_two(SplitBodyActor *player) {
+    SplitBodyActor *upperHalf;
 
-    arg0->health = 0;
-    player_die(arg0, 5);
-    func_15194AB4((Actor *)arg0);
-    arg0->state = 0x28;
-    arg0->xzVelocity = -3.0f;
-    arg0->unk_BC = -10.0f - (f32)(random_u32() % 5U);
-    arg0->unk_148 = (f32)(random_u32() % 10U) - 5.0f;
-    arg0->yVelocity = 0.0f;
-    arg0->gravity = 0.0f;
-    child = (Game1C1150Actor *)actor_find_free();
-    child->state = 0x28;
-    child->id = arg0->id;
-    child->immune = 0xFF;
-    child->stunned = 0xFF;
-    child->x = arg0->x;
-    child->y = arg0->y;
-    child->z = arg0->z;
-    child->yaw = arg0->yaw;
-    child->moveAngle = arg0->moveAngle;
-    child->facingAngle = arg0->facingAngle;
-    child->pitch = arg0->pitch;
-    child->xzScale = arg0->xzScale;
-    child->yScale = arg0->yScale;
-    child->xzVelocity = 10.0f;
-    child->unk_BC = (f32)(random_u32() % 5U) + 10.0f;
-    child->unk_148 = (f32)(random_u32() % 10U) - 5.0f;
-    child->textureIndex[0] = arg0->textureIndex[0];
-    child->textureIndex[1] = arg0->textureIndex[1];
-    child->textureIndex[2] = arg0->textureIndex[2];
-    child->textureIndex[3] = arg0->textureIndex[3];
-    child->textureIndex[4] = arg0->textureIndex[4];
-    child->textureIndex[5] = arg0->textureIndex[5];
-    child->moveAngle += (f32)(random_u32() % 10922U) - 5461.3335f;
-    child->yaw = (arg0->moveAngle + 0x4000) * 0.005493164f;
-    child->unk_F8 = arg0->unk_F8;
-    child->hiddenJoints |= 0x0FFF0000;
-    actor_allocate_animation((u8 *)child, arg0->animationId, 0, arg0->animationSpeed);
-    func_150D10E4((u8 *)arg0, 0);
-    func_150D10E4((u8 *)child, 1);
+    player->health = 0;
+    player_die(player, 5);
+    actor_hide_upper_body((Actor *)player);
+    player->state = 0x28;
+    player->xzVelocity = -3.0f;
+    player->pitchStep = -10.0f - (f32)(random_u32() % 5U);
+    player->rollStep = (f32)(random_u32() % 10U) - 5.0f;
+    player->yVelocity = 0.0f;
+    player->gravity = 0.0f;
+    upperHalf = (SplitBodyActor *)actor_find_free();
+    upperHalf->state = 0x28;
+    upperHalf->id = player->id;
+    upperHalf->immune = 0xFF;
+    upperHalf->stunned = 0xFF;
+    upperHalf->x = player->x;
+    upperHalf->y = player->y;
+    upperHalf->z = player->z;
+    upperHalf->yaw = player->yaw;
+    upperHalf->moveAngle = player->moveAngle;
+    upperHalf->facingAngle = player->facingAngle;
+    upperHalf->pitch = player->pitch;
+    upperHalf->xzScale = player->xzScale;
+    upperHalf->yScale = player->yScale;
+    upperHalf->xzVelocity = 10.0f;
+    upperHalf->pitchStep = (f32)(random_u32() % 5U) + 10.0f;
+    upperHalf->rollStep = (f32)(random_u32() % 10U) - 5.0f;
+    upperHalf->textureAndBlink[0] = player->textureAndBlink[0];
+    upperHalf->textureAndBlink[1] = player->textureAndBlink[1];
+    upperHalf->textureAndBlink[2] = player->textureAndBlink[2];
+    upperHalf->textureAndBlink[3] = player->textureAndBlink[3];
+    upperHalf->textureAndBlink[4] = player->textureAndBlink[4];
+    upperHalf->textureAndBlink[5] = player->textureAndBlink[5];
+    upperHalf->moveAngle += (f32)(random_u32() % 10922U) - 5461.3335f;
+    upperHalf->yaw = (player->moveAngle + 0x4000) * 0.005493164f;
+    upperHalf->noShoveFlags = player->noShoveFlags;
+    upperHalf->hiddenJoints |= 0x0FFF0000;
+    actor_allocate_animation((u8 *)upperHalf, player->animationId, 0, player->animationSpeed);
+    blood_spray_create_for_split_half((u8 *)player, 0);
+    blood_spray_create_for_split_half((u8 *)upperHalf, 1);
 }
 void actor_create_hit_effects(void *, void *, void *, s32, u8, s32);
 void math_polar_to_xz(f32, f32, f32 *, f32 *);

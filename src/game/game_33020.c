@@ -9,12 +9,12 @@
 s32 event_script_command(s32, s32, s32, ...);
 
 void level_w1_barn_inside_camera_init(s32 arg0) {
-    s32 var_s0;
+    s32 offset;
 
     event_script_command(0, 0x4014, 0);
-    var_s0 = 0;
+    offset = 0;
     do {
-        event_script_command(0, var_s0 + 0x400C, 0);
-        var_s0 += 1;
-    } while (var_s0 != 3);
+        event_script_command(0, offset + 0x400C, 0);
+        offset += 1;
+    } while (offset != 3);
 }

@@ -970,7 +970,7 @@ void func_1504C9E4(Actor *arg0, s8 aimPitch, u8 arg2) {
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 typedef void (*Game77BE0StateCallback)(Actor *);
-struct GameFE850State;
+struct SplitBodyMotion;
 
 void player_update(Actor *);
 void func_15052458(s32);
@@ -999,7 +999,7 @@ void func_150C3230(Actor *);
 void func_150C3574(u8 *);
 void func_150C3994(u8 *);
 void func_150CE740(Actor *);
-void func_150D13A0(struct GameFE850State *);
+void actor_update_split_half(struct SplitBodyMotion *);
 void level_w1_raptor_nest_actor_pre_update(s32);
 void level_w1_raptor_nest_actor_post_update(s32);
 void func_150D7928(Actor *);
@@ -1023,5 +1023,5 @@ Game77BE0StateCallback gActorStateCallbacks[43] = {
     func_15054A94, NULL, func_150ED748, func_150CE740,
     func_150D7928, func_1505528C, NULL, func_150EEDA8,
     func_150BDB70, func_150EEC84, func_150C3230, func_15055B64,
-    (Game77BE0StateCallback)func_150D13A0, func_15055D48, func_15055BF8,
+    (Game77BE0StateCallback)actor_update_split_half, func_15055D48, func_15055BF8,
 };

@@ -755,10 +755,10 @@ extern void (*gImpactRingUpdateCallbacks[])(void *, f32);
 extern s32 gDinoArenaParticleTimer;
 
 /* src/game/game_FC9E0.c */
-extern s32 D_80088890;
-extern s32 D_80088894;
-extern s32 D_80088898;
-extern s32 D_8008889C;
+extern s32 gLevelTile0ScrollS;
+extern s32 gLevelTile0ScrollT;
+extern s32 gLevelTile1ScrollS;
+extern s32 gLevelTile1ScrollT;
 
 /* src/game/game_215960.c */
 extern TextureSource gHudImage;
@@ -2861,14 +2861,14 @@ extern f32 gZoneAmbientRed;
 extern f32 gZoneAmbientGreen;
 extern f32 gZoneAmbientBlue;
 extern f32 gZoneAmbientPhase;
-extern f32 D_800DCDA4;
-extern f32 D_800DCDA8;
-extern f32 D_800DCDAC;
-extern f32 D_800DCDB0;
-extern f32 D_800DCDB4;
-extern f32 D_800DCDB8;
-extern f32 D_800DCDBC;
-extern f32 D_800DCDC0;
+extern f32 gCogLandInitialAmbientRed;
+extern f32 gCogLandInitialAmbientGreen;
+extern f32 gCogLandInitialAmbientBlue;
+extern f32 gCogLandInitialDirectionalAmbientRed;
+extern f32 gCogLandInitialDirectionalAmbientGreen;
+extern f32 gCogLandInitialDirectionalAmbientBlue;
+extern f32 gCogLandInitialDirectionalLightAmount;
+extern f32 gCogLandInitialDirectionalAmbientAmount;
 extern WeightedZone *gWeightedZones;
 extern u8 gLevelFlareEnabled;
 extern Vec3f gViewShakeOffsets[4][2];

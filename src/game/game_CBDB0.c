@@ -7,16 +7,16 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_descriptor_callback_families.md
  */
 
-typedef struct GameCBDB0Query {
+typedef struct PlacedObjectEventArgs {
     s32 args[5];
-} GameCBDB0Query;
+} PlacedObjectEventArgs;
 
 s32 path_node_get_position(s32, f32 *, f32 *, f32 *);
 s32 path_node_find_index_by_id(s32);
 void func_15173C90(s32, s32, s32);
 void placed_object_create_shot_impact(PlacedObject *);
 
-s32 event_command_placed_object(s32 objectId, s32 arg1, GameCBDB0Query *arg2) {
+s32 event_command_placed_object(s32 objectId, s32 command, PlacedObjectEventArgs *packet) {
     PlacedObject *object;
     f32 x;
     f32 y;
@@ -27,8 +27,8 @@ s32 event_command_placed_object(s32 objectId, s32 arg1, GameCBDB0Query *arg2) {
     if (object == NULL) {
         return 0;
     }
-    args = arg2->args;
-    switch (arg1) {
+    args = packet->args;
+    switch (command) {
     case 0:
         object->disabled = 0;
         if (object->update != NULL) {
@@ -163,7 +163,7 @@ s32 actor_slot_from_spawn_index(s32);
 s32 placed_object_first_actor_mask_index(PlacedObject *);
 s32 placed_object_test_actor_mask(PlacedObject *, s32);
 
-s32 event_query_placed_object(s32 objectId, s32 arg1, GameCBDB0Query *arg2) {
+s32 event_query_placed_object(s32 objectId, s32 query, PlacedObjectEventArgs *packet) {
     PlacedObject *object;
     s32 i;
     s32 result;
@@ -172,14 +172,14 @@ s32 event_query_placed_object(s32 objectId, s32 arg1, GameCBDB0Query *arg2) {
     if (object == NULL) {
         return 0;
     }
-    switch (arg1) {
+    switch (query) {
     case 19:
         return placed_object_test_actor_mask(object, -1);
     case 20:
-        return placed_object_test_actor_mask(object, actor_slot_from_spawn_index(arg2->args[2] & 0xFFFF0FFF));
+        return placed_object_test_actor_mask(object, actor_slot_from_spawn_index(packet->args[2] & 0xFFFF0FFF));
     case 21:
         for (i = 0; i < 25; i++) {
-            if (gActors[i].interaction_state == arg2->args[2] && placed_object_test_actor_mask(object, i) != 0) {
+            if (gActors[i].interaction_state == packet->args[2] && placed_object_test_actor_mask(object, i) != 0) {
                 return 1;
             }
         }
@@ -217,24 +217,24 @@ s32 event_query_placed_object(s32 objectId, s32 arg1, GameCBDB0Query *arg2) {
     case 32:
         return object->angleZ;
     case 33:
-        if (arg2->args[2] == 0) {
+        if (packet->args[2] == 0) {
             return object->unk_7C.w;
         }
-        if (arg2->args[2] == 1) {
+        if (packet->args[2] == 1) {
             return object->unk_80.w;
         }
-        if (arg2->args[2] == 2) {
+        if (packet->args[2] == 2) {
             return object->unk_84.w;
         }
         break;
     case 34:
-        if (arg2->args[2] == 0) {
+        if (packet->args[2] == 0) {
             return object->unk_7C.f;
         }
-        if (arg2->args[2] == 1) {
+        if (packet->args[2] == 1) {
             return object->unk_80.f;
         }
-        if (arg2->args[2] == 2) {
+        if (packet->args[2] == 2) {
             return object->unk_84.f;
         }
         break;

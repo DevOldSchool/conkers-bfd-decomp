@@ -8383,3 +8383,54 @@ gReinSlot2StartOffset = 0x800AA350;
 gReinSlot2EndOffset = 0x800AA35C;
 gReinSlot1LooseOffset = 0x800AA368;
 gReinSlot0LooseOffset = 0x800AA374;
+
+// Camera setup from the scene header. Evidence: docs/evidence/names/level_camera_init_names.md
+gLevelCameraInitCallbacks = 0x80082B40;
+camera_run_level_init = 0x15005A60; // type:func
+camera_init_distance_2_angle_1 = 0x15005EE0; // type:func
+camera_init_distance_3_angle_1 = 0x15005F20; // type:func
+camera_init_presets_0_and_2 = 0x15006170; // type:func
+camera_init_point_state = 0x151298C0; // type:func
+gCameraPointInitStates = 0x800DC028;
+
+// Cog Land lighting and the two scrolling tiles. Evidence: docs/evidence/names/level_visuals_names.md
+gCogLandInitialAmbientRed = 0x800DCDA4;
+gCogLandInitialAmbientGreen = 0x800DCDA8;
+gCogLandInitialAmbientBlue = 0x800DCDAC;
+gCogLandInitialDirectionalAmbientRed = 0x800DCDB0;
+gCogLandInitialDirectionalAmbientGreen = 0x800DCDB4;
+gCogLandInitialDirectionalAmbientBlue = 0x800DCDB8;
+gCogLandInitialDirectionalLightAmount = 0x800DCDBC;
+gCogLandInitialDirectionalAmbientAmount = 0x800DCDC0;
+gCogLandUpperMusicActive = 0x800887F4;
+gLevelTile0ScrollS = 0x80088890;
+gLevelTile0ScrollT = 0x80088894;
+gLevelTile1ScrollS = 0x80088898;
+gLevelTile1ScrollT = 0x8008889C;
+
+// Camera zones and placed object alpha. Evidence: docs/evidence/names/zone_object_alpha_names.md
+gEventScriptArguments = 0x800D2F60;
+gUBendObjectF5AndFAAlpha = 0x800888C0;
+gUBendObjectF4AndF9Alpha = 0x800888C4;
+gUBendObjectF3AndF8Alpha = 0x800888C8;
+gUBendObjectF5AndFAAlphaTarget = 0x800888CC;
+gUBendObjectF4AndF9AlphaTarget = 0x800888D0;
+gUBendObjectF3AndF8AlphaTarget = 0x800888D4;
+gUBendObjectF5AndFAAlphaVelocity = 0x800888D8;
+gUBendObjectF4AndF9AlphaVelocity = 0x800888DC;
+gUBendObjectF3AndF8AlphaVelocity = 0x800888E0;
+gWarbossObjectF3Alpha = 0x80088AD0;
+gWarbossObjectF4Alpha = 0x80088AD4;
+gWarbossObjectF5Alpha = 0x80088AD8;
+gWarbossObjectF3AlphaTarget = 0x80088ADC;
+gWarbossObjectF4AlphaTarget = 0x80088AE0;
+gWarbossObjectF5AlphaTarget = 0x80088AE4;
+gWarbossObjectF3AlphaVelocity = 0x80088AE8;
+gWarbossObjectF4AlphaVelocity = 0x80088AEC;
+gWarbossObjectF5AlphaVelocity = 0x80088AF0;
+
+// U Bend split and spray motion. Evidence: docs/evidence/names/u_bend_split_names.md
+actor_hide_upper_body = 0x15194AB4; // type:func
+player_split_in_two = 0x151951E0; // type:func
+actor_update_split_half = 0x150D13A0; // type:func
+blood_spray_create_for_split_half = 0x150D10E4; // type:func

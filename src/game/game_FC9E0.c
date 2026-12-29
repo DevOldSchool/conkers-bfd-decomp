@@ -17,31 +17,31 @@ void player_ground_vapor_update(s32 arg0) {
  * game_FE340 also updates them.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-s32 D_80088890 = 0;
-s32 D_80088894 = 0;
-s32 D_80088898 = 0;
-s32 D_8008889C = 0;
+s32 gLevelTile0ScrollS = 0;
+s32 gLevelTile0ScrollT = 0;
+s32 gLevelTile1ScrollS = 0;
+s32 gLevelTile1ScrollT = 0;
 
 void level_w1_poo_boss_update(s32 arg0) {
-    s32 count;
-    s32 temp_v1;
+    s32 ticks;
+    s32 scrollStep;
 
-    count = gFrameTicks;
-    D_80088890 += count * 0x1A;
-    temp_v1 = count * 0x1C;
-    D_80088894 -= temp_v1;
-    D_80088898 -= temp_v1;
+    ticks = gFrameTicks;
+    gLevelTile0ScrollS += ticks * 0x1A;
+    scrollStep = ticks * 0x1C;
+    gLevelTile0ScrollT -= scrollStep;
+    gLevelTile1ScrollS -= scrollStep;
 }
 
-typedef struct GameFC9E0Command {
+typedef struct LevelTileCommand {
     u32 w0;
     u32 w1;
-} GameFC9E0Command;
+} LevelTileCommand;
 
-GameFC9E0Command *level_w1_poo_boss_draw(GameFC9E0Command *arg0) {
-    { GameFC9E0Command *command = arg0++; command->w0 = 0xF2000000 | (((D_80088890 >> 7) & 0xFFF) << 12) | ((D_80088894 >> 7) & 0xFFF); command->w1 = 0x47E47E; }
-    { GameFC9E0Command *command = arg0++; command->w0 = 0xF2000000 | (((D_80088898 >> 7) & 0xFFF) << 12) | ((D_8008889C >> 7) & 0xFFF); command->w1 = 0x0147E47E; }
-    return arg0;
+LevelTileCommand *level_w1_poo_boss_draw(LevelTileCommand *gdl) {
+    { LevelTileCommand *command = gdl++; command->w0 = 0xF2000000 | (((gLevelTile0ScrollS >> 7) & 0xFFF) << 12) | ((gLevelTile0ScrollT >> 7) & 0xFFF); command->w1 = 0x47E47E; }
+    { LevelTileCommand *command = gdl++; command->w0 = 0xF2000000 | (((gLevelTile1ScrollS >> 7) & 0xFFF) << 12) | ((gLevelTile1ScrollT >> 7) & 0xFFF); command->w1 = 0x0147E47E; }
+    return gdl;
 }
 void *memcpy(void *, const void *, u32);
 

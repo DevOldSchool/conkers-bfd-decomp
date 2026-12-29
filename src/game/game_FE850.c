@@ -8,34 +8,34 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_callback_clusters.md
  */
 
-typedef struct GameFE850State {
-    u8 pad0[0x3C];
+typedef struct SplitBodyMotion {
+    u8 unk_0[0x3C];
     f32 xzVelocity;
-    u8 pad40[0x78];
+    u8 unk_40[0x78];
     f32 pitch;
-    f32 field_BC;
-    u8 padC0[4];
+    f32 pitchStep;
+    u8 unk_C0[4];
     f32 roll;
-    u8 padC8[0x80];
-    f32 field_148;
-} GameFE850State;
+    u8 unk_C8[0x80];
+    f32 rollStep;
+} SplitBodyMotion;
 
-void actor_move(GameFE850State *);
+void actor_move(SplitBodyMotion *);
 void effect_update_flicker_value(f32 *, f32, f32 *, f32, f32, f32, f32, f32 *);
 void light_set_ambient(s32, s32, s32, u8);
 
-void func_150D13A0(GameFE850State *arg0) {
-    f32 velocity_x;
-    f32 velocity_y;
+void actor_update_split_half(SplitBodyMotion *half) {
+    f32 pitchStep;
+    f32 rollStep;
 
-    velocity_x = arg0->field_BC;
-    arg0->pitch += velocity_x;
-    arg0->field_BC = velocity_x * 0.99f;
-    velocity_y = arg0->field_148;
-    arg0->xzVelocity *= 0.97f;
-    arg0->roll += velocity_y;
-    arg0->field_148 = velocity_y * 0.95f;
-    actor_move(arg0);
+    pitchStep = half->pitchStep;
+    half->pitch += pitchStep;
+    half->pitchStep = pitchStep * 0.99f;
+    rollStep = half->rollStep;
+    half->xzVelocity *= 0.97f;
+    half->roll += rollStep;
+    half->rollStep = rollStep * 0.95f;
+    actor_move(half);
 }
 /* Call context: placed_object_find_by_id: unique active project prototype */
 

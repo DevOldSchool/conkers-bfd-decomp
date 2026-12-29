@@ -8,25 +8,26 @@
  */
 
 typedef struct {
-    u8 pad0[0x28];
-    s16 field_28;
-    s16 field_2A;
-    s16 field_2C;
-    s16 field_2E;
-    s8 field_30;
-} Game3CE80Object;
+    u8 unk_0[0x28];
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 impactY;
+    s8 rippleMode;
+} CogLandDripEmitter;
 
 
-void cog_land_drip_emitter_create(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    Game3CE80Object *temp_v0;
+void cog_land_drip_emitter_create(s32 x, s32 y, s32 z, s32 impactY, s32 rippleMode) {
+    CogLandDripEmitter *emitter;
 
-    temp_v0 = timer_callback_object_create_without_draw_callback((s16)((random_u32() & 0x7F) + 0xA), 1, -1, 1, 0, 0xA, 0xFF, 0);
-    if (temp_v0 != 0) {
-        temp_v0->field_28 = (s16)arg0;
-        temp_v0->field_2A = (s16)arg1;
-        temp_v0->field_2C = (s16)arg2;
-        temp_v0->field_2E = (s16)arg3;
-        temp_v0->field_30 = (s8)arg4;
+    emitter = timer_callback_object_create_without_draw_callback((s16)((random_u32() & 0x7F) + 0xA),
+                                                                 1, -1, 1, 0, 0xA, 0xFF, 0);
+    if (emitter != 0) {
+        emitter->x = (s16)x;
+        emitter->y = (s16)y;
+        emitter->z = (s16)z;
+        emitter->impactY = (s16)impactY;
+        emitter->rippleMode = (s8)rippleMode;
     }
 }
 typedef struct {
@@ -82,12 +83,12 @@ void level_w1_cog_land_init(void) {
     cog_land_drip_emitter_create(-0x870, 0x36E, 0x4E1, -0x602, 2);
     cog_land_drip_emitter_create(-0xBD5, 0x3F1, 0x659, -0x602, 2);
     cog_land_drip_emitter_create(-0xE6B, -0x263, -0x427, -0x647, 1);
-    D_800DCDA4 = gAmbientLightColor[0];
-    D_800DCDA8 = gAmbientLightColor[1];
-    D_800DCDAC = gAmbientLightColor[2];
-    D_800DCDB0 = gDirectionalAmbientColor[0];
-    D_800DCDB4 = gDirectionalAmbientColor[1];
-    D_800DCDB8 = gDirectionalAmbientColor[2];
-    D_800DCDBC = gDirectionalLightAmount;
-    D_800DCDC0 = gDirectionalAmbientAmount;
+    gCogLandInitialAmbientRed = gAmbientLightColor[0];
+    gCogLandInitialAmbientGreen = gAmbientLightColor[1];
+    gCogLandInitialAmbientBlue = gAmbientLightColor[2];
+    gCogLandInitialDirectionalAmbientRed = gDirectionalAmbientColor[0];
+    gCogLandInitialDirectionalAmbientGreen = gDirectionalAmbientColor[1];
+    gCogLandInitialDirectionalAmbientBlue = gDirectionalAmbientColor[2];
+    gCogLandInitialDirectionalLightAmount = gDirectionalLightAmount;
+    gCogLandInitialDirectionalAmbientAmount = gDirectionalAmbientAmount;
 }

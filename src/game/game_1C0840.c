@@ -16,22 +16,22 @@ typedef struct DripEmitterParams {
     s16 x;
     s16 y;
     s16 z;
-    s16 height;             // -10000 for none
-    u8 makeRipple;
+    s16 impactY;             // -10000 for none
+    u8 rippleMode;
 } DripEmitterParams;
 
 void drip_emitter_expire(TimedEffect *emitter) {
     DripEmitterParams *pos = (DripEmitterParams *)(emitter + 1);
-    s16 height;
+    s16 impactY;
     UprightSpritePacket packet;
 
     bzero(&packet, 0xA8);
-    height = pos->height;
-    if (-10000.0f != (f32)height) {
-        packet.unk_96 = height;
+    impactY = pos->impactY;
+    if (-10000.0f != (f32)impactY) {
+        packet.unk_96 = impactY;
     } else {
         packet.unk_96 = (s16)((f32)pos->y - 200.0f);
-        pos->makeRipple = 0;
+        pos->rippleMode = 0;
     }
     packet.x = pos->x;
     packet.y = pos->y;
@@ -41,7 +41,7 @@ void drip_emitter_expire(TimedEffect *emitter) {
     packet.callback = 0xF;
     packet.texture = 0x45;
     packet.unk_86 = 0xA;
-    packet.unk_A3 = pos->makeRipple;
+    packet.unk_A3 = pos->rippleMode;
     packet.flags = 0x4880;
     packet.alpha = 0x80;
     upright_sprite_init_vertices(&packet, 0xFF, 0xFF, 0xFF, 0x80);
