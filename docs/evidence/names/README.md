@@ -108,6 +108,7 @@
 | Screen flashes, fades and cutscene bands, waiting for review | [Flash colors, timers and the two moving edges](screen_flashes_names.md) |
 | Wipe transitions, reticles and cutscene positioning, waiting for review | [Death and opening stages, center projection and mirrored drawing](wipe_transitions_names.md) |
 | View matrices and reflection vectors, waiting for review | [Two view builders and the camera's buffered LookAt state](look_at_views_names.md) |
+| Frame tables for sprites, beams and surface marks, waiting for review | [Texture selection and the two shifts before the frame lookup](effect_frame_ids_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

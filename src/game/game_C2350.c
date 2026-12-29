@@ -46,16 +46,18 @@ struct SpriteDrawState;
 void texture_source_resolve(TextureSource *, s32, struct SpriteDrawState *);
 s32 texture_load_resolved(Gfx *, ResolvedTexture *, s32, s32, s32, s32, s32, s32, s32, s32);
 
-s32 texture_source_load(s32 arg0, TextureSource *arg1, s32 arg2, struct SpriteDrawState *arg3, s32 arg4, s32 arg5,
-                        s32 arg6, s32 arg7, s32 arg8) {
-    texture_source_resolve(arg1, arg2, arg3);
-    return texture_load_resolved((Gfx *)arg0, &gResolvedTexture, arg4, arg5, 0, arg6, arg7, 0x100, 0x100, arg8);
+s32 texture_source_load(s32 gdl, TextureSource *source, s32 frame, struct SpriteDrawState *owner, s32 tmem, s32 tile,
+                        s32 offsetS, s32 wrapMode, s32 minUsers) {
+    texture_source_resolve(source, frame, owner);
+    return texture_load_resolved((Gfx *)gdl, &gResolvedTexture, tmem, tile, 0, offsetS, wrapMode, 0x100, 0x100,
+                                 minUsers);
 }
 s32 texture_source_load_with_offset(s32 gdl, TextureSource *source, s32 frame, struct SpriteDrawState *owner,
                                     s32 tmem, s32 tile, s32 offsetS, s32 wrapMode, s32 tileS, s32 tileT,
-                                    s32 arg10) {
+                                    s32 minUsers) {
     texture_source_resolve(source, frame, owner);
-    return texture_load_resolved((Gfx *)gdl, &gResolvedTexture, tmem, tile, 0, offsetS, wrapMode, tileS, tileT, arg10);
+    return texture_load_resolved((Gfx *)gdl, &gResolvedTexture, tmem, tile, 0, offsetS, wrapMode, tileS, tileT,
+                                 minUsers);
 }
 
 typedef struct SpriteDrawState {
@@ -70,29 +72,29 @@ typedef struct SpriteDrawState {
     ResolvedTexture *texture;
 } SpriteDrawState;
 
-void texture_source_resolve(TextureSource *arg0, s32 arg1, SpriteDrawState *arg2) {
-    u32 data;
+void texture_source_resolve(TextureSource *source, s32 frame, SpriteDrawState *owner) {
+    u32 image;
 
-    if (arg2 != 0) {
-        arg2->texture = &gResolvedTexture;
+    if (owner != 0) {
+        owner->texture = &gResolvedTexture;
     }
-    data = arg0->image.id;
-    if (data < 0x10000000U) {
-        gResolvedTexture.image = data;
+    image = source->image.id;
+    if (image < 0x10000000U) {
+        gResolvedTexture.image = image;
     } else {
-        gResolvedTexture.image = ((u32 *)data)[arg1 >> 8];
+        gResolvedTexture.image = ((u32 *)image)[frame >> 8];
     }
-    gResolvedTexture.width = arg0->width;
-    gResolvedTexture.height = arg0->height;
-    gResolvedTexture.format = arg0->format;
-    gResolvedTexture.size = arg0->size;
-    gResolvedTexture.frames = arg0->frames;
+    gResolvedTexture.width = source->width;
+    gResolvedTexture.height = source->height;
+    gResolvedTexture.format = source->format;
+    gResolvedTexture.size = source->size;
+    gResolvedTexture.frames = source->frames;
 }
 /* Call context: flat_asset_load: unique active project prototype */
 s32 flat_asset_load(s32, s32 *, s32, s32);
 
 s32 texture_load_resolved(Gfx *gdl, ResolvedTexture *texture, s32 tmem, s32 tile, s32 frame, s32 offsetS,
-                          s32 wrapMode, s32 tileS, s32 tileT, s32 arg9) {
+                          s32 wrapMode, s32 tileS, s32 tileT, s32 minUsers) {
     s32 width;
     s32 size;
     s32 masks;
@@ -110,7 +112,7 @@ s32 texture_load_resolved(Gfx *gdl, ResolvedTexture *texture, s32 tmem, s32 tile
     size >>= gTextureLoadCountShift[texture->size];
     gSpriteTextureImage = texture->image;
     if (gSpriteTextureImage < 0x10000000U) {
-        gSpriteTextureImage = flat_asset_load(gSpriteTextureImage, NULL, arg9, 0);
+        gSpriteTextureImage = flat_asset_load(gSpriteTextureImage, NULL, minUsers, 0);
     }
     if (gSpriteTextureImage != 0x80000000) {
         gSpriteTextureImage += (size + size) * frame;

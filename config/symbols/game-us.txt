@@ -8056,3 +8056,27 @@ matrix_look_at_view_fixed = 0x15047688; // type:func
 matrix_look_at_view_reflect = 0x15047700; // type:func
 matrix_look_at_view_reflect_fixed = 0x15047B80; // type:func
 gViewLookAt = 0x800D9B90;
+
+// Frame tables for sprites, beams and surface marks. Evidence: docs/evidence/names/effect_frame_ids_names.md
+gBlastDustTextureIds = 0x80090818;
+gImpactRingSpriteTextureIds = 0x80090854;
+gBubbleSpriteTextureIds = 0x8009088C;
+gJointSprayTexture62Ids = 0x80090910;
+gGunfireScreenTextureIds = 0x800909A4;
+gDamageSmokeTextureIds = 0x80090A50;
+gDebrisGroundTexture4Ids = 0x8009073C;
+gHeavyFootstepTextureIds = 0x80090868;
+gBulletBeamTextureIds = 0x8009091C;
+gBugaGroundTexture75Ids = 0x80090940;
+gBugaGroundTexture76Ids = 0x80090944;
+gScorchMarkTextureIds = 0x80090950;
+gDinosaurGroundTextureIds = 0x80090954;
+gBulletHoleTextureIds = 0x80090988;
+gGroundBeamTextureIds = 0x800909F4;
+gBankBulletHoleTextureIds = 0x80090A4C;
+gLightningBeamTextureIds = 0x80090A7C;
+gElectricArcTextureIds = 0x80090878;
+gRopeLineTextureIds = 0x800908A8;
+gColoredTrailTextureIds = 0x80090920;
+gActorPairStrandTextureIds = 0x8009096C;
+gJointStrandTextureIds = 0x80090970;

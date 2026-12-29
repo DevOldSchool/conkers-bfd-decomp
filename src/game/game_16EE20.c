@@ -808,27 +808,29 @@ Gfx *render_set_prim_color(Gfx *gdl, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32
 s32 texture_source_load_with_offset();
 u32 texture_get_image(s32, s32, s32, u8);               /* extern */
 
-s32 render_load_texture(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, u8 arg7, s32 arg8, u8 *arg9, s32 arg10) {
-    u32 texture;
+s32 render_load_texture(s32 gdl, s32 source, s32 frame, s32 wrapMode, s32 offsetS, s32 offsetT,
+                        s32 textureIndex, u8 mode, s32 owner, u8 *sync, s32 minUsers) {
+    u32 image;
 
-    texture = texture_get_image(arg1, arg6, arg2 >> 16, arg7);
-    if ((texture != gRenderLastTexture) || (arg3 != gRenderTextureWrapMode) || (arg4 != gRenderTextureOffsetS) ||
-         (arg5 != gRenderTextureOffsetT) || (arg8 != gRenderTextureOwnerKey)) {
-        if (*arg9 == 1) {
-            *arg9 = 0;
+    image = texture_get_image(source, textureIndex, frame >> 16, mode);
+    if ((image != gRenderLastTexture) || (wrapMode != gRenderTextureWrapMode) || (offsetS != gRenderTextureOffsetS) ||
+         (offsetT != gRenderTextureOffsetT) || (owner != gRenderTextureOwnerKey)) {
+        if (*sync == 1) {
+            *sync = 0;
         }
         if ((gLevel == LEVEL_W5_THRONE_ROOM) || (gLevel == LEVEL_W2_HARBOUR) || (gLevel == LEVEL_THE_WINDMILL) || (gLevel == LEVEL_W1_WINDMILL_EXPLODED) || (gLevel == LEVEL_W1_BRONTO_CAVERN) || (gMultiplayer != 0)) {
-            arg10 = 3;
+            minUsers = 3;
         }
-        arg0 = texture_source_load_with_offset(arg0, arg1, arg2 >> 8, arg8, 0, 0, 0, arg3, arg4, arg5, arg10);
-        gRenderLastTexture = texture;
-        gRenderTextureWrapMode = arg3;
-        gRenderTextureOffsetS = arg4;
-        gRenderTextureOffsetT = arg5;
-        // rom-evidence: lw $t7,0x0($a0) at 0x15142F9C and sw $t7,0x0($a0) at 0x15142FA4 load and store gRenderTextureOwnerKey itself; arg8 scores 610
+        gdl = texture_source_load_with_offset(gdl, source, frame >> 8, owner, 0, 0, 0, wrapMode, offsetS, offsetT,
+                                              minUsers);
+        gRenderLastTexture = image;
+        gRenderTextureWrapMode = wrapMode;
+        gRenderTextureOffsetS = offsetS;
+        gRenderTextureOffsetT = offsetT;
+        // rom-evidence: lw $t7,0x0($a0) at 0x15142F9C and sw $t7,0x0($a0) at 0x15142FA4. Using owner here scores 610.
         gRenderTextureOwnerKey = gRenderTextureOwnerKey;
     }
-    return arg0;
+    return gdl;
 }
 
 Gfx *render_set_other_mode(Gfx *gdl, s32 arg1, s32 arg2, u8 *arg3) {
@@ -849,40 +851,40 @@ s16 render_combine_mode_key(u8 mode, s32 arg1) {
 }
 
 u32 texture_get_image(s32 source, s32 index, s32 frame, u8 mode) {
-    u32 value;
+    u32 image;
     u32 *table;
 
     switch (mode) {
     case 4:
-        value = gFlameJetTexture.image;
+        image = gFlameJetTexture.image;
         break;
     case 3:
-        value = gEffectMode3Texture.image;
+        image = gEffectMode3Texture.image;
         break;
     case 1:
-        value = 0;
+        image = 0;
         break;
     case 2:
-        value = gTrailMotionTextureIds[index];
+        image = gTrailMotionTextureIds[index];
         break;
     case 5:
-        value = index;
+        image = index;
         break;
     case 6:
         // RULE-EXCEPTION: once-used copy, the reference copies the slot word. Direct image.table[frame] scores 565.
         // 0x151430DC lw $v0,0($a0), 0x151430F0 or $a1,$v0,$zero
         table = ((TextureSource *)source)->image.table;
         if (((TextureSource *)source)->image.id >= 0x10000000U) {
-            value = table[frame];
+            image = table[frame];
         } else {
-            value = ((TextureSource *)source)->image.id;
+            image = ((TextureSource *)source)->image.id;
         }
         break;
     default:
-        value = gTextureSources[index].image.table[frame];
+        image = gTextureSources[index].image.table[frame];
         break;
     }
-    return value;
+    return image;
 }
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void guMtxL2F(void *, s32);
