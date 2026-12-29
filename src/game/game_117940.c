@@ -7,23 +7,23 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_singletons_final.md
  */
 
-typedef struct Game117940Phase {
-    u32 phase_80;
-    s32 phase_step_84;
-    f32 base_88;
-    f32 amplitude_8C;
-} Game117940Phase;
+typedef struct SprayPowerOscillator {
+    u32 phase;
+    s32 step;
+    f32 base;
+    f32 amplitude;
+} SprayPowerOscillator;
 
-typedef struct Game117940State {
-    u8 pad0[0x80];
-    Game117940Phase phase;
-} Game117940State;
+typedef struct OscillatingSpray {
+    u8 unk_0[0x80];
+    SprayPowerOscillator phase;
+} OscillatingSpray;
 
-f32 func_150EA490(Game117940State *arg0) {
-    Game117940Phase *phase = &arg0->phase;
+f32 blood_spray_power_sine(OscillatingSpray *spray) {
+    SprayPowerOscillator *phase = &spray->phase;
     f32 result;
 
-    result = (effect_cos_byte((phase->phase_80 >> 16) - 0x40) * phase->amplitude_8C) + phase->base_88;
-    phase->phase_80 += (u32)phase->phase_step_84 * (u32)gFrameTicks;
+    result = (effect_cos_byte((phase->phase >> 16) - 0x40) * phase->amplitude) + phase->base;
+    phase->phase += (u32)phase->step * (u32)gFrameTicks;
     return result;
 }

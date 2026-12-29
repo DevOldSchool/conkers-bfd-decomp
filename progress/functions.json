@@ -700,7 +700,7 @@
             "verified_revision": "working-tree"
           },
           "state": "matched",
-          "symbol": "func_151348F0",
+          "symbol": "blood_drip_emit_none",
           "vram": "0x151348F0"
         }
       },
@@ -73035,7 +73035,7 @@
           },
           "size_bytes": 112,
           "state": "matched",
-          "symbol": "func_150EA490",
+          "symbol": "blood_spray_power_sine",
           "vram": "0x150EA490"
         }
       },
@@ -78561,7 +78561,7 @@
           },
           "size_bytes": 204,
           "state": "matched",
-          "symbol": "func_150EA500",
+          "symbol": "cutscene_create_bubble_drip",
           "vram": "0x150EA500"
         }
       },
@@ -78579,7 +78579,7 @@
           },
           "size_bytes": 788,
           "state": "matched",
-          "symbol": "func_150EA5CC",
+          "symbol": "blood_drip_emit_rising_bubble",
           "vram": "0x150EA5CC"
         }
       },
@@ -78651,7 +78651,7 @@
           },
           "size_bytes": 300,
           "state": "matched",
-          "symbol": "func_150E9FE0",
+          "symbol": "cutscene_create_bubble_spray",
           "vram": "0x150E9FE0"
         }
       },
@@ -78669,7 +78669,7 @@
           },
           "size_bytes": 16,
           "state": "matched",
-          "symbol": "func_150EA10C",
+          "symbol": "blood_spray_restart_phase",
           "vram": "0x150EA10C"
         }
       },
@@ -78687,7 +78687,7 @@
           },
           "size_bytes": 884,
           "state": "matched",
-          "symbol": "func_150EA11C",
+          "symbol": "blood_spray_emit_bubble",
           "vram": "0x150EA11C"
         }
       },

@@ -67,6 +67,7 @@
 | Model materials, texture bindings and projection callbacks, waiting for review | [Model segment bindings and render tables](model_material_names.md) |
 | Animated model movement, the money caption and the million display, waiting for review | [Animated model transforms and both money displays](animated_display_names.md) |
 | Joint spray correction, actor velocity and animated fragments, waiting for review | [Joint spray correction and animated fragment motion](actor_motion_piece_names.md) |
+| Joint spray timing and two cutscene bubble emitters, waiting for review | [Joint spray timing and the two cutscene bubble paths](spray_bubble_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

@@ -535,9 +535,9 @@ void blood_spray_emit_smoke(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 ar
         particle.intensity = 0xFF;
         particle.timer = random_u32() % 18U + 0x19;
         particle.halfWidth = particle.halfHeight = random_fraction() * 53.0f + 49.0f;
-        particle.velocity.x = (arg1->x - arg0->x) * arg5->unk_74;
-        particle.velocity.y = (arg1->y - arg0->y) * arg5->unk_74;
-        particle.velocity.z = (arg1->z - arg0->z) * arg5->unk_74;
+        particle.velocity.x = (arg1->x - arg0->x) * arg5->power;
+        particle.velocity.y = (arg1->y - arg0->y) * arg5->power;
+        particle.velocity.z = (arg1->z - arg0->z) * arg5->power;
         particle.position.x = arg0->x - arg5->actor->x_position;
         particle.position.y = arg0->y - arg5->actor->y_position;
         particle.position.z = arg0->z - arg5->actor->z_position;
@@ -550,7 +550,7 @@ void blood_spray_emit_smoke(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 ar
         particle.offset.x = arg5->actor->x_position;
         particle.offset.y = arg5->actor->y_position;
         particle.offset.z = arg5->actor->z_position;
-        spawned = sprite_effect_create(&particle, 1, 0x10, arg5->unk_0C, arg5->link.group);
+        spawned = sprite_effect_create(&particle, 1, 0x10, arg5->eventKey, arg5->link.group);
         if (spawned != NULL) {
             memcpy(&((Game1E9A30Payload *)(spawned + 1))->drag, &scale, 4);
             memcpy(&((Game1E9A30Payload *)(spawned + 1))->owner, &owner, 8);

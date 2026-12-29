@@ -126,7 +126,7 @@ void actor_create_joint_0_blood_spray(Actor *actor, s32 arg1, s32 arg2) {
 }
 
 s32 blood_spray_update_constant_power(BloodSprayEffect *spray) {
-    spray->unk_74 = 0.402f;
+    spray->power = 0.402f;
     return 1;
 }
 
@@ -208,9 +208,9 @@ void blood_spray_emit_pieces_when_moving(Vec3f *start, Vec3f *end, s32 startVelo
                 descriptor.actorKey = spray->actor->unique_id;
                 descriptor.attachmentMode = 1;
                 descriptor.position = *start;
-                motion.velocity.x = (end->x - start->x) * spray->unk_74;
-                motion.velocity.y = (end->y - start->y) * spray->unk_74;
-                motion.velocity.z = (end->z - start->z) * spray->unk_74;
+                motion.velocity.x = (end->x - start->x) * spray->power;
+                motion.velocity.y = (end->y - start->y) * spray->power;
+                motion.velocity.z = (end->z - start->z) * spray->power;
                 descriptor.position.x += motion.velocity.x * age;
                 descriptor.position.y += motion.velocity.y * age;
                 descriptor.position.z += motion.velocity.z * age;
@@ -230,7 +230,7 @@ void blood_spray_emit_pieces_when_moving(Vec3f *start, Vec3f *end, s32 startVelo
                 motion.gravity = random * 0.001f;
                 motion.damping = 0.982883f;
                 animated_model_effect_create_with_motion(&descriptor, &motion, 0, random_fraction() * 1814.0f * 0.001f,
-                    0, 0, 0, spray->unk_0C, spray->link.group);
+                    0, 0, 0, spray->eventKey, spray->link.group);
             }
         }
     }

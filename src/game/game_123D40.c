@@ -114,5 +114,5 @@ void blood_spray_emit_drop_random_size(void *arg0, void *arg1, void *arg2, void 
     liquid_drop_create(local.vectorA4, local.vector8C, 1, local.field88,
                    local.field86, (u8)local.field85, local.scale, selected,
                    1.8f, 1.8f, 1, (s32)&local.value, 1,
-                   variant, arg5->unk_0C, arg5->link.group);
+                   variant, arg5->eventKey, arg5->link.group);
 }

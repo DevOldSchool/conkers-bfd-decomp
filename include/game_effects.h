@@ -1000,7 +1000,7 @@ typedef struct BloodTrailEffect {
 /* Type 0x29, effects/blood.c: blood_spray_create(params, payload size). Sprays between two points that hang on a joint of an actor. */
 typedef struct BloodSprayEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
     s32 flags;
     s32 unk_14;
@@ -1010,26 +1010,26 @@ typedef struct BloodSprayEffect {
     u8 joint;
     u8 unk_21[3];
     Vec3f offsets[2];       // of the two points, from the joint
-    u8 unk_3C;
+    u8 cycleFlags;
     u8 unk_3D;
-    s16 unk_3E;
-    s16 unk_40;
+    s16 onTime;
+    s16 offTime;
     s16 timer;
-    u16 unk_44;
-    s8 unk_46;              // row of gBloodSprayUpdateCallbacks, -1 for none
+    u16 sound;
+    s8 cycleCallback;              // row of gBloodSprayUpdateCallbacks, -1 for none
     s8 shapeCallback;              // row of gBloodSprayEmitCallbacks, -1 for none
     s8 scaleCallback;              // row of gBloodSprayPowerCallbacks, -1 for none
     u8 unk_49[3];
     f32 rate;
     u8 callbackSet;
-    s8 updateCallback;      // row of D_80089B6C, -1 for none
+    s8 updateCallback;      // row of gBloodSprayActiveCallbacks, -1 for none
     u8 unk_52[2];
-    s16 unk_54;
+    s16 cycleTimer;
     u8 unk_56[2];
     Vec3f points[2];        // of the last update
-    f32 unk_70;
-    f32 unk_74;             // what the callback of scaleCallback returned
-    f32 unk_78;
+    f32 accumulator;
+    f32 power;             // what the callback of scaleCallback returned
+    f32 sampleAge;
     u8 unk_7C[4];
 } BloodSprayEffect;         // size 0x80
 

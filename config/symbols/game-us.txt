@@ -7365,3 +7365,13 @@ screen_effect_fade_in = 0x150FB2E0; // type:func
 // Joint spray correction, actor velocity and animated fragments. Evidence: docs/evidence/names/actor_motion_piece_names.md
 actor_get_reverse_velocity = 0x1515C0F8; // type:func
 actor_velocity_effect_reset_frame = 0x1515C158; // type:func
+
+// Joint spray timing and two cutscene bubble emitters. Evidence: docs/evidence/names/spray_bubble_names.md
+cutscene_create_bubble_spray = 0x150E9FE0; // type:func
+blood_spray_restart_phase = 0x150EA10C; // type:func
+blood_spray_emit_bubble = 0x150EA11C; // type:func
+blood_spray_power_sine = 0x150EA490; // type:func
+gBloodSprayActiveCallbacks = 0x80089B6C;
+cutscene_create_bubble_drip = 0x150EA500; // type:func
+blood_drip_emit_rising_bubble = 0x150EA5CC; // type:func
+blood_drip_emit_none = 0x151348F0; // type:func

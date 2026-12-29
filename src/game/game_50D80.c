@@ -1260,8 +1260,8 @@ void shot_tracer_create(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, s
                         s32, u8, u8, f32, f32, f32, f32, f32, f32);
 void shot_tracer_attach(s32, u8, s16, s32, f32, f32, f32, f32, f32, f32, s16, s16, u16, u8);
 void ground_fire_sweep_follow_position(void *, void *, s32, s16);
-s32 func_150E9FE0(void *, s16, s32, s32);
-void func_150EA500(void *, s16, s32, s32);
+s32 cutscene_create_bubble_spray(void *, s16, s32, s32);
+void cutscene_create_bubble_drip(void *, s16, s32, s32);
 void actor_joint_5_smoke_create(void *, s16, u8, s32);
 void func_150F6890(void *, s16, s32, s32);
 void func_150F802C(f32 *, s16, u8, s32);
@@ -1964,7 +1964,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             if (command->mode == 0) {
                 delta = cutscene_find_event((u32) command, command->type, track, &handle, 1, command->id, 0, 0, 0,
                                             0, sceneSlot) - eventTime;
-                func_150E9FE0(trackActor, delta, (u8) sceneIndex, 0);
+                cutscene_create_bubble_spray(trackActor, delta, (u8) sceneIndex, 0);
             }
         } else if (command->id == 0x51) {
             s32 delta;
@@ -1973,7 +1973,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             if (command->mode == 0) {
                 delta = cutscene_find_event((u32) command, command->type, track, &handle, 1, command->id, 0, 0, 0,
                                             0, sceneSlot) - eventTime;
-                func_150EA500(trackActor, delta, (u8) sceneIndex, 0);
+                cutscene_create_bubble_drip(trackActor, delta, (u8) sceneIndex, 0);
             }
         } else if (command->id == 0x48) {
             f32 offset[2];

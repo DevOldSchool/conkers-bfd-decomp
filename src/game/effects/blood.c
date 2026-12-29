@@ -409,7 +409,7 @@ void blood_drip_event(Blood347CCState *arg0, Blood347CCEvent *arg1, u8 arg2) {
         arg0->field18 = arg1->field08;
     }
 }
-void func_151348F0(f32 arg0, f32 arg1, s32 arg2, s32 arg3) {
+void blood_drip_emit_none(f32 arg0, f32 arg1, s32 arg2, s32 arg3) {
 
 }
 
@@ -561,34 +561,34 @@ typedef struct BloodSpray {
     u8 unk_0[0x10];
     s32 flags;
     u8 unk_14[4];
-    u8 unk18;
+    u8 actorKey;
     u8 unk_19[3];
     Actor *owner;
-    u8 unk20;
+    u8 joint;
     u8 unk_21[3];
-    Vec3f unk24;
-    Vec3f unk30;
-    u8 unk3C;
+    Vec3f startOffset;
+    Vec3f endOffset;
+    u8 cycleFlags;
     u8 unk_3D;
-    s16 unk3E;
-    s16 unk40;
-    s16 unk42;
+    s16 onTime;
+    s16 offTime;
+    s16 timer;
     u8 unk_44[2];
-    s8 unk46;
-    s8 unk47;
-    s8 unk48;
+    s8 cycleCallback;
+    s8 shapeCallback;
+    s8 scaleCallback;
     u8 unk_49[3];
-    f32 unk4C;
+    f32 rate;
     u8 unk_50;
-    s8 unk51;
+    s8 updateCallback;
     u8 unk_52[2];
-    s16 unk54;
+    s16 cycleTimer;
     u8 unk_56[2];
-    Vec3f unk58;
-    Vec3f unk64;
-    f32 unk70;
-    f32 unk74;
-    f32 unk78;
+    Vec3f startPoint;
+    Vec3f endPoint;
+    f32 accumulator;
+    f32 power;
+    f32 sampleAge;
 } BloodSpray;
 
 typedef s32 (*BloodSprayCallback)(BloodSpray *);
@@ -598,44 +598,46 @@ typedef f32 (*BloodSprayScale)(BloodSpray *);
 extern BloodSprayCallback gBloodSprayUpdateCallbacks[];
 extern BloodSprayShape gBloodSprayEmitCallbacks[];
 extern BloodSprayScale gBloodSprayPowerCallbacks[];
-extern BloodSprayCallback D_80089B6C[];
-void blood_spray_transform_points(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+extern BloodSprayCallback gBloodSprayActiveCallbacks[];
+void blood_spray_transform_points(s32 matrix, s32 startOffset, s32 endOffset, s32 start, s32 end);
 
-void blood_spray_update(void *arg0) {
-    BloodSpray *spray = arg0;
+void blood_spray_update(void *effect) {
+    BloodSpray *spray = effect;
     u8 remove;
     u8 *bone;
 
     remove = 0;
-    if ((spray->owner->interaction_state == 0) || (spray->owner->unique_id != spray->unk18)) {
+    if ((spray->owner->interaction_state == 0) || (spray->owner->unique_id != spray->actorKey)) {
         remove = 1;
     }
     if (spray->flags & 1) {
         if (remove == 0) {
             if ((spray->owner->jointMatrices != NULL) && ((spray->owner->hiddenViews & 0xF) != 0xF)) {
-                bone = (u8 *)&spray->owner->jointMatrices[spray->unk20];
-                spray->unk54 -= gFrameTicks;
-                if (spray->unk54 < -spray->unk40) {
-                    spray->unk54 = spray->unk3E;
-                    blood_spray_transform_points((s32)bone, (s32)&spray->unk24, (s32)&spray->unk30, (s32)&spray->unk58, (s32)&spray->unk64);
-                    if ((spray->unk46 != -1) && (gBloodSprayUpdateCallbacks[spray->unk46](spray) == 0)) {
+                bone = (u8 *)&spray->owner->jointMatrices[spray->joint];
+                spray->cycleTimer -= gFrameTicks;
+                if (spray->cycleTimer < -spray->offTime) {
+                    spray->cycleTimer = spray->onTime;
+                    blood_spray_transform_points((s32)bone, (s32)&spray->startOffset, (s32)&spray->endOffset,
+                        (s32)&spray->startPoint, (s32)&spray->endPoint);
+                    if ((spray->cycleCallback != -1) &&
+                         (gBloodSprayUpdateCallbacks[spray->cycleCallback](spray) == 0)) {
                         remove = 1;
-                        spray->unk54 = -1;
+                        spray->cycleTimer = -1;
                     }
                 }
-                if (spray->unk54 > 0) {
-                    if (spray->unk48 != -1) {
-                        spray->unk74 = gBloodSprayPowerCallbacks[spray->unk48](spray);
+                if (spray->cycleTimer > 0) {
+                    if (spray->scaleCallback != -1) {
+                        spray->power = gBloodSprayPowerCallbacks[spray->scaleCallback](spray);
                     }
-                    spray->unk70 += spray->unk4C * gFrameTimeStep;
-                    if (spray->unk70 > 1.0f) {
+                    spray->accumulator += spray->rate * gFrameTimeStep;
+                    if (spray->accumulator > 1.0f) {
                         Vec3f target1;
                         Vec3f target2;
-                        Vec3f scale1;
-                        Vec3f scale2;
+                        Vec3f startVelocity;
+                        Vec3f endVelocity;
                         f32 inv;
-                        f32 progress;
-                        f32 step;
+                        f32 age;
+                        f32 ageStep;
                         Vec3f pos1;
                         Vec3f pos2;
                         f32 dz;
@@ -651,33 +653,35 @@ void blood_spray_update(void *arg0) {
                         f32 stepEY;
                         f32 stepEZ;
 
-                        inv = 1.0f / spray->unk70;
-                        progress = spray->unk78 + gFrameTimeStep;
-                        step = progress * inv;
-                        pos1 = spray->unk58;
-                        pos2 = spray->unk64;
-                        blood_spray_transform_points((s32)bone, (s32)&spray->unk24, (s32)&spray->unk30, (s32)&target1, (s32)&target2);
-                        dx = target1.x - spray->unk58.x;
-                        dy = target1.y - spray->unk58.y;
-                        dz = target1.z - spray->unk58.z;
-                        ex = target2.x - spray->unk64.x;
-                        ey = target2.y - spray->unk64.y;
-                        ez = target2.z - spray->unk64.z;
+                        inv = 1.0f / spray->accumulator;
+                        age = spray->sampleAge + gFrameTimeStep;
+                        ageStep = age * inv;
+                        pos1 = spray->startPoint;
+                        pos2 = spray->endPoint;
+                        blood_spray_transform_points((s32)bone, (s32)&spray->startOffset, (s32)&spray->endOffset,
+                            (s32)&target1, (s32)&target2);
+                        dx = target1.x - spray->startPoint.x;
+                        dy = target1.y - spray->startPoint.y;
+                        dz = target1.z - spray->startPoint.z;
+                        ex = target2.x - spray->endPoint.x;
+                        ey = target2.y - spray->endPoint.y;
+                        ez = target2.z - spray->endPoint.z;
                         stepX = dx * inv;
                         stepY = dy * inv;
                         stepZ = dz * inv;
                         stepEX = ex * inv;
                         stepEY = ey * inv;
                         stepEZ = ez * inv;
-                        scale1.x = dx * gFrameTimeStepInverse;
-                        scale1.y = dy * gFrameTimeStepInverse;
-                        scale1.z = dz * gFrameTimeStepInverse;
-                        scale2.x = ex * gFrameTimeStepInverse;
-                        scale2.y = ey * gFrameTimeStepInverse;
-                        scale2.z = ez * gFrameTimeStepInverse;
+                        startVelocity.x = dx * gFrameTimeStepInverse;
+                        startVelocity.y = dy * gFrameTimeStepInverse;
+                        startVelocity.z = dz * gFrameTimeStepInverse;
+                        endVelocity.x = ex * gFrameTimeStepInverse;
+                        endVelocity.y = ey * gFrameTimeStepInverse;
+                        endVelocity.z = ez * gFrameTimeStepInverse;
                         do {
-                            if (spray->unk47 != -1) {
-                                gBloodSprayEmitCallbacks[spray->unk47](&pos1, &pos2, &scale1, &scale2, progress, spray);
+                            if (spray->shapeCallback != -1) {
+                                gBloodSprayEmitCallbacks[spray->shapeCallback](&pos1, &pos2, &startVelocity,
+                                    &endVelocity, age, spray);
                             }
                             pos1.x += stepX;
                             pos1.y += stepY;
@@ -685,22 +689,22 @@ void blood_spray_update(void *arg0) {
                             pos2.x += stepEX;
                             pos2.y += stepEY;
                             pos2.z += stepEZ;
-                            progress -= step;
-                            spray->unk70 -= 1.0f;
-                        } while (spray->unk70 > 1.0f);
-                        spray->unk58 = pos1;
-                        spray->unk64 = pos2;
-                        spray->unk78 = progress;
+                            age -= ageStep;
+                            spray->accumulator -= 1.0f;
+                        } while (spray->accumulator > 1.0f);
+                        spray->startPoint = pos1;
+                        spray->endPoint = pos2;
+                        spray->sampleAge = age;
                     }
                 }
             }
         }
-        if ((spray->unk51 != -1) && (D_80089B6C[spray->unk51](spray) == 0)) {
+        if ((spray->updateCallback != -1) && (gBloodSprayActiveCallbacks[spray->updateCallback](spray) == 0)) {
             remove = 1;
         }
-        if (spray->unk3C & 2) {
-            spray->unk42 -= gFrameTicks;
-            if (spray->unk42 < 0) {
+        if (spray->cycleFlags & 2) {
+            spray->timer -= gFrameTicks;
+            if (spray->timer < 0) {
                 remove = 1;
             }
         }
@@ -718,52 +722,52 @@ void blood_spray_free(void *arg0) {
 /* extern */
 
 void sound_stop(u16 arg0);
-void blood_spray_call_free_later(BloodSprayEffect *arg0) {
-    void (**tbl)(BloodSprayEffect *) = gBloodSprayFreeLaterCallbacks;
-    s32 idx = arg0->callbackSet;
-    u16 tmp;
+void blood_spray_call_free_later(BloodSprayEffect *spray) {
+    void (**callbacks)(BloodSprayEffect *) = gBloodSprayFreeLaterCallbacks;
+    s32 callbackSet = spray->callbackSet;
+    u16 sound;
 
-    if (idx < 0) {
-        idx = 0;
-    } else if (idx >= 6) {
-        idx = 0;
+    if (callbackSet < 0) {
+        callbackSet = 0;
+    } else if (callbackSet >= 6) {
+        callbackSet = 0;
     }
-    tmp = arg0->unk_44;
-    if (tmp != 0) {
-        sound_stop(tmp);
-        arg0->unk_44 = 0;
+    sound = spray->sound;
+    if (sound != 0) {
+        sound_stop(sound);
+        spray->sound = 0;
     }
-    tbl[idx](arg0);
+    callbacks[callbackSet](spray);
 }
 
-void blood_spray_call_free(BloodSprayEffect *arg0) {
-    void (**tbl)(BloodSprayEffect *) = gBloodSprayFreeCallbacks;
-    s32 idx = arg0->callbackSet;
-    u16 tmp;
+void blood_spray_call_free(BloodSprayEffect *spray) {
+    void (**callbacks)(BloodSprayEffect *) = gBloodSprayFreeCallbacks;
+    s32 callbackSet = spray->callbackSet;
+    u16 sound;
 
-    if (idx < 0) {
-        idx = 0;
-    } else if (idx >= 6) {
-        idx = 0;
+    if (callbackSet < 0) {
+        callbackSet = 0;
+    } else if (callbackSet >= 6) {
+        callbackSet = 0;
     }
-    tmp = arg0->unk_44;
-    if (tmp != 0) {
-        sound_stop(tmp);
-        arg0->unk_44 = 0;
+    sound = spray->sound;
+    if (sound != 0) {
+        sound_stop(sound);
+        spray->sound = 0;
     }
-    tbl[idx](arg0);
+    callbacks[callbackSet](spray);
 }
 void matrix_transform_offsets(s32 *, s32 *, s32, s32);
 
-void blood_spray_transform_points(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    s32 sp20[2];
-    s32 sp18[2];
+void blood_spray_transform_points(s32 matrix, s32 startOffset, s32 endOffset, s32 start, s32 end) {
+    s32 inputs[2];
+    s32 outputs[2];
 
-    sp20[0] = arg1;
-    sp20[1] = arg2;
-    sp18[0] = arg3;
-    sp18[1] = arg4;
-    matrix_transform_offsets(sp20, sp18, arg0, 2);
+    inputs[0] = startOffset;
+    inputs[1] = endOffset;
+    outputs[0] = start;
+    outputs[1] = end;
+    matrix_transform_offsets(inputs, outputs, matrix, 2);
 }
 void blood_spray_event_set_2(BloodSprayEffect *, EffectEvent *, u8);
 void blood_spray_event_set_1(struct102 *, s32 *, u8);
@@ -1902,7 +1906,7 @@ s32 blood_get_hit_axes(Vec3f *arg0, Vec3f *arg1, Vec3f *direction,
 f32 random_fraction();                                /* extern */
 
 s32 blood_spray_update_random_power(BloodSprayEffect *arg0) {
-    arg0->unk_74 = (f32) (((random_fraction() * 50.0f) + 580.0f) * 0.001f);
+    arg0->power = (f32) (((random_fraction() * 50.0f) + 580.0f) * 0.001f);
     return 1;
 }
 typedef struct BloodStruct259 { u8 pad0[0x74]; f32 unk74; } struct259;
@@ -3436,7 +3440,7 @@ void blood_drip_emit_submerged_bubbles(f32, f32, f32, f32, f32, f32, void *);
 void blood_drip_emit_bubbles_4(f32, f32, f32, f32, f32, f32, void *);
 void blood_drip_emit_bubbles_5(f32, f32, f32, f32, f32, f32, void *);
 void func_151AE890(f32, f32, f32, f32, f32, f32, u8 *);
-void func_150EA5CC(f32, f32, f32, f32, f32, f32);
+void blood_drip_emit_rising_bubble(f32, f32, f32, f32, f32, f32);
 void func_151B4E4C(f32, f32, f32, f32, f32, f32, void *);
 void func_151B50A4(f32, f32, f32, f32, f32, f32, void *);
 void func_151AF338(f32, f32, f32, f32, f32, f32, void *);
@@ -3457,20 +3461,20 @@ void blood_trail_emit_red_sprite(f32, f32, f32, f32, f32, f32, void *);
 void blood_trail_emit_drop_kind_6(f32, f32, f32, f32, f32, f32, void *);
 s32 blood_trail_check_owner(void *);
 s32 blood_spray_update_with_sound(void *);
-s32 func_150EA10C(u8 *);
+s32 blood_spray_restart_phase(u8 *);
 s32 blood_spray_update_constant_power(u8 *);
 s32 blood_spray_update_smoke(u8 *);
 s32 blood_spray_update_random_low_power(void *);
 void blood_spray_emit_cloud(Vec3f *, Vec3f *, s32, s32, f32, void *);
 void blood_spray_emit_axis_mist(f32 *, f32 *, s32, s32, s32, u8 *);
-void func_150EA11C(Vec3f *, Vec3f *, s32, s32, f32, void *);
+void blood_spray_emit_bubble(Vec3f *, Vec3f *, s32, s32, f32, void *);
 void blood_spray_emit_pieces_when_moving(Vec3f *, Vec3f *, s32, s32, f32, void *);
 void blood_spray_emit_smoke(Vec3f *, Vec3f *, s32, s32, f32, void *);
 void blood_spray_emit_drop_kind_1(void *, void *, void *, void *, f32, u8 *);
 void blood_spray_emit_mist(Vec3f *, Vec3f *, Vec3f *, Vec3f *, f32, void *);
 void blood_spray_emit_drop_random_size(void *, void *, void *, void *, f32, u8 *);
 f32 blood_spray_power_cosine(u8 *);
-f32 func_150EA490(void *);
+f32 blood_spray_power_sine(void *);
 f32 blood_spray_power_growing(void *);
 s32 blood_spray_check_active(void *);
 void blood_spray_free_later_owned(u8 *);
@@ -3491,14 +3495,14 @@ const s32 *D_80089A20[] = {
     D_800A3E90, D_800A3EB4, D_800A3ED4, D_800A3EF0,
 };
 void (*gBloodDripEmitCallbacks[])(f32, f32, f32, f32, f32, f32, void *) = {
-    (BloodEmitter)func_151348F0,
+    (BloodEmitter)blood_drip_emit_none,
     (BloodEmitter)blood_drip_emit_red_sprite,
     (BloodEmitter)blood_drip_emit_in_water,
     (BloodEmitter)blood_drip_emit_submerged_bubbles,
     (BloodEmitter)blood_drip_emit_bubbles_4,
     (BloodEmitter)blood_drip_emit_bubbles_5,
     (BloodEmitter)func_151AE890,
-    (BloodEmitter)func_150EA5CC,
+    (BloodEmitter)blood_drip_emit_rising_bubble,
     (BloodEmitter)func_151B4E4C,
     (BloodEmitter)func_151B50A4,
     (BloodEmitter)func_151AF338,
@@ -3548,7 +3552,7 @@ s32 (*gBloodTrailUpdateCallbacks[])(void *) = {
 BloodSprayCallback gBloodSprayUpdateCallbacks[] = {
     (BloodSprayCallback)blood_spray_update_full_power,
     (BloodSprayCallback)blood_spray_update_with_sound,
-    (BloodSprayCallback)func_150EA10C,
+    (BloodSprayCallback)blood_spray_restart_phase,
     (BloodSprayCallback)blood_spray_update_constant_power,
     (BloodSprayCallback)blood_spray_update_smoke,
     (BloodSprayCallback)blood_spray_update_random_power,
@@ -3557,7 +3561,7 @@ BloodSprayCallback gBloodSprayUpdateCallbacks[] = {
 BloodSprayShape gBloodSprayEmitCallbacks[] = {
     (BloodSprayShape)blood_spray_emit_cloud,
     (BloodSprayShape)blood_spray_emit_axis_mist,
-    (BloodSprayShape)func_150EA11C,
+    (BloodSprayShape)blood_spray_emit_bubble,
     (BloodSprayShape)blood_spray_emit_pieces_when_moving,
     (BloodSprayShape)blood_spray_emit_smoke,
     (BloodSprayShape)blood_spray_emit_drop,
@@ -3568,10 +3572,10 @@ BloodSprayShape gBloodSprayEmitCallbacks[] = {
 BloodSprayScale gBloodSprayPowerCallbacks[] = {
     (BloodSprayScale)blood_spray_power_from_tuning,
     (BloodSprayScale)blood_spray_power_cosine,
-    (BloodSprayScale)func_150EA490,
+    (BloodSprayScale)blood_spray_power_sine,
     (BloodSprayScale)blood_spray_power_growing,
 };
-BloodSprayCallback D_80089B6C[] = {
+BloodSprayCallback gBloodSprayActiveCallbacks[] = {
     (BloodSprayCallback)blood_spray_check_active,
 };
 BloodSprayHook gBloodSprayFreeLaterCallbacks[] = {

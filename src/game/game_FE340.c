@@ -105,7 +105,7 @@ void func_150D10E4(u8 *arg0, u8 arg1) {
 f32 random_fraction();                                /* extern */
 
 s32 blood_spray_update_random_low_power(BloodSprayEffect *arg0) {
-    arg0->unk_74 = (f32) (((random_fraction() * 150.0f) + 350.0f) * 0.001f);
+    arg0->power = (f32) (((random_fraction() * 150.0f) + 350.0f) * 0.001f);
     return 1;
 }
 
