@@ -860,12 +860,12 @@ void animation_build_matrices(s32 *, s32, void *, s32, s32, s16 *, s32, s32);
 void actor_build_joint_matrices(f32 *rootMatrix, s32 actorIndex) {
     GameCommand commands[21];
     s32 model;
-    u8 *remap;
+    u8 *handlerNumbers;
     s16 height;
     s32 size;
 
     model = gActors[actorIndex].id;
-    remap = NULL;
+    handlerNumbers = NULL;
     if (gModelVertices[model] == 0) {
         // RULE-EXCEPTION: once-used copy, this block-scoped local is the scheduling boundary before 0x1502DBF4..0x1502DBFC (lbu $t4, lw $a2, or $a0); passing the field directly scores 739
         void *node;
@@ -897,20 +897,20 @@ void actor_build_joint_matrices(f32 *rootMatrix, s32 actorIndex) {
     // RULE-EXCEPTION: block, the boundary keeps the jointMatrices store at 0x1502DCF4 before the reload at 0x1502DCF8; both buffers at function scope score 1260. The ROM does not fix where the block ends: closing it at the end of the function also scores 0
     {
         u8 output[0x320];
-        u8 table[0x44];
+        u8 jointHandlers[0x44];
 
         if (gModelDescriptors[model]->jointTable != 0) {
-            const u8 *entry;
-            s32 index;
+            const u8 *pair;
+            s32 matrixSlot;
 
             gActorLookSlot = 0;
-            bzero(table, gModelJointCounts[model]);
-            entry = D_80084230[gModelDescriptors[model]->jointTable - 1];
-            while (*entry != 0xFF) {
-                index = *entry++;
-                table[index] = *entry++;
+            bzero(jointHandlers, gModelJointCounts[model]);
+            pair = gJointHandlerLists[gModelDescriptors[model]->jointTable - 1];
+            while (*pair != 0xFF) {
+                matrixSlot = *pair++;
+                jointHandlers[matrixSlot] = *pair++;
             }
-            remap = table;
+            handlerNumbers = jointHandlers;
         }
         actor_build_joint_commands(commands, actorIndex);
         animation_read_frame_data(NULL, &gActors[actorIndex], (s32)output);
@@ -921,7 +921,7 @@ void actor_build_joint_matrices(f32 *rootMatrix, s32 actorIndex) {
         }
         animation_build_matrices((s32 *)&gActorMatrixNext, (s32)rootMatrix,
                                  (struct Game58F80Anim *)gActors[actorIndex].animation, gModelJoints[model], size,
-                      &commands[0].opcode, (s32)remap, height);
+                                 &commands[0].opcode, (s32)handlerNumbers, height);
     }
     gActors[actorIndex].modAngle = D_8008857C;
     if (D_80088558 != 0) {
