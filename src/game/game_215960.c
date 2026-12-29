@@ -1085,10 +1085,10 @@ HudCommand *menu_draw_boot_logos(HudCommand *arg0) {
         }
         { HudCommand *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
         { HudCommand *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(alpha >> 2, 0, 8); }
-        arg0 = image_draw_blocks(arg0, &D_800917F8, 0x92, 0x67, 5, 6, 1.0f, 0);
+        arg0 = image_draw_blocks(arg0, &gBootMainImage, 0x92, 0x67, 5, 6, 1.0f, 0);
         { HudCommand *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
         { HudCommand *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(alpha, 0, 8); }
-        arg0 = image_draw_blocks(arg0, &D_800917EC, 0x92, 0x1C, 2, 1, 1.0f, 0);
+        arg0 = image_draw_blocks(arg0, &gBootTopImage, 0x92, 0x1C, 2, 1, 1.0f, 0);
         hud_set_primary_rgba(0xFF, 0xFF, 0xFF, alpha);
         hud_queue_layout_at(0x94, 0x9D, 1, gMenuTexts[0x204 / 4]);
         hud_queue_layout_at(0x94, 0xAA, 1, gMenuTexts[0x208 / 4]);
@@ -1178,13 +1178,13 @@ HudCommand *menu_draw_demo(HudCommand *arg0) {
     }
     if (alpha != 0) {
         { HudCommand *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(alpha, 0, 8); }
-        arg0 = image_draw_blocks(arg0, &D_800917F8, 146, 99, 5, 6, 1.0f, 0);
+        arg0 = image_draw_blocks(arg0, &gBootMainImage, 146, 99, 5, 6, 1.0f, 0);
     }
     { HudCommand *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(255, 0, 8); }
-    arg0 = image_draw_blocks(arg0, &D_80091804, 146, 203, 5, 2, 1.0f, 0);
+    arg0 = image_draw_blocks(arg0, &gDemoBottomColorImage, 146, 203, 5, 2, 1.0f, 0);
     { HudCommand *command = arg0++; command->w0 = 0xFCFFD3FF; command->w1 = 0xFFA6FF7F; }
     { HudCommand *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(0x20, 24, 8) | _SHIFTL(0xFF, 16, 8) | _SHIFTL(0x20, 8, 8) | _SHIFTL(gMenuPulse, 0, 8); }
-    arg0 = sprite_draw_end(image_draw_blocks(arg0, &D_80091810, 146, 203, 5, 2, 1.0f, 0));
+    arg0 = sprite_draw_end(image_draw_blocks(arg0, &gDemoBottomIntensityImage, 146, 203, 5, 2, 1.0f, 0));
     alpha = 490 - gDemoFrame;
     if (alpha < 0) alpha = 0;
     else {
@@ -1474,11 +1474,11 @@ HudCommand *menu_draw_end_picture(HudCommand *arg0) {
     alpha = gMenuTicks * 4;
     if (alpha >= 256) alpha = 255;
     { HudCommand *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(alpha, 0, 8); }
-    arg0 = image_draw_blocks(arg0, &D_8009181C, 146, 108, 8, 3, 1.0f, 0);
+    arg0 = image_draw_blocks(arg0, &gEndPictureColorImage, 146, 108, 8, 3, 1.0f, 0);
     { HudCommand *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
     { HudCommand *command = arg0++; command->w0 = 0xFCFFD3FF; command->w1 = 0xFFA6FF7F; }
     { HudCommand *command = arg0++; command->w0 = 0xFB000000; command->w1 = _SHIFTL(0xFF, 24, 8) | _SHIFTL(0x80, 16, 8) | _SHIFTL(0x20, 8, 8) | _SHIFTL((gMenuPulse * (alpha + 1)) >> 8, 0, 8); }
-    return sprite_draw_end(image_draw_blocks(arg0, &D_80091828, 146, 108, 8, 3, 1.0f, 0));
+    return sprite_draw_end(image_draw_blocks(arg0, &gEndPictureIntensityImage, 146, 108, 8, 3, 1.0f, 0));
 }
 void *render_fill_rect(void *, s32, s32, s32, s32);
 

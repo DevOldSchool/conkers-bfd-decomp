@@ -22,7 +22,7 @@
  * run, not because one object is proven.
  * Read by: 74 units, named in the comments below (73 name a symbol of the
  * block; game_1478C0 reaches it through a pointer of its own table). game_215960 takes the
- * addresses of six records (D_800917EC to D_80091828) and reads nothing else
+ * addresses of six records (gBootTopImage to gEndPictureIntensityImage) and reads nothing else
  * of the block; an address taken that way looks the same for a global of the
  * same file and for one of another.
  * Limits of the evidence:
@@ -803,14 +803,14 @@ u32 gJointFlareTextureIds[1] = { 0xE20 }; /* [3] */
 u32 gTripwireFlareTextureIds[1] = { 0xE21 }; /* [21] */
 
 /* Six records of the score display: menu_draw_boot_logos, menu_draw_demo and menu_draw_end_picture of game_215960 pass their
- * addresses to image_draw_blocks. game_137DE0 stores D_800917EC in an effect descriptor and game_1228D0
- * D_800917F8. */
-TextureSource D_800917EC = { { 0x6DB }, 1, 0, 32, 32, 0, 3 };
-TextureSource D_800917F8 = { { 0x96C }, 1, 0, 32, 32, 0, 3 };
-TextureSource D_80091804 = { { 0x9FE }, 1, 0, 32, 32, 0, 3 };
-TextureSource D_80091810 = { { 0x9F4 }, 1, 0, 32, 32, 4, 1 };
-TextureSource D_8009181C = { { 0x9CA }, 1, 0, 32, 32, 0, 3 };
-TextureSource D_80091828 = { { 0x9B2 }, 1, 0, 32, 32, 4, 1 };
+ * addresses to image_draw_blocks. game_137DE0 stores gBootTopImage in an effect descriptor and game_1228D0
+ * gBootMainImage. */
+TextureSource gBootTopImage = { { 0x6DB }, 1, 0, 32, 32, 0, 3 };
+TextureSource gBootMainImage = { { 0x96C }, 1, 0, 32, 32, 0, 3 };
+TextureSource gDemoBottomColorImage = { { 0x9FE }, 1, 0, 32, 32, 0, 3 };
+TextureSource gDemoBottomIntensityImage = { { 0x9F4 }, 1, 0, 32, 32, 4, 1 };
+TextureSource gEndPictureColorImage = { { 0x9CA }, 1, 0, 32, 32, 0, 3 };
+TextureSource gEndPictureIntensityImage = { { 0x9B2 }, 1, 0, 32, 32, 4, 1 };
 
 /* Named by gEffectTextureSources, except D_80091840, which air_bubbles_draw of game_BC510 draws. game_111A00 and
  * game_1CDEC0 also store gShotImpactKind17Texture and gShotImpactSharedTexture in particle descriptors, and game_111A00 gShotImpactDefaultTexture. */
@@ -838,7 +838,7 @@ TextureSource D_8009190C = { { 0x1192 }, 1, 0, 64, 16, 4, 0 };
 TextureSource D_80091918 = { { 0x1153 }, 1, 0, 128, 16, 4, 0 };
 TextureSource D_80091924 = { { 0x1197 }, 1, 0, 16, 16, 4, 0 };
 
-/* Three records that func_150F5420 of game_1228D0 stores in an effect descriptor. */
-TextureSource D_80091930 = { { 0x9E2 }, 1, 0, 32, 64, 0, 2 };
-TextureSource D_8009193C = { { 0xA08 }, 1, 0, 32, 64, 0, 2 };
-TextureSource D_80091948 = { { 0xA1A }, 1, 0, 32, 64, 0, 2 };
+/* Three records that cutscene_create_throne_image of game_1228D0 stores in an effect descriptor. */
+TextureSource gThroneImage1 = { { 0x9E2 }, 1, 0, 32, 64, 0, 2 };
+TextureSource gThroneImageDefault = { { 0xA08 }, 1, 0, 32, 64, 0, 2 };
+TextureSource gThroneImage2 = { { 0xA1A }, 1, 0, 32, 64, 0, 2 };

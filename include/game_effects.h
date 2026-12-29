@@ -1862,15 +1862,15 @@ typedef struct TiledImageEffect {
     s16 timer;              // time left; 0: no limit
     s16 frame;              // in 1/256 of a frame
     s16 frameSpeed;
-    u8 pad2A[2];
+    u8 unk_2A[2];
     f32 x;
     f32 y;
-    s16 scale_s;
-    s16 scale_t;
-    s16 width;
-    s16 height;
-    u16 start_s;
-    u16 start_t;
+    s16 sOffset;
+    s16 rightEdgeOffset;
+    s16 scaleX;
+    s16 scaleY;
+    u16 imageWidth;
+    u16 imageHeight;
     s8 callback;            // row of gAnimatedEffectUpdateCallbacks, 0 for none
     u8 frameCount;
     u8 red, green, blue, alpha;

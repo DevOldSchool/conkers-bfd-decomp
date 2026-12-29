@@ -375,8 +375,8 @@ s32 sprite_draw_screen_rect(Gfx *arg0, SpriteDrawState *arg1, s32 arg2, s32 arg3
  * texture rectangle per tile. flags: 1 = tiles carry a one-texel border,
  * 2 = mirror s, 4 = mirror t.
  */
-Gfx *image_draw_tiled(Gfx *gdl, TextureSource *arg1, f32 scaleX, f32 scaleY, f32 x, f32 y, s32 width, s32 height,
-                   s32 flags, s32 arg9, s32 arg10, s32 arg11) {
+Gfx *image_draw_tiled(Gfx *gdl, TextureSource *source, f32 scaleX, f32 scaleY, f32 x, f32 y, s32 width, s32 height,
+                   s32 flags, s32 sOffset, s32 rightEdgeOffset, s32 frame) {
     s32 curW;
     s32 curH;
     s32 tileW;
@@ -406,8 +406,8 @@ Gfx *image_draw_tiled(Gfx *gdl, TextureSource *arg1, f32 scaleX, f32 scaleY, f32
     f32 wid;
     TextureSource tex;
 
-    curW = arg1->width;
-    curH = arg1->height;
+    curW = source->width;
+    curH = source->height;
     border = flags & 1;
     if (border) {
         curW -= 2;
@@ -417,27 +417,27 @@ Gfx *image_draw_tiled(Gfx *gdl, TextureSource *arg1, f32 scaleX, f32 scaleY, f32
     tileH = curH;
     if (flags & 2) {
         dsdx = (s32)(-4194304.0f / scaleX) & 0xFFFF;
-        sBase = (arg1->width + 0xFF) << 5;
+        sBase = (source->width + 0xFF) << 5;
     } else {
         dsdx = 4194304.0f / scaleX;
         sBase = 0x2000;
     }
     if (flags & 4) {
         dtdy = (s32)(-4194304.0f / scaleY) & 0xFFFF;
-        tBase = (arg1->height + 0xFF) << 5;
+        tBase = (source->height + 0xFF) << 5;
     } else {
         dtdy = 4194304.0f / scaleY;
         tBase = 0x2000;
     }
     nx = (width + curW - 1) / curW;
     ny = (height + curH - 1) / curH;
-    tex.image.id = arg1->image.id;
-    tex.image.id += arg11 * nx * ny;
+    tex.image.id = source->image.id;
+    tex.image.id += frame * nx * ny;
     x -= (width * scaleX) / 8192;
     y -= (height * scaleY) / 8192;
-    tex.width = arg1->width;
-    tex.format = arg1->format;
-    tex.size = arg1->size;
+    tex.width = source->width;
+    tex.format = source->format;
+    tex.size = source->size;
     tex.frames = 1;
     lastH = height - (ny - 1) * curH;
     cx = x;
@@ -463,7 +463,7 @@ Gfx *image_draw_tiled(Gfx *gdl, TextureSource *arg1, f32 scaleX, f32 scaleY, f32
             sOff = 32.0f - (cx - (s32)cx) * 32 * (4096 / scaleX);
             s += sOff;
         }
-        s += arg9;
+        s += sOffset;
         // RULE-EXCEPTION: goto, the skip adds a uopt block, so dsdx gets $t5 (0x15096340 mfc1) and the nx quotient $a1 (0x150963DC mflo); the plain if scores 592; the ROM's own test is 0x150965D8 beqz $t2
         if (!border) {
             goto drawRows;
@@ -480,9 +480,9 @@ Gfx *image_draw_tiled(Gfx *gdl, TextureSource *arg1, f32 scaleX, f32 scaleY, f32
             gdl = (Gfx *)texture_source_load((s32)gdl, &tex, 0, NULL, 0, 0, 0, 2, 3);
             tex.image.id++;
             yw = (s32)y2 - yl;
-            gSPScisTextureRectangle(gdl++, xl << 2, yl << 2, (xl + xw + arg10) << 2, (yl + yw) << 2, 0, s, t, dsdx, dtdy);
+            gSPScisTextureRectangle(gdl++, xl << 2, yl << 2, (xl + xw + rightEdgeOffset) << 2, (yl + yw) << 2, 0, s, t, dsdx, dtdy);
             if (j == 0) {
-                tex.height = arg1->height;
+                tex.height = source->height;
                 hgt = (tileH * scaleY) / 4096;
             }
             cy = y2;

@@ -479,7 +479,7 @@ gAttachedEffectKind0 = 0x800A5FCC; // size:0x8
 //   D_80090394, D_800903A0, D_800907D4, D_800907E0 and D_800917BC, so the
 //   reference has no symbol there and the object before each would run over
 //   it.
-// - D_80091948 is the file's last object; the twelve bytes after it up to
+// - gThroneImage2 is the file's last object; the twelve bytes after it up to
 //   0x80091960 are the padding of the file's section, not part of it.
 // The sizes are those of the definitions. See
 // docs/evidence/data-layout/game_data_files.md.
@@ -513,7 +513,7 @@ D_800907D4 = 0x800907D4; // size:0xC
 D_800907E0 = 0x800907E0; // size:0xC
 gTextureSources = 0x80090B60; // size:0x9B4
 D_800917BC = 0x800917BC; // size:0x1C
-D_80091948 = 0x80091948; // size:0xC
+gThroneImage2 = 0x80091948; // size:0xC
 
 // Objects of the data-only files of the third batch (src/game/data,
 // game_data_80087260.c to game_data_800A9020.c) whose extent the reference
@@ -7943,3 +7943,17 @@ sJoinImagePage = 0x800900F8;
 gCutscenePauseScoreAdjustment = 0x800C3C9E;
 gUiModelTextureOn = 0x80090110;
 gUiModelTextureOff = 0x80090128;
+
+// Cutscene pictures and tiled image coordinates. Evidence: docs/evidence/names/cutscene_images_names.md
+cutscene_create_throne_image = 0x150F5420; // type:func
+cutscene_create_frontend_image = 0x1510A930; // type:func
+tiled_image_scale_and_fade = 0x150F5590; // type:func
+tiled_image_fade = 0x150F55C8; // type:func
+gBootTopImage = 0x800917EC;
+gBootMainImage = 0x800917F8;
+gDemoBottomColorImage = 0x80091804;
+gDemoBottomIntensityImage = 0x80091810;
+gEndPictureColorImage = 0x8009181C;
+gEndPictureIntensityImage = 0x80091828;
+gThroneImage1 = 0x80091930;
+gThroneImageDefault = 0x8009193C;

@@ -411,10 +411,10 @@ void func_150C5C9C(void *);
 void texture_swings_set_target(s32);
 void patch_mesh_enable_once(void);
 void func_150F5340(void);
-void func_150F5420(s32, s32, s32, s32);
+void cutscene_create_throne_image(s32, s32, s32, s32);
 void zone_drifting_model_emitter_create(u8, s32);
 void func_150FAD28(void);
-void func_1510A930(s32, s32, s32);
+void cutscene_create_frontend_image(s32, s32, s32);
 void view_set_clip_planes(s32, f32, f32);
 void trail_effect_send_event(s32, u8);
 s32 actor_control_attached_effects(void *, s16, s32, s32);
@@ -1066,9 +1066,9 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
                     fade = 0;
                 }
                 if (gLevel == LEVEL_W5_THRONE_ROOM) {
-                    func_150F5420(start, end - eventTime - fade - start, fade, record->unk_5);
+                    cutscene_create_throne_image(start, end - eventTime - fade - start, fade, record->unk_5);
                 } else if (gLevel == LEVEL_WFRONTEND_TABLE) {
-                    func_1510A930(start, end - eventTime - fade - start, fade);
+                    cutscene_create_frontend_image(start, end - eventTime - fade - start, fade);
                 }
             }
         } else if (record->value == 0x62) {
@@ -2620,7 +2620,7 @@ s32 music_jump_to_marker(s32, s32, s32, s32);
 void music_stop(s32, s32);
 void actor_play_animation(void *, u16, f32, f32, f32, f32, s32);
 void actor_remove(u8 *, s32);
-void func_150F5420(s32, s32, s32, s32);
+void cutscene_create_throne_image(s32, s32, s32, s32);
 void rain_set_mode(s32);
 void motion_trail_set(s32, s32);
 void motion_trail_start_for_object(s32, s32, s32);
@@ -2853,7 +2853,7 @@ s32 cutscene_handle_skip_aware_event(CutsceneEventRecord *event, s32 track, s32 
                 if (rec5C == NULL) {
                     end = 0;
                 }
-                func_150F5420(start, total - eventTime - end - start, end, event->unk_5);
+                cutscene_create_throne_image(start, total - eventTime - end - start, end, event->unk_5);
             }
         } else if (event->value == 0x56) {
             if (event->unk_4 == 0) {

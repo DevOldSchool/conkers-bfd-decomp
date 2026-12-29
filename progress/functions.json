@@ -71013,7 +71013,7 @@
           },
           "size_bytes": 56,
           "state": "matched",
-          "symbol": "func_150F5590",
+          "symbol": "tiled_image_scale_and_fade",
           "vram": "0x150F5590"
         }
       },
@@ -71031,7 +71031,7 @@
           },
           "size_bytes": 196,
           "state": "matched",
-          "symbol": "func_150F55C8",
+          "symbol": "tiled_image_fade",
           "vram": "0x150F55C8"
         }
       },
@@ -92589,7 +92589,7 @@
           },
           "size_bytes": 368,
           "state": "matched",
-          "symbol": "func_150F5420",
+          "symbol": "cutscene_create_throne_image",
           "vram": "0x150F5420"
         }
       },
@@ -93087,7 +93087,7 @@
           },
           "size_bytes": 240,
           "state": "matched",
-          "symbol": "func_1510A930",
+          "symbol": "cutscene_create_frontend_image",
           "vram": "0x1510A930"
         }
       },

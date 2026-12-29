@@ -1802,8 +1802,8 @@ void (*gAnimatedEffectUpdateCallbacks[])(void) = {
     (EffectCallback)func_150B71A8,
     (EffectCallback)func_150B73F0,
     (EffectCallback)func_150B709C,
-    (EffectCallback)func_150F5590,
-    (EffectCallback)func_150F55C8,
+    (EffectCallback)tiled_image_scale_and_fade,
+    (EffectCallback)tiled_image_fade,
 };
 
 TextureSource *gEffectTextureSources[] = {

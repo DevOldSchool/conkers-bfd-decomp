@@ -123,9 +123,9 @@ void func_150B6D78(void) {
 }
 
 void func_150B6DFC(TiledImageEffect *arg0) {
-    arg0->scale_s = (s16)(arg0->scale_s + (gFrameTicks * 0x30));
-    if (arg0->scale_s >= 0x801) {
-        arg0->scale_s = -0xC00;
+    arg0->sOffset = (s16)(arg0->sOffset + (gFrameTicks * 0x30));
+    if (arg0->sOffset >= 0x801) {
+        arg0->sOffset = -0xC00;
     }
 }
 void func_150B6E3C(GameE4070Effect *effect) {
@@ -216,17 +216,17 @@ void func_150B71A8(void *arg0) {
     s32 limit;
 
     limit = 0x1000;
-    if (limit != ((TiledImageEffect *)arg0)->width) {
-        ((TiledImageEffect *)arg0)->width = (s16) (((TiledImageEffect *)arg0)->width + ((u32)gFrameTicks << 8));
-        if (((TiledImageEffect *)arg0)->width >= 0x1001) {
-            ((TiledImageEffect *)arg0)->width = limit;
+    if (limit != ((TiledImageEffect *)arg0)->scaleX) {
+        ((TiledImageEffect *)arg0)->scaleX = (s16) (((TiledImageEffect *)arg0)->scaleX + ((u32)gFrameTicks << 8));
+        if (((TiledImageEffect *)arg0)->scaleX >= 0x1001) {
+            ((TiledImageEffect *)arg0)->scaleX = limit;
         }
     } else {
-        height = ((TiledImageEffect *)arg0)->height;
+        height = ((TiledImageEffect *)arg0)->scaleY;
         if (limit != height) {
-            ((TiledImageEffect *)arg0)->height = (s16) (height + ((u32)gFrameTicks << 8));
-            if (((TiledImageEffect *)arg0)->height >= 0x1001) {
-                ((TiledImageEffect *)arg0)->height = limit;
+            ((TiledImageEffect *)arg0)->scaleY = (s16) (height + ((u32)gFrameTicks << 8));
+            if (((TiledImageEffect *)arg0)->scaleY >= 0x1001) {
+                ((TiledImageEffect *)arg0)->scaleY = limit;
             }
         }
     }

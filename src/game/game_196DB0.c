@@ -75,7 +75,7 @@ Gfx *tiled_image_effect_draw(Gfx *displayList, TiledImageEffect *effect, s32 arg
     s32 blend;
     s32 renderMode;
 
-    if (effect->width == 0 || effect->height == 0) {
+    if (effect->scaleX == 0 || effect->scaleY == 0) {
         return displayList;
     }
     state = 1;
@@ -83,7 +83,7 @@ Gfx *tiled_image_effect_draw(Gfx *displayList, TiledImageEffect *effect, s32 arg
     gDPSetPrimColor(gdl++, 1, 0, effect->red, effect->green, effect->blue, effect->alpha);
     if (effect->flags & 1) {
         if (effect->flags & 2) {
-            offset = (effect->scale_s * 4) >> 5;
+            offset = (effect->sOffset * 4) >> 5;
         } else {
             offset = 0;
         }
@@ -103,7 +103,7 @@ Gfx *tiled_image_effect_draw(Gfx *displayList, TiledImageEffect *effect, s32 arg
     renderMode = blend | gTextureLutMode | 0x2000 | 0xC00 | 0x80 | 0x20;
     gdl = render_set_other_mode(gdl, renderMode, gRenderModes[effect->mode][0] | gRenderModes[effect->mode][1] | 4,
                                 &state);
-    return image_draw_tiled(gdl, effect->image, effect->width, effect->height, effect->x, effect->y,
-                         effect->start_s, effect->start_t, flags, effect->scale_s, effect->scale_t,
+    return image_draw_tiled(gdl, effect->image, effect->scaleX, effect->scaleY, effect->x, effect->y,
+                         effect->imageWidth, effect->imageHeight, flags, effect->sOffset, effect->rightEdgeOffset,
                          effect->frame >> 8);
 }
