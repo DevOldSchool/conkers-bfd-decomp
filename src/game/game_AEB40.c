@@ -259,7 +259,7 @@ s32 tank_factory_test_shot_segment(Vec3f *, f32 *, void *);
 void shot_create_surface_impact(void *, f32 *, void *, s32, u8, s32);
 void vector_to_yaw_pitch(void *, f32 *, f32 *);
 void spark_trail_burst_create_large(void *, u8, s32, void *);
-void func_150B6754(u8, s32);
+void shot_create_spark_flash(u8, s32);
 void actor_hide_head(void *);
 void actor_play_voice_sound(s32, void *);
 void actor_play_sound(s32, void *);
@@ -362,7 +362,7 @@ s32 shot_apply_hit(Actor *shooter, ShotRayHit *shot, u32 attackIndex) {
         if (actor->id == 0x94) {
             collide = 0;
             spark_trail_burst_create_large(&shot->hit, 0xFF, 1, (void *)attackIndex);
-            func_150B6754(0xFF, 1);
+            shot_create_spark_flash(0xFF, 1);
         }
     } else if (shot->type == 3) {
         if (gMultiplayer == 0 && (actor->id == 0x9F || actor->id == 0xA0) && shot->dist > 1000.0f) {

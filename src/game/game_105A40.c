@@ -116,14 +116,14 @@ void actor_death_scorch_and_smoke(Actor *actor) {
         sprite_effect_emit(&packet, 255, 255, 1);
     }
 }
-s32 func_150D88AC(LightEffect *arg0) {
-    u8 var_v0;
+s32 light_effect_joint_test_expression(LightEffect *effect) {
+    u8 keep;
 
-    var_v0 = 1;
-    if (((LightOwner *)(arg0 + 1))->actor->expression != 0) {
-        arg0->light->disabled = 0;
+    keep = 1;
+    if (((LightOwner *)(effect + 1))->actor->expression != 0) {
+        effect->light->disabled = 0;
     } else {
-        arg0->light->disabled = 1;
+        effect->light->disabled = 1;
     }
-    return (s32) var_v0;
+    return (s32) keep;
 }

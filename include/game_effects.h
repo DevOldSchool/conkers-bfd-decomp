@@ -1707,33 +1707,33 @@ typedef struct GameFD1D0TextCursor {
     u8 pad26[2];
 } GameFD1D0TextCursor;
 
-/* The first argument of func_150B3F5C. */
-typedef struct GameE3900Spawn {
-    Vec3f position;
-    f32 fieldC;
-    u8 field10;
-    u8 pad11[3];
-    f32 field14;
-    f32 field18;
-    u8 field1C;
-    u8 pad1D[3];
-    f32 field20;
-    u8 field24;
-    u8 pad25;
-    s16 field26;
-    f32 field28;
-    f32 field2C;
-    u8 field30;
-    u8 field31;
-    u8 field32;
-    u8 field33;
-    u8 field34;
-    u8 field35;
-    s16 field36;
-    u8 field38;
-    u8 pad39[3];
-    f32 field3C;
-} GameE3900Spawn;
+/* The first argument of pipe_stream_create. */
+typedef struct PipeStreamParams {
+    Vec3f direction;
+    f32 gravity;
+    u8 phaseRange;
+    u8 unk_11[3];
+    f32 scaleBase;
+    f32 scaleRange;
+    u8 flags;
+    u8 unk_1D[3];
+    f32 pointRate;
+    u8 intensity;
+    u8 unk_25;
+    s16 alpha;
+    f32 widthRate;
+    f32 halfWidth;
+    u8 textureStepBase;
+    u8 textureStepRange;
+    u8 tailFadeCount;
+    u8 tailFadeStep;
+    u8 headFadeCount;
+    u8 headFadeStep;
+    s16 pointLife;
+    u8 childPreset;
+    u8 unk_39[3];
+    f32 childRate;
+} PipeStreamParams;
 
 /* The record of a playing sound that its callback gets: the position it is heard from, and the arguments that
  * sound_start_dynamic was given for the callback. */

@@ -8,43 +8,44 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_owner_particle_cores.md
  */
 
-typedef struct GameE2E00Owner5950 {
-    u8 pad0;
+typedef struct SparkBurstTimer {
+    u8 type;
     u8 group;
-    u8 pad2[0xA];
-    u8 field_C;
-    u8 padD;
-    s16 result;
-    u8 pad10[0x18];
+    u8 unk_2[0xA];
+    u8 eventKey;
+    u8 unk_D;
+    s16 timer;
+    u8 unk_10[0x18];
     Actor *target;
-    u8 field_2C;
-} GameE2E00Owner5950;
+    u8 actorKey;
+} SparkBurstTimer;
 
 f32 random_fraction(void);
 void spark_trail_burst_create(void *, u8, s32);
 void actor_get_joint_5_point(Actor *, f32 *);
 
-/* Five values for each spawn kind of func_150B648C of game_E3900: three factors and two integers. The reader does
- * not bound the kind; three rows each are what fits up to the next table. No function of this unit reads them;
- * they are defined here because D_8009FC6C and every object after it, up to this unit's literals, stands off a
- * 16-byte address. Evidence: docs/evidence/data-layout/game_rodata_tables.md
+/* cutscene_create_pipe_stream in game_E3900 reads these five tables by kind.
+ * It leaves the index unchecked. Each table has room for three entries.
+ * These definitions live here because gPipeStreamWidthRates and the objects
+ * following it up to this unit's literals all start off a 16-byte boundary.
+ * See docs/evidence/data-layout/game_rodata_tables.md.
  */
-const f32 D_8009FC60[3] = { -3.71f, -1.302f, -1.302f };
-const f32 D_8009FC6C[3] = { 1.84f, 1.5430001f, 1.5430001f };
-const f32 D_8009FC78[3] = { 47.0f, 130.0f, 130.0f };
-const s16 D_8009FC84[3] = { 30, 70, 70 };
+const f32 gPipeStreamGravity[3] = { -3.71f, -1.302f, -1.302f };
+const f32 gPipeStreamWidthRates[3] = { 1.84f, 1.5430001f, 1.5430001f };
+const f32 gPipeStreamHalfWidths[3] = { 47.0f, 130.0f, 130.0f };
+const s16 gPipeStreamPointLifetimes[3] = { 30, 70, 70 };
 /* The reader passes the low half of the word. */
-const s32 D_8009FC8C[3] = { 20, 50, 50 };
+const s32 gPipeStreamCapacities[3] = { 20, 50, 50 };
 
-void actor_spark_bursts_update(GameE2E00Owner5950 *arg0) {
+void actor_spark_bursts_update(SparkBurstTimer *effect) {
     // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x34 that no instruction touches; without this local the frame is 0x30 not 0x38 (score 61); an unused or once-used roll also scores 0
     f32 roll;
     f32 position[3];
     Actor *target;
 
-    target = arg0->target;
-    if ((target->interaction_state == 0) || (target->unique_id != arg0->field_2C)) {
-        arg0->result = -1;
+    target = effect->target;
+    if ((target->interaction_state == 0) || (target->unique_id != effect->actorKey)) {
+        effect->timer = -1;
         return;
     }
     if (target->jointMatrices != NULL) {
@@ -53,26 +54,26 @@ void actor_spark_bursts_update(GameE2E00Owner5950 *arg0) {
             position[0] = target->x_position;
             position[1] = target->y_position;
             position[2] = target->z_position;
-            spark_trail_burst_create(position, arg0->field_C, arg0->group);
+            spark_trail_burst_create(position, effect->eventKey, effect->group);
         }
         roll = random_fraction();
         if (roll < 0.10824f) {
             actor_get_joint_5_point(target, position);
-            spark_trail_burst_create(position, arg0->field_C, arg0->group);
+            spark_trail_burst_create(position, effect->eventKey, effect->group);
         }
     }
 }
 
-void func_150B5E34(void *, u8, s32);
-void func_150B6000(Vec3f *, u8, s32);
+void spark_burst_create_flash(void *, u8, s32);
+void spark_burst_create_light(Vec3f *, u8, s32);
 void colored_trail_emit(ColoredTrailEmission *, u8, s32);
 
-void spark_trail_burst_create(void *arg0, u8 arg1, s32 group) {
+void spark_trail_burst_create(void *position, u8 eventKey, s32 group) {
     ColoredTrailEmission descriptor;
 
     descriptor.countBase = 5;
     descriptor.countRange = 5;
-    descriptor.position = *(Vec3f *)arg0;
+    descriptor.position = *(Vec3f *)position;
     descriptor.widthBase = 20.0f;
     descriptor.widthRange = 10.08f;
     descriptor.gravityBase = -1.353f;
@@ -122,17 +123,17 @@ void spark_trail_burst_create(void *arg0, u8 arg1, s32 group) {
     descriptor.lengthCallback = 0;
     descriptor.unk_72 = -1;
     descriptor.unk_73 = -1;
-    colored_trail_emit(&descriptor, arg1, group);
-    func_150B5E34(arg0, arg1, group);
-    func_150B6000(arg0, arg1, group);
+    colored_trail_emit(&descriptor, eventKey, group);
+    spark_burst_create_flash(position, eventKey, group);
+    spark_burst_create_light(position, eventKey, group);
 }
 
-void spark_trail_burst_create_large(void *arg0, u8 arg1, s32 group) {
+void spark_trail_burst_create_large(void *position, u8 eventKey, s32 group) {
     ColoredTrailEmission descriptor;
 
     descriptor.countBase = 0xD;
     descriptor.countRange = 8;
-    descriptor.position = *(Vec3f *)arg0;
+    descriptor.position = *(Vec3f *)position;
     descriptor.widthBase = 15.88f;
     descriptor.widthRange = 36.1f;
     descriptor.gravityBase = -3.6030002f;
@@ -182,15 +183,15 @@ void spark_trail_burst_create_large(void *arg0, u8 arg1, s32 group) {
     descriptor.lengthCallback = 0;
     descriptor.unk_72 = -1;
     descriptor.unk_73 = -1;
-    colored_trail_emit(&descriptor, arg1, group);
-    func_150B5E34(arg0, arg1, group);
-    func_150B6000(arg0, arg1, group);
+    colored_trail_emit(&descriptor, eventKey, group);
+    spark_burst_create_flash(position, eventKey, group);
+    spark_burst_create_light(position, eventKey, group);
 }
 
-void func_150B5E34(void *arg0, u8 arg1, s32 group) {
+void spark_burst_create_flash(void *position, u8 eventKey, s32 group) {
     SpriteEffectParams spawn;
-    s32 var_v0;
-    s32 var_v1;
+    s32 flipT;
+    s32 flipS;
 
     spawn.texture = 0x2B;
     spawn.modes = 0x4403;
@@ -209,7 +210,7 @@ void func_150B5E34(void *arg0, u8 arg1, s32 group) {
     spawn.alpha = 0xFF;
     spawn.intensity = 0xFF;
     spawn.halfWidth = spawn.halfHeight = random_fraction() * 500.0f + 500.0f;
-    spawn.position = *(Vec3f *)arg0;
+    spawn.position = *(Vec3f *)position;
     spawn.fadeTime = 3;
     spawn.fadeRate = 0x55;
     spawn.resizeTime = 1;
@@ -222,26 +223,26 @@ void func_150B5E34(void *arg0, u8 arg1, s32 group) {
     spawn.gravity = 0.0f;
     spawn.resizeRate = 1.0f;
     if (random_u32() & 1) {
-        var_v1 = 0x40;
+        flipS = 0x40;
     } else {
-        var_v1 = 0;
+        flipS = 0;
     }
     if (random_u32() & 1) {
-        var_v0 = 0x80;
+        flipT = 0x80;
     } else {
-        var_v0 = 0;
+        flipT = 0;
     }
-    spawn.flags = var_v0 | 1 | var_v1 | 0x8000 | 0x4000 | 0x200;
+    spawn.flags = flipT | 1 | flipS | 0x8000 | 0x4000 | 0x200;
     spawn.primMode = 6;
     spawn.envMode = 6;
     spawn.updateCallback = -1;
     spawn.expiredCallback = -1;
     spawn.drawCallback = -1;
     spawn.callbackSet = 4;
-    sprite_effect_create_with_ground(&spawn, 1, 0, 0, arg1, group);
+    sprite_effect_create_with_ground(&spawn, 1, 0, 0, eventKey, group);
 }
 
-void func_150B6000(Vec3f *arg0, u8 arg1, s32 group) {
+void spark_burst_create_light(Vec3f *origin, u8 eventKey, s32 group) {
     LightSettings descriptor;
     s32 position[3];
 
@@ -249,15 +250,15 @@ void func_150B6000(Vec3f *arg0, u8 arg1, s32 group) {
     descriptor.updateCallback = -1;
     descriptor.timer = (random_u32() % 9U) + 3;
     descriptor.callbackSet = 0;
-    position[0] = (s32)arg0->x;
-    position[1] = (s32)arg0->y;
-    position[2] = (s32)arg0->z;
-    light_effect_create(&descriptor, position, (random_u32(arg0) % 201U) + 0x37,
-                  0xFF, 0xFF, 0xFF, 0xFF, 0, 0, (s32)arg1, group);
+    position[0] = (s32)origin->x;
+    position[1] = (s32)origin->y;
+    position[2] = (s32)origin->z;
+    light_effect_create(&descriptor, position, (random_u32(origin) % 201U) + 0x37,
+                  0xFF, 0xFF, 0xFF, 0xFF, 0, 0, (s32)eventKey, group);
 }
 /* Call context: matrix_transform_offset: unique active project prototype */
 void matrix_transform_offset(const f32 *, f32 *, s32);
 
-void actor_get_joint_5_point(Actor *arg0, f32 *arg1) {
-    matrix_transform_offset(&D_8009FC30.x, arg1, (s32)&arg0->jointMatrices[5]);
+void actor_get_joint_5_point(Actor *actor, f32 *point) {
+    matrix_transform_offset(&gSparkJoint5Offset.x, point, (s32)&actor->jointMatrices[5]);
 }

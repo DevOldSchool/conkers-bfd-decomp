@@ -134,6 +134,8 @@
 | Cog Land lighting and the two scrolling tiles, waiting for review | [The setup and update paths use different rows from the scene header. Cog Land initializes five timed emitters and records eight light values. U Bend and Poo Boss advance the same two tiles at different rates.](level_visuals_names.md) |
 | Camera zones and placed object alpha, waiting for review | [The U Bend and Warboss camera updates each smooth three opacity values and pass the results to placed objects through the event system.](zone_object_alpha_names.md) |
 | U Bend split and spray motion, waiting for review | [The two actor masks, state 40 and the sprays on the cut](u_bend_split_names.md) |
+| Pipe stream trails and their cutscene presets, waiting for review | [The stream built by the pipe explosion and the three cutscene presets](pipe_stream_names.md) |
+| Spark flashes and actor light settings, waiting for review | [The two burst sizes, shot flash and three joint light selectors](spark_burst_lights_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

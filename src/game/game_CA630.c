@@ -254,7 +254,7 @@ s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
     }
     return result;
 }
-void func_150B3DD0(void);
+void pipe_stream_stop_all(void);
 void func_150C5C9C(void *);
 void aim_marker_request_removal(Actor *);
 void liquid_column_send_stop(s32);
@@ -298,7 +298,7 @@ s32 event_dispatch_effect_native_4(s32 arg0, s32 *arg1) {
         ground_fire_sweep_stop(arg0 >> 6);
         return;
     case 8:
-        func_150B3DD0();
+        pipe_stream_stop_all();
         return;
     case 9:
         temp_v0 = actor_find_by_spawn_index(arg1[1] & 0xFFF);

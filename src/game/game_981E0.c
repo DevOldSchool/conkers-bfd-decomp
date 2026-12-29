@@ -2928,11 +2928,11 @@ void actor_get_joint_5_point(void *, f32 *);
 void spark_trail_burst_create_large();
 
 void actor_callback_large_spark_trail_burst(s32 arg0) {
-    f32 sp1C[3];
+    f32 position[3];
 
     if ((gActorCurrent->jointMatrices != 0) && ((gActorCurrent->hiddenViews & 0xF) != 0xF)) {
-        actor_get_joint_5_point(gActorCurrent, &sp1C[0]);
-        spark_trail_burst_create_large(&sp1C[0], 0xFF, 1);
+        actor_get_joint_5_point(gActorCurrent, &position[0]);
+        spark_trail_burst_create_large(&position[0], 0xFF, 1);
     }
 }
 

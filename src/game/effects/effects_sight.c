@@ -1067,13 +1067,13 @@ void actor_create_water_splash(Actor *arg0, u8 arg1, s32 group) {
     collision_get_actor_ground(&transform, arg0);
     surface_splash_create(&position, &transform, 2, arg1, group);
 }
-s32 light_effect_joint_test_neutral_expression(LightEffect *arg0) {
-    Actor *actor = ((LightOwner *)(arg0 + 1))->actor;
+s32 light_effect_joint_test_neutral_expression(LightEffect *effect) {
+    Actor *actor = ((LightOwner *)(effect + 1))->actor;
 
     if (actor->expression == 0) {
-        arg0->light->disabled = 0;
+        effect->light->disabled = 0;
     } else {
-        arg0->light->disabled = 1;
+        effect->light->disabled = 1;
     }
     return 1;
 }

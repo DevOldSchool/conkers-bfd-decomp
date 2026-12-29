@@ -16,16 +16,16 @@ void level_w1_barn_arena_init(void) {
     barn_arena_create_sparking_walls();
 }
 
-typedef struct Game3C230Actor {
-    u8 pad0[0x3B];
-    u8 type;
-} Game3C230Actor;
+typedef struct SparkBurstActor {
+    u8 unk_0[0x3B];
+    u8 actorKey;
+} SparkBurstActor;
 
 typedef struct {
-    Game3C230Actor *owner;
-    u8 type;
-    u8 pad5[3];
-} Game3C230Packet;
+    SparkBurstActor *owner;
+    u8 actorKey;
+    u8 unk_5[3];
+} SparkBurstOwner;
 
 typedef struct {
     void *owner;
@@ -36,12 +36,12 @@ typedef struct {
 
 void *memcpy(void *, const void *, u32);
 
-void actor_spark_bursts_create(Game3C230Actor *owner, s32 arg1, s32 arg2) {
-    Game3C230Packet packet;
+void actor_spark_bursts_create(SparkBurstActor *owner, s32 arg1, s32 arg2) {
+    SparkBurstOwner packet;
     u8 *object;
 
     packet.owner = owner;
-    packet.type = owner->type;
+    packet.actorKey = owner->actorKey;
     object = timer_callback_object_create(0x12C, -1, 0x45, -1, 0, 0, 8, 0xFF, 1);
     if (object != 0) {
         memcpy(object + 0x28, &packet, sizeof(packet));

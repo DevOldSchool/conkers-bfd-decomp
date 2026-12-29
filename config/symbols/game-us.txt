@@ -528,7 +528,7 @@ gThroneImage2 = 0x80091948; // size:0xC
 // - an array that pointers or code enter past its start: gGroundSpriteTextureInfo (code
 //   reads members of an entry by their own addresses), gCharacterFireSettings (19
 //   pointers of gCharacterFireRows), gSurfaceSplashSelections (code reads the second and fourth
-//   byte of a row), D_8009FC8C (code reads the low half of each word),
+//   byte of a row), gPipeStreamCapacities (code reads the low half of each word),
 //   D_8008FE44, D_8008FE54, D_8008FE6C and D_8008FE84 (code reads elements by
 //   their own addresses) and gMatchDefaultCharacters (code names its last byte, 0x8008FEE3,
 //   as the element before D_8008FEE4);
@@ -603,8 +603,8 @@ D_8008FEE4 = 0x8008FEE4; // size:0x8
 gPauseCooldown = 0x8008FEEC; // size:0x1
 D_80095CC4 = 0x80095CC4; // size:0xF
 gGroundSpriteTextureInfo = 0x80095CE0; // size:0x2B2
-D_8009FC84 = 0x8009FC84; // size:0x6
-D_8009FC8C = 0x8009FC8C; // size:0xC
+gPipeStreamPointLifetimes = 0x8009FC84; // size:0x6
+gPipeStreamCapacities = 0x8009FC8C; // size:0xC
 D_800A0938 = 0x800A0938; // size:0x12
 D_800A094C = 0x800A094C; // size:0x12
 gViewTintPresets = 0x800A2CD0; // size:0x15
@@ -8434,3 +8434,29 @@ actor_hide_upper_body = 0x15194AB4; // type:func
 player_split_in_two = 0x151951E0; // type:func
 actor_update_split_half = 0x150D13A0; // type:func
 blood_spray_create_for_split_half = 0x150D10E4; // type:func
+
+// Pipe stream trails and their cutscene presets. Evidence: docs/evidence/names/pipe_stream_names.md
+pipe_stream_create = 0x150B3F5C; // type:func
+cutscene_create_pipe_stream = 0x150B648C; // type:func
+pipe_stream_stop_all = 0x150B3DD0; // type:func
+pipe_stream_event = 0x150B538C; // type:func
+pipe_stream_stop_emission = 0x150B5060; // type:func
+pipe_stream_free_later = 0x150B3E74; // type:func
+pipe_stream_free = 0x150B3EE8; // type:func
+pipe_stream_update_points = 0x150B40E8; // type:func
+pipe_stream_emit_points = 0x150B4294; // type:func
+pipe_stream_draw = 0x150B4710; // type:func
+pipe_stream_emit_child_trails = 0x150B5088; // type:func
+gPipeStreamChildPresets = 0x8009FBF0;
+gPipeStreamOrigins = 0x8009FC3C;
+gPipeStreamGravity = 0x8009FC60;
+gPipeStreamWidthRates = 0x8009FC6C;
+gPipeStreamHalfWidths = 0x8009FC78;
+gSparkJoint5Offset = 0x8009FC30;
+
+// Spark flashes and actor light settings. Evidence: docs/evidence/names/spark_burst_lights_names.md
+spark_burst_create_flash = 0x150B5E34; // type:func
+spark_burst_create_light = 0x150B6000; // type:func
+shot_create_spark_flash = 0x150B6754; // type:func
+light_effect_joint_set_range_from_texture = 0x150B66DC; // type:func
+light_effect_joint_test_expression = 0x150D88AC; // type:func

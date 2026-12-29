@@ -13,78 +13,78 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_audio_owner_emitters.md
  */
 
-typedef struct GameE1280State {
-    u8 pad0[0x10];
+typedef struct PipeStreamFields {
+    u8 unk_0[0x10];
     f32 x;
     f32 y;
     f32 z;
-    u8 unk_1C;
-} GameE1280State;
+    u8 flags;  // The stop handler uses this byte of the payload.
+} PipeStreamFields;
 
 void sound_stop_dynamic_at(s32, s16, s16, s16, s32);
 void trail_effect_send_event(s32, u8);
 
-void func_150B3DD0(void) {
+void pipe_stream_stop_all(void) {
     struct {
-        s8 value;
-        u8 pad[3];
+        s8 id;
+        u8 unk_1[3];
     } packet;
 
     trail_effect_send_event(0, 5);
-    packet.value = 0;
-    timed_effect_send_event(&packet.value, 0x18);
-    packet.value = 2;
-    timed_effect_send_event(&packet.value, 0x18);
-    packet.value = 4;
-    timed_effect_send_event(&packet.value, 0x18);
-    packet.value = 1;
-    timed_effect_send_event(&packet.value, 0x18);
-    packet.value = 3;
-    timed_effect_send_event(&packet.value, 0x18);
-    packet.value = 5;
-    timed_effect_send_event(&packet.value, 0x18);
+    packet.id = 0;
+    timed_effect_send_event(&packet.id, 0x18);
+    packet.id = 2;
+    timed_effect_send_event(&packet.id, 0x18);
+    packet.id = 4;
+    timed_effect_send_event(&packet.id, 0x18);
+    packet.id = 1;
+    timed_effect_send_event(&packet.id, 0x18);
+    packet.id = 3;
+    timed_effect_send_event(&packet.id, 0x18);
+    packet.id = 5;
+    timed_effect_send_event(&packet.id, 0x18);
 }
 
-void func_150B3E74(GameE1280State *arg0) {
-    sound_stop_dynamic_at(0x221, (s16)(s32)arg0->x, (s16)(s32)arg0->y,
-                  (s16)(s32)arg0->z, 0xFA0);
-    trail_effect_free_later(arg0);
+void pipe_stream_free_later(PipeStreamFields *trail) {
+    sound_stop_dynamic_at(0x221, (s16)(s32)trail->x, (s16)(s32)trail->y,
+                  (s16)(s32)trail->z, 0xFA0);
+    trail_effect_free_later(trail);
 }
-void func_150B3EE8(GameE1280State *arg0) {
-    sound_stop_dynamic_at(0x221, (s16)(s32)arg0->x, (s16)(s32)arg0->y,
-                  (s16)(s32)arg0->z, 0xFA0);
-    trail_effect_free(arg0);
+void pipe_stream_free(PipeStreamFields *trail) {
+    sound_stop_dynamic_at(0x221, (s16)(s32)trail->x, (s16)(s32)trail->y,
+                  (s16)(s32)trail->z, 0xFA0);
+    trail_effect_free(trail);
 }
 void *memcpy(void *, const void *, u32);
 void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 
 typedef struct {
-    GameE3900Spawn copied;
-    f32 combined_copy;
-    f32 zero_a;
-    u8 flag_a;
-    f32 combined;
-    u8 flag_b;
-    f32 zero_b;
-} GameE1280Packet;
+    PipeStreamParams copied;
+    f32 scale;
+    f32 pointAccumulator;
+    u8 textureS;
+    f32 targetScale;
+    u8 phase;
+    f32 childAccumulator;
+} PipeStreamPayload;
 
-void *func_150B3F5C(GameE3900Spawn *arg0, Vec3f *arg1, s16 color) {
+void *pipe_stream_create(PipeStreamParams *settings, Vec3f *origin, s16 capacity) {
     TrailEffectParams params;
-    GameE1280Packet packet;
+    PipeStreamPayload packet;
     TrailEffect *result;
-    Vec3f *position = arg1;
+    Vec3f *position = origin;
 
-    memcpy(&packet, arg0, 0x40);
-    packet.flag_a = 0;
-    packet.zero_a = 0.0f;
-    params.capacity = color;
+    memcpy(&packet, settings, 0x40);
+    packet.textureS = 0;
+    packet.pointAccumulator = 0.0f;
+    params.capacity = capacity;
     params.flags = 2;
     params.timer = 0x1F4;
-    packet.combined = arg0->field14 + arg0->field18;
-    packet.zero_b = 0.0f;
-    packet.flag_b = 0;
-    packet.combined_copy = packet.combined;
+    packet.targetScale = settings->scaleBase + settings->scaleRange;
+    packet.childAccumulator = 0.0f;
+    packet.phase = 0;
+    packet.scale = packet.targetScale;
     params.position = *position;
     params.callbackSet = 9;
     result = trail_effect_create(&params, (void *)0x58, 0x24,
@@ -96,127 +96,127 @@ void *func_150B3F5C(GameE3900Spawn *arg0, Vec3f *arg1, s16 color) {
     }
     return result;
 }
-typedef struct GameE1280TimedEntry {
+typedef struct PipeStreamPoint {
     Vec3f position;
-    f32 velocityC;
-    f32 velocity10;
-    f32 velocity14;
-    f32 velocity18;
-    u16 state1C;
-    s16 life1E;
-    u8 alpha20;
-    u8 pad21[3];
-} GameE1280TimedEntry;
+    f32 velocityX;
+    f32 velocityY;
+    f32 velocityZ;
+    f32 halfWidth;
+    u16 alphaWeight;
+    s16 life;
+    u8 textureS;
+    u8 unk_21[3];
+} PipeStreamPoint;
 
-typedef struct GameE1280TimedState {
+typedef struct PipeStreamState {
     Vec3f direction;
-    f32 speedC;
-    u8 phaseRange10;
-    u8 pad11[3];
-    f32 widthBase14;
-    f32 widthRange18;
-    u8 flags1C;
-    u8 pad1D[3];
-    f32 rate20;
-    u8 color24;
-    u8 pad25;
-    s16 alpha26;
-    f32 speed28;
-    f32 width2C;
-    u8 alphaBase30;
-    u8 alphaRange31;
-    u8 fadeInCount32;
-    u8 fadeInStep33;
-    u8 fadeOutCount34;
-    u8 fadeOutStep35;
-    s16 life36;
-    u8 preset38;            // row of D_8009FBF0
-    u8 pad39[3];
-    f32 spawnRate3C;
-    f32 scale40;
-    f32 accum44;
-    u8 alpha48;
-    u8 pad49[3];
-    f32 target4C;
-    u8 phase50;
-    u8 pad51[3];
-    f32 spawn54;
-} GameE1280TimedState;
+    f32 gravity;
+    u8 phaseRange;
+    u8 unk_11[3];
+    f32 scaleBase;
+    f32 scaleRange;
+    u8 flags;
+    u8 unk_1D[3];
+    f32 pointRate;
+    u8 intensity;
+    u8 unk_25;
+    s16 alpha;
+    f32 widthRate;
+    f32 halfWidth;
+    u8 textureStepBase;
+    u8 textureStepRange;
+    u8 tailFadeCount;
+    u8 tailFadeStep;
+    u8 headFadeCount;
+    u8 headFadeStep;
+    s16 pointLife;
+    u8 childPreset;            // row of gPipeStreamChildPresets
+    u8 unk_39[3];
+    f32 childRate;
+    f32 scale;
+    f32 pointAccumulator;
+    u8 textureS;
+    u8 unk_49[3];
+    f32 targetScale;
+    u8 phase;
+    u8 unk_51[3];
+    f32 childAccumulator;
+} PipeStreamState;
 
-typedef struct GameE1280TimedObject {
-    u8 pad0[0x10];
+typedef struct PipeStreamTrail {
+    u8 unk_0[0x10];
     Vec3f position;
-    u8 pad1C[2];
-    u16 flags1E;
-    u8 pad20[5];
+    u8 unk_1C[2];
+    u16 flags;
+    u8 unk_20[5];
     u8 capacity;
-    u8 pad26[6];
+    u8 unk_26[6];
     s8 count;
     s8 tail;
     s8 head;
-    u8 pad2F[0x25];
-    Vec3f output;
-    u8 pad60[0x24];
+    u8 unk_2F[0x25];
+    Vec3f lightPosition;
+    u8 unk_60[0x24];
     void *buffers[4];
-    GameE1280TimedEntry *entries;
-    GameE1280TimedState *state;
-} GameE1280TimedObject;
+    PipeStreamPoint *entries;
+    PipeStreamState *state;
+} PipeStreamTrail;
 
-s32 func_150B40E8(GameE1280TimedObject *arg0) {
-    GameE1280TimedState *state = arg0->state;
-    GameE1280TimedEntry *entries = arg0->entries;
-    GameE1280TimedEntry *entry;
+s32 pipe_stream_update_points(PipeStreamTrail *trail) {
+    PipeStreamState *state = trail->state;
+    PipeStreamPoint *entries = trail->entries;
+    PipeStreamPoint *entry;
     s32 index;
     s32 expired;
 
-    if (arg0->count < 2 && (state->flags1C & 1)) {
+    if (trail->count < 2 && (state->flags & 1)) {
         return 0;
     }
-    index = arg0->head;
-    if (index != arg0->tail) {
+    index = trail->head;
+    if (index != trail->tail) {
         do {
             index--;
             expired = 0;
             if (index < 0) {
-                index = arg0->capacity - 1;
+                index = trail->capacity - 1;
             }
-            entry = (GameE1280TimedEntry *)((u8 *)entries + index * 0x24);
-            entry->state1C = 0xFF;
-            entry->life1E -= gFrameTicks;
-            if (entry->life1E < 0) {
+            entry = (PipeStreamPoint *)((u8 *)entries + index * 0x24);
+            entry->alphaWeight = 0xFF;
+            entry->life -= gFrameTicks;
+            if (entry->life < 0) {
                 expired = 1;
             }
-            entry->velocity10 += state->speedC * gFrameTimeStep;
-            entry->position.x += entry->velocityC * gFrameTimeStep;
-            entry->position.y += entry->velocity10 * gFrameTimeStep;
-            entry->position.z += entry->velocity14 * gFrameTimeStep;
-            entry->velocity18 += state->speed28 * gFrameTimeStep;
-            if (expired != 0 && index != arg0->tail) {
+            entry->velocityY += state->gravity * gFrameTimeStep;
+            entry->position.x += entry->velocityX * gFrameTimeStep;
+            entry->position.y += entry->velocityY * gFrameTimeStep;
+            entry->position.z += entry->velocityZ * gFrameTimeStep;
+            entry->halfWidth += state->widthRate * gFrameTimeStep;
+            if (expired != 0 && index != trail->tail) {
                 do {
-                    arg0->tail = arg0->tail + 1;
-                    if (arg0->tail == arg0->capacity) {
-                        arg0->tail = 0;
+                    trail->tail = trail->tail + 1;
+                    if (trail->tail == trail->capacity) {
+                        trail->tail = 0;
                     }
-                    arg0->count--;
-                } while (index != arg0->tail);
+                    trail->count--;
+                } while (index != trail->tail);
             }
-        } while (index != arg0->tail);
+        } while (index != trail->tail);
     }
-    if (arg0->count > 0) {
-        arg0->output = ((GameE1280TimedEntry *)((u8 *)entries + arg0->tail * 0x24))->position;
+    if (trail->count > 0) {
+        trail->lightPosition = ((PipeStreamPoint *)((u8 *)entries + trail->tail * 0x24))->position;
     } else {
-        arg0->output.x = 0.0f;
-        arg0->output.y = 0.0f;
-        arg0->output.z = 0.0f;
+        trail->lightPosition.x = 0.0f;
+        trail->lightPosition.y = 0.0f;
+        trail->lightPosition.z = 0.0f;
     }
     return 1;
 }
 f32 random_fraction(void);
-void func_150B5088(TrailEffect *arg0);
+void pipe_stream_emit_child_trails(TrailEffect *arg0);
 
-s32 func_150B4294(GameE1280TimedObject *arg0) {
-    GameE1280TimedState *state = arg0->state;
-    GameE1280TimedEntry *entries = arg0->entries;
+s32 pipe_stream_emit_points(PipeStreamTrail *trail) {
+    PipeStreamState *state = trail->state;
+    PipeStreamPoint *entries = trail->entries;
     f32 inverse;
     f32 difference;
     f32 step;
@@ -225,52 +225,52 @@ s32 func_150B4294(GameE1280TimedObject *arg0) {
     f32 stepDelta;
     f32 scaleDelta;
 
-    state->phase50 += (random_u32() % (state->phaseRange10 + 1)) * gFrameTicks;
-    state->target4C = effect_cos_byte(state->phase50 - 0x40) * state->widthRange18 + state->widthBase14;
-    state->accum44 += state->rate20 * gFrameTimeStep;
-    if (state->accum44 > 1.0f) {
-        inverse = 1.0f / state->accum44;
+    state->phase += (random_u32() % (state->phaseRange + 1)) * gFrameTicks;
+    state->targetScale = effect_cos_byte(state->phase - 0x40) * state->scaleRange + state->scaleBase;
+    state->pointAccumulator += state->pointRate * gFrameTimeStep;
+    if (state->pointAccumulator > 1.0f) {
+        inverse = 1.0f / state->pointAccumulator;
         step = gFrameTimeStep;
         direction = state->direction;
-        scale = state->scale40;
-        difference = state->target4C - state->scale40;
+        scale = state->scale;
+        difference = state->targetScale - state->scale;
         stepDelta = gFrameTimeStep * inverse;
         scaleDelta = difference * inverse;
         do {
-            state->spawn54 += state->spawnRate3C;
-            if (state->spawn54 > 1.0f) {
-                func_150B5088((TrailEffect *)arg0);
+            state->childAccumulator += state->childRate;
+            if (state->childAccumulator > 1.0f) {
+                pipe_stream_emit_child_trails((TrailEffect *)trail);
             }
-            entries[arg0->head].position = arg0->position;
-            entries[arg0->head].velocityC = direction.x * scale;
-            entries[arg0->head].velocity10 = direction.y * scale;
-            entries[arg0->head].velocity14 = direction.z * scale;
-            entries[arg0->head].velocity18 = state->width2C;
-            entries[arg0->head].state1C = 0xFF;
-            entries[arg0->head].life1E = state->life36;
-            entries[arg0->head].alpha20 = state->alpha48;
-            state->alpha48 += state->alphaBase30 + random_fraction() * state->alphaRange31;
-            entries[arg0->head].velocity10 += state->speedC * step;
-            entries[arg0->head].position.x += entries[arg0->head].velocityC * step;
-            entries[arg0->head].position.y += entries[arg0->head].velocity10 * step;
-            entries[arg0->head].position.z += entries[arg0->head].velocity14 * step;
-            arg0->head++;
-            if (arg0->head == arg0->capacity) {
-                arg0->head = 0;
+            entries[trail->head].position = trail->position;
+            entries[trail->head].velocityX = direction.x * scale;
+            entries[trail->head].velocityY = direction.y * scale;
+            entries[trail->head].velocityZ = direction.z * scale;
+            entries[trail->head].halfWidth = state->halfWidth;
+            entries[trail->head].alphaWeight = 0xFF;
+            entries[trail->head].life = state->pointLife;
+            entries[trail->head].textureS = state->textureS;
+            state->textureS += state->textureStepBase + random_fraction() * state->textureStepRange;
+            entries[trail->head].velocityY += state->gravity * step;
+            entries[trail->head].position.x += entries[trail->head].velocityX * step;
+            entries[trail->head].position.y += entries[trail->head].velocityY * step;
+            entries[trail->head].position.z += entries[trail->head].velocityZ * step;
+            trail->head++;
+            if (trail->head == trail->capacity) {
+                trail->head = 0;
             }
-            arg0->count++;
-            if (arg0->head == arg0->tail) {
-                arg0->tail++;
-                if (arg0->tail == arg0->capacity) {
-                    arg0->tail = 0;
+            trail->count++;
+            if (trail->head == trail->tail) {
+                trail->tail++;
+                if (trail->tail == trail->capacity) {
+                    trail->tail = 0;
                 }
-                arg0->count--;
+                trail->count--;
             }
             scale += scaleDelta;
             step -= stepDelta;
-            state->accum44 -= 1.0f;
-        } while (state->accum44 > 1.0f);
-        state->scale40 = scale;
+            state->pointAccumulator -= 1.0f;
+        } while (state->pointAccumulator > 1.0f);
+        state->scale = scale;
     }
     return 1;
 }
@@ -283,14 +283,14 @@ Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
-Gfx *func_150B4710(GameE1280TimedObject *arg0, Gfx *gdl, s16 arg2) {
+Gfx *pipe_stream_draw(PipeStreamTrail *trail, Gfx *gdl, s16 view) {
     Vtx_t *vtx;
-    GameE1280TimedEntry *records;
+    PipeStreamPoint *records;
     Vec3f next;
     Vec3f cur;
     s32 index;
     s32 previous;
-    GameE1280TimedState *settings;
+    PipeStreamState *settings;
     Vec3f *camera;
     Vec3f toCamera;
     Vec3f delta;
@@ -302,77 +302,78 @@ Gfx *func_150B4710(GameE1280TimedObject *arg0, Gfx *gdl, s16 arg2) {
     s16 curAlpha;
     u8 flag;
 
-    if (arg0->count >= 2) {
-        double_buffer_get(arg0->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
+    if (trail->count >= 2) {
+        double_buffer_get(trail->buffers, view, (trail->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
         if (vtx != NULL) {
-            camera = &gCameras[arg2].position;
-            settings = arg0->state;
-            records = arg0->entries;
+            camera = &gCameras[view].position;
+            settings = trail->state;
+            records = trail->entries;
             flag = 1;
             {
                 s32 cursor;
 
-                if (settings->flags1C & 2) {
+                if (settings->flags & 2) {
                     s16 remaining;
                     u8 value;
 
                     value = 0;
-                    remaining = settings->fadeInCount32;
-                    cursor = arg0->tail;
+                    remaining = settings->tailFadeCount;
+                    cursor = trail->tail;
                     do {
-                        records[cursor].state1C = value;
-                        value += settings->fadeInStep33;
+                        records[cursor].alphaWeight = value;
+                        value += settings->tailFadeStep;
                         // RULE-EXCEPTION: layout, splitting the statement changes the bytes
-                        if (++cursor == arg0->capacity) { cursor = 0; }
-                    } while (--remaining != 0 && cursor != arg0->head);
+                        if (++cursor == trail->capacity) { cursor = 0; }
+                    } while (--remaining != 0 && cursor != trail->head);
                 }
-                if (settings->flags1C & 4) {
+                if (settings->flags & 4) {
                     s16 remaining;
                     u8 value;
 
                     value = 0;
-                    remaining = settings->fadeOutCount34;
-                    cursor = arg0->head - 1;
+                    remaining = settings->headFadeCount;
+                    cursor = trail->head - 1;
                     if (cursor < 0) {
-                        cursor = arg0->capacity - 1;
+                        cursor = trail->capacity - 1;
                     }
                     do {
-                        records[cursor].state1C = value;
-                        value += settings->fadeOutStep35;
+                        records[cursor].alphaWeight = value;
+                        value += settings->headFadeStep;
                         // RULE-EXCEPTION: layout, splitting the statement changes the bytes
-                        if (--cursor < 0) { cursor = arg0->capacity - 1; }
-                    } while (--remaining != 0 && cursor != arg0->head);
+                        if (--cursor < 0) { cursor = trail->capacity - 1; }
+                    } while (--remaining != 0 && cursor != trail->head);
                 }
             }
             gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[146], 0, 0, 0, 0, 0x92, 0, 0, &flag, 3);
             gdl = render_set_geometry_mode(gdl, 1, 0x160600);
             gdl = render_set_combine_mode(gdl, 0x4D, &flag);
-            gdl = render_set_env_color(gdl, settings->color24, settings->color24, settings->color24, 0xFF, &flag);
+            gdl = render_set_env_color(gdl, settings->intensity, settings->intensity, settings->intensity, 0xFF,
+                                       &flag);
             gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x5049D8, &flag);
-            if (arg0->flags1E & 2) {
-                index = arg0->head - 1;
+            if (trail->flags & 2) {
+                index = trail->head - 1;
                 if (index < 0) {
-                    index = arg0->capacity - 1;
+                    index = trail->capacity - 1;
                 }
-                cur = arg0->position;
-                curTexture = records[index].alpha20;
-                curAlpha = (records[index].state1C * settings->alpha26) >> 8;
+                cur = trail->position;
+                curTexture = records[index].textureS;
+                curAlpha = (records[index].alphaWeight * settings->alpha) >> 8;
             } else {
-                previous = arg0->head - 1;
+                previous = trail->head - 1;
                 if (previous < 0) {
-                    previous = arg0->capacity - 1;
+                    previous = trail->capacity - 1;
                 }
                 index = previous - 1;
                 if (index < 0) {
-                    index = arg0->capacity - 1;
+                    index = trail->capacity - 1;
                 }
                 cur = records[previous].position;
-                curTexture = records[previous].alpha20;
-                curAlpha = (records[previous].state1C * settings->alpha26) >> 8;
+                curTexture = records[previous].textureS;
+                curAlpha = (records[previous].alphaWeight * settings->alpha) >> 8;
             }
             next = records[index].position;
-            nextTexture = records[index].alpha20;
-            nextAlpha = (records[index].state1C * settings->alpha26) >> 8;
+            nextTexture = records[index].textureS;
+            nextAlpha = (records[index].alphaWeight * settings->alpha) >> 8;
             delta.x = cur.x - next.x;
             delta.y = cur.y - next.y;
             delta.z = cur.z - next.z;
@@ -388,7 +389,7 @@ Gfx *func_150B4710(GameE1280TimedObject *arg0, Gfx *gdl, s16 arg2) {
                 normal.y = 0.0f;
                 normal.z = 0.0f;
             } else {
-                f32 scale = records[index].velocity18 / sqrtf(lengthSquared);
+                f32 scale = records[index].halfWidth / sqrtf(lengthSquared);
                 normal.x *= scale;
                 normal.y *= scale;
                 normal.z *= scale;
@@ -396,7 +397,7 @@ Gfx *func_150B4710(GameE1280TimedObject *arg0, Gfx *gdl, s16 arg2) {
             vtx->ob[0] = cur.x + normal.x;
             vtx->ob[1] = cur.y + normal.y;
             vtx->ob[2] = cur.z + normal.z;
-            vtx->tc[0] = records[index].alpha20 << 6;
+            vtx->tc[0] = records[index].textureS << 6;
             vtx->tc[1] = 0x43C0;
             vtx->cn[0] = 0xFF;
             vtx->cn[1] = 0xFF;
@@ -407,7 +408,7 @@ Gfx *func_150B4710(GameE1280TimedObject *arg0, Gfx *gdl, s16 arg2) {
             vtx->ob[0] = cur.x - normal.x;
             vtx->ob[1] = cur.y - normal.y;
             vtx->ob[2] = cur.z - normal.z;
-            vtx->tc[0] = records[index].alpha20 << 6;
+            vtx->tc[0] = records[index].textureS << 6;
             vtx->tc[1] = 0x4000;
             vtx->cn[0] = 0xFF;
             vtx->cn[1] = 0xFF;
@@ -431,7 +432,7 @@ Gfx *func_150B4710(GameE1280TimedObject *arg0, Gfx *gdl, s16 arg2) {
                     normal.y = 0.0f;
                     normal.z = 0.0f;
                 } else {
-                    f32 scale = records[index].velocity18 / sqrtf(lengthSquared);
+                    f32 scale = records[index].halfWidth / sqrtf(lengthSquared);
                     normal.x *= scale;
                     normal.y *= scale;
                     normal.z *= scale;
@@ -439,7 +440,7 @@ Gfx *func_150B4710(GameE1280TimedObject *arg0, Gfx *gdl, s16 arg2) {
                 vtx->ob[0] = next.x + normal.x;
                 vtx->ob[1] = next.y + normal.y;
                 vtx->ob[2] = next.z + normal.z;
-                vtx->tc[0] = records[index].alpha20 << 6;
+                vtx->tc[0] = records[index].textureS << 6;
                 vtx->tc[1] = 0x43C0;
                 vtx->cn[0] = 0xFF;
                 vtx->cn[1] = 0xFF;
@@ -450,7 +451,7 @@ Gfx *func_150B4710(GameE1280TimedObject *arg0, Gfx *gdl, s16 arg2) {
                 vtx->ob[0] = next.x - normal.x;
                 vtx->ob[1] = next.y - normal.y;
                 vtx->ob[2] = next.z - normal.z;
-                vtx->tc[0] = records[index].alpha20 << 6;
+                vtx->tc[0] = records[index].textureS << 6;
                 vtx->tc[1] = 0x4000;
                 vtx->cn[0] = 0xFF;
                 vtx->cn[1] = 0xFF;
@@ -471,29 +472,29 @@ Gfx *func_150B4710(GameE1280TimedObject *arg0, Gfx *gdl, s16 arg2) {
                 previous = index;
                 index--;
                 if (index < 0) {
-                    index = arg0->capacity - 1;
+                    index = trail->capacity - 1;
                 }
                 cur = records[previous].position;
                 next = records[index].position;
                 curTexture = nextTexture;
-                nextTexture = records[index].alpha20;
-                nextAlpha = (records[index].state1C * settings->alpha26) >> 8;
-            } while (previous != arg0->tail);
+                nextTexture = records[index].textureS;
+                nextAlpha = (records[index].alphaWeight * settings->alpha) >> 8;
+            } while (previous != trail->tail);
         }
     }
     return gdl;
 }
-void func_150B5060(TrailEffect *arg0) {
-    GameE1280State *temp_v0;
+void pipe_stream_stop_emission(TrailEffect *trail) {
+    PipeStreamFields *state;
 
-    temp_v0 = arg0->data;
-    arg0->updateCallback2 = 0;
-    arg0->flags = (u16)(arg0->flags & 0xFFFD);
-    temp_v0->unk_1C |= 1;
+    state = trail->data;
+    trail->updateCallback2 = 0;
+    trail->flags = (u16)(trail->flags & 0xFFFD);
+    state->flags |= 1;
 }
 f32 random_fraction(void);
 
-typedef struct GameE1280TrailPreset {
+typedef struct PipeStreamChildPreset {
     f32 radius;
     f32 speed;
     f32 speedRange;
@@ -505,17 +506,18 @@ typedef struct GameE1280TrailPreset {
     s16 lifeRange;
     s16 capacity;
     s16 capacityRange;
-} GameE1280TrailPreset;
+} PipeStreamChildPreset;
 
-/* The one trail preset: func_150B5088 takes the row of the effect's state byte 0x38, which the reader does not
- * bound; one row is what fits before the object's end.
- * Extent: docs/evidence/data-layout/game_rodata_tables.md
+/* pipe_stream_emit_child_trails reads the preset index at payload offset 0x38.
+ * It leaves the index unchecked. One record fits before the end of the object.
+ * See docs/evidence/data-layout/game_rodata_tables.md.
  */
-const GameE1280TrailPreset D_8009FBF0[1] = { { 5.0f, 2.0f, 3.0f, 20.0f, 20.0f, 1.7f, 0.605f, 70, 0, 4, 3 } };
+const PipeStreamChildPreset gPipeStreamChildPresets[1] = { { 5.0f, 2.0f, 3.0f, 20.0f, 20.0f, 1.7f, 0.605f, 70, 0, 4,
+    3 } };
 
-void func_150B5088(TrailEffect *arg0) {
+void pipe_stream_emit_child_trails(TrailEffect *trail) {
     TrailRenderParams style;
-    GameE1280TimedState *state;
+    PipeStreamState *state;
     TrailEffectParams header;
     TrailMotionParams parameters;
     f32 x;
@@ -528,10 +530,10 @@ void func_150B5088(TrailEffect *arg0) {
     f32 sine2;
     u8 angle1;
     u8 angle2;
-    const GameE1280TrailPreset *preset;
+    const PipeStreamChildPreset *preset;
 
-    state = arg0->data;
-    preset = &D_8009FBF0[state->preset38];
+    state = trail->data;
+    preset = &gPipeStreamChildPresets[state->childPreset];
     style.renderFlags = 0;
     style.geometrySet = 1;
     style.geometryClear = 0x160600;
@@ -543,10 +545,10 @@ void func_150B5088(TrailEffect *arg0) {
     style.envMode = 9;
     header.flags = 1;
     parameters.texture = 6;
-    parameters.intensity = state->color24;
+    parameters.intensity = state->intensity;
     parameters.flags = 8;
-    parameters.alpha = (s8)state->alpha26;
-    header.position = arg0->position;
+    parameters.alpha = (s8)state->alpha;
+    header.position = trail->position;
     do {
         speed = random_fraction() * preset->speedRange + preset->speed;
         angle1 = random_u32() % 256;
@@ -566,12 +568,12 @@ void func_150B5088(TrailEffect *arg0) {
         parameters.velocity.y = speed * y;
         parameters.velocity.z = speed * z;
         trail_effect_create_with_motion(&header, &parameters, 0, 1, 7, 0, 0, 0, 0, 0, 0,
-                     &style, 0, arg0->unk_0C, arg0->link.group);
-        state->spawn54 -= 1.0f;
-    } while (state->spawn54 > 1.0f);
+                     &style, 0, trail->unk_0C, trail->link.group);
+        state->childAccumulator -= 1.0f;
+    } while (state->childAccumulator > 1.0f);
 }
-void func_150B538C(TrailEffect *arg0, s32 arg1, u8 arg2) {
-    if (arg2 == 5) {
-        func_150B5060(arg0);
+void pipe_stream_event(TrailEffect *trail, s32 message, u8 eventType) {
+    if (eventType == 5) {
+        pipe_stream_stop_emission(trail);
     }
 }

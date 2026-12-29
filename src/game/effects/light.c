@@ -1826,8 +1826,8 @@ void (*gLightEffectEventCallbacks[])(LightEffect *, EffectEvent *, u8) = {
 };
 u8 (*gLightEffectJointCallbacks[])(LightEffect *) = {
     (u8 (*)(LightEffect *))light_effect_swing_at_joint,
-    (u8 (*)(LightEffect *))func_150B66DC,
-    (u8 (*)(LightEffect *))func_150D88AC,
+    (u8 (*)(LightEffect *))light_effect_joint_set_range_from_texture,
+    (u8 (*)(LightEffect *))light_effect_joint_test_expression,
     (u8 (*)(LightEffect *))light_effect_joint_test_neutral_expression,
 };
 void (*gLightEffectFreeLaterCallbacks[])(LightEffect *) = {

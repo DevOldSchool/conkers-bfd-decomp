@@ -79,7 +79,7 @@ void explosion_emit_debris(s16 *, u8, u8, s32);
 void arc_run_vertical_callback(f32, f32, f32, f32, s16, s16, s16, s16, u8, s32, f32, s32, u8);
 void line_effect_emit(void *, u8);
 void motion_trail_emit(void *, u8);
-void *func_150B3F5C(void *, Vec3f *, s16);
+void *pipe_stream_create(void *, Vec3f *, s16);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 random_fraction(void);
 
@@ -198,7 +198,7 @@ void pipe_explosion_create(u8 pipeIndex, u8 eventKey) {
         f32 sinYaw;
         f32 cosYaw;
         Vec3f position;
-        GameE3900Spawn spark;
+        PipeStreamParams stream;
         PipeExplodeMessage message;
 
         cosYaw = effect_cos_byte(gPipeOrigins[pipeIndex].angle);
@@ -206,28 +206,28 @@ void pipe_explosion_create(u8 pipeIndex, u8 eventKey) {
         position.x = gPipeOrigins[pipeIndex].position.x - 150.0f * sinYaw;
         position.y = gPipeOrigins[pipeIndex].position.y;
         position.z = gPipeOrigins[pipeIndex].position.z - 150.0f * cosYaw;
-        spark.field24 = 0x80;
-        spark.position.x = 10.0f * sinYaw;
-        spark.position.y = 3.0f;
-        spark.position.z = 10.0f * cosYaw;
-        spark.fieldC = -3.71f;
-        spark.field26 = 0xFF;
-        spark.field30 = 2;
-        spark.field31 = 5;
-        spark.field10 = 4;
-        spark.field38 = 0;
-        spark.field36 = 0x1E;
-        spark.field1C = 6;
-        spark.field32 = 5;
-        spark.field33 = 0x33;
-        spark.field34 = 3;
-        spark.field35 = 0x55;
-        spark.field20 = 0.4f;
-        spark.field2C = 47.0f;
-        spark.field28 = 1.84f;
-        spark.field14 = 3.3f;
-        spark.field18 = 0.7f;
-        spark.field3C = 0.3f;
+        stream.intensity = 0x80;
+        stream.direction.x = 10.0f * sinYaw;
+        stream.direction.y = 3.0f;
+        stream.direction.z = 10.0f * cosYaw;
+        stream.gravity = -3.71f;
+        stream.alpha = 0xFF;
+        stream.textureStepBase = 2;
+        stream.textureStepRange = 5;
+        stream.phaseRange = 4;
+        stream.childPreset = 0;
+        stream.pointLife = 0x1E;
+        stream.flags = 6;
+        stream.tailFadeCount = 5;
+        stream.tailFadeStep = 0x33;
+        stream.headFadeCount = 3;
+        stream.headFadeStep = 0x55;
+        stream.pointRate = 0.4f;
+        stream.halfWidth = 47.0f;
+        stream.widthRate = 1.84f;
+        stream.scaleBase = 3.3f;
+        stream.scaleRange = 0.7f;
+        stream.childRate = 0.3f;
         {
             const s32 firstIds[3] = { 0, 2, 4 };
             const s32 secondIds[3] = { 1, 3, 5 };
@@ -238,7 +238,7 @@ void pipe_explosion_create(u8 pipeIndex, u8 eventKey) {
             message.id = secondIds[pipeIndex];
             timed_effect_send_event((void *)(s32)&message, 0x17);
         }
-        func_150B3F5C(&spark, &position, 0x14);
+        pipe_stream_create(&stream, &position, 0x14);
         sound_play(0xE7, 0x7FFF, 0, 2, 0, gPipeOrigins[pipeIndex].position.x, gPipeOrigins[pipeIndex].position.y,
                       gPipeOrigins[pipeIndex].position.z, 0x3E8, 0xBB8);
         sound_play(0x22, 0x7FFF, 0, 0, 0, gPipeOrigins[pipeIndex].position.x, gPipeOrigins[pipeIndex].position.y,

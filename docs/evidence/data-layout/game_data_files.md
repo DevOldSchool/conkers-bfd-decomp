@@ -84,7 +84,7 @@ Sizes, in `config/symbols/game-us.txt`, each the size of the definition:
 | `gPlacedObjectBehaviors` | `PlacedObjectBehavior[89]` | 0x42C | its file's last object; four zero bytes of section padding follow |
 | `D_8008851C` | `u16[6]` | 0xC | its file's last object; eight zero bytes of section padding follow |
 | `D_800A2CD0`, `D_800A2CE8`, `D_800A2CEC`, `D_800A2D04` | `u8[7][3]`, `u8[1][3]`, `u8[7][3]`, `u8[7][3]` | 0x15, 0x3, 0x15, 0x15 | padding follows each |
-| `D_8009FC84`, `D_8009FC8C` | `s16[3]`, `s32[3]` | 0x6, 0xC | padding follows the first; code reads the low half of each word of the second |
+| `gPipeStreamPointLifetimes`, `gPipeStreamCapacities` | `s16[3]`, `s32[3]` | 0x6, 0xC | padding follows the first; code reads the low half of each word of the second |
 | `D_800A0938`, `D_800A094C` | `u8[6][3]` each | 0x12 | two padding bytes follow each; nothing names the second |
 | `D_8008F9A4` | `Game1D6570Choices` | 0x6 | two padding bytes follow |
 | `D_8008FE44` | `s8[16]` | 0x10 | code reads the second and the fifth slot by their own addresses |
@@ -912,7 +912,7 @@ the two readers and refer to nothing here.
 `0x8009FC3C`-`0x8009FC60`. The five tables after them went to `game_E2E00` on 2026-12-24, whose literals follow them
 off a 16-byte address ([test](game_rodata_tables.md)). `0x8009FC60` itself is a 16-byte address and the two objects
 fill the bytes up to it exactly, so an object can end there and alignment does not tie them to the unit. That
-`func_150B60E0` of `game_E2E00` reads the point, and that `func_150B648C` of `game_E3900` indexes the positions by the
+`actor_get_joint_5_point` of `game_E2E00` reads the point, and that `cutscene_create_pipe_stream` of `game_E3900` indexes the positions by the
 kind it uses for the other five tables, makes `game_E2E00` the likely owner; `game_E2DA0`, which links before it
 without `.rodata`, or an object of data only is not ruled out.
 

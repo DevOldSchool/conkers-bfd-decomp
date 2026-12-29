@@ -405,7 +405,7 @@ void actor_event_set_attachment_3c_time(void);
 s32 actor_add_attachment_set(s32, s32, f32, s32);
 void actor_remove_attachment_set(void *, s32);
 void timer_display_set_enabled(s32);
-void func_150B648C(u8);
+void cutscene_create_pipe_stream(u8);
 void func_150C5C74(void *);
 void func_150C5C9C(void *);
 void texture_swings_set_target(s32);
@@ -751,7 +751,7 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
                 point_light_set_group_disabled(3, record->unk_5 ? 0 : 1);
                 break;
             case 8:
-                func_150B648C(record->unk_5);
+                cutscene_create_pipe_stream(record->unk_5);
                 break;
             case 9: {
                 u8 i;
