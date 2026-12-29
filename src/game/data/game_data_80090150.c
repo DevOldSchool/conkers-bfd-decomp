@@ -348,7 +348,7 @@ u32 D_8009096C[1] = { 0xAD0 }; /* [86] */
 u32 D_80090970[1] = { 0xE27 }; /* [127] */
 u32 gFadingBeamTextureIds[1] = { 0x617 }; /* [87] */
 u32 gZoneDarkSpriteLargeTextureIds[1] = { 0x407 }; /* [88] */
-u32 D_8009097C[1] = { 0xB97 }; /* [89] */
+u32 gTripwireBeamTextureIds[1] = { 0xB97 }; /* [89] */
 u32 D_80090980[1] = { 0x542 }; /* [90] */
 u32 D_80090984[1] = { 0x543 }; /* [91] */
 u32 D_80090988[1] = { 0xA5A }; /* [92] */
@@ -399,14 +399,14 @@ u32 D_80090A44[1] = { 0x1C49 }; /* [131] */
 u32 D_80090A48[1] = { 0x1C4A }; /* [132] */
 u32 D_80090A4C[1] = { 0xC82 }; /* [133] */
 u32 D_80090A50[1] = { 0xDD4 }; /* [134] */
-u32 D_80090A54[1] = { 0xB98 }; /* [135] */
-u32 D_80090A58[1] = { 0xB99 }; /* [136] */
-u32 D_80090A5C[1] = { 0xB9A }; /* [137] */
-u32 D_80090A60[1] = { 0xB9B }; /* [138] */
-u32 D_80090A64[1] = { 0xBA1 }; /* [139] */
-u32 D_80090A68[1] = { 0xBA2 }; /* [140] */
-u32 D_80090A6C[1] = { 0xBA3 }; /* [141] */
-u32 D_80090A70[1] = { 0xBA4 }; /* [142] */
+u32 gTripwireBlue55Segment4Ids[1] = { 0xB98 }; /* [135] */
+u32 gTripwireBlue55Segment6Ids[1] = { 0xB99 }; /* [136] */
+u32 gTripwireBlue56Segment4Ids[1] = { 0xB9A }; /* [137] */
+u32 gTripwireBlue56Segment6Ids[1] = { 0xB9B }; /* [138] */
+u32 gTripwireDefault55Segment4Ids[1] = { 0xBA1 }; /* [139] */
+u32 gTripwireDefault55Segment6Ids[1] = { 0xBA2 }; /* [140] */
+u32 gTripwireDefault56Segment4Ids[1] = { 0xBA3 }; /* [141] */
+u32 gTripwireDefault56Segment6Ids[1] = { 0xBA4 }; /* [142] */
 u32 D_80090A74[1] = { 0x1C3D }; /* [146] */
 u32 D_80090A78[1] = { 0x1C60 }; /* [147] */
 u32 D_80090A7C[1] = { 0x1BF7 }; /* [148] */
@@ -483,7 +483,7 @@ extern u32 D_800915BC[5];
 extern u32 D_800915D0[1];
 extern u32 D_800915D4[1];
 extern u32 D_800917E4[1];
-extern u32 D_800917E8[1];
+extern u32 gTripwireFlareTextureIds[1];
 
 /* Texture records by texture number. game_10A350, game_15D730, game_15F680, game_169510, game_16EE20,
  * game_182140, game_1890A0, game_1CE2F0, game_1D9F10 and game_1FA770 index the table with a number from
@@ -515,7 +515,7 @@ TextureSource gTextureSources[207] = {
     /*  18 */ { { (u32)D_80090858 }, 1, 0, 32, 32, 0, 3 },
     /*  19 */ { { (u32)gFlameTexture19Ids }, 5, 0, 16, 32, 0, 3 },
     /*  20 */ { { (u32)gFlameTexture20Ids }, 5, 0, 16, 32, 0, 3 },
-    /*  21 */ { { (u32)D_800917E8 }, 1, 0, 64, 64, 4, 1 },
+    /*  21 */ { { (u32)gTripwireFlareTextureIds }, 1, 0, 64, 64, 4, 1 },
     /*  22 */ { { (u32)D_80090818 }, 1, 0, 32, 32, 3, 1 },
     /*  23 */ { { (u32)D_800915BC }, 5, 0, 64, 64, 4, 1 },
     /*  24 */ { { (u32)gPullStreamRibbonTextureIds }, 1, 0, 32, 32, 0, 3 },
@@ -583,7 +583,7 @@ TextureSource gTextureSources[207] = {
     /*  86 */ { { (u32)D_8009096C }, 1, 0, 32, 32, 0, 3 },
     /*  87 */ { { (u32)gFadingBeamTextureIds }, 1, 0, 16, 16, 3, 1 },
     /*  88 */ { { (u32)gZoneDarkSpriteLargeTextureIds }, 1, 0, 32, 32, 0, 3 },
-    /*  89 */ { { (u32)D_8009097C }, 1, 0, 128, 32, 4, 1 },
+    /*  89 */ { { (u32)gTripwireBeamTextureIds }, 1, 0, 128, 32, 4, 1 },
     /*  90 */ { { (u32)D_80090980 }, 1, 0, 32, 32, 0, 3 },
     /*  91 */ { { (u32)D_80090984 }, 1, 0, 32, 32, 0, 3 },
     /*  92 */ { { (u32)D_80090988 }, 1, 0, 32, 32, 0, 3 },
@@ -629,14 +629,14 @@ TextureSource gTextureSources[207] = {
     /* 132 */ { { (u32)D_80090A48 }, 1, 0, 32, 32, 2, 1 },
     /* 133 */ { { (u32)D_80090A4C }, 1, 0, 32, 32, 0, 3 },
     /* 134 */ { { (u32)D_80090A50 }, 1, 0, 32, 32, 0, 3 },
-    /* 135 */ { { (u32)D_80090A54 }, 1, 0, 32, 64, 2, 1 },
-    /* 136 */ { { (u32)D_80090A58 }, 1, 0, 32, 64, 2, 1 },
-    /* 137 */ { { (u32)D_80090A5C }, 1, 0, 32, 64, 2, 1 },
-    /* 138 */ { { (u32)D_80090A60 }, 1, 0, 32, 64, 2, 1 },
-    /* 139 */ { { (u32)D_80090A64 }, 1, 0, 32, 64, 2, 1 },
-    /* 140 */ { { (u32)D_80090A68 }, 1, 0, 32, 64, 2, 1 },
-    /* 141 */ { { (u32)D_80090A6C }, 1, 0, 32, 64, 2, 1 },
-    /* 142 */ { { (u32)D_80090A70 }, 1, 0, 32, 64, 2, 1 },
+    /* 135 */ { { (u32)gTripwireBlue55Segment4Ids }, 1, 0, 32, 64, 2, 1 },
+    /* 136 */ { { (u32)gTripwireBlue55Segment6Ids }, 1, 0, 32, 64, 2, 1 },
+    /* 137 */ { { (u32)gTripwireBlue56Segment4Ids }, 1, 0, 32, 64, 2, 1 },
+    /* 138 */ { { (u32)gTripwireBlue56Segment6Ids }, 1, 0, 32, 64, 2, 1 },
+    /* 139 */ { { (u32)gTripwireDefault55Segment4Ids }, 1, 0, 32, 64, 2, 1 },
+    /* 140 */ { { (u32)gTripwireDefault55Segment6Ids }, 1, 0, 32, 64, 2, 1 },
+    /* 141 */ { { (u32)gTripwireDefault56Segment4Ids }, 1, 0, 32, 64, 2, 1 },
+    /* 142 */ { { (u32)gTripwireDefault56Segment6Ids }, 1, 0, 32, 64, 2, 1 },
     /* 143 */ { { (u32)D_80090750 }, 1, 0, 32, 32, 0, 3 },
     /* 144 */ { { (u32)D_80090754 }, 1, 0, 32, 32, 0, 3 },
     /* 145 */ { { (u32)D_80090758 }, 1, 0, 32, 32, 0, 3 },
@@ -800,7 +800,7 @@ s32 gPlacedObjectLoopTextures[3] = { 0xFF, 0x100, 0x101 };
 
 /* Frame tables of two gTextureSources entries. */
 u32 D_800917E4[1] = { 0xE20 }; /* [3] */
-u32 D_800917E8[1] = { 0xE21 }; /* [21] */
+u32 gTripwireFlareTextureIds[1] = { 0xE21 }; /* [21] */
 
 /* Six records of the score display: menu_draw_boot_logos, menu_draw_demo and menu_draw_end_picture of game_215960 pass their
  * addresses to image_draw_blocks. game_137DE0 stores D_800917EC in an effect descriptor and game_1228D0

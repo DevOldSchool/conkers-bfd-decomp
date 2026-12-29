@@ -2076,7 +2076,7 @@ extern const Vec3f gTwinGunAimOffsets[2];
 extern const Vec3f gTwinGunCasingOffsets[2];
 extern const Vec3f gTwinGunEjectionOffsets[2];
 extern const Vec3f gTwinGunShotStartOffsets[2];
-extern const s32 D_800AAC30[2];
+extern const s32 gTripwireHitTypes[2];
 extern const f32 gSightZoomHalfWidths[5];
 extern const f32 gSightZoomHalfHeights[5];
 extern const f32 gSightZoomBarX[5];

@@ -7840,3 +7840,16 @@ sight_pulse_event = 0x151CBB6C; // type:func
 gFramebufferPulseDrawCallbacks = 0x8008F900;
 gFramebufferPulseEventCallbacks = 0x8008F904;
 gFramebufferPulseType = 0x800A8D70;
+
+// Tripwire contact and end models. Evidence: docs/evidence/names/tripwire_beams_names.md
+gTripwireHitTypes = 0x800AAC30;
+gTripwireBeamTextureIds = 0x8009097C;
+gTripwireFlareTextureIds = 0x800917E8;
+gTripwireBlue55Segment4Ids = 0x80090A54;
+gTripwireBlue55Segment6Ids = 0x80090A58;
+gTripwireBlue56Segment4Ids = 0x80090A5C;
+gTripwireBlue56Segment6Ids = 0x80090A60;
+gTripwireDefault55Segment4Ids = 0x80090A64;
+gTripwireDefault55Segment6Ids = 0x80090A68;
+gTripwireDefault56Segment4Ids = 0x80090A6C;
+gTripwireDefault56Segment6Ids = 0x80090A70;

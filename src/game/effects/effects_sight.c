@@ -16,10 +16,10 @@ typedef struct SightTwinColor {
     f32 a;
 } SightTwinColor;
 
-/* The two sounds of the actor a beam hits, picked by SightBeamState.field94 (tripwire_beam_explode).
+/* The two hit types passed to actor_take_hit, selected by the beam's hitIndex.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const s32 D_800AAC30[2] = { 23, 24 };
+const s32 gTripwireHitTypes[2] = { 23, 24 };
 
 /* A second run, after the unit's first literals in the ROM: the parameters of the five sight
  * overlays that sight_create_zoom_bar builds. One colour for all, then per sight two colours, size
@@ -64,51 +64,51 @@ void matrix_rotate(void *, f32, f32, f32);
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *,
                   f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
-typedef struct SightBeamState {
-    f32 field00;            // x of the point, centre + sine * radius
-    f32 field04;
-    f32 field08;            // centre
-    f32 field0C;
-    f32 field10;            // radius
-    f32 field14;
-    f32 field18;            // angle
-    f32 field1C;
-    f32 field20;            // speed of the angle
-    f32 field24;
+typedef struct TripwireState {
+    f32 endS;                     // S of the two vertices at the end
+    f32 startS;
+    f32 endSCenter;
+    f32 startSCenter;
+    f32 endSAmplitude;
+    f32 startSAmplitude;
+    f32 endSPhase;
+    f32 startSPhase;
+    f32 endSSpeed;
+    f32 startSSpeed;
     Zone *target;
     LightEffect *light;
     u8 unk_30[4];
-    FlareBeamEffect *field34;  // made by tripwire_beam_create_flare
-    FlareBeamEffect *field38;
-    ModelEffect *effects0[3];
-    ModelEffect *effects1[3];
-    f32 field54;            // field58 changes each time this passes 1
-    u8 field58;             // which of the two models of each end shows
+    FlareBeamEffect *startFlare;  // made by tripwire_beam_create_flare
+    FlareBeamEffect *endFlare;
+    ModelEffect *startModels[3];
+    ModelEffect *endModels[3];
+    f32 modelPhase;               // switch models above 1 when the beam is on
+    u8 alternateModel;            // which of models 55 and 56 is visible
     ParticleTriangle triangle0;
     ParticleTriangle triangle1;
-    s16 field7E;            // part of the period that the beam is on
-    s16 field80;
-    s16 field82;
-    s16 field84;
+    s16 onTime;                   // part of the period that the beam is on
+    s16 offTime;
+    s16 cycleTime;
+    s16 period;
     u8 flags;
     Zone *owner;
     SpatialNode *area0;
     SpatialNode *area1;
-    u8 field94;
-    f32 field98;            // angle of the alpha
-    f32 field9C;
-} SightBeamState;
+    u8 hitIndex;
+    f32 alphaPhase;
+    f32 alphaSpeed;
+} TripwireState;
 
-typedef struct SightBeamEffect {
+typedef struct TripwireEffect {
     u8 unk_0[0x110];
-    SightBeamState beam;
-} SightBeamEffect;
+    TripwireState beam;
+} TripwireEffect;
 
-SightBeamEffect *tripwire_beam_create(f32 *, s16 *, f32 *, s16 *, Zone *, Zone *,
+TripwireEffect *tripwire_beam_create(f32 *, s16 *, f32 *, s16 *, Zone *, Zone *,
                   u8, u8, u8, u8, s16, s16, s16, u8, u8, u8,
                   u8, u8, u8, f32, f32, u8, u8, s32);
 
-s32 zone_create_tripwire_beam(Zone *arg0) {
+s32 zone_create_tripwire_beam(Zone *zone) {
     Vec3f origin;
     Vec3f end;
     Vec3f direction;
@@ -122,14 +122,14 @@ s32 zone_create_tripwire_beam(Zone *arg0) {
     f32 distance1, distance2;
     s32 object1, object2;
 
-    if (arg0->disabled == 1) {
+    if (zone->disabled == 1) {
         return 1;
     }
-    origin.x = arg0->x;
-    origin.y = arg0->y;
-    origin.z = arg0->z;
-    matrix_rotate(matrix, arg0->pitch, arg0->yaw, 0.0f);
-    matrix_transform_point(matrix, 0.0f, (f32)arg0->height, 0.0f,
+    origin.x = zone->x;
+    origin.y = zone->y;
+    origin.z = zone->z;
+    matrix_rotate(matrix, zone->pitch, zone->yaw, 0.0f);
+    matrix_transform_point(matrix, 0.0f, (f32)zone->height, 0.0f,
                   &end.x, &end.y, &end.z);
     end.x += origin.x;
     end.y += origin.y;
@@ -154,23 +154,23 @@ s32 zone_create_tripwire_beam(Zone *arg0) {
     if ((hit == 0) || (secondHit == 0)) {
         return 1;
     }
-    tripwire_beam_create(point1, triangle1, point2, triangle2, arg0, arg0,
-                  arg0->unk_1C.w & 0xFF,
-                  (arg0->unk_1C.w & 0xFF00) >> 8,
-                  (arg0->unk_1C.w & 0xFF0000) >> 16,
-                  (arg0->unk_18.w & 0x01000000) >> 24,
-                  arg0->unk_18.w & 0xFF,
-                  (arg0->unk_18.w & 0xFF00) >> 8,
-                  (arg0->unk_18.w & 0xFF0000) >> 16,
-                  (arg0->unk_18.w & 0x02000000) >> 25,
-                  (arg0->unk_18.w & 0x04000000) >> 26,
-                  !((arg0->unk_18.w & 0x08000000) >> 27),
-                  !((arg0->unk_18.w & 0x20000000) >> 29),
-                  ((arg0->unk_18.w & 0x40000000) >> 30) ? 1 : 0,
-                  (arg0->unk_18.w & 0x10000000) >> 28,
-                  (f32)(arg0->unk_20 & 0xFF) * 0.024639944f,
-                  (f32)((arg0->unk_20 & 0xFF00) >> 8) * 0.003079993f,
-                  !((arg0->unk_18.w & 0x80000000) >> 31), 255, 1);
+    tripwire_beam_create(point1, triangle1, point2, triangle2, zone, zone,
+                  zone->unk_1C.w & 0xFF,
+                  (zone->unk_1C.w & 0xFF00) >> 8,
+                  (zone->unk_1C.w & 0xFF0000) >> 16,
+                  (zone->unk_18.w & 0x01000000) >> 24,
+                  zone->unk_18.w & 0xFF,
+                  (zone->unk_18.w & 0xFF00) >> 8,
+                  (zone->unk_18.w & 0xFF0000) >> 16,
+                  (zone->unk_18.w & 0x02000000) >> 25,
+                  (zone->unk_18.w & 0x04000000) >> 26,
+                  !((zone->unk_18.w & 0x08000000) >> 27),
+                  !((zone->unk_18.w & 0x20000000) >> 29),
+                  ((zone->unk_18.w & 0x40000000) >> 30) ? 1 : 0,
+                  (zone->unk_18.w & 0x10000000) >> 28,
+                  (f32)(zone->unk_20 & 0xFF) * 0.024639944f,
+                  (f32)((zone->unk_20 & 0xFF00) >> 8) * 0.003079993f,
+                  !((zone->unk_18.w & 0x80000000) >> 31), 255, 1);
     return 1;
 }
 
@@ -185,14 +185,14 @@ s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 s32 tripwire_beam_create_flare(s32, Vec3f *, Vec3f *, u8, u8, u8, s32, u8, u8, s32);
 s32 tripwire_beam_update_sound(SoundSource *, s32, s32, s32, s32, s32, s16 *);
 
-SightBeamEffect *tripwire_beam_create(f32 *start, s16 *triangle0, f32 *end, s16 *triangle1,
-                               Zone *owner, Zone *target, u8 red, u8 green,
-                               u8 blue, u8 light, s16 arg10, s16 arg11, s16 arg12, u8 arg13, u8 arg14,
-                               u8 arg15, u8 arg16, u8 arg17, u8 arg18, f32 arg19, f32 arg20, u8 arg21,
-                               u8 arg22, s32 group) {
-    SightBeamEffect *effect;
+TripwireEffect *tripwire_beam_create(f32 *start, s16 *triangle0, f32 *end, s16 *triangle1,
+                                     Zone *owner, Zone *target, u8 red, u8 green,
+                                     u8 blue, u8 light, s16 onTime, s16 offTime, s16 cycleTime, u8 cycles, u8 startOff,
+                                     u8 testVisibility, u8 createFlares, u8 hitIndex, u8 pulseAlpha,
+                                     f32 alphaPhase, f32 alphaSpeed, u8 enableContact, u8 eventKey, s32 group) {
+    TripwireEffect *effect;
     BeamEffectParams descriptor;
-    SightBeamState beam;
+    TripwireState beam;
     s32 position[3];
 
     collision_select_layer(0);
@@ -202,28 +202,28 @@ SightBeamEffect *tripwire_beam_create(f32 *start, s16 *triangle0, f32 *end, s16 
         return NULL;
     }
     beam.owner = owner;
-    beam.flags = (arg13 ? 1 : 0) | (arg14 ? 0 : 2) | (arg15 ? 4 : 0) | (arg18 ? 8 : 0) |
-                 (arg21 ? 0x10 : 0);
-    if (!arg21) {
+    beam.flags = (cycles ? 1 : 0) | (startOff ? 0 : 2) | (testVisibility ? 4 : 0) | (pulseAlpha ? 8 : 0) |
+                 (enableContact ? 0x10 : 0);
+    if (!enableContact) {
         owner->disabled = 1;
     }
-    beam.field98 = arg19;
-    beam.field9C = arg20;
-    beam.field94 = arg17;
+    beam.alphaPhase = alphaPhase;
+    beam.alphaSpeed = alphaSpeed;
+    beam.hitIndex = hitIndex;
     beam.triangle0 = *(ParticleTriangle *)triangle0;
     beam.triangle1 = *(ParticleTriangle *)triangle1;
-    beam.field7E = arg10;
-    beam.field80 = arg11;
-    beam.field82 = arg12;
-    beam.field84 = arg10 + arg11;
-    beam.field00 = beam.field08 = random_fraction() * 1024.0f + -2560.0f + 2048.0f;
-    beam.field04 = beam.field0C = random_fraction() * 1024.0f + 1536.0f + 2048.0f;
-    beam.field10 = random_fraction() * 768.0f + 768.0f;
-    beam.field14 = random_fraction() * 768.0f + 768.0f;
-    beam.field18 = random_fraction() * 6.2831855f;
-    beam.field1C = random_fraction() * 6.2831855f;
-    beam.field20 = (random_fraction() * 80.0f + 50.0f) * 0.001f;
-    beam.field24 = (random_fraction() * 80.0f + 50.0f) * 0.001f;
+    beam.onTime = onTime;
+    beam.offTime = offTime;
+    beam.cycleTime = cycleTime;
+    beam.period = onTime + offTime;
+    beam.endS = beam.endSCenter = random_fraction() * 1024.0f + -2560.0f + 2048.0f;
+    beam.startS = beam.startSCenter = random_fraction() * 1024.0f + 1536.0f + 2048.0f;
+    beam.endSAmplitude = random_fraction() * 768.0f + 768.0f;
+    beam.startSAmplitude = random_fraction() * 768.0f + 768.0f;
+    beam.endSPhase = random_fraction() * 6.2831855f;
+    beam.startSPhase = random_fraction() * 6.2831855f;
+    beam.endSSpeed = (random_fraction() * 80.0f + 50.0f) * 0.001f;
+    beam.startSSpeed = (random_fraction() * 80.0f + 50.0f) * 0.001f;
     {
         f32 back[3];
 
@@ -233,35 +233,35 @@ SightBeamEffect *tripwire_beam_create(f32 *start, s16 *triangle0, f32 *end, s16 
         back[0] = -descriptor.unk_34.x;
         back[1] = -descriptor.unk_34.y;
         back[2] = -descriptor.unk_34.z;
-        tripwire_beam_create_end_models(beam.effects0, (Vec3f *)start, triangle0, (s32)back, (s32)beam.area0,
-                      red < blue, arg15, arg22, 0);
-        tripwire_beam_create_end_models(beam.effects1, (Vec3f *)end, triangle1, (s32)&descriptor.unk_34.x,
-                      (s32)beam.area1, red < blue, arg15, arg22, 0);
-        if (beam.effects0[0] == NULL || beam.effects0[1] == NULL || beam.effects0[2] == NULL ||
-            beam.effects1[0] == NULL || beam.effects1[1] == NULL || beam.effects1[2] == NULL) {
-            if (beam.effects0[0] != NULL) {
-                effect_destroy(beam.effects0[0]);
+        tripwire_beam_create_end_models(beam.startModels, (Vec3f *)start, triangle0, (s32)back, (s32)beam.area0,
+                      red < blue, testVisibility, eventKey, 0);
+        tripwire_beam_create_end_models(beam.endModels, (Vec3f *)end, triangle1, (s32)&descriptor.unk_34.x,
+                      (s32)beam.area1, red < blue, testVisibility, eventKey, 0);
+        if (beam.startModels[0] == NULL || beam.startModels[1] == NULL || beam.startModels[2] == NULL ||
+            beam.endModels[0] == NULL || beam.endModels[1] == NULL || beam.endModels[2] == NULL) {
+            if (beam.startModels[0] != NULL) {
+                effect_destroy(beam.startModels[0]);
             }
-            if (beam.effects0[1] != NULL) {
-                effect_destroy(beam.effects0[1]);
+            if (beam.startModels[1] != NULL) {
+                effect_destroy(beam.startModels[1]);
             }
-            if (beam.effects0[2] != NULL) {
-                effect_destroy(beam.effects0[2]);
+            if (beam.startModels[2] != NULL) {
+                effect_destroy(beam.startModels[2]);
             }
-            if (beam.effects1[0] != NULL) {
-                effect_destroy(beam.effects1[0]);
+            if (beam.endModels[0] != NULL) {
+                effect_destroy(beam.endModels[0]);
             }
-            if (beam.effects1[1] != NULL) {
-                effect_destroy(beam.effects1[1]);
+            if (beam.endModels[1] != NULL) {
+                effect_destroy(beam.endModels[1]);
             }
-            if (beam.effects1[2] != NULL) {
-                effect_destroy(beam.effects1[2]);
+            if (beam.endModels[2] != NULL) {
+                effect_destroy(beam.endModels[2]);
             }
             return NULL;
         }
     }
-    beam.field58 = 0;
-    beam.field54 = 0.0f;
+    beam.alternateModel = 0;
+    beam.modelPhase = 0.0f;
     beam.target = target;
     if (light) {
         LightSettings lightDesc;
@@ -274,7 +274,7 @@ SightBeamEffect *tripwire_beam_create(f32 *start, s16 *triangle0, f32 *end, s16 
         lightDesc.timer = 300;
         lightDesc.callbackSet = 0;
         beam.light = light_effect_create_flicker_at(&lightDesc, position, red, green, blue, 0xFF, 0, 0, 0x10,
-                                   arg22, group);
+                                   eventKey, group);
     } else {
         beam.light = 0;
     }
@@ -298,12 +298,12 @@ SightBeamEffect *tripwire_beam_create(f32 *start, s16 *triangle0, f32 *end, s16 
     descriptor.unk_46 = 0;
     descriptor.unk_47 = 6;
     effect = beam_effect_create_with_vertex_colors(&descriptor, &gBeamDefaultColors, 0x1A, 0, 0, 0x18, 0, 0xA0,
-        arg22, group);
+        eventKey, group);
     if (effect != NULL) {
-        SightBeamState *state;
+        TripwireState *state;
 
         state = &effect->beam;
-        memcpy(state, &beam, sizeof(SightBeamState));
+        memcpy(state, &beam, sizeof(TripwireState));
         {
             Vec3f direction;
             f32 length;
@@ -314,7 +314,7 @@ SightBeamEffect *tripwire_beam_create(f32 *start, s16 *triangle0, f32 *end, s16 
             Vec3f to1;
 
             direction = descriptor.unk_34;
-            if (vector_normalize(&direction.x, &direction.x, &length, &inverse) != 0 && arg16) {
+            if (vector_normalize(&direction.x, &direction.x, &length, &inverse) != 0 && createFlares) {
                 from0.x = direction.x * 20.0f + start[0];
                 from0.y = direction.y * 20.0f + start[1];
                 from0.z = direction.z * 20.0f + start[2];
@@ -327,15 +327,15 @@ SightBeamEffect *tripwire_beam_create(f32 *start, s16 *triangle0, f32 *end, s16 
                 to1.x = from1.x - direction.x * 500.0f;
                 to1.y = from1.y - direction.y * 500.0f;
                 to1.z = from1.z - direction.z * 500.0f;
-                state->field34 = (FlareBeamEffect *)tripwire_beam_create_flare((s32)effect, &from0,
+                state->startFlare = (FlareBeamEffect *)tripwire_beam_create_flare((s32)effect, &from0,
                                                &to0, red, green, blue,
-                                               (s32)beam.area0, arg15, arg22, group);
-                state->field38 = (FlareBeamEffect *)tripwire_beam_create_flare((s32)effect, &from1,
+                                               (s32)beam.area0, testVisibility, eventKey, group);
+                state->endFlare = (FlareBeamEffect *)tripwire_beam_create_flare((s32)effect, &from1,
                                                &to1, red, green, blue,
-                                               (s32)beam.area1, arg15, arg22, group);
+                                               (s32)beam.area1, testVisibility, eventKey, group);
             } else {
-                state->field34 = NULL;
-                state->field38 = NULL;
+                state->startFlare = NULL;
+                state->endFlare = NULL;
             }
         }
         if (state->light != 0) {
@@ -352,14 +352,14 @@ Vec3f *camera_get_position(s32);
 void segment_closest_point(void *, void *, void *, void *, f32 *);
 void double_buffer_get(void *, s16, s32, void **, u8 *);
 
-typedef struct SightBeamVertex {
+typedef struct TripwireVertex {
     s16 x, y, z, flag;
     s16 s, t;
     u8 color[4];
-} SightBeamVertex;
+} TripwireVertex;
 
-void *tripwire_beam_build_vertices(BeamEffect *arg0, s16 arg1) {
-    SightBeamVertex *vertices;
+void *tripwire_beam_build_vertices(BeamEffect *effect, s16 view) {
+    TripwireVertex *vertices;
     void *result;
     Vec3f *camera;
     Vec3f delta;
@@ -369,32 +369,32 @@ void *tripwire_beam_build_vertices(BeamEffect *arg0, s16 arg1) {
     f32 lengthSquared;
     f32 scale;
     u8 fresh;
-    SightBeamState *state;
+    TripwireState *state;
 
-    state = (SightBeamState *)(arg0 + 1);
+    state = (TripwireState *)(effect + 1);
     if (!(state->flags & 2)) {
         return NULL;
     }
     if (state->flags & 4) {
-        if (!(state->area0->flags & (1 << arg1)) && !(state->area1->flags & (1 << arg1))) {
+        if (!(state->area0->flags & (1 << view)) && !(state->area1->flags & (1 << view))) {
             return NULL;
         }
     }
-    double_buffer_get(arg0->vertexBuffers, arg1, 0x40, (void **)&vertices, &fresh);
+    double_buffer_get(effect->vertexBuffers, view, 0x40, (void **)&vertices, &fresh);
     result = vertices;
     if (vertices != NULL) {
         if (fresh != 0) {
-            memcpy(arg0->vertexBuffers[arg1], arg0->templateVertices, 0x40);
-            memcpy((SightBeamVertex *)arg0->vertexBuffers[arg1] + 4, arg0->templateVertices, 0x40);
+            memcpy(effect->vertexBuffers[view], effect->templateVertices, 0x40);
+            memcpy((TripwireVertex *)effect->vertexBuffers[view] + 4, effect->templateVertices, 0x40);
         }
     } else {
         return NULL;
     }
-    camera = camera_get_position(arg1);
-    delta.x = arg0->unk_40.x - arg0->position.x;
-    delta.y = arg0->unk_40.y - arg0->position.y;
-    delta.z = arg0->unk_40.z - arg0->position.z;
-    segment_closest_point(&arg0->position, &delta, camera, &point, NULL);
+    camera = camera_get_position(view);
+    delta.x = effect->unk_40.x - effect->position.x;
+    delta.y = effect->unk_40.y - effect->position.y;
+    delta.z = effect->unk_40.z - effect->position.z;
+    segment_closest_point(&effect->position, &delta, camera, &point, NULL);
     dx = point.x - camera->x;
     dy = point.y - camera->y;
     dz = point.z - camera->z;
@@ -407,148 +407,148 @@ void *tripwire_beam_build_vertices(BeamEffect *arg0, s16 arg1) {
         ny = 0.0f;
         nz = 0.0f;
     } else {
-        scale = arg0->height / sqrtf(lengthSquared);
+        scale = effect->height / sqrtf(lengthSquared);
         nx *= scale;
         ny *= scale;
         nz *= scale;
     }
-    vertices->x = (s32)(arg0->unk_40.x - nx);
-    vertices->y = (s32)(arg0->unk_40.y - ny);
-    vertices->z = (s32)(arg0->unk_40.z - nz);
-    vertices->s = (s32)state->field00;
+    vertices->x = (s32)(effect->unk_40.x - nx);
+    vertices->y = (s32)(effect->unk_40.y - ny);
+    vertices->z = (s32)(effect->unk_40.z - nz);
+    vertices->s = (s32)state->endS;
     vertices->flag = 0;
     vertices++;
-    vertices->x = (s32)(arg0->position.x - nx);
-    vertices->y = (s32)(arg0->position.y - ny);
-    vertices->z = (s32)(arg0->position.z - nz);
-    vertices->s = (s32)state->field04;
+    vertices->x = (s32)(effect->position.x - nx);
+    vertices->y = (s32)(effect->position.y - ny);
+    vertices->z = (s32)(effect->position.z - nz);
+    vertices->s = (s32)state->startS;
     vertices->flag = 0;
     vertices++;
-    vertices->x = (s32)(arg0->position.x + nx);
-    vertices->y = (s32)(arg0->position.y + ny);
-    vertices->z = (s32)(arg0->position.z + nz);
-    vertices->s = (s32)state->field04;
+    vertices->x = (s32)(effect->position.x + nx);
+    vertices->y = (s32)(effect->position.y + ny);
+    vertices->z = (s32)(effect->position.z + nz);
+    vertices->s = (s32)state->startS;
     vertices->flag = 0;
     vertices++;
-    vertices->x = (s32)(arg0->unk_40.x + nx);
-    vertices->y = (s32)(arg0->unk_40.y + ny);
-    vertices->z = (s32)(arg0->unk_40.z + nz);
-    vertices->s = (s32)state->field00;
+    vertices->x = (s32)(effect->unk_40.x + nx);
+    vertices->y = (s32)(effect->unk_40.y + ny);
+    vertices->z = (s32)(effect->unk_40.z + nz);
+    vertices->s = (s32)state->endS;
     vertices->flag = 0;
     return result;
 }
 f32 math_sin(f32);
 f32 math_wrap_two_pi(f32);
 
-s32 tripwire_beam_update(BeamEffect *arg0) {
-    SightBeamState *state = (SightBeamState *)(arg0 + 1);
+s32 tripwire_beam_update(BeamEffect *effect) {
+    TripwireState *state = (TripwireState *)(effect + 1);
     s16 period;
     LightEffect *light;
-    Zone *secondary;
-    ModelEffect *object;
-    ModelEffect *object1;
-    ModelEffect *object2;
-    ModelEffect *object3;
+    Zone *zone;
+    ModelEffect *startFirst;
+    ModelEffect *startSecond;
+    ModelEffect *endFirst;
+    ModelEffect *endSecond;
 
     if (state->flags & 1) {
-        period = state->field84;
-        state->field82 += gFrameTicks;
-        while (state->field82 >= period) {
-            state->field82 -= period;
+        period = state->period;
+        state->cycleTime += gFrameTicks;
+        while (state->cycleTime >= period) {
+            state->cycleTime -= period;
         }
-        if (state->field82 < state->field7E) {
+        if (state->cycleTime < state->onTime) {
             state->flags |= 2;
         } else {
             state->flags &= 0xFFFD;
         }
     }
     if (state->flags & 2) {
-        state->field18 += state->field20 * gFrameTimeStep;
-        state->field1C += state->field24 * gFrameTimeStep;
-        state->field18 = math_wrap_two_pi(state->field18);
-        state->field1C = math_wrap_two_pi(state->field1C);
-        state->field00 = math_sin(state->field18) * state->field10 + state->field08;
-        state->field04 = math_sin(state->field1C) * state->field14 + state->field0C;
+        state->endSPhase += state->endSSpeed * gFrameTimeStep;
+        state->startSPhase += state->startSSpeed * gFrameTimeStep;
+        state->endSPhase = math_wrap_two_pi(state->endSPhase);
+        state->startSPhase = math_wrap_two_pi(state->startSPhase);
+        state->endS = math_sin(state->endSPhase) * state->endSAmplitude + state->endSCenter;
+        state->startS = math_sin(state->startSPhase) * state->startSAmplitude + state->startSCenter;
         light = state->light;
         if (light != NULL) {
             light->light->disabled = 0;
         }
-        secondary = state->owner;
-        if (secondary != NULL && (state->flags & 0x10)) {
-            secondary->disabled = 0;
+        zone = state->owner;
+        if (zone != NULL && (state->flags & 0x10)) {
+            zone->disabled = 0;
         }
     } else {
         light = state->light;
         if (light != NULL) {
             light->light->disabled = 1;
         }
-        secondary = state->owner;
-        if (secondary != NULL) {
-            secondary->disabled = 1;
+        zone = state->owner;
+        if (zone != NULL) {
+            zone->disabled = 1;
         }
     }
-    state->field54 += 0.080000006f * gFrameTimeStep;
-    while (state->field54 > 1.0f) {
+    state->modelPhase += 0.080000006f * gFrameTimeStep;
+    while (state->modelPhase > 1.0f) {
         if (state->flags & 2) {
-            state->field58 ^= 1;
+            state->alternateModel ^= 1;
         }
-        state->field54 -= 1.0f;
+        state->modelPhase -= 1.0f;
     }
-    if (state->field58 != 0) {
-        object = state->effects0[1];
-        object->flags &= 0xFFFDFFFF;
-        object1 = state->effects0[2];
-        object1->flags |= 0x20000;
-        object2 = state->effects1[1];
-        object2->flags &= 0xFFFDFFFF;
-        object3 = state->effects1[2];
-        object3->flags |= 0x20000;
+    if (state->alternateModel != 0) {
+        startFirst = state->startModels[1];
+        startFirst->flags &= 0xFFFDFFFF;
+        startSecond = state->startModels[2];
+        startSecond->flags |= 0x20000;
+        endFirst = state->endModels[1];
+        endFirst->flags &= 0xFFFDFFFF;
+        endSecond = state->endModels[2];
+        endSecond->flags |= 0x20000;
     } else {
-        object = state->effects0[1];
-        object->flags |= 0x20000;
-        object1 = state->effects0[2];
-        object1->flags &= 0xFFFDFFFF;
-        object2 = state->effects1[1];
-        object2->flags |= 0x20000;
-        object3 = state->effects1[2];
-        object3->flags &= 0xFFFDFFFF;
+        startFirst = state->startModels[1];
+        startFirst->flags |= 0x20000;
+        startSecond = state->startModels[2];
+        startSecond->flags &= 0xFFFDFFFF;
+        endFirst = state->endModels[1];
+        endFirst->flags |= 0x20000;
+        endSecond = state->endModels[2];
+        endSecond->flags &= 0xFFFDFFFF;
     }
     if (state->flags & 8) {
-        arg0->alpha = (u32)(math_sin(state->field98) * 112.5f + 142.5f);
-        state->field98 = math_wrap_two_pi(state->field98 + state->field9C * gFrameTimeStep);
+        effect->alpha = (u32)(math_sin(state->alphaPhase) * 112.5f + 142.5f);
+        state->alphaPhase = math_wrap_two_pi(state->alphaPhase + state->alphaSpeed * gFrameTimeStep);
     }
     return 1;
 }
 void beam_effect_send_event();
 
-void tripwire_beams_check_actor(void *arg0, s32 arg1) {
+void tripwire_beams_check_actor(void *actor, s32 target) {
     struct {
         void *owner;
         s32 value;
     } message;
 
-    if (arg0 != 0) {
-        message.owner = arg0;
-        message.value = arg1;
-        beam_effect_send_event(&message.owner, 0x20, arg0);
+    if (actor != 0) {
+        message.owner = actor;
+        message.value = target;
+        beam_effect_send_event(&message.owner, 0x20, actor);
     }
 }
 s32 tripwire_beam_hits_actor(Actor *, BeamEffect *);
 void tripwire_beam_explode(Actor *, BeamEffect *);
 
-void tripwire_beam_event(BeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    SightBeamState *state = (SightBeamState *)(arg0 + 1);
+void tripwire_beam_event(BeamEffect *effect, EffectEvent *event, u8 code) {
+    TripwireState *state = (TripwireState *)(effect + 1);
 
-    switch (arg2) {
+    switch (code) {
     case 0x20:
-        if ((state->flags & 0x10) && arg1->unk_04.object == state->target &&
-            tripwire_beam_hits_actor(arg1->subject.actor, arg0) != 0) {
-            tripwire_beam_explode(arg1->subject.actor, arg0);
+        if ((state->flags & 0x10) && event->unk_04.object == state->target &&
+            tripwire_beam_hits_actor(event->subject.actor, effect) != 0) {
+            tripwire_beam_explode(event->subject.actor, effect);
         }
         break;
     case 0x3A:
-        if (arg1->subject.object == state->target) {
-            switch (arg1->unk_04.key) {
+        if (event->subject.object == state->target) {
+            switch (event->unk_04.key) {
             case 0:
                 state->flags |= 2;
                 break;
@@ -556,17 +556,17 @@ void tripwire_beam_event(BeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
                 state->flags &= 0xFFFD;
                 break;
             case 2:
-                tripwire_beam_explode(0, arg0);
+                tripwire_beam_explode(0, effect);
                 break;
             }
         }
         break;
     }
 }
-s32 tripwire_beam_update_sound(SoundSource *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s16 *arg6) {
-    SightBeamState *owner;
+s32 tripwire_beam_update_sound(SoundSource *sound, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s16 *arg6) {
+    TripwireState *owner;
 
-    owner = arg0->owner;
+    owner = sound->owner;
     if (!(owner->flags & 2)) {
         *arg6 = 0;
     }
@@ -576,7 +576,7 @@ void actor_get_size(void *, s16 *, s16 *, s16 *);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 s32 ray_intersect_sphere_within(void *, void *, Vec3f *, f32, f32, Vec3f *, Vec3f *, f32 *, f32 *);
 
-s32 tripwire_beam_hits_actor(Actor *actor, BeamEffect *arg1) {
+s32 tripwire_beam_hits_actor(Actor *actor, BeamEffect *effect) {
     f32 half;
     f32 radius;
     f32 sample;
@@ -611,12 +611,12 @@ s32 tripwire_beam_hits_actor(Actor *actor, BeamEffect *arg1) {
     start.x = actor->x_position;
     start.y = actor->y_position + half;
     start.z = actor->z_position;
-    clipped.x = arg1->position.x;
-    clipped.y = ((arg1->position.y - start.y) * ratio) + start.y;
-    clipped.z = arg1->position.z;
-    endX = arg1->unk_40.x;
-    endY = ((arg1->unk_40.y - start.y) * ratio) + start.y;
-    endZ = arg1->unk_40.z;
+    clipped.x = effect->position.x;
+    clipped.y = ((effect->position.y - start.y) * ratio) + start.y;
+    clipped.z = effect->position.z;
+    endX = effect->unk_40.x;
+    endY = ((effect->unk_40.y - start.y) * ratio) + start.y;
+    endZ = effect->unk_40.z;
     direction.x = endX - clipped.x;
     direction.y = endY - clipped.y;
     direction.z = endZ - clipped.z;
@@ -642,8 +642,8 @@ s32 actor_take_hit(void *, s32, u16, s32);
 void particle_streams_emit_from_triangle(ParticleSurfaceEmitter *, u8, s32);
 s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
 
-void tripwire_beam_explode(Actor *actor, BeamEffect *arg1) {
-    SightBeamState *state = (SightBeamState *)(arg1 + 1);
+void tripwire_beam_explode(Actor *actor, BeamEffect *effect) {
+    TripwireState *state = (TripwireState *)(effect + 1);
     ParticleSurfaceEmitter burst;
     s32 position[3];
     LightSettings light;
@@ -671,37 +671,37 @@ void tripwire_beam_explode(Actor *actor, BeamEffect *arg1) {
     burst.config.damping = 0.698f;
     burst.config.gravityBase = -0.44500002f;
     burst.config.gravityRange = 0.441f;
-    burst.config.position = arg1->position;
-    burst.axis = arg1->unk_4C;
+    burst.config.position = effect->position;
+    burst.axis = effect->unk_4C;
     burst.triangle = state->triangle0;
-    particle_streams_emit_from_triangle(&burst, arg1->unk_0C, arg1->link.group);
-    burst.config.position = arg1->unk_40;
-    burst.axis.x = -arg1->unk_4C.x;
-    burst.axis.y = -arg1->unk_4C.y;
-    burst.axis.z = -arg1->unk_4C.z;
+    particle_streams_emit_from_triangle(&burst, effect->unk_0C, effect->link.group);
+    burst.config.position = effect->unk_40;
+    burst.axis.x = -effect->unk_4C.x;
+    burst.axis.y = -effect->unk_4C.y;
+    burst.axis.z = -effect->unk_4C.z;
     burst.triangle = state->triangle1;
-    particle_streams_emit_from_triangle(&burst, arg1->unk_0C, arg1->link.group);
-    position[0] = arg1->position.x;
-    position[1] = arg1->position.y;
-    position[2] = arg1->position.z;
+    particle_streams_emit_from_triangle(&burst, effect->unk_0C, effect->link.group);
+    position[0] = effect->position.x;
+    position[1] = effect->position.y;
+    position[2] = effect->position.z;
     light.flags = 3;
     light.updateCallback = -1;
     light.timer = (random_u32() % 9) + 0x11;
     light.callbackSet = 0;
     light_effect_create(&light, position, (random_u32() % 9) + 5, 0xFF, 0x59, 0, 0xFF, 0, 0,
-                  arg1->unk_0C, arg1->link.group);
-    position[0] = arg1->unk_40.x;
-    position[1] = arg1->unk_40.y;
-    position[2] = arg1->unk_40.z;
+                  effect->unk_0C, effect->link.group);
+    position[0] = effect->unk_40.x;
+    position[1] = effect->unk_40.y;
+    position[2] = effect->unk_40.z;
     light_effect_create(&light, position, (random_u32() % 9) + 5, 0xFF, 0x59, 0, 0xFF, 0, 0,
-                  arg1->unk_0C, arg1->link.group);
+                  effect->unk_0C, effect->link.group);
     scorch_mark_create((random_fraction() * 101.0f) + 55.0f, ((random_u32() % 66) + 0xBE) & 0xFF,
-                  (s32)&state->triangle0, (s32)&arg1->position, -1, 1, 1, 0, 0, 0, arg1->unk_0C, 0);
+                  (s32)&state->triangle0, (s32)&effect->position, -1, 1, 1, 0, 0, 0, effect->unk_0C, 0);
     scorch_mark_create((random_fraction() * 101.0f) + 55.0f, ((random_u32() % 66) + 0xBE) & 0xFF,
-                  (s32)&state->triangle1, (s32)&arg1->unk_40, -1, 1, 1, 0, 0, 0, arg1->unk_0C, 0);
+                  (s32)&state->triangle1, (s32)&effect->unk_40, -1, 1, 1, 0, 0, 0, effect->unk_0C, 0);
     if (actor != NULL) {
-        camera_shake_effect_create(2, actor->camera->viewIndex, NULL, arg1->unk_0C,
-                      arg1->link.group);
+        camera_shake_effect_create(2, actor->camera->viewIndex, NULL, effect->unk_0C,
+                      effect->link.group);
         event.flags = 1;
         event.timer = 0x28;
         event.viewMask = 1;
@@ -710,37 +710,37 @@ void tripwire_beam_explode(Actor *actor, BeamEffect *arg1) {
         rumble_effect_create(&event, 0, 0xFF, 0);
     }
     if (actor != NULL) {
-        actor_take_hit(actor, D_800AAC30[state->field94], 0, -1);
+        actor_take_hit(actor, gTripwireHitTypes[state->hitIndex], 0, -1);
     }
-    sound_play(0x2F5, 0x7FFF, (s16)(random_u32() % 500), 0, 0, arg1->position.x,
-                  arg1->position.y, arg1->position.z, 0x7D0, 0x898);
-    sound_start_dynamic(0x2F6, arg1->unk_40.x, arg1->unk_40.y, arg1->unk_40.z,
+    sound_play(0x2F5, 0x7FFF, (s16)(random_u32() % 500), 0, 0, effect->position.x,
+                  effect->position.y, effect->position.z, 0x7D0, 0x898);
+    sound_start_dynamic(0x2F6, effect->unk_40.x, effect->unk_40.y, effect->unk_40.z,
                   0x7FFF, 0x898, 0x7D0, D_1000EC24, 5, 0, 0, random_u32() % 500);
-    effect_destroy(arg1);
+    effect_destroy(effect);
 }
 void *memcpy(void *, const void *, u32);
 s32 flare_beam_effect_create();
 
 
-typedef struct Sight8FCCParameters {
+typedef struct TripwireFlareParams {
     f32 values[9];
-    u8 pad24[0x24];
+    u8 unk_24[0x24];
     f32 multiplier;
-    u8 pad4C[8];
+    u8 unk_4C[8];
     u8 states[5];
-} Sight8FCCParameters;
+} TripwireFlareParams;
 
-s32 tripwire_beam_create_flare(s32 arg0, Vec3f *arg1, Vec3f *arg2,
-                  u8 arg3, u8 arg4, u8 arg5, s32 visibility, u8 arg7,
-                  u8 arg8, s32 group) {
+s32 tripwire_beam_create_flare(s32 beam, Vec3f *start, Vec3f *end,
+                               u8 red, u8 green, u8 blue, s32 visibility, u8 testVisibility,
+                               u8 eventKey, s32 group) {
     s32 result;
-    Sight8FCCParameters parameters;
+    TripwireFlareParams parameters;
     BeamEffectParams descriptor;
     s32 owner;
 
-    descriptor.position = *arg1;
-    descriptor.unk_28 = *arg2;
-    owner = arg0;
+    descriptor.position = *start;
+    descriptor.unk_28 = *end;
+    owner = beam;
     parameters.values[0] = 30.1f;
     parameters.values[1] = 30.1f;
     parameters.values[2] = 40.0f;
@@ -754,16 +754,16 @@ s32 tripwire_beam_create_flare(s32 arg0, Vec3f *arg1, Vec3f *arg2,
     descriptor.timer = 0x12C;
     descriptor.frame = 0;
     descriptor.frameSpeed = 0;
-    descriptor.red = arg3;
-    descriptor.green = arg4;
-    descriptor.blue = arg5;
+    descriptor.red = red;
+    descriptor.green = green;
+    descriptor.blue = blue;
     descriptor.colorAlpha = 0xFF;
     descriptor.width = 0.0f;
     descriptor.height = 0.0f;
     descriptor.unk_34.x = 1.0f;
     descriptor.unk_34.y = 1.0f;
     descriptor.unk_34.z = 1.0f;
-    descriptor.flags = (arg7 ? 0x01000000 : 0) | 0x024D2006 | 0x40000000;
+    descriptor.flags = (testVisibility ? 0x01000000 : 0) | 0x024D2006 | 0x40000000;
     descriptor.intensity = 0xFF;
     descriptor.alpha = 0xFF;
     descriptor.unk_46 = 0;
@@ -777,7 +777,7 @@ s32 tripwire_beam_create_flare(s32 arg0, Vec3f *arg1, Vec3f *arg2,
     parameters.states[4] = 0;
     descriptor.visibility = (s16 *)visibility;
     parameters.values[8] = 0.000001f;
-    result = flare_beam_effect_create(&parameters, 100, &descriptor, 0, 0, 0, 0, 1, arg8, group);
+    result = flare_beam_effect_create(&parameters, 100, &descriptor, 0, 0, 0, 0, 1, eventKey, group);
     if (result != 0) {
         memcpy((void *)(result + 0x170), &owner, 4);
     }
@@ -787,28 +787,29 @@ void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 s32 triangle_get_normal(void *, void *, void *, void *);
 void vector_to_yaw_pitch(void *, f32 *, f32 *);
 
-typedef struct SightSpawnCommand {
-    s16 id;
-    s8 mode;
-    u8 pad3;
-    s32 value;
-} SightSpawnCommand;
+typedef struct TripwireTextureBinding {
+    s16 texture;
+    s8 segment;
+    u8 unk_3;
+    s32 minUsers;
+} TripwireTextureBinding;
 
-typedef struct SightSpawnCommands {
+typedef struct TripwireTextureList {
     s8 count;
-    u8 pad1[3];
-    SightSpawnCommand entries[2];
-} SightSpawnCommands;
+    u8 unk_1[3];
+    TripwireTextureBinding entries[2];
+} TripwireTextureList;
 
-void tripwire_beam_create_end_models(ModelEffect **arg0, Vec3f *arg1,
-                   void *arg2, s32 arg3, s32 visibility, u8 arg5, u8 arg6, u8 arg7, s32 group) {
+void tripwire_beam_create_end_models(ModelEffect **models, Vec3f *position,
+                                     void *triangle, s32 arg3, s32 visibility, u8 blueDominant, u8 testVisibility,
+                                         u8 eventKey, s32 group) {
     Vec3f vector0, vector1, vector2;
     ModelEffectParams descriptor;
     ModelEffect *result;
-    SightSpawnCommands commands;
+    TripwireTextureList bindings;
     s32 i;
 
-    if (triangle_get_normal(arg2, &vector0, &vector1, &vector2) != 0) {
+    if (triangle_get_normal(triangle, &vector0, &vector1, &vector2) != 0) {
         vector_to_yaw_pitch(&vector2, &descriptor.rotation.y, &descriptor.rotation.x);
         descriptor.groundOffset = 1.0f;
         descriptor.bounce = 1.0f;
@@ -819,7 +820,7 @@ void tripwire_beam_create_end_models(ModelEffect **arg0, Vec3f *arg1,
         descriptor.rotation.x += 90.0f;
         descriptor.xzScale = 0.4f;
         descriptor.rotation.z = 0.0f;
-        descriptor.position = *arg1;
+        descriptor.position = *position;
         descriptor.velocity.x = 0.0f;
         descriptor.velocity.y = 0.0f;
         descriptor.velocity.z = 0.0f;
@@ -827,7 +828,7 @@ void tripwire_beam_create_end_models(ModelEffect **arg0, Vec3f *arg1,
         descriptor.rotationSpeed.y = 0.0f;
         descriptor.rotationSpeed.z = 0.0f;
         descriptor.gravity = 0.0f;
-        descriptor.flags = (arg6 ? 0x400 : 0) | 0x800 | 0x100 | 0x10000 | 0x4000 | 0x40000 | 0x80000;
+        descriptor.flags = (testVisibility ? 0x400 : 0) | 0x800 | 0x100 | 0x10000 | 0x4000 | 0x40000 | 0x80000;
         descriptor.timer = 0x12C;
         descriptor.modelIndex = 0x36;
         descriptor.callbackSet = 0;
@@ -847,141 +848,141 @@ void tripwire_beam_create_end_models(ModelEffect **arg0, Vec3f *arg1,
         descriptor.fadeTime = 1;
         descriptor.fadeRate = 0xFF;
         descriptor.drawCallback = -1;
-        result = model_effect_create(&descriptor, 3, 0xFF, 0, arg7, group);
-        arg0[0] = result;
+        result = model_effect_create(&descriptor, 3, 0xFF, 0, eventKey, group);
+        models[0] = result;
         if (result != 0) {
             for (i = 0; i < 2; i++) {
-                model_effect_build_matrix((s32)arg0[0]->matrices[i], (struct ModelEffectState *)arg0[0]);
+                model_effect_build_matrix((s32)models[0]->matrices[i], (struct ModelEffectState *)models[0]);
             }
         }
         descriptor.drawCallback = 2;
-        commands.count = 2;
-        commands.entries[0].mode = 4;
-        commands.entries[1].mode = 6;
-        commands.entries[0].value = 0x3E;
-        commands.entries[1].value = 0x3E;
-        if (arg5) {
-            commands.entries[0].id = 0x87;
-            commands.entries[1].id = 0x88;
+        bindings.count = 2;
+        bindings.entries[0].segment = 4;
+        bindings.entries[1].segment = 6;
+        bindings.entries[0].minUsers = 0x3E;
+        bindings.entries[1].minUsers = 0x3E;
+        if (blueDominant) {
+            bindings.entries[0].texture = 0x87;
+            bindings.entries[1].texture = 0x88;
         } else {
-            commands.entries[0].id = 0x8B;
-            commands.entries[1].id = 0x8C;
+            bindings.entries[0].texture = 0x8B;
+            bindings.entries[1].texture = 0x8C;
         }
         descriptor.modelIndex = 0x37;
         descriptor.matrixCallback = 0;
-        result = model_effect_create(&descriptor, 3, 0xFF, 0x14, arg7, group);
-        arg0[1] = result;
+        result = model_effect_create(&descriptor, 3, 0xFF, 0x14, eventKey, group);
+        models[1] = result;
         if (result != 0) {
             for (i = 0; i < 2; i++) {
-                model_effect_build_matrix((s32)arg0[1]->matrices[i], (struct ModelEffectState *)arg0[1]);
+                model_effect_build_matrix((s32)models[1]->matrices[i], (struct ModelEffectState *)models[1]);
             }
-            memcpy(arg0[1] + 1, &commands, 0x14);
+            memcpy(models[1] + 1, &bindings, 0x14);
         }
         descriptor.modelIndex = 0x38;
-        if (arg5) {
-            commands.entries[0].id = 0x89;
-            commands.entries[1].id = 0x8A;
+        if (blueDominant) {
+            bindings.entries[0].texture = 0x89;
+            bindings.entries[1].texture = 0x8A;
         } else {
-            commands.entries[0].id = 0x8D;
-            commands.entries[1].id = 0x8E;
+            bindings.entries[0].texture = 0x8D;
+            bindings.entries[1].texture = 0x8E;
         }
-        result = model_effect_create(&descriptor, 3, 0xFF, 0x14, arg7, group);
-        arg0[2] = result;
+        result = model_effect_create(&descriptor, 3, 0xFF, 0x14, eventKey, group);
+        models[2] = result;
         if (result != 0) {
             for (i = 0; i < 2; i++) {
-                model_effect_build_matrix((s32)arg0[2]->matrices[i], (struct ModelEffectState *)arg0[2]);
+                model_effect_build_matrix((s32)models[2]->matrices[i], (struct ModelEffectState *)models[2]);
             }
-            memcpy(arg0[2] + 1, &commands, 0x14);
+            memcpy(models[2] + 1, &bindings, 0x14);
         }
     }
 }
 void sound_stop_dynamic(void *, void *, s32);
 
-void tripwire_beam_free_later(BeamEffect *arg0) {
-    SightBeamState *state = (SightBeamState *)(arg0 + 1);
+void tripwire_beam_free_later(BeamEffect *effect) {
+    TripwireState *state = (TripwireState *)(effect + 1);
 
     if (state->light != NULL) {
         effect_destroy(state->light);
         sound_stop_dynamic((void *)tripwire_beam_update_sound, state, 0);
     }
-    if (state->field34 != NULL) {
-        effect_destroy(state->field34);
+    if (state->startFlare != NULL) {
+        effect_destroy(state->startFlare);
     }
-    if (state->field38 != NULL) {
-        effect_destroy(state->field38);
+    if (state->endFlare != NULL) {
+        effect_destroy(state->endFlare);
     }
-    if (state->effects0[0] != NULL) {
-        effect_destroy(state->effects0[0]);
+    if (state->startModels[0] != NULL) {
+        effect_destroy(state->startModels[0]);
     }
-    if (state->effects0[1] != NULL) {
-        effect_destroy(state->effects0[1]);
+    if (state->startModels[1] != NULL) {
+        effect_destroy(state->startModels[1]);
     }
-    if (state->effects0[2] != NULL) {
-        effect_destroy(state->effects0[2]);
+    if (state->startModels[2] != NULL) {
+        effect_destroy(state->startModels[2]);
     }
-    if (state->effects1[0] != NULL) {
-        effect_destroy(state->effects1[0]);
+    if (state->endModels[0] != NULL) {
+        effect_destroy(state->endModels[0]);
     }
-    if (state->effects1[1] != NULL) {
-        effect_destroy(state->effects1[1]);
+    if (state->endModels[1] != NULL) {
+        effect_destroy(state->endModels[1]);
     }
-    if (state->effects1[2] != NULL) {
-        effect_destroy(state->effects1[2]);
+    if (state->endModels[2] != NULL) {
+        effect_destroy(state->endModels[2]);
     }
-    beam_effect_free_later(arg0);
+    beam_effect_free_later(effect);
 }
 
-void tripwire_beam_free(BeamEffect *arg0) {
-    SightBeamState *state = (SightBeamState *)(arg0 + 1);
+void tripwire_beam_free(BeamEffect *effect) {
+    TripwireState *state = (TripwireState *)(effect + 1);
 
     if (state->light != NULL) {
         effect_destroy(state->light);
         sound_stop_dynamic((void *)tripwire_beam_update_sound, state, 0);
     }
-    if (state->field34 != NULL) {
-        effect_destroy(state->field34);
+    if (state->startFlare != NULL) {
+        effect_destroy(state->startFlare);
     }
-    if (state->field38 != NULL) {
-        effect_destroy(state->field38);
+    if (state->endFlare != NULL) {
+        effect_destroy(state->endFlare);
     }
-    if (state->effects0[0] != NULL) {
-        effect_destroy(state->effects0[0]);
+    if (state->startModels[0] != NULL) {
+        effect_destroy(state->startModels[0]);
     }
-    if (state->effects0[1] != NULL) {
-        effect_destroy(state->effects0[1]);
+    if (state->startModels[1] != NULL) {
+        effect_destroy(state->startModels[1]);
     }
-    if (state->effects0[2] != NULL) {
-        effect_destroy(state->effects0[2]);
+    if (state->startModels[2] != NULL) {
+        effect_destroy(state->startModels[2]);
     }
-    if (state->effects1[0] != NULL) {
-        effect_destroy(state->effects1[0]);
+    if (state->endModels[0] != NULL) {
+        effect_destroy(state->endModels[0]);
     }
-    if (state->effects1[1] != NULL) {
-        effect_destroy(state->effects1[1]);
+    if (state->endModels[1] != NULL) {
+        effect_destroy(state->endModels[1]);
     }
-    if (state->effects1[2] != NULL) {
-        effect_destroy(state->effects1[2]);
+    if (state->endModels[2] != NULL) {
+        effect_destroy(state->endModels[2]);
     }
-    beam_effect_free(arg0);
+    beam_effect_free(effect);
 }
-s32 sight_beam_is_on(FlareBeamEffect *arg0, s32 arg1) {
-    SightBeamState *temp_v0;
+s32 sight_beam_is_on(FlareBeamEffect *flare, s32 arg1) {
+    TripwireState *state;
 
-    temp_v0 = &(*(SightBeamEffect **)(arg0 + 1))->beam;
-    if (temp_v0->flags & 2) {
+    state = &(*(TripwireEffect **)(flare + 1))->beam;
+    if (state->flags & 2) {
         return 1;
     }
     return 0;
 }
-void tripwire_beam_send_command(s32 arg0, void *arg1) {
+void tripwire_beam_send_command(s32 command, void *zone) {
     struct {
-        void *sp18;
-        s8 sp1C;
-    } sp;
+        void *target;
+        s8 command;
+    } event;
 
-    sp.sp18 = arg1;
-    sp.sp1C = (s8)arg0;
-    beam_effect_send_event(&sp.sp18, 0x3A, arg1);
+    event.target = zone;
+    event.command = (s8)command;
+    beam_effect_send_event(&event.target, 0x3A, zone);
 }
 
 typedef struct EffectsSightTransform {
