@@ -8250,3 +8250,16 @@ aimed_stream_mist_update = 0x150DA628; // type:func
 aimed_stream_stop_sound = 0x150DA484; // type:func
 aimed_stream_free_later = 0x150DA4B4; // type:func
 aimed_stream_free = 0x150DA4E0; // type:func
+
+// Follow trails on actor joints. Evidence: docs/evidence/names/follow_trail_names.md
+gFollowTrailPointOffsets = 0x800AB280;
+gFollowTrailPointJoints = 0x800AB2D4;
+actor_point_trails_send_stop = 0x151D747C; // type:func
+follow_trail_update_points = 0x151D792C; // type:func
+follow_trail_sample = 0x151D7A38; // type:func
+follow_trail_raise_point = 0x151D8718; // type:func
+follow_trail_trim_and_fade = 0x151D7CD0; // type:func
+follow_trail_draw = 0x151D80C4; // type:func
+follow_trail_unlink = 0x151D8764; // type:func
+follow_trail_strip_free_later = 0x151D8780; // type:func
+follow_trail_strip_free = 0x151D87AC; // type:func

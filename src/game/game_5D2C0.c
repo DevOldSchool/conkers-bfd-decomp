@@ -896,7 +896,7 @@ void beam_effect_send_owner_event(void *);
 void trail_effect_send_event(void *, u8);
 void twin_jets_request_removal(void *);
 void gun_smoke_stop(void *);
-void func_151D747C(void *);
+void actor_point_trails_send_stop(void *);
 
 void attachment_clear_actor_effects(ActorAttachment *attachment) {
     Actor *object;
@@ -948,7 +948,7 @@ void attachment_clear_actor_effects(ActorAttachment *attachment) {
             break;
         case 0x1D:
         case 0x82:
-            func_151D747C(object);
+            actor_point_trails_send_stop(object);
             break;
         case 0x5E:
         case 0x85:

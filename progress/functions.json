@@ -51123,7 +51123,7 @@
           },
           "size_bytes": 52,
           "state": "matched",
-          "symbol": "func_151D747C",
+          "symbol": "actor_point_trails_send_stop",
           "vram": "0x151D747C"
         }
       },
@@ -51285,7 +51285,7 @@
           },
           "size_bytes": 268,
           "state": "matched",
-          "symbol": "func_151D792C",
+          "symbol": "follow_trail_update_points",
           "vram": "0x151D792C"
         }
       },
@@ -51303,7 +51303,7 @@
           },
           "size_bytes": 664,
           "state": "matched",
-          "symbol": "func_151D7A38",
+          "symbol": "follow_trail_sample",
           "vram": "0x151D7A38"
         }
       },
@@ -51321,7 +51321,7 @@
           },
           "size_bytes": 1012,
           "state": "matched",
-          "symbol": "func_151D7CD0",
+          "symbol": "follow_trail_trim_and_fade",
           "vram": "0x151D7CD0"
         }
       },
@@ -51339,7 +51339,7 @@
           },
           "size_bytes": 1620,
           "state": "matched",
-          "symbol": "func_151D80C4",
+          "symbol": "follow_trail_draw",
           "vram": "0x151D80C4"
         }
       },
@@ -51357,7 +51357,7 @@
           },
           "size_bytes": 76,
           "state": "matched",
-          "symbol": "func_151D8718",
+          "symbol": "follow_trail_raise_point",
           "vram": "0x151D8718"
         }
       },
@@ -51375,7 +51375,7 @@
           },
           "size_bytes": 28,
           "state": "matched",
-          "symbol": "func_151D8764",
+          "symbol": "follow_trail_unlink",
           "vram": "0x151D8764"
         }
       },
@@ -51393,7 +51393,7 @@
           },
           "size_bytes": 44,
           "state": "matched",
-          "symbol": "func_151D8780",
+          "symbol": "follow_trail_strip_free_later",
           "vram": "0x151D8780"
         }
       },
@@ -51411,7 +51411,7 @@
           },
           "size_bytes": 52,
           "state": "matched",
-          "symbol": "func_151D87AC",
+          "symbol": "follow_trail_strip_free",
           "vram": "0x151D87AC"
         }
       },
