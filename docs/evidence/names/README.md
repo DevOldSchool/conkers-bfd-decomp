@@ -164,6 +164,10 @@
 | Ledges and collision layers, waiting for review | [Layer traversal, placed object lists, push controls and ledge results](ledge_queries_names.md) |
 | Actor updates and stored input, waiting for review | [Scene callbacks, alternating updates, button timers and requested animation blends](actor_update_timers_names.md) |
 | Swimming and air use, waiting for review | [Swimming, leaving the water and preserving air use on a level change](swim_air_names.md) |
+| Player lift motion and offsets, waiting for review | [Lift modes, material offsets, pitch and aim movement](player_lift_motion_names.md) |
+| Scripted actors and carried flags, waiting for review | [State callbacks, carried team flags and placed object links](scripted_actor_contacts_names.md) |
+| Actor death states, waiting for review | [Model flag dispatch, facing, corpse time, sinking, shrinkage and sound choices](actor_death_states_names.md) |
+| Child actors and projectile attachment, waiting for review | [Platform triggers, animation synchronization, crossbows, anvil and knife hits](actor_child_props_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

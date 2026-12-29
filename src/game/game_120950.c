@@ -109,7 +109,7 @@ void func_150F34F4(Actor *owner) {
             owner->scriptKey = 8;
             owner->unk102 = 1;
         }
-        func_15052590(owner);
+        actor_update_scripted_movement(owner);
         if (gCarryCandidateCode != 0) {
             if (owner->heightAboveGround > 30.0f) {
                 gActorEventParameter = 0xFF010074;

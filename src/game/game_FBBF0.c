@@ -128,7 +128,7 @@ void func_150CE740(Actor *arg0) {
         }
     }
     if ((gMultiplayer == 0) || (gDebugActorIndex >= gPlayerCountWithBots) || (arg0->extension->deathStage == 0)) {
-        func_15052590(arg0);
+        actor_update_scripted_movement(arg0);
     }
     if ((gActors[0].extension->jumpOnActor != 0) && ((arg0->scriptKey != D_800A0818[0][var_t0]) || (arg0->stunned != 0))) {
         gActors[0].extension->jumpOnActor = 0;

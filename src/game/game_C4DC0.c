@@ -130,7 +130,7 @@ void hud_set_layout_position(s16, s16);
 f32 cosf(f32);
 f32 sinf(f32);
 s32 math_angle_difference_int(s32, s32);
-void func_1504BAF0(void *);
+void actor_drop_carried_with_flag_script(void *);
 s32 func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
 void actor_attach_to_carrier(void *, s32);
 s32 actor_take_hit(void *, s32, u16, s32);
@@ -185,7 +185,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     case 7:
         gActorCurrent = actor;
-        func_1504BAF0(gActorCurrent);
+        actor_drop_carried_with_flag_script(gActorCurrent);
         return 1;
     case 2:
         actor->taskAttributes |= 8;

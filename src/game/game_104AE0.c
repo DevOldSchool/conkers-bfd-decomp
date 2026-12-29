@@ -106,9 +106,9 @@ typedef struct Game104AE0State {
     u8 unk_11A;
 } Game104AE0State;
 ActorAttachment *actor_first_attachment(Actor *);
-void func_15052490(void *, u16, f32, f32);
+void actor_pitch_by_travel_direction(void *, u16, f32, f32);
 void func_1505327C(void *, f32, f32, s32, s32);
-s32 func_150535F4(void *);
+s32 actor_check_death(void *);
 void actor_keep_height_between(void *, f32, f32, f32, f32, f32, f32);
 void actor_update_physics(void *);
 void actor_approach_speed(f32, void *, f32, f32, u8);
@@ -153,7 +153,7 @@ void func_150D7928(Actor *actor) {
     }
     actor->floatWeight = 0x19;
     if (actor->collisionRadius != 0) {
-        actor->unk90 = actor->collisionRadius;
+        actor->objectOffsetY = actor->collisionRadius;
     }
     if (actor->carriedActor != 0 && gActors[target].extension->transport != 0) {
         other = &gActors[target];
@@ -206,7 +206,7 @@ void func_150D7928(Actor *actor) {
         }
         target = gDebugActorIndex;
         actor->parentIndexPlusOne = 0;
-        actor->collisionRadius = actor->unk90;
+        actor->collisionRadius = actor->objectOffsetY;
         actor_approach_speed(0.0f, actor, 0.0f, 0.5f, 1);
         savedSpeed = actor->xz_velocity;
         actor->stunned = 0x1E;
@@ -309,7 +309,7 @@ void func_150D7928(Actor *actor) {
         } else {
             sound_stop_actor_channel2((s32)actor);
         }
-        func_15052490(actor, actor->moveAngle, speed, 0.55f);
+        actor_pitch_by_travel_direction(actor, actor->moveAngle, speed, 0.55f);
     }
-    func_150535F4(actor);
+    actor_check_death(actor);
 }

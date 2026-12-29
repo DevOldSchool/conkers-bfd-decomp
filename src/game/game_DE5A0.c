@@ -53,7 +53,7 @@ void func_150B10F0(Actor *arg0) {
     actor_play_animation((u8 *)arg0, 0, 1.0f, 0.0f, 0.0f, 0.0f, 0);
 }
 void cutscene_move_actor(void *, s32, s32);
-s32 func_150535F4(u8 *);
+s32 actor_check_death(u8 *);
 void actor_keep_height_between(void *, f32, f32, f32, f32, f32, f32);
 void actor_run_script_movement(u8 *);
 void actor_update_physics(Actor *);
@@ -87,7 +87,7 @@ void func_150B12FC(Actor *owner) {
     }
     owner->yaw = (f32)(s16)(owner->facingAngle + 0x4000) * 0.005493164f;
     actor_update_physics(owner);
-    if (func_150535F4((u8 *)owner) == 0) {
+    if (actor_check_death((u8 *)owner) == 0) {
         cutscene_move_actor(owner, 0, -1);
     }
 }
@@ -156,7 +156,7 @@ void func_150B1484(Actor *owner) {
     if (owner->id == 5 || owner->id == 0xAD || owner->id == 0xAE || owner->id == 0xAF || owner->id == 0x44) {
         func_15052760(owner, (s16)original);
     }
-    if (func_150535F4((u8 *)owner) == 0) {
+    if (actor_check_death((u8 *)owner) == 0) {
         cutscene_move_actor(owner, 0, -1);
     }
 }

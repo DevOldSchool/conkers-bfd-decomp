@@ -9,18 +9,18 @@
 
 void cutscene_move_actor(void *, s32, s32);
 s32 cutscene_controls_actor(void *);
-void func_1504BB88(Actor *);
-s32 func_150535F4(u8 *);
+void actor_consume_task_requests(Actor *);
+s32 actor_check_death(u8 *);
 void actor_run_script_movement(u8 *);
 void actor_update_stunned(u8 *, f32);
 void actor_update_physics(Actor *);
 void func_150AFC68(s32, s32, s32, s32, u8, s32);
-void func_15053750(Actor *);
+void actor_approach_target_scale(Actor *);
 void func_15054F74(u8 *);
 void actor_update_carried(u8 *);
 void actor_test_pick_up();
 
-void func_15052590(Actor *owner) {
+void actor_update_scripted_movement(Actor *owner) {
     s32 flags;
 
     flags = owner->taskAttributes;
@@ -30,8 +30,8 @@ void func_15052590(Actor *owner) {
         func_150AFC68(gDebugActorIndex, 2, 0x3FC, 6, 0xFF, 0);
     }
     if ((gCutsceneState[0] != 1) || ((gCutsceneUpdateAllActors[0] != 0) && (cutscene_controls_actor(owner) == 0))) {
-        func_15053750(owner);
-        func_1504BB88(owner);
+        actor_approach_target_scale(owner);
+        actor_consume_task_requests(owner);
         owner->counter2 = 0xA;
         if (owner->stunned == 0) {
             actor_run_script_movement((u8 *)owner);
@@ -50,7 +50,7 @@ void func_15052590(Actor *owner) {
             owner->roll += (0.0f - owner->roll) * 0.2f;
         }
         func_15054F74((u8 *)owner);
-        if (func_150535F4((u8 *)owner) == 0) {
+        if (actor_check_death((u8 *)owner) == 0) {
             cutscene_move_actor(owner, 0, -1);
         }
     }

@@ -8,10 +8,13 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
  */
 
-/* Per-ground-material table of func_1504BA38, three values for each of 20 materials: root offset, speed factor in tenths and speed in percent. Then the strafe angle of each direction-button combination, 0xFFFF for none, read by game_79F10, and six sound ids that game_80B80 picks from.
+/* player_set_ground_root_offset reads three values per material for 20 materials.
+ * These are root offset, speed factor in tenths and speed in percent. The strafe angles
+ * follow, one per direction-button combination with 0xFFFF for none, read by game_79F10.
+ * The last six sound ids are for game_80B80.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const s8 D_80099140[60] = {
+const s8 gGroundRootOffsets[60] = {
     0, 0, 0,
     0, 0, 0,
     0, 0, 0,
@@ -37,15 +40,15 @@ const u16 gStrafeAngles[16] = {
     0x0000, 0xC000, 0x4000, 0xFFFF, 0x8000, 0xA000, 0x6000, 0x8000,
     0x0000, 0xE000, 0x2000, 0x0000, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF,
 };
-const u16 D_8009919C[6] = { 689, 693, 694, 695, 701, 702 };
+const u16 gExplosionSoundChoices[6] = { 689, 693, 694, 695, 701, 702 };
 
-typedef struct Game77BE0AttachmentActor {
-    u8 pad0[0x14];
+typedef struct PlacedObjectLinkActor {
+    u8 unk_0[0x14];
     f32 position[3];
-    u8 pad20[0x70];
-    s16 height;
-    u16 attachment;
-} Game77BE0AttachmentActor;
+    u8 unk_20[0x70];
+    s16 objectOffsetY;
+    u16 objectLink;
+} PlacedObjectLinkActor;
 
 typedef struct ActorUpdateExtension {
     u8 unk_0[0x1C];
@@ -70,7 +73,7 @@ typedef struct ActorUpdateExtension {
 
 void bzero(void *, s32);
 s32 actor_prepare_update_ticks(void *);
-void func_1504AF10(Game77BE0AttachmentActor *, s32, s32);
+void actor_update_placed_object_link(PlacedObjectLinkActor *, s32, s32);
 void actor_remove(u8 *, s32);
 void actors_scroll_textures(void);
 void player_lose_life(s32);
@@ -185,7 +188,7 @@ void actors_update(void) {
         }
         if (p->interaction_state != 0) {
             actor_update_expression(p);
-            func_1504AF10((Game77BE0AttachmentActor *)p, 0, 0);
+            actor_update_placed_object_link((PlacedObjectLinkActor *)p, 0, 0);
             if (i < gPlayerCountWithBots && gRespawnAfterDeath == 0) {
                 player_set_stat(p->playerIndex, 5, p->health);
             }
@@ -276,38 +279,38 @@ s32 func_1504AEF4(s32 arg0, s32 arg1) {
     return 0;
 }
 
-void func_1504AF10(Game77BE0AttachmentActor *arg0, s32 arg1, s32 arg2) {
+void actor_update_placed_object_link(PlacedObjectLinkActor *actor, s32 removing, s32 detach) {
     s32 selected;
     s32 index;
     s32 type;
 
-    if (arg0->attachment && ((arg1 != 0) || ((arg0->attachment >> 15) == 0))) {
-        selected = arg0->attachment & 0x7FFF;
-        type = (arg0->attachment >> 12) & 7;
+    if (actor->objectLink && ((removing != 0) || ((actor->objectLink >> 15) == 0))) {
+        selected = actor->objectLink & 0x7FFF;
+        type = (actor->objectLink >> 12) & 7;
         if (type == 0) {
             type = func_1504AEF4(selected, (s32)&index);
             if (type != 0) {
-                arg0->attachment = (type << 12) | index;
+                actor->objectLink = (type << 12) | index;
             }
         }
-        index = arg0->attachment & 0xFFF;
+        index = actor->objectLink & 0xFFF;
         if (type == 3) {
-            if (arg2 != 0) {
+            if (detach != 0) {
                 gPlacedObjects[index].transformSource = 0;
-                arg0->attachment = 0;
+                actor->objectLink = 0;
                 return;
             }
             gPlacedObjects[index].transformSource =
-                ((Actor *)arg0 - gActors) + 0x64;
-            if (arg1 != 0) {
+                ((Actor *)actor - gActors) + 0x64;
+            if (removing != 0) {
                 gPlacedObjects[index].transformSource = 0;
                 return;
             }
             gPlacedObjects[index].flags &= 0xFF9F;
             gPlacedObjects[index].flags |= 0x20;
-            gPlacedObjects[index].x = (s32)arg0->position[0];
-            gPlacedObjects[index].y = (s32)(arg0->position[1] + arg0->height);
-            gPlacedObjects[index].z = (s32)arg0->position[2];
+            gPlacedObjects[index].x = (s32)actor->position[0];
+            gPlacedObjects[index].y = (s32)(actor->position[1] + actor->objectOffsetY);
+            gPlacedObjects[index].z = (s32)actor->position[2];
         }
     }
 }
@@ -514,65 +517,65 @@ f32 player_update_swimming(Actor *actor, f32 waterDelta) {
     return swimSpeed;
 }
 
-void func_1504BA38(Actor *arg0) {
-    u8 i;
+void player_set_ground_root_offset(Actor *actor) {
+    u8 material;
     s8 *entry;
 
-    if (arg0->heightAboveGround > 10.0f) {
-        arg0->targetRootOffsetY = 0;
+    if (actor->heightAboveGround > 10.0f) {
+        actor->targetRootOffsetY = 0;
         return;
     }
-    i = arg0->groundMaterial & 0x1F;
-    entry = &D_80099140[i * 3];
-    if (entry[2] != 0 && arg0->speedPercent == 0) {
-        arg0->speedPercent = entry[2];
+    material = actor->groundMaterial & 0x1F;
+    entry = &gGroundRootOffsets[material * 3];
+    if (entry[2] != 0 && actor->speedPercent == 0) {
+        actor->speedPercent = entry[2];
     }
     if (entry[1] == 0) {
-        arg0->targetRootOffsetY = entry[0];
+        actor->targetRootOffsetY = entry[0];
         return;
     }
-    arg0->targetRootOffsetY = (entry[0] - arg0->xz_velocity) * (entry[1] * 0.1f);
+    actor->targetRootOffsetY = (entry[0] - actor->xz_velocity) * (entry[1] * 0.1f);
 }
 void actor_event_drop_carried(void);
 void actor_event_set_carried_script(void);
 
-void func_1504BAF0(Actor *arg0) {
-    s16 temp_v0;
-    u8 temp_v0_2;
-    Actor *temp_v1;
+void actor_drop_carried_with_flag_script(Actor *carrier) {
+    s16 carriedIndex;
+    u8 model;
+    Actor *carried;
 
-    temp_v0 = (s16)(arg0->carriedActor - 0x64);
-    if (temp_v0 >= 0) {
-        temp_v1 = &gActors[temp_v0];
-        if ((temp_v1->carrierActor >= 0x64) &&
-            ((temp_v0_2 = temp_v1->id, temp_v0_2 == 0xA8) || (temp_v0_2 == 0xA9))) {
+    carriedIndex = (s16)(carrier->carriedActor - 0x64);
+    if (carriedIndex >= 0) {
+        carried = &gActors[carriedIndex];
+        if ((carried->carrierActor >= 0x64) &&
+            ((model = carried->id, model == 0xA8) || (model == 0xA9))) {
             gActorEventParameter = 3;
             actor_event_set_carried_script();
         }
     }
     actor_event_drop_carried();
 }
-extern void func_1504BAF0(Actor *arg0);
+extern void actor_drop_carried_with_flag_script(Actor *arg0);
 extern void actor_play_animation(u8 *arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, s32 arg6);
 
-void func_1504BB88(Actor *arg0) {
-    s32 var_v0;
+void actor_consume_task_requests(Actor *actor) {
+    s32 requests;
 
-    var_v0 = arg0->taskAttributes;
-    if (var_v0 & 0x10) {
-        arg0->counter5 = 0xFF;
-        arg0->disable_run = 0xFF;
-        if (arg0->interaction_state == 1) {
-            actor_play_animation((u8 *)arg0, 0xD6, 1.15f, 3.0f, 0.0f, 0.0f, 0);
+    requests = actor->taskAttributes;
+    if (requests & 0x10) {
+        actor->counter5 = 0xFF;
+        actor->disable_run = 0xFF;
+        if (actor->interaction_state == 1) {
+            actor_play_animation((u8 *)actor, 0xD6, 1.15f, 3.0f, 0.0f, 0.0f, 0);
         }
-        var_v0 = (arg0->taskAttributes &= ~0x10);
+        requests = (actor->taskAttributes &= ~0x10);
     }
-    if (var_v0 & 2) {
-        if (arg0->carriedActor != 0) {
-            func_1504BAF0(arg0);
-            var_v0 = arg0->taskAttributes;
+    if (requests & 2) {
+        if (actor->carriedActor != 0) {
+            actor_drop_carried_with_flag_script(actor);
+            requests = actor->taskAttributes;
         }
-        arg0->taskAttributes = var_v0 & ~2;
+        actor->taskAttributes = requests & ~2;
     }
 }
 typedef struct {
@@ -783,7 +786,7 @@ void player_update_movement_animation(Actor *actor, s32 requestedAnimation, f32 
         extension->aimYawOffset += (s16)(s32)yawStep;
     }
     extension = actor->extension;
-    if (extension->unk6B != 0) {
+    if (extension->liftMode != 0) {
         return;
     }
     anim = 999;
@@ -944,26 +947,26 @@ s32 actor_prepare_update_ticks(void *actor) {
     extension->deferredTicks += (u32)gFrameTicks;
     return 0;
 }
-void func_1504C9E4(Actor *arg0, s8 aimPitch, u8 arg2) {
+void actor_approach_aim_pitch(Actor *actor, s8 aimPitch, u8 action) {
     s32 diff;
     s32 old;
     s32 step;
 
-    diff = ((arg0->aimPitch - aimPitch) & 0xFF);
+    diff = ((actor->aimPitch - aimPitch) & 0xFF);
     if (diff != 0) {
         step = 3;
-        if (arg2 == 0x10) {
+        if (action == 0x10) {
             step = 6;
         }
         old = diff;
         if (diff >= 0x80) {
-            arg0->aimPitch += step;
+            actor->aimPitch += step;
         } else {
-            arg0->aimPitch -= step;
+            actor->aimPitch -= step;
         }
-        diff = (arg0->aimPitch - aimPitch) & 0xFF;
+        diff = (actor->aimPitch - aimPitch) & 0xFF;
         if ((old ^ diff) & 0x80) {
-            arg0->aimPitch = aimPitch;
+            actor->aimPitch = aimPitch;
         }
     }
 }
@@ -978,26 +981,26 @@ void func_1504C9E4(Actor *arg0, s8 aimPitch, u8 arg2) {
  * index past it, so they cannot reach this dispatch.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-typedef void (*Game77BE0StateCallback)(Actor *);
+typedef void (*ActorStateCallback)(Actor *);
 struct SplitBodyMotion;
 
 void player_update(Actor *);
 void func_15052458(s32);
-void func_15052464(u8 *);
+void actor_remove_if_dead(u8 *);
 void func_150528C8(Actor *);
 void func_15052EF0(Actor *);
-void func_150536E8(Actor *);
-void func_1505371C(Actor *);
-void func_15053894(u8 *);
+void actor_update_death_effect_yaw(Actor *);
+void actor_update_fade_yaw(Actor *);
+void actor_update_removal_counter(u8 *);
 void thrown_object_update(Actor *);
 void func_150548D8(s32);
-void func_150548E4(Actor *);
-void func_15054A0C(Actor *);
-void func_15054A94(Actor *);
-void func_1505528C(Actor *);
-void func_15055B64(Actor *);
-void func_15055BF8(Actor *);
-void func_15055D48(Actor *);
+void platform_start_parent_script(Actor *);
+void actor_remove_at_animation_end(Actor *);
+void actor_update_anvil_or_crossbow(Actor *);
+void projectile_update_motion_and_hits(Actor *);
+void actor_update_corpse(Actor *);
+void actor_update_sinking_death(Actor *);
+void player_update_shrinking_death(Actor *);
 void func_150B10F0(Actor *);
 void func_150B12FC(Actor *);
 void func_150B1484(u8 *);
@@ -1021,16 +1024,17 @@ void func_150F34F4(Actor *);
 s32 D_80086000 = 0;
 void (*gActorPreUpdateCallbacks[2])(void *) = { NULL, (void (*)(void *))level_w1_raptor_nest_actor_pre_update };
 void (*gActorPostUpdateCallbacks[2])(void *) = { NULL, (void (*)(void *))level_w1_raptor_nest_actor_post_update };
-Game77BE0StateCallback gActorStateCallbacks[43] = {
-    NULL, player_update, func_15052590, (Game77BE0StateCallback)func_15053894,
-    thrown_object_update, (Game77BE0StateCallback)func_150548D8, (Game77BE0StateCallback)func_15052458, func_150B12FC,
-    func_1505371C, (Game77BE0StateCallback)func_150B1484, func_150B19E0, (Game77BE0StateCallback)func_150B17DC,
-    func_150528C8, func_150536E8, NULL, func_15052EF0,
-    func_150B10F0, func_15052590, func_150548E4, (Game77BE0StateCallback)func_150C3994,
-    (Game77BE0StateCallback)func_150C3994, func_150F34F4, NULL, NULL,
-    (Game77BE0StateCallback)func_150C3574, (Game77BE0StateCallback)func_15052464, func_150E0BE0, func_15054A0C,
-    func_15054A94, NULL, func_150ED748, func_150CE740,
-    func_150D7928, func_1505528C, NULL, func_150EEDA8,
-    func_150BDB70, func_150EEC84, func_150C3230, func_15055B64,
-    (Game77BE0StateCallback)actor_update_split_half, func_15055D48, func_15055BF8,
+ActorStateCallback gActorStateCallbacks[43] = {
+    NULL, player_update, actor_update_scripted_movement, (ActorStateCallback)actor_update_removal_counter,
+    thrown_object_update, (ActorStateCallback)func_150548D8, (ActorStateCallback)func_15052458, func_150B12FC,
+    actor_update_fade_yaw, (ActorStateCallback)func_150B1484, func_150B19E0, (ActorStateCallback)func_150B17DC,
+    func_150528C8, actor_update_death_effect_yaw, NULL, func_15052EF0,
+    func_150B10F0, actor_update_scripted_movement, platform_start_parent_script, (ActorStateCallback)func_150C3994,
+    (ActorStateCallback)func_150C3994, func_150F34F4, NULL, NULL,
+    (ActorStateCallback)func_150C3574, (ActorStateCallback)actor_remove_if_dead, func_150E0BE0,
+     actor_remove_at_animation_end,
+    actor_update_anvil_or_crossbow, NULL, func_150ED748, func_150CE740,
+    func_150D7928, projectile_update_motion_and_hits, NULL, func_150EEDA8,
+    func_150BDB70, func_150EEC84, func_150C3230, actor_update_corpse,
+    (ActorStateCallback)actor_update_split_half, player_update_shrinking_death, actor_update_sinking_death,
 };

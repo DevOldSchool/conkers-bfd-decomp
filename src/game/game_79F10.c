@@ -157,12 +157,12 @@ s32 sound_pick_variant(s32, s32);
 void cutscene_move_actor(void *, s32, s32);
 void actor_start_pulsing_tint(Actor *, s32, s32, s32, s32, s32);
 void actor_end_pulsing_tint(Actor *);
-void func_1504BA38(void *);
-void func_1504BB88(Actor *);
+void player_set_ground_root_offset(void *);
+void actor_consume_task_requests(Actor *);
 void player_update_movement_animation(u8 *, s32, f32);
-void func_1504C9E4(Actor *, s8, u8);
+void actor_approach_aim_pitch(Actor *, s8, u8);
 void actor_hover_above_ground(Actor *);
-void func_1505250C(void *, s32);
+void actor_approach_root_offset(void *, s32);
 void actor_update_stunned(u8 *, f32);
 void actor_move(void *);
 void actor_approach_speed(f32, void *, f32, f32, u8);
@@ -194,7 +194,7 @@ s32 actor_collide_with_triangles(f32, f32, f32, void *, s32, s32);
 f32 player_update_swimming(void *, f32);
 void player_update_timers(void *);
 void player_update_drunk_movement(Actor *, u16 *, f32 *, s8 *);
-void func_15052260(void *);
+void player_update_lift_motion(void *);
 void actor_keep_in_zone_set(Actor *, s32);
 void actor_run_script_movement(void *);
 u8 actor_turn_towards(void *, u8, u16);
@@ -331,8 +331,8 @@ void player_update(Actor *arg0) {
         gPlayerUpdateFlags |= 4;
     }
     player_update_idle_state(arg0);
-    func_1504BB88(arg0);
-    func_1504BA38(arg0);
+    actor_consume_task_requests(arg0);
+    player_set_ground_root_offset(arg0);
     if ((arg0->inputBlockTime != 0) || (arg0->unk2F8 & 0x10)) {
         gActorPad->stick_x = 0;
         gActorPad->stick_y = 0;
@@ -629,8 +629,8 @@ void player_update(Actor *arg0) {
         arg0->extension->doorWalkTimer -= gFrameSteps;
         gPlayerUpdateFlags |= 0x40;
     }
-    if (arg0->extension->unk6B != 0) {
-        func_15052260(arg0);
+    if (arg0->extension->liftMode != 0) {
+        player_update_lift_motion(arg0);
     }
     dip = arg0->waterY - arg0->previousWaterY;
     if (fabsf(dip) > 30.0f) {
@@ -654,7 +654,7 @@ void player_update(Actor *arg0) {
     if ((arg0->extension->drunkenness > 0) || (arg0->extension->currentAction == 3)) {
         player_update_drunk_movement(arg0, &heading, &speed, &tilt);
     }
-    func_1504C9E4(arg0, tilt, arg0->extension->currentAction);
+    actor_approach_aim_pitch(arg0, tilt, arg0->extension->currentAction);
     if (arg0->stunned == 0) {
         if (arg0->extension->computerControlled != 0) {
             heading = arg0->targetAngle;
@@ -1148,7 +1148,7 @@ void player_update(Actor *arg0) {
         arg0->fallStartY = arg0->y_position;
         arg0->extension->noCollisionTicks = 8;
     }
-    if (arg0->extension->unk6B == 0) {
+    if (arg0->extension->liftMode == 0) {
         actor_move(arg0);
         if (arg0->extension->pullTicks > 0) {
             arg0->extension->pullTicks -= gFrameSteps;
@@ -1294,7 +1294,8 @@ void player_update(Actor *arg0) {
         } else {
             margin = 15.0f;
         }
-        if ((arg0->noShoveFlags & 4) && (arg0->extension->noCollisionTicks <= 0) && (arg0->extension->unk6B == 0) && (arg0->unk137 == 0) &&
+        if ((arg0->noShoveFlags & 4) && (arg0->extension->noCollisionTicks <= 0) &&
+             (arg0->extension->liftMode == 0) && (arg0->unk137 == 0) &&
             (arg0->parentIndexPlusOne == 0) && ((arg0->extension->computerControlled == 0) || (arg0->x_position != arg0->old_x_position) ||
                                     (arg0->y_position != arg0->old_y_position) || (arg0->z_position != arg0->old_z_position))) {
             if (arg0->noShoveFlags & 0x08000000) {
@@ -1610,7 +1611,7 @@ void player_update(Actor *arg0) {
             }
         }
     }
-    func_1505250C(arg0, 1);
+    actor_approach_root_offset(arg0, 1);
     if (arg0->rootOffsetY < -93) {
         arg0->health = 0;
         player_die(arg0, 3);

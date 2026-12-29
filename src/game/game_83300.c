@@ -414,7 +414,7 @@ void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 u16 math_heading(f32, f32, s32);
 s32 actor_turn_move_angle(Actor *, u16);
 u8 actor_turn_towards(struct Game83300State585F0 *, u8, u16);
-void func_1504C9E4(Actor *, s8, u8);
+void actor_approach_aim_pitch(Actor *, s8, u8);
 void math_approach_xz(f32, f32, f32, f32 *, f32 *);
 void actor_approach_speed(f32, void *, f32, f32, u8);
 void matrix_look_at_view(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
@@ -860,9 +860,10 @@ void actor_run_script_movement(Actor *arg0) {
             if (gLevel == LEVEL_W2_MACHINEGUNNEST) {
                 pitch -= 45.0f * arg0->y_scale;
             }
-            func_1504C9E4(arg0, (s16)math_heading(sqrtf(targetX * targetX + targetZ * targetZ), pitch, 0) / 200, 0);
+            actor_approach_aim_pitch(arg0, (s16)math_heading(sqrtf(targetX * targetX + targetZ * targetZ), pitch,
+                                     0) / 200, 0);
         } else if (arg0->aimPitch != 0) {
-            func_1504C9E4(arg0, 0, 0);
+            actor_approach_aim_pitch(arg0, 0, 0);
         }
         if (arg0->noShoveFlags & 0x40000) {
             f32 velX;
@@ -2010,7 +2011,7 @@ typedef struct {
     void *field_318;
 } Game83300DispatchState;
 
-void func_15055C88(Actor *);
+void player_begin_shrinking_death(Actor *);
 void actor_create_ground_puff(u8, s32, s32, s32, s32, s32, s32, s32, s32);
 void player_die(void *, s32);
 void actor_play_landing_sound(u16, s32);
@@ -2089,7 +2090,7 @@ void player_update_landing(Actor *actor, f32 floor) {
                     player_die(actor, 8);
                     return;
                 }
-                func_15055C88(actor);
+                player_begin_shrinking_death(actor);
                 return;
             }
             // RULE-EXCEPTION: interchangeable, this switch and those on unkA9 and type emit the same code as if/else but add uopt blocks,
@@ -2511,7 +2512,7 @@ void actor_apply_hit(Actor *attacker, Actor *victim, const Game83300Move *moves,
         gDebugActorIndex = savedIndex;
         victim->noShoveFlags &= 0xFEFF7FFF;
         ((struct Game83300ActorState *)victim->extension)->unk_95 = 0;
-        victim->extension->unk6B = 0;
+        victim->extension->liftMode = 0;
         if (((struct Game83300ActorState *)victim->extension)->climbRopeId != 0) {
             rope_rider_release(victim);
         }
@@ -4030,7 +4031,8 @@ void player_choose_animation(Actor *actor, OSContPad *input) {
         actor->target_speed = 0.0f;
         return;
     }
-    if (((struct Game83300ActorState *)actor->extension)->unk_46 > 0 || actor->extension->overEdge >= 100 || actor->extension->unk6B != 0) {
+    if (((struct Game83300ActorState *)actor->extension)->unk_46 > 0 || actor->extension->overEdge >= 100 ||
+         actor->extension->liftMode != 0) {
         return;
     }
     height = actor->heightAboveGround;
@@ -4703,7 +4705,7 @@ s32 actor_destroy_attached_effects(void *);
 void effect_send_actor_event_to_all(void *, u8);
 void actor_release_model_resources(void *);
 void actor_remove_children(s32, s32);
-void func_1504AF10(void *, s32, s32);
+void actor_update_placed_object_link(void *, s32, s32);
 void detached_parts_release(s32);
 void memory_free(s32);
 void memory_set_tag(s32, s32);
@@ -4722,7 +4724,7 @@ void actor_remove(u8 *arg0, s32 arg1) {
         actor_remove_children((s32)arg0, arg1);
     }
     if (arg1 == 1) {
-        func_1504AF10(arg0, 1, 0);
+        actor_update_placed_object_link(arg0, 1, 0);
         detached_parts_release((Actor *)arg0 - gActors);
     }
     if (((Game83300CleanupActor *)arg0)->slot != 0xFF) {

@@ -703,9 +703,9 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
         actor->deceleration = 0x64;
         actor->motionFlags |= 2;
         actor_apply_character_defaults(actor, model, spawnRecord);
-        low = spawnRecord->unk_13 & 0x7F;
-        actor->unk92 = ((spawnRecord->unk_13 & 0x80) << 8) | low;
-        actor->unk90 = spawnRecord->unk_14;
+        low = spawnRecord->objectLink & 0x7F;
+        actor->objectLink = ((spawnRecord->objectLink & 0x80) << 8) | low;
+        actor->objectOffsetY = spawnRecord->objectOffsetY;
         actor_assign_model(index, model, 1);
     }
     if (model != 0xFF) {

@@ -308,7 +308,7 @@ void func_150ED748(Actor *arg0) {
     arg0->acceleration = 0x32;
     arg0->deceleration = 0x32;
     if ((!gMultiplayer) || (gDebugActorIndex >= gPlayerCountWithBots) || (!arg0->extension->deathStage)) {
-        func_15052590(arg0);
+        actor_update_scripted_movement(arg0);
     }
     if (!arg0->interaction_state) {
         return;
@@ -641,5 +641,5 @@ void func_150EEDA8(Actor *actor) {
         actor->collisionRadius = 0;
         actor->immune = 0xFF;
     }
-    func_15052590(actor);
+    actor_update_scripted_movement(actor);
 }

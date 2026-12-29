@@ -95,7 +95,7 @@ typedef struct {
     u8  jumpOnActor;
     /* 0x28 */ f32 pullX;  // x position the actor is moved towards while pullTicks runs
     /* 0x2C */ f32 pullZ;  // z position the actor is moved towards while pullTicks runs
-    /* 0x30 */ s8  pullTicks;  // while above 0 the actor covers a fifth of the way to pullX, pullZ each update; in 1/30 s, not while unk6B is set
+    /* 0x30 */ s8  pullTicks;  // 1/30 s. Move 1/5 toward pullX and pullZ each update unless liftMode is set
     /* 0x31 */ u8  jumpStage;  // 0 when no hover can start, 1 after a jump, 2 after a running jump, 3 to 62 the time of the hover from a second A press, in 1/30 s
     u16 walkAttributes;
     u8  pad34[0x2];
@@ -127,10 +127,10 @@ typedef struct {
     u8  pad5C[0xA];
     s16 bodyDripTicks;
     u8  pad68[0x3];
-    u8  unk6B;
-    s16 unk_6C;
-    s16 unk_6E;
-    s16 unk_70;
+    u8  liftMode;
+    s16 liftTargetX;
+    s16 liftTargetY;
+    s16 liftTargetZ;
     u16 contextExcludeTime;  // counted down by player_update_context_action
     u8  contextA;
     /* 0x75 */ u8  availableAction;  // action the actor can start: number in the low 7 bits; with 0x80 zones neither replace nor clear it
@@ -258,8 +258,8 @@ typedef struct SpawnRecord {
     /* 0x10 */ u8  drawFlags;  // bits 0-1 own vertex buffers, 2-3 lighting, 0x10 no plain shadow, 0x20 posed even when no view shows it, 0x80 no near limit
     /* 0x11 */ u8  zoneSetId;  // id of the ZoneSet that limits the position, 0 for none
     u8  unk_12;
-    u8  unk_13;
-    s16 unk_14;
+    u8  objectLink;
+    s16 objectOffsetY;
     u8  unk_16[0x2];
     s32 flags;  // the actor's noShoveFlags
     /* 0x1C */ u8  defaultNearRange;  // units of 8; distance that starts the near script when the script gives no range
@@ -400,8 +400,8 @@ struct Actor {
     /* 0x8A */  u8  disable_jump; // unk8A;
     u16 soundHandle;
     u16 soundHandle2;
-    s16 unk90;
-    u16 unk92;
+    s16 objectOffsetY;
+    u16 objectLink;
     /* 0x94 */ s32 hiddenParts;  // one bit per primary part of the model
     u32 pad98;
     /* 0x9C */ s32 hiddenJoints;  // one bit per joint; the 3x3 part of its matrix is set to 0

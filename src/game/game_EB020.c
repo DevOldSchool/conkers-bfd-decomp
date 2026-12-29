@@ -71,7 +71,7 @@ void func_150BDB70(Actor *owner) {
             owner->drawFlags |= 0x20;
         }
     }
-    func_15052590(owner);
+    actor_update_scripted_movement(owner);
     if (sp58 == owner->scriptKey) {
         func_15052F9C(owner, 100.0f, sp50, 4, 0, var_t0, 0, 0, 0, 0);
         return;

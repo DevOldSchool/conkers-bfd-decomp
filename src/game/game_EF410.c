@@ -638,7 +638,7 @@ void actor_apply_gravity(void *);
 void actor_update_ground(u8 *, f32);
 void actor_update_landing(u8 *, f32);
 void actor_play_animation(void *, u16, f32, f32, f32, f32, s32);
-void func_1507C324(void *, void *);
+void actor_sync_child_animation_time(void *, void *);
 void bot_add_danger_area(f32, f32, f32, f32);
 void actor_remove(u8 *, s32);
 void actor_dispatch_projectile_effect(void *, s32, void *);
@@ -688,7 +688,7 @@ void func_150C3230(Actor *actor) {
     }
     actor_play_animation(actor, mode, 0.0f, 0.0f, 0.0f, 0.0f, 0);
     if (actor->parentIndexPlusOne != 0) {
-        func_1507C324(actor, &gActors[actor->parentIndexPlusOne - 1]);
+        actor_sync_child_animation_time(actor, &gActors[actor->parentIndexPlusOne - 1]);
     }
     if (actor->unk2E4.w != 0) {
         if (actor->parentIndexPlusOne != 0) {
@@ -738,7 +738,7 @@ void actor_update_carried(u8 *);
 void actor_update_physics(u8 *);
 u16 math_heading(f32, f32, s32);
 u8 actor_turn_towards(u8 *, u8, u16);
-void func_15052490(void *, u16, f32, f32);
+void actor_pitch_by_travel_direction(void *, u16, f32, f32);
 void actor_event_play_channel2_to_1800(void);
 void actor_event_play_channel1_to_1800(void);
 void sound_stop_actor_channel2(s32);
@@ -819,7 +819,7 @@ void func_150C3574(Actor *arg0) {
     if (arg0->carrierActor != 0) {
         arg0->stickSpeed = 0.0f;
     }
-    func_15052490(arg0, arg0->targetAngle, arg0->stickSpeed,
+    actor_pitch_by_travel_direction(arg0, arg0->targetAngle, arg0->stickSpeed,
                   (2.0f - arg0->xz_scale) * rate);
     if (arg0->stickSpeed < 0.2f) {
         sound_stop_actor_channel2((s32)arg0);

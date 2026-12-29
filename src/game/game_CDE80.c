@@ -202,7 +202,7 @@ void __osPiGetAccess(void);
 void __osPiRelAccess(void);
 void osPiRawReadIo(s32, s32 *);
 void cutscene_start(s32, s32, s32, s32, s32);
-void func_15055C88(Actor *);
+void player_begin_shrinking_death(Actor *);
 void player_set_context_action(Actor *, Zone *, s32, s32, s32);
 void player_clear_zone_actions(s32);
 void actor_init_no_shove_flags(Actor *);
@@ -355,7 +355,7 @@ void zone_check_actor(Actor *actor) {
                         actor->noShoveFlags |= 2;
                         break;
                     case 4:
-                        func_15055C88(actor);
+                        player_begin_shrinking_death(actor);
                         break;
                     case 5:
                         rider = (GameCDE80Rider *)actor->extension;

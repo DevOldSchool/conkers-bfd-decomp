@@ -52,7 +52,7 @@ typedef struct Game7FC10Rider {
 
 void cutscene_move_actor(void *, s32, s32);
 void actor_hover_above_ground(Actor *);
-s32 func_150535F4(u8 *);
+s32 actor_check_death(u8 *);
 void actor_run_script_movement(u8 *);
 void actor_update_stunned(u8 *, f32);
 void actor_keep_height_between(void *, f32, f32, f32, f32, f32, f32);
@@ -173,7 +173,7 @@ void func_150528C8(Actor *actor) {
     if (actor->id == 0x9E) {
         actor->unk2E4.w = 0;
     }
-    if ((gMultiplayer != 0 && gDebugActorIndex < gPlayerCount) || func_150535F4((u8 *)actor) == 0) {
+    if ((gMultiplayer != 0 && gDebugActorIndex < gPlayerCount) || actor_check_death((u8 *)actor) == 0) {
         cutscene_move_actor(actor, 0, -1);
     }
 }

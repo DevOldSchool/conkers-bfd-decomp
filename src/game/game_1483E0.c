@@ -542,7 +542,7 @@ void placed_object_update_boiler_lift(PlacedObject *object) {
         if (mode != 3 && mode != 1) {
             for (i = 0; i < gPlayerCountWithBots; i++) {
                 player = &gCameras[i];
-                if (player->actorExtension->unk6B >= 4) {
+                if (player->actorExtension->liftMode >= 4) {
                     continue;
                 }
                 obj = player->actor;
@@ -561,7 +561,7 @@ void placed_object_update_boiler_lift(PlacedObject *object) {
         }
         if (actor == NULL && (mode == 2 || mode == 1)) {
             for (i = 0; i < gPlayerCountWithBots; i++) {
-                if (gActors[i].extension->unk6B != 0) {
+                if (gActors[i].extension->liftMode != 0) {
                     actor = &gActors[i];
                     break;
                 }
@@ -583,9 +583,9 @@ void placed_object_update_boiler_lift(PlacedObject *object) {
                 }
                 if (actor != NULL) {
                     if (timer != 0) {
-                        actor->extension->unk6B = 1;
+                        actor->extension->liftMode = 1;
                     } else {
-                        actor->extension->unk6B = 2;
+                        actor->extension->liftMode = 2;
                     }
                 }
                 if (timer != 0) {
@@ -604,26 +604,26 @@ void placed_object_update_boiler_lift(PlacedObject *object) {
                         mode = 3;
                         count = 0;
                         if (actor != NULL) {
-                            actor->extension->unk6B = 0;
+                            actor->extension->liftMode = 0;
                         }
                         sound_play(0x1A5, 0x7FFF, 0, 0, 0, object->x, object->y, object->z, 0x5DC, 0xDAC);
                     }
                 }
                 // RULE-EXCEPTION: repeated stores, the reference writes the link position here (0x1511C36C) and again after the branch (0x1511C430); without these 8053
                 if (actor != NULL) {
-                    actor->extension->unk_6C = pos[0];
-                    actor->extension->unk_6E = pos[1];
-                    actor->extension->unk_70 = pos[2];
+                    actor->extension->liftTargetX = pos[0];
+                    actor->extension->liftTargetY = pos[1];
+                    actor->extension->liftTargetZ = pos[2];
                 }
             } else if (actor != NULL) {
-                if (count == 0 && actor->extension->unk6B == 0) {
+                if (count == 0 && actor->extension->liftMode == 0) {
                     timer = 50;
                     count++;
                 }
                 if (timer != 0) {
-                    actor->extension->unk6B = 3;
-                } else if (actor->extension->unk6B == 3) {
-                    actor->extension->unk6B = 4;
+                    actor->extension->liftMode = 3;
+                } else if (actor->extension->liftMode == 3) {
+                    actor->extension->liftMode = 4;
                     count = 0;
                 }
                 if (timer != 0) {
@@ -635,9 +635,9 @@ void placed_object_update_boiler_lift(PlacedObject *object) {
                 }
             }
             if (actor != NULL) {
-                actor->extension->unk_6C = pos[0];
-                actor->extension->unk_6E = pos[1];
-                actor->extension->unk_70 = pos[2];
+                actor->extension->liftTargetX = pos[0];
+                actor->extension->liftTargetY = pos[1];
+                actor->extension->liftTargetZ = pos[2];
             }
         } else if (flag8 == 0 || mode == 1) {
             if (object->y < target) {
@@ -655,7 +655,7 @@ void placed_object_update_boiler_lift(PlacedObject *object) {
                 }
             }
             if (actor != NULL) {
-                actor->extension->unk6B = 0;
+                actor->extension->liftMode = 0;
             }
         }
         object->unk_80.w = count;

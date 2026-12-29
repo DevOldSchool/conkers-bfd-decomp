@@ -214,7 +214,7 @@ void actor_detach_parts(void *, s32, s32);
 void actor_point_trail_create(Actor *, u8, s8, u8, s32);
 void actor_request_tint(Actor *, s32, s32, s32, s32, s32, s32);
 void camera_update_relative_yaw(Camera *);
-void func_15052590(Actor *);
+void actor_update_scripted_movement(Actor *);
 struct UprightSpriteEffect *upright_sprite_create(void *, u8, s32);
 void actor_restore_default_expression(Actor *);
 void joint_emitter_clear(struct JointEmitterState *);

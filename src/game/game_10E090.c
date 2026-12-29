@@ -7,7 +7,7 @@
  */
 
 void cutscene_move_actor(void *, s32, s32);
-s32 func_150535F4(u8 *);
+s32 actor_check_death(u8 *);
 void actor_run_script_movement(u8 *);
 void actor_update_stunned(u8 *, f32);
 void actor_update_physics(Actor *);
@@ -63,7 +63,7 @@ void func_150E0BE0(Actor *actor) {
     actor_update_physics(actor);
     actor->unk_BC = actor->x_position - actor->old_x_position;
     actor->unk148 = actor->z_position - actor->old_z_position;
-    if (func_150535F4((u8 *)actor) == 0) {
+    if (actor_check_death((u8 *)actor) == 0) {
         cutscene_move_actor(actor, 0, -1);
     }
 }

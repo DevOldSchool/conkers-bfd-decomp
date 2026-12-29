@@ -147,7 +147,7 @@ typedef struct GameA9D90ActorState {
     u8 field_1AC;
 } GameA9D90ActorState;
 
-void func_1504BAF0(void *);
+void actor_drop_carried_with_flag_script(void *);
 void actor_play_animation(void *, s32, f32, f32, f32, f32, s32);
 void player_die(Actor *, s32);
 void player_set_stat(s16, s16, s32);
@@ -286,7 +286,7 @@ void player_die(Actor *arg0, s32 arg1) {
                 void *saved = gActorCurrent;
 
                 gActorCurrent = arg0;
-                func_1504BAF0(arg0);
+                actor_drop_carried_with_flag_script(arg0);
                 gActorCurrent = saved;
             }
             if (mode == 0 || mode == 3) {

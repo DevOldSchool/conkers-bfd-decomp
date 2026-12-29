@@ -119,7 +119,7 @@ void func_1505327C(Actor *arg0, f32 arg1, f32 gravity, s32 scriptKey, s32 arg4) 
         return;
     }
     object = actor->extension;
-    if (object == NULL || object->unk6B == 0) {
+    if (object == NULL || object->liftMode == 0) {
         actor->immune = 0xFF;
         actor->y_velocity = arg1;
         actor->gravity = gravity;

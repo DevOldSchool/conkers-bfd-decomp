@@ -380,7 +380,7 @@ void placed_objects_build_draw_matrices(void) {
                     s32 dest;
 
                     translation[0] = translation[2] = 0.0f;
-                    translation[1] = actor->unk90;
+                    translation[1] = actor->objectOffsetY;
                     parent = actor->jointMatrices[0];
                     matrix_scale((Game13F9D0Matrix *)&matrix, motion->scaleX, motion->scaleY, motion->scaleZ);
                     matrix.position_x = parent[3][0];

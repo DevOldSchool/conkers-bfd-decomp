@@ -8868,3 +8868,39 @@ player_update_swimming = 0x1504B0FC; // type:func
 player_leave_water = 0x15052408; // type:func
 gFirstActorAirUsedTicks = 0x800CC382;
 gLevelChangeAirUsedTicks = 0x800D2132;
+
+// Player lift motion and offsets. Evidence: docs/evidence/names/player_lift_motion_names.md
+player_update_lift_motion = 0x15052260; // type:func
+player_set_ground_root_offset = 0x1504BA38; // type:func
+gGroundRootOffsets = 0x80099140;
+actor_approach_root_offset = 0x1505250C; // type:func
+actor_approach_aim_pitch = 0x1504C9E4; // type:func
+actor_pitch_by_travel_direction = 0x15052490; // type:func
+
+// Scripted actors and carried flags. Evidence: docs/evidence/names/scripted_actor_contacts_names.md
+actor_update_scripted_movement = 0x15052590; // type:func
+actor_remove_if_dead = 0x15052464; // type:func
+actor_consume_task_requests = 0x1504BB88; // type:func
+actor_drop_carried_with_flag_script = 0x1504BAF0; // type:func
+actor_update_placed_object_link = 0x1504AF10; // type:func
+
+// Actor death states. Evidence: docs/evidence/names/actor_death_states_names.md
+actor_check_death = 0x150535F4; // type:func
+actor_enter_death_effect_state = 0x150536D0; // type:func
+actor_update_death_effect_yaw = 0x150536E8; // type:func
+actor_update_fade_yaw = 0x1505371C; // type:func
+actor_update_corpse = 0x15055B64; // type:func
+actor_update_sinking_death = 0x15055BF8; // type:func
+player_begin_shrinking_death = 0x15055C88; // type:func
+player_update_shrinking_death = 0x15055D48; // type:func
+actor_approach_target_scale = 0x15053750; // type:func
+actor_update_removal_counter = 0x15053894; // type:func
+gExplosionSoundChoices = 0x8009919C;
+
+// Child actors and projectile attachment. Evidence: docs/evidence/names/actor_child_props_names.md
+platform_start_parent_script = 0x150548E4; // type:func
+actor_remove_at_animation_end = 0x15054A0C; // type:func
+actor_sync_child_animation_time = 0x1507C324; // type:func
+actor_update_anvil_or_crossbow = 0x15054A94; // type:func
+projectile_update_motion_and_hits = 0x1505528C; // type:func
+projectile_attach_knife_at_joint = 0x15055260; // type:func

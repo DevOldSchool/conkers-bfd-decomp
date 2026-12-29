@@ -11,7 +11,7 @@ void actor_start_death_action(void *, u8);
 s32 actor_create_death_effect(u8 *);
 void actor_become_corpse(u8 *, s32);
 void actor_die_with_fade(Actor *);
-void func_150536D0(u8 *);
+void actor_enter_death_effect_state(u8 *);
 void actor_remove(u8 *, s32);
 
 s32 actor_die(Actor *owner) {
@@ -45,7 +45,7 @@ s32 actor_die(Actor *owner) {
             gSpawnDelays[owner->spawnIndex] = 0x4E2;
             actor_remove((u8 *)owner, 1);
         } else if (result == 1) {
-            func_150536D0((u8 *)owner);
+            actor_enter_death_effect_state((u8 *)owner);
         } else if (result == 0) {
             actor_remove((u8 *)owner, 1);
         }
@@ -58,17 +58,17 @@ s32 actor_die(Actor *owner) {
 void actor_remove(u8 *, s32);
 s32 actor_die(Actor *);
 
-s32 func_150535F4(Actor *owner) {
+s32 actor_check_death(Actor *owner) {
     u8 flags;
-    u8 temp_v1;
+    u8 model;
 
     if (owner->health == 0) {
-        temp_v1 = owner->id;
-        if (temp_v1 == 0xFF) {
+        model = owner->id;
+        if (model == 0xFF) {
             actor_remove((u8 *)owner, 1);
             return 1;
         }
-        flags = gModelDescriptors[temp_v1]->flags;
+        flags = gModelDescriptors[model]->flags;
         if ((flags & 0x10) ||
             ((flags & 8) && (owner->heightAboveGround == 0.0f)) ||
             (owner->unk10F == 0)) {

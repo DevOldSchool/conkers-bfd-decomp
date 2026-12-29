@@ -16,49 +16,49 @@ typedef struct Game80B80State {
     u8 unk_120;
 } Game80B80State;
 
-void func_150536D0(Actor *arg0) {
-    arg0->interaction_state = 0xD;
-    arg0->collisionRadius = 0;
-    arg0->collisionHalfHeight = 0;
+void actor_enter_death_effect_state(Actor *actor) {
+    actor->interaction_state = 0xD;
+    actor->collisionRadius = 0;
+    actor->collisionHalfHeight = 0;
 }
-void func_150536E8(Actor *arg0) {
-    arg0->yaw = ((f32)(s16)(arg0->facingAngle + 0x4000) * 0.005493164f);
+void actor_update_death_effect_yaw(Actor *actor) {
+    actor->yaw = ((f32)(s16)(actor->facingAngle + 0x4000) * 0.005493164f);
 }
-void func_1505371C(Actor *arg0) {
-    arg0->yaw = ((f32)(s16)(arg0->facingAngle + 0x4000) * 0.005493164f);
+void actor_update_fade_yaw(Actor *actor) {
+    actor->yaw = ((f32)(s16)(actor->facingAngle + 0x4000) * 0.005493164f);
 }
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-void func_15053750(Actor *arg0) {
+void actor_approach_target_scale(Actor *actor) {
     f32 delta;
     f32 limit;
 
-    delta = arg0->targetXzScale - arg0->xz_scale;
+    delta = actor->targetXzScale - actor->xz_scale;
     if (delta != 0.0f) {
-        limit = arg0->scaleStep;
+        limit = actor->scaleStep;
         if (fabsf(delta) < limit) {
-            actor_set_scale(arg0, arg0->targetXzScale, arg0->y_scale);
+            actor_set_scale(actor, actor->targetXzScale, actor->y_scale);
         } else {
-            actor_set_scale(arg0, arg0->xz_scale + ((delta < 0.0f) ? -1 : 1) * limit, arg0->y_scale);
+            actor_set_scale(actor, actor->xz_scale + ((delta < 0.0f) ? -1 : 1) * limit, actor->y_scale);
         }
     }
-    delta = arg0->targetYScale - arg0->y_scale;
+    delta = actor->targetYScale - actor->y_scale;
     if (delta != 0.0f) {
-        limit = arg0->scaleStep;
+        limit = actor->scaleStep;
         if (fabsf(delta) < limit) {
-            actor_set_scale(arg0, arg0->xz_scale, arg0->targetYScale);
+            actor_set_scale(actor, actor->xz_scale, actor->targetYScale);
         } else {
-            actor_set_scale(arg0, arg0->xz_scale, arg0->y_scale + ((delta < 0.0f) ? -1 : 1) * limit);
+            actor_set_scale(actor, actor->xz_scale, actor->y_scale + ((delta < 0.0f) ? -1 : 1) * limit);
         }
     }
 }
 /* Call context: actor_remove: unique active project prototype */
 void actor_remove(u8 *, s32);
 
-void func_15053894(u8 *arg0) {
-    if (++arg0[0x7F] >= 0x1F) {
-        actor_remove(arg0, 1);
+void actor_update_removal_counter(u8 *actor) {
+    if (++actor[0x7F] >= 0x1F) {
+        actor_remove(actor, 1);
     }
 }
 s32 race_entry_find_by_actor(s32);
@@ -472,80 +472,80 @@ void func_150548D8(s32 arg0) {
 }
 s32 sound_play_at_actor(s32, void *, u32, s16, s32);
 
-void func_150548E4(Actor *arg0) {
-    Actor *other;
+void platform_start_parent_script(Actor *platform) {
+    Actor *parent;
     s32 i;
-    s32 sfx;
+    s32 sound;
 
-    other = &gActors[arg0->parentIndexPlusOne - 1];
+    parent = &gActors[platform->parentIndexPlusOne - 1];
     for (i = 0; i < gPlayerCountWithBots; i++) {
-        if (((arg0 - gActors) + 1 == gActors[i].platformIndexPlusOne) && (other->scriptKey == 1)) {
-            other->scriptCommand = 0;
+        if (((platform - gActors) + 1 == gActors[i].platformIndexPlusOne) && (parent->scriptKey == 1)) {
+            parent->scriptCommand = 0;
             if (random_u32() & 1) {
-                other->scriptKey = 2;
-                sfx = 0x1DB;
+                parent->scriptKey = 2;
+                sound = 0x1DB;
             } else {
-                other->scriptKey = 3;
-                sfx = 0x1DC;
+                parent->scriptKey = 3;
+                sound = 0x1DC;
             }
-            sound_play_at_actor(sfx & 0xFFFF, other, 0x7D00, 0x1F4, 0x9C4);
+            sound_play_at_actor(sound & 0xFFFF, parent, 0x7D00, 0x1F4, 0x9C4);
         }
     }
 }
-void func_15054A0C(Actor *arg0) {
+void actor_remove_at_animation_end(Actor *actor) {
     struct197 *animation;
 
-    animation = arg0->animation;
+    animation = actor->animation;
     if ((animation != 0) && ((animation->duration - 1.0f) <= animation->animationTime)) {
-        actor_remove((u8 *)arg0, 0);
+        actor_remove((u8 *)actor, 0);
     }
 }
-void actor_finish_action_with_child(Actor *arg0, Actor *arg1) {
-    arg1->extension->actionStage = 0;
-    beam_effect_send_owner_event(arg1);
-    actor_remove((u8 *)arg0, 0);
+void actor_finish_action_with_child(Actor *child, Actor *parent) {
+    parent->extension->actionStage = 0;
+    beam_effect_send_owner_event(parent);
+    actor_remove((u8 *)child, 0);
 }
 void actor_play_animation(u8 *, u16, f32, f32, f32, f32, s32);
 s32 actor_add_attachment_set(u8 *, s32, f32, s32);
 void actor_remove_attachment_set(u8 *, s32);
-void func_1507C324(void *, void *);
+void actor_sync_child_animation_time(void *, void *);
 s32 beam_effect_create_preset(void *, s16, u8, u8, u8, s32);
 void motion_trail_start(u8 *, s32, s32);
 
-void func_15054A94(Actor *actor) {
-    struct197 *anim;
-    Actor *other;
-    struct197 *otherAnim;
-    s32 motion;
+void actor_update_anvil_or_crossbow(Actor *actor) {
+    struct197 *childAnim;
+    Actor *parent;
+    struct197 *parentAnim;
+    s32 childMotion;
     s32 attach;
-    s32 action;
-    s32 hold;
-    s32 enter;
+    s32 attachmentSet;
+    s32 holdAnimation;
+    s32 enterAnimation;
     ActorExtension *state;
     s32 index;
     u8 ready;
 
-    anim = actor->animation;
-    if (anim == NULL || actor->parentIndexPlusOne == 0) {
+    childAnim = actor->animation;
+    if (childAnim == NULL || actor->parentIndexPlusOne == 0) {
         return;
     }
-    other = &gActors[actor->parentIndexPlusOne - 1];
-    otherAnim = other->animation;
-    if (otherAnim == NULL) {
+    parent = &gActors[actor->parentIndexPlusOne - 1];
+    parentAnim = parent->animation;
+    if (parentAnim == NULL) {
         return;
     }
     if (actor->id == 0x41) {
-        if (other->animationId.uh != 0x48 && other->animationId.uh != 0x4B) {
+        if (parent->animationId.uh != 0x48 && parent->animationId.uh != 0x4B) {
             actor_remove((u8 *)actor, 0);
             return;
         }
-        if (actor->animationId.uh == 0 && anim->animationTime == 0.0f) {
+        if (actor->animationId.uh == 0 && childAnim->animationTime == 0.0f) {
             motion_trail_start((u8 *)actor, 0x64, 0);
         }
-        if (actor->animationId.uh == 0 && other->animationId.uh == 0x4B) {
+        if (actor->animationId.uh == 0 && parent->animationId.uh == 0x4B) {
             actor_play_animation((u8 *)actor, 1, 1.0f, 3.0f, 0.0f, 0.0f, 0);
         }
-        if (actor->animationId.uh == 1 && anim->duration - 1.0f <= anim->animationTime) {
+        if (actor->animationId.uh == 1 && childAnim->duration - 1.0f <= childAnim->animationTime) {
             actor_remove((u8 *)actor, 0);
         }
         return;
@@ -553,87 +553,87 @@ void func_15054A94(Actor *actor) {
     if (actor->id != 0x1D && actor->id != 0x6E && actor->id != 0x2F) {
         return;
     }
-    if (actor->parentIndexPlusOne == 0 || other->parentIndexPlusOne != 0 || other->health == 0) {
-        actor_finish_action_with_child(actor, other);
+    if (actor->parentIndexPlusOne == 0 || parent->parentIndexPlusOne != 0 || parent->health == 0) {
+        actor_finish_action_with_child(actor, parent);
         return;
     }
-    state = other->extension;
+    state = parent->extension;
     if (state->currentAction != 0x12 && state->currentAction != 0x18 && state->currentAction != 0x41 && state->actionStage != 3) {
-        actor_finish_action_with_child(actor, other);
+        actor_finish_action_with_child(actor, parent);
         return;
     }
     if (actor->id == 0x1D) {
-        enter = 0xC4;
-        hold = 0xC7;
-        action = 0x39;
+        enterAnimation = 0xC4;
+        holdAnimation = 0xC7;
+        attachmentSet = 0x39;
     } else if (actor->id == 0x6E) {
-        enter = 0xFB;
-        hold = 0xFC;
-        action = 0x51;
+        enterAnimation = 0xFB;
+        holdAnimation = 0xFC;
+        attachmentSet = 0x51;
     } else {
-        enter = 0x2C8;
-        hold = 0x2C9;
-        action = 0x51;
+        enterAnimation = 0x2C8;
+        holdAnimation = 0x2C9;
+        attachmentSet = 0x51;
     }
-    if (other->carriedActor != 0) {
-        actor_finish_action_with_child(actor, other);
+    if (parent->carriedActor != 0) {
+        actor_finish_action_with_child(actor, parent);
         return;
     }
-    if (actor->id == 0x1D && other->stunned != 0) {
-        actor_finish_action_with_child(actor, other);
+    if (actor->id == 0x1D && parent->stunned != 0) {
+        actor_finish_action_with_child(actor, parent);
         return;
     }
     attach = 1;
-    if (hold == other->animationId.uh) {
-        motion = 2;
+    if (holdAnimation == parent->animationId.uh) {
+        childMotion = 2;
         if (actor->unk2E4.w == 0) {
-            if (otherAnim->animationTime >= 6.0f && otherAnim->animationTime < 11.0f) {
+            if (parentAnim->animationTime >= 6.0f && parentAnim->animationTime < 11.0f) {
                 actor->unk2E4.w = 1;
-                actor_add_attachment_set((u8 *)actor, action, 1.0f, 0);
+                actor_add_attachment_set((u8 *)actor, attachmentSet, 1.0f, 0);
             }
-        } else if (otherAnim->animationTime >= 11.0f) {
+        } else if (parentAnim->animationTime >= 11.0f) {
             actor->unk2E4.w = 0;
-            actor_remove_attachment_set((u8 *)actor, action);
+            actor_remove_attachment_set((u8 *)actor, attachmentSet);
         }
     } else {
         if (actor->unk2E4.w == 1) {
             actor->unk2E4.w = 0;
-            actor_remove_attachment_set((u8 *)actor, action);
+            actor_remove_attachment_set((u8 *)actor, attachmentSet);
         }
-        if (enter == other->animationId.uh) {
-            motion = 0;
-        } else if (other->animationId.uh == 0xC6) {
-            motion = 3;
+        if (enterAnimation == parent->animationId.uh) {
+            childMotion = 0;
+        } else if (parent->animationId.uh == 0xC6) {
+            childMotion = 3;
         } else {
-            motion = 1;
+            childMotion = 1;
             attach = 0;
         }
     }
-    actor_play_animation((u8 *)actor, motion, 1.0f, 0.0f, 0.0f, 0.0f, 0);
+    actor_play_animation((u8 *)actor, childMotion, 1.0f, 0.0f, 0.0f, 0.0f, 0);
     if (attach) {
-        func_1507C324(actor, other);
+        actor_sync_child_animation_time(actor, parent);
     }
-    state = other->extension;
+    state = parent->extension;
     if (state->currentAction == 0x12) {
         ready = 1;
     } else {
         ready = state->firstPersonView;
         if (state->computerControlled == 0) {
-            index = other - gActors;
+            index = parent - gActors;
             if (index < 4 && !(gPlayerControllers[index]->button & 0x10)) {
                 ready = 0;
             }
         }
     }
-    if (other->animationId.uh == 0x10A && otherAnim->blendRemaining <= 0 && ready &&
+    if (parent->animationId.uh == 0x10A && parentAnim->blendRemaining <= 0 && ready &&
         (state->heldButtons & 0x2000)) {
         if (actor->unk2E8 == 0) {
-            beam_effect_create_preset(other, -1, 3, 1, 0xFF, 1);
+            beam_effect_create_preset(parent, -1, 3, 1, 0xFF, 1);
             actor->unk2E8 = 1;
         }
     } else if (actor->unk2E8 == 1) {
         actor->unk2E8 = 0;
-        beam_effect_send_owner_event(other);
+        beam_effect_send_owner_event(parent);
     }
 }
 s32 func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -702,8 +702,8 @@ void func_15054F74(Actor *arg0) {
     }
 }
 
-void func_15055260(Actor *arg0, Actor *arg1, s32 joint) {
-    attachment_create_from_actor_transform(arg0, arg1, 0x4D, joint, 0, 0);
+void projectile_attach_knife_at_joint(Actor *projectile, Actor *target, s32 joint) {
+    attachment_create_from_actor_transform(projectile, target, 0x4D, joint, 0, 0);
 }
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void sound_play_at_actor_overlap(u16, void *, s32, s32, s32);
@@ -721,7 +721,7 @@ void camera_shake(Camera *, s32, s32);
 void flame_create_short_lived(Vec3f *, s32, s32);
 void func_151DCDE0(void *, u8, s32);
 
-void func_1505528C(Actor *actor) {
+void projectile_update_motion_and_hits(Actor *actor) {
     f32 x;
     f32 y;
     f32 z;
@@ -757,7 +757,7 @@ void func_1505528C(Actor *actor) {
             }
             hit = actor_attack_first_sphere_model((s32)actor, 40.0f, 10.0f, &target, 0xF, 0x53);
             if (hit != 0) {
-                func_15055260(actor, target, hit - 1);
+                projectile_attach_knife_at_joint(actor, target, hit - 1);
                 actor_remove((u8 *)actor, 1);
                 return;
             }
@@ -876,53 +876,53 @@ void func_1505528C(Actor *actor) {
     }
 }
 
-void explosion_play_sound(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
-    s32 snd;
-    s32 vol;
-    vol = 1000;
-    snd = 0x60D;
-    if (arg4 == 1) {
-        vol = 100;
+void explosion_play_sound(s32 arg0, f32 x, f32 y, f32 z, s32 variant) {
+    s32 sound;
+    s32 nearDistance;
+    nearDistance = 1000;
+    sound = 0x60D;
+    if (variant == 1) {
+        nearDistance = 100;
     } else {
-        snd = D_8009919C[random_u32() % 6];
+        sound = gExplosionSoundChoices[random_u32() % 6];
     }
-    sound_play(snd, 0x7FBC, (s16)(random_u32() % 500), 0, 0, arg1, arg2, arg3, vol, 3000);
+    sound_play(sound, 0x7FBC, (s16)(random_u32() % 500), 0, 0, x, y, z, nearDistance, 3000);
 }
 /* Call context: actor_play_animation: unique active project prototype */
 void actor_play_animation(u8 *, u16, f32, f32, f32, f32, s32);
 
-void actor_become_corpse(Actor *arg0, s32 arg1) {
-    arg0->interaction_state = 0x27;
-    actor_play_animation((u8 *)arg0, (s32)arg0->animationId.uh, 0.0, 0.0f, 0.0f, 0.0f, 0);
-    arg0->collisionRadius = 0;
-    arg0->collisionHalfHeight = 0;
-    arg0->unk21C = (s16) arg1;
+void actor_become_corpse(Actor *actor, s32 duration) {
+    actor->interaction_state = 0x27;
+    actor_play_animation((u8 *)actor, (s32)actor->animationId.uh, 0.0, 0.0f, 0.0f, 0.0f, 0);
+    actor->collisionRadius = 0;
+    actor->collisionHalfHeight = 0;
+    actor->unk21C = (s16) duration;
 }
 /* Call context: actor_remove: unique active project prototype */
 
-void func_15055B64(Actor *arg0) {
-    u16 temp_v0;
+void actor_update_corpse(Actor *actor) {
+    u16 remaining;
 
-    arg0->yaw = ((f32)(s16)(arg0->facingAngle + 0x4000) * 0.005493164f);
-    arg0->noShoveFlags = (arg0->noShoveFlags | 0x01000000);
-    temp_v0 = arg0->unk21C;
-    if ((s32) gFrameSteps < (s32) temp_v0) {
-        arg0->unk21C = (u16) (temp_v0 - gFrameTicks);
+    actor->yaw = ((f32)(s16)(actor->facingAngle + 0x4000) * 0.005493164f);
+    actor->noShoveFlags = (actor->noShoveFlags | 0x01000000);
+    remaining = actor->unk21C;
+    if ((s32) gFrameSteps < (s32) remaining) {
+        actor->unk21C = (u16) (remaining - gFrameTicks);
         return;
     }
-    arg0->unk21C = 0U;
-    if (arg0->jointMatrices == 0) {
-        actor_remove((u8 *)arg0, 1);
+    actor->unk21C = 0U;
+    if (actor->jointMatrices == 0) {
+        actor_remove((u8 *)actor, 1);
     }
 }
 /* Call context: actor_remove: unique active project prototype */
 
-void func_15055BF8(Actor *arg0) {
-    arg0->yaw = ((f32)(s16)(arg0->facingAngle + 0x4000) * 0.005493164f);
-    arg0->noShoveFlags = (arg0->noShoveFlags | 0x01000000);
-    arg0->y_position = (arg0->y_position - gFrameTimeStep);
-    if (arg0->y_position < (arg0->groundY - 100.0f)) {
-        actor_remove((u8 *)arg0, 0);
+void actor_update_sinking_death(Actor *actor) {
+    actor->yaw = ((f32)(s16)(actor->facingAngle + 0x4000) * 0.005493164f);
+    actor->noShoveFlags = (actor->noShoveFlags | 0x01000000);
+    actor->y_position = (actor->y_position - gFrameTimeStep);
+    if (actor->y_position < (actor->groundY - 100.0f)) {
+        actor_remove((u8 *)actor, 0);
     }
 }
 void actor_fade(Actor *, u8, u8, u8, u8);
@@ -930,51 +930,51 @@ s32 actor_event_resolve_sound(void *, s32 *, s32);
 void actor_play_sound();
 void player_die(u8 *, s32);
 
-void func_15055C88(Actor *arg0) {
-    s32 sp2C;
+void player_begin_shrinking_death(Actor *player) {
+    s32 sound;
 
-    sp2C = 0x2007E4;
-    if (!(arg0->hiddenJoints & 0x1000) && actor_event_resolve_sound(arg0, &sp2C, 1) != 0) {
-        actor_play_sound(sp2C, arg0);
+    sound = 0x2007E4;
+    if (!(player->hiddenJoints & 0x1000) && actor_event_resolve_sound(player, &sound, 1) != 0) {
+        actor_play_sound(sound, player);
     }
-    arg0->extension->overEdge = 0x64;
-    actor_fade(arg0, 2, 0, 6, 0);
-    arg0->disable_run = 0xC8;
-    arg0->counter5 = 0xC8;
-    arg0->fallStartY = 70000.0f;
-    arg0->interaction_state = 0x29;
-    arg0->gravity = 0.0f;
-    arg0->y_velocity = 0.0f;
-    arg0->xz_velocity = 0.0f;
-    player_die((u8 *)arg0, 9);
+    player->extension->overEdge = 0x64;
+    actor_fade(player, 2, 0, 6, 0);
+    player->disable_run = 0xC8;
+    player->counter5 = 0xC8;
+    player->fallStartY = 70000.0f;
+    player->interaction_state = 0x29;
+    player->gravity = 0.0f;
+    player->y_velocity = 0.0f;
+    player->xz_velocity = 0.0f;
+    player_die((u8 *)player, 9);
 }
 void actor_event_lose_life(void);
 
-void func_15055D48(Actor *arg0) {
+void player_update_shrinking_death(Actor *player) {
     f32 scale;
 
-    arg0->extension->overEdge += gFrameSteps;
-    if (arg0->extension->overEdge >= 0x8D) {
-        if ((gPlayersOutMask |= (1 << (arg0 - gActors))) != 0) {
-            arg0->immune = 0xFF;
-            arg0->stunned = 0xFF;
-            arg0->disable_run = 0xFF;
-            arg0->noShoveFlags |= 0x200;
-            arg0->collisionRadius = 0;
-            arg0->collisionHalfHeight = 0;
-            arg0->opacity = 0;
-            arg0->health = 0;
-            arg0->interaction_state = 5;
-            arg0->xz_velocity = 0.0f;
-            arg0->y_velocity = 0.0f;
-            arg0->gravity = 0.0f;
+    player->extension->overEdge += gFrameSteps;
+    if (player->extension->overEdge >= 0x8D) {
+        if ((gPlayersOutMask |= (1 << (player - gActors))) != 0) {
+            player->immune = 0xFF;
+            player->stunned = 0xFF;
+            player->disable_run = 0xFF;
+            player->noShoveFlags |= 0x200;
+            player->collisionRadius = 0;
+            player->collisionHalfHeight = 0;
+            player->opacity = 0;
+            player->health = 0;
+            player->interaction_state = 5;
+            player->xz_velocity = 0.0f;
+            player->y_velocity = 0.0f;
+            player->gravity = 0.0f;
             return;
         }
         actor_event_lose_life();
     }
     scale = 0.95f;
-    arg0->health = 0;
-    arg0->xz_scale *= scale;
-    arg0->y_scale *= scale;
-    arg0->xz_velocity *= scale;
+    player->health = 0;
+    player->xz_scale *= scale;
+    player->y_scale *= scale;
+    player->xz_velocity *= scale;
 }

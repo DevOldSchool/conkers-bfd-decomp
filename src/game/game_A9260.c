@@ -171,18 +171,18 @@ void func_1507C22C(s32 arg0) {
         }
     }
 }
-void func_1507C324(Actor *arg0, Actor *arg1) {
-    f32 temp_fv0;
-    struct197 *animation;
-    struct197 *temp_v1;
+void actor_sync_child_animation_time(Actor *child, Actor *parent) {
+    f32 lastFrame;
+    struct197 *childAnimation;
+    struct197 *parentAnimation;
 
-    animation = arg0->animation;
-    temp_v1 = arg1->animation;
-    if ((animation != 0) && (temp_v1 != 0)) {
-        animation->animationTime = temp_v1->animationTime;
-        temp_fv0 = animation->duration - 1.0f;
-        if (temp_fv0 <= animation->animationTime) {
-            animation->animationTime = temp_fv0;
+    childAnimation = child->animation;
+    parentAnimation = parent->animation;
+    if ((childAnimation != 0) && (parentAnimation != 0)) {
+        childAnimation->animationTime = parentAnimation->animationTime;
+        lastFrame = childAnimation->duration - 1.0f;
+        if (lastFrame <= childAnimation->animationTime) {
+            childAnimation->animationTime = lastFrame;
         }
     }
 }

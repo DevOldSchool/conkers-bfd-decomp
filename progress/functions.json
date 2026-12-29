@@ -66279,7 +66279,7 @@
           },
           "size_bytes": 160,
           "state": "matched",
-          "symbol": "func_150535F4",
+          "symbol": "actor_check_death",
           "vram": "0x150535F4"
         }
       },
@@ -72459,7 +72459,7 @@
           },
           "size_bytes": 464,
           "state": "matched",
-          "symbol": "func_15052590",
+          "symbol": "actor_update_scripted_movement",
           "vram": "0x15052590"
         }
       },
@@ -80703,7 +80703,7 @@
           },
           "size_bytes": 76,
           "state": "matched",
-          "symbol": "func_1507C324",
+          "symbol": "actor_sync_child_animation_time",
           "vram": "0x1507C324"
         }
       },
@@ -84303,7 +84303,7 @@
           },
           "size_bytes": 24,
           "state": "matched",
-          "symbol": "func_150536D0",
+          "symbol": "actor_enter_death_effect_state",
           "vram": "0x150536D0"
         }
       },
@@ -84321,7 +84321,7 @@
           },
           "size_bytes": 52,
           "state": "matched",
-          "symbol": "func_150536E8",
+          "symbol": "actor_update_death_effect_yaw",
           "vram": "0x150536E8"
         }
       },
@@ -84339,7 +84339,7 @@
           },
           "size_bytes": 52,
           "state": "matched",
-          "symbol": "func_1505371C",
+          "symbol": "actor_update_fade_yaw",
           "vram": "0x1505371C"
         }
       },
@@ -84357,7 +84357,7 @@
           },
           "size_bytes": 324,
           "state": "matched",
-          "symbol": "func_15053750",
+          "symbol": "actor_approach_target_scale",
           "vram": "0x15053750"
         }
       },
@@ -84375,7 +84375,7 @@
           },
           "size_bytes": 56,
           "state": "matched",
-          "symbol": "func_15053894",
+          "symbol": "actor_update_removal_counter",
           "vram": "0x15053894"
         }
       },
@@ -84429,7 +84429,7 @@
           },
           "size_bytes": 296,
           "state": "matched",
-          "symbol": "func_150548E4",
+          "symbol": "platform_start_parent_script",
           "vram": "0x150548E4"
         }
       },
@@ -84447,7 +84447,7 @@
           },
           "size_bytes": 80,
           "state": "matched",
-          "symbol": "func_15054A0C",
+          "symbol": "actor_remove_at_animation_end",
           "vram": "0x15054A0C"
         }
       },
@@ -84483,7 +84483,7 @@
           },
           "size_bytes": 1248,
           "state": "matched",
-          "symbol": "func_15054A94",
+          "symbol": "actor_update_anvil_or_crossbow",
           "vram": "0x15054A94"
         }
       },
@@ -84519,7 +84519,7 @@
           },
           "size_bytes": 44,
           "state": "matched",
-          "symbol": "func_15055260",
+          "symbol": "projectile_attach_knife_at_joint",
           "vram": "0x15055260"
         }
       },
@@ -84537,7 +84537,7 @@
           },
           "size_bytes": 1952,
           "state": "matched",
-          "symbol": "func_1505528C",
+          "symbol": "projectile_update_motion_and_hits",
           "vram": "0x1505528C"
         }
       },
@@ -84591,7 +84591,7 @@
           },
           "size_bytes": 148,
           "state": "matched",
-          "symbol": "func_15055B64",
+          "symbol": "actor_update_corpse",
           "vram": "0x15055B64"
         }
       },
@@ -84609,7 +84609,7 @@
           },
           "size_bytes": 144,
           "state": "matched",
-          "symbol": "func_15055BF8",
+          "symbol": "actor_update_sinking_death",
           "vram": "0x15055BF8"
         }
       },
@@ -84627,7 +84627,7 @@
           },
           "size_bytes": 192,
           "state": "matched",
-          "symbol": "func_15055C88",
+          "symbol": "player_begin_shrinking_death",
           "vram": "0x15055C88"
         }
       },
@@ -84645,7 +84645,7 @@
           },
           "size_bytes": 264,
           "state": "matched",
-          "symbol": "func_15055D48",
+          "symbol": "player_update_shrinking_death",
           "vram": "0x15055D48"
         }
       },
@@ -86067,7 +86067,7 @@
           },
           "size_bytes": 492,
           "state": "matched",
-          "symbol": "func_1504AF10",
+          "symbol": "actor_update_placed_object_link",
           "vram": "0x1504AF10"
         }
       },
@@ -86103,7 +86103,7 @@
           },
           "size_bytes": 184,
           "state": "matched",
-          "symbol": "func_1504BA38",
+          "symbol": "player_set_ground_root_offset",
           "vram": "0x1504BA38"
         }
       },
@@ -86121,7 +86121,7 @@
           },
           "size_bytes": 152,
           "state": "matched",
-          "symbol": "func_1504BAF0",
+          "symbol": "actor_drop_carried_with_flag_script",
           "vram": "0x1504BAF0"
         }
       },
@@ -86139,7 +86139,7 @@
           },
           "size_bytes": 176,
           "state": "matched",
-          "symbol": "func_1504BB88",
+          "symbol": "actor_consume_task_requests",
           "vram": "0x1504BB88"
         }
       },
@@ -86283,7 +86283,7 @@
           },
           "size_bytes": 124,
           "state": "matched",
-          "symbol": "func_1504C9E4",
+          "symbol": "actor_approach_aim_pitch",
           "vram": "0x1504C9E4"
         }
       },
@@ -88137,7 +88137,7 @@
           },
           "size_bytes": 424,
           "state": "matched",
-          "symbol": "func_15052260",
+          "symbol": "player_update_lift_motion",
           "vram": "0x15052260"
         }
       },
@@ -88191,7 +88191,7 @@
           },
           "size_bytes": 44,
           "state": "matched",
-          "symbol": "func_15052464",
+          "symbol": "actor_remove_if_dead",
           "vram": "0x15052464"
         }
       },
@@ -88209,7 +88209,7 @@
           },
           "size_bytes": 124,
           "state": "matched",
-          "symbol": "func_15052490",
+          "symbol": "actor_pitch_by_travel_direction",
           "vram": "0x15052490"
         }
       },
@@ -88227,7 +88227,7 @@
           },
           "size_bytes": 132,
           "state": "matched",
-          "symbol": "func_1505250C",
+          "symbol": "actor_approach_root_offset",
           "vram": "0x1505250C"
         }
       },
