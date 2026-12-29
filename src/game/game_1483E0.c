@@ -211,7 +211,7 @@ typedef struct Game1483E0Rotation {
 } Game1483E0Rotation;
 
 f32 math_angle_difference(f32, f32);
-void func_15173C60(s32, s32);
+void level_colors_blend(s32, s32);
 void pulse_track_set_level(s32, f32);
 
 void func_1511B51C(Game1483E0Rotation *arg0) {
@@ -287,7 +287,7 @@ updateVelocity:
         if (sound != 0 && target != 0) {
             fraction = fabsf((angle - (f32)target) / (f32)target);
             pulse_track_set_level(sound - 1, fraction);
-            func_15173C60((1.0f - fraction) * 255.0f, sound - 1);
+            level_colors_blend((1.0f - fraction) * 255.0f, sound - 1);
         }
     }
 }
@@ -719,7 +719,7 @@ void placed_object_update_group_visibility(PlacedObject *object) {
             other->disabled = 0;
         }
         if (object->settings.w != 0xFF) {
-            func_15173C60(0, object->settings.w);
+            level_colors_blend(0, object->settings.w);
         }
     }
     if (gLevelStartKind != 0) {
@@ -787,7 +787,7 @@ void placed_object_update_group_visibility(PlacedObject *object) {
                 state = 3;
             }
             if (object->settings.w != 0xFF) {
-                func_15173C60(object->unk_80.w, object->settings.w);
+                level_colors_blend(object->unk_80.w, object->settings.w);
             }
             if (state == 3) {
                 object->unk_7C.w = 0;

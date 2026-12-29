@@ -89,7 +89,7 @@ void func_1502AAF8(s32);
 void func_15044370(void);
 void respawn_play_cutscene(s32, s32);
 s32 respawn_find_checkpoint(s32);
-void func_15080200(void);
+void lip_sync_reset(void);
 void path_nodes_load(void *);
 void task_run_scripts(s32);
 s32 level_allows_saving(void);
@@ -186,8 +186,8 @@ void level_load(void) {
     gLevel = gNextLevel;
     lights_reset();
     pulse_tracks_reset();
-    D_800BE619 = 0;
-    D_800BE61A = 0;
+    gFrameHistoryIndex = 0;
+    gFrameHistoryCount = 0;
     gFrameTimeDivisor = 0;
     level_clear_transient_pointers();
     if (gLoadScreenWhite != 0) {
@@ -258,7 +258,7 @@ void level_load(void) {
     path_nodes_load((void *)gLevel);
     func_15008DD0();
     func_1501B640(0);
-    func_15080200();
+    lip_sync_reset();
     gFrameTicks = 2;
     func_15015910();
     actor_reset_joint_chains();

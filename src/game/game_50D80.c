@@ -577,8 +577,8 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
             rate = 1;
         }
         if (record->unk_4 == 0) {
-            actor->unk_134 = record->value;
-            actor->unk_135 = rate;
+            actor->morph = record->value;
+            actor->morphDuration = rate;
         }
     } else if (record->kind == 3) {
         if (record->value >= gCutsceneTrackCount[sceneSlot]) {
@@ -621,7 +621,7 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
         } else if (record->value == 0x12) {
             gCutsceneKeepSpawnedActors[sceneSlot] = !record->unk_4;
         } else if (record->value == 0x13) {
-            D_800C365C[sceneSlot] = record->unk_4;
+            gCutsceneEvent13Values[sceneSlot] = record->unk_4;
         } else if (record->value == 0x15) {
             gCutsceneAllowAnimationEvents[sceneSlot] = !record->unk_4;
         } else if (record->value == 0x14) {
@@ -640,14 +640,14 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
                 return 1;
             }
             if (record->unk_4 == 0) {
-                actor->unk_A5 = tint[record->unk_5][0];
-                actor->unk_A6 = tint[record->unk_5][1];
-                actor->unk_A7 = tint[record->unk_5][2];
-                actor->unk_A4 = 1;
-                actor->unk_A0.p = &gCutsceneTrackStates[sceneSlot][track].unk_30;
+                actor->tintParam0 = tint[record->unk_5][0];
+                actor->tintParam1 = tint[record->unk_5][1];
+                actor->tintParam2 = tint[record->unk_5][2];
+                actor->tintMode = 1;
+                actor->tintData.p = &gCutsceneTrackStates[sceneSlot][track].unk_30;
             } else {
-                actor->unk_A4 = 0;
-                actor->unk_A0.p = NULL;
+                actor->tintMode = 0;
+                actor->tintData.p = NULL;
             }
         } else if (record->value == 0x44) {
             s32 mode;

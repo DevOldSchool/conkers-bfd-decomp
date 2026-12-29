@@ -304,10 +304,10 @@ void player_update(Actor *arg0) {
     if (gMultiplayer != 0) {
         if (gFrameSteps < arg0->extension->unk_1B1) {
             arg0->extension->unk_1B1 -= gFrameSteps;
-            if (arg0->unk_A4 != 4) {
+            if (arg0->tintMode != 4) {
                 actor_start_pulsing_tint(arg0, 0xFF, 0xFF, 0xFF, 0xBF, 4);
             }
-        } else if (arg0->unk_A4 == 4) {
+        } else if (arg0->tintMode == 4) {
             arg0->extension->unk_1B1 = 0;
             actor_end_pulsing_tint(arg0);
         }

@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_preserved_helper_groups.md
  */
 
-void func_151739B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void level_colors_blend_groups(s32 modelIndex, s32 isObject, s32 weight, s32 group, s32 objectIndex) {
     s32 count, flags, start, limit;
     s32 index;
     s32 groupIndex, i;
@@ -17,62 +17,62 @@ void func_151739B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     u8 *color;
     u16 *indices;
 
-    count = gLevelColorGroupCounts[arg0];
+    count = gLevelColorGroupCounts[modelIndex];
     if (count != 0) {
         flags = gSceneHeader->flags;
         if (!(flags & 4)) {
-            if ((arg1 == 0 && !(flags & 1)) || (arg1 == 1 && !(flags & 2))) return;
+            if ((isObject == 0 && !(flags & 1)) || (isObject == 1 && !(flags & 2))) return;
         }
         start = 0;
-        if (arg3 == 0xFF) {
+        if (group == 0xFF) {
             limit = count;
         } else {
-            start = arg3;
-            if (arg3 >= count) return;
-            limit = arg3 + 1;
+            start = group;
+            if (group >= count) return;
+            limit = group + 1;
         }
-        if (arg1 == 0) {
+        if (isObject == 0) {
             vertices = gLevelVertices[0];
         } else {
-            vertices = gPlacedObjects[arg4].vertices[gFrameBufferIndex];
+            vertices = gPlacedObjects[objectIndex].vertices[gFrameBufferIndex];
         }
-        groups = gLevelColorGroups[arg0];
+        groups = gLevelColorGroups[modelIndex];
         for (groupIndex = start; groupIndex < limit; groupIndex++) {
             indices = groups[groupIndex].indices;
             colors = groups[groupIndex].colors;
             for (i = 0; i < groups[groupIndex].count; i++) {
                 index = indices[i];
                 if (!(gSceneHeader->flags & 4)) {
-                    /* D_800BE524[] gives each object's first triple in the palette. */
-                    if (arg1 == 0) color = &D_800BE510[0][index * 3];
-                    else color = &((u8 (*)[3])D_800BE510[0])[D_800BE524[arg4]][index * 3];
+                    /* gObjectPaletteStarts[] gives each object's first triple in the palette. */
+                    if (isObject == 0) color = &gLevelVertexPalettes[0][index * 3];
+                    else color = &((u8 (*)[3])gLevelVertexPalettes[0])[gObjectPaletteStarts[objectIndex]][index * 3];
                 } else {
-                    color = D_800BE520[arg0][groupIndex][i];
+                    color = gLevelGroupPalettes[modelIndex][groupIndex][i];
                 }
                 source = &colors[i];
                 vertex = &vertices[index];
-                vertex->v.cn[0] = color[0] + (((source->red - color[0]) * arg2) >> 8);
-                vertex->v.cn[1] = color[1] + (((source->green - color[1]) * arg2) >> 8);
-                vertex->v.cn[2] = color[2] + (((source->blue - color[2]) * arg2) >> 8);
+                vertex->v.cn[0] = color[0] + (((source->red - color[0]) * weight) >> 8);
+                vertex->v.cn[1] = color[1] + (((source->green - color[1]) * weight) >> 8);
+                vertex->v.cn[2] = color[2] + (((source->blue - color[2]) * weight) >> 8);
             }
         }
     }
 }
-void func_151739B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void level_colors_blend_groups(s32 modelIndex, s32 isObject, s32 weight, s32 group, s32 objectIndex);
 
-void func_15173C60(s32 arg0, s32 arg1) {
-    func_151739B0(0, 0, arg0, arg1, 0);
+void level_colors_blend(s32 weight, s32 group) {
+    level_colors_blend_groups(0, 0, weight, group, 0);
 }
 /* Call context: placed_object_find_by_id: unique active project prototype */
-/* Call context: func_151739B0: unique active project prototype */
+/* Call context: level_colors_blend_groups: unique active project prototype */
 
-void func_15173C90(s32 arg0, s32 arg1, s32 objectId) {
-    PlacedObject *temp_v0;
-    s32 temp_a0;
+void object_blend_vertex_colors(s32 weight, s32 group, s32 objectId) {
+    PlacedObject *object;
+    s32 modelIndex;
 
-    temp_v0 = placed_object_find_by_id(objectId);
-    if (temp_v0 != 0) {
-        temp_a0 = temp_v0->modelIndex & 0xFFFF7FFF;
-        func_151739B0(temp_a0, 1, arg0, arg1, temp_v0 - gPlacedObjects);
+    object = placed_object_find_by_id(objectId);
+    if (object != 0) {
+        modelIndex = object->modelIndex & 0xFFFF7FFF;
+        level_colors_blend_groups(modelIndex, 1, weight, group, object - gPlacedObjects);
     }
 }

@@ -534,8 +534,8 @@ void placed_object_update_y_door_mode_3(PlacedObject *object) {
     placed_object_update_y_door(object, 3);
 }
 f32 math_angle_difference(f32, f32);
-void func_15173C60(s32, s32);
-void func_15173C90(s32, s32, s32);
+void level_colors_blend(s32, s32);
+void object_blend_vertex_colors(s32, s32, s32);
 void pulse_track_set_level(s32, f32);
 void placed_object_sync_door_group(void *, s32);
 s32 cutscene_has_object_track(s32, s32);
@@ -663,16 +663,16 @@ void placed_object_update_y_door(PlacedObject *door, s32 initialMode) {
         if (index != 0) {
             scale = 1.0f - fabsf((fabsf(angle) - (openAngle < 0 ? -openAngle : openAngle)) / (f32)openAngle);
             pulse_track_set_level(index - 1, scale);
-            func_15173C60(scale * 255.0f, index - 1);
+            level_colors_blend(scale * 255.0f, index - 1);
             if (gLevel == LEVEL_W1_BARN_INSIDE && index - 1 == 0) {
-                func_15173C90(scale * 255.0f, 0, 0xF8);
+                object_blend_vertex_colors(scale * 255.0f, 0, 0xF8);
             }
         }
     }
 }
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 math_angle_difference(f32, f32);
-void func_15173C60(s32, s32);
+void level_colors_blend(s32, s32);
 void pulse_track_set_level(s32, f32);
 void placed_object_sync_door_group(void *, s32);
 f32 fabsf(f32);
@@ -770,7 +770,7 @@ void placed_object_update_z_door(PlacedObject *object) {
         if (index != 0 && openAngle != 0) {
             scale = 1.0f - fabsf((angle - (f32)openAngle) / (f32)openAngle);
             pulse_track_set_level(index - 1, scale);
-            func_15173C60(scale * 255.0f, index - 1);
+            level_colors_blend(scale * 255.0f, index - 1);
         }
     }
 }

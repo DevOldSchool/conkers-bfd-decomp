@@ -243,7 +243,7 @@ void cutscene_reset_slot(s32 owner) {
     gCutsceneDrawAllActors[owner] = 0;
     gCutsceneDrawAllObjects[owner] = 1;
     gCutsceneKeepSpawnedActors[owner] = 0;
-    D_800C365C[owner] = 0;
+    gCutsceneEvent13Values[owner] = 0;
     gCutsceneAllowAnimationEvents[owner] = 0;
     gCutsceneUseActorDrawDistance[owner] = 0;
     gCutsceneActorsOnly = 0;
@@ -577,7 +577,7 @@ void cutscene_skip(s32 owner) {
     end_v1 = (var_v0 = gActors, (Actor *)&gAreaAttackActor);
     do {
         if (var_v0->interaction_state != 0) {
-            var_v0->unk_A4 = 0;
+            var_v0->tintMode = 0;
         }
         var_v0++;
     } while (var_v0 != end_v1);
@@ -888,7 +888,7 @@ void cutscene_restore_camera_and_objects(s32 sceneSlot) {
     // RULE-EXCEPTION: layout, the assignment and `do` must share a line (30 when split; same shape as game_58F80.c).
     actor = gActors; do {
         if (actor->interaction_state != 0 && cutscene_controls_actor(actor) != 0) {
-            actor->unk_A4 = 0;
+            actor->tintMode = 0;
             actor->pitch = 0.0f;
             actor->roll = 0.0f;
         }

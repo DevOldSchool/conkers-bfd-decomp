@@ -1019,11 +1019,11 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         actor->sightDelay = arg2[2];
         break;
     case 0x8A:
-        actor->unk_A4 = arg2[2];
-        actor->unk_A5 = arg2[3];
-        actor->unk_A6 = arg2[4];
-        actor->unk_A0.w = arg2[5];
-        actor->unk_A7 = arg2[6];
+        actor->tintMode = arg2[2];
+        actor->tintParam0 = arg2[3];
+        actor->tintParam1 = arg2[4];
+        actor->tintData.w = arg2[5];
+        actor->tintParam2 = arg2[6];
         break;
     case 0x8C:
         actor->extension->actionStage = arg2[2];
@@ -1589,7 +1589,7 @@ s32 event_query_actor(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xE2:
         return obj->extension->matrix_physics;
     case 0xE3:
-        return D_800D18A9;
+        return gPlayerDeathScriptValue;
     case 0xE4:
         return gRespawnAfterDeath;
     case 0xE5:

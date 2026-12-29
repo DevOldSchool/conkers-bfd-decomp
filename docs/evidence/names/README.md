@@ -215,6 +215,16 @@
 | Actor look hook and transport spray, waiting for review | [Target indices and water spray along three edges](actor_look_hook_and_transport_spray_names.md) |
 | Animation playback and visible actor pass, waiting for review | [Frame advancement, actor events and blending](animation_step_and_actor_pass_names.md) |
 | Task-controlled swimming flags, waiting for review | [Deferred updates, rising to the surface and the air counter](task_swim_flags_names.md) |
+| Framebuffer squares, waiting for review | [Solid and outlined markers and their different buffer writes](framebuffer_marks_names.md) |
+| Level vertex colors and palette blending, waiting for review | [RGB copies, display-list environment colors and per-group interpolation](level_color_groups_names.md) |
+| Frame timing and pause display, waiting for review | [Step accumulation, ten-sample smoothing and view draw suppression](frame_step_history_names.md) |
+| Fixed 8 by 12 font, waiting for review | [Glyph lookup, texture setup, text and rectangle commands in game_6E770](fixed_font_names.md) |
+| Camera packet aliases and view timers, waiting for review | [Camera snap counters, cutscene placement and Molehole object alpha](camera_settings_names.md) |
+| Actor expression morphs and lip sync, waiting for review | [Blink timers, lip sync modes, vertex morphs and cache lifetimes](actor_morphs_names.md) |
+| Actor model drawing and tint parameters, waiting for review | [Render state lists, visibility hook and the mode-dependent tint fields](actor_tint_names.md) |
+| Player death and camera transitions, waiting for review | [Death type, closing wipe, camera look point and player-out display setup](player_view_transitions_names.md) |
+| Vertex load slots, waiting for review | [Unpack a display list command into sixteen slots and transform the occupied ones](vertex_load_slots_names.md) |
+| Free camera control, waiting for review | [Per-view movement, strafe, roll and pitch from the controller](free_camera_control_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

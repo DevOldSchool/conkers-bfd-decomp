@@ -312,7 +312,7 @@ loop_tail:
     }
     if (gTasksChanged != 0) {
         gTasksChanged = 0;
-        task_start_level_list(D_800BE9F2, 0);
+        task_start_level_list(gLevelLowHalf, 0);
     }
     D_800D3858 = 0;
 }

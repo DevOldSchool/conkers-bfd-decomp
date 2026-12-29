@@ -13,7 +13,7 @@ void ground_sprites_find_textures(void);
 void ground_sprites_create(void);
 void level_reset_effect_state(void);
 void effects_init_projection(void);
-void func_150127B0(void);
+void level_colors_init(void);
 void level_set_flare_lighting(s32);
 void fog_init_level(s32);
 void shadow_init_level(s32);
@@ -48,7 +48,7 @@ void effects_init_level(s32 level) {
     osViSetSpecialFeatures(0x40);
     fog_init_level(level);
     target_points_load(level);
-    func_150127B0();
+    level_colors_init();
     texture_scroll_init();
     func_15008BE0();
     buga_ground_effects_init();

@@ -694,7 +694,7 @@ u8 holten_rope_set_actor_material(void *rope, u32 *geometrySet, u32 *geometryCle
 
     result = 1;
     actor_get_tint(target, &red, &green, &blue, &tintAlpha);
-    if (target->unk_A4 & 1) {
+    if (target->tintMode & 1) {
         *geometrySet = 0x200005;
         *geometryClear = 0x60600;
         *primR = red;

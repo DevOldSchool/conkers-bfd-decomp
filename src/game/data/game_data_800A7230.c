@@ -8,10 +8,10 @@
  * the main reader; it is not defined there because a second unit, game_AEB40, reads it too, and the rule
  * for a table in its only reader asks for one reader. game_AEB40 links far earlier and cannot own it.
  * Candidates: game_1A8060; game_1A89B0, as no zero bytes follow the table; an object of its own.
- * Read by: game_1A8060 (func_1517ABB0, func_1517AD00), game_AEB40 (actor_spawn).
+ * Read by: game_1A8060 (model_tick_morph_cache, actor_blend_morph_vertices), game_AEB40 (actor_spawn).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
 /* The morph vertex sets of two model kinds: the set number, the number of slots and three vertex counts.
  * Every reader loops over two rows. */
-const Game1A8060Config D_800A7230[2] = { { 0, 16, { 337, 12, 12 } }, { 58, 7, { 109, 25, 24 } } };
+const ModelMorphConfig gModelMorphConfigs[2] = { { 0, 16, { 337, 12, 12 } }, { 58, 7, { 109, 25, 24 } } };

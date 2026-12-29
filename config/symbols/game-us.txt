@@ -9337,3 +9337,93 @@ actors_advance_visible_animations = 0x1507C22C; // type:func
 // Task-controlled swimming flags. Evidence: docs/evidence/names/task_swim_flags_names.md
 task_update_swim_override = 0x1509C228; // type:func
 gSwimOverrideUpdatePending = 0x800D2E69;
+
+// Framebuffer squares. Evidence: docs/evidence/names/framebuffer_marks_names.md
+framebuffer_draw_solid_square = 0x15040D9C; // type:func
+framebuffer_draw_outlined_square = 0x15040FCC; // type:func
+
+// Level vertex colors and palette blending. Evidence: docs/evidence/names/level_color_groups_names.md
+level_colors_init = 0x150127B0; // type:func
+level_colors_append_vertices = 0x15012C84; // type:func
+gLevelVertexPalettes = 0x800BE510;
+gObjectPaletteStarts = 0x800BE524;
+gPaletteVertexCount = 0x800BE528;
+gLevelGroupPalettes = 0x800BE520;
+level_colors_scan_environment = 0x15012ED8; // type:func
+gLevelEnvColors = 0x800BE530;
+gLevelEnvColorIndices = 0x800BE550;
+gLevelEnvColorCount = 0x800BE564;
+level_colors_blend_groups = 0x151739B0; // type:func
+level_colors_blend = 0x15173C60; // type:func
+object_blend_vertex_colors = 0x15173C90; // type:func
+
+// Frame timing and pause display. Evidence: docs/evidence/names/frame_step_history_names.md
+gFrameStepTicks = 0x800BE5E0;
+gDisplayTickPhase30 = 0x800BE9B0;
+gFrameHistoryIndex = 0x800BE619;
+gFrameHistoryCount = 0x800BE61A;
+gSmoothedFrameTimeStep = 0x800BE9B8;
+gSmoothedFrameTimeStepInverse = 0x800BE9BC;
+gViewDrawDisabled = 0x80084480;
+sPauseBlurStage = 0x80082F90;
+
+// Fixed 8 by 12 font. Evidence: docs/evidence/names/fixed_font_names.md
+gFont8x12Characters = 0x800848D0;
+gFont8x12EmptyDisplayList = 0x80084920;
+gFont8x12Texture = 0x80084930;
+font8x12_setup = 0x150412C0; // type:func
+font8x12_draw_text = 0x150413FC; // type:func
+font8x12_glyph_index = 0x15041480; // type:func
+font8x12_draw_glyph = 0x15041508; // type:func
+
+// Camera packet aliases and view timers. Evidence: docs/evidence/names/camera_settings_names.md
+camera_before_aim_mode_noop = 0x15128680; // type:func
+gCameraSnapFramesView1 = 0x800DBFF5;
+gCameraSnapFramesViews2And3 = 0x800DBFF6;
+gCutsceneCameraPositionX = 0x800C3614;
+gCutsceneCameraPositionY = 0x800C3618;
+gCutsceneCameraPositionZ = 0x800C361C;
+gCutsceneCameraPitch = 0x800C3624;
+gCutsceneEvent13Values = 0x800C365C;
+gMoleholeObjectAlpha = 0x80088990;
+gMoleholeTargetAlpha = 0x800889A0;
+gMoleholeAlphaVelocity = 0x800889B0;
+gMoleholeZoneDescriptors = 0x800889C0;
+gMoleholeObjectDescriptors = 0x800889D0;
+
+// Actor expression morphs and lip sync. Evidence: docs/evidence/names/actor_morphs_names.md
+actor_update_blink_timer = 0x1507E2B0; // type:func
+lip_sync_reset = 0x15080200; // type:func
+actor_update_lip_sync_from_level = 0x15080348; // type:func
+gLipSyncMode = 0x800D1928;
+gLipSyncMorphIndex = 0x800D192C;
+gLipSyncMorphs = 0x8009BD10;
+gLipSyncLevel = 0x800427F0;
+actor_blend_morph_vertices = 0x1517AD00; // type:func
+model_tick_morph_cache = 0x1517ABB0; // type:func
+gModelMorphConfigs = 0x800A7230;
+gModelMorphCache = 0x800DD460;
+
+// Actor model drawing and tint parameters. Evidence: docs/evidence/names/actor_tint_names.md
+gActorDrawSetupDL = 0x80084160;
+gActorDrawCleanupDL = 0x80084190;
+gActorModelIdentityMatrix = 0x800C3E98;
+actor_visibility_distance_noop = 0x1502E9FC; // type:func
+
+// Player death and camera transitions. Evidence: docs/evidence/names/player_view_transitions_names.md
+player_begin_death_wipe = 0x1507CD0C; // type:func
+gPlayerDeathScriptValue = 0x800D18A9;
+gPlayerOutSetupDL = 0x80086B80;
+actor_get_camera_look_point = 0x1507E1D0; // type:func
+gLevelLowHalf = 0x800BE9F2;
+
+// Vertex load slots. Evidence: docs/evidence/names/vertex_load_slots_names.md
+vertex_load_fill_slots = 0x1509499C; // type:func
+vertex_load_transform_slots = 0x150948C0; // type:func
+gVertexLoadMatrix = 0x800D2C20;
+
+// Free camera control. Evidence: docs/evidence/names/free_camera_control_names.md
+camera_update_free_movement = 0x15129C30; // type:func
+gFreeCameraVerticalSpeed = 0x80089560;
+gFreeCameraStrafeRollSpeed = 0x80089570;
+gFreeCameraPitchSpeed = 0x80089580;

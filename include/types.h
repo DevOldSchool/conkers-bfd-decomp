@@ -180,7 +180,7 @@ typedef struct {
     u8  respawnIndex;  // also selects a door group
     u8  pad11C[0x4];
     /* 0x120 */ u8  deathStage;  // 0 alive, 1 to 9 the steps from death to respawn, 10 no respawn, 11 and 12 a shorter way to the respawn
-    u8  unk121;
+    /* 0x121 */ u8  deathType;  // selector saved by player_die for its restart check
     /* 0x122 */ u8  respawnRequested;  // lets deathStage go from 5 to 6
     u8  unk123;
     /* 0x124 */ s16 deathStageTicks;  // time left in deathStage 2 or 7; in 1/60 s
@@ -370,7 +370,7 @@ struct Actor {
     u8  drawFlags;  // flags
     u8  pad67;
     /* 0x68 */ u8  textureIndex[2];  // entries of the model's texture table bound to segments 10 and 11
-    /* 0x6A */ u8  blinkControl[2];  // per eye channel (numeric order, left or right not proven), toggled by func_1507E2B0
+    /* 0x6A */ u8  blinkControl[2];  // per eye, order unproven, toggled by actor_update_blink_timer
     /* 0x6C */ u8  blinkCode[2];  // per eye channel: below 10 a blink step, else a texture index + 10
     /* 0x6E */ u8  blinkTimer;  // in 1/60 s, counted down; the blink controls change at 0
     /* 0x6F */ u8  expression;  // index of the current expression record
@@ -405,16 +405,16 @@ struct Actor {
     /* 0x94 */ s32 hiddenParts;  // one bit per primary part of the model
     u32 pad98;
     /* 0x9C */ s32 hiddenJoints;  // one bit per joint; the 3x3 part of its matrix is set to 0
-    // unk_A4 decides: 1 a pointer to a percentage, or a value below 0x100 (lw 0x1502EC7C, lwc1 through it 0x1502EC94);
+    // Mode 1 uses a percentage pointer or a value below 0x100 (lw 0x1502EC7C, lwc1 through it 0x1502EC94).
     // 4 to 7 a packed colour, alpha in the high byte, then red, green, blue (lw 0x1502ED3C and 0x1502EE2C)
     union {
         s32 w;
         f32 *p;
-    }   unk_A0;
-    u8  unk_A4;
-    u8  unk_A5;
-    u8  unk_A6;
-    u8  unk_A7;
+    }   tintData;
+    /* 0xA4 */ u8  tintMode;
+    /* 0xA5 */ u8  tintParam0;  // red, fade amount or pulse phase
+    /* 0xA6 */ u8  tintParam1;  // green, fade step or phase step
+    /* 0xA7 */ u8  tintParam2;  // blue or pulse fade amount
     u8  unkA8;
     u8  unkA9;
     /* 0xAA */ u8  speedPercent;  // percent applied to the wanted speed, 0 leaves it alone
@@ -484,8 +484,8 @@ struct Actor {
     u8  pad129[0x3];
     u32 pad12C;
     u32 pad130;
-    u8  unk_134;
-    u8  unk_135;
+    /* 0x134 */ u8  morph;
+    /* 0x135 */ u8  morphDuration;
     u8  unk_136;
     u8  unk137;
     u8  specialCounter;

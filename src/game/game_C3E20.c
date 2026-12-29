@@ -190,7 +190,7 @@ s32 event_command_camera(s32 arg0, s32 arg1, s32 *arg2) {
         packet->unk_24 = pose->pitch;
         packet->unk_28 = pose->yaw;
         packet->fovOffset = 0.0f;
-        D_800C365C[0] = 0;
+        gCutsceneEvent13Values[0] = 0;
         camera_push_command(actor, 5, 0);
         camera_push_command(actor, 7, packet);
         gActors[0].taskAttributes |= 0x200;

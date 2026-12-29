@@ -772,7 +772,7 @@ Gfx *air_gauge_draw(Gfx *dl) {
     if (gAirGauge.alpha == 0) {
         return dl;
     }
-    gSPDisplayList(dl++, D_80084160);
+    gSPDisplayList(dl++, gActorDrawSetupDL);
     gSPSetGeometryMode(dl++, 0x400);
     gSPClearGeometryMode(dl++, 0x0E0201);
     gSPClearGeometryMode(dl++, 0x420000);
@@ -808,7 +808,7 @@ Gfx *air_gauge_draw(Gfx *dl) {
         gSPSegment(dl++, 11, address3);
     }
     gSPDisplayList(dl++, gAirGauge.displayList);
-    gSPDisplayList(dl++, D_80084190);
+    gSPDisplayList(dl++, gActorDrawCleanupDL);
     return dl;
 }
 s32 flat_asset_load(s32, s32 *, s32, s32);

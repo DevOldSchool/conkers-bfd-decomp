@@ -54,7 +54,7 @@ void camera_follow_actor(Camera *);
 void camera_leave_first_person(Camera *);
 void camera_run_movement_mode(Camera *);
 s32 camera_run_exclusive_mode(Camera *);
-void func_15128680(s32);
+void camera_before_aim_mode_noop(s32);
 void camera_update_obstacle_scan(void *);
 void camera_ease_control_yaw(void *);
 void func_1512C200(s32);
@@ -133,7 +133,7 @@ void camera_update(Camera *arg0) {
         camera_run_level_update(arg0, (void *)gLevel);
         camera_follow_actor(arg0);
         camera_force_aim_button(arg0);
-        func_15128680((s32)arg0);
+        camera_before_aim_mode_noop((s32)arg0);
         camera_update_aim_mode(arg0);
         camera_update_mode_index(arg0);
         flags = arg0->availableModes;
@@ -787,7 +787,7 @@ void camera_apply_distance_preset(Camera *arg0) {
     arg0->defaultHeight = arg0->targetHeight;
 }
 void actor_get_size(void *, s16 *, s16 *, s16 *);
-void func_1507E1D0(void *, f32 *, f32 *, f32 *);
+void actor_get_camera_look_point(void *, f32 *, f32 *, f32 *);
 
 void camera_update_look_at_height(Camera *arg0, f32 *arg1) {
     f32 target;
@@ -837,7 +837,7 @@ void camera_update_look_at_height(Camera *arg0, f32 *arg1) {
             f32 sp44;
             f32 sp40;
 
-            func_1507E1D0(arg0->actor, &sp40, &sp44, &sp48);
+            actor_get_camera_look_point(arg0->actor, &sp40, &sp44, &sp48);
             math_spring_to_target(&arg0->lookAt.y, sp44, &arg0->lookAtVelocityY, 4.0f, 8.0f,
                           arg0->timeStep);
             return;
@@ -1073,36 +1073,36 @@ void camera_set_zoom_speeds(f32 *arg0) {
 }
 
 void cameras_update_snap_frames(void) {
-    u8 v0;
-    u8 *p4 = gCameraSnapFrames;
-    u8 *p5 = &D_800DBFF5;
-    u8 *p6 = D_800DBFF6;
-    u8 *p7 = &D_800DBFF6[1];
+    u8 frames;
+    u8 *view0 = gCameraSnapFrames;
+    u8 *view1 = &gCameraSnapFramesView1;
+    u8 *view2 = gCameraSnapFramesViews2And3;
+    u8 *view3 = &gCameraSnapFramesViews2And3[1];
 
-    v0 = *p4;
-    if (v0 != 0) {
-        *p4 = v0 - 1;
+    frames = *view0;
+    if (frames != 0) {
+        *view0 = frames - 1;
     }
-    v0 = *p5;
-    if (v0 != 0) {
-        *p5 = v0 - 1;
+    frames = *view1;
+    if (frames != 0) {
+        *view1 = frames - 1;
     }
-    v0 = *p6;
-    if (v0 != 0) {
-        *p6 = v0 - 1;
+    frames = *view2;
+    if (frames != 0) {
+        *view2 = frames - 1;
     }
-    v0 = *p7;
-    if (v0 != 0) {
-        *p7 = v0 - 1;
+    frames = *view3;
+    if (frames != 0) {
+        *view3 = frames - 1;
     }
 }
 
-void camera_set_snap_frames(Camera *arg0, s32 arg1) {
-    u8 *temp_v0;
+void camera_set_snap_frames(Camera *camera, s32 frames) {
+    u8 *remaining;
 
-    temp_v0 = &gCameraSnapFrames[arg0->viewIndex];
-    if ((s32) *temp_v0 < arg1) {
-        *temp_v0 = (u8) arg1;
+    remaining = &gCameraSnapFrames[camera->viewIndex];
+    if ((s32) *remaining < frames) {
+        *remaining = (u8) frames;
     }
 }
 void vector_rotate_about_point(f32 *, f32 *, f32, f32 *);
@@ -1218,16 +1218,16 @@ void camera_update_front_view(Camera *arg0) {
         trig = sinf(angle);
         offsetAngle = (yaw - 90.0f) * 0.017453292f;
         offsetSin = sinf(offsetAngle);
-        D_800C3614 = (offsetSin * 46.0f) + (arg0->actor->x_position + (138.0f * trig));
-        D_800C3618 = arg0->actor->y_position + 96.0f;
+        gCutsceneCameraPositionX = (offsetSin * 46.0f) + (arg0->actor->x_position + (138.0f * trig));
+        gCutsceneCameraPositionY = arg0->actor->y_position + 96.0f;
         trig = cosf(angle);
         offsetCos = cosf(offsetAngle);
-        D_800C361C = (offsetCos * 46.0f) + (arg0->actor->z_position + (138.0f * trig));
+        gCutsceneCameraPositionZ = (offsetCos * 46.0f) + (arg0->actor->z_position + (138.0f * trig));
         gCutsceneCameraPacket.unk_20 = 0.0f;
-        D_800C3624 = -180.0f;
+        gCutsceneCameraPitch = -180.0f;
         gCutsceneCameraPacket.fovOffset = 0.0f;
         gCutsceneCameraPacket.unk_28 = yaw - 180.0f;
-        D_800C365C[0] = 0;
+        gCutsceneEvent13Values[0] = 0;
         camera_push_command(arg0, 7, &gCutsceneCameraPacket);
         return;
     }
@@ -1275,7 +1275,7 @@ void camera_filter_buttons(Camera *arg0) {
     s32 mode;
 
     mode = arg0->actorContext;
-    if (arg0->actorExtension->deathStage != 0 || D_80084480 != 0) {
+    if (arg0->actorExtension->deathStage != 0 || gViewDrawDisabled != 0) {
         arg0->pressedButtons = 0;
         arg0->controller->button &= ~0x1F;
         return;
@@ -2113,7 +2113,7 @@ s32 camera_run_exclusive_mode(Camera *camera) {
     }
     return 0;
 }
-void func_15128680(s32 arg0) {
+void camera_before_aim_mode_noop(s32 camera) {
 
 }
 void camera_reset_to_player(Camera *arg0) {

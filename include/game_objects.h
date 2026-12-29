@@ -59,7 +59,7 @@ typedef struct WaveSurfaceSample {
     f32 height;         // in 1/16 units
 } WaveSurfaceSample;
 
-/* One loaded resource of the two sets at D_800DD460, freed when the timer runs out. */
+/* One loaded resource of the two sets at gModelMorphCache, freed when the timer runs out. */
 typedef struct BlendResource {
     s32 resource;       // address of the vertex positions, 0 when free
     u8  timer;
@@ -114,7 +114,7 @@ typedef struct PlacedObjectBehavior {
     s32 contactForAllActors; // goes to PlacedObject.contactForAllActors
 } PlacedObjectBehavior;
 
-/* Target colors for a set of vertices of a level model, one per index; func_151739B0 blends towards them. */
+/* One target color per vertex index for level_colors_blend_groups. */
 typedef struct ColorRgb {
     u8  red;
     u8  green;
@@ -334,7 +334,7 @@ typedef struct TextDescriptor {
 /* One expression of a model. */
 typedef struct ModelExpression {
     u8 blinkCode[2];
-    u8 morph;               // to Actor.unk_134
+    u8 morph;               // to Actor.morph
     u8 morphDuration;
     u8 actionSelector;
     u8 unk_05;
@@ -935,13 +935,13 @@ typedef struct {
     u8 scriptKey;
 } ActorHitRule;
 
-/* D_800A7230: the morph vertex set of one model kind (game_1A8060). func_1517AD00 and actor_spawn of game_AEB40 look a
- * kind up by its set number. */
-typedef struct Game1A8060Config {
+/* gModelMorphConfigs: the morph vertex set of one model kind (game_1A8060). actor_blend_morph_vertices and
+ * actor_spawn of game_AEB40 look a kind up by its set number. */
+typedef struct ModelMorphConfig {
     u8 set;
     u8 slots;
     u16 vertexCounts[3];
-} Game1A8060Config;
+} ModelMorphConfig;
 
 /* damage_stages_finish_pair sends both selectors in a row of gDamageStageSelectorPairs with event 0x42. */
 typedef struct DamageStageSelectorPair {

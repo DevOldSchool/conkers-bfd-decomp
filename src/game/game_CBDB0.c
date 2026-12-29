@@ -13,7 +13,7 @@ typedef struct PlacedObjectEventArgs {
 
 s32 path_node_get_position(s32, f32 *, f32 *, f32 *);
 s32 path_node_find_index_by_id(s32);
-void func_15173C90(s32, s32, s32);
+void object_blend_vertex_colors(s32, s32, s32);
 void placed_object_create_shot_impact(PlacedObject *);
 
 s32 event_command_placed_object(s32 objectId, s32 command, PlacedObjectEventArgs *packet) {
@@ -111,7 +111,7 @@ s32 event_command_placed_object(s32 objectId, s32 command, PlacedObjectEventArgs
         object->contactForAllActors = gPlacedObjectBehaviors[args[2]].contactForAllActors;
         break;
     case 11:
-        func_15173C90(args[2], args[3], object->objectId);
+        object_blend_vertex_colors(args[2], args[3], object->objectId);
         break;
     case 13:
         object->flags = (object->flags & ~args[3]) | args[2];

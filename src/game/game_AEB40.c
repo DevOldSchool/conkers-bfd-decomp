@@ -758,7 +758,7 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
     kind = actor_get_override_or_base_representation_model(actor);
     found = 0;
     for (i = 0; i < 2; i++) {
-        if (kind == D_800A7230[i].set) {
+        if (kind == gModelMorphConfigs[i].set) {
             found = 1;
             break;
         }

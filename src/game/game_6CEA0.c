@@ -20,7 +20,7 @@ const char gTaskListResettingText[] = "RESETTING ALL TASKS";
 const char gTaskListDot[] = ".";
 const char gTaskListResetPrompt[] = "RESET TO PLAY !";
 
-s16 D_80084480 = 0;
+s16 gViewDrawDisabled = 0;
 
 void task_list_read_stick(s16 controller, s16 *stickX, s16 *stickY) {
     /* The unit's .data half-word at 0x80084484 (evidence: docs/evidence/data-layout/game_unit_data.md). */

@@ -7,22 +7,22 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
 
-typedef struct { u16 buttons; s8 x, y; } Game1570E0Input;
-typedef struct Game1570E0Camera {
-    u8 pad00[0x23D]; u8 index;
-    u8 pad23E[0x66]; Vec3f target;
-    u8 pad2B0[0xC]; Vec3f look;
-    u8 pad2C8[0x30]; f32 x, y, z;
-    u8 pad304[0x40]; f32 value344;
-    u8 pad348[0x18]; f32 ground;
-    u8 pad364[6]; u16 pressed;
-    Game1570E0Input *input;
-    u8 pad370[0xC]; f32 yaw, yawCopy;
-    u8 pad384[4]; f32 pitch;
-    u8 pad38C[4]; f32 value390, savedYaw, pitchRadians, yawRadians, yawRadiansCopy;
-    u8 pad3A4[0x248]; f32 roll; s32 flags;
-    u8 pad5F4[0x4C]; s32 result640, result644, result648;
-} Game1570E0Camera;
+typedef struct { u16 buttons; s8 x, y; } FreeCameraInput;
+typedef struct FreeCameraState {
+    u8 unk_0[0x23D]; u8 viewIndex;
+    u8 unk_23E[0x66]; Vec3f focus;
+    u8 unk_2B0[0xC]; Vec3f lookAt;
+    u8 unk_2C8[0x30]; f32 x, y, z;
+    u8 unk_304[0x40]; f32 height;
+    u8 unk_348[0x18]; f32 waterY;
+    u8 unk_364[6]; u16 pressedButtons;
+    FreeCameraInput *controller;
+    u8 unk_370[0xC]; f32 yaw, viewYaw;
+    u8 unk_384[4]; f32 pitch;
+    u8 unk_38C[4]; f32 relativeYaw, savedYaw, pitchRadians, yawRadians, viewYawRadians;
+    u8 unk_3A4[0x248]; f32 roll; s32 specialFlags;
+    u8 unk_5F4[0x4C]; s32 attributes, floorTriangle, floorVertices;
+} FreeCameraState;
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
@@ -30,9 +30,9 @@ f32 cosf(f32);
 f32 sinf(f32);
 void collision_query_ground_in_range(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 
-void func_15129C30(Game1570E0Camera *arg0) {
+void camera_update_free_movement(FreeCameraState *view) {
     f32 sinYaw;
-    f32 height;
+    f32 verticalOffset;
     f32 cosYaw;
     f32 forward;
     f32 strafe;
@@ -40,39 +40,39 @@ void func_15129C30(Game1570E0Camera *arg0) {
     f32 stickY;
     f32 turn;
     f32 speed;
-    f32 ground;
+    f32 groundY;
     u16 buttons;
-    u8 index;
+    u8 viewIndex;
     f32 temp;
 
     strafe = 0.0f;
-    index = arg0->index;
-    buttons = arg0->input->buttons;
-    if (arg0->pressed & 0x400) {
-        if (arg0->flags & 0x80000000) {
-            arg0->flags &= ~0x80000000;
+    viewIndex = view->viewIndex;
+    buttons = view->controller->buttons;
+    if (view->pressedButtons & 0x400) {
+        if (view->specialFlags & 0x80000000) {
+            view->specialFlags &= ~0x80000000;
         } else {
-            arg0->flags |= 0x80000000;
+            view->specialFlags |= 0x80000000;
         }
     }
-    if (!(arg0->flags & 0x80000000)) {
-        if (arg0->input->x < -4 || arg0->input->x > 4) {
-            stickX = arg0->input->x;
+    if (!(view->specialFlags & 0x80000000)) {
+        if (view->controller->x < -4 || view->controller->x > 4) {
+            stickX = view->controller->x;
         } else {
             stickX = 0.0f;
         }
-        if (arg0->input->y < -4 || arg0->input->y > 4) {
-            stickY = arg0->input->y;
+        if (view->controller->y < -4 || view->controller->y > 4) {
+            stickY = view->controller->y;
         } else {
             stickY = 0.0f;
         }
         turn = stickX / 80.0f;
         if (turn > 0.0f) {
-            arg0->yaw -= turn * turn * gFrameTicksUnscaled;
+            view->yaw -= turn * turn * gFrameTicksUnscaled;
         } else {
-            arg0->yaw += turn * turn * gFrameTicksUnscaled;
+            view->yaw += turn * turn * gFrameTicksUnscaled;
         }
-        arg0->yawRadians = arg0->yaw * 0.017453292f;
+        view->yawRadians = view->yaw * 0.017453292f;
         speed = stickY / 80.0f * 7.0f;
         if (speed > 0.0f) {
             forward = speed * speed * gFrameTicksUnscaled;
@@ -80,89 +80,92 @@ void func_15129C30(Game1570E0Camera *arg0) {
             forward = -speed * speed * gFrameTicksUnscaled;
         }
         if (buttons & 4) {
-            D_80089560[index] += 0.2f;
-            arg0->y -= D_80089560[index] * gFrameTicksUnscaled;
+            gFreeCameraVerticalSpeed[viewIndex] += 0.2f;
+            view->y -= gFreeCameraVerticalSpeed[viewIndex] * gFrameTicksUnscaled;
         } else if (buttons & 8) {
-            D_80089560[index] += 0.2f;
-            arg0->y += D_80089560[index] * gFrameTicksUnscaled;
+            gFreeCameraVerticalSpeed[viewIndex] += 0.2f;
+            view->y += gFreeCameraVerticalSpeed[viewIndex] * gFrameTicksUnscaled;
         } else {
-            D_80089560[index] = 0.0f;
+            gFreeCameraVerticalSpeed[viewIndex] = 0.0f;
         }
         if (buttons & 0x8000) {
-            D_80089580[index] += 0.0125f;
-            arg0->pitch -= D_80089580[index] * gFrameTicksUnscaled;
+            gFreeCameraPitchSpeed[viewIndex] += 0.0125f;
+            view->pitch -= gFreeCameraPitchSpeed[viewIndex] * gFrameTicksUnscaled;
         } else if (buttons & 0x4000) {
-            D_80089580[index] += 0.0125f;
-            arg0->pitch += D_80089580[index] * gFrameTicksUnscaled;
+            gFreeCameraPitchSpeed[viewIndex] += 0.0125f;
+            view->pitch += gFreeCameraPitchSpeed[viewIndex] * gFrameTicksUnscaled;
         } else {
-            D_80089580[index] = 0.0f;
+            gFreeCameraPitchSpeed[viewIndex] = 0.0f;
         }
-        if (arg0->pitch < -89.5f) {
-            arg0->pitch = -89.5f;
+        if (view->pitch < -89.5f) {
+            view->pitch = -89.5f;
         } else {
             // RULE-EXCEPTION: variable reuse, temp holds both clamp results and the planar
             // length: the ROM keeps all three in f16 with the single home sp+0x60 in frame
             // 0x90; a separate clamp local gives frame 0x98 (288), no local 3745.
-            temp = (arg0->pitch > 89.5f) ? 89.5f : arg0->pitch;
-            arg0->pitch = temp;
+            temp = (view->pitch > 89.5f) ? 89.5f : view->pitch;
+            view->pitch = temp;
         }
-        arg0->pitchRadians = arg0->pitch * 0.017453292f;
+        view->pitchRadians = view->pitch * 0.017453292f;
         if (buttons & 0x2000) {
             if ((buttons & 2) && (buttons & 0x2000)) {
-                D_80089570[index] += 0.2f;
-                arg0->roll -= D_80089570[index] * 0.1f;
+                gFreeCameraStrafeRollSpeed[viewIndex] += 0.2f;
+                view->roll -= gFreeCameraStrafeRollSpeed[viewIndex] * 0.1f;
             } else if ((buttons & 1) && (buttons & 0x2000)) {
-                D_80089570[index] += 0.2f;
-                arg0->roll += D_80089570[index] * 0.1f;
+                gFreeCameraStrafeRollSpeed[viewIndex] += 0.2f;
+                view->roll += gFreeCameraStrafeRollSpeed[viewIndex] * 0.1f;
             } else {
-                D_80089570[index] = 0.0f;
+                gFreeCameraStrafeRollSpeed[viewIndex] = 0.0f;
             }
         } else if (buttons & 2) {
-            D_80089570[index] += 0.4f;
-            strafe -= D_80089570[index];
+            gFreeCameraStrafeRollSpeed[viewIndex] += 0.4f;
+            strafe -= gFreeCameraStrafeRollSpeed[viewIndex];
         } else if (buttons & 1) {
-            D_80089570[index] += 0.4f;
-            strafe += D_80089570[index];
+            gFreeCameraStrafeRollSpeed[viewIndex] += 0.4f;
+            strafe += gFreeCameraStrafeRollSpeed[viewIndex];
         } else {
-            D_80089570[index] = 0.0f;
+            gFreeCameraStrafeRollSpeed[viewIndex] = 0.0f;
         }
-        D_80089570[index] = (D_80089570[index] > 100.0f) ? 100.0f : D_80089570[index];
-        D_80089580[index] = (D_80089580[index] > 8.0f) ? 8.0f : D_80089580[index];
-        D_80089560[index] = (D_80089560[index] > 40.0f) ? 40.0f : D_80089560[index];
-        if (arg0->roll < -45.0f) {
-            arg0->roll = -45.0f;
+        gFreeCameraStrafeRollSpeed[viewIndex] =
+            (gFreeCameraStrafeRollSpeed[viewIndex] > 100.0f) ? 100.0f : gFreeCameraStrafeRollSpeed[viewIndex];
+        gFreeCameraPitchSpeed[viewIndex] =
+            (gFreeCameraPitchSpeed[viewIndex] > 8.0f) ? 8.0f : gFreeCameraPitchSpeed[viewIndex];
+        gFreeCameraVerticalSpeed[viewIndex] =
+            (gFreeCameraVerticalSpeed[viewIndex] > 40.0f) ? 40.0f : gFreeCameraVerticalSpeed[viewIndex];
+        if (view->roll < -45.0f) {
+            view->roll = -45.0f;
         } else {
-            temp = (arg0->roll > 45.0f) ? 45.0f : arg0->roll;
-            arg0->roll = temp;
+            temp = (view->roll > 45.0f) ? 45.0f : view->roll;
+            view->roll = temp;
         }
-        sinYaw = -sinf(arg0->yawRadians);
-        cosYaw = -cosf(arg0->yawRadians);
-        arg0->x += sinYaw * forward;
-        arg0->z += cosYaw * forward;
-        arg0->x += -cosYaw * strafe;
-        arg0->z += sinYaw * strafe;
-        arg0->value344 = 0.0f;
+        sinYaw = -sinf(view->yawRadians);
+        cosYaw = -cosf(view->yawRadians);
+        view->x += sinYaw * forward;
+        view->z += cosYaw * forward;
+        view->x += -cosYaw * strafe;
+        view->z += sinYaw * strafe;
+        view->height = 0.0f;
         sinYaw *= 600.0f;
         cosYaw *= 600.0f;
         temp = sqrtf(sinYaw * sinYaw + cosYaw * cosYaw);
-        height = sinf(arg0->pitchRadians) * temp;
-        sinYaw = cosf(arg0->pitchRadians) * sinYaw;
-        cosYaw = cosf(arg0->pitchRadians) * cosYaw;
-        arg0->target.x = arg0->x + sinYaw;
-        arg0->target.y = arg0->y + height;
-        arg0->target.z = arg0->z + cosYaw;
-        arg0->look.x = arg0->x + sinYaw;
-        arg0->look.y = arg0->y + height;
-        arg0->look.z = arg0->z + cosYaw;
-        arg0->value390 = 0.0f;
-        arg0->target = arg0->look;
+        verticalOffset = sinf(view->pitchRadians) * temp;
+        sinYaw = cosf(view->pitchRadians) * sinYaw;
+        cosYaw = cosf(view->pitchRadians) * cosYaw;
+        view->focus.x = view->x + sinYaw;
+        view->focus.y = view->y + verticalOffset;
+        view->focus.z = view->z + cosYaw;
+        view->lookAt.x = view->x + sinYaw;
+        view->lookAt.y = view->y + verticalOffset;
+        view->lookAt.z = view->z + cosYaw;
+        view->relativeYaw = 0.0f;
+        view->focus = view->lookAt;
     } else {
-        arg0->savedYaw = arg0->yaw;
+        view->savedYaw = view->yaw;
     }
-    arg0->yawCopy = arg0->yaw;
-    arg0->yawRadiansCopy = arg0->yawRadians = arg0->yaw * 0.017453292f;
-    collision_query_ground_in_range((s32)&arg0->result644, (s32)&arg0->result648, &ground, (s32)&arg0->ground,
-                  (s32)&arg0->result640, 0, arg0->x, arg0->y, arg0->z, arg0->y, 0, 0, -10000.0f, arg0->y);
+    view->viewYaw = view->yaw;
+    view->viewYawRadians = view->yawRadians = view->yaw * 0.017453292f;
+    collision_query_ground_in_range((s32)&view->floorTriangle, (s32)&view->floorVertices, &groundY, (s32)&view->waterY,
+                  (s32)&view->attributes, 0, view->x, view->y, view->z, view->y, 0, 0, -10000.0f, view->y);
 }
 
 void menu_update_camera(s32);
@@ -175,6 +178,6 @@ void camera_update_menu_view(Camera *arg0) {
  * This unit's complete .data section, 0x80089560-0x80089590.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-f32 D_80089560[] = { 0.0f, 0.0f, 0.0f, 0.0f };
-f32 D_80089570[] = { 0.0f, 0.0f, 0.0f, 0.0f };
-f32 D_80089580[] = { 0.0f, 0.0f, 0.0f, 0.0f };
+f32 gFreeCameraVerticalSpeed[] = { 0.0f, 0.0f, 0.0f, 0.0f };
+f32 gFreeCameraStrafeRollSpeed[] = { 0.0f, 0.0f, 0.0f, 0.0f };
+f32 gFreeCameraPitchSpeed[] = { 0.0f, 0.0f, 0.0f, 0.0f };
