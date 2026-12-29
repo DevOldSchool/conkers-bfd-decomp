@@ -9,7 +9,7 @@
  */
 
 s32 memory_alloc(s32, s32, s32, s32);
-void func_150006E0(s32);
+void views_init_level_lights_and_planes(s32);
 void view_layout(s32, s32, s32, s16);
 void views_set_clip_planes(s32);
 
@@ -34,7 +34,7 @@ void views_init(s32 lastIndex, s32 arg1) {
         reducedWidth = scaled;
         gTwoPlayerWidthScale = (reducedWidth - reducedWidth % 4) / (gTwoPlayerLayoutWidth - 2.0f);
     }
-    func_150006E0(gLevel);
+    views_init_level_lights_and_planes(gLevel);
     last = gViewLastIndex;
     view = 0;
     if (last >= 0) {

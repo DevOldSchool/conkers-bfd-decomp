@@ -21,7 +21,7 @@ typedef struct GameC4DC0Owner {
     /* 0x01A */ u8 unk_1A;
     /* 0x01B */ u8 unk_1B;
     /* 0x01C */ u8 unk_1C[0x4];
-    /* 0x020 */ u8 unk_20;
+    /* 0x020 */ u8 swimFlags;
     /* 0x021 */ u8 unk_21[2];
     /* 0x023 */ s8 unk_23;
     /* 0x024 */ u8 unk_24[0xD];
@@ -151,7 +151,7 @@ void player_force_context_action(s32, s32, s32, s32);
 s32 actor_add_attachment_set(s32, s32, f32, s32);
 void actor_remove_attachment_set(void *, s32);
 s32 actor_slot_from_spawn_index(s32);
-void func_15085410(void *, s32);
+void actor_set_respawn_index(void *, s32);
 void player_set_stat(s16, s16, s32);
 s32 player_get_stat(s16, s16);
 s32 path_node_get_position(s32, f32 *, f32 *, f32 *);
@@ -432,7 +432,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         }
         break;
     case 0x1F:
-        func_15085410(actor, arg2[2] & 0xFFF);
+        actor_set_respawn_index(actor, arg2[2] & 0xFFF);
         break;
     case 0x5A:
         player_respawn_at_entrance(actor, -1);
@@ -610,9 +610,9 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     case 0x36:
         if (arg2[2] != 0) {
-            ((struct GameC4DC0Owner *)actor->extension)->unk_20 |= arg2[3];
+            ((struct GameC4DC0Owner *)actor->extension)->swimFlags |= arg2[3];
         } else {
-            ((struct GameC4DC0Owner *)actor->extension)->unk_20 &= ~arg2[3];
+            ((struct GameC4DC0Owner *)actor->extension)->swimFlags &= ~arg2[3];
         }
         break;
     case 0x37:
@@ -1063,7 +1063,7 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 u16 math_heading(f32, f32, s32);
-u8 func_15085420(void *);
+u8 actor_get_respawn_index(void *);
 u8 path_nodes_group_at_height(f32);
 s32 func_15086098(f32, f32, f32, s8, s8, u8 *, u8 *);
 s32 func_15086364(s32, s8, s8, u8 *, u8 *);
@@ -1208,7 +1208,7 @@ s32 event_query_actor(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xA6:
         return obj->fallStartY - obj->y_position > 150.0f;
     case 0xA7:
-        return func_15085420(obj) | 0xD000;
+        return actor_get_respawn_index(obj) | 0xD000;
     case 0xA9:
         return ((struct GameC4DC0Owner *)obj->extension)->unk_77;
     case 0xAA:

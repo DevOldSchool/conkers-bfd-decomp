@@ -222,7 +222,7 @@ void actor_state_splash_leave_deep(ActorStateEffect *effect) {
         }
     }
 }
-void func_151AA170(s32 arg0) {
+void actor_state_effect_noop_8(s32 effect) {
 
 }
 void trail_effect_send_event(void *, u8);
@@ -1024,5 +1024,5 @@ void actor_state_create_body_drip(ActorStateEffect *effect) {
         body_drip_create(&event, 0, effect->unk_0C, effect->link.group);
     }
 }
-void func_151AB920(s32 arg0, s32 arg1) {
+void actor_callback_41_42_noop(s32 actor, s32 selector) {
 }

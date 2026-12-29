@@ -16,35 +16,36 @@ const f32 D_8009F868[2] = { 0.0f, 1.079f };
 
 f32 random_fraction();                                /* extern */
 
-void func_150B0A60(Actor *arg0, Actor *arg1, f32 *arg2, f32 *arg3, f32 *arg4, s16 *arg5) {
-    f32 roll;
+void transport_spray_sample_edge(Actor *owner, Actor *player, f32 *forward, f32 *sideVector, f32 *position,
+                                 s16 *angle) {
+    f32 edgeDistance;
     f32 spread;
 
-    *arg5 = (s16) (s32) ((arg0->yaw * 0.7111111f) - 128.0f);
-    roll = random_fraction() * 248.0f;
+    *angle = (s16) (s32) ((owner->yaw * 0.7111111f) - 128.0f);
+    edgeDistance = random_fraction() * 248.0f;
     spread = random_fraction() + -0.5f;
-    if (roll < 122.0f) {
-        arg4[0] = (arg2[0] * -31.5f) + (arg3[0] * spread * 122.0f);
-        arg4[1] = 0.0f;
-        arg4[2] = (arg2[1] * -31.5f) + (arg3[1] * spread * 122.0f);
+    if (edgeDistance < 122.0f) {
+        position[0] = (forward[0] * -31.5f) + (sideVector[0] * spread * 122.0f);
+        position[1] = 0.0f;
+        position[2] = (forward[1] * -31.5f) + (sideVector[1] * spread * 122.0f);
     } else {
-        f32 side;
+        f32 sideOffset;
 
-        roll -= 122.0f;
-        side = 61.0f;
-        if (roll < 63.0f) {
-            side = -side;
-            *arg5 += 0x40;
+        edgeDistance -= 122.0f;
+        sideOffset = 61.0f;
+        if (edgeDistance < 63.0f) {
+            sideOffset = -sideOffset;
+            *angle += 0x40;
         } else {
-            *arg5 -= 0x40;
+            *angle -= 0x40;
         }
-        arg4[0] = (arg2[0] * 63.0f * spread) + (arg3[0] * side);
-        arg4[1] = 0.0f;
-        arg4[2] = (arg2[1] * 63.0f * spread) + (arg3[1] * side);
+        position[0] = (forward[0] * 63.0f * spread) + (sideVector[0] * sideOffset);
+        position[1] = 0.0f;
+        position[2] = (forward[1] * 63.0f * spread) + (sideVector[1] * sideOffset);
     }
-    arg4[0] += arg0->x_position;
-    arg4[1] += arg1->waterY;
-    arg4[2] += arg0->z_position;
+    position[0] += owner->x_position;
+    position[1] += player->waterY;
+    position[2] += owner->z_position;
 }
 extern void transport_spray_create(Actor *arg0, u8 arg1, s32 arg2);
 
@@ -74,7 +75,7 @@ void transport_spray_create(Actor *owner, u8 arg1, s32 group) {
 void transport_spray_event(s32 arg0, s32 arg1, u8 arg2) {
     effect_follow_owner_event(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
 }
-void func_150B0A60(Actor *, Actor *, f32 *, f32 *, f32 *, s16 *);
+void transport_spray_sample_edge(Actor *, Actor *, f32 *, f32 *, f32 *, s16 *);
 void math_polar_to_xz(f32, f32, f32 *, f32 *);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, s32, u8, u8, u8, s32);
@@ -127,7 +128,7 @@ void transport_spray_update(u8 *arg0) {
             side[0] = forward[1];
             side[1] = -forward[0];
             do {
-                func_150B0A60(owner, player, forward, side, position, &angle);
+                transport_spray_sample_edge(owner, player, forward, side, position, &angle);
                 choice = random_u32();
                 math_spherical_to_vector(angle, (s16)(choice % 26U - 41),
                               random_fraction() * 3.77f + 4.06f, velocity);

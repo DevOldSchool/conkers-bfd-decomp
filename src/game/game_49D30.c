@@ -2489,13 +2489,13 @@ TextSlot *cutscene_acquire_text_slot(s32 owner, s32 creating) {
     }
     return slot;
 }
-typedef struct Game49D30Inner235DC {
-    f32 field0;
-    u8 pad4[0x1C];
-    u8 field20;
-    u8 pad21[2];
-    u8 field23;
-} Game49D30Inner235DC;
+typedef struct CutscenePlayerExtension {
+    f32 unk_0;
+    u8 unk_4[0x1C];
+    u8 swimFlags;
+    u8 unk_21[2];
+    u8 doorWalkTimer;
+} CutscenePlayerExtension;
 
 void player_play_idle(void);
 void *actor_find_by_id(u8);
@@ -2503,7 +2503,7 @@ void air_bubbles_reset(void *, u8 *);
 
 void cutscene_restore_player(s32 owner) {
     Actor *player;
-    Game49D30Inner235DC *extension;
+    CutscenePlayerExtension *extension;
     f32 groundY;
     s8 temp_v0_2;
 
@@ -2512,10 +2512,10 @@ void cutscene_restore_player(s32 owner) {
         player = (Actor *)actor_find_by_id(1);
         if (player != 0) {
             gDebugActorIndex = (s8)(player - gActors);
-            extension = (Game49D30Inner235DC *)player->extension;
+            extension = (CutscenePlayerExtension *)player->extension;
             player->xz_velocity = 0.0f;
             if (extension != 0) {
-                extension->field0 = 0.0f;
+                extension->unk_0 = 0.0f;
             }
             player->unk_54 = 0.0f;
             player->rootOffsetY = 0;
@@ -2525,7 +2525,7 @@ void cutscene_restore_player(s32 owner) {
                 player->y_velocity = 0.0f;
                 player->gravity = 0.0f;
                 if (((player->waterY - 50.0f) < (f32)player->boxFrontY) ||
-                    (((Game49D30Inner235DC *)player->extension)->field20 & 1)) {
+                    (((CutscenePlayerExtension *)player->extension)->swimFlags & 1)) {
                     player->airUsedTicks = 0;
                     air_bubbles_reset(extension, (u8 *)gActors);
                 }
@@ -2546,7 +2546,7 @@ void cutscene_restore_player(s32 owner) {
             player->heightAboveGround = player->y_position - player->groundY;
             gActorCurrent = player;
             player_play_idle();
-            ((Game49D30Inner235DC *)player->extension)->field23 = 0;
+            ((CutscenePlayerExtension *)player->extension)->doorWalkTimer = 0;
             player->unk287 = 0;
             temp_v0_2 = player->unk287;
             player->tileMotion = 0;

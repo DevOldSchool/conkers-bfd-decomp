@@ -16,41 +16,42 @@ void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 u16 math_heading(f32, f32, s32);
 void actor_play_animation(u8 *, u16, f32, f32, f32, f32, s32);
 
-void func_150B10F0(Actor *arg0) {
-    f32 temp_fv0;
-    f32 sp50;
-    f32 sp4C;
-    f32 sp48;
-    f32 temp_fv0_2;
-    f32 temp_ft4;
-    f32 temp_fv1;
-    s32 temp_v1;
+void actor_update_water_pull(Actor *actor) {
+    f32 distance;
+    f32 pushX;
+    f32 pushZ;
+    f32 pushY;
+    f32 pull;
+    f32 radialDistance;
+    f32 range;
+    s32 heading;
 
-    arg0->unk_174 = arg0->x_position;
-    arg0->unk_178 = arg0->z_position;
-    arg0->immune = 0x64;
-    arg0->yaw = ((f32)(s16)(arg0->facingAngle + 0x4000) * 0.005493164f);
-    if (actor_distance_xz(gActors, arg0) < 1100.0f) {
-        temp_fv0 = actor_distance_xz(arg0, gActors);
-        temp_ft4 = temp_fv0;
-        temp_fv1 = arg0->y_position - gActors[0].y_position;
-        if (temp_fv1 < 0.0f) {
-            temp_fv1 = 1000.0f;
+    actor->unk_174 = actor->x_position;
+    actor->unk_178 = actor->z_position;
+    actor->immune = 0x64;
+    actor->yaw = ((f32)(s16)(actor->facingAngle + 0x4000) * 0.005493164f);
+    if (actor_distance_xz(gActors, actor) < 1100.0f) {
+        distance = actor_distance_xz(actor, gActors);
+        radialDistance = distance;
+        range = actor->y_position - gActors[0].y_position;
+        if (range < 0.0f) {
+            range = 1000.0f;
         } else {
-            temp_fv1 = 1050.0f - (temp_fv1 * 0.7f);
+            range = 1050.0f - (range * 0.7f);
         }
-        if ((temp_fv0 < temp_fv1) && (gActors[0].in_water == 1)) {
-            temp_fv0_2 = 1100.0f - temp_ft4;
-            temp_v1 = math_heading(arg0->unk_174 - gActors[0].x_position, gActors[0].z_position - arg0->unk_178, 0) & 0xFFFF;
-            if (850.0f < temp_fv0_2) {
-                gFirstActorY = gActors[0].y_position - ((temp_fv0_2 - 820.0f) * 0.09f * gActorTimeStep);
+        if ((distance < range) && (gActors[0].in_water == 1)) {
+            pull = 1100.0f - radialDistance;
+            heading = math_heading(actor->unk_174 - gActors[0].x_position, gActors[0].z_position - actor->unk_178,
+                                   0) & 0xFFFF;
+            if (850.0f < pull) {
+                gFirstActorY = gActors[0].y_position - ((pull - 820.0f) * 0.09f * gActorTimeStep);
             }
-            math_heading_offset(temp_v1 - 0x3000, (temp_fv0_2 * 0.045f) + 5.0f, 0.0f, &sp50, &sp4C, &sp48);
-            gActors[0].extraVelocityX = sp50;
-            gActors[0].extraVelocityZ = sp4C;
+            math_heading_offset(heading - 0x3000, (pull * 0.045f) + 5.0f, 0.0f, &pushX, &pushZ, &pushY);
+            gActors[0].extraVelocityX = pushX;
+            gActors[0].extraVelocityZ = pushZ;
         }
     }
-    actor_play_animation((u8 *)arg0, 0, 1.0f, 0.0f, 0.0f, 0.0f, 0);
+    actor_play_animation((u8 *)actor, 0, 1.0f, 0.0f, 0.0f, 0.0f, 0);
 }
 void cutscene_move_actor(void *, s32, s32);
 s32 actor_check_death(u8 *);
@@ -58,7 +59,7 @@ void actor_keep_height_between(void *, f32, f32, f32, f32, f32, f32);
 void actor_run_script_movement(u8 *);
 void actor_update_physics(Actor *);
 
-void func_150B12FC(Actor *owner) {
+void actor_update_banked_path(Actor *owner) {
     s16 delta;
     s16 original;
     f32 target;
@@ -94,7 +95,7 @@ void func_150B12FC(Actor *owner) {
 void actor_update_turn_roll(void *, s16);
 void actor_update_stunned(u8 *, f32);
 
-void func_150B1484(Actor *owner) {
+void actor_update_scripted_flight(Actor *owner) {
     u16 original;
     f32 positive;
     f32 range;
@@ -136,7 +137,7 @@ void func_150B1484(Actor *owner) {
                     }
                 }
             }
-            if (!(owner->unk100 & 0x40)) {
+            if (!(owner->movementAnimationFlags & 0x40)) {
                 if (owner->id == 0x44) {
                     positive = 3.0f;
                     range = 12.0f;
@@ -172,50 +173,51 @@ f32 math_sin(f32);
 
 void actor_apply_gravity(void *);
 
-void func_150B17DC(Actor *arg0) {
-    s32 sp3C;
-    Actor *temp_s0;
-    f32 sp34;
-    f32 sp30;
-    f32 sp2C;
-    f32 t;
+void actor_update_swinging_carrier(Actor *carrier) {
+    s32 cargoIndex;
+    Actor *cargo;
+    f32 offsetX;
+    f32 offsetZ;
+    f32 offsetY;
+    f32 phase;
 
-    temp_s0 = actor_find_by_interaction_state(0xA, &sp3C);
-    actor_run_script_movement((u8 *)arg0);
-    if (arg0->moveTurnStep == 2) {
-        arg0->x_position = temp_s0->x_position;
-        arg0->z_position = temp_s0->z_position;
-        arg0->y_position = temp_s0->y_position + ((f32)((s32)arg0->scriptTimer / 5) + 160.0f);
-        arg0->y_velocity = 0.0f;
-        arg0->gravity = (f32) -0.35f;
-        arg0->unk7E = 0U;
+    cargo = actor_find_by_interaction_state(0xA, &cargoIndex);
+    actor_run_script_movement((u8 *)carrier);
+    if (carrier->moveTurnStep == 2) {
+        carrier->x_position = cargo->x_position;
+        carrier->z_position = cargo->z_position;
+        carrier->y_position = cargo->y_position + ((f32)((s32)carrier->scriptTimer / 5) + 160.0f);
+        carrier->y_velocity = 0.0f;
+        carrier->gravity = (f32) -0.35f;
+        carrier->unk7E = 0U;
     } else {
-        t = arg0->unk7E;
-        t *= 0.2f;
-        temp_s0->pitch = math_sin(t) * 6.0f;
-        actor_apply_gravity(arg0);
-        temp_s0->y_position = (arg0->y_position - 170.0f);
-        temp_s0->carriedActor = (s8) (gDebugActorIndex + 0x64);
-        math_heading_offset(temp_s0->facingAngle, temp_s0->pitch * -7.0f, 0.0f, &sp34, &sp30, &sp2C);
-        temp_s0->x_position = (arg0->x_position + sp34);
-        temp_s0->z_position = (arg0->z_position + sp30);
-        temp_s0->facingAngle = (u16)(temp_s0->facingAngle + (gFrameSteps << 8));
-        arg0->unk7E = (u8)(arg0->unk7E + gFrameSteps);
-        temp_s0->in_water = 0;
-        temp_s0->xz_velocity = 0.0f;
-        temp_s0->extraVelocity2X = 0.0f;
-        temp_s0->extraVelocity2Z = 0.0f;
+        phase = carrier->unk7E;
+        phase *= 0.2f;
+        cargo->pitch = math_sin(phase) * 6.0f;
+        actor_apply_gravity(carrier);
+        cargo->y_position = (carrier->y_position - 170.0f);
+        cargo->carriedActor = (s8) (gDebugActorIndex + 0x64);
+        math_heading_offset(cargo->facingAngle, cargo->pitch * -7.0f, 0.0f, &offsetX, &offsetZ, &offsetY);
+        cargo->x_position = (carrier->x_position + offsetX);
+        cargo->z_position = (carrier->z_position + offsetZ);
+        cargo->facingAngle = (u16)(cargo->facingAngle + (gFrameSteps << 8));
+        carrier->unk7E = (u8)(carrier->unk7E + gFrameSteps);
+        cargo->in_water = 0;
+        cargo->xz_velocity = 0.0f;
+        cargo->extraVelocity2X = 0.0f;
+        cargo->extraVelocity2Z = 0.0f;
     }
-    arg0->facingAngle = math_heading(gActors[0].x_position - arg0->x_position, arg0->z_position - gActors[0].z_position, 0);
-    arg0->yaw = (s16)(arg0->facingAngle + 0x4000) * 0.005493164f;
+    carrier->facingAngle = math_heading(gActors[0].x_position - carrier->x_position,
+                                        carrier->z_position - gActors[0].z_position, 0);
+    carrier->yaw = (s16)(carrier->facingAngle + 0x4000) * 0.005493164f;
 }
 void actor_update_carried(u8 *);
 void actor_test_pick_up(Actor *);
 void collision_select_layer(s32);
 s32 collision_get_level_height(s32, s32, s32, s32 *);
 
-void func_150B19E0(Actor *arg0) {
-    f32 target;
+void actor_update_dripping_pickup(Actor *actor) {
+    f32 targetPitch;
     f32 radius;
     f32 speed;
     f32 sine;
@@ -224,49 +226,50 @@ void func_150B19E0(Actor *arg0) {
     s32 random;
     u8 angle;
 
-    target = 0.0f;
-    arg0->floatWeight = 0x19;
-    arg0->noShoveFlags &= ~4;
-    arg0->carriedActor = 0;
-    arg0->noShoveFlags |= 0x80;
-    if (arg0->xz_velocity > 1.0f) {
-        arg0->noShoveFlags |= 4;
+    targetPitch = 0.0f;
+    actor->floatWeight = 0x19;
+    actor->noShoveFlags &= ~4;
+    actor->carriedActor = 0;
+    actor->noShoveFlags |= 0x80;
+    if (actor->xz_velocity > 1.0f) {
+        actor->noShoveFlags |= 4;
     }
-    random = arg0->taskAttributes;
-    arg0->stunned = 10;
-    arg0->hitRuleSet = 3;
-    arg0->hitVoice = 0xA7;
-    arg0->counter2 = 1;
+    random = actor->taskAttributes;
+    actor->stunned = 10;
+    actor->hitRuleSet = 3;
+    actor->hitVoice = 0xA7;
+    actor->counter2 = 1;
     if (random & 0x40) {
-        arg0->taskAttributes = random & ~0x40;
-        arg0->old_x_position = gFirstActorX;
-        arg0->old_z_position = gFirstActorZ;
+        actor->taskAttributes = random & ~0x40;
+        actor->old_x_position = gFirstActorX;
+        actor->old_z_position = gFirstActorZ;
     }
-    if (arg0->carrierActor != 0) {
-        actor_update_carried((u8 *)arg0);
-        if ((D_800B86A4[arg0->carrierActor * 0x32C] == 0 || (gActorUpdateSteps & 4)) && arg0->scriptTimer >= 9) {
-            target = -20.0f;
+    if (actor->carrierActor != 0) {
+        actor_update_carried((u8 *)actor);
+        if ((gCarrierStunnedById[actor->carrierActor * 0x32C] == 0 ||
+             (gActorUpdateSteps & 4)) && actor->scriptTimer >= 9) {
+            targetPitch = -20.0f;
         }
     }
-    arg0->pitch += (target - arg0->pitch) * 0.2f;
-    arg0->yaw = (f32)(s16)(arg0->facingAngle + 0x4000) * 0.005493164f;
-    actor_update_physics(arg0);
-    actor_test_pick_up(arg0);
-    target = 0.0f;
-    actor_play_animation((u8 *)arg0, 0, 1.0f, 0.0f, target, target, 0);
-    cutscene_move_actor(arg0, 0, -1);
-    if (arg0->carrierActor != 0 && (random_u32() & 0xFF) < 40U) {
+    actor->pitch += (targetPitch - actor->pitch) * 0.2f;
+    actor->yaw = (f32)(s16)(actor->facingAngle + 0x4000) * 0.005493164f;
+    actor_update_physics(actor);
+    actor_test_pick_up(actor);
+    targetPitch = 0.0f;
+    actor_play_animation((u8 *)actor, 0, 1.0f, 0.0f, targetPitch, targetPitch, 0);
+    cutscene_move_actor(actor, 0, -1);
+    if (actor->carrierActor != 0 && (random_u32() & 0xFF) < 40U) {
         cosine = (f32)(random_u32() % 40U);
-        radius = arg0->xz_scale * cosine;
+        radius = actor->xz_scale * cosine;
         angle = random_u32();
         sine = math_cos_byte(angle);
         cosine = math_sin_byte(angle);
         particle.frame = 0;
         particle.step = 0;
-        particle.source = (void *)D_8008CAE0;
-        particle.x = arg0->x_position + sine * radius;
-        particle.y = arg0->y_position;
-        particle.z = arg0->z_position + cosine * radius;
+        particle.source = (void *)gEffectTextureSource37;
+        particle.x = actor->x_position + sine * radius;
+        particle.y = actor->y_position;
+        particle.z = actor->z_position + cosine * radius;
         collision_select_layer(0);
         particle.unk_04 = collision_get_level_height(particle.x, particle.y, particle.z, 0);
         angle = gActors[0].moveAngle >> 8;

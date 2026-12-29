@@ -64,7 +64,7 @@ void actor_update_removal_counter(u8 *actor) {
 s32 race_entry_find_by_actor(s32);
 void race_entry_update(s32, s32, f32);
 void *race_entry_find_nearest_in_direction(s32, s32, f32 *, s32 *);
-s32 func_15104634(f32, f32, f32, f32 *);
+s32 collision_find_nearest_upward_height(f32, f32, f32, f32 *);
 u16 math_heading(f32, f32, s32);
 s32 actor_turn_move_angle(void *, u16);
 void actor_move(void *);
@@ -212,7 +212,8 @@ void thrown_object_update(Actor *actor) {
             {
                 s32 surface;
 
-                surface = func_15104634(actor->x_position, actor->z_position, actor->y_position + 50.0f, &groundY);
+                surface = collision_find_nearest_upward_height(actor->x_position, actor->z_position,
+                    actor->y_position + 50.0f, &groundY);
                 if (surface > 0) {
                     if (actor->y_position < groundY + 50.0f) {
                         actor->y_position = groundY + 50.0f;
@@ -467,7 +468,7 @@ void thrown_object_update(Actor *actor) {
     }
     actor->unk103 = 1;
 }
-void func_150548D8(s32 arg0) {
+void actor_state_5_noop(s32 actor) {
 
 }
 s32 sound_play_at_actor(s32, void *, u32, s16, s32);

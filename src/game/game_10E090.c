@@ -14,7 +14,7 @@ void actor_update_physics(Actor *);
 u8 actor_turn_towards(u8 *, u8, u16);
 void actor_event_play_channel1_to_1800(void);
 
-void func_150E0BE0(Actor *actor) {
+void actor_update_pushed_movement(Actor *actor) {
     s32 counter;
     u16 updated;
 
@@ -30,7 +30,7 @@ void func_150E0BE0(Actor *actor) {
         if (counter >= 5) {
             counter = actor->scriptState;
             if (counter != 3) {
-                actor->targetAngle = D_800CC346;
+                actor->targetAngle = gFirstActorMoveAngle;
                 actor->scriptCommand = 0;
                 actor->scriptKey = 4;
                 if (counter == 2) {

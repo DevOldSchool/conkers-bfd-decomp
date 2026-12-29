@@ -636,7 +636,7 @@ void actor_start_effect_red_flare_beams(Actor *actor) {
                                  0xFF, 1);
 }
 
-void func_1514D96C(s32 arg0) {
+void actor_start_effect_noop_11(s32 actor) {
 
 }
 typedef struct {
@@ -738,7 +738,7 @@ void actor_start_effect_state_empty(s32 actor) {
         actor_attach_effect(object, actor, 0x13);
     }
 }
-void func_1514DB58(s32 arg0) {
+void actor_start_effect_noop_13(s32 actor) {
 
 }
 void actor_create_vehicle_effects();
@@ -817,13 +817,13 @@ void actor_start_effect_w2_warboss_attachments(void *parentActor) {
 void actor_start_effect_w2_lab_attachments(void *parentActor) {
     actor_request_attachment_actions_35_and_68(parentActor);
 }
-void func_1514DE2C(s32 arg0) {
+void actor_start_effect_noop_40(s32 actor) {
 
 }
-void func_1514DE38(s32 arg0) {
+void actor_start_effect_noop_34(s32 actor) {
 
 }
-void func_1514DE44(s32 arg0) {
+void actor_start_effect_noop_35(s32 actor) {
 
 }
 
@@ -832,7 +832,7 @@ void actor_start_effect_after_padlock(void *parentActor) {
         actor_request_attachment_actions_35_and_68(parentActor);
     }
 }
-void func_1514DE88(s32 arg0) {
+void actor_start_effect_noop_21(s32 actor) {
 
 }
 
@@ -1070,7 +1070,7 @@ const Vec3f gVehicleWhiteLightOffset = { 0.0f, 112.0f, 151.0f };
 const Vec3f gVehicleRedLightOffset = { 0.0f, 74.0f, -161.0f };
 const Vec3f gJoint5LightRayStart = { 52.0f, 0.0f, 80.0f };
 const Vec3f gJoint5LightRayEnd = { 52.0f, 0.0f, 353.0f };
-void func_1514E824(s32 arg0) {
+void actor_start_effect_noop_9(s32 actor) {
 
 }
 
@@ -1592,11 +1592,11 @@ void (*gActorStartEffectCallbacks[])(void *) = {
     actor_start_effect_boiler_light_13,
     actor_start_effect_emitter_5_and_light,
     actor_start_effect_emitter_7,
-    (ActorStartEffectCallback)func_1514E824,
+    (ActorStartEffectCallback)actor_start_effect_noop_9,
     (ActorStartEffectCallback)actor_start_effect_state_effect_1_and_type_30,
-    (ActorStartEffectCallback)func_1514D96C,
+    (ActorStartEffectCallback)actor_start_effect_noop_11,
     (ActorStartEffectCallback)actor_start_effect_red_flare_beams,
-    (ActorStartEffectCallback)func_1514DB58,
+    (ActorStartEffectCallback)actor_start_effect_noop_13,
     (ActorStartEffectCallback)actor_start_effect_after_padlock,
     (ActorStartEffectCallback)actor_start_effect_join_actor_9,
     (ActorStartEffectCallback)actor_start_effect_tether_line,
@@ -1604,7 +1604,7 @@ void (*gActorStartEffectCallbacks[])(void *) = {
     (ActorStartEffectCallback)actor_start_effect_state_8_bytes,
     (ActorStartEffectCallback)actor_start_effect_state_empty,
     (ActorStartEffectCallback)actor_start_effect_reins,
-    (ActorStartEffectCallback)func_1514DE88,
+    (ActorStartEffectCallback)actor_start_effect_noop_21,
     (ActorStartEffectCallback)actor_start_effect_vehicle_set_16,
     (ActorStartEffectCallback)actor_start_effect_velocity,
     (ActorStartEffectCallback)actor_start_effect_w2_lifttunnel_attachments,
@@ -1617,13 +1617,13 @@ void (*gActorStartEffectCallbacks[])(void *) = {
     (ActorStartEffectCallback)actor_start_effect_w2_tank_factory_attachments,
     (ActorStartEffectCallback)actor_start_effect_w2_tanktunnel_attachments,
     (ActorStartEffectCallback)actor_start_effect_w2_warboss_attachments,
-    (ActorStartEffectCallback)func_1514DE38,
-    (ActorStartEffectCallback)func_1514DE44,
+    (ActorStartEffectCallback)actor_start_effect_noop_34,
+    (ActorStartEffectCallback)actor_start_effect_noop_35,
     (ActorStartEffectCallback)actor_start_effect_ray_light,
     (ActorStartEffectCallback)actor_start_effect_w2_lab_attachments,
     (ActorStartEffectCallback)actor_start_effect_hide_part_1,
     (ActorStartEffectCallback)actor_start_effect_body_drops,
-    (ActorStartEffectCallback)func_1514DE2C,
+    (ActorStartEffectCallback)actor_start_effect_noop_40,
     (ActorStartEffectCallback)actor_start_effect_hide_parts_710,
     (ActorStartEffectCallback)actor_start_effect_random_sparks,
     (ActorStartEffectCallback)actor_start_effect_white_light,

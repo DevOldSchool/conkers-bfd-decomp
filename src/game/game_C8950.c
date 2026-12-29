@@ -194,7 +194,7 @@ void *event_script_allocate_with_bss(void *arg) {
     memory_free((s32)arg0);
     return new;
 }
-void func_1509C228(void);
+void task_update_swim_override(void);
 
 void event_scripts_update(s32 arg0) {
     EventScript *node;
@@ -208,9 +208,9 @@ void event_scripts_update(s32 arg0) {
 
     count = gEventScripts.count;
     node = gEventScripts.head;
-    if (D_800D2E69 != 0) {
-        func_1509C228();
-        D_800D2E69 = 0;
+    if (gSwimOverrideUpdatePending != 0) {
+        task_update_swim_override();
+        gSwimOverrideUpdatePending = 0;
     }
     i = 0;
     if (count > 0) {
@@ -257,7 +257,7 @@ void task_run_scripts(s32 mode) {
         (event_script_query(0, 0x2000, 0x93) == 0) && (mode == 2)) {
         return;
     }
-    func_1509C228();
+    task_update_swim_override();
     index = 0;
     if ((s32)gEventScripts.count > 0) {
         do {
@@ -410,7 +410,7 @@ void task_move_done_bits(void) {
 
 s32 event_script_command(s32, s32, s32, ...);
 
-void func_1509C228(void) {
+void task_update_swim_override(void) {
     if ((gKnownActionsLastByte & 8) ||
         (gTaskDoneBits[TASK_LEAVE_POO_CABIN >> 3] & (1 << (TASK_LEAVE_POO_CABIN & 7)))) {
         event_script_command(2, 0x2000, 0x36, 0, 1);

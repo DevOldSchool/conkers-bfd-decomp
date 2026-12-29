@@ -9,7 +9,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_directly_called_families.md
  */
 
-void func_15000090(void) {
+void game_release_stopped_music(void) {
     music_release_stopped();
 }
 void music_change(s32, s32, s32);
@@ -188,9 +188,9 @@ void music_start_level(void) {
 void views_reset_tint(s32);
 void *light_alloc_array(s32);
 
-void func_150006E0(s32 level) {
+void views_init_level_lights_and_planes(s32 level) {
     s32 i;
-    s32 j;
+    s32 view;
     u8 *first;
     u8 *second;
 
@@ -198,10 +198,10 @@ void func_150006E0(s32 level) {
     gFarPlane = (f32)(u32)gSceneHeader->farPlane;
     D_800D3670 = 100.0f - gFarPlane;
     views_reset_tint(level);
-    for (j = 0; j < 4; j++) {
+    for (view = 0; view < 4; view++) {
         for (i = 0; i < 3; i++) {
-            gViewPrimitiveColors[j][i] = 0;
-            gViewEnvironmentColors[j][i] = 0;
+            gViewPrimitiveColors[view][i] = 0;
+            gViewEnvironmentColors[view][i] = 0;
         }
     }
     for (i = 0; i < 3; i++) {
@@ -214,19 +214,19 @@ void func_150006E0(s32 level) {
     for (i = 0; i <= gViewLastIndex; i++) {
         gLevelLightBuffers[i] = (s32)light_alloc_array(gLevelLightMax);
     }
-    for (j = 0; j <= gViewLastIndex; j++) {
+    for (view = 0; view <= gViewLastIndex; view++) {
         for (i = 0; i < 2; i++) {
-            gLevelAmbientLights[j][i].l.col[0] = gLevelAmbientLights[j][i].l.colc[0] = 0xFF;
-            gLevelAmbientLights[j][i].l.col[1] = gLevelAmbientLights[j][i].l.colc[1] = 0xFF;
-            gLevelAmbientLights[j][i].l.col[2] = gLevelAmbientLights[j][i].l.colc[2] = 0xFF;
+            gLevelAmbientLights[view][i].l.col[0] = gLevelAmbientLights[view][i].l.colc[0] = 0xFF;
+            gLevelAmbientLights[view][i].l.col[1] = gLevelAmbientLights[view][i].l.colc[1] = 0xFF;
+            gLevelAmbientLights[view][i].l.col[2] = gLevelAmbientLights[view][i].l.colc[2] = 0xFF;
         }
     }
-    for (j = 0; j <= gViewLastIndex; j++) {
-        gViewPendingFieldOfView[j * 3] = -1.0f;
+    for (view = 0; view <= gViewLastIndex; view++) {
+        gViewPendingFieldOfView[view * 3] = -1.0f;
     }
     gViewFieldOfViewPending = 0;
-    for (j = 0; j <= gViewLastIndex; j++) {
-        gViewPendingClipPlanes[j * 2] = -1.0f;
+    for (view = 0; view <= gViewLastIndex; view++) {
+        gViewPendingClipPlanes[view * 2] = -1.0f;
     }
     gViewClipPlanesPending = 0;
 }

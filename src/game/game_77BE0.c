@@ -53,7 +53,7 @@ typedef struct PlacedObjectLinkActor {
 typedef struct ActorUpdateExtension {
     u8 unk_0[0x1C];
     f32 waterRiseSpeed;
-    u8 unk_20;
+    u8 swimFlags;
     u8 unk_21;
     s8 unk_22;
     u8 unk_23[0x33];
@@ -355,7 +355,7 @@ f32 player_update_swimming(Actor *actor, f32 waterDelta) {
         stickY = 80;
     }
     depth = (actor->y_position - ((actor->waterY - 60.0f) - 170.0f)) * 2.0f;
-    if ((((ActorUpdateExtension *)actor->extension)->unk_20 & 1) ||
+    if ((((ActorUpdateExtension *)actor->extension)->swimFlags & 1) ||
         ((ActorUpdateExtension *)actor->extension)->unk_21 != 0) {
         actor->airUsedTicks = 0;
         if (depth < 400.0f) {
@@ -404,7 +404,7 @@ f32 player_update_swimming(Actor *actor, f32 waterDelta) {
         actor->y_position < (actor->waterY - 60.0f) + 20.0f) {
         if (actor->in_water == 1U) {
             if ((((actor->waterY - 50.0f) < actor->boxFrontY) ||
-                 (((ActorUpdateExtension *)actor->extension)->unk_20 & 1)) &&
+                 (((ActorUpdateExtension *)actor->extension)->swimFlags & 1)) &&
                 actor->health != 0) {
                 if (actor->airUsedTicks > 30) {
                     if (actor->airUsedTicks > 1500) {
@@ -797,7 +797,7 @@ void player_update_movement_animation(Actor *actor, s32 requestedAnimation, f32 
     if (actor->counter3 == 0 && actor->stunned == 0 && actor->in_water == 0) {
         if (actor->counter5 == 0 && extension->actionStage != 3) {
             actor->counter2 = 1;
-            actor->unk100 &= 0xF3;
+            actor->movementAnimationFlags &= 0xF3;
             gPlayerUpdateFlags |= 0x80;
             speed = 1.0f;
             start = 0.0f;
@@ -857,7 +857,7 @@ void player_update_movement_animation(Actor *actor, s32 requestedAnimation, f32 
                 if (actor->heightAboveGround > 60.0f && actor->extension->transport == 0) {
                     speed = 0.5f;
                     anim = 0x38;
-                    actor->unk100 |= 0x10;
+                    actor->movementAnimationFlags |= 0x10;
                 }
                 if (actor->xz_velocity > 18.0f && actor->extension->actionStage != 1 &&
                      actor->extension->actionStage != 3 && inputSpeed == 0.0f &&
@@ -985,7 +985,7 @@ typedef void (*ActorStateCallback)(Actor *);
 struct SplitBodyMotion;
 
 void player_update(Actor *);
-void func_15052458(s32);
+void actor_state_6_noop(s32);
 void actor_remove_if_dead(u8 *);
 void actor_update_flight(Actor *);
 void actor_refresh_immunity_and_pose(Actor *);
@@ -993,7 +993,7 @@ void actor_update_death_effect_yaw(Actor *);
 void actor_update_fade_yaw(Actor *);
 void actor_update_removal_counter(u8 *);
 void thrown_object_update(Actor *);
-void func_150548D8(s32);
+void actor_state_5_noop(s32);
 void platform_start_parent_script(Actor *);
 void actor_remove_at_animation_end(Actor *);
 void actor_update_anvil_or_crossbow(Actor *);
@@ -1001,41 +1001,43 @@ void projectile_update_motion_and_hits(Actor *);
 void actor_update_corpse(Actor *);
 void actor_update_sinking_death(Actor *);
 void player_update_shrinking_death(Actor *);
-void func_150B10F0(Actor *);
-void func_150B12FC(Actor *);
-void func_150B1484(u8 *);
-void func_150B17DC(u8 *);
-void func_150B19E0(Actor *);
-void func_150BDB70(Actor *);
+void actor_update_water_pull(Actor *);
+void actor_update_banked_path(Actor *);
+void actor_update_scripted_flight(u8 *);
+void actor_update_swinging_carrier(u8 *);
+void actor_update_dripping_pickup(Actor *);
+void actor_update_aim_mount(Actor *);
 void actor_update_timed_attachment(Actor *);
 void actor_update_rolling(u8 *);
 void actor_update_spinning_projectile(u8 *);
-void func_150CE740(Actor *);
+void actor_update_rideable(Actor *);
 void actor_update_split_half(struct SplitBodyMotion *);
 void level_w1_raptor_nest_actor_pre_update(s32);
 void level_w1_raptor_nest_actor_post_update(s32);
 void actor_update_transport(Actor *);
-void func_150E0BE0(Actor *);
+void actor_update_pushed_movement(Actor *);
 void tank_update(Actor *);
 void actor_update_immune_aim_view(Actor *);
 void actor_update_immune_scripted_movement(Actor *);
-void func_150F34F4(Actor *);
+void actor_update_flying_carrier(Actor *);
 
 s32 D_80086000 = 0;
 void (*gActorPreUpdateCallbacks[2])(void *) = { NULL, (void (*)(void *))level_w1_raptor_nest_actor_pre_update };
 void (*gActorPostUpdateCallbacks[2])(void *) = { NULL, (void (*)(void *))level_w1_raptor_nest_actor_post_update };
 ActorStateCallback gActorStateCallbacks[43] = {
     NULL, player_update, actor_update_scripted_movement, (ActorStateCallback)actor_update_removal_counter,
-    thrown_object_update, (ActorStateCallback)func_150548D8, (ActorStateCallback)func_15052458, func_150B12FC,
-    actor_update_fade_yaw, (ActorStateCallback)func_150B1484, func_150B19E0, (ActorStateCallback)func_150B17DC,
+    thrown_object_update, (ActorStateCallback)actor_state_5_noop, (ActorStateCallback)actor_state_6_noop,
+                           actor_update_banked_path,
+    actor_update_fade_yaw, (ActorStateCallback)actor_update_scripted_flight, actor_update_dripping_pickup,
+                            (ActorStateCallback)actor_update_swinging_carrier,
     actor_update_flight, actor_update_death_effect_yaw, NULL, actor_refresh_immunity_and_pose,
-    func_150B10F0, actor_update_scripted_movement, platform_start_parent_script,
+    actor_update_water_pull, actor_update_scripted_movement, platform_start_parent_script,
         (ActorStateCallback)actor_update_spinning_projectile,
-    (ActorStateCallback)actor_update_spinning_projectile, func_150F34F4, NULL, NULL,
-    (ActorStateCallback)actor_update_rolling, (ActorStateCallback)actor_remove_if_dead, func_150E0BE0,
+    (ActorStateCallback)actor_update_spinning_projectile, actor_update_flying_carrier, NULL, NULL,
+    (ActorStateCallback)actor_update_rolling, (ActorStateCallback)actor_remove_if_dead, actor_update_pushed_movement,
      actor_remove_at_animation_end,
-    actor_update_anvil_or_crossbow, NULL, tank_update, func_150CE740,
+    actor_update_anvil_or_crossbow, NULL, tank_update, actor_update_rideable,
     actor_update_transport, projectile_update_motion_and_hits, NULL, actor_update_immune_scripted_movement,
-    func_150BDB70, actor_update_immune_aim_view, actor_update_timed_attachment, actor_update_corpse,
+    actor_update_aim_mount, actor_update_immune_aim_view, actor_update_timed_attachment, actor_update_corpse,
     (ActorStateCallback)actor_update_split_half, player_update_shrinking_death, actor_update_sinking_death,
 };

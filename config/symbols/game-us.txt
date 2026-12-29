@@ -2,18 +2,18 @@
 // Evidence: docs/evidence/boundaries/game/mapping/game_return_callback_symbols.md
 // These names describe addresses only; all bodies remain ROM-derived ASM.
 
-func_1506B070 = 0x1506B070; // type:func size:0x8
-func_1506B368 = 0x1506B368; // type:func size:0x8
-func_1506B3B0 = 0x1506B3B0; // type:func size:0x8
-func_1506B5A4 = 0x1506B5A4; // type:func size:0x8
-func_1506B5AC = 0x1506B5AC; // type:func size:0x8
-func_1506D4EC = 0x1506D4EC; // type:func size:0x8
-func_1506D950 = 0x1506D950; // type:func size:0x8
-func_1506DCF8 = 0x1506DCF8; // type:func size:0x8
-func_1506DDB8 = 0x1506DDB8; // type:func size:0x8
-func_1507304C = 0x1507304C; // type:func size:0x8
-func_15073C48 = 0x15073C48; // type:func size:0x8
-func_15073F54 = 0x15073F54; // type:func size:0x8
+animation_end_noop_5 = 0x1506B070; // type:func size:0x8
+animation_end_noop_15 = 0x1506B368; // type:func size:0x8
+animation_end_noop_29 = 0x1506B3B0; // type:func size:0x8
+animation_end_noop_19 = 0x1506B5A4; // type:func size:0x8
+animation_end_noop_20 = 0x1506B5AC; // type:func size:0x8
+actor_event_noop_16 = 0x1506D4EC; // type:func size:0x8
+actor_animation_shared_noop = 0x1506D950; // type:func size:0x8
+actor_event_noop_45 = 0x1506DCF8; // type:func size:0x8
+actor_event_noop_50 = 0x1506DDB8; // type:func size:0x8
+actor_event_noop_120 = 0x1507304C; // type:func size:0x8
+animation_end_noop_50 = 0x15073C48; // type:func size:0x8
+animation_end_noop_53 = 0x15073F54; // type:func size:0x8
 actor_script_noop_61 = 0x15076600; // type:func size:0x8
 actor_script_noop_113 = 0x15076E48; // type:func size:0x8
 actor_script_shared_noop = 0x1507735C; // type:func size:0x8
@@ -334,16 +334,16 @@ D_800A2F84 = 0x800A2F84; // size:0x6
 // Two data-only files and the odd-sized model groups of game_B21B0; padding
 // follows each. See docs/evidence/data-layout/game_data_files.md and
 // game_b21b0_jump_table.md.
-// The last one, D_8009D954 (7 bytes), has no size here: it reaches the end of its
-// object's .rodata with the zeros behind it, like D_80087240 in .data.
+// The last one, gAnimationModelGroupSizes (7 bytes), has no size here: it reaches the end of its
+// object's .rodata with the zeros behind it, like gAnimationModelGroups in .data.
 gSlingshotBandVertices = 0x80084300; // size:0x50
 gGunAimOffset1 = 0x800A19E0; // size:0xC
-D_8009D920 = 0x8009D920; // size:0x15
-D_8009D938 = 0x8009D938; // size:0x5
-D_8009D940 = 0x8009D940; // size:0x2
-D_8009D944 = 0x8009D944; // size:0x3
-D_8009D948 = 0x8009D948; // size:0x2
-D_8009D94C = 0x8009D94C; // size:0x2
+gAnimationModelsFor0 = 0x8009D920; // size:0x15
+gAnimationModelsFor90 = 0x8009D938; // size:0x5
+gAnimationModelsFor58 = 0x8009D940; // size:0x2
+gAnimationModelsFor80 = 0x8009D944; // size:0x3
+gAnimationModelsFor16 = 0x8009D948; // size:0x2
+gAnimationModelsFor83 = 0x8009D94C; // size:0x2
 
 // Objects of the data-only files under src/game/data whose extent the
 // reference would otherwise read differently: a symbol padded up to the next
@@ -9264,3 +9264,76 @@ gHudPrimaryBlue = 0x800CBD62;
 gHudPrimaryAlpha = 0x800CBD63;
 gHudImageSelectors = 0x800859E0;
 gHudAnimatedSelector = 0x80085AA8;
+
+// Actor height control and carried movement. Evidence: docs/evidence/names/actor_height_and_carry_names.md
+actor_update_banked_path = 0x150B12FC; // type:func
+actor_update_scripted_flight = 0x150B1484; // type:func
+actor_update_water_pull = 0x150B10F0; // type:func
+actor_update_dripping_pickup = 0x150B19E0; // type:func
+actor_update_swinging_carrier = 0x150B17DC; // type:func
+gCarrierStunnedById = 0x800B86A4;
+gEffectTextureSource37 = 0x8008CAE0;
+
+// Rider input, aiming and flight updates. Evidence: docs/evidence/names/actor_mounts_names.md
+actor_update_rideable = 0x150CE740; // type:func
+gRideActionScripts = 0x800A0810;
+gRideMountSettings = 0x800A0818;
+gRiderButtonsPressed = 0x800BE648;
+actor_update_aim_mount = 0x150BDB70; // type:func
+actor_update_flying_carrier = 0x150F34F4; // type:func
+actor_flight_animation_speed = 0x150F34A0; // type:func
+actor_update_pushed_movement = 0x150E0BE0; // type:func
+gFirstActorMoveAngle = 0x800CC346;
+actor_state_5_noop = 0x150548D8; // type:func
+actor_state_6_noop = 0x15052458; // type:func
+
+// Animation end and event callback slots. Evidence: docs/evidence/names/animation_callback_slots_names.md
+animation_end_21_set_flag = 0x1506B5B4; // type:func
+animation_end_22_set_flag = 0x1506B5CC; // type:func
+actor_event_set_movement_animation_flags = 0x1506ED4C; // type:func
+actor_callback_11_pass_zeros = 0x1506F8C0; // type:func
+actor_callback_11_noop = 0x1519EF70; // type:func
+actor_callback_41_pass_zero = 0x1506FEF8; // type:func
+actor_callback_42_pass_one = 0x1506FF24; // type:func
+actor_callback_41_42_noop = 0x151AB920; // type:func
+actor_callback_noop_91 = 0x1507161C; // type:func
+
+// Actor effect and movement hooks. Evidence: docs/evidence/names/actor_effect_slots_names.md
+actor_start_effect_noop_9 = 0x1514E824; // type:func
+actor_start_effect_noop_11 = 0x1514D96C; // type:func
+actor_start_effect_noop_13 = 0x1514DB58; // type:func
+actor_start_effect_noop_21 = 0x1514DE88; // type:func
+actor_start_effect_noop_34 = 0x1514DE38; // type:func
+actor_start_effect_noop_35 = 0x1514DE44; // type:func
+actor_start_effect_noop_40 = 0x1514DE2C; // type:func
+actor_state_effect_noop_8 = 0x151AA170; // type:func
+actor_script_begin_move_flag_2 = 0x15075BB8; // type:func
+actor_script_go_to_path_point_mode_11 = 0x150779A8; // type:func
+actor_draw_type_3_entry_noop = 0x151045E0; // type:func
+actor_shot_part_hit_noop = 0x15104608; // type:func
+sprite_effect_update_keep_alive = 0x151045F4; // type:func
+sprite_effect_allow_draw = 0x15104620; // type:func
+collision_find_nearest_upward_height = 0x15104634; // type:func
+
+// Actor animation groups and saved respawn index. Evidence: docs/evidence/names/animation_groups_and_respawn_index_names.md
+gAnimationModelGroups = 0x80087240;
+gAnimationModelGroupSizes = 0x8009D954;
+gAnimationModelsFor5 = 0x8009D950;
+actor_set_respawn_index = 0x15085410; // type:func
+actor_get_respawn_index = 0x15085420; // type:func
+
+// Level music and view setup. Evidence: docs/evidence/names/view_light_and_projection_setup_names.md
+game_release_stopped_music = 0x15000090; // type:func
+views_init_level_lights_and_planes = 0x150006E0; // type:func
+
+// Actor look hook and transport spray. Evidence: docs/evidence/names/actor_look_hook_and_transport_spray_names.md
+actor_look_target_index_noop = 0x1507E9E8; // type:func
+transport_spray_sample_edge = 0x150B0A60; // type:func
+
+// Animation playback and visible actor pass. Evidence: docs/evidence/names/animation_step_and_actor_pass_names.md
+animation_advance = 0x1507BDB0; // type:func
+actors_advance_visible_animations = 0x1507C22C; // type:func
+
+// Task-controlled swimming flags. Evidence: docs/evidence/names/task_swim_flags_names.md
+task_update_swim_override = 0x1509C228; // type:func
+gSwimOverrideUpdatePending = 0x800D2E69;

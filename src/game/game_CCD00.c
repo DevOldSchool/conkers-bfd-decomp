@@ -90,7 +90,7 @@ s32 task_command(s32 arg0, s32 arg1, s32 *arg2) {
         }
         break;
     case 9:
-        D_800D2E69 = 1;
+        gSwimOverrideUpdatePending = 1;
         if (arg2[2] != 0) {
             gKnownActions[arg2[3] >> 3] |= 1 << (arg2[3] & 7);
         } else {

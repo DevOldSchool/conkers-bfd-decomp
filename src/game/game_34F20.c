@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_early_callback_state_groups.md
  */
 
-void func_15000090(void);
+void game_release_stopped_music(void);
 void func_15005270(void);
 void cutscene_clear_pending(void);
 void multiplayer_update_flag(s16, s32);
@@ -30,12 +30,12 @@ void game_start_at_level(s16 viewMode, s16 playerMask, s16 level) {
     player_reset_health_display();
     tasks_init();
     bots_reset();
-    func_15000090();
+    game_release_stopped_music();
     gRumbleProbe = 1;
     gRespawnAfterDeath = 0;
     gLoadScreenWhite = 0;
 }
-void func_150006E0(s32);
+void views_init_level_lights_and_planes(s32);
 void level_texture_orbit_reset(void);
 void collision_set_actor_floor_margin(s32);
 void level_load_header(s32);
@@ -241,7 +241,7 @@ void level_load(void) {
     spawns_load_level(gLevel);
     cameras_init_level(gLevel, resource);
     players_reset_size();
-    func_150006E0(gLevel);
+    views_init_level_lights_and_planes(gLevel);
     views_set_clip_planes(0);
     for (i = 0; i <= gViewLastIndex; i++) {
         camera_set_snap_frames(&gCameras[i], 1);

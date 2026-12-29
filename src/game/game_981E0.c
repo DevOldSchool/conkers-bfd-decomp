@@ -168,12 +168,12 @@ void player_pick_drunk_walk(s32 arg0);
 void animation_end_play_38(void) {
     s32 var_v1;
 
-    var_v1 = gActorCurrent->unk100;
+    var_v1 = gActorCurrent->movementAnimationFlags;
     if (var_v1 & 8) {
-        gActorCurrent->unk100 = (u8) (var_v1 | 4);
-        var_v1 = gActorCurrent->unk100;
+        gActorCurrent->movementAnimationFlags = (u8) (var_v1 | 4);
+        var_v1 = gActorCurrent->movementAnimationFlags;
     }
-    gActorCurrent->unk100 = (u8) (var_v1 & 0xF7);
+    gActorCurrent->movementAnimationFlags = (u8) (var_v1 & 0xF7);
     actor_play_animation(gActorCurrent, 0x38, 1.0f, 5.0f, 0.0f, 0.0f, 0);
 }
 void player_lose_life(s32 arg0);
@@ -188,7 +188,7 @@ void animation_end_play_39(void) {
     gActorCurrent->unk1CB = 1;
     actor_play_animation(gActorCurrent, 0x39, 1.0f, 5.0f, 0.0f, 0.0f, 0);
 }
-void func_1506B070(void) {
+void animation_end_noop_5(void) {
 
 }
 /* Call context: actor_event_play_animation: unique active project prototype */
@@ -253,14 +253,14 @@ void animation_end_carry_player(void) {
 void animation_end_play_3e(void) {
     actor_play_animation(gActorCurrent, 0x3E, 1.0f, 5.0f, 0.0f, 0.0f, 0);
 }
-void func_1506B368(void) {
+void animation_end_noop_15(void) {
 
 }
 void animation_end_lose_life(void) {
     player_lose_life(gActorCurrent - gActors);
     return;
 }
-void func_1506B3B0(void) {
+void animation_end_noop_29(void) {
 }
 /* Call context: math_heading: unique active declaration in the allowed source */
 u16 math_heading(f32, f32, s32);
@@ -330,14 +330,14 @@ void animation_end_get_up_or_die(void) {
     }
     player_die(gActorCurrent, 1);
 }
-void func_1506B5A4(void) {
+void animation_end_noop_19(void) {
 }
-void func_1506B5AC(void) {
+void animation_end_noop_20(void) {
 }
-void func_1506B5B4(void) {
+void animation_end_21_set_flag(void) {
     gActorCurrent->unk1CB = 1;
 }
-void func_1506B5CC(void) {
+void animation_end_22_set_flag(void) {
     gActorCurrent->unk1CB = 1;
 }
 void actor_fade(Actor *, u8, u8, u8, u8);
@@ -1211,7 +1211,7 @@ void actor_event_launch_missile(void) {
         actor->y_scale = 0.5f;
     }
 }
-void func_1506D4EC(void) {
+void actor_event_noop_16(void) {
 }
 void actor_event_freeze_animation(void) {
     actor_play_animation(gActorCurrent, gActorCurrent->animationId.uh,
@@ -1295,7 +1295,7 @@ void actor_event_finish_climb_up(void) {
     actor_play_animation(gActorCurrent, 0xF, 1.0f, 0.0f, 0.0f, 0.0f, 0);
     gActorCurrent->x_position += sp34;
     gActorCurrent->z_position += sp30;
-    gActorCurrent->unk100 |= 2;
+    gActorCurrent->movementAnimationFlags |= 2;
     gActorCurrent->heightAboveGround = 0.0f;
     gActorCurrent->counter5 = 0x14;
     gActorCurrent->extension->cameraJolt = 0xC;
@@ -1304,7 +1304,7 @@ void actor_event_finish_climb_up(void) {
 void animation_end_start_climb_down(void) {
     gActorCurrent->y_position = (f32) (gActorCurrent->y_position - 80.0f);
     actor_play_animation(gActorCurrent, 0x297, 1.0f, 0.0f, 0.0f, 0.0f, 0);
-    gActorCurrent->unk100 = (u8) (gActorCurrent->unk100 & 0xFFDF);
+    gActorCurrent->movementAnimationFlags = (u8) (gActorCurrent->movementAnimationFlags & 0xFFDF);
     gActorCurrent->counter5 = 0;
     gActorCurrent->disable_run = 0;
     gActorCurrent->extension->climbFromTop = 0;
@@ -1313,7 +1313,7 @@ void animation_end_start_climb_down(void) {
 void actor_event_allow_restart(void) {
     gActorCurrent->unk103 = (s8)gActorEventParameter;
 }
-void func_1506D950(void) {
+void actor_animation_shared_noop(void) {
 }
 
 void actor_event_set_child_flag(void) {
@@ -1396,7 +1396,7 @@ void actor_event_set_work_word_2(void) {
 void actor_event_set_health(void) {
     gActorCurrent->health = (s8)gActorEventParameter;
 }
-void func_1506DCF8(void) {
+void actor_event_noop_45(void) {
 }
 void actor_event_add_no_shove_flags(void) {
     if (gActorEventParameter == 0) {
@@ -1419,7 +1419,7 @@ void actor_event_set_matrix_physics(void) {
         gActorCurrent->moveAngle = (u16) gActorCurrent->facingAngle;
     }
 }
-void func_1506DDB8(void) {
+void actor_event_noop_50(void) {
 }
 extern s32 scene_camera_above_threshold(s32 arg0);
 void particle_emitter_create_if_ready(s32 arg0, s32 arg1, u8 arg2, s32 arg3);
@@ -1840,11 +1840,11 @@ void actor_event_set_hop_velocity(void) {
 }
 void actor_event_start_jump(void) {
     gActorCurrent->counter5 = (s8) gActorEventParameter;
-    gActorCurrent->unk100 = (s8) (gActorCurrent->unk100 | 0x10);
+    gActorCurrent->movementAnimationFlags = (s8) (gActorCurrent->movementAnimationFlags | 0x10);
     gActorCurrent->extension->jumpStage = 1;
 }
-void func_1506ED4C(void) {
-    gActorCurrent->unk100 = (s8)gActorEventParameter;
+void actor_event_set_movement_animation_flags(void) {
+    gActorCurrent->movementAnimationFlags = (s8)gActorEventParameter;
 }
 void actor_event_block_hover_and_slam(void) {
     gActorCurrent->unkA9 = 5;
@@ -2253,11 +2253,11 @@ void actor_callback_flamethrower_joint_13(s32 arg0) {
     descriptor.field_11A = 17;
     flamethrower_trail_create(0, &descriptor, 0xFF, 0);
 }
-/* Call context: func_1519EF70: unique active project prototype */
-void func_1519EF70(s32, s32, s32);
+/* Call context: actor_callback_11_noop: unique active project prototype */
+void actor_callback_11_noop(s32, s32, s32);
 
-void func_1506F8C0(s32 arg0) {
-    func_1519EF70((s32) gActorCurrent, 0, 0);
+void actor_callback_11_pass_zeros(s32 parameter) {
+    actor_callback_11_noop((s32) gActorCurrent, 0, 0);
 }
 f32 random_fraction(void);
 
@@ -2372,16 +2372,16 @@ void actor_callback_four_foot_ripple_2(s32 arg0) {
 void actor_callback_four_foot_ripple_3(s32 arg0) {
     actor_create_foot_ripple((u8 *)gActorCurrent, 3);
 }
-/* Call context: func_151AB920: unique active project prototype */
-void func_151AB920(s32, s32);
+/* Call context: actor_callback_41_42_noop: unique active project prototype */
+void actor_callback_41_42_noop(s32, s32);
 
-void func_1506FEF8(s32 arg0) {
-    func_151AB920((s32) gActorCurrent, 0);
+void actor_callback_41_pass_zero(s32 parameter) {
+    actor_callback_41_42_noop((s32) gActorCurrent, 0);
 }
-/* Call context: func_151AB920: unique active project prototype */
+/* Call context: actor_callback_41_42_noop: unique active project prototype */
 
-void func_1506FF24(s32 arg0) {
-    func_151AB920((s32) gActorCurrent, 1);
+void actor_callback_42_pass_one(s32 parameter) {
+    actor_callback_41_42_noop((s32) gActorCurrent, 1);
 }
 
 void actor_callback_liquid_spray(s32 arg0) {
@@ -2918,7 +2918,7 @@ void actor_callback_gun_smoke_3(s32 arg0) {
     gun_smoke_stop(gActorCurrent);
     gun_smoke_create((u8 *)gActorCurrent, 3, 0x78, 0xFF, 1);
 }
-void func_1507161C(s32 arg0) {
+void actor_callback_noop_91(s32 parameter) {
 
 }
 
@@ -3638,7 +3638,7 @@ void actor_event_fire_shot(void) {
                       gActorCurrent->hitCenterY,
                   gActorCurrent->z_position, x, y, z, gDebugActorIndex, 0x12);
 }
-void func_1507304C(void) {
+void actor_event_noop_120(void) {
 }
 void actor_event_set_sight_delay(void) {
     gActorCurrent->sightDelay = (s16)gActorEventParameter;
@@ -3878,7 +3878,7 @@ void actor_event_set_rope_swing(void) {
 void animation_end_play_idle(void) {
     player_play_idle();
 }
-void func_15073C48(void) {
+void animation_end_noop_50(void) {
 }
 void actor_event_fly_at_target_height(void) {
     gActorCurrent->unk224 = (s16) (s32) (*(f32 *)((u8 *) &gFirstActorY + (gActorCurrent->scriptTarget * 0x32C)) +
@@ -3948,7 +3948,7 @@ void actor_event_set_attachment_3c_time(void) {
         temp_v0->unk_38 = 0x960;
     }
 }
-void func_15073F54(void) {
+void animation_end_noop_53(void) {
 }
 void actor_event_set_bounce_factor(void) {
     gActorCurrent->bounceFactor = (s8)gActorEventParameter;
@@ -4485,7 +4485,8 @@ typedef void (*ActorImpactCallback)(void *, void *, u8 *);
 void (*gActorCallbacks[])(s32) = {
     actor_callback_shed_piece_ahead, actor_callback_shed_piece_aside, NULL, actor_callback_debris_burst,
     actor_callback_liquid_stream_50, NULL, actor_callback_heavy_step_left, actor_callback_heavy_step_right,
-    actor_callback_trail_ring_burst, actor_callback_flamethrower_joint_12, actor_callback_stop_flame_jet, func_1506F8C0,
+    actor_callback_trail_ring_burst, actor_callback_flamethrower_joint_12, actor_callback_stop_flame_jet,
+        actor_callback_11_pass_zeros,
     actor_callback_flamethrower_joint_13, actor_callback_stop_flamethrower, NULL, actor_callback_tracer_joint_20_x482,
     actor_callback_tracer_joint_20_x241, actor_callback_tracer_joint_26, NULL, actor_callback_fire_twin_gun,
     actor_callback_fire_twin_gun, NULL, NULL, actor_callback_ground_bits_ring_70,
@@ -4494,7 +4495,8 @@ void (*gActorCallbacks[])(s32) = {
     actor_callback_tracer_joint_1, actor_callback_flame_jet_5, actor_callback_joint_trail_pair_watch,
         actor_callback_foot_ripple_0,
     actor_callback_foot_ripple_1, actor_callback_four_foot_ripple_0, actor_callback_four_foot_ripple_1, actor_callback_four_foot_ripple_2,
-    actor_callback_four_foot_ripple_3, func_1506FEF8, func_1506FF24, actor_callback_liquid_spray,
+    actor_callback_four_foot_ripple_3, actor_callback_41_pass_zero, actor_callback_42_pass_one,
+        actor_callback_liquid_spray,
     actor_callback_ground_impact_0, actor_callback_ground_impact_1, actor_callback_ground_impact_2, actor_callback_stomp,
     actor_callback_bite_blood, actor_callback_wide_splatter, actor_callback_ground_splatter, actor_callback_flame_jet_6,
     actor_callback_stop_flame_jet, actor_callback_joint_10_pieces, actor_callback_joint_0_blood_spray,
@@ -4509,7 +4511,7 @@ void (*gActorCallbacks[])(s32) = {
     actor_callback_muzzle_flash, actor_callback_twin_muzzle_flash_joint_2, actor_callback_twin_muzzle_flash_joint_1, NULL,
     NULL, actor_callback_start_gunfire, actor_callback_fire_gun_slot_5, actor_callback_fire_carried_gun,
     actor_callback_shotgun_far, actor_callback_start_joint_strand, actor_callback_start_joint_strand, actor_callback_stop_joint_strands,
-    actor_callback_gun_smoke_4, actor_callback_gun_smoke_2, actor_callback_gun_smoke_3, func_1507161C,
+    actor_callback_gun_smoke_4, actor_callback_gun_smoke_2, actor_callback_gun_smoke_3, actor_callback_noop_91,
     actor_callback_shotgun, actor_callback_shotgun_last, actor_callback_shotgun_casing, actor_callback_large_spark_trail_burst,
     actor_callback_rumble, actor_callback_start_glow_of_actor_18, actor_callback_stop_glow_of_actor_18, actor_callback_twin_jets,
     actor_callback_stop_particle_emitters, actor_callback_small_casing, actor_callback_sparks_at_foot, actor_callback_joint_5_splash_0,
@@ -4518,43 +4520,46 @@ void (*gActorCallbacks[])(s32) = {
 };
 /* Handlers game_83300 stores by event id. */
 void (*gAnimationEndCallbacks[])(void) = {
-    func_1506D950, player_play_idle, animation_end_play_38, animation_end_play_48,
-    animation_end_play_39, func_1506B070, animation_end_play_d1, func_1506D950,
+    actor_animation_shared_noop, player_play_idle, animation_end_play_38, animation_end_play_48,
+    animation_end_play_39, animation_end_noop_5, animation_end_play_d1, actor_animation_shared_noop,
     actor_event_next_animation, animation_end_play_next_and_hold, animation_end_play_3c, animation_end_play_54,
-    animation_end_play_0f, animation_end_play_3e, animation_end_carry_player, func_1506B368,
-    animation_end_play_next, animation_end_lose_life, NULL, func_1506B5A4,
-    func_1506B5AC, func_1506B5B4, func_1506B5CC, NULL,
-    animation_end_fade_out, func_1506D950, func_1506D950, func_1506D950,
-    NULL, func_1506B3B0, NULL, actor_play_turn_to_player,
+    animation_end_play_0f, animation_end_play_3e, animation_end_carry_player, animation_end_noop_15,
+    animation_end_play_next, animation_end_lose_life, NULL, animation_end_noop_19,
+    animation_end_noop_20, animation_end_21_set_flag, animation_end_22_set_flag, NULL,
+    animation_end_fade_out, actor_animation_shared_noop, actor_animation_shared_noop, actor_animation_shared_noop,
+    NULL, animation_end_noop_29, NULL, actor_play_turn_to_player,
     animation_end_finish_script_wait, animation_end_get_up_or_die, animation_end_play_59, animation_end_play_24,
     animation_end_drunk_walk, animation_end_unblock_run, animation_end_resume_drunk_walk, animation_end_remove,
     animation_end_play_2c, animation_end_nearly_sober, animation_end_play_follow_up, animation_end_restart_idle,
     animation_end_play_b5, animation_end_play_b6, animation_end_finish_action, animation_end_play_bf,
-    animation_end_play_af, animation_end_play_idle, func_15073C48, animation_end_play_c5,
-    animation_end_play_de, func_15073F54, animation_end_clear_wanted, animation_end_learn_action,
+    animation_end_play_af, animation_end_play_idle, animation_end_noop_50, animation_end_play_c5,
+    animation_end_play_de, animation_end_noop_53, animation_end_clear_wanted, animation_end_learn_action,
     animation_end_finish_grenade_throw, animation_end_play_18a_at_random, animation_end_remove_mode_1, animation_end_start_climb_down,
 };
 /* Event handlers, indexed by event id (actor_run_animation_events). */
 ActorEventCallback *gActorEventCallbacks[] = {
-    func_1506D950, actor_event_set_y_velocity, actor_event_bounce, actor_event_set_gravity,
+    actor_animation_shared_noop, actor_event_set_y_velocity, actor_event_bounce, actor_event_set_gravity,
     actor_event_clear_disable_run, actor_event_set_target_speed, actor_event_set_disable_run, actor_event_start_attack_move,
     actor_event_play_surface_sound_above_water, actor_event_play_surface_sound, actor_event_play_sound_variant, actor_event_throw_object,
-    actor_event_set_expression, actor_event_blink, actor_event_set_tile_offset, func_1506D950,
-    func_1506D4EC, actor_event_stop_tile_motion, actor_event_freeze_animation, actor_event_lose_life,
-    actor_event_set_turn_animation_set, func_1506D950, actor_event_finish_climb_up, actor_event_set_gravity_tenths,
-    actor_event_set_carried_script, actor_event_drop_carried, actor_event_allow_restart, func_1506D950,
+    actor_event_set_expression, actor_event_blink, actor_event_set_tile_offset, actor_animation_shared_noop,
+    actor_event_noop_16, actor_event_stop_tile_motion, actor_event_freeze_animation, actor_event_lose_life,
+    actor_event_set_turn_animation_set, actor_animation_shared_noop, actor_event_finish_climb_up,
+        actor_event_set_gravity_tenths,
+    actor_event_set_carried_script, actor_event_drop_carried, actor_event_allow_restart, actor_animation_shared_noop,
     func_15155F3C, actor_event_set_child_flag, actor_event_set_player_has_hit, actor_event_set_immune,
     actor_event_ground_puff, actor_event_mark_near_players, actor_event_copy_script_argument,
         actor_event_set_break_stun,
     actor_event_set_xz_velocity, actor_event_set_work_word_2, actor_event_set_hit_rule_set, actor_event_set_turn_steps,
     actor_event_play_effort_voice, actor_event_remove_child, actor_event_set_collision_half_height, actor_event_set_work_word_1,
-    actor_event_set_health, func_1506DCF8, actor_event_skip_if_not_carrying, actor_event_scale_by_distance,
-    actor_event_add_no_shove_flags, actor_event_set_matrix_physics, func_1506DDB8, actor_event_emit_above_threshold,
+    actor_event_set_health, actor_event_noop_45, actor_event_skip_if_not_carrying, actor_event_scale_by_distance,
+    actor_event_add_no_shove_flags, actor_event_set_matrix_physics, actor_event_noop_50,
+        actor_event_emit_above_threshold,
     actor_event_two_ground_puffs, actor_event_play_channel2_to_1800, actor_event_throw_carried, actor_event_play_channel1_to_8000,
     actor_event_play_channel2_to_8000, actor_event_go_to_time, NULL, NULL,
     actor_event_loop_in_air, actor_event_hold_last_frame, NULL, actor_event_set_hop_velocity,
     NULL, NULL, actor_event_start_jump, NULL,
-    func_1506ED4C, actor_event_block_hover_and_slam, actor_event_set_script_time, actor_event_turn_to_player,
+    actor_event_set_movement_animation_flags, actor_event_block_hover_and_slam, actor_event_set_script_time,
+        actor_event_turn_to_player,
     actor_event_set_movement_control, actor_event_add_task_attributes, actor_event_clear_task_attributes, actor_event_clear_movement_control,
     actor_event_play_sound_on_ground, actor_event_play_channel2_quiet_to_1800, actor_event_ground_effect, actor_event_motion_trail,
     actor_event_play_channel2_to_800, actor_event_set_wall_script, actor_event_play_channel1_to_1800, actor_event_play_channel1_to_800,
@@ -4568,7 +4573,7 @@ ActorEventCallback *gActorEventCallbacks[] = {
     actor_event_stop_sound_channel2, actor_event_play_sound_if_not_playing, actor_event_play_channel2_to_3000, actor_event_play_channel2_quiet_to_3000,
     actor_event_fade, actor_event_set_action_time, actor_event_scale_animation_speed, actor_event_end_action_phase_at_slow_animation,
     actor_event_set_stunned, actor_event_fire_shot, actor_event_set_y_velocity_deep, actor_event_launch_missile,
-    func_1507304C, actor_event_set_sight_delay, actor_event_spawn_child, actor_event_show_only_parts,
+    actor_event_noop_120, actor_event_set_sight_delay, actor_event_spawn_child, actor_event_show_only_parts,
     actor_event_show_parts, actor_event_hide_parts, actor_event_remove_actor, actor_event_remove_attached_actor,
     actor_event_shake_camera, func_150730A4, actor_event_throw_sprite, actor_event_set_primary_look_override,
     actor_event_launch_carried, actor_event_set_loop_time, actor_event_loop_for_time, actor_event_set_stick_speed,

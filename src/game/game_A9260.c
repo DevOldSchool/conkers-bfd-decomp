@@ -6,154 +6,154 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_call_connected_segments_continued.md
  */
 
-typedef struct GameA9260Anim {
-    void (*callback)(f32);
+typedef struct AnimationPlaybackPrefix {
+    void (*endCallback)(f32);
     u16 flags;
-    u8 pad6[2];
+    u8 unk_6[2];
     f32 time;
-    u8 padC[4];
+    u8 unk_C[4];
     f32 speed;
-    u8 pad14[4];
+    u8 unk_14[4];
     f32 end;
-    u8 pad1C[4];
+    u8 unk_1C[4];
     f32 start;
-    u8 pad24[4];
+    u8 unk_24[4];
     s32 id;
-    u8 pad2C[0xE];
-    s16 step;
-    s16 countdown;
-} GameA9260Anim;
+    u8 unk_2C[0xE];
+    s16 blendStep;
+    s16 blendRemaining;
+} AnimationPlaybackPrefix;
 
 f32 actor_run_animation_events(void *, f32, u8);
 
-void func_1507BDB0(GameA9260Anim *arg0, f32 arg1, Actor *arg2, s32 arg3) {
+void animation_advance(AnimationPlaybackPrefix *playback, f32 timeStep, Actor *actor, s32 sceneSlot) {
     f32 time;
     s32 flags;
-    u8 changed;
-    f32 scaled;
+    u8 restarted;
+    f32 frameDelta;
     s32 id;
-    f32 result;
+    f32 eventTime;
     f32 limit;
-    s32 step;
+    s32 turnStep;
 
-    if (arg0->id == 0) {
+    if (playback->id == 0) {
         return;
     }
-    if (arg2 != NULL) {
+    if (actor != NULL) {
         if (gCutsceneState[0] == 0) {
             if (gFrameTimeStep < 2.0f) {
-                arg1 = gFrameTimeStep * arg1;
+                timeStep = gFrameTimeStep * timeStep;
             } else {
-                arg1 = arg1 + arg1;
+                timeStep = timeStep + timeStep;
             }
         } else {
-            arg1 = gFrameTimeStep;
+            timeStep = gFrameTimeStep;
         }
     }
     if (gFrameTimeDivisor != 0) {
-        arg1 = 0.0f;
+        timeStep = 0.0f;
     }
-    limit = arg0->end;
-    scaled = arg0->speed * arg1;
-    if (limit < scaled) {
+    limit = playback->end;
+    frameDelta = playback->speed * timeStep;
+    if (limit < frameDelta) {
         time = limit;
-        time += arg0->time;
+        time += playback->time;
     } else {
-        time = scaled;
-        time += arg0->time;
+        time = frameDelta;
+        time += playback->time;
     }
-    flags = arg0->flags & 0x8000;
-    if (arg2 != NULL) {
-        flags |= arg2->movementControl & 0xE;
-        arg2->motionFlags &= 0xFFFB;
-        gDebugActorIndex = arg2 - gActors;
-        gActorCurrent = arg2;
+    flags = playback->flags & 0x8000;
+    if (actor != NULL) {
+        flags |= actor->movementControl & 0xE;
+        actor->motionFlags &= 0xFFFB;
+        gDebugActorIndex = actor - gActors;
+        gActorCurrent = actor;
     }
-    changed = 0;
-    if (arg2 != NULL && (gCutsceneState[arg3] != 1 || gCutsceneAllowAnimationEvents[arg3] != 0)) {
-        result = actor_run_animation_events(gActorCurrent, time, 0);
-        if (result != 0.0f) {
-            time = result;
+    restarted = 0;
+    if (actor != NULL && (gCutsceneState[sceneSlot] != 1 || gCutsceneAllowAnimationEvents[sceneSlot] != 0)) {
+        eventTime = actor_run_animation_events(gActorCurrent, time, 0);
+        if (eventTime != 0.0f) {
+            time = eventTime;
         }
     }
-    if (arg0->speed >= 0.0f) {
-        limit = arg0->end - 1.0f;
-        if (limit <= time && arg0->time < limit && arg0->callback != NULL) {
-            id = arg0->id;
-            if (arg2 != NULL && (arg2->movementControl & 8)) {
-                arg2->unk10C = 0;
-                arg2->events = 0;
-                arg0->speed = 0.0f;
+    if (playback->speed >= 0.0f) {
+        limit = playback->end - 1.0f;
+        if (limit <= time && playback->time < limit && playback->endCallback != NULL) {
+            id = playback->id;
+            if (actor != NULL && (actor->movementControl & 8)) {
+                actor->unk10C = 0;
+                actor->events = 0;
+                playback->speed = 0.0f;
             }
             if (gCutsceneState[0] == 0) {
-                arg0->callback(time);
+                playback->endCallback(time);
             }
-            if (id != arg0->id) {
-                time = arg0->time;
-                changed = 1;
+            if (id != playback->id) {
+                time = playback->time;
+                restarted = 1;
             }
         }
-        if (arg2 != NULL && (step = arg2->animationEndTurn) != 0 && arg0->end - 1.0f <= time) {
-            arg2->moveAngle += step << 8;
-            arg2->facingAngle = arg2->moveAngle;
-            arg2->targetAngle = arg2->moveAngle;
-            arg0->time = arg0->start;
-            if (arg2->movementControl & 4) {
-                arg2->scriptTimer = 0;
+        if (actor != NULL && (turnStep = actor->animationEndTurn) != 0 && playback->end - 1.0f <= time) {
+            actor->moveAngle += turnStep << 8;
+            actor->facingAngle = actor->moveAngle;
+            actor->targetAngle = actor->moveAngle;
+            playback->time = playback->start;
+            if (actor->movementControl & 4) {
+                actor->scriptTimer = 0;
             }
-        } else if (flags == 0 && (limit = arg0->end) <= time) {
-            changed = 1;
-            arg0->time = (time - limit) + arg0->start;
-            if (arg2 != NULL) {
-                arg2->motionFlags |= 4;
+        } else if (flags == 0 && (limit = playback->end) <= time) {
+            restarted = 1;
+            playback->time = (time - limit) + playback->start;
+            if (actor != NULL) {
+                actor->motionFlags |= 4;
             }
-        } else if (flags != 0 && (limit = arg0->end - 1.0f) <= time) {
-            if ((arg2 != NULL && (arg2->movementControl & 0xA)) || (arg0->flags & 0x8000)) {
-                arg0->time = limit;
-            } else if (arg0->time < limit) {
-                arg0->time = limit;
-                if (arg2 != NULL && (arg2->movementControl & 4)) {
-                    arg2->scriptTimer = 0;
+        } else if (flags != 0 && (limit = playback->end - 1.0f) <= time) {
+            if ((actor != NULL && (actor->movementControl & 0xA)) || (playback->flags & 0x8000)) {
+                playback->time = limit;
+            } else if (playback->time < limit) {
+                playback->time = limit;
+                if (actor != NULL && (actor->movementControl & 4)) {
+                    actor->scriptTimer = 0;
                 }
             } else {
-                arg0->time = arg0->start;
-                if (arg2 != NULL) {
-                    arg2->specialCounter = 0;
-                    arg2->motionFlags |= 2;
+                playback->time = playback->start;
+                if (actor != NULL) {
+                    actor->specialCounter = 0;
+                    actor->motionFlags |= 2;
                 }
             }
-            if (arg2 != NULL && (arg2->movementControl & 8)) {
-                arg2->unk10C = 0;
-                arg2->events = 0;
-                arg0->speed = 0.0f;
+            if (actor != NULL && (actor->movementControl & 8)) {
+                actor->unk10C = 0;
+                actor->events = 0;
+                playback->speed = 0.0f;
             }
-            if (arg0->time < 0.0f) {
-                arg0->time = 0.0f;
+            if (playback->time < 0.0f) {
+                playback->time = 0.0f;
             }
         } else {
-            arg0->time = time;
+            playback->time = time;
         }
     } else {
-        limit = arg0->start;
+        limit = playback->start;
         if (time < limit) {
-            arg0->time = (time - limit) + arg0->end;
+            playback->time = (time - limit) + playback->end;
         } else {
-            arg0->time = time;
+            playback->time = time;
         }
     }
-    if (arg0->countdown > 0) {
-        arg0->countdown -= arg0->step * gFrameTicks;
+    if (playback->blendRemaining > 0) {
+        playback->blendRemaining -= playback->blendStep * gFrameTicks;
     }
-    if (arg2 != NULL) {
-        if (changed) {
-            actor_run_animation_events(gActorCurrent, arg0->time, 0);
+    if (actor != NULL) {
+        if (restarted) {
+            actor_run_animation_events(gActorCurrent, playback->time, 0);
         }
-        arg2->animationTime = arg0->time;
+        actor->animationTime = playback->time;
     }
 }
 s32 cutscene_controls_actor(void *);
 
-void func_1507C22C(s32 arg0) {
+void actors_advance_visible_animations(s32 sceneSlot) {
     s32 i;
     Actor *entry;
     s32 animation;
@@ -162,12 +162,12 @@ void func_1507C22C(s32 arg0) {
         entry = &gActors[i];
         if (entry->interaction_state == 0) continue;
         if (entry->taskAttributes & 0x200) continue;
-        if ((arg0 != 0) && (entry->drawType != 4)) continue;
+        if ((sceneSlot != 0) && (entry->drawType != 4)) continue;
         if ((gCutsceneActorsOnly != 0) && (gCutsceneUpdateAllActors[0] == 0) &&
             (cutscene_controls_actor(entry) == 0)) continue;
         animation = (s32)entry->animation;
         if ((animation != 0) && (entry->visibleFlags != 0)) {
-            func_1507BDB0((GameA9260Anim *)animation, entry->timeScale, entry, arg0);
+            animation_advance((AnimationPlaybackPrefix *)animation, entry->timeScale, entry, sceneSlot);
         }
     }
 }

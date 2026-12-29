@@ -206,6 +206,15 @@
 | Title, chapter and pause menu navigation, waiting for review | [Stick history, chapter colors, title text timing and menu option aliases](menu_navigation_names.md) |
 | Ring buffer byte operations, waiting for review | [Wraparound copies, length prefixes and truncated records](ring_buffer_names.md) |
 | Queued HUD layouts, waiting for review | [Layout node links, selector metadata, format strings and style state](hud_layout_queue_names.md) |
+| Actor height control and carried movement, waiting for review | [Banking, scripted flight height, linked cargo and movement in water](actor_height_and_carry_names.md) |
+| Rider input, aiming and flight updates, waiting for review | [Actor state slots, mount scripts, steering and movement responses](actor_mounts_names.md) |
+| Animation end and event callback slots, waiting for review | [Shared no-op entries, forwarded actor parameters and movement animation flags](animation_callback_slots_names.md) |
+| Actor effect and movement hooks, waiting for review | [Startup and state effect slots, sprite decisions, script moves and ground height](actor_effect_slots_names.md) |
+| Actor animation groups and saved respawn index, waiting for review | [Model representatives, point selection and script access](animation_groups_and_respawn_index_names.md) |
+| Level music and view setup, waiting for review | [Stopped sequences, light buffers and pending view changes](view_light_and_projection_setup_names.md) |
+| Actor look hook and transport spray, waiting for review | [Target indices and water spray along three edges](actor_look_hook_and_transport_spray_names.md) |
+| Animation playback and visible actor pass, waiting for review | [Frame advancement, actor events and blending](animation_step_and_actor_pass_names.md) |
+| Task-controlled swimming flags, waiting for review | [Deferred updates, rising to the surface and the air counter](task_swim_flags_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

@@ -2084,7 +2084,7 @@ void player_update_landing(Actor *actor, f32 floor) {
                 ((struct Game83300ActorState *)actor->extension)->unk_51 = 1;
                 actor->extension->jumpStage = 0;
             }
-            actor->unk100 &= 0xFD;
+            actor->movementAnimationFlags &= 0xFD;
             if (((actor->groundMaterial >> 12) & 0xF) == 1) {
                 if (gLevel == LEVEL_W1_DINO_ARENA) {
                     player_burst_on_ground(actor, 0xFF, 1);
@@ -2184,7 +2184,7 @@ void player_update_landing(Actor *actor, f32 floor) {
                     }
                     actor->heightAboveGround = 0.0f;
                     actor->moveAngle = actor->facingAngle;
-                    actor->unk100 &= 0x8B;
+                    actor->movementAnimationFlags &= 0x8B;
                     actor->y_position = floor;
                     actor->unkA9 = 0;
                     actor->y_velocity = -4.0f;
@@ -2246,17 +2246,18 @@ void player_update_landing(Actor *actor, f32 floor) {
                         animation = 0;
                         if ((s32)actor->heightAboveGround > 0) {
                             if (actor->extension->actionStage != 1 && actor->extension->actionStage != 3 && actor->extension->transport == 0 &&
-                                ((actor->unk100 & 0x10) ||
-                                 (!(actor->unk100 & 8) &&
-                                  ((actor->stickSpeed == 0.0f && actor->unkA8 == 0) || (actor->unk100 & 4))))) {
-                                if (actor->unk100 & 0x10) {
+                                ((actor->movementAnimationFlags & 0x10) ||
+                                 (!(actor->movementAnimationFlags & 8) &&
+                                  ((actor->stickSpeed == 0.0f && actor->unkA8 == 0) ||
+                                   (actor->movementAnimationFlags & 4))))) {
+                                if (actor->movementAnimationFlags & 0x10) {
                                     actor->counter5 = 8;
-                                    if (!(actor->unk100 & 0x40)) {
+                                    if (!(actor->movementAnimationFlags & 0x40)) {
                                         actor->xz_velocity = 0.0f;
                                         actor->counter5 = 0xD;
                                         recoil = 5;
                                     }
-                                } else if (actor->unk100 & 4) {
+                                } else if (actor->movementAnimationFlags & 4) {
                                     actor->xz_velocity *= 0.7f;
                                     actor->counter5 = 0x14;
                                 } else {
@@ -2296,18 +2297,18 @@ void player_update_landing(Actor *actor, f32 floor) {
                                 }
                             }
                         }
-                        if (animation != 0 && !(actor->unk100 & 0x20)) {
+                        if (animation != 0 && !(actor->movementAnimationFlags & 0x20)) {
                             actor_play_animation(actor, animation, 1.0f, 2.0f, 0.0f, 0.0f, 0);
                         }
-                        if (!(actor->unk100 & 0x80)) {
-                            actor->unk100 = 1;
+                        if (!(actor->movementAnimationFlags & 0x80)) {
+                            actor->movementAnimationFlags = 1;
                         }
                         if (!resetFlags) {
-                            actor->unk100 = 0x90;
+                            actor->movementAnimationFlags = 0x90;
                         }
                     } break;
                 }
-                if (actor->heightAboveGround > 0.0f && !(actor->unk100 & 8)) {
+                if (actor->heightAboveGround > 0.0f && !(actor->movementAnimationFlags & 8)) {
                     if (gSlideClass != 0) {
                         if (actor->xz_velocity > 20.0f) {
                             actor->xz_velocity = 20.0f;
@@ -2323,7 +2324,7 @@ void player_update_landing(Actor *actor, f32 floor) {
                 }
                 actor->unkA9 = 0;
             }
-            if (!(actor->unk100 & 8)) {
+            if (!(actor->movementAnimationFlags & 8)) {
                 drop = 0.0f;
             } else {
                 drop = 0.1f;
@@ -2350,7 +2351,7 @@ void player_update_landing(Actor *actor, f32 floor) {
             if (actor->groundedUpdates < 250) {
                 actor->groundedUpdates = actor->groundedUpdates + 1;
             }
-            actor->unk100 &= 0x9F;
+            actor->movementAnimationFlags &= 0x9F;
         } else if (drop < 1.0f && actor->heightAboveGround > 0.0f) {
             drop = 1.0f;
         }
@@ -2491,7 +2492,7 @@ void actor_apply_hit(Actor *attacker, Actor *victim, const Game83300Move *moves,
     victim->y_velocity = reactions[moveIndex].lift;
     victim->xz_velocity = reactions[moveIndex].forward;
     victim->gravity = reactions[moveIndex].side;
-    victim->unk100 &= 0xD6;
+    victim->movementAnimationFlags &= 0xD6;
     if ((reactions[moveIndex].flags & damageMask) < victim->health) {
         victim->health -= reactions[moveIndex].flags & damageMask;
     } else {
@@ -4170,7 +4171,7 @@ void player_choose_animation(Actor *actor, OSContPad *input) {
             (kind != 0 || (actor->carriedActor < 100 && actor->disable_jump == 0 && actor->disable_run != 0xFF))) {
             started = 1;
             blend = 15.0f;
-            actor->unk100 &= 0xFE;
+            actor->movementAnimationFlags &= 0xFE;
             if (linked != 0) {
                 actor_fade(actor, 1, 0xFF, 0, 0);
             }
@@ -4306,7 +4307,7 @@ void player_choose_animation(Actor *actor, OSContPad *input) {
             height = 25.0f;
             actor->pitch = 0.0f;
             actor->unk_110 = 0;
-            actor->unk100 &= 0x53;
+            actor->movementAnimationFlags &= 0x53;
         }
         anim = 0;
     }
@@ -4323,9 +4324,9 @@ void player_choose_animation(Actor *actor, OSContPad *input) {
             actor->extension->jumpStage = 1;
             actor->counter2 = 10;
             actor->counter5 = 0;
-            actor->unk100 |= 8;
+            actor->movementAnimationFlags |= 8;
             actor->disable_run = 0;
-            actor->unk100 &= 0xDE;
+            actor->movementAnimationFlags &= 0xDE;
             anim = 0x37;
             rate = 1.3f;
             if (actor->in_water == 0) {
@@ -4393,7 +4394,7 @@ void player_choose_animation(Actor *actor, OSContPad *input) {
                 ((struct Game83300ActorState *)actor->extension)->unk_3C = 6;
                 if ((!(input->button & A_BUTTON) && actor->extension->jumpStage >= 19) || actor->extension->jumpStage >= 62) {
                     actor->disable_run = 0xFF;
-                    actor->unk100 = 0x55;
+                    actor->movementAnimationFlags = 0x55;
                     actor->extension->jumpStage = 0;
                     actor->gravity = 4.5f;
                     animation_end_play_38();

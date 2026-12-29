@@ -127,7 +127,7 @@ void actor_prepare_for_draw(Actor *, s32);
 void actor_update_platform_riders(void);
 void actor_save_platform_matrices(Actor *);
 void attachment_update_all(void);
-void func_1507C22C(s32);
+void actors_advance_visible_animations(s32);
 
 void actor_prepare_all_for_draw(void) {
     s32 i;
@@ -194,7 +194,7 @@ void actor_prepare_all_for_draw(void) {
     }
     attachment_update_all();
     if (gPaused == 0) {
-        func_1507C22C(0);
+        actors_advance_visible_animations(0);
     }
     D_800C3E70 = 0;
 }

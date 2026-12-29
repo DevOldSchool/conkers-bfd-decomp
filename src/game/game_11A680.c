@@ -636,11 +636,11 @@ void actor_update_immune_aim_view(Actor *actor) {
         }
     }
 }
-void func_151045E0(s32, s32, s32);
+void actor_draw_type_3_entry_noop(s32, s32, s32);
 
 void actor_update_immune_scripted_movement(Actor *actor) {
     if (actor->drawType != 3) {
-        func_151045E0((s32)actor, 0xF, 0x437A0000);
+        actor_draw_type_3_entry_noop((s32)actor, 0xF, 0x437A0000);
         actor->drawType = 3;
         actor->collisionRadius = 0;
         actor->immune = 0xFF;

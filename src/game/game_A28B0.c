@@ -229,7 +229,7 @@ void actor_script_patrol_to_path_point(void) {
     actor_script_go_to_path_point();
     gActorCurrent->moveMode = 0xA;
 }
-void func_15075BB8(void) {
+void actor_script_begin_move_flag_2(void) {
     actor_script_begin_move();
     gActorCurrent->moveFlags =
         (u16) (gActorCurrent->moveFlags | 2);
@@ -917,7 +917,7 @@ void actor_script_next_path_point(void) {
         gActorCurrent->pathPointIndex = minimum;
     }
 }
-void func_150779A8(void) {
+void actor_script_go_to_path_point_mode_11(void) {
     actor_script_go_to_path_point();
     gActorCurrent->moveMode = 0xB;
 }
@@ -2455,7 +2455,7 @@ void (*gActorScriptCommands[])(void) = {
         actor_script_set_angles,
     actor_script_set_path_range, actor_script_set_turn_step, actor_script_skip_by_heading, actor_script_set_hit_center,
     actor_script_keep_beside_target, actor_script_skip_if_no_hit, actor_script_change_animation_rate, actor_script_intercept,
-    func_15075BB8, NULL, actor_script_forward_chase, actor_script_create_triple_strip,
+    actor_script_begin_move_flag_2, NULL, actor_script_forward_chase, actor_script_create_triple_strip,
     actor_script_set_drop_script, actor_script_set_zone_set, actor_script_skip_by_target_id, actor_script_set_face_turn_time,
     actor_script_set_near_range, func_150764C8, actor_script_set_sight_height_alt, actor_script_set_hit_rule_set,
     actor_script_set_sight_delay, actor_script_set_turn_steps, actor_script_set_hit_offset, actor_script_set_immune,
@@ -2474,7 +2474,8 @@ void (*gActorScriptCommands[])(void) = {
     actor_script_begin_move, actor_script_play_channel2_to_800, actor_script_patrol_to_path_point, actor_script_skip_by_target_down,
     actor_script_begin_move, actor_script_skip_if_computer_player, actor_script_fade, actor_script_detach_parts,
     actor_script_clear_no_shove_flags, actor_script_change_move_flags, actor_script_go_to_path_point, actor_script_set_movement_rates,
-    actor_script_next_path_point, func_150779A8, actor_script_skip_if_near, actor_script_go_to_player,
+    actor_script_next_path_point, actor_script_go_to_path_point_mode_11, actor_script_skip_if_near,
+        actor_script_go_to_player,
     actor_script_noop_108, actor_script_move_unless_at_point, actor_script_play_sound_with_volume, actor_script_patrol,
     actor_script_set_blend_and_move_flags, actor_script_noop_113, actor_script_skip_by_available_action,
         actor_script_press_b,

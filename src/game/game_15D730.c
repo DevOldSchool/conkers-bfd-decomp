@@ -860,7 +860,7 @@ s32 sprite_effect_pulse_size_base_first(s32, s32);
 s32 actor_stream_drop_check_ground(s32, s32);
 s32 actor_stream_drop_update(s32, s32);
 void particle_stream_update_sprite(SpriteEffect *, s32);
-s32 func_151045F4(s32, s32);
+s32 sprite_effect_update_keep_alive(s32, s32);
 void blood_spray_smoke_follow_actor(SpriteEffect *, s32);
 s32 bubble_update_wobble(u8 *, s32);
 u8 bubble_update_wobble_and_surface(u8 *, s32);
@@ -878,7 +878,7 @@ s32 actor_glow_update(SpriteEffect *, s32);
 void ground_sprite_emitter_recycle_slot(SpriteEffect *);
 s32 actor_beam_start_sprite_visible(void *, s16);
 s32 actor_beam_end_sprite_visible(void *, s32);
-s32 func_15104620(s32, s32);
+s32 sprite_effect_allow_draw(s32, s32);
 void actor_beam_start_sprite_free_later(u8 *);
 void actor_beam_end_sprite_free_later(u8 *);
 void joint_spray_sprite_free_later(void *);
@@ -934,7 +934,7 @@ Game15D730Update gSpriteEffectUpdateCallbacks[] = {
     (Game15D730Update)actor_stream_drop_update,
     (Game15D730Update)sprite_effect_damp,
     (Game15D730Update)particle_stream_update_sprite,
-    (Game15D730Update)func_151045F4,
+    (Game15D730Update)sprite_effect_update_keep_alive,
     (Game15D730Update)blood_spray_smoke_follow_actor,
     (Game15D730Update)bubble_update_wobble,
     (Game15D730Update)bubble_update_wobble_and_surface,
@@ -963,7 +963,7 @@ Game15D730Kill gSpriteEffectExpiredCallbacks[] = {
 Game15D730Spawn gSpriteEffectDrawCallbacks[] = {
     (Game15D730Spawn)actor_beam_start_sprite_visible,
     (Game15D730Spawn)actor_beam_end_sprite_visible,
-    (Game15D730Spawn)func_15104620,
+    (Game15D730Spawn)sprite_effect_allow_draw,
     (Game15D730Spawn)sprite_effect_skip_draw,
 };
 void (*gSpriteEffectFreeLaterCallbacks[])(void) = {

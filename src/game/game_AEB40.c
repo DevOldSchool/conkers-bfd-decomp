@@ -21,7 +21,7 @@ typedef struct GameAEB40NestedState {
     u8 field_1AD;
     u8 pad1AE;
     u8 unk_1AF;
-    s8 unk_1B0;
+    s8 lastTeamRespawnIndex;
     u8 pad1B1[7];
     f32 unk_1B8;
 } GameAEB40NestedState;
@@ -252,7 +252,7 @@ void actor_apply_shot_part_damage(Actor *actor, u16 priority, u8 distant) {
         }
     }
 }
-void func_15104608(f32, f32, f32, s32);
+void actor_shot_part_hit_noop(f32, f32, f32, s32);
 void actor_dispatch_projectile_effect(void *, s32, s32);
 void func_150D728C(void *, void *, f32 *, u8, s32);
 s32 tank_factory_test_shot_segment(Vec3f *, f32 *, void *);
@@ -328,7 +328,7 @@ s32 shot_apply_hit(Actor *shooter, ShotRayHit *shot, u32 attackIndex) {
         case 9:
         case 10:
             effect = -1;
-            func_15104608(shot->hit.x, shot->hit.y, shot->hit.z, shooter->owner);
+            actor_shot_part_hit_noop(shot->hit.x, shot->hit.y, shot->hit.z, shooter->owner);
             actor_dispatch_projectile_effect(shooter, 2, 0);
             break;
         default:
@@ -665,7 +665,7 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
             actor->team = player_get_team(actor->playerIndex);
             actor->extension->grenade_count = gStartingGrenades;
             ((GameAEB40NestedState *)actor->extension)->unk_1AF = 0x40;
-            ((GameAEB40NestedState *)actor->extension)->unk_1B0 = -1;
+            ((GameAEB40NestedState *)actor->extension)->lastTeamRespawnIndex = -1;
         }
         actor->health = spawnRecord->healthAndFlags & 0xF;
         actor->moveTurnStep = spawnRecord->moveTurnStep;

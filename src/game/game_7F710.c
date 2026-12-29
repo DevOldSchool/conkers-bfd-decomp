@@ -112,7 +112,7 @@ void player_leave_water(SwimExitActor *actor) {
     actor->pitch = 0.0f;
     actor->xz_velocity = 15.0f;
 }
-void func_15052458(s32 arg0) {
+void actor_state_6_noop(s32 actor) {
 
 }
 void actor_remove(u8 *arg0, s32 arg1);

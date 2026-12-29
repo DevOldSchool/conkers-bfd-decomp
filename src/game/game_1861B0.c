@@ -196,7 +196,7 @@ void actor_state_splash_animation_to_shallow(ActorStateEffect *);
 void actor_state_splash_animation_to_deep(ActorStateEffect *);
 void actor_state_splash_leave_shallow(ActorStateEffect *);
 void actor_state_splash_leave_deep(ActorStateEffect *);
-void func_151AA170(s32);
+void actor_state_effect_noop_8(s32);
 void actor_state_start_wake_at_surface(ActorStateEffect *);
 void actor_state_stop_wake_off_surface(void);
 void actor_state_stop_wake_when_still(void);
@@ -221,7 +221,7 @@ void (*gActorStateEffectCallbacks[])(ActorStateEffect *) = {
     actor_state_splash_animation_to_deep,
     actor_state_splash_leave_shallow,
     actor_state_splash_leave_deep,
-    (void (*)(ActorStateEffect *))func_151AA170,
+    (void (*)(ActorStateEffect *))actor_state_effect_noop_8,
     actor_state_start_wake_at_surface,
     (void (*)(ActorStateEffect *))actor_state_stop_wake_off_surface,
     (void (*)(ActorStateEffect *))actor_state_stop_wake_when_still,

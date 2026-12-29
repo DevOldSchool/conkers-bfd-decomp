@@ -330,21 +330,21 @@ void race_place_player_on_track(Actor *);
 void player_respawn(Actor *actor) {
     s32 value;
     s32 saved;
-    s8 player;
-    s8 state;
+    s8 respawnIndex;
+    s8 lastTeamRespawnIndex;
     s8 savedTeamPlusOne;
     s8 mode;
     s32 choice;
     s32 slot;
 
     saved = actor->extension->attackCount;
-    state = actor->extension->unk_1B0;
+    lastTeamRespawnIndex = actor->extension->lastTeamRespawnIndex;
     savedTeamPlusOne = actor->teamPlusOne;
     mode = actor->extension->unk_1AF;
     if (gMultiplayer != 0) {
-        player = actor->extension->unk_11B;
+        respawnIndex = actor->extension->respawnIndex;
     } else {
-        player = -1;
+        respawnIndex = -1;
     }
     if (gLevel == LEVEL_WMP_BEACH) {
         slot = actor - gActors;
@@ -363,16 +363,16 @@ void player_respawn(Actor *actor) {
     actor_remove((u8 *)actor, 0);
     gRespawnAfterDeath = 1;
     actor_spawn(&gSpawnRecords[slot], slot, 0, 0, 0);
-    actor->extension->unk_1B0 = state;
+    actor->extension->lastTeamRespawnIndex = lastTeamRespawnIndex;
     actor->extension->unk_1AF = mode;
     actor->teamPlusOne = savedTeamPlusOne;
     if (gViewLastIndex >= slot) {
-        camera_init(&gCameras[slot], slot, D_800BE9F2, (s8)player);
+        camera_init(&gCameras[slot], slot, D_800BE9F2, (s8)respawnIndex);
         wipe_reset(slot);
         fade_start(0, 0, 0, 0, 1, slot);
         fade_start(0, 0, 0, 0x1E, 0, slot);
     } else {
-        player_place_at_respawn(actor, (s8)player, 0);
+        player_place_at_respawn(actor, (s8)respawnIndex, 0);
     }
     gRespawnAfterDeath = 0;
     actor->extension->deathStage = 0;
@@ -387,7 +387,7 @@ void player_respawn(Actor *actor) {
     actor->goalPathNode = 0xFF;
     actor->scriptKey = 1;
     actor->scriptCommand = 0;
-    actor->extension->unk_11B = (s8)player;
+    actor->extension->respawnIndex = (s8)respawnIndex;
     if (gMultiplayer != 0) {
         actor->immune = 0x96;
         actor->extension->unk_1B1 = actor->immune;

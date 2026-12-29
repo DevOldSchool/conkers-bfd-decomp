@@ -86,7 +86,7 @@ typedef struct {
     u8  injured;
     u8  pad1B;
     f32 waterRiseSpeed;  // rise per time step near the water surface, player_update_swimming
-    u8  pad20;
+    u8  swimFlags;  // bit 0 resets air use and assists surfacing
     u8  unk_21;
     u8  pad22;
     s8  doorWalkTimer;
@@ -177,7 +177,7 @@ typedef struct {
     /* 0x116 */ s16 width;  // world units, from actor_get_size
     /* 0x118 */ s16 depth;  // world units, from actor_get_size
     /* 0x11A */ u8  actionStage;  // 0 none, 1 starting, 2 ready, 3 ending (currentAction is then already 0); not every action uses it
-    u8  unk_11B;  // group
+    u8  respawnIndex;  // also selects a door group
     u8  pad11C[0x4];
     /* 0x120 */ u8  deathStage;  // 0 alive, 1 to 9 the steps from death to respawn, 10 no respawn, 11 and 12 a shorter way to the respawn
     u8  unk121;
@@ -226,7 +226,7 @@ typedef struct {
     u8  pad1AD;
     s8  ammoCount;
     s8  unk_1AF;
-    s8  unk_1B0;
+    s8  lastTeamRespawnIndex;
     u8  unk_1B1;
     u8  unk_1B2;
     /* 0x1B3 */ u8  strafing;  // 1 when the C buttons moved the actor in this update
@@ -452,7 +452,7 @@ struct Actor {
     s32 movementControl;
     s32 noShoveFlags;  // flags
     s32 hitVoice;
-    u8  unk100;  // used; flags
+    /* 0x100 */ u8  movementAnimationFlags;  // set by animation events and tested on landing
     u8  unk101;  // flags
     u8  unk102;
     u8  unk103;

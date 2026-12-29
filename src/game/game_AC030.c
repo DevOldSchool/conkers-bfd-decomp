@@ -510,7 +510,7 @@ void player_play_idle(void) {
     gActorCurrent->counter5 = 0;
     gActorCurrent->speedPercent = 0;
     gActorCurrent->moveAngle = gActorCurrent->facingAngle;
-    gActorCurrent->unk100 &= 0xFE;
+    gActorCurrent->movementAnimationFlags &= 0xFE;
     gActorCurrent->lookAndAnimationFlags &= 0xFFF8;
     // rom-evidence: lhu t4,0x2F8(a0) then sh t4,0x2F8(a0) after clearing flags
     gActorCurrent->lookAndAnimationFlags = gActorCurrent->lookAndAnimationFlags;

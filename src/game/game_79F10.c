@@ -1456,7 +1456,7 @@ void player_update(Actor *arg0) {
                     arg0->counter5 = 0xFF;
                     arg0->disable_run = 0xC;
                     rate = 1.0f;
-                    arg0->unk100 |= 0x20;
+                    arg0->movementAnimationFlags |= 0x20;
                     climbAnimation = 0x31A;
                 } else {
                     if ((arg0->y_position >= top) && (climb >= 0.0f)) {
@@ -1649,12 +1649,13 @@ void player_update(Actor *arg0) {
             animation_end_play_38();
         }
     }
-    if ((arg0->unk100 & 1) && (arg0->extension->currentAction == 0) && (arg0->extension->actionStage != 1) && (arg0->extension->actionStage != 3) &&
+    if ((arg0->movementAnimationFlags & 1) && (arg0->extension->currentAction == 0) &&
+         (arg0->extension->actionStage != 1) && (arg0->extension->actionStage != 3) &&
         (arg0->in_water == 0) && (arg0->stunned == 0) && (D_800CC2B1 == 0) && ((arg0->disable_run == 0) || (arg0->animationId.uh == 0x279)) &&
         (arg0->extension->drunkenness <= 0) && (arg0->heightAboveGround == 0.0f) && (gActorPad->button & 0x2000)) {
         arg0->counter3 = 0;
         arg0->counter5 = 0;
-        arg0->unk100 &= 0xFE;
+        arg0->movementAnimationFlags &= 0xFE;
         arg0->moveAngle = arg0->facingAngle;
     }
     if (((arg0->fallStartY - arg0->y_position) > 600.0f) && (arg0->extension->deathStage == 0) && (arg0->extension->actionStage != 1) &&
@@ -1974,7 +1975,7 @@ void player_update_slide_and_tilt(Actor *actor, f32 startX, f32 startZ, u16 head
                             actor->disable_jump = 0x1E;
                             actor->moveAngle ^= 0x8000;
                             actor->facingAngle = actor->moveAngle;
-                            actor->unk100 |= 0x20;
+                            actor->movementAnimationFlags |= 0x20;
                         }
                         actor->unk_110 = 0;
                     }
