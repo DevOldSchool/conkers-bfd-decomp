@@ -9687,7 +9687,7 @@
           },
           "size_bytes": 164,
           "state": "matched",
-          "symbol": "func_15056258",
+          "symbol": "actor_follow_water_height",
           "vram": "0x15056258"
         }
       },
@@ -10785,7 +10785,7 @@
           },
           "size_bytes": 52,
           "state": "matched",
-          "symbol": "func_15060B70",
+          "symbol": "actor_play_landing_sound",
           "vram": "0x15060B70"
         }
       },
@@ -10821,7 +10821,7 @@
           },
           "size_bytes": 372,
           "state": "matched",
-          "symbol": "func_15060BE0",
+          "symbol": "actor_update_joint_point",
           "vram": "0x15060BE0"
         }
       },
@@ -10893,7 +10893,7 @@
           },
           "size_bytes": 48,
           "state": "matched",
-          "symbol": "func_150615DC",
+          "symbol": "actor_reset_opacity",
           "vram": "0x150615DC"
         }
       },
@@ -11217,7 +11217,7 @@
           },
           "size_bytes": 236,
           "state": "matched",
-          "symbol": "func_15063168",
+          "symbol": "actor_burn_touching_players",
           "vram": "0x15063168"
         }
       },

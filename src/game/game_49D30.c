@@ -566,7 +566,7 @@ void cutscene_skip(s32 owner) {
     if ((gCutsceneSuppressSkipFadeAtStart == 0) && (gCutsceneLastFadeMode != 1) && (gCutsceneSkipFadeDisabled == 0)) {
         fade_start(0, 0, 0, 0x1E, 0, 0);
     }
-    end_v1 = (var_v0 = gActors, (Actor *)&D_800D121C);
+    end_v1 = (var_v0 = gActors, (Actor *)&gAreaAttackActor);
     do {
         if (var_v0->interaction_state != 0) {
             var_v0->unk_A4 = 0;
@@ -885,7 +885,7 @@ void cutscene_restore_camera_and_objects(s32 sceneSlot) {
             actor->roll = 0.0f;
         }
         actor++;
-    } while (actor != &D_800D121C);
+    } while (actor != &gAreaAttackActor);
     if (gCutsceneNextIndexPlusOne == 0) {
         D_800C3A58 = 2;
         gCutsceneOriginSet = 0;

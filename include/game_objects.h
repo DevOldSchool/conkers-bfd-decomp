@@ -892,7 +892,7 @@ typedef struct AttachmentSetEntry {
     u8 parentJoint;        // read when kind is not 0
 } AttachmentSetEntry;
 
-/* One move of an actor's move set, 0x28 bytes: the default set gDefaultMoves, the set D_8009A6D8 that the hit rules
+/* One move of an actor's move set, 0x28 bytes: the default set gDefaultMoves, the set gHitReactionMoves that the hit rules
  * switch to, and the sets loaded with an actor. From src/game/game_83300.c, which reads them. */
 typedef struct {
     u8 action;
@@ -926,14 +926,14 @@ typedef struct GameA28B0RouteHeader {
     s32 recordsSize;  // in bytes
 } GameA28B0RouteHeader;
 
-/* One hit rule, four bytes; D_80086AA0 gives the rules of a rule set and D_8009A6A0 their number
+/* One hit rule, four bytes; gActorHitRuleSets gives the rules of a rule set and gActorHitRuleCounts their number
  * (actor_receive_attack). Bit 7 of action inverts the id test. */
 typedef struct {
     u8 kind;
     u8 id;
     u8 action;
     u8 scriptKey;
-} Game83300Rule;
+} ActorHitRule;
 
 /* D_800A7230: the morph vertex set of one model kind (game_1A8060). func_1517AD00 and actor_spawn of game_AEB40 look a
  * kind up by its set number. */

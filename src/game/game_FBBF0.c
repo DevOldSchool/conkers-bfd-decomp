@@ -27,7 +27,7 @@ void func_1505327C(u8 *, f32, f32, s32, s32);
 u16 math_heading(f32, f32, s32);
 
 f32 controller_stick_magnitude(void *);                          /* extern */
-void func_15063168(void *);                        /* extern */
+void actor_burn_touching_players(void *);                        /* extern */
 
 void func_150CE740(Actor *arg0) {
     GameFBBF0State *owner;
@@ -166,7 +166,7 @@ void func_150CE740(Actor *arg0) {
     if ((gMultiplayer != 0) && (gActorTouchMask != 0)) {
         owner = (GameFBBF0State *)arg0->extension;
         if ((owner != NULL) && (owner->active1AC != 0)) {
-            func_15063168(arg0);
+            actor_burn_touching_players(arg0);
         }
     }
 }

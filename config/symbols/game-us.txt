@@ -363,7 +363,7 @@ gJointEmitterSharedAnimations2 = 0x8008F734; // size:0x6
 gJointEmitterAnimations2 = 0x8008F73C; // size:0xA
 gJointEmitterAnimations3 = 0x8008F748; // size:0x2
 gJointEmitterAnimations6 = 0x8008F74C; // size:0x1
-D_8009A42C = 0x8009A42C; // size:0x274
+gActorHitRules = 0x8009A42C; // size:0x274
 gActorModel0Representations = 0x8009CDD0; // size:0x7
 gActorModel150Representations = 0x8009CDD8; // size:0x6
 gActorModel58Representations = 0x8009CDE0; // size:0x6
@@ -8769,3 +8769,32 @@ gPlayerIdleRockSolidCandidates = 0x8009BBE8;
 gPlayerIdleRockSolidAlternatesCandidates = 0x8009BBEC;
 gPlayerIdleAction35Candidates = 0x8009BBCC;
 gPlayerIdleAction22Candidates = 0x8009BBD4;
+
+// Area attacks and hit rules. Evidence: docs/evidence/names/area_attack_actor_names.md
+gActorsAfterFirst = 0x800CC5FC;
+gAreaAttackActor = 0x800D121C;
+gAreaAttackX = 0x800D1230;
+gAreaAttackY = 0x800D1234;
+gAreaAttackZ = 0x800D1238;
+gAreaAttackMoveAngle = 0x800D1292;
+gAreaAttackFacingAngle = 0x800D1296;
+gAreaAttackMoveIndexPlusOne = 0x800D12EC;
+gAreaAttackTimeLeft = 0x800D1330;
+gAreaAttackOwner = 0x800D1340;
+gAreaAttackCarrier = 0x800D1359;
+gAreaAttackXZScale = 0x800D1368;
+gAreaAttackYScale = 0x800D136C;
+gAreaAttackRayOrigin = 0x800D1510;
+gActorHitRuleSets = 0x80086AA0;
+gActorHitRuleCounts = 0x8009A6A0;
+gHitReactionMoves = 0x8009A6D8;
+gCarrierAnimations = 0x800860C0;
+gCarrierAnimationSpeeds = 0x800860CC;
+gCarriedActionKinds = 0x800860E4;
+
+// View fades and actor positioning. Evidence: docs/evidence/names/actor_view_fades_names.md
+actor_reset_opacity = 0x150615DC; // type:func
+actor_update_joint_point = 0x15060BE0; // type:func
+actor_follow_water_height = 0x15056258; // type:func
+actor_play_landing_sound = 0x15060B70; // type:func
+actor_burn_touching_players = 0x15063168; // type:func

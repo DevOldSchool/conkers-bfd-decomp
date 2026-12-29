@@ -253,7 +253,7 @@ void actor_update_ground_shadows(void) {
             }
         }
         actor++;
-    } while (actor != &D_800D121C);
+    } while (actor != &gAreaAttackActor);
 }
 void matrix_array_to_fixed(void *, u16);
 
@@ -1200,7 +1200,7 @@ void actor_update_visibility(s32 arg0) {
                 }
                 actor_fade(actor, state, 0, 0, i);
             } else {
-                actor->unkF |= (1 << i) << 4;
+                actor->viewFadeFlags |= (1 << i) << 4;
                 actor_fade(actor, 9, 0, 0, i);
                 state = -1;
             }
@@ -1509,7 +1509,7 @@ void actor_follow_parent(s32 actorIndex) {
                 actor->targetOpacity = parent->targetOpacity;
                 actor->opacityStep = parent->opacityStep;
                 actor->fadeMode = parent->fadeMode;
-                actor->unkF = parent->unkF;
+                actor->viewFadeFlags = parent->viewFadeFlags;
                 for (i = 0, src = (u8 *)parent, dst = (u8 *)actor; i <= gViewLastIndex; i++, src++, dst++) {
                     dst[0xB] = src[0xB];
                 }

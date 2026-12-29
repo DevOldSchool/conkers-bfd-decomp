@@ -21,6 +21,6 @@ void level_wmp_beach_update(s32 arg0) {
                 func_150ED638(var_s0, 0x14, 0x14);
             }
             var_s0++;
-        } while (var_s0 != &D_800D121C);
+        } while (var_s0 != &gAreaAttackActor);
     }
 }

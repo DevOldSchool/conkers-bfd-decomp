@@ -101,7 +101,7 @@ void actors_hide_joints(void) {
 
     if (gPaused == 0) {
         actor = gActors;
-        end = &D_800D121C;
+        end = &gAreaAttackActor;
         do {
             if ((actor->interaction_state != 0) && (actor->hiddenJoints != 0)) {
                 actor_hide_joints(actor);

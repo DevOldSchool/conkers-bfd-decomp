@@ -15,7 +15,7 @@
  * nor its neighbours refer to the data.
  * Read by: game_75E60 (math_cos_byte), game_16EE20 (effect_cos_byte) and the
  * assembly unit game_D4450 for the quarter wave; game_83300 (actor_receive_attack for
- * the rule sets and D_8009A6D8; actor_start_death_action for D_8009A6D8; actor_get_moves,
+ * the rule sets and gHitReactionMoves; actor_start_death_action for gHitReactionMoves; actor_get_moves,
  * actor_take_hit and the functions they hand the default move set to).
  * Not read: D_8009A324 and D_8009A3A8 (264 bytes).
  * Evidence: docs/evidence/data-layout/game_data_files.md and
@@ -61,9 +61,9 @@ const f32 D_8009A3A8[33] = {
     40.78562f, 42.843563f, 45.0f,
 };
 
-/* The hit rules of all rule sets, one run; D_80086AA0 points into it. No code reads the rules at
+/* The hit rules of all rule sets, one run; gActorHitRuleSets points into it. No code reads the rules at
  * 0x8009A548 and 0x8009A580, which lie past the count of their set. */
-const Game83300Rule D_8009A42C[157] = {
+const ActorHitRule gActorHitRules[157] = {
     { 0, 11, 0x86, 0 },
     { 0, 255, 0x86, 1 },
     { 0, 53, 0x03, 0 },
@@ -224,7 +224,7 @@ const Game83300Rule D_8009A42C[157] = {
 };
 
 /* Number of rules in each of the 56 rule sets. */
-const u8 D_8009A6A0[56] = {
+const u8 gActorHitRuleCounts[56] = {
     0, 1, 1, 1, 6, 2, 4, 6, 1, 2, 8, 1, 1, 2,
     2, 2, 3, 12, 3, 2, 2, 2, 2, 3, 2, 1, 2, 1,
     2, 1, 4, 3, 3, 4, 4, 3, 2, 3, 3, 7, 1, 1,
@@ -232,7 +232,7 @@ const u8 D_8009A6A0[56] = {
 };
 
 /* The 20 moves the hit rules switch to. */
-const Game83300Move D_8009A6D8[20] = {
+const Game83300Move gHitReactionMoves[20] = {
     { 0x01, { 0 }, 0, 0, 0, 20, 0, 20, 15, 0x00, 0, { 0 }, 0.0f, 60.0f, 8.0f, 1, 0, 4, 0, 0x0000, { 0 } },
     { 0x01, { 0 }, 0, 0, 0, 20, 0, 20, 15, 0x00, 0, { 0 }, 0.0f, 36.0f, 3.0f, 1, 0, 4, 0, 0x0000, { 0 } },
     { 0x01, { 0 }, 0, 0, 0, 20, 0, 20, 15, 0x00, 0, { 0 }, 0.0f, 40.0f, 4.0f, 1, 0, 4, 0, 0x0000, { 0 } },
@@ -328,19 +328,19 @@ const Game83300Move gDefaultMoves[68] = {
 };
 
 /* First rule of each rule set, indexed by hitRuleSet & 0x7F; set 0 is never read. */
-const Game83300Rule *D_80086AA0[56] = {
-    &D_8009A42C[0], &D_8009A42C[0], &D_8009A42C[1], &D_8009A42C[4],
-    &D_8009A42C[5], &D_8009A42C[11], &D_8009A42C[13], &D_8009A42C[17],
-    &D_8009A42C[32], &D_8009A42C[33], &D_8009A42C[35], &D_8009A42C[43],
-    &D_8009A42C[44], &D_8009A42C[47], &D_8009A42C[49], &D_8009A42C[51],
-    &D_8009A42C[53], &D_8009A42C[56], &D_8009A42C[68], &D_8009A42C[72],
-    &D_8009A42C[74], &D_8009A42C[76], &D_8009A42C[78], &D_8009A42C[80],
-    &D_8009A42C[83], &D_8009A42C[84], &D_8009A42C[86], &D_8009A42C[88],
-    &D_8009A42C[89], &D_8009A42C[91], &D_8009A42C[92], &D_8009A42C[96],
-    &D_8009A42C[99], &D_8009A42C[102], &D_8009A42C[106], &D_8009A42C[110],
-    &D_8009A42C[113], &D_8009A42C[115], &D_8009A42C[118], &D_8009A42C[23],
-    &D_8009A42C[121], &D_8009A42C[122], &D_8009A42C[123], &D_8009A42C[124],
-    &D_8009A42C[126], &D_8009A42C[127], &D_8009A42C[128], &D_8009A42C[133],
-    &D_8009A42C[136], &D_8009A42C[143], &D_8009A42C[150], &D_8009A42C[30],
-    &D_8009A42C[45], &D_8009A42C[46], &D_8009A42C[2], &D_8009A42C[156],
+const ActorHitRule *gActorHitRuleSets[56] = {
+    &gActorHitRules[0], &gActorHitRules[0], &gActorHitRules[1], &gActorHitRules[4],
+    &gActorHitRules[5], &gActorHitRules[11], &gActorHitRules[13], &gActorHitRules[17],
+    &gActorHitRules[32], &gActorHitRules[33], &gActorHitRules[35], &gActorHitRules[43],
+    &gActorHitRules[44], &gActorHitRules[47], &gActorHitRules[49], &gActorHitRules[51],
+    &gActorHitRules[53], &gActorHitRules[56], &gActorHitRules[68], &gActorHitRules[72],
+    &gActorHitRules[74], &gActorHitRules[76], &gActorHitRules[78], &gActorHitRules[80],
+    &gActorHitRules[83], &gActorHitRules[84], &gActorHitRules[86], &gActorHitRules[88],
+    &gActorHitRules[89], &gActorHitRules[91], &gActorHitRules[92], &gActorHitRules[96],
+    &gActorHitRules[99], &gActorHitRules[102], &gActorHitRules[106], &gActorHitRules[110],
+    &gActorHitRules[113], &gActorHitRules[115], &gActorHitRules[118], &gActorHitRules[23],
+    &gActorHitRules[121], &gActorHitRules[122], &gActorHitRules[123], &gActorHitRules[124],
+    &gActorHitRules[126], &gActorHitRules[127], &gActorHitRules[128], &gActorHitRules[133],
+    &gActorHitRules[136], &gActorHitRules[143], &gActorHitRules[150], &gActorHitRules[30],
+    &gActorHitRules[45], &gActorHitRules[46], &gActorHitRules[2], &gActorHitRules[156],
 };

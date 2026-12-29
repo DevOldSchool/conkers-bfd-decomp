@@ -282,7 +282,7 @@ void func_150F34F4(Actor *owner) {
                 count = 0;
                 if (gLevel == LEVEL_W3_HAUNTED_HOUSE) {
                     for (index = 0; index < 24; index++) {
-                        if ((D_800CC5FC[index].interaction_state != 0) && (D_800CC5FC[index].id == 0x25)) {
+                        if ((gActorsAfterFirst[index].interaction_state != 0) && (gActorsAfterFirst[index].id == 0x25)) {
                             count++;
                         }
                     }

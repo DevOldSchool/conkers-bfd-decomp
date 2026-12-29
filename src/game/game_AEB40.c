@@ -1061,7 +1061,7 @@ void actor_apply_character_defaults(Actor *actor, s32 modelIndex, SpawnRecord *s
 s32 model_load_animation_routes(s32, s32);
 s32 model_load_bank11_defaults(s32, s32);
 u8 *actor_find_free(void);
-void func_150615DC(void *);
+void actor_reset_opacity(void *);
 void actor_assign_model(s32, s32, s32);
 
 s32 actor_spawn_child(s32 parentAddress, s32 parentJoint, s32 modelIndex, s32 arg3,
@@ -1079,7 +1079,7 @@ s32 actor_spawn_child(s32 parentAddress, s32 parentJoint, s32 modelIndex, s32 ar
     actor->unique_id = 0xFF - (actor - gActors);
     actor->unkAB = arg3;
     actor->interaction_state = interactionState;
-    func_150615DC(actor);
+    actor_reset_opacity(actor);
     actor->scriptKey = 1;
     actor->health = 1;
     actor->immune = 0xFF;

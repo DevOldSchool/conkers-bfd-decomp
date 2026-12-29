@@ -157,6 +157,8 @@
 | Speech and thought bubbles, waiting for review | [Text box body and tail images, thought dots, per-part fades, advance gating and HUD opacity](text_box_bubbles_names.md) |
 | Slingshot bands, waiting for review | [Held actions 2 and 19, the moving anchor, two textured triangles and overlapping position storage](slingshot_bands_names.md) |
 | Player idle selection and playback, waiting for review | [Candidate pools, history, frame sequences, carried models, beat timing and the body drip timeout](player_idle_sequences_names.md) |
+| Area attacks and hit rules, waiting for review | [Actor slot 25, targeting and movement fields, rule selection, alternate moves and carry setup](area_attack_actor_names.md) |
+| View fades and actor positioning, waiting for review | [Per-view opacity, joint offset, water displacement, landing sound and contact fire](actor_view_fades_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

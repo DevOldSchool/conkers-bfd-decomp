@@ -203,7 +203,7 @@ void player_update_landing(void *, f32);
 s32 actor_test_attack(Actor *, s32);
 void player_choose_animation(Actor *, OSContPad *);
 void actor_play_sound(s32, void *);
-void func_15063168(void *);
+void actor_burn_touching_players(void *);
 s32 actor_event_resolve_sound(void *, s32 *, s32);
 void player_die(void *, s32);
 void player_update_idle_state(void *);
@@ -1258,7 +1258,7 @@ void player_update(Actor *arg0) {
         }
     }
     if ((gMultiplayer != 0) && (gActorTouchMask != 0) && (arg0->extension->onFire != 0)) {
-        func_15063168(arg0);
+        actor_burn_touching_players(arg0);
     }
     arg0->yaw = (arg0->facingAngle + 0x4000) * 0.005493164f;
     cutscene_move_actor(arg0, 0, -1);

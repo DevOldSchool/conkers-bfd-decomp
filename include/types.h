@@ -338,8 +338,8 @@ struct Actor {
     /* 0x8 */ u8  targetOpacity;  // value opacity moves to
     /* 0x9 */ u8  opacityStep;  // change of opacity per update
     /* 0xA */ u8  fadeMode;  // 0 when no fade runs; 5 and 6 remove the actor at the end; a lower request cannot replace a higher one
-    u8  unkB[4];  // opacity in each view, multiplied by opacity in actor_get_view_opacity
-    u8  unkF;  // one bit per view: 0 to 3 fades out, 4 to 7 the next change applies at once
+    u8  viewOpacity[4];  // opacity in each view, multiplied by opacity in actor_get_view_opacity
+    u8  viewFadeFlags;  // one bit per view: 0 to 3 fades out, 4 to 7 the next change applies at once
     /* 0x10 */ u16 drawDistance;  // in a view farther away than this the actor fades out; 0 for no limit
     u16 unk12;
     /* 0x14 */  f32 x_position;
@@ -534,9 +534,9 @@ struct Actor {
     s16 boxPointBZ;
     s8  boxForward[3];
     u8  pad1BB;
-    s16 unk_1BC;  // position of a joint plus an offset along it, or of the actor when it is not drawn; x, y, z from func_15060BE0
-    s16 unk_1BE;
-    s16 unk_1C0;
+    s16 jointPointX;  // joint plus an offset along Y, or actor position
+    s16 jointPointY;
+    s16 jointPointZ;
     u8  pad1C2[0x2];
     s32 events;
     /* 0x1C8 */ u8  representationIndex;  // last applied entry of representationModels; 0 at spawn
@@ -611,7 +611,7 @@ struct Actor {
     /* 0x236 */ u8  nearRange;  // units of 8; 0 uses defaultNearRange, 0xFF any distance
     /* 0x237 */ u8  nearAngle;  // full width of the near check, 1/256 turn; 0 turns the near check off
     u8  unk238;
-    /* 0x239 */ u8  hitRuleSet;  // low 7 bits: row of D_80086AA0 and D_8009A6A0, 0 none
+    /* 0x239 */ u8  hitRuleSet;  // low 7 bits: row of gActorHitRuleSets and gActorHitRuleCounts, 0 none
     u8  unk23A;
     /* 0x23B */ u8  hitActionOverride;  // action that picks this actor's reaction when it is hit, in place of that of the hit; 0 off
     /* 0x23C */ u8  defaultNearRange;  // units of 8; used when nearRange is 0
@@ -1379,7 +1379,7 @@ typedef struct ModelDescriptor {
     /* 0x10 */ s16 height;
     /* 0x12 */ u8 unk_12;
     /* 0x13 */ u8 unk_13;
-    /* 0x14 */ s16 unk_14;
+    /* 0x14 */ s16 jointPointOffset;
     /* 0x16 */ u8 unk_16;
     /* 0x17 */ u8 cone;
     /* 0x18 */ u8 minSpeed;
@@ -1391,7 +1391,7 @@ typedef struct ModelDescriptor {
     /* 0x22 */ s16 hitHalfHeight;  // times y_scale
     /* 0x24 */ s16 hitCenterY;  // above y_position, times y_scale
     /* 0x26 */ u8 boxMatrix;  // index of the matrix whose origin and axes place the face made by actor_update_model_box_points
-    /* 0x27 */ u8 unk_27; /* matrix index */
+    /* 0x27 */ u8 jointPointIndex; /* matrix index */
     /* 0x28 */ u8 flags;
     /* 0x29 */ u8 jointTable;  // 1-based index into gJointHandlerLists, a list of joint and value pairs; 0 for none
     /* 0x2A */ u16 drawDistance;  // used when the spawn record gives 0; 0 for no limit
