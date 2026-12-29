@@ -11,7 +11,7 @@
 /* Effect attachment tables of an actor, two sides each. actor_fire_lightning_beam and lightning_beam_update read the light points
  * D_800A15F0, the joints D_800A1638 and the hiddenParts bits D_800A163C. No code reads D_800A1608; its type and count are inferred from its neighbours. Only other units
  * read the rest: the beam points D_800A1620 (func_150EFA4C, game_11CC60) and, from D_800A1640 on, points, joints and
- * hiddenParts bits of actor_fire_side_bullet, func_150F0938 and func_150F16DC (game_11D830).
+ * hiddenParts bits of actor_fire_side_bullet, actor_start_effect_dual_lights and func_150F16DC (game_11D830).
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const Vec3f D_800A15F0[2] = { { -78.0f, 0.0f, 0.0f }, { 78.0f, 0.0f, 0.0f } };
@@ -22,8 +22,8 @@ const u8 D_800A163C[2] = { 0x40, 0x20 };
 const Vec3f D_800A1640[2] = { { -175.0f, 42.0f, 0.0f }, { 175.0f, 42.0f, 0.0f } };
 const Vec3f D_800A1658[2] = { { -300.0f, 42.0f, 0.0f }, { 300.0f, 42.0f, 0.0f } };
 const u8 D_800A1670[2] = { 22, 26 };
-const Vec3f D_800A1674 = { 0.0f, -29.0f, 0.0f };
-const Vec3f D_800A1680 = { 0.0f, 62.0f, 98.0f };
+const Vec3f gStartLightJoint37Offset = { 0.0f, -29.0f, 0.0f };
+const Vec3f gStartLightJoint2Offset = { 0.0f, 62.0f, 98.0f };
 const Vec3f D_800A168C[2][4][2] = {
     {
         { { -125.0f, 10.0f, -30.0f }, { 125.0f, 10.0f, 30.0f } },

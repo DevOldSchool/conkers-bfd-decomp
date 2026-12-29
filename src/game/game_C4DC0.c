@@ -157,7 +157,7 @@ s32 player_get_stat(s16, s16);
 s32 path_node_get_position(s32, f32 *, f32 *, f32 *);
 s32 path_node_find_index_by_id(s32);
 void collision_query_ground_in_range(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
-void func_1514DE94(Actor *);
+void actor_attach_set_60_lights(Actor *);
 void player_respawn_at_entrance(void *, s32);
 void *actor_trail_find_or_create(void *, u8, s32);
 void actor_trail_destroy_all(void *);
@@ -917,7 +917,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
             break;
         }
         case 1:
-            func_1514DE94(actor);
+            actor_attach_set_60_lights(actor);
             break;
         case 2:
             ((struct GameC4DC0Owner *)actor->extension)->unk_17 = 1;

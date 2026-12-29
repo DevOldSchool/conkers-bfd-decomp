@@ -439,34 +439,34 @@ gGroundSpriteMethods = 0x8008CEB8; // size:0x48
 // Odd-sized byte arrays of the data-only files game_data_800A5E60.c and
 // game_data_800AB310.c; the sizes are those of the definitions, padding left
 // out. See docs/evidence/data-layout/game_data_files.md.
-D_800A5E60 = 0x800A5E60; // size:0x1
-D_800A5E68 = 0x800A5E68; // size:0x9
-D_800A5E74 = 0x800A5E74; // size:0x1
-D_800A5E78 = 0x800A5E78; // size:0x1
-D_800A5E7C = 0x800A5E7C; // size:0x1
-D_800A5E80 = 0x800A5E80; // size:0x1
-D_800A5E84 = 0x800A5E84; // size:0x2
-D_800A5E88 = 0x800A5E88; // size:0x1
-D_800A5E8C = 0x800A5E8C; // size:0x1
-D_800A5E90 = 0x800A5E90; // size:0x1
-D_800A5E94 = 0x800A5E94; // size:0x1
-D_800A5E98 = 0x800A5E98; // size:0x1
-D_800A5E9C = 0x800A5E9C; // size:0x1
-D_800A5EA0 = 0x800A5EA0; // size:0x1
-D_800A5EA4 = 0x800A5EA4; // size:0x1
-D_800A5EA8 = 0x800A5EA8; // size:0x1
-D_800A5EAC = 0x800A5EAC; // size:0x1
-D_800A5EB0 = 0x800A5EB0; // size:0x1
-D_800A5EB4 = 0x800A5EB4; // size:0x1
-D_800A5EB8 = 0x800A5EB8; // size:0x1
-D_800A5EBC = 0x800A5EBC; // size:0x1
-D_800A5EC0 = 0x800A5EC0; // size:0x16
+gStartEffectsBarnOutside = 0x800A5E60; // size:0x1
+gStartEffectsBoilerRoom = 0x800A5E68; // size:0x9
+gStartEffectsTheWindmill = 0x800A5E74; // size:0x1
+gStartEffectsBarnArena = 0x800A5E78; // size:0x1
+gStartEffectsDogFish = 0x800A5E7C; // size:0x1
+gStartEffectsOutsideMolehole = 0x800A5E80; // size:0x1
+gStartEffectsTankFactory = 0x800A5E84; // size:0x2
+gStartEffectsDinoArena = 0x800A5E88; // size:0x1
+gStartEffectsDogFishNurseryPart1 = 0x800A5E8C; // size:0x1
+gStartEffectsLiftTunnel = 0x800A5E90; // size:0x1
+gStartEffectsFlameTunnel = 0x800A5E94; // size:0x1
+gStartEffectsMachineGunNest = 0x800A5E98; // size:0x1
+gStartEffectsCanyon = 0x800A5E9C; // size:0x1
+gStartEffectsTankTunnel = 0x800A5EA0; // size:0x1
+gStartEffectsWarBoss = 0x800A5EA4; // size:0x1
+gStartEffectsBullPaddock = 0x800A5EA8; // size:0x1
+gStartEffectsPooCabin = 0x800A5EAC; // size:0x1
+gStartEffectsLab = 0x800A5EB0; // size:0x1
+gStartEffectsPooBoss = 0x800A5EB4; // size:0x1
+gStartEffectsFrontend = 0x800A5EB8; // size:0x1
+gStartEffectsMultiplayerBeach = 0x800A5EBC; // size:0x1
+gActorStartEffectLevelDefaults = 0x800A5EC0; // size:0x16
 gLiquidDripBeamTextures = 0x800AB310; // size:0xD
 
 // The last effect kind record (in address order) of game_data_800A5E60.c,
 // s16[4]; the twelve bytes after it up to 0x800A5FE0 are the padding of the
 // file's section, not part of it.
-D_800A5FCC = 0x800A5FCC; // size:0x8
+gAttachedEffectKind0 = 0x800A5FCC; // size:0x8
 
 // Objects of the data-only file game_data_80090150.c (texture ids and texture
 // records) whose extent the reference would otherwise read differently.
@@ -7041,3 +7041,58 @@ gJointChainGroundLift = 0x80098740;
 gJointChainWalkLift = 0x80098754;
 gJointChainAltGroundLift = 0x80098768;
 gCutsceneChainLiftPercent = 0x800C3C9D;
+
+// Actor start callbacks, level selectors and attached effect kinds. Evidence: docs/evidence/names/actor_start_effects_names.md
+gStartEffectsBrontoCavern = 0x800A5E64;
+gAttachedEffectKind1 = 0x800A5FC4;
+gAttachedEffectKind2 = 0x800A5FBC;
+gAttachedEffectKind3 = 0x800A5FAC;
+gAttachedEffectKind4 = 0x800A5FA4;
+gAttachedEffectKind5 = 0x800A5FB4;
+gAttachedEffectKind6 = 0x800A5F9C;
+gAttachedEffectKind7 = 0x800A5F94;
+gAttachedEffectKind8 = 0x800A5F2C;
+gAttachedEffectKind9 = 0x800A5F34;
+gAttachedEffectKind10 = 0x800A5F3C;
+gAttachedEffectKind11 = 0x800A5F4C;
+gAttachedEffectKind12 = 0x800A5F7C;
+gAttachedEffectKind13 = 0x800A5F84;
+gAttachedEffectKind14 = 0x800A5F8C;
+gAttachedEffectKind15 = 0x800A5F74;
+gAttachedEffectKind16 = 0x800A5F54;
+gAttachedEffectKind17 = 0x800A5F5C;
+gAttachedEffectKind18 = 0x800A5F44;
+gAttachedEffectKind19 = 0x800A5F64;
+gAttachedEffectKind20 = 0x800A5F6C;
+gAttachedEffectKind21 = 0x800A5F24;
+gAttachedEffectKind22 = 0x800A5F1C;
+gAttachedEffectKind23 = 0x800A5F14;
+gAttachedEffectKind24 = 0x800A5F0C;
+gAttachedEffectKind25 = 0x800A5F04;
+gAttachedEffectKind26 = 0x800A5EFC;
+gAttachedEffectKind27 = 0x800A5EF4;
+actor_start_effect_w2_lifttunnel_attachments = 0x1514DD2C; // type:func
+actor_start_effect_w2_flametunnel_attachments = 0x1514DD4C; // type:func
+actor_start_effect_w2_machinegunnest_attachments = 0x1514DD6C; // type:func
+actor_start_effect_w2_canyon_attachments = 0x1514DD8C; // type:func
+actor_start_effect_w2_tank_factory_attachments = 0x1514DDAC; // type:func
+actor_start_effect_w2_tanktunnel_attachments = 0x1514DDCC; // type:func
+actor_start_effect_w2_warboss_attachments = 0x1514DDEC; // type:func
+actor_start_effect_w2_lab_attachments = 0x1514DE0C; // type:func
+actor_start_effect_state_28_bytes = 0x1514DA38; // type:func
+actor_start_effect_state_8_bytes = 0x1514DAA4; // type:func
+actor_start_effect_state_empty = 0x1514DB18; // type:func
+actor_start_effect_dual_lights = 0x150F0938; // type:func
+gStartLightJoint37Offset = 0x800A1674;
+gStartLightJoint2Offset = 0x800A1680;
+actor_start_effect_transport_spray = 0x150B0C34; // type:func
+actor_start_effect_body_drip = 0x1501214C; // type:func
+actor_attach_set_23 = 0x1514DCF4; // type:func
+actor_attach_set_60_lights = 0x1514DE94; // type:func
+gSet60RayStartOffset = 0x800A58AC;
+gSet60RayEndOffset = 0x800A58B8;
+gSet60JointLightOffset = 0x800A58C4;
+attached_effect_control_kind_6_beam = 0x1514E9DC; // type:func
+attached_effect_control_group_active = 0x1514E9FC; // type:func
+attached_effect_control_kind_20_active = 0x1514EB6C; // type:func
+attached_effect_control_success = 0x1514EB8C; // type:func

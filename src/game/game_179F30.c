@@ -12,9 +12,9 @@
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const Vec3f D_800A58A0 = { 0.0f, 75.0f, 96.0f };
-const Vec3f D_800A58AC = { 0.0f, 66.0f, 50.0f };
-const Vec3f D_800A58B8 = { 0.0f, 66.0f, 274.0f };
-const Vec3f D_800A58C4 = { 0.0f, 31.0f, 73.0f };
+const Vec3f gSet60RayStartOffset = { 0.0f, 66.0f, 50.0f };
+const Vec3f gSet60RayEndOffset = { 0.0f, 66.0f, 274.0f };
+const Vec3f gSet60JointLightOffset = { 0.0f, 31.0f, 73.0f };
 
 /* Reviewed attachment action selectors, distinct from bank-09 model IDs.
  * See docs/evidence/assets/naming/model_resource_role_names.md.
@@ -24,79 +24,79 @@ enum {
     ACTION_SELECTOR_68 = 68
 };
 
-s32 actor_get_start_effects(Actor *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
+s32 actor_get_start_effects(Actor *actor, s32 *column, s32 *levelSlot, s32 *modelSlot) {
     u8 flags = 0;
 
-    switch (arg0->id) {
+    switch (actor->id) {
         case 94:
-            *arg3 = 0x19;
+            *modelSlot = 0x19;
             flags |= 4;
             break;
         case 154:
-            *arg3 = 0x18;
+            *modelSlot = 0x18;
             flags |= 4;
             break;
         case 16:
         case 46:
-            *arg3 = 0x17;
+            *modelSlot = 0x17;
             flags |= 4;
             break;
         case 127:
-            *arg3 = 0x16;
+            *modelSlot = 0x16;
             flags |= 4;
             break;
         case 153:
-            *arg3 = 0x15;
+            *modelSlot = 0x15;
             flags |= 4;
             break;
         case 137:
         case 186:
-            *arg3 = 0x14;
+            *modelSlot = 0x14;
             flags |= 4;
             break;
         case 173:
-            *arg3 = 0x11;
+            *modelSlot = 0x11;
             flags |= 4;
             break;
         case 134:
-            *arg3 = 0x12;
+            *modelSlot = 0x12;
             flags |= 4;
             break;
         case 82:
-            *arg3 = 0x13;
+            *modelSlot = 0x13;
             flags |= 4;
             break;
         case 95:
-            *arg3 = 0x1B;
+            *modelSlot = 0x1B;
             flags |= 4;
             break;
         case 107:
-            *arg3 = 0x10;
+            *modelSlot = 0x10;
             flags |= 4;
             break;
         case 148:
-            *arg3 = 0xE;
+            *modelSlot = 0xE;
             flags |= 4;
             break;
         case 37:
-            *arg3 = 0x1A;
+            *modelSlot = 0x1A;
             flags |= 4;
             break;
         case 146:
-            *arg3 = 0xF;
+            *modelSlot = 0xF;
             flags |= 4;
             break;
         case 159:
         case 160:
-            *arg3 = 0xD;
+            *modelSlot = 0xD;
             flags |= 4;
             break;
         case 147:
-            *arg3 = 0xC;
+            *modelSlot = 0xC;
             flags |= 4;
             break;
         case 141:
-            *arg3 = 0xB;
+            *modelSlot = 0xB;
             flags |= 4;
             break;
         case 0:
@@ -105,270 +105,270 @@ s32 actor_get_start_effects(Actor *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
         case 3:
         case 4:
         case 150:
-            *arg3 = 0;
+            *modelSlot = 0;
             flags |= 4;
             break;
         case 8:
-            *arg3 = 2;
+            *modelSlot = 2;
             flags |= 4;
             break;
         case 10:
-            *arg3 = 3;
+            *modelSlot = 3;
             flags |= 4;
             break;
         case 41:
         case 42:
-            *arg3 = 4;
+            *modelSlot = 4;
             flags |= 4;
             break;
         case 83:
-            *arg3 = 5;
+            *modelSlot = 5;
             flags |= 4;
             break;
         case 119:
-            *arg3 = 6;
+            *modelSlot = 6;
             flags |= 4;
             break;
         case 71:
-            *arg3 = 7;
+            *modelSlot = 7;
             flags |= 4;
             break;
         case 40:
-            *arg3 = 8;
+            *modelSlot = 8;
             flags |= 4;
             break;
         case 123:
-            *arg3 = 9;
+            *modelSlot = 9;
             flags |= 4;
             break;
         case 18:
-            *arg3 = 0xA;
+            *modelSlot = 0xA;
             flags |= 4;
             break;
     }
     switch (gLevel) {
         case LEVEL_WMP_BEACH:
-            *arg2 = 0x15;
+            *levelSlot = 0x15;
             flags |= 2;
-            if (arg0->id == 0x9C || arg0->id == 0x9D) {
-                *arg1 = 0;
+            if (actor->id == 0x9C || actor->id == 0x9D) {
+                *column = 0;
                 flags |= 1;
             }
             break;
         case LEVEL_FRONTEND:
-            *arg2 = 0x14;
+            *levelSlot = 0x14;
             flags |= 2;
-            if (arg0->unique_id == 9) {
-                *arg1 = 0;
+            if (actor->unique_id == 9) {
+                *column = 0;
                 flags |= 1;
             }
             break;
         case LEVEL_W1_BULL_PADDOCK:
-            *arg2 = 0x10;
+            *levelSlot = 0x10;
             flags |= 2;
-            if (arg0->unique_id == 1) {
-                *arg1 = 0;
+            if (actor->unique_id == 1) {
+                *column = 0;
                 flags |= 1;
             }
             break;
         case LEVEL_W1_POO_CABIN:
-            *arg2 = 0x11;
+            *levelSlot = 0x11;
             flags |= 2;
-            if (arg0->unique_id == 1) {
-                *arg1 = 0;
+            if (actor->unique_id == 1) {
+                *column = 0;
                 flags |= 1;
             }
             break;
         case LEVEL_W2_WARBOSS:
-            *arg2 = 0xF;
+            *levelSlot = 0xF;
             flags |= 2;
-            if (arg0->unique_id == 1) {
-                *arg1 = 0;
+            if (actor->unique_id == 1) {
+                *column = 0;
                 flags |= 1;
             }
             break;
         case LEVEL_W2_LAB:
-            *arg2 = 0x12;
+            *levelSlot = 0x12;
             flags |= 2;
-            if (arg0->unique_id == 1) {
-                *arg1 = 0;
+            if (actor->unique_id == 1) {
+                *column = 0;
                 flags |= 1;
             }
             break;
         case LEVEL_W1_POO_BOSS:
-            *arg2 = 0x13;
+            *levelSlot = 0x13;
             flags |= 2;
-            if (arg0->unique_id == 1) {
-                *arg1 = 0;
+            if (actor->unique_id == 1) {
+                *column = 0;
                 flags |= 1;
             }
             break;
         case LEVEL_W2_TANKTUNNEL:
-            *arg2 = 0xE;
+            *levelSlot = 0xE;
             flags |= 2;
-            if (arg0->unique_id == 1) {
-                *arg1 = 0;
+            if (actor->unique_id == 1) {
+                *column = 0;
                 flags |= 1;
             }
             break;
         case LEVEL_W2_LIFTTUNNEL:
-            *arg2 = 0xA;
+            *levelSlot = 0xA;
             flags |= 2;
-            if (arg0->unique_id == 1) {
-                *arg1 = 0;
+            if (actor->unique_id == 1) {
+                *column = 0;
                 flags |= 1;
             }
             break;
         case LEVEL_W2_FLAMETUNNEL:
-            *arg2 = 0xB;
+            *levelSlot = 0xB;
             flags |= 2;
-            if (arg0->unique_id == 1) {
-                *arg1 = 0;
+            if (actor->unique_id == 1) {
+                *column = 0;
                 flags |= 1;
             }
             break;
         case LEVEL_W2_MACHINEGUNNEST:
-            *arg2 = 0xC;
+            *levelSlot = 0xC;
             flags |= 2;
-            if (arg0->unique_id == 1) {
-                *arg1 = 0;
+            if (actor->unique_id == 1) {
+                *column = 0;
                 flags |= 1;
             }
             break;
         case LEVEL_W2_CANYON:
-            *arg2 = 0xD;
+            *levelSlot = 0xD;
             flags |= 2;
-            if (arg0->unique_id == 1) {
-                *arg1 = 0;
+            if (actor->unique_id == 1) {
+                *column = 0;
                 flags |= 1;
             }
             break;
         case LEVEL_W2_TANK_FACTORY:
-            *arg2 = 7;
+            *levelSlot = 7;
             flags |= 2;
-            switch (arg0->unique_id) {
+            switch (actor->unique_id) {
                 case 8:
-                    *arg1 = 0;
+                    *column = 0;
                     flags |= 1;
                     break;
                 case 1:
-                    *arg1 = 1;
+                    *column = 1;
                     flags |= 1;
                     break;
             }
             break;
         case LEVEL_W2_OUTSIDE_MOLEHOLE:
-            *arg2 = 6;
+            *levelSlot = 6;
             flags |= 2;
-            if (arg0->unique_id == 1) {
-                *arg1 = 0;
+            if (actor->unique_id == 1) {
+                *column = 0;
                 flags |= 1;
             }
             break;
         case LEVEL_W1_DOG_FISH:
-            *arg2 = 5;
+            *levelSlot = 5;
             flags |= 2;
-            if (arg0->unique_id == 0x10) {
-                *arg1 = 0;
+            if (actor->unique_id == 0x10) {
+                *column = 0;
                 flags |= 1;
             }
             break;
         case LEVEL_W1_BARN_OUTSIDE:
-            *arg2 = 3;
+            *levelSlot = 3;
             flags |= 2;
             break;
         case LEVEL_W1_BRONTO_CAVERN:
-            *arg2 = 0;
+            *levelSlot = 0;
             flags |= 2;
-            switch (arg0->unique_id) {
+            switch (actor->unique_id) {
                 case 9:
-                    *arg1 = 0;
+                    *column = 0;
                     flags |= 1;
                     break;
                 case 7:
-                    *arg1 = 1;
+                    *column = 1;
                     flags |= 1;
                     break;
                 case 14:
                 case 15:
                 case 23:
                 case 25:
-                    *arg1 = 2;
+                    *column = 2;
                     flags |= 1;
                     break;
                 case 13:
-                    *arg1 = 3;
+                    *column = 3;
                     flags |= 1;
                     break;
             }
             break;
         case LEVEL_W2_BOILERROOM:
-            *arg2 = 1;
+            *levelSlot = 1;
             flags |= 2;
-            switch (arg0->unique_id) {
+            switch (actor->unique_id) {
                 case 6:
-                    *arg1 = 0;
+                    *column = 0;
                     flags |= 1;
                     break;
                 case 7:
-                    *arg1 = 1;
+                    *column = 1;
                     flags |= 1;
                     break;
                 case 8:
-                    *arg1 = 2;
+                    *column = 2;
                     flags |= 1;
                     break;
                 case 9:
-                    *arg1 = 3;
+                    *column = 3;
                     flags |= 1;
                     break;
                 case 10:
-                    *arg1 = 4;
+                    *column = 4;
                     flags |= 1;
                     break;
                 case 11:
-                    *arg1 = 5;
+                    *column = 5;
                     flags |= 1;
                     break;
                 case 12:
-                    *arg1 = 6;
+                    *column = 6;
                     flags |= 1;
                     break;
                 case 13:
-                    *arg1 = 7;
+                    *column = 7;
                     flags |= 1;
                     break;
                 case 15:
-                    *arg1 = 8;
+                    *column = 8;
                     flags |= 1;
                     break;
             }
             break;
         case LEVEL_THE_WINDMILL:
-            *arg2 = 2;
+            *levelSlot = 2;
             flags |= 2;
             break;
         case LEVEL_W1_BARN_ARENA:
-            *arg2 = 4;
+            *levelSlot = 4;
             flags |= 2;
-            if (arg0->unique_id == 6) {
-                *arg1 = 0;
+            if (actor->unique_id == 6) {
+                *column = 0;
                 flags |= 1;
             }
             break;
         case LEVEL_W1_DINO_ARENA:
-            *arg2 = 8;
+            *levelSlot = 8;
             flags |= 2;
-            if (arg0->unique_id == 0x10) {
-                *arg1 = 0;
+            if (actor->unique_id == 0x10) {
+                *column = 0;
                 flags |= 1;
             }
             break;
         case LEVEL_W1_DOG_FISH_NURSERY_PART1:
-            *arg2 = 9;
+            *levelSlot = 9;
             flags |= 2;
-            if (arg0->unique_id == 1) {
-                *arg1 = 0;
+            if (actor->unique_id == 1) {
+                *column = 0;
                 flags |= 1;
             }
             break;
@@ -378,62 +378,62 @@ s32 actor_get_start_effects(Actor *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
 void *action_marker_find(s32);
 s32 actor_get_start_effects(Actor *, s32 *, s32 *, s32 *);
 
-s32 actor_create_start_effects(Actor *arg0) {
-    s32 first;
-    s32 second;
-    s32 third;
+s32 actor_create_start_effects(Actor *actor) {
+    s32 column;
+    s32 levelSlot;
+    s32 modelSlot;
     u8 mask;
-    void *node;
+    void *marker;
     s32 result;
     s32 actorIndex;
 
-    first = -1;
-    second = -1;
-    third = -1;
-    if (arg0->attachedEffects != 0) {
+    column = -1;
+    levelSlot = -1;
+    modelSlot = -1;
+    if (actor->attachedEffects != 0) {
         return 0;
     }
-    actorIndex = ((s32)arg0 - (s32)gActors) / 0x32C;
+    actorIndex = ((s32)actor - (s32)gActors) / 0x32C;
     do {
-        node = action_marker_find(actorIndex);
-        if (node != 0) {
-            effect_destroy(node);
+        marker = action_marker_find(actorIndex);
+        if (marker != 0) {
+            effect_destroy(marker);
         }
-    } while (node != 0);
+    } while (marker != 0);
     if (actorIndex == 0 && gMultiplayer == 0) {
         action_marker_create(actorIndex, 0xFF);
     }
-    gActorStartEffectCallbacks[23](arg0);
-    result = actor_get_start_effects(arg0, &first, &second, &third);
+    gActorStartEffectCallbacks[23](actor);
+    result = actor_get_start_effects(actor, &column, &levelSlot, &modelSlot);
     mask = result;
     if (result == 0) {
         return 0;
     }
     if (mask & 4) {
-        if (gActorStartEffectsByModel[third] != 0) {
-            gActorStartEffectCallbacks[gActorStartEffectsByModel[third]](arg0);
+        if (gActorStartEffectsByModel[modelSlot] != 0) {
+            gActorStartEffectCallbacks[gActorStartEffectsByModel[modelSlot]](actor);
         }
     }
     if (mask & 2) {
-        if (D_800A5EC0[second] != 0) {
-            gActorStartEffectCallbacks[D_800A5EC0[second]](arg0);
+        if (gActorStartEffectLevelDefaults[levelSlot] != 0) {
+            gActorStartEffectCallbacks[gActorStartEffectLevelDefaults[levelSlot]](actor);
         }
     }
     if ((mask & 2) && (mask & 1)) {
-        if (gActorStartEffectCallbacks[gActorStartEffectsByLevel[second][first]] != 0) {
-            gActorStartEffectCallbacks[gActorStartEffectsByLevel[second][first]](arg0);
+        if (gActorStartEffectCallbacks[gActorStartEffectsByLevel[levelSlot][column]] != 0) {
+            gActorStartEffectCallbacks[gActorStartEffectsByLevel[levelSlot][column]](actor);
         }
     }
     return 1;
 }
-s32 actor_destroy_attached_effects(Actor *arg0) {
+s32 actor_destroy_attached_effects(Actor *actor) {
     AttachedEffect *node;
     AttachedEffect *next;
     s16 sentinel;
     const s16 (**entries)[4];
 
     sentinel = -1;
-    node = arg0->attachedEffects;
+    node = actor->attachedEffects;
     if (node != 0) {
         entries = gAttachedEffectKinds;
         do {
@@ -450,34 +450,35 @@ s32 actor_destroy_attached_effects(Actor *arg0) {
 }
 s32 attached_effect_kind_includes(s16, s16);
 
-s32 actor_control_attached_effects(Actor *arg0, s16 arg1, s32 arg2, s32 arg3) {
+s32 actor_control_attached_effects(Actor *actor, s16 kind, s32 command, s32 value) {
     s32 result;
     AttachedEffect *node;
 
     result = 0;
-    node = arg0->attachedEffects;
+    node = actor->attachedEffects;
     while (node != 0) {
-        if (arg1 == node->kind ||
-            attached_effect_kind_includes((*gAttachedEffectKinds[arg1])[2], node->kind) != 0) {
+        if (kind == node->kind ||
+            attached_effect_kind_includes((*gAttachedEffectKinds[kind])[2], node->kind) != 0) {
             if ((*gAttachedEffectKinds[node->kind])[0] != -1) {
-                result = gAttachedEffectControlCallbacks[(*gAttachedEffectKinds[node->kind])[0]]((s32)node->object, arg2, arg3) != 0 ? 1 : 0;
+                result = gAttachedEffectControlCallbacks[(*gAttachedEffectKinds[node->kind])[0]]((s32)node->object,
+                    command, value) != 0 ? 1 : 0;
             }
         }
         node = node->next;
     }
     return result;
 }
-s32 attached_effect_kind_includes(s16 arg0, s16 arg1) {
-    if (arg0 == -1) {
+s32 attached_effect_kind_includes(s16 kind, s16 wanted) {
+    if (kind == -1) {
         return 0;
     }
-    if (arg0 == arg1) {
+    if (kind == wanted) {
         return 1;
     }
-    if (attached_effect_kind_includes((*gAttachedEffectKinds[arg0])[3], arg1) != 0) {
+    if (attached_effect_kind_includes((*gAttachedEffectKinds[kind])[3], wanted) != 0) {
         return 1;
     }
-    if (attached_effect_kind_includes((*gAttachedEffectKinds[arg0])[2], arg1) != 0) {
+    if (attached_effect_kind_includes((*gAttachedEffectKinds[kind])[2], wanted) != 0) {
         return 1;
     }
     return 0;
@@ -675,26 +676,26 @@ void actor_start_effect_state_effect_1_and_type_30(s32 actor) {
     actor_attach_effect((s32) func_151ACA60((void *) actor, 20.0f, 0), actor, 0x14);
 }
 
-typedef struct Game179F30Packet {
-    s32 field_0;
-    s32 field_4;
-    s32 field_8;
-    s32 field_C;
-    u8 pad10[4];
-    s32 field_14;
-    s32 field_18;
-} Game179F30Packet;
+typedef struct ActorStatePacket28 {
+    s32 unk_0;
+    s32 unk_4;
+    s32 unk_8;
+    s32 unk_C;
+    u8 unk_10[4];
+    s32 unk_14;
+    s32 unk_18;
+} ActorStatePacket28;
 
-void func_1514DA38(s32 actor) {
+void actor_start_effect_state_28_bytes(s32 actor) {
     s32 object;
-    Game179F30Packet packet;
+    ActorStatePacket28 packet;
 
-    packet.field_14 = 0;
-    packet.field_18 = 0;
-    packet.field_0 = 0;
-    packet.field_4 = 0;
-    packet.field_8 = 0;
-    packet.field_C = 0;
+    packet.unk_14 = 0;
+    packet.unk_18 = 0;
+    packet.unk_0 = 0;
+    packet.unk_4 = 0;
+    packet.unk_8 = 0;
+    packet.unk_C = 0;
     object = (s32) actor_state_effect_create(actor, 1, sizeof(packet));
     if (object != 0) {
         memcpy((void *)(object + 0x58), &packet, sizeof(packet));
@@ -702,24 +703,24 @@ void func_1514DA38(s32 actor) {
     }
 }
 
-typedef struct Game179F30State {
-    u8 pad0[0x94];
-    u32 flags;
-} Game179F30State;
+typedef struct StartEffectHiddenParts {
+    u8 unk_0[0x94];
+    u32 hiddenParts;
+} StartEffectHiddenParts;
 
-typedef struct Game179F30SmallPacket {
-    s32 field_0;
-    s32 field_4;
-} Game179F30SmallPacket;
+typedef struct ActorStatePacket8 {
+    s32 unk_0;
+    s32 unk_4;
+} ActorStatePacket8;
 
-void func_1514DAA4(s32 actor) {
+void actor_start_effect_state_8_bytes(s32 actor) {
     s32 object;
 
-    ((Game179F30State *)actor)->flags |= 2;
+    ((StartEffectHiddenParts *)actor)->hiddenParts |= 2;
     {
-        Game179F30SmallPacket packet;
-        packet.field_0 = 0;
-        packet.field_4 = 0;
+        ActorStatePacket8 packet;
+        packet.unk_0 = 0;
+        packet.unk_4 = 0;
         object = (s32) actor_state_effect_create(actor, 1, sizeof(packet));
         if (object != 0) {
             memcpy((void *)(object + 0x58), &packet, sizeof(packet));
@@ -728,12 +729,12 @@ void func_1514DAA4(s32 actor) {
     }
 }
 
-void func_1514DB18(s32 actor) {
-    s32 temp_v0;
+void actor_start_effect_state_empty(s32 actor) {
+    s32 object;
 
-    temp_v0 = (s32) actor_state_effect_create(actor, 1, 0);
-    if (temp_v0 != 0) {
-        actor_attach_effect(temp_v0, actor, 0x13);
+    object = (s32) actor_state_effect_create(actor, 1, 0);
+    if (object != 0) {
+        actor_attach_effect(object, actor, 0x13);
     }
 }
 void func_1514DB58(s32 arg0) {
@@ -781,37 +782,37 @@ void actor_request_attachment_actions_35_and_68(Actor *parentActor) {
 }
 void *actor_add_attachment_set(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 
-void func_1514DCF4(Actor *arg0) {
+void actor_attach_set_23(Actor *actor) {
     ActorExtension *extension;
 
-    extension = arg0->extension;
+    extension = actor->extension;
     if (extension != 0) {
         extension->unk94 = 1;
     }
-    actor_add_attachment_set(arg0, 0x17, 0x3F800000, 0);
+    actor_add_attachment_set(actor, 0x17, 0x3F800000, 0);
 }
-void func_1514DD2C(void *parentActor) {
+void actor_start_effect_w2_lifttunnel_attachments(void *parentActor) {
     actor_request_attachment_actions_35_and_68(parentActor);
 }
-void func_1514DD4C(void *parentActor) {
+void actor_start_effect_w2_flametunnel_attachments(void *parentActor) {
     actor_request_attachment_actions_35_and_68(parentActor);
 }
-void func_1514DD6C(void *parentActor) {
+void actor_start_effect_w2_machinegunnest_attachments(void *parentActor) {
     actor_request_attachment_actions_35_and_68(parentActor);
 }
-void func_1514DD8C(void *parentActor) {
+void actor_start_effect_w2_canyon_attachments(void *parentActor) {
     actor_request_attachment_actions_35_and_68(parentActor);
 }
-void func_1514DDAC(void *parentActor) {
+void actor_start_effect_w2_tank_factory_attachments(void *parentActor) {
     actor_request_attachment_actions_35_and_68(parentActor);
 }
-void func_1514DDCC(void *parentActor) {
+void actor_start_effect_w2_tanktunnel_attachments(void *parentActor) {
     actor_request_attachment_actions_35_and_68(parentActor);
 }
-void func_1514DDEC(void *parentActor) {
+void actor_start_effect_w2_warboss_attachments(void *parentActor) {
     actor_request_attachment_actions_35_and_68(parentActor);
 }
-void func_1514DE0C(void *parentActor) {
+void actor_start_effect_w2_lab_attachments(void *parentActor) {
     actor_request_attachment_actions_35_and_68(parentActor);
 }
 void func_1514DE2C(s32 arg0) {
@@ -833,16 +834,16 @@ void func_1514DE88(s32 arg0) {
 
 }
 
-void func_1514DE94(Actor *actor) {
+void actor_attach_set_60_lights(Actor *actor) {
     void *effect;
 
-    light_effect_create_ray(actor, 0xC, (void *)&D_800A58AC, (void *)&D_800A58B8, 0.008333f,
+    light_effect_create_ray(actor, 0xC, (void *)&gSet60RayStartOffset, (void *)&gSet60RayEndOffset, 0.008333f,
                   2, 0x12C, 0xFF, 0xFF, 0xFF, 0xFF, 0, 1, 1, 0xFF, 1);
     effect = actor_add_attachment_set((void *)actor, 0x3C, 0x3F800000, 0);
     if (gLevelStartKind == 0) {
         ((ActorAttachment *)effect)->unk_38 = 0x960;
     }
-    effect = light_effect_create_at_joint((void *)actor, 0, (Vec3f *)&D_800A58C4, 2, 0x12C,
+    effect = light_effect_create_at_joint((void *)actor, 0, (Vec3f *)&gSet60JointLightOffset, 2, 0x12C,
                            0xB, 0xFF, 0xFF, 0xFF, 2, 0, -1, 0, 0,
                            0xFF, 1);
     actor_attach_effect((s32)effect, (s32)actor, 0x19);
@@ -1143,11 +1144,11 @@ s32 attached_effect_control_flare_beam(s32 arg0, s32 arg1, s32 arg2) {
     }
     return 1;
 }
-void func_1514E9DC(s32 arg0, s32 arg1, s32 arg2) {
-    attached_effect_control_flare_beam(arg0, arg1, arg2);
+void attached_effect_control_kind_6_beam(s32 effect, s32 command, s32 value) {
+    attached_effect_control_flare_beam(effect, command, value);
 }
-void func_1514E9FC(void *arg0, s32 arg1, s32 arg2) {
-    effect_control_active(arg0, arg1, arg2);
+void attached_effect_control_group_active(void *effect, s32 command, s32 value) {
+    effect_control_active(effect, command, value);
 }
 void joint_emitter_set_table(void *, u8);
 
@@ -1200,10 +1201,10 @@ s32 joint_emitter_control(JointEmitterEffect *arg0, s32 arg1, s32 arg2) {
     }
     return 1;
 }
-void func_1514EB6C(void *arg0, s32 arg1, s32 arg2) {
-    effect_control_active(arg0, arg1, arg2);
+void attached_effect_control_kind_20_active(void *effect, s32 command, s32 value) {
+    effect_control_active(effect, command, value);
 }
-s32 func_1514EB8C(s32 arg0, s32 arg1, s32 arg2) {
+s32 attached_effect_control_success(s32 arg0, s32 arg1, s32 arg2) {
     return 1;
 }
 AttachedEffect *attached_effect_create(void *arg0, s16 arg1, s32 arg2) {
@@ -1560,15 +1561,15 @@ void actor_start_effect_type_25(Actor *actor) {
     func_150C0AC0(&packet, 0xFF, 1);
 }
 
-typedef void (*Game179F30Action)(void *);
+typedef void (*ActorStartEffectCallback)(void *);
 typedef void (*Game179F30Signal)(s32);
 typedef s32 (*Game179F30Query)(s32, s32, s32);
 
-void func_150F0938(Actor *);
+void actor_start_effect_dual_lights(Actor *);
 void actor_start_effect_electrified(Actor *);
-void func_150B0C34(void *);
+void actor_start_effect_transport_spray(void *);
 void actor_start_effect_target_rings(void *);
-void func_1501214C(void *);
+void actor_start_effect_body_drip(void *);
 
 /*
  * This unit's complete .data section, 0x8008AA70-0x8008AC58 plus end-of-object
@@ -1580,63 +1581,63 @@ void func_1501214C(void *);
  */
 void (*gActorStartEffectCallbacks[])(void *) = {
     NULL,
-    (Game179F30Action)actor_start_effect_orange_beam_20,
-    (Game179F30Action)actor_start_effect_orange_beam_16,
-    (Game179F30Action)actor_start_effect_yellow_beam,
+    (ActorStartEffectCallback)actor_start_effect_orange_beam_20,
+    (ActorStartEffectCallback)actor_start_effect_orange_beam_16,
+    (ActorStartEffectCallback)actor_start_effect_yellow_beam,
     actor_start_effect_boiler_light_11,
     actor_start_effect_boiler_light_12,
     actor_start_effect_boiler_light_13,
     actor_start_effect_emitter_5_and_light,
     actor_start_effect_emitter_7,
-    (Game179F30Action)func_1514E824,
-    (Game179F30Action)actor_start_effect_state_effect_1_and_type_30,
-    (Game179F30Action)func_1514D96C,
-    (Game179F30Action)actor_start_effect_red_flare_beams,
-    (Game179F30Action)func_1514DB58,
-    (Game179F30Action)actor_start_effect_after_padlock,
-    (Game179F30Action)actor_start_effect_join_actor_9,
-    (Game179F30Action)actor_start_effect_tether_line,
-    (Game179F30Action)func_1514DA38,
-    (Game179F30Action)func_1514DAA4,
-    (Game179F30Action)func_1514DB18,
-    (Game179F30Action)actor_start_effect_reins,
-    (Game179F30Action)func_1514DE88,
-    (Game179F30Action)actor_start_effect_vehicle_set_16,
-    (Game179F30Action)actor_start_effect_velocity,
-    (Game179F30Action)func_1514DD2C,
-    (Game179F30Action)func_1514DD4C,
-    (Game179F30Action)func_1514DD6C,
-    (Game179F30Action)func_1514DD8C,
-    (Game179F30Action)actor_start_effect_expression_light,
-    (Game179F30Action)actor_start_effect_vehicle_set_1d,
-    (Game179F30Action)func_150F0938,
-    (Game179F30Action)func_1514DDAC,
-    (Game179F30Action)func_1514DDCC,
-    (Game179F30Action)func_1514DDEC,
-    (Game179F30Action)func_1514DE38,
-    (Game179F30Action)func_1514DE44,
-    (Game179F30Action)actor_start_effect_ray_light,
-    (Game179F30Action)func_1514DE0C,
-    (Game179F30Action)actor_start_effect_hide_part_1,
-    (Game179F30Action)actor_start_effect_body_drops,
-    (Game179F30Action)func_1514DE2C,
-    (Game179F30Action)actor_start_effect_hide_parts_710,
-    (Game179F30Action)actor_start_effect_random_sparks,
-    (Game179F30Action)actor_start_effect_white_light,
+    (ActorStartEffectCallback)func_1514E824,
+    (ActorStartEffectCallback)actor_start_effect_state_effect_1_and_type_30,
+    (ActorStartEffectCallback)func_1514D96C,
+    (ActorStartEffectCallback)actor_start_effect_red_flare_beams,
+    (ActorStartEffectCallback)func_1514DB58,
+    (ActorStartEffectCallback)actor_start_effect_after_padlock,
+    (ActorStartEffectCallback)actor_start_effect_join_actor_9,
+    (ActorStartEffectCallback)actor_start_effect_tether_line,
+    (ActorStartEffectCallback)actor_start_effect_state_28_bytes,
+    (ActorStartEffectCallback)actor_start_effect_state_8_bytes,
+    (ActorStartEffectCallback)actor_start_effect_state_empty,
+    (ActorStartEffectCallback)actor_start_effect_reins,
+    (ActorStartEffectCallback)func_1514DE88,
+    (ActorStartEffectCallback)actor_start_effect_vehicle_set_16,
+    (ActorStartEffectCallback)actor_start_effect_velocity,
+    (ActorStartEffectCallback)actor_start_effect_w2_lifttunnel_attachments,
+    (ActorStartEffectCallback)actor_start_effect_w2_flametunnel_attachments,
+    (ActorStartEffectCallback)actor_start_effect_w2_machinegunnest_attachments,
+    (ActorStartEffectCallback)actor_start_effect_w2_canyon_attachments,
+    (ActorStartEffectCallback)actor_start_effect_expression_light,
+    (ActorStartEffectCallback)actor_start_effect_vehicle_set_1d,
+    (ActorStartEffectCallback)actor_start_effect_dual_lights,
+    (ActorStartEffectCallback)actor_start_effect_w2_tank_factory_attachments,
+    (ActorStartEffectCallback)actor_start_effect_w2_tanktunnel_attachments,
+    (ActorStartEffectCallback)actor_start_effect_w2_warboss_attachments,
+    (ActorStartEffectCallback)func_1514DE38,
+    (ActorStartEffectCallback)func_1514DE44,
+    (ActorStartEffectCallback)actor_start_effect_ray_light,
+    (ActorStartEffectCallback)actor_start_effect_w2_lab_attachments,
+    (ActorStartEffectCallback)actor_start_effect_hide_part_1,
+    (ActorStartEffectCallback)actor_start_effect_body_drops,
+    (ActorStartEffectCallback)func_1514DE2C,
+    (ActorStartEffectCallback)actor_start_effect_hide_parts_710,
+    (ActorStartEffectCallback)actor_start_effect_random_sparks,
+    (ActorStartEffectCallback)actor_start_effect_white_light,
     actor_start_effect_emitter_5,
-    (Game179F30Action)actor_start_effect_electrified,
-    (Game179F30Action)actor_start_effect_point_trail_1,
-    (Game179F30Action)actor_start_effect_point_trail_2,
-    (Game179F30Action)actor_start_effect_point_trail_3,
-    (Game179F30Action)actor_start_effect_fuse,
-    (Game179F30Action)actor_start_effect_beam_and_arcs,
-    func_150B0C34,
-    (Game179F30Action)actor_start_effect_type_25,
+    (ActorStartEffectCallback)actor_start_effect_electrified,
+    (ActorStartEffectCallback)actor_start_effect_point_trail_1,
+    (ActorStartEffectCallback)actor_start_effect_point_trail_2,
+    (ActorStartEffectCallback)actor_start_effect_point_trail_3,
+    (ActorStartEffectCallback)actor_start_effect_fuse,
+    (ActorStartEffectCallback)actor_start_effect_beam_and_arcs,
+    actor_start_effect_transport_spray,
+    (ActorStartEffectCallback)actor_start_effect_type_25,
     actor_start_effect_target_rings,
-    func_1501214C,
-    (Game179F30Action)actor_start_effect_ground_track,
-    (Game179F30Action)actor_start_effect_point_trail_4,
-    (Game179F30Action)actor_start_effect_state_effect_1,
+    actor_start_effect_body_drip,
+    (ActorStartEffectCallback)actor_start_effect_ground_track,
+    (ActorStartEffectCallback)actor_start_effect_point_trail_4,
+    (ActorStartEffectCallback)actor_start_effect_state_effect_1,
 };
 void (*gAttachedEffectDestroyCallbacks[])(s32) = {
     (Game179F30Signal)attached_effect_destroy_object,
@@ -1646,30 +1647,30 @@ void (*gAttachedEffectDestroyCallbacks[])(s32) = {
 s32 (*gAttachedEffectControlCallbacks[])(s32, s32, s32) = {
     (Game179F30Query)effect_control_active,
     (Game179F30Query)attached_effect_control_flare_beam,
-    (Game179F30Query)func_1514E9DC,
-    (Game179F30Query)func_1514E9FC,
+    (Game179F30Query)attached_effect_control_kind_6_beam,
+    (Game179F30Query)attached_effect_control_group_active,
     (Game179F30Query)joint_emitter_control,
-    (Game179F30Query)func_1514EB6C,
+    (Game179F30Query)attached_effect_control_kind_20_active,
     (Game179F30Query)light_effect_control,
-    (Game179F30Query)func_1514EB8C,
+    (Game179F30Query)attached_effect_control_success,
     NULL,
     NULL,
     NULL,
 };
 const u8 *gActorStartEffectsByLevel[] = {
-    D_800A5E64, D_800A5E68, D_800A5E74, D_800A5E60,
-    D_800A5E78, D_800A5E7C, D_800A5E80, D_800A5E84,
-    D_800A5E88, D_800A5E8C, D_800A5E90, D_800A5E94,
-    D_800A5E98, D_800A5E9C, D_800A5EA0, D_800A5EA4,
-    D_800A5EA8, D_800A5EAC, D_800A5EB0, D_800A5EB4,
-    D_800A5EB8, D_800A5EBC,
+    gStartEffectsBrontoCavern, gStartEffectsBoilerRoom, gStartEffectsTheWindmill, gStartEffectsBarnOutside,
+    gStartEffectsBarnArena, gStartEffectsDogFish, gStartEffectsOutsideMolehole, gStartEffectsTankFactory,
+    gStartEffectsDinoArena, gStartEffectsDogFishNurseryPart1, gStartEffectsLiftTunnel, gStartEffectsFlameTunnel,
+    gStartEffectsMachineGunNest, gStartEffectsCanyon, gStartEffectsTankTunnel, gStartEffectsWarBoss,
+    gStartEffectsBullPaddock, gStartEffectsPooCabin, gStartEffectsLab, gStartEffectsPooBoss,
+    gStartEffectsFrontend, gStartEffectsMultiplayerBeach,
 };
 const s16 (*gAttachedEffectKinds[28])[4] = {
-    &D_800A5FCC, &D_800A5FC4, &D_800A5FBC, &D_800A5FAC,
-    &D_800A5FA4, &D_800A5FB4, &D_800A5F9C, &D_800A5F94,
-    &D_800A5F2C, &D_800A5F34, &D_800A5F3C, &D_800A5F4C,
-    &D_800A5F7C, &D_800A5F84, &D_800A5F8C, &D_800A5F74,
-    &D_800A5F54, &D_800A5F5C, &D_800A5F44, &D_800A5F64,
-    &D_800A5F6C, &D_800A5F24, &D_800A5F1C, &D_800A5F14,
-    &D_800A5F0C, &D_800A5F04, &D_800A5EFC, &D_800A5EF4,
+    &gAttachedEffectKind0, &gAttachedEffectKind1, &gAttachedEffectKind2, &gAttachedEffectKind3,
+    &gAttachedEffectKind4, &gAttachedEffectKind5, &gAttachedEffectKind6, &gAttachedEffectKind7,
+    &gAttachedEffectKind8, &gAttachedEffectKind9, &gAttachedEffectKind10, &gAttachedEffectKind11,
+    &gAttachedEffectKind12, &gAttachedEffectKind13, &gAttachedEffectKind14, &gAttachedEffectKind15,
+    &gAttachedEffectKind16, &gAttachedEffectKind17, &gAttachedEffectKind18, &gAttachedEffectKind19,
+    &gAttachedEffectKind20, &gAttachedEffectKind21, &gAttachedEffectKind22, &gAttachedEffectKind23,
+    &gAttachedEffectKind24, &gAttachedEffectKind25, &gAttachedEffectKind26, &gAttachedEffectKind27,
 };

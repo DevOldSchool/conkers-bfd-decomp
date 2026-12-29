@@ -171,10 +171,10 @@ void func_150F088C(FlareBeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
         }
     }
 }
-void func_150F0938(Actor *actor) {
-    light_effect_create_at_joint(actor, 0x25, &D_800A1674, 2, 0x12C, 4, 0, 0xFF,
+void actor_start_effect_dual_lights(Actor *actor) {
+    light_effect_create_at_joint(actor, 0x25, &gStartLightJoint37Offset, 2, 0x12C, 4, 0, 0xFF,
                   0, 0xFF, 0, -1, 0, 0, 0xFF, 1);
-    light_effect_create_at_joint(actor, 2, &D_800A1680, 2, 0x12C, 0xD, 0xFF, 0xFF,
+    light_effect_create_at_joint(actor, 2, &gStartLightJoint2Offset, 2, 0x12C, 0xD, 0xFF, 0xFF,
                   0xFF, 0xFF, 0, -1, 0, 0, 0xFF, 1);
 }
 

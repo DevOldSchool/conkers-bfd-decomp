@@ -7,20 +7,20 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_small_multi_function_units.md
  */
 
-typedef struct Game3F560Actor {
-    u8 pad0[0x3B];
-    u8 field_3B;
-} Game3F560Actor;
+typedef struct BodyDripSourceActor {
+    u8 unk_0[0x3B];
+    u8 actorKey;
+} BodyDripSourceActor;
 
-typedef struct Game3F560Descriptor {
-    Game3F560Actor *actor;
-    u8 field_4;
-    u8 pad5;
-    s16 field_6;
-    u8 field_8;
-    u8 field_9;
-    u8 field_A;
-} Game3F560Descriptor;
+typedef struct BodyDripStart {
+    BodyDripSourceActor *actor;
+    u8 actorKey;
+    u8 unk_5;
+    s16 life;
+    u8 flags;
+    u8 unk_9;
+    u8 emitter;
+} BodyDripStart;
 
 void *memcpy(void *, const void *, u32);
 
@@ -42,16 +42,16 @@ void zone_ambient_start_switched_light(s32 arg0) {
     }
 }
 
-void func_1501214C(Game3F560Actor *actor) {
-    Game3F560Descriptor descriptor;
+void actor_start_effect_body_drip(BodyDripSourceActor *actor) {
+    BodyDripStart descriptor;
 
     if (gLevel != LEVEL_W5_THRONE_ROOM) {
         descriptor.actor = actor;
-        descriptor.field_4 = actor->field_3B;
-        descriptor.field_6 = 0x12C;
-        descriptor.field_8 = 0;
-        descriptor.field_9 = 0;
-        descriptor.field_A = 2;
+        descriptor.actorKey = actor->actorKey;
+        descriptor.life = 0x12C;
+        descriptor.flags = 0;
+        descriptor.unk_9 = 0;
+        descriptor.emitter = 2;
         body_drip_create(&descriptor, 0, 0xFF, 1);
     }
 }

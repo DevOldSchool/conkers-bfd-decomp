@@ -53,6 +53,7 @@
 | Font metrics, inline icons and screen scaling, waiting for review | [Glyphs and inline text icons](text_icons_names.md) |
 | Model triangle offsets, vertex color ramps and joint animation, waiting for review | [Model geometry and color animation](model_vertices_names.md) |
 | Actor joint commands and the chain at joints 24 through 27, waiting for review | [Joint commands and chain motion](joint_commands_names.md) |
+| Actor start callbacks, level selectors and attached effect kinds, waiting for review | [Start and control actor effects](actor_start_effects_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

@@ -5985,7 +5985,7 @@
           },
           "size_bytes": 116,
           "state": "matched",
-          "symbol": "func_1501214C",
+          "symbol": "actor_start_effect_body_drip",
           "vram": "0x1501214C"
         }
       },
@@ -35301,7 +35301,7 @@
           },
           "size_bytes": 108,
           "state": "matched",
-          "symbol": "func_1514DA38",
+          "symbol": "actor_start_effect_state_28_bytes",
           "vram": "0x1514DA38"
         }
       },
@@ -35319,7 +35319,7 @@
           },
           "size_bytes": 116,
           "state": "matched",
-          "symbol": "func_1514DAA4",
+          "symbol": "actor_start_effect_state_8_bytes",
           "vram": "0x1514DAA4"
         }
       },
@@ -35337,7 +35337,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "func_1514DB18",
+          "symbol": "actor_start_effect_state_empty",
           "vram": "0x1514DB18"
         }
       },
@@ -35517,7 +35517,7 @@
           },
           "size_bytes": 56,
           "state": "matched",
-          "symbol": "func_1514DCF4",
+          "symbol": "actor_attach_set_23",
           "vram": "0x1514DCF4"
         }
       },
@@ -35535,7 +35535,7 @@
           },
           "size_bytes": 32,
           "state": "matched",
-          "symbol": "func_1514DD2C",
+          "symbol": "actor_start_effect_w2_lifttunnel_attachments",
           "vram": "0x1514DD2C"
         }
       },
@@ -35553,7 +35553,7 @@
           },
           "size_bytes": 32,
           "state": "matched",
-          "symbol": "func_1514DD4C",
+          "symbol": "actor_start_effect_w2_flametunnel_attachments",
           "vram": "0x1514DD4C"
         }
       },
@@ -35571,7 +35571,7 @@
           },
           "size_bytes": 32,
           "state": "matched",
-          "symbol": "func_1514DD6C",
+          "symbol": "actor_start_effect_w2_machinegunnest_attachments",
           "vram": "0x1514DD6C"
         }
       },
@@ -35589,7 +35589,7 @@
           },
           "size_bytes": 32,
           "state": "matched",
-          "symbol": "func_1514DD8C",
+          "symbol": "actor_start_effect_w2_canyon_attachments",
           "vram": "0x1514DD8C"
         }
       },
@@ -35607,7 +35607,7 @@
           },
           "size_bytes": 32,
           "state": "matched",
-          "symbol": "func_1514DDAC",
+          "symbol": "actor_start_effect_w2_tank_factory_attachments",
           "vram": "0x1514DDAC"
         }
       },
@@ -35625,7 +35625,7 @@
           },
           "size_bytes": 32,
           "state": "matched",
-          "symbol": "func_1514DDCC",
+          "symbol": "actor_start_effect_w2_tanktunnel_attachments",
           "vram": "0x1514DDCC"
         }
       },
@@ -35643,7 +35643,7 @@
           },
           "size_bytes": 32,
           "state": "matched",
-          "symbol": "func_1514DDEC",
+          "symbol": "actor_start_effect_w2_warboss_attachments",
           "vram": "0x1514DDEC"
         }
       },
@@ -35661,7 +35661,7 @@
           },
           "size_bytes": 32,
           "state": "matched",
-          "symbol": "func_1514DE0C",
+          "symbol": "actor_start_effect_w2_lab_attachments",
           "vram": "0x1514DE0C"
         }
       },
@@ -35769,7 +35769,7 @@
           },
           "size_bytes": 316,
           "state": "matched",
-          "symbol": "func_1514DE94",
+          "symbol": "actor_attach_set_60_lights",
           "vram": "0x1514DE94"
         }
       },
@@ -36057,7 +36057,7 @@
           },
           "size_bytes": 32,
           "state": "matched",
-          "symbol": "func_1514E9DC",
+          "symbol": "attached_effect_control_kind_6_beam",
           "vram": "0x1514E9DC"
         }
       },
@@ -36075,7 +36075,7 @@
           },
           "size_bytes": 32,
           "state": "matched",
-          "symbol": "func_1514E9FC",
+          "symbol": "attached_effect_control_group_active",
           "vram": "0x1514E9FC"
         }
       },
@@ -36111,7 +36111,7 @@
           },
           "size_bytes": 32,
           "state": "matched",
-          "symbol": "func_1514EB6C",
+          "symbol": "attached_effect_control_kind_20_active",
           "vram": "0x1514EB6C"
         }
       },
@@ -36129,7 +36129,7 @@
           },
           "size_bytes": 24,
           "state": "matched",
-          "symbol": "func_1514EB8C",
+          "symbol": "attached_effect_control_success",
           "vram": "0x1514EB8C"
         }
       },
@@ -61167,7 +61167,7 @@
           },
           "size_bytes": 36,
           "state": "matched",
-          "symbol": "func_150B0C34",
+          "symbol": "actor_start_effect_transport_spray",
           "vram": "0x150B0C34"
         }
       },
@@ -83205,7 +83205,7 @@
           },
           "size_bytes": 236,
           "state": "matched",
-          "symbol": "func_150F0938",
+          "symbol": "actor_start_effect_dual_lights",
           "vram": "0x150F0938"
         }
       },

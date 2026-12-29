@@ -48,7 +48,7 @@ void func_150B0A60(Actor *arg0, Actor *arg1, f32 *arg2, f32 *arg3, f32 *arg4, s1
 }
 extern void transport_spray_create(Actor *arg0, u8 arg1, s32 arg2);
 
-void func_150B0C34(void *owner) {
+void actor_start_effect_transport_spray(void *owner) {
     transport_spray_create(owner, 0xFF, 1);
 }
 void *memcpy(void *, const void *, u32);
