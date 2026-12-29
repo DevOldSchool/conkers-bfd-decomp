@@ -8362,3 +8362,24 @@ rope_rider_release = 0x151AE264; // type:func
 rope_rider_progress_at_y = 0x151AE2BC; // type:func
 rope_rider_place = 0x151AE3A8; // type:func
 actor_event_set_rope_swing = 0x15073B38; // type:func
+
+// Dino Arena reins and Holten rope callbacks. Evidence: docs/evidence/names/reins_names.md
+holten_rope_resolve_actor_or_fixed_end = 0x151B3F28; // type:func
+reins_resolve_rope_end = 0x151B2FA0; // type:func
+holten_rope_resolve_joint_end = 0x151B47D8; // type:func
+reins_clear_rope_slot = 0x151B2950; // type:func
+holten_rope_build_semicircle = 0x151B3CF0; // type:func
+holten_rope_build_sagging_arc = 0x151B3FDC; // type:func
+holten_rope_update_spring_arc = 0x151B42A4; // type:func
+holten_rope_build_x_steps = 0x151B48DC; // type:func
+holten_rope_build_fixed_x_span = 0x151B4B78; // type:func
+holten_rope_set_white_material = 0x151B498C; // type:func
+holten_rope_set_actor_material = 0x151B4A14; // type:func
+gReinSlot1RootOffset = 0x800AA320;
+gReinSlot0RootOffset = 0x800AA32C;
+gReinSlot1HeldOffset = 0x800AA338;
+gReinSlot0HeldOffset = 0x800AA344;
+gReinSlot2StartOffset = 0x800AA350;
+gReinSlot2EndOffset = 0x800AA35C;
+gReinSlot1LooseOffset = 0x800AA368;
+gReinSlot0LooseOffset = 0x800AA374;

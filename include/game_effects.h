@@ -869,12 +869,12 @@ typedef struct HoltenRopeEffect {
     f32 radius;
     f32 gain;
     f32 stiffness;
-    u8 field_44;            // row of gHoltenRopeEventCallbacks and gHoltenRopeFreeCallbacks
+    u8 lifecycleCallback;            // row of gHoltenRopeEventCallbacks and gHoltenRopeFreeCallbacks
     u8 pad45[3];
     HoltenRopePoint points[10];
     f32 doubledRadiusSquared;
     s32 scaledRadius;
-    u8 resetState[0x10];
+    u8 vertexBuffers[0x10];
     HoltenRopeLink link;
 } HoltenRopeEffect;
 
@@ -1781,33 +1781,33 @@ typedef struct ParticleSprite {
 } ParticleSprite;
 
 /* What follows the TimedEffect that holds the ropes of `actor`, some of them to `other`: reins_create makes it. */
-typedef struct Game1DF510Grip {
+typedef struct ReinsController {
     struct Actor *actor;
     u8 actorKey;            // the unique_id of actor
-    struct Actor *other;
-    u8 otherKey;
+    struct Actor *rider;
+    u8 riderKey;
     u8 state;               // from reins_get_state
     void *effects[3];       // the ropes
     void *line;
-} Game1DF510Grip;           // size 0x20
+} ReinsController;           // size 0x20
 
 /* An end of a rope: a point of an actor. */
-typedef struct Game1DF510Anchor {
+typedef struct ReinAnchor {
     struct Actor *actor;
-    u8 generation;
-    u8 mode;
-    u8 pad6[2];
+    u8 actorKey;
+    u8 joint;
+    u8 unk_6[2];
     Vec3f offset;
-} Game1DF510Anchor;
+} ReinAnchor;
 
 /* The payload of a rope between two anchors, on one actor or two, from HoltenRopeEffect.link on. */
-typedef struct Game1DF510Pair {
-    Game1DF510Anchor first;
-    Game1DF510Anchor second;
-    TimedEffect *owner;     // a Game1DF510Grip follows it
-    u8 active;              // the rope's place in Game1DF510Grip.effects
-    u8 pad2D[3];
-} Game1DF510Pair;
+typedef struct ReinRopeLink {
+    ReinAnchor first;
+    ReinAnchor second;
+    TimedEffect *owner;     // a ReinsController follows it
+    u8 slot;              // the rope's place in ReinsController.effects
+    u8 unk_2D[3];
+} ReinRopeLink;
 
 typedef struct Game1944C0AnimatedEffect {
     u8 pad0[0x10];

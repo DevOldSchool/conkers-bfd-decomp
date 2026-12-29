@@ -8463,7 +8463,7 @@
           },
           "size_bytes": 568,
           "state": "matched",
-          "symbol": "func_151B3CF0",
+          "symbol": "holten_rope_build_semicircle",
           "vram": "0x151B3CF0"
         }
       },
@@ -8481,7 +8481,7 @@
           },
           "size_bytes": 180,
           "state": "matched",
-          "symbol": "func_151B3F28",
+          "symbol": "holten_rope_resolve_actor_or_fixed_end",
           "vram": "0x151B3F28"
         }
       },
@@ -8499,7 +8499,7 @@
           },
           "size_bytes": 712,
           "state": "matched",
-          "symbol": "func_151B3FDC",
+          "symbol": "holten_rope_build_sagging_arc",
           "vram": "0x151B3FDC"
         }
       },
@@ -8517,7 +8517,7 @@
           },
           "size_bytes": 1332,
           "state": "matched",
-          "symbol": "func_151B42A4",
+          "symbol": "holten_rope_update_spring_arc",
           "vram": "0x151B42A4"
         }
       },
@@ -8535,7 +8535,7 @@
           },
           "size_bytes": 260,
           "state": "matched",
-          "symbol": "func_151B47D8",
+          "symbol": "holten_rope_resolve_joint_end",
           "vram": "0x151B47D8"
         }
       },
@@ -8553,7 +8553,7 @@
           },
           "size_bytes": 176,
           "state": "matched",
-          "symbol": "func_151B48DC",
+          "symbol": "holten_rope_build_x_steps",
           "vram": "0x151B48DC"
         }
       },
@@ -8571,7 +8571,7 @@
           },
           "size_bytes": 136,
           "state": "matched",
-          "symbol": "func_151B498C",
+          "symbol": "holten_rope_set_white_material",
           "vram": "0x151B498C"
         }
       },
@@ -8589,7 +8589,7 @@
           },
           "size_bytes": 356,
           "state": "matched",
-          "symbol": "func_151B4A14",
+          "symbol": "holten_rope_set_actor_material",
           "vram": "0x151B4A14"
         }
       },
@@ -8607,7 +8607,7 @@
           },
           "size_bytes": 164,
           "state": "matched",
-          "symbol": "func_151B4B78",
+          "symbol": "holten_rope_build_fixed_x_span",
           "vram": "0x151B4B78"
         }
       },
@@ -70203,7 +70203,7 @@
           },
           "size_bytes": 36,
           "state": "matched",
-          "symbol": "func_151B2950",
+          "symbol": "reins_clear_rope_slot",
           "vram": "0x151B2950"
         }
       },
@@ -70275,7 +70275,7 @@
           },
           "size_bytes": 48,
           "state": "matched",
-          "symbol": "func_151B2FA0",
+          "symbol": "reins_resolve_rope_end",
           "vram": "0x151B2FA0"
         }
       },
