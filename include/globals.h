@@ -393,7 +393,7 @@ extern void (*gElectricArcEventCallbacks[])(void *, s32, u8, s32);
 extern void (*gElectricArcChainEventCallbacks[])(void *, s32, u8);
 
 /* src/game/game_1368C0.c */
-extern void (*D_80088C60[])(void *);
+extern void (*gLineEmitterPostCallbacks[])(void *);
 extern void (*gLineEmitterEmitCallbacks[])(void *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, Vec3f *);
 
 /* src/game/game_121A20.c */
@@ -1777,15 +1777,15 @@ extern const Vec3f gBeamPresetEnds[7];
 extern const u8 gBeamPresetJoints[7];
 extern const s32 D_800A2430[1];
 extern const f32 D_800A2434[1];
-extern const Vec3f D_800A24B0[7];
-extern const f32 D_800A2504[7]; /* six segment weights, then their total */
-extern const Vec3f D_800A2520[6];
-extern const Vec3f D_800A2568[7];
-extern const Vec3f D_800A25BC[6];
-extern const Vec3f D_800A2604;
-extern const Vec3f D_800A2610;
-extern const Vec3f D_800A261C;
-extern const Vec3f D_800A2628;
+extern const Vec3f gLineEmitterJointPoints[7];
+extern const f32 gLineEmitterWeights[7]; /* six segment weights, then their total */
+extern const Vec3f gLineEmitterJointCorners[6];
+extern const Vec3f gLineEmitterObjectPoints[7];
+extern const Vec3f gLineEmitterObjectCorners[6];
+extern const Vec3f gTwinSmokeOrigin0;
+extern const Vec3f gTwinSmokeOrigin1;
+extern const Vec3f gTwinSmokeTarget0;
+extern const Vec3f gTwinSmokeTarget1;
 extern const u8 gViewTintPresets[7][3];
 extern const u8 gViewTintRatePresets[1][3];
 extern const u8 gViewTintAmplitudePresets[7][3];
@@ -2833,11 +2833,11 @@ extern s16 gModelResourceUsers[233];
 extern u8 D_800DC63A[];
 extern s32 gModelEffectCount;
 extern u8 gModelResourceTextureLists[];
-extern s32 D_800DCA00;
-extern s32 D_800DCA04;
-extern f32 D_800DCA08;
-extern f32 D_800DCA0C;
-extern f32 D_800DCA10;
+extern s32 gMatrixOffsetStage;
+extern s32 gMatrixOffsetSourceMatrix;
+extern f32 gMatrixOffsetX;
+extern f32 gMatrixOffsetY;
+extern f32 gMatrixOffsetZ;
 extern u8 gEffectViewShift;
 extern f32 gEffectViewScale;
 extern s8 gEffectPlayerShift;

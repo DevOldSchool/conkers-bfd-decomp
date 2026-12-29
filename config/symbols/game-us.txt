@@ -8275,3 +8275,22 @@ gDepthSamplePixels = 0x800DD310;
 gDepthSampleColorPixels = 0x800DD328;
 gDepthSampleLastColor = 0x800DD340;
 gDepthSampleColorCallbacks = 0x8008A080;
+
+// Joint matrices and the single offset transform. Evidence: docs/evidence/names/joint_matrix_names.md
+gMatrixOffsetStage = 0x800DCA00;
+gMatrixOffsetSourceMatrix = 0x800DCA04;
+gMatrixOffsetX = 0x800DCA08;
+gMatrixOffsetY = 0x800DCA0C;
+gMatrixOffsetZ = 0x800DCA10;
+
+// Line emitter paths and twin smoke. Evidence: docs/evidence/names/line_emitter_names.md
+gLineEmitterJointPoints = 0x800A24B0;
+gLineEmitterWeights = 0x800A2504;
+gLineEmitterJointCorners = 0x800A2520;
+gLineEmitterObjectPoints = 0x800A2568;
+gLineEmitterObjectCorners = 0x800A25BC;
+gLineEmitterPostCallbacks = 0x80088C60;
+gTwinSmokeOrigin0 = 0x800A2604;
+gTwinSmokeOrigin1 = 0x800A2610;
+gTwinSmokeTarget0 = 0x800A261C;
+gTwinSmokeTarget1 = 0x800A2628;

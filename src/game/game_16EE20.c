@@ -544,69 +544,69 @@ s32 func_151422F8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 
 /* One joint matrix, in the RSP's fixed-point layout (integer halves, then fractions) or as floats. */
-typedef struct Game16EE20FixedMatrix {
+typedef struct FixedJointMatrix {
     s16 whole[4][4];
     s16 fraction[4][4];
-} Game16EE20FixedMatrix;
+} FixedJointMatrix;
 
-typedef struct Game16EE20FloatMatrix {
+typedef struct FloatJointMatrix {
     f32 m[4][4];
-} Game16EE20FloatMatrix;
+} FloatJointMatrix;
 
-void matrix_get_position(void *arg0, s32 arg1, f32 *arg2) {
+void matrix_get_position(void *matrices, s32 index, f32 *position) {
     if (gActorMatricesFixed != 0) {
-        Game16EE20FixedMatrix *matrix = &((Game16EE20FixedMatrix *)arg0)[arg1];
+        FixedJointMatrix *matrix = &((FixedJointMatrix *)matrices)[index];
 
-        arg2[0] = ((f32)(matrix->whole[3][0] << 16) + (f32)matrix->fraction[3][0]) * 0.000015258789f;
-        arg2[1] = ((f32)(matrix->whole[3][1] << 16) + (f32)matrix->fraction[3][1]) * 0.000015258789f;
-        arg2[2] = ((f32)(matrix->whole[3][2] << 16) + (f32)matrix->fraction[3][2]) * 0.000015258789f;
+        position[0] = ((f32)(matrix->whole[3][0] << 16) + (f32)matrix->fraction[3][0]) * 0.000015258789f;
+        position[1] = ((f32)(matrix->whole[3][1] << 16) + (f32)matrix->fraction[3][1]) * 0.000015258789f;
+        position[2] = ((f32)(matrix->whole[3][2] << 16) + (f32)matrix->fraction[3][2]) * 0.000015258789f;
     } else {
-        Game16EE20FloatMatrix *matrix = &((Game16EE20FloatMatrix *)arg0)[arg1];
+        FloatJointMatrix *matrix = &((FloatJointMatrix *)matrices)[index];
 
-        arg2[0] = matrix->m[3][0];
-        arg2[1] = matrix->m[3][1];
-        arg2[2] = matrix->m[3][2];
+        position[0] = matrix->m[3][0];
+        position[1] = matrix->m[3][1];
+        position[2] = matrix->m[3][2];
     }
 }
 
-f32 effect_cos_byte(u8 arg0) {
-    u8 temp_t0;
-    s32 temp_v0;
-    s32 var_v1;
+f32 effect_cos_byte(u8 angle) {
+    u8 quadrant;
+    s32 phase;
+    s32 index;
 
-    temp_v0 = arg0;
-    if (temp_v0 & 0x40) {
-        var_v1 = 0x40 - (temp_v0 & 0x3F);
+    phase = angle;
+    if (phase & 0x40) {
+        index = 0x40 - (phase & 0x3F);
     } else {
-        var_v1 = temp_v0 & 0x3F;
+        index = phase & 0x3F;
     }
-    temp_t0 = temp_v0 & 0xC0;
-    if ((temp_t0 == 0) || (temp_t0 == 0xC0)) {
-        return gMathCosTable[var_v1];
+    quadrant = phase & 0xC0;
+    if ((quadrant == 0) || (quadrant == 0xC0)) {
+        return gMathCosTable[index];
     }
-    return -gMathCosTable[var_v1];
+    return -gMathCosTable[index];
 }
 /* Call context: actor_find_by_id: unique active project prototype */
 void * actor_find_by_id(u8);
 
-Actor *actor_find_with_joints(u8 arg0, Actor *arg1) {
-    Actor *temp_v0;
+Actor *actor_find_with_joints(u8 actorKey, Actor *actor) {
+    Actor *found;
 
-    if (arg0 == 0xFF) {
-        if (arg1->jointMatrices != NULL) {
-            return arg1;
+    if (actorKey == 0xFF) {
+        if (actor->jointMatrices != NULL) {
+            return actor;
         }
         return NULL;
     }
-    if ((arg1 != NULL) && (arg1->interaction_state != 0) && (arg1->unique_id == arg0)) {
-        if (arg1->jointMatrices != NULL) {
-            return arg1;
+    if ((actor != NULL) && (actor->interaction_state != 0) && (actor->unique_id == actorKey)) {
+        if (actor->jointMatrices != NULL) {
+            return actor;
         }
         return NULL;
     }
-    temp_v0 = actor_find_by_id(arg0);
-    if ((temp_v0 != NULL) && (temp_v0->jointMatrices != NULL)) {
-        return temp_v0;
+    found = actor_find_by_id(actorKey);
+    if ((found != NULL) && (found->jointMatrices != NULL)) {
+        return found;
     }
     return NULL;
 }
@@ -637,51 +637,52 @@ void matrix_build_fixed_scaled(void *matrix, f32 xzScale, f32 yScale, f32 rotati
 f32 sqrtf(f32);
 
 #pragma intrinsic(sqrtf)
-void matrix_build_look_along(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, f32 arg10, f32 arg11) {
-    f32 mtx[4][4];
-    f32 inv;
-    f32 fx;
-    f32 fy;
-    f32 fz;
-    f32 rx;
-    f32 rz;
-    f32 ux;
-    f32 uy;
-    f32 uz;
+void matrix_build_look_along(s32 matrix, f32 xzScale, f32 yScale, f32 scaleX, f32 scaleY, f32 scaleZ, f32 x, f32 y,
+                             f32 z, f32 targetX, f32 targetY, f32 targetZ) {
+    f32 transform[4][4];
+    f32 inverseLength;
+    f32 forwardX;
+    f32 forwardY;
+    f32 forwardZ;
+    f32 rightX;
+    f32 rightZ;
+    f32 upX;
+    f32 upY;
+    f32 upZ;
 
-    fx = arg9 - arg6;
-    fy = arg10 - arg7;
-    fz = arg11 - arg8;
-    inv = 1.0f / sqrtf((fx * fx) + (fy * fy) + (fz * fz));
-    fx *= inv;
-    fy *= inv;
-    fz *= inv;
-    rx = fz;
-    rz = -fx;
-    inv = 1.0f / sqrtf((rx * rx) + (rz * rz));
-    rx *= inv;
-    rz *= inv;
-    ux = fy * rz;
-    uy = (fz * rx) - (fx * rz);
-    uz = -fy * rx;
-    inv = 1.0f / sqrtf((ux * ux) + (uy * uy) + (uz * uz));
-    mtx[0][0] = rx * arg3 * arg1;
-    mtx[1][0] = ux * inv * arg3 * arg2;
-    mtx[2][0] = fx * arg3 * arg1;
-    mtx[3][0] = arg6;
-    mtx[0][1] = 0.0f;
-    mtx[1][1] = uy * inv * arg4 * arg2;
-    mtx[2][1] = fy * arg4 * arg1;
-    mtx[3][1] = arg7;
-    mtx[0][2] = rz * arg5 * arg1;
-    mtx[1][2] = uz * inv * arg5 * arg2;
-    mtx[2][2] = fz * arg5 * arg1;
-    mtx[3][2] = arg8;
-    mtx[0][3] = 0.0f;
-    mtx[1][3] = 0.0f;
-    mtx[2][3] = 0.0f;
-    mtx[3][3] = 1.0f;
-    matrix_to_fixed(mtx, arg0);
+    forwardX = targetX - x;
+    forwardY = targetY - y;
+    forwardZ = targetZ - z;
+    inverseLength = 1.0f / sqrtf((forwardX * forwardX) + (forwardY * forwardY) + (forwardZ * forwardZ));
+    forwardX *= inverseLength;
+    forwardY *= inverseLength;
+    forwardZ *= inverseLength;
+    rightX = forwardZ;
+    rightZ = -forwardX;
+    inverseLength = 1.0f / sqrtf((rightX * rightX) + (rightZ * rightZ));
+    rightX *= inverseLength;
+    rightZ *= inverseLength;
+    upX = forwardY * rightZ;
+    upY = (forwardZ * rightX) - (forwardX * rightZ);
+    upZ = -forwardY * rightX;
+    inverseLength = 1.0f / sqrtf((upX * upX) + (upY * upY) + (upZ * upZ));
+    transform[0][0] = rightX * scaleX * xzScale;
+    transform[1][0] = upX * inverseLength * scaleX * yScale;
+    transform[2][0] = forwardX * scaleX * xzScale;
+    transform[3][0] = x;
+    transform[0][1] = 0.0f;
+    transform[1][1] = upY * inverseLength * scaleY * yScale;
+    transform[2][1] = forwardY * scaleY * xzScale;
+    transform[3][1] = y;
+    transform[0][2] = rightZ * scaleZ * xzScale;
+    transform[1][2] = upZ * inverseLength * scaleZ * yScale;
+    transform[2][2] = forwardZ * scaleZ * xzScale;
+    transform[3][2] = z;
+    transform[0][3] = 0.0f;
+    transform[1][3] = 0.0f;
+    transform[2][3] = 0.0f;
+    transform[3][3] = 1.0f;
+    matrix_to_fixed(transform, matrix);
 }
 /* Call context: matrix_to_fixed: unique active project prototype */
 void matrix_to_fixed(void *, s32);
@@ -889,35 +890,35 @@ u32 texture_get_image(s32 source, s32 index, s32 frame, u8 mode) {
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void guMtxL2F(void *, s32);
 
-void matrix_transform_offset(const f32 *arg0, f32 *arg1, s32 arg2) {
-    D_800DCA00 = 1;
-    if (arg0 != 0 && (arg0[0] != 0.0f || arg0[1] != 0.0f || arg0[2] != 0.0f)) {
-        D_800DCA00 = 2;
-        D_800DCA08 = arg0[0];
-        D_800DCA0C = arg0[1];
-        D_800DCA10 = arg0[2];
+void matrix_transform_offset(const f32 *offset, f32 *position, s32 matrix) {
+    gMatrixOffsetStage = 1;
+    if (offset != 0 && (offset[0] != 0.0f || offset[1] != 0.0f || offset[2] != 0.0f)) {
+        gMatrixOffsetStage = 2;
+        gMatrixOffsetX = offset[0];
+        gMatrixOffsetY = offset[1];
+        gMatrixOffsetZ = offset[2];
         if (gActorMatricesFixed != 0) {
             u8 transform[0x40];
 
-            D_800DCA00 = 3;
-            D_800DCA04 = arg2;
-            guMtxL2F(transform, arg2);
-            matrix_transform_point(transform, arg0[0], arg0[1], arg0[2],
-                          &arg1[0], &arg1[1], &arg1[2]);
-            D_800DCA00 = 4;
+            gMatrixOffsetStage = 3;
+            gMatrixOffsetSourceMatrix = matrix;
+            guMtxL2F(transform, matrix);
+            matrix_transform_point(transform, offset[0], offset[1], offset[2],
+                          &position[0], &position[1], &position[2]);
+            gMatrixOffsetStage = 4;
         } else {
-            D_800DCA00 = 5;
-            D_800DCA04 = arg2;
-            matrix_transform_point((void *)arg2, arg0[0], arg0[1], arg0[2],
-                          &arg1[0], &arg1[1], &arg1[2]);
-            D_800DCA00 = 6;
+            gMatrixOffsetStage = 5;
+            gMatrixOffsetSourceMatrix = matrix;
+            matrix_transform_point((void *)matrix, offset[0], offset[1], offset[2],
+                          &position[0], &position[1], &position[2]);
+            gMatrixOffsetStage = 6;
         }
     } else {
-        D_800DCA00 = 7;
-        matrix_get_position(arg2, 0, arg1);
-        D_800DCA00 = 8;
+        gMatrixOffsetStage = 7;
+        matrix_get_position(matrix, 0, position);
+        gMatrixOffsetStage = 8;
     }
-    D_800DCA00 = 0;
+    gMatrixOffsetStage = 0;
 }
 typedef struct Game16EE20Emitter {
     s16 x;
@@ -2150,86 +2151,88 @@ s32 placed_object_allows_surface_mark(s32 objectIndex) {
 }
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
-void placed_object_transform_point_list(PlacedObject *arg0, f32 **arg1, f32 **arg2, s32 arg3) {
+void placed_object_transform_point_list(PlacedObject *object, f32 **offsets, f32 **positions, s32 count) {
     f32 matrix[4][4];
     f32 **src;
     f32 **dst;
     f32 *in;
     f32 *out;
 
-    matrix_rotate(matrix, arg0->angleX, arg0->angleY, arg0->angleZ);
-    matrix[3][0] = arg0->x;
-    matrix[3][1] = arg0->y;
-    matrix[3][2] = arg0->z;
-    if (arg3 <= 0) {
+    matrix_rotate(matrix, object->angleX, object->angleY, object->angleZ);
+    matrix[3][0] = object->x;
+    matrix[3][1] = object->y;
+    matrix[3][2] = object->z;
+    if (count <= 0) {
         return;
     }
-    src = arg1;
-    dst = arg2;
+    src = offsets;
+    dst = positions;
     do {
         in = *src;
         out = *dst;
         matrix_transform_point(matrix, in[0], in[1], in[2], out, out + 1, out + 2);
-        arg3--;
+        count--;
         src++;
         dst++;
-    } while (arg3 > 0);
+    } while (count > 0);
 }
-void placed_object_transform_points(PlacedObject *arg0, Vec3f *arg1, Vec3f *arg2, s32 arg3) {
+void placed_object_transform_points(PlacedObject *object, Vec3f *offsets, Vec3f *positions, s32 count) {
     f32 matrix[4][4];
     s32 i;
 
-    matrix_rotate(matrix, arg0->angleX, arg0->angleY, arg0->angleZ);
-    matrix[3][0] = arg0->x;
-    matrix[3][1] = arg0->y;
-    matrix[3][2] = arg0->z;
-    for (i = 0; arg3 > 0; i++) {
-        matrix_transform_point(matrix, arg1[i].x, arg1[i].y, arg1[i].z, &arg2[i].x, &arg2[i].y, &arg2[i].z);
-        arg3--;
+    matrix_rotate(matrix, object->angleX, object->angleY, object->angleZ);
+    matrix[3][0] = object->x;
+    matrix[3][1] = object->y;
+    matrix[3][2] = object->z;
+    for (i = 0; count > 0; i++) {
+        matrix_transform_point(matrix, offsets[i].x, offsets[i].y, offsets[i].z, &positions[i].x, &positions[i].y,
+                               &positions[i].z);
+        count--;
     }
 }
-void matrix_transform_offsets(const f32 **arg0, f32 **arg1, s32 arg2, s32 arg3) {
+void matrix_transform_offsets(const f32 **offsets, f32 **positions, s32 matrix, s32 count) {
     const f32 *input;
     f32 transform[4][4];
     f32 *output;
     f32 **outputs;
 
     if (gActorMatricesFixed != 0) {
-        guMtxL2F(transform, arg2);
-        if (arg3 > 0) {
-            const f32 **inputs = arg0;
+        guMtxL2F(transform, matrix);
+        if (count > 0) {
+            const f32 **inputs = offsets;
 
-            outputs = arg1;
+            outputs = positions;
             do {
                 input = *inputs;
                 if (input != NULL && (input[0] != 0.0f || input[1] != 0.0f || input[2] != 0.0f)) {
                     output = *outputs;
                     matrix_transform_point(transform, input[0], input[1], input[2], output, output + 1, output + 2);
                 } else {
-                    matrix_get_position(arg2, 0, *outputs);
+                    matrix_get_position(matrix, 0, *outputs);
                 }
-                arg3--;
+                count--;
                 inputs++;
                 outputs++;
-            } while (arg3 > 0);
+            } while (count > 0);
         }
     } else {
-        if (arg3 > 0) {
-            const f32 **inputs = arg0;
+        if (count > 0) {
+            const f32 **inputs = offsets;
 
-            outputs = arg1;
+            outputs = positions;
             do {
                 input = *inputs;
                 if (input != NULL && (input[0] != 0.0f || input[1] != 0.0f || input[2] != 0.0f)) {
                     output = *outputs;
-                    matrix_transform_point((void *)arg2, input[0], input[1], input[2], output, output + 1, output + 2);
+                    matrix_transform_point((void *)matrix, input[0], input[1], input[2], output, output + 1,
+                                           output + 2);
                 } else {
-                    matrix_get_position(arg2, 0, *outputs);
+                    matrix_get_position(matrix, 0, *outputs);
                 }
-                arg3--;
+                count--;
                 inputs++;
                 outputs++;
-            } while (arg3 > 0);
+            } while (count > 0);
         }
     }
 }
@@ -2389,8 +2392,8 @@ s32 attachment_resolve_matrices(ActorAttachment *, Actor *, s32 *, s32 *);
 ActorAttachment *actor_find_attachment(Actor *, s32, s32);
 void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 
-s32 attachment_transform_points(Actor *arg0, ActorAttachment *arg1, s32 arg2,
-                   const f32 **arg3, f32 **arg4, s32 arg5) {
+s32 attachment_transform_points(Actor *actor, ActorAttachment *attachment, s32 joint,
+                   const f32 **offsets, f32 **positions, s32 count) {
     f32 (*base)[4][4];
     s32 matrix;
     s32 i;
@@ -2398,41 +2401,41 @@ s32 attachment_transform_points(Actor *arg0, ActorAttachment *arg1, s32 arg2,
     s32 auxiliary;
     f32 transform[4][4];
 
-    if ((arg0 == 0) || (arg1 == 0) ||
-        ((base = arg0->jointMatrices) == 0)) {
+    if ((actor == 0) || (attachment == 0) ||
+        ((base = actor->jointMatrices) == 0)) {
         return 0;
     }
-    if (arg1->model != 0) {
-        if (arg1->model->matricesReady == 0) {
+    if (attachment->model != 0) {
+        if (attachment->model->matricesReady == 0) {
             return 0;
         }
-        matrix = (s32)arg1->model->matrices[gFrameBufferIndex] + (arg2 << 6);
-    } else if (arg1->parentId) {
+        matrix = (s32)attachment->model->matrices[gFrameBufferIndex] + (joint << 6);
+    } else if (attachment->parentId) {
         ActorAttachment *parent;
 
-        parent = actor_find_attachment(arg0, arg1->parentId, 0);
+        parent = actor_find_attachment(actor, attachment->parentId, 0);
         if (parent == 0) {
             return 0;
         }
-        if (attachment_resolve_matrices(parent, arg0, &selected, &auxiliary) == 0) {
+        if (attachment_resolve_matrices(parent, actor, &selected, &auxiliary) == 0) {
             return 0;
         }
         if (parent->model != 0) {
-            matrix = (arg1->parentJoint << 6) + selected;
+            matrix = (attachment->parentJoint << 6) + selected;
         } else {
             matrix = selected;
         }
-    } else if (arg1->matrices != 0) {
-        matrix = (s32)arg1->matrices + (gFrameBufferIndex << 6);
+    } else if (attachment->matrices != 0) {
+        matrix = (s32)attachment->matrices + (gFrameBufferIndex << 6);
     } else {
-        matrix_transform_offsets(arg3, arg4, (s32)base[arg1->joint], arg5);
+        matrix_transform_offsets(offsets, positions, (s32)base[attachment->joint], count);
         return 1;
     }
     if (matrix != 0) {
         guMtxL2F(transform, matrix);
-        for (i = 0; i < arg5; i++) {
-            matrix_transform_point(transform, arg3[i][0], arg3[i][1], arg3[i][2],
-                          arg4[i], arg4[i] + 1, arg4[i] + 2);
+        for (i = 0; i < count; i++) {
+            matrix_transform_point(transform, offsets[i][0], offsets[i][1], offsets[i][2],
+                          positions[i], positions[i] + 1, positions[i] + 2);
         }
     } else {
         return 0;

@@ -15,26 +15,26 @@ points into it.
 
 | Address | Definition | Readers |
 | --- | --- | --- |
-| `0x800A24B0` | `const Vec3f D_800A24B0[7]`, a line of seven points | `func_151094FC` |
-| `0x800A2504` | `const f32 D_800A2504[7]`, six weights and their total | `func_151094FC`, `func_15109FB8` |
-| `0x800A2520` | `const Vec3f D_800A2520[6]`, one more point per segment | `func_151094FC` |
-| `0x800A2568` | `const Vec3f D_800A2568[7]`, a second line | `func_15109FB8` |
-| `0x800A25BC` | `const Vec3f D_800A25BC[6]`, its points per segment | `func_15109FB8` |
+| `0x800A24B0` | `const Vec3f gLineEmitterJointPoints[7]`, a line of seven points | `func_151094FC` |
+| `0x800A2504` | `const f32 gLineEmitterWeights[7]`, six weights and their total | `func_151094FC`, `func_15109FB8` |
+| `0x800A2520` | `const Vec3f gLineEmitterJointCorners[6]`, one more point per segment | `func_151094FC` |
+| `0x800A2568` | `const Vec3f gLineEmitterObjectPoints[7]`, a second line | `func_15109FB8` |
+| `0x800A25BC` | `const Vec3f gLineEmitterObjectCorners[6]`, its points per segment | `func_15109FB8` |
 | `0x800A2604`, `0x800A2610`, `0x800A261C`, `0x800A2628` | `const Vec3f` each | `func_1510A40C` |
 
 The bounds are the readers': both functions walk the six weights (the loop index stays below 6
 because the seventh weight is their sum) and read rows `index` and `index + 1` of the line and row
 `index` of the other table, so seven and six rows. The weights are the lengths of the six segments
-of `D_800A24B0` (five equal the rounded length exactly, the first is three units in the last place
+of `gLineEmitterJointPoints` (five equal the rounded length exactly, the first is three units in the last place
 below it) and the seventh (`43AFEE94`) is their single-precision sum taken in order, two units in
 the last place below the sum of the exact lengths; `func_15109FB8` uses the same weights
-for `D_800A2568`, whose segments have other lengths. Each table ends where the next referenced
+for `gLineEmitterObjectPoints`, whose segments have other lengths. Each table ends where the next referenced
 address begins, and the last ends at the unit's first literal.
 
 The values are written as the shortest literal that rounds to the ROM word
 (`sweep.shortest_f32_literal`). Seven words are one unit in the last place away from a short decimal
 (`7.6670003f`, `-7.6670003f`, `78.600006f`, `102.00001f`, `99.00001f` in the tables, `-0.81500006f`
-and `0.20400001f` among the literals). Products give all of them. In `D_800A2568` and `D_800A25BC`
+and `0.20400001f` among the literals). Products give all of them. In `gLineEmitterObjectPoints` and `gLineEmitterObjectCorners`
 every y is a whole number times `0.451f` and every z a whole number times `0.6f` in single
 precision: (15, -5), (24, 133), (17, 153), (0, 160), (-19, 153), (-24, 131), (-17, 0) for the
 first and (39, 133), (24, 158), (-2, 170), (-23, 165), (-33, 135), (-30, 1) for the second; with
