@@ -315,7 +315,7 @@ s32 func_150F2518(MeshEffect *, s32);
  * callbacks, point at them) and four callback tables.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Gfx D_80089BC0[] = {
+Gfx gMeshEffectSetupDL[] = {
     gsDPPipeSync(),
     gsDPSetTextureFilter(G_TF_BILERP),
     gsDPSetTexturePersp(G_TP_PERSP),
@@ -327,7 +327,7 @@ Gfx D_80089BC0[] = {
     gsSPEndDisplayList(),
 };
 
-Gfx D_80089C08[] = {
+Gfx gMeshEffectEndDL[] = {
     gsSPTexture(0, 0, 0, 0, 0),
     gsSPEndDisplayList(),
 };

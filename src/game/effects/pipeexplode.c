@@ -12,7 +12,7 @@
 /* Position and facing of the three pipes. game_3F820 reads them too.
  * Extent: docs/evidence/data-layout/effects_pipeexplode_rodata.md
  */
-const PipeOrigin D_8009F920[3] = {
+const PipeOrigin gPipeOrigins[3] = {
     { { 975.0f, 351.0f, 1723.0f }, 148 },
     { { 1005.0f, 351.0f, -1706.0f }, 234 },
     { { -1980.0f, 351.0f, -17.0f }, 63 },
@@ -48,25 +48,25 @@ typedef struct PipeExplodeBurst {
     s16 countBase, countRange;
     Vec3f position;
     s16 yawBase, pitchBase, yawRange, pitchRange;
-    f32 speedBase, speedRange, sizeBase, sizeRange;
+    f32 startSpeedBase, startSpeedRange, endSpeedBase, endSpeedRange;
     PipeExplodeColor firstColor, secondColor;
     u8 flags;
     s16 lifeBase, lifeRange;
-    u16 variant;
-    f32 scaleBase, scaleRange;
-    u8 modeBase, modeRange;
+    u16 modes;
+    f32 widthBase, widthRange;
+    u8 alphaBase, alphaRange;
     s16 fadeStart, fadeRate;
     u8 kind;
 } PipeExplodeBurst;
 
 typedef struct PipeExplodeDebris {
     Vec3f position;
-    f32 sizeBase, sizeRange, growthBase, growthRange, speedBase, speedRange;
+    f32 widthBase, widthRange, gravityBase, gravityRange, speedBase, speedRange;
     s16 countBase, countRange, yawBase, yawRange, pitchBase, pitchRange;
-    s16 fadeBase, fadeRange, lifeBase, lifeRange;
-    u8 green, red, unk_3A[2];
+    s16 capacityBase, capacityRange, lifeBase, lifeRange;
+    u8 texture, motionFlags, unk_3A[2];
     s32 callbacks[6];
-    u8 blue, alpha;
+    u8 intensity, alpha;
 } PipeExplodeDebris;
 
 typedef struct PipeExplodeMessage {
@@ -83,7 +83,7 @@ void *func_150B3F5C(void *, Vec3f *, s16);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 random_fraction(void);
 
-void func_150B2740(u8 arg0, u8 arg1) {
+void pipe_explosion_create(u8 pipeIndex, u8 eventKey) {
     PipeExplodeSmoke smoke;
     f32 size;
     s16 count;
@@ -91,14 +91,14 @@ void func_150B2740(u8 arg0, u8 arg1) {
 
     camera_shake(&gCameras[D_800BE9E8], 7, 1);
     smoke.count = (random_u32() & 1) + 3;
-    smoke.position = D_8009F920[arg0].position;
+    smoke.position = gPipeOrigins[pipeIndex].position;
     smoke.radius = 170.0f;
     smoke.speedBase = 16.2f;
     smoke.speedRange = 17.6f;
     smoke.upBase = 19.300001f;
     smoke.upRange = 21.300001f;
     smoke.unk_10 = 0x12C;
-    smoke.pitchBase = D_8009F920[arg0].angle - 0x20;
+    smoke.pitchBase = gPipeOrigins[pipeIndex].angle - 0x20;
     smoke.pitchRange = 0x41;
     smoke.yawBase = -0x28;
     smoke.yawRange = 0x50;
@@ -115,19 +115,19 @@ void func_150B2740(u8 arg0, u8 arg1) {
     smoke.spinRange = -2.6000001f;
     smoke.rollBase = -5.0f;
     smoke.rollRange = 10.0f;
-    func_151A6F00(&smoke.count, 0, arg1, 1);
+    func_151A6F00(&smoke.count, 0, eventKey, 1);
     count = (random_u32() & 1) + 1;
     while (count--) {
         size = random_fraction() * 73.0f + 31.0f;
-        arc_run_vertical_callback(D_8009F920[arg0].position.x, D_8009F920[arg0].position.y,
-                                  D_8009F920[arg0].position.z,
-                      size, D_8009F920[arg0].angle + 0x40, 0, 0xFF,
-                      random_u32() % 3U + 4, 9, 0, 0.009615385f, 0, arg1);
+        arc_run_vertical_callback(gPipeOrigins[pipeIndex].position.x, gPipeOrigins[pipeIndex].position.y,
+                                  gPipeOrigins[pipeIndex].position.z,
+                      size, gPipeOrigins[pipeIndex].angle + 0x40, 0, 0xFF,
+                      random_u32() % 3U + 4, 9, 0, 0.009615385f, 0, eventKey);
     }
     burst.countBase = 0x1E;
     burst.countRange = 0xF;
-    burst.position = D_8009F920[arg0].position;
-    burst.yawBase = D_8009F920[arg0].angle - 0x40;
+    burst.position = gPipeOrigins[pipeIndex].position;
+    burst.yawBase = gPipeOrigins[pipeIndex].angle - 0x40;
     burst.yawRange = 0x80;
     burst.pitchBase = -0x2D;
     burst.pitchRange = 0x5A;
@@ -142,57 +142,57 @@ void func_150B2740(u8 arg0, u8 arg1) {
     burst.flags = 9;
     burst.lifeBase = 0x10;
     burst.lifeRange = 0x16;
-    burst.variant = 0x1601;
-    burst.modeBase = 0x7F;
-    burst.modeRange = 0x7F;
+    burst.modes = 0x1601;
+    burst.alphaBase = 0x7F;
+    burst.alphaRange = 0x7F;
     burst.fadeStart = 0xA;
     burst.fadeRate = 0x19;
     burst.kind = 0;
-    burst.speedBase = 6.0f;
-    burst.speedRange = 2.55f;
-    burst.sizeBase = 2.7f;
-    burst.sizeRange = 3.4199998f;
-    burst.scaleBase = 4.14f;
-    burst.scaleRange = 4.8599997f;
-    line_effect_emit(&burst, arg1);
+    burst.startSpeedBase = 6.0f;
+    burst.startSpeedRange = 2.55f;
+    burst.endSpeedBase = 2.7f;
+    burst.endSpeedRange = 3.4199998f;
+    burst.widthBase = 4.14f;
+    burst.widthRange = 4.8599997f;
+    line_effect_emit(&burst, eventKey);
     {
         PipeExplodeDebris debris;
 
-        debris.position = D_8009F920[arg0].position;
+        debris.position = gPipeOrigins[pipeIndex].position;
         debris.countBase = 0xF;
         debris.countRange = 8;
-        debris.yawBase = D_8009F920[arg0].angle - 0x19;
+        debris.yawBase = gPipeOrigins[pipeIndex].angle - 0x19;
         debris.yawRange = 0x32;
         debris.pitchBase = -0x32;
         debris.pitchRange = 0x3C;
-        debris.fadeBase = 3;
-        debris.fadeRange = 2;
+        debris.capacityBase = 3;
+        debris.capacityRange = 2;
         debris.lifeBase = 0x3C;
         debris.lifeRange = 0x14;
-        debris.green = 6;
-        debris.red = 8;
+        debris.texture = 6;
+        debris.motionFlags = 8;
         debris.callbacks[0] = 1;
         debris.callbacks[1] = 7;
         debris.callbacks[2] = 0;
         debris.callbacks[3] = 0;
         debris.callbacks[4] = 0;
         debris.callbacks[5] = 0;
-        debris.blue = 0xFF;
+        debris.intensity = 0xFF;
         debris.alpha = 0xA0;
         debris.speedBase = 20.0f;
         debris.speedRange = 40.0f;
-        debris.sizeBase = 10.0f;
-        debris.sizeRange = 30.0f;
-        debris.growthBase = 1.5f;
-        debris.growthRange = 1.0f;
-        motion_trail_emit(&debris, arg1);
+        debris.widthBase = 10.0f;
+        debris.widthRange = 30.0f;
+        debris.gravityBase = 1.5f;
+        debris.gravityRange = 1.0f;
+        motion_trail_emit(&debris, eventKey);
         debris.countBase = 0xA;
         debris.countRange = 6;
         debris.lifeBase = 0x64;
         debris.lifeRange = 0;
-        debris.red = 9;
+        debris.motionFlags = 9;
         debris.callbacks[3] = 5;
-        motion_trail_emit(&debris, arg1);
+        motion_trail_emit(&debris, eventKey);
     }
     {
         f32 sinYaw;
@@ -201,11 +201,11 @@ void func_150B2740(u8 arg0, u8 arg1) {
         GameE3900Spawn spark;
         PipeExplodeMessage message;
 
-        cosYaw = effect_cos_byte(D_8009F920[arg0].angle);
-        sinYaw = effect_cos_byte(D_8009F920[arg0].angle - 0x40);
-        position.x = D_8009F920[arg0].position.x - 150.0f * sinYaw;
-        position.y = D_8009F920[arg0].position.y;
-        position.z = D_8009F920[arg0].position.z - 150.0f * cosYaw;
+        cosYaw = effect_cos_byte(gPipeOrigins[pipeIndex].angle);
+        sinYaw = effect_cos_byte(gPipeOrigins[pipeIndex].angle - 0x40);
+        position.x = gPipeOrigins[pipeIndex].position.x - 150.0f * sinYaw;
+        position.y = gPipeOrigins[pipeIndex].position.y;
+        position.z = gPipeOrigins[pipeIndex].position.z - 150.0f * cosYaw;
         spark.field24 = 0x80;
         spark.position.x = 10.0f * sinYaw;
         spark.position.y = 3.0f;
@@ -232,37 +232,37 @@ void func_150B2740(u8 arg0, u8 arg1) {
             const s32 firstIds[3] = { 0, 2, 4 };
             const s32 secondIds[3] = { 1, 3, 5 };
 
-            message.id = firstIds[arg0];
+            message.id = firstIds[pipeIndex];
             // RULE-EXCEPTION: value-neutral cast, (s32) on both message addresses keeps the reference frame (0x150B2740 addiu sp,sp,-0x1F8); &message alone gives frame 0x1F0 and scores 1473
             timed_effect_send_event((void *)(s32)&message, 0x17);
-            message.id = secondIds[arg0];
+            message.id = secondIds[pipeIndex];
             timed_effect_send_event((void *)(s32)&message, 0x17);
         }
         func_150B3F5C(&spark, &position, 0x14);
-        sound_play(0xE7, 0x7FFF, 0, 2, 0, D_8009F920[arg0].position.x, D_8009F920[arg0].position.y,
-                      D_8009F920[arg0].position.z, 0x3E8, 0xBB8);
-        sound_play(0x22, 0x7FFF, 0, 0, 0, D_8009F920[arg0].position.x, D_8009F920[arg0].position.y,
-                      D_8009F920[arg0].position.z, 0x3E8, 0xBB8);
+        sound_play(0xE7, 0x7FFF, 0, 2, 0, gPipeOrigins[pipeIndex].position.x, gPipeOrigins[pipeIndex].position.y,
+                      gPipeOrigins[pipeIndex].position.z, 0x3E8, 0xBB8);
+        sound_play(0x22, 0x7FFF, 0, 0, 0, gPipeOrigins[pipeIndex].position.x, gPipeOrigins[pipeIndex].position.y,
+                      gPipeOrigins[pipeIndex].position.z, 0x3E8, 0xBB8);
     }
 }
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 f32 random_fraction(void);
 
-s32 func_150B2EB4(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
-                   s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
-                   f32 arg10, s32 arg11, f32 arg12, s32 arg13, u8 arg14) {
-    f32 cosYaw;
-    f32 sinYaw;
-    f32 sinTilt;
-    f32 cosPitch;
-    f32 sinPitch;
-    f32 cosTilt;
+s32 arc_point_pipe_fragment(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 positionZ,
+                   s32 arg5, s32 arg6, s32 arg7, s32 angle, s32 heading,
+                   f32 radius, s32 arg11, f32 spread, s32 arg13, u8 eventKey) {
+    f32 angleSine;
+    f32 angleCosine;
+    f32 pitchCosine;
+    f32 yawSine;
+    f32 yawCosine;
+    f32 pitchSine;
     f32 size;
     f32 magnitude;
     ModelEffectParams packet;
 
-    cosYaw = effect_cos_byte(arg8 - 0x40);
-    sinYaw = effect_cos_byte(arg8);
+    angleSine = effect_cos_byte(angle - 0x40);
+    angleCosine = effect_cos_byte(angle);
     packet.flags = 0x9E8;
     packet.rotation.x = 0.0f;
     packet.rotation.y = 0.0f;
@@ -270,18 +270,18 @@ s32 func_150B2EB4(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.scale.x = 1.0f;
     packet.scale.y = 1.0f;
     packet.scale.z = 1.0f;
-    packet.position.x = arg2;
-    packet.position.y = arg3;
-    packet.position.z = arg4;
+    packet.position.x = positionX;
+    packet.position.y = positionY;
+    packet.position.z = positionZ;
     packet.unk_04 = 0.2f;
     magnitude = random_fraction() * 31.0f + 18.0f;
-    cosPitch = effect_cos_byte((s16)(arg9 - 0x40 + (s16)(60.0f * sinYaw * arg10 * arg12)) - 0x40);
-    sinPitch = effect_cos_byte((s16)(arg9 - 0x40 + (s16)(60.0f * sinYaw * arg10 * arg12)));
-    cosTilt = effect_cos_byte((s16)((s16)(48.0f * cosYaw) - 0x14) - 0x40);
-    sinTilt = effect_cos_byte((s16)((s16)(48.0f * cosYaw) - 0x14));
-    packet.velocity.x = magnitude * sinTilt * cosPitch;
-    packet.velocity.y = -magnitude * cosTilt;
-    packet.velocity.z = magnitude * sinTilt * sinPitch;
+    yawSine = effect_cos_byte((s16)(heading - 0x40 + (s16)(60.0f * angleCosine * radius * spread)) - 0x40);
+    yawCosine = effect_cos_byte((s16)(heading - 0x40 + (s16)(60.0f * angleCosine * radius * spread)));
+    pitchSine = effect_cos_byte((s16)((s16)(48.0f * angleSine) - 0x14) - 0x40);
+    pitchCosine = effect_cos_byte((s16)((s16)(48.0f * angleSine) - 0x14));
+    packet.velocity.x = magnitude * pitchCosine * yawSine;
+    packet.velocity.y = -magnitude * pitchSine;
+    packet.velocity.z = magnitude * pitchCosine * yawCosine;
     packet.rotationSpeed.x = random_fraction() * 80.0f + -40.0f;
     packet.rotationSpeed.y = 0.0f;
     packet.rotationSpeed.z = random_fraction() * 80.0f + -40.0f;
@@ -308,20 +308,20 @@ s32 func_150B2EB4(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.fadeTime = 1;
     packet.fadeRate = 0xFF;
     packet.unk_0C = size;
-    model_effect_create(&packet, 3, 0xFF, 0, arg14, 0);
+    model_effect_create(&packet, 3, 0xFF, 0, eventKey, 0);
     return 1;
 }
 void *memcpy(void *, const void *, u32);
 
-s32 func_150B3188(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
-                   s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
-                   f32 arg10, s32 arg11, f32 arg12, s32 arg13, u8 arg14) {
-    f32 cosYaw;
-    f32 sinYaw;
-    f32 sinAngleYZ;
-    f32 cosPitch;
-    f32 sinPitch;
-    f32 cosAngleYZ;
+s32 arc_point_tuned_pipe_fragment(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 positionZ,
+                   s32 arg5, s32 arg6, s32 arg7, s32 angle, s32 heading,
+                   f32 radius, s32 arg11, f32 spread, s32 arg13, u8 eventKey) {
+    f32 angleSine;
+    f32 angleCosine;
+    f32 pitchCosine;
+    f32 yawSine;
+    f32 yawCosine;
+    f32 pitchSine;
     f32 size;
     f32 magnitude;
     s16 life;
@@ -335,10 +335,10 @@ s32 func_150B3188(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     f32 angleYZ;
     ModelEffectParams packet;
     ModelEffect *result;
-    f32 offset;
+    f32 bounceThreshold;
 
-    cosYaw = effect_cos_byte(arg8 - 0x40);
-    sinYaw = effect_cos_byte(arg8);
+    angleSine = effect_cos_byte(angle - 0x40);
+    angleCosine = effect_cos_byte(angle);
     life = tuning_value_get(6, "life", 1, 0x1F4, 0x12C,
                              "../Effects/PipeExplode/pipeexplode.c", 0x742);
     gravityBase = tuning_value_get(7, "min grav", -0x1388, 0, 0,
@@ -364,19 +364,19 @@ s32 func_150B3188(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.rotation.x = 0.0f;
     packet.rotation.y = 0.0f;
     packet.rotation.z = 0.0f;
-    offset = -18.0f;
-    packet.position.x = arg2;
-    packet.position.y = arg3;
-    packet.position.z = arg4;
+    bounceThreshold = -18.0f;
+    packet.position.x = positionX;
+    packet.position.y = positionY;
+    packet.position.z = positionZ;
     packet.unk_04 = 0.2f;
     magnitude = random_fraction() * speedRange + speedBase;
-    cosPitch = effect_cos_byte((s16)(arg9 - 0x40 + (s16)(angleXZ * sinYaw * arg10 * arg12)) - 0x40);
-    sinPitch = effect_cos_byte((s16)(arg9 - 0x40 + (s16)(angleXZ * sinYaw * arg10 * arg12)));
-    cosAngleYZ = effect_cos_byte((s16)((s16)(angleYZ * cosYaw) - 0x14) - 0x40);
-    sinAngleYZ = effect_cos_byte((s16)((s16)(angleYZ * cosYaw) - 0x14));
-    packet.velocity.x = magnitude * sinAngleYZ * cosPitch;
-    packet.velocity.y = -magnitude * cosAngleYZ;
-    packet.velocity.z = magnitude * sinAngleYZ * sinPitch;
+    yawSine = effect_cos_byte((s16)(heading - 0x40 + (s16)(angleXZ * angleCosine * radius * spread)) - 0x40);
+    yawCosine = effect_cos_byte((s16)(heading - 0x40 + (s16)(angleXZ * angleCosine * radius * spread)));
+    pitchSine = effect_cos_byte((s16)((s16)(angleYZ * angleSine) - 0x14) - 0x40);
+    pitchCosine = effect_cos_byte((s16)((s16)(angleYZ * angleSine) - 0x14));
+    packet.velocity.x = magnitude * pitchCosine * yawSine;
+    packet.velocity.y = -magnitude * pitchSine;
+    packet.velocity.z = magnitude * pitchCosine * yawCosine;
     packet.rotationSpeed.x = random_fraction() * 4.0f + -2.0f;
     packet.rotationSpeed.y = 0.0f;
     packet.rotationSpeed.z = random_fraction() * 4.0f + -2.0f;
@@ -403,69 +403,69 @@ s32 func_150B3188(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.fadeTime = 0x20;
     packet.fadeRate = 7;
     packet.unk_0C = size;
-    result = model_effect_create(&packet, 3, 0xFF, 4, arg14, 0);
+    result = model_effect_create(&packet, 3, 0xFF, 4, eventKey, 0);
     if (result != NULL) {
-        memcpy((u8 *)(result + 1), &offset, 4);
+        memcpy((u8 *)(result + 1), &bounceThreshold, 4);
     }
     return 1;
 }
-s32 func_150B36AC(ModelEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
+s32 pipe_fragment_hit_ground(ModelEffect *fragment, s32 arg1, s32 arg2, s32 arg3, f32 groundY) {
     f32 scale;
 
-    arg0->position.y = arg0->unk_10 + arg4;
-    if (*(f32 *)(arg0 + 1) < arg0->velocity.y) {
-        arg0->flags &= ~7;
-        arg0->flags &= ~8;
-        arg0->flags &= ~0x40;
-        arg0->flags &= ~0x20;
-        arg0->velocity.x = 0.0f;
-        arg0->velocity.y = 0.0f;
-        arg0->velocity.z = 0.0f;
-        if (arg0->timer > 0x20) {
-            arg0->timer = 0x20;
+    fragment->position.y = fragment->unk_10 + groundY;
+    if (*(f32 *)(fragment + 1) < fragment->velocity.y) {
+        fragment->flags &= ~7;
+        fragment->flags &= ~8;
+        fragment->flags &= ~0x40;
+        fragment->flags &= ~0x20;
+        fragment->velocity.x = 0.0f;
+        fragment->velocity.y = 0.0f;
+        fragment->velocity.z = 0.0f;
+        if (fragment->timer > 0x20) {
+            fragment->timer = 0x20;
         }
     } else {
-        scale = arg0->unk_14;
-        arg0->velocity.x *= scale;
-        arg0->velocity.y = -arg0->velocity.y * scale;
-        arg0->velocity.z *= scale;
-        arg0->rotationSpeed.x *= scale;
-        arg0->rotationSpeed.y *= scale;
-        arg0->rotationSpeed.z *= scale;
+        scale = fragment->unk_14;
+        fragment->velocity.x *= scale;
+        fragment->velocity.y = -fragment->velocity.y * scale;
+        fragment->velocity.z *= scale;
+        fragment->rotationSpeed.x *= scale;
+        fragment->rotationSpeed.y *= scale;
+        fragment->rotationSpeed.z *= scale;
     }
     return 1;
 }
-s32 func_150B378C(TrailEffect *arg0) {
-    s32 var_v1;
-    TrailMotion *motion = arg0->data;
+s32 pipe_trail_fade(TrailEffect *trail) {
+    s32 alphaLimit;
+    TrailMotion *motion = trail->data;
 
-    var_v1 = arg0->timer << 4;
-    if (var_v1 >= 0x100) {
-        var_v1 = 0xFF;
+    alphaLimit = trail->timer << 4;
+    if (alphaLimit >= 0x100) {
+        alphaLimit = 0xFF;
     }
-    if (var_v1 < motion->alpha) {
-        motion->alpha = var_v1;
+    if (alphaLimit < motion->alpha) {
+        motion->alpha = alphaLimit;
     }
     return 1;
 }
-typedef struct { s16 kind[3]; } PipeExplodeKinds;
+typedef struct { s16 texture[3]; } PipeImpactTextures;
 
-extern PipeExplodeKinds D_80088700;
+extern PipeImpactTextures gPipeImpactQuadTextures;
 
-s32 func_150B37C8(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3,
-                   f32 arg4, s32 arg5) {
+s32 pipe_trail_hit_ground(TrailEffect *source, s32 arg1, s32 arg2, s32 arg3,
+                   f32 groundY, s32 triangle) {
     TrailMotion *parent;
     TrailMotionPoint *points;
     QuadEffectParams particle;
     f32 size;
-    PipeExplodeKinds kinds;
+    PipeImpactTextures kinds;
 
-    parent = arg0->data;
-    points = arg0->points;
-    kinds = D_80088700;
+    parent = source->data;
+    points = source->points;
+    kinds = gPipeImpactQuadTextures;
     parent->update = 4;
     size = random_fraction() * 50.0f + 50.0f;
-    particle.texture = kinds.kind[random_u32() % 3U];
+    particle.texture = kinds.texture[random_u32() % 3U];
     particle.frame = 0;
     particle.frameSpeed = 0;
     particle.flags = 0x11;
@@ -478,9 +478,9 @@ s32 func_150B37C8(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3,
     particle.colorAlpha = 0xFF;
     particle.unk_18 = 0x30002;
     /* The disabled option flags leave these copied bytes unused. */
-    quad_effect_create_on_triangle(&particle, 1, 0, arg5, points[arg0->tail].position.x, arg4,
-                  points[arg0->tail].position.z, size, size, random_u32() & 0xFF,
-                  (random_u32() & 1) + (random_u32() & 1), 0, arg0->unk_0C, arg0->link.group);
+    quad_effect_create_on_triangle(&particle, 1, 0, triangle, points[source->tail].position.x, groundY,
+                  points[source->tail].position.z, size, size, random_u32() & 0xFF,
+                  (random_u32() & 1) + (random_u32() & 1), 0, source->unk_0C, source->link.group);
     {
         TrailEffectParams trail;
         TrailMotionParams motion;
@@ -501,10 +501,10 @@ s32 func_150B37C8(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3,
         motion.intensity = parent->intensity;
         motion.flags = 8;
         motion.alpha = parent->alpha;
-        trail.position.x = points[arg0->tail].position.x;
-        trail.position.y = arg4;
-        trail.position.z = points[arg0->tail].position.z;
-        trail.capacity = arg0->capacity;
+        trail.position.x = points[source->tail].position.x;
+        trail.position.y = groundY;
+        trail.position.z = points[source->tail].position.z;
+        trail.capacity = source->capacity;
         trail.timer = 0x3C;
         motion.width = parent->width * 0.75f;
         motion.gravity = parent->gravity;
@@ -512,14 +512,14 @@ s32 func_150B37C8(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3,
         motion.velocity.y = random_fraction() * 15.0f + 15.0f;
         motion.velocity.z = parent->velocityZ;
         trail_effect_create_with_motion(&trail, &motion, 0, 1, 7, 0, 0, 0, 0, 0, 0, &render, 0,
-                      arg0->unk_0C, arg0->link.group);
+                      source->unk_0C, source->link.group);
     }
     return 1;
 }
 
 /*
  * This unit's .data section, 0x80088700-0x80088706 plus end-of-object padding
- * to 0x80088710: the three particle kinds func_150B37C8 copies whole.
+ * to 0x80088710: the three particle kinds pipe_trail_hit_ground copies whole.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-PipeExplodeKinds D_80088700 = { { 15, 16, 17 } };
+PipeImpactTextures gPipeImpactQuadTextures = { { 15, 16, 17 } };

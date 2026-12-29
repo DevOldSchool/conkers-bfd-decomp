@@ -159,10 +159,10 @@ s32 func_150C2700(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s3
 s32 arc_point_throw_ground_bit(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 arc_point_heavy_footstep_dust(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 arc_point_heavy_footstep_fragment(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
-s32 func_150B2570(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
-s32 func_150B3C0C(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
-s32 func_150B2EB4(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, f32, s32, f32, s32, u8);
-s32 func_150B3188(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, f32, s32, f32, s32, u8);
+s32 arc_point_haybot_spark(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
+s32 arc_point_joint_25_spark(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
+s32 arc_point_pipe_fragment(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, f32, s32, f32, s32, u8);
+s32 arc_point_tuned_pipe_fragment(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, f32, s32, f32, s32, u8);
 s32 surface_splash_emit_trail(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, void *, s32);
 s32 surface_splash_emit_drop(s32, s16, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, f32, void *, s32);
 s32 arc_point_edge_trail(s32, s32, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, f32, f32 *, u8);
@@ -192,10 +192,10 @@ s32 (*gArcPointCallbacks[])(s32, s16, f32, f32, f32, f32, f32, f32, s32, s32, f3
     (ArcPointCallback)arc_point_throw_ground_bit,
     (ArcPointCallback)arc_point_heavy_footstep_dust,
     (ArcPointCallback)arc_point_heavy_footstep_fragment,
-    (ArcPointCallback)func_150B2570,
-    (ArcPointCallback)func_150B3C0C,
-    (ArcPointCallback)func_150B2EB4,
-    (ArcPointCallback)func_150B3188,
+    (ArcPointCallback)arc_point_haybot_spark,
+    (ArcPointCallback)arc_point_joint_25_spark,
+    (ArcPointCallback)arc_point_pipe_fragment,
+    (ArcPointCallback)arc_point_tuned_pipe_fragment,
     (ArcPointCallback)surface_splash_emit_trail,
     (ArcPointCallback)surface_splash_emit_drop,
     (ArcPointCallback)arc_point_edge_trail,

@@ -692,7 +692,7 @@ void placed_object_rock_xz(PlacedObject *object) {
     }
 }
 void sound_play_with_pan(s32, s32, s32, s32, s32);
-void func_150B2740(s32, u8);
+void pipe_explosion_create(s32, u8);
 void func_15170F4C(u8 *, u8, s32);
 s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
 
@@ -770,7 +770,7 @@ void placed_object_update_group_visibility(PlacedObject *object) {
                                   object->z, 0x4000, 0x2711, 0x2710, D_1000EC24, 0x3C, 0, 0x100, 0);
                     break;
                 case 3:
-                    func_150B2740((child->settings.w >> 8) & 0xFF, 0xFF);
+                    pipe_explosion_create((child->settings.w >> 8) & 0xFF, 0xFF);
                     break;
                 case 2:
                     break;

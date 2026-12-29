@@ -1645,7 +1645,7 @@ extern const f32 D_8009F860[2];
 extern const f32 D_8009F868[2];
 extern const u64 D_8009F8D0[1];
 extern const u64 D_8009F8D8[1];
-extern const PipeOrigin D_8009F920[3];
+extern const PipeOrigin gPipeOrigins[3];
 extern const Vec3f D_8009FC30;
 extern const Vec3f D_8009FC3C[3];
 extern const f32 D_8009FC60[3];

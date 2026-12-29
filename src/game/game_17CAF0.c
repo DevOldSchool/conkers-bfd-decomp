@@ -1015,12 +1015,12 @@ void model_effect_emit(Game152190Config *arg0, const s32 *arg1, const f32 *arg2,
     }
 }
 
-typedef struct Game17CAF0Color {
+typedef struct EmitterColor {
     u8 red;
     u8 green;
     u8 blue;
     u8 alpha;
-} Game17CAF0Color;
+} EmitterColor;
 
 typedef struct Game152520Config {
     s32 countBase, countRange;
@@ -1031,7 +1031,7 @@ typedef struct Game152520Config {
     s32 field34, field38, field3C;
     f32 field40, field44, scaleBase, scaleRange;
     Vec3f velocityBase, velocityRange;
-    Game17CAF0Color firstColor, secondColor;
+    EmitterColor firstColor, secondColor;
     u8 flags, mode;
     s16 field72, field74;
 } Game152520Config;
@@ -1044,7 +1044,7 @@ typedef struct {
     s32 field08, field0C, field10, field14, field18;
     s32 field1C, field20, field24, field28;
     u8 field2C, field2D, pad2E[2];
-    Game17CAF0Color firstColor, secondColor;
+    EmitterColor firstColor, secondColor;
     u8 field38, pad39[3];
     s32 field3C;
     u8 field40, field41, pad42[2];
@@ -1138,14 +1138,14 @@ typedef struct Game152874Config {
 typedef struct {
     Vec3f position, direction;
     f32 field18, field1C;
-    Game17CAF0Color color;
+    EmitterColor color;
     s32 lifetime;
     f32 field28, field2C, field30;
 } Game152874Packet;
 
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *func_150CCEB0(Game152874Packet *, u8, u8);
-typedef void (*Game17CAF0ColorCallback)(Game17CAF0Color *);
+typedef void (*Game17CAF0ColorCallback)(EmitterColor *);
 
 extern Game17CAF0ColorCallback D_8008AC60[];
 
@@ -1189,7 +1189,7 @@ void fading_beam_emit(Game152874Config *arg0, u8 arg1, s32 arg2) {
     }
 }
 
-void particle_color_from_palette(Game17CAF0Color *arg0) {
+void particle_color_from_palette(EmitterColor *arg0) {
     struct {
         u8 *color;
         u8 *unused;
@@ -1274,35 +1274,35 @@ void colored_trail_emit(Game152B38Config *arg0, u8 arg1, s32 group) {
         } while (count != 0);
     }
 }
-typedef struct Game152F70Config {
+typedef struct MotionTrailEmission {
     Vec3f position;
-    f32 sizeBase, sizeRange, growthBase, growthRange, speedBase, speedRange;
+    f32 widthBase, widthRange, gravityBase, gravityRange, speedBase, speedRange;
     s16 countBase, countRange, yawBase, yawRange, pitchBase, pitchRange;
-    s16 fadeBase, fadeRange, lifeBase, lifeRange;
-    u8 green, red, pad3A[2];
+    s16 capacityBase, capacityRange, lifeBase, lifeRange;
+    u8 texture, motionFlags, unk_3A[2];
     s32 callbacks[6];
-    u8 blue, alpha;
-} Game152F70Config;
-void motion_trail_emit(Game152F70Config *arg0, u8 arg1) {
+    u8 intensity, alpha;
+} MotionTrailEmission;
+void motion_trail_emit(MotionTrailEmission *emission, u8 eventKey) {
     TrailEffectParams spawn;
     TrailMotionParams motion;
     f32 speed;
     TrailRenderParams flags;
-    f32 sinePitch;
-    f32 cosinePitch;
-    f32 sineYaw;
-    f32 cosineYaw;
+    f32 pitchCosine;
+    f32 pitchSine;
+    f32 yawCosine;
+    f32 yawSine;
     s16 yaw;
     s16 pitch;
     s32 count;
 
     spawn.callbackSet = 1;
     spawn.flags = 1;
-    motion.texture = arg0->green;
-    motion.intensity = arg0->blue;
-    motion.flags = arg0->red;
-    motion.alpha = arg0->alpha;
-    spawn.position = arg0->position;
+    motion.texture = emission->texture;
+    motion.intensity = emission->intensity;
+    motion.flags = emission->motionFlags;
+    motion.alpha = emission->alpha;
+    spawn.position = emission->position;
     flags.renderFlags = 0;
     flags.geometrySet = 1;
     flags.geometryClear = 0x160600;
@@ -1312,26 +1312,26 @@ void motion_trail_emit(Game152F70Config *arg0, u8 arg1) {
     flags.renderFlags3 = 32;
     flags.primMode = 0;
     flags.envMode = 9;
-    count = random_u32() % (u32)(arg0->countRange + 1) + arg0->countBase;
+    count = random_u32() % (u32)(emission->countRange + 1) + emission->countBase;
     if (count != 0) {
         do {
-            yaw = random_u32() % (u32)(arg0->yawRange + 1) + arg0->yawBase;
-            pitch = random_u32() % (u32)(arg0->pitchRange + 1) + arg0->pitchBase;
-            sinePitch = effect_cos_byte(pitch);
-            cosinePitch = effect_cos_byte(pitch - 64);
-            sineYaw = effect_cos_byte(yaw);
-            cosineYaw = effect_cos_byte(yaw - 64);
-            speed = random_fraction() * arg0->speedRange + arg0->speedBase;
-            spawn.capacity = random_u32() % (u32)(arg0->fadeRange + 1) + arg0->fadeBase;
-            spawn.timer = random_u32() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
-            motion.width = random_fraction() * arg0->sizeRange + arg0->sizeBase;
-            motion.gravity = random_fraction() * arg0->growthRange + arg0->growthBase;
-            motion.velocity.x = (speed * sinePitch) * cosineYaw;
-            motion.velocity.y = -speed * cosinePitch;
-            motion.velocity.z = (speed * sinePitch) * sineYaw;
-            trail_effect_create_with_motion(&spawn, &motion, 0, arg0->callbacks[0], arg0->callbacks[1],
-                         arg0->callbacks[2], arg0->callbacks[3], arg0->callbacks[4],
-                         arg0->callbacks[5], 0, 0, &flags, 0, (u8)arg1, 1);
+            yaw = random_u32() % (u32)(emission->yawRange + 1) + emission->yawBase;
+            pitch = random_u32() % (u32)(emission->pitchRange + 1) + emission->pitchBase;
+            pitchCosine = effect_cos_byte(pitch);
+            pitchSine = effect_cos_byte(pitch - 64);
+            yawCosine = effect_cos_byte(yaw);
+            yawSine = effect_cos_byte(yaw - 64);
+            speed = random_fraction() * emission->speedRange + emission->speedBase;
+            spawn.capacity = random_u32() % (u32)(emission->capacityRange + 1) + emission->capacityBase;
+            spawn.timer = random_u32() % (u32)(emission->lifeRange + 1) + emission->lifeBase;
+            motion.width = random_fraction() * emission->widthRange + emission->widthBase;
+            motion.gravity = random_fraction() * emission->gravityRange + emission->gravityBase;
+            motion.velocity.x = (speed * pitchCosine) * yawSine;
+            motion.velocity.y = -speed * pitchSine;
+            motion.velocity.z = (speed * pitchCosine) * yawCosine;
+            trail_effect_create_with_motion(&spawn, &motion, 0, emission->callbacks[0], emission->callbacks[1],
+                         emission->callbacks[2], emission->callbacks[3], emission->callbacks[4],
+                         emission->callbacks[5], 0, 0, &flags, 0, (u8)eventKey, 1);
             count--;
         } while (count != 0);
     }
@@ -1491,74 +1491,74 @@ void sprite_effect_emit(SpriteEmission *emission, u8 viewMask, u8 eventKey, s32 
         } while (count != 0);
     }
 }
-typedef struct Game1539B4Config {
+typedef struct LineEmission {
     s16 countBase, countRange;
     Vec3f position;
     s16 yawBase, pitchBase, yawRange, pitchRange;
-    f32 speedBase, speedRange, sizeBase, sizeRange;
-    Game17CAF0Color firstColor, secondColor;
+    f32 startSpeedBase, startSpeedRange, endSpeedBase, endSpeedRange;
+    EmitterColor firstColor, secondColor;
     u8 flags;
     s16 lifeBase, lifeRange;
-    u16 variant;
-    f32 scaleBase, scaleRange;
-    u8 modeBase, modeRange;
+    u16 modes;
+    f32 widthBase, widthRange;
+    u8 alphaBase, alphaRange;
     s16 fadeStart, fadeRate;
     u8 kind;
-} Game1539B4Config;
+} LineEmission;
 
 typedef struct {
     Vec3f position, direction;
-    f32 speed, size;
-    Game17CAF0Color firstColor, secondColor;
+    f32 startSpeed, endSpeed;
+    EmitterColor firstColor, secondColor;
     u8 flags;
     s16 lifetime;
-    u16 variant;
-    f32 scale;
-    u8 mode;
+    u16 modes;
+    f32 width;
+    u8 alpha;
     s16 fadeStart, fadeRate;
-} Game1539B4Packet;
+} EmittedLineParams;
 
 void *line_effect_create(s32, u8, s32, u8, s32);
 
-void line_effect_emit(Game1539B4Config *arg0, u8 arg1) {
-    Game1539B4Packet packet;
-    Game1539B4Packet *p = &packet;
+void line_effect_emit(LineEmission *emission, u8 eventKey) {
+    EmittedLineParams packet;
+    EmittedLineParams *p = &packet;
     s32 count;
     s16 yaw, pitch;
-    f32 pitchSin, pitchCos, yawSin;
-    f32 radius;
+    f32 pitchCosine, pitchSine, yawCosine;
+    f32 yawSine;
 
-    count = random_u32() % (u32)(arg0->countRange + 1) + arg0->countBase;
-    p->position = arg0->position;
-    p->firstColor.red = arg0->firstColor.red;
-    p->firstColor.green = arg0->firstColor.green;
-    p->firstColor.blue = arg0->firstColor.blue;
-    p->firstColor.alpha = arg0->firstColor.alpha;
-    p->secondColor.red = arg0->secondColor.red;
-    p->secondColor.green = arg0->secondColor.green;
-    p->secondColor.blue = arg0->secondColor.blue;
-    p->secondColor.alpha = arg0->secondColor.alpha;
-    p->flags = arg0->flags;
-    p->variant = arg0->variant;
-    p->fadeStart = arg0->fadeStart;
-    p->fadeRate = arg0->fadeRate;
+    count = random_u32() % (u32)(emission->countRange + 1) + emission->countBase;
+    p->position = emission->position;
+    p->firstColor.red = emission->firstColor.red;
+    p->firstColor.green = emission->firstColor.green;
+    p->firstColor.blue = emission->firstColor.blue;
+    p->firstColor.alpha = emission->firstColor.alpha;
+    p->secondColor.red = emission->secondColor.red;
+    p->secondColor.green = emission->secondColor.green;
+    p->secondColor.blue = emission->secondColor.blue;
+    p->secondColor.alpha = emission->secondColor.alpha;
+    p->flags = emission->flags;
+    p->modes = emission->modes;
+    p->fadeStart = emission->fadeStart;
+    p->fadeRate = emission->fadeRate;
     if (count != 0) {
         do {
-            yaw = random_u32() % (u32)(arg0->yawRange + 1) + arg0->yawBase;
-            pitch = random_u32() % (u32)(arg0->pitchRange + 1) + arg0->pitchBase;
-            pitchSin = effect_cos_byte(pitch);
-            pitchCos = effect_cos_byte(pitch - 0x40);
-            yawSin = effect_cos_byte(yaw);
-            radius = effect_cos_byte(yaw - 0x40);
-            p->direction.x = (10.0f * pitchSin) * radius;
-            p->direction.y = -10.0f * pitchCos;
-            p->direction.z = (10.0f * pitchSin) * yawSin;
-            p->speed = random_fraction() * arg0->speedRange + arg0->speedBase;
-            p->size = random_fraction() * arg0->sizeRange + arg0->sizeBase;
-            p->lifetime = random_u32() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
-            p->scale = random_fraction() * arg0->scaleRange + arg0->scaleBase;
-            p->mode = random_u32() % (u32)(arg0->modeRange + 1) + arg0->modeBase;
-            line_effect_create((s32)p, arg0->kind, 0, arg1, 0);
+            yaw = random_u32() % (u32)(emission->yawRange + 1) + emission->yawBase;
+            pitch = random_u32() % (u32)(emission->pitchRange + 1) + emission->pitchBase;
+            pitchCosine = effect_cos_byte(pitch);
+            pitchSine = effect_cos_byte(pitch - 0x40);
+            yawCosine = effect_cos_byte(yaw);
+            yawSine = effect_cos_byte(yaw - 0x40);
+            p->direction.x = (10.0f * pitchCosine) * yawSine;
+            p->direction.y = -10.0f * pitchSine;
+            p->direction.z = (10.0f * pitchCosine) * yawCosine;
+            p->startSpeed = random_fraction() * emission->startSpeedRange + emission->startSpeedBase;
+            p->endSpeed = random_fraction() * emission->endSpeedRange + emission->endSpeedBase;
+            p->lifetime = random_u32() % (u32)(emission->lifeRange + 1) + emission->lifeBase;
+            p->width = random_fraction() * emission->widthRange + emission->widthBase;
+            p->alpha = random_u32() % (u32)(emission->alphaRange + 1) + emission->alphaBase;
+            line_effect_create((s32)p, emission->kind, 0, eventKey, 0);
             count--;
         } while (count != 0);
     }

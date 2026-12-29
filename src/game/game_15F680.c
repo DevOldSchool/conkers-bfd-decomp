@@ -980,7 +980,7 @@ s32 func_150B89E0(void *, f32, f32, f32, f32, s32);
 s32 func_150BCFB8(ModelEffect *, s32, s32, s32, f32);
 s32 model_effect_bounce_on_ground(void *, s32, s32, s32, f32, void *);
 s32 func_151A743C(void *, f32, s32, f32, f32);
-s32 func_150B36AC(void *, s32, s32, s32, f32);
+s32 pipe_fragment_hit_ground(void *, s32, s32, s32, f32);
 s32 head_model_land(void *, s32, s32, s32, f32, s32);
 s32 head_part_land(void *, s32, s32, s32, f32, s32);
 s32 func_150C01DC(void *, s32, s32, s32, f32);
@@ -1048,7 +1048,7 @@ s32 (*gModelEffectGroundCallbacks[])(void *, f32, f32, f32, f32, void *) = {
     (Game15F680MotionCallback)func_150BCFB8,
     (Game15F680MotionCallback)model_effect_bounce_on_ground,
     (Game15F680MotionCallback)func_151A743C,
-    (Game15F680MotionCallback)func_150B36AC,
+    (Game15F680MotionCallback)pipe_fragment_hit_ground,
     (Game15F680MotionCallback)model_effect_bounce,
     (Game15F680MotionCallback)model_effect_stop_on_ground,
     (Game15F680MotionCallback)head_model_land,

@@ -778,7 +778,7 @@ HoltenRopeRenderCallback gHoltenRopeRenderCallbacks[] = {
     (HoltenRopeRenderCallback)func_151B4A14,
 };
 
-Gfx D_8008FB18[] = {
+Gfx gHoltenRopeSetupDL[] = {
     gsDPPipeSync(),
     gsSPMatrix(&gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsSPTexture(32768, 32768, 0, 0, 1),
@@ -786,7 +786,7 @@ Gfx D_8008FB18[] = {
     gsSPEndDisplayList(),
 };
 
-Gfx D_8008FB40[] = {
+Gfx gHoltenRopeEndDL[] = {
     gsDPPipeSync(),
     gsSPTexture(0, 0, 0, 0, 0),
     gsDPPipeSync(),

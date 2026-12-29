@@ -436,14 +436,14 @@ void func_150FB1E8(s32, s32, s32, s32, s32);
  * also calls D_8008ADA8, the third draw entry.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Gfx D_8008AD60[] = {
+Gfx gAnimatedModelSetupDL[] = {
     gsDPPipeSync(),
     gsSPMatrix(&gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsSPTexture(32768, 32768, 0, 0, 1),
     gsSPEndDisplayList(),
 };
 
-Gfx D_8008AD80[] = {
+Gfx gAnimatedModelEndDL[] = {
     gsSPTexture(0, 0, 0, 0, 0),
     gsSPEndDisplayList(),
 };

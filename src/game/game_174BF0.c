@@ -335,14 +335,14 @@ s32 func_151CDE20(u8 *, s32, s16);
  * point at them) and the effect callback tables.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Gfx D_8008A1D0[] = {
+Gfx gTrailEffectSetupDL[] = {
     gsDPPipeSync(),
     gsSPMatrix(&gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsSPTexture(32768, 32768, 0, 0, 1),
     gsSPEndDisplayList(),
 };
 
-Gfx D_8008A1F0[] = {
+Gfx gTrailEffectEndDL[] = {
     gsSPTexture(0, 0, 0, 0, 0),
     gsSPEndDisplayList(),
 };

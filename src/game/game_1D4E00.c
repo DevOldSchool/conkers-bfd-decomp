@@ -563,14 +563,14 @@ void func_151A8A78(void *arg0, void *arg1, u8 arg2) {
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 
-Gfx D_8008F910[] = {
+Gfx gLightningBoltSetupDL[] = {
     gsDPPipeSync(),
     gsSPMatrix(&gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsSPTexture(0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON),
     gsSPEndDisplayList(),
 };
 
-Gfx D_8008F930[] = {
+Gfx gLightningBoltEndDL[] = {
     gsSPTexture(0, 0, 0, G_TX_RENDERTILE, G_OFF),
     gsSPEndDisplayList(),
 };

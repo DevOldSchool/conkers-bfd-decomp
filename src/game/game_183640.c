@@ -17,170 +17,170 @@
 typedef struct Game183640Copy3 { s32 words[3]; } Game183640Copy3;
 void bzero(void *, s32);
 
-typedef struct Game183640Color {
+typedef struct LineEffectColor {
     u8 red;
     u8 green;
     u8 blue;
     u8 alpha;
-} Game183640Color;
+} LineEffectColor;
 
-typedef struct Game183640Spawn {
+typedef struct LineEffectParams {
     Vec3f position;
     Vec3f direction;
-    f32 speed;
-    f32 size;
-    Game183640Color colors[2];
+    f32 startSpeed;
+    f32 endSpeed;
+    LineEffectColor colors[2];
     u8 flags;
     s16 lifetime;
-    u16 variant;
-    f32 scale;
-    u8 mode;
+    u16 modes;
+    f32 width;
+    u8 alpha;
     s16 fadeStart;
     s16 fadeRate;
-} Game183640Spawn;
+} LineEffectParams;
 
-typedef struct Game183640ParticleColors {
-    s16 unk_0;
-    s16 unk_2;
-    s16 unk_4;
-    Game183640Color color0;
+typedef struct LineVertexColors {
+    s16 endFlags;
+    s16 endU;
+    s16 endV;
+    LineEffectColor endColor;
     u8 unk_A[6];
-    s16 unk_10;
+    s16 startFlags1;
     u8 unk_12[4];
-    Game183640Color color1;
+    LineEffectColor startColor1;
     u8 unk_1A[6];
-    s16 unk_20;
+    s16 startFlags2;
     u8 unk_22[4];
-    Game183640Color color2;
-} Game183640ParticleColors;
+    LineEffectColor startColor2;
+} LineVertexColors;
 
-typedef struct Game183640Particle {
+typedef struct LineEffect {
     u8 unk_0[0x10];
-    Vec3f position;
-    Vec3f velocity;
-    Vec3f origin;
-    Vec3f growth;
+    Vec3f start;
+    Vec3f startVelocity;
+    Vec3f end;
+    Vec3f endVelocity;
     u8 flags;
     s16 lifetime;
-    u16 variant;
-    f32 scale;
-    u8 mode;
+    u16 modes;
+    f32 width;
+    u8 alpha;
     s16 fadeStart;
     s16 fadeRate;
     u8 unk_52[0xC];
-    Game183640ParticleColors colors;
-    u8 unk_88[0x10];
-} Game183640Particle;
+    LineVertexColors colors;
+    u8 buffers[0x10];
+} LineEffect;
 
 
-void *line_effect_create(Game183640Spawn *arg0, u8 arg1, s32 arg2, u8 arg3, s32 group) {
-    Game183640Particle *particle;
-    s32 var_a0;
-    Game183640ParticleColors *colors;
+void *line_effect_create(LineEffectParams *params, u8 kind, s32 extraSize, u8 eventKey, s32 group) {
+    LineEffect *particle;
+    s32 type;
+    LineVertexColors *colors;
     Vec3f position;
 
-    switch (arg1) {
+    switch (kind) {
         case 0:
-            var_a0 = 0x2C;
+            type = 0x2C;
             break;
         case 1:
-            var_a0 = 0x53;
+            type = 0x53;
             break;
         default:
-            var_a0 = 0x2C;
+            type = 0x2C;
             break;
     }
-    particle = effect_create(var_a0, group, arg2 + 0x98, 1, arg3, 1);
+    particle = effect_create(type, group, extraSize + 0x98, 1, eventKey, 1);
     if (particle == NULL) {
         return NULL;
     }
-    // RULE-EXCEPTION: pointer local, colors holds the record being filled; with direct particle->colors stores the copy at 0x151561FC move $v1,$v0 becomes move $a2,$v0 (score 340); a plain Game183640Particle alias also scores 0
+    // RULE-EXCEPTION: pointer local, colors holds the record being filled; with direct particle->colors stores the copy at 0x151561FC move $v1,$v0 becomes move $a2,$v0 (score 340); a plain LineEffect alias also scores 0
     colors = &particle->colors;
-    colors->unk_0 = 0;
-    colors->color0.red = arg0->colors[1].red;
-    colors->color0.green = arg0->colors[1].green;
-    colors->color0.blue = arg0->colors[1].blue;
-    colors->color0.alpha = arg0->colors[1].alpha;
-    colors->unk_2 = 0;
-    colors->unk_4 = 0;
-    colors->unk_10 = 0;
-    colors->color1.red = arg0->colors[0].red;
-    colors->color1.green = arg0->colors[0].green;
-    colors->color1.blue = arg0->colors[0].blue;
-    colors->color1.alpha = arg0->colors[0].alpha;
-    colors->unk_20 = 0;
-    colors->color2.red = arg0->colors[0].red;
-    colors->color2.green = arg0->colors[0].green;
-    colors->color2.blue = arg0->colors[0].blue;
-    colors->color2.alpha = arg0->colors[0].alpha;
-    position = arg0->position;
-    particle->origin = position;
-    particle->position = position;
-    particle->velocity.x = arg0->direction.x * arg0->speed;
-    particle->velocity.y = arg0->direction.y * arg0->speed;
-    particle->velocity.z = arg0->direction.z * arg0->speed;
-    particle->growth.x = arg0->direction.x * arg0->size;
-    particle->growth.y = arg0->direction.y * arg0->size;
-    particle->growth.z = arg0->direction.z * arg0->size;
-    particle->flags = arg0->flags;
-    particle->lifetime = arg0->lifetime;
-    particle->variant = arg0->variant;
-    particle->scale = arg0->scale;
-    particle->mode = arg0->mode;
-    particle->fadeStart = arg0->fadeStart;
-    particle->fadeRate = arg0->fadeRate;
-    bzero(particle->unk_88, 0x10);
+    colors->endFlags = 0;
+    colors->endColor.red = params->colors[1].red;
+    colors->endColor.green = params->colors[1].green;
+    colors->endColor.blue = params->colors[1].blue;
+    colors->endColor.alpha = params->colors[1].alpha;
+    colors->endU = 0;
+    colors->endV = 0;
+    colors->startFlags1 = 0;
+    colors->startColor1.red = params->colors[0].red;
+    colors->startColor1.green = params->colors[0].green;
+    colors->startColor1.blue = params->colors[0].blue;
+    colors->startColor1.alpha = params->colors[0].alpha;
+    colors->startFlags2 = 0;
+    colors->startColor2.red = params->colors[0].red;
+    colors->startColor2.green = params->colors[0].green;
+    colors->startColor2.blue = params->colors[0].blue;
+    colors->startColor2.alpha = params->colors[0].alpha;
+    position = params->position;
+    particle->end = position;
+    particle->start = position;
+    particle->startVelocity.x = params->direction.x * params->startSpeed;
+    particle->startVelocity.y = params->direction.y * params->startSpeed;
+    particle->startVelocity.z = params->direction.z * params->startSpeed;
+    particle->endVelocity.x = params->direction.x * params->endSpeed;
+    particle->endVelocity.y = params->direction.y * params->endSpeed;
+    particle->endVelocity.z = params->direction.z * params->endSpeed;
+    particle->flags = params->flags;
+    particle->lifetime = params->lifetime;
+    particle->modes = params->modes;
+    particle->width = params->width;
+    particle->alpha = params->alpha;
+    particle->fadeStart = params->fadeStart;
+    particle->fadeRate = params->fadeRate;
+    bzero(particle->buffers, 0x10);
     return particle;
 }
 
-void func_15156388(s32 arg0, u8 arg1, s32 arg2) {
-    line_effect_create((Game183640Spawn *)arg0, arg1, arg2, 0xFF, 0);
+void line_effect_create_default(s32 params, u8 kind, s32 extraSize) {
+    line_effect_create((LineEffectParams *)params, kind, extraSize, 0xFF, 0);
 }
 
-void line_effect_update(Game183640Particle *arg0) {
+void line_effect_update(LineEffect *line) {
     s32 lifetime;
     s16 product;
     s32 expired;
 
     expired = 0;
-    if (arg0->flags & 1) {
-        arg0->lifetime = arg0->lifetime - gFrameTicks;
-        if (arg0->lifetime < 0) {
+    if (line->flags & 1) {
+        line->lifetime = line->lifetime - gFrameTicks;
+        if (line->lifetime < 0) {
             expired = 1;
         }
     }
     if (expired == 0) {
-        arg0->position.x += arg0->velocity.x * gFrameTimeStep;
-        arg0->position.y += arg0->velocity.y * gFrameTimeStep;
-        arg0->position.z += arg0->velocity.z * gFrameTimeStep;
-        arg0->origin.x += arg0->growth.x * gFrameTimeStep;
-        arg0->origin.y += arg0->growth.y * gFrameTimeStep;
-        arg0->origin.z += arg0->growth.z * gFrameTimeStep;
-        if (arg0->flags & 8) {
-            lifetime = arg0->lifetime;
-            if (lifetime < arg0->fadeStart) {
-                product = arg0->lifetime * arg0->fadeRate;
-                if (product < arg0->mode) {
-                    arg0->mode = product;
+        line->start.x += line->startVelocity.x * gFrameTimeStep;
+        line->start.y += line->startVelocity.y * gFrameTimeStep;
+        line->start.z += line->startVelocity.z * gFrameTimeStep;
+        line->end.x += line->endVelocity.x * gFrameTimeStep;
+        line->end.y += line->endVelocity.y * gFrameTimeStep;
+        line->end.z += line->endVelocity.z * gFrameTimeStep;
+        if (line->flags & 8) {
+            lifetime = line->lifetime;
+            if (lifetime < line->fadeStart) {
+                product = line->lifetime * line->fadeRate;
+                if (product < line->alpha) {
+                    line->alpha = product;
                 }
             }
         }
     }
     if (expired != 0) {
-        effect_destroy(arg0);
+        effect_destroy(line);
     }
 }
-typedef struct Game183640Gfx {
+typedef struct LineDisplayCommand {
     u32 w0;
     u32 w1;
-} Game183640Gfx;
+} LineDisplayCommand;
 
-typedef struct Game183640BeamVertex {
+typedef struct LineVertex {
     s16 x, y, z;
     u8 unk_6[10];
-} Game183640BeamVertex;
+} LineVertex;
 
-typedef struct Game183640Beam {
+typedef struct LineDrawState {
     u8 unk_0[0x10];
     Vec3f start;
     u8 unk_1C[0xC];
@@ -188,26 +188,26 @@ typedef struct Game183640Beam {
     u8 unk_34[0xC];
     u8 flags;
     u8 unk_41[3];
-    u16 mode;
+    u16 modes;
     u8 unk_46[2];
     f32 width;
     u8 alpha;
     u8 unk_4D[0xB];
     u8 vertexTemplate[0x30];
     u8 *buffers[1];
-} Game183640Beam;
+} LineDrawState;
 
 void *memcpy(void *, const void *, u32);
 void double_buffer_get(void *, s16, s32, void **, u8 *);
-Game183640Gfx *render_set_combine_mode(Game183640Gfx *, u8, u8 *);
-Game183640Gfx *render_set_geometry_mode(Game183640Gfx *, s32, s32);
-Game183640Gfx *render_set_env_color(Game183640Gfx *, s32, s32, s32, s32, u8 *);
-Game183640Gfx *render_set_prim_color(Game183640Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
-Game183640Gfx *render_set_other_mode(Game183640Gfx *, s32, s32, u8 *);
+LineDisplayCommand *render_set_combine_mode(LineDisplayCommand *, u8, u8 *);
+LineDisplayCommand *render_set_geometry_mode(LineDisplayCommand *, s32, s32);
+LineDisplayCommand *render_set_env_color(LineDisplayCommand *, s32, s32, s32, s32, u8 *);
+LineDisplayCommand *render_set_prim_color(LineDisplayCommand *, s32, s32, s32, s32, s32, s32, u8 *);
+LineDisplayCommand *render_set_other_mode(LineDisplayCommand *, s32, s32, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-Game183640Gfx *line_effect_draw(Game183640Gfx *gdl, void *arg1, s16 viewport) {
+LineDisplayCommand *line_effect_draw(LineDisplayCommand *gdl, void *node, s16 viewport) {
     f32 scale;
     f32 dz, dy, dx;
     f32 ez, ey, ex;
@@ -216,14 +216,14 @@ Game183640Gfx *line_effect_draw(Game183640Gfx *gdl, void *arg1, s16 viewport) {
     f32 lengthSq;
     u8 changed;
     s16 flags;
-    Game183640Beam *beam;
-    Game183640BeamVertex *vertices;
+    LineDrawState *beam;
+    LineVertex *vertices;
     u8 blend;
     u8 combine;
     u8 fresh;
     s32 geometry;
 
-    beam = arg1;
+    beam = node;
     double_buffer_get(beam->buffers, viewport, 0x30, (void **)&vertices, &fresh);
     if (fresh != 0) {
         memcpy(beam->buffers[viewport], beam->vertexTemplate, 0x30);
@@ -233,8 +233,8 @@ Game183640Gfx *line_effect_draw(Game183640Gfx *gdl, void *arg1, s16 viewport) {
     changed = 1;
     flags = beam->flags & 6;
     geometry = 0;
-    blend = beam->mode & 0xFF;
-    combine = (beam->mode & 0xFF00) >> 8;
+    blend = beam->modes & 0xFF;
+    combine = (beam->modes & 0xFF00) >> 8;
     if (flags & 2) {
         geometry = 0x200;
     }
@@ -274,68 +274,68 @@ Game183640Gfx *line_effect_draw(Game183640Gfx *gdl, void *arg1, s16 viewport) {
     vertices[2].y = beam->start.y - ny;
     vertices[2].z = beam->start.z - nz;
     {
-        Game183640Gfx *packet = gdl++;
+        LineDisplayCommand *packet = gdl++;
 
         packet->w0 = 0x01003006;
         packet->w1 = (u32)vertices;
     }
     {
-        Game183640Gfx *packet = gdl++;
+        LineDisplayCommand *packet = gdl++;
 
         packet->w0 = 0x05000204;
         packet->w1 = 0;
     }
     return gdl;
 }
-typedef struct { f32 first, second; } Game183640Pair;
+typedef struct { f32 halfWidth, halfHeight; } SparkSpriteSize;
 
-typedef struct Game183640CombinedRecord {
+typedef struct SparkingWallBurst {
     Vec3f position;
-    s16 field_0C, field_0E, field_10, field_12, field_14, field_16;
-    f32 field_18, field_1C, field_20, field_24;
-    u8 field_28, field_29, field_2A, field_2B, field_2C;
-    u8 field_2D, field_2E, field_2F, field_30;
-    u8 pad31;
-    s16 field_32, field_34;
-    u16 field_36;
-    f32 field_38, field_3C;
-    u8 field_40, field_41;
-    s16 field_42, field_44;
-    u8 field_46, field_47;
-    u16 field_48;
-    u8 pad4A[2];
-    s32 field_4C, field_50;
-    s16 field_54;
-    u8 pad56[2];
-    s32 field_58, field_5C;
-    u8 field_60, field_61, field_62, field_63, field_64;
-    u8 field_65, field_66, field_67, field_68;
-    u8 pad69[3];
-    Game183640Pair pair_6C;
-    s16 field_74, field_76, field_78;
-    u8 pad7A[2];
-    f32 field_7C;
-    s32 field_80;
-    u8 field_84, field_85;
-    s8 field_86, field_87;
-    u8 field_88, field_89, field_8A, field_8B, field_8C;
-} Game183640CombinedRecord;
+    s16 lineCountBase, lineCountRange, lineYawBase, linePitchBase, lineYawRange, linePitchRange;
+    f32 lineStartSpeedBase, lineStartSpeedRange, lineEndSpeedBase, lineEndSpeedRange;
+    u8 lineStartRed, lineStartGreen, lineStartBlue, lineStartAlpha, lineEndRed;
+    u8 lineEndGreen, lineEndBlue, lineEndAlpha, lineFlags;
+    u8 unk_31;
+    s16 lineLifeBase, lineLifeRange;
+    u16 lineModes;
+    f32 lineWidthBase, lineWidthRange;
+    u8 lineAlphaBase, lineAlphaRange;
+    s16 lineFadeStart, lineFadeRate;
+    u8 lineKind, spriteTexture;
+    u16 spriteModes;
+    u8 unk_4A[2];
+    s32 geometrySet, geometryClear;
+    s16 spriteTimer;
+    u8 unk_56[2];
+    s32 frame, frameSpeed;
+    u8 spriteRed, spriteGreen, spriteBlue, spriteColorAlpha, spriteRed2;
+    u8 spriteGreen2, spriteBlue2, spriteAlpha, spriteIntensity;
+    u8 unk_69[3];
+    SparkSpriteSize spriteSize;
+    s16 spriteFadeTime, spriteFadeRate, unk_78;
+    u8 unk_7A[2];
+    f32 unk_7C;
+    s32 spriteFlags;
+    u8 unk_84, unk_85;
+    s8 updateCallback, expiredCallback;
+    u8 spriteKind, unk_89, unk_8A, unk_8B, unk_8C;
+} SparkingWallBurst;
 
 typedef struct {
-    s16 field_00, field_02;
+    s16 countBase, countRange;
     Vec3f position;
-    s16 field_10, field_12, field_14, field_16;
-    f32 field_18, field_1C, field_20, field_24;
-    u8 field_28, field_29, field_2A, field_2B, field_2C;
-    u8 field_2D, field_2E, field_2F, field_30;
-    u8 pad31;
-    s16 field_32, field_34;
-    u16 field_36;
-    f32 field_38, field_3C;
-    u8 field_40, field_41;
-    s16 field_42, field_44;
-    u8 field_46;
-} Game183640BurstDescriptor;
+    s16 yawBase, pitchBase, yawRange, pitchRange;
+    f32 startSpeedBase, startSpeedRange, endSpeedBase, endSpeedRange;
+    u8 startRed, startGreen, startBlue, startAlpha, endRed;
+    u8 endGreen, endBlue, endAlpha, flags;
+    u8 unk_31;
+    s16 lifeBase, lifeRange;
+    u16 modes;
+    f32 widthBase, widthRange;
+    u8 alphaBase, alphaRange;
+    s16 fadeStart, fadeRate;
+    u8 kind;
+} SparkingWallLines;
 
 typedef struct {
     s32 geometrySet, geometryClear;
@@ -346,109 +346,109 @@ typedef struct {
     u8 green2, blue2, alpha, intensity, texture;
     s16 fadeTime, fadeRate, unk_22;
     f32 unk_24;
-    Game183640Pair pair_28;
+    SparkSpriteSize size;
     Vec3f position;
-    u8 unused_3C[0xC];
-    f32 field_48, field_4C, field_50, gravity;
+    u8 unk_3C[0xC];
+    f32 velocityX, velocityY, velocityZ, gravity;
     s32 flags;
-    u8 unused_5C[4];
+    u8 unk_5C[4];
     u8 unk_60, unk_61;
     s8 updateCallback, expiredCallback;
-    u8 unused_64[0xC];
-} Game183640SpriteDescriptor;
+    u8 unk_64[0xC];
+} SparkingWallSprite;
 
 void line_effect_emit(void *, u8);
 void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 
-void func_151568F8(Game183640CombinedRecord *arg0, u8 arg1) {
-    Game183640BurstDescriptor burst;
-    Game183640SpriteDescriptor sprite;
+void sparking_wall_emit_burst(SparkingWallBurst *source, u8 eventKey) {
+    SparkingWallLines burst;
+    SparkingWallSprite sprite;
 
-    burst.field_00 = arg0->field_0C;
-    burst.field_02 = arg0->field_0E;
-    burst.position = arg0->position;
-    burst.field_10 = arg0->field_10;
-    burst.field_14 = arg0->field_14;
-    burst.field_12 = arg0->field_12;
-    burst.field_16 = arg0->field_16;
-    burst.field_18 = arg0->field_18;
-    burst.field_1C = arg0->field_1C;
-    burst.field_20 = arg0->field_20;
-    burst.field_24 = arg0->field_24;
-    burst.field_28 = arg0->field_28;
-    burst.field_29 = arg0->field_29;
-    burst.field_2A = arg0->field_2A;
-    burst.field_2B = arg0->field_2B;
-    burst.field_2C = arg0->field_2C;
-    burst.field_2D = arg0->field_2D;
-    burst.field_2E = arg0->field_2E;
-    burst.field_2F = arg0->field_2F;
-    burst.field_30 = arg0->field_30;
-    burst.field_32 = arg0->field_32;
-    burst.field_34 = arg0->field_34;
-    burst.field_36 = arg0->field_36;
-    burst.field_38 = arg0->field_38;
-    burst.field_3C = arg0->field_3C;
-    burst.field_40 = arg0->field_40;
-    burst.field_41 = arg0->field_41;
-    burst.field_42 = arg0->field_42;
-    burst.field_44 = arg0->field_44;
-    burst.field_46 = arg0->field_46;
-    line_effect_emit(&burst, arg1);
-    sprite.texture = arg0->field_47;
-    sprite.modes = arg0->field_48;
-    sprite.geometryClear = arg0->field_50;
-    sprite.geometrySet = arg0->field_4C;
-    sprite.frame = arg0->field_58;
-    sprite.frameSpeed = arg0->field_5C;
-    sprite.red = arg0->field_60;
-    sprite.green = arg0->field_61;
-    sprite.blue = arg0->field_62;
-    sprite.colorAlpha = arg0->field_63;
-    sprite.red2 = arg0->field_64;
-    sprite.green2 = arg0->field_65;
-    sprite.blue2 = arg0->field_66;
-    sprite.position = arg0->position;
-    sprite.flags = arg0->field_80;
-    sprite.alpha = arg0->field_67;
-    sprite.intensity = arg0->field_68;
-    sprite.updateCallback = arg0->field_86;
-    sprite.expiredCallback = arg0->field_87;
-    sprite.fadeTime = arg0->field_74;
-    sprite.fadeRate = arg0->field_76;
-    sprite.unk_60 = arg0->field_84;
-    sprite.unk_61 = arg0->field_85;
-    sprite.unk_22 = arg0->field_78;
-    sprite.unk_24 = arg0->field_7C;
-    sprite.timer = arg0->field_54;
-    sprite.pair_28 = arg0->pair_6C;
-    sprite.field_48 = 0.0f;
-    sprite.field_4C = 0.0f;
-    sprite.field_50 = 0.0f;
+    burst.countBase = source->lineCountBase;
+    burst.countRange = source->lineCountRange;
+    burst.position = source->position;
+    burst.yawBase = source->lineYawBase;
+    burst.yawRange = source->lineYawRange;
+    burst.pitchBase = source->linePitchBase;
+    burst.pitchRange = source->linePitchRange;
+    burst.startSpeedBase = source->lineStartSpeedBase;
+    burst.startSpeedRange = source->lineStartSpeedRange;
+    burst.endSpeedBase = source->lineEndSpeedBase;
+    burst.endSpeedRange = source->lineEndSpeedRange;
+    burst.startRed = source->lineStartRed;
+    burst.startGreen = source->lineStartGreen;
+    burst.startBlue = source->lineStartBlue;
+    burst.startAlpha = source->lineStartAlpha;
+    burst.endRed = source->lineEndRed;
+    burst.endGreen = source->lineEndGreen;
+    burst.endBlue = source->lineEndBlue;
+    burst.endAlpha = source->lineEndAlpha;
+    burst.flags = source->lineFlags;
+    burst.lifeBase = source->lineLifeBase;
+    burst.lifeRange = source->lineLifeRange;
+    burst.modes = source->lineModes;
+    burst.widthBase = source->lineWidthBase;
+    burst.widthRange = source->lineWidthRange;
+    burst.alphaBase = source->lineAlphaBase;
+    burst.alphaRange = source->lineAlphaRange;
+    burst.fadeStart = source->lineFadeStart;
+    burst.fadeRate = source->lineFadeRate;
+    burst.kind = source->lineKind;
+    line_effect_emit(&burst, eventKey);
+    sprite.texture = source->spriteTexture;
+    sprite.modes = source->spriteModes;
+    sprite.geometryClear = source->geometryClear;
+    sprite.geometrySet = source->geometrySet;
+    sprite.frame = source->frame;
+    sprite.frameSpeed = source->frameSpeed;
+    sprite.red = source->spriteRed;
+    sprite.green = source->spriteGreen;
+    sprite.blue = source->spriteBlue;
+    sprite.colorAlpha = source->spriteColorAlpha;
+    sprite.red2 = source->spriteRed2;
+    sprite.green2 = source->spriteGreen2;
+    sprite.blue2 = source->spriteBlue2;
+    sprite.position = source->position;
+    sprite.flags = source->spriteFlags;
+    sprite.alpha = source->spriteAlpha;
+    sprite.intensity = source->spriteIntensity;
+    sprite.updateCallback = source->updateCallback;
+    sprite.expiredCallback = source->expiredCallback;
+    sprite.fadeTime = source->spriteFadeTime;
+    sprite.fadeRate = source->spriteFadeRate;
+    sprite.unk_60 = source->unk_84;
+    sprite.unk_61 = source->unk_85;
+    sprite.unk_22 = source->unk_78;
+    sprite.unk_24 = source->unk_7C;
+    sprite.timer = source->spriteTimer;
+    sprite.size = source->spriteSize;
+    sprite.velocityX = 0.0f;
+    sprite.velocityY = 0.0f;
+    sprite.velocityZ = 0.0f;
     sprite.gravity = 0.0f;
-    sprite_effect_create((SpriteEffectParams *)&sprite, arg0->field_88, 0, arg1, 0);
+    sprite_effect_create((SpriteEffectParams *)&sprite, source->spriteKind, 0, eventKey, 0);
 }
-void func_15156D24(void *, u8);
+void sparking_wall_create_burst(void *, u8);
 
 /* The payload of the timed effect that places lights at random points. */
-typedef struct Game183640Timers {
+typedef struct SparkingWallTimer {
     s16 minimum;
     s16 range;
     s16 left;
-} Game183640Timers;
+} SparkingWallTimer;
 
-void sparking_walls_update(TimedEffect *arg0) {
+void sparking_walls_update(TimedEffect *effect) {
     u32 index;
     u32 row;
-    Game183640Timers *timers;
+    SparkingWallTimer *timers;
     LightSettings light;
     s32 position[3];
-    ((Game183640Timers *)(arg0 + 1))->left -= gFrameTicks;
-    if (((Game183640Timers *)(arg0 + 1))->left < 0) {
+    ((SparkingWallTimer *)(effect + 1))->left -= gFrameTicks;
+    if (((SparkingWallTimer *)(effect + 1))->left < 0) {
         row = random_u32() % 3U;
         index = random_u32() % 10U;
         if (gSparkingWallPoints[row][index].x != 0.0f && gSparkingWallPoints[row][index].y != 0.0f && gSparkingWallPoints[row][index].z != 0.0f) {
-            func_15156D24(&gSparkingWallPoints[row][index], arg0->unk_0C);
+            sparking_wall_create_burst(&gSparkingWallPoints[row][index], effect->unk_0C);
             light.flags = 3;
             light.updateCallback = -1;
             light.timer = random_u32() % 11U + 5;
@@ -457,95 +457,95 @@ void sparking_walls_update(TimedEffect *arg0) {
             position[1] = gSparkingWallPoints[row][index].y;
             position[2] = gSparkingWallPoints[row][index].z;
             light_effect_create(&light, position, random_u32() % 156U + 0x64,
-                         0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg0->unk_0C, arg0->link.group);
+                         0xFF, 0xFF, 0xFF, 0xFF, 0, 0, effect->unk_0C, effect->link.group);
         }
-        timers = (Game183640Timers *)(arg0 + 1);
+        timers = (SparkingWallTimer *)(effect + 1);
         timers->left = timers->minimum + random_u32() % (timers->range + 1);
     }
 }
 void *memcpy(void *, const void *, u32);
 f32 random_fraction(void);
-void func_151568F8(Game183640CombinedRecord *, u8);
+void sparking_wall_emit_burst(SparkingWallBurst *, u8);
 
-void func_15156D24(void *arg0, u8 arg1) {
-    Game183640CombinedRecord record;
+void sparking_wall_create_burst(void *position, u8 eventKey) {
+    SparkingWallBurst record;
 
-    memcpy(&record.position, arg0, 0xC);
-    record.field_0C = 10;
-    record.field_0E = 30;
-    record.field_12 = -63;
-    record.field_14 = 255;
-    record.field_16 = 128;
-    record.field_8A = record.field_28 = record.field_64 = 255;
-    record.field_8B = record.field_29 = record.field_65 = 255;
-    record.field_8C = record.field_2A = record.field_66 = 255;
-    record.field_2B = 255;
-    record.field_2C = 255;
-    record.field_2D = 255;
-    record.field_2E = 255;
-    record.field_2F = 255;
-    record.field_30 = 9;
-    record.field_10 = 0;
-    record.field_32 = 5;
-    record.field_34 = 10;
-    record.field_36 = 0x1601;
-    record.field_40 = 100;
-    record.field_41 = 155;
-    record.field_42 = 4;
-    record.field_44 = 63;
-    record.field_46 = 0;
-    record.field_47 = 43;
-    record.field_48 = 0x1A01;
-    record.field_4C = 0x200005;
-    record.field_50 = 0;
-    record.field_20 = 1.6899999f;
-    record.field_24 = 1.6899999f;
-    record.field_18 = 6.97f;
-    record.field_1C = 3.37f;
-    record.field_38 = 2.01f;
-    record.field_3C = 3.02f;
-    record.field_54 = (random_u32() % 3U) + 7;
-    record.field_58 = 0;
-    record.field_5C = 0;
-    record.field_60 = 255;
-    record.field_61 = 255;
-    record.field_62 = 255;
-    record.field_63 = 255;
+    memcpy(&record.position, position, 0xC);
+    record.lineCountBase = 10;
+    record.lineCountRange = 30;
+    record.linePitchBase = -63;
+    record.lineYawRange = 255;
+    record.linePitchRange = 128;
+    record.unk_8A = record.lineStartRed = record.spriteRed2 = 255;
+    record.unk_8B = record.lineStartGreen = record.spriteGreen2 = 255;
+    record.unk_8C = record.lineStartBlue = record.spriteBlue2 = 255;
+    record.lineStartAlpha = 255;
+    record.lineEndRed = 255;
+    record.lineEndGreen = 255;
+    record.lineEndBlue = 255;
+    record.lineEndAlpha = 255;
+    record.lineFlags = 9;
+    record.lineYawBase = 0;
+    record.lineLifeBase = 5;
+    record.lineLifeRange = 10;
+    record.lineModes = 0x1601;
+    record.lineAlphaBase = 100;
+    record.lineAlphaRange = 155;
+    record.lineFadeStart = 4;
+    record.lineFadeRate = 63;
+    record.lineKind = 0;
+    record.spriteTexture = 43;
+    record.spriteModes = 0x1A01;
+    record.geometrySet = 0x200005;
+    record.geometryClear = 0;
+    record.lineEndSpeedBase = 1.6899999f;
+    record.lineEndSpeedRange = 1.6899999f;
+    record.lineStartSpeedBase = 6.97f;
+    record.lineStartSpeedRange = 3.37f;
+    record.lineWidthBase = 2.01f;
+    record.lineWidthRange = 3.02f;
+    record.spriteTimer = (random_u32() % 3U) + 7;
+    record.frame = 0;
+    record.frameSpeed = 0;
+    record.spriteRed = 255;
+    record.spriteGreen = 255;
+    record.spriteBlue = 255;
+    record.spriteColorAlpha = 255;
     random_u32();
-    record.field_67 = 255;
-    record.field_68 = 255;
-    record.pair_6C.first = record.pair_6C.second = (random_fraction() * 150.0f) + 196.0f;
-    record.field_74 = 4;
-    record.field_76 = 63;
-    record.field_78 = 22;
-    record.field_80 = 0xE01;
-    record.field_7C = 1.25f;
+    record.spriteAlpha = 255;
+    record.spriteIntensity = 255;
+    record.spriteSize.halfWidth = record.spriteSize.halfHeight = (random_fraction() * 150.0f) + 196.0f;
+    record.spriteFadeTime = 4;
+    record.spriteFadeRate = 63;
+    record.unk_78 = 22;
+    record.spriteFlags = 0xE01;
+    record.unk_7C = 1.25f;
     if (random_u32() & 1) {
-        record.field_80 |= 0x40;
+        record.spriteFlags |= 0x40;
     }
     if (random_u32() & 1) {
-        record.field_80 |= 0x80;
+        record.spriteFlags |= 0x80;
     }
-    record.field_84 = 4;
-    record.field_85 = 4;
-    record.field_86 = -1;
-    record.field_87 = -1;
-    record.field_88 = 1;
-    record.field_89 = 1;
-    func_151568F8(&record, arg1);
+    record.unk_84 = 4;
+    record.unk_85 = 4;
+    record.updateCallback = -1;
+    record.expiredCallback = -1;
+    record.spriteKind = 1;
+    record.unk_89 = 1;
+    sparking_wall_emit_burst(&record, eventKey);
 }
-void line_effect_release_slots(u8 *arg0) {
-    effect_release_slots(arg0 + 0x88, arg0);
-}
-
-void line_effect_free_later(void *arg0) {
-    line_effect_release_slots(arg0);
-    effect_free_later(arg0);
+void line_effect_release_slots(u8 *line) {
+    effect_release_slots(line + 0x88, line);
 }
 
-void line_effect_free(void *arg0) {
-    line_effect_release_slots(arg0);
-    effect_free(arg0);
+void line_effect_free_later(void *line) {
+    line_effect_release_slots(line);
+    effect_free_later(line);
+}
+
+void line_effect_free(void *line) {
+    line_effect_release_slots(line);
+    effect_free(line);
 }
 
 /*
@@ -555,7 +555,7 @@ void line_effect_free(void *arg0) {
  * this unit's callbacks, point at it.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Gfx D_8008AD40[] = {
+Gfx gLineEffectSetupDL[] = {
     gsDPPipeSync(),
     gsSPMatrix(&gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsSPEndDisplayList(),

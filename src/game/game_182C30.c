@@ -262,7 +262,7 @@ void action_marker_event(u8 *arg0, u8 **arg1, u8 arg2) {
  * action_marker_update and action_marker_draw.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Gfx D_8008AD30[] = {
+Gfx gActionMarkerEndDL[] = {
     gsSPMatrix(&gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsSPEndDisplayList(),
 };

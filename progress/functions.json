@@ -2961,7 +2961,7 @@
             "verified_revision": "working-tree"
           },
           "state": "matched",
-          "symbol": "func_150B2740",
+          "symbol": "pipe_explosion_create",
           "vram": "0x150B2740"
         }
       },
@@ -2978,7 +2978,7 @@
             "verified_revision": "working-tree"
           },
           "state": "matched",
-          "symbol": "func_150B2EB4",
+          "symbol": "arc_point_pipe_fragment",
           "vram": "0x150B2EB4"
         }
       },
@@ -2995,7 +2995,7 @@
             "verified_revision": "working-tree"
           },
           "state": "matched",
-          "symbol": "func_150B3188",
+          "symbol": "arc_point_tuned_pipe_fragment",
           "vram": "0x150B3188"
         }
       },
@@ -3012,7 +3012,7 @@
             "verified_revision": "working-tree"
           },
           "state": "matched",
-          "symbol": "func_150B36AC",
+          "symbol": "pipe_fragment_hit_ground",
           "vram": "0x150B36AC"
         }
       },
@@ -3029,7 +3029,7 @@
             "verified_revision": "working-tree"
           },
           "state": "matched",
-          "symbol": "func_150B378C",
+          "symbol": "pipe_trail_fade",
           "vram": "0x150B378C"
         }
       },
@@ -3046,7 +3046,7 @@
             "verified_revision": "working-tree"
           },
           "state": "matched",
-          "symbol": "func_150B37C8",
+          "symbol": "pipe_trail_hit_ground",
           "vram": "0x150B37C8"
         }
       },
@@ -65235,7 +65235,7 @@
           },
           "size_bytes": 452,
           "state": "matched",
-          "symbol": "func_150B3C0C",
+          "symbol": "arc_point_joint_25_spark",
           "vram": "0x150B3C0C"
         }
       },
@@ -68187,7 +68187,7 @@
           },
           "size_bytes": 464,
           "state": "matched",
-          "symbol": "func_150B2570",
+          "symbol": "arc_point_haybot_spark",
           "vram": "0x150B2570"
         }
       },
@@ -69123,7 +69123,7 @@
           },
           "size_bytes": 48,
           "state": "matched",
-          "symbol": "func_15156388",
+          "symbol": "line_effect_create_default",
           "vram": "0x15156388"
         }
       },
@@ -69177,7 +69177,7 @@
           },
           "size_bytes": 604,
           "state": "matched",
-          "symbol": "func_151568F8",
+          "symbol": "sparking_wall_emit_burst",
           "vram": "0x151568F8"
         }
       },
@@ -69213,7 +69213,7 @@
           },
           "size_bytes": 624,
           "state": "matched",
-          "symbol": "func_15156D24",
+          "symbol": "sparking_wall_create_burst",
           "vram": "0x15156D24"
         }
       },

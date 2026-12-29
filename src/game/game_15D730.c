@@ -891,7 +891,7 @@ void func_150F1020(void *, void *, u8);
  * unit's callbacks, point at them) and the particle callback tables.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Gfx D_80089700[] = {
+Gfx gSpriteEffectSetupDL[] = {
     gsDPPipeSync(),
     gsSPMatrix(&gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),
@@ -900,7 +900,7 @@ Gfx D_80089700[] = {
     gsSPEndDisplayList(),
 };
 
-Gfx D_80089730[] = {
+Gfx gSpriteEffectEndDL[] = {
     gsDPPipeSync(),
     gsDPSetAlphaCompare(G_AC_NONE),
     gsSPTexture(0, 0, 0, 0, 0),

@@ -295,7 +295,7 @@ void sight_event(ScreenEffect *, EffectEvent *, u8);
  * callbacks, point at them) and two callback tables.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Gfx D_8008AC70[] = {
+Gfx gScreenEffectSetupDL[] = {
     gsDPPipeSync(),
     gsDPSetAlphaCompare(G_AC_NONE),
     gsSPMatrix(&gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
@@ -303,7 +303,7 @@ Gfx D_8008AC70[] = {
     gsSPEndDisplayList(),
 };
 
-Gfx D_8008AC98[] = {
+Gfx gScreenEffectEndDL[] = {
     gsDPPipeSync(),
     gsDPSetTexturePersp(G_TP_PERSP),
     gsDPSetDepthSource(G_ZS_PIXEL),

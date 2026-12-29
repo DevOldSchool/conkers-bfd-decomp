@@ -407,7 +407,7 @@ s32 joint_strand_draw(s32, Game1765E0DispatchState *, s16);
  * callback tables. The event table has 74 entries, like the two hook tables.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Gfx D_8008A470[] = {
+Gfx gTimedEffectSetupDL[] = {
     gsDPPipeSync(),
     gsSPMatrix(&gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsSPTexture(32768, 32768, 0, 0, 1),
@@ -415,7 +415,7 @@ Gfx D_8008A470[] = {
     gsSPEndDisplayList(),
 };
 
-Gfx D_8008A498[] = {
+Gfx gTimedEffectEndDL[] = {
     gsDPPipeSync(),
     gsSPTexture(0, 0, 0, 0, 0),
     gsDPPipeSync(),

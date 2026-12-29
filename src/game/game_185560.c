@@ -346,14 +346,14 @@ void display_list_effect_event(Game185560RenderActor *arg0, EffectEvent *arg1, u
 s32 func_1518A5F4(void *);
 s32 func_1518A914(void *, Game185560RenderActor *);
 
-Gfx D_8008ADD0[] = {
+Gfx gDisplayListEffectSetupDL[] = {
     gsDPPipeSync(),
     gsSPMatrix(&gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsSPTexture(32768, 32768, 0, 0, 1),
     gsSPEndDisplayList(),
 };
 
-Gfx D_8008ADF0[] = {
+Gfx gDisplayListEffectEndDL[] = {
     gsSPTexture(0, 0, 0, 0, 0),
     gsSPEndDisplayList(),
 };

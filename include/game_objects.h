@@ -722,7 +722,7 @@ typedef struct ShotImpact {
     f32 normal[3];  // of the surface hit
 } ShotImpact;
 
-/* One of the three pipes at D_8009F920, 0x10 bytes. */
+/* One of the three pipes at gPipeOrigins, 0x10 bytes. */
 typedef struct PipeOrigin {
     Vec3f position;
     u8 angle;

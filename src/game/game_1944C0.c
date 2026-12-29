@@ -1241,32 +1241,32 @@ Gfx *decal_draw(Gfx *, struct DecalEffect *, s32);
 Gfx *lightning_bolt_draw(Gfx *, struct Game1D4E00Bolt *, s16);
 Gfx *func_151AD92C(Gfx *, struct Game1D9F10Line *, s32);
 Gfx *holten_rope_draw(Gfx *, struct HoltenRopeEffect *, s16);
-extern Gfx D_80088768[];
-extern Gfx D_80088790[];
+extern Gfx gTetherLineSetupDL[];
+extern Gfx gTetherLineEndDL[];
 extern Gfx gImpactRingSetupDL[];
 extern Gfx gImpactRingEndDL[];
 extern Gfx gShotTracerSetupDL[];
-extern Gfx D_80088BE0[];
-extern Gfx D_80088C00[];
+extern Gfx gElectricArcSetupDL[];
+extern Gfx gElectricArcEndDL[];
 extern Gfx gGroundShadowSetupDisplayList[];
-extern Gfx D_80089700[];
-extern Gfx D_80089730[];
-extern Gfx D_80089BC0[];
-extern Gfx D_80089C08[];
+extern Gfx gSpriteEffectSetupDL[];
+extern Gfx gSpriteEffectEndDL[];
+extern Gfx gMeshEffectSetupDL[];
+extern Gfx gMeshEffectEndDL[];
 extern Gfx gQuadEffectStartList[];
 extern Gfx gQuadEffectEndList[];
-extern Gfx D_8008A1D0[];
-extern Gfx D_8008A1F0[];
-extern Gfx D_8008A470[];
-extern Gfx D_8008A498[];
-extern Gfx D_8008AC70[];
-extern Gfx D_8008AC98[];
-extern Gfx D_8008AD30[];
-extern Gfx D_8008AD40[];
-extern Gfx D_8008AD60[];
-extern Gfx D_8008AD80[];
-extern Gfx D_8008ADD0[];
-extern Gfx D_8008ADF0[];
+extern Gfx gTrailEffectSetupDL[];
+extern Gfx gTrailEffectEndDL[];
+extern Gfx gTimedEffectSetupDL[];
+extern Gfx gTimedEffectEndDL[];
+extern Gfx gScreenEffectSetupDL[];
+extern Gfx gScreenEffectEndDL[];
+extern Gfx gActionMarkerEndDL[];
+extern Gfx gLineEffectSetupDL[];
+extern Gfx gAnimatedModelSetupDL[];
+extern Gfx gAnimatedModelEndDL[];
+extern Gfx gDisplayListEffectSetupDL[];
+extern Gfx gDisplayListEffectEndDL[];
 extern Gfx gFlatQuadSetupDL[];
 extern Gfx gFlatQuadEndDL[];
 extern Gfx gExpandingQuadSetupDL[];
@@ -1279,18 +1279,18 @@ extern Gfx gTumblingStripDepthSetupDL[];
 extern Gfx gTumblingStripOverlaySetupDL[];
 extern Gfx gRadialSpikesSetupDL[];
 extern Gfx gRadialSpikesEndDL[];
-extern Gfx D_8008F910[];
-extern Gfx D_8008F930[];
-extern Gfx D_8008FB18[];
-extern Gfx D_8008FB40[];
+extern Gfx gLightningBoltSetupDL[];
+extern Gfx gLightningBoltEndDL[];
+extern Gfx gHoltenRopeSetupDL[];
+extern Gfx gHoltenRopeEndDL[];
 
-Gfx D_8008B480[] = {
+Gfx gUprightSpriteSetupDL[] = {
     gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),
     gsSPClearGeometryMode(G_CULL_BOTH | G_FOG | G_LIGHTING | G_LOD),
     gsSPEndDisplayList(),
 };
 
-Gfx D_8008B498[] = {
+Gfx gAnimatedStateEndDL[] = {
     gsSPMatrix(&gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsSPEndDisplayList(),
 };
@@ -1361,7 +1361,7 @@ EffectClass gEffectTypes[104] = {
     },
     /* 14 */ {
         (EffectNodeCallback)upright_sprite_update, NULL, (EffectDrawCallback)func_150A6860, NULL,
-        D_8008B480, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1,
+        gUprightSpriteSetupDL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1,
     },
     /* 15 */ {
         (EffectNodeCallback)decal_update, NULL, (EffectDrawCallback)decal_draw, NULL,
@@ -1370,7 +1370,7 @@ EffectClass gEffectTypes[104] = {
     /* 16 */ {
         (EffectNodeCallback)animated_effect_dispatch_update, NULL, (EffectDrawCallback)animated_effect_draw_state,
          NULL,
-        NULL, NULL, NULL, NULL, NULL, D_8008B498, NULL, NULL, 0,
+        NULL, NULL, NULL, NULL, NULL, gAnimatedStateEndDL, NULL, NULL, 0,
     },
     /* 17 */ {
         (EffectNodeCallback)particle_emitter_update, NULL, NULL, NULL, NULL, NULL,
@@ -1450,12 +1450,12 @@ EffectClass gEffectTypes[104] = {
     },
     /* 34 */ {
         (EffectNodeCallback)trail_effect_update, NULL, (EffectDrawCallback)trail_effect_draw, NULL,
-        D_8008A1D0, NULL, NULL, (EffectEventCallback)trail_effect_call_event, NULL, D_8008A1F0,
+        gTrailEffectSetupDL, NULL, NULL, (EffectEventCallback)trail_effect_call_event, NULL, gTrailEffectEndDL,
         (EffectDestroyCallback)trail_effect_call_free_later, (EffectDestroyCallback)trail_effect_call_free, 1,
     },
     /* 35 */ {
         (EffectNodeCallback)timer_callback_object_update, NULL, (EffectDrawCallback)timed_effect_call_draw, NULL,
-        D_8008A470, NULL, NULL, (EffectEventCallback)timed_effect_call_event, NULL, D_8008A498,
+        gTimedEffectSetupDL, NULL, NULL, (EffectEventCallback)timed_effect_call_event, NULL, gTimedEffectEndDL,
         (EffectDestroyCallback)timed_effect_call_free_later, (EffectDestroyCallback)timed_effect_call_free, 1,
     },
     /* 36 */ {
@@ -1490,17 +1490,17 @@ EffectClass gEffectTypes[104] = {
     },
     /* 43 */ {
         (EffectNodeCallback)sprite_effect_update, NULL, (EffectDrawCallback)sprite_effect_draw, NULL,
-        D_80089700, NULL, NULL, (EffectEventCallback)sprite_effect_call_event, NULL, D_80089730,
+        gSpriteEffectSetupDL, NULL, NULL, (EffectEventCallback)sprite_effect_call_event, NULL, gSpriteEffectEndDL,
         (EffectDestroyCallback)sprite_effect_call_free_later, (EffectDestroyCallback)sprite_effect_call_free, 1,
     },
     /* 44 */ {
         (EffectNodeCallback)line_effect_update, NULL, (EffectDrawCallback)line_effect_draw, NULL,
-        D_8008AD40, NULL, NULL, NULL, NULL, NULL, (EffectDestroyCallback)line_effect_free_later,
+        gLineEffectSetupDL, NULL, NULL, NULL, NULL, NULL, (EffectDestroyCallback)line_effect_free_later,
         (EffectDestroyCallback)line_effect_free, 1,
     },
     /* 45 */ {
         (EffectNodeCallback)lightning_bolt_update, NULL, (EffectDrawCallback)lightning_bolt_draw, NULL,
-        D_8008F910, NULL, NULL, (EffectEventCallback)lightning_bolt_call_event, NULL, D_8008F930,
+        gLightningBoltSetupDL, NULL, NULL, (EffectEventCallback)lightning_bolt_call_event, NULL, gLightningBoltEndDL,
         (EffectDestroyCallback)lightning_bolt_free_later, (EffectDestroyCallback)lightning_bolt_free, 1,
     },
     /* 46 */ {
@@ -1527,7 +1527,7 @@ EffectClass gEffectTypes[104] = {
     },
     /* 51 */ {
         (EffectNodeCallback)holten_rope_update, NULL, (EffectDrawCallback)holten_rope_draw, NULL,
-        D_8008FB18, NULL, NULL, (EffectEventCallback)holten_rope_call_event, NULL, D_8008FB40,
+        gHoltenRopeSetupDL, NULL, NULL, (EffectEventCallback)holten_rope_call_event, NULL, gHoltenRopeEndDL,
         (EffectDestroyCallback)holten_rope_free_later, (EffectDestroyCallback)holten_rope_free, 1,
     },
     /* 52 */ {
@@ -1541,17 +1541,18 @@ EffectClass gEffectTypes[104] = {
     },
     /* 54 */ {
         (EffectNodeCallback)animated_model_effect_update, NULL, (EffectDrawCallback)animated_model_effect_draw, NULL,
-        D_8008AD60, NULL, NULL, (EffectEventCallback)animated_model_effect_event, NULL, D_8008AD80,
+        gAnimatedModelSetupDL, NULL, NULL, (EffectEventCallback)animated_model_effect_event, NULL, gAnimatedModelEndDL,
         (EffectDestroyCallback)animated_model_effect_free_later, (EffectDestroyCallback)animated_model_effect_free, 1,
     },
     /* 55 */ {
         (EffectNodeCallback)display_list_effect_update, NULL, (EffectDrawCallback)display_list_effect_draw, NULL,
-        D_8008ADD0, NULL, NULL, (EffectEventCallback)display_list_effect_event, NULL, D_8008ADF0,
+        gDisplayListEffectSetupDL, NULL, NULL, (EffectEventCallback)display_list_effect_event, NULL,
+            gDisplayListEffectEndDL,
         (EffectDestroyCallback)display_list_effect_free_later, (EffectDestroyCallback)display_list_effect_free, 1,
     },
     /* 56 */ {
         (EffectNodeCallback)mesh_effect_update, NULL, (EffectDrawCallback)mesh_effect_draw, NULL,
-        D_80089BC0, NULL, NULL, mesh_effect_event, NULL, D_80089C08,
+        gMeshEffectSetupDL, NULL, NULL, mesh_effect_event, NULL, gMeshEffectEndDL,
         (EffectDestroyCallback)mesh_effect_call_free_later, (EffectDestroyCallback)mesh_effect_call_free, 1,
     },
     /* 57 */ {
@@ -1587,7 +1588,7 @@ EffectClass gEffectTypes[104] = {
     },
     /* 64 */ {
         (EffectNodeCallback)electric_arc_update, NULL, (EffectDrawCallback)electric_arc_draw, NULL,
-        D_80088BE0, NULL, NULL, (EffectEventCallback)electric_arc_call_event, NULL, D_80088C00,
+        gElectricArcSetupDL, NULL, NULL, (EffectEventCallback)electric_arc_call_event, NULL, gElectricArcEndDL,
         (EffectDestroyCallback)electric_arc_free_later, (EffectDestroyCallback)electric_arc_free, 1,
     },
     /* 65 */ {
@@ -1613,12 +1614,12 @@ EffectClass gEffectTypes[104] = {
     },
     /* 70 */ {
         (EffectNodeCallback)tether_line_update, NULL, (EffectDrawCallback)tether_line_draw, NULL,
-        D_80088768, NULL, NULL, (EffectEventCallback)tether_line_call_event, NULL, D_80088790,
+        gTetherLineSetupDL, NULL, NULL, (EffectEventCallback)tether_line_call_event, NULL, gTetherLineEndDL,
         (EffectDestroyCallback)tether_line_call_free_later, (EffectDestroyCallback)tether_line_call_free, 1,
     },
     /* 71 */ {
         (EffectNodeCallback)sprite_effect_update, NULL, (EffectDrawCallback)sprite_effect_draw, NULL,
-        D_80089700, NULL, NULL, (EffectEventCallback)sprite_effect_call_event, NULL, D_80089730,
+        gSpriteEffectSetupDL, NULL, NULL, (EffectEventCallback)sprite_effect_call_event, NULL, gSpriteEffectEndDL,
         (EffectDestroyCallback)sprite_effect_call_free_later, (EffectDestroyCallback)sprite_effect_call_free, 1,
     },
     /* 72 */ {
@@ -1644,12 +1645,12 @@ EffectClass gEffectTypes[104] = {
     },
     /* 76 */ {
         (EffectNodeCallback)animated_model_effect_update, NULL, (EffectDrawCallback)animated_model_effect_draw, NULL,
-        D_8008AD60, NULL, NULL, (EffectEventCallback)animated_model_effect_event, NULL, D_8008AD80,
+        gAnimatedModelSetupDL, NULL, NULL, (EffectEventCallback)animated_model_effect_event, NULL, gAnimatedModelEndDL,
         (EffectDestroyCallback)animated_model_effect_free_later, (EffectDestroyCallback)animated_model_effect_free, 1,
     },
     /* 77 */ {
         (EffectNodeCallback)trail_effect_update, NULL, (EffectDrawCallback)trail_effect_draw, NULL,
-        D_8008A1D0, NULL, NULL, (EffectEventCallback)trail_effect_call_event, NULL, D_8008A1F0,
+        gTrailEffectSetupDL, NULL, NULL, (EffectEventCallback)trail_effect_call_event, NULL, gTrailEffectEndDL,
         (EffectDestroyCallback)trail_effect_call_free_later, (EffectDestroyCallback)trail_effect_call_free, 1,
     },
     /* 78 */ {
@@ -1661,7 +1662,7 @@ EffectClass gEffectTypes[104] = {
     },
     /* 80 */ {
         (EffectNodeCallback)action_marker_update, NULL, (EffectDrawCallback)action_marker_draw, NULL,
-        NULL, NULL, NULL, (EffectEventCallback)action_marker_event, NULL, D_8008AD30,
+        NULL, NULL, NULL, (EffectEventCallback)action_marker_event, NULL, gActionMarkerEndDL,
         (EffectDestroyCallback)action_marker_free, (EffectDestroyCallback)action_marker_free, 0,
     },
     /* 81 */ {
@@ -1670,22 +1671,23 @@ EffectClass gEffectTypes[104] = {
     },
     /* 82 */ {
         (EffectNodeCallback)sprite_effect_update, NULL, (EffectDrawCallback)sprite_effect_draw, NULL,
-        D_80089700, NULL, NULL, (EffectEventCallback)sprite_effect_call_event, NULL, D_80089730,
+        gSpriteEffectSetupDL, NULL, NULL, (EffectEventCallback)sprite_effect_call_event, NULL, gSpriteEffectEndDL,
         (EffectDestroyCallback)sprite_effect_call_free_later, (EffectDestroyCallback)sprite_effect_call_free, 1,
     },
     /* 83 */ {
         (EffectNodeCallback)line_effect_update, NULL, (EffectDrawCallback)line_effect_draw, NULL,
-        D_8008AD40, NULL, NULL, NULL, NULL, NULL, (EffectDestroyCallback)line_effect_free_later,
+        gLineEffectSetupDL, NULL, NULL, NULL, NULL, NULL, (EffectDestroyCallback)line_effect_free_later,
         (EffectDestroyCallback)line_effect_free, 1,
     },
     /* 84 */ {
         (EffectNodeCallback)mesh_effect_update, NULL, (EffectDrawCallback)mesh_effect_draw, NULL,
-        D_80089BC0, NULL, NULL, mesh_effect_event, NULL, D_80089C08,
+        gMeshEffectSetupDL, NULL, NULL, mesh_effect_event, NULL, gMeshEffectEndDL,
         (EffectDestroyCallback)mesh_effect_call_free_later, (EffectDestroyCallback)mesh_effect_call_free, 1,
     },
     /* 85 */ {
         (EffectNodeCallback)display_list_effect_update, NULL, (EffectDrawCallback)display_list_effect_draw, NULL,
-        D_8008ADD0, NULL, NULL, (EffectEventCallback)display_list_effect_event, NULL, D_8008ADF0,
+        gDisplayListEffectSetupDL, NULL, NULL, (EffectEventCallback)display_list_effect_event, NULL,
+            gDisplayListEffectEndDL,
         (EffectDestroyCallback)display_list_effect_free_later, (EffectDestroyCallback)display_list_effect_free, 1,
     },
     /* 86 */ {
@@ -1696,7 +1698,8 @@ EffectClass gEffectTypes[104] = {
     },
     /* 87 */ {
         (EffectNodeCallback)screen_effect_update, NULL, (EffectDrawCallback)screen_effect_draw, NULL,
-        D_8008AC70, NULL, NULL, (EffectEventCallback)screen_effect_call_event, NULL, D_8008AC98, NULL,
+        gScreenEffectSetupDL, NULL, NULL, (EffectEventCallback)screen_effect_call_event, NULL, gScreenEffectEndDL,
+                                           NULL,
         NULL, 1,
     },
     /* 88 */ {
@@ -1714,7 +1717,7 @@ EffectClass gEffectTypes[104] = {
     },
     /* 91 */ {
         (EffectNodeCallback)animated_model_effect_update, NULL, (EffectDrawCallback)animated_model_effect_draw, NULL,
-        D_8008AD60, NULL, NULL, (EffectEventCallback)animated_model_effect_event, NULL, D_8008AD80,
+        gAnimatedModelSetupDL, NULL, NULL, (EffectEventCallback)animated_model_effect_event, NULL, gAnimatedModelEndDL,
         (EffectDestroyCallback)animated_model_effect_free_later, (EffectDestroyCallback)animated_model_effect_free, 1,
     },
     /* 92 */ {
@@ -1722,7 +1725,8 @@ EffectClass gEffectTypes[104] = {
     },
     /* 93 */ {
         (EffectNodeCallback)screen_effect_update, NULL, (EffectDrawCallback)screen_effect_draw, NULL,
-        D_8008AC70, NULL, NULL, (EffectEventCallback)screen_effect_call_event, NULL, D_8008AC98, NULL,
+        gScreenEffectSetupDL, NULL, NULL, (EffectEventCallback)screen_effect_call_event, NULL, gScreenEffectEndDL,
+                                           NULL,
         NULL, 1,
     },
     /* 94 */ {
@@ -1733,7 +1737,7 @@ EffectClass gEffectTypes[104] = {
     },
     /* 95 */ {
         (EffectNodeCallback)timer_callback_object_update, NULL, (EffectDrawCallback)timed_effect_call_draw, NULL,
-        D_8008A470, NULL, NULL, (EffectEventCallback)timed_effect_call_event, NULL, D_8008A498,
+        gTimedEffectSetupDL, NULL, NULL, (EffectEventCallback)timed_effect_call_event, NULL, gTimedEffectEndDL,
         (EffectDestroyCallback)timed_effect_call_free_later, (EffectDestroyCallback)timed_effect_call_free, 1,
     },
     /* 96 */ {

@@ -319,7 +319,7 @@ s32 (*gTetherLineUpdateCallbacks[])(u8 *) = {
     (s32 (*)(u8 *))tether_line_follow_joint,
 };
 
-Gfx D_80088768[] = {
+Gfx gTetherLineSetupDL[] = {
     gsDPPipeSync(),
     gsSPMatrix(&gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsSPTexture(32768, 32768, 0, 0, 1),
@@ -327,7 +327,7 @@ Gfx D_80088768[] = {
     gsSPEndDisplayList(),
 };
 
-Gfx D_80088790[] = {
+Gfx gTetherLineEndDL[] = {
     gsDPPipeSync(),
     gsSPTexture(0, 0, 0, 0, 0),
     gsDPPipeSync(),

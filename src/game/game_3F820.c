@@ -54,7 +54,7 @@ void barn_arena_create_sparking_walls(void) {
         s32 i;
 
         for (i = 0; i < 10; i++) {
-            yaw = D_8009F920[row].angle + random_u32() % 13U - 0x86;
+            yaw = gPipeOrigins[row].angle + random_u32() % 13U - 0x86;
             pitch = (random_u32() & 0xF) - 10;
             yawCos = effect_cos_byte(yaw - 0x40);
             yawSin = effect_cos_byte(yaw);

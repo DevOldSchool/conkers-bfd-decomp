@@ -973,14 +973,14 @@ void func_15107F98(Game133190BeamInstance *arg0, EffectEvent *arg1, u8 arg2) {
  * them) and four callback tables.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Gfx D_80088BE0[] = {
+Gfx gElectricArcSetupDL[] = {
     gsDPPipeSync(),
     gsSPMatrix(&gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsSPTexture(32768, 32768, 0, 0, 1),
     gsSPEndDisplayList(),
 };
 
-Gfx D_80088C00[] = {
+Gfx gElectricArcEndDL[] = {
     gsSPTexture(0, 0, 0, 0, 0),
     gsSPEndDisplayList(),
 };
