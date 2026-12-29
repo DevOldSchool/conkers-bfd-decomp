@@ -2021,7 +2021,7 @@ s32 tripwire_beam_update(BeamEffect *);
 s32 rocket_ribbon_update(void *);
 s32 func_151CEA20(void *);
 s32 lightning_beam_update(void *);
-s32 func_150F00EC(u8 *);
+s32 lightning_beam_flare_update(u8 *);
 s32 flamethrower_beam_move(void *);
 s32 func_1514C258(s32);
 s32 func_1514C288(s32);
@@ -2112,7 +2112,7 @@ void func_15101090(void *);
 void func_151011E8(u8 *);
 void flare_beam_call_free_later(void *);
 void tripwire_beam_free_later(void *);
-void func_150EF7B0(void *);
+void lightning_beam_free_later(void *);
 void func_151BE674(void *);
 void func_150F6420(void *);
 void flame_column_free_later(void *);
@@ -2121,7 +2121,7 @@ void func_15101148(void *);
 void func_15101210(u8 *);
 void flare_beam_call_free(void *);
 void tripwire_beam_free(void *);
-void func_150EF860(void *);
+void lightning_beam_free(void *);
 void func_151BE6A0(void *);
 void func_150F644C(void *);
 void flame_column_free(void *);
@@ -2129,7 +2129,7 @@ void func_150FDCD8(void *);
 void muzzle_flash_owner_event(s32, s32, u8);
 void tripwire_beam_event(BeamEffect *, void *, u8);
 void flare_beam_call_event(u8 *, u8 *, u8);
-void func_150EF910(BeamEffect *, EffectEvent *, u8);
+void lightning_beam_event(BeamEffect *, EffectEvent *, u8);
 void func_151BE604(s32, s32, u8);
 void bullet_owner_event(BeamEffect *, EffectEvent *, u8);
 void func_150FDB0C(u8 *, u8 *, u8);
@@ -2196,7 +2196,7 @@ s32 (*gBeamEffectUpdateCallbacks[])(void *) = {
     (BeamUpdateCallback)rocket_ribbon_update,
     (BeamUpdateCallback)func_151CEA20,
     (BeamUpdateCallback)lightning_beam_update,
-    (BeamUpdateCallback)func_150F00EC,
+    (BeamUpdateCallback)lightning_beam_flare_update,
     (BeamUpdateCallback)flamethrower_beam_move,
     (BeamUpdateCallback)func_1514C258,
     (BeamUpdateCallback)func_1514C288,
@@ -2330,7 +2330,7 @@ void (*gBeamEffectFreeLaterCallbacks[])(void) = {
     (QuadBeamFreeCallback)beam_effect_free_later,
     (QuadBeamFreeCallback)beam_effect_free_later,
     (QuadBeamFreeCallback)tripwire_beam_free_later,
-    (QuadBeamFreeCallback)func_150EF7B0,
+    (QuadBeamFreeCallback)lightning_beam_free_later,
     (QuadBeamFreeCallback)func_151BE674,
     (QuadBeamFreeCallback)func_150F6420,
     (QuadBeamFreeCallback)flame_column_free_later,
@@ -2345,7 +2345,7 @@ void (*gBeamEffectFreeCallbacks[])(void) = {
     (QuadBeamFreeCallback)beam_effect_free,
     (QuadBeamFreeCallback)beam_effect_free,
     (QuadBeamFreeCallback)tripwire_beam_free,
-    (QuadBeamFreeCallback)func_150EF860,
+    (QuadBeamFreeCallback)lightning_beam_free,
     (QuadBeamFreeCallback)func_151BE6A0,
     (QuadBeamFreeCallback)func_150F644C,
     (QuadBeamFreeCallback)flame_column_free,
@@ -2359,7 +2359,7 @@ void (*gBeamEffectEventCallbacks[])(void *, s32, u8) = {
     (BeamEventCallback)muzzle_flash_owner_event,
     (BeamEventCallback)tripwire_beam_event,
     (BeamEventCallback)flare_beam_call_event,
-    (BeamEventCallback)func_150EF910,
+    (BeamEventCallback)lightning_beam_event,
     (BeamEventCallback)func_151BE604,
     (BeamEventCallback)func_151BE604,
     (BeamEventCallback)bullet_owner_event,

@@ -576,14 +576,14 @@ Gfx gLightningBoltEndDL[] = {
 };
 
 Game1D4E00CurveCallback gLightningBoltUpdateCallbacks[] = {
-    (s32 (*)(Game1D4E00Curve *))func_150EFA4C,
+    (s32 (*)(Game1D4E00Curve *))lightning_beam_bolt_update,
     (s32 (*)(Game1D4E00Curve *))func_151A87F8,
 };
 Game1D4E00CurveCallback D_8008F948[] = { NULL };
-void (*gLightningBoltFreeLaterCallbacks[])(s32) = { NULL, (void (*)(s32))func_150F0260, NULL };
-void (*gLightningBoltFreeCallbacks[])(s32) = { NULL, (void (*)(s32))func_150F0280, NULL };
+void (*gLightningBoltFreeLaterCallbacks[])(s32) = { NULL, (void (*)(s32))lightning_beam_bolt_free_later_hook, NULL };
+void (*gLightningBoltFreeCallbacks[])(s32) = { NULL, (void (*)(s32))lightning_beam_bolt_free_hook, NULL };
 void (*gLightningBoltEventCallbacks[])(void *, s32, u8) = {
     NULL,
-    (Game1D4E00Callback)func_150F07E4,
+    (Game1D4E00Callback)lightning_beam_bolt_event,
     (Game1D4E00Callback)func_151A8A78,
 };

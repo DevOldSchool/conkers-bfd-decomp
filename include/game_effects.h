@@ -1908,40 +1908,40 @@ typedef struct Game1890A0Effect {
 } Game1890A0Effect;
 
 /* The payload of the beam that lightning_beam_create makes from one actor to another, and the parts that go with it. */
-typedef struct Game11C2B0PartHandle {
+typedef struct LightningBoltHandle {
     u8 unk_0[0x60];
-    void *unk_60;
-} Game11C2B0PartHandle;
+    void *attachment;
+} LightningBoltHandle;
 
-typedef struct Game11C2B0Pair {
-    void *effect;
-    f32 value;
-} Game11C2B0Pair;
+typedef struct LightningSparksPayload {
+    void *parent;
+    f32 accumulator;
+} LightningSparksPayload;
 
-typedef struct Game11C2B0Glow {
+typedef struct LightningSparksEmitter {
     u8 unk_0[0x28];
-    Game11C2B0Pair unk_28;
-} Game11C2B0Glow;
+    LightningSparksPayload payload;
+} LightningSparksEmitter;
 
-typedef struct Game11C2B0Link {
+typedef struct LightningBeamLink {
     Actor *actor;
-    u8 group;
-    u8 pad5[3];
+    u8 actorKey;
+    u8 unk_5[3];
     Actor *target;
-    u8 targetGroup;
+    u8 targetKey;
     u8 slot;
-    u8 padE[2];
-    f32 phase10;
-    f32 phase14;
+    u8 unk_E[2];
+    f32 widthPhase;
+    f32 alphaPhase;
     u8 flags;
-    Game11C2B0PartHandle *parts[2];
-    Game11C2B0Glow *glow;
-    s32 unk_28;
+    LightningBoltHandle *parts[2];
+    LightningSparksEmitter *sparks;
+    s32 flare;
     LightEffect *light;
     Vec3f direction;
     f32 distance;
     f32 inverse;
-} Game11C2B0Link;
+} LightningBeamLink;
 
 /* The payload of the glow at the end of the beam that beam_effect_create_for_actor makes; `parent` is that beam. */
 typedef struct Game12E540Hit {

@@ -9,102 +9,104 @@
  */
 
 /* The payload of a beam that owns other effects. */
-typedef struct Game11CC60Children {
+typedef struct LightningBeamChildren {
     EffectOwner owners[2];
     u8 unk_10[0xC];
-    void *unk_1C[2];
-    void *unk_24;
-    void *unk_28;
-    void *unk_2C;
-} Game11CC60Children;
+    void *bolts[2];
+    void *sparks;
+    void *flare;
+    void *light;
+} LightningBeamChildren;
 
-void func_150EF7B0(BeamEffect *arg0) {
-    Game11CC60Children *children = (Game11CC60Children *)(arg0 + 1);
+void lightning_beam_free_later(BeamEffect *beam) {
+    LightningBeamChildren *children = (LightningBeamChildren *)(beam + 1);
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        if (children->unk_1C[i] != NULL) {
-            effect_destroy(children->unk_1C[i]);
+        if (children->bolts[i] != NULL) {
+            effect_destroy(children->bolts[i]);
         }
     }
-    if (children->unk_24 != NULL) {
-        effect_destroy(children->unk_24);
+    if (children->sparks != NULL) {
+        effect_destroy(children->sparks);
     }
-    if (children->unk_28 != NULL) {
-        effect_destroy(children->unk_28);
+    if (children->flare != NULL) {
+        effect_destroy(children->flare);
     }
-    if (children->unk_2C != NULL) {
-        effect_destroy(children->unk_2C);
+    if (children->light != NULL) {
+        effect_destroy(children->light);
     }
-    beam_effect_free_later(arg0);
+    beam_effect_free_later(beam);
 }
-void func_150EF860(BeamEffect *arg0) {
-    Game11CC60Children *children = (Game11CC60Children *)(arg0 + 1);
+void lightning_beam_free(BeamEffect *beam) {
+    LightningBeamChildren *children = (LightningBeamChildren *)(beam + 1);
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        if (children->unk_1C[i] != NULL) {
-            effect_free_now(children->unk_1C[i]);
+        if (children->bolts[i] != NULL) {
+            effect_free_now(children->bolts[i]);
         }
     }
-    if (children->unk_24 != NULL) {
-        effect_free_now(children->unk_24);
+    if (children->sparks != NULL) {
+        effect_free_now(children->sparks);
     }
-    if (children->unk_28 != NULL) {
-        effect_free_now(children->unk_28);
+    if (children->flare != NULL) {
+        effect_free_now(children->flare);
     }
-    if (children->unk_2C != NULL) {
-        effect_free_now(children->unk_2C);
+    if (children->light != NULL) {
+        effect_free_now(children->light);
     }
-    beam_effect_free(arg0);
+    beam_effect_free(beam);
 }
 /* Event 0x43: an actor and one of its effects. */
-typedef struct Game11CC60SlotEvent {
+typedef struct LightningStopEvent {
     struct Actor *actor;
     u8 actorKey;
     u8 slot;
-} Game11CC60SlotEvent;
+} LightningStopEvent;
 
-void func_150EF910(BeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    Game11CC60Children *children = (Game11CC60Children *)(arg0 + 1);
+void lightning_beam_event(BeamEffect *beam, EffectEvent *event, u8 kind) {
+    LightningBeamChildren *children = (LightningBeamChildren *)(beam + 1);
 
-    if (arg2 == 0) {
+    if (kind == 0) {
         s32 actor;
         s32 subject;
         s32 actorKey;
         s32 subjectKey;
 
         actor = (s32)children->owners[0].actor;
-        subject = arg1->subject.address;
+        subject = event->subject.address;
         actorKey = children->owners[0].actorKey;
-        subjectKey = arg1->unk_04.key;
+        subjectKey = event->unk_04.key;
         if ((actor == subject) || (subjectKey == actorKey)) {
-            effect_destroy(arg0);
+            effect_destroy(beam);
         }
-    } else if (arg2 == 0x2D) {
-        if ((s32)children->owners[0].actor == arg1->subject.address) {
-            children->owners[0].actor = (Actor *)arg1->unk_04.address;
-            children->owners[0].actorKey = arg1->unk_09;
-        } else if ((s32)children->owners[0].actor == arg1->unk_04.address) {
-            children->owners[0].actor = (Actor *)arg1->subject.address;
-            children->owners[0].actorKey = arg1->unk_08;
+    } else if (kind == 0x2D) {
+        if ((s32)children->owners[0].actor == event->subject.address) {
+            children->owners[0].actor = (Actor *)event->unk_04.address;
+            children->owners[0].actorKey = event->unk_09;
+        } else if ((s32)children->owners[0].actor == event->unk_04.address) {
+            children->owners[0].actor = (Actor *)event->subject.address;
+            children->owners[0].actorKey = event->unk_08;
         }
-        if ((s32)children->owners[1].actor == arg1->subject.address) {
-            children->owners[1].actor = (Actor *)arg1->unk_04.address;
-            children->owners[1].actorKey = arg1->unk_09;
-        } else if ((s32)children->owners[1].actor == arg1->unk_04.address) {
-            s32 actor = arg1->subject.address;
+        if ((s32)children->owners[1].actor == event->subject.address) {
+            children->owners[1].actor = (Actor *)event->unk_04.address;
+            children->owners[1].actorKey = event->unk_09;
+        } else if ((s32)children->owners[1].actor == event->unk_04.address) {
+            s32 actor = event->subject.address;
 
             children->owners[1].actor = (Actor *)actor;
-            children->owners[1].actorKey = arg1->unk_08;
+            children->owners[1].actorKey = event->unk_08;
         }
-    } else if (arg2 == 0x43) {
-        if ((((s32)children->owners[0].actor == arg1->subject.address) || (children->owners[0].actorKey == arg1->unk_04.key)) && (children->owners[1].unk_05[0] == ((Game11CC60SlotEvent *)arg1)->slot)) {
-            effect_destroy(arg0);
+    } else if (kind == 0x43) {
+        if ((((s32)children->owners[0].actor == event->subject.address) ||
+             (children->owners[0].actorKey == event->unk_04.key)) &&
+            (children->owners[1].unk_05[0] == ((LightningStopEvent *)event)->slot)) {
+            effect_destroy(beam);
         }
     }
 }
-typedef struct Game11CC60Link {
+typedef struct LightningBoltSource {
     Actor *actor;
     u8 unk_4[9];
     u8 slot;
@@ -113,22 +115,22 @@ typedef struct Game11CC60Link {
     u8 unk_19[0x23];
     f32 distance;
     f32 inverse;
-} Game11CC60Link;
+} LightningBoltSource;
 
-typedef struct Game11CC60Beam {
+typedef struct LightningBoltBeam {
     u8 unk_0[0x34];
     Vec3f start;
     Vec3f end;
     u8 unk_4C[0xC4];
-    Game11CC60Link link;
-} Game11CC60Beam;
+    LightningBoltSource link;
+} LightningBoltBeam;
 
-typedef struct Game11CC60Parent {
+typedef struct LightningBoltParent {
     u8 unk_0[8];
-    Game11CC60Beam *beam;
-} Game11CC60Parent;
+    LightningBoltBeam *beam;
+} LightningBoltParent;
 
-typedef struct Game11CC60Spark {
+typedef struct LightningBeamBolt {
     u8 unk_0[0x1C];
     u8 flags;
     u8 unk_1D[0x13];
@@ -138,17 +140,17 @@ typedef struct Game11CC60Spark {
     f32 distance;
     f32 inverse;
     u8 unk_5C[4];
-    Game11CC60Parent *parent;
-} Game11CC60Spark;
+    LightningBoltParent *parent;
+} LightningBeamBolt;
 
 void matrix_transform_offset(const f32 *, f32 *, s32);
 
-s32 func_150EFA4C(Game11CC60Spark *arg0) {
-    Game11CC60Parent *parent;
-    Game11CC60Beam *beam;
-    Game11CC60Link *link;
+s32 lightning_beam_bolt_update(LightningBeamBolt *bolt) {
+    LightningBoltParent *parent;
+    LightningBoltBeam *beam;
+    LightningBoltSource *link;
 
-    parent = arg0->parent;
+    parent = bolt->parent;
     beam = parent->beam;
     link = &beam->link;
     if (link->flags & 1) {
@@ -158,21 +160,21 @@ s32 func_150EFA4C(Game11CC60Spark *arg0) {
             u8 slot;
 
             slot = link->slot;
-            arg0->start = beam->start;
-            arg0->end = beam->end;
-            arg0->distance = link->distance;
-            arg0->inverse = link->inverse;
-            matrix_transform_offset(D_800A1620[slot], &arg0->offset.x,
-                          (s32)&actor->jointMatrices[D_800A1638[slot]]);
-            arg0->offset.x -= arg0->start.x;
-            arg0->offset.y -= arg0->start.y;
-            arg0->flags |= 2;
-            arg0->offset.z -= arg0->start.z;
+            bolt->start = beam->start;
+            bolt->end = beam->end;
+            bolt->distance = link->distance;
+            bolt->inverse = link->inverse;
+            matrix_transform_offset(gLightningBoltOffsets[slot], &bolt->offset.x,
+                          (s32)&actor->jointMatrices[gLightningBeamJoints[slot]]);
+            bolt->offset.x -= bolt->start.x;
+            bolt->offset.y -= bolt->start.y;
+            bolt->flags |= 2;
+            bolt->offset.z -= bolt->start.z;
         } else {
-            arg0->flags &= ~2;
+            bolt->flags &= ~2;
         }
     } else {
-        arg0->flags &= ~2;
+        bolt->flags &= ~2;
     }
     return 1;
 }

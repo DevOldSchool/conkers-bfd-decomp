@@ -1591,7 +1591,7 @@ void liquid_wound_spray_create_small(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s3
  * This unit's complete .data section, 0x8008FCD0-0x8008FD6C plus end-of-object
  * padding to 0x8008FD70 (maintainer ruling 2026-12-07, bounded): three 13-entry
  * tables of this unit's functions. game_FC9E0 and game_1BF090 read the first,
- * game_11D030 its last entry (D_8008FD00), game_173D40 and game_188440 the
+ * game_11D030 its last entry (gLiquidDropTextureCallback12), game_173D40 and game_188440 the
  * second (game_173D40 also its entries 6 and 11, gLiquidSplatTextureCallback6 and gLiquidSplatTextureCallback11).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */

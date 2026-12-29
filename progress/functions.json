@@ -66657,7 +66657,7 @@
           },
           "size_bytes": 32,
           "state": "matched",
-          "symbol": "func_150F0260",
+          "symbol": "lightning_beam_bolt_free_later_hook",
           "vram": "0x150F0260"
         }
       },
@@ -66675,7 +66675,7 @@
           },
           "size_bytes": 32,
           "state": "matched",
-          "symbol": "func_150F0280",
+          "symbol": "lightning_beam_bolt_free_hook",
           "vram": "0x150F0280"
         }
       },
@@ -66693,7 +66693,7 @@
           },
           "size_bytes": 32,
           "state": "matched",
-          "symbol": "func_150F02A0",
+          "symbol": "lightning_beam_bolt_unlink",
           "vram": "0x150F02A0"
         }
       },
@@ -70815,7 +70815,7 @@
           },
           "size_bytes": 176,
           "state": "matched",
-          "symbol": "func_150EF7B0",
+          "symbol": "lightning_beam_free_later",
           "vram": "0x150EF7B0"
         }
       },
@@ -70833,7 +70833,7 @@
           },
           "size_bytes": 176,
           "state": "matched",
-          "symbol": "func_150EF860",
+          "symbol": "lightning_beam_free",
           "vram": "0x150EF860"
         }
       },
@@ -70851,7 +70851,7 @@
           },
           "size_bytes": 316,
           "state": "matched",
-          "symbol": "func_150EF910",
+          "symbol": "lightning_beam_event",
           "vram": "0x150EF910"
         }
       },
@@ -70869,7 +70869,7 @@
           },
           "size_bytes": 308,
           "state": "matched",
-          "symbol": "func_150EFA4C",
+          "symbol": "lightning_beam_bolt_update",
           "vram": "0x150EFA4C"
         }
       },
@@ -73467,7 +73467,7 @@
           },
           "size_bytes": 44,
           "state": "matched",
-          "symbol": "func_150F0328",
+          "symbol": "lightning_beam_flare_free_later",
           "vram": "0x150F0328"
         }
       },
@@ -73485,7 +73485,7 @@
           },
           "size_bytes": 44,
           "state": "matched",
-          "symbol": "func_150F0354",
+          "symbol": "lightning_beam_flare_free",
           "vram": "0x150F0354"
         }
       },
@@ -83079,7 +83079,7 @@
           },
           "size_bytes": 16,
           "state": "matched",
-          "symbol": "func_150F0380",
+          "symbol": "lightning_beam_flare_unlink",
           "vram": "0x150F0380"
         }
       },
@@ -83097,7 +83097,7 @@
           },
           "size_bytes": 44,
           "state": "matched",
-          "symbol": "func_150F0390",
+          "symbol": "lightning_beam_light_free_later",
           "vram": "0x150F0390"
         }
       },
@@ -83115,7 +83115,7 @@
           },
           "size_bytes": 44,
           "state": "matched",
-          "symbol": "func_150F03BC",
+          "symbol": "lightning_beam_light_free",
           "vram": "0x150F03BC"
         }
       },
@@ -83133,7 +83133,7 @@
           },
           "size_bytes": 16,
           "state": "matched",
-          "symbol": "func_150F03E8",
+          "symbol": "lightning_beam_light_unlink",
           "vram": "0x150F03E8"
         }
       },
@@ -83169,7 +83169,7 @@
           },
           "size_bytes": 168,
           "state": "matched",
-          "symbol": "func_150F07E4",
+          "symbol": "lightning_beam_bolt_event",
           "vram": "0x150F07E4"
         }
       },
@@ -83187,7 +83187,7 @@
           },
           "size_bytes": 172,
           "state": "matched",
-          "symbol": "func_150F088C",
+          "symbol": "lightning_beam_flare_event",
           "vram": "0x150F088C"
         }
       },
@@ -83223,7 +83223,7 @@
           },
           "size_bytes": 456,
           "state": "matched",
-          "symbol": "func_150F0A24",
+          "symbol": "lightning_beam_emit_trails",
           "vram": "0x150F0A24"
         }
       },
@@ -88515,7 +88515,7 @@
           },
           "size_bytes": 548,
           "state": "matched",
-          "symbol": "func_150EFEC8",
+          "symbol": "lightning_beam_flare_create",
           "vram": "0x150EFEC8"
         }
       },
@@ -88533,7 +88533,7 @@
           },
           "size_bytes": 172,
           "state": "matched",
-          "symbol": "func_150F00EC",
+          "symbol": "lightning_beam_flare_update",
           "vram": "0x150F00EC"
         }
       },
@@ -88551,7 +88551,7 @@
           },
           "size_bytes": 200,
           "state": "matched",
-          "symbol": "func_150F0198",
+          "symbol": "lightning_beam_light_create",
           "vram": "0x150F0198"
         }
       },

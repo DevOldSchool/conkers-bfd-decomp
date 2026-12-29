@@ -6,28 +6,28 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_internal_call_callback_clusters.md
  */
 
-typedef struct Game11D710State {
-    u8 pad0[8];
-    u8 *field_8;
-    u8 field_C;
-} Game11D710State;
+typedef struct LightningBoltSlot {
+    u8 unk_0[8];
+    u8 *parent;
+    u8 index;
+} LightningBoltSlot;
 
-typedef struct Game11D710Object {
-    u8 pad0[0x60];
-    Game11D710State *field_60;
-} Game11D710Object;
+typedef struct LightningBoltObject {
+    u8 unk_0[0x60];
+    LightningBoltSlot *attachment;
+} LightningBoltObject;
 
-void func_150F02A0(Game11D710Object *arg0);
+void lightning_beam_bolt_unlink(LightningBoltObject *arg0);
 
-void func_150F0260(Game11D710Object *arg0) {
-    func_150F02A0(arg0);
+void lightning_beam_bolt_free_later_hook(LightningBoltObject *bolt) {
+    lightning_beam_bolt_unlink(bolt);
 }
-void func_150F0280(Game11D710Object *arg0) {
-    func_150F02A0(arg0);
+void lightning_beam_bolt_free_hook(LightningBoltObject *bolt) {
+    lightning_beam_bolt_unlink(bolt);
 }
-void func_150F02A0(Game11D710Object *arg0) {
-    Game11D710State *state = arg0->field_60;
-    u8 *buffer = state->field_8;
+void lightning_beam_bolt_unlink(LightningBoltObject *bolt) {
+    LightningBoltSlot *state = bolt->attachment;
+    u8 *parent = state->parent;
 
-    *(s32 *)(buffer + (state->field_C * 4) + 0x12C) = 0;
+    *(s32 *)(parent + (state->index * 4) + 0x12C) = 0;
 }

@@ -525,14 +525,14 @@ typedef s32 (*Game16DC80Spawn)(void *, s16);
 s32 func_151028AC(void *, s16);
 s32 sight_beam_is_on(void *, s32);
 void func_151012D8(u8 *);
-void func_150F0328(void *);
+void lightning_beam_flare_free_later(void *);
 void func_151BE7F8(void *);
 void func_150F6484(void *);
 void func_15101300(u8 *);
-void func_150F0354(void *);
+void lightning_beam_flare_free(void *);
 void func_151BE824(void *);
 void func_150F64B0(void *);
-void func_150F088C(void *, u8 *, u8);
+void lightning_beam_flare_event(void *, u8 *, u8);
 void func_1518A360(u8 *, u8 *, u8);
 void func_150D7420(BeamEffect *, u8 *, u8);
 void func_150D74DC(BeamEffect *, u8 *, u8);
@@ -562,7 +562,7 @@ Game16DC80Release gFlareBeamFreeLaterCallbacks[] = {
     (Game16DC80Release)flare_beam_free_later,
     (Game16DC80Release)flare_beam_free_later,
     (Game16DC80Release)flare_beam_free_later,
-    (Game16DC80Release)func_150F0328,
+    (Game16DC80Release)lightning_beam_flare_free_later,
     (Game16DC80Release)flare_beam_free_later,
     (Game16DC80Release)flare_beam_free_later,
     (Game16DC80Release)flare_beam_free_later,
@@ -582,7 +582,7 @@ Game16DC80Release gFlareBeamFreeCallbacks[] = {
     (Game16DC80Release)flare_beam_free,
     (Game16DC80Release)flare_beam_free,
     (Game16DC80Release)flare_beam_free,
-    (Game16DC80Release)func_150F0354,
+    (Game16DC80Release)lightning_beam_flare_free,
     (Game16DC80Release)flare_beam_free,
     (Game16DC80Release)flare_beam_free,
     (Game16DC80Release)flare_beam_free,
@@ -602,7 +602,7 @@ void (*gFlareBeamEventCallbacks[])(u8 *, u8 *, u8) = {
     NULL,
     NULL,
     NULL,
-    (Game16DC80Callback)func_150F088C,
+    (Game16DC80Callback)lightning_beam_flare_event,
     (Game16DC80Callback)func_1518A360,
     (Game16DC80Callback)func_150D7420,
     (Game16DC80Callback)func_150D74DC,

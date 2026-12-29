@@ -8,47 +8,47 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families.md
  */
 
-typedef struct Game11D830Inner {
-    u8 pad0[0x138];
-    s32 field_138;
-} Game11D830Inner;
+typedef struct LightningFlareParent {
+    u8 unk_0[0x138];
+    s32 flare;
+} LightningFlareParent;
 
-typedef struct Game11D830Object {
-    u8 pad0[0x178];
-    Game11D830Inner *inner;
-} Game11D830Object;
+typedef struct LightningFlareObject {
+    u8 unk_0[0x178];
+    LightningFlareParent *parent;
+} LightningFlareObject;
 
-typedef struct Game11D830AltInner {
-    u8 pad0[0x13C];
-    s32 field_13C;
-} Game11D830AltInner;
+typedef struct LightningLightParent {
+    u8 unk_0[0x13C];
+    s32 light;
+} LightningLightParent;
 
-typedef struct Game11D830AltObject {
+typedef struct LightningLightObject {
     LightEffect light;
-    Game11D830AltInner *inner;
-} Game11D830AltObject;
+    LightningLightParent *parent;
+} LightningLightObject;
 
-Game11D830Inner *func_150F0380(Game11D830Object *arg0) {
-    Game11D830Inner *inner = arg0->inner;
+LightningFlareParent *lightning_beam_flare_unlink(LightningFlareObject *flare) {
+    LightningFlareParent *parent = flare->parent;
 
-    inner->field_138 = 0;
-    return inner;
+    parent->flare = 0;
+    return parent;
 }
-Game11D830AltInner *func_150F03E8(Game11D830AltObject *arg0);
+LightningLightParent *lightning_beam_light_unlink(LightningLightObject *arg0);
 
-void func_150F0390(LightEffect *arg0) {
-    func_150F03E8((Game11D830AltObject *)arg0);
-    light_effect_free_later(arg0);
+void lightning_beam_light_free_later(LightEffect *light) {
+    lightning_beam_light_unlink((LightningLightObject *)light);
+    light_effect_free_later(light);
 }
-void func_150F03BC(LightEffect *arg0) {
-    func_150F03E8((Game11D830AltObject *)arg0);
-    light_effect_free(arg0);
+void lightning_beam_light_free(LightEffect *light) {
+    lightning_beam_light_unlink((LightningLightObject *)light);
+    light_effect_free(light);
 }
-Game11D830AltInner *func_150F03E8(Game11D830AltObject *arg0) {
-    Game11D830AltInner *inner = arg0->inner;
+LightningLightParent *lightning_beam_light_unlink(LightningLightObject *light) {
+    LightningLightParent *parent = light->parent;
 
-    inner->field_13C = 0;
-    return inner;
+    parent->light = 0;
+    return parent;
 }
 typedef struct Game11D830Motion {
     u32 seed;
@@ -125,49 +125,49 @@ s32 actor_fire_side_bullet(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
 
 /* Call context: effect_destroy: unique active declaration in the allowed source */
 
-void func_150F07E4(Game11C2B0PartHandle *arg0, EffectEvent *arg1, u8 arg2) {
-    s32 temp_a0;
-    s32 temp_v1;
-    EffectOwner *temp_v0;
+void lightning_beam_bolt_event(LightningBoltHandle *bolt, EffectEvent *event, u8 kind) {
+    s32 first;
+    s32 subject;
+    EffectOwner *owner;
 
-    temp_v0 = arg0->unk_60;
-    if (arg2 == 0) {
-        temp_v1 = arg1->subject.address;
-        if ((temp_v1 == (s32)temp_v0->actor) || (arg1->unk_04.key == temp_v0->actorKey)) {
-            effect_destroy(arg0);
+    owner = bolt->attachment;
+    if (kind == 0) {
+        subject = event->subject.address;
+        if ((subject == (s32)owner->actor) || (event->unk_04.key == owner->actorKey)) {
+            effect_destroy(bolt);
         }
-    } else if (arg2 == 0x2D) {
-        temp_a0 = arg1->subject.address;
-        if (temp_a0 == (s32)temp_v0->actor) {
-            temp_v0->actor = arg1->unk_04.actor;
-            temp_v0->actorKey = arg1->unk_09;
+    } else if (kind == 0x2D) {
+        first = event->subject.address;
+        if (first == (s32)owner->actor) {
+            owner->actor = event->unk_04.actor;
+            owner->actorKey = event->unk_09;
             return;
         }
-        if ((s32)temp_v0->actor == arg1->unk_04.address) {
-            temp_v0->actor = (Actor *)temp_a0;
-            temp_v0->actorKey = arg1->unk_08;
+        if ((s32)owner->actor == event->unk_04.address) {
+            owner->actor = (Actor *)first;
+            owner->actorKey = event->unk_08;
         }
     }
 }
 /* Call context: effect_destroy: unique active declaration in the allowed source */
 
-void func_150F088C(FlareBeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    EffectOwner *temp_v0;
+void lightning_beam_flare_event(FlareBeamEffect *flare, EffectEvent *event, u8 kind) {
+    EffectOwner *owner;
     s32 first;
 
-    temp_v0 = (EffectOwner *)(arg0 + 1);
-    if (arg2 == 0) {
-        first = arg1->subject.address;
-        if ((first == (s32)temp_v0->actor) || (arg1->unk_04.key == temp_v0->actorKey)) {
-            effect_destroy(arg0);
+    owner = (EffectOwner *)(flare + 1);
+    if (kind == 0) {
+        first = event->subject.address;
+        if ((first == (s32)owner->actor) || (event->unk_04.key == owner->actorKey)) {
+            effect_destroy(flare);
         }
-    } else if (arg2 == 0x2D) {
-        if ((s32)temp_v0->actor == arg1->subject.address) {
-            temp_v0->actor = (Actor *)arg1->unk_04.address;
-            temp_v0->actorKey = arg1->unk_09;
-        } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
-            temp_v0->actor = (Actor *)arg1->subject.address;
-            temp_v0->actorKey = arg1->unk_08;
+    } else if (kind == 0x2D) {
+        if ((s32)owner->actor == event->subject.address) {
+            owner->actor = (Actor *)event->unk_04.address;
+            owner->actorKey = event->unk_09;
+        } else if ((s32)owner->actor == event->unk_04.address) {
+            owner->actor = (Actor *)event->subject.address;
+            owner->actorKey = event->unk_08;
         }
     }
 }
@@ -180,12 +180,12 @@ void actor_start_effect_dual_lights(Actor *actor) {
 
 void colored_trail_emit(Game152B38Config *, u8, s32, void *);
 
-void func_150F0A24(void *arg0) {
+void lightning_beam_emit_trails(void *position) {
     Game152B38Config packet;
 
     packet.countBase = 9;
     packet.countRange = 6;
-    packet.position = *(Vec3f *)arg0;
+    packet.position = *(Vec3f *)position;
     packet.sizeBase = 14.88f;
     packet.sizeRange = 14.88f;
     packet.spreadBase = -1.353f;
@@ -235,7 +235,7 @@ void func_150F0A24(void *arg0) {
     packet.unk_71 = 0;
     packet.unk_72 = -1;
     packet.unk_73 = -1;
-    colored_trail_emit(&packet, 0xFF, 1, arg0);
+    colored_trail_emit(&packet, 0xFF, 1, position);
 }
 /* Payload of the sprites that actor_create_glow makes; it begins like an EffectOwner. */
 typedef struct Game11D830SpawnTail {
