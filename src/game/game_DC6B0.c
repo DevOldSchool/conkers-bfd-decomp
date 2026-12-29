@@ -40,22 +40,22 @@ void zone_create_ground_vapor(void *actor, Zone *zone) {
     bottom = zone->y;
     ground_vapor_create_near_camera(actor, (f32)(zone->y + zone->height), (f32)bottom);
 }
-typedef struct GameAF328Extension {
-    u8 field0, field1, field2, field3;
-    f32 x, y, scale;
-} GameAF328Extension;
+typedef struct GroundVaporSway {
+    u8 phaseX, phaseZ, stepX, stepZ;
+    f32 amplitudeX, amplitudeZ, damping;
+} GroundVaporSway;
 f32 random_fraction(void);
 void *memcpy(void *, const void *, u32);
 
-void ground_vapor_update(TimedEffect *arg0) {
-    GameAF328State *state;
+void ground_vapor_update(TimedEffect *effect) {
+    GroundVaporState *state;
     SpriteEffectParams packet;
 
-    state = (GameAF328State *)(arg0 + 1);
+    state = (GroundVaporState *)(effect + 1);
     state->counter += (1352.0f + random_fraction() * 1698.0f) * 0.0001f * gFrameTimeStep;
     if (state->counter > 1.0f) {
-        GameAF328Extension extension;
-        extension.scale = 0.97047f;
+        GroundVaporSway extension;
+        extension.damping = 0.97047f;
         packet.texture = 0x6C;
         packet.modes = 0x5103;
         packet.geometrySet = 0x200005;
@@ -64,8 +64,8 @@ void ground_vapor_update(TimedEffect *arg0) {
         packet.flags = 0x80DE07;
         packet.primMode = 8;
         packet.envMode = 6;
-        extension.field0 = 0;
-        extension.field1 = 0;
+        extension.phaseX = 0;
+        extension.phaseZ = 0;
         packet.geometryClear = 0;
         packet.frame = 0;
         packet.frameSpeed = 0;
@@ -92,17 +92,17 @@ void ground_vapor_update(TimedEffect *arg0) {
         packet.velocity.z = 0.0f;
         do {
             SpriteEffect *result;
-            extension.field2 = random_u32() % 5U + 4;
-            extension.field3 = random_u32() % 5U + 4;
-            extension.x = random_fraction() * 11.0f;
-            extension.y = random_fraction() * 11.0f;
+            extension.stepX = random_u32() % 5U + 4;
+            extension.stepZ = random_u32() % 5U + 4;
+            extension.amplitudeX = random_fraction() * 11.0f;
+            extension.amplitudeZ = random_fraction() * 11.0f;
             packet.gravity = random_fraction() * 0.172f + 0.098000005f;
             packet.flags &= ~0xC0;
             packet.flags |= (random_u32() & 1 ? 0x40 : 0) | (random_u32() & 1 ? 0x80 : 0);
             packet.alpha = random_u32() % 101U + 0x64;
             packet.timer = random_u32() % 51U + 0x50;
             packet.halfWidth = packet.halfHeight = random_fraction() * 71.0f + 80.0f;
-            result = sprite_effect_create_with_ground(&packet, 0, NULL, 0x10, arg0->unk_0C, arg0->link.group);
+            result = sprite_effect_create_with_ground(&packet, 0, NULL, 0x10, effect->unk_0C, effect->link.group);
             if (result != NULL) {
                 memcpy(result + 1, &extension, 0x10);
             }
@@ -116,7 +116,7 @@ void ground_vapor_update(TimedEffect *arg0) {
 void sprite_apply_horizontal_sway(s32, s32, s32, s32);
 void vector_damp(void *, f32, s32);
 
-s32 sprite_effect_sway_and_damp(s32 sprite, s32 arg1) {
+s32 sprite_effect_sway_and_damp(s32 sprite, s32 previousPosition) {
     SpriteSway *savedMotion;
     SpriteSway *motion;
 

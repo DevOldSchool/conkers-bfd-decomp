@@ -343,22 +343,22 @@ void ambient_switched_light_event(TimedEffect *arg0, s32 arg1, u8 arg2) {
     }
 }
 typedef struct {
-    s16 direction[4];
+    s16 angles[4];
     Vec3f position;
-    s16 field0C, field0E;
-    f32 field10, field14;
-    s16 field18, field1A;
-    f32 field1C, field20;
-    u8 field24, field25;
-    u8 pad26[2];
-    f32 field28, field2C;
-    u8 field30, field31;
-    u8 pad32[2];
-    f32 field34;
-    u8 field38;
-    u8 pad39[3];
-    f32 field3C;
-} Game127060Splash;
+    s16 countBase, countRange;
+    f32 directionBase, directionRange;
+    s16 lifeBase, lifeRange;
+    f32 gravityBase, gravityRange;
+    u8 alphaBase, alphaRange;
+    u8 unk_2E[2];
+    f32 sizeBase, sizeRange;
+    u8 unk_38, kind;
+    u8 unk_3A[2];
+    f32 landingChance;
+    u8 wobble;
+    u8 unk_41[3];
+    f32 bounceChance;
+} Joint5DropBurst;
 typedef struct {
     f32 field0, field4, field8, fieldC, field10;
 } Game127060DropExtra;
@@ -374,15 +374,15 @@ void *memcpy(void *, const void *, u32);
 void spark_burst_create(void *, u8, s32);
 f32 random_fraction(void);
 
-void actor_create_joint_5_splash(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
+void actor_create_joint_5_splash(Actor *actor, u8 offsetIndex, u8 eventKey, s32 group) {
     Vec3f position;
     Game71820Hit hit;
 
-    if (!arg0->jointMatrices) {
+    if (!actor->jointMatrices) {
         return;
     }
-    matrix_transform_offset(&gJoint5SplashOffsets[arg1].x, &position.x, (s32)&arg0->jointMatrices[5]);
-    collision_get_actor_ground(&hit, arg0);
+    matrix_transform_offset(&gJoint5SplashOffsets[offsetIndex].x, &position.x, (s32)&actor->jointMatrices[5]);
+    collision_get_actor_ground(&hit, actor);
     {
         LiquidTrailEmission spray;
         LiquidTrailAngles angles;
@@ -411,34 +411,34 @@ void actor_create_joint_5_splash(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
         spray.speedRange = 13.900001f;
         spray.chance = 1.0f;
         spray.kind = 1;
-        liquid_trail_emit(&angles, &spray, &hit, arg2, group);
+        liquid_trail_emit(&angles, &spray, &hit, eventKey, group);
     }
     {
-        Game127060Splash splash;
+        Joint5DropBurst splash;
 
         splash.position = position;
-        splash.direction[0] = 0;
-        splash.field0C = 7;
-        splash.field0E = 6;
-        splash.field10 = 8.0f;
-        splash.field14 = 10.0f;
-        splash.direction[1] = 0xFF;
-        splash.direction[2] = -0x3F;
-        splash.direction[3] = 0x18;
-        splash.field18 = 0x23;
-        splash.field1A = 0xB;
-        splash.field1C = -1.266f;
-        splash.field20 = 0.46600002f;
-        splash.field24 = 100;
-        splash.field25 = 100;
-        splash.field28 = 123.0f;
-        splash.field2C = 104.0f;
-        splash.field30 = 1;
-        splash.field31 = 1;
-        splash.field34 = 1.0f;
-        splash.field38 = 1;
-        splash.field3C = 0.3f;
-        liquid_drop_emit(splash.direction, &splash.position.x, (s32)&hit, arg2, group);
+        splash.angles[0] = 0;
+        splash.countBase = 7;
+        splash.countRange = 6;
+        splash.directionBase = 8.0f;
+        splash.directionRange = 10.0f;
+        splash.angles[1] = 0xFF;
+        splash.angles[2] = -0x3F;
+        splash.angles[3] = 0x18;
+        splash.lifeBase = 0x23;
+        splash.lifeRange = 0xB;
+        splash.gravityBase = -1.266f;
+        splash.gravityRange = 0.46600002f;
+        splash.alphaBase = 100;
+        splash.alphaRange = 100;
+        splash.sizeBase = 123.0f;
+        splash.sizeRange = 104.0f;
+        splash.unk_38 = 1;
+        splash.kind = 1;
+        splash.landingChance = 1.0f;
+        splash.wobble = 1;
+        splash.bounceChance = 0.3f;
+        liquid_drop_emit(splash.angles, &splash.position.x, (s32)&hit, eventKey, group);
     }
     {
         SpriteEffectParams drop;
@@ -485,12 +485,12 @@ void actor_create_joint_5_splash(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
         drop.halfWidth = 0.0f;
         drop.halfHeight = 0.0f;
         drop.gravity = 0.0f;
-        object = sprite_effect_create_with_ground(&drop, 1, 0, 0x14, arg2, group);
+        object = sprite_effect_create_with_ground(&drop, 1, 0, 0x14, eventKey, group);
         if (object != NULL) {
             memcpy(&object->extra, &extra, sizeof(extra));
         }
     }
-    spark_burst_create(&position, arg2, group);
+    spark_burst_create(&position, eventKey, group);
 }
 /* This unit's .data section, one byte at 0x80088B60 plus alignment to
  * 0x80088B70 (partial: the zero block at 0x80088B70 stays outside).

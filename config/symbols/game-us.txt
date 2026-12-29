@@ -8178,3 +8178,7 @@ gColoredTrailPointCallbacks = 0x8008B080;
 
 // Liquid trail impacts, splash vertices and mist. Evidence: docs/evidence/names/liquid_trail_impact_names.md
 trail_motion_water_hit_noop = 0x15189FD0; // type:func
+
+// Smoke vents, ground vapor and their drop bursts. Evidence: docs/evidence/names/smoke_vent_names.md
+smoke_vent_create_initial_burst = 0x151DC6A0; // type:func
+gGroundVaporHit = 0x800D9860;

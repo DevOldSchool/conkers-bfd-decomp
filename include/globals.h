@@ -253,7 +253,7 @@ extern s32 (*gHoltenRopeEndCallbacks[])(HoltenRopeEffect *, void *, s32);
 extern s32 (*gHoltenRopeUpdateCallbacks[])(HoltenRopeEffect *);
 extern s32 (*gHoltenRopeRenderCallbacks[])(HoltenRopeEffect *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u8 *,
                                   u8 *);
-extern Game71820Hit D_800D9860;
+extern Game71820Hit gGroundVaporHit;
 extern CharacterFlamethrowerListNode *gTextureScrollBindingTail;
 extern CharacterFlamethrowerListNode *gTextureScrollBindingHead;
 extern CharacterFlamethrowerListNode *gTextureScrollTail;

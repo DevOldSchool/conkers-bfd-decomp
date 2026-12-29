@@ -21,32 +21,32 @@ void func_151D6970(s32 owner, s32 arg1) {
     }
 }
 typedef struct {
-    s16 field00;
-    s16 field02;
-    s16 field04;
-    s16 field06;
+    s16 yawBase;
+    s16 yawRange;
+    s16 pitchBase;
+    s16 pitchRange;
     f32 position[3];
-    s16 field14;
-    s16 field16;
-    f32 field18;
-    f32 field1C;
-    s16 field20;
-    s16 field22;
-    f32 field24;
-    f32 field28;
-    u8 field2C;
-    s8 field2D;
-    u8 pad2E[2];
-    f32 field30;
-    f32 field34;
-    s8 field38;
-    s8 field39;
-    u8 pad3A[2];
-    f32 field3C;
-    s8 field40;
-    u8 pad41[3];
-    f32 field44;
-} Game203E20Secondary;
+    s16 countBase;
+    s16 countRange;
+    f32 directionBase;
+    f32 directionRange;
+    s16 lifeBase;
+    s16 lifeRange;
+    f32 gravityBase;
+    f32 gravityRange;
+    u8 alphaBase;
+    s8 alphaRange;
+    u8 unk_2E[2];
+    f32 sizeBase;
+    f32 sizeRange;
+    s8 unk_38;
+    s8 kind;
+    u8 unk_3A[2];
+    f32 landingChance;
+    s8 wobble;
+    u8 unk_41[3];
+    f32 bounceChance;
+} HealthPickupDropBurst;
 
 void collision_get_actor_ground(void *, void *);
 void liquid_trail_emit(LiquidTrailAngles *, LiquidTrailEmission *, void *, u8, s32);
@@ -86,33 +86,33 @@ void placed_object_emit_health_pickup_effects(PlacedObject *object, Actor *actor
     config.chance = 0.4f;
     liquid_trail_emit(&angles, &config, &hit, 0xFF, 1);
     {
-        Game203E20Secondary secondary;
+        HealthPickupDropBurst secondary;
 
         secondary.position[0] = (f32)object->x;
         secondary.position[1] = (f32)object->y;
         secondary.position[2] = (f32)object->z;
-        secondary.field14 = 0xF;
-        secondary.field16 = 6;
-        secondary.field00 = 0;
-        secondary.field02 = 0xFF;
-        secondary.field04 = -0x40;
-        secondary.field06 = 0xC;
-        secondary.field20 = 0x3C;
-        secondary.field22 = 0x2D;
-        secondary.field2C = 0xC8;
-        secondary.field2D = 0x37;
-        secondary.field38 = 1;
-        secondary.field39 = 9;
-        secondary.field3C = 1.0f;
-        secondary.field40 = 0;
-        secondary.field44 = secondary.field3C;
-        secondary.field18 = 10.0f;
-        secondary.field1C = 6.0f;
-        secondary.field24 = -1.506f;
-        secondary.field28 = 0.814f;
-        secondary.field30 = 44.0f;
-        secondary.field34 = 88.0f;
-        liquid_drop_emit(&secondary.field00, &secondary.position[0], &hit, 0xFFU, 1);
+        secondary.countBase = 0xF;
+        secondary.countRange = 6;
+        secondary.yawBase = 0;
+        secondary.yawRange = 0xFF;
+        secondary.pitchBase = -0x40;
+        secondary.pitchRange = 0xC;
+        secondary.lifeBase = 0x3C;
+        secondary.lifeRange = 0x2D;
+        secondary.alphaBase = 0xC8;
+        secondary.alphaRange = 0x37;
+        secondary.unk_38 = 1;
+        secondary.kind = 9;
+        secondary.landingChance = 1.0f;
+        secondary.wobble = 0;
+        secondary.bounceChance = secondary.landingChance;
+        secondary.directionBase = 10.0f;
+        secondary.directionRange = 6.0f;
+        secondary.gravityBase = -1.506f;
+        secondary.gravityRange = 0.814f;
+        secondary.sizeBase = 44.0f;
+        secondary.sizeRange = 88.0f;
+        liquid_drop_emit(&secondary.yawBase, &secondary.position[0], &hit, 0xFFU, 1);
     }
 }
 typedef struct {

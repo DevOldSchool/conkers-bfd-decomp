@@ -64065,7 +64065,7 @@
           },
           "size_bytes": 540,
           "state": "matched",
-          "symbol": "func_151DC6A0",
+          "symbol": "smoke_vent_create_initial_burst",
           "vram": "0x151DC6A0"
         }
       },

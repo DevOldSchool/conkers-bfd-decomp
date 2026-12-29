@@ -160,27 +160,27 @@ f32 camera_get_view_yaw(s32);
 Vec3f *camera_get_position(s32);
 void *memcpy(void *, const void *, u32);
 
-void ground_vapor_create_near_camera(Actor *arg0, f32 arg1, f32 arg2) {
-    Camera *entity;
+void ground_vapor_create_near_camera(Actor *actor, f32 top, f32 bottom) {
+    Camera *viewCamera;
     Vec3f position;
     f32 *camera;
     f32 yaw;
     f32 angle;
     f32 distance;
-    GameAF328State effect;
+    GroundVaporState effect;
     TimedEffect *result;
 
-    entity = arg0->camera;
-    if (entity != 0 && random_fraction() < 0.22200002f) {
-        camera = (f32 *)camera_get_position(entity->viewIndex);
-        yaw = camera_get_view_yaw(entity->viewIndex);
+    viewCamera = actor->camera;
+    if (viewCamera != 0 && random_fraction() < 0.22200002f) {
+        camera = (f32 *)camera_get_position(viewCamera->viewIndex);
+        yaw = camera_get_view_yaw(viewCamera->viewIndex);
         angle = ((random_fraction() * 80.0f) + (yaw - 40.0f)) * 0.017453292f;
         distance = random_fraction() * 2000.0f;
         position.x = camera[0] - (sinf(angle) * distance);
-        position.y = arg1;
+        position.y = top;
         position.z = camera[2] - (cosf(angle) * distance);
-        if (collision_find_ground(&position, 0, arg2, &D_800D9860) != 0) {
-            position.y = D_800D9860.height;
+        if (collision_find_ground(&position, 0, bottom, &gGroundVaporHit) != 0) {
+            position.y = gGroundVaporHit.height;
             effect.position = position;
             effect.counter = 0.0f;
             result = timer_callback_object_create((s16)((random_u32() % 131U) + 0x33), -1, 0x20, -1, 1, 0, 0x10, 0xFF, 1);

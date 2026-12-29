@@ -1251,12 +1251,12 @@ s32 liquid_mist_update(LiquidMistOwner *sprite, s32 oldPosition) {
 
 void liquid_trail_emit(LiquidTrailAngles *, LiquidTrailEmission *, s32, u8, s32);
 
-void liquid_trail_emit_upward(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 group) {
+void liquid_trail_emit_upward(Vec3f *position, s32 count, u8 kind, u8 eventKey, s32 group) {
     LiquidTrailEmission config;
     LiquidTrailAngles angles;
 
-    config.position = *arg0;
-    config.countBase = (s16) arg1;
+    config.position = *position;
+    config.countBase = (s16) count;
     angles.yawRange = 0xFF;
     angles.pitchBase = -0x40;
     angles.pitchRange = 0x2E;
@@ -1278,40 +1278,40 @@ void liquid_trail_emit_upward(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 group
     config.speedBase = 10.0f;
     config.speedRange = 10.2f;
     config.chance = 0.5f;
-    config.kind = arg2;
-    liquid_trail_emit(&angles, &config, 0, arg3, group);
+    config.kind = kind;
+    liquid_trail_emit(&angles, &config, 0, eventKey, group);
 }
 f32 random_fraction(void);
 void liquid_splat_create(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
 
 typedef struct {
-    f32 random_f;
-    s32 random_i;
-    u8 pad_8[7];
-    u8 type;
+    f32 sizeFraction;
+    s32 alphaRandom;
+    u8 unk_8[7];
+    u8 kind;
     f32 position[3];
-} Game2062D0Spawn;
+} GroundPointSplat;
 
-void ground_point_create_splat(f32 *arg0, s32 arg1, u8 *arg2, u8 arg3, s32 group) {
-    Game2062D0Spawn spawn;
+void ground_point_create_splat(f32 *position, s32 hit, u8 *kind, u8 eventKey, s32 group) {
+    GroundPointSplat spawn;
 
-    spawn.position[0] = arg0[0];
-    spawn.position[1] = arg0[1] + 5.0f;
-    spawn.position[2] = arg0[2];
-    spawn.type = *arg2;
-    spawn.random_f = random_fraction();
-    spawn.random_i = random_u32();
+    spawn.position[0] = position[0];
+    spawn.position[1] = position[1] + 5.0f;
+    spawn.position[2] = position[2];
+    spawn.kind = *kind;
+    spawn.sizeFraction = random_fraction();
+    spawn.alphaRandom = random_u32();
     liquid_splat_create(
-        spawn.type,
-        (spawn.random_f * 25.0f) + 10.0f,
-        (spawn.random_i % 56U) + 0xC8,
-        arg1 + 4,
+        spawn.kind,
+        (spawn.sizeFraction * 25.0f) + 10.0f,
+        (spawn.alphaRandom % 56U) + 0xC8,
+        hit + 4,
         spawn.position,
         (random_u32() % 151U) + 0x96,
         0,
         1,
         0,
-        arg3,
+        eventKey,
         group);
 }
 
@@ -1444,40 +1444,40 @@ void liquid_hit_sprite_create(Vec3f *position, f32 halfSize, u8 alpha,
 /* The second descriptor has the same 0x48-byte layout used by
  * CutsceneDropBurst; position-relative fields are consumed by liquid_drop_emit. */
 typedef struct {
-    s16 field00;
-    s16 field02;
-    s16 field04;
-    s16 field06;
-    Vec3f vector;
-    s16 field14;
-    s16 field16;
-    f32 field18;
-    f32 field1C;
-    s16 field20;
-    s16 field22;
-    f32 field24;
-    f32 field28;
-    u8 field2C;
-    u8 field2D;
-    u8 pad2E[2];
-    f32 field30;
-    f32 field34;
-    s8 field38;
-    u8 field39;
-    u8 pad3A[2];
-    f32 field3C;
-    s8 field40;
-    u8 pad41[3];
-    f32 field44;
-} Game2062D0SecondaryParams;
+    s16 yawBase;
+    s16 yawRange;
+    s16 pitchBase;
+    s16 pitchRange;
+    Vec3f position;
+    s16 countBase;
+    s16 countRange;
+    f32 directionBase;
+    f32 directionRange;
+    s16 lifeBase;
+    s16 lifeRange;
+    f32 gravityBase;
+    f32 gravityRange;
+    u8 alphaBase;
+    u8 alphaRange;
+    u8 unk_2E[2];
+    f32 sizeBase;
+    f32 sizeRange;
+    s8 unk_38;
+    u8 kind;
+    u8 unk_3A[2];
+    f32 landingChance;
+    s8 wobble;
+    u8 unk_41[3];
+    f32 bounceChance;
+} WoundDropBurst;
 
 void liquid_drop_emit(s16 *, f32 *, s32, u8, s32);
 
-void liquid_wound_spray_create(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 group) {
+void liquid_wound_spray_create(Vec3f *position, s32 ground, u8 kind, u8 eventKey, s32 group) {
     LiquidTrailEmission config;
     LiquidTrailAngles angles;
 
-    config.position = *arg0;
+    config.position = *position;
     config.countBase = 0xA;
     config.countRange = 0xA;
     angles.yawRange = 0xFF;
@@ -1500,42 +1500,42 @@ void liquid_wound_spray_create(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 grou
     config.speedBase = 12.0f;
     config.speedRange = 11.0f;
     config.chance = 1.0f;
-    config.kind = arg2;
-    liquid_trail_emit(&angles, &config, arg1, arg3, group);
+    config.kind = kind;
+    liquid_trail_emit(&angles, &config, ground, eventKey, group);
     {
-        Game2062D0SecondaryParams secondary;
+        WoundDropBurst secondary;
 
-        secondary.vector = *arg0;
-        secondary.field14 = 0xC;
-        secondary.field16 = 6;
-        secondary.field02 = 0xFF;
-        secondary.field18 = 6.0f;
-        secondary.field1C = 8.0f;
-        secondary.field00 = 0;
-        secondary.field04 = -0x40;
-        secondary.field06 = 0x24;
-        secondary.field20 = 0x23;
-        secondary.field22 = 0xF;
-        secondary.field2C = 0x9B;
-        secondary.field2D = 0x64;
-        secondary.field38 = 1;
-        secondary.field39 = arg2;
-        secondary.field40 = 1;
-        secondary.field24 = -1.266f;
-        secondary.field28 = 0.46600002f;
-        secondary.field30 = 123.0f;
-        secondary.field34 = 134.0f;
-        secondary.field3C = 0.6f;
-        secondary.field44 = 0.0f;
-        liquid_drop_emit(&secondary.field00, (f32 *)&secondary.vector, arg1, arg3, group);
+        secondary.position = *position;
+        secondary.countBase = 0xC;
+        secondary.countRange = 6;
+        secondary.yawRange = 0xFF;
+        secondary.directionBase = 6.0f;
+        secondary.directionRange = 8.0f;
+        secondary.yawBase = 0;
+        secondary.pitchBase = -0x40;
+        secondary.pitchRange = 0x24;
+        secondary.lifeBase = 0x23;
+        secondary.lifeRange = 0xF;
+        secondary.alphaBase = 0x9B;
+        secondary.alphaRange = 0x64;
+        secondary.unk_38 = 1;
+        secondary.kind = kind;
+        secondary.wobble = 1;
+        secondary.gravityBase = -1.266f;
+        secondary.gravityRange = 0.46600002f;
+        secondary.sizeBase = 123.0f;
+        secondary.sizeRange = 134.0f;
+        secondary.landingChance = 0.6f;
+        secondary.bounceChance = 0.0f;
+        liquid_drop_emit(&secondary.yawBase, (f32 *)&secondary.position, ground, eventKey, group);
     }
 }
 
-void liquid_wound_spray_create_small(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 group) {
+void liquid_wound_spray_create_small(Vec3f *position, s32 ground, u8 kind, u8 eventKey, s32 group) {
     LiquidTrailEmission config;
     LiquidTrailAngles angles;
 
-    config.position = *arg0;
+    config.position = *position;
     config.countBase = 8;
     config.countRange = 6;
     angles.yawRange = 0xFF;
@@ -1558,34 +1558,34 @@ void liquid_wound_spray_create_small(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s3
     config.speedBase = 8.0f;
     config.speedRange = 5.0f;
     config.chance = 1.0f;
-    config.kind = arg2;
-    liquid_trail_emit(&angles, &config, arg1, arg3, group);
+    config.kind = kind;
+    liquid_trail_emit(&angles, &config, ground, eventKey, group);
     {
-        Game2062D0SecondaryParams secondary;
+        WoundDropBurst secondary;
 
-        secondary.vector = *arg0;
-        secondary.field14 = 0xC;
-        secondary.field16 = 6;
-        secondary.field02 = 0xFF;
-        secondary.field00 = 0;
-        secondary.field04 = -0x40;
-        secondary.field06 = 0x1A;
-        secondary.field20 = 0x23;
-        secondary.field22 = 0xF;
-        secondary.field2C = 0x9B;
-        secondary.field2D = 0x64;
-        secondary.field30 = 59.0f;
-        secondary.field34 = 59.0f;
-        secondary.field38 = 1;
-        secondary.field18 = 7.0f;
-        secondary.field1C = 3.0f;
-        secondary.field24 = -1.23f;
-        secondary.field28 = 0.47500002f;
-        secondary.field39 = arg2;
-        secondary.field40 = 1;
-        secondary.field3C = 0.6f;
-        secondary.field44 = 0.0f;
-        liquid_drop_emit(&secondary.field00, (f32 *)&secondary.vector, arg1, arg3, group);
+        secondary.position = *position;
+        secondary.countBase = 0xC;
+        secondary.countRange = 6;
+        secondary.yawRange = 0xFF;
+        secondary.yawBase = 0;
+        secondary.pitchBase = -0x40;
+        secondary.pitchRange = 0x1A;
+        secondary.lifeBase = 0x23;
+        secondary.lifeRange = 0xF;
+        secondary.alphaBase = 0x9B;
+        secondary.alphaRange = 0x64;
+        secondary.sizeBase = 59.0f;
+        secondary.sizeRange = 59.0f;
+        secondary.unk_38 = 1;
+        secondary.directionBase = 7.0f;
+        secondary.directionRange = 3.0f;
+        secondary.gravityBase = -1.23f;
+        secondary.gravityRange = 0.47500002f;
+        secondary.kind = kind;
+        secondary.wobble = 1;
+        secondary.landingChance = 0.6f;
+        secondary.bounceChance = 0.0f;
+        liquid_drop_emit(&secondary.yawBase, (f32 *)&secondary.position, ground, eventKey, group);
     }
 }
 

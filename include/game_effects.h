@@ -43,10 +43,10 @@ typedef struct TimedEffect {
 } TimedEffect;              // size 0x28
 
 /* Payload of the TimedEffect with tickCallback 0x20: ground_vapor_create_near_camera makes it, ground_vapor_update reads it. */
-typedef struct GameAF328State {
+typedef struct GroundVaporState {
     Vec3f position;         // where the particles start
     f32 counter;            // grows each update; past 1.0 particles are made
-} GameAF328State;           // size 0x10
+} GroundVaporState;           // size 0x10
 
 /*
  * Type 0x27, game_1104D0.c. A point that moves to a target; shots fly from

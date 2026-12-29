@@ -228,8 +228,8 @@ typedef struct LiquidDropEmission {
     f32 directionRange;
     s16 lifeBase;
     s16 lifeRange;
-    f32 speedBase;
-    f32 speedRange;
+    f32 gravityBase;
+    f32 gravityRange;
     u8 alphaBase;
     u8 alphaRange;
     u8 unk_26[2];
@@ -238,24 +238,24 @@ typedef struct LiquidDropEmission {
     u8 unk_30;
     u8 kind;
     u8 unk_32[2];
-    f32 variantChance;
-    u8 flag;
+    f32 landingChance;
+    u8 wobble;
     u8 unk_39[3];
-    f32 flagChance;
+    f32 bounceChance;
 } LiquidDropEmission;
 void liquid_drop_emit_in_cone(void *, LiquidDropEmission *, s32, u8, s32);
 
-void liquid_drop_emit_from_surface(s32 surface, LiquidDropEmission *config, s32 arg2, u8 eventKey, s32 group) {
+void liquid_drop_emit_from_surface(s32 surface, LiquidDropEmission *config, s32 ground, u8 eventKey, s32 group) {
     u8 coneBuffer[0x30];
 
     particle_cone_from_surface(surface, coneBuffer + 4);
-    liquid_drop_emit_in_cone(coneBuffer + 4, config, arg2, eventKey, group);
+    liquid_drop_emit_in_cone(coneBuffer + 4, config, ground, eventKey, group);
 }
 
 void particle_cone_random_direction(Game17CAF0Plane *, f32, f32 *);
 void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void *, u8, u8, u8, s32);
 
-void liquid_drop_emit_in_cone(void *cone, LiquidDropEmission *config, s32 arg2, u8 eventKey, s32 group) {
+void liquid_drop_emit_in_cone(void *cone, LiquidDropEmission *config, s32 ground, u8 eventKey, s32 group) {
     s32 count;
     f32 direction[3];
 
@@ -267,13 +267,13 @@ void liquid_drop_emit_in_cone(void *cone, LiquidDropEmission *config, s32 arg2, 
                     random_fraction() * config->directionRange + config->directionBase,
                     direction);
                 liquid_drop_create(&config->position.x, direction, config->kind,
-                    random_fraction() * config->speedRange + config->speedBase,
+                    random_fraction() * config->gravityRange + config->gravityBase,
                     (random_u32() % (u32)(config->lifeRange + 1)) + config->lifeBase,
                     (random_u32() % (u32)(config->alphaRange + 1)) + config->alphaBase,
                     random_fraction() * config->sizeRange + config->sizeBase,
-                    random_fraction() < config->variantChance,
-                    1.4f, 1.4f, 1, (void *)arg2, config->flag,
-                    random_fraction() < config->flagChance, eventKey, group);
+                    random_fraction() < config->landingChance,
+                    1.4f, 1.4f, 1, (void *)ground, config->wobble,
+                    random_fraction() < config->bounceChance, eventKey, group);
                 count--;
             } while (count != 0);
         }
@@ -282,7 +282,7 @@ void liquid_drop_emit_in_cone(void *cone, LiquidDropEmission *config, s32 arg2, 
 
 void math_spherical_to_vector(s16, s16, f32, void *);
 
-void liquid_drop_emit(s16 *angles, LiquidDropEmission *config, s32 arg2, u8 eventKey, s32 group) {
+void liquid_drop_emit(s16 *angles, LiquidDropEmission *config, s32 ground, u8 eventKey, s32 group) {
     s32 count;
     Vec3f direction;
 
@@ -295,13 +295,13 @@ void liquid_drop_emit(s16 *angles, LiquidDropEmission *config, s32 arg2, u8 even
                 random_fraction() * config->directionRange + config->directionBase,
                 &direction);
             liquid_drop_create(&config->position.x, &direction.x, config->kind,
-                random_fraction() * config->speedRange + config->speedBase,
+                random_fraction() * config->gravityRange + config->gravityBase,
                 config->lifeBase + (random_u32() % (u32)(config->lifeRange + 1)),
                 config->alphaBase + (random_u32() % (u32)(config->alphaRange + 1)),
                 random_fraction() * config->sizeRange + config->sizeBase,
-                random_fraction() < config->variantChance,
-                1.4f, 1.4f, 1, (void *)arg2, config->flag,
-                random_fraction() < config->flagChance, eventKey, group);
+                random_fraction() < config->landingChance,
+                1.4f, 1.4f, 1, (void *)ground, config->wobble,
+                random_fraction() < config->bounceChance, eventKey, group);
             count--;
         } while (count != 0);
     }
@@ -1606,7 +1606,7 @@ void liquid_trail_emit_in_cone(void *arg0, LiquidTrailEmission *emission, void *
 
 void math_spherical_to_vector(s16, s16, f32, void *);
 
-void liquid_trail_emit(LiquidTrailAngles *angles, LiquidTrailEmission *emission, void *arg2,
+void liquid_trail_emit(LiquidTrailAngles *angles, LiquidTrailEmission *emission, void *ground,
                    u8 eventKey, s32 group) {
     s32 count;
     f32 direction[3];
@@ -1624,7 +1624,7 @@ void liquid_trail_emit(LiquidTrailAngles *angles, LiquidTrailEmission *emission,
                 random_fraction() * emission->widthRange + emission->widthBase,
                 (random_u32() % (u32)(emission->capacityRange + 1)) + emission->capacityBase,
                 random_fraction() < emission->chance, 1.7f, 1.7f, 1,
-                emission->kind, arg2, emission->fadeOutStart, emission->fadeOutRate, emission->groundMaterial,
+                emission->kind, ground, emission->fadeOutStart, emission->fadeOutRate, emission->groundMaterial,
                 eventKey, group);
             count--;
         } while (count != 0);
