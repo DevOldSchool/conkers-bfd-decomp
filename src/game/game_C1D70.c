@@ -57,20 +57,20 @@ void func_1509499C(u8 *arg0, u8 *arg1) {
 f32 sinf(f32);
 f32 cosf(f32);                             /* extern */
 
-void func_15094AB8(Vtx *arg0, s16 (*arg1)[2], s32 arg2, f32 arg3, s32 arg4, s32 arg5) {
+void texture_rotate_coordinates(Vtx *vertices, s16 (*coords)[2], s32 count, f32 angle, s32 width, s32 height) {
     f32 centerX;
     f32 centerY;
     f32 sine;
     f32 cosine;
     s32 i;
 
-    sine = sinf(arg3 * 0.017453292f);
-    cosine = cosf(arg3 * 0.017453292f);
-    centerX = (arg4 / 2) << 5;
-    centerY = (arg5 / 2) << 5;
-    for (i = 0; i < arg2; i++) {
-        arg0[i].v.tc[0] = ((arg1[i][0] - centerX) * cosine - (arg1[i][1] - centerY) * sine) + centerX;
-        arg0[i].v.tc[1] = ((arg1[i][0] - centerX) * sine + (arg1[i][1] - centerY) * cosine) + centerY;
+    sine = sinf(angle * 0.017453292f);
+    cosine = cosf(angle * 0.017453292f);
+    centerX = (width / 2) << 5;
+    centerY = (height / 2) << 5;
+    for (i = 0; i < count; i++) {
+        vertices[i].v.tc[0] = ((coords[i][0] - centerX) * cosine - (coords[i][1] - centerY) * sine) + centerX;
+        vertices[i].v.tc[1] = ((coords[i][0] - centerX) * sine + (coords[i][1] - centerY) * cosine) + centerY;
     }
 }
 void func_15094E98(void) {

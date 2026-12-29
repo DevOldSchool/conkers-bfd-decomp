@@ -79,7 +79,7 @@ void func_15080C64(void);
 void spawns_update(s32, s32, s32);
 void player_set_stat(s16, s16, s32);
 void zone_check_actor(void *);
-void func_150A278C(void *);
+void zone_check_actor_warps(void *);
 
 void actors_update(void) {
     s32 i;
@@ -154,7 +154,7 @@ void actors_update(void) {
         if (p->playerIndex != 0xFF) {
             zone_check_actor(p);
         } else if (p->noShoveFlags & 0x400000) {
-            func_150A278C(p);
+            zone_check_actor_warps(p);
         }
         p->old_x_position = p->x_position;
         p->old_y_position = p->y_position;
@@ -179,8 +179,8 @@ void actors_update(void) {
             D_80086004[gSceneHeader->actorPreUpdateCallback](p);
         }
         if (!(p->taskAttributes & 0x200)) {
-            if (D_80086014[p->interaction_state] != NULL) {
-                D_80086014[p->interaction_state](p);
+            if (gActorStateCallbacks[p->interaction_state] != NULL) {
+                gActorStateCallbacks[p->interaction_state](p);
             }
         }
         if (p->interaction_state != 0) {
@@ -316,7 +316,7 @@ void actor_update_water_current(s32);
 void actor_play_sound(s32, void *);
 void player_die(void *, s32);
 f32 func_1505210C(void *, f32, f32, f32 *, f32);
-void func_1510F820(void *, void *, f32 *, f32 *, f32 *, f32 *, f32 *);
+void collision_get_slope_direction(void *, void *, f32 *, f32 *, f32 *, f32 *, f32 *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
@@ -459,7 +459,8 @@ f32 func_1504B0FC(Actor *arg0, f32 arg1) {
             target = -20.0f;
         }
         if (arg0->heightAboveGround < 40.0f) {
-            func_1510F820(arg0->groundTriangle, arg0->unk18C, &normalX, &normalZ, &length, &x, &pitch);
+            collision_get_slope_direction(arg0->groundTriangle, arg0->groundVertices, &normalX, &normalZ, &length,
+                                          &x, &pitch);
             // RULE-EXCEPTION: dead store, the reference stores the result to x's home (0x1504B7F0 swc1 $fv0,0x4C($sp))
             x = func_1505210C(arg0, x, pitch, &pitch, 180.0f);
             if (pitch < arg0->pitch) {
@@ -1006,7 +1007,7 @@ void func_150F34F4(Actor *);
 s32 D_80086000 = 0;
 void (*D_80086004[2])(void *) = { NULL, (void (*)(void *))level_w1_raptor_nest_actor_pre_update };
 void (*D_8008600C[2])(void *) = { NULL, (void (*)(void *))level_w1_raptor_nest_actor_post_update };
-Game77BE0StateCallback D_80086014[43] = {
+Game77BE0StateCallback gActorStateCallbacks[43] = {
     NULL, player_update, func_15052590, (Game77BE0StateCallback)func_15053894,
     func_150538CC, (Game77BE0StateCallback)func_150548D8, (Game77BE0StateCallback)func_15052458, func_150B12FC,
     func_1505371C, (Game77BE0StateCallback)func_150B1484, func_150B19E0, (Game77BE0StateCallback)func_150B17DC,

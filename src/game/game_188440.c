@@ -108,7 +108,7 @@ typedef struct {
 
 void *memcpy(void *, const void *, u32);
 f32 random_fraction(void);
-void *func_151303BC(SpriteEffectParams *, u8, s32);
+void *sprite_effect_create_default(SpriteEffectParams *, u8, s32);
 
 void func_1515B21C(TimedEffect *arg0) {
     GameB21CEmitter *emitter;
@@ -174,7 +174,7 @@ void func_1515B21C(TimedEffect *arg0) {
             motion.amount2 = (random_fraction() * 0.07f + 0.06f) * motion.size;
             motion.amount3 = (random_fraction() * 0.07f + 0.06f) * motion.size;
             particle.gravity = (random_fraction() * 1005.0f + 600.0f) * 0.001f;
-            result = func_151303BC(&particle, 2, 0x28);
+            result = sprite_effect_create_default(&particle, 2, 0x28);
             if (result != 0) memcpy(result + 1, &motion, 0x28);
             emitter->count -= 1.0f;
         } while (emitter->count > 1.0f);

@@ -52,15 +52,15 @@ void collision_get_actor_ground(void *, void *);
 void liquid_trail_emit(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
 void liquid_drop_emit(s16 *, f32 *, void *, u8, s32);
 
-void func_151D69B4(PlacedObject *arg0, Actor *arg1) {
+void placed_object_emit_health_pickup_effects(PlacedObject *object, Actor *actor) {
     struct { u32 words[9]; } hit;
     Game153CCCConfig config;
     Game17CAF0AngleRanges angles;
 
-    collision_get_actor_ground(&hit, arg1);
-    config.position.x = (f32)arg0->x;
-    config.position.y = (f32)arg0->y;
-    config.position.z = (f32)arg0->z;
+    collision_get_actor_ground(&hit, actor);
+    config.position.x = (f32)object->x;
+    config.position.y = (f32)object->y;
+    config.position.z = (f32)object->z;
     config.magnitudeBase = 2.49f;
     config.countBase = 3;
     config.countRange = 3;
@@ -88,9 +88,9 @@ void func_151D69B4(PlacedObject *arg0, Actor *arg1) {
     {
         Game203E20Secondary secondary;
 
-        secondary.position[0] = (f32)arg0->x;
-        secondary.position[1] = (f32)arg0->y;
-        secondary.position[2] = (f32)arg0->z;
+        secondary.position[0] = (f32)object->x;
+        secondary.position[1] = (f32)object->y;
+        secondary.position[2] = (f32)object->z;
         secondary.field14 = 0xF;
         secondary.field16 = 6;
         secondary.field00 = 0;
@@ -142,7 +142,7 @@ typedef struct {
 void *memcpy(void *, const void *, u32);
 s32 player_get_stat(s16, s16);
 s32 animated_model_effect_create(s32, s32, f32, s32, s32, s32, s32, s32);
-void *func_1509B570(s32);
+void *task_get_script_bss(s32);
 void *caption_create(u8, u8 *, s16, s32, s8, u8, u8, s32);
 
 void func_151D6BFC(Actor *owner, u8 arg1, s32 group) {
@@ -193,7 +193,7 @@ void func_151D6BFC(Actor *owner, u8 arg1, s32 group) {
         work.payload.fieldC = 8;
         work.payload.fieldE = 0x1F;
         work.payload.weight = player_get_stat(0, 6);
-        state = func_1509B570(0x83);
+        state = task_get_script_bss(0x83);
         if (state != 0) {
             amount = ((s32 *)state)[25] + 1;
             if (amount == 0xFF) {

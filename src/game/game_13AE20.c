@@ -13,7 +13,7 @@
  */
 
 /* Type 0x4B; without the ground triangle it has 0x128 bytes. */
-typedef struct Game13AE20RenderState {
+typedef struct GroundShadowState {
     u8 unk_0[0x10];
     Mtx matrices[2];
     Vtx vtx[2][4];
@@ -25,9 +25,9 @@ typedef struct Game13AE20RenderState {
     u8 flags;
     u8 unk_125[3];
     s16 floorData[3][3];
-} Game13AE20RenderState;
+} GroundShadowState;
 
-void *func_1510D970(s32 arg0, s32 arg1, s32 texture, s32 arg3, s32 flags) {
+void *ground_shadow_create(s32 mode, s32 source, s32 texture, s32 arg3, s32 flags) {
     u8 *result;
     s32 size;
     s32 i;
@@ -39,32 +39,32 @@ void *func_1510D970(s32 arg0, s32 arg1, s32 texture, s32 arg3, s32 flags) {
     result = effect_create(0x4B, 0, size, 1, 0xFF, 1);
     if (result != 0) {
         for (i = 0; i < 2; i++) {
-            ((Game13AE20RenderState *)result)->vtx[i][0].v.flag = 0;
-            ((Game13AE20RenderState *)result)->vtx[i][0].v.tc[0] = 0x800;
-            ((Game13AE20RenderState *)result)->vtx[i][0].v.tc[1] = 0;
-            ((Game13AE20RenderState *)result)->vtx[i][1].v.flag = 0;
-            ((Game13AE20RenderState *)result)->vtx[i][1].v.tc[0] = 0;
-            ((Game13AE20RenderState *)result)->vtx[i][1].v.tc[1] = 0;
-            ((Game13AE20RenderState *)result)->vtx[i][2].v.flag = 0;
-            ((Game13AE20RenderState *)result)->vtx[i][2].v.tc[0] = 0;
-            ((Game13AE20RenderState *)result)->vtx[i][2].v.tc[1] = 0x800;
-            ((Game13AE20RenderState *)result)->vtx[i][3].v.flag = 0;
-            ((Game13AE20RenderState *)result)->vtx[i][3].v.tc[0] = 0x800;
-            ((Game13AE20RenderState *)result)->vtx[i][3].v.tc[1] = 0x800;
+            ((GroundShadowState *)result)->vtx[i][0].v.flag = 0;
+            ((GroundShadowState *)result)->vtx[i][0].v.tc[0] = 0x800;
+            ((GroundShadowState *)result)->vtx[i][0].v.tc[1] = 0;
+            ((GroundShadowState *)result)->vtx[i][1].v.flag = 0;
+            ((GroundShadowState *)result)->vtx[i][1].v.tc[0] = 0;
+            ((GroundShadowState *)result)->vtx[i][1].v.tc[1] = 0;
+            ((GroundShadowState *)result)->vtx[i][2].v.flag = 0;
+            ((GroundShadowState *)result)->vtx[i][2].v.tc[0] = 0;
+            ((GroundShadowState *)result)->vtx[i][2].v.tc[1] = 0x800;
+            ((GroundShadowState *)result)->vtx[i][3].v.flag = 0;
+            ((GroundShadowState *)result)->vtx[i][3].v.tc[0] = 0x800;
+            ((GroundShadowState *)result)->vtx[i][3].v.tc[1] = 0x800;
         }
-        ((Game13AE20RenderState *)result)->mode = arg0;
-        ((Game13AE20RenderState *)result)->source = (u8 *)arg1;
-        ((Game13AE20RenderState *)result)->texture = texture;
-        ((Game13AE20RenderState *)result)->flags = flags;
+        ((GroundShadowState *)result)->mode = mode;
+        ((GroundShadowState *)result)->source = (u8 *)source;
+        ((GroundShadowState *)result)->texture = texture;
+        ((GroundShadowState *)result)->flags = flags;
         if (arg3 & 1) {
             for (i = 0; i < 9; i++) {
-                ((Game13AE20RenderState *)result)->floorData[0][i] = 0x7FFF;
+                ((GroundShadowState *)result)->floorData[0][i] = 0x7FFF;
             }
         }
     }
     return result;
 }
-typedef struct Game13AE20Actor {
+typedef struct GroundShadowActor {
     u8 unk_0[4];
     u8 kind;
     u8 unk_5[0xF];
@@ -82,9 +82,9 @@ typedef struct Game13AE20Actor {
     u8 unk_184[4];
     s16 **floor;
     s16 floorData[1][3];
-} Game13AE20Actor;
+} GroundShadowActor;
 
-typedef struct Game13AE20Object {
+typedef struct GroundShadowObject {
     u8 unk_0[0x10];
     s16 x;
     s16 y;
@@ -98,16 +98,16 @@ typedef struct Game13AE20Object {
     u8 unk_6F[2];
     u8 group;
     u8 unk_72[0x22];
-    Game13AE20RenderState *map;
-} Game13AE20Object;
+    GroundShadowState *map;
+} GroundShadowObject;
 
 s32 collision_triangle_height(f32, f32, s32, void *, f32 *);
-s32 func_1510E388(s16 **arg0, s16 (*arg1)[3], f32 *arg2, f32 *arg3);
-void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
+s32 collision_triangle_slopes(s16 **arg0, s16 (*arg1)[3], f32 *arg2, f32 *arg3);
+void collision_query_ground_in_range(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_1510DA84(Game13AE20RenderState *arg0) {
+void ground_shadow_update(GroundShadowState *shadow) {
     s32 i;
     s32 alpha;
     f32 dist;
@@ -137,11 +137,11 @@ void func_1510DA84(Game13AE20RenderState *arg0) {
     f32 sine;
     f32 cosine;
 
-    arg0->visible = 0;
-    mode = arg0->mode;
+    shadow->visible = 0;
+    mode = shadow->mode;
     switch (mode) {
     case 0: {
-        Game13AE20Actor *actor = (Game13AE20Actor *)arg0->source;
+        GroundShadowActor *actor = (GroundShadowActor *)shadow->source;
 
         x = actor->x;
         y = actor->y;
@@ -157,7 +157,7 @@ void func_1510DA84(Game13AE20RenderState *arg0) {
         break;
     }
     case 1: {
-        Game13AE20Object *object = (Game13AE20Object *)arg0->source;
+        GroundShadowObject *object = (GroundShadowObject *)shadow->source;
 
         if (object->state == 1) {
             return;
@@ -165,7 +165,8 @@ void func_1510DA84(Game13AE20RenderState *arg0) {
         floorData = object->map->floorData;
         found = collision_triangle_height(object->x, object->z, 0, floorData, &ground);
         if (found == 0) {
-            func_1510E7A4(0, (s32)floorData, &ground, 0, 0, 0, object->x, object->y, object->z, object->y,
+            collision_query_ground_in_range(0, (s32)floorData, &ground, 0, 0, 0, object->x, object->y, object->z,
+                                            object->y,
                           object->group + 1, 0, -10000.0f, object->y);
         }
         floor = NULL;
@@ -177,14 +178,14 @@ void func_1510DA84(Game13AE20RenderState *arg0) {
         break;
     }
     }
-    arg0->x = x;
-    arg0->y = z;
-    arg0->z = ground;
+    shadow->x = x;
+    shadow->y = z;
+    shadow->z = ground;
     below = y < ground;
     if (below) {
         return;
     }
-    ok = func_1510E388(floor, floorData, &nx, &nz);
+    ok = collision_triangle_slopes(floor, floorData, &nx, &nz);
     if (ok == 0) {
         return;
     }
@@ -200,8 +201,8 @@ void func_1510DA84(Game13AE20RenderState *arg0) {
         dist = 800.0f;
     }
     scale = size / dist;
-    if (arg0->flags & 1) {
-        alpha = arg0->alpha;
+    if (shadow->flags & 1) {
+        alpha = shadow->alpha;
         opaque = alpha == 0xFF;
         if (!opaque) {
             alpha += gFrameTicks * 5;
@@ -216,7 +217,7 @@ void func_1510DA84(Game13AE20RenderState *arg0) {
             alpha = 0xA0;
         }
     }
-    arg0->alpha = alpha;
+    shadow->alpha = alpha;
     v[0][0] = 0.0f;
     v[0][2] = -100.0f;
     if (angle != 0) {
@@ -256,52 +257,53 @@ void func_1510DA84(Game13AE20RenderState *arg0) {
     for (i = 0; i < 3; i++) {
         v[0][i] = v[0][i] * 100.0f * scale / sqA;
         v[1][i] = v[1][i] * 100.0f * scale / sqB;
-        arg0->vtx[gFrameBufferIndex][0].v.ob[i] = v[0][i];
-        arg0->vtx[gFrameBufferIndex][1].v.ob[i] = v[1][i];
-        arg0->vtx[gFrameBufferIndex][2].v.ob[i] = -v[0][i];
-        arg0->vtx[gFrameBufferIndex][3].v.ob[i] = -v[1][i];
+        shadow->vtx[gFrameBufferIndex][0].v.ob[i] = v[0][i];
+        shadow->vtx[gFrameBufferIndex][1].v.ob[i] = v[1][i];
+        shadow->vtx[gFrameBufferIndex][2].v.ob[i] = -v[0][i];
+        shadow->vtx[gFrameBufferIndex][3].v.ob[i] = -v[1][i];
     }
-    arg0->visible = 1;
+    shadow->visible = 1;
 }
-typedef struct Game13AE20Command { u32 first, second; } Game13AE20Command;
+typedef struct GroundShadowCommand { u32 first, second; } GroundShadowCommand;
 
-typedef struct Game13AE20Source {
+typedef struct GroundShadowSource {
     u8 unk_0[0x8A];
     u8 unk_8A;
     u8 unk_8B[1];
-} Game13AE20Source;
+} GroundShadowSource;
 
 void matrix_translate_fixed(void *, f32, f32, f32);
 s32 flat_asset_load(s32, s32 *, s32, s32);
 
-Game13AE20Command *func_1510E120(Game13AE20Command *arg0, Game13AE20RenderState *arg1, s16 arg2) {
+GroundShadowCommand *ground_shadow_draw(GroundShadowCommand *dl, GroundShadowState *shadow, s16 arg2) {
     s32 alpha;
     // RULE-EXCEPTION: uninitialised read, the reference reloads opacity from sp+0x20 at 0x1510E264 on the switch fall-through, which never stored it (the stores are at 0x1510E280 and 0x1510E2A8); initialising it scores 2220
     s32 opacity;
     s32 address;
-    Game13AE20Source *source;
+    GroundShadowSource *source;
     // RULE-EXCEPTION: alias pointer, the reference loads D_800DD1B4 with lui $t4/lw at 0x1510E188/0x1510E1A0 and stores it through a separate lui $at/sw at 0x1510E1A4/0x1510E1B4; storing to D_800DD1B4 directly hoists one shared address register (score 1735); aliasing the load as well scores 10
     s32 *cache = &D_800DD1B4;
 
-    if (arg1->visible != 0) {
-        matrix_translate_fixed(&arg1->matrices[gFrameBufferIndex], arg1->x, arg1->z, arg1->y);
-        { Game13AE20Command *command = arg0++; command->first = 0xDA380003; command->second = (u32)&arg1->matrices[gFrameBufferIndex]; }
-        if (D_800DD1B4 != arg1->texture) {
-            *cache = arg1->texture;
-            address = flat_asset_load(D_80091770[arg1->texture], 0, 0x3E, 0);
-            { Game13AE20Command *command = arg0++; command->first = 0xE7000000; command->second = 0; }
-            { Game13AE20Command *command = arg0++; command->first = 0xFD900000; command->second = address; }
-            { Game13AE20Command *command = arg0++; command->first = 0xF3000000; command->second = 0x077FF000; }
+    if (shadow->visible != 0) {
+        matrix_translate_fixed(&shadow->matrices[gFrameBufferIndex], shadow->x, shadow->z, shadow->y);
+        { GroundShadowCommand *command = dl++; command->first =
+            0xDA380003; command->second = (u32)&shadow->matrices[gFrameBufferIndex]; }
+        if (D_800DD1B4 != shadow->texture) {
+            *cache = shadow->texture;
+            address = flat_asset_load(gGroundShadowTextureIds[shadow->texture], 0, 0x3E, 0);
+            { GroundShadowCommand *command = dl++; command->first = 0xE7000000; command->second = 0; }
+            { GroundShadowCommand *command = dl++; command->first = 0xFD900000; command->second = address; }
+            { GroundShadowCommand *command = dl++; command->first = 0xF3000000; command->second = 0x077FF000; }
         }
-        { Game13AE20Command *command = arg0++; command->first = 0xE7000000; command->second = 0; }
-        { Game13AE20Command *command = arg0++; command->first = 0xD9FFF9FF; command->second = 0; }
-        alpha = arg1->alpha;
-        switch (arg1->mode) {
+        { GroundShadowCommand *command = dl++; command->first = 0xE7000000; command->second = 0; }
+        { GroundShadowCommand *command = dl++; command->first = 0xD9FFF9FF; command->second = 0; }
+        alpha = shadow->alpha;
+        switch (shadow->mode) {
         case 0:
-            opacity = actor_get_view_opacity((Actor *)arg1->source, arg2);
+            opacity = actor_get_view_opacity((Actor *)shadow->source, arg2);
             break;
         case 1:
-            source = (Game13AE20Source *)arg1->source;
+            source = (GroundShadowSource *)shadow->source;
             opacity = (source->unk_8A * source->unk_8B[arg2] + 0xFF) >> 8;
             break;
         }
@@ -309,28 +311,29 @@ Game13AE20Command *func_1510E120(Game13AE20Command *arg0, Game13AE20RenderState 
         alpha = (alpha * opacity + 0xFF) >> 8;
         if (alpha != D_800DD1C6) {
             D_800DD1C6 = alpha;
-            { Game13AE20Command *command = arg0++; command->first = 0xE7000000; command->second = 0; }
-            { Game13AE20Command *command = arg0++; command->first = 0xFA000100; command->second = alpha & 0xFF; }
+            { GroundShadowCommand *command = dl++; command->first = 0xE7000000; command->second = 0; }
+            { GroundShadowCommand *command = dl++; command->first = 0xFA000100; command->second = alpha & 0xFF; }
         }
-        { Game13AE20Command *command = arg0++; command->first = 0x01004008; command->second = (u32)arg1->vtx[gFrameBufferIndex]; }
-        { Game13AE20Command *command = arg0++; command->first = 0x05000204; command->second = 0; }
-        { Game13AE20Command *command = arg0++; command->first = 0x05000406; command->second = 0; }
-        { Game13AE20Command *command = arg0++; command->first = 0xE7000000; command->second = 0; }
+        { GroundShadowCommand *command = dl++; command->first =
+            0x01004008; command->second = (u32)shadow->vtx[gFrameBufferIndex]; }
+        { GroundShadowCommand *command = dl++; command->first = 0x05000204; command->second = 0; }
+        { GroundShadowCommand *command = dl++; command->first = 0x05000406; command->second = 0; }
+        { GroundShadowCommand *command = dl++; command->first = 0xE7000000; command->second = 0; }
     }
-    return arg0;
+    return dl;
 }
 typedef struct { s16 x, y, z; } Game13AE20Point;
 
-s32 func_1510E388(s16 **arg0, s16 (*arg1)[3], f32 *arg2, f32 *arg3) {
+s32 collision_triangle_slopes(s16 **vertices, s16 (*coordinates)[3], f32 *slopeX, f32 *slopeZ) {
     f32 ux, uy, uz, vx, vy, vz;
     f32 swap, cross, product, slope;
     s32 iteration, status, origin, next, last;
     s16 *first, *second;
 
     iteration = 0;
-    if (arg0 == NULL && arg1 == NULL) {
-        *arg3 = 0.0f;
-        *arg2 = 0.0f;
+    if (vertices == NULL && coordinates == NULL) {
+        *slopeZ = 0.0f;
+        *slopeX = 0.0f;
         return 0;
     }
     do {
@@ -350,22 +353,22 @@ s32 func_1510E388(s16 **arg0, s16 (*arg1)[3], f32 *arg2, f32 *arg3) {
         } else {
             last = 0;
         }
-        if (arg1 != NULL) {
-            second = arg1[next]; first = arg1[origin];
+        if (coordinates != NULL) {
+            second = coordinates[next]; first = coordinates[origin];
             ux = second[0] - first[0];
             uy = second[1] - first[1];
             uz = second[2] - first[2];
-            vx = arg1[last][0] - first[0];
-            vy = arg1[last][1] - first[1];
-            vz = arg1[last][2] - first[2];
+            vx = coordinates[last][0] - first[0];
+            vy = coordinates[last][1] - first[1];
+            vz = coordinates[last][2] - first[2];
         } else {
-            second = arg0[next]; first = arg0[origin];
+            second = vertices[next]; first = vertices[origin];
             ux = second[0] - first[0];
             uy = second[1] - first[1];
             uz = second[2] - first[2];
-            vx = arg0[last][0] - first[0];
-            vy = arg0[last][1] - first[1];
-            vz = arg0[last][2] - first[2];
+            vx = vertices[last][0] - first[0];
+            vy = vertices[last][1] - first[1];
+            vz = vertices[last][2] - first[2];
         }
         if (iteration >= 3) {
             swap = ux;
@@ -392,19 +395,19 @@ s32 func_1510E388(s16 **arg0, s16 (*arg1)[3], f32 *arg2, f32 *arg3) {
         }
     } while (status == 0);
     if (status == 2) {
-        *arg2 = 0.0f;
-        *arg3 = 0.0f;
+        *slopeX = 0.0f;
+        *slopeZ = 0.0f;
         return 0;
     }
     slope = ((vx * uy) - (ux * vy)) / (cross - product);
-    *arg3 = slope;
-    *arg2 = (vy - (slope * vz)) / vx;
+    *slopeZ = slope;
+    *slopeX = (vy - (slope * vz)) / vx;
     return 1;
 }
 
-Game13AE20Command *func_1510E634(Game13AE20Command *arg0, s32 arg1, s32 arg2) {
-    { Game13AE20Command *command = arg0++; command->first = 0xDA380003; command->second = (u32)&gMatrixIdentity; }
-    return arg0;
+GroundShadowCommand *ground_shadow_restore_matrix(GroundShadowCommand *dl, s32 arg1, s32 arg2) {
+    { GroundShadowCommand *command = dl++; command->first = 0xDA380003; command->second = (u32)&gMatrixIdentity; }
+    return dl;
 }
 
 /*
@@ -414,7 +417,7 @@ Game13AE20Command *func_1510E634(Game13AE20Command *arg0, s32 arg1, s32 arg2) {
  * points at it.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Gfx D_800890C0[] = {
+Gfx gGroundShadowSetupDisplayList[] = {
     gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),
     gsSPClearGeometryMode(G_CULL_FRONT | G_FOG | G_LIGHTING | G_LOD),
     gsSPSetGeometryMode(G_CULL_BACK),

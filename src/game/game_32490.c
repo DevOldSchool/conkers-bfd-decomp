@@ -14,31 +14,31 @@ typedef struct {
     f32 x;
     f32 y;
     f32 z;
-    f32 r;
-    f32 unk10;
-    f32 unk14;
-} Game32490In;
+    f32 radius;
+    f32 unk_10;
+    f32 unk_14;
+} TargetPointRecord;
 
-s32 target_points_load(s32 arg0) {
-    Game32490In *source;
+s32 target_points_load(s32 level) {
+    TargetPointRecord *source;
     s32 count;
     s32 i;
 
     source = NULL;
     i = 0;
-    count = asset_load_path((s32 *)&source, 3, 0xC, arg0, 3) / 24U;
+    count = asset_load_path((s32 *)&source, 3, 0xC, level, 3) / 24U;
     gTargetPoints = memory_alloc(count * sizeof(TargetPoint), 1, 1, 0);
-    D_800C6654 = count;
+    gTargetPointCount = count;
     while (count > 0) {
         gTargetPoints[i].x = source[i].x;
         gTargetPoints[i].y = source[i].y;
         gTargetPoints[i].z = source[i].z;
         gTargetPoints[i].flags = 0;
-        gTargetPoints[i].radiusSquared = source[i].r * source[i].r;
-        gTargetPoints[i].unk_0C = source[i].unk10;
-        gTargetPoints[i].maxX = source[i].x + source[i].r;
-        gTargetPoints[i].minX = source[i].x - source[i].r;
-        gTargetPoints[i].unk_12 = source[i].unk14;
+        gTargetPoints[i].radiusSquared = source[i].radius * source[i].radius;
+        gTargetPoints[i].unk_0C = source[i].unk_10;
+        gTargetPoints[i].maxX = source[i].x + source[i].radius;
+        gTargetPoints[i].minX = source[i].x - source[i].radius;
+        gTargetPoints[i].unk_12 = source[i].unk_14;
         count--;
         i++;
     }

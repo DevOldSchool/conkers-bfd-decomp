@@ -22,5 +22,5 @@ void level_w5_bank_entrance_camera_update(Game122760State *arg0) {
 }
 
 void level_w5_bank_entrance_update(s32 arg0) {
-    func_151827D0();
+    wave_surface_update();
 }

@@ -105,7 +105,7 @@ typedef struct Game104AE0State {
     u8 unk_79[0xA1];
     u8 unk_11A;
 } Game104AE0State;
-ActorAttachment *func_15033E84(Actor *);
+ActorAttachment *actor_first_attachment(Actor *);
 void func_15052490(void *, u16, f32, f32);
 void func_1505327C(void *, f32, f32, s32, s32);
 s32 func_150535F4(void *);
@@ -146,7 +146,7 @@ void func_150D7928(Actor *actor) {
     type = actor->id;
     variant = -1;
     if (type == 0x48) {
-        info = func_15033E84(actor);
+        info = actor_first_attachment(actor);
         if (info != NULL) {
             variant = info->id;
         }
@@ -161,8 +161,8 @@ void func_150D7928(Actor *actor) {
         actor->collisionRadius = 0;
         actor->groundY = other->groundY;
         actor->groundMaterial = other->groundMaterial;
-        dst = actor->unk18C[0];
-        src = other->unk18C[0];
+        dst = actor->groundVertices[0];
+        src = other->groundVertices[0];
         for (j = 0; j < 9; j++) {
             dst[j] = src[j];
         }

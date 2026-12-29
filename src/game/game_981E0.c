@@ -133,7 +133,7 @@ f32 actor_run_animation_events(Game6AD30Actor *arg0, f32 arg1, u8 arg2) {
             gActorEventParameter = arg0->events[arg0->index].parameter;
             gActorEventParameterFloat = *(f32 *)&gActorEventParameter;
             token = arg0->state->token;
-            if (gCutsceneState[0] == 0 || D_800C365E[0] != 0) {
+            if (gCutsceneState[0] == 0 || gCutsceneAllowAnimationEvents[0] != 0) {
                 id = arg0->events[arg0->index].id;
                 if (arg2) {
                     s32 i;
@@ -3723,7 +3723,7 @@ u8 *thrown_sprite_create(Actor *arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4,
     actor_attach_effect((s32)actor_state_effect_create(actor, 1, 0), (s32)actor, 0x13);
     return (u8 *)actor;
 }
-s32 func_15037698(s32, s32, s32, f32, f32, f32, f32 *, f32, s32, s32);
+s32 actor_look_accept_target(s32, s32, s32, f32, f32, f32, f32 *, f32, s32, s32);
 f32 math_atan2(f32, f32);
 u8 *thrown_sprite_create(Actor *, s32, s32, f32, f32, f32, f32, f32, f32, f32, s32);
 f32 sqrtf(f32);
@@ -3748,9 +3748,8 @@ void actor_event_throw_sprite(void) {
 
         hit = 0;
         target = gActorCurrent->camera;
-        if (func_15037698(gActorCurrent - gActors, 0x17, 0x17,
-                          target->position.x, target->position.y, target->position.z,
-                          aimPosition, 30.0f, 0, 0) != 0 &&
+        if (actor_look_accept_target(gActorCurrent - gActors, 0x17, 0x17, target->position.x,
+                                     target->position.y, target->position.z, aimPosition, 30.0f, 0, 0) != 0 &&
             random_u32() % 1000 < 200) {
             hit = 1;
         }
@@ -3948,7 +3947,7 @@ void actor_event_set_bounce_factor(void) {
 void actor_event_clear_action_flags(void) {
     gActorCurrent->unk10B = (u8) (gActorCurrent->unk10B & ~gActorEventParameter);
 }
-s32 func_15033BDC(void *, s32, s32 *, s32, s32, s32, s16 *);
+s32 attachment_update_dynamic_sound(void *, s32, s32 *, s32, s32, s32, s16 *);
 s32 D_1000EE70(void *, s32, s32 *, s32, s32, s32 *, s32);
 void sound_change_dynamic_owner(void *, void *, void *, void *, void *, s32);
 void func_150F16DC(void *, u8, u8, u8, s32);
@@ -4060,7 +4059,8 @@ void actor_event_spawn_projectile(void) {
         }
         if (model != NULL) {
             gActors[index].unk8E = model->unk_3C;
-            sound_change_dynamic_owner(func_15033BDC, model, gActorCurrent, D_1000EE70, &gActors[index], gActors[index].unique_id);
+            sound_change_dynamic_owner(attachment_update_dynamic_sound, model, gActorCurrent, D_1000EE70,
+                                       &gActors[index], gActors[index].unique_id);
         }
         actor = gActorCurrent;
     }
@@ -4337,7 +4337,7 @@ void actor_impact_thrown_object(Actor *arg0, Actor *arg1, s32 arg2) {
             } else {
                 effect = 0x51;
             }
-            func_150335C8(arg0, arg1, effect, 0xC, 1, 0);
+            attachment_create_from_actor_transform(arg0, arg1, effect, 0xC, 1, 0);
         }
         arg0->health = 0;
     }

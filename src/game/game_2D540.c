@@ -200,8 +200,8 @@ void func_150006E0(s32 level) {
     views_reset_tint(level);
     for (j = 0; j < 4; j++) {
         for (i = 0; i < 3; i++) {
-            D_800D9B68[j][i] = 0;
-            D_800D9B78[j][i] = 0;
+            gViewPrimitiveColors[j][i] = 0;
+            gViewEnvironmentColors[j][i] = 0;
         }
     }
     for (i = 0; i < 3; i++) {

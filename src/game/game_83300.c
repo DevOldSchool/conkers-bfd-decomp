@@ -418,7 +418,7 @@ void func_1504C9E4(Actor *, s8, u8);
 void math_approach_xz(f32, f32, f32, f32 *, f32 *);
 void actor_approach_speed(f32, void *, f32, f32, u8);
 void func_15047390(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
-s32 func_15049440(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
+s32 matrix_depth_in_bounds(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 
 void actor_run_script_movement(Actor *arg0) {
     f32 targetX;
@@ -686,7 +686,7 @@ void actor_run_script_movement(Actor *arg0) {
                                     aimY += arg0->y_position;
                                     func_15047390(matrix, arg0->x_position, arg0->y_position, arg0->z_position, aimX, aimY, aimZ,
                                                   0.0f, 1.0f, 0.0f);
-                                    if (func_15049440(matrix, D_800CC2E4, D_800CC2E8, D_800CC2EC, 80.0f, 80.0f,
+                                    if (matrix_depth_in_bounds(matrix, D_800CC2E4, D_800CC2E8, D_800CC2EC, 80.0f, 80.0f,
                                                       0.0f, 4000.0f, 320.0f, 320.0f) != 0) {
                                         found = 1;
                                     }
@@ -1087,8 +1087,9 @@ void actor_update_stunned(u8 *arg0, f32 arg1) {
 
 void cutscene_move_actor(void *, s32, s32);
 s32 collision_triangle_height(f32, f32, s32, void *, f32 *);
-f32 func_1510F648(f32, f32, f32);
-void func_1510E8BC(void *, s16 (*)[3], f32 *, f32 *, s32 *, s16 *, f32, f32, f32, f32, u16, Actor *, f32, f32, s32);
+f32 collision_get_placed_object_height(f32, f32, f32);
+void collision_query_ground_with_fallback_mode(void *, s16 (*)[3], f32 *, f32 *, s32 *, s16 *, f32, f32, f32, f32,
+                                               u16, Actor *, f32, f32, s32);
 s32 actor_collide_with_triangles(f32, f32, f32, void *, s32, s32);
 void func_150B9ED0(void *, f32, f32, u8, s32);
 s32 actor_find_target_in_front(Actor *, u16 *, u8, u8, u8);
@@ -1121,13 +1122,14 @@ void actor_update_ground(Actor *actor, f32 arg1) {
         value = gActors[slot].noShoveFlags;
         value &= 2;
     }
-    if (value == 0 || collision_triangle_height(actor->x_position, actor->z_position, (s32)actor->groundTriangle, actor->unk18C, &height) == 0) {
-        func_1510E8BC(&actor->groundTriangle, actor->unk18C, &height,
+    if (value == 0 || collision_triangle_height(actor->x_position, actor->z_position, (s32)actor->groundTriangle,
+        actor->groundVertices, &height) == 0) {
+        collision_query_ground_with_fallback_mode(&actor->groundTriangle, actor->groundVertices, &height,
                       (actor->noShoveFlags & 8) ? &actor->waterY : NULL, (s32 *)&actor->groundMaterial,
                       (s16 *)&actor->groundLayer, actor->x_position, actor->y_position, actor->z_position, arg1, 0, actor,
                       -10000.0f, actor->y_position, actor->noShoveFlags & 0x4000000);
     } else if (actor->noShoveFlags & 8) {
-        actor->waterY = func_1510F648(actor->x_position, actor->y_position, actor->z_position);
+        actor->waterY = collision_get_placed_object_height(actor->x_position, actor->y_position, actor->z_position);
     }
     {
         s32 flags = actor->noShoveFlags;
@@ -1189,8 +1191,10 @@ void actor_update_ground(Actor *actor, f32 arg1) {
                     }
                 }
                 if (!(actor->noShoveFlags & 2) ||
-                    collision_triangle_height(actor->x_position, actor->z_position, (s32)actor->groundTriangle, actor->unk18C, &height) == 0) {
-                    func_1510E8BC(&actor->groundTriangle, actor->unk18C, &height, &actor->waterY,
+                    collision_triangle_height(actor->x_position, actor->z_position, (s32)actor->groundTriangle,
+                                              actor->groundVertices, &height) == 0) {
+                    collision_query_ground_with_fallback_mode(&actor->groundTriangle, actor->groundVertices,
+                                                    &height, &actor->waterY,
                                   (s32 *)&actor->groundMaterial, (s16 *)&actor->groundLayer, actor->x_position, actor->y_position, actor->z_position, arg1, 0,
                                   actor, -10000.0f, actor->y_position, actor->noShoveFlags & 0x4000000);
                 }
@@ -1715,9 +1719,9 @@ void actor_move(Actor *arg0) {
         arg0->heightAboveGround <= 0.0f && arg0->in_water == 0 &&
         !(arg0->moveFlags & 8)) {
         for (i = 0; i < 3; i++) {
-            triangle.vertices[i].values[0] = arg0->unk18C[i][0];
-            triangle.vertices[i].values[1] = arg0->unk18C[i][1];
-            triangle.vertices[i].values[2] = arg0->unk18C[i][2];
+            triangle.vertices[i].values[0] = arg0->groundVertices[i][0];
+            triangle.vertices[i].values[1] = arg0->groundVertices[i][1];
+            triangle.vertices[i].values[2] = arg0->groundVertices[i][2];
         }
         func_15049350(triangle);
         if (D_800CC214 != 0.0f) {
@@ -3622,7 +3626,7 @@ void actor_play_animation(Actor *arg0, u16 arg1, f32 animationSpeed, f32 arg3, f
 
     index = arg0->id;
     if (gCutsceneActorsOnly != 0) {
-        if (D_800C3654[0] == 0) {
+        if (gCutsceneUpdateAllActors[0] == 0) {
             return;
         }
         if (cutscene_controls_actor(arg0) != 0) {
@@ -3630,12 +3634,12 @@ void actor_play_animation(Actor *arg0, u16 arg1, f32 animationSpeed, f32 arg3, f
         }
     }
     // RULE-EXCEPTION: reread, the reference reloads id (lbu $v1,0x4($a0) at 0x1505E67C/0x1505E6B4) instead of using index; index here scores 2316
-    if (arg0->id != 0xFF && (count = D_800C5A90[arg0->id]) != 0) {
+    if (arg0->id != 0xFF && (count = gModelAnimationRouteCounts[arg0->id]) != 0) {
         // RULE-EXCEPTION: redundant test, the reference tests count again (beqz $v0 at 0x1505E6E8); without it scores 570
         if (arg0->animation != NULL && count != 0 && arg1 < count) {
             if (gModelAnimationRoutes[index] == NULL) {
                 actor_reset_animation(arg0);
-            } else if (arg1 < D_800C5A90[index]) {
+            } else if (arg1 < gModelAnimationRouteCounts[index]) {
                 // RULE-EXCEPTION: reuse, record holds the table base and then the entry (addu $a1,$v0,$t7 at 0x1505E748 reuses the base register); a separate base pointer scores 20
                 record = gModelAnimationRoutes[index];
                 if (record->descriptor != 0x3E7) {
@@ -3976,15 +3980,15 @@ void actor_reset(Actor *arg0) {
     arg0->ambientColor[0] = 0xFF;
     arg0->ambientColor[1] = 0xFF;
     arg0->ambientColor[2] = 0xFF;
-    arg0->unk18C[0][0] = 0;
-    arg0->unk18C[0][1] = 0;
-    arg0->unk18C[0][2] = 0;
-    arg0->unk18C[1][0] = 0;
-    arg0->unk18C[1][1] = 0;
-    arg0->unk18C[1][2] = 0xA;
-    arg0->unk18C[2][0] = 0xA;
-    arg0->unk18C[2][1] = 0;
-    arg0->unk18C[2][2] = 0;
+    arg0->groundVertices[0][0] = 0;
+    arg0->groundVertices[0][1] = 0;
+    arg0->groundVertices[0][2] = 0;
+    arg0->groundVertices[1][0] = 0;
+    arg0->groundVertices[1][1] = 0;
+    arg0->groundVertices[1][2] = 0xA;
+    arg0->groundVertices[2][0] = 0xA;
+    arg0->groundVertices[2][1] = 0;
+    arg0->groundVertices[2][2] = 0;
 }
 
 void func_15052408(void *);
@@ -4689,16 +4693,16 @@ typedef struct Game83300CleanupActor {
 
 s32 actor_destroy_attached_effects(void *);
 void effect_send_actor_event_to_all(void *, u8);
-void func_15084558(void *);
+void actor_release_model_resources(void *);
 void actor_remove_children(s32, s32);
 void func_1504AF10(void *, s32, s32);
-void func_1503E260(s32);
+void detached_parts_release(s32);
 void memory_free(s32);
 void memory_set_tag(s32, s32);
 void sound_stop_actor_sounds(u8 *);
-s32 func_150303E4(void *);
+s32 actor_remove_all_attachments(void *);
 void actor_detach_riders(Actor *);
-void func_15188AD0(s32);
+void motion_trail_remove_actor(s32);
 
 void actor_remove(u8 *arg0, s32 arg1) {
     u8 i;
@@ -4706,12 +4710,12 @@ void actor_remove(u8 *arg0, s32 arg1) {
     actor_destroy_attached_effects(arg0);
     effect_send_actor_event_to_all(arg0, 0);
     if (((Game83300CleanupActor *)arg0)->kind != 2 && ((Game83300CleanupActor *)arg0)->kind != 3) {
-        func_15084558(arg0);
+        actor_release_model_resources(arg0);
         actor_remove_children((s32)arg0, arg1);
     }
     if (arg1 == 1) {
         func_1504AF10(arg0, 1, 0);
-        func_1503E260((Actor *)arg0 - gActors);
+        detached_parts_release((Actor *)arg0 - gActors);
     }
     if (((Game83300CleanupActor *)arg0)->slot != 0xFF) {
         if (arg1 != 2) {
@@ -4772,9 +4776,9 @@ void actor_remove(u8 *arg0, s32 arg1) {
         memory_free(((Game83300CleanupActor *)arg0)->child->allocation);
     }
     sound_stop_actor_sounds(arg0);
-    func_150303E4(arg0);
+    actor_remove_all_attachments(arg0);
     actor_detach_riders((Actor *)arg0);
-    func_15188AD0((s32)arg0);
+    motion_trail_remove_actor((s32)arg0);
     if (((Game83300CleanupActor *)arg0)->child != NULL) {
         memory_free((s32)((Game83300CleanupActor *)arg0)->child);
     }
@@ -5093,9 +5097,9 @@ void actors_scroll_textures(void) {
                     D_800CC298.jitter = random_u32() % 5 - 2;
                 }
                 model_scroll_texture(kind, 4, -4, D_800CC298.jitter, 0, 0);
-                if (D_800C4020[kind] != NULL) {
-                    actors_scroll_model_texture(kind, D_800C4020[kind][0], 0x37, 0, D_800CC298.slowSpin, 2, 1);
-                    actors_scroll_model_texture(kind, D_800C4020[kind][1], 0x27, 0x37, D_800CC298.spin, 1, 0);
+                if (gModelVertexOffsets[kind] != NULL) {
+                    actors_scroll_model_texture(kind, gModelVertexOffsets[kind][0], 0x37, 0, D_800CC298.slowSpin, 2, 1);
+                    actors_scroll_model_texture(kind, gModelVertexOffsets[kind][1], 0x27, 0x37, D_800CC298.spin, 1, 0);
                 }
                 D_800CC298.spin += -4.0f * gFrameTicks;
                 if (D_800CC298.spin <= 0.0f) {
@@ -5319,18 +5323,18 @@ void actor_remove_children(s32 arg0, s32 arg1) {
     }
 }
 void func_1503B840(void *arg0);
-void func_15039CC8(void *arg0);
+void actor_look_check_suppression(void *arg0);
 
 void func_150627D4(Actor *arg0) {
     arg0->unk2FB = 0;
     func_1503B840(arg0);
-    func_15039CC8(arg0);
+    actor_look_check_suppression(arg0);
 }
 
 /* Whole actor copies (Actor, 0x32C) and bank arithmetic (this view, 0x9A0) prove the strides. */
 
 void effect_send_actors_swapped_event(void *, void *);
-void func_15033EC4(s32, s32);
+void attachment_swap_actor_ids(s32, s32);
 void func_150615DC(void *);
 
 void actors_swap(Actor *arg0, Actor *arg1) {
@@ -5360,7 +5364,7 @@ void actors_swap(Actor *arg0, Actor *arg1) {
     arg1->spawnRecord = header;
     gCameras[secondIndex].actorExtension = arg1->extension;
     arg1->extension->firstPersonView = 0;
-    func_15033EC4(arg1->unique_id, arg0->unique_id);
+    attachment_swap_actor_ids(arg1->unique_id, arg0->unique_id);
     if (arg1->groundShadow != NULL) {
         effect_destroy(arg1->groundShadow);
         arg1->groundShadow = NULL;
@@ -5509,7 +5513,7 @@ void model_scroll_texture(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 
         table[arg1].words.w0 = word;
     }
 }
-void func_15094AB8(Vtx *, s16 (*)[2], s32, f32, s32, s32);
+void texture_rotate_coordinates(Vtx *, s16 (*)[2], s32, f32, s32, s32);
 
 void actors_scroll_model_texture(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
                    s32 arg5, s32 arg6) {
@@ -5518,7 +5522,7 @@ void actors_scroll_model_texture(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg
     s32 width;
     s32 height;
 
-    if (D_800C6360[arg0] != 0) {
+    if (gModelSavedTextureCoords[arg0] != 0) {
         for (i = 0; i != 0x19; i++) {
             if (gActors[i].interaction_state == 0) {
                 continue;
@@ -5529,16 +5533,16 @@ void actors_scroll_model_texture(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg
             if (gActors[i].visibleFlags == 0) {
                 continue;
             }
-            width = D_800C5338[arg0][arg5].width;
-            height = D_800C5338[arg0][arg5].height;
+            width = gModelTextures[arg0][arg5].width;
+            height = gModelTextures[arg0][arg5].height;
             if (arg6 != 0) {
                 width *= 2;
                 height *= 2;
             }
-            target = gActors[i].unk_28C[0][gFrameBufferIndex];
+            target = gActors[i].representationVertices[0][gFrameBufferIndex];
             if (target != 0) {
                 target += arg1;
-                func_15094AB8(target, D_800C6360[arg0] + arg3, arg2,
+                texture_rotate_coordinates(target, gModelSavedTextureCoords[arg0] + arg3, arg2,
                               (f32)arg4, height, width);
             }
         }
@@ -5551,13 +5555,13 @@ void actor_scroll_texture(Actor *arg0, s32 arg1, s32 arg2,
     s32 offset;
     s32 i;
 
-    target = arg0->unk_28C[arg0->representationIndex][gFrameBufferIndex];
-    source = arg0->unk_28C[arg0->representationIndex][!gFrameBufferIndex];
+    target = arg0->representationVertices[arg0->representationIndex][gFrameBufferIndex];
+    source = arg0->representationVertices[arg0->representationIndex][!gFrameBufferIndex];
     if (target == 0) {
         return;
     }
     if (arg1 != -1) {
-        offset = D_800C4020[arg0->id][arg1] * sizeof(Vtx);
+        offset = gModelVertexOffsets[arg0->id][arg1] * sizeof(Vtx);
         target = (Vtx *)((u8 *)target + offset);
         source = (Vtx *)((u8 *)source + offset);
     }

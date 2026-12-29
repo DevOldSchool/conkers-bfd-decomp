@@ -28,7 +28,7 @@ f32 sqrtf(f32);
 
 f32 cosf(f32);
 f32 sinf(f32);
-void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
+void collision_query_ground_in_range(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 
 void func_15129C30(Game1570E0Camera *arg0) {
     f32 sinYaw;
@@ -161,7 +161,7 @@ void func_15129C30(Game1570E0Camera *arg0) {
     }
     arg0->yawCopy = arg0->yaw;
     arg0->yawRadiansCopy = arg0->yawRadians = arg0->yaw * 0.017453292f;
-    func_1510E7A4((s32)&arg0->result644, (s32)&arg0->result648, &ground, (s32)&arg0->ground,
+    collision_query_ground_in_range((s32)&arg0->result644, (s32)&arg0->result648, &ground, (s32)&arg0->ground,
                   (s32)&arg0->result640, 0, arg0->x, arg0->y, arg0->z, arg0->y, 0, 0, -10000.0f, arg0->y);
 }
 

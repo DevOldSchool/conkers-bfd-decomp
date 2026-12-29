@@ -30,7 +30,7 @@ typedef struct Game137ED0Clock {
     f32 unk_108;
 } Game137ED0Clock;
 
-void func_1510AA44(Game137ED0Clock *clock) {
+void placed_object_update_frontend_clock(Game137ED0Clock *clock) {
     s32 lastMinute;
     s32 minute;
     s32 seconds;
@@ -90,27 +90,27 @@ void func_1510AA44(Game137ED0Clock *clock) {
 void placed_object_play_sound(s32, s32, s32, s16, s32, s32);
 f32 cosf(f32);                             /* extern */
 
-void func_1510ADD8(PlacedObject *arg0) {
-    f32 temp_fv0;
-    f32 temp_fv1;
+void placed_object_update_frontend_pendulum(PlacedObject *object) {
+    f32 cosineOrPhase;
+    f32 angleOrPeriod;
 
-    arg0->unk_80.f = (arg0->unk_80.f + ((3.1415927f * (f32) gFrameTicks) / 60.0f));
-    temp_fv0 = cosf(arg0->unk_80.f);
-    temp_fv1 = temp_fv0 * 10.0f;
-    arg0->spinX = arg0->angleX - temp_fv1;
-    arg0->angleX = temp_fv1;
-    if (arg0->unk_7C.w == 0) {
-        if (arg0->unk_80.f >= 3.1415927f) {
-            arg0->unk_7C.w = 1;
-            placed_object_play_sound((s32)arg0, 0x4CA, 0x2EE0, 0xC8, 0x3E8, 4);
+    object->unk_80.f = (object->unk_80.f + ((3.1415927f * (f32) gFrameTicks) / 60.0f));
+    cosineOrPhase = cosf(object->unk_80.f);
+    angleOrPeriod = cosineOrPhase * 10.0f;
+    object->spinX = object->angleX - angleOrPeriod;
+    object->angleX = angleOrPeriod;
+    if (object->unk_7C.w == 0) {
+        if (object->unk_80.f >= 3.1415927f) {
+            object->unk_7C.w = 1;
+            placed_object_play_sound((s32)object, 0x4CA, 0x2EE0, 0xC8, 0x3E8, 4);
         }
     } else {
-        temp_fv1 = 6.2831855f;
-        temp_fv0 = arg0->unk_80.f;
-        if (temp_fv1 <= temp_fv0) {
-            arg0->unk_7C.w = 0;
-            arg0->unk_80.f = (f32) (temp_fv0 - temp_fv1);
-            placed_object_play_sound((s32)arg0, 0x4CB, 0x2EE0, 0xC8, 0x3E8, 4);
+        angleOrPeriod = 6.2831855f;
+        cosineOrPhase = object->unk_80.f;
+        if (angleOrPeriod <= cosineOrPhase) {
+            object->unk_7C.w = 0;
+            object->unk_80.f = (f32) (cosineOrPhase - angleOrPeriod);
+            placed_object_play_sound((s32)object, 0x4CB, 0x2EE0, 0xC8, 0x3E8, 4);
         }
     }
 }

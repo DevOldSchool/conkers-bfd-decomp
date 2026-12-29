@@ -502,14 +502,14 @@ void func_15054A0C(Actor *arg0) {
 }
 void actor_finish_action_with_child(Actor *arg0, Actor *arg1) {
     arg1->extension->actionStage = 0;
-    func_151027E8(arg1);
+    beam_effect_send_owner_event(arg1);
     actor_remove((u8 *)arg0, 0);
 }
 void actor_play_animation(u8 *, u16, f32, f32, f32, f32, s32);
 s32 actor_add_attachment_set(u8 *, s32, f32, s32);
 void actor_remove_attachment_set(u8 *, s32);
 void func_1507C324(void *, void *);
-s32 func_151026BC(void *, s16, u8, u8, u8, s32);
+s32 beam_effect_create_preset(void *, s16, u8, u8, u8, s32);
 void motion_trail_start(u8 *, s32, s32);
 
 void func_15054A94(Actor *actor) {
@@ -628,12 +628,12 @@ void func_15054A94(Actor *actor) {
     if (other->animationId.uh == 0x10A && otherAnim->blendRemaining <= 0 && ready &&
         (state->heldButtons & 0x2000)) {
         if (actor->unk2E8 == 0) {
-            func_151026BC(other, -1, 3, 1, 0xFF, 1);
+            beam_effect_create_preset(other, -1, 3, 1, 0xFF, 1);
             actor->unk2E8 = 1;
         }
     } else if (actor->unk2E8 == 1) {
         actor->unk2E8 = 0;
-        func_151027E8(other);
+        beam_effect_send_owner_event(other);
     }
 }
 s32 func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -703,12 +703,12 @@ void func_15054F74(Actor *arg0) {
 }
 
 void func_15055260(Actor *arg0, Actor *arg1, s32 joint) {
-    func_150335C8(arg0, arg1, 0x4D, joint, 0, 0);
+    attachment_create_from_actor_transform(arg0, arg1, 0x4D, joint, 0, 0);
 }
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void sound_play_at_actor_overlap(u16, void *, s32, s32, s32);
 void sound_stop_actor(s32);
-void func_1503192C(void *, s32, s32, s32);
+void actor_set_attachment_opacity(void *, s32, s32, s32);
 f32 math_atan2(f32, f32);
 void actor_update_ground(void *, f32);
 void actor_move(void *);
@@ -862,7 +862,7 @@ void func_1505528C(Actor *actor) {
     } else {
         alpha = 0xFF;
     }
-    func_1503192C(actor, kind, alpha, 0);
+    actor_set_attachment_opacity(actor, kind, alpha, 0);
     if (kind == 0x1F) {
         dx = gCameras->position.x - actor->x_position;
         dy = gCameras->position.y - actor->y_position;

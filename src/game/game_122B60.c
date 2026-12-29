@@ -20,7 +20,7 @@ const f32 D_800A1B30[3] = { 0.0f, 465.0f, -102.0f };
 void underside_beam_destroy_children(TimedEffect *);
 void *memcpy(void *, const void *, u32);
 
-s32 func_150F56B0(ActorAttachment *attachment, Actor *actor) {
+s32 attachment_update_texture_frame(ActorAttachment *attachment, Actor *actor) {
     struct197 *animation;
     f32 weight;
     s32 frame;
@@ -71,7 +71,7 @@ s32 func_150F56B0(ActorAttachment *attachment, Actor *actor) {
             frame = (s32)(2 * weight) + 7;
         }
     }
-    attachment->textures[0] = D_80090274[frame];
+    attachment->textures[0] = gAttachmentTextureFrames[frame];
     return 0;
 }
 typedef struct Game122B60Command {
@@ -79,7 +79,7 @@ typedef struct Game122B60Command {
     u32 w1;
 } Game122B60Command;
 
-s32 func_150F5A54(ActorAttachment *arg0, Actor *arg1) {
+s32 attachment_animate_first_tile(ActorAttachment *attachment, Actor *actor) {
     struct197 *animation;
     Game122B60Command *commands;
     s32 remaining;
@@ -89,17 +89,17 @@ s32 func_150F5A54(ActorAttachment *arg0, Actor *arg1) {
     s32 index;
     s32 value;
 
-    animation = arg1->animation;
+    animation = actor->animation;
     if (animation == NULL) {
         return 0;
     }
-    commands = (Game122B60Command *)*arg0->displayLists;
+    commands = (Game122B60Command *)*attachment->displayLists;
     remaining = 1;
     flag = 0;
-    switch (arg0->unk_38) {
+    switch (attachment->unk_38) {
     case 0:
-        if (arg1->animationId.uh == 5) {
-            arg0->unk_38 = 1;
+        if (actor->animationId.uh == 5) {
+            attachment->unk_38 = 1;
             weight = 1.0f;
         } else {
             flag = 1;
@@ -112,12 +112,12 @@ s32 func_150F5A54(ActorAttachment *arg0, Actor *arg1) {
         weight = 0.0f;
         break;
     }
-    if (arg1->animationId.uh == 5) {
+    if (actor->animationId.uh == 5) {
         if (animation->animationTime < 69.0f) {
             weight = 1.0f;
         } else if (animation->animationTime > 84.0f) {
             weight = 0.0f;
-            arg0->unk_38 = 2;
+            attachment->unk_38 = 2;
         } else {
             // RULE-EXCEPTION: in-place update, the quotient lands in weight's $f0 at 0x150F5B5C (div.s $fv0,$ft1,$ft2); one expression scores 70, a separate ratio local 30
             weight = (animation->animationTime - 69.0f) / 15.0f;

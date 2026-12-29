@@ -131,7 +131,7 @@ s32 func_15085DF8(f32 x, f32 y, f32 z, s8 type, s8 group) {
     return found;
 }
 Zone *path_node_find_zone(s32);
-s32 func_150A32B4(Zone *, s32, s32, s32);
+s32 zone_contains_point(Zone *, s32, s32, s32);
 s32 func_15086364(s32, s8, s8, u8 *, u8 *);
 
 s32 func_15086098(f32 x, f32 y, f32 z, s8 targetCount, s8 avoidCount, u8 *targets, u8 *avoid) {
@@ -159,7 +159,7 @@ s32 func_15086098(f32 x, f32 y, f32 z, s8 targetCount, s8 avoidCount, u8 *target
     node = func_15085DF8(x, y, z, 0, func_15085DA8(y));
     if (targetCount > 0 && node != 0xFF) {
         target = path_node_find_zone(node);
-        if (target != NULL && func_150A32B4(target, x, y, z) != 0) {
+        if (target != NULL && zone_contains_point(target, x, y, z) != 0) {
             result = func_15086364(node, targetCount, avoidCount, targets, avoid);
         } else {
             point = &gPathNodes[node];

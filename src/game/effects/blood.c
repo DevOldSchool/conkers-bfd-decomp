@@ -313,7 +313,7 @@ void blood_drip_update(BloodDripEffect *drip) {
     drip->previous = *(Vec3f *)position;
     drip->flags &= ~8;
     if (!dead) {
-        if ((drip->updateCallback != -1) && (D_80089AA0[drip->updateCallback](drip) == 0)) {
+        if ((drip->updateCallback != -1) && (gBloodDripUpdateCallbacks[drip->updateCallback](drip) == 0)) {
             dead = 1;
         }
     }
@@ -1129,7 +1129,7 @@ s32 blood_screen_splat_update(ScreenEffect *arg0) {
     }
     return inBounds;
 }
-s32 func_15046460(Vec3f *, u16, f32, Game71820Hit *);
+s32 collision_search_placed_object_ground(Vec3f *, u16, f32, Game71820Hit *);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *liquid_mist_create(u8, void *, f32 *, f32, f32, f32, f32, s16, u8, s16, s16, u8, u8, s32);
 void *liquid_trail_create(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
@@ -1159,7 +1159,7 @@ void blood_create_along_direction(f32 *arg0, f32 *arg1, f32 arg2, u8 arg3, s32 g
     position.x = arg0[0];
     position.y = 10000.0f;
     position.z = arg0[2];
-    if (func_15046460(&position, 0, arg0[1], &hit) != 0 && hit.active == 3) {
+    if (collision_search_placed_object_ground(&position, 0, arg0[1], &hit) != 0 && hit.active == 3) {
         drops = (random_u32() % 11) + 10;
         for (; drops > 0; drops--) {
             speed = ((random_fraction() * 67.0f) + 86.0f) * 0.001f;
@@ -3432,24 +3432,24 @@ typedef void (*BloodSprayHook)(BloodSprayEffect *);
 
 void blood_drip_emit_red_sprite(f32, f32, f32, f32, f32, f32, u8 *);
 void blood_drip_emit_in_water(f32, f32, f32, s32, f32, s32, void *);
-void func_151AB3A4(f32, f32, f32, f32, f32, f32, void *);
-void func_150C60D8(f32, f32, f32, f32, f32, f32, void *);
-void func_150C6A08(f32, f32, f32, f32, f32, f32, void *);
+void blood_drip_emit_submerged_bubbles(f32, f32, f32, f32, f32, f32, void *);
+void blood_drip_emit_bubbles_4(f32, f32, f32, f32, f32, f32, void *);
+void blood_drip_emit_bubbles_5(f32, f32, f32, f32, f32, f32, void *);
 void func_151AE890(f32, f32, f32, f32, f32, f32, u8 *);
 void func_150EA5CC(f32, f32, f32, f32, f32, f32);
 void func_151B4E4C(f32, f32, f32, f32, f32, f32, void *);
 void func_151B50A4(f32, f32, f32, f32, f32, f32, void *);
 void func_151AF338(f32, f32, f32, f32, f32, f32, void *);
 void blood_drip_emit_sparks(f32, f32, f32, f32, f32, f32, void *);
-u8 func_151AB6B8(void *);
-s32 func_150C63EC(void *);
-s32 func_150C6D1C(void *);
-void func_151AB788(void *);
-void func_150C6410(u8 *);
-void func_150C6D40(u8 *);
-void func_151AB7D8(void *);
-void func_150C6438(u8 *);
-void func_150C6D68(u8 *);
+u8 blood_drip_update_submerged(void *);
+s32 blood_drip_update_emitter_4(void *);
+s32 blood_drip_update_emitter_5(void *);
+void blood_drip_free_later_submerged(void *);
+void blood_drip_free_later_emitter_4(u8 *);
+void blood_drip_free_later_emitter_5(u8 *);
+void blood_drip_free_submerged(void *);
+void blood_drip_free_emitter_4(u8 *);
+void blood_drip_free_emitter_5(u8 *);
 void blood_trail_emit_sprite(f32, f32, f32, f32, f32, f32, u8 *);
 void blood_trail_emit_bubble(f32, f32, f32, s32, s32, s32, void *);
 void func_151B86F4(f32, f32, f32, f32, f32, f32, void *);
@@ -3494,9 +3494,9 @@ void (*gBloodDripEmitCallbacks[])(f32, f32, f32, f32, f32, f32, void *) = {
     (BloodEmitter)func_151348F0,
     (BloodEmitter)blood_drip_emit_red_sprite,
     (BloodEmitter)blood_drip_emit_in_water,
-    (BloodEmitter)func_151AB3A4,
-    (BloodEmitter)func_150C60D8,
-    (BloodEmitter)func_150C6A08,
+    (BloodEmitter)blood_drip_emit_submerged_bubbles,
+    (BloodEmitter)blood_drip_emit_bubbles_4,
+    (BloodEmitter)blood_drip_emit_bubbles_5,
     (BloodEmitter)func_151AE890,
     (BloodEmitter)func_150EA5CC,
     (BloodEmitter)func_151B4E4C,
@@ -3504,16 +3504,16 @@ void (*gBloodDripEmitCallbacks[])(f32, f32, f32, f32, f32, f32, void *) = {
     (BloodEmitter)func_151AF338,
     (BloodEmitter)blood_drip_emit_sparks,
 };
-s32 (*D_80089AA0[])(void *) = {
-    (BloodDripCallback)func_151AB6B8,
-    (BloodDripCallback)func_150C63EC,
-    (BloodDripCallback)func_150C6D1C,
+s32 (*gBloodDripUpdateCallbacks[])(void *) = {
+    (BloodDripCallback)blood_drip_update_submerged,
+    (BloodDripCallback)blood_drip_update_emitter_4,
+    (BloodDripCallback)blood_drip_update_emitter_5,
 };
 void (*gBloodDripFreeLaterCallbacks[])(void) = {
     (BloodHook)blood_drip_free_later,
-    (BloodHook)func_151AB788,
-    (BloodHook)func_150C6410,
-    (BloodHook)func_150C6D40,
+    (BloodHook)blood_drip_free_later_submerged,
+    (BloodHook)blood_drip_free_later_emitter_4,
+    (BloodHook)blood_drip_free_later_emitter_5,
     (BloodHook)blood_drip_free_later,
     (BloodHook)blood_drip_free_later,
     (BloodHook)blood_drip_free_later,
@@ -3523,9 +3523,9 @@ void (*gBloodDripFreeLaterCallbacks[])(void) = {
 };
 void (*gBloodDripFreeCallbacks[])(void) = {
     (BloodHook)blood_drip_free,
-    (BloodHook)func_151AB7D8,
-    (BloodHook)func_150C6438,
-    (BloodHook)func_150C6D68,
+    (BloodHook)blood_drip_free_submerged,
+    (BloodHook)blood_drip_free_emitter_4,
+    (BloodHook)blood_drip_free_emitter_5,
     (BloodHook)blood_drip_free,
     (BloodHook)blood_drip_free,
     (BloodHook)blood_drip_free,

@@ -15,12 +15,12 @@ void multiplayer_update_flag(s16, s32);
 void player_state_init(s16, s16);
 void player_reset_health_display(void);
 void tasks_init(void);
-void func_1503FB08(void);
+void task_list_reset_motion(void);
 void bots_reset(void);
 
 void game_start_at_level(s16 arg0, s16 arg1, s16 arg2) {
     gLevelStartKind = 2;
-    func_1503FB08();
+    task_list_reset_motion();
     gLevel = gNextLevel = arg2;
     level_reset_entrances(gLevelEntrances[0]);
     cutscene_clear_pending();
@@ -36,13 +36,13 @@ void game_start_at_level(s16 arg0, s16 arg1, s16 arg2) {
     gLoadScreenWhite = 0;
 }
 void func_150006E0(s32);
-void func_15000AC0(void);
-void func_15002F40(s32);
+void level_texture_orbit_reset(void);
+void collision_set_actor_floor_margin(s32);
 void level_load_header(s32);
 void collision_load_level(s32);
 void collision_build_trees(void);
 void func_150039B0(s32);
-void func_15004574(void);
+void placed_object_cache_mesh_pointers(void);
 void func_15004D50(void);
 void detached_parts_reset(void);
 void actor_matrices_alloc(void);
@@ -76,7 +76,7 @@ void func_15016500(void);
 void func_15016670(void);
 void respawn_load_points(s32);
 void func_1501748C(s16);
-void func_15017578(s32);
+void scene_groups_load(s32);
 void hud_reset(void);
 void task_start_level_scripts(void);
 void views_init(s32, s32);
@@ -95,7 +95,7 @@ void task_run_scripts(s32);
 s32 level_allows_saving(void);
 void save_update_checkpoint(void);
 void views_set_clip_planes(s32);
-void func_1511F980(void);
+void placed_object_reset_door_groups(void);
 void camera_set_snap_frames(void *, s32);
 void fog_init_level(s32);
 void wipe_start_opening(s32);
@@ -200,7 +200,7 @@ void level_load(void) {
         gHealthPiecesTarget = gHealthPiecesShown = 3;
         player_set_stat(0, 5, 3);
     }
-    func_15002F40(gLevel);
+    collision_set_actor_floor_margin(gLevel);
     rumble_stop_all();
     display_list_alloc();
     actors_reset();
@@ -209,7 +209,7 @@ void level_load(void) {
     views_init(D_800BE9E8, 1);
     shared_model_reset();
     fades_reset();
-    func_15000AC0();
+    level_texture_orbit_reset();
     func_15012780();
     ground_sprites_reset();
     func_15044370();
@@ -222,12 +222,12 @@ void level_load(void) {
     func_1502AAF8(gLevel);
     level_load_model(gLevel);
     placed_objects_load(gLevel, 1);
-    func_15004574();
-    func_1511F980();
+    placed_object_cache_mesh_pointers();
+    placed_object_reset_door_groups();
     collision_load_level(gLevel);
     collision_build_trees();
     func_150039B0(gLevel);
-    func_15017578(gLevel);
+    scene_groups_load(gLevel);
     placed_objects_init(gLevel);
     cutscene_init_level(gLevel);
     music_start_level();
@@ -335,17 +335,17 @@ void cutscene_init_level(s32 level) {
 
     gCutsceneActorsOnly = 0;
     gCutsceneIsGeneric = 0;
-    D_800C3670 = 0;
+    gCutsceneAssumeWatched = 0;
     cutscene_reset_slot(0);
     cutscene_reset_slot(1);
-    D_800C3663 = 0;
+    gCutsceneOriginSet = 0;
     for (i = 0; i < 3; i++) {
-        D_800C3CA0[i].owner = 0;
-        D_800C3CA0[i].descriptor.count = 0;
+        gCutsceneTextSlots[i].owner = 0;
+        gCutsceneTextSlots[i].descriptor.count = 0;
     }
     D_800C3681 = 0;
     D_800C3682 = 0;
-    D_800C3683 = 0;
+    gCutsceneBlockPause = 0;
 }
 
 void cutscene_start(s32, s32, s32, s32, s32);
@@ -354,10 +354,10 @@ void cutscene_start_pending(void) {
     s32 index = gPendingCutscene - 1;
 
     if (gPendingCutscene != 0) {
-        if (D_800C35C5 == 0) {
+        if (gCutscenePendingFreshStart == 0) {
             gCutsceneState[0] = 2;
         }
         gPendingCutscene = 0;
-        cutscene_start(gLevel, index, 0, D_800C3C90, D_800C3C94);
+        cutscene_start(gLevel, index, 0, gCutsceneSetupIndex, gCutsceneSetupArgument);
     }
 }

@@ -12,15 +12,15 @@
 /* The joint of the actor that actor_create_foot_ripple takes the impact position from, for each of its four kinds.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const u8 D_800A8F70[4] = { 5, 10, 19, 23 };
+const u8 gActorFootRippleJoints[4] = { 5, 10, 19, 23 };
 
-s32 func_15045800(Vec3f *, u16, f32, void *);
+s32 collision_find_second_list_ground(Vec3f *, u16, f32, void *);
 void surface_splash_create(Vec3f *, void *, s32, s32, s32);
 
-void func_151A99D0(ActorStateEffect *arg0) {
+void actor_state_splash_ground_to_shallow(ActorStateEffect *effect) {
     Actor *object;
 
-    object = arg0->actor;
+    object = effect->actor;
     {
         Vec3f position;
 
@@ -31,20 +31,20 @@ void func_151A99D0(ActorStateEffect *arg0) {
             position.y = object->y_position + 150.0f;
         }
         position.z = object->z_position;
-        if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
-            position.y = arg0->ground.height;
-            surface_splash_create(&position, &arg0->ground, 3, arg0->unk_0C,
-                          arg0->link.group);
+        if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
+            position.y = effect->ground.height;
+            surface_splash_create(&position, &effect->ground, 3, effect->unk_0C,
+                          effect->link.group);
         }
     }
 }
 void sound_start_at_actor(s32, s32, s32, s32, s32, void *);
-void func_151ABE00(void *);
+void body_drip_stop_for_actor(void *);
 
-void func_151A9AA4(ActorStateEffect *arg0) {
+void actor_state_splash_ground_to_deep(ActorStateEffect *effect) {
     Actor *object;
 
-    object = arg0->actor;
+    object = effect->actor;
     {
         Vec3f position;
         f32 height;
@@ -57,20 +57,20 @@ void func_151A9AA4(ActorStateEffect *arg0) {
             position.y = object->y_position + 150.0f;
         }
         position.z = object->z_position;
-        if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
-            position.y = arg0->ground.height;
-            surface_splash_create(&position, &arg0->ground, 3, arg0->unk_0C,
-                          arg0->link.group);
+        if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
+            position.y = effect->ground.height;
+            surface_splash_create(&position, &effect->ground, 3, effect->unk_0C,
+                          effect->link.group);
             sound_start_at_actor(0, 0x11, 0x5208, 0, 0, object);
         }
     }
-    func_151ABE00(object);
+    body_drip_stop_for_actor(object);
 }
 
-void func_151A9BA0(ActorStateEffect *arg0) {
+void actor_state_splash_air_to_shallow(ActorStateEffect *effect) {
     Actor *object;
 
-    object = arg0->actor;
+    object = effect->actor;
     {
         Vec3f position;
         f32 height;
@@ -83,29 +83,29 @@ void func_151A9BA0(ActorStateEffect *arg0) {
             position.y = object->y_position + 150.0f;
         }
         position.z = object->z_position;
-        if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
-            position.y = arg0->ground.height;
-            surface_splash_create(&position, &arg0->ground, 1, arg0->unk_0C,
-                          arg0->link.group);
+        if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
+            position.y = effect->ground.height;
+            surface_splash_create(&position, &effect->ground, 1, effect->unk_0C,
+                          effect->link.group);
             sound_start_at_actor(0, 0x11, 0x5208, 0, 0, object);
         }
     }
 }
 /* What the state effects of this unit keep for an actor. */
-typedef struct Game1D6E80Slot {
+typedef struct ActorSurfaceEffects {
     u8 pad00[0x14];
-    u8 *effectA;
-    u8 *effectC;            // a QuadEffect
-    u8 *effectB;
-} Game1D6E80Slot;
+    u8 *neckSpray;
+    u8 *surfaceMark;            // a QuadEffect
+    u8 *submergedDrips;
+} ActorSurfaceEffects;
 
-void func_151AA264(Actor *, Game71820Hit *);
+void actor_state_create_drip_on_ground_flag(Actor *, Game71820Hit *);
 
-void func_151A9CA0(ActorStateEffect *arg0) {
+void actor_state_splash_air_to_deep(ActorStateEffect *effect) {
     Actor *object;
     Vec3f position;
 
-    object = arg0->actor;
+    object = effect->actor;
     if ((object->extension == 0) || (object->extension->climbZone == 0)) {
         position.x = object->x_position;
         if (-9500.0f < object->waterY) {
@@ -114,22 +114,22 @@ void func_151A9CA0(ActorStateEffect *arg0) {
             position.y = object->y_position + 150.0f;
         }
         position.z = object->z_position;
-        if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
-            position.y = arg0->ground.height;
-            surface_splash_create(&position, &arg0->ground, 1,
-                          arg0->unk_0C,
-                          arg0->link.group);
+        if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
+            position.y = effect->ground.height;
+            surface_splash_create(&position, &effect->ground, 1,
+                          effect->unk_0C,
+                          effect->link.group);
             sound_start_at_actor(0, 8, 0x6978, 0, 0, object);
         }
-        func_151AA264(object, &arg0->ground);
-        func_151ABE00(object);
+        actor_state_create_drip_on_ground_flag(object, &effect->ground);
+        body_drip_stop_for_actor(object);
     }
 }
 
-void func_151A9DC0(ActorStateEffect *arg0) {
+void actor_state_splash_animation_to_shallow(ActorStateEffect *effect) {
     Actor *object;
 
-    object = arg0->actor;
+    object = effect->actor;
     {
         Vec3f position;
         f32 height;
@@ -142,20 +142,20 @@ void func_151A9DC0(ActorStateEffect *arg0) {
             position.y = object->y_position + 150.0f;
         }
         position.z = object->z_position;
-        if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
-            position.y = arg0->ground.height;
-            surface_splash_create(&position, &arg0->ground, 2, arg0->unk_0C,
-                          arg0->link.group);
+        if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
+            position.y = effect->ground.height;
+            surface_splash_create(&position, &effect->ground, 2, effect->unk_0C,
+                          effect->link.group);
             sound_start_at_actor(0, 0x11, 0x5208, 0, 0, object);
         }
     }
 }
-void func_151AA264(Actor *, Game71820Hit *);
+void actor_state_create_drip_on_ground_flag(Actor *, Game71820Hit *);
 
-void func_151A9EC0(ActorStateEffect *arg0) {
+void actor_state_splash_animation_to_deep(ActorStateEffect *effect) {
     Actor *object;
 
-    object = arg0->actor;
+    object = effect->actor;
     {
         Vec3f position;
         f32 height;
@@ -168,21 +168,21 @@ void func_151A9EC0(ActorStateEffect *arg0) {
             position.y = object->y_position + 150.0f;
         }
         position.z = object->z_position;
-        if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
-            position.y = arg0->ground.height;
-            surface_splash_create(&position, &arg0->ground, 2, arg0->unk_0C,
-                          arg0->link.group);
+        if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
+            position.y = effect->ground.height;
+            surface_splash_create(&position, &effect->ground, 2, effect->unk_0C,
+                          effect->link.group);
             sound_start_at_actor(0, 8, 0x6978, 0, 0, object);
         }
     }
-    func_151AA264(object, &arg0->ground);
-    func_151ABE00(object);
+    actor_state_create_drip_on_ground_flag(object, &effect->ground);
+    body_drip_stop_for_actor(object);
 }
 
-void func_151A9FC8(ActorStateEffect *arg0) {
+void actor_state_splash_leave_shallow(ActorStateEffect *effect) {
     Actor *object;
 
-    object = arg0->actor;
+    object = effect->actor;
     {
         Vec3f position;
 
@@ -193,18 +193,18 @@ void func_151A9FC8(ActorStateEffect *arg0) {
             position.y = object->y_position + 150.0f;
         }
         position.z = object->z_position;
-        if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
-            position.y = arg0->ground.height;
-            surface_splash_create(&position, &arg0->ground, 4, arg0->unk_0C,
-                          arg0->link.group);
+        if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
+            position.y = effect->ground.height;
+            surface_splash_create(&position, &effect->ground, 4, effect->unk_0C,
+                          effect->link.group);
         }
     }
 }
 
-void func_151AA09C(ActorStateEffect *arg0) {
+void actor_state_splash_leave_deep(ActorStateEffect *effect) {
     Actor *object;
 
-    object = arg0->actor;
+    object = effect->actor;
     {
         Vec3f position;
 
@@ -215,10 +215,10 @@ void func_151AA09C(ActorStateEffect *arg0) {
             position.y = object->y_position + 150.0f;
         }
         position.z = object->z_position;
-        if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
-            position.y = arg0->ground.height;
-            surface_splash_create(&position, &arg0->ground, 4, arg0->unk_0C,
-                          arg0->link.group);
+        if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
+            position.y = effect->ground.height;
+            surface_splash_create(&position, &effect->ground, 4, effect->unk_0C,
+                          effect->link.group);
         }
     }
 }
@@ -228,7 +228,7 @@ void func_151AA170(s32 arg0) {
 void trail_effect_send_event(void *, u8);
 void wake_trails_start(void *);
 
-void func_151AA17C(ActorStateEffect *effect) {
+void actor_state_start_wake_at_surface(ActorStateEffect *effect) {
     Actor *actor;
     struct { Actor *actor; u8 key; } message;
 
@@ -239,13 +239,13 @@ void func_151AA17C(ActorStateEffect *effect) {
     timed_effect_send_event((s32 *)(s32)&message, 0xA);
     wake_trails_start(effect);
 }
-void func_151AA1D0(void) {
+void actor_state_stop_wake_off_surface(void) {
     wake_trails_stop();
 }
-void func_151AA1F0(void) {
+void actor_state_stop_wake_when_still(void) {
     wake_trails_stop();
 }
-void func_151AA210(ActorStateEffect *effect) {
+void actor_state_start_wake_on_motion(ActorStateEffect *effect) {
     Actor *actor;
     struct { Actor *actor; u8 key; } message;
 
@@ -257,7 +257,7 @@ void func_151AA210(ActorStateEffect *effect) {
     wake_trails_start(effect);
 }
 
-void func_151AA264(Actor *arg0, Game71820Hit *arg1) {
+void actor_state_create_drip_on_ground_flag(Actor *actor, Game71820Hit *ground) {
     struct {
         s32 field00;
         s32 field04;
@@ -274,11 +274,11 @@ void func_151AA264(Actor *arg0, Game71820Hit *arg1) {
         s8 field2D;
     } packet;
 
-    if (arg1->flags & 1) {
+    if (ground->flags & 1) {
         packet.field00 = 0;
         packet.field04 = 0;
-        packet.field08 = arg0->unique_id;
-        packet.owner = arg0;
+        packet.field08 = actor->unique_id;
+        packet.owner = actor;
         packet.field10 = 1;
         packet.vector14.x = 0.0f;
         packet.vector14.y = 0.0f;
@@ -293,7 +293,7 @@ void func_151AA264(Actor *arg0, Game71820Hit *arg1) {
         blood_drip_create(&packet, 0, 0xFFU, 0);
     }
 }
-void *func_1515A238(f32 *, f32 *, f32, s32, s32, f32, s32, s32, s32, s32, s32);
+void *bubble_create_with_ground(f32 *, f32 *, f32, s32, s32, f32, s32, s32, s32, s32, s32);
 f32 random_fraction();
 
 void blood_drip_emit_in_water(f32 arg0, f32 arg1, f32 arg2, s32 arg3,
@@ -307,7 +307,7 @@ void blood_drip_emit_in_water(f32 arg0, f32 arg1, f32 arg2, s32 arg3,
     if (object->waterY < arg1) {
         return;
     }
-    if (func_1515A920(object, &reference) == 0) {
+    if (actor_state_effect_get_ground(object, &reference) == 0) {
         reference = 0;
     }
     velocity[0] = 0.0f;
@@ -316,7 +316,7 @@ void blood_drip_emit_in_water(f32 arg0, f32 arg1, f32 arg2, s32 arg3,
     position[0] = arg0;
     position[1] = arg1;
     position[2] = arg2;
-    func_1515A238(position, velocity, ((random_fraction() * 311.0f) + 454.0f) * 0.001f, 0x3F7901C1,
+    bubble_create_with_ground(position, velocity, ((random_fraction() * 311.0f) + 454.0f) * 0.001f, 0x3F7901C1,
                    reference, (random_fraction() * 101.0f) + 101.0f,
                    (random_u32() % 31U) + 0x32,
                    (random_u32() % 101U) + 0x64, 1,
@@ -432,7 +432,7 @@ typedef struct {
     u8 pad24[4];
 } Game1D6E80Extra;
 
-void *func_151303BC(SpriteEffectParams *, u8, s32);
+void *sprite_effect_create_default(SpriteEffectParams *, u8, s32);
 f32 random_fraction(void);
 
 typedef struct Game1D6E80Emitter { u8 pad00[0x74]; f32 speed; } Game1D6E80Emitter;
@@ -495,7 +495,7 @@ void blood_spray_emit_cloud(Vec3f *arg0, Vec3f *arg1,
     extra.values1[0] = (random_fraction() * 0.1f + 0.08f) * extra.scale;
     extra.values1[1] = (random_fraction() * 0.1f + 0.08f) * extra.scale;
     particle.gravity = (random_fraction() * 70.0f + 73.0f) * 0.001f;
-    result = func_151303BC(&particle, 2U, 0x28);
+    result = sprite_effect_create_default(&particle, 2U, 0x28);
     if (result != 0) {
         memcpy(result + 1, &extra, 0x28U);
     }
@@ -511,43 +511,43 @@ f32 blood_spray_power_cosine(u8 *arg0) {
     return result;
 }
 void *actor_create_neck_blood_spray(Actor *, struct ActorStateEffect *);
-s32 func_151AB2C4(s32, struct ActorStateEffect *);
+s32 actor_state_create_submerged_drips(s32, struct ActorStateEffect *);
 
-void func_151AAABC(ActorStateEffect *arg0) {
-    s32 id;
-    Game1D6E80Slot *slot;
+void actor_state_request_submerged_effects(ActorStateEffect *stateEffect) {
+    s32 actorAddress;
+    ActorSurfaceEffects *slot;
 
-    id = (s32)arg0->actor;
-    slot = (Game1D6E80Slot *)(arg0 + 1);
-    if (slot->effectA != NULL) {
-        Game1D6E80SpawnLocals *spawn = (Game1D6E80SpawnLocals *)(slot->effectA + 0x80);
+    actorAddress = (s32)stateEffect->actor;
+    slot = (ActorSurfaceEffects *)(stateEffect + 1);
+    if (slot->neckSpray != NULL) {
+        Game1D6E80SpawnLocals *spawn = (Game1D6E80SpawnLocals *)(slot->neckSpray + 0x80);
 
         spawn->active = 1;
     } else {
-        slot->effectA = actor_create_neck_blood_spray((Actor *)id, arg0);
+        slot->neckSpray = actor_create_neck_blood_spray((Actor *)actorAddress, stateEffect);
     }
-    if (slot->effectB != NULL) {
-        Game1D6E80SpawnLocals *effect = (Game1D6E80SpawnLocals *)(slot->effectB + 0x58);
+    if (slot->submergedDrips != NULL) {
+        Game1D6E80SpawnLocals *effect = (Game1D6E80SpawnLocals *)(slot->submergedDrips + 0x58);
 
         effect->active = 1;
     } else {
-        slot->effectB = (u8 *)func_151AB2C4(id, arg0);
+        slot->submergedDrips = (u8 *)actor_state_create_submerged_drips(actorAddress, stateEffect);
     }
 }
 
 void blood_spray_free_later_owned(BloodSprayEffect *arg0) {
-    Game1D6E80Slot *temp_v0;
+    ActorSurfaceEffects *temp_v0;
 
-    temp_v0 = (Game1D6E80Slot *)(*(ActorStateEffect **)(arg0 + 1) + 1);
-    temp_v0->effectA = 0;
+    temp_v0 = (ActorSurfaceEffects *)(*(ActorStateEffect **)(arg0 + 1) + 1);
+    temp_v0->neckSpray = 0;
     blood_spray_free_later(arg0);
 }
 
 void blood_spray_free_owned(BloodSprayEffect *arg0) {
-    Game1D6E80Slot *temp_v0;
+    ActorSurfaceEffects *temp_v0;
 
-    temp_v0 = (Game1D6E80Slot *)(*(ActorStateEffect **)(arg0 + 1) + 1);
-    temp_v0->effectA = 0;
+    temp_v0 = (ActorSurfaceEffects *)(*(ActorStateEffect **)(arg0 + 1) + 1);
+    temp_v0->neckSpray = 0;
     blood_spray_free(arg0);
 }
 s32 blood_spray_check_active(BloodSprayEffect *arg0) {
@@ -571,7 +571,7 @@ s32 collision_search_ground(void *, u16, f32, void *);
 void collision_get_actor_ground(void *, void *);
 void liquid_ripple_create(u8, f32, s16, s32, f32 *, u8, s32);
 
-void actor_create_foot_ripple(Actor *arg0, s32 arg1) {
+void actor_create_foot_ripple(Actor *actor, s32 footIndex) {
     Vec3f joint;
     Game1D6E80ImpactHit hit;
     f32 height;
@@ -579,10 +579,10 @@ void actor_create_foot_ripple(Actor *arg0, s32 arg1) {
     u8 color;
     Vec3f position;
 
-    if (arg0 != 0 && arg0->jointMatrices != NULL) {
+    if (actor != 0 && actor->jointMatrices != NULL) {
         color = liquid_get_level_kind();
-        matrix_get_position(arg0->jointMatrices, D_800A8F70[(u8)arg1], &joint);
-        collision_get_actor_ground(&hit, arg0);
+        matrix_get_position(actor->jointMatrices, gActorFootRippleJoints[(u8)footIndex], &joint);
+        collision_get_actor_ground(&hit, actor);
         query.x = joint.x;
         height = joint.y + 50.0f;
         query.y = height;
@@ -626,22 +626,22 @@ void actor_create_foot_ripple(Actor *arg0, s32 arg1) {
     }
 }
 
-s32 func_151AADBC(TrailEffect *arg0) {
-    s32 var_v1;
+s32 trail_motion_fade_by_sixteen(TrailEffect *trail) {
+    s32 alphaLimit;
     TrailMotion *motion;
 
-    motion = arg0->data;
-    var_v1 = arg0->timer;
-    var_v1 *= 0x10;
-    if (var_v1 >= 0x100) {
-        var_v1 = 0xFF;
+    motion = trail->data;
+    alphaLimit = trail->timer;
+    alphaLimit *= 0x10;
+    if (alphaLimit >= 0x100) {
+        alphaLimit = 0xFF;
     }
-    if (var_v1 < motion->alpha) {
-        motion->alpha = var_v1;
+    if (alphaLimit < motion->alpha) {
+        motion->alpha = alphaLimit;
     }
     return 1;
 }
-typedef struct Game1D6E80GlowState {
+typedef struct ActorMark7State {
     void *owner;
     u8 request;
     f32 base;
@@ -651,25 +651,25 @@ typedef struct Game1D6E80GlowState {
     s16 basePeriod;
     s16 periodRange;
     f32 interpolation;
-} Game1D6E80GlowState;
+} ActorMark7State;
 
 void *memcpy(void *, const void *, u32);
 f32 random_fraction(void);
 
-void func_151AADF8(ActorStateEffect *effect) {
+void actor_state_request_surface_mark(ActorStateEffect *effect) {
     Actor *object;
-    Game1D6E80Slot *sub;
+    ActorSurfaceEffects *sub;
 
     object = effect->actor;
-    sub = (Game1D6E80Slot *)(effect + 1);
-    if (sub->effectC != NULL) {
-        Game1D6E80GlowState *glow = (Game1D6E80GlowState *)((QuadEffect *)sub->effectC + 1);
+    sub = (ActorSurfaceEffects *)(effect + 1);
+    if (sub->surfaceMark != NULL) {
+        ActorMark7State *glow = (ActorMark7State *)((QuadEffect *)sub->surfaceMark + 1);
 
         glow->request = 1;
     } else {
         Vec3f position;
         QuadEffectParams descriptor;
-        Game1D6E80GlowState state;
+        ActorMark7State state;
         f32 scale;
         u8 color;
         u32 thirdRandom;
@@ -683,7 +683,7 @@ void func_151AADF8(ActorStateEffect *effect) {
             position.y = object->y_position + 150.0f;
         }
         position.z = object->z_position;
-        if (func_15045800(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
+        if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
             color = liquid_get_level_kind();
             position.y = effect->ground.height;
             scale = random_fraction() * 30.0f + 50.0f;
@@ -713,12 +713,12 @@ void func_151AADF8(ActorStateEffect *effect) {
             firstRandom = random_u32();
             secondRandom = random_u32();
             thirdRandom = random_u32();
-            sub->effectC = quad_effect_create_on_triangle(&descriptor, 7, 1, (s32)effect->ground.points,
+            sub->surfaceMark = quad_effect_create_on_triangle(&descriptor, 7, 1, (s32)effect->ground.points,
                                      position.x, position.y, position.z, scale, scale,
                                      (u8)(firstRandom & 0xFF), (u8)(((thirdRandom & 1) * 2) + (secondRandom & 1)),
                                      0x20, 0xFF, 1);
-            if (sub->effectC != NULL) {
-                memcpy((QuadEffect *)sub->effectC + 1, &state, 0x20);
+            if (sub->surfaceMark != NULL) {
+                memcpy((QuadEffect *)sub->surfaceMark + 1, &state, 0x20);
             }
         }
     }
@@ -727,52 +727,52 @@ f32 random_fraction();                                /* extern */
 
 typedef struct {
     u8 pad0[4];
-    u8 unk4;
+    u8 request;
     u8 pad5[3];
-    f32 unk8;
-    f32 unkC;
-    f32 unk10;
-    s16 unk14;
-    s16 unk16;
-    s16 unk18;
+    f32 base;
+    f32 range;
+    f32 targetSpeed;
+    s16 timer;
+    s16 basePeriod;
+    s16 periodRange;
     u8 pad1A[2];
-    f32 unk1C;
-} Game1D6E80Timer;
+    f32 interpolation;
+} ActorMark7Timer;
 
-s8 func_151AB090(QuadEffect *arg0) {
-    s8 var_a2;
-    Game1D6E80Timer *timer;
+s8 actor_state_update_surface_mark(QuadEffect *mark) {
+    s8 requested;
+    ActorMark7Timer *timer;
 
-    var_a2 = 1;
-    timer = (Game1D6E80Timer *)(arg0 + 1);
-    if (timer->unk4 == 0) {
-        var_a2 = 0;
+    requested = 1;
+    timer = (ActorMark7Timer *)(mark + 1);
+    if (timer->request == 0) {
+        requested = 0;
     }
-    timer->unk4 = 0;
-    timer->unk14 = timer->unk14 - gFrameTicks;
-    if (timer->unk14 < 0) {
-        timer->unk14 = timer->unk16 + (random_u32() % (u32) (timer->unk18 + 1));
-        timer->unk10 = timer->unk8 + (timer->unkC * random_fraction());
+    timer->request = 0;
+    timer->timer = timer->timer - gFrameTicks;
+    if (timer->timer < 0) {
+        timer->timer = timer->basePeriod + (random_u32() % (u32) (timer->periodRange + 1));
+        timer->targetSpeed = timer->base + (timer->range * random_fraction());
     }
-    arg0->frameSpeed += (s32)((timer->unk10 - (f32)arg0->frameSpeed) * timer->unk1C);
-    return var_a2;
+    mark->frameSpeed += (s32)((timer->targetSpeed - (f32)mark->frameSpeed) * timer->interpolation);
+    return requested;
 }
 
-s32 func_151AB180(QuadEffect *arg0) {
-    u8 (*temp_v0)[0x58];
+s32 actor_state_detach_surface_mark(QuadEffect *mark) {
+    u8 (*owner)[0x58];
 
-    temp_v0 = *(void **)(arg0 + 1);
-    *(s32 *)((++temp_v0)[0] + 0x18) = 0;
-    *(void **)(arg0 + 1) = 0;
-    arg0->flags |= 2;
-    quad_effect_set_callbacks(arg0, 0, 0);
+    owner = *(void **)(mark + 1);
+    *(s32 *)((++owner)[0] + 0x18) = 0;
+    *(void **)(mark + 1) = 0;
+    mark->flags |= 2;
+    quad_effect_set_callbacks(mark, 0, 0);
     return 0;
 }
 
-void func_151AB1C4(ActorStateEffect *arg0) {
+void actor_state_splash_submerge(ActorStateEffect *effect) {
     Actor *object;
 
-    object = arg0->actor;
+    object = effect->actor;
     {
         Vec3f position;
         f32 height;
@@ -785,14 +785,14 @@ void func_151AB1C4(ActorStateEffect *arg0) {
             position.y = object->y_position + 150.0f;
         }
         position.z = object->z_position;
-        if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
-            position.y = arg0->ground.height;
-            surface_splash_create(&position, &arg0->ground, 3, arg0->unk_0C,
-                          arg0->link.group);
+        if (collision_find_second_list_ground(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
+            position.y = effect->ground.height;
+            surface_splash_create(&position, &effect->ground, 3, effect->unk_0C,
+                          effect->link.group);
             sound_start_at_actor(0, 0x11, 0x5208, 0, 0, object);
         }
     }
-    func_151AA264(object, &arg0->ground);
+    actor_state_create_drip_on_ground_flag(object, &effect->ground);
 }
 void *memcpy(void *, const void *, u32);
 
@@ -821,18 +821,18 @@ typedef struct Game1D6E80SpawnPacket {
     s8 field_39;
 } Game1D6E80SpawnPacket;
 
-s32 func_151AB2C4(s32 arg0, ActorStateEffect *arg1) {
+s32 actor_state_create_submerged_drips(s32 actorAddress, ActorStateEffect *stateEffect) {
     Game1D6E80SpawnPacket packet;
     BloodDripEffect *result;
 
-    packet.field_00 = arg1;
+    packet.field_00 = stateEffect;
     packet.field_06 = 0;
     packet.field_04 = 1;
-    packet.field_08 = *(f32 *)(arg0 + 0x118);
+    packet.field_08 = *(f32 *)(actorAddress + 0x118);
     packet.field_0C = 0;
     packet.field_10 = 0;
-    packet.field_14 = *(u8 *)(arg0 + 0x3B);
-    packet.field_18 = arg0;
+    packet.field_14 = *(u8 *)(actorAddress + 0x3B);
+    packet.field_18 = actorAddress;
     packet.field_1C = 1;
     packet.field_20 = 0.0f;
     packet.field_24 = 0.0f;
@@ -858,19 +858,19 @@ typedef struct Game1D6E80BurstMotion {
     f32 amount2, amount3, sourceScale;
 } Game1D6E80BurstMotion;
 
-void *func_151303BC(SpriteEffectParams *, u8, s32);
+void *sprite_effect_create_default(SpriteEffectParams *, u8, s32);
 
-/* The payload that func_151AB2C4 gives a drop. */
-typedef struct Game1D6E80DropPayload {
+/* The payload that actor_state_create_submerged_drips gives a drop. */
+typedef struct SubmergedDripPayload {
     ActorStateEffect *state;
     u8 active;
     u8 unk_05;
     u16 sound;              // 0 for none
     f32 waterY;
-} Game1D6E80DropPayload;
+} SubmergedDripPayload;
 
-void func_151AB3A4(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
-                  f32 arg4, f32 arg5, BloodDripEffect *arg6) {
+void blood_drip_emit_submerged_bubbles(f32 x, f32 y, f32 z, f32 arg3,
+                  f32 arg4, f32 arg5, BloodDripEffect *drip) {
     SpriteEffectParams burst;
     SpriteEffect *spawned;
     Game1D6E80BurstMotion motion;
@@ -895,15 +895,15 @@ void func_151AB3A4(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     burst.unk_61 = 5;
     burst.updateCallback = 4;
     burst.expiredCallback = -1;
-    burst.position.x = arg0;
-    burst.position.y = arg1;
+    burst.position.x = x;
+    burst.position.y = y;
     burst.offset.x = 0.0f;
     burst.offset.y = 0.0f;
     burst.offset.z = 0.0f;
     burst.fadeTime = 30;
     burst.fadeRate = 8;
-    burst.position.z = arg2;
-    motion.sourceScale = ((Game1D6E80DropPayload *)(arg6 + 1))->waterY;
+    burst.position.z = z;
+    motion.sourceScale = ((SubmergedDripPayload *)(drip + 1))->waterY;
     motion.speed = 4.0f;
     motion.damping = 0.25f;
     motion.mode0 = 0;
@@ -927,21 +927,21 @@ void func_151AB3A4(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     motion.amount2 = (random_fraction() * 0.1f + 0.08f) * motion.size;
     motion.amount3 = (random_fraction() * 0.1f + 0.08f) * motion.size;
     burst.gravity = (random_fraction() * 60.0f + 21.0f) * 0.001f;
-    spawned = func_151303BC(&burst, 2, 0x28);
+    spawned = sprite_effect_create_default(&burst, 2, 0x28);
     if (spawned != NULL) memcpy(spawned + 1, &motion, 0x28);
 }
 s32 sound_play_with_pan(s32, s32, s32, s32, s32);
 void sound_stop(s32, void *);
 
-u8 func_151AB6B8(BloodDripEffect *arg0) {
+u8 blood_drip_update_submerged(BloodDripEffect *drip) {
     u8 result;
-    Game1D6E80DropPayload *state;
+    SubmergedDripPayload *state;
 
     result = 1;
-    state = (Game1D6E80DropPayload *)(arg0 + 1);
-    if ((((Game1D6E80DropPayload *)(arg0 + 1))->sound != 0) &&
+    state = (SubmergedDripPayload *)(drip + 1);
+    if ((((SubmergedDripPayload *)(drip + 1))->sound != 0) &&
         ((gCameras->specialFlags & 1) == 0)) {
-        sound_stop(state->sound, arg0);
+        sound_stop(state->sound, drip);
         state->sound = 0;
     } else if ((state->sound == 0) &&
                (gCameras->specialFlags & 1)) {
@@ -957,39 +957,39 @@ u8 func_151AB6B8(BloodDripEffect *arg0) {
 /* Call context: blood_drip_free_later: unique active project prototype */
 void sound_stop(s32, void *);
 
-void func_151AB788(void *arg0) {
-    Game1D6E80DropPayload *state;
-    Game1D6E80Slot *data;
+void blood_drip_free_later_submerged(void *drip) {
+    SubmergedDripPayload *state;
+    ActorSurfaceEffects *data;
 
-    state = (Game1D6E80DropPayload *)((BloodDripEffect *)arg0 + 1);
-    data = (Game1D6E80Slot *)((ActorStateEffect *)*(void **)state + 1);
-    if (((Game1D6E80DropPayload *)((BloodDripEffect *)arg0 + 1))->sound != 0) {
-        sound_stop(state->sound, arg0);
+    state = (SubmergedDripPayload *)((BloodDripEffect *)drip + 1);
+    data = (ActorSurfaceEffects *)((ActorStateEffect *)*(void **)state + 1);
+    if (((SubmergedDripPayload *)((BloodDripEffect *)drip + 1))->sound != 0) {
+        sound_stop(state->sound, drip);
     }
-    data->effectB = 0;
-    blood_drip_free_later(arg0);
+    data->submergedDrips = 0;
+    blood_drip_free_later(drip);
 }
 /* Call context: sound_stop: unique active project prototype */
 /* Call context: blood_drip_free: unique active project prototype */
 
-void func_151AB7D8(void *arg0) {
-    Game1D6E80DropPayload *state;
-    Game1D6E80Slot *data;
+void blood_drip_free_submerged(void *drip) {
+    SubmergedDripPayload *state;
+    ActorSurfaceEffects *data;
 
-    state = (Game1D6E80DropPayload *)((BloodDripEffect *)arg0 + 1);
-    data = (Game1D6E80Slot *)((ActorStateEffect *)*(void **)state + 1);
-    if (((Game1D6E80DropPayload *)((BloodDripEffect *)arg0 + 1))->sound != 0) {
-        sound_stop(state->sound, arg0);
+    state = (SubmergedDripPayload *)((BloodDripEffect *)drip + 1);
+    data = (ActorSurfaceEffects *)((ActorStateEffect *)*(void **)state + 1);
+    if (((SubmergedDripPayload *)((BloodDripEffect *)drip + 1))->sound != 0) {
+        sound_stop(state->sound, drip);
     }
-    data->effectB = 0;
-    blood_drip_free(arg0);
+    data->submergedDrips = 0;
+    blood_drip_free(drip);
 }
 void actor_request_timed_effect_handler();
 
-void func_151AB828(ActorStateEffect *arg0) {
-    actor_request_timed_effect_handler(arg0->actor, 0, 4, arg0);
+void actor_state_request_exit_timer(ActorStateEffect *effect) {
+    actor_request_timed_effect_handler(effect->actor, 0, 4, effect);
 }
-typedef struct Game1D6E80Event {
+typedef struct BodyDripEventParams {
     void *object;
     u8 value4;
     u8 pad5;
@@ -997,17 +997,17 @@ typedef struct Game1D6E80Event {
     s8 value8;
     s8 value9;
     s8 valueA;
-} Game1D6E80Event;
+} BodyDripEventParams;
 
-void func_151AB854(ActorStateEffect *arg0) {
+void actor_state_create_body_drip(ActorStateEffect *effect) {
     Actor *object;
-    Game1D6E80Event event;
-    s32 type;
+    BodyDripEventParams event;
+    s32 actorId;
 
-    object = arg0->actor;
-    type = object->id;
-    if ((type == 0) || (type == 1) || (type == 2) || (type == 3) ||
-        (type == 4) || (type == 0x96)) {
+    object = effect->actor;
+    actorId = object->id;
+    if ((actorId == 0) || (actorId == 1) || (actorId == 2) || (actorId == 3) ||
+        (actorId == 4) || (actorId == 0x96)) {
         event.object = object;
         event.value4 = object->unique_id;
         event.value6 = 0x12C;
@@ -1021,7 +1021,7 @@ void func_151AB854(ActorStateEffect *arg0) {
         if (object->playerIndex != 0xFF) {
             object->extension->unk66 = 0x1F4;
         }
-        body_drip_create(&event, 0, arg0->unk_0C, arg0->link.group);
+        body_drip_create(&event, 0, effect->unk_0C, effect->link.group);
     }
 }
 void func_151AB920(s32 arg0, s32 arg1) {

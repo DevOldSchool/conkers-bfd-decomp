@@ -155,8 +155,8 @@ f32 sqrtf(f32);
 #pragma intrinsic(fabsf, sqrtf)
 s32 sound_pick_variant(s32, s32);
 void cutscene_move_actor(void *, s32, s32);
-void func_1502EA0C(Actor *, s32, s32, s32, s32, s32);
-void func_1502EA50(Actor *);
+void actor_start_pulsing_tint(Actor *, s32, s32, s32, s32, s32);
+void actor_end_pulsing_tint(Actor *);
 void func_1504BA38(void *);
 void func_1504BB88(Actor *);
 void func_1504C0E8(u8 *, s32, f32);
@@ -185,7 +185,8 @@ void race_entry_limit_heading(s32, Actor *);
 s32 collision_triangle_height(f32, f32, s32, void *, f32 *);
 f32 math_sin(f32);
 void func_150D7790(u8 *, s32);
-void func_1510E8BC(void *, s16 (*)[3], f32 *, f32 *, s32 *, s16 *, f32, f32, f32, f32, u16, Actor *, f32, f32, s32);
+void collision_query_ground_with_fallback_mode(void *, s16 (*)[3], f32 *, f32 *, s32 *, s16 *, f32, f32, f32, f32,
+                                               u16, Actor *, f32, f32, s32);
 void func_151AE264(void *);
 s32 sound_actor_channel2_is_playing(void *);
 s32 sound_actor_is_playing(void *, s32);
@@ -303,11 +304,11 @@ void player_update(Actor *arg0) {
         if (gFrameSteps < arg0->extension->unk_1B1) {
             arg0->extension->unk_1B1 -= gFrameSteps;
             if (arg0->unk_A4 != 4) {
-                func_1502EA0C(arg0, 0xFF, 0xFF, 0xFF, 0xBF, 4);
+                actor_start_pulsing_tint(arg0, 0xFF, 0xFF, 0xFF, 0xBF, 4);
             }
         } else if (arg0->unk_A4 == 4) {
             arg0->extension->unk_1B1 = 0;
-            func_1502EA50(arg0);
+            actor_end_pulsing_tint(arg0);
         }
         if (((gLevel == LEVEL_WMP_MAIN_WAR) || (gLevel == LEVEL_WMP_BEACH_WAR) || (gLevel == LEVEL_WMP_TUNNELS) || (gLevel == LEVEL_WMP_HEIST) || (gLevel == LEVEL_WMP_RAPTOR)) &&
             (gActorButtonsPressed & 4) && !(gActorButtonsPressed & 0xC000) && ((s32) arg0->heightAboveGround == 0) && (arg0->y_velocity < 0.0f) &&
@@ -1273,8 +1274,10 @@ void player_update(Actor *arg0) {
             ceiling = arg0->old_y_position;
         }
         if ((arg0->waterY != -10000.0f) || !(arg0->noShoveFlags & 2) ||
-            (collision_triangle_height(arg0->x_position, arg0->z_position, (s32)arg0->groundTriangle, arg0->unk18C, &ground) == 0)) {
-            func_1510E8BC(&arg0->groundTriangle, arg0->unk18C, &ground, &arg0->waterY, (s32 *)&arg0->groundMaterial,
+            (collision_triangle_height(arg0->x_position, arg0->z_position, (s32)arg0->groundTriangle,
+                arg0->groundVertices, &ground) == 0)) {
+            collision_query_ground_with_fallback_mode(&arg0->groundTriangle, arg0->groundVertices, &ground,
+                                            &arg0->waterY, (s32 *)&arg0->groundMaterial,
                           (s16 *)&arg0->groundLayer, arg0->x_position, arg0->y_position, arg0->z_position, ceiling, 0, arg0, -10000.0f,
                           arg0->y_position, arg0->noShoveFlags & 0x04000000);
             if (arg0->waterY < arg0->minWaterY) {
@@ -1309,8 +1312,10 @@ void player_update(Actor *arg0) {
 
             arg0->movementControl |= 0x10000;
             if ((arg0->waterY != -10000.0f) || (ground != -10000.0f) || !(arg0->noShoveFlags & 2) ||
-                (collision_triangle_height(arg0->x_position, arg0->z_position, (s32)arg0->groundTriangle, arg0->unk18C, &ground) == 0)) {
-                func_1510E8BC(&arg0->groundTriangle, arg0->unk18C, &ground, &arg0->waterY, (s32 *)&arg0->groundMaterial,
+                (collision_triangle_height(arg0->x_position, arg0->z_position, (s32)arg0->groundTriangle,
+                    arg0->groundVertices, &ground) == 0)) {
+                collision_query_ground_with_fallback_mode(&arg0->groundTriangle, arg0->groundVertices, &ground,
+                                                &arg0->waterY, (s32 *)&arg0->groundMaterial,
                               (s16 *)&arg0->groundLayer, arg0->x_position, arg0->y_position, arg0->z_position, ceiling, 0, arg0, -10000.0f,
                               arg0->y_position, arg0->noShoveFlags & 0x04000000);
                 if (arg0->waterY < arg0->minWaterY) {
@@ -1677,7 +1682,7 @@ void player_update(Actor *arg0) {
     }
 }
 
-void func_1510F820(void *, void *, f32 *, f32 *, f32 *, f32 *, f32 *);
+void collision_get_slope_direction(void *, void *, f32 *, f32 *, f32 *, f32 *, f32 *);
 f32 func_1505210C(Actor *, f32, f32, f32 *, f32);
 void math_approach_xz(f32, f32, f32, f32 *, f32 *);
 f32 fabsf(f32);
@@ -1716,11 +1721,12 @@ void func_150511E8(Actor *arg0) {
             scale = 7.0f;
             rise = 0.6f;
         }
-        func_1510F820(arg0->groundTriangle, arg0->unk18C, &normalX, &normalZ, &length, &x, &z);
+        collision_get_slope_direction(arg0->groundTriangle, arg0->groundVertices, &normalX, &normalZ, &length, &x, &z);
         if (arg0->noShoveFlags & 0x100000) {
             f32 pitch;
 
-            func_1510F820(arg0->groundTriangle, arg0->unk18C, &normalX, &normalZ, &length, &x, &z);
+            collision_get_slope_direction(arg0->groundTriangle, arg0->groundVertices, &normalX, &normalZ, &length,
+                                          &x, &z);
             result = func_1505210C(arg0, x, z, &pitch, 50.0f);
             pitch *= gain;
             arg0->pitch += (pitch - arg0->pitch) * damping;
@@ -1817,7 +1823,7 @@ void func_15051558(Actor *arg0, f32 arg1, f32 arg2, u16 arg3) {
         nz = 0.0f;
         len = 3.0f;
         if (arg0->extension->transport == 2) {
-            func_1510F820(arg0->groundTriangle, arg0->unk18C, &nx, &nz, &len, &x, &z);
+            collision_get_slope_direction(arg0->groundTriangle, arg0->groundVertices, &nx, &nz, &len, &x, &z);
             if (1.4f < x * x + z * z && x * x + z * z < 1000.0f) {
                 arg0->disable_jump = 6;
                 if (height < 80.0f && arg0->disable_run == 0) {
@@ -1832,7 +1838,7 @@ void func_15051558(Actor *arg0, f32 arg1, f32 arg2, u16 arg3) {
                 len = 3.0f;
             }
         } else if ((height <= 0.0f || arg0->unk_110 != 0) && ((Game79F10ActorState *)arg0->extension)->unk_4F == 0) {
-            func_1510F820(NULL, arg0->unk18C, &nx, &nz, &len, &x, &z);
+            collision_get_slope_direction(NULL, arg0->groundVertices, &nx, &nz, &len, &x, &z);
         }
         if (arg0->extension->transport == 0 && arg0->extension->computerControlled == 0 &&
             ((D_800CC27C == 0 && (x * x + z * z > 1.0f || ((arg0->groundMaterial >> 12) & 0xF) == 4)) ||

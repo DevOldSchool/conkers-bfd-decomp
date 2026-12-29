@@ -9,40 +9,40 @@
 
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 
-void func_150C4D20(PlacedObject *arg0) {
+void placed_object_update_x_spin_wave(PlacedObject *object) {
     f32 velocity;
     f32 angle;
     f32 wave;
     s32 timer;
 
-    angle = arg0->angleX;
-    velocity = arg0->spinX;
+    angle = object->angleX;
+    velocity = object->spinX;
     if (angle > 180.0f) {
         angle -= 360.0f;
     }
-    timer = arg0->unk_7C.w;
+    timer = object->unk_7C.w;
     timer += gFrameTicks;
     velocity -= angle * 0.009f;
     if (timer >= 256.0f) {
         timer -= 256.0f;
-        sound_play(0xF, 0x55F0U, 0, 0, 0, arg0->x, arg0->y, arg0->z, 0x1F4, 0x3E8);
+        sound_play(0xF, 0x55F0U, 0, 0, 0, object->x, object->y, object->z, 0x1F4, 0x3E8);
     }
-    arg0->unk_7C.w = timer;
+    object->unk_7C.w = timer;
     wave = math_sin_byte(timer);
     velocity += wave * 0.1f;
-    if ((arg0->flags & 4) == 4) {
+    if ((object->flags & 4) == 4) {
         velocity += 0.1f;
     }
     velocity *= 0.8f;
-    arg0->spinX = velocity;
-    arg0->angleX = arg0->angleX + velocity;
-    angle = arg0->angleX;
+    object->spinX = velocity;
+    object->angleX = object->angleX + velocity;
+    angle = object->angleX;
     if (angle < 0.0f) {
-        arg0->angleX = angle + 360.0f;
+        object->angleX = angle + 360.0f;
         return;
     }
     if (angle >= 360.0f) {
-        arg0->angleX = angle - 360.0f;
+        object->angleX = angle - 360.0f;
     }
 }
 typedef struct GameF21D0ScrollState {
@@ -54,11 +54,11 @@ typedef struct GameF21D0ScrollState {
 } GameF21D0ScrollState;
 
 void *memory_alloc(s32, s32, s32, s32);
-s32 func_1511A410(s8 *, s32 *);
+s32 placed_object_find_texture_commands(s8 *, s32 *);
 s32 flat_asset_load(s32, s32 *, s32, s32);
-void func_1510D874(s32, s32, s32, s32, s32);
+void placed_object_add_texture_binding(s32, s32, s32, s32, s32);
 
-void func_150C4E9C(PlacedObject *arg0) {
+void placed_object_scroll_bound_texture(PlacedObject *object) {
     u8 *resource;
     s32 limit;
     GameF21D0ScrollState *initialState;
@@ -68,13 +68,13 @@ void func_150C4E9C(PlacedObject *arg0) {
     s32 index;
     s32 result;
 
-    mode = arg0->state & 3;
-    initialState = arg0->unk_7C.p;
+    mode = object->state & 3;
+    initialState = object->unk_7C.p;
     if (initialState == NULL) {
         state = memory_alloc(0x10, 1, 0, 0);
-        arg0->unk_7C.p = state;
-        func_1511A410((s8 *)arg0->commands, (s32 *)state);
-        state->initialPhase = arg0->sourceVertices->v.tc[1];
+        object->unk_7C.p = state;
+        placed_object_find_texture_commands((s8 *)object->commands, (s32 *)state);
+        state->initialPhase = object->sourceVertices->v.tc[1];
         state->speed = 0;
         state->remainder = 0;
     } else {
@@ -102,7 +102,7 @@ void func_150C4E9C(PlacedObject *arg0) {
             state->speed = state->speed - 25.0f * (f32)gFrameTicks;
         } else {
             state->speed = 100.0f;
-            phase = arg0->vertices[gFrameBufferIndex]->v.tc[1] % 1024;
+            phase = object->vertices[gFrameBufferIndex]->v.tc[1] % 1024;
             while (phase < 0) {
                 phase += 1024;
             }
@@ -112,19 +112,20 @@ void func_150C4E9C(PlacedObject *arg0) {
             }
             if (phase >= initialPhase && (f32)phase - state->speed <= (f32)initialPhase) {
                 state->speed = (f32)(phase - initialPhase);
-                arg0->state &= 0xFFFC;
-                arg0->state |= 3;
+                object->state &= 0xFFFC;
+                object->state |= 3;
             }
         }
     }
     if (state->speed != 0.0f) {
-        for (index = 0; index < arg0->vertexCount; index++) {
-            arg0->vertices[gFrameBufferIndex][index].v.tc[1] = (f32)arg0->vertices[gFrameBufferIndex][index].v.tc[1] - state->speed;
+        for (index = 0; index < object->vertexCount; index++) {
+            object->vertices[gFrameBufferIndex][index].v.tc[1] =
+                (f32)object->vertices[gFrameBufferIndex][index].v.tc[1] - state->speed;
         }
     }
-    if (arg0->vertices[gFrameBufferIndex]->v.tc[1] < -0x2800) {
-        for (index = 0; index < arg0->vertexCount; index++) {
-            arg0->vertices[gFrameBufferIndex][index].v.tc[1] += 0x2800;
+    if (object->vertices[gFrameBufferIndex]->v.tc[1] < -0x2800) {
+        for (index = 0; index < object->vertexCount; index++) {
+            object->vertices[gFrameBufferIndex][index].v.tc[1] += 0x2800;
         }
     }
     adjustment = 0;
@@ -132,7 +133,7 @@ void func_150C4E9C(PlacedObject *arg0) {
     if (state->enabled != 0) {
         adjustment = limit + result - 0x200;
     }
-    func_1510D874((s32)arg0, result, adjustment, 4, 5);
+    placed_object_add_texture_binding((s32)object, result, adjustment, 4, 5);
 }
 
 void func_150C522C(void) {

@@ -9,8 +9,9 @@
 s32 func_150DF8C0(s32);
 s32 flat_asset_load(s32, s32 *, s32, s32);
 
-/* The spin speed func_150DFCA8 turns towards below angle 11 and, negated, above angle 55. The function loads the
- * second word and negates it in code, so the words are a constant object and not literals.
+/* placed_object_update_harbour_yaw approaches the first rate below 11 degrees and the negative
+ * of the second rate above 55 degrees. Loading and negating the second word in code identifies
+ * the pair as one constant object.
  * Extent: docs/evidence/data-layout/game_rodata_extern_float_literals.md
  */
 const f32 D_800A0FA0[2] = { 0.55f, 0.55f };
@@ -25,7 +26,7 @@ void *level_w2_harbour_draw(Game10D080Command *arg0) {
 
     for (i = 0, segment = 2; i != 3; i++, segment++) {
         if (func_150DF8C0(i) != 0) {
-            result = D_800DD405;
+            result = gLevelTextureFrame;
             source = D_80090324[result + 9];
         } else {
             source = D_80090324[8];
@@ -36,32 +37,32 @@ void *level_w2_harbour_draw(Game10D080Command *arg0) {
     return arg0;
 }
 
-void func_150DFCA8(PlacedObject *arg0) {
-    f32 temp_fa0;
-    f32 var_fv0;
+void placed_object_update_harbour_yaw(PlacedObject *object) {
+    f32 angleOrLimit;
+    f32 turn;
 
-    var_fv0 = arg0->spinY * (f32)gFrameTicks;
-    arg0->angleY += var_fv0;
-    temp_fa0 = arg0->angleY;
-    if (temp_fa0 < 11.0f) {
-        var_fv0 = D_800A0FA0[0];
-        arg0->unk_7C.f = var_fv0;
-    } else if (arg0->angleY > 55.0f) {
-        temp_fa0 = D_800A0FA0[1];
-        var_fv0 = -temp_fa0;
-        arg0->unk_7C.f = var_fv0;
+    turn = object->spinY * (f32)gFrameTicks;
+    object->angleY += turn;
+    angleOrLimit = object->angleY;
+    if (angleOrLimit < 11.0f) {
+        turn = D_800A0FA0[0];
+        object->unk_7C.f = turn;
+    } else if (object->angleY > 55.0f) {
+        angleOrLimit = D_800A0FA0[1];
+        turn = -angleOrLimit;
+        object->unk_7C.f = turn;
     } else {
-        var_fv0 = arg0->unk_7C.f;
+        turn = object->unk_7C.f;
     }
-    if (arg0->spinY < var_fv0) {
-        arg0->spinY = (arg0->spinY + 0.05f);
-        if (var_fv0 < arg0->spinY) {
-            arg0->spinY = var_fv0;
+    if (object->spinY < turn) {
+        object->spinY = (object->spinY + 0.05f);
+        if (turn < object->spinY) {
+            object->spinY = turn;
         }
-    } else if (var_fv0 < arg0->spinY) {
-        arg0->spinY = (arg0->spinY - 0.05f);
-        if (arg0->spinY < var_fv0) {
-            arg0->spinY = var_fv0;
+    } else if (turn < object->spinY) {
+        object->spinY = (object->spinY - 0.05f);
+        if (object->spinY < turn) {
+            object->spinY = turn;
         }
     }
 }

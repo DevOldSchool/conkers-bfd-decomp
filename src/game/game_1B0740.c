@@ -17,7 +17,7 @@ const u8 D_800A72E0[2] = { 1, 3 };
 const u8 D_800A72E4[4] = { 9, 10, 13, 16 };
 const u8 D_800A72E8[7] = { 2, 2, 2, 2, 2, 2, 4 };
 
-void func_15177F90(u8, s32, u8, s32, s32, s32, s32, s32, s32, s32, s32);
+void swarm_create(u8, s32, u8, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_15174BF0(s32, s32, s32, s32, s32, s32, f32, f32, s32);
 void func_15174FA4(s32, s32, s32, s32, s32, s32, s32, s32, f32, f32);
 void func_15175390(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u32, s32, s32, s32, f32, f32, s32);
@@ -47,10 +47,10 @@ s32 creature_flock_spawn(s32 homeX, s32 homeY, s32 homeZ, s32 arg3, s32 arg4, s3
     target = gCameras[arg6].actor;
     switch (arg4) {
     case 0:
-        func_15177F90(arg3, 0, 0xFE, homeX, homeY, homeZ, 0, 0x7FFF, 0xFF, 1, 0);
+        swarm_create(arg3, 0, 0xFE, homeX, homeY, homeZ, 0, 0x7FFF, 0xFF, 1, 0);
         break;
     case 1:
-        func_15177F90(arg3, (s32)&D_800CC2E4, 0xFE, homeX, homeY, homeZ, 0, 0x7FFF, 0xFF, 1, 0);
+        swarm_create(arg3, (s32)&D_800CC2E4, 0xFE, homeX, homeY, homeZ, 0, 0x7FFF, 0xFF, 1, 0);
         break;
     case 2:
         func_151838B0(0);

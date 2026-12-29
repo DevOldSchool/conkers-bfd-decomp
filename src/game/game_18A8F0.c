@@ -683,47 +683,47 @@ void point_light_set_group_disabled(s32 arg0, u8 disabled) {
 f32 zone_get_area(Zone *);
 extern void *memory_alloc_block(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
-WeightedZone *func_1515F1B0(s32 zone) {
-    WeightedZone *var_v1;
+WeightedZone *weighted_zone_create(s32 zone) {
+    WeightedZone *entry;
 
-    var_v1 = memory_alloc_block(0x10, 1, 2, 0, 1);
-    if (var_v1 == 0) {
+    entry = memory_alloc_block(0x10, 1, 2, 0, 1);
+    if (entry == 0) {
         return 0;
     }
-    var_v1->zone = (Zone *)zone;
+    entry->zone = (Zone *)zone;
     if (zone != 0) {
-        var_v1->volume = zone_get_volume((Zone *)zone);
+        entry->volume = zone_get_volume((Zone *)zone);
     } else {
-        var_v1->volume = 0.0f;
+        entry->volume = 0.0f;
     }
     if (zone != 0) {
-        var_v1->area = zone_get_area((Zone *)zone);
+        entry->area = zone_get_area((Zone *)zone);
     } else {
-        var_v1->area = 0.0f;
+        entry->area = 0.0f;
     }
-    var_v1->next = NULL;
-    return var_v1;
+    entry->next = NULL;
+    return entry;
 }
-void func_1515F25C(WeightedZone **arg0, WeightedZone *arg1) {
-    arg1->next = *arg0;
-    *arg0 = arg1;
+void weighted_zone_prepend(WeightedZone **head, WeightedZone *entry) {
+    entry->next = *head;
+    *head = entry;
 }
 
-void func_1515F270(Actor *arg0, Zone *arg1) {
-    void (*temp_v1)(void *, void *);
-    s32 temp_v0;
+void zone_dispatch_action(Actor *actor, Zone *zone) {
+    void (*handler)(void *, void *);
+    s32 action;
 
-    temp_v0 = arg1->unk_18.w;
-    if ((temp_v0 >= 0) && (temp_v0 < 0xC)) {
-        temp_v1 = D_8008B090[temp_v0];
-        if (temp_v1 != 0) {
-            temp_v1(arg0, arg1);
+    action = zone->unk_18.w;
+    if ((action >= 0) && (action < 0xC)) {
+        handler = gZoneActionHandlers[action];
+        if (handler != 0) {
+            handler(actor, zone);
         }
     }
 }
 s32 actor_take_hit(void *arg0, s32 arg1, u16 arg2, s32 arg3);
 
-void func_1515F2B8(Actor *actor, s32 arg1) {
+void zone_apply_hit_6001d(Actor *actor, s32 arg1) {
     actor_take_hit(actor, 0x6001D, actor->facingAngle, -1);
 }
 typedef struct Game18A8F0State {
@@ -736,18 +736,18 @@ typedef struct Game18A8F0Selection {
     s32 field_1C;
 } Game18A8F0Selection;
 
-void func_1515F2E8(Game18A8F0State *arg0, Game18A8F0Selection *arg1) {
-    s32 temp_v0;
+void zone_select_ambient_light(Game18A8F0State *actor, Game18A8F0Selection *zone) {
+    s32 selection;
 
-    if (arg0->field_3B == 1) {
-        temp_v0 = arg1->field_1C;
-        if ((temp_v0 >= 0) && (temp_v0 < 3)) {
-            D_8008B0C0[temp_v0]();
+    if (actor->field_3B == 1) {
+        selection = zone->field_1C;
+        if ((selection >= 0) && (selection < 3)) {
+            gZoneAmbientHandlers[selection]();
         }
     }
 }
 
-void func_1515F338(Actor *arg0, s32 arg1) {
+void zone_ambient_preset_0(Actor *arg0, s32 arg1) {
     u8 r;
     u8 g;
     u8 b;
@@ -755,21 +755,21 @@ void func_1515F338(Actor *arg0, s32 arg1) {
     r = gAmbientLightColor[0];
     g = gAmbientLightColor[1];
     b = gAmbientLightColor[2];
-    if (D_800DCD94 != 97.0f) {
-        D_800DCD94 += (97.0f - D_800DCD94) * 0.5f;
-        r = (u8)(u32)D_800DCD94;
+    if (gZoneAmbientRed != 97.0f) {
+        gZoneAmbientRed += (97.0f - gZoneAmbientRed) * 0.5f;
+        r = (u8)(u32)gZoneAmbientRed;
     }
-    if (D_800DCD98 != 96.0f) {
-        D_800DCD98 += (96.0f - D_800DCD98) * 0.5f;
-        g = (u8)(u32)D_800DCD98;
+    if (gZoneAmbientGreen != 96.0f) {
+        gZoneAmbientGreen += (96.0f - gZoneAmbientGreen) * 0.5f;
+        g = (u8)(u32)gZoneAmbientGreen;
     }
-    if (D_800DCD9C != 98.0f) {
-        D_800DCD9C += (98.0f - D_800DCD9C) * 0.5f;
-        b = (u8)(u32)D_800DCD9C;
+    if (gZoneAmbientBlue != 98.0f) {
+        gZoneAmbientBlue += (98.0f - gZoneAmbientBlue) * 0.5f;
+        b = (u8)(u32)gZoneAmbientBlue;
     }
     light_set_ambient(r, g, b, 0);
 }
-void func_1515F5C4(s32 arg0, s32 arg1) {
+void zone_ambient_preset_1(s32 arg0, s32 arg1) {
     u8 r;
     u8 g;
     u8 b;
@@ -777,17 +777,17 @@ void func_1515F5C4(s32 arg0, s32 arg1) {
     r = gAmbientLightColor[0];
     g = gAmbientLightColor[1];
     b = gAmbientLightColor[2];
-    if (D_800DCD94 != 229.0f) {
-        D_800DCD94 += (229.0f - D_800DCD94) * 0.5f;
-        r = (u8)(u32)D_800DCD94;
+    if (gZoneAmbientRed != 229.0f) {
+        gZoneAmbientRed += (229.0f - gZoneAmbientRed) * 0.5f;
+        r = (u8)(u32)gZoneAmbientRed;
     }
-    if (D_800DCD98 != 253.0f) {
-        D_800DCD98 += (253.0f - D_800DCD98) * 0.5f;
-        g = (u8)(u32)D_800DCD98;
+    if (gZoneAmbientGreen != 253.0f) {
+        gZoneAmbientGreen += (253.0f - gZoneAmbientGreen) * 0.5f;
+        g = (u8)(u32)gZoneAmbientGreen;
     }
-    if (D_800DCD9C != 160.0f) {
-        D_800DCD9C += (160.0f - D_800DCD9C) * 0.5f;
-        b = (u8)(u32)D_800DCD9C;
+    if (gZoneAmbientBlue != 160.0f) {
+        gZoneAmbientBlue += (160.0f - gZoneAmbientBlue) * 0.5f;
+        b = (u8)(u32)gZoneAmbientBlue;
     }
     light_set_ambient(r, g, b, 0);
 }
@@ -795,33 +795,33 @@ void func_1515F5C4(s32 arg0, s32 arg1) {
 f32 sinf(f32);
 f32 math_wrap_two_pi(f32);                        /* extern */
 
-void func_1515F850(s32 arg0, s32 arg1) {
-    f32 temp_fv0;
-    f32 temp_fa1;
-    f32 temp_ft4;
-    f32 temp_ft5;
+void zone_pulse_ambient_light(s32 arg0, s32 arg1) {
+    f32 wave;
+    f32 red;
+    f32 green;
+    f32 blue;
     u8 color[3];
 
     color[0] = gAmbientLightColor[0];
     color[1] = gAmbientLightColor[1];
     color[2] = gAmbientLightColor[2];
-    temp_fv0 = sinf(D_800DCDA0);
-    temp_fa1 = (temp_fv0 * 29.5f) + 127.5f;
-    temp_ft4 = (temp_fv0 * 71.0f) + 109.0f;
-    temp_ft5 = (temp_fv0 * 26.0f) + 26.0f;
-    D_800DCDA0 += 0.071f * gFrameTimeStep;
-    D_800DCDA0 = math_wrap_two_pi(D_800DCDA0);
-    if (temp_fa1 != D_800DCD94) {
-        D_800DCD94 += (temp_fa1 - D_800DCD94) * 0.5f;
-        color[0] = (u8) (u32) D_800DCD94;
+    wave = sinf(gZoneAmbientPhase);
+    red = (wave * 29.5f) + 127.5f;
+    green = (wave * 71.0f) + 109.0f;
+    blue = (wave * 26.0f) + 26.0f;
+    gZoneAmbientPhase += 0.071f * gFrameTimeStep;
+    gZoneAmbientPhase = math_wrap_two_pi(gZoneAmbientPhase);
+    if (red != gZoneAmbientRed) {
+        gZoneAmbientRed += (red - gZoneAmbientRed) * 0.5f;
+        color[0] = (u8) (u32) gZoneAmbientRed;
     }
-    if (temp_ft4 != D_800DCD98) {
-        D_800DCD98 += (temp_ft4 - D_800DCD98) * 0.5f;
-        color[1] = (u8) (u32) D_800DCD98;
+    if (green != gZoneAmbientGreen) {
+        gZoneAmbientGreen += (green - gZoneAmbientGreen) * 0.5f;
+        color[1] = (u8) (u32) gZoneAmbientGreen;
     }
-    if (temp_ft5 != D_800DCD9C) {
-        D_800DCD9C += (temp_ft5 - D_800DCD9C) * 0.5f;
-        color[2] = (u8) (u32) D_800DCD9C;
+    if (blue != gZoneAmbientBlue) {
+        gZoneAmbientBlue += (blue - gZoneAmbientBlue) * 0.5f;
+        color[2] = (u8) (u32) gZoneAmbientBlue;
     }
     light_set_ambient((s32) color[0], (s32) color[1], (s32) color[2], 0);
 }
@@ -831,14 +831,14 @@ void func_1515FB70(Game18A8F0State *arg0, Game18A8F0Selection *arg1) {
     if (arg0->field_3B == 1) {
         index = arg1->field_1C;
         // The ROM performs only half of this empty test (ruling of 2026-12-23): `index < 3` leaves no instruction and follows
-        // func_1515F2E8; the ROM does not show the bound, others give the same bytes. `index >= 0` alone or no test loses the
+        // zone_select_ambient_light; the ROM does not show the bound, others give the same bytes. `index >= 0` alone or no test loses the
         // other half too (score 725).
         // rom-evidence: lw $v0,0x1C($a1) at 0x1515FB80 and bltz $v0 at 0x1515FB84 load the selection and test index >= 0
         if ((index >= 0) && (index < 3)) {
         }
     }
 }
-void func_1515FB94(Actor *actor, s32 arg1) {
+void zone_apply_hit_6002d(Actor *actor, s32 arg1) {
     actor_take_hit(actor, 0x6002D, actor->facingAngle, -1);
 }
 typedef struct Game18A8F0LookupResult {
@@ -848,25 +848,25 @@ typedef struct Game18A8F0LookupResult {
 
 Game18A8F0LookupResult *func_15105C24(s32);
 
-void func_1515FBC4(Actor *arg0, s32 arg1) {
+void zone_apply_hit_6002e(Actor *target, s32 zone) {
     Game18A8F0LookupResult *result;
     Actor *actor = 0;
-    s32 actor_index;
+    s32 sourceIndex;
 
-    result = func_15105C24(arg1);
+    result = func_15105C24(zone);
     if (result != 0) {
         actor = result->actor_98;
     }
     if (actor != 0) {
-        actor_index = actor - gActors;
+        sourceIndex = actor - gActors;
     } else {
-        actor_index = -1;
+        sourceIndex = -1;
     }
-    actor_take_hit(arg0, 0x6002E, arg0->facingAngle, actor_index);
+    actor_take_hit(target, 0x6002E, target->facingAngle, sourceIndex);
 }
 s32 actor_take_hit(void *arg0, s32 arg1, u16 arg2, s32 arg3);
 
-void func_1515FC34(s32 actor, s32 arg1) {
+void zone_apply_hit_33(s32 actor, s32 arg1) {
     actor_take_hit((void *)actor, 0x33, 0xC000, -1);
 }
 void actor_burst_into_parts(Actor *, u8, u8, u8, u8, u8, u8, s32);
@@ -874,18 +874,18 @@ void actor_hide_body(u8 *);
 void player_die(u8 *, s32);
 s32 math_approximate_distance(s16, s16, s32, s32);
 
-void func_1515FC60(Actor *actor, Zone *arg1) {
+void zone_burst_player(Actor *actor, Zone *zone) {
     s32 distance;
     f32 limit;
     f32 scaled;
 
     if (actor->extension != 0 && actor->extension->deathStage == 0) {
-        if (arg1->unk_1C.w != 0) {
-            scaled = (f32)arg1->unk_1C.w * 0.01f;
-            distance = math_approximate_distance(arg1->x, arg1->z,
+        if (zone->unk_1C.w != 0) {
+            scaled = (f32)zone->unk_1C.w * 0.01f;
+            distance = math_approximate_distance(zone->x, zone->z,
                                      (s32)actor->x_position,
                                      (s32)actor->z_position);
-            limit = (f32)arg1->halfWidth * scaled - (f32)actor->collisionRadius;
+            limit = (f32)zone->halfWidth * scaled - (f32)actor->collisionRadius;
             if ((f32)distance < limit) {
                 return;
             }
@@ -901,22 +901,22 @@ void func_1515FC60(Actor *actor, Zone *arg1) {
  * This unit's complete .data section, 0x8008B090-0x8008B0CC plus end-of-object padding to 0x8008B0D0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-void (*D_8008B090[])(void *, void *) = {
-    (void (*)(void *, void *))func_1515F2B8,
-    (void (*)(void *, void *))func_1515F2E8,
+void (*gZoneActionHandlers[])(void *, void *) = {
+    (void (*)(void *, void *))zone_apply_hit_6001d,
+    (void (*)(void *, void *))zone_select_ambient_light,
     (void (*)(void *, void *))func_1515FB70,
-    (void (*)(void *, void *))func_150AF2E0,
-    (void (*)(void *, void *))func_151A6B68,
-    (void (*)(void *, void *))func_1515FB94,
-    (void (*)(void *, void *))func_1515FC60,
-    (void (*)(void *, void *))func_1515FC34,
-    (void (*)(void *, void *))func_1515FBC4,
-    (void (*)(void *, void *))func_150F884C,
+    (void (*)(void *, void *))zone_create_ground_vapor,
+    (void (*)(void *, void *))zone_apply_hit_60034,
+    (void (*)(void *, void *))zone_apply_hit_6002d,
+    (void (*)(void *, void *))zone_burst_player,
+    (void (*)(void *, void *))zone_apply_hit_33,
+    (void (*)(void *, void *))zone_apply_hit_6002e,
+    (void (*)(void *, void *))zone_send_timed_effect_event,
     NULL,
     (void (*)(void *, void *))zone_request_drifting_models,
 };
-void (*D_8008B0C0[])(void) = {
-    (void (*)(void))func_1515F338,
-    (void (*)(void))func_1515F5C4,
-    (void (*)(void))func_1515F850,
+void (*gZoneAmbientHandlers[])(void) = {
+    (void (*)(void))zone_ambient_preset_0,
+    (void (*)(void))zone_ambient_preset_1,
+    (void (*)(void))zone_pulse_ambient_light,
 };

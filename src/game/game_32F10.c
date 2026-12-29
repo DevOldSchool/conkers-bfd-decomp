@@ -22,7 +22,7 @@ Game32F10Callback D_80082B40[] = {
     (Game32F10Callback)level_wmp_tank_camera_init, (Game32F10Callback)level_w2_canyon_camera_init, (Game32F10Callback)level_wmp_war_camera_init,
     (Game32F10Callback)level_w1_poo_cabin_camera_init, (Game32F10Callback)level_w2_warboss_camera_init,
     (Game32F10Callback)level_wmp_arena_camera_init, (Game32F10Callback)level_volcano_race_camera_init,
-    (Game32F10Callback)level_w1_training_camera_init, (Game32F10Callback)func_15005EA0,
+    (Game32F10Callback)level_w1_training_camera_init, (Game32F10Callback)camera_reset_distance_preset,
     (Game32F10Callback)func_15005EE0, (Game32F10Callback)func_15005F20,
     (Game32F10Callback)level_w1_u_bend_camera_init, (Game32F10Callback)level_w3_horror_intro_camera_init, (Game32F10Callback)level_wmp_raptor_camera_init,
     (Game32F10Callback)level_w1_inside_safe_camera_init, (Game32F10Callback)level_w1_dog_fish_nursery_part1_camera_init,

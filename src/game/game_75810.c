@@ -5,31 +5,31 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_compact_multi_function_units.md
  */
 
-u32 func_15048664(s16);                             /* extern */
+u32 math_acos_fixed(s16);                             /* extern */
 
-f32 func_15048360(f32 arg0) {
-    s16 var_a0;
+f32 math_acos_clamped(f32 cosine) {
+    s16 fixedCosine;
 
-    if (arg0 >= 1.0f) {
-        var_a0 = 0x7FFF;
-    } else if (arg0 <= -1.0f) {
-        var_a0 = -0x7FFF;
+    if (cosine >= 1.0f) {
+        fixedCosine = 0x7FFF;
+    } else if (cosine <= -1.0f) {
+        fixedCosine = -0x7FFF;
     } else {
-        var_a0 = (s16) (s32) (arg0 * 32767.0f);
+        fixedCosine = (s16) (s32) (cosine * 32767.0f);
     }
-    return (f32) func_15048664(var_a0) * 0.000047937632f;
+    return (f32) math_acos_fixed(fixedCosine) * 0.000047937632f;
 }
-s32 func_150486B8(s16);                             /* extern */
+s32 math_asin_fixed(s16);                             /* extern */
 
-f32 func_15048408(f32 arg0) {
-    s16 var_a0;
+f32 math_asin_clamped(f32 sine) {
+    s16 fixedSine;
 
-    if (arg0 >= 1.0f) {
-        var_a0 = 0x7FFF;
-    } else if (arg0 <= -1.0f) {
-        var_a0 = -0x7FFF;
+    if (sine >= 1.0f) {
+        fixedSine = 0x7FFF;
+    } else if (sine <= -1.0f) {
+        fixedSine = -0x7FFF;
     } else {
-        var_a0 = (s16) (s32) (arg0 * 32767.0f);
+        fixedSine = (s16) (s32) (sine * 32767.0f);
     }
-    return (f32) func_150486B8(var_a0) * 0.000047937632f;
+    return (f32) math_asin_fixed(fixedSine) * 0.000047937632f;
 }

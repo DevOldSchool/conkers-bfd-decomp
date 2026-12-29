@@ -815,7 +815,7 @@ s32 func_150DA628(s32 arg0, s32 arg1) {
     return 1;
 }
 f32 random_fraction(void);
-void func_150472C0(void *, void *);
+void collision_hit_from_ray(void *, void *);
 void liquid_trail_emit_from_surface(void *, void *, void *, u8, s32);
 void liquid_trail_emit_in_cone(void *, void *, void *, u8, s32);
 void liquid_splat_create(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
@@ -926,7 +926,7 @@ void func_150DA67C(Game105FC0State *arg0, Game105FC0Hit *arg1, Vec3f *arg2) {
                 Game105FC0DebrisConfig config;
                 u8 out[0x24];
 
-                func_150472C0(out, arg1);
+                collision_hit_from_ray(out, arg1);
                 config.position = arg1->position;
                 config.f0C = 3.48f;
                 config.s24 = 1;

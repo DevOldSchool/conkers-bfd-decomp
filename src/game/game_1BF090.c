@@ -94,7 +94,7 @@ struct Game1BF090Packed;
 f32 random_fraction(void);
 void matrix_transform_offset(const f32 *, f32 *, s32);
 s32 vector_is_in_world(f32 *);
-s32 func_15046F84(f32 *, u16, f32, void *);
+s32 collision_find_ground_with_actors(f32 *, u16, f32, void *);
 void *func_1519203C(Vec3f *, Vec3f *, f32, s32, s32,
                     s32, f32, s32, f32, struct Game1BF090Packed *, s32, s32, s32);
 
@@ -124,7 +124,8 @@ void actor_liquid_stream_update(u8 *arg0) {
                     height = -9500.0f;
                 } else {
                     limit = -9500.0f;
-                    height = (func_15046F84((f32 *)&position, 0, limit, payload->scratch) != 0) ? *(f32 *)payload->scratch : limit;
+                    height = (collision_find_ground_with_actors((f32 *)&position, 0, limit, payload->scratch) != 0)
+                                 ? *(f32 *)payload->scratch : limit;
                 }
             } else {
                 height = -9500.0f;

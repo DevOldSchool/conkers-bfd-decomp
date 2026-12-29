@@ -11,7 +11,7 @@
 s32 zone_test_actor(Actor *, Zone *, s32);
 s32 music_set_channel_volume(s32, s32, s32, s32);
 void sound_stop_dynamic_at(s32, s16, s16, s16, s32);
-void func_150A23E4(Zone *);
+void zone_activate_sound(Zone *);
 
 void zone_update_all(s32 arg0) {
     u32 index;
@@ -27,7 +27,7 @@ void zone_update_all(s32 arg0) {
                 gZones[index].unk_20 = 0;
             }
             if (gCutsceneState[0] == 1 && zone_test_actor(gActors, (&gZones[index]), 0) == 0) {
-                func_150A23E4((&gZones[index]));
+                zone_activate_sound((&gZones[index]));
             }
             break;
         case ZONE_KIND_TUNE_CHANNEL:
@@ -84,15 +84,15 @@ void zone_update_all(s32 arg0) {
 f32 math_cos(f32);                             /* extern */
 f32 math_sin(f32);                             /* extern */
 
-void func_150A0D14(Zone *arg0) {
-    f32 temp_fs0;
+void zone_cache_rotation(Zone *zone) {
+    f32 radians;
 
-    temp_fs0 = arg0->pitch * 0.017453292f;
-    arg0->sinPitch = math_sin(temp_fs0);
-    arg0->cosPitch = math_cos(temp_fs0);
-    temp_fs0 = arg0->yaw * 0.017453292f;
-    arg0->sinYaw = math_sin(temp_fs0);
-    arg0->cosYaw = math_cos(temp_fs0);
+    radians = zone->pitch * 0.017453292f;
+    zone->sinPitch = math_sin(radians);
+    zone->cosPitch = math_cos(radians);
+    radians = zone->yaw * 0.017453292f;
+    zone->sinYaw = math_sin(radians);
+    zone->cosYaw = math_cos(radians);
 }
 s32 math_approximate_length(s32, s32, s32);
 void actor_reflection_queue(s32, s32, f32, f32, f32, f32, f32, f32, f32, f32);
@@ -140,43 +140,43 @@ s32 func_150A1040(s32 arg0) {
     return arg0 + 0x400;
 }
 
-void func_150A104C(Camera *arg0, Zone **arg1, s32 arg2) {
+void zone_apply_camera_flags(Camera *camera, Zone **zones, s32 count) {
     Actor actor;
     Zone *entry;
 
-    actor.x_position = arg0->position.x;
-    actor.y_position = arg0->position.y;
-    actor.z_position = arg0->position.z;
+    actor.x_position = camera->position.x;
+    actor.y_position = camera->position.y;
+    actor.z_position = camera->position.z;
     actor.groundY = actor.y_position;
-    actor.old_x_position = arg0->previousPosition.x;
-    actor.old_y_position = arg0->previousPosition.y;
-    actor.old_z_position = arg0->previousPosition.z;
-    arg0->waterYOverride = -10000.0f;
-    arg0->availableModes &= ~0x40000;
-    for (; arg2 != 0; arg2--, arg1++) {
-        entry = *arg1;
+    actor.old_x_position = camera->previousPosition.x;
+    actor.old_y_position = camera->previousPosition.y;
+    actor.old_z_position = camera->previousPosition.z;
+    camera->waterYOverride = -10000.0f;
+    camera->availableModes &= ~0x40000;
+    for (; count != 0; count--, zones++) {
+        entry = *zones;
         if (entry != NULL && zone_test_actor(&actor, entry, 0) == 0) {
-            entry = *arg1;
+            entry = *zones;
             if ((entry->kindAndShape >> 2) != ZONE_KIND_CHARACTER_FLAGS) {
                 continue;
             }
             switch (entry->subType) {
             case 2:
-                arg0->waterYOverride = (f32)(entry->height + entry->y);
+                camera->waterYOverride = (f32)(entry->height + entry->y);
                 break;
             case 0:
-                arg0->availableModes |= 0x40000;
+                camera->availableModes |= 0x40000;
                 break;
             case 6:
-                arg0->availableModes &= ~0x40000;
+                camera->availableModes &= ~0x40000;
                 break;
             }
         }
     }
 }
-typedef struct GameCDE80Mask {
+typedef struct ZoneCandidateMask {
     u64 words[3];
-} GameCDE80Mask;
+} ZoneCandidateMask;
 
 typedef struct GameCDE80Camera {
     u8 pad0[0x700];
@@ -206,12 +206,12 @@ void func_15055C88(Actor *);
 void player_set_context_action(Actor *, Zone *, s32, s32, s32);
 void func_150806A8(s32);
 void func_150829D8(Actor *);
-void func_150A104C(Camera *, Zone **, s32);
+void zone_apply_camera_flags(Camera *, Zone **, s32);
 void zone_spawn_creatures(Zone *, s32);
 void camera_push_command(void *, s32, void *);
 void func_151AE06C(Actor *, void *);
 
-void func_150A25D4(Zone *, Actor *, s32, s64);
+void zone_apply_actor_effect(Zone *, Actor *, s32, s64);
 void zone_check_actor(Actor *actor) {
     u32 i;
     u32 base;
@@ -225,7 +225,7 @@ void zone_check_actor(Actor *actor) {
     s16 z;
     GameCDE80Camera *camera;
     s32 k;
-    GameCDE80Mask mask;
+    ZoneCandidateMask mask;
     VolumeBounds *box;
     u64 bits;
     u64 prevBits;
@@ -241,8 +241,8 @@ void zone_check_actor(Actor *actor) {
     camera = (GameCDE80Camera *)actor->camera;
     if (camera == NULL) {
         slot = 0xFF;
-    } else if (D_800D3274 != 0) {
-        func_150A104C((Camera *)camera, D_800D3270, D_800D3274);
+    } else if (gZoneCameraFlagCount != 0) {
+        zone_apply_camera_flags((Camera *)camera, gZoneCameraFlagZones, gZoneCameraFlagCount);
     }
     x = actor->x_position;
     y = actor->y_position;
@@ -256,7 +256,7 @@ void zone_check_actor(Actor *actor) {
     slotIndex = actor - gActors;
     found = 0;
     if (slotIndex < 16) {
-        entry = &D_800D30D0[slotIndex];
+        entry = &gZoneCachedBoundsPlusOne[slotIndex];
         if (*entry > 0) {
             box = &gZoneBounds[*entry - 1];
             if (box->minX < x && x < box->maxX && box->minY < y && y < box->maxY && box->minZ < z && z < box->maxZ) {
@@ -270,7 +270,7 @@ void zone_check_actor(Actor *actor) {
     }
     if (!found) {
         for (i = 0; i < 3; i++) {
-            mask.words[i] = D_800D30B8[i];
+            mask.words[i] = gZoneBoundedMask[i];
         }
     }
     current = mask.words;
@@ -292,7 +292,7 @@ void zone_check_actor(Actor *actor) {
                     mask.words[k] &= box->mask[k];
                 }
                 if (slotIndex < 16 && box->count < best) {
-                    D_800D30D0[slotIndex] = i + 1;
+                    gZoneCachedBoundsPlusOne[slotIndex] = i + 1;
                     best = box->count;
                 }
             } else {
@@ -304,10 +304,10 @@ void zone_check_actor(Actor *actor) {
     current = mask.words;
     base = 0;
     for (i = 0; i < 3; i++) {
-        mask.words[i] |= D_800D30A0[i];
+        mask.words[i] |= gZoneAlwaysTestMask[i];
     }
     if (slotIndex < 16) {
-        previous = ((u64 (*)[3])D_800D30F0)[slotIndex];
+        previous = ((u64 (*)[3])gZoneActorHitMasks)[slotIndex];
         prevBits = previous[0];
         previous[0] = 0;
     } else {
@@ -391,9 +391,9 @@ void zone_check_actor(Actor *actor) {
                         break;
                     case 8:
                         if (gZones[i].unk_18.w != 0) {
-                            D_800DF0E1 |= 1 << slotIndex;
+                            gShadowReducedProjectionMask |= 1 << slotIndex;
                         } else {
-                            D_800DF0E0 |= 1 << slotIndex;
+                            gShadowExcludedActors |= 1 << slotIndex;
                         }
                         break;
                     case 9:
@@ -402,7 +402,7 @@ void zone_check_actor(Actor *actor) {
                     }
                     break;
                 case ZONE_KIND_SOUND:
-                    func_150A23E4((&gZones[i]));
+                    zone_activate_sound((&gZones[i]));
                     break;
                 case ZONE_KIND_TUNE_CHANNEL:
                     if (gZones[i].unk_20 == 0) {
@@ -442,7 +442,7 @@ void zone_check_actor(Actor *actor) {
                         // address sum at 0x150A1BB8 (addu $v0,$t5,$s0); (&gZones[i]) here puts the index first and swaps the operands
                         Zone *zone = &gZones[0] + i;
 
-                        func_15172E7C(actor, zone->subType, zone->unk_18.w);
+                        player_request_warp(actor, zone->subType, zone->unk_18.w);
                         if (gLevel != gZones[i].subType) {
                             actor->immune = 0xFF;
                             actor->fallStartY = actor->y_position;
@@ -453,7 +453,7 @@ void zone_check_actor(Actor *actor) {
                     player_set_context_action(actor, (&gZones[i]), 1, gZones[i].subType, gZones[i].unk_18.w);
                     break;
                 case ZONE_KIND_EFFECT:
-                    func_150A25D4((&gZones[i]), actor, slot, prevBits);
+                    zone_apply_actor_effect((&gZones[i]), actor, slot, prevBits);
                     break;
                 case ZONE_KIND_NEUTRAL:
                     if (gZones[i].subType == 5) {
@@ -590,8 +590,8 @@ s32 zone_test_actor(Actor *actor, Zone *zone, s32 useRadius) {
     return 1;
 }
 
-void func_150A23E4(Zone *arg0) {
-    Zone *zone = arg0;
+void zone_activate_sound(Zone *entry) {
+    Zone *zone = entry;
 
     if (zone->unk_20 == 0) {
         s32 flags;
@@ -658,10 +658,10 @@ void func_150E7290(s32, s32, s32);
 void zone_fire_tracer(void *, s32, void *, u8);
 void sound_play_at_actor(s32, void *, s32, s32, s32);
 void tripwire_beams_check_actor(void *, s32);
-void func_1515F270(void *, void *);
+void zone_dispatch_action(void *, void *);
 void func_151CE51C(void *, void *);
 
-void func_150A25D4(Zone *event, Actor *actor, s32 slot, s64 prevBits) {
+void zone_apply_actor_effect(Zone *event, Actor *actor, s32 slot, s64 prevBits) {
     u8 *color;
 
     switch (event->subType) {
@@ -674,7 +674,7 @@ void func_150A25D4(Zone *event, Actor *actor, s32 slot, s64 prevBits) {
         break;
     case 2:
         if (slot != 0xFF) {
-            color = D_800D9EB8[slot];
+            color = gViewTintOverrides[slot];
             color[0] = event->unk_18.w;
             color[1] = event->unk_1C.w;
             color[2] = event->unk_20;
@@ -687,7 +687,7 @@ void func_150A25D4(Zone *event, Actor *actor, s32 slot, s64 prevBits) {
         break;
     case 6:
         {
-            u8 *timer = &D_800D3090;
+            u8 *timer = &gZoneEffectTimer;
 
             if (!(prevBits & 1)) {
                 *timer = 30;
@@ -710,7 +710,7 @@ void func_150A25D4(Zone *event, Actor *actor, s32 slot, s64 prevBits) {
         tripwire_beams_check_actor(actor, (s32)event);
         break;
     case 9:
-        func_1515F270(actor, event);
+        zone_dispatch_action(actor, event);
         break;
     case 10:
         func_151CE51C(actor, event);
@@ -719,7 +719,7 @@ void func_150A25D4(Zone *event, Actor *actor, s32 slot, s64 prevBits) {
 }
 s32 zone_test_actor();
 
-void func_150A278C(Actor *actor) {
+void zone_check_actor_warps(Actor *actor) {
     u32 index;
 
     if (actor->parentIndexPlusOne == 0) {
@@ -728,7 +728,7 @@ void func_150A278C(Actor *actor) {
             do {
                 if (((gZones[index].kindAndShape >> 2) == ZONE_KIND_WARP) &&
                     (zone_test_actor(actor, &gZones[index], 0) == 0)) {
-                    func_15172E7C(actor, gZones[index].subType, gZones[index].unk_18.w);
+                    player_request_warp(actor, gZones[index].subType, gZones[index].unk_18.w);
                 }
                 index++;
             } while (index < gZoneCount);
@@ -737,33 +737,33 @@ void func_150A278C(Actor *actor) {
 }
 u64 __ll_lshift(u64, u64);
 
-void func_150A2864(u32 arg0, s32 disabled) {
+void zone_set_disabled(u32 zoneIndex, s32 disabled) {
     s32 i;
 
-    arg0 &= 0xFFF;
-    if (arg0 < gZoneCount) {
-        gZones[arg0].disabled = disabled;
+    zoneIndex &= 0xFFF;
+    if (zoneIndex < gZoneCount) {
+        gZones[zoneIndex].disabled = disabled;
     }
     if (disabled == 1) {
         for (i = 0; i < 16; i++) {
-            ((u64 (*)[3])D_800D30F0)[i][arg0 >> 6] &= ~__ll_lshift(1, arg0 & 0x3F);
+            ((u64 (*)[3])gZoneActorHitMasks)[i][zoneIndex >> 6] &= ~__ll_lshift(1, zoneIndex & 0x3F);
         }
     }
 }
 
-void func_150A2940(s32 arg0, s32 arg1, s32 arg2) {
-    u32 temp_t6;
+void zone_update_value_and_subtype(s32 zoneIndex, s32 value, s32 subType) {
+    u32 index;
 
-    arg0 &= 0xFFF;
-    temp_t6 = arg0;
-    if (temp_t6 < (u32) gZoneCount) {
-        if (arg1 != -1) {
-            gZones[temp_t6].unk_18.w = arg1;
+    zoneIndex &= 0xFFF;
+    index = zoneIndex;
+    if (index < (u32) gZoneCount) {
+        if (value != -1) {
+            gZones[index].unk_18.w = value;
         }
-        if (arg2 != -1) {
-            gZones[temp_t6].subType = arg2;
+        if (subType != -1) {
+            gZones[index].subType = subType;
         }
-        gZones[temp_t6].unk_1C.w = 0;
+        gZones[index].unk_1C.w = 0;
     }
 }
 u64 __ull_rshift(u64, u64);
@@ -774,7 +774,7 @@ s32 zone_test_actor_by_index(u32 arg0, u32 arg1) {
         return 1;
     }
     if (arg0 < 0x10U && (gPlayerMask & (1 << arg0))) {
-        if (__ull_rshift(((u64 (*)[3])D_800D30F0)[arg0][arg1 >> 6], arg1 & 0x3F) & 1) {
+        if (__ull_rshift(((u64 (*)[3])gZoneActorHitMasks)[arg0][arg1 >> 6], arg1 & 0x3F) & 1) {
             return 0;
         }
         return 1;
@@ -787,24 +787,24 @@ typedef struct GameA2AECRow {
     s32 words[6];
 } GameA2AECRow;
 
-u32 func_150A2AEC(u32 arg0, s32 arg1, s32 *arg2) {
+u32 zone_find_first_actor_hit(u32 actorIndex, s32 zoneCount, s32 *zoneIds) {
     u32 index;
     s32 count;
 
-    if (arg0 < 0x10U && (gPlayerMask & (1 << arg0))) {
-        for (count = 0; count < arg1; count++) {
-            index = arg2[count] & 0xFFF;
+    if (actorIndex < 0x10U && (gPlayerMask & (1 << actorIndex))) {
+        for (count = 0; count < zoneCount; count++) {
+            index = zoneIds[count] & 0xFFF;
             if (index < gZoneCount) {
-                if (__ull_rshift(((u64 (*)[3])D_800D30F0)[arg0][index >> 6], index & 0x3F) & 1) {
+                if (__ull_rshift(((u64 (*)[3])gZoneActorHitMasks)[actorIndex][index >> 6], index & 0x3F) & 1) {
                     return index;
                 }
             }
         }
     } else {
-        for (count = 0; count < arg1; count++) {
-            index = arg2[count] & 0xFFF;
+        for (count = 0; count < zoneCount; count++) {
+            index = zoneIds[count] & 0xFFF;
             if (index < gZoneCount &&
-                zone_test_actor(&gActors[arg0],
+                zone_test_actor(&gActors[actorIndex],
                                &gZones[index], 1) == 0) {
                 return index;
             }
@@ -815,19 +815,19 @@ u32 func_150A2AEC(u32 arg0, s32 arg1, s32 *arg2) {
 
 u64 __ull_rshift(u64, u64);
 
-s32 func_150A2CA4(s32 arg0) {
+s32 zone_find_first_player(s32 zoneIndex) {
     s32 i;
     u32 index;
 
-    arg0 &= 0xFFF;
-    index = arg0;
+    zoneIndex &= 0xFFF;
+    index = zoneIndex;
 
     if (gZoneCount < index) {
         return -1;
     }
     for (i = 0; i != 16; i++) {
         if (gPlayerState.playerMask & (1 << i)) {
-            if (__ull_rshift(((u64 (*)[3])D_800D30F0)[i][index >> 6], index & 0x3F) & 1) {
+            if (__ull_rshift(((u64 (*)[3])gZoneActorHitMasks)[i][index >> 6], index & 0x3F) & 1) {
                 return i;
             }
         }
@@ -835,13 +835,13 @@ s32 func_150A2CA4(s32 arg0) {
     return -1;
 }
 
-s32 func_150A2D84(s32 arg0, s32 arg1) {
+s32 zone_test_camera_by_index(s32 cameraIndex, s32 zoneIndex) {
     Camera *source;
     Actor actor;
 
-    source = &gCameras[arg0];
-    arg1 &= 0xFFF;
-    if ((u32) gZoneCount < (u32)arg1) {
+    source = &gCameras[cameraIndex];
+    zoneIndex &= 0xFFF;
+    if ((u32) gZoneCount < (u32)zoneIndex) {
         return 1;
     }
     actor.x_position = source->position.x;
@@ -851,11 +851,11 @@ s32 func_150A2D84(s32 arg0, s32 arg1) {
     actor.old_x_position = source->previousPosition.x;
     actor.old_y_position = source->previousPosition.y;
     actor.old_z_position = source->previousPosition.z;
-    return zone_test_actor(&actor, &gZones[arg1], 0);
+    return zone_test_actor(&actor, &gZones[zoneIndex], 0);
 }
 
 /* Test which side of the rotated zone plane contains the point. */
-s32 func_150A2E4C(Zone *zone, f32 x, f32 y, f32 z) {
+s32 zone_test_plane_side(Zone *zone, f32 x, f32 y, f32 z) {
     f32 sin;
     f32 cos;
     f32 originalX;
@@ -881,36 +881,36 @@ s32 func_150A2E4C(Zone *zone, f32 x, f32 y, f32 z) {
     return 0;
 }
 
-s32 func_150A2E4C(Zone *, f32, f32, f32);
+s32 zone_test_plane_side(Zone *, f32, f32, f32);
 
-s32 func_150A2EE4(s32 arg0, s32 arg1) {
+s32 zone_test_actor_plane_side(s32 actorIndex, s32 zoneIndex) {
     Actor *actor;
 
-    arg1 &= 0xFFF;
-    if (gZoneCount < (u32)arg1) {
+    zoneIndex &= 0xFFF;
+    if (gZoneCount < (u32)zoneIndex) {
         return 1;
     }
-    if ((gZones[arg1].kindAndShape & 3) == 3) {
-        actor = gActors + arg0;
-        return func_150A2E4C(&gZones[arg1], actor->x_position, actor->y_position, actor->z_position);
+    if ((gZones[zoneIndex].kindAndShape & 3) == 3) {
+        actor = gActors + actorIndex;
+        return zone_test_plane_side(&gZones[zoneIndex], actor->x_position, actor->y_position, actor->z_position);
     }
     return 0;
 }
 
-s32 func_150A2FA4(s32 arg0, s32 arg1) {
-    Camera *actor;
+s32 zone_test_camera_plane_side(s32 cameraIndex, s32 zoneIndex) {
+    Camera *camera;
 
-    actor = &gCameras[arg0];
-    arg1 &= 0xFFF;
-    if (gZoneCount < arg1) {
+    camera = &gCameras[cameraIndex];
+    zoneIndex &= 0xFFF;
+    if (gZoneCount < zoneIndex) {
         return 1;
     }
-    if ((gZones[arg1].kindAndShape & 3) == 3) {
-        return func_150A2E4C(&gZones[arg1], actor->position.x, actor->position.y, actor->position.z);
+    if ((gZones[zoneIndex].kindAndShape & 3) == 3) {
+        return zone_test_plane_side(&gZones[zoneIndex], camera->position.x, camera->position.y, camera->position.z);
     }
     return 0;
 }
-s32 func_150A3058(s32 arg0, s16 x, s16 y, s16 z) {
+s32 zone_point_in_neutral_subtype(s32 subType, s16 x, s16 y, s16 z) {
     u32 i;
     Actor actor;
 
@@ -924,14 +924,14 @@ s32 func_150A3058(s32 arg0, s16 x, s16 y, s16 z) {
     for (i = 0; i < gZoneCount; i++) {
         if ((gZones[i].disabled == 0) &&
             (((s32)gZones[i].kindAndShape >> 2) == ZONE_KIND_NEUTRAL) &&
-            (arg0 == gZones[i].subType) &&
+            (subType == gZones[i].subType) &&
             (zone_test_actor(&actor, &gZones[i], 0) == 0)) {
             return 1;
         }
     }
     return 0;
 }
-Zone *func_150A3194(s32 arg0, s32 arg1, s32 x, s32 y, s32 z) {
+Zone *zone_find_at_point(s32 kind, s32 subType, s32 x, s32 y, s32 z) {
     u32 i;
     Actor actor;
 
@@ -944,8 +944,8 @@ Zone *func_150A3194(s32 arg0, s32 arg1, s32 x, s32 y, s32 z) {
     actor.old_z_position = (f32)z;
     for (i = 0; i < gZoneCount; i++) {
         if ((gZones[i].disabled == 0) &&
-            (arg0 == ((s32)gZones[i].kindAndShape >> 2)) &&
-            (arg1 == gZones[i].subType) &&
+            (kind == ((s32)gZones[i].kindAndShape >> 2)) &&
+            (subType == gZones[i].subType) &&
             (zone_test_actor(&actor, &gZones[i], 0) == 0)) {
             return &gZones[i];
         }
@@ -955,7 +955,7 @@ Zone *func_150A3194(s32 arg0, s32 arg1, s32 x, s32 y, s32 z) {
 
 s32 zone_test_actor(Actor *, Zone *, s32); /* extern */
 
-s32 func_150A32B4(Zone *zone, s32 x, s32 y, s32 z) {
+s32 zone_contains_point(Zone *zone, s32 x, s32 y, s32 z) {
     Actor actor;
 
     actor.x_position = (f32)x;
@@ -971,28 +971,28 @@ s32 func_150A32B4(Zone *zone, s32 x, s32 y, s32 z) {
     return 0;
 }
 
-void func_150A3330(s32 arg0, s32 *arg1, s32 *arg2, s32 *arg3, s32 *arg4) {
-    *arg1 = gZones[arg0].subType;
-    *arg2 = gZones[arg0].unk_18.w;
-    *arg3 = gZones[arg0].unk_1C.w;
-    *arg4 = gZones[arg0].unk_20;
+void zone_get_parameters(s32 zoneIndex, s32 *subType, s32 *value, s32 *settings, s32 *state) {
+    *subType = gZones[zoneIndex].subType;
+    *value = gZones[zoneIndex].unk_18.w;
+    *settings = gZones[zoneIndex].unk_1C.w;
+    *state = gZones[zoneIndex].unk_20;
 }
-void func_150A3398(s32 arg0, u16 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
-    if (arg1 & 1) {
-        gZones[arg0].subType = arg2;
+void zone_set_parameters(s32 zoneIndex, u16 mask, s32 subType, s32 value, s32 settings, s32 state) {
+    if (mask & 1) {
+        gZones[zoneIndex].subType = subType;
     }
-    if (arg1 & 2) {
-        gZones[arg0].unk_18.w = arg3;
+    if (mask & 2) {
+        gZones[zoneIndex].unk_18.w = value;
     }
-    if (arg1 & 4) {
-        gZones[arg0].unk_1C.w = arg4;
+    if (mask & 4) {
+        gZones[zoneIndex].unk_1C.w = settings;
     }
-    if (arg1 & 8) {
-        gZones[arg0].unk_20 = arg5;
+    if (mask & 8) {
+        gZones[zoneIndex].unk_20 = state;
     }
 }
-void func_150A3444(s32 arg0, s16 arg1, s16 arg2, s16 arg3) {
-    gZones[arg0].x = arg1;
-    gZones[arg0].y = arg2;
-    gZones[arg0].z = arg3;
+void zone_set_position(s32 zoneIndex, s16 x, s16 y, s16 z) {
+    gZones[zoneIndex].x = x;
+    gZones[zoneIndex].y = y;
+    gZones[zoneIndex].z = z;
 }

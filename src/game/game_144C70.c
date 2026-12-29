@@ -9,17 +9,17 @@
 
 void func_15104A80(void *);
 
-void func_151177C0(PlacedObject *arg0) {
+void placed_object_update_drop_and_return(PlacedObject *object) {
     s32 step = 0x28;
     s32 drop = 3;
     s32 boost = 0;
     void (*callback)(void *) = NULL;
-    s32 state = arg0->state & 3;
-    s32 locked = arg0->state & 4;
+    s32 state = object->state & 3;
+    s32 locked = object->state & 4;
     s16 base;
     s16 target;
 
-    if (arg0->modelIndex == 0x800B && gLevel == LEVEL_W1_BARN_OUTSIDE) {
+    if (object->modelIndex == 0x800B && gLevel == LEVEL_W1_BARN_OUTSIDE) {
         step = 0x22;
     } else if (gLevel == LEVEL_W1_ROCK_SOLID) {
         step = 0x14;
@@ -32,51 +32,51 @@ void func_151177C0(PlacedObject *arg0) {
         boost = 1;
         drop = 6;
         callback = func_15104A80;
-    } else if (arg0->modelIndex == 4) {
+    } else if (object->modelIndex == 4) {
         step = 0xF;
     }
-    if (arg0->unk_7C.w == 0) {
-        arg0->unk_7C.w = arg0->y | 0x80000000;
+    if (object->unk_7C.w == 0) {
+        object->unk_7C.w = object->y | 0x80000000;
     }
-    // RULE-EXCEPTION: value-neutral mask, the reference copies the word before sll/sra 16 (move $v1,$v0 at 0x15117880 / 0x15117894); base = arg0->unk_7C.w or a (s16)/(u16) cast scores 690
-    base = arg0->unk_7C.w & 0xFFFF;
+    // RULE-EXCEPTION: value-neutral mask, the reference copies the word before sll/sra 16 (move $v1,$v0 at 0x15117880 / 0x15117894); base = object->unk_7C.w or a (s16)/(u16) cast scores 690
+    base = object->unk_7C.w & 0xFFFF;
     if (state == 3) {
         target = base - step;
-        if (arg0->y != target) {
-            arg0->y = target;
+        if (object->y != target) {
+            object->y = target;
         }
-        if (boost != 0 && !(arg0->flags & 4) && !locked) {
+        if (boost != 0 && !(object->flags & 4) && !locked) {
             state = 1;
         }
     } else if (state == 0) {
-        if (arg0->y != (s16)(base - step)) {
-            arg0->y = base;
+        if (object->y != (s16)(base - step)) {
+            object->y = base;
         }
     } else if (state == 2) {
         target = base - step;
-        arg0->y -= drop;
-        if (arg0->y <= target) {
-            arg0->y = target;
+        object->y -= drop;
+        if (object->y <= target) {
+            object->y = target;
             state = 3;
             if (callback != NULL) {
-                callback(arg0);
+                callback(object);
             }
         }
     } else if (state == 1) {
-        arg0->y += 3;
-        if (arg0->y >= base) {
-            arg0->y = base;
+        object->y += 3;
+        if (object->y >= base) {
+            object->y = base;
             state = 0;
         }
     }
-    arg0->state &= ~3;
-    arg0->state |= state;
+    object->state &= ~3;
+    object->state |= state;
 }
 f32 cosf(f32);                             /* extern */
 f32 sinf(f32);                             /* extern */
 s32 math_approximate_length(s32, s32, s32);              /* extern */
 
-void func_151179BC(PlacedObject *arg0) {
+void placed_object_move_between_points(PlacedObject *object) {
     s16 x;
     s16 y;
     s16 z;
@@ -94,37 +94,37 @@ void func_151179BC(PlacedObject *arg0) {
     f32 cz;
     f32 sz;
 
-    state = arg0->state & 3;
-    speed = (arg0->settings.w >> 16) & 0xFFFF;
-    delay = arg0->settings.w & 0xFFFF;
-    if (arg0->unk_80.w == 0) {
-        arg0->unk_7C.w = (arg0->x & 0xFFFF) | (arg0->y << 16);
-        arg0->unk_80.w = arg0->z | 0x80000000;
+    state = object->state & 3;
+    speed = (object->settings.w >> 16) & 0xFFFF;
+    delay = object->settings.w & 0xFFFF;
+    if (object->unk_80.w == 0) {
+        object->unk_7C.w = (object->x & 0xFFFF) | (object->y << 16);
+        object->unk_80.w = object->z | 0x80000000;
     }
-    x = arg0->unk_7C.w & 0xFFFF;
-    y = arg0->unk_7C.w >> 16;
-    z = arg0->unk_80.w & 0xFFFF;
+    x = object->unk_7C.w & 0xFFFF;
+    y = object->unk_7C.w >> 16;
+    z = object->unk_80.w & 0xFFFF;
     if (state == 0) {
-        arg0->x = x;
-        arg0->y = y;
-        arg0->z = z;
+        object->x = x;
+        object->y = y;
+        object->z = z;
         return;
     }
-    cur = math_approximate_length(x - arg0->x, y - arg0->y, z - arg0->z);
+    cur = math_approximate_length(x - object->x, y - object->y, z - object->z);
     if (state == 3) {
         if (speed < 0) {
             dist = -speed;
         } else {
             dist = speed;
         }
-        if ((delay != 0) && !(arg0->flags & 4) && !(arg0->state & 4)) {
-            if (gFrameTicks < arg0->unk_84.w) {
-                arg0->unk_84.w -= gFrameTicks;
+        if ((delay != 0) && !(object->flags & 4) && !(object->state & 4)) {
+            if (gFrameTicks < object->unk_84.w) {
+                object->unk_84.w -= gFrameTicks;
             } else {
                 state = 1;
             }
         } else {
-            arg0->unk_84.w = delay;
+            object->unk_84.w = delay;
         }
     } else if (state == 2) {
         dist = cur + 6;
@@ -135,7 +135,7 @@ void func_151179BC(PlacedObject *arg0) {
             } else {
                 dist = speed;
             }
-            arg0->unk_84.w = delay;
+            object->unk_84.w = delay;
         }
     } else if (state == 1) {
         if (cur < 3) {
@@ -146,23 +146,23 @@ void func_151179BC(PlacedObject *arg0) {
         }
     }
     if (cur != dist) {
-        cx = cosf(arg0->angleX * 0.017453292f);
-        sx = sinf(arg0->angleX * 0.017453292f);
-        cy = cosf(arg0->angleY * 0.017453292f);
-        sy = sinf(arg0->angleY * 0.017453292f);
-        cz = cosf(arg0->angleZ * 0.017453292f);
-        sz = sinf(arg0->angleZ * 0.017453292f);
+        cx = cosf(object->angleX * 0.017453292f);
+        sx = sinf(object->angleX * 0.017453292f);
+        cy = cosf(object->angleY * 0.017453292f);
+        sy = sinf(object->angleY * 0.017453292f);
+        cz = cosf(object->angleZ * 0.017453292f);
+        sz = sinf(object->angleZ * 0.017453292f);
         if (speed < 0) {
             dist = -dist;
         }
         fdist = dist;
         m = cx * sy;
-        arg0->x = x + fdist * ((m * cz) + (sx * sz));
-        arg0->y = y + fdist * ((m * sz) - (sx * cz));
-        arg0->z = z + fdist * cx * cy;
+        object->x = x + fdist * ((m * cz) + (sx * sz));
+        object->y = y + fdist * ((m * sz) - (sx * cz));
+        object->z = z + fdist * cx * cy;
     }
-    arg0->state &= ~3;
-    arg0->state |= state;
+    object->state &= ~3;
+    object->state |= state;
 }
 typedef struct Game144C70NestedState {
     u8 pad0[0x17];
@@ -197,56 +197,56 @@ typedef struct Game144C70MotionState {
     f32 unk84;
 } Game144C70MotionState;
 
-void func_15117D3C(PlacedObject *arg0, Actor *arg1) {
+void placed_object_contact_lift(PlacedObject *object, Actor *actor) {
     s32 lo;
     s32 motion;
 
-    lo = arg0->settings.w & 0xFFFF;
-    if ((arg1->interaction_state == 1) && (arg0->flags & 4)) {
-        motion = arg0->state;
-        if (!(motion & 3) && !(motion & 4) && (lo == 0 || arg1->extension->unk57 == 1)) {
-            arg0->state = motion & 0xFFFC;
-            arg0->state |= 2;
+    lo = object->settings.w & 0xFFFF;
+    if ((actor->interaction_state == 1) && (object->flags & 4)) {
+        motion = object->state;
+        if (!(motion & 3) && !(motion & 4) && (lo == 0 || actor->extension->unk57 == 1)) {
+            object->state = motion & 0xFFFC;
+            object->state |= 2;
         }
     }
 }
 f32 cosf(f32);
 f32 sinf(f32);
 
-void func_15117DA4(PlacedObject *arg0, f32 arg1, f32 arg2, f32 arg3,
-                   f32 *arg4) {
+void placed_object_transform_hinge_point(PlacedObject *object, f32 offsetX, f32 offsetY, f32 offsetZ,
+                   f32 *point) {
     f32 angle;
     f32 sine;
     f32 cosine;
     f32 x;
 
-    if (arg0->modelIndex == 0x8006 && gLevel == LEVEL_W1_POO_BOSS) {
-        arg0 = placed_object_find_by_id(0xFD);
-        func_1511F31C(arg0);
-        arg2 = -555.0f;
-        arg1 = 0.0f;
-        arg3 = 0.0f;
+    if (object->modelIndex == 0x8006 && gLevel == LEVEL_W1_POO_BOSS) {
+        object = placed_object_find_by_id(0xFD);
+        placed_object_follow_transformed_point(object);
+        offsetY = -555.0f;
+        offsetX = 0.0f;
+        offsetZ = 0.0f;
     }
-    angle = arg0->angleX * 0.017453292f;
+    angle = object->angleX * 0.017453292f;
     sine = sinf(angle);
     cosine = cosf(angle);
-    arg4[0] = arg1;
-    arg4[1] = (arg2 * cosine) - (arg3 * sine);
-    arg4[2] = (arg2 * sine) + (arg3 * cosine);
-    angle = arg0->angleY * 0.017453292f;
+    point[0] = offsetX;
+    point[1] = (offsetY * cosine) - (offsetZ * sine);
+    point[2] = (offsetY * sine) + (offsetZ * cosine);
+    angle = object->angleY * 0.017453292f;
     sine = sinf(angle);
     cosine = cosf(angle);
-    x = arg4[0];
-    arg4[0] = (arg4[2] * sine) + (x * cosine);
-    arg4[2] = (arg4[2] * cosine) + (-x * sine);
-    arg4[0] += (f32)arg0->x;
-    arg4[1] += (f32)arg0->y;
-    arg4[2] += (f32)arg0->z;
+    x = point[0];
+    point[0] = (point[2] * sine) + (x * cosine);
+    point[2] = (point[2] * cosine) + (-x * sine);
+    point[0] += (f32)object->x;
+    point[1] += (f32)object->y;
+    point[2] += (f32)object->z;
 }
 void actor_play_sound(s32, void *);
 void placed_object_play_sound(void *, s32, s32, s16, s32, s32);
 
-void func_15117F3C(Game144C70MotionState *arg0) {
+void placed_object_update_proximity_hinge(Game144C70MotionState *object) {
     f32 open;
     s32 i;
     f32 speed;
@@ -277,9 +277,9 @@ void func_15117F3C(Game144C70MotionState *arg0) {
     open = 40;
     radius = 40000.0f;
     sound = 0x4B8;
-    state = arg0->motion & 3;
-    flag4 = arg0->motion & 4;
-    flag8 = arg0->motion & 8;
+    state = object->motion & 3;
+    flag4 = object->motion & 4;
+    flag8 = object->motion & 8;
     switch (gLevel) {
         case LEVEL_W1_BARN_INSIDE:
         case LEVEL_W1_TRAINING:
@@ -350,22 +350,22 @@ void func_15117F3C(Game144C70MotionState *arg0) {
         default:
             return;
     }
-    x *= arg0->scaleX;
-    y *= arg0->scaleY;
-    scale = arg0->scaleZ;
+    x *= object->scaleX;
+    y *= object->scaleY;
+    scale = object->scaleZ;
     z *= scale;
     radius *= scale * scale;
-    if (arg0->unk7C == 0) {
-        arg0->unk7C = 2;
+    if (object->unk7C == 0) {
+        object->unk7C = 2;
         if (state == 3) {
-            arg0->angle = open;
+            object->angle = open;
         }
     }
-    timer = (arg0->unk7C >> 8) & 0xFF;
-    started = arg0->unk7C & 1;
-    accel = arg0->unk80;
-    speed = arg0->unk84;
-    func_15117DA4((PlacedObject *)arg0, x, y, z, pos);
+    timer = (object->unk7C >> 8) & 0xFF;
+    started = object->unk7C & 1;
+    accel = object->unk80;
+    speed = object->unk84;
+    placed_object_transform_hinge_point((PlacedObject *)object, x, y, z, pos);
     found = NULL;
     if (state != 3 && state != 1) {
         for (i = 0; i < gPlayerCountWithBots; i++) {
@@ -438,24 +438,24 @@ void func_15117F3C(Game144C70MotionState *arg0) {
                     speed = 30.0f;
                 }
                 accel += 0.03f;
-                if (accel > 0.2f && arg0->sound == 0) {
-                    placed_object_play_sound(arg0, sound, 0x7D00, 0x5DC, 0xDAC, 0);
+                if (accel > 0.2f && object->sound == 0) {
+                    placed_object_play_sound(object, sound, 0x7D00, 0x5DC, 0xDAC, 0);
                 }
-                arg0->angle += speed;
-                if (arg0->angle >= open) {
-                    arg0->angle = open;
+                object->angle += speed;
+                if (object->angle >= open) {
+                    object->angle = open;
                     state = 3;
                     started = 0;
                     speed = 0.0f;
                     accel = 0.0f;
-                    placed_object_play_sound(arg0, 0x14, 0x7D00, 0x5DC, 0xDAC, 4);
+                    placed_object_play_sound(object, 0x14, 0x7D00, 0x5DC, 0xDAC, 4);
                     if (found != NULL) {
                         found->extension->unk6B = 0;
                     }
                 }
             }
             if (found != NULL) {
-                func_15117DA4((PlacedObject *)arg0, x, y, z, pos);
+                placed_object_transform_hinge_point((PlacedObject *)object, x, y, z, pos);
                 ((Game144C70NestedState *)found->extension)->unk6C = pos[0];
                 ((Game144C70NestedState *)found->extension)->unk6E = pos[1];
                 ((Game144C70NestedState *)found->extension)->unk70 = pos[2];
@@ -484,13 +484,13 @@ void func_15117F3C(Game144C70MotionState *arg0) {
             }
         }
         if (found != NULL && found->extension != NULL) {
-            func_15117DA4((PlacedObject *)arg0, x, y, z, pos);
+            placed_object_transform_hinge_point((PlacedObject *)object, x, y, z, pos);
             ((Game144C70NestedState *)found->extension)->unk6C = pos[0];
             ((Game144C70NestedState *)found->extension)->unk6E = pos[1];
             ((Game144C70NestedState *)found->extension)->unk70 = pos[2];
         }
     } else if (!flag8 || state == 1) {
-        if (arg0->angle > 0.0f) {
+        if (object->angle > 0.0f) {
             if (!started) {
                 started++;
                 accel = 0.1f;
@@ -501,9 +501,9 @@ void func_15117F3C(Game144C70MotionState *arg0) {
                 speed = 30.0f;
             }
             accel += 0.05f;
-            arg0->angle -= speed;
-            if (arg0->angle <= 0.0f) {
-                arg0->angle = 0.0f;
+            object->angle -= speed;
+            if (object->angle <= 0.0f) {
+                object->angle = 0.0f;
                 started = 0;
                 state = 0;
                 accel = 0.0f;
@@ -514,39 +514,40 @@ void func_15117F3C(Game144C70MotionState *arg0) {
             found->extension->unk6B = 0;
         }
     }
-    arg0->motion &= ~3;
-    arg0->motion |= state;
-    arg0->unk7C &= 0xFE;
-    arg0->unk7C |= timer << 8;
-    arg0->unk7C |= started;
-    arg0->unk80 = accel;
-    arg0->unk84 = speed;
-    arg0->flags &= ~0x60;
+    object->motion &= ~3;
+    object->motion |= state;
+    object->unk7C &= 0xFE;
+    object->unk7C |= timer << 8;
+    object->unk7C |= started;
+    object->unk80 = accel;
+    object->unk84 = speed;
+    object->flags &= ~0x60;
     // RULE-EXCEPTION: self-assigning ternary; the reference reloads and stores flags on the false path (+0xa14 lbu t6,79(s0) / +0xa18 sb t6,79(s0)); likewise f32 open keeps its int literals (open = 40 etc.), float literals change the bytes
-    arg0->flags = (state == 2 || (state == 0 && timer != 0)) ? arg0->flags | 0x20 : arg0->flags;
+    object->flags = (state == 2 || (state == 0 && timer != 0)) ? object->flags | 0x20 : object->flags;
 }
-void func_151189AC(PlacedObject *arg0, s32 arg1);
+void placed_object_update_y_door(PlacedObject *arg0, s32 arg1);
 
-void func_1511896C(PlacedObject *arg0) {
-    func_151189AC(arg0, 0);
+void placed_object_update_y_door_mode_0(PlacedObject *object) {
+    placed_object_update_y_door(object, 0);
 }
-void func_1511898C(PlacedObject *arg0) {
-    func_151189AC(arg0, 3);
+void placed_object_update_y_door_mode_3(PlacedObject *object) {
+    placed_object_update_y_door(object, 3);
 }
 f32 math_angle_difference(f32, f32);
 void func_15173C60(s32, s32);
 void func_15173C90(s32, s32, s32);
 void pulse_track_set_level(s32, f32);
-void func_1511F990(void *, s32);
-s32 func_15022B08(s32, s32);
+void placed_object_sync_door_group(void *, s32);
+s32 cutscene_has_object_track(s32, s32);
 void func_1000E75C(s32);
 void placed_object_play_sound(void *, s32, s32, s16, s32, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-/* D_80089260 is the sound table, one row per door type: [0] opening, [1] closing, [2] opened, [3] closed.
- * D_80089262 is the same table from column 1, so [row][0] there is the closing sound. */
-void func_151189AC(PlacedObject *arg0, s32 arg1) {
+/* gPlacedObjectMotionSounds is the sound table, one row per door type: [0] opening, [1] closing, [2] opened,
+ * [3] closed.
+ * gPlacedObjectMotionSoundsFromClosing is the same table from column 1, so [row][0] there is the closing sound. */
+void placed_object_update_y_door(PlacedObject *door, s32 initialMode) {
     f32 speed;
     f32 target;
     f32 angle;
@@ -563,16 +564,16 @@ void func_151189AC(PlacedObject *arg0, s32 arg1) {
 
     sound = 0;
     slow = 0;
-    func_1511F990(arg0, arg1);
-    row = (arg0->settings.w & 0xFC00) >> 10;
-    openAngle = (arg0->settings.w << 22) >> 22;
-    mode = arg0->state & 3;
+    placed_object_sync_door_group(door, initialMode);
+    row = (door->settings.w & 0xFC00) >> 10;
+    openAngle = (door->settings.w << 22) >> 22;
+    mode = door->state & 3;
     target = openAngle;
-    angle = arg0->angleY;
-    speed = arg0->unk_84.f;
+    angle = door->angleY;
+    speed = door->unk_84.f;
     if (mode == 0 || mode == 1) {
         target = 0.0f;
-        if (mode == 1 && (arg0->state & 4)) {
+        if (mode == 1 && (door->state & 4)) {
             slow = 1;
         }
     }
@@ -581,27 +582,27 @@ void func_151189AC(PlacedObject *arg0, s32 arg1) {
         angle = target;
     }
     if (angle != target || speed != 0.0f) {
-        if (arg0->unk_7C.f == 0.0f) {
+        if (door->unk_7C.f == 0.0f) {
             if (slow) {
-                arg0->unk_7C.f = 0.3f;
+                door->unk_7C.f = 0.3f;
             } else {
-                arg0->unk_7C.f = 0.3f;
+                door->unk_7C.f = 0.3f;
             }
         }
-        damping = arg0->unk_7C.f;
-        if (arg0->unk_80.f == 0.0f) {
+        damping = door->unk_7C.f;
+        if (door->unk_80.f == 0.0f) {
             if (slow) {
-                arg0->unk_80.f = 0.075f;
+                door->unk_80.f = 0.075f;
             } else {
-                arg0->unk_80.f = 0.075f;
+                door->unk_80.f = 0.075f;
             }
         }
-        accel = arg0->unk_80.f;
+        accel = door->unk_80.f;
         if (speed == 0.0f) {
             if (target == 0.0f) {
-                sound = D_80089262[row][0];
+                sound = gPlacedObjectMotionSoundsFromClosing[row][0];
             } else {
-                sound = D_80089260[row][0];
+                sound = gPlacedObjectMotionSounds[row][0];
             }
         }
         angle += speed;
@@ -613,14 +614,14 @@ void func_151189AC(PlacedObject *arg0, s32 arg1) {
                 angle = target;
                 if (target == 0.0f) {
                     mode = 0;
-                    sound = D_80089260[row][3];
+                    sound = gPlacedObjectMotionSounds[row][3];
                 } else {
                     mode = 3;
-                    sound = D_80089260[row][2];
+                    sound = gPlacedObjectMotionSounds[row][2];
                 }
             } else {
                 accel *= 0.5f;
-                arg0->unk_80.f = accel;
+                door->unk_80.f = accel;
             }
         } else if (remaining > 0.0f) {
             speed += accel;
@@ -641,20 +642,20 @@ void func_151189AC(PlacedObject *arg0, s32 arg1) {
         } else if (angle >= 180.0f) {
             angle -= 360.0f;
         }
-        arg0->state &= ~3;
-        arg0->state |= mode;
+        door->state &= ~3;
+        door->state |= mode;
         if (sound != 0) {
-            placed_object_play_sound(arg0, sound, 0x5DC0, 0x9C4, 0x1194, 0);
+            placed_object_play_sound(door, sound, 0x5DC0, 0x9C4, 0x1194, 0);
         }
     }
-    arg0->unk_84.f = speed;
-    if (gLevelStartKind != 0 || angle != arg0->angleY) {
-        if (gCutsceneState[0] == 1 && func_15022B08(arg0 - gPlacedObjects, 0) != 0) {
-            angle = arg0->angleY;
+    door->unk_84.f = speed;
+    if (gLevelStartKind != 0 || angle != door->angleY) {
+        if (gCutsceneState[0] == 1 && cutscene_has_object_track(door - gPlacedObjects, 0) != 0) {
+            angle = door->angleY;
         } else {
-            arg0->angleY = angle;
+            door->angleY = angle;
         }
-        index = (arg0->settings.w >> 24) & 0xFF;
+        index = (door->settings.w >> 24) & 0xFF;
         if (gLevel == LEVEL_W1_BRONTO_CAVERN) {
             func_1000E75C(255.0f - fabsf(((angle - (f32)openAngle) * 255.0f) / (f32)openAngle));
             return;
@@ -673,11 +674,11 @@ s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 math_angle_difference(f32, f32);
 void func_15173C60(s32, s32);
 void pulse_track_set_level(s32, f32);
-void func_1511F990(void *, s32);
+void placed_object_sync_door_group(void *, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-void func_15118F24(PlacedObject *arg0) {
+void placed_object_update_z_door(PlacedObject *object) {
     f32 speed;
     f32 target;
     f32 angle;
@@ -689,12 +690,12 @@ void func_15118F24(PlacedObject *arg0) {
     s32 openAngle;
     f32 scale;
 
-    func_1511F990(arg0, 1);
-    mode = arg0->state & 3;
-    openAngle = arg0->settings.h[1];
+    placed_object_sync_door_group(object, 1);
+    mode = object->state & 3;
+    openAngle = object->settings.h[1];
     target = openAngle;
-    angle = arg0->angleZ;
-    speed = arg0->unk_84.f;
+    angle = object->angleZ;
+    speed = object->unk_84.f;
     if (mode == 0 || mode == 1) {
         target = 0.0f;
     }
@@ -703,24 +704,24 @@ void func_15118F24(PlacedObject *arg0) {
         angle = target;
     }
     if (angle != target || speed != 0.0f) {
-        if (arg0->unk_7C.f == 0.0f) {
-            arg0->unk_7C.f = 0.3f;
+        if (object->unk_7C.f == 0.0f) {
+            object->unk_7C.f = 0.3f;
         }
-        damping = arg0->unk_7C.f;
-        if (arg0->unk_80.f == 0.0f) {
-            arg0->unk_80.f = 0.0075f;
+        damping = object->unk_7C.f;
+        if (object->unk_80.f == 0.0f) {
+            object->unk_80.f = 0.0075f;
         }
         if (angle > 90.0f) {
-            accel = arg0->unk_80.f * (180.0f - angle);
+            accel = object->unk_80.f * (180.0f - angle);
         } else {
-            accel = arg0->unk_80.f * angle;
+            accel = object->unk_80.f * angle;
         }
         if (speed == 0.0f) {
             if (target == 0.0f) {
                 accel += 0.1f;
             } else {
-                sound_play(0x4BA, 0x5DC0, 0, 0, 0, arg0->x, arg0->y,
-                              arg0->z, 0xC8, 0x9C4);
+                sound_play(0x4BA, 0x5DC0, 0, 0, 0, object->x, object->y,
+                              object->z, 0xC8, 0x9C4);
                 accel += 0.1f;
             }
         }
@@ -728,20 +729,20 @@ void func_15118F24(PlacedObject *arg0) {
         remaining = math_angle_difference(angle, target);
         if (fabsf(remaining) < fabsf(speed)) {
             speed = -speed * damping;
-            if (fabsf(speed) < arg0->unk_80.f * 133.33334f) {
+            if (fabsf(speed) < object->unk_80.f * 133.33334f) {
                 speed = 0.0f;
                 angle = target;
                 if (target == 0.0f) {
                     mode = 0;
                 } else {
                     mode = 3;
-                    sound_play(0x4BB, 0x5DC0, 0, 0, 0, arg0->x,
-                                  arg0->y, arg0->z, 0xC8, 0x9C4);
+                    sound_play(0x4BB, 0x5DC0, 0, 0, 0, object->x,
+                                  object->y, object->z, 0xC8, 0x9C4);
                 }
             } else {
-                arg0->unk_80.f *= 0.5f;
+                object->unk_80.f *= 0.5f;
             }
-            func_151669A0(arg0->x, arg0->y, arg0->z, 0.15f,
+            func_151669A0(object->x, object->y, object->z, 0.15f,
                           0xFF, 0);
         } else if (remaining > 0.0f) {
             speed += accel;
@@ -759,13 +760,13 @@ void func_15118F24(PlacedObject *arg0) {
         } else if (angle >= 360.0f) {
             angle -= 360.0f;
         }
-        arg0->state &= ~3;
-        arg0->state |= mode;
+        object->state &= ~3;
+        object->state |= mode;
     }
-    arg0->unk_84.f = speed;
-    if (gLevelStartKind != 0 || angle != arg0->angleZ) {
-        arg0->angleZ = angle;
-        index = (arg0->settings.w >> 24) & 0xFF;
+    object->unk_84.f = speed;
+    if (gLevelStartKind != 0 || angle != object->angleZ) {
+        object->angleZ = angle;
+        index = (object->settings.w >> 24) & 0xFF;
         if (index != 0 && openAngle != 0) {
             scale = 1.0f - fabsf((angle - (f32)openAngle) / (f32)openAngle);
             pulse_track_set_level(index - 1, scale);
@@ -773,57 +774,57 @@ void func_15118F24(PlacedObject *arg0) {
         }
     }
 }
-void func_151193AC(PlacedObject *arg0, Actor *arg1) {
-    s32 temp_v0;
+void placed_object_contact_door(PlacedObject *object, Actor *actor) {
+    s32 state;
 
-    if ((arg1->interaction_state == 1) && (arg1->parentIndexPlusOne == 0)) {
-        temp_v0 = arg0->state;
-        if (!(temp_v0 & 3)) {
-            if (!(temp_v0 & 4)) {
-                arg0->state = temp_v0 & 0xFFFC;
-                arg0->state |= 2;
+    if ((actor->interaction_state == 1) && (actor->parentIndexPlusOne == 0)) {
+        state = object->state;
+        if (!(state & 3)) {
+            if (!(state & 4)) {
+                object->state = state & 0xFFFC;
+                object->state |= 2;
             }
         }
     }
 }
-void func_151193F4(PlacedObject *arg0) {
+void placed_object_update_vertical_door(PlacedObject *object) {
     s32 speed;
     s32 target;
     s32 scale;
     s32 rate;
     s32 base;
 
-    if (arg0->unk_84.w == 0) {
-        arg0->unk_84.w = arg0->y | 0x80000000;
+    if (object->unk_84.w == 0) {
+        object->unk_84.w = object->y | 0x80000000;
     }
-    speed = arg0->unk_7C.w;
+    speed = object->unk_7C.w;
     if (speed != 0) {
         // RULE-EXCEPTION: once-used copies rate/scale/base, each is needed (folding rate, scale or base into the target expression scores 175, 345, 830) and register-visible (lw $a1 at 0x15119420; move $a2,$t2 at 0x15119448; move $a3,$t4 at 0x15119450)
-        rate = arg0->unk_80.w;
-        // RULE-EXCEPTION: value-neutral mask, 0x15119424 lw $t9,0x84($a0) + sll/sra 16 needs the word read; (s16)arg0->unk_84.w loads lh 0x86 and scores 940
-        base = (s16)(arg0->unk_84.w & 0xFFFF);
-        scale = (arg0->settings.w >> 16) & 0xFFFF;
-        arg0->state &= ~3;
+        rate = object->unk_80.w;
+        // RULE-EXCEPTION: value-neutral mask, 0x15119424 lw $t9,0x84($a0) + sll/sra 16 needs the word read; (s16)object->unk_84.w loads lh 0x86 and scores 940
+        base = (s16)(object->unk_84.w & 0xFFFF);
+        scale = (object->settings.w >> 16) & 0xFFFF;
+        object->state &= ~3;
         target = scale * rate / 256 + base;
-        if (target != arg0->y) {
-            s32 diff = arg0->y - target;
+        if (target != object->y) {
+            s32 diff = object->y - target;
 
             if (diff < 0) {
                 if (-diff < speed) {
-                    arg0->y = target;
+                    object->y = target;
                 } else {
-                    arg0->y += speed;
+                    object->y += speed;
                 }
             } else if (diff < speed) {
-                arg0->y = target;
+                object->y = target;
             } else {
-                arg0->y -= speed;
+                object->y -= speed;
             }
-            // RULE-EXCEPTION: same-value store, the unit's state idiom clears then ors the new state (`arg0->motion &= ~3; arg0->motion |= state;` in this file; here states 0 and 3); reference rereads and stores state at 0x151194B4 lbu $t3,0x73($a0) / sb $t3,0x73($a0); without it scores 1085
-            arg0->state |= 0;
+            // RULE-EXCEPTION: same-value store, the unit's state idiom clears then ors the new state (`object->motion &= ~3; object->motion |= state;` in this file; here states 0 and 3); reference rereads and stores state at 0x151194B4 lbu $t3,0x73($a0) / sb $t3,0x73($a0); without it scores 1085
+            object->state |= 0;
             return;
         }
-        arg0->state |= 3;
+        object->state |= 3;
     }
 }
 typedef struct {
@@ -851,7 +852,7 @@ typedef struct Game144C70VertexState {
     s32 active;
 } Game144C70VertexState;
 
-void func_151194D4(void *arg0, void *arg1, s32 arg2, s32 group) {
+void placed_object_mark_vertex_group(void *mesh, void *seed, s32 thresholdSquared, s32 group) {
     Gfx *cmd;
     u32 word;
     u32 base;
@@ -861,7 +862,7 @@ void func_151194D4(void *arg0, void *arg1, s32 arg2, s32 group) {
     Game144C70Vertex *v;
     s32 z, x;
 
-    cmd = ((Game144C70VertexState *)arg0)->commands;
+    cmd = ((Game144C70VertexState *)mesh)->commands;
     while (*(s8 *)cmd != -0x21) {
         switch (*(s8 *)cmd) {
         case 1:
@@ -871,8 +872,9 @@ void func_151194D4(void *arg0, void *arg1, s32 arg2, s32 group) {
             word = cmd->words.w1;
             found = 0;
             for (bits = word, i = 0; i < 3; i++) {
-                v = &((Game144C70VertexState *)arg0)->vertices[(bits & 0xFF) / 10 + base];
-                if (((Game144C70Vertex *)arg1)->x == v->x && ((Game144C70Vertex *)arg1)->y == v->y && ((Game144C70Vertex *)arg1)->z == v->z) {
+                v = &((Game144C70VertexState *)mesh)->vertices[(bits & 0xFF) / 10 + base];
+                if (((Game144C70Vertex *)seed)->x == v->x && ((Game144C70Vertex *)seed)->y == v->y &&
+                    ((Game144C70Vertex *)seed)->z == v->z) {
                     found = 1;
                     v->group = group;
                 } else {
@@ -881,13 +883,13 @@ void func_151194D4(void *arg0, void *arg1, s32 arg2, s32 group) {
             }
             if (found) {
                 for (bits = word, i = 0; i != 3; i++) {
-                    v = &((Game144C70VertexState *)arg0)->vertices[(bits & 0xFF) / 10 + base];
+                    v = &((Game144C70VertexState *)mesh)->vertices[(bits & 0xFF) / 10 + base];
                     if (v->group == 0) {
                         x = v->x;
                         z = v->z;
-                        if (arg2 < z * z + x * x) {
+                        if (thresholdSquared < z * z + x * x) {
                             v->group = group;
-                            func_151194D4(arg0, v, arg2, group);
+                            placed_object_mark_vertex_group(mesh, v, thresholdSquared, group);
                         }
                     }
                     bits >>= 8;
@@ -898,10 +900,10 @@ void func_151194D4(void *arg0, void *arg1, s32 arg2, s32 group) {
         cmd++;
     }
 }
-void func_151194D4(void *, void *, s32, s32);
+void placed_object_mark_vertex_group(void *, void *, s32, s32);
 f32 math_atan2(f32, f32);
 
-void func_151196D4(Game144C70VertexState *arg0) {
+void placed_object_init_vertex_groups(Game144C70VertexState *mesh) {
     Game144C70Vertex *vertex;
     Game144C70Vertex *base;
     s32 threshold;
@@ -916,14 +918,14 @@ void func_151196D4(Game144C70VertexState *arg0) {
     f32 scale, cosine, sine;
     f32 originalZ;
 
-    vertex = arg0->vertices;
+    vertex = mesh->vertices;
     threshold = 100;
-    if (arg0->kind == 0x21 || arg0->kind == 0x22) {
+    if (mesh->kind == 0x21 || mesh->kind == 0x22) {
         threshold = 400;
     }
-    arg0->active = 1;
+    mesh->active = 1;
     group = 0;
-    for (index = 0; index < arg0->count; index++, vertex++) {
+    for (index = 0; index < mesh->count; index++, vertex++) {
         if (vertex->group == 0) {
             z = vertex->z;
             // RULE-EXCEPTION: reuse, distance holds vertex->x before the squared sum (0x15119774 addu $v0,$t8,$t9 sums into the register that held x); a separate x local scores 155
@@ -932,18 +934,18 @@ void func_151196D4(Game144C70VertexState *arg0) {
             if (threshold < distance) {
                 group++;
                 vertex->group = group;
-                func_151194D4(arg0, vertex, threshold, group);
+                placed_object_mark_vertex_group(mesh, vertex, threshold, group);
             }
         }
     }
     if (group != 0) {
         scale = 40.743664f;
         do {
-            base = arg0->vertices;
+            base = mesh->vertices;
             sumX = 0;
             sumZ = 0;
             vertex = base;
-            for (index = 0; index < arg0->count; index++, vertex++) {
+            for (index = 0; index < mesh->count; index++, vertex++) {
                 if (group == vertex->group) {
                     sumX += vertex->x;
                     sumZ += vertex->z;
@@ -956,7 +958,7 @@ void func_151196D4(Game144C70VertexState *arg0) {
                     inverse = -angle;
                     cosine = math_sin_byte(inverse);
                     sine = math_cos_byte(inverse);
-                    for (index = 0; index < arg0->count; index++, vertex++) {
+                    for (index = 0; index < mesh->count; index++, vertex++) {
                         if (group == vertex->group) {
                             vertex->group = (((group - 1) & 3) << 8) | angle;
                             originalZ = vertex->z;
@@ -974,7 +976,7 @@ void func_151196D4(Game144C70VertexState *arg0) {
 s32 guRandom(void);
 Actor *actor_find_by_player_index(s32);
 
-void func_15119938(Game144C70VertexState *arg0) {
+void placed_object_animate_vertex_transform(Game144C70VertexState *object) {
     f32 dist;
     Game144C70Vertex *vertex;
     Game144C70Vertex *out;
@@ -998,67 +1000,67 @@ void func_15119938(Game144C70VertexState *arg0) {
     f32 cosine;
     f32 angle;
 
-    vertex = arg0->vertices;
-    out = arg0->outputs[gFrameBufferIndex];
-    posX = arg0->x;
-    posY = arg0->y;
-    posZ = arg0->z;
-    scaleX = arg0->scaleX;
-    scaleY = arg0->scaleY;
-    scaleZ = arg0->scaleZ;
-    offset = arg0->unk4 * 0.7111111f;
-    if (arg0->active == 0) {
-        func_151196D4(arg0);
+    vertex = object->vertices;
+    out = object->outputs[gFrameBufferIndex];
+    posX = object->x;
+    posY = object->y;
+    posZ = object->z;
+    scaleX = object->scaleX;
+    scaleY = object->scaleY;
+    scaleZ = object->scaleZ;
+    offset = object->unk4 * 0.7111111f;
+    if (object->active == 0) {
+        placed_object_init_vertex_groups(object);
     }
-    if (arg0->timer >= 0x400) {
-        arg0->phase += ((f32)(arg0->timer - 0x400) - arg0->phase) * 0.1f * gFrameTimeStep;
-        if (arg0->timer != 0x420) {
-            arg0->timer--;
-            if (arg0->timer == 0x400) {
-                arg0->timer = 0;
-                arg0->phase = 0.0f;
+    if (object->timer >= 0x400) {
+        object->phase += ((f32)(object->timer - 0x400) - object->phase) * 0.1f * gFrameTimeStep;
+        if (object->timer != 0x420) {
+            object->timer--;
+            if (object->timer == 0x400) {
+                object->timer = 0;
+                object->phase = 0.0f;
             }
         }
     } else {
-        arg0->phase += (0.01953125f + 0.00390625f * (guRandom() % 6)) * gFrameTimeStep;
-        arg0->timer -= guRandom() % 3;
-        if (arg0->timer < 0x14) {
-            arg0->timer = 0xEC;
+        object->phase += (0.01953125f + 0.00390625f * (guRandom() % 6)) * gFrameTimeStep;
+        object->timer -= guRandom() % 3;
+        if (object->timer < 0x14) {
+            object->timer = 0xEC;
         }
     }
     for (i = 0; i < 4; i++) {
-        if (arg0->timer >= 0x400) {
-            rot[i][0] = math_sin_byte(arg0->phase);
-            rot[i][1] = math_cos_byte(arg0->phase);
+        if (object->timer >= 0x400) {
+            rot[i][0] = math_sin_byte(object->phase);
+            rot[i][1] = math_cos_byte(object->phase);
         } else {
-            angle = arg0->phase * 6.2831855f - 0.3926991f * i;
+            angle = object->phase * 6.2831855f - 0.3926991f * i;
             if (angle <= 0.0f) {
                 angle = 5.0f;
             } else {
-                sine = math_sin_byte(arg0->timer >> 1);
+                sine = math_sin_byte(object->timer >> 1);
                 angle = sinf(angle) * (2.0f * sine) + 5.0f;
             }
             rot[i][0] = math_sin_byte(angle);
             rot[i][1] = math_cos_byte(angle);
         }
     }
-    if (arg0->timer != 0x420) {
+    if (object->timer != 0x420) {
         player = actor_find_by_player_index(0);
         if (player != NULL) {
-            x = player->x_position - arg0->x;
-            y = player->y_position - arg0->y;
-            z = player->z_position - arg0->z;
+            x = player->x_position - object->x;
+            y = player->y_position - object->y;
+            z = player->z_position - object->z;
             dist = x * x + y * y + z * z;
             if (dist < 3072.0f) {
                 if (player->extension->unk57 == 1) {
-                    arg0->timer = 0x420;
+                    object->timer = 0x420;
                 } else {
-                    arg0->timer = 0x41F;
+                    object->timer = 0x41F;
                 }
             }
         }
     }
-    for (i = 0; i < arg0->count; i++) {
+    for (i = 0; i < object->count; i++) {
         if (vertex->group != 0) {
             sine = math_sin_byte(vertex->group + offset);
             cosine = math_cos_byte(vertex->group + offset);

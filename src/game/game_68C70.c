@@ -116,7 +116,7 @@ s32 func_1503B95C(s32 arg0, Game68C70Leaf *arg1) {
 s32 func_1503B95C(s32, struct Game68C70Leaf *);
 f32 cosf(f32);
 f32 sinf(f32);
-f32 func_15048360(f32);
+f32 math_acos_clamped(f32);
 f32 math_atan2(f32, f32);
 f32 math_angle_difference(f32, f32);
 void func_1503CB98(s32 arg0, s32 arg1, f32 arg2, Game68C70Leaf *arg3);
@@ -430,7 +430,7 @@ void func_1503B9BC(s32 arg0) {
             dir[0] *= inv;
             dir[1] *= inv;
             dir[2] *= inv;
-            bend = func_15048360(x * dir[0] + y * dir[1] + z * dir[2]);
+            bend = math_acos_clamped(x * dir[0] + y * dir[1] + z * dir[2]);
             bend = fabsf(bend * 57.295776f);
             if (gPaused == 0 && gFrameTimeDivisor == 0 && D_80098730[i] < bend) {
                 factor = D_80098730[i] / bend;
@@ -460,7 +460,7 @@ void func_1503B9BC(s32 arg0) {
     }
 }
 void matrix_scale_translate(void *, f32, f32, f32, f32, f32, f32);
-void func_150440A0(void *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
+void matrix_look_at_transform(void *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 void func_150A9B0C(f32 *, f32, f32, f32, f32, f32, f32);
 
 void func_1503CB98(s32 arg0, s32 mode, f32 blend, Game68C70Leaf *chain) {
@@ -540,7 +540,7 @@ void func_1503CB98(s32 arg0, s32 mode, f32 blend, Game68C70Leaf *chain) {
         if ((x == nextX) && (z == nextZ)) {
             x += 1.0f;
         }
-        func_150440A0(bone, x, y, z, nextX, nextY, nextZ, normal[0], normal[1], normal[2]);
+        matrix_look_at_transform(bone, x, y, z, nextX, nextY, nextZ, normal[0], normal[1], normal[2]);
         scale = body->xz_scale;
         matrix_scale_translate(bone, scale, body->y_scale, scale, x, y, z);
         offset += sizeof(f32 [4][4]);

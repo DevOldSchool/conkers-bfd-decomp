@@ -11,20 +11,20 @@ void level_reset_entrances(s32 arg0) {
     s32 i;
 
     for (i = 0; i < 16; i++) {
-        D_800DD2B0[i] = -1;
+        gPlayerWarpLevels[i] = -1;
         gLevelEntrances[i] = 0;
     }
     gLevelEntrances[0] = arg0;
 }
 
-void func_15172CA8(s32 arg0) {
-    s8 *temp_v0;
+void player_clear_pending_warp(s32 slot) {
+    s8 *destination;
 
-    temp_v0 = &D_800DD2B0[arg0];
-    if (*temp_v0 != -1) {
-        *temp_v0 = -1;
-        fade_start(0, 0, 0, 0, 1, arg0);
-        fade_start(0, 0, 0, 0x32, 0, arg0);
+    destination = &gPlayerWarpLevels[slot];
+    if (*destination != -1) {
+        *destination = -1;
+        fade_start(0, 0, 0, 0, 1, slot);
+        fade_start(0, 0, 0, 0x32, 0, slot);
     }
 }
 void player_place_at_respawn(void *, s32, s32);
@@ -48,37 +48,37 @@ typedef struct Game1A0100Attachment {
     s8 state;
 } Game1A0100Attachment;
 
-void func_15172D80(s32 arg0) {
-    if (D_800DD2B0[arg0] != -1) {
-        if (gActors[arg0].health == 0) {
-            D_800DD2B0[arg0] = -1;
-            fade_start(0, 0, 0, 0x32, 0, arg0);
+void player_update_warp(s32 slot) {
+    if (gPlayerWarpLevels[slot] != -1) {
+        if (gActors[slot].health == 0) {
+            gPlayerWarpLevels[slot] = -1;
+            fade_start(0, 0, 0, 0x32, 0, slot);
         }
-        if (fade_is_finished(arg0) != 0) {
-            if (gLevel != D_800DD2B0[arg0]) {
-                level_request_change(1, D_800DD2B0[arg0], 0, 0, 0);
+        if (fade_is_finished(slot) != 0) {
+            if (gLevel != gPlayerWarpLevels[slot]) {
+                level_request_change(1, gPlayerWarpLevels[slot], 0, 0, 0);
                 return;
             }
-            func_15172CA8(arg0);
-            player_respawn_at_entrance(&gActors[arg0], gLevelEntrances[arg0]);
+            player_clear_pending_warp(slot);
+            player_respawn_at_entrance(&gActors[slot], gLevelEntrances[slot]);
         }
     }
 }
-void func_15172E7C(Actor *actor, s32 arg1, s32 arg2) {
+void player_request_warp(Actor *actor, s32 level, s32 entrance) {
     s32 slot;
 
     slot = actor->playerIndex;
     if (actor->health != 0 &&
         (actor->extension == 0 || ((Game1A0100Attachment *)actor->extension)->state <= 0)) {
         if (actor->camera != 0) {
-            if (D_800DD2B0[slot] == -1) {
+            if (gPlayerWarpLevels[slot] == -1) {
                 fade_start(0, 0, 0, 0xA, 1, slot);
                 actor->unk2F8 |= 0x10;
-                D_800DD2B0[slot] = arg1;
-                gLevelEntrances[slot] = arg2;
+                gPlayerWarpLevels[slot] = level;
+                gLevelEntrances[slot] = entrance;
             }
-        } else if (arg1 == gLevel) {
-            player_respawn_at_entrance(actor, arg2);
+        } else if (level == gLevel) {
+            player_respawn_at_entrance(actor, entrance);
         }
     }
 }

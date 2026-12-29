@@ -11,7 +11,7 @@ void level_w2_boilerroom_update(s32 arg0) {
 
 }
 
-s32 func_150D82BC(ActorAttachment *arg0, Actor *arg1) {
+s32 attachment_update_texture_and_tile(ActorAttachment *attachment, Actor *actor) {
     s32 index;
     s8 *display;
     f32 scaled;
@@ -19,15 +19,15 @@ s32 func_150D82BC(ActorAttachment *arg0, Actor *arg1) {
     s32 *cmd;
     s32 temp;
 
-    temp = (s32)arg1->animation;
+    temp = (s32)actor->animation;
     if (temp == 0) {
         return 0;
     }
-    arg0->textures[0] = D_80090298[6];
-    if (arg1->animationId.uh == 0xD && *(f32 *)(temp + 8) >= 23.0f &&
+    attachment->textures[0] = gSharedTextureIds[6];
+    if (actor->animationId.uh == 0xD && *(f32 *)(temp + 8) >= 23.0f &&
         *(f32 *)(temp + 8) <= 40.0f) {
-        arg0->textures[0] = D_80090298[7];
-        display = (s8 *)*arg0->displayLists;
+        attachment->textures[0] = gSharedTextureIds[7];
+        display = (s8 *)*attachment->displayLists;
         scaled = *(f32 *)(temp + 8) - 23.0f;
         scaled *= 0.05882353f;
         index = 0;
@@ -44,42 +44,42 @@ s32 func_150D82BC(ActorAttachment *arg0, Actor *arg1) {
     }
     return 0;
 }
-s32 func_150D83D8(ActorAttachment *arg0, Actor *arg1) {
+s32 attachment_ramp_tile_offset(ActorAttachment *attachment, Actor *actor) {
     s32 index;
     s8 *display;
     f32 scaled;
 
-    switch (arg0->unk_38) {
+    switch (attachment->unk_38) {
     case 0:
-        arg0->unk_3C = 0x32;
-        arg0->textures[0] = D_80090298[0x6C / 4];
-        if (arg1->animationId.uh == 0x18D && arg1->animation->animationTime >= 46.0f) {
-            arg0->unk_38 = 1;
-            arg0->textures[0] = D_80090298[0x70 / 4];
+        attachment->unk_3C = 0x32;
+        attachment->textures[0] = gSharedTextureIds[0x6C / 4];
+        if (actor->animationId.uh == 0x18D && actor->animation->animationTime >= 46.0f) {
+            attachment->unk_38 = 1;
+            attachment->textures[0] = gSharedTextureIds[0x70 / 4];
         }
         break;
     case 1:
-        arg0->unk_3C += gFrameTicks;
-        if (arg0->unk_3C >= 0x64) {
-            arg0->unk_3C = 0x64;
-            arg0->unk_38 = 2;
+        attachment->unk_3C += gFrameTicks;
+        if (attachment->unk_3C >= 0x64) {
+            attachment->unk_3C = 0x64;
+            attachment->unk_38 = 2;
         }
         break;
     case 2:
-        if (arg1->animationId.uh == 0x18E && arg1->animation->animationTime >= 34.0f) {
-            arg0->unk_38 = 3;
+        if (actor->animationId.uh == 0x18E && actor->animation->animationTime >= 34.0f) {
+            attachment->unk_38 = 3;
         }
         break;
     case 3:
-        arg0->unk_3C -= gFrameTicks * 4;
-        if (arg0->unk_3C <= 0) {
-            arg0->unk_3C = 0;
-            arg0->unk_38 = 4;
+        attachment->unk_3C -= gFrameTicks * 4;
+        if (attachment->unk_3C <= 0) {
+            attachment->unk_3C = 0;
+            attachment->unk_38 = 4;
         }
         break;
     }
-    scaled = (f32)arg0->unk_3C * 0.01f;
-    display = (s8 *)*arg0->displayLists;
+    scaled = (f32)attachment->unk_3C * 0.01f;
+    display = (s8 *)*attachment->displayLists;
     index = 0;
     while (*(s8 *)((index << 3) + (s32)display) != -0xE) {
         index++;

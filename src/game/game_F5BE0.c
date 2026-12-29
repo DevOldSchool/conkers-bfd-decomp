@@ -11,7 +11,7 @@ void matrix_decompose(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void guMtxL2F(void *, s32);
 void *thrown_sprite_create(void *, s32, s32, f32, f32, f32, f32, f32, f32, f32, s32);
 
-s32 func_150C8730(ActorAttachment *arg0, Actor *arg1) {
+s32 attachment_throw_sprite(ActorAttachment *attachment, Actor *actor) {
     s32 kind;
     struct197 *state;
     s32 base;
@@ -30,14 +30,14 @@ s32 func_150C8730(ActorAttachment *arg0, Actor *arg1) {
     f32 out4;
     f32 out5;
 
-    state = arg1->animation;
+    state = actor->animation;
     if (state == NULL) {
         return 0;
     }
-    kind = arg1->animationId.uh;
+    kind = actor->animationId.uh;
     if ((kind == 0x14 && 10.0f < state->animationTime) || kind == 0x23) {
         flag = gFrameBufferIndex;
-        base = (s32)arg0->matrices;
+        base = (s32)attachment->matrices;
         offset = (flag == 0) << 6;
         base += offset;
         guMtxL2F(transform, base);
@@ -49,7 +49,7 @@ s32 func_150C8730(ActorAttachment *arg0, Actor *arg1) {
         matrix_decompose(transform, (s32)&out0, (s32)&out1, (s32)&out2,
                        (s32)&out3, (s32)&out4, (s32)&out5,
                        (s32)&extra0, (s32)&extra1, (s32)&extra2);
-        object = thrown_sprite_create(arg1, -1, 0x4E, 0.0f, 0.0f, 0.0f, 0.0f,
+        object = thrown_sprite_create(actor, -1, 0x4E, 0.0f, 0.0f, 0.0f, 0.0f,
                                 42.8f, 49.9f, 2.9f, 0xC8);
         object->x_position = out0;
         object->y_position = out1;

@@ -15,10 +15,10 @@ typedef struct GameCB3D0Record {
     s32 value;
 } GameCB3D0Record;
 
-void func_1509DF20(s32 arg0, GameCB3D0Record *arg1) {
+void event_init_spring(s32 arg0, GameCB3D0Record *arg1) {
     if ((arg1->type == 1) && (gEventArgumentCount == 3)) {
-        D_800D2FC0[arg1->index] = (f32)arg1->value * 0.000015258789f;
-        D_800D2FD8[arg1->index] = (f32)arg1->value * 0.000015258789f;
+        gEventSpringVelocities[arg1->index] = (f32)arg1->value * 0.000015258789f;
+        gEventSpringValues[arg1->index] = (f32)arg1->value * 0.000015258789f;
         D_800D2FEC[arg1->index] = 1;
     }
 }
@@ -63,7 +63,7 @@ void actor_remove(u8 *, s32);
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 void math_spring_angle_to_target(f32 *, f32, f32 *, f32, f32, f32);
 
-s32 func_1509DFC4(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
+s32 event_command_match_and_spring(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
     s32 id;
     f32 x;
     f32 y;
@@ -144,21 +144,21 @@ s32 func_1509DFC4(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
         {
             Camera *view = gCameras;
 
-            math_spring_to_target(&D_800D2FD8[arg2->first], arg2->second * scale,
-                          &D_800D2FC0[arg2->first], arg2->third * scale,
+            math_spring_to_target(&gEventSpringValues[arg2->first], arg2->second * scale,
+                          &gEventSpringVelocities[arg2->first], arg2->third * scale,
                           arg2->fourth * scale, view->timeStep);
         }
-        return D_800D2FD8[arg2->first] * 65536.0f;
+        return gEventSpringValues[arg2->first] * 65536.0f;
     case 26:
         scale = 0.000015258789f;
         {
             Camera *view = gCameras;
 
-            math_spring_angle_to_target(&D_800D2FD8[arg2->first], arg2->second * scale,
-                          &D_800D2FC0[arg2->first], arg2->third * scale,
+            math_spring_angle_to_target(&gEventSpringValues[arg2->first], arg2->second * scale,
+                          &gEventSpringVelocities[arg2->first], arg2->third * scale,
                           arg2->fourth * scale, view->timeStep);
         }
-        return D_800D2FD8[arg2->first] * 65536.0f;
+        return gEventSpringValues[arg2->first] * 65536.0f;
     case 24:
         actor = actor_find_by_id(arg2->first);
 
@@ -194,7 +194,7 @@ s32 race_entry_get_gap_by_rank(s32, s32);
 s32 race_camera_is_at_path_end(void);
 s16 player_get_team_kills(s32);
 
-s32 func_1509E3DC(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
+s32 event_query_match_and_spring(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
     switch (arg1) {
     case 0:
         return (s32)func_150CF040(arg2->first, arg2->second);
@@ -238,7 +238,7 @@ s32 func_1509E3DC(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
         return player_get_team_kills(arg2->first);
     case 20:
     case 21:
-        return (s32)(D_800D2FD8[arg2->first] * 65536.0f);
+        return (s32)(gEventSpringValues[arg2->first] * 65536.0f);
     case 18: {
         GameCB3D0Position *actor = actor_find_by_id(arg2->first);
 

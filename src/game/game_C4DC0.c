@@ -72,7 +72,7 @@ s32 actor_spawn(SpawnRecord *, s32, s32, s32, s32);
 s32 spawn_find_index_by_id(s32);
 void *actor_find_by_id(u8);
 
-s32 func_15097910(s32 arg0, s32 *arg1) {
+s32 event_spawn_actor(s32 arg0, s32 *arg1) {
     s32 result;
     s32 index;
     s32 selector;
@@ -102,7 +102,7 @@ void actor_remove(u8 *, s32);
 s32 actor_die(u8 *);
 u8 *actor_find_by_spawn_index(s32);
 
-s32 func_150979CC(s32 arg0, s32 *arg1) {
+s32 event_remove_actor(s32 arg0, s32 *arg1) {
     u8 *object;
 
     object = actor_find_by_spawn_index(arg0);
@@ -129,7 +129,7 @@ void hud_attach_layout_to_object(s32, s32);
 void hud_set_layout_position(s16, s16);
 f32 cosf(f32);
 f32 sinf(f32);
-s32 func_15048AD0(s32, s32);
+s32 math_angle_difference_int(s32, s32);
 void func_1504BAF0(void *);
 s32 func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
 void actor_attach_to_carrier(void *, s32);
@@ -150,13 +150,13 @@ void actor_set_default_expression(Actor *, s32);
 void func_15080620(s32, s32, s32, s32);
 s32 actor_add_attachment_set(s32, s32, f32, s32);
 void actor_remove_attachment_set(void *, s32);
-s32 func_15084000(s32);
+s32 actor_slot_from_spawn_index(s32);
 void func_15085410(void *, s32);
 void player_set_stat(s16, s16, s32);
 s32 player_get_stat(s16, s16);
 s32 path_node_get_position(s32, f32 *, f32 *, f32 *);
 s32 path_node_find_index_by_id(s32);
-void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
+void collision_query_ground_in_range(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 void func_1514DE94(Actor *);
 void player_respawn_at_entrance(void *, s32);
 void *func_1518BA90(void *, u8, s32);
@@ -164,7 +164,7 @@ void func_1518BBF4(void *);
 void actor_create_joint_10_pieces(u8 *, u8, s32);
 void func_151D6BFC(Actor *, u8, s32);
 
-s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
+s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
     Actor *actor;
     s32 point;
 
@@ -405,8 +405,8 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     case 0x19:
         if (arg2[2] < 0) {
             actor->unk222 = arg2[2];
-        } else if (func_15084000(arg2[2] & 0xFFFF0FFF) != -1) {
-            actor->unk222 = func_15084000(arg2[2] & 0xFFFF0FFF);
+        } else if (actor_slot_from_spawn_index(arg2[2] & 0xFFFF0FFF) != -1) {
+            actor->unk222 = actor_slot_from_spawn_index(arg2[2] & 0xFFFF0FFF);
         }
         break;
     case 0x1A:
@@ -596,7 +596,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
             z = arg2[5] + (arg2[5] - z);
         }
         y = gCameras->position.y;
-        func_1510E7A4(0, 0, &y, 0, 0, 0, x, y, z, y, 0, 0, -10000.0f, 20000.0f);
+        collision_query_ground_in_range(0, 0, &y, 0, 0, 0, x, y, z, y, 0, 0, -10000.0f, 20000.0f);
         actor->x_position = x;
         actor->y_position = arg2[6] + y;
         actor->z_position = z;
@@ -868,7 +868,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
             arg2[6] = lo ^ hi;
             arg2[7] = hi;
         }
-        dist = func_15048AD0((f32)arg2[6], (f32)arg2[7]);
+        dist = math_angle_difference_int((f32)arg2[6], (f32)arg2[7]);
         dist = arg2[6] + random_u32() % dist;
         range = arg2[4] + random_u32() % (arg2[5] - arg2[4]);
         angle = dist * 0.017453292f;
@@ -899,9 +899,9 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     }
     case 0x77:
-        D_800C3FF4[0] = arg2[2];
-        D_800C3FF4[1] = arg2[3];
-        D_800C3FF4[2] = arg2[4];
+        gActorLookScriptPoint[0] = arg2[2];
+        gActorLookScriptPoint[1] = arg2[3];
+        gActorLookScriptPoint[2] = arg2[4];
         break;
     case 0x78:
         switch (arg2[2]) {
@@ -1068,14 +1068,14 @@ u8 func_15085DA8(f32);
 s32 func_15086098(f32, f32, f32, s8, s8, u8 *, u8 *);
 s32 func_15086364(s32, s8, s8, u8 *, u8 *);
 f32 path_links_find_crossing(f32, f32, f32, f32, f32);
-u32 func_150A2AEC(u32, s32, s32 *);
-Zone *func_150A3194(s32, s32, s32, s32, s32);
+u32 zone_find_first_actor_hit(u32, s32, s32 *);
+Zone *zone_find_at_point(s32, s32, s32, s32, s32);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 f32 math_wrap_degrees(f32);
 s8 match_is_free_for_all(void);
 s32 match_update_ranking(void);
 
-s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
+s32 event_query_actor(s32 arg0, s32 arg1, s32 *arg2) {
     Actor *obj;
     Actor *other;
     s32 result;
@@ -1125,7 +1125,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         }
         break;
     case 0x95:
-        if (obj->carriedActor != 0 && func_15084000(arg2[2] & 0xFFFF0FFF) + 100 == obj->carriedActor) {
+        if (obj->carriedActor != 0 && actor_slot_from_spawn_index(arg2[2] & 0xFFFF0FFF) + 100 == obj->carriedActor) {
             return 1;
         }
         break;
@@ -1216,7 +1216,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xAB:
         return ((struct GameC4DC0Owner *)obj->extension)->unk_79;
     case 0xAC:
-        result = func_150A2AEC(obj - gActors, gEventArgumentCount - 2, &arg2[2]);
+        result = zone_find_first_actor_hit(obj - gActors, gEventArgumentCount - 2, &arg2[2]);
         if (result != -1) {
             return result | 0x4000;
         }
@@ -1390,7 +1390,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         return 0;
     }
     case 0xCC: {
-        Zone *entry = func_150A3194(3, 11, obj->x_position, obj->y_position, obj->z_position);
+        Zone *entry = zone_find_at_point(3, 11, obj->x_position, obj->y_position, obj->z_position);
         s32 index;
 
         if (entry == NULL) {

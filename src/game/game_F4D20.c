@@ -8,52 +8,52 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_callback_clusters.md
  */
 
-void func_1511650C(void *, s32, s32, f32);
+void placed_object_update_spinner(void *, s32, s32, f32);
 
-void func_150C7870(PlacedObject *arg0) {
+void placed_object_update_cog_drive(PlacedObject *object) {
     if (!(gTaskDoneBits[TASK_TURN_THE_COGS >> 3] & (1 << (TASK_TURN_THE_COGS & 7)))) {
         if (!(gPlacedObjects->state & 4)) {
-            func_1511650C(arg0, 1, 0x353, 1000.0f);
+            placed_object_update_spinner(object, 1, 0x353, 1000.0f);
             return;
         }
-        func_1511650C(arg0, 1, 0x43, 400.0f);
+        placed_object_update_spinner(object, 1, 0x43, 400.0f);
     }
 }
 
-void func_150C78E0(PlacedObject *arg0) {
+void placed_object_counterrotate_cog(PlacedObject *object) {
     PlacedObject *state;
 
-    if (!(arg0->state & 4)) {
+    if (!(object->state & 4)) {
         state = gPlacedObjects;
         state += 3;
-        arg0->settings.w = (s32) (-(state->settings.w & 0xFFFF0000) & 0xFFFF0000);
-        func_151150BC(arg0);
+        object->settings.w = (s32) (-(state->settings.w & 0xFFFF0000) & 0xFFFF0000);
+        placed_object_spin_z(object);
     }
 }
 
-void func_150C7930(PlacedObject *arg0) {
-    PlacedObject *temp_v0;
+void placed_object_rotate_cog(PlacedObject *object) {
+    PlacedObject *driver;
 
-    temp_v0 = gPlacedObjects;
-    temp_v0 += 3;
-    arg0->settings.w = temp_v0->settings.w & 0xFFFF0000;
-    func_151150BC(arg0);
+    driver = gPlacedObjects;
+    driver += 3;
+    object->settings.w = driver->settings.w & 0xFFFF0000;
+    placed_object_spin_z(object);
 }
-void func_15116110(PlacedObject *);
+void placed_object_start_texture_scroll(PlacedObject *);
 
-void func_150C7968(PlacedObject *arg0) {
-    PlacedObject *var_v0;
-    CharacterFlamethrowerPanel *temp_v1;
+void placed_object_scroll_with_cog_speed(PlacedObject *object) {
+    PlacedObject *driver;
+    CharacterFlamethrowerPanel *scroll;
     s32 value;
 
-    func_15116110(arg0);
-    if (!(arg0->state & 4)) {
-        var_v0 = gPlacedObjects;
-        var_v0 += 3;
-        temp_v1 = arg0->unk_7C.p;
-        value = var_v0->settings.h[0] >> 4;
-        if (temp_v1 != 0) {
-            temp_v1->control13 = value;
+    placed_object_start_texture_scroll(object);
+    if (!(object->state & 4)) {
+        driver = gPlacedObjects;
+        driver += 3;
+        scroll = object->unk_7C.p;
+        value = driver->settings.h[0] >> 4;
+        if (scroll != 0) {
+            scroll->control13 = value;
         }
     }
 }
@@ -125,26 +125,26 @@ typedef struct GameF4D20Object7C90 {
     s16 angle;
 } GameF4D20Object7C90;
 
-void func_150C7C90(GameF4D20State7C90 *arg0) {
+void placed_object_update_linked_angle_bits(GameF4D20State7C90 *object) {
     s32 angle;
     GameF4D20Entry7C90 *entry;
     s32 index;
     s32 current;
 
-    current = arg0->index;
+    current = object->index;
     if (current == 0) {
         // RULE-EXCEPTION: pointer local reused for array base then selected element, 150C7CA8 lw a1,0x1C(a2) scan base and 150C7CEC addu a1,t0,t1 element share one variable
-        entry = arg0->entries;
+        entry = object->entries;
         index = 0;
         while ((entry + index)->head.marker != -14) {
             index++;
         }
-        arg0->index = index;
+        object->index = index;
         current = index;
     }
-    entry = &arg0->entries[current];
-    angle = -0x29D - ((GameF4D20Object7C90 *)placed_object_find_by_id(arg0->flags & 0xFF))->angle;
-    if (arg0->flags & 0x8000) {
+    entry = &object->entries[current];
+    angle = -0x29D - ((GameF4D20Object7C90 *)placed_object_find_by_id(object->flags & 0xFF))->angle;
+    if (object->flags & 0x8000) {
         angle = 0x344 - angle;
     }
     while (angle < 0) {
@@ -159,11 +159,11 @@ void func_150C7C90(GameF4D20State7C90 *arg0) {
 /* Call context: actor_find_by_id: unique active project prototype */
 void * actor_find_by_id(u8);
 
-void func_150C7D7C(PlacedObject *arg0) {
-    Actor *temp_v0;
+void placed_object_follow_actor_12(PlacedObject *object) {
+    Actor *actor;
 
-    temp_v0 = actor_find_by_id(0xCU);
-    arg0->x = (s16)(s32)(temp_v0->x_position - 30.0f);
-    arg0->y = (s16)(s32)(temp_v0->y_position + 50.0f);
-    arg0->z = (s16)(s32)(temp_v0->z_position + 30.0f);
+    actor = actor_find_by_id(0xCU);
+    object->x = (s16)(s32)(actor->x_position - 30.0f);
+    object->y = (s16)(s32)(actor->y_position + 50.0f);
+    object->z = (s16)(s32)(actor->z_position + 30.0f);
 }

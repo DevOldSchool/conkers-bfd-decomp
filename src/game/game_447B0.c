@@ -49,26 +49,26 @@ typedef struct Game447B0Record {
     u16 entries[8];
 } Game447B0Record;
 
-void func_150174C0(s32 arg0) {
+void scene_groups_rebase_objects(s32 objectBase) {
     s32 i;
     s32 j;
 
-    for (i = 0; i < D_80087380; i++) {
-        for (j = 0; j < ((Game447B0Record *)D_800D23C0)[i].count; j++) {
-            if ((((Game447B0Record *)D_800D23C0)[i].entries[j] >> 12) == 2) {
-                ((Game447B0Record *)D_800D23C0)[i].entries[j] += arg0;
+    for (i = 0; i < gSceneGroupCount; i++) {
+        for (j = 0; j < ((Game447B0Record *)gSceneGroups)[i].count; j++) {
+            if ((((Game447B0Record *)gSceneGroups)[i].entries[j] >> 12) == 2) {
+                ((Game447B0Record *)gSceneGroups)[i].entries[j] += objectBase;
             }
         }
     }
 }
 void *asset_load(u32 *, s32, ...);
-void func_150174C0(s32);
+void scene_groups_rebase_objects(s32);
 
-void func_15017578(s32 level) {
-    u32 sp24;
+void scene_groups_load(s32 level) {
+    u32 size;
 
-    sp24 = 0;
-    D_800D23C0 = asset_load(&sp24, 3, 0xC, level, 4);
-    D_80087380 = sp24 / 24U;
-    func_150174C0(gPlacedObjectLevelCount);
+    size = 0;
+    gSceneGroups = asset_load(&size, 3, 0xC, level, 4);
+    gSceneGroupCount = size / 24U;
+    scene_groups_rebase_objects(gPlacedObjectLevelCount);
 }

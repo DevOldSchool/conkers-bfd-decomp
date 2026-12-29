@@ -22,8 +22,8 @@ typedef struct {
 
 s32 display_list_count_triangles();
 
-void func_15000AC0(void) {
-    D_800D9E64 = 0;
+void level_texture_orbit_reset(void) {
+    gLevelTextureOrbitCount = 0;
 }
 
 s32 memory_alloc(s32, s32, s32, s32);
@@ -747,23 +747,23 @@ loop_1:
 s32 asset_load(u32 *, s32, ...);
 void func_150183D0(s16, s32, s32, s32);
 
-void func_150025FC(void) {
-    s32 temp_v0;
-    s32 sp20;
-    s32 sp1C;
-    s32 temp_a3;
+void visibility_load_level(void) {
+    s32 nodeCount;
+    s32 rowCount;
+    s32 stream;
+    s32 codebook;
 
-    sp20 = (s32)D_800DBE2C;
-    temp_v0 = D_800DBE2A;
-    D_800DBE28 = (s16)((((temp_v0 + 7) / 8) + 0xF) & 0xFFF0);
-    sp1C = asset_load(0, 2, 5, gLevel * 2);
-    temp_a3 = asset_load(0, 2, 5, (gLevel * 2) + 1);
-    if (sp1C == 0) {
+    rowCount = (s32)gVisibilityRowCount;
+    nodeCount = gVisibilityNodeCount;
+    gVisibilityRowBytes = (s16)((((nodeCount + 7) / 8) + 0xF) & 0xFFF0);
+    stream = asset_load(0, 2, 5, gLevel * 2);
+    codebook = asset_load(0, 2, 5, (gLevel * 2) + 1);
+    if (stream == 0) {
         D_800BE5D0 = 0;
         return;
     }
-    func_150183D0(D_800DBE28, sp20, sp1C, temp_a3);
-    memory_free(temp_a3);
+    func_150183D0(gVisibilityRowBytes, rowCount, stream, codebook);
+    memory_free(codebook);
 }
 
 void collision_layer_begin(s32 arg0) {
@@ -827,7 +827,7 @@ s32 collision_get_max_triangles(void) {
             maximum = value;
         }
         i++;
-    } while ((void *)&D_800DBE28 != (void *)&D_800DBE1C[i]);
+    } while ((void *)&gVisibilityRowBytes != (void *)&D_800DBE1C[i]);
     return maximum;
 }
 
@@ -971,16 +971,16 @@ s32 model_build_vertex_batches(s32 arg0) {
     return 0;
 }
 
-void func_15002F40(s32 level) {
+void collision_set_actor_floor_margin(s32 level) {
     if ((level == LEVEL_W1_VOLCANO_RACE) || (level == LEVEL_WMP_VOLCANO_RACE)) {
-        D_800DBE64 = 150.0f;
+        gCollisionActorFloorMargin = 150.0f;
         return;
     }
     if (gMultiplayer != 0) {
-        D_800DBE64 = 85.0f;
+        gCollisionActorFloorMargin = 85.0f;
         return;
     }
-    D_800DBE64 = 50.0f;
+    gCollisionActorFloorMargin = 50.0f;
 }
 
 s32 func_15002FA0(s32 arg0) {

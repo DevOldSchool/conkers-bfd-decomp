@@ -14,11 +14,11 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_clipping_resource_families.md
  */
 
-typedef struct Game184150Matrix {
+typedef struct ShadowViewMatrix {
     f32 values[16];
-} Game184150Matrix;
+} ShadowViewMatrix;
 
-s32 shadow_measure_actor(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
+s32 shadow_measure_actor(s32 actorIndex, f32 *extentX, f32 *extentY, f32 *extentZ) {
     s32 kind;
     Actor *actor;
     s32 count;
@@ -27,11 +27,11 @@ s32 shadow_measure_actor(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     f32 y;
     f32 z;
 
-    actor = &gActors[arg0];
+    actor = &gActors[actorIndex];
     kind = actor->id;
-    *arg3 = 0.0f;
-    *arg2 = 0.0f;
-    *arg1 = 0.0f;
+    *extentZ = 0.0f;
+    *extentY = 0.0f;
+    *extentX = 0.0f;
     if (actor->jointMatrices == NULL || gActorMatricesFixed != 0) {
         return 0;
     }
@@ -50,30 +50,30 @@ s32 shadow_measure_actor(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
         if (x < 0.0f) {
             x = -x;
         }
-        if (*arg1 < x) {
-            *arg1 = x;
+        if (*extentX < x) {
+            *extentX = x;
         }
         if (y < 0.0f) {
             y = -y;
         }
-        if (*arg2 < y) {
-            *arg2 = y;
+        if (*extentY < y) {
+            *extentY = y;
         }
         if (z < 0.0f) {
             z = -z;
         }
-        if (*arg3 < z) {
-            *arg3 = z;
+        if (*extentZ < z) {
+            *extentZ = z;
         }
     }
-    if (*arg1 == 0.0f || *arg2 == 0.0f || *arg3 == 0.0f) {
+    if (*extentX == 0.0f || *extentY == 0.0f || *extentZ == 0.0f) {
         // RULE-EXCEPTION: reuse, x and y (loop distances) hold the converted size and the radius (0x15184314 cvt.s.w $fv0; 0x15184318 mul.s $fv1; 0x1518434C cvt.s.w $fv0 again); fresh locals score 125, the 17 other x/y/z assignments 10-35
         x = gModelDescriptors[actor->id]->collisionRadius;
         y = actor->xz_scale * x;
-        *arg3 = y;
-        *arg1 = y;
+        *extentZ = y;
+        *extentX = y;
         x = gModelDescriptors[actor->id]->collisionHalfHeight + gModelDescriptors[actor->id]->collisionCenterY;
-        *arg2 = actor->y_scale * x;
+        *extentY = actor->y_scale * x;
     }
     // RULE-EXCEPTION: falling off the end, the reference leaves $v0 unset on this path (0x151842E4 bc1fl to the epilogue) while the early exit sets it (0x151841C4 or $v0,$zero,$zero); the void form scores 1465
 }
@@ -85,12 +85,12 @@ f32 math_atan2(f32, f32);
 void matrix_to_fixed(void *, s32);
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void matrix_multiply(void *, void *, void *);
-void func_150A7CB0(void *, f32, f32, f32);
+void matrix_scale(void *, f32, f32, f32);
 f32 vector_magnitude(void *);
 s32 math_approximate_length(s32, s32, s32);
-extern Game184150Matrix D_800DF0F8[];
+extern ShadowViewMatrix gShadowViewMatrices[];
 
-f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
+f32 shadow_prepare_projection(s32 actorIndex, s32 slot, f32 extentX, f32 extentY, f32 extentZ, f32 previousDistance) {
     Vec3f delta;
     f32 pos[3];
     f32 target[3];
@@ -100,84 +100,84 @@ f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
     f32 maxX;
     f32 maxY;
     f32 maxZ;
-    f32 best;
+    f32 bestDistance;
     f32 scale;
     s32 i;
-    f32 m[16];
-    f32 m2[16];
+    f32 projection[16];
+    f32 scaleMatrix[16];
     f32 minY;
     s32 done;
     f32 dist;
     PointLight *light;
-    f32 lp[3];
+    f32 lightPos[3];
     s32 count;
     f32 s;
     f32 ratio;
     f32 elem;
 
     done = 0;
-    best = 5000.0f;
-    pos[0] = gActors[arg0].x_position;
-    pos[1] = gActors[arg0].y_position;
-    pos[2] = gActors[arg0].z_position;
+    bestDistance = 5000.0f;
+    pos[0] = gActors[actorIndex].x_position;
+    pos[1] = gActors[actorIndex].y_position;
+    pos[2] = gActors[actorIndex].z_position;
     scale = 2.0f;
     count = 0;
-    if (D_800DE034 == 0) {
+    if (gShadowSkipPointLights == 0) {
         for (light = gPointLights; light != NULL; light = light->next) {
             if (light->unk_4 == 0 && light->disabled == 0) {
-                lp[0] = light->position[0];
-                lp[1] = light->position[1];
-                lp[2] = light->position[2];
-                dist = math_approximate_length(lp[0] - pos[0], lp[1] - pos[1], lp[2] - pos[2]);
-                if (dist < best && arg5 < dist) {
-                    best = dist;
+                lightPos[0] = light->position[0];
+                lightPos[1] = light->position[1];
+                lightPos[2] = light->position[2];
+                dist = math_approximate_length(lightPos[0] - pos[0], lightPos[1] - pos[1], lightPos[2] - pos[2]);
+                if (dist < bestDistance && previousDistance < dist) {
+                    bestDistance = dist;
                     count++;
-                    target[0] = lp[0];
-                    target[1] = lp[1];
-                    target[2] = lp[2];
+                    target[0] = lightPos[0];
+                    target[1] = lightPos[1];
+                    target[2] = lightPos[2];
                 }
             }
         }
     }
     if (count == 0) {
-        if (arg5 != 0.0f) {
+        if (previousDistance != 0.0f) {
             return 0.0f;
         }
-        if (D_800DE010[1] <= 0.0f) {
-            D_800DE010[0] = 100.0f;
-            D_800DE010[1] = 600.0f;
-            D_800DE010[2] = -200.0f;
+        if (gShadowFallbackLightOffset[1] <= 0.0f) {
+            gShadowFallbackLightOffset[0] = 100.0f;
+            gShadowFallbackLightOffset[1] = 600.0f;
+            gShadowFallbackLightOffset[2] = -200.0f;
         }
-        best = 1.0f;
-        target[0] = pos[0] + D_800DE010[0] * D_800DE03C;
-        target[1] = pos[1] + D_800DE010[1] * D_800DE03C;
-        target[2] = pos[2] + D_800DE010[2] * D_800DE03C;
+        bestDistance = 1.0f;
+        target[0] = pos[0] + gShadowFallbackLightOffset[0] * gShadowDistanceScale;
+        target[1] = pos[1] + gShadowFallbackLightOffset[1] * gShadowDistanceScale;
+        target[2] = pos[2] + gShadowFallbackLightOffset[2] * gShadowDistanceScale;
     }
-    if (*(s32 *)gCameraSnapFrames != 0 || D_800DE038 >= 2) {
-        D_800DDFB0[arg1][0] = target[0];
-        D_800DDFB0[arg1][1] = target[1];
-        D_800DDFB0[arg1][2] = target[2];
+    if (*(s32 *)gCameraSnapFrames != 0 || gShadowPassesPerActor >= 2) {
+        gShadowLightPositions[slot][0] = target[0];
+        gShadowLightPositions[slot][1] = target[1];
+        gShadowLightPositions[slot][2] = target[2];
     } else {
-        D_800DDFB0[arg1][0] += (target[0] - D_800DDFB0[arg1][0]) * 0.3f;
-        D_800DDFB0[arg1][1] += (target[1] - D_800DDFB0[arg1][1]) * 0.3f;
-        D_800DDFB0[arg1][2] += (target[2] - D_800DDFB0[arg1][2]) * 0.3f;
+        gShadowLightPositions[slot][0] += (target[0] - gShadowLightPositions[slot][0]) * 0.3f;
+        gShadowLightPositions[slot][1] += (target[1] - gShadowLightPositions[slot][1]) * 0.3f;
+        gShadowLightPositions[slot][2] += (target[2] - gShadowLightPositions[slot][2]) * 0.3f;
     }
-    vector_subtract(pos, D_800DDFB0[arg1], &delta);
-    D_800DF6F8 = vector_magnitude(&delta);
-    if (D_800DF6F8 < 200.0f) {
+    vector_subtract(pos, gShadowLightPositions[slot], &delta);
+    gShadowLightDistance = vector_magnitude(&delta);
+    if (gShadowLightDistance < 200.0f) {
         f32 x;
 
-        s = 200.0f / D_800DF6F8;
-        D_800DF6F8 = 200.0f;
+        s = 200.0f / gShadowLightDistance;
+        gShadowLightDistance = 200.0f;
         x = delta.x * s;
-        D_800DDFB0[arg1][0] += x - delta.x;
+        gShadowLightPositions[slot][0] += x - delta.x;
         delta.x = x;
-        D_800DDFB0[arg1][1] += delta.y * s - delta.y;
+        gShadowLightPositions[slot][1] += delta.y * s - delta.y;
         delta.y *= s;
-        D_800DDFB0[arg1][2] += delta.z * s - delta.z;
+        gShadowLightPositions[slot][2] += delta.z * s - delta.z;
         delta.z *= s;
     }
-    if (D_800DE040 != 0) {
+    if (gShadowLimitLightSlope != 0) {
         minY = sqrtf(delta.x * delta.x + delta.z * delta.z) * 0.57735f;
         if (minY < 10.0f) {
             minY = 10.0f;
@@ -186,32 +186,37 @@ f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
         minY = 10.0f;
     }
     if (delta.y < minY) {
-        D_800DDFB0[arg1][1] += minY - delta.y;
+        gShadowLightPositions[slot][1] += minY - delta.y;
         delta.y = minY;
         dist = math_approximate_length(delta.x, delta.y, delta.z);
-        ratio = D_800DF6F8 / dist;
-        D_800DF6F8 = dist;
-        D_800DDFB0[arg1][0] += delta.x * ratio - delta.x;
-        D_800DDFB0[arg1][1] += delta.y * ratio - delta.y;
-        D_800DDFB0[arg1][2] += delta.z * ratio - delta.z;
+        ratio = gShadowLightDistance / dist;
+        gShadowLightDistance = dist;
+        gShadowLightPositions[slot][0] += delta.x * ratio - delta.x;
+        gShadowLightPositions[slot][1] += delta.y * ratio - delta.y;
+        gShadowLightPositions[slot][2] += delta.z * ratio - delta.z;
     }
-    if (5000.0f * D_800DE03C < D_800DF6F8) {
-        D_800D3688 = 0.0f;
-        D_800D368C = D_800D3688;
+    if (5000.0f * gShadowDistanceScale < gShadowLightDistance) {
+        gShadowFarZ = 0.0f;
+        gShadowNearZ = gShadowFarZ;
         return 0.0f;
     }
-    if (D_800DF0E1 != 0) {
-        arg3 *= 0.25f;
-        D_800D3688 = -(D_800DE028 * D_800DE03C * 0.5f) - D_800DF6F8;
+    if (gShadowReducedProjectionMask != 0) {
+        extentY *= 0.25f;
+        gShadowFarZ = -(gShadowReach * gShadowDistanceScale * 0.5f) - gShadowLightDistance;
     } else {
-        D_800D3688 = -D_800DE028 * D_800DE03C - D_800DF6F8;
+        gShadowFarZ = -gShadowReach * gShadowDistanceScale - gShadowLightDistance;
     }
-    func_15047390(D_800DF0F8[arg1].values, D_800DDFB0[arg1][0], D_800DDFB0[arg1][1], D_800DDFB0[arg1][2], pos[0], pos[1], pos[2], 0.0f, 1.0f, 0.0f);
+    func_15047390(gShadowViewMatrices[slot].values, gShadowLightPositions[slot][0],
+                  gShadowLightPositions[slot][1], gShadowLightPositions[slot][2],
+                  pos[0], pos[1], pos[2], 0.0f, 1.0f, 0.0f);
     maxY = 0.0f;
     maxX = 0.0f;
     maxZ = -1000000.0f;
     for (i = 0; i < 8; i++) {
-        matrix_transform_point(&D_800DF0F8[arg1], pos[0] + D_8008D3F8[i][0] * arg2, pos[1] + D_8008D3F8[i][1] * arg3, pos[2] + D_8008D3F8[i][2] * arg4, &sx, &sy, &sz);
+        matrix_transform_point(&gShadowViewMatrices[slot],
+                               pos[0] + gShadowBoxCorners[i][0] * extentX,
+                               pos[1] + gShadowBoxCorners[i][1] * extentY,
+                               pos[2] + gShadowBoxCorners[i][2] * extentZ, &sx, &sy, &sz);
         if (sz == 0.0f) {
             sz = 0.0001f;
         }
@@ -234,27 +239,30 @@ f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
         }
     }
     if (maxX < 0.01f || maxY < 0.01f) {
-        D_800D3688 = 0.0f;
-        D_800D368C = D_800D3688;
+        gShadowFarZ = 0.0f;
+        gShadowNearZ = gShadowFarZ;
         return 0.0f;
     }
-    D_800D3680 = 1.0f / maxX;
-    D_800D3684 = 1.0f / maxY;
-    if (D_800D3680 < 1.0f) {
-        D_800D3680 = 1.0f;
+    gShadowProjectionScaleX = 1.0f / maxX;
+    gShadowProjectionScaleY = 1.0f / maxY;
+    if (gShadowProjectionScaleX < 1.0f) {
+        gShadowProjectionScaleX = 1.0f;
     }
-    if (D_800D3684 < 1.0f) {
-        D_800D3684 = 1.0f;
+    if (gShadowProjectionScaleY < 1.0f) {
+        gShadowProjectionScaleY = 1.0f;
     }
     if (maxZ < -1.0f) {
-        D_800D368C = maxZ;
+        gShadowNearZ = maxZ;
         do {
             f32 v = 1.0f;
 
-            guPerspectiveF(m, &D_800DF0D0[arg1], math_atan2(1.0f, D_800D3684) * 57.295776f, math_atan2(1.0f, D_800D3680) * 57.295776f, -D_800D368C, -D_800D3688, scale);
-            matrix_multiply(&D_800DF0F8[arg1], m, m);
+            guPerspectiveF(projection, &gShadowPerspectiveNorm[slot],
+                           math_atan2(1.0f, gShadowProjectionScaleY) * 57.295776f,
+                           math_atan2(1.0f, gShadowProjectionScaleX) * 57.295776f,
+                           -gShadowNearZ, -gShadowFarZ, scale);
+            matrix_multiply(&gShadowViewMatrices[slot], projection, projection);
             for (i = 0; i < 16; i++) {
-                elem = m[i];
+                elem = projection[i];
                 if (elem < 0.0f) {
                     elem = -elem;
                 }
@@ -268,349 +276,354 @@ f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
                 scale *= 0.5f;
             }
         } while (done == 0);
-        func_150A7CB0(m2, 0.5f, 0.5f, 1.0f);
-        matrix_multiply(m, m2, m);
-        matrix_to_fixed(m, (s32)(D_800DF2F8 + (arg1 << 7) + (gFrameBufferIndex << 6)));
+        matrix_scale(scaleMatrix, 0.5f, 0.5f, 1.0f);
+        matrix_multiply(projection, scaleMatrix, projection);
+        matrix_to_fixed(projection, (s32)(gShadowProjectionMatrices + (slot << 7) + (gFrameBufferIndex << 6)));
     } else {
-        D_800D3688 = 0.0f;
-        D_800D368C = D_800D3688;
+        gShadowFarZ = 0.0f;
+        gShadowNearZ = gShadowFarZ;
         return 0.0f;
     }
-    D_800DF088 = ((s32)D_800DE048 + 0x3F) & ~0x3F;
-    D_800DE02C = 0xFF - (gActors[arg0].ambientColor[0] >> 1);
-    if (D_800DE02C > 185.0f) {
-        D_800DE02C = 185.0f;
+    gShadowTextureAddress = ((s32)gShadowTextureBuffer + 0x3F) & ~0x3F;
+    gShadowBaseAlpha = 0xFF - (gActors[actorIndex].ambientColor[0] >> 1);
+    if (gShadowBaseAlpha > 185.0f) {
+        gShadowBaseAlpha = 185.0f;
     }
-    if (gActors[arg0].rootOffsetY < -10.0f) {
-        D_800DE02C += D_800DE02C * (gActors[arg0].rootOffsetY + 10.0f) * 0.02f;
-        if (D_800DE02C <= 5.0f) {
+    if (gActors[actorIndex].rootOffsetY < -10.0f) {
+        gShadowBaseAlpha += gShadowBaseAlpha * (gActors[actorIndex].rootOffsetY + 10.0f) * 0.02f;
+        if (gShadowBaseAlpha <= 5.0f) {
             return 0.0f;
         }
     }
-    return best;
+    return bestDistance;
 }
 
 s32 math_approximate_length(s32, s32, s32);
 s32 shadow_measure_actor(s32, f32 *, f32 *, f32 *);
 
-s32 func_15184DF0(s32 arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
+s32 shadow_get_caster_distance_and_extents(s32 actorIndex, s32 view, f32 *extentX, f32 *extentY, f32 *extentZ) {
     f32 x;
     f32 y;
     f32 z;
     s32 distance;
     f32 scale;
 
-    x = gActors[arg0].x_position;
-    y = gActors[arg0].y_position;
-    z = gActors[arg0].z_position;
-    distance = math_approximate_length((s32)(x - gCameras[arg1].position.x), (s32)(y - gCameras[arg1].position.y), (s32)(z - gCameras[arg1].position.z));
+    x = gActors[actorIndex].x_position;
+    y = gActors[actorIndex].y_position;
+    z = gActors[actorIndex].z_position;
+    distance = math_approximate_length((s32)(x - gCameras[view].position.x),
+                                       (s32)(y - gCameras[view].position.y),
+                                       (s32)(z - gCameras[view].position.z));
     if (distance >= 0x7D1) {
-        D_800D3688 = 0.0f;
-        D_800D368C = D_800D3688;
+        gShadowFarZ = 0.0f;
+        gShadowNearZ = gShadowFarZ;
         return 0;
     }
-    shadow_measure_actor(arg0, arg2, arg3, arg4);
+    shadow_measure_actor(actorIndex, extentX, extentY, extentZ);
     scale = 1.3f;
-    *arg2 *= scale;
-    *arg3 *= scale;
-    *arg4 *= scale;
-    if ((*arg2 == 0.0f) || (*arg3 == 0.0f) || (*arg4 == 0.0f)) {
-        D_800D3688 = 0.0f;
-        D_800D368C = D_800D3688;
+    *extentX *= scale;
+    *extentY *= scale;
+    *extentZ *= scale;
+    if ((*extentX == 0.0f) || (*extentY == 0.0f) || (*extentZ == 0.0f)) {
+        gShadowFarZ = 0.0f;
+        gShadowNearZ = gShadowFarZ;
         return 0;
     }
     return distance;
 }
-typedef struct Game1B1600Command {
+typedef struct ShadowCommand {
     u32 w0;
     u32 w1;
-} Game1B1600Command;
+} ShadowCommand;
 
 void *view_set_scissor(void *, s16, s32, s32, s32, s32);
 void *render_set_color_image(void *);
 void *actor_draw_model(void *, s32, s32, f32 (*)[4][4], s32, s32 *, s32, s32);
 void *view_load_matrices(void *, s32);
 
-void *func_15184FA4(Game1B1600Command *gdl, s32 arg1, s32 arg2, s32 viewport) {
-    s32 count;
+void *shadow_draw_actor_to_texture(ShadowCommand *gdl, s32 actorIndex, s32 slot, s32 viewport) {
+    s32 detailIndex;
     s32 bounds[3];
 
-    if (gActors[arg1].playerIndex == 0xFF) {
-        count = gActors[arg1].representationIndex + 1;
+    if (gActors[actorIndex].playerIndex == 0xFF) {
+        detailIndex = gActors[actorIndex].representationIndex + 1;
     } else {
-        count = gActors[arg1].representationIndex;
+        detailIndex = gActors[actorIndex].representationIndex;
     }
-    { Game1B1600Command *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
-    { Game1B1600Command *command = gdl++; command->w0 = 0xFF48003F; command->w1 = D_800DF088; }
-    { Game1B1600Command *command = gdl++; command->w0 = 0xDE000000; command->w1 = (u32)D_8008D448; }
-    { Game1B1600Command *command = gdl++; command->w0 = 0xDB0E0000; command->w1 = D_800DF0D0[arg2]; }
-    { Game1B1600Command *command = gdl++; command->w0 = 0xDC080008; command->w1 = (u32)D_8008D3E8; }
-    { Game1B1600Command *command = gdl++; command->w0 = 0xDA380007; command->w1 = (u32)(D_800DF2F8 + (arg2 << 7) + (gFrameBufferIndex << 6)); }
-    { Game1B1600Command *command = gdl++; command->w0 = 0xDA380003; command->w1 = (u32)&D_89470; }
+    { ShadowCommand *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
+    { ShadowCommand *command = gdl++; command->w0 = 0xFF48003F; command->w1 = gShadowTextureAddress; }
+    { ShadowCommand *command = gdl++; command->w0 = 0xDE000000; command->w1 = (u32)gShadowTextureSetupList; }
+    { ShadowCommand *command = gdl++; command->w0 = 0xDB0E0000; command->w1 = gShadowPerspectiveNorm[slot]; }
+    { ShadowCommand *command = gdl++; command->w0 = 0xDC080008; command->w1 = (u32)gShadowTextureViewport; }
+    { ShadowCommand *command = gdl++; command->w0 = 0xDA380007; command->w1 = (u32)(gShadowProjectionMatrices + (slot << 7) + (gFrameBufferIndex << 6)); }
+    { ShadowCommand *command = gdl++; command->w0 = 0xDA380003; command->w1 = (u32)&D_89470; }
     bounds[0] = bounds[1] = bounds[2] = 0;
-    gdl = actor_draw_model(gdl, arg1, viewport, gActors[arg1].jointMatrices, actor_get_view_opacity(&gActors[arg1], viewport), bounds, 3, 1);
-    { Game1B1600Command *command = gdl++; command->w0 = 0xD7000002; command->w1 = 0xFFFFFFFF; }
-    { Game1B1600Command *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
-    if (count < 2) {
-        { Game1B1600Command *command = gdl++; command->w0 = 0xFCFFFFFF; command->w1 = 0xFFFCF87C; }
-        { Game1B1600Command *command = gdl++; command->w0 = 0xFA000000; command->w1 = 0xFFFFFFFF; }
-        { Game1B1600Command *command = gdl++; command->w0 = 0xEF003C3F; command->w1 = 0x0F0A4000; }
-        { Game1B1600Command *command = gdl++; command->w0 = 0xFD900000; command->w1 = D_800DF088; }
-        { Game1B1600Command *command = gdl++; command->w0 = 0xF5900000; command->w1 = 0x07018060; }
-        { Game1B1600Command *command = gdl++; command->w0 = 0xE6000000; command->w1 = 0; }
-        { Game1B1600Command *command = gdl++; command->w0 = 0xF3000000; command->w1 = 0x077FF100; }
-        { Game1B1600Command *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
-        { Game1B1600Command *command = gdl++; command->w0 = 0xF5881000; command->w1 = 0x00018060; }
-        { Game1B1600Command *command = gdl++; command->w0 = 0xF2000000; command->w1 = 0x000FC0FC; }
-        { Game1B1600Command *command = gdl++; command->w0 = 0xE40FC0FC; command->w1 = 0; }
-        { Game1B1600Command *command = gdl++; command->w0 = 0xE1000000; command->w1 = 0x00100010; }
-        { Game1B1600Command *command = gdl++; command->w0 = 0xF1000000; command->w1 = 0x04000400; }
-        if (count == 0) {
-            { Game1B1600Command *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
-            { Game1B1600Command *command = gdl++; command->w0 = 0xFD900000; command->w1 = D_800DF088; }
-            { Game1B1600Command *command = gdl++; command->w0 = 0xF5900000; command->w1 = 0x07018060; }
-            { Game1B1600Command *command = gdl++; command->w0 = 0xE6000000; command->w1 = 0; }
-            { Game1B1600Command *command = gdl++; command->w0 = 0xF3000000; command->w1 = 0x077FF100; }
-            { Game1B1600Command *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
-            { Game1B1600Command *command = gdl++; command->w0 = 0xF5881000; command->w1 = 0x00018060; }
-            { Game1B1600Command *command = gdl++; command->w0 = 0xF2000000; command->w1 = 0x000FC0FC; }
-            { Game1B1600Command *command = gdl++; command->w0 = 0xE40FC0FC; command->w1 = 0; }
-            { Game1B1600Command *command = gdl++; command->w0 = 0xE1000000; command->w1 = 0x00100010; }
-            { Game1B1600Command *command = gdl++; command->w0 = 0xF1000000; command->w1 = 0x04000400; }
+    gdl = actor_draw_model(gdl, actorIndex, viewport, gActors[actorIndex].jointMatrices,
+                           actor_get_view_opacity(&gActors[actorIndex], viewport), bounds, 3, 1);
+    { ShadowCommand *command = gdl++; command->w0 = 0xD7000002; command->w1 = 0xFFFFFFFF; }
+    { ShadowCommand *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
+    if (detailIndex < 2) {
+        { ShadowCommand *command = gdl++; command->w0 = 0xFCFFFFFF; command->w1 = 0xFFFCF87C; }
+        { ShadowCommand *command = gdl++; command->w0 = 0xFA000000; command->w1 = 0xFFFFFFFF; }
+        { ShadowCommand *command = gdl++; command->w0 = 0xEF003C3F; command->w1 = 0x0F0A4000; }
+        { ShadowCommand *command = gdl++; command->w0 = 0xFD900000; command->w1 = gShadowTextureAddress; }
+        { ShadowCommand *command = gdl++; command->w0 = 0xF5900000; command->w1 = 0x07018060; }
+        { ShadowCommand *command = gdl++; command->w0 = 0xE6000000; command->w1 = 0; }
+        { ShadowCommand *command = gdl++; command->w0 = 0xF3000000; command->w1 = 0x077FF100; }
+        { ShadowCommand *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
+        { ShadowCommand *command = gdl++; command->w0 = 0xF5881000; command->w1 = 0x00018060; }
+        { ShadowCommand *command = gdl++; command->w0 = 0xF2000000; command->w1 = 0x000FC0FC; }
+        { ShadowCommand *command = gdl++; command->w0 = 0xE40FC0FC; command->w1 = 0; }
+        { ShadowCommand *command = gdl++; command->w0 = 0xE1000000; command->w1 = 0x00100010; }
+        { ShadowCommand *command = gdl++; command->w0 = 0xF1000000; command->w1 = 0x04000400; }
+        if (detailIndex == 0) {
+            { ShadowCommand *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
+            { ShadowCommand *command = gdl++; command->w0 = 0xFD900000; command->w1 = gShadowTextureAddress; }
+            { ShadowCommand *command = gdl++; command->w0 = 0xF5900000; command->w1 = 0x07018060; }
+            { ShadowCommand *command = gdl++; command->w0 = 0xE6000000; command->w1 = 0; }
+            { ShadowCommand *command = gdl++; command->w0 = 0xF3000000; command->w1 = 0x077FF100; }
+            { ShadowCommand *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
+            { ShadowCommand *command = gdl++; command->w0 = 0xF5881000; command->w1 = 0x00018060; }
+            { ShadowCommand *command = gdl++; command->w0 = 0xF2000000; command->w1 = 0x000FC0FC; }
+            { ShadowCommand *command = gdl++; command->w0 = 0xE40FC0FC; command->w1 = 0; }
+            { ShadowCommand *command = gdl++; command->w0 = 0xE1000000; command->w1 = 0x00100010; }
+            { ShadowCommand *command = gdl++; command->w0 = 0xF1000000; command->w1 = 0x04000400; }
         }
-        { Game1B1600Command *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
+        { ShadowCommand *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
     }
-    { Game1B1600Command *command = gdl++; command->w0 = 0xD9FFFFFF; command->w1 = 0x00200001; }
+    { ShadowCommand *command = gdl++; command->w0 = 0xD9FFFFFF; command->w1 = 0x00200001; }
     gdl = render_set_color_image(gdl);
     gdl = view_set_scissor(gdl, gViewCurrent, 0, 0, 0, 0);
     gdl = view_load_matrices(gdl, viewport);
-    gActors[arg1].unk123 = 1;
+    gActors[actorIndex].unk123 = 1;
     return gdl;
 }
-typedef struct Game1B1600Record {
+/* The collector supplies a source vertex pointer. Clipping replaces it with the
+ * three coordinates interpolated along each edge and copied to Vtx.v.ob. */
+typedef struct ShadowClipVertex {
     f32 x;
     f32 y;
     f32 z;
     union {
-        s16 color[3];
+        s16 position[3];
         s16 *source;
-    } c;
-} Game1B1600Record;
+    } coords;
+} ShadowClipVertex;
 
-Game1B1600Record *func_15185454(Game1B1600Record *arg0, Game1B1600Record *arg1, Game1B1600Record *arg2) {
+ShadowClipVertex *shadow_intersect_min_y(ShadowClipVertex *a, ShadowClipVertex *b, ShadowClipVertex *out) {
     f32 ratio;
 
-    ratio = (arg0->z - arg0->y) /
-        ((arg1->y - arg0->y) - (arg1->z - arg0->z));
-    arg2->x = arg0->x + (arg1->x - arg0->x) * ratio;
-    arg2->y = arg2->z = arg0->y + (arg1->y - arg0->y) * ratio;
-    arg2->c.color[0] = (s32)((f32)(arg1->c.color[0] - arg0->c.color[0]) * ratio + (f32)arg0->c.color[0]);
-    arg2->c.color[1] = (s32)((f32)(arg1->c.color[1] - arg0->c.color[1]) * ratio + (f32)arg0->c.color[1]);
-    arg2->c.color[2] = (s32)((f32)(arg1->c.color[2] - arg0->c.color[2]) * ratio + (f32)arg0->c.color[2]);
-    return arg2 + 1;
+    ratio = (a->z - a->y) /
+        ((b->y - a->y) - (b->z - a->z));
+    out->x = a->x + (b->x - a->x) * ratio;
+    out->y = out->z = a->y + (b->y - a->y) * ratio;
+    out->coords.position[0] = (s32)((f32)(b->coords.position[0] - a->coords.position[0]) * ratio + (f32)a->coords.position[0]);
+    out->coords.position[1] = (s32)((f32)(b->coords.position[1] - a->coords.position[1]) * ratio + (f32)a->coords.position[1]);
+    out->coords.position[2] = (s32)((f32)(b->coords.position[2] - a->coords.position[2]) * ratio + (f32)a->coords.position[2]);
+    return out + 1;
 }
-s32 func_15185554(Game1B1600Record *arg0) {
-    return arg0->z < arg0->y;
+s32 shadow_inside_min_y(ShadowClipVertex *vertex) {
+    return vertex->z < vertex->y;
 }
-Game1B1600Record *func_1518557C(Game1B1600Record *arg0, Game1B1600Record *arg1, Game1B1600Record *arg2) {
+ShadowClipVertex *shadow_intersect_max_x(ShadowClipVertex *a, ShadowClipVertex *b, ShadowClipVertex *out) {
     f32 ratio;
 
-    ratio = (arg0->z + arg0->x) /
-        ((arg0->x - arg1->x) + (arg0->z - arg1->z));
-    arg2->x = arg0->x + (arg1->x - arg0->x) * ratio;
-    arg2->y = arg0->y + (arg1->y - arg0->y) * ratio;
-    arg2->z = -arg2->x;
-    arg2->c.color[0] = (s32)((f32)(arg1->c.color[0] - arg0->c.color[0]) * ratio + (f32)arg0->c.color[0]);
-    arg2->c.color[1] = (s32)((f32)(arg1->c.color[1] - arg0->c.color[1]) * ratio + (f32)arg0->c.color[1]);
-    arg2->c.color[2] = (s32)((f32)(arg1->c.color[2] - arg0->c.color[2]) * ratio + (f32)arg0->c.color[2]);
-    return arg2 + 1;
+    ratio = (a->z + a->x) /
+        ((a->x - b->x) + (a->z - b->z));
+    out->x = a->x + (b->x - a->x) * ratio;
+    out->y = a->y + (b->y - a->y) * ratio;
+    out->z = -out->x;
+    out->coords.position[0] = (s32)((f32)(b->coords.position[0] - a->coords.position[0]) * ratio + (f32)a->coords.position[0]);
+    out->coords.position[1] = (s32)((f32)(b->coords.position[1] - a->coords.position[1]) * ratio + (f32)a->coords.position[1]);
+    out->coords.position[2] = (s32)((f32)(b->coords.position[2] - a->coords.position[2]) * ratio + (f32)a->coords.position[2]);
+    return out + 1;
 }
-s32 func_1518567C(Game1B1600Record *arg0) {
-    return arg0->x < -arg0->z;
+s32 shadow_inside_max_x(ShadowClipVertex *vertex) {
+    return vertex->x < -vertex->z;
 }
-Game1B1600Record *func_151856A8(Game1B1600Record *arg0, Game1B1600Record *arg1, Game1B1600Record *arg2) {
+ShadowClipVertex *shadow_intersect_max_y(ShadowClipVertex *a, ShadowClipVertex *b, ShadowClipVertex *out) {
     f32 ratio;
 
-    ratio = (arg0->z + arg0->y) /
-        ((arg0->y - arg1->y) + (arg0->z - arg1->z));
-    arg2->x = arg0->x + (arg1->x - arg0->x) * ratio;
-    arg2->y = arg0->y + (arg1->y - arg0->y) * ratio;
-    arg2->z = -arg2->y;
-    arg2->c.color[0] = (s32)((f32)(arg1->c.color[0] - arg0->c.color[0]) * ratio + (f32)arg0->c.color[0]);
-    arg2->c.color[1] = (s32)((f32)(arg1->c.color[1] - arg0->c.color[1]) * ratio + (f32)arg0->c.color[1]);
-    arg2->c.color[2] = (s32)((f32)(arg1->c.color[2] - arg0->c.color[2]) * ratio + (f32)arg0->c.color[2]);
-    return arg2 + 1;
+    ratio = (a->z + a->y) /
+        ((a->y - b->y) + (a->z - b->z));
+    out->x = a->x + (b->x - a->x) * ratio;
+    out->y = a->y + (b->y - a->y) * ratio;
+    out->z = -out->y;
+    out->coords.position[0] = (s32)((f32)(b->coords.position[0] - a->coords.position[0]) * ratio + (f32)a->coords.position[0]);
+    out->coords.position[1] = (s32)((f32)(b->coords.position[1] - a->coords.position[1]) * ratio + (f32)a->coords.position[1]);
+    out->coords.position[2] = (s32)((f32)(b->coords.position[2] - a->coords.position[2]) * ratio + (f32)a->coords.position[2]);
+    return out + 1;
 }
-s32 func_151857B0(Game1B1600Record *arg0) {
-    return arg0->y < -arg0->z;
+s32 shadow_inside_max_y(ShadowClipVertex *vertex) {
+    return vertex->y < -vertex->z;
 }
-Game1B1600Record *func_151857DC(Game1B1600Record *arg0, Game1B1600Record *arg1, Game1B1600Record *arg2) {
+ShadowClipVertex *shadow_intersect_min_x(ShadowClipVertex *a, ShadowClipVertex *b, ShadowClipVertex *out) {
     f32 ratio;
 
-    ratio = (arg0->z - arg0->x) /
-        ((arg1->x - arg0->x) - (arg1->z - arg0->z));
-    arg2->x = arg0->x + (arg1->x - arg0->x) * ratio;
-    arg2->y = arg0->y + (arg1->y - arg0->y) * ratio;
-    arg2->z = arg2->x;
-    arg2->c.color[0] = (s32)((f32)(arg1->c.color[0] - arg0->c.color[0]) * ratio + (f32)arg0->c.color[0]);
-    arg2->c.color[1] = (s32)((f32)(arg1->c.color[1] - arg0->c.color[1]) * ratio + (f32)arg0->c.color[1]);
-    arg2->c.color[2] = (s32)((f32)(arg1->c.color[2] - arg0->c.color[2]) * ratio + (f32)arg0->c.color[2]);
-    return arg2 + 1;
+    ratio = (a->z - a->x) /
+        ((b->x - a->x) - (b->z - a->z));
+    out->x = a->x + (b->x - a->x) * ratio;
+    out->y = a->y + (b->y - a->y) * ratio;
+    out->z = out->x;
+    out->coords.position[0] = (s32)((f32)(b->coords.position[0] - a->coords.position[0]) * ratio + (f32)a->coords.position[0]);
+    out->coords.position[1] = (s32)((f32)(b->coords.position[1] - a->coords.position[1]) * ratio + (f32)a->coords.position[1]);
+    out->coords.position[2] = (s32)((f32)(b->coords.position[2] - a->coords.position[2]) * ratio + (f32)a->coords.position[2]);
+    return out + 1;
 }
-s32 func_151858D4(Game1B1600Record *arg0) {
-    return arg0->z < arg0->x;
+s32 shadow_inside_min_x(ShadowClipVertex *vertex) {
+    return vertex->z < vertex->x;
 }
 
-Game1B1600Record *func_151858FC(Game1B1600Record *arg0, Game1B1600Record *arg1, Game1B1600Record *arg2) {
+ShadowClipVertex *shadow_intersect_far(ShadowClipVertex *a, ShadowClipVertex *b, ShadowClipVertex *out) {
     f32 ratio;
 
-    ratio = (D_800D3688 - arg0->z) / (arg1->z - arg0->z);
-    arg2->x = arg0->x + (arg1->x - arg0->x) * ratio;
-    arg2->y = arg0->y + (arg1->y - arg0->y) * ratio;
-    arg2->z = D_800D3688;
-    arg2->c.color[0] = (s32)((f32)(arg1->c.color[0] - arg0->c.color[0]) * ratio + (f32)arg0->c.color[0]);
-    arg2->c.color[1] = (s32)((f32)(arg1->c.color[1] - arg0->c.color[1]) * ratio + (f32)arg0->c.color[1]);
-    arg2->c.color[2] = (s32)((f32)(arg1->c.color[2] - arg0->c.color[2]) * ratio + (f32)arg0->c.color[2]);
-    return arg2 + 1;
+    ratio = (gShadowFarZ - a->z) / (b->z - a->z);
+    out->x = a->x + (b->x - a->x) * ratio;
+    out->y = a->y + (b->y - a->y) * ratio;
+    out->z = gShadowFarZ;
+    out->coords.position[0] = (s32)((f32)(b->coords.position[0] - a->coords.position[0]) * ratio + (f32)a->coords.position[0]);
+    out->coords.position[1] = (s32)((f32)(b->coords.position[1] - a->coords.position[1]) * ratio + (f32)a->coords.position[1]);
+    out->coords.position[2] = (s32)((f32)(b->coords.position[2] - a->coords.position[2]) * ratio + (f32)a->coords.position[2]);
+    return out + 1;
 }
 
-s32 func_151859FC(Game1B1600Record *arg0) {
-    return D_800D3688 < arg0->z;
+s32 shadow_inside_far(ShadowClipVertex *vertex) {
+    return gShadowFarZ < vertex->z;
 }
 
-Game1B1600Record *func_15185A28(Game1B1600Record *arg0, Game1B1600Record *arg1, Game1B1600Record *arg2) {
+ShadowClipVertex *shadow_intersect_near(ShadowClipVertex *a, ShadowClipVertex *b, ShadowClipVertex *out) {
     f32 ratio;
 
-    ratio = (D_800D368C - arg0->z) / (arg1->z - arg0->z);
-    arg2->x = arg0->x + (arg1->x - arg0->x) * ratio;
-    arg2->y = arg0->y + (arg1->y - arg0->y) * ratio;
-    arg2->z = D_800D368C;
-    arg2->c.color[0] = (s32)((f32)(arg1->c.color[0] - arg0->c.color[0]) * ratio + (f32)arg0->c.color[0]);
-    arg2->c.color[1] = (s32)((f32)(arg1->c.color[1] - arg0->c.color[1]) * ratio + (f32)arg0->c.color[1]);
-    arg2->c.color[2] = (s32)((f32)(arg1->c.color[2] - arg0->c.color[2]) * ratio + (f32)arg0->c.color[2]);
-    return arg2 + 1;
+    ratio = (gShadowNearZ - a->z) / (b->z - a->z);
+    out->x = a->x + (b->x - a->x) * ratio;
+    out->y = a->y + (b->y - a->y) * ratio;
+    out->z = gShadowNearZ;
+    out->coords.position[0] = (s32)((f32)(b->coords.position[0] - a->coords.position[0]) * ratio + (f32)a->coords.position[0]);
+    out->coords.position[1] = (s32)((f32)(b->coords.position[1] - a->coords.position[1]) * ratio + (f32)a->coords.position[1]);
+    out->coords.position[2] = (s32)((f32)(b->coords.position[2] - a->coords.position[2]) * ratio + (f32)a->coords.position[2]);
+    return out + 1;
 }
 
-s32 func_15185B28(Game1B1600Record *arg0) {
-    return arg0->z < D_800D368C;
+s32 shadow_inside_near(ShadowClipVertex *vertex) {
+    return vertex->z < gShadowNearZ;
 }
-Game1B1600Record *func_15185B54(Game1B1600Record *arg0, Game1B1600Record *arg1, Game1B1600Record *arg2) {
+ShadowClipVertex *shadow_intersect_zero_x(ShadowClipVertex *a, ShadowClipVertex *b, ShadowClipVertex *out) {
     f32 ratio;
 
-    ratio = arg0->x / (arg0->x - arg1->x);
-    arg2->x = 0.0f;
-    arg2->y = arg0->y + (arg1->y - arg0->y) * ratio;
-    arg2->z = arg0->z + (arg1->z - arg0->z) * ratio;
-    arg2->c.color[0] = (s32)((f32)(arg1->c.color[0] - arg0->c.color[0]) * ratio + (f32)arg0->c.color[0]);
-    arg2->c.color[1] = (s32)((f32)(arg1->c.color[1] - arg0->c.color[1]) * ratio + (f32)arg0->c.color[1]);
-    arg2->c.color[2] = (s32)((f32)(arg1->c.color[2] - arg0->c.color[2]) * ratio + (f32)arg0->c.color[2]);
-    return arg2 + 1;
+    ratio = a->x / (a->x - b->x);
+    out->x = 0.0f;
+    out->y = a->y + (b->y - a->y) * ratio;
+    out->z = a->z + (b->z - a->z) * ratio;
+    out->coords.position[0] = (s32)((f32)(b->coords.position[0] - a->coords.position[0]) * ratio + (f32)a->coords.position[0]);
+    out->coords.position[1] = (s32)((f32)(b->coords.position[1] - a->coords.position[1]) * ratio + (f32)a->coords.position[1]);
+    out->coords.position[2] = (s32)((f32)(b->coords.position[2] - a->coords.position[2]) * ratio + (f32)a->coords.position[2]);
+    return out + 1;
 }
-s32 func_15185C44(Game1B1600Record *arg0) {
-    return arg0->x <= 0.0f;
+s32 shadow_is_nonpositive_x(ShadowClipVertex *vertex) {
+    return vertex->x <= 0.0f;
 }
-Game1B1600Record *func_15185C6C(Game1B1600Record *arg0, Game1B1600Record *arg1, Game1B1600Record *arg2) {
+ShadowClipVertex *shadow_intersect_zero_y(ShadowClipVertex *a, ShadowClipVertex *b, ShadowClipVertex *out) {
     f32 ratio;
 
-    ratio = arg0->y / (arg0->y - arg1->y);
-    arg2->y = 0.0f;
-    arg2->x = arg0->x + (arg1->x - arg0->x) * ratio;
-    arg2->z = arg0->z + (arg1->z - arg0->z) * ratio;
-    arg2->c.color[0] = (s32)((f32)(arg1->c.color[0] - arg0->c.color[0]) * ratio + (f32)arg0->c.color[0]);
-    arg2->c.color[1] = (s32)((f32)(arg1->c.color[1] - arg0->c.color[1]) * ratio + (f32)arg0->c.color[1]);
-    arg2->c.color[2] = (s32)((f32)(arg1->c.color[2] - arg0->c.color[2]) * ratio + (f32)arg0->c.color[2]);
-    return arg2 + 1;
+    ratio = a->y / (a->y - b->y);
+    out->y = 0.0f;
+    out->x = a->x + (b->x - a->x) * ratio;
+    out->z = a->z + (b->z - a->z) * ratio;
+    out->coords.position[0] = (s32)((f32)(b->coords.position[0] - a->coords.position[0]) * ratio + (f32)a->coords.position[0]);
+    out->coords.position[1] = (s32)((f32)(b->coords.position[1] - a->coords.position[1]) * ratio + (f32)a->coords.position[1]);
+    out->coords.position[2] = (s32)((f32)(b->coords.position[2] - a->coords.position[2]) * ratio + (f32)a->coords.position[2]);
+    return out + 1;
 }
-s32 func_15185D5C(Game1B1600Record *arg0) {
-    return arg0->y <= 0.0f;
+s32 shadow_is_nonpositive_y(ShadowClipVertex *vertex) {
+    return vertex->y <= 0.0f;
 }
-s32 func_15185D84(Game1B1600Record *arg0) {
-    return arg0->x > 0.0f;
+s32 shadow_is_positive_x(ShadowClipVertex *vertex) {
+    return vertex->x > 0.0f;
 }
-s32 func_15185DAC(Game1B1600Record *arg0) {
-    return arg0->y > 0.0f;
+s32 shadow_is_positive_y(ShadowClipVertex *vertex) {
+    return vertex->y > 0.0f;
 }
-typedef Game1B1600Record *(*Game1B1600Combine)(Game1B1600Record *, Game1B1600Record *, Game1B1600Record *);
-typedef s32 (*Game1B1600Predicate)(Game1B1600Record *);
+typedef ShadowClipVertex *(*ShadowIntersection)(ShadowClipVertex *, ShadowClipVertex *, ShadowClipVertex *);
+typedef s32 (*ShadowPlaneTest)(ShadowClipVertex *);
 
-extern Game1B1600Combine D_8008D498[];
-extern Game1B1600Predicate D_8008D4C0[];
+extern ShadowIntersection gShadowClipIntersections[];
+extern ShadowPlaneTest gShadowClipTests[];
 
-Game1B1600Record *func_15185DD4(Game1B1600Record *arg0, s32 arg1, s32 arg2,
-                                  Game1B1600Record *arg3) {
-    s32 (*predicate)(Game1B1600Record *);
-    Game1B1600Record *(*combine)(Game1B1600Record *, Game1B1600Record *, Game1B1600Record *);
-    Game1B1600Record *previous;
-    Game1B1600Record *current;
+ShadowClipVertex *shadow_clip_against_plane(ShadowClipVertex *vertices, s32 count, s32 plane,
+                                            ShadowClipVertex *out) {
+    s32 (*inside)(ShadowClipVertex *);
+    ShadowClipVertex *(*intersect)(ShadowClipVertex *, ShadowClipVertex *, ShadowClipVertex *);
+    ShadowClipVertex *previous;
+    ShadowClipVertex *current;
     s32 index;
 
-    previous = arg0 + arg1 - 1;
-    combine = D_8008D498[arg2];
-    predicate = D_8008D4C0[arg2];
-    current = arg0;
+    previous = vertices + count - 1;
+    intersect = gShadowClipIntersections[plane];
+    inside = gShadowClipTests[plane];
+    current = vertices;
     index = 0;
-    if (arg1 > 0) {
+    if (count > 0) {
         do {
-            if (predicate(current) != 0) {
-                if (predicate(previous) != 0) {
-                    arg3++;
-                    arg3[-1] = *current;
+            if (inside(current) != 0) {
+                if (inside(previous) != 0) {
+                    out++;
+                    out[-1] = *current;
                 } else {
-                    arg3 = combine(previous, current, arg3);
-                    *arg3++ = *current;
+                    out = intersect(previous, current, out);
+                    *out++ = *current;
                 }
-            } else if (predicate(previous) != 0) {
-                arg3 = combine(previous, current, arg3);
+            } else if (inside(previous) != 0) {
+                out = intersect(previous, current, out);
             }
             index++;
             previous = current;
             current++;
-        } while (index != arg1);
+        } while (index != count);
     }
-    return arg3;
+    return out;
 }
-s32 shadow_clip_polygon(Game1B1600Record *verts, s32 count, s32 maxVerts, Vtx *out, s32 *quadEnd, s32 split) {
-    Game1B1600Record buffers[2][26];
+s32 shadow_clip_polygon(ShadowClipVertex *verts, s32 count, s32 maxVerts, Vtx *out, s32 *quadEnd, s32 split) {
+    ShadowClipVertex buffers[2][26];
     s32 i;
     s32 j;
     f32 scale;
-    s16 *color;
-    Game1B1600Record *dst;
-    Game1B1600Record *src;
+    s16 *position;
+    ShadowClipVertex *dst;
+    ShadowClipVertex *src;
     s32 ends[3];
-    Game1B1600Record *rec;
+    ShadowClipVertex *rec;
     s32 *quad;
 
     src = verts;
     dst = buffers[0];
     for (i = 0; i < count; i++) {
-        color = verts[i].c.source;
+        position = verts[i].coords.source;
         *dst = *src;
-        dst->c.color[0] = color[0];
-        dst->c.color[1] = color[1];
-        dst->c.color[2] = color[2];
+        dst->coords.position[0] = position[0];
+        dst->coords.position[1] = position[1];
+        dst->coords.position[2] = position[2];
         dst++;
         src++;
     }
     for (i = 0; i < 6; i++) {
-        dst = func_15185DD4(buffers[i & 1], count, i, buffers[(i & 1) ^ 1]);
-        count = ((u32)dst - (u32)buffers[(i & 1) ^ 1]) / sizeof(Game1B1600Record);
+        dst = shadow_clip_against_plane(buffers[i & 1], count, i, buffers[(i & 1) ^ 1]);
+        count = ((u32)dst - (u32)buffers[(i & 1) ^ 1]) / sizeof(ShadowClipVertex);
     }
     ends[0] = 0;
     quadEnd[0] = 0;
     if (split) {
         for (j = 0; j < 2; j++) {
-            dst = func_15185DD4(buffers[i & 1], count, j + 6, &buffers[(i & 1) ^ 1][ends[j]]);
-            ends[j + 1] = ((u32)dst - (u32)buffers[(i & 1) ^ 1]) / sizeof(Game1B1600Record);
+            dst = shadow_clip_against_plane(buffers[i & 1], count, j + 6, &buffers[(i & 1) ^ 1][ends[j]]);
+            ends[j + 1] = ((u32)dst - (u32)buffers[(i & 1) ^ 1]) / sizeof(ShadowClipVertex);
         }
         i++;
         for (j = 0, quad = quadEnd; j < 4;) {
             count = ends[1] - ends[0];
-            dst = func_15185DD4(&buffers[i & 1][ends[0]], count, (j++ >> 1) + 8, &buffers[(i & 1) ^ 1][*quad++]);
-            *quad = ((u32)dst - (u32)buffers[(i & 1) ^ 1]) / sizeof(Game1B1600Record);
+            dst = shadow_clip_against_plane(&buffers[i & 1][ends[0]], count, (j++ >> 1) + 8, &buffers[(i & 1) ^ 1][*quad++]);
+            *quad = ((u32)dst - (u32)buffers[(i & 1) ^ 1]) / sizeof(ShadowClipVertex);
             count = ends[2] - ends[1];
-            dst = func_15185DD4(&buffers[i & 1][ends[1]], count, (j++ >> 1) + 8, &buffers[(i & 1) ^ 1][*quad++]);
-            *quad = ((u32)dst - (u32)buffers[(i & 1) ^ 1]) / sizeof(Game1B1600Record);
+            dst = shadow_clip_against_plane(&buffers[i & 1][ends[1]], count, (j++ >> 1) + 8, &buffers[(i & 1) ^ 1][*quad++]);
+            *quad = ((u32)dst - (u32)buffers[(i & 1) ^ 1]) / sizeof(ShadowClipVertex);
         }
         count = *quad;
         i++;
@@ -622,9 +635,9 @@ s32 shadow_clip_polygon(Game1B1600Record *verts, s32 count, s32 maxVerts, Vtx *o
     }
     rec = buffers[i & 1];
     for (i = 0; i < count; i++) {
-        out[i].v.ob[0] = rec->c.color[0];
-        out[i].v.ob[1] = rec->c.color[1];
-        out[i].v.ob[2] = rec->c.color[2];
+        out[i].v.ob[0] = rec->coords.position[0];
+        out[i].v.ob[1] = rec->coords.position[1];
+        out[i].v.ob[2] = rec->coords.position[2];
         scale = 1020.0f / rec->z;
         rec->x *= scale;
         rec->y *= scale;
@@ -633,7 +646,7 @@ s32 shadow_clip_polygon(Game1B1600Record *verts, s32 count, s32 maxVerts, Vtx *o
         out[i].v.cn[0] = 0;
         out[i].v.cn[1] = 0;
         out[i].v.cn[2] = 0;
-        out[i].v.cn[3] = D_800DE02C - (rec->z - D_800D368C) / (D_800D3688 - D_800D368C) * D_800DE02C;
+        out[i].v.cn[3] = gShadowBaseAlpha - (rec->z - gShadowNearZ) / (gShadowFarZ - gShadowNearZ) * gShadowBaseAlpha;
         out[i].v.flag = 0;
         rec++;
     }
@@ -641,10 +654,10 @@ s32 shadow_clip_polygon(Game1B1600Record *verts, s32 count, s32 maxVerts, Vtx *o
 }
 void collision_select_layer(s32);
 void bzero(void *, s32);
-s32 func_1510F720(s32, s32, s32, void **);
+s32 collision_collect_overlapping_leaves(s32, s32, s32, void **);
 s32 func_150A5B90(u32 *, s32, s32, s32);
 
-s32 shadow_collect_level_receivers(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+s32 shadow_collect_level_receivers(s32 centerX, s32 centerZ, s32 radius, s32 output, s32 viewMatrix, s32 outputLimit) {
     void *items[16];
     s32 count;
     u32 bits[187];
@@ -655,7 +668,7 @@ s32 shadow_collect_level_receivers(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 a
 
     maximum = 0;
     collision_select_layer(0);
-    count = func_1510F720(arg0, arg1, arg2, items);
+    count = collision_collect_overlapping_leaves(centerX, centerZ, radius, items);
     if (count != 0) {
         bzero(bits, 0x2EC);
         while (count != 0) {
@@ -663,7 +676,7 @@ s32 shadow_collect_level_receivers(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 a
             index = 0;
             count--;
             data += 0xE;
-            if (D_800DE041 != 0) {
+            if (gShadowRequireMarkedTriangles != 0) {
                 code = *data;
                 while (code != 0) {
                     if (*data & 0x80) {
@@ -701,13 +714,13 @@ s32 shadow_collect_level_receivers(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 a
                 }
             }
         }
-        D_800D3690 = (s32)gCollisionTriangles;
-        D_800D3694 = &bits[maximum >> 5] + 1;
-        D_800DF0E8 = arg0 - arg2;
-        D_800DF0EC = arg0 + arg2;
-        D_800DF0F0 = arg1 - arg2;
-        D_800DF0F4 = arg1 + arg2;
-        return (func_150A5B90(bits, arg3, arg4, arg5) - arg3) / 20;
+        gShadowReceiverTriangles = (s32)gCollisionTriangles;
+        gShadowTriangleBitmapEnd = &bits[maximum >> 5] + 1;
+        gShadowReceiverMinX = centerX - radius;
+        gShadowReceiverMaxX = centerX + radius;
+        gShadowReceiverMinZ = centerZ - radius;
+        gShadowReceiverMaxZ = centerZ + radius;
+        return (func_150A5B90(bits, output, viewMatrix, outputLimit) - output) / 20;
     }
     return 0;
 }
@@ -722,7 +735,7 @@ void *memory_alloc(s32, s32, s32, s32);
 s32 shadow_collect_placed_object_receivers(s32, s32, s32, s32, s32, s32, s32);
 void memory_free(void *);
 void *memcpy(void *, const void *, u32);
-s32 func_1503DA9C(Actor *, s32, s32, s32);
+s32 actor_prepare_representation_model(Actor *, s32, s32, s32);
 u8 actor_get_override_or_last_automatic_model(Actor *, s32 *);
 
 /* Rare's packed four-triangle command (0x10): twelve 5-bit vertex indices, the third split across the words. */
@@ -739,8 +752,8 @@ u8 actor_get_override_or_last_automatic_model(Actor *, s32 *);
     }
 
 Gfx *shadow_draw_all(Gfx *gdl, s32 view) {
-    Game1B1600Record *records;
-    u32 n;
+    ShadowClipVertex *records;
+    u32 receiverVertexCount;
     Vtx *vtx;
     u32 total;
     s32 batch;
@@ -758,10 +771,10 @@ Gfx *shadow_draw_all(Gfx *gdl, s32 view) {
     u32 model;
     s32 kind;
     u32 mask;
-    f32 dx;
-    f32 dy;
-    f32 dz;
-    f32 last;
+    f32 extentX;
+    f32 extentY;
+    f32 extentZ;
+    f32 previousDistance;
     Gfx *start;
     s32 overflow;
 
@@ -770,31 +783,31 @@ Gfx *shadow_draw_all(Gfx *gdl, s32 view) {
     if (view != 0) {
         return gdl;
     }
-    if (D_800DE01C < D_8008D3E0) {
-        D_8008D3E0 = D_800DE01C;
-        D_800DE028 *= 0.8f;
+    if (gShadowMaxVertices < gShadowVertexBudget) {
+        gShadowVertexBudget = gShadowMaxVertices;
+        gShadowReach *= 0.8f;
     } else {
         if (gSceneHeader->shadowLevel == 0) {
             gSceneHeader->shadowLevel = 400;
         }
-        if (D_8008D3E0 < D_800DE020) {
-            D_800DE028 += (gSceneHeader->shadowLevel - D_800DE028) * 0.95f;
+        if (gShadowVertexBudget < gShadowReachRecoveryThreshold) {
+            gShadowReach += (gSceneHeader->shadowLevel - gShadowReach) * 0.95f;
         }
-        if (D_8008D3E0 < D_800DE024) {
-            D_8008D3E0 = D_800DE024;
+        if (gShadowVertexBudget < gShadowMinVertices) {
+            gShadowVertexBudget = gShadowMinVertices;
         }
     }
-    vtx = memory_alloc(D_8008D3E0 * sizeof(Vtx) + 0x1C0, 3, 1, 1);
+    vtx = memory_alloc(gShadowVertexBudget * sizeof(Vtx) + 0x1C0, 3, 1, 1);
     if (vtx == NULL) {
         return gdl;
     }
-    records = memory_alloc(D_8008D3E0 * sizeof(Game1B1600Record), 2, 1, 1);
+    records = memory_alloc(gShadowVertexBudget * sizeof(ShadowClipVertex), 2, 1, 1);
     if (records == NULL) {
         memory_free(vtx);
         return gdl;
     }
-    memcpy(&D_800DF090[view], &gViews[gViewCurrent].viewports[gFrameBufferIndex], sizeof(Vp));
-    D_800DF090[view].vp.vtrans[2] = (D_800DF090[view].vp.vtrans[2] * D_800DE030) >> 10;
+    memcpy(&gShadowReceiverViewports[view], &gViews[gViewCurrent].viewports[gFrameBufferIndex], sizeof(Vp));
+    gShadowReceiverViewports[view].vp.vtrans[2] = (gShadowReceiverViewports[view].vp.vtrans[2] * gShadowViewportDepthScale) >> 10;
     head = gdl;
     total = 0;
     mask = 1 << view;
@@ -806,7 +819,7 @@ Gfx *shadow_draw_all(Gfx *gdl, s32 view) {
             gActors[i].drawType != 0 || (gActors[i].drawFlags & 0x10) != 0x10 || (gActors[i].hiddenViews & mask) == mask ||
             gActors[i].animationId.uh == 0x2D8 ||
             (gActors[i].extension != NULL && (((struct Game1B1600Owner *)gActors[i].extension)->busy != 0 || ((struct Game1B1600Owner *)gActors[i].extension)->locked != 0)) ||
-            (D_800DF0E0 & (1 << i))) {
+            (gShadowExcludedActors & (1 << i))) {
             continue;
         }
         if (gActors[i].parentIndexPlusOne != 0 && gActors[i].id != 0x62) {
@@ -814,7 +827,7 @@ Gfx *shadow_draw_all(Gfx *gdl, s32 view) {
         }
         if (gActors[i].automaticRepresentationCount != 0) {
             model = actor_get_override_or_last_automatic_model(&gActors[i], &kind);
-            func_1503DA9C(&gActors[i], model, kind, 0);
+            actor_prepare_representation_model(&gActors[i], model, kind, 0);
         } else {
             model = gActors[i].id;
             kind = 0;
@@ -822,23 +835,25 @@ Gfx *shadow_draw_all(Gfx *gdl, s32 view) {
         if (gModelAltDisplayLists[model] == NULL) {
             continue;
         }
-        if (func_15184DF0(i, view, &dx, &dy, &dz) == 0) {
+        if (shadow_get_caster_distance_and_extents(i, view, &extentX, &extentY, &extentZ) == 0) {
             continue;
         }
-        last = 0.0f;
-        for (pass = 0; pass < D_800DE038 && drawn < 8 && total < D_8008D3E0; pass++) {
-            last = func_15184368(i, drawn, dx, dy, dz, last);
-            if (last == 0.0f) {
+        previousDistance = 0.0f;
+        for (pass = 0; pass < gShadowPassesPerActor && drawn < 8 && total < gShadowVertexBudget; pass++) {
+            previousDistance = shadow_prepare_projection(i, drawn, extentX, extentY, extentZ, previousDistance);
+            if (previousDistance == 0.0f) {
                 break;
             }
-            n = shadow_collect_placed_object_receivers((s32)gActors[i].x_position, (s32)gActors[i].z_position, 0xE6, (s32)records, (s32)&D_800DF0F8[drawn],
-                              (s32)&records[D_8008D3E0 - 2],
-                              shadow_collect_level_receivers((s32)gActors[i].x_position, (s32)gActors[i].z_position, 0xE6, (s32)records,
-                                            (s32)&D_800DF0F8[drawn], (s32)&records[D_8008D3E0 - 2]));
-            if (n == 0) {
+            receiverVertexCount = shadow_collect_placed_object_receivers(
+                (s32)gActors[i].x_position, (s32)gActors[i].z_position, 0xE6, (s32)records,
+                (s32)&gShadowViewMatrices[drawn], (s32)&records[gShadowVertexBudget - 2],
+                shadow_collect_level_receivers(
+                    (s32)gActors[i].x_position, (s32)gActors[i].z_position, 0xE6, (s32)records,
+                    (s32)&gShadowViewMatrices[drawn], (s32)&records[gShadowVertexBudget - 2]));
+            if (receiverVertexCount == 0) {
                 continue;
             }
-            gdl = func_15184FA4((Game1B1600Command *)gdl, i, drawn, view);
+            gdl = shadow_draw_actor_to_texture((ShadowCommand *)gdl, i, drawn, view);
             if (gActors[i].playerIndex != 0xFF && gActors[i].representationIndex < 2) {
                 split = 1;
             } else if (gActors[gActors[i].owner].parentIndexPlusOne == i + 1 &&
@@ -847,13 +862,13 @@ Gfx *shadow_draw_all(Gfx *gdl, s32 view) {
             } else {
                 split = 0;
             }
-            gSPDisplayList(gdl++, D_8008D410);
-            gSPViewport(gdl++, &D_800DF090[view]);
+            gSPDisplayList(gdl++, gShadowReceiverSetupList);
+            gSPViewport(gdl++, &gShadowReceiverViewports[view]);
             gDPSetOtherMode(gdl++, 0x082C3F, 0x5049D8);
-            gDPLoadTextureBlock(gdl++, D_800DF088, G_IM_FMT_I, G_IM_SIZ_8b, 64, 64, 0, G_TX_CLAMP, G_TX_CLAMP,
+            gDPLoadTextureBlock(gdl++, gShadowTextureAddress, G_IM_FMT_I, G_IM_SIZ_8b, 64, 64, 0, G_TX_CLAMP, G_TX_CLAMP,
                                 G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
             pending = gdl++;
-            for (j = 0, batch = 0; j < n && total < D_8008D3E0; j++) {
+            for (j = 0, batch = 0; j < receiverVertexCount && total < gShadowVertexBudget; j++) {
                 if (j % 3 != 2) {
                     continue;
                 }
@@ -900,13 +915,13 @@ Gfx *shadow_draw_all(Gfx *gdl, s32 view) {
     } else {
         gdl = head;
     }
-    if (total >= D_8008D3E0) {
-        D_8008D3E0 = total + 0x30;
+    if (total >= gShadowVertexBudget) {
+        gShadowVertexBudget = total + 0x30;
     } else {
-        D_8008D3E0 = total;
+        gShadowVertexBudget = total;
     }
-    D_800DF0E0 = 0;
-    D_800DF0E1 = 0;
+    gShadowExcludedActors = 0;
+    gShadowReducedProjectionMask = 0;
     memory_free(records);
     overflow = (gDisplayListLimit < gdl - gDisplayLists[gFrameBufferIndex]) ? 1 : 0;
     if (overflow) {
@@ -915,40 +930,40 @@ Gfx *shadow_draw_all(Gfx *gdl, s32 view) {
     return gdl;
 }
 
-void shadow_init_level(s32 arg0) {
-    D_800DE01C = 0x258;
-    D_800DE020 = 0xB4;
-    D_800DE024 = 0x5A;
-    D_800DE030 = 0x3F8;
-    D_800DE034 = 0;
-    D_800DE038 = 1;
-    D_800DE03C = 1.0f;
-    D_800DE040 = 1;
-    D_800DE041 = 1;
-    switch (arg0) {
+void shadow_init_level(s32 level) {
+    gShadowMaxVertices = 0x258;
+    gShadowReachRecoveryThreshold = 0xB4;
+    gShadowMinVertices = 0x5A;
+    gShadowViewportDepthScale = 0x3F8;
+    gShadowSkipPointLights = 0;
+    gShadowPassesPerActor = 1;
+    gShadowDistanceScale = 1.0f;
+    gShadowLimitLightSlope = 1;
+    gShadowRequireMarkedTriangles = 1;
+    switch (level) {
     case 33:
-        D_800DE01C = 0x12C0;
-        D_800DE020 = D_800DE01C - 1;
-        D_800DE024 = D_800DE01C - 2;
-        D_800DE030 = 0x3F2;
-        D_800DE034 = 1;
-        D_800DE038 = 4;
-        D_800DE040 = 0;
+        gShadowMaxVertices = 0x12C0;
+        gShadowReachRecoveryThreshold = gShadowMaxVertices - 1;
+        gShadowMinVertices = gShadowMaxVertices - 2;
+        gShadowViewportDepthScale = 0x3F2;
+        gShadowSkipPointLights = 1;
+        gShadowPassesPerActor = 4;
+        gShadowLimitLightSlope = 0;
         return;
     case 34:
-        D_800DE01C = 0x960;
-        D_800DE020 = D_800DE01C - 1;
-        D_800DE024 = D_800DE01C - 2;
-        D_800DE038 = 4;
-        D_800DE040 = 0;
+        gShadowMaxVertices = 0x960;
+        gShadowReachRecoveryThreshold = gShadowMaxVertices - 1;
+        gShadowMinVertices = gShadowMaxVertices - 2;
+        gShadowPassesPerActor = 4;
+        gShadowLimitLightSlope = 0;
         return;
     case 20:
-        D_800DE041 = 0;
+        gShadowRequireMarkedTriangles = 0;
         return;
     case 41:
-        D_800DE01C = 0x4B0;
-        D_800DE020 = 0x258;
-        D_800DE024 = 0x12C;
+        gShadowMaxVertices = 0x4B0;
+        gShadowReachRecoveryThreshold = 0x258;
+        gShadowMinVertices = 0x12C;
         return;
     }
 }
@@ -958,21 +973,21 @@ void placed_object_build_vertices(s32, void *, s32);
 s32 func_150A5E44(void *, s32, s32, s32);
 void collision_select_layer(s32);
 
-s32 shadow_collect_placed_object_receivers(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+s32 shadow_collect_placed_object_receivers(s32 centerX, s32 centerZ, s32 searchRadius, s32 output, s32 viewMatrix, s32 outputLimit, s32 vertexCount) {
     PlacedObject *entry;
     s32 count;
     s32 i;
     s32 radius;
 
     if (gPlacedObjectCount == 0) {
-        return arg6;
+        return vertexCount;
     }
     collision_select_layer(2);
-    arg3 += arg6 * 0x14;
-    D_800DF0E8 = arg0 - arg2;
-    D_800DF0EC = arg0 + arg2;
-    D_800DF0F0 = arg1 - arg2;
-    D_800DF0F4 = arg1 + arg2;
+    output += vertexCount * 0x14;
+    gShadowReceiverMinX = centerX - searchRadius;
+    gShadowReceiverMaxX = centerX + searchRadius;
+    gShadowReceiverMinZ = centerZ - searchRadius;
+    gShadowReceiverMaxZ = centerZ + searchRadius;
     count = 0;
     for (i = 0; i < gPlacedObjectCount; i++) {
         entry = &gPlacedObjects[i];
@@ -983,16 +998,16 @@ s32 shadow_collect_placed_object_receivers(s32 arg0, s32 arg1, s32 arg2, s32 arg
             continue;
         }
         radius = (entry->depth < entry->width) ? entry->width : entry->depth;
-        if (D_800DF0EC < entry->x - radius) {
+        if (gShadowReceiverMaxX < entry->x - radius) {
             continue;
         }
-        if (entry->x + radius < D_800DF0E8) {
+        if (entry->x + radius < gShadowReceiverMinX) {
             continue;
         }
-        if (D_800DF0F4 < entry->z - radius) {
+        if (gShadowReceiverMaxZ < entry->z - radius) {
             continue;
         }
-        if (entry->z + radius < D_800DF0F0) {
+        if (entry->z + radius < gShadowReceiverMinZ) {
             continue;
         }
         D_800D37E0[count] = i;
@@ -1000,11 +1015,11 @@ s32 shadow_collect_placed_object_receivers(s32 arg0, s32 arg1, s32 arg2, s32 arg
     }
     if (count != 0) {
         placed_object_build_vertices(count, D_800D37E0, 0);
-        D_800D3690 = (s32)gCollisionTriangles;
-        D_800DF0E4 = count;
-        arg6 += (func_150A5E44(D_800D37E0, arg3, arg4, arg5) - arg3) / 20;
+        gShadowReceiverTriangles = (s32)gCollisionTriangles;
+        gShadowReceiverObjectCount = count;
+        vertexCount += (func_150A5E44(D_800D37E0, output, viewMatrix, outputLimit) - output) / 20;
     }
-    return arg6;
+    return vertexCount;
 }
 
 /*
@@ -1013,17 +1028,17 @@ s32 shadow_collect_placed_object_receivers(s32 arg0, s32 arg1, s32 arg2, s32 arg
  */
 
 /* shadow_draw_all reads and writes this word; IDO places the viewport on the next 8-byte boundary. */
-s32 D_8008D3E0 = 0;
-Vp D_8008D3E8[] = {
+s32 gShadowVertexBudget = 0;
+Vp gShadowTextureViewport[] = {
     { { { 128, 128, 511, 0 }, { 128, 128, 511, 0 } } },
 };
 /* The eight corners of a unit cube. */
-s8 D_8008D3F8[8][3] = {
+s8 gShadowBoxCorners[8][3] = {
     { 1, 1, 1 }, { 1, 1, -1 }, { 1, -1, -1 }, { 1, -1, 1 },
     { -1, 1, 1 }, { -1, 1, -1 }, { -1, -1, -1 }, { -1, -1, 1 },
 };
-/* shadow_draw_all draws every shadow with this list; its address also ends the loop over D_8008D3F8. */
-Gfx D_8008D410[] = {
+/* shadow_draw_all draws every shadow with this list; its address also ends the loop over gShadowBoxCorners. */
+Gfx gShadowReceiverSetupList[] = {
     gsDPPipeSync(),
     gsDPSetCombineLERP(0, 0, 0, SHADE, 1, TEXEL0, SHADE, 0,
                        0, 0, 0, SHADE, 1, TEXEL0, SHADE, 0),
@@ -1034,7 +1049,7 @@ Gfx D_8008D410[] = {
 };
 /* Unreferenced by native code: eight zero bytes. */
 u32 D_8008D440[2] = { 0, 0 };
-Gfx D_8008D448[] = {
+Gfx gShadowTextureSetupList[] = {
     gsDPSetFillColor(0xFFFFFFFF),
     gsDPSetOtherMode(G_AD_DISABLE | G_CD_MAGICSQ | G_CK_NONE | G_TC_FILT | G_TF_BILERP | G_TT_NONE |
                      G_TL_TILE | G_TD_CLAMP | G_TP_NONE | G_CYC_FILL | G_PM_NPRIMITIVE | 0xF,
@@ -1050,11 +1065,29 @@ Gfx D_8008D448[] = {
                      G_AC_NONE | G_ZS_PIXEL | G_RM_NOOP | G_RM_NOOP2),
     gsSPEndDisplayList(),
 };
-Game1B1600Combine D_8008D498[] = {
-    (Game1B1600Combine)func_15185454, (Game1B1600Combine)func_1518557C, (Game1B1600Combine)func_151856A8, (Game1B1600Combine)func_151857DC, (Game1B1600Combine)func_151858FC,
-    (Game1B1600Combine)func_15185A28, (Game1B1600Combine)func_15185B54, (Game1B1600Combine)func_15185B54, (Game1B1600Combine)func_15185C6C, (Game1B1600Combine)func_15185C6C,
+/* Six frustum planes, then the two X halves and the two Y halves.
+ * Each intersection function pairs with the test at the same index. */
+ShadowIntersection gShadowClipIntersections[] = {
+    (ShadowIntersection)shadow_intersect_min_y,
+    (ShadowIntersection)shadow_intersect_max_x,
+    (ShadowIntersection)shadow_intersect_max_y,
+    (ShadowIntersection)shadow_intersect_min_x,
+    (ShadowIntersection)shadow_intersect_far,
+    (ShadowIntersection)shadow_intersect_near,
+    (ShadowIntersection)shadow_intersect_zero_x,
+    (ShadowIntersection)shadow_intersect_zero_x,
+    (ShadowIntersection)shadow_intersect_zero_y,
+    (ShadowIntersection)shadow_intersect_zero_y,
 };
-Game1B1600Predicate D_8008D4C0[] = {
-    func_15185554, func_1518567C, func_151857B0, func_151858D4, func_151859FC,
-    func_15185B28, func_15185C44, func_15185D84, func_15185DAC, func_15185D5C,
+ShadowPlaneTest gShadowClipTests[] = {
+    shadow_inside_min_y,
+    shadow_inside_max_x,
+    shadow_inside_max_y,
+    shadow_inside_min_x,
+    shadow_inside_far,
+    shadow_inside_near,
+    shadow_is_nonpositive_x,
+    shadow_is_positive_x,
+    shadow_is_positive_y,
+    shadow_is_nonpositive_y,
 };

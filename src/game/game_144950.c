@@ -5,11 +5,11 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_table_runs.md
  */
 
-f32 func_151172D8(void *arg0, f32 arg1);            /* extern */
+f32 placed_object_step_spring_angle(void *motion, f32 angle);            /* extern */
 
-void func_151174A0(PlacedObject *arg0) {
-    arg0->angleZ = func_151172D8(arg0, arg0->angleZ);
+void placed_object_spring_z(PlacedObject *object) {
+    object->angleZ = placed_object_step_spring_angle(object, object->angleZ);
 }
-void func_151174C8(PlacedObject *arg0) {
-    arg0->angleY = func_151172D8(arg0, arg0->angleY);
+void placed_object_spring_y(PlacedObject *object) {
+    object->angleY = placed_object_step_spring_angle(object, object->angleY);
 }

@@ -23,8 +23,8 @@ typedef struct {
     u8 bytes[8];
 } Game10B7D0Lookup8;
 
-void func_150A2864(u32, s32);
-s32 func_150A32B4(Zone *, s32, s32, s32);
+void zone_set_disabled(u32, s32);
+s32 zone_contains_point(Zone *, s32, s32, s32);
 extern Game10B7D0Lookup8 D_80088950;
 extern Game10B7D0Lookup8 D_80088958;
 
@@ -37,12 +37,12 @@ void func_150DE32C(s32 arg0, s32 groundY, s32 arg2) {
     ids = D_80088950;
     actions = D_80088958;
     for (i = 0; i < 8; i++) {
-        if (func_150A32B4(&gZones[ids.bytes[i]], arg0, groundY, arg2) != 0) {
+        if (zone_contains_point(&gZones[ids.bytes[i]], arg0, groundY, arg2) != 0) {
             if (actions.bytes[i] != 0) {
                 object = placed_object_find_by_id(actions.bytes[i]);
                 object->state = (object->state & ~3) | 3;
             } else {
-                func_150A2864(ids.bytes[i], 1);
+                zone_set_disabled(ids.bytes[i], 1);
             }
         }
     }
@@ -69,10 +69,10 @@ typedef struct GameDE458State {
 } GameDE458State;
 
 s32 flat_asset_load(s32, s32 *, s32, s32);
-void func_1510D874(s32, s32, s32, s32, s32);
+void placed_object_add_texture_binding(s32, s32, s32, s32, s32);
 
-void func_150DE458(void *arg0) {
-    GameDE458State *state = arg0;
+void placed_object_bind_rotating_texture_pairs(void *object) {
+    GameDE458State *state = object;
     f32 step;
     f32 angle;
     s32 timer;
@@ -117,21 +117,21 @@ void func_150DE458(void *arg0) {
         }
     }
     if ((state->flags & 0xFFFF7FFF) == 12) {
-        cursor = D_80090204 + state->kind;
+        cursor = gPlacedObjectTexturePairs + state->kind;
         for (i = 0; i < 2; i++) {
             result = flat_asset_load((*cursor)[i], &size, 3, 0);
-            func_1510D874((s32)state, result, size + result - 0x200, i * 2 + 4, i * 2 + 5);
+            placed_object_add_texture_binding((s32)state, result, size + result - 0x200, i * 2 + 4, i * 2 + 5);
         }
     }
 }
 
-void func_150DE6D8(PlacedObject *arg0) {
-    arg0->y = (s16)(s32)((math_sin_byte(arg0->unk_7C.w >> 3) * 10.2f) + 1130.0f);
-    arg0->angleX = (math_sin_byte(arg0->unk_80.w >> 3) * 1.1f);
-    arg0->angleZ = (math_sin_byte(arg0->unk_84.w >> 3) * 1.1f);
-    arg0->unk_7C.w = (arg0->unk_7C.w + (gFrameTicks * 0xC));
-    arg0->unk_80.w = (arg0->unk_80.w + (gFrameTicks * 0x10));
-    arg0->unk_84.w = (arg0->unk_84.w + (gFrameTicks * 0x18));
+void placed_object_update_canyon_bob(PlacedObject *object) {
+    object->y = (s16)(s32)((math_sin_byte(object->unk_7C.w >> 3) * 10.2f) + 1130.0f);
+    object->angleX = (math_sin_byte(object->unk_80.w >> 3) * 1.1f);
+    object->angleZ = (math_sin_byte(object->unk_84.w >> 3) * 1.1f);
+    object->unk_7C.w = (object->unk_7C.w + (gFrameTicks * 0xC));
+    object->unk_80.w = (object->unk_80.w + (gFrameTicks * 0x10));
+    object->unk_84.w = (object->unk_84.w + (gFrameTicks * 0x18));
 }
 
 /*

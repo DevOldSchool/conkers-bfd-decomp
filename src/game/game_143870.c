@@ -9,7 +9,7 @@
 
 f32 cosf(f32);
 
-void func_151163C0(PlacedObject *object) {
+void placed_object_bob_and_sway(PlacedObject *object) {
     f32 heightScale;
     s32 heightRate;
     s32 swayRate;
@@ -34,9 +34,9 @@ void func_151163C0(PlacedObject *object) {
 }
 void func_1000F91C(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-s32 func_15116888(s32, s32, s32, Actor *);
+s32 placed_object_actor_spin_push(s32, s32, s32, Actor *);
 void sound_stop(u16);
-void func_1511515C(void *);
+void placed_object_spin_y(void *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
@@ -60,27 +60,27 @@ typedef struct Game143870Spinner {
     s32 unk_7C;
     s32 timer;
 } Game143870Spinner;
-void func_1511650C(Game143870Spinner *arg0, s32 arg1, s32 arg2, f32 arg3) {
+void placed_object_update_spinner(Game143870Spinner *spinner, s32 flags, s32 soundId, f32 volumeScale) {
     s32 push;
     s32 value;
     s32 timer;
     s32 adjustment;
 
-    if (!(arg0->flags & 4)) {
+    if (!(spinner->flags & 4)) {
         push = 0;
     } else {
-        push = func_15116888(arg0->x, arg0->z, (s32)&arg0->unk_7C, gActors) >> 3;
+        push = placed_object_actor_spin_push(spinner->x, spinner->z, (s32)&spinner->unk_7C, gActors) >> 3;
     }
-    if ((arg1 & 1) && push < 0) {
+    if ((flags & 1) && push < 0) {
         push = 0;
     }
-    value = arg0->unk_3C.speed;
+    value = spinner->unk_3C.speed;
     // RULE-EXCEPTION: in-place update, speed loads into $v0 and addu $v0,$v0,$a0 at 0x1511657C sums in place; value = speed + push scores 350
     value += push;
     if (push != 0) {
-        arg0->timer = 0;
+        spinner->timer = 0;
     }
-    timer = arg0->timer;
+    timer = spinner->timer;
     // RULE-EXCEPTION: early computation, mul.d/trunc.w.d at 0x15116598 run before bgtz $v1 at 0x151165A4 on both paths; computing it inside the block scores 665
     adjustment = value * -0.0032;
     if (timer <= 0) {
@@ -90,9 +90,9 @@ void func_1511650C(Game143870Spinner *arg0, s32 arg1, s32 arg2, f32 arg3) {
             if (value <= 0) {
                 if (push == 0) {
                     if (timer == 0) {
-                        arg0->timer = 20;
+                        spinner->timer = 20;
                     } else {
-                        arg0->timer = 0;
+                        spinner->timer = 0;
                         value = 0;
                     }
                 } else {
@@ -104,9 +104,9 @@ void func_1511650C(Game143870Spinner *arg0, s32 arg1, s32 arg2, f32 arg3) {
             if (value >= 0) {
                 if (push == 0) {
                     if (timer == 0) {
-                        arg0->timer = 20;
+                        spinner->timer = 20;
                     } else {
-                        arg0->timer = 0;
+                        spinner->timer = 0;
                         value = 0;
                     }
                 } else {
@@ -118,51 +118,52 @@ void func_1511650C(Game143870Spinner *arg0, s32 arg1, s32 arg2, f32 arg3) {
     } else if (timer > 0) {
         if (value > 0) {
             value++;
-            arg0->timer = timer - gFrameTicks;
-            if (arg0->timer <= 0) {
-                arg0->timer = -1;
+            spinner->timer = timer - gFrameTicks;
+            if (spinner->timer <= 0) {
+                spinner->timer = -1;
             }
         } else {
             value--;
-            arg0->timer = timer - gFrameTicks;
-            if (arg0->timer <= 0) {
-                arg0->timer = -1;
+            spinner->timer = timer - gFrameTicks;
+            if (spinner->timer <= 0) {
+                spinner->timer = -1;
             }
         }
     }
     // RULE-EXCEPTION: in-place update, sll $t1,$v0,16 at 0x15116684 is allocated before the lw $t2 of the packed word; | (value << 16) scores 50
     value <<= 16;
-    arg0->unk_3C.packed = (arg0->unk_3C.packed & 0xFFFF) | value;
-    func_1511515C(arg0);
-    if (arg2 != 0) {
+    spinner->unk_3C.packed = (spinner->unk_3C.packed & 0xFFFF) | value;
+    placed_object_spin_y(spinner);
+    if (soundId != 0) {
         f32 velocity;
         f32 amount;
         u32 pitch;
         u16 sound;
 
-        velocity = arg0->velocity;
+        velocity = spinner->velocity;
         amount = fabsf(velocity) * 0.1f;
         if (amount > 1.0f) {
             amount = 1.0f;
         }
         pitch = 12767.0f * amount + 20000.0f;
-        sound = arg0->sound;
+        sound = spinner->sound;
         // RULE-EXCEPTION: reuse, sub.s $fa0 at 0x15116794 writes the volume over amount's register; a separate volume local scores 9628
-        amount = amount * arg3 - 500.0f;
+        amount = amount * volumeScale - 500.0f;
         if (sound == 0) {
             if (velocity > 0.01f) {
-                arg0->sound = sound_play(arg2, pitch, (s16)amount, 0, -1, arg0->x, arg0->y, arg0->z, 1000, 6000);
+                spinner->sound = sound_play(soundId, pitch, (s16)amount, 0, -1, spinner->x, spinner->y, spinner->z,
+                                            1000, 6000);
             }
         } else if (velocity > 0.01f) {
-            func_1000F91C(sound, (u16)pitch, amount, 0, -1, arg0->x, arg0->y, arg0->z, 200, 2000);
+            func_1000F91C(sound, (u16)pitch, amount, 0, -1, spinner->x, spinner->y, spinner->z, 200, 2000);
         } else {
             sound_stop(sound);
-            arg0->sound = 0;
+            spinner->sound = 0;
         }
     }
 }
 
-s32 func_15116888(s32 arg0, s32 arg1, s32 arg2, Actor *arg3) {
+s32 placed_object_actor_spin_push(s32 centerX, s32 centerZ, s32 arg2, Actor *actor) {
     s32 x;
     s32 z;
     s32 bearing;
@@ -172,17 +173,17 @@ s32 func_15116888(s32 arg0, s32 arg1, s32 arg2, Actor *arg3) {
     f32 displacement[3];
     f32 cosine;
 
-    x = (s32)arg3->x_position;
-    z = (s32)arg3->z_position;
+    x = (s32)actor->x_position;
+    z = (s32)actor->z_position;
     tmp1 = z;
-    displacement[0] = (f32)(x - arg0);
-    displacement[2] = tmp1 - arg1;
+    displacement[0] = (f32)(x - centerX);
+    displacement[2] = tmp1 - centerZ;
     bearing = vector_get_yaw_byte(displacement);
-    angle = arg3->moveAngle;
+    angle = actor->moveAngle;
     angle = 0x40 - (angle >> 8);
     angle -= bearing;
     cosine = math_sin_byte(angle);
-    result = arg3->xz_velocity * cosine;
+    result = actor->xz_velocity * cosine;
     return (s32)result;
 }
 void func_15116924(PlacedObject *arg0) {

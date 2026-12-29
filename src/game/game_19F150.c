@@ -81,7 +81,7 @@ Game19F150Object *func_15171CA0(s16, u16, u8, s32, s32, s32, u8, s32);
 s32 func_151725FC(Vtx_t *, s32, f32, f32, f32, f32, s32, u8);
 f32 cosf(f32);
 f32 sinf(f32);
-void func_1510E82C(s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, u16, s32);
+void collision_query_ground_default(s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, u16, s32);
 
 void func_15171F04(f32 positionX, f32 positionY, f32 positionZ, s32 surface,
                    s16 arg4, u16 arg5, u8 arg6, s32 arg7, s32 arg8,
@@ -285,7 +285,7 @@ Gfx *func_151720C4(Gfx *gdl, Game19F150Object *arg1, s32 arg2) {
     }
     return gdl;
 }
-s32 func_1510E388(s16 **, s16 (*)[3], f32 *, f32 *);
+s32 collision_triangle_slopes(s16 **, s16 (*)[3], f32 *, f32 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
@@ -316,7 +316,7 @@ s32 func_151725FC(Vtx_t *vtx, s32 surface, f32 posX, f32 posY, f32 posZ, f32 yaw
     if (half == 0) {
         half = 1;
     }
-    found = func_1510E388((s16 **)surface, NULL, &slopeX, &slopeZ);
+    found = collision_triangle_slopes((s16 **)surface, NULL, &slopeX, &slopeZ);
     if (found == 0) {
         return 0;
     }
@@ -400,7 +400,7 @@ s32 func_15172B20(s32 vtx, f32 positionX, f32 arg2, f32 positionZ, f32 yaw,
     scale = (f32)arg5;
     positionX += scale * cosv;
     positionZ += scale * sp50;
-    func_1510E82C((s32)&sp40, 0, (s32)&sp44, 0, (s32)&sp48, 0,
+    collision_query_ground_default((s32)&sp40, 0, (s32)&sp44, 0, (s32)&sp48, 0,
                   positionX, arg2, positionZ, arg2, 0, 0);
     if (sp40 == 0) {
         return 0;

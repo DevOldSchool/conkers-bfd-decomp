@@ -86,7 +86,7 @@ s32 task_command(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     case 8:
         if (gEventArgumentCount == 4) {
-            func_15172E7C(gActors, arg2[2] & 0xFFF, arg2[3] & 0xFFF);
+            player_request_warp(gActors, arg2[2] & 0xFFF, arg2[3] & 0xFFF);
         }
         break;
     case 9:
@@ -182,7 +182,7 @@ EventScript *task_find_script(s16);
 s32 player_get_team(s32);
 f32 random_fraction(void);
 
-s32 func_1509FE0C(s32 arg0, s32 arg1, s32 *arg2) {
+s32 event_query_task(s32 arg0, s32 arg1, s32 *arg2) {
     switch (arg1) {
     case 26:
         return gTaskDoneBits[arg0 >> 3] & (1 << (arg0 & 7));

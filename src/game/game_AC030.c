@@ -266,7 +266,7 @@ void func_1507EFA0(s32 arg0, u8 *arg1) {
     }
 }
 void *actor_find_attachment(void *, s32, s32);
-u8 func_1515942C(void *, s16, s16, s16, s16, s16);
+u8 actor_state_effect_matches(void *, s16, s16, s16, s16, s16);
 s32 func_1507FFD8(void *);
 s32 func_1507F4C0(s32);
 void func_1507FF94(Actor *);
@@ -306,7 +306,7 @@ void func_1507EFD0(void) {
         func_1507EB80(candidates, &count, id);
     } else if (gActorCurrent->health < 2) {
         func_1507EB80(candidates, &count, 0);
-    } else if (func_1515942C(&gActors[gDebugActorIndex], 0, 0, -1, -1, -1) != 0) {
+    } else if (actor_state_effect_matches(&gActors[gDebugActorIndex], 0, 0, -1, -1, -1) != 0) {
         func_1507EB80(candidates, &count, 0);
     } else if (state->timer >= func_1507F4C0(state->field_C)) {
         func_1507EEF4();
@@ -770,8 +770,8 @@ typedef struct GameAC030TargetGroups {
     s32 entries[3];
 } GameAC030TargetGroups;
 
-Zone *func_150A3194(s32, s32, s32, s32, s32);
-s32 func_15037698(s32, s32, s32, f32, f32, f32, f32 *, f32, s32, s32);
+Zone *zone_find_at_point(s32, s32, s32, s32, s32);
+s32 actor_look_accept_target(s32, s32, s32, f32, f32, f32, f32 *, f32, s32, s32);
 extern GameAC030TargetGroups D_80086C50;
 
 s32 func_1507FFD8(void *arg0) {
@@ -789,11 +789,11 @@ s32 func_1507FFD8(void *arg0) {
     s32 id;
     GameAC030Target *target;
 
-    found = func_150A3194(4, 5, (s32)((GameAC030Position *)arg0)->position[0],
+    found = zone_find_at_point(4, 5, (s32)((GameAC030Position *)arg0)->position[0],
                           (s32)((GameAC030Position *)arg0)->position[1],
                           (s32)((GameAC030Position *)arg0)->position[2]);
     if (found == NULL) {
-        found = func_150A3194(4, 11, (s32)((GameAC030Position *)arg0)->position[0],
+        found = zone_find_at_point(4, 11, (s32)((GameAC030Position *)arg0)->position[0],
                               (s32)((GameAC030Position *)arg0)->position[1],
                               (s32)((GameAC030Position *)arg0)->position[2]);
     }
@@ -814,8 +814,8 @@ s32 func_1507FFD8(void *arg0) {
                     squared += (z - ((GameAC030Position *)arg0)->position[2]) *
                                (z - ((GameAC030Position *)arg0)->position[2]);
                     if (squared < limit &&
-                        func_15037698((Actor *)arg0 - gActors, 0, 0, x, y, z,
-                                      output, 90.0f, 0, 0) != 0) {
+                        actor_look_accept_target((Actor *)arg0 - gActors, 0, 0, x, y, z, output, 90.0f, 0,
+                                                 0) != 0) {
                         return 1;
                     }
                     target = (GameAC030Target *)target->link.next;

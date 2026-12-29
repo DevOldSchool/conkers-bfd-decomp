@@ -7,13 +7,13 @@
 
 extern void effect_send_event_to_type(s32 arg0, s8 *arg1, u8 arg2, void *arg3);
 
-void func_151ABE00(Actor *arg0) {
+void body_drip_stop_for_actor(Actor *actor) {
     struct {
         void *field0;
         u8 field8;
-    } sp18;
+    } message;
 
-    sp18.field0 = arg0;
-    sp18.field8 = arg0->unique_id;
-    effect_send_event_to_type(0x20, (s8 *) &sp18, 0xC, arg0);
+    message.field0 = actor;
+    message.field8 = actor->unique_id;
+    effect_send_event_to_type(0x20, (s8 *) &message, 0xC, actor);
 }

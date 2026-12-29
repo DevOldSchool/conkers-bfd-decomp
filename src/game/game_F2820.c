@@ -161,8 +161,10 @@ Gfx *tether_line_draw(Gfx *gdl, void *arg1, s16 arg2) {
         gdl = render_set_geometry_mode(gdl, 1, 0x600);
         gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[54], 0, 0, 0, 0, 0x36, 0, 0, &flag, 3);
         if (gCameras[arg2].specialFlags & 1) {
-            gdl = render_set_env_color(gdl, D_800D9B78[arg2][0], D_800D9B78[arg2][1], D_800D9B78[arg2][2], 0xFF, &flag);
-            gdl = render_set_prim_color(gdl, 0xF2, 0, D_800D9B68[arg2][0], D_800D9B68[arg2][1], D_800D9B68[arg2][2], 0xFF, &flag);
+            gdl = render_set_env_color(gdl, gViewEnvironmentColors[arg2][0], gViewEnvironmentColors[arg2][1],
+                                       gViewEnvironmentColors[arg2][2], 0xFF, &flag);
+            gdl = render_set_prim_color(gdl, 0xF2, 0, gViewPrimitiveColors[arg2][0], gViewPrimitiveColors[arg2][1],
+                                        gViewPrimitiveColors[arg2][2], 0xFF, &flag);
             gdl = render_set_combine_mode(gdl, 0x1E, &flag);
         } else {
             gdl = render_set_env_color(gdl, 0, 0, 0, 0, &flag);

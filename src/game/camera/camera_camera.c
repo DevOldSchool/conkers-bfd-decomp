@@ -1211,8 +1211,8 @@ void camera_update_front_view(Camera *arg0) {
             arg0->placedViewActive = 1U;
         }
         *gCameraSnapFrames = 3;
-        D_800C3600.unk_0 = 1;
-        D_800C3600.unk_4 = 0;
+        gCutsceneCameraPacket.unk_0 = 1;
+        gCutsceneCameraPacket.unk_4 = 0;
         angle = yaw * 0.017453292f;
         trig = sinf(angle);
         offsetAngle = (yaw - 90.0f) * 0.017453292f;
@@ -1222,12 +1222,12 @@ void camera_update_front_view(Camera *arg0) {
         trig = cosf(angle);
         offsetCos = cosf(offsetAngle);
         D_800C361C = (offsetCos * 46.0f) + (arg0->actor->z_position + (138.0f * trig));
-        D_800C3600.unk_20 = 0.0f;
+        gCutsceneCameraPacket.unk_20 = 0.0f;
         D_800C3624 = -180.0f;
-        D_800C3600.fovOffset = 0.0f;
-        D_800C3600.unk_28 = yaw - 180.0f;
+        gCutsceneCameraPacket.fovOffset = 0.0f;
+        gCutsceneCameraPacket.unk_28 = yaw - 180.0f;
         D_800C365C[0] = 0;
-        camera_push_command(arg0, 7, &D_800C3600);
+        camera_push_command(arg0, 7, &gCutsceneCameraPacket);
         return;
     }
     if (arg0->placedViewActive != 0) {

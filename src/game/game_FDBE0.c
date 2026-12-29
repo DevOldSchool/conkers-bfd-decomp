@@ -9,13 +9,13 @@
 
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 zone_test_actor_by_index(u32, u32);
-void func_151827D0(void);
+void wave_surface_update(void);
 
 void level_w1_training_update(s32 arg0) {
     s32 selected = 0;
     u32 random;
 
-    func_151827D0();
+    wave_surface_update();
     if (D_800D98F0 != 0) {
         if (gFrameTicks < (s32)D_800D98F0) {
             D_800D98F0 -= gFrameTicks;

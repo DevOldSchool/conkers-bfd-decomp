@@ -14,7 +14,7 @@
 /* This unit's .data section, 0x800872A0-0x80087384 plus end-of-object padding
  * to 0x80087390, in address order. The definitions after match_items_update's
  * counter follow that function below. Other units declare gRaceEntries,
- * D_80087358 and D_80087380 extern.
+ * D_80087358 and gSceneGroupCount extern.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 RaceEntry *gRaceEntries = NULL;
@@ -58,15 +58,15 @@ f32 path_nodes_get_distance(s32 arg0, s32 arg1) {
 void func_15086C68(void) {
 
 }
-Zone *func_150A3194(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+Zone *zone_find_at_point(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
-// Returns func_150A3194's result: v0 stays live after the jal at 0x15086CA4 and
+// Returns zone_find_at_point's result: v0 stays live after the jal at 0x15086CA4 and
 // func_15086098 tests it at 0x1508611C and passes it on at 0x15086120.
 Zone *path_node_find_zone(s32 arg0) {
     s32 z;
 
     z = gPathNodes[arg0].pos[2];
-    return func_150A3194(3, 0xB, gPathNodes[arg0].pos[0], gPathNodes[arg0].pos[1], z);
+    return zone_find_at_point(3, 0xB, gPathNodes[arg0].pos[0], gPathNodes[arg0].pos[1], z);
 }
 
 s32 path_node_get_position(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
@@ -261,7 +261,7 @@ void bcopy(void *, void *, s32);
 s32 race_entry_advance(RaceEntry *, f32);
 void race_entry_get_curve(RaceEntry *, f32 *, f32 *, f32 *);
 f32 math_catmull_rom(f32 *, s32, f32);
-f32 func_150498A4(f32 *, s32, f32, f32 *);
+f32 math_catmull_rom_with_derivative(f32 *, s32, f32, f32 *);
 s32 race_entry_give_to_script(RaceEntry *, Actor *, s32);
 f32 cosf(f32);
 f32 sinf(f32);
@@ -338,8 +338,8 @@ void race_entry_update(s32 arg0, s32 arg1, f32 arg2) {
                 dz = zs[2] - zs[1];
                 length = sqrtf(dx * dx + dz * dz);
             }
-            startX = func_150498A4(xs, 0, entry->phase, &dx);
-            startZ = func_150498A4(zs, 0, entry->phase, &dz);
+            startX = math_catmull_rom_with_derivative(xs, 0, entry->phase, &dx);
+            startZ = math_catmull_rom_with_derivative(zs, 0, entry->phase, &dz);
             inverse = -1.0f / sqrtf(dx * dx + dz * dz);
             dx *= inverse;
             dz *= inverse;
@@ -1005,7 +1005,7 @@ s32 race_entry_advance(RaceEntry *entry, f32 arg1) {
 s32 race_entry_advance(RaceEntry *, f32);
 void race_entry_get_curve(RaceEntry *, f32 *, f32 *, f32 *);
 f32 math_catmull_rom(f32 *, s32, f32);
-f32 func_150498A4(f32 *, s32, f32, f32 *);
+f32 math_catmull_rom_with_derivative(f32 *, s32, f32, f32 *);
 f32 math_wrap_degrees(f32);
 
 void race_place_player_on_track(Actor *arg0) {
@@ -1048,9 +1048,9 @@ void race_place_player_on_track(Actor *arg0) {
         } while (again != 0);
         entry->phase = 0.0f;
         race_entry_get_curve(entry, xs, ys, zs);
-        arg0->x_position = func_150498A4(xs, 0, entry->phase, &x_derivative);
+        arg0->x_position = math_catmull_rom_with_derivative(xs, 0, entry->phase, &x_derivative);
         arg0->y_position = math_catmull_rom(ys, 0, entry->phase);
-        arg0->z_position = func_150498A4(zs, 0, entry->phase, &z_derivative);
+        arg0->z_position = math_catmull_rom_with_derivative(zs, 0, entry->phase, &z_derivative);
         angle = math_wrap_degrees((f32)(math_heading(entry->directionZ, entry->directionX, 0) + 0x8000) * 0.005493164f);
         arg0->yaw = angle;
         rotation = (s32)(short)(s32)(angle * 182.04445f) - 0x4000;
@@ -1354,7 +1354,7 @@ void race_camera_update_path(RaceEntry *arg0, void *arg1, s32 arg2) {
 void bots_reset(void) {
     gBotTable = NULL;
 }
-void *func_1509B570(s32);
+void *task_get_script_bss(s32);
 void bot_init_enemy_weights(void);
 
 s32 bot_table_init(void) {
@@ -1364,7 +1364,7 @@ s32 bot_table_init(void) {
     void *resource;
 
     id = D_800D2E48;
-    resource = func_1509B570(id);
+    resource = task_get_script_bss(id);
     if (resource == NULL) return 0;
     switch (id) {
     case 0xB9:
@@ -2918,15 +2918,15 @@ typedef struct GameB4080Marker {
     s32 owner;
 } GameB4080Marker;
 
-void func_1502EA0C(Actor *, s32, s32, s32, s32, s32);
-void func_1502EA50(Actor *);
-void func_15030158(ActorAttachment *, s32);
-s32 func_15033E28(Actor *, ActorAttachment **);
+void actor_start_pulsing_tint(Actor *, s32, s32, s32, s32, s32);
+void actor_end_pulsing_tint(Actor *);
+void attachment_destroy(ActorAttachment *, s32);
+s32 actor_collect_attachments(Actor *, ActorAttachment **);
 void actor_remove(Actor *, s32);
 void func_15080620(s32, s32, s32, s32);
 s32 actor_add_attachment_set(Actor *, s32, f32, s32);
 s32 player_action_get_attachment(s32);
-void func_151027E8(Actor *);
+void beam_effect_send_owner_event(Actor *);
 
 /* Per-frame multiplayer update: refreshes each player's carried-item effects, then
  * the item markers' delay, respawn and pickup timers. */
@@ -3021,7 +3021,7 @@ s32 match_items_update(void) {
             }
             if (gBotTable->tableId == 0xB8) {
                 if (prev == 0x80) {
-                    func_1502EA50(actor);
+                    actor_end_pulsing_tint(actor);
                     actor->immune = 0;
                 }
                 actor->extension->unk128 = next;
@@ -3029,7 +3029,7 @@ s32 match_items_update(void) {
                     ((GameB4080PlayerState *)actor->extension)->field12C = 600;
                 } else if (next == 0x80) {
                     ((GameB4080PlayerState *)actor->extension)->field12C = 1800;
-                    func_1502EA0C(actor, 0, 0, 0xFF, 0xBF, 4);
+                    actor_start_pulsing_tint(actor, 0, 0, 0xFF, 0xBF, 4);
                 } else if (next == 0x10) {
                     ((GameB4080PlayerState *)actor->extension)->field12C = 3;
                 }
@@ -3051,7 +3051,7 @@ s32 match_items_update(void) {
 
             sound = player_action_get_attachment(next);
             found = 0;
-            count = func_15033E28(actor, list);
+            count = actor_collect_attachments(actor, list);
             if (count == 0 && actor->extension->actionStage == 2 && sound != 0x55 && sound != 0x2E) {
                 actor_add_attachment_set(actor, sound, 1.0f, 0);
                 if (sound == 0x1D) {
@@ -3066,7 +3066,7 @@ s32 match_items_update(void) {
                             list[j]->id != 0x2A && list[j]->id != 0x22 && list[j]->id != 0x2D &&
                             list[j]->id != 0x72 && list[j]->id != 0x73 && list[j]->id != 0x76 &&
                             list[j]->id != 0x77 && list[j]->id != 0x78 && list[j]->id != 7) {
-                            func_15030158(list[j], 0);
+                            attachment_destroy(list[j], 0);
                             actor->extension->actionStage = 0;
                         } else if (sound == list[j]->id) {
                             found = 1;
@@ -3084,7 +3084,7 @@ s32 match_items_update(void) {
                             list[j]->id != 0x64 && list[j]->id != 0x2D && list[j]->id != 0x72 &&
                             list[j]->id != 0x73 && list[j]->id != 0x76 && list[j]->id != 0x77 &&
                             list[j]->id != 0x78 && list[j]->id != 7) {
-                            func_15030158(list[j], 0);
+                            attachment_destroy(list[j], 0);
                             actor->extension->actionStage = 0;
                         }
                     }
@@ -3103,7 +3103,7 @@ s32 match_items_update(void) {
                     if (other->id != 0x6E) {
                         continue;
                     }
-                    func_151027E8(other);
+                    beam_effect_send_owner_event(other);
                     actor_remove(other, 0);
                     break;
                 }
@@ -3222,7 +3222,7 @@ u8 D_80087358[] = {
 };
 /* Unreferenced by native code; two zero words. */
 s32 D_80087378[] = { 0, 0 };
-s32 D_80087380 = 0;
+s32 gSceneGroupCount = 0;
 void func_1508E6C8(void) {
 
 }
@@ -3320,7 +3320,7 @@ s32 player_action_get_attachment(s32 arg0) {
 void player_set_stat(s16, s16, s32);
 void actors_swap(Actor *, Actor *);
 
-/* Resource returned by func_1509B570 for the current scene: per-slot actor links. */
+/* Resource returned by task_get_script_bss for the current scene: per-slot actor links. */
 typedef struct GameB4080SlotLinks {
     u8 unk_0[0x24B8];
     s32 unk_24B8[9];
@@ -3371,7 +3371,7 @@ s32 player_take_over_bot(s32 arg0, s32 arg1) {
             actors_swap(&gActors[arg1], actor);
             if (gLevel == LEVEL_WMP_RAPTOR && actor->carriedActor >= 0x64) {
                 other = actor->carriedActor - 0x64;
-                links = func_1509B570(D_800D2E48);
+                links = task_get_script_bss(D_800D2E48);
                 if (links != NULL) {
                     s32 index = actor - gActors;
                     s32 slot;
@@ -3421,19 +3421,19 @@ typedef struct GameB4080Group {
     u16 entries[8];
 } GameB4080Group;
 
-s32 func_1508ECC0(u16 arg0, u16 arg1, u16 arg2) {
+s32 scene_group_find_other_member(u16 kind, u16 index, u16 otherKind) {
     u32 i;
     u32 j;
     u32 k;
     u16 key;
 
-    key = (arg0 << 12) + arg1;
-    for (i = 0; i < D_80087380; i++) {
-        for (j = 0; j < ((GameB4080Group *)D_800D23C0)[i].count; j++) {
-            if (key == ((GameB4080Group *)D_800D23C0)[i].entries[j]) {
-                for (k = 0; k < ((GameB4080Group *)D_800D23C0)[i].count; k++) {
-                    if (arg2 == (((GameB4080Group *)D_800D23C0)[i].entries[k] >> 12) && k != j) {
-                        return ((GameB4080Group *)D_800D23C0)[i].entries[k] & 0xFFF;
+    key = (kind << 12) + index;
+    for (i = 0; i < gSceneGroupCount; i++) {
+        for (j = 0; j < ((GameB4080Group *)gSceneGroups)[i].count; j++) {
+            if (key == ((GameB4080Group *)gSceneGroups)[i].entries[j]) {
+                for (k = 0; k < ((GameB4080Group *)gSceneGroups)[i].count; k++) {
+                    if (otherKind == (((GameB4080Group *)gSceneGroups)[i].entries[k] >> 12) && k != j) {
+                        return ((GameB4080Group *)gSceneGroups)[i].entries[k] & 0xFFF;
                     }
                 }
                 return -1;
@@ -3443,42 +3443,42 @@ s32 func_1508ECC0(u16 arg0, u16 arg1, u16 arg2) {
     return -1;
 }
 
-void func_1508EDBC(u32 arg0) {
-    s32 temp_v0;
+void scene_group_clear_header(u32 groupIndex) {
+    s32 offset;
 
-    if (arg0 < (u32) D_80087380) {
-        temp_v0 = arg0 * 0x18;
-        *(s16 *)((u8 *)D_800D23C0 + temp_v0 + 2) = 0;
-        *(s32 *)((u8 *)D_800D23C0 + temp_v0 + 4) = 0;
-        *(s16 *)((u8 *)D_800D23C0 + temp_v0) = 0;
+    if (groupIndex < (u32) gSceneGroupCount) {
+        offset = groupIndex * 0x18;
+        *(s16 *)((u8 *)gSceneGroups + offset + 2) = 0;
+        *(s32 *)((u8 *)gSceneGroups + offset + 4) = 0;
+        *(s16 *)((u8 *)gSceneGroups + offset) = 0;
     }
 }
-void func_1503DDD0(s32);
-void func_15114B94(u32);
+void target_point_remove(s32);
+void placed_object_remove(u32);
 
 
-void func_1508EE0C(u16 arg0, u16 arg1) {
+void scene_group_remove_by_member(u16 kind, u16 index) {
     u32 i;
     u32 j;
     s32 operand;
     u16 key;
 
-    key = (arg0 << 12) + arg1;
-    for (i = 0; i < D_80087380; i++) {
-        for (j = 0; j < ((GameB4080Group *)D_800D23C0)[i].count; j++) {
-            if (((GameB4080Group *)D_800D23C0)[i].entries[j] == key) {
-                for (j = 0; j < ((GameB4080Group *)D_800D23C0)[i].count; j++) {
-                    operand = ((GameB4080Group *)D_800D23C0)[i].entries[j] & 0xFFF;
-                    switch (((GameB4080Group *)D_800D23C0)[i].entries[j] >> 12) {
+    key = (kind << 12) + index;
+    for (i = 0; i < gSceneGroupCount; i++) {
+        for (j = 0; j < ((GameB4080Group *)gSceneGroups)[i].count; j++) {
+            if (((GameB4080Group *)gSceneGroups)[i].entries[j] == key) {
+                for (j = 0; j < ((GameB4080Group *)gSceneGroups)[i].count; j++) {
+                    operand = ((GameB4080Group *)gSceneGroups)[i].entries[j] & 0xFFF;
+                    switch (((GameB4080Group *)gSceneGroups)[i].entries[j] >> 12) {
                     case 2:
-                        func_15114B94(operand);
+                        placed_object_remove(operand);
                         break;
                     case 3:
-                        func_1503DDD0(operand);
+                        target_point_remove(operand);
                         break;
                     }
                 }
-                func_1508EDBC(i);
+                scene_group_clear_header(i);
                 return;
             }
         }

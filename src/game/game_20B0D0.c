@@ -186,7 +186,7 @@ void menu_update_in_play(void) {
             blocked = 1;
         }
     }
-    if ((gCutsceneState[0] == 1) && (D_800C3683 != 0)) {
+    if ((gCutsceneState[0] == 1) && (gCutsceneBlockPause != 0)) {
         blocked = 1;
     }
     if (gPauseCooldown > 0) {
@@ -2264,7 +2264,7 @@ void match_start(void) {
 }
 void task_reset_all(void);
 void func_1509CC94();
-void func_1509CDDC(s32);
+void task_propagate_related_completion(s32);
 u8 chapter_load_tasks(s32, s32 *);
 void chapter_free_tasks(void);
 u16 task_get_level(s32);
@@ -2288,7 +2288,7 @@ void chapter_start(void) {
     }
     task_reset_all();
     func_1509CC94(sp28);
-    func_1509CDDC(sp28);
+    task_propagate_related_completion(sp28);
     gNextLevel = task_get_level(sp28);
     player_set_stat(0, 9, sp24);
     gStoryScore = sp24;
@@ -2892,7 +2892,7 @@ void menu_update_results(void) {
             gPlayerCountWithBots = 1;
             gPlayerCount = 1;
         }
-    } else if (gMenuButtonsPressed != 0 || D_800C3C8C == 2) {
+    } else if (gMenuButtonsPressed != 0 || gCutsceneEndHoldState == 2) {
         gHudFade = 0;
         gMenuStep = 2;
     }

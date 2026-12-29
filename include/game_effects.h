@@ -395,7 +395,7 @@ typedef struct ActorStateEffect {
     s32 unk_14;
     struct Actor *actor;
     u8 actorKey;            // the actor's unique_id
-    u8 id;                  // row of D_8008B02C
+    u8 id;                  // row of gActorStateEffectProfiles
     u8 unk_1E[2];
     Vec3f position;         // the actor's, as of the last update
     u8 state[5];
@@ -1045,7 +1045,7 @@ typedef struct AnimatedModelEffect {
     s8 unk_14;
     u8 unk_15;
     s16 timer;
-    s32 modelId;            // func_1503F62C loads it, shared_model_release releases it
+    s32 modelId;            // attached_model_create loads it, shared_model_release releases it
     s32 animationSet;
     s32 unk_20;
     s32 unk_24;
@@ -1081,7 +1081,7 @@ typedef struct AnimatedModelEffect {
     u8 unk_70;
     u8 unk_71[3];
     void *unk_74;
-    void *unk_78;           // func_1503F62C fills it in
+    void *unk_78;           // attached_model_create fills it in
     f32 matrices[2][16];    // by gFrameBufferIndex
     EffectLights lights;
     u8 unk_11C[4];
@@ -1196,7 +1196,7 @@ typedef struct ParticleListEffect {
  * What a class's event callback (func(effect, event, code)) receives. Codes 0,
  * 4, 0x1A and 0x2A carry an object and, in unk_04, its key: with code 0 the
  * object is going away and most effects that belong to it end. Code 0x49 carries
- * the same, except that func_1502460C sends it with no event at all. Code 0x2D
+ * the same, except that cutscene_handle_control_event sends it with no event at all. Code 0x2D
  * carries two objects that trade places, with their keys in unk_08 and unk_09.
  * Other codes may use another layout.
  */
@@ -1318,9 +1318,10 @@ typedef struct Game1EC390Kinds {
     s32 values[10];
 } Game1EC390Kinds;
 
-/* D_800A636C: the emitter preset of bubble_emitter_create_for_zone, 0x34 bytes. rate and randomRate go to the emitter descriptor; the
- * rest is copied to its payload, which scatter_effect_emit_smoke_source and func_1515AB88 read. */
-typedef struct Game1865D0EmitterPreset {
+/* bubble_emitter_create_for_zone copies rate and randomRate to the descriptor.
+ * The rest of this 0x34-byte preset goes to the payload read by
+ * scatter_effect_emit_smoke_source and bubble_emitter_update. */
+typedef struct BubbleZoneEmitterPreset {
     f32 rate;
     f32 randomRate;
     s16 lifeBase;       // duration of the timed effect that emits the particles
@@ -1337,7 +1338,7 @@ typedef struct Game1865D0EmitterPreset {
     u8 alphaRange;
     u8 color[3];
     u8 pad31[3];        // zero, copied but not read
-} Game1865D0EmitterPreset;
+} BubbleZoneEmitterPreset;
 
 /* What a bounce does; the last argument of the gSpriteEffectLandingCallbacks callbacks. */
 typedef struct Game15D730Bounce {
@@ -1490,24 +1491,24 @@ typedef struct Game40490EmitterTemplate {
     u8 pad35[3];
 } Game40490EmitterTemplate;
 
-/* D_800A9020 to D_800A925C: the surface impact tables that surface_splash_create and func_151AC078 (game_1D92F0) and
- * func_151AC61C (game_1D9A00) read. A selection row names a row in each of the other tables, -1 for none. */
-typedef struct Game1D92F0Selection {
-    s8 first, firstStyle, second, secondStyle, third;
-} Game1D92F0Selection;
+/* Each splash kind selects a trail burst, a drop burst and a ripple.
+ * A negative index disables that part of the splash. */
+typedef struct SurfaceSplashSelection {
+    s8 trailRange, trailStyle, dropRange, dropStyle, ripple;
+} SurfaceSplashSelection;
 
-typedef struct Game1D92F0Range {
+typedef struct SurfaceSplashRange {
     f32 radius;
     s16 base;
     u16 range;
-} Game1D92F0Range;
+} SurfaceSplashRange;
 
-typedef struct Game1D92F0Impact {
+typedef struct SurfaceSplashRipple {
     f32 scale;
     s16 duration;
     u8 pad6[2];
     f32 magnitude;
-} Game1D92F0Impact;
+} SurfaceSplashRipple;
 
 typedef struct {
     u8 alphaBase, alphaRange;
@@ -1519,10 +1520,10 @@ typedef struct {
     s16 lifeBase;
     u16 lifeRange;
     f32 sizeBase, sizeRange, growthBase, growthRange, chance;
-} Game1D92F0ParticleStyle;
+} SurfaceSplashTrailStyle;
 
-typedef struct Game1D9A00EmitterConfig {
-    u8 unk_00[4];       // 00 0A 00 19 in every row of D_800A9180; no code reads it. It may be two s16, 10 and 25.
+typedef struct SurfaceSplashDropStyle {
+    u8 unk_00[4];       // 00 0A 00 19 in every row of gSurfaceSplashDropStyles; no code reads it. It may be two s16, 10 and 25.
     s16 angle;
     u16 angleRange;
     f32 speed;
@@ -1537,7 +1538,7 @@ typedef struct Game1D9A00EmitterConfig {
     f32 rate;
     f32 rateRange;
     f32 probability;
-} Game1D9A00EmitterConfig;
+} SurfaceSplashDropStyle;
 
 /* D_8008F9A4, D_8008F9AC and the records at D_800A8DF0: the particle emitter presets of game_1D6570. func_151A9390
  * copies the emitter record of a preset into the new effect, and func_151A9634 reads the copy. */
@@ -1586,7 +1587,7 @@ typedef struct Game1D6570Choices {
 } Game1D6570Choices;
 
 /* D_800A0960: where and how large the six-beam light effect of game_FF0E0 stands; a level script sends one row to
- * the effect as message 0x32 (func_1509D8FC of game_CA630), and rotating_lights_event copies it. */
+ * the effect as message 0x32 (event_command_effect of game_CA630), and rotating_lights_event copies it. */
 typedef struct GameFF0E0Placement {
     Vec3f position;
     f32 scale;
@@ -1942,7 +1943,7 @@ typedef struct Game11C2B0Link {
     f32 inverse;
 } Game11C2B0Link;
 
-/* The payload of the glow at the end of the beam that func_15100600 makes; `parent` is that beam. */
+/* The payload of the glow at the end of the beam that beam_effect_create_for_actor makes; `parent` is that beam. */
 typedef struct Game12E540Hit {
     s16 data[9];
 } Game12E540Hit;
@@ -2046,7 +2047,8 @@ typedef struct CharacterFlamethrowerListNode {
     struct CharacterFlamethrowerListNode *previous;
 } CharacterFlamethrowerListNode;
 
-/* A panel of the list at gTextureScrollTail; texture_scroll_create makes it. An object with the update of func_150C7968 keeps one in unk_7C. */
+/* texture_scroll_create makes a panel in the list at gTextureScrollTail.
+ * placed_object_scroll_with_cog_speed keeps one in unk_7C. */
 typedef struct CharacterFlamethrowerPanel {
     CharacterFlamethrowerListNode links;
     s16 identity;
@@ -2077,7 +2079,7 @@ typedef struct Game18A094Inner {
 } Game18A094Inner;
 
 /* Bank-01 model header: seven relocated offset/size regions, data follows. */
-typedef struct Game6A3D0StreamHeader {
+typedef struct ModelStreamHeader {
     void *vertices;
     u32 vertexSize;
     Gfx **displayLists;
@@ -2092,6 +2094,6 @@ typedef struct Game6A3D0StreamHeader {
     u32 altDisplayListSize;
     s32 data_address;
     u32 length;
-} Game6A3D0StreamHeader;
+} ModelStreamHeader;
 
 #endif

@@ -261,7 +261,7 @@ typedef struct GameE4E04Triangle {
     f32 values[3][3];
 } GameE4E04Triangle;
 
-void func_150440A0(void *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
+void matrix_look_at_transform(void *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 f32 random_fraction(void);
 void func_15049350();
 void func_150E5558(f32, f32, f32, f32, f32, f32, s32, s32);
@@ -323,7 +323,7 @@ void func_150E4E04(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s
         ny /= length;
         nz /= length;
         if (arg6 != 0xFF && fabsf(ny) < 0.9f) {
-            func_150440A0(matrix, 0.0f, 0.0f, 0.0f, nx, ny, nz, 0.0f, 1.0f, 0.0f);
+            matrix_look_at_transform(matrix, 0.0f, 0.0f, 0.0f, nx, ny, nz, 0.0f, 1.0f, 0.0f);
             matrix_transform_point(matrix, 0.0f, 0.0f, 1.0f, &D_800D9960[arg6].normal[0],
                           &D_800D9960[arg6].normal[1], &D_800D9960[arg6].normal[2]);
         } else {

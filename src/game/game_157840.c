@@ -19,7 +19,8 @@
 
 void actor_get_size(void *, s16 *, s16 *, s16 *);
 s32 collision_triangle_height(f32, f32, s32, void *, f32 *);
-void func_1510E8BC(void *, s16 (*)[3], f32 *, f32 *, s32 *, s16 *, f32, f32, f32, f32, u16, Actor *, f32, f32, s32);
+void collision_query_ground_with_fallback_mode(void *, s16 (*)[3], f32 *, f32 *, s32 *, s16 *, f32, f32, f32, f32,
+                                               u16, Actor *, f32, f32, s32);
 void camera_update_special_flags(u8 *);
 void camera_update_pitch(void *);
 s32 camera_test_actor_depth(void *);
@@ -138,7 +139,8 @@ void camera_update_floor(Game1512A390Camera *arg0) {
     }
     if (arg0->snapUpdates != 0 || (arg0->unk_84 & 0x400000) || (arg0->unk_5F0 & 0x40) ||
         collision_triangle_height(arg0->positionX, arg0->positionZ, (s32)arg0->floorTriangle, arg0->floorVertices, &arg0->unk_35C) == 0) {
-        func_1510E8BC(&arg0->floorTriangle, arg0->floorVertices, &arg0->unk_35C, &arg0->waterY, &arg0->attributes, NULL,
+        collision_query_ground_with_fallback_mode(&arg0->floorTriangle, arg0->floorVertices, &arg0->unk_35C,
+                                        &arg0->waterY, &arg0->attributes, NULL,
                       arg0->positionX, arg0->unk_35C, arg0->positionZ, arg0->previousPositionY,
                       0, NULL, -10000.0f, arg0->positionY, 1);
     }
@@ -161,7 +163,8 @@ void camera_update_floor(Game1512A390Camera *arg0) {
         } else {
             arg0->unk_35C = 10000.0f;
             arg0->unk_84 |= 0x800000;
-            func_1510E8BC(&arg0->floorTriangle, arg0->floorVertices, &arg0->unk_35C, &arg0->waterY, &arg0->attributes, NULL,
+            collision_query_ground_with_fallback_mode(&arg0->floorTriangle, arg0->floorVertices, &arg0->unk_35C,
+                                            &arg0->waterY, &arg0->attributes, NULL,
                           arg0->positionX, arg0->positionY, arg0->positionZ, arg0->previousPositionY,
                           0, NULL, -10000.0f, arg0->positionY, 1);
         }
@@ -830,7 +833,8 @@ void camera_resolve_collision(Camera *camera) {
         camera->position.z = probe.z;
         if (gLevel != LEVEL_W2_LIFTTUNNEL && flags != 0 && camera->movementMode != 0x100) {
             f32 height;
-            func_1510E8BC(NULL, NULL, &height, NULL, NULL, NULL, camera->position.x, camera->position.y,
+            collision_query_ground_with_fallback_mode(NULL, NULL, &height, NULL, NULL, NULL, camera->position.x,
+                                            camera->position.y,
                           camera->position.z, camera->previousPosition.y, 0, NULL, -10000.0f,
                           camera->position.y, 1);
             if (camera->position.y < height + 40.0f) {

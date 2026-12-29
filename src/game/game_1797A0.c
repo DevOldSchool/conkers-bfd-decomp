@@ -163,8 +163,8 @@ s32 func_150B2570(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s3
 s32 func_150B3C0C(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 s32 func_150B2EB4(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, f32, s32, f32, s32, u8);
 s32 func_150B3188(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, f32, s32, f32, s32, u8);
-s32 func_151AC078(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, void *, s32);
-s32 func_151AC61C(s32, s16, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, f32, void *, s32);
+s32 surface_splash_emit_trail(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, void *, s32);
+s32 surface_splash_emit_drop(s32, s16, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, f32, void *, s32);
 s32 func_150BD954(s32, s32, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, f32, f32 *, u8);
 s32 func_150CBABC(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_150CB800(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -196,8 +196,8 @@ s32 (*gArcPointCallbacks[])(s32, s16, f32, f32, f32, f32, f32, f32, s32, s32, f3
     (Game1797A0Callback)func_150B3C0C,
     (Game1797A0Callback)func_150B2EB4,
     (Game1797A0Callback)func_150B3188,
-    (Game1797A0Callback)func_151AC078,
-    (Game1797A0Callback)func_151AC61C,
+    (Game1797A0Callback)surface_splash_emit_trail,
+    (Game1797A0Callback)surface_splash_emit_drop,
     (Game1797A0Callback)func_150BD954,
     (Game1797A0Callback)func_150CBABC,
     (Game1797A0Callback)func_150CB800,

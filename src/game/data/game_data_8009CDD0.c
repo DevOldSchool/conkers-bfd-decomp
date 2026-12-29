@@ -13,8 +13,10 @@
  * are adjacent in link order.
  * Read by: game_AEB40 (the entries: actor_add_attachment_set, actor_remove_attachment_set; the model
  * lists, through the pointer actor_apply_character_defaults stores in the actor: actor_spawn,
- * func_15084044, func_150843AC, actor_load_representation_resources, func_15084558, actor_get_override_or_base_representation_model,
- * func_15084A18), game_5D2C0 (attachment_create), game_981E0 (actor_event_play_surface_sound),
+ * actor_prepare_representation_vertices, actor_release_representation_vertices,
+     actor_load_representation_resources, actor_release_model_resources,
+     actor_get_override_or_base_representation_model,
+ * model_update_release_timers), game_5D2C0 (attachment_create), game_981E0 (actor_event_play_surface_sound),
  * game_58F80 (actor_update_distance_representation, actor_apply_representation_override) and game_AB760 (actor_get_expression_action_table and
  * its callers).
  * Evidence: docs/evidence/data-layout/game_data_files.md

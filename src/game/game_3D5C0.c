@@ -40,8 +40,8 @@ f32 fabsf(f32);
 void level_w1_poo_cabin_init(void) {
     Game3D5C0Request request;
     s32 i;
-    texture_scroll_add(gLevelDisplayLists[0], D_80090298[0x50 / 4], 0, -1, 0, 0, 0, -8);
-    texture_scroll_add(gLevelDisplayLists[1], D_80090298[0x50 / 4], 0, -1, 0, 1, 0, -8);
+    texture_scroll_add(gLevelDisplayLists[0], gSharedTextureIds[0x50 / 4], 0, -1, 0, 0, 0, -8);
+    texture_scroll_add(gLevelDisplayLists[1], gSharedTextureIds[0x50 / 4], 0, -1, 0, 1, 0, -8);
     request.unused = 0;
     for (i = 0; i < 6; i++) {
         request.position = D_800963A0[i];

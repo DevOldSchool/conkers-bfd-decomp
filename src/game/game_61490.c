@@ -15,7 +15,7 @@ s16 *func_150344A0(s16 *, s32);
 void *func_150BE438(void *, s32);
 GameCommand *func_150B58F0(GameCommand *, s32);
 GameCommand *func_150F1B48(GameCommand *, s32);
-s32 func_1503DA3C(s32, s32);
+s32 model_get_data_byte(s32, s32);
 s16 *func_15034860(GameCommand *, Actor *, s32, s32);
 
 void func_15033FE0(GameCommand *arg0, s32 arg1) {
@@ -63,8 +63,8 @@ void func_15033FE0(GameCommand *arg0, s32 arg1) {
             break;
         }
     }
-    first = func_1503DA3C(actor->id, 0);
-    *func_15034860(cursor, actor, first, func_1503DA3C(actor->id, 1)) = 0x1000;
+    first = model_get_data_byte(actor->id, 0);
+    *func_15034860(cursor, actor, first, model_get_data_byte(actor->id, 1)) = 0x1000;
 }
 
 GameCommand *func_150341BC(GameCommand *arg0, s32 arg1) {

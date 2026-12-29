@@ -9,60 +9,61 @@
 
 /* Two tables that only game_1483E0 reads; they stand in one object with this unit's literals:
  * docs/evidence/data-layout/game_142560_float_constants.md.
- * D_800A2F70: a count, then that many pairs of a point's index and which of two neighbours it follows
- * (func_1511B7D4). D_800A2F84: the three sound ids that func_1511C638 copies to a local. */
-const u8 D_800A2F70[17] = { 8, 0, 0, 1, 1, 2, 0, 3, 1, 4, 0, 5, 1, 6, 1, 7, 0 };
+ * placed_object_rotate_mesh_from_neighbors reads the count at gPlacedObjectRotationPairs,
+ * then pairs of vertex index and neighbour selector.
+ * placed_object_update_group_visibility copies the three sound IDs at D_800A2F84 to a local. */
+const u8 gPlacedObjectRotationPairs[17] = { 8, 0, 0, 1, 1, 2, 0, 3, 1, 4, 0, 5, 1, 6, 1, 7, 0 };
 const Game1483E0SoundSet D_800A2F84 = { { 0x2B6, 0x2BD, 0x2BE } };
 
 void func_151150B0(PlacedObject *arg0) {
 
 }
 
-void func_151150BC(PlacedObject *arg0) {
+void placed_object_spin_z(PlacedObject *object) {
     f32 angle;
-    f32 full_turn = 360.0f;
+    f32 fullTurn = 360.0f;
 
-    arg0->spinZ = ((arg0->settings.w >> 16) * gFrameTicks) * 0.00390625f;
-    arg0->angleZ = arg0->angleZ + arg0->spinZ;
-    angle = arg0->angleZ;
+    object->spinZ = ((object->settings.w >> 16) * gFrameTicks) * 0.00390625f;
+    object->angleZ = object->angleZ + object->spinZ;
+    angle = object->angleZ;
     if (angle < 0.0f) {
-        arg0->angleZ = angle + full_turn;
+        object->angleZ = angle + fullTurn;
         return;
     }
-    if (angle >= full_turn) {
-        arg0->angleZ = angle - full_turn;
+    if (angle >= fullTurn) {
+        object->angleZ = angle - fullTurn;
     }
 }
 
-void func_1511515C(PlacedObject *arg0) {
+void placed_object_spin_y(PlacedObject *object) {
     f32 angle;
-    f32 full_turn = 360.0f;
+    f32 fullTurn = 360.0f;
 
-    arg0->spinY = ((arg0->settings.w >> 16) * gFrameTicks) * 0.00390625f;
-    arg0->angleY = arg0->angleY + arg0->spinY;
-    angle = arg0->angleY;
+    object->spinY = ((object->settings.w >> 16) * gFrameTicks) * 0.00390625f;
+    object->angleY = object->angleY + object->spinY;
+    angle = object->angleY;
     if (angle < 0.0f) {
-        arg0->angleY = angle + full_turn;
+        object->angleY = angle + fullTurn;
         return;
     }
-    if (angle >= full_turn) {
-        arg0->angleY = angle - full_turn;
+    if (angle >= fullTurn) {
+        object->angleY = angle - fullTurn;
     }
 }
 
-void func_151151FC(PlacedObject *arg0) {
+void placed_object_spin_x(PlacedObject *object) {
     f32 angle;
-    f32 full_turn = 360.0f;
+    f32 fullTurn = 360.0f;
 
-    arg0->spinX = ((arg0->settings.w >> 16) * gFrameTicks) * 0.00390625f;
-    arg0->angleX = arg0->angleX + arg0->spinX;
-    angle = arg0->angleX;
+    object->spinX = ((object->settings.w >> 16) * gFrameTicks) * 0.00390625f;
+    object->angleX = object->angleX + object->spinX;
+    angle = object->angleX;
     if (angle < 0.0f) {
-        arg0->angleX = angle + full_turn;
+        object->angleX = angle + fullTurn;
         return;
     }
-    if (angle >= full_turn) {
-        arg0->angleX = angle - full_turn;
+    if (angle >= fullTurn) {
+        object->angleX = angle - fullTurn;
     }
 }
 
@@ -70,62 +71,62 @@ void func_1511529C(PlacedObject *arg0) {
 
 }
 
-void func_151152A8(PlacedObject *arg0) {
-    if (arg0->unk_7C.w == 0) {
-        arg0->unk_7C.w = arg0->y;
+void placed_object_lower_on_contact(PlacedObject *object) {
+    if (object->unk_7C.w == 0) {
+        object->unk_7C.w = object->y;
     }
-    if (arg0->flags & 4) {
-        if (arg0->unk_7C.w - arg0->y < (s16)arg0->settings.w) {
-            arg0->y -= (s16)(arg0->settings.w >> 16) * gFrameTicks;
+    if (object->flags & 4) {
+        if (object->unk_7C.w - object->y < (s16)object->settings.w) {
+            object->y -= (s16)(object->settings.w >> 16) * gFrameTicks;
         }
     } else {
-        arg0->y += (arg0->unk_7C.w - arg0->y) * 0.05f * gFrameTicks;
+        object->y += (object->unk_7C.w - object->y) * 0.05f * gFrameTicks;
     }
 }
 f32 sinf(f32);
 
-void func_15115368(PlacedObject *actor) {
+void placed_object_shake_and_drop(PlacedObject *object) {
     s32 start;
     s32 delay;
     f32 elapsed;
     // RULE-EXCEPTION: constant-only local twice, the reference multiplies by a materialised 2.0f (lui at,0x4000 at 0x15115438, mul.s at 0x1511544C); the 2.0f literal folds to add.s and scores 1008
     f32 twice = 2.0f;
 
-    start = actor->settings.w >> 24;
-    delay = (s8)(actor->settings.w >> 8);
-    if (actor->flags & 4) {
-        actor->unk_80.w += gFrameTicks;
+    start = object->settings.w >> 24;
+    delay = (s8)(object->settings.w >> 8);
+    if (object->flags & 4) {
+        object->unk_80.w += gFrameTicks;
     }
-    if (actor->unk_80.w <= start) {
-        if (!(actor->flags & 4) && actor->unk_80.w != 0) {
-            actor->unk_80.w = start;
+    if (object->unk_80.w <= start) {
+        if (!(object->flags & 4) && object->unk_80.w != 0) {
+            object->unk_80.w = start;
         }
-    } else if (actor->unk_80.w <= start + delay) {
-        if (!(actor->flags & 4)) {
-            actor->unk_80.w = start + delay;
+    } else if (object->unk_80.w <= start + delay) {
+        if (!(object->flags & 4)) {
+            object->unk_80.w = start + delay;
         }
     } else {
-        if (!(actor->flags & 4)) {
-            actor->unk_80.w += gFrameTicks;
+        if (!(object->flags & 4)) {
+            object->unk_80.w += gFrameTicks;
         }
-        elapsed = actor->unk_80.w - start - delay;
-        if (actor->unk_84.w == 0) {
+        elapsed = object->unk_80.w - start - delay;
+        if (object->unk_84.w == 0) {
             f32 sine;
 
             sine = sinf(elapsed * 0.628f * twice);
-            actor->angleX = -3.0f * sine;
+            object->angleX = -3.0f * sine;
             // RULE-EXCEPTION: reused local sine, the reference spills the shared phase to 0x1C($sp) (swc1 $fv1,0x1C($sp) at 0x15115454); separate sine_x/sine_z locals move it to 0x18 and score 8
             sine = sinf(elapsed * 0.628f * 3.0f);
-            actor->angleZ = twice * sine;
+            object->angleZ = twice * sine;
             if (elapsed > 10.0f) {
-                if (actor->unk_7C.w == 0) {
-                    actor->unk_7C.w = actor->y;
+                if (object->unk_7C.w == 0) {
+                    object->unk_7C.w = object->y;
                 }
-                actor->y -= (s8)(actor->settings.w >> 16) * gFrameTicks;
-                if ((actor->settings.w & 0xFF) * 16 < actor->unk_7C.w - actor->y) {
-                    actor->flags &= 0xFF9E;
-                    actor->flags |= 0x20;
-                    actor->unk_84.w = 1;
+                object->y -= (s8)(object->settings.w >> 16) * gFrameTicks;
+                if ((object->settings.w & 0xFF) * 16 < object->unk_7C.w - object->y) {
+                    object->flags &= 0xFF9E;
+                    object->flags |= 0x20;
+                    object->unk_84.w = 1;
                 }
             }
         } else {
@@ -135,20 +136,20 @@ void func_15115368(PlacedObject *actor) {
                 f32 dx;
                 f32 dz;
 
-                dx = gActors[0].x_position - actor->x;
-                dz = gActors[0].z_position - actor->z;
+                dx = gActors[0].x_position - object->x;
+                dz = gActors[0].z_position - object->z;
                 // RULE-EXCEPTION: in-place square, the reference squares into the difference registers (mul.s $fv0,$fv0,$fv0 at 0x15115560); dist = dx * dx + dz * dz scores 230
                 dx *= dx;
                 dz *= dz;
                 dist = dx + dz;
             }
             if (250000.0f < dist) {
-                actor->flags &= 0xFF9E;
-                actor->flags |= 1;
-                actor->y = actor->unk_7C.w;
-                actor->unk_7C.w = 0;
-                actor->unk_84.w = 0;
-                actor->unk_80.w = 0;
+                object->flags &= 0xFF9E;
+                object->flags |= 1;
+                object->y = object->unk_7C.w;
+                object->unk_7C.w = 0;
+                object->unk_84.w = 0;
+                object->unk_80.w = 0;
             }
         }
     }

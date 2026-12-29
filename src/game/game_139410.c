@@ -7,12 +7,12 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_view_command_cores.md
  */
 
-typedef struct { s16 x, y; } Game139410Point;
+typedef struct { s16 x, y; } LevelTextureCoord;
 
 s32 flat_asset_load(s32, s32 *, s32, s32);
 
 /* Find the span of vertices addressed by the selected texture's triangles. */
-s32 func_1510BF60(Gfx *cmd, s32 texture, Vtx **first, s32 skip) {
+s32 display_list_find_texture_vertex_span(Gfx *cmd, s32 texture, Vtx **first, s32 skip) {
     Vtx *end;
     s32 size;
     s32 state;
@@ -146,36 +146,36 @@ s32 func_1510BF60(Gfx *cmd, s32 texture, Vtx **first, s32 skip) {
 }
 
 typedef struct {
-    Game139410Point *primary, *secondary;
+    LevelTextureCoord *primary, *secondary;
     u8 primaryCount, secondaryCount, primaryIndex, secondaryIndex;
-    u8 disabled, padD;
+    u8 disabled, unk_0D;
     u16 phase, rate, amplitude;
-} Game139410Record;
+} LevelTextureOrbit;
 
-extern Game139410Record *D_800D9E60[];
+extern LevelTextureOrbit *gLevelTextureOrbits[];
 void *memory_alloc(s32, s32, s32, s32);
 
-Game139410Record *func_1510C4AC(s32 texture, s32 disabled, s32 rate, s32 amplitude) {
+LevelTextureOrbit *level_texture_orbit_create(s32 texture, s32 disabled, s32 rate, s32 amplitude) {
     Vtx *vertices;
     s32 count;
     s32 i;
-    Game139410Record *record;
+    LevelTextureOrbit *record;
 
-    if ((s32)D_800D9E64 > 0) {
+    if ((s32)gLevelTextureOrbitCount > 0) {
         return NULL;
     }
     record = memory_alloc(0x14, 1, 0, 0);
     if (record == NULL) {
         return NULL;
     }
-    D_800D9E60[D_800D9E64++] = record;
+    gLevelTextureOrbits[gLevelTextureOrbitCount++] = record;
     record->disabled = disabled;
     record->primary = NULL;
     record->secondary = NULL;
     record->phase = 0;
     record->rate = rate;
     record->amplitude = amplitude;
-    count = func_1510BF60(gLevelDisplayLists[0], texture, &vertices, 0);
+    count = display_list_find_texture_vertex_span(gLevelDisplayLists[0], texture, &vertices, 0);
     if (count != 0) {
         record->primaryCount = count;
         record->primaryIndex = vertices - gLevelVertices[0];
@@ -185,7 +185,7 @@ Game139410Record *func_1510C4AC(s32 texture, s32 disabled, s32 rate, s32 amplitu
             record->primary[i].y = vertices[i].v.tc[1];
         }
     }
-    count = func_1510BF60(D_800B0E04, D_800917B8, &vertices, 0);
+    count = display_list_find_texture_vertex_span(gLevelSecondaryDisplayList, gDinoArenaOrbitTextureId, &vertices, 0);
     if (count != 0) {
         record->secondaryCount = count;
         record->secondaryIndex = vertices - gLevelVertices[1];
@@ -200,19 +200,19 @@ Game139410Record *func_1510C4AC(s32 texture, s32 disabled, s32 rate, s32 amplitu
 f32 sinf(f32);
 f32 cosf(f32);
 
-void func_1510C8A8(void) {
+void level_texture_orbit_update(void) {
     s32 entry;
     s32 index;
-    Game139410Record *record;
+    LevelTextureOrbit *record;
     Vtx *buffer;
     f32 angle;
     s16 offsetX;
     s16 offsetY;
-    f32 cosine;
-    f32 sine;
+    f32 offsetSin;
+    f32 offsetCos;
 
-    for (entry = 0; entry < D_800D9E64; entry++) {
-        record = D_800D9E60[entry];
+    for (entry = 0; entry < gLevelTextureOrbitCount; entry++) {
+        record = gLevelTextureOrbits[entry];
         if (record->disabled == 0) {
             if (record->primary != NULL) {
                 record->phase += record->rate * gFrameTicks;
@@ -220,10 +220,10 @@ void func_1510C8A8(void) {
                 buffer = gLevelVertices[0];
                 buffer += record->primaryIndex;
                 angle = record->phase * 0.0000958738f;
-                cosine = sinf(angle);
-                sine = cosf(angle);
-                offsetX = record->amplitude * cosine;
-                offsetY = record->amplitude * sine;
+                offsetSin = sinf(angle);
+                offsetCos = cosf(angle);
+                offsetX = record->amplitude * offsetSin;
+                offsetY = record->amplitude * offsetCos;
                 for (index = 0; index < record->primaryCount; index++) {
                     buffer[index].v.tc[0] = record->primary[index].x + offsetX;
                     buffer[index].v.tc[1] = record->primary[index].y + offsetY;

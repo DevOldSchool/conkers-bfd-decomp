@@ -260,7 +260,7 @@ const u16 D_8009E830[] = { TASK_INTRODUCTION, 0xFFFF };
 
 /*
  * This unit's .data, 0x80087430-0x80088420: one descriptor for each of the
- * 0xCC assets func_1509CA98 searches. Names identify tasks and scenes; an
+ * 0xCC assets task_find_by_list_number searches. Names identify tasks and scenes; an
  * asset without a name has NULL.
  */
 ResourceDescriptor gTaskTable[204] = {
@@ -480,21 +480,21 @@ u16 task_get_level(s32 arg0) {
 s32 task_get_entrance(s32 arg0) {
     return gTaskTable[arg0].field_A & 0xFFF;
 }
-s32 func_1509CA78(s32 arg0) {
-    return gTaskTable[arg0].packed_id;
+s32 task_get_packed_id(s32 taskId) {
+    return gTaskTable[taskId].packed_id;
 }
-s32 func_1509CA98(s32 arg0) {
+s32 task_find_by_list_number(s32 listNumber) {
     s32 i = 0;
 
     for (; i < 204; i++) {
-        if ((gTaskTable[i].name != 0) && (arg0 == ((gTaskTable[i].packed_id & 0x1FFFFFFF) + 1))) {
+        if ((gTaskTable[i].name != 0) && (listNumber == ((gTaskTable[i].packed_id & 0x1FFFFFFF) + 1))) {
             return i;
         }
     }
     return 204;
 }
 
-s32 func_1509CB68(void) {
+s32 task_count_named(void) {
     s32 count;
     s32 i;
 
@@ -520,65 +520,65 @@ s32 task_check_dependencies(s32 arg0) {
     }
     return 1;
 }
-extern void func_1509CE64(s32 arg0, void (*arg1)(s32));
-void func_1509CCB4();
+extern void task_complete_list(s32 arg0, void (*arg1)(s32));
+void task_complete_dependencies();
 
 void func_1509CC94(void) {
-    func_1509CCB4();
+    task_complete_dependencies();
 }
 
-void func_1509CCB4(s32 arg0) {
-    func_1509CE64((s32)gTaskTable[arg0].dependencies, func_1509CCB4);
+void task_complete_dependencies(s32 taskId) {
+    task_complete_list((s32)gTaskTable[taskId].dependencies, task_complete_dependencies);
 }
 
-s32 func_1509CCF4(s32 arg0) {
-    s32 var_s1;
-    const u16 *var_s0;
-    u8 *var_s4;
-    s32 var_s3;
-    u16 var_v1;
-    u8 *temp_v0;
+s32 task_complete_related(s32 taskId) {
+    s32 changed;
+    const u16 *related;
+    u8 *states;
+    s32 doneState;
+    u16 relatedId;
+    u8 *doneByte;
 
-    var_s0 = gTaskTable[arg0].related_dependencies;
-    var_s1 = 0;
-    var_v1 = *var_s0;
-    var_s4 = gTaskStates;
-    var_s3 = 3;
-    if (var_v1 != 0xFFFF) {
+    related = gTaskTable[taskId].related_dependencies;
+    changed = 0;
+    relatedId = *related;
+    states = gTaskStates;
+    doneState = 3;
+    if (relatedId != 0xFFFF) {
         do {
-            temp_v0 = ((s32)var_v1 >> 3) + gTaskDoneBits;
-            *temp_v0 |= 1 << (var_v1 & 7);
-            if (*(u8 *)((u32)var_s4 + *var_s0) != (0, var_s3)) {
-                *(u8 *)((u32)var_s4 + *var_s0) = 3;
-                func_1509CCB4(*var_s0);
-                var_s1 += 1;
+            doneByte = ((s32)relatedId >> 3) + gTaskDoneBits;
+            *doneByte |= 1 << (relatedId & 7);
+            if (*(u8 *)((u32)states + *related) != (0, doneState)) {
+                *(u8 *)((u32)states + *related) = 3;
+                task_complete_dependencies(*related);
+                changed += 1;
             }
-            var_v1 = var_s0[1];
-            var_s0 += 1;
-        } while (var_v1 != 0xFFFF);
+            relatedId = related[1];
+            related += 1;
+        } while (relatedId != 0xFFFF);
     }
-    return var_s1;
+    return changed;
 }
 
-void func_1509CDDC(s32 arg0) {
+void task_propagate_related_completion(s32 taskId) {
     s32 i;
     s32 count;
 
-    func_1509CCF4(arg0);
+    task_complete_related(taskId);
     do {
         count = 0;
         for (i = 0; i < 0xCC; i++) {
             if (gTaskStates[i] == 3) {
-                count += func_1509CCF4(i);
+                count += task_complete_related(i);
             }
         }
     } while (count != 0);
 }
-void func_1509CE64(s32 arg0, void (*arg1)(s32)) {
-    u16 *deps = (u16 *)arg0;
+void task_complete_list(s32 list, void (*callback)(s32)) {
+    u16 *deps = (u16 *)list;
 
     for (; *deps != 0xFFFF; deps++) {
-        arg1(*deps);
+        callback(*deps);
         gTaskStates[*deps] = 3;
         gTaskDoneBits[*deps >> 3] |= 1 << (*deps & 7);
     }
@@ -590,7 +590,7 @@ typedef struct GameC9EC0Reloc {
     u32 flags;
 } GameC9EC0Reloc;
 
-/* One entry of the list D_800D2FB0. The first holds the number of the others. */
+/* One entry of the list gChapterTaskResources. The first holds the number of the others. */
 typedef struct GameC9EC0Resource {
     void *data;
     s32 unk_04;
@@ -613,7 +613,7 @@ u8 chapter_load_tasks(s32 arg0, s32 *arg1) {
     GameC9EC0Data *resource;
 
     count = 0;
-    base = D_800D2FB0 = (u8 *)asset_load_relocated(0, 0, &count, 3, 8, 0, arg0);
+    base = gChapterTaskResources = (u8 *)asset_load_relocated(0, 0, &count, 3, 8, 0, arg0);
     if (base == NULL) {
         *arg1 = 0;
         return 0;
@@ -622,9 +622,9 @@ u8 chapter_load_tasks(s32 arg0, s32 *arg1) {
     *arg1 = count - 1;
     for (index = 1; index < count; index++) {
         done = 0;
-        reloc = *(GameC9EC0Reloc **)((u8 (*)[8])D_800D2FB0)[index];
+        reloc = *(GameC9EC0Reloc **)((u8 (*)[8])gChapterTaskResources)[index];
         while (!done) {
-            reloc->offset += *(s32 *)((u8 (*)[8])D_800D2FB0)[index];
+            reloc->offset += *(s32 *)((u8 (*)[8])gChapterTaskResources)[index];
             if (reloc->flags & 0x80000000) {
                 done = 1;
             }
@@ -639,9 +639,9 @@ u8 chapter_load_tasks(s32 arg0, s32 *arg1) {
 void memory_free(s32 arg0);
 
 void chapter_free_tasks(void) {
-    if (D_800D2FB0 != 0) {
-        memory_free((s32)D_800D2FB0);
-        D_800D2FB0 = 0;
+    if (gChapterTaskResources != 0) {
+        memory_free((s32)gChapterTaskResources);
+        gChapterTaskResources = 0;
     }
 }
 s32 chapter_get_task(s32 arg0, s32 arg1, s32 *arg2, s32 *arg3) {
@@ -653,7 +653,7 @@ s32 chapter_get_task(s32 arg0, s32 arg1, s32 *arg2, s32 *arg3) {
     u32 index;
     u32 count;
 
-    base = (u8 *)D_800D2FB0;
+    base = (u8 *)gChapterTaskResources;
     entry = ((u8 (*)[8])base)[arg1];
     if (base == 0) {
         if (arg2 != 0) {

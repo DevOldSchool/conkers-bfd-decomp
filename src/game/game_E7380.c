@@ -52,7 +52,7 @@ typedef struct GameE7380Spray {
     f32 jitter;
 } GameE7380Spray;
 
-s32 func_150A3058(s32, s16, s16, s16);
+s32 zone_point_in_neutral_subtype(s32, s16, s16, s16);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 void *quad_effect_create_on_triangle_with_lights(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
 s32 func_15145C90(s32);
@@ -77,10 +77,10 @@ void func_150B9ED0(void *arg0, f32 arg1, f32 arg2, u8 arg3, s32 group) {
         if (sum != 0x3843095E) {
             gPlayerPads[0] = 0xFF;
         }
-        if (func_150A3058(2, actor->position.x, actor->position.y, actor->position.z) != 0) {
+        if (zone_point_in_neutral_subtype(2, actor->position.x, actor->position.y, actor->position.z) != 0) {
             return;
         }
-        if (func_150A3058(1, actor->position.x, actor->position.y, actor->position.z) != 0) {
+        if (zone_point_in_neutral_subtype(1, actor->position.x, actor->position.y, actor->position.z) != 0) {
             return;
         }
         {

@@ -15,4 +15,4 @@
 
 /* Particle kind by material number. The count of 13 rests on the space (three zero bytes follow) and on the
  * 13-entry callback tables of game_2062D0 with the same index; neither reader bounds it. */
-const u8 D_800AB310[13] = { 176, 164, 172, 169, 168, 170, 174, 175, 164, 177, 178, 171, 173 };
+const u8 gLiquidDripBeamTextures[13] = { 176, 164, 172, 169, 168, 170, 174, 175, 164, 177, 178, 171, 173 };

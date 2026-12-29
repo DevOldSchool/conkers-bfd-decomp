@@ -2,7 +2,6 @@
 // Evidence: docs/evidence/boundaries/game/mapping/game_return_callback_symbols.md
 // These names describe addresses only; all bodies remain ROM-derived ASM.
 
-func_150407A0 = 0x150407A0; // type:func size:0x8
 func_1506B070 = 0x1506B070; // type:func size:0x8
 func_1506B368 = 0x1506B368; // type:func size:0x8
 func_1506B3B0 = 0x1506B3B0; // type:func size:0x8
@@ -329,7 +328,7 @@ D_80099AC4 = 0x80099AC4; // size:0x13
 // Two tables of game_142560 that game_1483E0 reads (src/game/game_142560.c):
 // the code also names the second byte of the first, and padding follows both.
 // See docs/evidence/data-layout/game_142560_float_constants.md.
-D_800A2F70 = 0x800A2F70; // size:0x11
+gPlacedObjectRotationPairs = 0x800A2F70; // size:0x11
 D_800A2F84 = 0x800A2F84; // size:0x6
 
 // Two data-only files and the odd-sized model groups of game_B21B0; padding
@@ -371,11 +370,11 @@ D_8009CDE0 = 0x8009CDE0; // size:0x6
 D_8009CDE8 = 0x8009CDE8; // size:0x2
 D_8009CDEC = 0x8009CDEC; // size:0x3
 D_8009D910 = 0x8009D910; // size:0x5
-D_800A2248 = 0x800A2248; // size:0x7
+gBeamPresetStyles = 0x800A2248; // size:0x7
 
 // The joint remap lists of the data-only file game_data_80097B70.c (51 byte
 // arrays of odd size, padding after each left out) and their pointer list,
-// which no code names by its own address: func_1502DB84 of game_58F80 indexes
+// which no code names by its own address: actor_build_joint_matrices of game_58F80 indexes
 // it from the word before it. The sizes are those of the definitions. See
 // docs/evidence/data-layout/game_data_files.md.
 D_80084230 = 0x80084230; // size:0xCC
@@ -432,7 +431,7 @@ D_80097C6C = 0x80097C6C; // size:0x3
 D_80097C70 = 0x80097C70; // size:0x3
 
 // game_1A89B0's ground sprite creators, GroundSpriteCreator[6]
-// (src/game/game_1A89B0.c). func_1517BBAC of that unit also addresses the
+// (src/game/game_1A89B0.c). ground_sprites_build_visible of that unit also addresses the
 // update member of the first one directly; without the size the reference
 // splits the table there.
 gGroundSpriteMethods = 0x8008CEB8; // size:0x48
@@ -462,7 +461,7 @@ D_800A5EB4 = 0x800A5EB4; // size:0x1
 D_800A5EB8 = 0x800A5EB8; // size:0x1
 D_800A5EBC = 0x800A5EBC; // size:0x1
 D_800A5EC0 = 0x800A5EC0; // size:0x16
-D_800AB310 = 0x800AB310; // size:0xD
+gLiquidDripBeamTextures = 0x800AB310; // size:0xD
 
 // The last effect kind record (in address order) of game_data_800A5E60.c,
 // s16[4]; the twelve bytes after it up to 0x800A5FE0 are the padding of the
@@ -472,10 +471,10 @@ D_800A5FCC = 0x800A5FCC; // size:0x8
 // Objects of the data-only file game_data_80090150.c (texture ids and texture
 // records) whose extent the reference would otherwise read differently.
 // - Code reads the low half of five id words at +2 (D_80090258, D_80090260,
-//   D_80090264, D_8009026C, D_80090270), elements of D_80090298 and entries
+//   D_80090264, D_8009026C, D_80090270), elements of gSharedTextureIds and entries
 //   and members of the record table D_80090B60 by their own addresses, and
 //   the width of the records D_8009055C and D_8009057C; a pointer
-//   of D_80089324 enters D_80090324 at its sixth element.
+//   of gPlacedObjectTextureSequences enters D_80090324 at its sixth element.
 // - No code and no pointer names D_8009025C, D_80090268, D_8009030C,
 //   D_80090394, D_800903A0, D_800907D4, D_800907E0 and D_800917BC, so the
 //   reference has no symbol there and the object before each would run over
@@ -491,7 +490,7 @@ D_80090264 = 0x80090264; // size:0x4
 D_80090268 = 0x80090268; // size:0x4
 D_8009026C = 0x8009026C; // size:0x4
 D_80090270 = 0x80090270; // size:0x4
-D_80090298 = 0x80090298; // size:0x74
+gSharedTextureIds = 0x80090298; // size:0x74
 D_8009030C = 0x8009030C; // size:0x4
 D_80090324 = 0x80090324; // size:0x34
 D_80090394 = 0x80090394; // size:0xC
@@ -523,12 +522,12 @@ D_80091948 = 0x80091948; // size:0xC
 //   bytes after it;
 // - the last object of a file that is placed with the zero bytes up to the
 //   next 16-byte address (D_80087280, D_80087414, D_8008D684, gGroundPointCallbacks,
-//   gTrailEffectTypes, gTimedEffectTypes, gAnimatedModelEffectTypes, D_800A925C, and the two after them
+//   gTrailEffectTypes, gTimedEffectTypes, gAnimatedModelEffectTypes, gSurfaceSplashRipples, and the two after them
 //   below), which are the padding of
 //   the file's section, not part of the object;
-// - an array that pointers or code enter past its start: D_80095CE0 (code
+// - an array that pointers or code enter past its start: gGroundSpriteTextureInfo (code
 //   reads members of an entry by their own addresses), D_800A74D8 (19
-//   pointers of D_8008D630), D_800A9020 (code reads the second and fourth
+//   pointers of D_8008D630), gSurfaceSplashSelections (code reads the second and fourth
 //   byte of a row), D_8009FC8C (code reads the low half of each word),
 //   D_8008FE44, D_8008FE54, D_8008FE6C and D_8008FE84 (code reads elements by
 //   their own addresses) and gMatchDefaultCharacters (code names its last byte, 0x8008FEE3,
@@ -552,7 +551,6 @@ D_8008A0B4 = 0x8008A0B4; // size:0xA0
 D_8008A154 = 0x8008A154; // size:0xC
 D_8008A160 = 0x8008A160; // size:0x6C
 
-D_8008851C = 0x8008851C; // size:0xC
 D_80088C90 = 0x80088C90; // size:0x42C
 D_800886F0 = 0x800886F0; // size:0x3
 D_800886F4 = 0x800886F4; // size:0x3
@@ -604,15 +602,15 @@ gMatchDefaultCharacters = 0x8008FEC4; // size:0x20
 D_8008FEE4 = 0x8008FEE4; // size:0x8
 gPauseCooldown = 0x8008FEEC; // size:0x1
 D_80095CC4 = 0x80095CC4; // size:0xF
-D_80095CE0 = 0x80095CE0; // size:0x2B2
+gGroundSpriteTextureInfo = 0x80095CE0; // size:0x2B2
 D_8009FC84 = 0x8009FC84; // size:0x6
 D_8009FC8C = 0x8009FC8C; // size:0xC
 D_800A0938 = 0x800A0938; // size:0x12
 D_800A094C = 0x800A094C; // size:0x12
-D_800A2CD0 = 0x800A2CD0; // size:0x15
-D_800A2CE8 = 0x800A2CE8; // size:0x3
-D_800A2CEC = 0x800A2CEC; // size:0x15
-D_800A2D04 = 0x800A2D04; // size:0x15
+gViewTintPresets = 0x800A2CD0; // size:0x15
+gViewTintRatePresets = 0x800A2CE8; // size:0x3
+gViewTintAmplitudePresets = 0x800A2CEC; // size:0x15
+gViewTintBasePresets = 0x800A2D04; // size:0x15
 gTrailEffectTypes = 0x800A5760; // size:0x8
 gTimedEffectTypes = 0x800A5770; // size:0x8
 gAnimatedModelEffectTypes = 0x800A6060; // size:0xC
@@ -638,8 +636,8 @@ D_800A7B04 = 0x800A7B04; // size:0x1
 D_800A7B08 = 0x800A7B08; // size:0x1
 D_800A7B0C = 0x800A7B0C; // size:0x1
 D_800A7B10 = 0x800A7B10; // size:0x1
-D_800A9020 = 0x800A9020; // size:0x1E
-D_800A925C = 0x800A925C; // size:0xC
+gSurfaceSplashSelections = 0x800A9020; // size:0x1E
+gSurfaceSplashRipples = 0x800A925C; // size:0xC
 
 // Objects no code reads (docs/evidence/data-layout/game_unread_data.md): the
 // disassembly alone has no symbol for them. Sizes are those of the definitions.
@@ -4337,3 +4335,1125 @@ actor_impact_explode = 0x15194F48; // type:func
 actor_impact_white_sparks = 0x150F85A0; // type:func
 actor_impact_hit_from_side = 0x15195528; // type:func
 actor_impact_bite_blood = 0x15195650; // type:func
+
+// Display-list checker: game_6D800.c, gDisplayListCheckCallbacks and PR/gbi.h (F3DEX2).
+// Evidence: docs/evidence/names/display_list_shadow_names.md
+display_list_handle_noop = 0x1504092C; // type:func
+display_list_handle_vtx = 0x150407A0; // type:func
+display_list_handle_modify_vtx = 0x150407A8; // type:func
+display_list_handle_cull_dl = 0x150407B4; // type:func
+display_list_handle_branch_z = 0x150407C0; // type:func
+display_list_handle_tri1 = 0x1504086C; // type:func
+display_list_handle_tri2 = 0x15040814; // type:func
+display_list_handle_quad = 0x15040808; // type:func
+display_list_handle_line3d = 0x150407CC; // type:func
+display_list_handle_default = 0x15040748; // type:func
+display_list_handle_tri4 = 0x15040820; // type:func
+display_list_handle_special_3 = 0x15040998; // type:func
+display_list_handle_special_2 = 0x150409A4; // type:func
+display_list_handle_special_1 = 0x150409B0; // type:func
+display_list_handle_dma_io = 0x150409BC; // type:func
+display_list_handle_texture = 0x15040D6C; // type:func
+display_list_handle_pop_mtx = 0x15040A28; // type:func
+display_list_handle_geometry_mode = 0x15040A40; // type:func
+display_list_handle_mtx = 0x15040A34; // type:func
+display_list_handle_move_word = 0x15040A6C; // type:func
+display_list_handle_move_mem = 0x15040A60; // type:func
+display_list_handle_load_ucode = 0x15040A54; // type:func
+display_list_handle_dl = 0x150408F0; // type:func
+display_list_handle_end_dl = 0x15040A1C; // type:func
+display_list_handle_sp_noop = 0x15040938; // type:func
+display_list_handle_rdp_half_1 = 0x150407D8; // type:func
+display_list_handle_set_other_mode_l = 0x15040908; // type:func
+display_list_handle_set_other_mode_h = 0x150408FC; // type:func
+display_list_handle_tex_rect = 0x150409E0; // type:func
+display_list_handle_tex_rect_flip = 0x150409EC; // type:func
+display_list_handle_rdp_load_sync = 0x150408B4; // type:func
+display_list_handle_rdp_pipe_sync = 0x150408A8; // type:func
+display_list_handle_rdp_tile_sync = 0x15040890; // type:func
+display_list_handle_rdp_full_sync = 0x1504089C; // type:func
+display_list_handle_set_key_gb = 0x150407F0; // type:func
+display_list_handle_set_key_r = 0x150407FC; // type:func
+display_list_handle_set_convert = 0x15040914; // type:func
+display_list_handle_set_scissor = 0x15040920; // type:func
+display_list_handle_set_prim_depth = 0x15040D60; // type:func
+display_list_handle_rdp_set_other_mode = 0x15040D78; // type:func
+display_list_handle_load_tlut = 0x15040878; // type:func
+display_list_handle_rdp_half_2 = 0x150407E4; // type:func
+display_list_handle_set_tile_size = 0x15040A10; // type:func
+display_list_handle_load_block = 0x150409F8; // type:func
+display_list_handle_load_tile = 0x15040884; // type:func
+display_list_handle_set_tile = 0x15040A04; // type:func
+display_list_handle_fill_rect = 0x150409D4; // type:func
+display_list_handle_set_fill_color = 0x150409C8; // type:func
+display_list_handle_set_fog_color = 0x1504098C; // type:func
+display_list_handle_set_blend_color = 0x15040980; // type:func
+display_list_handle_set_prim_color = 0x15040974; // type:func
+display_list_handle_set_env_color = 0x15040968; // type:func
+display_list_handle_set_combine = 0x150408C0; // type:func
+display_list_handle_set_timg = 0x1504095C; // type:func
+display_list_handle_set_zimg = 0x15040950; // type:func
+display_list_handle_set_cimg = 0x15040944; // type:func
+display_list_call_handlers_in_range = 0x15040A78; // type:func
+gDisplayListCheckTextureImage = 0x800848B0;
+gDisplayListCheckPipeSyncPending = 0x800C68A0;
+gDisplayListCheckDepth = 0x800C68A1;
+
+// Shadow projection and receivers: game_1B1600.c, game_D3040.s and zone_check_actor.
+// Evidence: docs/evidence/names/display_list_shadow_names.md
+shadow_prepare_projection = 0x15184368; // type:func
+shadow_get_caster_distance_and_extents = 0x15184DF0; // type:func
+shadow_draw_actor_to_texture = 0x15184FA4; // type:func
+gShadowVertexBudget = 0x8008D3E0;
+gShadowTextureViewport = 0x8008D3E8;
+gShadowBoxCorners = 0x8008D3F8;
+gShadowReceiverSetupList = 0x8008D410;
+gShadowTextureSetupList = 0x8008D448;
+gShadowLightPositions = 0x800DDFB0;
+gShadowFallbackLightOffset = 0x800DE010;
+gShadowMaxVertices = 0x800DE01C;
+gShadowReachRecoveryThreshold = 0x800DE020;
+gShadowMinVertices = 0x800DE024;
+gShadowReach = 0x800DE028;
+gShadowBaseAlpha = 0x800DE02C;
+gShadowViewportDepthScale = 0x800DE030;
+gShadowSkipPointLights = 0x800DE034;
+gShadowPassesPerActor = 0x800DE038;
+gShadowDistanceScale = 0x800DE03C;
+gShadowLimitLightSlope = 0x800DE040;
+gShadowRequireMarkedTriangles = 0x800DE041;
+gShadowTextureBuffer = 0x800DE048;
+gShadowTextureAddress = 0x800DF088;
+gShadowReceiverViewports = 0x800DF090;
+gShadowPerspectiveNorm = 0x800DF0D0;
+gShadowExcludedActors = 0x800DF0E0;
+gShadowReducedProjectionMask = 0x800DF0E1;
+gShadowViewMatrices = 0x800DF0F8;
+gShadowProjectionMatrices = 0x800DF2F8;
+gShadowLightDistance = 0x800DF6F8;
+gShadowProjectionScaleX = 0x800D3680;
+gShadowProjectionScaleY = 0x800D3684;
+gShadowFarZ = 0x800D3688;
+gShadowNearZ = 0x800D368C;
+gShadowReceiverTriangles = 0x800D3690;
+gShadowTriangleBitmapEnd = 0x800D3694;
+gShadowReceiverObjectCount = 0x800DF0E4;
+gShadowReceiverMinX = 0x800DF0E8;
+gShadowReceiverMaxX = 0x800DF0EC;
+gShadowReceiverMinZ = 0x800DF0F0;
+gShadowReceiverMaxZ = 0x800DF0F4;
+shadow_clip_against_plane = 0x15185DD4; // type:func
+gShadowClipIntersections = 0x8008D498;
+gShadowClipTests = 0x8008D4C0;
+shadow_inside_min_y = 0x15185554; // type:func
+shadow_intersect_min_y = 0x15185454; // type:func
+shadow_inside_max_x = 0x1518567C; // type:func
+shadow_intersect_max_x = 0x1518557C; // type:func
+shadow_inside_max_y = 0x151857B0; // type:func
+shadow_intersect_max_y = 0x151856A8; // type:func
+shadow_inside_min_x = 0x151858D4; // type:func
+shadow_intersect_min_x = 0x151857DC; // type:func
+shadow_inside_far = 0x151859FC; // type:func
+shadow_intersect_far = 0x151858FC; // type:func
+shadow_inside_near = 0x15185B28; // type:func
+shadow_intersect_near = 0x15185A28; // type:func
+shadow_is_nonpositive_x = 0x15185C44; // type:func
+shadow_intersect_zero_x = 0x15185B54; // type:func
+shadow_is_positive_x = 0x15185D84; // type:func
+shadow_is_positive_y = 0x15185DAC; // type:func
+shadow_intersect_zero_y = 0x15185C6C; // type:func
+shadow_is_nonpositive_y = 0x15185D5C; // type:func
+
+// Event script tables, zones and tasks. Evidence: docs/evidence/names/event_zone_task_names.md
+// Zone tests and warps: game_CDE80.c, game_44C40.c and game_1A0100.c.
+zone_compute_bounds = 0x15017FA4; // type:func
+zone_cache_rotation = 0x150A0D14; // type:func
+zone_apply_camera_flags = 0x150A104C; // type:func
+zone_activate_sound = 0x150A23E4; // type:func
+zone_apply_actor_effect = 0x150A25D4; // type:func
+zone_check_actor_warps = 0x150A278C; // type:func
+zone_set_disabled = 0x150A2864; // type:func
+zone_update_value_and_subtype = 0x150A2940; // type:func
+zone_find_first_actor_hit = 0x150A2AEC; // type:func
+zone_find_first_player = 0x150A2CA4; // type:func
+zone_test_camera_by_index = 0x150A2D84; // type:func
+zone_test_plane_side = 0x150A2E4C; // type:func
+zone_test_actor_plane_side = 0x150A2EE4; // type:func
+zone_test_camera_plane_side = 0x150A2FA4; // type:func
+zone_point_in_neutral_subtype = 0x150A3058; // type:func
+zone_find_at_point = 0x150A3194; // type:func
+zone_contains_point = 0x150A32B4; // type:func
+zone_get_parameters = 0x150A3330; // type:func
+zone_set_parameters = 0x150A3398; // type:func
+zone_set_position = 0x150A3444; // type:func
+gZoneEffectTimer = 0x800D3090;
+gZoneAlwaysTestMask = 0x800D30A0;
+gZoneBoundedMask = 0x800D30B8;
+gZoneCachedBoundsPlusOne = 0x800D30D0;
+gZoneActorHitMasks = 0x800D30F0;
+gZoneCameraFlagZones = 0x800D3270;
+gZoneCameraFlagCount = 0x800D3274;
+player_clear_pending_warp = 0x15172CA8; // type:func
+player_update_warp = 0x15172D80; // type:func
+player_request_warp = 0x15172E7C; // type:func
+gPlayerWarpLevels = 0x800DD2B0;
+// Event dispatch: game_data_80088420.c and the descriptor dispatcher in game_DAFA0.s.
+event_spawn_actor = 0x15097910; // type:func
+event_remove_actor = 0x150979CC; // type:func
+event_command_actor = 0x15097A8C; // type:func
+event_query_actor = 0x15099C14; // type:func
+event_command_placed_object = 0x1509E900; // type:func
+event_query_placed_object = 0x1509ED74; // type:func
+event_command_zone = 0x150A03B0; // type:func
+event_query_zone = 0x150A04D8; // type:func
+event_query_task = 0x1509FE0C; // type:func
+event_command_voice = 0x1509E640; // type:func
+event_query_voice = 0x1509E6F0; // type:func
+event_play_sound = 0x1509EFF0; // type:func
+event_stop_sound = 0x1509F248; // type:func
+event_command_sound = 0x1509F284; // type:func
+event_query_sound = 0x1509F33C; // type:func
+event_create_swarm = 0x1509DD50; // type:func
+event_destroy_swarm = 0x1509DDC4; // type:func
+event_command_swarm = 0x1509DDFC; // type:func
+event_query_swarm = 0x1509DEC4; // type:func
+event_command_music = 0x1509E730; // type:func
+event_query_music = 0x1509E8A0; // type:func
+event_create_effect = 0x1509D180; // type:func
+event_dispatch_effect_native_4 = 0x1509D780; // type:func
+event_command_effect = 0x1509D8FC; // type:func
+event_query_effect = 0x1509DBBC; // type:func
+event_command_match_and_spring = 0x1509DFC4; // type:func
+event_query_match_and_spring = 0x1509E3DC; // type:func
+actor_slot_from_spawn_index = 0x15084000; // type:func
+swarm_create = 0x15177F90; // type:func
+swarm_update_member = 0x15178268; // type:func
+swarm_draw_member = 0x15178750; // type:func
+gSwarmEmitterHead = 0x800DCF38;
+swarm_distance_to_actor = 0x15178C9C; // type:func
+swarm_destroy_by_id = 0x15178E14; // type:func
+// Script sounds: game_CC4A0.c.
+event_sound_play_masked_variant = 0x1509F354; // type:func
+event_sound_play_object_variant = 0x1509F47C; // type:func
+event_sound_play_zone_variant = 0x1509F4E8; // type:func
+event_sound_play_centered_variant = 0x1509F5A8; // type:func
+event_sound_play_on_actor = 0x1509F5F4; // type:func
+event_sound_stop_on_actor = 0x1509F660; // type:func
+event_sound_play_panned = 0x1509F6B0; // type:func
+event_sound_play_at_actor_position = 0x1509F6E8; // type:func
+event_sound_update_at_actor = 0x1509F77C; // type:func
+// Script counters: game_CD5A0.c and game_data_80088420.c.
+event_counters_reset = 0x150A00F0; // type:func
+event_counters_update = 0x150A019C; // type:func
+event_create_counter = 0x150A0264; // type:func
+event_command_counter = 0x150A02D0; // type:func
+event_query_counter = 0x150A0374; // type:func
+gEventCounterTickIntervals = 0x80088510;
+gEventCounterModuli = 0x8008851C; // size:0xC
+// Task scripts and dependencies: game_C8950.c and game_C9EC0.c.
+task_get_script_bss = 0x1509B570; // type:func
+event_script_unlink = 0x1509B764; // type:func
+event_script_allocate_with_bss = 0x1509B950; // type:func
+task_get_packed_id = 0x1509CA78; // type:func
+task_find_by_list_number = 0x1509CA98; // type:func
+task_count_named = 0x1509CB68; // type:func
+task_complete_dependencies = 0x1509CCB4; // type:func
+task_complete_related = 0x1509CCF4; // type:func
+task_propagate_related_completion = 0x1509CDDC; // type:func
+task_complete_list = 0x1509CE64; // type:func
+gChapterTaskResources = 0x800D2FB0;
+// Task list: game_6CEA0.c.
+task_list_read_stick = 0x1503F9F0; // type:func
+task_list_reset_motion = 0x1503FB08; // type:func
+task_list_update_and_draw = 0x1503FB40; // type:func
+sTaskListStickCountdown = 0x80084484;
+gTaskListScrollDirection = 0x80084488;
+gTaskListResetTicks = 0x8008448C;
+gTaskListBlinkTicks = 0x80084490;
+gTaskListShowResetPrompt = 0x80084494;
+gTaskListSelectedRow = 0x80084498;
+gTaskListErrorText = 0x8008449C;
+gTaskListResettingText = 0x80098930;
+gTaskListDot = 0x80098944;
+gTaskListResetPrompt = 0x80098948;
+gTaskListScrollOffsetY = 0x800C6850;
+// Script springs: game_CB3D0.c and game_76A60.c.
+event_init_spring = 0x1509DF20; // type:func
+gEventSpringValues = 0x800D2FD8;
+gEventSpringVelocities = 0x800D2FC0;
+
+// Angles, transforms and collision. Evidence: docs/evidence/names/math_collision_names.md
+// Angles and interpolation.
+math_acos_clamped = 0x15048360; // type:func
+math_asin_clamped = 0x15048408; // type:func
+gMathAcosCoarse = 0x80085EC0;
+gMathAcosFine = 0x80085F3C;
+gMathAcosEnd = 0x80085FBC;
+math_acos_magnitude = 0x150485E0; // type:func
+math_acos_fixed = 0x15048664; // type:func
+math_asin_fixed = 0x150486B8; // type:func
+gMathAsinTable = 0x80098E00;
+math_asin_lookup = 0x150487E0; // type:func
+math_asin_byte = 0x15048864; // type:func
+math_asin_interpolated = 0x150488C8; // type:func
+math_angle_difference_int = 0x15048AD0; // type:func
+math_catmull_rom_with_derivative = 0x150498A4; // type:func
+math_pow = 0x1504A400; // type:func
+math_tan = 0x1504A5E0; // type:func
+// Rational arcsine.
+gMathAsinMaxInput = 0x80085FD0;
+gMathAsinMinInput = 0x80085FD4;
+gMathAsinQuarterPi = 0x80085FD8;
+gMathAsinHalfPi = 0x80085FDC;
+gMathAsinNegQuarterPi = 0x80085FE0;
+gMathAsinNegHalfPi = 0x80085FE4;
+gMathAsinRootThreshold = 0x80085FE8;
+gMathAsinNumerator = 0x80099020;
+gMathAsinDenominator = 0x80099038;
+gMathAsinEndNumerator = 0x8009904C;
+gMathAsinEndDenominator = 0x8009905C;
+// Matrices and quaternions.
+matrix_scale_rotate_translate_fixed = 0x15043D90; // type:func
+matrix_scale_rotate_translate = 0x15043F6C; // type:func
+matrix_look_at_transform = 0x150440A0; // type:func
+matrix_depth_in_bounds = 0x15049440; // type:func
+matrix_invert_affine = 0x150499A0; // type:func
+quaternion_align_sign = 0x15049C40; // type:func
+gQuaternionNextAxis = 0x80085FF0;
+quaternion_from_matrix = 0x15049CB8; // type:func
+quaternion_slerp = 0x15049EDC; // type:func
+quaternion_to_matrix = 0x1504A140; // type:func
+matrix_scale = 0x150A7CB0; // type:func
+// Trigger volumes.
+trigger_volume_create_following = 0x150448D0; // type:func
+trigger_volume_append = 0x15044964; // type:func
+trigger_volume_test_player = 0x15044B78; // type:func
+trigger_volume_test_following = 0x15044CE4; // type:func
+trigger_volume_apply_area_attack = 0x15044D40; // type:func
+trigger_volume_hit_player_5 = 0x15044DA0; // type:func
+trigger_volume_hit_player_4 = 0x15044DE8; // type:func
+trigger_volume_hit_player_64 = 0x15044E40; // type:func
+trigger_volume_hit_player_1 = 0x15044E88; // type:func
+// Vertical surface queries.
+collision_transform_triangle = 0x1504452C; // type:func
+collision_search_level_ceiling = 0x15044ED0; // type:func
+collision_search_level_ground = 0x150450CC; // type:func
+collision_find_level_ceiling = 0x1504530C; // type:func
+collision_search_actor_ceiling = 0x15045384; // type:func
+collision_search_actor_ground = 0x1504554C; // type:func
+collision_search_second_list_ground = 0x15045780; // type:func
+collision_find_second_list_ground = 0x15045800; // type:func
+collision_scan_first_list_ceiling = 0x15045880; // type:func
+collision_scan_first_list_ground = 0x15045AE4; // type:func
+collision_scan_second_list_ceiling = 0x15045D48; // type:func
+collision_scan_second_list_ground = 0x15045F8C; // type:func
+collision_search_placed_object_ceiling = 0x150461D0; // type:func
+collision_search_placed_object_ground = 0x15046460; // type:func
+collision_search_ceiling = 0x150466F8; // type:func
+collision_find_ceiling = 0x15046C00; // type:func
+collision_search_ground_with_actors = 0x15046D00; // type:func
+collision_find_ground_with_actors = 0x15046F84; // type:func
+collision_test_known_ceiling_triangle = 0x150470B0; // type:func
+collision_hit_from_ray = 0x150472C0; // type:func
+
+// Cutscene tracks, events and text boxes. Evidence: docs/evidence/names/cutscene_text_names.md
+// Cutscene setup and playback.
+cutscene_clear_event_selections = 0x1501CDC0; // type:func
+cutscene_compute_length = 0x1501CE54; // type:func
+cutscene_count_event_records = 0x1501CFF8; // type:func
+cutscene_read_start_events = 0x1501DAAC; // type:func
+cutscene_skip_to_end = 0x1501DE18; // type:func
+cutscene_restore_actor_expressions = 0x1501E73C; // type:func
+cutscene_restore_camera_and_objects = 0x1501EA18; // type:func
+cutscene_restore_player = 0x150235DC; // type:func
+cutscene_bind_spawn_to_track_five = 0x15023870; // type:func
+gCutsceneSetupHandlers = 0x80084100;
+gCutsceneFadeColors = 0x80084110;
+gCutsceneInitialLevel = 0x800C35A8;
+gCutsceneInitialIndex = 0x800C3C98;
+gCutsceneNextIndexPlusOne = 0x800C35C2;
+gCutsceneNextLevel = 0x800C35C3;
+gCutscenePendingFreshStart = 0x800C35C5;
+gCutsceneSetupIndex = 0x800C3C90;
+gCutsceneSetupArgument = 0x800C3C94;
+gCutsceneStartTime = 0x800C3C8E;
+gCutsceneSuppressSkipFadeAtStart = 0x800C35A9;
+gCutsceneKeepPlayerState = 0x800C35AA;
+gCutsceneSkipChain = 0x800C3C99;
+gCutsceneAssumeWatched = 0x800C3670;
+gCutsceneWasSkipped = 0x800C3672;
+gCutsceneBlockPause = 0x800C3683;
+gCutsceneEndHoldState = 0x800C3C8C;
+gCutsceneLastFadeMode = 0x800C3C8A;
+gCutsceneSkipFadeDisabled = 0x800C3C8D;
+// Paths and track angles.
+cutscene_sample_path_segment = 0x1501F72C; // type:func
+cutscene_get_path_position = 0x1501FC8C; // type:func
+cutscene_get_path_yaw = 0x1501FE68; // type:func
+cutscene_get_control_points = 0x1501FFE8; // type:func
+cutscene_measure_path = 0x15020388; // type:func
+cutscene_cache_path_segment = 0x15020878; // type:func
+cutscene_get_actor_look = 0x15021DB8; // type:func
+cutscene_get_actor_tile_angles = 0x15022024; // type:func
+cutscene_save_origin = 0x150221E8; // type:func
+cutscene_transform_paths = 0x15022BA4; // type:func
+cutscene_find_camera_track = 0x15023264; // type:func
+gCutsceneKeyCounts = 0x800C35D0;
+gCutsceneKeys = 0x800C3778;
+gCutsceneEventSelections = 0x800C3960;
+gCutsceneOrigin = 0x800C358C;
+gCutsceneOriginYaw = 0x800C3594;
+gCutsceneSavedOrigin = 0x800C3598;
+gCutsceneSavedOriginYaw = 0x800C35A0;
+gCutsceneYawOffset = 0x800C35A4;
+gCutsceneOriginSet = 0x800C3663;
+gCutsceneCameraTrack = 0x800C35F8;
+gCutsceneCameraPacket = 0x800C3600;
+gCutsceneFovOffset = 0x800C3648;
+gCutsceneNearPlane = 0x800C364C;
+gCutsceneFarPlane = 0x800C3650;
+gCutsceneReturnYaw = 0x800C3674;
+gCutsceneBlendYaw = 0x800C3678;
+gCutsceneBlendDuration = 0x800C367C;
+// Actors and placed objects.
+cutscene_clear_spawned_actors = 0x15022234; // type:func
+cutscene_clear_enabled_objects = 0x15022248; // type:func
+cutscene_record_spawned_actor = 0x1502225C; // type:func
+cutscene_init_actor_expression = 0x150222E0; // type:func
+cutscene_prepare_actor_track = 0x15022398; // type:func
+cutscene_move_track_actors = 0x15022528; // type:func
+cutscene_record_enabled_object = 0x15022640; // type:func
+cutscene_enable_track_object = 0x150226BC; // type:func
+cutscene_enable_track_objects = 0x15022754; // type:func
+cutscene_restore_disabled_objects = 0x150227BC; // type:func
+cutscene_prepare_track_actors = 0x15022848; // type:func
+cutscene_remove_spawned_actors = 0x150228E4; // type:func
+cutscene_run_actor_state_callback = 0x15022998; // type:func
+cutscene_has_object_track = 0x15022B08; // type:func
+gCutsceneSpawnedActorCounts = 0x800C3510;
+gCutsceneSpawnedActorIndices = 0x800C3518;
+gCutsceneEnabledObjectCounts = 0x800C354A;
+gCutsceneEnabledObjectIds = 0x800C3550;
+gCutsceneUpdateAllActors = 0x800C3654;
+gCutsceneDrawAllActors = 0x800C3656;
+gCutsceneDrawAllObjects = 0x800C3658;
+gCutsceneKeepSpawnedActors = 0x800C365A;
+gActorStateCallbacks = 0x80086014;
+gCutsceneAllowAnimationEvents = 0x800C365E;
+gCutsceneUseActorDrawDistance = 0x800C3660;
+// Event queue and dispatch.
+cutscene_update_sound_fade = 0x150238D8; // type:func
+cutscene_find_surrounding_events = 0x15023DE0; // type:func
+cutscene_dispatch_queued_events = 0x15024130; // type:func
+cutscene_queue_event = 0x150241B4; // type:func
+cutscene_handle_control_event = 0x1502460C; // type:func
+cutscene_handle_playback_event = 0x150265CC; // type:func
+cutscene_handle_skip_aware_event = 0x15029BB8; // type:func
+cutscene_dispatch_event = 0x1502A8A0; // type:func
+gCutsceneEventQueueCapacity = 0x800C3C9A;
+gCutsceneEventQueue = 0x800C3D50;
+gCutsceneEventsProcessed = 0x800C35C0;
+// Text boxes.
+cutscene_clear_text_slots = 0x150233BC; // type:func
+cutscene_destroy_text_boxes = 0x150233E4; // type:func
+cutscene_release_text_slot = 0x15023440; // type:func
+cutscene_acquire_text_slot = 0x150234A4; // type:func
+gCutsceneTextSlots = 0x800C3CA0;
+gCutsceneStrings = 0x800C35E0;
+text_box_split_messages = 0x1516A770; // type:func
+text_box_create = 0x1516A7B0; // type:func
+text_box_update = 0x1516AA70; // type:func
+text_box_get_message = 0x1516C878; // type:func
+text_box_draw_lines = 0x1516C934; // type:func
+text_box_update_position = 0x1516CC58; // type:func
+text_box_clamp_to_view = 0x1516D0CC; // type:func
+text_box_destroy = 0x1516D2E0; // type:func
+text_box_request_close = 0x1516D328; // type:func
+text_box_request_advance = 0x1516D378; // type:func
+text_box_request_instant_advance = 0x1516D3C4; // type:func
+gTextBoxPrimaryBank = 0x800DD254;
+gTextBoxSecondaryBank = 0x800DD258;
+
+// Detached parts, model attachments and beams. Evidence: docs/evidence/names/model_attachment_names.md
+// Detached part motion.
+detached_parts_update = 0x1503DF48; // type:func
+detached_parts_is_selected = 0x1503E1F4; // type:func
+detached_parts_release = 0x1503E260; // type:func
+detached_part_capture_transform = 0x1503E3C4; // type:func
+detached_parts_apply_matrices = 0x1503E82C; // type:func
+detached_parts_integrate = 0x1503EA54; // type:func
+detached_part_randomize_motion = 0x1503EB78; // type:func
+detached_parts_bounce = 0x1503ECA0; // type:func
+detached_parts_update_until_actor_removal = 0x1503EEC0; // type:func
+detached_parts_test_group = 0x1503EF4C; // type:func
+detached_parts_start_kind_0 = 0x1503EFC4; // type:func
+detached_part_launch_kind_0 = 0x1503F078; // type:func
+detached_part_launch_kind_1 = 0x1503F0AC; // type:func
+detached_part_launch_kind_2 = 0x1503F0D8; // type:func
+detached_parts_start_kind_1 = 0x1503F108; // type:func
+detached_parts_start_kind_2 = 0x1503F16C; // type:func
+detached_parts_update_until_release = 0x1503F2B0; // type:func
+gDetachedPartLaunchers = 0x80084430;
+gDetachedPartsStartHandlers = 0x8008443C;
+gDetachedPartsUpdateHandlers = 0x80084448;
+gDetachedPartParents = 0x80084454;
+gDetachedPartHideMaps = 0x80084460;
+gDetachedPartGroupMasks = 0x8008446C;
+gDetachedPartParentsKind1 = 0x80098890;
+gDetachedPartParentsKind0 = 0x800988B0;
+gDetachedPartParentsKind2 = 0x800988CC;
+gDetachedPartMasksKind2 = 0x800988FC;
+gDetachedPartCounts = 0x80098914;
+gDetachedPartsFirstMask = 0x800C6664;
+gDetachedPartsSecondMask = 0x800C6668;
+gDetachedPartsTimer = 0x800C666C;
+// Attachment lifetime and transforms.
+shared_model_acquire = 0x1502FE10; // type:func
+attachment_load_model = 0x1502FFD8; // type:func
+attachment_destroy = 0x15030158; // type:func
+actor_remove_attachments_by_id = 0x150302F0; // type:func
+actor_remove_attachment_by_index = 0x15030310; // type:func
+actor_remove_all_attachments = 0x150303E4; // type:func
+attachment_update_all = 0x15030468; // type:func
+attachment_set_placement = 0x15030D54; // type:func
+attachment_resolve_matrices = 0x15031070; // type:func
+actor_set_attachment_opacity = 0x1503192C; // type:func
+attachment_find_by_id = 0x150319CC; // type:func
+attachment_apply_actor_effects = 0x15031A50; // type:func
+attachment_clear_actor_effects = 0x15031C14; // type:func
+attachment_create_from_actor_transform = 0x150335C8; // type:func
+attachment_update_dynamic_sound = 0x15033BDC; // type:func
+actor_collect_attachments = 0x15033E28; // type:func
+actor_first_attachment = 0x15033E84; // type:func
+attachment_swap_actor_ids = 0x15033EC4; // type:func
+attached_model_build_matrices = 0x1503F4B0; // type:func
+attached_model_start_animation = 0x1503F5B8; // type:func
+attached_model_create = 0x1503F62C; // type:func
+attached_model_release = 0x1503F7B8; // type:func
+gAttachmentCallbacks = 0x800841C0;
+gAttachmentTextureFrames = 0x80090274;
+// Attachment callbacks.
+attachment_update_texture_and_tile = 0x150D82BC; // type:func
+attachment_cycle_texture = 0x15031E2C; // type:func
+attachment_animate_fourth_tile = 0x15031E7C; // type:func
+attachment_update_texture_frame = 0x150F56B0; // type:func
+attachment_select_animation = 0x15031FC8; // type:func
+attachment_play_until_animation_end = 0x1503327C; // type:func
+attachment_expire_on_dry_ground = 0x15033328; // type:func
+attachment_update_light_brightness = 0x150C73E0; // type:func
+attachment_sync_animation_time = 0x150331B8; // type:func
+attachment_throw_sprite = 0x150C8730; // type:func
+attachment_update_joint_and_spin = 0x15033440; // type:func
+attachment_update_timed_tile = 0x150DFDD0; // type:func
+attachment_scroll_tile = 0x150334B8; // type:func
+attachment_check_allowed_animation = 0x1503378C; // type:func
+attachment_toggle_texture = 0x150337E4; // type:func
+attachment_update_beam = 0x15033838; // type:func
+attachment_scroll_tile_and_update_sound = 0x150339C8; // type:func
+attachment_update_fuse_sound = 0x15033AD8; // type:func
+attachment_ramp_tile_offset = 0x150D83D8; // type:func
+attachment_expire_on_draw_type_3 = 0x15033E00; // type:func
+attachment_animate_first_tile = 0x150F5A54; // type:func
+attachment_hide_near_water = 0x150333A8; // type:func
+attachment_check_action_9 = 0x15033F0C; // type:func
+attachment_check_actions_12_and_22 = 0x15033F70; // type:func
+// Beam presets.
+beam_effect_create_for_actor = 0x15100600; // type:func
+beam_effect_create_preset = 0x151026BC; // type:func
+beam_effect_send_owner_event = 0x151027E8; // type:func
+gBeamPresetStarts = 0x800A21A0;
+gBeamPresetEnds = 0x800A21F4;
+
+// Actor pose, head tracking, tints and model lifetime. Evidence: docs/evidence/names/actor_pose_names.md
+// Look targets and joint motion.
+actor_init_look_state = 0x15036C70; // type:func
+actor_look_accept_target = 0x15037698; // type:func
+actor_look_apply_override = 0x15037880; // type:func
+actor_look_select_target = 0x150379DC; // type:func
+actor_look_find_candidate = 0x150380C0; // type:func
+actor_look_direction_angles = 0x15038468; // type:func
+actor_look_update_joint = 0x15038620; // type:func
+actor_look_get_limits = 0x15039A54; // type:func
+actor_look_clamp_default = 0x15039A78; // type:func
+actor_look_check_suppression = 0x15039CC8; // type:func
+actor_look_clamp_angles = 0x15039ED0; // type:func
+actor_update_model_box_points = 0x1503A08C; // type:func
+actor_update_look_tile_offsets = 0x1503A830; // type:func
+actor_look_select_actor_target = 0x1503B708; // type:func
+target_point_remove = 0x1503DDD0; // type:func
+gTargetPointCount = 0x800C6654;
+gActorLookForwardPoint = 0x800C3FD0;
+gActorLookAnglesReady = 0x800C3FDC;
+gActorLookYaw = 0x800C3FE0;
+gActorLookPitch = 0x800C3FE4;
+gActorLookTarget = 0x800C3FE8;
+gActorLookScriptPoint = 0x800C3FF4;
+gActorLookSlot = 0x800C3FFA;
+gActorCameraField = 0x800CC5E8;
+gActorLookMotionJoints = 0x80084404;
+// Animation lists and turn limits.
+gActorLookGroupsByType = 0x80097E7C;
+gActorLookAnimationLists = 0x80084380;
+gActorLookAnimationCounts = 0x80098050;
+gActorLookLimits = 0x80098068;
+gActorLookTurnRates = 0x800981A0;
+gActorLookAnimationsGroup0 = 0x80097F8C;
+gActorLookAnimationsGroup1 = 0x80097F98;
+gActorLookAnimationsGroup2 = 0x80097FA0;
+gActorLookAnimationsGroup3 = 0x80097FA8;
+gActorLookAnimationsGroup4 = 0x80097FB4;
+gActorLookAnimationsGroup5 = 0x80097FE4;
+gActorLookAnimationsGroup6 = 0x80097FEC;
+gActorLookAnimationsGroup7 = 0x80097FF0;
+gActorLookAnimationsGroup8 = 0x80097FFC;
+gActorLookAnimationsGroup9 = 0x80098000;
+gActorLookAnimationsGroup10 = 0x8009800C;
+gActorLookAnimationsGroup11 = 0x80097D90;
+gActorLookAnimationsGroup12 = 0x80098010;
+gActorLookAnimationsGroup13 = 0x80097F74;
+gActorLookAnimationsGroup14 = 0x80097F64;
+gActorLookAnimationsGroup15 = 0x80098034;
+gActorLookAnimationsGroup16 = 0x80098038;
+gActorLookAnimationsGroup17 = 0x80097F38;
+gActorLookAnimationsGroup18 = 0x80097F48;
+gActorLookAnimationsGroup19 = 0x80097F54;
+gActorLookAnimationsGroup20 = 0x80097F58;
+gActorLookAnimationsGroup21 = 0x80098040;
+gActorLookAnimationsGroup22 = 0x8009803C;
+gActorLookAnimationsGroup23 = 0x80098048;
+// Actor render preparation.
+actor_prepare_for_draw = 0x1502BD84; // type:func
+actor_prepare_all_for_draw = 0x1502BEE4; // type:func
+actor_update_ground_shadows = 0x1502C1A4; // type:func
+actor_get_sprite_texture = 0x1502C3BC; // type:func
+actor_advance_sprite_frame = 0x1502C608; // type:func
+actor_get_draw_colors = 0x1502CC34; // type:func
+actor_get_draw_rgb = 0x1502D54C; // type:func
+actor_set_fog_alpha = 0x1502D630; // type:func
+animation_read_frame_data = 0x1502D824; // type:func
+actor_build_joint_matrices = 0x1502DB84; // type:func
+actor_build_pose = 0x1502DF38; // type:func
+actor_get_blink_step = 0x1502EE8C; // type:func
+actor_update_blink_codes = 0x1502EEF4; // type:func
+actor_set_texture_segments = 0x1502F01C; // type:func
+actor_follow_parent = 0x1502F264; // type:func
+actor_update_platform_riders = 0x1502F3C8; // type:func
+actor_apply_platform_motion = 0x1502F490; // type:func
+actor_save_platform_matrices = 0x1502F948; // type:func
+actor_emit_tile_sizes = 0x1502F9FC; // type:func
+gActorPlatformMask = 0x800C3E74;
+gActorMatrixBufferStart = 0x800C3E8C;
+gDetachedPartsState = 0x800C666F;
+gActorBlinkControl = 0x800CC33A;
+gActorSpriteTextureIndex = 0x800CC406;
+gViewPrimitiveColors = 0x800D9B68;
+gViewEnvironmentColors = 0x800D9B78;
+// Tint modes.
+actor_start_pulsing_tint = 0x1502EA0C; // type:func
+actor_end_pulsing_tint = 0x1502EA50; // type:func
+actor_start_decreasing_black_tint = 0x1502EA60; // type:func
+actor_start_increasing_black_tint = 0x1502EA7C; // type:func
+// Model resources.
+model_refresh_release_timer = 0x1502FD70; // type:func
+model_update_release_timers = 0x15084A18; // type:func
+gModelJoints = 0x800C4BE0;
+gModelTextures = 0x800C5338;
+gModelTextureCounts = 0x800C5628;
+gModelReleaseTimers = 0x800D2040;
+
+// Model resources, flat assets and render effects. Evidence: docs/evidence/names/model_resource_names.md
+// Model data and animation routes.
+model_relocate_display_list = 0x1503D368; // type:func
+animation_routes_relocate_pairs = 0x1503D45C; // type:func
+model_share_animation_routes = 0x1503D510; // type:func
+model_get_animation_route_source = 0x1503D5F0; // type:func
+model_load_animation_routes = 0x1503D660; // type:func
+model_save_texture_coordinates = 0x1503D804; // type:func
+model_count_display_list_triangles = 0x1503D984; // type:func
+model_get_data_byte = 0x1503DA3C; // type:func
+actor_prepare_representation_model = 0x1503DA9C; // type:func
+model_release_flat_textures = 0x1503DD1C; // type:func
+gModelVertexOffsets = 0x800C4020;
+gModelVertexOffsetCounts = 0x800C4310;
+gModelNormals = 0x800C5048;
+gModelAnimationRouteCounts = 0x800C5A90;
+gModelSavedTextureCoords = 0x800C6360;
+gModelRouteGroups = 0x80084410;
+gModelRouteGroupSizes = 0x80098888;
+gModelRouteGroup0 = 0x80098860;
+gModelRouteGroup1 = 0x80098874;
+gModelRouteGroup2 = 0x80098878;
+gModelRouteGroup3 = 0x8009887C;
+gModelRouteGroup4 = 0x80098884;
+// Representation lifetime.
+actor_allocate_view_lights = 0x150832AC; // type:func
+actor_allocate_animation = 0x150838EC; // type:func
+actor_prepare_representation_vertices = 0x15084044; // type:func
+actor_release_all_representation_vertices = 0x1508434C; // type:func
+actor_release_representation_vertices = 0x150843AC; // type:func
+actor_release_model_resources = 0x15084558; // type:func
+gModelVertexReferences = 0x800D1F80;
+// Flat assets and placed objects.
+flat_asset_release_delayed = 0x1510D720; // type:func
+flat_asset_release_immediate = 0x1510D7AC; // type:func
+placed_object_add_texture_binding = 0x1510D874; // type:func
+placed_object_emit_texture_segments = 0x1510D8C0; // type:func
+gPlacedObjectTextureBindingCount = 0x800D9ED0;
+gPlacedObjectTextureBindings = 0x800D9ED8;
+gFlatAssetScanRestricted = 0x800D9F60;
+// Reflected actors and attachments.
+actor_build_reflection_matrices = 0x15034F30; // type:func
+actor_reserve_reflection = 0x150356C8; // type:func
+actor_reflection_is_culled = 0x15035714; // type:func
+attachment_draw_reflections = 0x15035D6C; // type:func
+gActorReflections = 0x800C3F08;
+// Ground shadow effects.
+ground_shadow_create = 0x1510D970; // type:func
+ground_shadow_update = 0x1510DA84; // type:func
+ground_shadow_draw = 0x1510E120; // type:func
+collision_triangle_slopes = 0x1510E388; // type:func
+ground_shadow_restore_matrix = 0x1510E634; // type:func
+gGroundShadowSetupDisplayList = 0x800890C0;
+gGroundShadowTextureIds = 0x80091770;
+// View tint.
+view_update_tint = 0x1510CB10; // type:func
+gViewTintPhases = 0x800D9E70;
+gViewTintRates = 0x800D9E88;
+gViewTintAmplitudes = 0x800D9E98;
+gViewTintCurrent = 0x800D9EA8;
+gViewTintBase = 0x800D9EB4;
+gViewTintOverrides = 0x800D9EB8;
+// Zone actions and ambient light.
+weighted_zone_create = 0x1515F1B0; // type:func
+weighted_zone_prepend = 0x1515F25C; // type:func
+zone_dispatch_action = 0x1515F270; // type:func
+zone_apply_hit_6001d = 0x1515F2B8; // type:func
+zone_select_ambient_light = 0x1515F2E8; // type:func
+zone_create_ground_vapor = 0x150AF2E0; // type:func
+zone_apply_hit_60034 = 0x151A6B68; // type:func
+zone_apply_hit_6002d = 0x1515FB94; // type:func
+zone_burst_player = 0x1515FC60; // type:func
+zone_apply_hit_33 = 0x1515FC34; // type:func
+zone_apply_hit_6002e = 0x1515FBC4; // type:func
+zone_send_timed_effect_event = 0x150F884C; // type:func
+zone_ambient_preset_0 = 0x1515F338; // type:func
+zone_ambient_preset_1 = 0x1515F5C4; // type:func
+zone_pulse_ambient_light = 0x1515F850; // type:func
+gZoneActionHandlers = 0x8008B090;
+gZoneAmbientHandlers = 0x8008B0C0;
+gZoneAmbientRed = 0x800DCD94;
+gZoneAmbientGreen = 0x800DCD98;
+gZoneAmbientBlue = 0x800DCD9C;
+gZoneAmbientPhase = 0x800DCDA0;
+
+// Liquid effects and actor transitions. Evidence: docs/evidence/names/liquid_effect_names.md
+// Level and shared liquid data.
+level_default_liquid_kind = 0x15012720; // type:func
+gLiquidModeFlags = 0x800AB330;
+gLiquidColorFlags = 0x800AB404;
+gLiquidSplatDownVector = 0x800AB3E8;
+// Drop textures.
+liquid_pick_drop_texture_kind_0 = 0x151D8E6C; // type:func
+gLiquidDropTexturesKind0 = 0x800AB340;
+liquid_pick_drop_texture_kind_1 = 0x151D8EB0; // type:func
+liquid_pick_drop_texture_kind_2 = 0x151D8EBC; // type:func
+liquid_pick_drop_texture_kind_3 = 0x151D8EC8; // type:func
+liquid_pick_drop_texture_kind_4 = 0x151D8EFC; // type:func
+liquid_pick_drop_texture_kind_5 = 0x151D8F30; // type:func
+gLiquidDropTexturesKind5 = 0x800AB344;
+liquid_pick_drop_texture_kind_6 = 0x151D8F7C; // type:func
+liquid_pick_drop_texture_kinds_7_8 = 0x151D8FB0; // type:func
+liquid_pick_drop_texture_kind_9 = 0x151D8FBC; // type:func
+liquid_pick_drop_texture_kind_10 = 0x151D8FC8; // type:func
+liquid_pick_drop_texture_kind_11 = 0x151D8FD4; // type:func
+liquid_pick_drop_texture_kind_12 = 0x151D8FE0; // type:func
+gLiquidDropTexturesKind12 = 0x800AB34C;
+// Splat textures.
+liquid_pick_splat_texture_kind_0 = 0x151D97A8; // type:func
+gLiquidSplatTexturesKind0 = 0x800AB350;
+liquid_pick_splat_texture_kind_1 = 0x151D9878; // type:func
+gLiquidSplatTexturesKind1 = 0x800AB378;
+liquid_pick_splat_texture_kind_2 = 0x151D98D0; // type:func
+gLiquidSplatTexturesKind2 = 0x800AB384;
+liquid_pick_splat_texture_kind_3 = 0x151D9820; // type:func
+gLiquidSplatTexturesKind3 = 0x800AB36C;
+liquid_pick_splat_texture_kind_4 = 0x151D9918; // type:func
+gLiquidSplatTexturesKind4 = 0x800AB38C;
+liquid_pick_splat_texture_kind_5 = 0x151D9960; // type:func
+gLiquidSplatTexturesKind5 = 0x800AB394;
+liquid_pick_splat_texture_kind_6 = 0x151D99C8; // type:func
+gLiquidSplatTexturesKind6 = 0x800AB3A8;
+liquid_pick_splat_texture_kinds_7_8 = 0x151D9A20; // type:func
+gLiquidSplatTexturesKinds7And8 = 0x800AB3B4;
+liquid_pick_splat_texture_kind_9 = 0x151D9A68; // type:func
+gLiquidSplatTexturesKind9 = 0x800AB3BC;
+liquid_pick_splat_texture_kind_10 = 0x151D9AC0; // type:func
+gLiquidSplatTexturesKind10 = 0x800AB3C8;
+liquid_pick_splat_texture_kind_11 = 0x151D9ADC; // type:func
+gLiquidSplatTexturesKind11 = 0x800AB3CC;
+liquid_pick_splat_texture_kind_12 = 0x151D9B34; // type:func
+gLiquidSplatTexturesKind12 = 0x800AB3D8;
+// Mist colors.
+liquid_set_mist_color_kind_0 = 0x151DB004; // type:func
+liquid_set_mist_color_kinds_1_11 = 0x151DB068; // type:func
+liquid_set_mist_color_kind_2 = 0x151DB0CC; // type:func
+liquid_set_mist_color_kind_3 = 0x151DB15C; // type:func
+liquid_set_mist_color_kind_4 = 0x151DB1EC; // type:func
+liquid_set_mist_color_kind_5 = 0x151DB27C; // type:func
+liquid_set_mist_color_kind_6 = 0x151DB2A8; // type:func
+liquid_set_mist_color_kind_7 = 0x151DB2CC; // type:func
+liquid_set_mist_color_kind_8 = 0x151DB330; // type:func
+liquid_set_mist_color_kind_9 = 0x151DB3D8; // type:func
+liquid_set_mist_color_kind_10 = 0x151DB43C; // type:func
+liquid_set_mist_color_kind_12 = 0x151DB4CC; // type:func
+// Actor state and transition tables.
+actor_state_effect_is_out_of_water = 0x15159084; // type:func
+actor_state_effect_is_deep_water = 0x15159120; // type:func
+actor_state_effect_is_near_surface = 0x15159184; // type:func
+actor_state_effect_motion_state = 0x15159230; // type:func
+actor_state_effect_contact_state = 0x151592B8; // type:func
+gActorStateAnimationIds = 0x8008B040;
+actor_state_effect_select_profile = 0x15159370; // type:func
+actor_state_effect_matches = 0x1515942C; // type:func
+actor_state_effect_get_ground = 0x1515A920; // type:func
+gActorStateTransitionRules = 0x800A6200;
+gActorStateEffectCallbacks = 0x8008AFD0;
+gActorStateEffectProfiles = 0x8008B02C;
+gActorStateProfile0 = 0x800A62E0;
+gActorStateProfile1 = 0x800A62FC;
+gActorStateProfile2 = 0x800A6318;
+gActorStateProfile3 = 0x800A6334;
+gActorStateProfile4 = 0x800A6350;
+// Water entry and exit.
+actor_state_splash_ground_to_shallow = 0x151A99D0; // type:func
+actor_state_splash_ground_to_deep = 0x151A9AA4; // type:func
+actor_state_splash_air_to_shallow = 0x151A9BA0; // type:func
+actor_state_splash_air_to_deep = 0x151A9CA0; // type:func
+actor_state_splash_animation_to_shallow = 0x151A9DC0; // type:func
+actor_state_splash_animation_to_deep = 0x151A9EC0; // type:func
+actor_state_splash_leave_shallow = 0x151A9FC8; // type:func
+actor_state_splash_leave_deep = 0x151AA09C; // type:func
+actor_state_start_wake_at_surface = 0x151AA17C; // type:func
+actor_state_stop_wake_off_surface = 0x151AA1D0; // type:func
+actor_state_stop_wake_when_still = 0x151AA1F0; // type:func
+actor_state_start_wake_on_motion = 0x151AA210; // type:func
+actor_state_splash_submerge = 0x151AB1C4; // type:func
+actor_state_request_exit_timer = 0x151AB828; // type:func
+actor_state_create_body_drip = 0x151AB854; // type:func
+actor_state_splash_profile_1 = 0x151AE6B0; // type:func
+actor_state_create_drip_on_ground_flag = 0x151AA264; // type:func
+body_drip_stop_for_actor = 0x151ABE00; // type:func
+// Bubbles, blood drips and surface marks.
+gBubbleZoneEmitterPresets = 0x800A636C;
+bubble_column_particle_update = 0x1515A11C; // type:func
+bubble_create_with_ground = 0x1515A238; // type:func
+bubble_update_wobble = 0x1515A60C; // type:func
+bubble_update_wobble_and_surface = 0x1515A78C; // type:func
+bubble_emitter_update = 0x1515AB88; // type:func
+gBloodDripUpdateCallbacks = 0x80089AA0;
+actor_state_request_submerged_effects = 0x151AAABC; // type:func
+actor_state_request_surface_mark = 0x151AADF8; // type:func
+actor_state_create_submerged_drips = 0x151AB2C4; // type:func
+blood_drip_emit_submerged_bubbles = 0x151AB3A4; // type:func
+blood_drip_update_submerged = 0x151AB6B8; // type:func
+blood_drip_free_later_submerged = 0x151AB788; // type:func
+blood_drip_free_submerged = 0x151AB7D8; // type:func
+actor_state_request_mark_8 = 0x150C5DC0; // type:func
+actor_state_create_mark_8 = 0x150C6460; // type:func
+actor_state_update_mark_8 = 0x150C5E0C; // type:func
+actor_state_detach_mark_8 = 0x150C5EFC; // type:func
+actor_state_request_drips_4 = 0x150C5F40; // type:func
+actor_state_create_drips_4 = 0x150C5F94; // type:func
+blood_drip_emit_bubbles_4 = 0x150C60D8; // type:func
+blood_drip_update_emitter_4 = 0x150C63EC; // type:func
+blood_drip_free_later_emitter_4 = 0x150C6410; // type:func
+blood_drip_free_emitter_4 = 0x150C6438; // type:func
+gActorStateMark8Anchor = 0x800887D0;
+actor_state_request_mark_9 = 0x150C66F0; // type:func
+actor_state_create_mark_9 = 0x150C6D90; // type:func
+actor_state_update_mark_9 = 0x150C673C; // type:func
+actor_state_detach_mark_9 = 0x150C682C; // type:func
+actor_state_request_drips_5 = 0x150C6870; // type:func
+actor_state_create_drips_5 = 0x150C68C4; // type:func
+blood_drip_emit_bubbles_5 = 0x150C6A08; // type:func
+blood_drip_update_emitter_5 = 0x150C6D1C; // type:func
+blood_drip_free_later_emitter_5 = 0x150C6D40; // type:func
+blood_drip_free_emitter_5 = 0x150C6D68; // type:func
+gActorStateMark9Anchor = 0x800887E0;
+actor_state_update_surface_mark = 0x151AB090; // type:func
+actor_state_detach_surface_mark = 0x151AB180; // type:func
+sprite_effect_create_default = 0x151303BC; // type:func
+gActorFootRippleJoints = 0x800A8F70;
+// Surface splash bursts.
+gSurfaceSplashTrailRanges = 0x800A9040;
+gSurfaceSplashTrailStyles = 0x800A9068;
+gSurfaceSplashDropRanges = 0x800A9158;
+gSurfaceSplashDropStyles = 0x800A9180;
+surface_splash_emit_trail = 0x151AC078; // type:func
+surface_splash_emit_drop = 0x151AC61C; // type:func
+trail_motion_fade_by_eight = 0x151AC3CC; // type:func
+trail_motion_fade_by_sixteen = 0x151AADBC; // type:func
+surface_splash_trail_hit_ground = 0x151AC408; // type:func
+surface_splash_trail_hit_water = 0x151AC550; // type:func
+
+// Placed objects and wave surfaces. Evidence: docs/evidence/names/placed_object_names.md
+// State changes, lifts and doors.
+placed_object_update_lift = 0x150BFA7C; // type:func
+placed_object_contact_lift = 0x15117D3C; // type:func
+placed_object_update_sliding_door = 0x1511B07C; // type:func
+placed_object_contact_door = 0x151193AC; // type:func
+placed_object_lower_on_contact = 0x151152A8; // type:func
+placed_object_shake_and_drop = 0x15115368; // type:func
+placed_object_update_boiler_lift = 0x1511BEBC; // type:func
+placed_object_step_vertical_platform = 0x151155C0; // type:func
+placed_object_move_with_progress_byte = 0x1511575C; // type:func
+placed_object_update_vertical_door = 0x151193F4; // type:func
+placed_object_swing_to_right_angle = 0x1511DBC4; // type:func
+placed_object_move_on_activation = 0x15116984; // type:func
+placed_object_contact_activate_motion = 0x15116930; // type:func
+placed_object_activate_pair_fd_fe = 0x150CF0A0; // type:func
+placed_object_update_y_door_mode_3 = 0x1511898C; // type:func
+placed_object_update_four_panel_door = 0x1511F4D0; // type:func
+placed_object_raise_and_hide = 0x1511EC50; // type:func
+placed_object_slide_paired_z = 0x1511ED84; // type:func
+placed_object_update_motion_with_sound = 0x1511E780; // type:func
+placed_object_move_between_points = 0x151179BC; // type:func
+placed_object_update_drop_and_return = 0x151177C0; // type:func
+placed_object_move_to_target = 0x151169B4; // type:func
+placed_object_update_proximity_hinge = 0x15117F3C; // type:func
+placed_object_update_y_door_mode_0 = 0x1511896C; // type:func
+placed_object_update_z_door = 0x15118F24; // type:func
+placed_object_update_y_door = 0x151189AC; // type:func
+placed_object_reset_door_groups = 0x1511F980; // type:func
+placed_object_sync_door_group = 0x1511F990; // type:func
+placed_object_move_to_target_half_step = 0x15116BAC; // type:func
+placed_object_transform_hinge_point = 0x15117DA4; // type:func
+gPlacedObjectDoorCount = 0x800DBFC0;
+gPlacedObjectDoorGroups = 0x800DBFC8;
+gPlacedObjectMotionSounds = 0x80089260;
+gPlacedObjectMotionSoundsFromClosing = 0x80089262;
+// Rotation, contact and following.
+placed_object_spin_y = 0x1511515C; // type:func
+placed_object_spin_x = 0x151151FC; // type:func
+placed_object_spin_z = 0x151150BC; // type:func
+placed_object_tilt_x_from_contact = 0x15115F68; // type:func
+placed_object_contact_tilt = 0x15115EDC; // type:func
+placed_object_rock_xz = 0x1511C548; // type:func
+placed_object_rebound_x = 0x15117770; // type:func
+placed_object_update_cog_drive = 0x150C7870; // type:func
+placed_object_counterrotate_cog = 0x150C78E0; // type:func
+placed_object_rotate_cog = 0x150C7930; // type:func
+placed_object_update_x_spin_wave = 0x150C4D20; // type:func
+placed_object_update_sway = 0x1511DF6C; // type:func
+placed_object_spring_x = 0x151174F0; // type:func
+placed_object_update_proximity_tilt = 0x150EB614; // type:func
+placed_object_update_harbour_yaw = 0x150DFCA8; // type:func
+placed_object_update_frontend_clock = 0x1510AA44; // type:func
+placed_object_update_frontend_pendulum = 0x1510ADD8; // type:func
+placed_object_update_canyon_bob = 0x150DE6D8; // type:func
+placed_object_update_paddock_spinner = 0x150BE210; // type:func
+placed_object_update_jitter_tilt = 0x1511AF30; // type:func
+placed_object_interpolate_packed_path = 0x150BE2E8; // type:func
+placed_object_bob_and_sway = 0x151163C0; // type:func
+placed_object_spin_in_state_3 = 0x150EA944; // type:func
+placed_object_follow_transformed_point = 0x1511F31C; // type:func
+placed_object_follow_camera_arc = 0x1511EF40; // type:func
+placed_object_approach_spin_rates = 0x15116D7C; // type:func
+placed_object_spring_z = 0x151174A0; // type:func
+placed_object_spring_y = 0x151174C8; // type:func
+placed_object_copy_position_by_id = 0x1511F92C; // type:func
+placed_object_follow_actor_12 = 0x150C7D7C; // type:func
+placed_object_add_contact_offset = 0x15115E0C; // type:func
+placed_object_update_spinner = 0x1511650C; // type:func
+placed_object_actor_spin_push = 0x15116888; // type:func
+placed_object_step_spring_angle = 0x151172D8; // type:func
+placed_object_step_rebound_angle = 0x15117518; // type:func
+placed_object_rebound_z = 0x15117798; // type:func
+placed_object_face_camera_y = 0x1511BE5C; // type:func
+// Visibility and vertical offsets.
+placed_object_alpha_from_pulse = 0x1511BA24; // type:func
+placed_object_update_health_pickup = 0x15119FC0; // type:func
+placed_object_update_group_visibility = 0x1511C638; // type:func
+placed_object_bob_y = 0x151162D4; // type:func
+placed_object_follow_surface_height = 0x1511617C; // type:func
+placed_object_delayed_fade_out = 0x1511F3E8; // type:func
+placed_object_bob_and_sink = 0x1511F788; // type:func
+placed_object_contact_start_sink = 0x1511F768; // type:func
+placed_object_set_flag_by_camera_z = 0x150F33B0; // type:func
+placed_object_fade_by_camera_distance = 0x150E05F8; // type:func
+// Texture bindings and vertex motion.
+placed_object_update_cavern_rotation_and_scroll = 0x150BF760; // type:func
+placed_object_update_cavern_mesh_motion = 0x150BF21C; // type:func
+placed_object_scroll_relative_to_actor = 0x1511BDF4; // type:func
+placed_object_rotate_mesh_from_neighbors = 0x1511B7D4; // type:func
+placed_object_update_flame_mesh = 0x1511CB44; // type:func
+placed_object_update_linked_scroll = 0x1511D394; // type:func
+placed_object_animate_wavy_texture = 0x1511D7BC; // type:func
+placed_object_bind_rotating_texture_pairs = 0x150DE458; // type:func
+placed_object_animate_scrolling_texture = 0x1511A6FC; // type:func
+placed_object_update_linked_angle_bits = 0x150C7C90; // type:func
+placed_object_scroll_with_cog_speed = 0x150C7968; // type:func
+placed_object_animate_deformed_texture = 0x1511A838; // type:func
+placed_object_scroll_bound_texture = 0x150C4E9C; // type:func
+placed_object_animate_bobbing_texture = 0x1511A738; // type:func
+placed_object_start_texture_scroll = 0x15116110; // type:func
+placed_object_rotate_texture = 0x1511D9E4; // type:func
+placed_object_interpolate_morph_frames = 0x15116EA4; // type:func
+placed_object_animate_vertex_transform = 0x15119938; // type:func
+placed_object_find_texture_commands = 0x1511A410; // type:func
+placed_object_animate_texture = 0x1511A494; // type:func
+placed_object_offset_texture_coords = 0x1511BB04; // type:func
+texture_scroll_update_vertices = 0x15116058; // type:func
+texture_rotate_coordinates = 0x15094AB8; // type:func
+gPlacedObjectMorphAnimations = 0x80089320;
+gPlacedObjectTextureSequences = 0x80089324;
+gPlacedObjectScrollPresets = 0x80089444;
+gPlacedObjectBounceTextures = 0x8009177C;
+gPlacedObjectLoopTextures = 0x800917D8;
+gPlacedObjectTexturePairs = 0x80090204;
+// Wave surfaces.
+wave_surface_update_vertices = 0x15182C5C; // type:func
+wave_surface_reset = 0x15008E00; // type:func
+wave_surface_add_bank = 0x15008E10; // type:func
+wave_surface_update = 0x151827D0; // type:func
+wave_surface_sample_position = 0x15182F58; // type:func
+wave_surface_actor_push = 0x15182FDC; // type:func
+gWaveSurfaceBankCount = 0x800DDE50;
+gWaveSurfacePresetIndices = 0x800DDE54;
+gWaveSurfaceSamples = 0x800DDE60;
+gWaveSurfacePresets = 0x8008D050;
+// Scene groups and pickup effects.
+scene_groups_load = 0x15017578; // type:func
+scene_groups_rebase_objects = 0x150174C0; // type:func
+scene_group_find_other_member = 0x1508ECC0; // type:func
+scene_group_clear_header = 0x1508EDBC; // type:func
+scene_group_remove_by_member = 0x1508EE0C; // type:func
+placed_object_remove = 0x15114B94; // type:func
+placed_object_emit_health_pickup_effects = 0x151D69B4; // type:func
+gSceneGroupCount = 0x80087380;
+gSceneGroups = 0x800D23C0;
+
+// Placement rendering and scenery. Evidence: docs/evidence/names/placement_render_names.md
+// Placed object transforms and contacts.
+placed_objects_build_draw_matrices = 0x15113218; // type:func
+placed_objects_update_shadows = 0x15113C88; // type:func
+matrix_translate_local = 0x150442C0; // type:func
+placed_object_move_point = 0x15114348; // type:func
+placed_object_carry_actor = 0x1511473C; // type:func
+placed_object_update_sound_position = 0x15114CC4; // type:func
+placed_object_set_sound_volume_and_pitch = 0x15114F04; // type:func
+collision_check_layer_pointers = 0x15114F44; // type:func
+aim_track_first_actor = 0x15112520; // type:func
+gAimFirstActorDistanceSquared = 0x800DBEC0;
+sAimTurnSoundDelay = 0x80089234;
+gPlacedObjectDrawListRefs = 0x80089240;
+gPlacedObjectDrawLists = 0x800DBED0;
+gPlacedObjectDrawListView1 = 0x800DBED4;
+gPlacedObjectDrawListView2 = 0x800DBED8;
+gPlacedObjectDrawListView3 = 0x800DBEDC;
+gPlacedObjectMatrixBufferRefs = 0x80089250;
+gPlacedObjectMatrixBuffer0 = 0x800DBEE0;
+gPlacedObjectMatrixBuffer1 = 0x800DBEE4;
+placed_object_cache_mesh_pointers = 0x15004574; // type:func
+gPlacedObjectMeshIndex = 0x800DBF88;
+gPlacedObjectCachedCommands = 0x800DBF8C;
+gPlacedObjectCachedSourceVertices = 0x800DBF90;
+placed_object_mark_vertex_group = 0x151194D4; // type:func
+placed_object_init_vertex_groups = 0x151196D4; // type:func
+// Motion trail history.
+motion_trail_start_for_object = 0x1518894C; // type:func
+motion_trail_append = 0x15188A58; // type:func
+motion_trail_remove_actor = 0x15188AD0; // type:func
+motion_trail_sample_actor = 0x15188E48; // type:func
+motion_trail_sample_object = 0x15188F84; // type:func
+motion_trails_limit_actor_step = 0x15189118; // type:func
+motion_trail_release_actor_buffer = 0x151895A4; // type:func
+motion_trail_release_object_buffer = 0x151895CC; // type:func
+motion_trail_draw_actor = 0x151895F4; // type:func
+motion_trail_draw_object = 0x151897A4; // type:func
+gMotionTrailSampleCallbacks = 0x8008D580;
+gMotionTrailReleaseCallbacks = 0x8008D588;
+gActorMotionTrailMatrices = 0x800DF7C0;
+gActorMotionTrailAlpha = 0x800DF7C4;
+// Visibility and surface queries.
+visibility_load_level = 0x150025FC; // type:func
+gVisibilityRowBytes = 0x800DBE28;
+gVisibilityNodeCount = 0x800DBE2A;
+gVisibilityRowCount = 0x800DBE2C;
+visibility_cull_point_xz = 0x1503F800; // type:func
+visibility_cull_actor = 0x1503F904; // type:func
+camera_reset_distance_preset = 0x15005EA0; // type:func
+view_draw_second_level_pass = 0x15018F08; // type:func
+collision_set_actor_floor_margin = 0x15002F40; // type:func
+gCollisionActorFloorMargin = 0x800DBE64;
+collision_candidate_has_nonnegative_normal_y = 0x1510E670; // type:func
+collision_query_ground_in_range = 0x1510E7A4; // type:func
+collision_query_ground_default = 0x1510E82C; // type:func
+collision_query_ground_with_fallback_mode = 0x1510E8BC; // type:func
+collision_query_surfaces = 0x1510E950; // type:func
+collision_get_placed_object_height = 0x1510F648; // type:func
+collision_collect_overlapping_leaves = 0x1510F720; // type:func
+collision_get_slope_direction = 0x1510F820; // type:func
+gCollisionHighestCandidateY = 0x800DBE54;
+gCollisionCeilingY = 0x800DBE58;
+gCollisionGroundObjectIndexPlusOne = 0x800DBE60;
+gCollisionQueryX = 0x800DBE68;
+gCollisionQueryY = 0x800DBE6C;
+gCollisionQueryZ = 0x800DBE70;
+// Scenery textures.
+texture_swings_init = 0x1500FE30; // type:func
+level_dino_arena_init_texture_orbit = 0x1500FF9C; // type:func
+level_texture_orbit_reset = 0x15000AC0; // type:func
+display_list_find_texture_vertex_span = 0x1510BF60; // type:func
+level_texture_orbit_create = 0x1510C4AC; // type:func
+level_texture_orbit_update = 0x1510C8A8; // type:func
+level_texture_advance_frame = 0x151749A0; // type:func
+gLevelSecondaryDisplayList = 0x800B0E04;
+gDinoArenaOrbitTextureId = 0x800917B8;
+gLevelTextureOrbits = 0x800D9E60;
+gLevelTextureOrbitCount = 0x800D9E64;
+gLevelTextureFrame = 0x800DD405;
+gLevelTextureFrameTicks = 0x800DD406;
+// Ground sprite selection and drawing.
+ground_sprites_reset_vertex_buffers = 0x1500BE40; // type:func
+ground_sprites_place_rising = 0x1500B8F4; // type:func
+ground_sprites_place_held_frame = 0x1500BAB8; // type:func
+ground_sprites_place_arcing = 0x1500BC7C; // type:func
+ground_sprite_update_height = 0x1517B500; // type:func
+ground_sprite_update_rising = 0x1517B6E8; // type:func
+ground_sprite_update_held_frame = 0x1517B7A8; // type:func
+ground_sprite_update_arcing = 0x1517B7F8; // type:func
+ground_sprites_sort_by_axis = 0x1517B89C; // type:func
+ground_sprites_build_visible = 0x1517BBAC; // type:func
+ground_sprites_unpack_textures = 0x1517CFC4; // type:func
+ground_sprite_draw_billboard = 0x1517D074; // type:func
+ground_sprite_queue_billboard = 0x1517D578; // type:func
+ground_sprite_queue_for_view = 0x1517D5FC; // type:func
+ground_sprites_update_visible = 0x1517DE5C; // type:func
+ground_sprites_set_touch_point = 0x1517E05C; // type:func
+gGroundSpriteBillboardCount = 0x8008CEB0;
+gGroundSpriteSortAxis = 0x8008CEB4;
+gGroundSpriteVariantChoices = 0x8008CF00;
+gGroundSpriteSetupDL = 0x8008CFA0;
+gGroundSpriteTouchPoint = 0x800DD470;
+gGroundSpriteFrameAddresses = 0x800DD478;
+gGroundSpriteTexCoordLimits = 0x800DDB80;
+gGroundSpriteTextureIds = 0x800DDBC0;
+gGroundSpriteAnimationLengths = 0x800DDBD0;
+gGroundSpriteTouchedFrames = 0x800DDBE0;
+gGroundSpriteTwoPhaseMask = 0x800DDC00;
+gGroundSpriteBounceMask = 0x800DDC04;
+gGroundSpriteRandomDirectionMask = 0x800DDC08;
+gGroundSpriteReverseBits = 0x800DDC10;
+gGroundSpriteNearestDistances = 0x800DDC40;
+gGroundSpriteChoiceRows = 0x800DDC80;
+gGroundSpritePhases = 0x800DDC90;
+gGroundSpriteDrawCapacity = 0x800DDD0C;
+gGroundSpriteVertexBuffers = 0x800DDD10;
+gGroundSpriteBillboardPhase = 0x800DDD1C;
+gGroundSpriteBillboardTextureBase = 0x800DDD24;
+gGroundSpriteBillboards = 0x800DDD28;
+gGroundSpriteDrawCount = 0x800DDD58;
+gGroundSpriteDimensions = 0x800BE438;
+gGroundSpriteTriangleCounts = 0x800BE478;
+gGroundSpriteDrawPasses = 0x800DDBF0;

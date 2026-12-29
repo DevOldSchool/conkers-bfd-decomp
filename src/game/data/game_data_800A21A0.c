@@ -10,15 +10,15 @@
  * literals after those of game_12DAB0 and game_12E540.
  * Candidates: game_12D630, game_12D7E0 and game_12D7F0, linked between
  * game_12CCF0 and game_12DAB0 without .rodata of their own, and game_12DAB0,
- * whose func_15100600 receives the rows; none of them refers to the tables.
+ * whose beam_effect_create_for_actor receives the rows; none of them refers to the tables.
  * An object of its own at that place is as possible.
- * Read by: game_12F400 (func_151026BC).
+ * Read by: game_12F400 (beam_effect_create_preset).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-/* Start and end point and a style for each of seven kinds; func_151026BC passes row arg2 to
- * func_15100600. */
-const Vec3f D_800A21A0[7] = {
+/* Start and end point and a style for each of seven kinds; beam_effect_create_preset passes row arg2 to
+ * beam_effect_create_for_actor. */
+const Vec3f gBeamPresetStarts[7] = {
     { 0.0f, 36.0f, 76.0f },
     { -6.0f, -25.0f, 119.0f },
     { 0.0f, 66.0f, 74.0f },
@@ -27,7 +27,7 @@ const Vec3f D_800A21A0[7] = {
     { 7.0f, -54.0f, 57.0f },
     { 9.0f, -51.0f, 65.0f },
 };
-const Vec3f D_800A21F4[7] = {
+const Vec3f gBeamPresetEnds[7] = {
     { 0.0f, 36.0f, 130.0f },
     { -6.0f, -25.0f, 208.0f },
     { 0.0f, 66.0f, 274.0f },
@@ -36,4 +36,4 @@ const Vec3f D_800A21F4[7] = {
     { 7.0f, -113.0f, 57.0f },
     { 9.0f, -64.0f, 72.0f },
 };
-const u8 D_800A2248[7] = { 12, 0, 12, 9, 9, 9, 9 };
+const u8 gBeamPresetStyles[7] = { 12, 0, 12, 9, 9, 9, 9 };

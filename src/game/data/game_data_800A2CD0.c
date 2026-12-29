@@ -19,11 +19,12 @@
 /* The view tint presets. views_reset_tint takes the row of the level's viewTint, which names a row in each of
  * the three tables after it: rate, amplitude and base of the pulsing tint. The reader does not bound the
  * index; seven rows are what the other tables hold and what fits, and an eighth row of zeros is possible. */
-const u8 D_800A2CD0[7][3] = { { 0, 0, 0 }, { 0, 1, 1 }, { 0, 2, 2 }, { 0, 3, 3 }, { 0, 4, 4 }, { 0, 5, 5 }, { 0, 6, 6 } };
+const u8 gViewTintPresets[7][3] = { { 0, 0, 0 }, { 0, 1, 1 }, { 0, 2, 2 }, { 0, 3, 3 }, { 0, 4, 4 }, { 0, 5, 5 },
+    { 0, 6, 6 } };
 /* Rates: one row, as the first column above is 0 in every row. */
-const u8 D_800A2CE8[1][3] = { { 11, 23, 34 } };
+const u8 gViewTintRatePresets[1][3] = { { 11, 23, 34 } };
 /* Amplitudes: seven rows by the second column above (0 to 6) and by the space. */
-const u8 D_800A2CEC[7][3] = {
+const u8 gViewTintAmplitudePresets[7][3] = {
     { 20, 40, 20 },
     { 20, 20, 40 },
     { 0, 16, 40 },
@@ -33,7 +34,7 @@ const u8 D_800A2CEC[7][3] = {
     { 20, 20, 10 },
 };
 /* Bases: seven rows by the third column above (0 to 6) and by the space. */
-const u8 D_800A2D04[7][3] = {
+const u8 gViewTintBasePresets[7][3] = {
     { 80, 127, 235 },
     { 80, 235, 127 },
     { 0, 71, 70 },

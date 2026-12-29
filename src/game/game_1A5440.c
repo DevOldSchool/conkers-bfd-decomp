@@ -75,7 +75,7 @@ typedef struct Game1A5440Actor {
 
 void bcopy(void *, void *, s32);
 
-void func_15177F90(u8 count, s32 resource, u8 arg2, s32 x, s32 y, s32 z, s32 arg6, s32 arg7, s32 arg8,
+void swarm_create(u8 count, s32 resource, u8 arg2, s32 x, s32 y, s32 z, s32 arg6, s32 arg7, s32 arg8,
                    s32 arg9, s32 arg10) {
     Game1A5440ActorData data;
     Game1A5440Target *emitter;
@@ -156,12 +156,12 @@ void func_15177F90(u8 count, s32 resource, u8 arg2, s32 x, s32 y, s32 z, s32 arg
             break;
         }
         // RULE-EXCEPTION: uninitialised read, data.field18 (sp+0xC0) is never stored; the copy at
-        // 0x1517820C passes it to the child, whose func_15178268 reads it as state at 0x15178390
+        // 0x1517820C passes it to the child, whose swarm_update_member reads it as state at 0x15178390
         bcopy(&data, &object->data, sizeof(data));
         object->unk_48 = -1;
     }
 }
-void func_15178268(Game1A5440Actor *arg0) {
+void swarm_update_member(Game1A5440Actor *member) {
     f32 dz;
     s32 count;
     s32 step;
@@ -187,8 +187,8 @@ void func_15178268(Game1A5440Actor *arg0) {
     Game1A5440Target *target;
     s32 boost;
 
-    target = arg0->data.target;
-    angle = arg0->data.field2A;
+    target = member->data.target;
+    angle = member->data.field2A;
     x = target->x;
     y = target->y;
     z = target->z;
@@ -212,9 +212,9 @@ void func_15178268(Game1A5440Actor *arg0) {
             z = dz * dist + target->z;
         }
     }
-    delta.x = x - arg0->data.field20;
-    delta.z = z - arg0->data.field24;
-    count = arg0->data.field18 & 0xF;
+    delta.x = x - member->data.field20;
+    delta.z = z - member->data.field24;
+    count = member->data.field18 & 0xF;
     if (count == 0) {
         goal = vector_get_yaw_byte(&delta);
         goal += (random_u32() & 0x1F) - 15;
@@ -225,10 +225,10 @@ void func_15178268(Game1A5440Actor *arg0) {
         }
     } else {
         count--;
-        goal = (arg0->data.field18 >> 4) & 0xFF;
+        goal = (member->data.field18 >> 4) & 0xFF;
     }
-    arg0->data.field18 = ((goal & 0xFF) << 4) | count;
-    rate = arg0->data.field3B;
+    member->data.field18 = ((goal & 0xFF) << 4) | count;
+    rate = member->data.field3B;
     if (boost) {
         rate *= 2;
     }
@@ -250,19 +250,19 @@ void func_15178268(Game1A5440Actor *arg0) {
     scale = target->field32;
     sine = math_sin_byte(angle) * scale;
     sine2 = math_cos_byte(angle);
-    arg0->data.field26 = sine;
-    arg0->data.field28 = -sine2 * scale;
-    arg0->data.field2A = angle;
+    member->data.field26 = sine;
+    member->data.field28 = -sine2 * scale;
+    member->data.field2A = angle;
     speed = (random_u32() & 0x7F) + 100;
-    if ((random_u32() & 0x3F) + (y + 50.0f) < arg0->data.field22) {
-        arg0->data.field32 = -speed;
+    if ((random_u32() & 0x3F) + (y + 50.0f) < member->data.field22) {
+        member->data.field32 = -speed;
     } else {
-        arg0->data.field32 = speed;
+        member->data.field32 = speed;
     }
-    if (arg0->data.field30 > 0x400) {
-        arg0->data.field30 = 0x400;
-    } else if (arg0->data.field30 < -0x400) {
-        arg0->data.field30 = -0x400;
+    if (member->data.field30 > 0x400) {
+        member->data.field30 = 0x400;
+    } else if (member->data.field30 < -0x400) {
+        member->data.field30 = -0x400;
     }
     view = gCameras;
     heading = view->viewYaw * 0.7111111f;
@@ -270,11 +270,11 @@ void func_15178268(Game1A5440Actor *arg0) {
     // RULE-EXCEPTION: reuse, sine2 now holds the heading sine; the reference frame is 0x90 and a
     // separate local makes it 0x98 (score 323); reusing scale, dx or dz instead also scores 0
     sine2 = math_cos_byte(heading);
-    frame = arg0->data.field26 * sine2 - arg0->data.field28 * cosine2;
+    frame = member->data.field26 * sine2 - member->data.field28 * cosine2;
     if (frame >= 0) {
-        arg0->data.field44 = 0;
+        member->data.field44 = 0;
     } else {
-        arg0->data.field44 = 4;
+        member->data.field44 = 4;
         frame = -frame;
     }
     if (frame > 0x200) {
@@ -282,13 +282,13 @@ void func_15178268(Game1A5440Actor *arg0) {
     } else if (frame > 0x100) {
         index = 7;
     } else {
-        side = arg0->data.field26 * cosine2 + arg0->data.field28 * sine2;
+        side = member->data.field26 * cosine2 + member->data.field28 * sine2;
         if (side >= 0) {
             index = 8;
         } else {
             index = 9;
         }
     }
-    arg0->data.resource = D_8008CA4C[index];
-    arg0->data.field1C ^= 0x100;
+    member->data.resource = D_8008CA4C[index];
+    member->data.field1C ^= 0x100;
 }

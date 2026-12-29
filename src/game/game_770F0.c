@@ -5,30 +5,31 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_preserved_helper_groups.md
  */
 
-void func_15049C40(f32 *arg0, f32 *arg1) {
+void quaternion_align_sign(f32 *reference, f32 *quaternion) {
     f32 dot;
 
-    dot = (arg0[0] * arg1[0]) + (arg0[1] * arg1[1]) + (arg0[2] * arg1[2]) + (arg0[3] * arg1[3]);
+    dot = (reference[0] * quaternion[0]) + (reference[1] * quaternion[1]) +
+          (reference[2] * quaternion[2]) + (reference[3] * quaternion[3]);
     if (dot < 0.0f) {
-        arg1[0] = -arg1[0];
-        arg1[1] = -arg1[1];
-        arg1[2] = -arg1[2];
-        arg1[3] = -arg1[3];
+        quaternion[0] = -quaternion[0];
+        quaternion[1] = -quaternion[1];
+        quaternion[2] = -quaternion[2];
+        quaternion[3] = -quaternion[3];
     }
 }
 typedef struct {
     s32 indices[3];
-} Game770F0IndexCycle;
+} QuaternionAxisCycle;
 
 f32 func_10026530(f32);
 /*
  * This unit's .data from 0x80085FF0 to 0x80086000: the next-axis cycle {1, 2, 0} that
- * func_15049CB8 copies when it picks the largest diagonal element.
+ * quaternion_from_matrix copies when it picks the largest diagonal element.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game770F0IndexCycle D_80085FF0 = { { 1, 2, 0 } };
+QuaternionAxisCycle gQuaternionNextAxis = { { 1, 2, 0 } };
 
-void func_15049CB8(f32 matrix[4][4], f32 *result) {
+void quaternion_from_matrix(f32 matrix[4][4], f32 *result) {
     f32 root;
     s32 i;
     s32 j;
@@ -45,10 +46,10 @@ void func_15049CB8(f32 matrix[4][4], f32 *result) {
         result[2] = (matrix[2][0] - matrix[0][2]) * scale;
         result[3] = (matrix[0][1] - matrix[1][0]) * scale;
     } else {
-        Game770F0IndexCycle cycle;
+        QuaternionAxisCycle cycle;
         f32 scale;
 
-        cycle = D_80085FF0;
+        cycle = gQuaternionNextAxis;
         i = 0;
         if (matrix[0][0] < matrix[1][1]) {
             i = 1;
@@ -67,11 +68,11 @@ void func_15049CB8(f32 matrix[4][4], f32 *result) {
     }
 }
 /* Call context: sinf: unique active project prototype */
-/* Call context: func_15048360: unique active project prototype */
+/* Call context: math_acos_clamped: unique active project prototype */
 f32 sinf(f32);
-f32 func_15048360(f32);
+f32 math_acos_clamped(f32);
 
-void func_15049EDC(f32 *q0, f32 *q1, f32 t, f32 *out) {
+void quaternion_slerp(f32 *q0, f32 *q1, f32 t, f32 *out) {
     f32 dot;
     f32 inv;
 
@@ -90,7 +91,7 @@ void func_15049EDC(f32 *q0, f32 *q1, f32 t, f32 *out) {
         f32 theta;
         f32 scale1;
 
-        theta = func_15048360(dot);
+        theta = math_acos_clamped(dot);
         angleA = (1.0f - t) * theta;
         angleB = t * theta;
         sinTheta = sinf(theta);
@@ -108,43 +109,43 @@ void func_15049EDC(f32 *q0, f32 *q1, f32 t, f32 *out) {
         out[3] = inv * q0[3] + q1[3] * t;
     }
 }
-void func_1504A140(f32 *q, f32 m[4][4]) {
-    f32 s;
-    f32 ys;
-    f32 zs;
-    f32 ws;
+void quaternion_to_matrix(f32 *q, f32 m[4][4]) {
+    f32 scale;
+    f32 scaledX;
+    f32 scaledY;
+    f32 scaledZ;
+    f32 wx;
+    f32 wy;
+    f32 wz;
+    f32 xx;
     f32 xy;
     f32 xz;
-    f32 xw;
     f32 yy;
     f32 yz;
-    f32 yw;
     f32 zz;
-    f32 zw;
-    f32 ww;
 
-    s = 2.0f / (q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3]);
-    ys = q[1] * s;
-    zs = q[2] * s;
-    ws = q[3] * s;
-    xy = q[0] * ys;
-    xz = q[0] * zs;
-    xw = q[0] * ws;
-    yy = q[1] * ys;
-    yz = q[1] * zs;
-    yw = q[1] * ws;
-    zz = q[2] * zs;
-    zw = q[2] * ws;
-    ww = q[3] * ws;
-    m[0][0] = 1.0f - (zz + ww);
-    m[0][1] = yz + xw;
-    m[0][2] = yw - xz;
-    m[1][0] = yz - xw;
-    m[1][1] = 1.0f - (yy + ww);
-    m[1][2] = zw + xy;
-    m[2][0] = yw + xz;
-    m[2][1] = zw - xy;
-    m[2][2] = 1.0f - (yy + zz);
+    scale = 2.0f / (q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3]);
+    scaledX = q[1] * scale;
+    scaledY = q[2] * scale;
+    scaledZ = q[3] * scale;
+    wx = q[0] * scaledX;
+    wy = q[0] * scaledY;
+    wz = q[0] * scaledZ;
+    xx = q[1] * scaledX;
+    xy = q[1] * scaledY;
+    xz = q[1] * scaledZ;
+    yy = q[2] * scaledY;
+    yz = q[2] * scaledZ;
+    zz = q[3] * scaledZ;
+    m[0][0] = 1.0f - (yy + zz);
+    m[0][1] = xy + wz;
+    m[0][2] = xz - wy;
+    m[1][0] = xy - wz;
+    m[1][1] = 1.0f - (xx + zz);
+    m[1][2] = yz + wx;
+    m[2][0] = xz + wy;
+    m[2][1] = yz - wx;
+    m[2][2] = 1.0f - (xx + yy);
     m[0][3] = 0.0f;
     m[1][3] = 0.0f;
     m[2][3] = 0.0f;

@@ -53,7 +53,7 @@ void func_15017114(s32);
 s32 player_get_stat(s16, s16);
 s32 func_15083DA0(void);
 void spawns_update(s32, s32, s32);
-void func_15172CA8(s32);
+void player_clear_pending_warp(s32);
 
 void func_150169A0(s32 level) {
     s32 j;
@@ -247,7 +247,7 @@ void func_150169A0(s32 level) {
         }
     }
     spawns_update(level, 1, 1);
-    func_15172CA8(0);
+    player_clear_pending_warp(0);
     spawns_update(level, 1, 0);
 }
 

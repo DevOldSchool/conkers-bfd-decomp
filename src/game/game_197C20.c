@@ -7,31 +7,32 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_helper_pairs.md
  */
 
-s32 func_1516A770(u8 *arg0) {
-    s32 var_v1;
-    s32 var_v0;
+s32 text_box_split_messages(u8 *text) {
+    s32 messageCount;
+    s32 value;
     s32 delimiter;
 
-    var_v0 = *arg0;
-    var_v1 = 1;
+    value = *text;
+    messageCount = 1;
     delimiter = 0xBD;
-    if (var_v0 != 0) {
+    if (value != 0) {
         do {
-            if (delimiter == var_v0) {
-                arg0[0] = 0;
-                var_v1 += 1;
+            if (delimiter == value) {
+                text[0] = 0;
+                messageCount += 1;
             }
-            var_v0 = arg0[1];
-            arg0 += 1;
-        } while (var_v0 != 0);
+            value = text[1];
+            text += 1;
+        } while (value != 0);
     }
-    return var_v1;
+    return messageCount;
 }
 void text_measure(const void *, s32 *, s32 *, s32 *);
-u8 *func_1516C878(TextDescriptor *, s32, s16);
-s32 func_1516A770(u8 *);
+u8 *text_box_get_message(TextDescriptor *, s32, s16);
+s32 text_box_split_messages(u8 *);
 
-void *func_1516A7B0(u32 arg0, s32 actorIndex, s32 arg2, TextCallback callback, TextDescriptor *arg4, s32 arg5) {
+void *text_box_create(u32 descriptorIndex, s32 actorIndex, s32 arg2, TextCallback callback,
+                      TextDescriptor *suppliedDescriptor, s32 arg5) {
     TextBoxEffect *object;
 
     object = effect_create(0x51, 0, 0x74, 0, arg5, 2);
@@ -40,21 +41,21 @@ void *func_1516A7B0(u32 arg0, s32 actorIndex, s32 arg2, TextCallback callback, T
         s32 i;
         f32 margin;
 
-        if (arg4 == NULL) {
-            if (arg0 >= 0x100) {
-                descriptor = D_800DD258[arg0 - 0x100].data.descriptor;
+        if (suppliedDescriptor == NULL) {
+            if (descriptorIndex >= 0x100) {
+                descriptor = gTextBoxSecondaryBank[descriptorIndex - 0x100].data.descriptor;
             } else {
-                descriptor = D_800DD254[arg0].data.descriptor;
+                descriptor = gTextBoxPrimaryBank[descriptorIndex].data.descriptor;
             }
         } else {
-            descriptor = arg4;
+            descriptor = suppliedDescriptor;
         }
-        if (arg4 != NULL) {
-            object->unk_D = 2;
-        } else if (arg0 >= 0x100) {
-            object->unk_D = 1;
+        if (suppliedDescriptor != NULL) {
+            object->textSource = 2;
+        } else if (descriptorIndex >= 0x100) {
+            object->textSource = 1;
         } else {
-            object->unk_D = 0;
+            object->textSource = 0;
         }
         descriptor->actorIndex = actorIndex;
         descriptor->unk_0A = arg2;
@@ -63,22 +64,22 @@ void *func_1516A7B0(u32 arg0, s32 actorIndex, s32 arg2, TextCallback callback, T
         object->config = descriptor;
         object->state = 1;
         object->initialised = 0;
-        if (arg4 != NULL) {
+        if (suppliedDescriptor != NULL) {
             object->unk_14 = 1;
-            object->countdownStart = arg4->countdownStart;
+            object->countdownStart = suppliedDescriptor->countdownStart;
         } else {
             object->unk_14 = 0;
             object->countdownStart = descriptor->countdownStart >> 1;
         }
-        object->unk_18 = 0;
-        object->unk_1A = 0;
-        object->unk_28 = 0.0f;
+        object->fadeTicks = 0;
+        object->alpha = 0;
+        object->scale = 0.0f;
         object->width = 0.0f;
         object->height = 0.0f;
         // RULE-EXCEPTION: single-case switch, the extra case block keeps width/height/baseline homed; the if form scores 3886 (frame 0x60)
-        switch (object->unk_D) {
+        switch (object->textSource) {
         case 2:
-            descriptor->count = func_1516A770(descriptor->text.string);
+            descriptor->count = text_box_split_messages(descriptor->text.string);
             break;
         }
         for (i = 0; i < descriptor->count; i++) {
@@ -87,7 +88,7 @@ void *func_1516A7B0(u32 arg0, s32 actorIndex, s32 arg2, TextCallback callback, T
             s32 height;
             s32 baseline;
 
-            text = func_1516C878(descriptor, i, object->unk_D);
+            text = text_box_get_message(descriptor, i, object->textSource);
             text_measure(text, &width, &height, &baseline);
             if (object->width < width) {
                 object->width = width;
@@ -103,8 +104,8 @@ void *func_1516A7B0(u32 arg0, s32 actorIndex, s32 arg2, TextCallback callback, T
         }
         object->width = (object->width + margin * 0.5f) * 1.15f;
         object->height = (object->height + margin) * 1.04f;
-        object->text = func_1516C878(descriptor, 0, object->unk_D);
-        object->unk_20 = 0;
+        object->text = text_box_get_message(descriptor, 0, object->textSource);
+        object->messageIndex = 0;
         descriptor->flags &= ~0x7000;
         D_800CC4B3[descriptor->actorIndex * 0x32C] = 1;
         object->unk_E = 0;

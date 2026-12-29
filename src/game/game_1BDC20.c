@@ -236,7 +236,7 @@ void body_drip_update(void *arg0) {
                         motion.shape = emitter->shape;
                         collision_get_actor_ground(&motion.contact, self->spawn.actor);
                         motion.owner = self->owner;
-                        packet.texture = D_800AB310[self->owner];
+                        packet.texture = gLiquidDripBeamTextures[self->owner];
                         packet.modes = 0x1001;
                         packet.timer = 0x12C;
                         packet.frame = 0;
@@ -273,7 +273,7 @@ void body_drip_update(void *arg0) {
                                           (s32)&self->spawn.actor->jointMatrices[emitter->points[index].joint]);
                             packet.unk_28 = packet.position;
                             if (self->spawn.actor->waterY < packet.position.y - motion.low.y - motion.high.y) {
-                                flags = ((random_u32() % 1) ? 1 : 0) | (D_800AB404[self->owner] ? 0 : 2);
+                                flags = ((random_u32() % 1) ? 1 : 0) | (gLiquidColorFlags[self->owner] ? 0 : 2);
                                 head->particle = beam_effect_create(&packet, 0xC, 0, 0, 0xD, flags, 0x60, 0xFF, 0);
                                 if (head->particle != NULL) {
                                     memcpy(&head->particle->motion, &motion, 0x60);

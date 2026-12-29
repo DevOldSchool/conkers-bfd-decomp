@@ -516,10 +516,10 @@ struct Actor {
     /* 0x17C */ f32 ceilingY;  // lowest downward-facing surface above the actor, 20000 if none
     /* 0x180 */ f32 groundY;  // height of the ground below the actor, -10000 if none
     /* 0x184 */ u32 groundMaterial;  // material word of the ground triangle; the low five bits are the type
-    /* 0x188 */ void *groundTriangle;  // collision triangle below the actor; NULL when its corners were copied to unk18C, as func_1510E950 always does for actors
-    /* 0x18C */ s16 unk18C[3][3];  // corners of the ground triangle: x, y, z each
+    /* 0x188 */ void *groundTriangle;  // NULL when the query copies the corners into groundVertices
+    /* 0x18C */ s16 groundVertices[3][3];  // corners of the ground triangle: x, y, z each
     /* 0x19E */ u16 groundTriangleIndex;  // index of the ground triangle in the level's list, or in the list of the model stood on for layer 3
-    u16 unk_1A0;
+    /* 0x1A0 */ u16 groundObjectIndexPlusOne;  // layer 2 placement index plus one, zero for none
     /* 0x1A2 */ u16 groundLayer;  // collision layer the ground was found on, 0 to 3
     s16 unk_1A4;
     s16 unk1A6;
@@ -547,7 +547,7 @@ struct Actor {
     /* 0x1D1 */ s8  aimPitch;  // 200/65536 turn per unit, positive is down
     u16 pad1D2;
     /* 0x1D4 */ f32 (*jointMatrices)[4][4];  // one 4x4 matrix per joint, NULL while not drawn; actor_matrices_to_fixed turns them into fixed-point Mtx in place
-    f32 (*unk_1D8)[4][4];  // copy of jointMatrices that func_1502F948 makes, as many matrices
+    /* 0x1D8 */ f32 (*savedJointMatrices)[4][4];  // previous pose for moving platforms
     u8  unk_1DC;  // 0xFF at the start
     /* 0x1DD */ u8  ambientColor[3];  // red, green, blue; ambient light of the last draw, smoothed over time
     u8  unk_1E0[3];
@@ -646,7 +646,7 @@ struct Actor {
     u8  unk_25B;
     s32 taskAttributes;
     /* 0x260 */ void *morphBlend;  // blend between two vertex sets of the model: amount, rate and the two set numbers, 12 bytes; NULL for most models
-    void *hitVertices;  // world vertices of the actor's collision triangles, NULL for none; func_1502F948 copies the joint matrices only when there are some
+    void *hitVertices;  // world vertices of the collision triangles, NULL for none
     void *hitTriangleBounds;  // four s16 for each of those triangles: lowest x, lowest z, highest x, highest z (actor_build_vertices)
     void *hitTriangleHeights;  // two s16 for each of those triangles: lowest y, highest y (actor_build_vertices)
     /* 0x270 */ f32 scaledRadius;  // model radius times xz_scale
@@ -663,7 +663,7 @@ struct Actor {
     s8  unk287;
     /* 0x288 */ u8  soundTableIndex;  // index in D_800BE5A8
     u8  pad289[0x3];
-    /* 0x28C */ void *unk_28C[7][2]; // vertex buffers, one per frame, for each entry of representationModels
+    /* 0x28C */ void *representationVertices[7][2]; // vertex buffers, one per frame, for each entry of representationModels
     /* 0x2C4 */ u8  *representationModels;  // model ids
     /* 0x2C8 */ u8  automaticRepresentationCount;  // entries the distance to the view can select
     /* 0x2C9 */ u8  representationCount;  // all entries
@@ -889,7 +889,7 @@ struct Camera {
     /* 0x630 */ f32 autoRotateVelocity;  // velocity of yaw while camera_move_face_point turns the camera
     /* 0x634 */ u8  pad634[0xC];
     /* 0x640 */ s32 attributes;
-    /* 0x644 */ s32 floorTriangle;  // collision triangle below the camera; always 0, as func_1510E950 clears it when the corners go to floorVertices
+    /* 0x644 */ s32 floorTriangle;  // cleared when the query copies the corners into floorVertices
     /* 0x648 */ s32 floorVertices;  // the 3 corners of floorTriangle, 9 s16; this is the first word
     /* 0x64C */ u8  pad64C[0x10];
     /* 0x65C */ f32 pitchOffsetVelocity;
@@ -1262,7 +1262,7 @@ typedef struct PlacedObject {
     u16 sound;
     u8  unk_76[0x2];
     void (*contact)(struct PlacedObject *, Actor *);
-    // the halfwords of all three are read by lh in func_150BE2E8, 0x150BE2F4 to 0x150BE31C
+    // the halfwords of all three are read by lh in placed_object_interpolate_packed_path, 0x150BE2F4 to 0x150BE31C
     union {
         s32 w;
         f32 f;
@@ -1287,7 +1287,7 @@ typedef struct PlacedObject {
     u16 range;  // draw distance, 0 for the default
     /* 0x92 */ u8  contactForAllActors;  // 0 calls contact only for actors with a player index
     u8  unk_93;
-    /* 0x94 */ void *shadow;  // effect made by func_1510D970, NULL for none
+    /* 0x94 */ void *shadow;  // effect made by ground_shadow_create, NULL for none
     s32 unk_98;
     s32 unk_9C;
 } PlacedObject;
@@ -1337,7 +1337,7 @@ typedef struct SceneHeader {
     u8  unk_20;
     u8  flags;
     u8  unk_22[0x7];
-    /* 0x29 */ u8  viewTint;  // index into D_800A2CD0: rate, amplitude and base of a pulsing tint, applied while bit 0 of the view's specialFlags is set
+    /* 0x29 */ u8  viewTint;  // gViewTintPresets index, active while bit 0 of specialFlags is set
     u8  unk_2A;
     /* 0x2B */ u8  microcode;  // set of graphics microcode that microcode_load loads from D_80084078
     SceneMusic music;
@@ -1366,7 +1366,7 @@ typedef struct PathNode {
 } PathNode;
 
 /* Per-model defaults, gModelDescriptors[model]: bank 0x11's first relocated pointer,
- * 0x10 bytes into its block (func_15084558 steps back to free it). */
+ * 0x10 bytes into its block (actor_release_model_resources steps back to free it). */
 typedef struct ModelDescriptor {
     /* 0x00 */ s16 boxHeight;  // from the origin of matrix boxMatrix to the top along its second axis, times y_scale
     /* 0x02 */ s16 shadowSize;  // times xz_scale, 0 for no shadow
@@ -1389,7 +1389,7 @@ typedef struct ModelDescriptor {
     /* 0x20 */ s16 hitRadius;  // radius of the volume that hits are tested against, times xz_scale
     /* 0x22 */ s16 hitHalfHeight;  // times y_scale
     /* 0x24 */ s16 hitCenterY;  // above y_position, times y_scale
-    /* 0x26 */ u8 boxMatrix;  // index of the matrix whose origin and axes place the face made by func_1503A08C
+    /* 0x26 */ u8 boxMatrix;  // index of the matrix whose origin and axes place the face made by actor_update_model_box_points
     /* 0x27 */ u8 unk_27; /* matrix index */
     /* 0x28 */ u8 flags;
     /* 0x29 */ u8 jointTable;  // 1-based index into D_80084230, a list of joint and value pairs; 0 for none
@@ -1411,7 +1411,7 @@ typedef struct ModelDescriptor {
     /* 0x3E */ u16 minDrawDistance;  // times xz_scale, not drawn in a closer view; 0 uses collisionRadius, 1 for no limit
 } ModelDescriptor;
 
-/* 0xC-byte texture entry of a bank-01 model, D_800C5338[model][D_800C5628[model]].
+/* 0xC-byte texture entry of a bank-01 model, gModelTextures[model][gModelTextureCounts[model]].
  * model_load_descriptor_flat_textures loads each textureId and stores the result in address; values
  * below 0x10000000 have not been loaded yet. */
 typedef struct ModelTexture {
@@ -1421,9 +1421,9 @@ typedef struct ModelTexture {
     /* 0xA */ u16 height;
 } ModelTexture;
 
-/* 8-byte animation route, gModelAnimationRoutes[model][D_800C5A90[model]]; a route whose
+/* 8-byte animation route, gModelAnimationRoutes[model][gModelAnimationRouteCounts[model]]; a route whose
  * descriptor is 0x3E7 ends the table (animation_routes_relocate_event_offsets). A 0x10-byte header precedes
- * the table (func_1503D660): script entries, a second pointer, animation
+ * the table (model_load_animation_routes): script entries, a second pointer, animation
  * records and the records' byte size. */
 typedef struct AnimationRoute {
     /* 0x0 */ u16 descriptor;  // bank 02 segment of the animation; 999 ends the table, 0x7530 and up plays none

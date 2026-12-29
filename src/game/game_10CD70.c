@@ -23,9 +23,9 @@ typedef struct Game10CD70Actor {
 } Game10CD70Actor;
 
 void *actor_find_by_id(u8);
-void func_150A2864(u32, s32);
-void func_150A3444(s32, s16, s16, s16);
-void func_151749A0(s32, s32);
+void zone_set_disabled(u32, s32);
+void zone_set_position(s32, s16, s16, s16);
+void level_texture_advance_frame(s32, s32);
 
 void level_w2_harbour_update(s32 arg0) {
     Game10CD70Actor *actor;
@@ -44,19 +44,19 @@ void level_w2_harbour_update(s32 arg0) {
     u8 *scroll;
 
     if (arg0 == 0) {
-        func_151749A0(5, 4);
+        level_texture_advance_frame(5, 4);
         actorId = 6;
         slot = 3;
         for (iteration = 0; iteration < 2; iteration++) {
             actor = actor_find_by_id(actorId);
             if (actor != NULL) {
-                func_150A2864(slot, 0);
+                zone_set_disabled(slot, 0);
                 x = actor->x;
                 y = actor->y + 200.0f;
                 z = actor->z;
-                func_150A3444(slot, x, y, z);
+                zone_set_position(slot, x, y, z);
             } else {
-                func_150A2864(slot, 1);
+                zone_set_disabled(slot, 1);
             }
             actorId = 7;
             slot = 4;

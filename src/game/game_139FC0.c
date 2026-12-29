@@ -9,7 +9,7 @@
  */
 
 
-void func_1510CB10(s32 arg0) {
+void view_update_tint(s32 viewport) {
     s32 index;
     s32 step;
     s32 value;
@@ -19,15 +19,15 @@ void func_1510CB10(s32 arg0) {
     f32 wave;
     s32 adjustment;
 
-    if (gCameras[arg0].specialFlags & 1) {
-        enabled = D_800D9EB8[arg0][0];
+    if (gCameras[viewport].specialFlags & 1) {
+        enabled = gViewTintOverrides[viewport][0];
         step = gFrameTicks * 2;
         for (index = 0; index < 3; index++) {
-            value = D_800D9EA8[arg0][index];
+            value = gViewTintCurrent[viewport][index];
             if (enabled != 0) {
-                target = D_800D9EB8[arg0][index];
+                target = gViewTintOverrides[viewport][index];
             } else {
-                target = D_800D9EB4[index];
+                target = gViewTintBase[index];
             }
             if (target - value != 0) {
                 if (target - value < 0) {
@@ -42,25 +42,25 @@ void func_1510CB10(s32 arg0) {
                 } else {
                     value += step;
                 }
-                D_800D9EA8[arg0][index] = value;
+                gViewTintCurrent[viewport][index] = value;
             }
-            wave = D_800D9E98[arg0][index] * math_cos_byte(D_800D9E70[arg0][index] >> 4);
+            wave = gViewTintAmplitudes[viewport][index] * math_cos_byte(gViewTintPhases[viewport][index] >> 4);
             adjustment = (s32)wave + value - 127;
             if (adjustment >= 0) {
-                D_800D9B68[arg0][index] += adjustment;
+                gViewPrimitiveColors[viewport][index] += adjustment;
             } else {
-                D_800D9B78[arg0][index] -= adjustment;
+                gViewEnvironmentColors[viewport][index] -= adjustment;
             }
-            if (D_800D9B68[arg0][index] >= 128) {
-                D_800D9B68[arg0][index] = 127;
+            if (gViewPrimitiveColors[viewport][index] >= 128) {
+                gViewPrimitiveColors[viewport][index] = 127;
             }
-            if (D_800D9B78[arg0][index] >= 128) {
-                D_800D9B78[arg0][index] = 127;
+            if (gViewEnvironmentColors[viewport][index] >= 128) {
+                gViewEnvironmentColors[viewport][index] = 127;
             }
-            D_800D9E70[arg0][index] += D_800D9E88[arg0][index];
-            D_800D9E70[arg0][index] &= 0xFFF;
+            gViewTintPhases[viewport][index] += gViewTintRates[viewport][index];
+            gViewTintPhases[viewport][index] &= 0xFFF;
         }
-        D_800D9EB8[arg0][0] = 0;
+        gViewTintOverrides[viewport][0] = 0;
     }
 }
 
@@ -72,8 +72,13 @@ typedef struct Game139FC0Command {
 } Game139FC0Command;
 
 Game139FC0Command *render_set_tint_colors(Game139FC0Command *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    { Game139FC0Command *command = arg0++; command->w0 = _SHIFTL(0xFA, 24, 8) | _SHIFTL(0xF2, 8, 8) | _SHIFTL(0, 0, 8); command->w1 = _SHIFTL(D_800D9B68[arg3][0], 24, 8) | _SHIFTL(D_800D9B68[arg3][1], 16, 8) | _SHIFTL(D_800D9B68[arg3][2], 8, 8) | _SHIFTL(arg1, 0, 8); }
-    { Game139FC0Command *command = arg0++; command->w0 = _SHIFTL(0xFB, 24, 8); command->w1 = _SHIFTL(D_800D9B78[arg3][0], 24, 8) | _SHIFTL(D_800D9B78[arg3][1], 16, 8) | _SHIFTL(D_800D9B78[arg3][2], 8, 8) | _SHIFTL(arg2, 0, 8); }
+    { Game139FC0Command *command = arg0++; command->w0 = _SHIFTL(0xFA, 24, 8) | _SHIFTL(0xF2, 8, 8) | _SHIFTL(0, 0,
+        8); command->w1 = _SHIFTL(gViewPrimitiveColors[arg3][0], 24, 8) | _SHIFTL(gViewPrimitiveColors[arg3][1],
+        16, 8) | _SHIFTL(gViewPrimitiveColors[arg3][2], 8, 8) | _SHIFTL(arg1, 0, 8); }
+    { Game139FC0Command *command = arg0++; command->w0 = _SHIFTL(0xFB, 24,
+        8); command->w1 = _SHIFTL(gViewEnvironmentColors[arg3][0], 24,
+        8) | _SHIFTL(gViewEnvironmentColors[arg3][1], 16, 8) | _SHIFTL(gViewEnvironmentColors[arg3][2], 8,
+        8) | _SHIFTL(arg2, 0, 8); }
     return arg0;
 }
 void *memory_alloc(s32, s32, s32, s32);
@@ -282,7 +287,7 @@ u8 *flat_asset_rom_address(s32 resourceIndex) {
 void func_150AD770(void);
 
 /* With bit 0x40 set, the destination holds the packed buffer and its byte offset
- * until the decoder overwrites them. func_1510D7AC frees the same first word. */
+ * until the decoder overwrites them. flat_asset_release_immediate frees the same first word. */
 typedef struct Game139FC0PendingDecode {
     u8 *buffer;
     s32 offset;
@@ -293,7 +298,7 @@ void flat_asset_release_unused(void) {
     s32 start;
     s32 index;
 
-    if (D_800D9F5C != -1 && (D_800DBDBA || D_800D9F60 == 0)) {
+    if (D_800D9F5C != -1 && (D_800DBDBA || gFlatAssetScanRestricted == 0)) {
         if (D_800DBDBA) {
             D_800DBDBA--;
         }

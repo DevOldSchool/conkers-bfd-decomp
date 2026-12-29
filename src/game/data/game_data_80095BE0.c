@@ -10,7 +10,8 @@
  * literal is loaded by zone_ambient_start_color_cycle, while every reader here is ground_sprites_find_textures or a later function. So the
  * bytes show a second original object inside game_36680. It starts at ground_sprites_load_choices: that is the only
  * function on a 16-byte address after zone_ambient_start_color_cycle and not after ground_sprite_type_init, which reads D_80095CC4 here.
- * ground_sprites_place_pattern, func_1500BE40 and ground_sprites_create also start on 16-byte addresses, but with a start at one of
+ * ground_sprites_place_pattern, ground_sprites_reset_vertex_buffers and ground_sprites_create also start on
+ * 16-byte addresses, but with a start at one of
  * them ground_sprite_type_init would be in the first object and would read D_80095CC4 as an extern of another object;
  * only then is a later start possible. The thirteen zero bytes after the last table reach a 16-byte address,
  * where an object can end; the textures at 0x80095CE0 are in a file of their own for that reason.
@@ -27,8 +28,9 @@ const f32 D_80095C28[15] = {
     7.0f, 32.0f, 22.0f, -30.0f, 25.0f, 0.0f, 0.0f, 27.0f,
     -27.0f, -22.0f, -30.0f, 50.0f, 5.0f, -47.0f, -5.0f,
 };
-/* Pairs of weights for ground_sprites_scatter_on_triangle, func_1500B8F4, func_1500BAB8 and func_1500BC7C, which walk as many pairs
- * as the creator asks for; eight is the largest number in game_1A89B0's D_8008CF00. */
+/* Pairs of weights for ground_sprites_scatter_on_triangle, ground_sprites_place_rising,
+ * ground_sprites_place_held_frame and ground_sprites_place_arcing, which walk as many pairs
+ * as the creator asks for; eight is the largest number in game_1A89B0's gGroundSpriteVariantChoices. */
 const f32 gGroundSpriteScatterWeights[8][2] = {
     { 0.5f, 0.5f },
     { 0.3f, 0.12f },

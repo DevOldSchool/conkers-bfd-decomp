@@ -61,8 +61,9 @@ CACHED_UNITS = 6  # parsed units each worker process keeps
 
 # Functions where a review found the inferred type wrong or doubtful. Naming one on the command line tries it again.
 HELD_FUNCTIONS = frozenset({
-    "func_15080828", "func_150EB614", "func_150EEE00", "func_1502F948", "func_1502EA0C", "func_1519F48C",
-    "func_151CE6D0", "func_150139AC", "func_15109064", "func_15105548", "func_15135480", "func_150F739C"})
+    "func_15080828", "placed_object_update_proximity_tilt", "func_150EEE00",
+    "actor_save_platform_matrices", "actor_start_pulsing_tint", "func_1519F48C", "func_151CE6D0",
+    "func_150139AC", "func_15109064", "func_15105548", "func_15135480", "func_150F739C"})
 
 
 def log(message: str) -> None:

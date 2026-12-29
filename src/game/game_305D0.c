@@ -120,10 +120,10 @@ void flat_assets_reset(void) {
     D_800D9F58 = 0xFFFF;
     D_800D9F5C = -1;
     if ((gLevel != LEVEL_W1_BARN_INSIDE) && (gLevel != LEVEL_W1_VOLCANO_RACE)) {
-        D_800D9F60 = 0;
+        gFlatAssetScanRestricted = 0;
         return;
     }
-    D_800D9F60 = 1;
+    gFlatAssetScanRestricted = 1;
 }
 /*
  * Stored size of each of the 0x1E52 assets at D_1A37E0, in order. They are
@@ -704,15 +704,15 @@ void collision_load_level(s32 level) {
 void collision_tree_alloc(void);
 void collision_tree_build(s32, s16 *, s16 *);
 void collision_tree_build_single(s32);
-void func_150025FC(void);
+void visibility_load_level(void);
 
 void collision_build_trees(void) {
     collision_tree_alloc();
-    collision_tree_build(0, &D_800DBE2A, &D_800DBE2C);
+    collision_tree_build(0, &gVisibilityNodeCount, &gVisibilityRowCount);
     collision_tree_build(1, 0, 0);
     collision_tree_build_single(2);
     collision_select_layer(0);
-    func_150025FC();
+    visibility_load_level();
     D_800DBE62 = 1;
 }
 /* Descriptive role: flat_asset_find_cached_index.

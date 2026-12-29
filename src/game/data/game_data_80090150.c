@@ -16,7 +16,7 @@
  *   0x80090148 are variables that nothing reads, not padding.
  * - It is one or several objects that hold only data. Such an object can
  *   begin at any 16-byte address inside the block at which an object starts
- *   (97 of the 404 do), outside D_80090298, D_80090324 and gTextureSources.
+ *   (97 of the 404 do), outside gSharedTextureIds, D_80090324 and gTextureSources.
  * The bytes do not decide, and nothing shows a boundary inside the block: no
  * zero byte in it is padding between objects. The file is one file because the range is one
  * run, not because one object is proven.
@@ -27,18 +27,18 @@
  * same file and for one of another.
  * Limits of the evidence:
  * - 420 bytes have their type from a reader and their count only by fit up to
- *   the next object ("count by fit" below): D_80090204, D_80090214, the
+ *   the next object ("count by fit" below): gPlacedObjectTexturePairs, D_80090214, the
  *   five three-frame tables D_800909A0, D_800909A8, D_800909AC, D_800909B0
  *   and D_800909B4, gTextureSources[189] to [206] with their frame tables
- *   D_80090B18 to D_80090B5C, D_80091564 and D_80091770.
+ *   D_80090B18 to D_80090B5C, D_80091564 and gGroundShadowTextureIds.
  * - 156 bytes are read by no code ("not read" below) and are defined because
  *   they lie inside the run: D_8009025C, D_80090268, five words of
- *   D_80090298, D_8009030C, D_80090394, D_800903A0, D_800907AC to
+ *   gSharedTextureIds, D_8009030C, D_80090394, D_800903A0, D_800907AC to
  *   D_800907E0, D_800917BC and the last eight bytes of D_80091514.
  * - A word that code reads by its own address mostly compiles the same as a
  *   variable and as an array element with a constant index, so the id words
  *   and lists up to D_80090358 are split where the readers name them. The
- *   code decides three cases: D_80090298 and D_80090324 are one object each
+ *   code decides three cases: gSharedTextureIds and D_80090324 are one object each
  *   (units load their address and read at offsets), and the five words that
  *   air_gauge_update reads in D_80090258 to D_80090270 are variables (see the
  *   comment there).
@@ -65,16 +65,15 @@ s32 D_800901C4[11] = {
  * before their records. */
 u32 D_800901F0[5] = { 0x909, 0x90B, 0x90C, 0x90D, 0x90E };
 
-/* Two texture ids for each kind of the object of game_10B7D0: func_150DE458 takes the row state->kind and
- * passes both ids to flat_asset_load. Count by fit: two rows reach D_80090214, and the reader does not bound
- * the kind. */
-s32 D_80090204[2][2] = { { 0x692, 0x693 }, { 0x694, 0x695 } };
+/* In game_10B7D0, placed_object_bind_rotating_texture_pairs uses state->kind to select a row
+ * and passes both IDs to flat_asset_load. Two rows fit up to D_80090214. The index is unchecked. */
+s32 gPlacedObjectTexturePairs[2][2] = { { 0x692, 0x693 }, { 0x694, 0x695 } };
 
-/* Texture ids that func_1502460C of game_50D80 indexes with a byte of its record and stores in a bone's
+/* Texture ids that cutscene_handle_control_event of game_50D80 indexes with a byte of its record and stores in a bone's
  * textures. Count by fit: five words reach D_80090228, and the index comes from data. */
 s32 D_80090214[5] = { 0x1063, 0x1065, 0x1064, 0x1066, 0x1C0C };
 
-/* Two texture ids that func_15031A50 of game_5D2C0 stores in textures[0]. */
+/* Two texture ids that attachment_apply_actor_effects of game_5D2C0 stores in textures[0]. */
 s32 D_80090228 = 0x1C0D;
 s32 D_8009022C = 0x1C0E;
 
@@ -95,20 +94,20 @@ s32 D_80090268 = 0x797; /* not read */
 s32 D_8009026C = 0xE41;
 s32 D_80090270 = 0xE49;
 
-/* The texture ids of nine frames: func_150F56B0 of game_122B60 indexes them with a frame it computes as 0 to
+/* The texture ids of nine frames: attachment_update_texture_frame of game_122B60 indexes them with a frame it computes as 0 to
  * 8. */
-s32 D_80090274[9] = { 0xCB2, 0xCB3, 0xCB4, 0xCB5, 0xCB6, 0xCB7, 0xCB8, 0xCB9, 0xCBA };
+s32 gAttachmentTextureFrames[9] = { 0xCB2, 0xCB3, 0xCB4, 0xCB5, 0xCB6, 0xCB7, 0xCB8, 0xCB9, 0xCBA };
 
 /* One object of 29 texture ids. game_3D5C0, game_105760 and game_1AC2F0 load its address and read at offsets
  * up to 0x70. game_3C3D0, game_3C6C0, game_EC420, game_5D2C0, game_1483E0, game_3D2E0, game_3D6F0,
  * game_3F120, game_3BA70 and game_3D780 read single elements. Elements 0, 18, 22, 23 and 24 are not read. */
-s32 D_80090298[29] = {
+s32 gSharedTextureIds[29] = {
     0xF59, 0x7B0, 0x1141, 0x113E, 0x113F, 0x1140, 0x548, 0x547, 0x102D, 0xA54,
     0xA55, 0xA56, 0x7A4, 0x7A5, 0xECF, 0xED0, 0x730, 0x14B, 0x14C, 0x154,
     0x1FA, 0xFDD, 0x101C, 0x10A1, 0x10A0, 0x609, 0x60A, 0x1C23, 0xCB1,
 };
 
-/* Not read: one texture id between the last element of D_80090298 and D_80090310. */
+/* Not read: one texture id between the last element of gSharedTextureIds and D_80090310. */
 s32 D_8009030C = 0xD07;
 
 /* Texture ids read one by one: D_80090310 and D_80090314 by game_3E460, D_80090318 and D_8009031C by
@@ -120,7 +119,8 @@ s32 D_8009031C = 0x127;
 s32 D_80090320 = 0xB09;
 
 /* One object of 13 texture ids. level_wmp_heist_draw of game_12D7F0 reads elements 0 to 4 and level_w2_harbour_draw of
- * game_10D080 elements 8 to 12, both from the object's address. Elements 5 to 7 are a list of D_80089324,
+ * game_10D080 elements 8 to 12, both from the object's address. Elements 5 to 7 are a list of
+ * gPlacedObjectTextureSequences,
  * the table game_1478C0 reads. */
 s32 D_80090324[13] = {
     0x60B, 0x60C, 0x60D, 0x16C, 0xC7D, 0x102, 0x103, 0x104, 0x766, 0x767,
@@ -779,24 +779,24 @@ TextureSource D_80091750 = { { (u32)D_8009174C }, 1, 0, 32, 16, 0, 2 };
 u32 D_8009175C[2] = { 0x67B, 0x67C };
 TextureSource D_80091764 = { { (u32)D_8009175C }, 2, 0, 16, 16, 0, 2 };
 
-/* Texture ids that func_1510E120 of game_13AE20 indexes with a byte of its object. Count by fit: three words
- * reach D_8009177C. */
-s32 D_80091770[3] = { 0x11A9, 0x1062, 0x443 };
+/* Texture ids that ground_shadow_draw of game_13AE20 indexes with a byte of its object. Count by fit: three words
+ * reach gPlacedObjectBounceTextures. */
+s32 gGroundShadowTextureIds[3] = { 0x11A9, 0x1062, 0x443 };
 
-/* A list of 15 texture ids, named by 21 records of D_80089324, the table game_1478C0 reads. */
-s32 D_8009177C[15] = {
+/* A list of 15 texture ids, named by 21 records of gPlacedObjectTextureSequences, the table game_1478C0 reads. */
+s32 gPlacedObjectBounceTextures[15] = {
     0x1C14, 0x1C1B, 0x1C1C, 0x1C1D, 0x1C1E, 0x1C1F, 0x1C20, 0x1C21, 0x1C22, 0x1C15,
     0x1C16, 0x1C17, 0x1C18, 0x1C19, 0x1C1A,
 };
 
-/* A texture id that func_1500FF9C of game_3D2E0 and game_139410 pass on. */
-s32 D_800917B8 = 0x14C;
+/* A texture id that level_dino_arena_init_texture_orbit of game_3D2E0 and game_139410 pass on. */
+s32 gDinoArenaOrbitTextureId = 0x14C;
 
-/* Not read: the seven ids that follow D_800917B8 in number. */
+/* Not read: the seven ids that follow gDinoArenaOrbitTextureId in number. */
 s32 D_800917BC[7] = { 0x14D, 0x14E, 0x14F, 0x150, 0x151, 0x152, 0x153 };
 
-/* A list of three texture ids, named by D_80089324[16] and [17]. */
-s32 D_800917D8[3] = { 0xFF, 0x100, 0x101 };
+/* A list of three texture ids, named by gPlacedObjectTextureSequences[16] and [17]. */
+s32 gPlacedObjectLoopTextures[3] = { 0xFF, 0x100, 0x101 };
 
 /* Frame tables of two gTextureSources entries. */
 u32 D_800917E4[1] = { 0xE20 }; /* [3] */

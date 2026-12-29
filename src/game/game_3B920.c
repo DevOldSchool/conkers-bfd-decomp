@@ -31,8 +31,8 @@ void effects_init_level(s32 level) {
     gEffectWalkDepth = -1;
     bzero(gEffectWalkNext, sizeof(gEffectWalkNext));
     D_800DD404 = 0xFF;
-    D_800DD405 = 0;
-    D_800DD406 = 0;
+    gLevelTextureFrame = 0;
+    gLevelTextureFrameTicks = 0;
     D_800E0930 = 0;
     D_800E0934 = 0;
     gBulletHitObjectCallback = 0;
@@ -40,7 +40,7 @@ void effects_init_level(s32 level) {
     gZoneDriftingModelEmitterStarted = 0;
     gTextureSwings = NULL;
     {
-        s8 result = func_15012720();
+        s8 result = level_default_liquid_kind();
 
         gLevelLiquidKind = result;
     }

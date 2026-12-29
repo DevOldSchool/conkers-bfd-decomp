@@ -397,7 +397,7 @@ void bite_blood_update(TimedEffect *arg0) {
                     Game1DD500SparkMotion motion;
 
                     last->next = head;
-                    packet.texture = D_800AB310[list->kind];
+                    packet.texture = gLiquidDripBeamTextures[list->kind];
                     packet.modes = 0x1001;
                     packet.timer = random_u32() % 51 + 0x34;
                     packet.frame = 0;

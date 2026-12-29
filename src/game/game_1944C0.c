@@ -909,14 +909,14 @@ void func_15168BE4(Game1944C0State *arg0, u8 arg1, s32 group) {
 typedef struct Game1944C0Command {
     u32 w0, w1;
 } Game1944C0Command;
-void func_15043D90(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
+void matrix_scale_rotate_translate_fixed(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 
 void *func_15168C4C(Game1944C0Command *gdl, Game1944C0RenderState *arg1, s32 arg2) {
     Game1944C0Command *result;
     s32 texture;
     u8 loaded;
 
-    func_15043D90((s32)arg1->matrices[gFrameBufferIndex], arg1->field9C, arg1->fieldA0, arg1->fieldA4,
+    matrix_scale_rotate_translate_fixed((s32)arg1->matrices[gFrameBufferIndex], arg1->field9C, arg1->fieldA0, arg1->fieldA4,
                    arg1->valuesC0[0], arg1->valuesC0[1], arg1->valuesC0[2],
                    arg1->values90[0], arg1->values90[1], arg1->values90[2]);
     { Game1944C0Command *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
@@ -1247,7 +1247,7 @@ extern Gfx D_80088848[];
 extern Gfx D_800889E0[];
 extern Gfx D_80088BE0[];
 extern Gfx D_80088C00[];
-extern Gfx D_800890C0[];
+extern Gfx gGroundShadowSetupDisplayList[];
 extern Gfx D_80089700[];
 extern Gfx D_80089730[];
 extern Gfx D_80089BC0[];
@@ -1553,7 +1553,7 @@ Game1944C0Class gEffectTypes[104] = {
         (Game1944C0DestroyCallback)swarm_destroy, (Game1944C0DestroyCallback)swarm_destroy, 0,
     },
     /* 59 */ {
-        (Game1944C0NodeCallback)moving_effect_update, NULL, (Game1944C0DrawCallback)func_15178750, NULL,
+        (Game1944C0NodeCallback)moving_effect_update, NULL, (Game1944C0DrawCallback)swarm_draw_member, NULL,
         D_800873D0, (Game1944C0PreCallback)func_15169668, NULL, NULL, NULL, NULL, NULL, NULL, 1,
     },
     /* 60 */ {
@@ -1626,8 +1626,9 @@ Game1944C0Class gEffectTypes[104] = {
         (Game1944C0DestroyCallback)quad_effect_call_free_later, (Game1944C0DestroyCallback)quad_effect_call_free, 1,
     },
     /* 75 */ {
-        (Game1944C0NodeCallback)func_1510DA84, NULL, (Game1944C0DrawCallback)func_1510E120, NULL,
-        D_800890C0, NULL, NULL, NULL, (Game1944C0PostCallback)func_1510E634, NULL, NULL, NULL, 1,
+        (Game1944C0NodeCallback)ground_shadow_update, NULL, (Game1944C0DrawCallback)ground_shadow_draw, NULL,
+        gGroundShadowSetupDisplayList, NULL, NULL, NULL, (Game1944C0PostCallback)ground_shadow_restore_matrix,
+            NULL, NULL, NULL, 1,
     },
     /* 76 */ {
         (Game1944C0NodeCallback)animated_model_effect_update, NULL, (Game1944C0DrawCallback)animated_model_effect_draw, NULL,
@@ -1652,7 +1653,7 @@ Game1944C0Class gEffectTypes[104] = {
         (Game1944C0DestroyCallback)action_marker_free, (Game1944C0DestroyCallback)action_marker_free, 0,
     },
     /* 81 */ {
-        (Game1944C0NodeCallback)func_1516AA70, NULL, (Game1944C0DrawCallback)text_box_draw, NULL,
+        (Game1944C0NodeCallback)text_box_update, NULL, (Game1944C0DrawCallback)text_box_draw, NULL,
         D_800873D0, NULL, NULL, NULL, NULL, D_80087408, NULL, NULL, -1,
     },
     /* 82 */ {
@@ -1756,7 +1757,7 @@ void (*gMovingEffectUpdateCallbacks[22])(void) = {
     (Game1944C0EffectCallback)func_15168B44,
     NULL, NULL,
     (Game1944C0EffectCallback)func_15174920,
-    (Game1944C0EffectCallback)func_15178268,
+    (Game1944C0EffectCallback)swarm_update_member,
     (Game1944C0EffectCallback)func_1516A3F4,
     NULL,
     (Game1944C0EffectCallback)func_1518CCA8,

@@ -11,7 +11,7 @@
 
 void vector_cross(f32 *, f32 *, f32 *);
 
-s32 func_1510E670(s32 arg0) {
+s32 collision_candidate_has_nonnegative_normal_y(s32 candidateIndex) {
     s16 *(*tri)[3];
     u8 *base;
     s16 *v0;
@@ -20,10 +20,10 @@ s32 func_1510E670(s32 arg0) {
     f32 edge1[3];
     f32 edge2[3];
     f32 normal[3];
-    f32 normal_y;
+    f32 normalY;
 
-    tri = gSurfaceCandidates[arg0].tri;
-    base = gSurfaceCandidates[arg0].base;
+    tri = gSurfaceCandidates[candidateIndex].tri;
+    base = gSurfaceCandidates[candidateIndex].base;
     if (tri != NULL) {
         v0 = (s16 *)((u32)(*tri)[0] + (u32)base);
         v1 = (s16 *)((u32)(*tri)[1] + (u32)base);
@@ -35,57 +35,62 @@ s32 func_1510E670(s32 arg0) {
         edge2[1] = v2[1] - v0[1];
         edge2[2] = v2[2] - v0[2];
         vector_cross(edge1, edge2, normal);
-        normal_y = normal[1];
-        if (normal_y < 0.0f) {
+        normalY = normal[1];
+        if (normalY < 0.0f) {
             return 0;
         }
         return 1;
     }
     return 0;
 }
-void func_1510E950(s16 *(**)[3], s16 (*)[3], s16 (*)[3], f32 *, f32 *, s32 *, s16 *, f32, f32, f32, f32, s32,
+void collision_query_surfaces(s16 *(**)[3], s16 (*)[3], s16 (*)[3], f32 *, f32 *, s32 *, s16 *, f32, f32, f32, f32, s32,
                    Actor *, f32, f32, s32);
 
-void func_1510E7A4(
-    s32 arg0,
-    s32 arg1,
-    f32 *arg2,
-    s32 arg3,
-    s32 arg4,
-    s32 arg5,
-    f32 arg6,
-    f32 arg7,
-    f32 arg8,
-    f32 arg9,
-    u16 arg10,
-    s32 arg11,
-    f32 arg12,
-    f32 arg13
+void collision_query_ground_in_range(
+    s32 outTriangle,
+    s32 groundVertices,
+    f32 *groundY,
+    s32 waterY,
+    s32 material,
+    s32 outLayer,
+    f32 queryX,
+    f32 queryY,
+    f32 queryZ,
+    f32 referenceY,
+    u16 skipObjectPlusOne,
+    s32 actor,
+    f32 minY,
+    f32 maxY
 ) {
-    func_1510E950((s16 *(**)[3])arg0, (s16 (*)[3])arg1, NULL, arg2, (f32 *)arg3, (s32 *)arg4, (s16 *)arg5, arg6, arg7,
-                  arg8, arg9, (s32)arg10, (Actor *)arg11, arg12, arg13, 0);
+    collision_query_surfaces((s16 *(**)[3])outTriangle, (s16 (*)[3])groundVertices, NULL, groundY, (f32 *)waterY,
+                             (s32 *)material, (s16 *)outLayer, queryX, queryY,
+                  queryZ, referenceY, (s32)skipObjectPlusOne, (Actor *)actor, minY, maxY, 0);
 }
-void func_1510E82C(
-    s32 arg0,
-    s32 arg1,
-    s32 arg2,
-    s32 arg3,
-    s32 arg4,
-    s32 arg5,
-    f32 arg6,
-    f32 arg7,
-    f32 arg8,
-    f32 arg9,
-    u16 arg10,
-    s32 arg11
+void collision_query_ground_default(
+    s32 outTriangle,
+    s32 groundVertices,
+    s32 groundY,
+    s32 waterY,
+    s32 material,
+    s32 outLayer,
+    f32 queryX,
+    f32 queryY,
+    f32 queryZ,
+    f32 referenceY,
+    u16 skipObjectPlusOne,
+    s32 actor
 ) {
-    func_1510E950((s16 *(**)[3])arg0, (s16 (*)[3])arg1, NULL, (f32 *)arg2, (f32 *)arg3, (s32 *)arg4, (s16 *)arg5, arg6, arg7,
-                  arg8, arg9, (s32)arg10, (Actor *)arg11, -10000.0f, 20000.0f, 0);
+    collision_query_surfaces((s16 *(**)[3])outTriangle, (s16 (*)[3])groundVertices, NULL, (f32 *)groundY,
+                             (f32 *)waterY, (s32 *)material, (s16 *)outLayer, queryX, queryY,
+                  queryZ, referenceY, (s32)skipObjectPlusOne, (Actor *)actor, -10000.0f, 20000.0f, 0);
 }
-void func_1510E8BC(void *arg0, s16 (*arg1)[3], f32 *arg2, f32 *arg3, s32 *arg4, s16 *arg5,
-                   f32 arg6, f32 arg7, f32 arg8, f32 arg9, u16 arg10, Actor *arg11, f32 arg12, f32 arg13, s32 arg14) {
-    func_1510E950(arg0, arg1, NULL, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9,
-                  arg10, arg11, -10000.0f, 20000.0f, arg14);
+void collision_query_ground_with_fallback_mode(void *outTriangle, s16 (*groundVertices)[3], f32 *groundY,
+                                               f32 *waterY, s32 *material, s16 *outLayer,
+                   f32 queryX, f32 queryY, f32 queryZ, f32 referenceY, u16 skipObjectPlusOne, Actor *actor,
+                       f32 arg12, f32 arg13, s32 skipFallback) {
+    collision_query_surfaces(outTriangle, groundVertices, NULL, groundY, waterY, material, outLayer, queryX,
+                             queryY, queryZ, referenceY,
+                  skipObjectPlusOne, actor, -10000.0f, 20000.0f, skipFallback);
 }
 s32 func_150A6568(s16, s16, s32 *, u16, s32, s32, s32, s32);
 s32 collision_find_level_surfaces(s32, s32);
@@ -94,7 +99,10 @@ void placed_object_build_vertices(s32, void *, s32);
 s32 collision_find_actor_surfaces(s32, s32);
 void collision_select_layer(s32);
 
-void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, f32 *arg4, s32 *arg5, s16 *arg6, f32 arg7, f32 arg8, f32 arg9, f32 arg10, s32 arg11, Actor *arg12, f32 arg13, f32 arg14, s32 arg15) {
+void collision_query_surfaces(s16 *(**outTriangle)[3], s16 (*groundVertices)[3], s16 (*waterVertices)[3],
+                              f32 *outGroundY, f32 *outWaterY, s32 *outMaterial, s16 *outLayer, f32 queryX,
+                              f32 queryY, f32 queryZ, f32 referenceY, s32 skipObjectPlusOne, Actor *actor,
+                              f32 minY, f32 maxY, s32 skipFallback) {
     s32 j;
     s32 bestIndex;
     s32 layer;
@@ -134,53 +142,53 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
     surface = NULL;
     flags = 0;
     pending = 0;
-    if (arg0 != NULL) {
-        *arg0 = NULL;
+    if (outTriangle != NULL) {
+        *outTriangle = NULL;
     }
-    if (arg12 != NULL) {
-        margin = D_800DBE64;
+    if (actor != NULL) {
+        margin = gCollisionActorFloorMargin;
     } else {
         margin = 50.0f;
     }
-    D_800DBE68 = arg7;
-    D_800DBE6C = arg8;
+    gCollisionQueryX = queryX;
+    gCollisionQueryY = queryY;
     fallback = 0;
     fallbackHeight = -10000.0f; // RULE-EXCEPTION: constant local, the ROM compares it with itself (c.eq.s $fa0,$fa0 at 0x1510EE90)
-    D_800DBE70 = arg9;
-    *arg3 = -10000.0f;
-    if (arg5 == NULL) {
+    gCollisionQueryZ = queryZ;
+    *outGroundY = -10000.0f;
+    if (outMaterial == NULL) {
         defaultFlags = 0;
-        arg5 = &defaultFlags;
+        outMaterial = &defaultFlags;
     }
     ceiling = 20000.0f;
-    D_800DBE54 = -10000.0f;
+    gCollisionHighestCandidateY = -10000.0f;
     platform = 0;
-    D_800DBE60 = 0;
-    if (arg12 != NULL) {
-        arg12->groundTriangleIndex = 0;
+    gCollisionGroundObjectIndexPlusOne = 0;
+    if (actor != NULL) {
+        actor->groundTriangleIndex = 0;
     }
     numLayers = 4; // RULE-EXCEPTION: constant local, the ROM homes the bound (sw $t1,0x108($sp) at 0x1510EA70) and reloads it for the loop test
     first = 1;
     searchFallback = 1;
-    if (arg4 != NULL) {
-        *arg4 = -10000.0f;
+    if (outWaterY != NULL) {
+        *outWaterY = -10000.0f;
     }
     for (layer = 0; layer < numLayers; layer++) {
         if (D_80089120[layer] == 1) {
-            if (layer == 3 && arg12 != NULL && (arg12->noShoveFlags & 0x200)) {
+            if (layer == 3 && actor != NULL && (actor->noShoveFlags & 0x200)) {
                 continue;
             }
-            x = arg7;
-            z = arg9;
+            x = queryX;
+            z = queryZ;
             collision_select_layer(layer);
             if (layer == 2) {
                 s32 list;
                 s32 floorList;
                 s32 floorIndex;
 
-                list = func_150A6568(x, z, &floorList, arg11, x, z, arg13, arg14);
+                list = func_150A6568(x, z, &floorList, skipObjectPlusOne, x, z, minY, maxY);
                 placed_object_build_vertices(list, D_800D37E0, 0);
-                if (arg4 != NULL) {
+                if (outWaterY != NULL) {
                     placed_object_build_vertices(floorList, &D_800D3830, 0);
                     floorIndex = 0;
                     count = collision_find_placed_object_surfaces(x, z, floorList, &D_800D3830);
@@ -193,9 +201,9 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
                                 top = height;
                             }
                         }
-                        *arg4 = top;
+                        *outWaterY = top;
                     }
-                    if (*arg4 != -10000.0f && arg2 != NULL) {
+                    if (*outWaterY != -10000.0f && waterVertices != NULL) {
                         s16 *(*floorTri)[3];
                         u8 *floorBase;
                         s16 *vertex;
@@ -205,9 +213,9 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
                         floorBase = floorHit->base;
                         for (j = 0; j < 3; j++) {
                             vertex = (s16 *)((u32)(*floorTri)[j] + (u32)floorBase);
-                            arg2[j][0] = vertex[0];
-                            arg2[j][1] = vertex[1];
-                            arg2[j][2] = vertex[2];
+                            waterVertices[j][0] = vertex[0];
+                            waterVertices[j][1] = vertex[1];
+                            waterVertices[j][2] = vertex[2];
                         }
                     }
                 }
@@ -227,33 +235,34 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
             found = 0;
             for (j = 0; j < count; j++) {
                 height = gSurfaceCandidates[j].height / 256.0f;
-                if (arg15 == 0 && searchFallback && *arg3 == -10000.0f && (fallbackHeight == -10000.0f || height < fallbackHeight)) {
-                    if (func_1510E670(j)) {
+                if (skipFallback == 0 && searchFallback && *outGroundY == -10000.0f &&
+                    (fallbackHeight == -10000.0f || height < fallbackHeight)) {
+                    if (collision_candidate_has_nonnegative_normal_y(j)) {
                         fallback = 1;
                         fallbackIndex = j;
                         fallbackLayer = layer;
                     }
                 }
-                if (D_800DBE54 < height) {
-                    D_800DBE54 = height;
+                if (gCollisionHighestCandidateY < height) {
+                    gCollisionHighestCandidateY = height;
                 }
                 // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test here,
                 // so its wording and position are a guess; a deleted store guarded by the same test, or the test placed after the
-                // arg8 < arg10 block below, gives the same bytes. Without it 0x1510EA8C mtc1 $at,$f30 writes $f28 instead, and
-                // arg10 and the 1/256 constant swap $f28 and $f30 throughout (score 1603).
-                gap = height - arg10;
+                // queryY < referenceY block below, gives the same bytes. Without it 0x1510EA8C mtc1 $at,$f30 writes $f28 instead, and
+                // referenceY and the 1/256 constant swap $f28 and $f30 throughout (score 1603).
+                gap = height - referenceY;
                 if (gap < margin) {
                 }
-                if (arg8 < arg10) {
-                    if (height < arg10 + margin && best < height) {
+                if (queryY < referenceY) {
+                    if (height < referenceY + margin && best < height) {
                         pending = 1;
                     }
-                } else if (height < arg8 + margin) {
-                    if (height < arg10) {
+                } else if (height < queryY + margin) {
+                    if (height < referenceY) {
                         if (best < height) {
                             pending = 1;
                         }
-                    } else if (best < arg10) {
+                    } else if (best < referenceY) {
                         pending = 1;
                     } else if (height < best) {
                         pending = 1;
@@ -261,7 +270,7 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
                 }
                 if (pending) {
                     pending = 0;
-                    if (func_1510E670(j)) {
+                    if (collision_candidate_has_nonnegative_normal_y(j)) {
                         bestLayer = layer;
                         found = 1;
                         best = height;
@@ -275,52 +284,53 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
                     bestLayer = fallbackLayer;
                 }
                 fallback = 0;
-                if (arg6 != NULL) {
-                    *arg6 = bestLayer;
+                if (outLayer != NULL) {
+                    *outLayer = bestLayer;
                 }
                 if (bestIndex != -1) {
                     hit = &gSurfaceCandidates[bestIndex];
                     searchFallback = 0;
-                    *arg3 = hit->height / 256.0f;
-                    if (*arg3 < -10000.0f) {
-                        *arg3 = -10000.0f;
+                    *outGroundY = hit->height / 256.0f;
+                    if (*outGroundY < -10000.0f) {
+                        *outGroundY = -10000.0f;
                     }
                     surface = hit->tri;
                     base = hit->base;
                     if (layer != 3) {
-                        if (arg12 != NULL && base == NULL) {
-                            arg12->groundTriangleIndex = hit->tri - gCollisionTriangles;
+                        if (actor != NULL && base == NULL) {
+                            actor->groundTriangleIndex = hit->tri - gCollisionTriangles;
                         }
-                    } else if (arg12 != NULL) {
-                        arg12->groundTriangleIndex = (s32 (*)[3])hit->tri - D_800C6070[gActors[hit->id].id];
+                    } else if (actor != NULL) {
+                        actor->groundTriangleIndex = (s32 (*)[3])hit->tri - D_800C6070[gActors[hit->id].id];
                     }
-                    if (base == NULL && arg0 != NULL) {
-                        *arg0 = hit->tri;
+                    if (base == NULL && outTriangle != NULL) {
+                        *outTriangle = hit->tri;
                     }
                 } else {
-                    *arg3 = -10000.0f;
+                    *outGroundY = -10000.0f;
                     base = NULL;
-                    if (arg0 != NULL) {
-                        *arg0 = gCollisionTriangles;
+                    if (outTriangle != NULL) {
+                        *outTriangle = gCollisionTriangles;
                     }
                     surface = gCollisionTriangles;
                 }
                 index = surface - gCollisionTriangles;
-                if (layer == 0 && arg5 != NULL) {
+                if (layer == 0 && outMaterial != NULL) {
                     if (gCollisionSurfaceFlags != NULL) {
-                        *arg5 = gCollisionSurfaceFlags[index];
+                        *outMaterial = gCollisionSurfaceFlags[index];
                     } else {
-                        *arg5 = 0;
+                        *outMaterial = 0;
                     }
-                } else if (layer == 2 && arg5 != NULL) {
-                    D_800DBE60 = gSurfaceCandidates[bestIndex].id + 1;
-                    if (gPlacedObjects[D_800DBE60 - 1].materials != NULL) {
-                        *arg5 = gPlacedObjects[D_800DBE60 - 1].materials[index - gPlacedObjects[D_800DBE60 - 1].firstTriangle];
+                } else if (layer == 2 && outMaterial != NULL) {
+                    gCollisionGroundObjectIndexPlusOne = gSurfaceCandidates[bestIndex].id + 1;
+                    if (gPlacedObjects[gCollisionGroundObjectIndexPlusOne - 1].materials != NULL) {
+                        *outMaterial = gPlacedObjects[gCollisionGroundObjectIndexPlusOne - 1].materials[index -
+                            gPlacedObjects[gCollisionGroundObjectIndexPlusOne - 1].firstTriangle];
                     } else {
-                        *arg5 = gPlacedObjects[D_800DBE60 - 1].material;
+                        *outMaterial = gPlacedObjects[gCollisionGroundObjectIndexPlusOne - 1].material;
                     }
-                } else if (arg5 != NULL) {
-                    *arg5 = 0;
+                } else if (outMaterial != NULL) {
+                    *outMaterial = 0;
                 }
                 if (layer == 3) {
                     platform = gSurfaceCandidates[bestIndex].id + 1;
@@ -329,16 +339,16 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
             if (count >= 2) {
                 f32 floorHeight; // RULE-EXCEPTION: frame, the reference reserves one more word above the spill at 0x90($sp); score 50 without it
 
-                floorHeight = *arg3;
-                if (floorHeight < arg8) {
-                    low = arg8;
+                floorHeight = *outGroundY;
+                if (floorHeight < queryY) {
+                    low = queryY;
                 } else {
                     low = floorHeight;
                 }
                 for (j = 0; j < count; j++) {
                     height = gSurfaceCandidates[j].height / 256.0f;
                     if (low < height && height < ceiling) {
-                        if (func_1510E670(j)) {
+                        if (collision_candidate_has_nonnegative_normal_y(j)) {
                             continue;
                         }
                         ceiling = height;
@@ -367,68 +377,68 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
             }
         }
     }
-    if (arg4 != NULL) {
+    if (outWaterY != NULL) {
         if (ceiling != 10000.0f && (flags & 0x1F) == 8) {
-            *arg4 = 10000.0f;
+            *outWaterY = 10000.0f;
         }
-        if (*arg4 == -10000.0f && (*arg5 & 0x1F) == 8) {
-            *arg4 = *arg3;
+        if (*outWaterY == -10000.0f && (*outMaterial & 0x1F) == 8) {
+            *outWaterY = *outGroundY;
         }
     }
-    if (surface != NULL && arg1 != NULL) {
+    if (surface != NULL && groundVertices != NULL) {
         s16 *vertex;
 
         for (j = 0; j < 3; j++) {
             vertex = (s16 *)((u32)(*surface)[j] + (u32)base);
-            arg1[j][0] = vertex[0];
-            arg1[j][1] = vertex[1];
-            arg1[j][2] = vertex[2];
+            groundVertices[j][0] = vertex[0];
+            groundVertices[j][1] = vertex[1];
+            groundVertices[j][2] = vertex[2];
         }
-        if (arg0 != NULL) {
-            *arg0 = NULL;
+        if (outTriangle != NULL) {
+            *outTriangle = NULL;
         }
     }
-    if (arg12 != NULL) {
-        arg12->unk_1A0 = D_800DBE60;
-        if (D_800DBE60 != 0 && arg8 - *arg3 < 10.0f) {
+    if (actor != NULL) {
+        actor->groundObjectIndexPlusOne = gCollisionGroundObjectIndexPlusOne;
+        if (gCollisionGroundObjectIndexPlusOne != 0 && queryY - *outGroundY < 10.0f) {
             s32 mask;
 
-            gPlacedObjects[D_800DBE60 - 1].flags |= 0x84;
-            actorIndex = arg12 - gActors;
+            gPlacedObjects[gCollisionGroundObjectIndexPlusOne - 1].flags |= 0x84;
+            actorIndex = actor - gActors;
             mask = 1 << actorIndex;
-            gPlacedObjectContactMasks[D_800DBE60 - 1] |= mask;
+            gPlacedObjectContactMasks[gCollisionGroundObjectIndexPlusOne - 1] |= mask;
         }
-        if (platform != 0 && arg8 - *arg3 < 10.0f) {
-            arg12->platformIndexPlusOne = platform;
+        if (platform != 0 && queryY - *outGroundY < 10.0f) {
+            actor->platformIndexPlusOne = platform;
         } else {
-            arg12->platformIndexPlusOne = 0;
+            actor->platformIndexPlusOne = 0;
         }
     }
     if (total == 0) {
-        *arg3 = -10000.0f;
-        if (arg5 != NULL) {
-            *arg5 = 0;
+        *outGroundY = -10000.0f;
+        if (outMaterial != NULL) {
+            *outMaterial = 0;
         }
     }
-    if (arg12 != NULL) {
-        arg12->ceilingY = ceiling;
+    if (actor != NULL) {
+        actor->ceilingY = ceiling;
     }
-    D_800DBE58 = ceiling;
+    gCollisionCeilingY = ceiling;
 }
 s32 collision_find_placed_object_surfaces(s32, s32, s32, void *);
 void placed_object_build_vertices(s32, void *, s32);
 void func_150A64C8(s16, s16, void *, s32);
 void collision_select_layer(s32);
 
-f32 func_1510F648(f32 arg0, f32 arg1, f32 arg2) {
+f32 collision_get_placed_object_height(f32 x, f32 y, f32 z) {
     f32 result;
     s32 output;
     s32 found;
 
     collision_select_layer(2);
-    func_150A64C8((s32)arg0, (s32)arg2, &output, (s32)arg1);
+    func_150A64C8((s32)x, (s32)z, &output, (s32)y);
     placed_object_build_vertices(output, &D_800D3830, 0);
-    found = collision_find_placed_object_surfaces((s32)arg0, (s32)arg2, output, &D_800D3830);
+    found = collision_find_placed_object_surfaces((s32)x, (s32)z, output, &D_800D3830);
     if (found != 0) {
         result = gSurfaceCandidates[0].height * 0.00390625f;
     } else {
@@ -438,7 +448,7 @@ f32 func_1510F648(f32 arg0, f32 arg1, f32 arg2) {
 }
 
 #define GAME13BB20_ABS(x) ((x) < 0 ? -(x) : (x))
-s32 func_1510F720(s32 arg0, s32 arg1, s32 arg2, void **arg3) {
+s32 collision_collect_overlapping_leaves(s32 x, s32 z, s32 radius, void **leaves) {
     s32 d;
     s32 r;
     s32 next;
@@ -448,14 +458,14 @@ s32 func_1510F720(s32 arg0, s32 arg1, s32 arg2, void **arg3) {
     node = gSpatialTree;
     count = 0;
     while (node != NULL) {
-        d = GAME13BB20_ABS(node->x - arg0);
-        r = arg2;
+        d = GAME13BB20_ABS(node->x - x);
+        r = radius;
         r += node->size;
-        if (d < r && GAME13BB20_ABS(node->z - arg1) < r) {
+        if (d < r && GAME13BB20_ABS(node->z - z) < r) {
             if (node->childOffset != 0) {
                 next = node->childOffset;
             } else {
-                *arg3++ = node;
+                *leaves++ = node;
                 count++;
                 next = node->siblingOffset;
             }
@@ -475,28 +485,28 @@ void func_150A49F4(s32);
 void collision_select_layer(s32 arg0) {
     func_150A49F4(arg0);
 }
-s32 func_1510E388(s16 **, s16 (*arg1)[3], f32 *, f32 *);
+s32 collision_triangle_slopes(s16 **, s16 (*arg1)[3], f32 *, f32 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_1510F820(void *arg0, void *arg1, f32 *arg2, f32 *arg3, s32 arg4,
-                   f32 *arg5, f32 *arg6) {
-    f32 sp24;
-    f32 sp20;
+void collision_get_slope_direction(void *vertices, void *coordinates, f32 *directionX, f32 *directionZ, s32 arg4,
+                   f32 *outSlopeX, f32 *outSlopeZ) {
+    f32 slopeX;
+    f32 slopeZ;
     f32 length;
 
-    func_1510E388(arg0, arg1, &sp24, &sp20);
-    length = sqrtf((sp24 * sp24) + (sp20 * sp20));
-    *arg5 = sp24;
-    *arg6 = sp20;
+    collision_triangle_slopes(vertices, coordinates, &slopeX, &slopeZ);
+    length = sqrtf((slopeX * slopeX) + (slopeZ * slopeZ));
+    *outSlopeX = slopeX;
+    *outSlopeZ = slopeZ;
     length *= 0.02f;
     if (length == 0.0f) {
-        *arg2 = 1.0f;
-        *arg3 = 0.0f;
+        *directionX = 1.0f;
+        *directionZ = 0.0f;
         return;
     }
-    *arg2 = sp24 / length;
-    *arg3 = sp20 / length;
+    *directionX = slopeX / length;
+    *directionZ = slopeZ / length;
 }
 s32 material_get_kind(s32 arg0) {
     return arg0 & 0x1F;

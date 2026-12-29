@@ -111,8 +111,8 @@ void *sprite_effect_create(SpriteEffectParams *arg0, u8 arg1, s32 arg2, u8 arg3,
 
 void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 
-void *func_151303BC(SpriteEffectParams *arg0, u8 arg1, s32 arg2) {
-    return sprite_effect_create(arg0, arg1, arg2, 0xFF, 0);
+void *sprite_effect_create_default(SpriteEffectParams *params, u8 selector, s32 payloadSize) {
+    return sprite_effect_create(params, selector, payloadSize, 0xFF, 0);
 }
 typedef struct Game15D730Particle {
     u8 pad0[0x1A];
@@ -849,15 +849,15 @@ s32 func_150CBCE0(SpriteEffect *, s32);
 s32 func_150CC8D4(SpriteEffect *, s32);
 s32 func_150CAC28(SpriteEffect *, s32);
 s32 func_151025F4(SpriteEffect *, s32);
-s32 func_1515A11C(SpriteEffect *, s32);
+s32 bubble_column_particle_update(SpriteEffect *, s32);
 s32 func_15192308(s32, s32);
 s32 func_15192358(s32, s32);
 s32 func_1519257C(s32, s32);
 void func_151A2960(SpriteEffect *, s32);
 s32 func_151045F4(s32, s32);
 void func_151BD79C(SpriteEffect *, s32);
-s32 func_1515A60C(u8 *, s32);
-u8 func_1515A78C(u8 *, s32);
+s32 bubble_update_wobble(u8 *, s32);
+u8 bubble_update_wobble_and_surface(u8 *, s32);
 s32 func_150AF6E4(s32, s32);
 void func_151B8BE0(void *, void *);
 s32 func_15108658(SpriteEffect *, s32);
@@ -922,7 +922,7 @@ Game15D730Update gSpriteEffectUpdateCallbacks[] = {
     (Game15D730Update)func_150CAC28,
     (Game15D730Update)sprite_effect_damp_horizontal,
     (Game15D730Update)func_151025F4,
-    (Game15D730Update)func_1515A11C,
+    (Game15D730Update)bubble_column_particle_update,
     (Game15D730Update)func_15192308,
     (Game15D730Update)func_15192358,
     (Game15D730Update)func_1519257C,
@@ -930,8 +930,8 @@ Game15D730Update gSpriteEffectUpdateCallbacks[] = {
     (Game15D730Update)func_151A2960,
     (Game15D730Update)func_151045F4,
     (Game15D730Update)func_151BD79C,
-    (Game15D730Update)func_1515A60C,
-    (Game15D730Update)func_1515A78C,
+    (Game15D730Update)bubble_update_wobble,
+    (Game15D730Update)bubble_update_wobble_and_surface,
     (Game15D730Update)func_150AF6E4,
     (Game15D730Update)func_151B8BE0,
     (Game15D730Update)func_15108658,

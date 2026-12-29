@@ -30,21 +30,21 @@ void func_151A6B3C(void *arg0) {
     func_151A6AB8(arg0);
     beam_effect_free(arg0);
 }
-void func_151A6B68(Actor *arg0, s32 arg1) {
+void zone_apply_hit_60034(Actor *target, s32 zone) {
     Game1D3FC0Node *node;
     Actor *actor = 0;
-    s32 actor_index;
+    s32 sourceIndex;
 
-    node = func_151A6BD8(arg1);
+    node = func_151A6BD8(zone);
     if (node != 0) {
         actor = node->field_38;
     }
     if (actor != 0) {
-        actor_index = actor - gActors;
+        sourceIndex = actor - gActors;
     } else {
-        actor_index = -1;
+        sourceIndex = -1;
     }
-    actor_take_hit(arg0, 0x60034, arg0->facingAngle, actor_index);
+    actor_take_hit(target, 0x60034, target->facingAngle, sourceIndex);
 }
 
 Game1D3FC0Node *func_151A6BD8(s32 arg0) {

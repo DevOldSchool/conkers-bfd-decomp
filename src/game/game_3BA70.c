@@ -105,15 +105,15 @@ void effects_set_detail(void) {
         return;
     }
 }
-/* Call context: func_15008E00: unique active project prototype */
-/* Call context: func_15008E10: unique active project prototype */
-void func_15008E00(void);
-void func_15008E10(s32);
+/* Call context: wave_surface_reset: unique active project prototype */
+/* Call context: wave_surface_add_bank: unique active project prototype */
+void wave_surface_reset(void);
+void wave_surface_add_bank(s32);
 
 void level_w1_training_init(void) {
-    func_15008E00();
-    func_15008E10(0);
-    func_15008E10(1);
+    wave_surface_reset();
+    wave_surface_add_bank(0);
+    wave_surface_add_bank(1);
 }
 typedef struct Game3BA70Descriptor {
     s16 angle, field2, field4, field6;
@@ -131,8 +131,8 @@ void texture_scroll_add(Gfx *, s32, s32, s32, s32, s32, s32, s32);
 s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 
 void level_the_windmill_init(void) {
-    texture_scroll_add(gLevelDisplayLists[0], D_80090298[20], 0, -1, 0, 0, 0, -6);
-    texture_scroll_add(D_800B0E04, D_80090298[20], 0, -1, 0, 1, 0, -6);
+    texture_scroll_add(gLevelDisplayLists[0], gSharedTextureIds[20], 0, -1, 0, 0, 0, -6);
+    texture_scroll_add(gLevelSecondaryDisplayList, gSharedTextureIds[20], 0, -1, 0, 1, 0, -6);
     // RULE-EXCEPTION: block, descriptor is block-scoped after the two texture_scroll_add calls (tier B); at function scope, or with the calls inside the block, mtc1 $zero,$f0 at 0x1500E934 moves below the field stores and scores 885
     {
         Game3BA70Descriptor descriptor;
@@ -170,5 +170,5 @@ void texture_scroll_add(Gfx *, s32, s32, s32, s32, s32, s32, s32);
 
 void level_w1_bee_cavern_init(void) {
     texture_scroll_add(gLevelDisplayLists[0], D_80090320, 0, -1, 0, 0, 0, -8);
-    texture_scroll_add(D_800B0E04, D_80090320, 0, -1, 0, 1, 0, -8);
+    texture_scroll_add(gLevelSecondaryDisplayList, D_80090320, 0, -1, 0, 1, 0, -8);
 }

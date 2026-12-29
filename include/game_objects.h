@@ -52,7 +52,7 @@ typedef struct VolumeBounds {
     s16 maxZ;
 } VolumeBounds;
 
-/* One of the 40 samples of a wave surface, D_800DDE60 holds one list per surface. */
+/* One of the 40 samples of a wave surface, gWaveSurfaceSamples holds one list per surface. */
 typedef struct WaveSurfaceSample {
     f32 acceleration;
     f32 velocity;
@@ -157,19 +157,19 @@ typedef struct GroundSprite {
     s16 y;
     s16 z;
     u8  type;           // slot in the lower four bits, shade in bits 5 and 6
-    u8  phase;          // index into D_800DDC90
-    u8  texture;        // index into D_80095CE0
+    u8  phase;          // index into gGroundSpritePhases
+    u8  texture;        // index into gGroundSpriteTextureInfo
     u8  pad09;
-    u8  variant;        // second index into D_8008CF00
-    u8  touched;        // 0, or 0x22 and then 0x21 once something came near; shows the frame in D_800DDBE0
+    u8  variant;        // second index into gGroundSpriteVariantChoices
+    u8  touched;        // 0, or 0x22 and then 0x21 once something came near; shows the frame in gGroundSpriteTouchedFrames
     s8  width;          // half the width, divided by 4
     s8  height;         // divided by 4
 } GroundSprite;
 
-/* A ground sprite texture, D_80095CE0 holds them. */
+/* A ground sprite texture, gGroundSpriteTextureInfo holds them. */
 typedef struct GroundSpriteTexture {
     u8  flags;
-    u8  frames;         // code also reads it by its own address, 0x80095CE1, as D_80095CE0[0].frames
+    u8  frames;         // code also reads it by its own address, 0x80095CE1, as gGroundSpriteTextureInfo[0].frames
     u16 frameSize;      // in bytes
     s16 width;          // half the width of the sprite
     s16 height;         // negative when the sprite hangs down
@@ -177,11 +177,12 @@ typedef struct GroundSpriteTexture {
     u8  unk_09;         // 5 for two textures, otherwise 0
 } GroundSpriteTexture;
 
-/* Source of the texture in one of the 15 slots at gGroundSpriteTextures; D_800DD478 points to the unpacked frames. */
+/* Source of the texture in one of the 15 slots at gGroundSpriteTextures; gGroundSpriteFrameAddresses points to
+ * the unpacked frames. */
 typedef struct GroundSpriteResource {
     void *source;       // ROM address, NULL when the slot is not used
     s32 size;
-    s32 buffer;         // compressed copy waiting for func_1517CFC4 to unpack it, otherwise 0
+    s32 buffer;         // compressed copy waiting for ground_sprites_unpack_textures to unpack it, otherwise 0
     u8  active;         // drawn in this frame
     u8  pad0D[3];
 } GroundSpriteResource;
@@ -193,13 +194,13 @@ typedef struct GroundSpriteCreator {
     s32 unk_08;
 } GroundSpriteCreator;
 
-/* Creator and its first argument for one variant, D_8008CF00 holds eight per row. */
+/* Creator and its first argument for one variant, gGroundSpriteVariantChoices holds eight per row. */
 typedef struct GroundSpriteChoice {
     s16 creator;        // index into gGroundSpriteMethods
     s16 value;          // number of sprites; row of gGroundSpritePatterns (ground_sprites_place_pattern); sound distance (ground_sprite_place_with_sound)
 } GroundSpriteChoice;
 
-/* Placement of an ActorAttachment on its joint; func_15030D54 allocates it. */
+/* Placement of an ActorAttachment on its joint; attachment_set_placement allocates it. */
 typedef struct AttachmentPlacement {
     f32 x;
     f32 y;
@@ -209,7 +210,7 @@ typedef struct AttachmentPlacement {
     /* 0x14 */ f32 angleZ;
 } AttachmentPlacement;
 
-/* Skinned model of an ActorAttachment, 0x3F8 bytes; func_1503F62C allocates it. */
+/* Skinned model of an ActorAttachment, 0x3F8 bytes; attached_model_create allocates it. */
 typedef struct AttachedModel {
     struct197 animation;
     f32 *parentMatrix[2];  // one per frame, in both arrays
@@ -228,9 +229,9 @@ typedef struct ActorAttachment {
     u8  joint;
     u8  opacity;
     u8  flags;
-    /* 0x5 */ u8  matrixReady;  // set by func_15030468, the node is not drawn before
+    /* 0x5 */ u8  matrixReady;  // set by attachment_update_all, the node is not drawn before
     u8  id;
-    u8  callback;  // index into D_800841C0, 0 for none
+    u8  callback;  // index into gAttachmentCallbacks, 0 for none
     u8  ownsVertices;
     u8  loaded;
     u16 animations[3];  // the node goes when the actor plays none of these
@@ -288,7 +289,7 @@ typedef struct LevelPointLink {
     Zone *point;
 } LevelPointLink;
 
-/* Box around a point that acts on the player; list gTriggerVolumes, 0x20 bytes, func_150448D0 makes it. */
+/* Box around a point that acts on the player; list gTriggerVolumes, 0x20 bytes, trigger_volume_create_following makes it. */
 typedef struct TriggerVolume {
     struct TriggerVolume *next;
     s16 timer;  // -1 for no limit
@@ -304,11 +305,11 @@ typedef struct TriggerVolume {
     s16 height;
     u8  yaw;
     u8  pad17;
-    s16 *source;  // position to follow, for func_15044CE4
+    s16 *source;  // position to follow, for trigger_volume_test_following
     s16 *sourceSize;
 } TriggerVolume;
 
-/* Text box to show; bank entries hold it, and callers of func_1516A7B0 fill their own. */
+/* Text box to show; bank entries hold it, and callers of text_box_create fill their own. */
 typedef struct TextDescriptor {
     u32 flags;
     union {
@@ -341,29 +342,29 @@ typedef struct ModelExpression {
     u8 texture[2];          // 0 for the model's own
 } ModelExpression;
 
-/* Type 0x51: the box that func_1516A7B0 makes for a TextDescriptor. */
+/* Type 0x51: the box that text_box_create makes for a TextDescriptor. */
 typedef struct TextBoxEffect {
     EffectLink link;
     u8 unk_0C;
-    u8 unk_D;
+    u8 textSource;
     u8 unk_E;
     u8 unk_F;
     TextDescriptor *config;
     u8 unk_14;
     u8 state;               // 0 when done
     s16 countdownStart;
-    s16 unk_18;
-    u8 unk_1A;
+    s16 fadeTicks;
+    u8 alpha;
     u8 unk_1B[3];
     u8 unk_1E;
     u8 initialised;
-    s8 unk_20;              // current string, counts up to config->count
+    s8 messageIndex;        // current string, counts up to config->count
     u8 unk_21[3];
     u8 *text;
-    f32 unk_28;
-    f32 unk_2C;
-    f32 unk_30;
-    f32 unk_34;
+    f32 scale;
+    f32 scaleRate;
+    f32 textHalfWidth;
+    f32 textHalfHeight;
     f32 width;
     f32 height;
     f32 outX;
@@ -383,7 +384,7 @@ typedef struct TextBoxEffect {
 
 typedef void (*TextCallback)(TextDescriptor *, s32, s32);
 
-/* Entry of the text banks D_800DD254 and D_800DD258. */
+/* Entry of the text banks gTextBoxPrimaryBank and gTextBoxSecondaryBank. */
 typedef struct TextBankEntry {
     union {
         TextDescriptor *descriptor;
@@ -453,7 +454,7 @@ typedef struct GameTrackState {
 
 /* What one track of a path set drives; gCutsceneTrackChannels holds one array per set. */
 typedef struct GameTrackChannel {
-    u16 kind;  // 0 none of these, 1 camera, 2 actor, 3 prop, 4 light, 5 see cutscene_apply_tracks, 6 and 7 move the whole set, see func_15022BA4
+    u16 kind;  // 0 none of these, 1 camera, 2 actor, 3 prop, 4 light, 5 see cutscene_apply_tracks, 6 and 7 move the whole set, see cutscene_transform_paths
     u8  index;  // actor or prop number; kind 1 looks at: 0 nothing, 1 a track, 2 an actor, 3 a prop; kind 6: 0 an actor, 1 a prop
     s8  target;  // number of that track, actor or prop
     s16 offsetY;  // kind 1: added to the y of the target
@@ -470,12 +471,12 @@ typedef struct ModelVertexBatch {
     u32 matrix;  // index of the model matrix
 } ModelVertexBatch;
 
-/* One of the three text boxes a path set can open at D_800C3CA0. */
+/* One of the three text boxes a path set can open at gCutsceneTextSlots. */
 typedef struct TextSlot {
     s16 owner;  // number of the track that opened it plus 1, 0 when free
     u8  pad02[2];
     TextDescriptor descriptor;
-    void *box;  // returned by func_1516A7B0
+    void *box;  // returned by text_box_create
 } TextSlot;
 
 /* A text with the sound codes to play with it, from asset section 0x1A. */
@@ -486,7 +487,8 @@ typedef struct TextResource {
     u32 codeBytes;
 } TextResource;
 
-/* A point of the level that func_150379DC can pick as a target; target_points_load builds the array at gTargetPoints, D_800C6654 entries. */
+/* target_points_load fills gTargetPoints with gTargetPointCount level targets.
+ * actor_look_select_target skips flagged entries. */
 typedef struct TargetPoint {
     s16 x;
     s16 y;
@@ -569,7 +571,7 @@ typedef struct RaceEntry {
 
 /*
  * One motion trail in the lists at gMotionTrails: the last few matrices of an actor (type 0) or of a placed object
- * (type 1), drawn again with falling alpha. func_1518894C allocates the object kind without unk_14.
+ * (type 1), drawn again with falling alpha. motion_trail_start_for_object allocates the object kind without unk_14.
  */
 typedef struct MotionTrail {
     u8 type;
@@ -844,7 +846,7 @@ typedef struct ParticleBurstConfig {
     s16 lifeRange;
 } ParticleBurstConfig;
 
-/* One entry of the per-view lists D_80089240: a placed object to draw. */
+/* One entry of the per-view lists gPlacedObjectDrawListRefs: a placed object to draw. */
 typedef struct PlacedDrawEntry {
     u16 index;          // into gPlacedObjects
     u16 viewDepth;      // |z| in view space from view_test_box; placed_object_draw is given it and does not read it
@@ -961,27 +963,27 @@ typedef struct Game10CD70Indices {
     u8 values[3];
 } Game10CD70Indices;
 
-/* D_80089320, D_80089324 and D_80089444: tables of the placed-object code from game_143DE0 to game_1483E0: the bank
- * and frame count of a morph animation (func_15116EA4), a texture sequence (func_1511A494) and a scroll record
- * (func_1511D394). */
-typedef struct Game143DE0MorphAnim {
+/* Placed-object tables shared with the data unit at 0x80089320.
+ * The morph updater reads a bank and frame count. Texture animation selects a sequence by
+ * level and model. The linked scroll callback selects a preset from the object's flags. */
+typedef struct PlacedObjectMorphAnimation {
     u8 bank;
     u8 frames;
-} Game143DE0MorphAnim;
+} PlacedObjectMorphAnimation;
 
-typedef struct Game1478C0Sequence {
+typedef struct PlacedObjectTextureSequence {
     s32 *entries;
     u8 count, kind;
     s8 world;
     u8 stride, bounce;
     u8 pad9[3];
-} Game1478C0Sequence;
+} PlacedObjectTextureSequence;
 
 typedef struct Game1483E0SoundSet {
     u16 id[3];
 } Game1483E0SoundSet;
 
-typedef struct Game1483E0ScrollEntry {
+typedef struct PlacedObjectScrollPreset {
     f32 rate;
     f32 step;
     u16 base;
@@ -992,6 +994,6 @@ typedef struct Game1483E0ScrollEntry {
     u8 speed;
     u8 counter;
     u8 unk_12[2];
-} Game1483E0ScrollEntry;
+} PlacedObjectScrollPreset;
 
 #endif

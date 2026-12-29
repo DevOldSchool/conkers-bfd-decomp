@@ -932,16 +932,16 @@ s32 zone_create_beam_fan_emitter(Zone *arg0) {
     }
     return 1;
 }
-void func_1515F25C(WeightedZone **, WeightedZone *);
+void weighted_zone_prepend(WeightedZone **, WeightedZone *);
 
 s32 func_150150A4(s32 zone) {
     WeightedZone *temp_v0;
 
-    temp_v0 = func_1515F1B0(zone);
+    temp_v0 = weighted_zone_create(zone);
     if (temp_v0 == 0) {
         return 1;
     }
-    func_1515F25C(&gWeightedZones, temp_v0);
+    weighted_zone_prepend(&gWeightedZones, temp_v0);
     *&gWeightedZoneArea += temp_v0->area;
     return 1;
 }

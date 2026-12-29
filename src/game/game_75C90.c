@@ -12,7 +12,7 @@ f32 fabsf(f32 arg0);
 /* Arcsine of index / 256, as a fraction of a quarter turn scaled to 65536.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const u16 D_80098E00[256] = {
+const u16 gMathAsinTable[256] = {
     0, 162, 325, 488, 651, 814, 977, 1140, 1304, 1467, 1630, 1793,
     1956, 2119, 2282, 2446, 2609, 2772, 2935, 3099, 3262, 3426, 3589, 3753,
     3917, 4080, 4244, 4408, 4572, 4736, 4900, 5064, 5228, 5393, 5557, 5722,
@@ -37,11 +37,11 @@ const u16 D_80098E00[256] = {
     58150, 59142, 60317, 61847,
 };
 
-f32 func_150487E0(f32 arg0, f32 value) {
+f32 math_asin_lookup(f32 sine, f32 value) {
     f32 result;
 
-    value = (D_80098E00[(s32)(fabsf(arg0) * 255.99998f)] * 1.5707964f) / 65536.0f;
-    if (arg0 < 0.0f) {
+    value = (gMathAsinTable[(s32)(fabsf(sine) * 255.99998f)] * 1.5707964f) / 65536.0f;
+    if (sine < 0.0f) {
         result = -value;
     } else {
         result = value;
@@ -49,37 +49,37 @@ f32 func_150487E0(f32 arg0, f32 value) {
     return result;
 }
 
-f32 func_15048864(f32 arg0, f32 arg1) {
-    f32 var_fv1;
+f32 math_asin_byte(f32 sine, f32 byteAngle) {
+    f32 result;
 
-    arg1 = (f32)((s32)D_80098E00[(s32)(fabsf(arg0) * 255.99998f)] >> 10);
-    if (arg0 < 0.0f) {
-        var_fv1 = 255.0f - arg1;
+    byteAngle = (f32)((s32)gMathAsinTable[(s32)(fabsf(sine) * 255.99998f)] >> 10);
+    if (sine < 0.0f) {
+        result = 255.0f - byteAngle;
     } else {
-        var_fv1 = arg1;
+        result = byteAngle;
     }
-    return var_fv1;
+    return result;
 }
 
-f32 func_150488C8(f32 arg0) {
+f32 math_asin_interpolated(f32 sine) {
     f32 scaled;
     f32 fraction;
     f32 lower;
     f32 upper;
     s32 index;
 
-    scaled = fabsf(arg0) * 255.99998f;
+    scaled = fabsf(sine) * 255.99998f;
     index = (s32)scaled;
     fraction = scaled - (f32)index;
-    lower = D_80098E00[index];
+    lower = gMathAsinTable[index];
     if (index < 0xFF) {
-        upper = D_80098E00[index + 1];
+        upper = gMathAsinTable[index + 1];
     } else {
         upper = 65535.0f;
     }
 
     lower = (((upper - lower) * fraction) + lower) * 1.5707964f / 65536.0f;
-    if (arg0 < 0.0f) {
+    if (sine < 0.0f) {
         return -lower;
     }
     return lower;

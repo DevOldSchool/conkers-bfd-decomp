@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  */
 
-void func_150440A0(void *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
+void matrix_look_at_transform(void *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 
 void func_15036310(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     f32 (*matrix)[4];
@@ -42,7 +42,7 @@ void func_15036310(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         up[0] = direction[1] * side[2] - direction[2] * side[1];
         up[1] = direction[2] * side[0] - direction[0] * side[2];
         up[2] = direction[0] * side[1] - direction[1] * side[0];
-        func_150440A0(matrix, position[0], position[1], position[2],
+        matrix_look_at_transform(matrix, position[0], position[1], position[2],
                        position[0] - direction[0], position[1] - direction[1],
                        position[2] - direction[2], up[0], up[1], up[2]);
         if (actor->xz_scale != 1.0f) {

@@ -93,7 +93,7 @@ void actor_update_lady_cog_eye_parts(Actor *actor) {
         }
     }
 }
-void func_150302F0(void *, s32);
+void actor_remove_attachments_by_id(void *, s32);
 void actor_apply_current_expression(Actor *, s32);
 ModelExpression *actor_get_expression_record(Actor *, s32);
 void actor_dispatch_expression_action(Actor *, s32, s32);
@@ -112,7 +112,7 @@ void actor_set_expression(Actor *actor, s32 expressionIndex, s32 morphDurationOv
         if (previousExpression->actionSelector != 0) {
             actionIds = actor_get_expression_action_table(actor, 0);
             if (actionIds != 0) {
-                func_150302F0(actor, actionIds[previousExpression->actionSelector - 1]);
+                actor_remove_attachments_by_id(actor, actionIds[previousExpression->actionSelector - 1]);
             }
         }
         actor->expression = expressionIndex;
@@ -227,7 +227,7 @@ void actor_set_timed_expression(Actor *actor, u8 expression, u8 priority, u16 ti
             if (previous->actionSelector != 0) {
                 u8 *actionIds = actor_get_expression_action_table(actor, 0);
                 if (actionIds != NULL) {
-                    func_150302F0(actor, actionIds[previous->actionSelector - 1]);
+                    actor_remove_attachments_by_id(actor, actionIds[previous->actionSelector - 1]);
                 }
             }
             actor->expression = expression;
@@ -283,7 +283,7 @@ s32 actor_get_expression_count(Actor *actor) {
     }
     return 0;
 }
-/* Both calls in func_150379DC pass &gActors[ownerIndex] and a zero-based
+/* Both calls in actor_look_select_target pass &gActors[ownerIndex] and a zero-based
  * index. The US stub saves the two words but never reads them back. */
 void func_1507E9E8(Actor *owner, s32 index) {
 }

@@ -30,7 +30,7 @@ f32 sinf(f32);
 f32 math_angle_difference(f32, f32);
 void view_set_field_of_view(s32, f32, f32, f32, f32);
 void func_1501B320(s32);
-void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
+void collision_query_ground_in_range(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 void camera_update_special_flags(u8 *);
 
 /* This unit's complete .data section, 0x80089520-0x80089550. game_32740 also
@@ -104,7 +104,7 @@ void camera_process_commands(Camera *camera) {
                         gCameraSceneReturnYaw = 999.0f;
                     }
                     camera_restore_mode(camera, CAMERA_SLOT_CUTSCENE);
-                    if (D_800C3672 != 0) {
+                    if (gCutsceneWasSkipped != 0) {
                         camera->blend.endYaw = 999.0f;
                         camera->blend.duration = 0;
                         camera->blend.stage = 0;
@@ -165,7 +165,7 @@ void camera_process_commands(Camera *camera) {
                     } else {
                         camera->controller = gPlayerControllers[camera->viewIndex];
                         camera->pressedButtons = gControllerPressed[camera->viewIndex];
-                        camera_start_blend(camera, D_800C367C, D_800C3678);
+                        camera_start_blend(camera, gCutsceneBlendDuration, gCutsceneBlendYaw);
                         camera->snapUpdates = 0;
                     }
                 }
@@ -258,14 +258,14 @@ void camera_process_commands(Camera *camera) {
                     camera->addedPitch = 0.0f;
                 }
                 if (gCutsceneState[shot->unk_4] == 1) {
-                    D_800C3648 = shot->fovOffset;
+                    gCutsceneFovOffset = shot->fovOffset;
                     view_set_field_of_view(camera->viewIndex, camera->fovOffsetX, camera->fovOffsetY, 1.0f, 0.0f);
                 }
                 if (gCameraSnapFrames[0] != 0) {
                     func_1501B320(0);
                 }
                 if (gPaused == 0) {
-                    func_1510E7A4((s32)&camera->floorTriangle, (s32)&camera->floorVertices, &surface,
+                    collision_query_ground_in_range((s32)&camera->floorTriangle, (s32)&camera->floorVertices, &surface,
                                  (s32)&camera->waterY, (s32)&camera->attributes, 0, camera->position.x,
                                  camera->position.y, camera->position.z, camera->position.y, 0, 0, -10000.0f,
                                  camera->position.y);
