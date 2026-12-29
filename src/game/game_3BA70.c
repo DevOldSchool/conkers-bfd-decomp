@@ -42,9 +42,9 @@ void level_reset_effect_state(void) {
     bzero(gHeistLightStates, 5);
     gHarbourScrollTicks[0] = gHarbourScrollTicks[1] = gHarbourScrollTicks[2] = 0;
     gPatchMeshStarted = 0;
-    D_800D9AA0[0] = 0;
-    D_800D9AA0[1] = 0;
-    D_800D9AA0[2] = 0;
+    gEvent27Zones[0] = 0;
+    gEvent27Zones[1] = 0;
+    gEvent27Zones[2] = 0;
     gHauntedHouseScrollHandles = 0;
     gDriftingModelsRequested = 0;
 }

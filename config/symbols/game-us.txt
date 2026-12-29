@@ -7209,3 +7209,21 @@ gView2EnvironmentBlue = 0x800D9B80;
 gView3EnvironmentRed = 0x800D9B81;
 gView3EnvironmentGreen = 0x800D9B82;
 gView3EnvironmentBlue = 0x800D9B83;
+
+// Camera shake effects, envelopes and event 27. Evidence: docs/evidence/names/camera_shake_effect_names.md
+camera_shake_effect_allocate = 0x15164780; // type:func
+camera_shake_effect_request_stop = 0x15164888; // type:func
+camera_shake_effect_update = 0x1516489C; // type:func
+camera_shake_effect_clear_offsets = 0x15164EE4; // type:func
+camera_shake_effect_update_envelope = 0x151658DC; // type:func
+gViewShakeOffsets = 0x800DCDE0;
+gCameraShakeEffectUpdateCallbacks = 0x8008B390;
+gCameraShakeEffectScaleCallbacks = 0x8008B394;
+camera_shake_distance_scale = 0x15165BB0; // type:func
+camera_shake_scale_from_payload = 0x15165B80; // type:func
+camera_shake_scale_from_zone = 0x150FCF1C; // type:func
+zone_register_event_27 = 0x150142AC; // type:func
+event_27_create_effects = 0x150FCA30; // type:func
+event_27_emit_zone_burst = 0x150FCBC0; // type:func
+gEvent27Zones = 0x800D9AA0;
+gEvent27ZoneAngles = 0x800A1EE0;

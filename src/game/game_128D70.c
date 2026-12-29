@@ -282,26 +282,26 @@ typedef struct Game128D70Owner {
     u8 pad1E[2];
 } Game128D70Owner;
 
-typedef struct Game128D70Effect {
-    u8 kind;
-    s8 field1;
-    s8 field2;
-    u8 pad3;
+typedef struct GunfireShakeParams {
+    u8 flags;
+    s8 updateCallback;
+    s8 scaleCallback;
+    u8 unk_3;
     s16 lifetime;
-    u8 player;
-    u8 pad7;
-    f32 field8, fieldC, field10, field14, field18, field1C;
-    f32 field20, field24, field28, field2C, field30, field34;
-} Game128D70Effect;
+    u8 view;
+    u8 unk_7;
+    f32 offsetX, offsetY, offsetZ, pitch, yaw, roll;
+    f32 offsetRateX, offsetRateY, offsetRateZ, pitchRate, yawRate, rollRate;
+} GunfireShakeParams;
 
 void *memcpy(void *, const void *, u32);
-void *func_15164780(u8 *, s32, u8, s32);
+void *camera_shake_effect_allocate(u8 *, s32, u8, s32);
 
 void actor_gunfire_create(Actor *arg0, Actor *arg1, u8 arg2, u8 arg3) {
     Game128D70Owner owner;
     u8 *object;
     Camera *player;
-    Game128D70Effect effect;
+    GunfireShakeParams effect;
     Game128D70Owner *result;
 
     owner.owner = arg0;
@@ -328,24 +328,24 @@ void actor_gunfire_create(Actor *arg0, Actor *arg1, u8 arg2, u8 arg3) {
     if (object != 0) {
         memcpy(result, &owner, 0x20);
         if (arg1 != 0 && arg1->camera != 0) {
-            effect.kind = 4;
-            effect.field1 = -1;
-            effect.field2 = -1;
+            effect.flags = 4;
+            effect.updateCallback = -1;
+            effect.scaleCallback = -1;
             effect.lifetime = 0x12C;
-            effect.player = arg1->camera->viewIndex;
-            effect.field8 = 12.0f;
-            effect.fieldC = 20.0f;
-            effect.field10 = 19.0f;
-            effect.field14 = 0.1977f;
-            effect.field18 = 0.2346f;
-            effect.field1C = 0.1586f;
-            effect.field20 = 0.569f;
-            effect.field24 = 0.72f;
-            effect.field28 = 1.149f;
-            effect.field2C = 1.8865999f;
-            effect.field30 = 1.9912f;
-            effect.field34 = 1.2549f;
-            result->effect = func_15164780((u8 *)&effect, 0, 0xFF, 1);
+            effect.view = arg1->camera->viewIndex;
+            effect.offsetX = 12.0f;
+            effect.offsetY = 20.0f;
+            effect.offsetZ = 19.0f;
+            effect.pitch = 0.1977f;
+            effect.yaw = 0.2346f;
+            effect.roll = 0.1586f;
+            effect.offsetRateX = 0.569f;
+            effect.offsetRateY = 0.72f;
+            effect.offsetRateZ = 1.149f;
+            effect.pitchRate = 1.8865999f;
+            effect.yawRate = 1.9912f;
+            effect.rollRate = 1.2549f;
+            result->effect = camera_shake_effect_allocate((u8 *)&effect, 0, 0xFF, 1);
         }
     }
 }

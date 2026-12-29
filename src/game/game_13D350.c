@@ -68,21 +68,21 @@ SkyViewCommand *sky_draw_view(SkyViewCommand *gdl, s32 level) {
     if (gCutsceneState[0] == 1 && gCutsceneSkipSky != 0) {
         return gdl;
     }
-    pitch = 360.0f - (gCameras[gViewCurrent].pitch + D_800DCDE0[gViewCurrent][1].x);
+    pitch = 360.0f - (gCameras[gViewCurrent].pitch + gViewShakeOffsets[gViewCurrent][1].x);
     while (pitch < -180.0f) {
         pitch += 360.0f;
     }
     while (pitch >= 180.0f) {
         pitch -= 360.0f;
     }
-    yaw = 360.0f - (gCameras[gViewCurrent].viewYaw + D_800DCDE0[gViewCurrent][1].y);
+    yaw = 360.0f - (gCameras[gViewCurrent].viewYaw + gViewShakeOffsets[gViewCurrent][1].y);
     while (yaw < 0.0f) {
         yaw += 360.0f;
     }
     while (yaw >= 360.0f) {
         yaw -= 360.0f;
     }
-    roll = gCameras[gViewCurrent].roll + D_800DCDE0[gViewCurrent][1].z;
+    roll = gCameras[gViewCurrent].roll + gViewShakeOffsets[gViewCurrent][1].z;
     while (roll < -180.0f) {
         roll += 360.0f;
     }

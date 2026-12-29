@@ -35,7 +35,7 @@ s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);
 void explosion_create_on_ground(void *, void *, void *, s32, u8, s32);
 void actor_burst_into_parts(Actor *, u8, u8, u8, u8, u8, u8, s32);
 void explosion_create_on_actor(Vec3f *, void *, s32, u8, s32);
-void func_150FCA30(void);
+void event_27_create_effects(void);
 void *actor_find_by_id(u8);
 s32 func_1518F51C(void *, u8, s16, s8, s8, s8, u8, s32, u8, s32);
 s32 placed_object_smoke_emitter_create(u8, u8, s32);
@@ -149,7 +149,7 @@ s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
     }
         break;
     case 27:
-        func_150FCA30();
+        event_27_create_effects();
         break;
     case 24: {
         void *model;

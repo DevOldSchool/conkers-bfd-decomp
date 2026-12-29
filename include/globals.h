@@ -506,8 +506,8 @@ extern void (*gZoneActionHandlers[])(void *, void *);
 extern void (*gZoneAmbientHandlers[])(void);
 
 /* src/game/game_191C30.c */
-extern s32 (*D_8008B390[])(u8 *);
-extern f32 (*D_8008B394[])(u8 *);
+extern s32 (*gCameraShakeEffectUpdateCallbacks[])(u8 *);
+extern f32 (*gCameraShakeEffectScaleCallbacks[])(u8 *);
 
 /* src/game/game_1944C0.c */
 extern void (*gMovingEffectUpdateCallbacks[22])(void);
@@ -1749,7 +1749,7 @@ extern const Vec3f gSceneJoint14MuzzleOffset;
 extern const Vec3f gSceneJoint14FlashEndOffset;
 extern const Vec3f gSceneJoint14CasingOffset;
 extern const Vec3f gSceneJoint14CasingEndOffset;
-extern const s16 D_800A1EE0[3][2];
+extern const s16 gEvent27ZoneAngles[3][2];
 extern const s16 D_800A1EEC[4][5];
 extern const Vec3f gGunSlot3MuzzleOffset;
 extern const Vec3f gGunSlot3FlashEndOffset;
@@ -2693,7 +2693,7 @@ extern Zone *D_800D9A20[2];
 extern Zone *D_800D9A24;
 extern s16 *D_800D9A40;
 extern f32 D_800D9A50[3];
-extern void *D_800D9AA0[3];
+extern void *gEvent27Zones[3];
 extern u16 D_800D9AB0[];
 extern f32 gViewPendingFieldOfView[];
 extern f32 gViewPendingClipPlanes[];
@@ -2871,7 +2871,7 @@ extern f32 D_800DCDBC;
 extern f32 D_800DCDC0;
 extern WeightedZone *gWeightedZones;
 extern u8 gLevelFlareEnabled;
-extern Vec3f D_800DCDE0[4][2];
+extern Vec3f gViewShakeOffsets[4][2];
 extern s16 gExpandingQuadTexturePhase;
 extern EffectLink *gEffectLists[2][104];
 extern void *D_800DCE94;

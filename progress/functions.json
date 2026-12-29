@@ -16869,7 +16869,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "func_150142AC",
+          "symbol": "zone_register_event_27",
           "vram": "0x150142AC"
         }
       },
@@ -49125,7 +49125,7 @@
           },
           "size_bytes": 264,
           "state": "matched",
-          "symbol": "func_15164780",
+          "symbol": "camera_shake_effect_allocate",
           "vram": "0x15164780"
         }
       },
@@ -49143,7 +49143,7 @@
           },
           "size_bytes": 20,
           "state": "matched",
-          "symbol": "func_15164888",
+          "symbol": "camera_shake_effect_request_stop",
           "vram": "0x15164888"
         }
       },
@@ -49161,7 +49161,7 @@
           },
           "size_bytes": 1608,
           "state": "matched",
-          "symbol": "func_1516489C",
+          "symbol": "camera_shake_effect_update",
           "vram": "0x1516489C"
         }
       },
@@ -49179,7 +49179,7 @@
           },
           "size_bytes": 40,
           "state": "matched",
-          "symbol": "func_15164EE4",
+          "symbol": "camera_shake_effect_clear_offsets",
           "vram": "0x15164EE4"
         }
       },
@@ -49233,7 +49233,7 @@
           },
           "size_bytes": 676,
           "state": "matched",
-          "symbol": "func_151658DC",
+          "symbol": "camera_shake_effect_update_envelope",
           "vram": "0x151658DC"
         }
       },
@@ -49251,7 +49251,7 @@
           },
           "size_bytes": 48,
           "state": "matched",
-          "symbol": "func_15165B80",
+          "symbol": "camera_shake_scale_from_payload",
           "vram": "0x15165B80"
         }
       },
@@ -49269,7 +49269,7 @@
           },
           "size_bytes": 208,
           "state": "matched",
-          "symbol": "func_15165BB0",
+          "symbol": "camera_shake_distance_scale",
           "vram": "0x15165BB0"
         }
       },
@@ -74367,7 +74367,7 @@
           },
           "size_bytes": 400,
           "state": "matched",
-          "symbol": "func_150FCA30",
+          "symbol": "event_27_create_effects",
           "vram": "0x150FCA30"
         }
       },
@@ -74385,7 +74385,7 @@
           },
           "size_bytes": 860,
           "state": "matched",
-          "symbol": "func_150FCBC0",
+          "symbol": "event_27_emit_zone_burst",
           "vram": "0x150FCBC0"
         }
       },
@@ -74403,7 +74403,7 @@
           },
           "size_bytes": 148,
           "state": "matched",
-          "symbol": "func_150FCF1C",
+          "symbol": "camera_shake_scale_from_zone",
           "vram": "0x150FCF1C"
         }
       },

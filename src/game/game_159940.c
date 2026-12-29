@@ -129,7 +129,7 @@ void func_1512D368(s32);
 void guMtxCatL(void *, void *, void *);
 void guMtxXFMF(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
-/* D_800DCDE0 holds one pair per view: [0] position offset, [1] rotation in degrees (pitch, yaw, roll). */
+/* gViewShakeOffsets holds one pair per view: [0] position offset, [1] rotation in degrees (pitch, yaw, roll). */
 void camera_build_view_matrix(Game159940Motion *arg0) {
     f32 matrix[16];
     f32 offsetMatrix[16];
@@ -284,10 +284,12 @@ void camera_build_view_matrix(Game159940Motion *arg0) {
             arg0->target->unk_130.z = outZ;
         }
         if (arg0->target->unk_197 != 0) {
-            matrix_rotate_fixed(matrix, D_800DCDE0[arg0->matrixIndex][1].x, D_800DCDE0[arg0->matrixIndex][1].y,
-                          D_800DCDE0[arg0->matrixIndex][1].z);
-            matrix_translate_fixed(offsetMatrix, D_800DCDE0[arg0->matrixIndex][0].x, D_800DCDE0[arg0->matrixIndex][0].y,
-                          D_800DCDE0[arg0->matrixIndex][0].z);
+            matrix_rotate_fixed(matrix, gViewShakeOffsets[arg0->matrixIndex][1].x,
+                                gViewShakeOffsets[arg0->matrixIndex][1].y,
+                          gViewShakeOffsets[arg0->matrixIndex][1].z);
+            matrix_translate_fixed(offsetMatrix, gViewShakeOffsets[arg0->matrixIndex][0].x,
+                                   gViewShakeOffsets[arg0->matrixIndex][0].y,
+                          gViewShakeOffsets[arg0->matrixIndex][0].z);
             guMtxCatL(matrix, offsetMatrix, matrix);
             guMtxCatL(gViewMatrices[gFrameBufferIndex] + (arg0->matrixIndex << 6), matrix,
                           gViewMatrices[gFrameBufferIndex] + (arg0->matrixIndex << 6));
@@ -319,9 +321,11 @@ void camera_build_view_matrix(Game159940Motion *arg0) {
                 arg0->pitchRadians = arg0->pitch * 0.017453292f;
             }
             matrix_rotate_fixed(matrix,
-                          D_800DCDE0[arg0->matrixIndex][1].x + (arg0->clampYAngle + arg0->pitchOffset + arg0->addedPitch),
-                          D_800DCDE0[arg0->matrixIndex][1].y + arg0->yawOffset,
-                          (arg0->roll + gCameraShakes[arg0->matrixIndex].roll * 0.5f) + D_800DCDE0[arg0->matrixIndex][1].z);
+                          gViewShakeOffsets[arg0->matrixIndex][1].x +
+                              (arg0->clampYAngle + arg0->pitchOffset + arg0->addedPitch),
+                          gViewShakeOffsets[arg0->matrixIndex][1].y + arg0->yawOffset,
+                          (arg0->roll + gCameraShakes[arg0->matrixIndex].roll * 0.5f) +
+                              gViewShakeOffsets[arg0->matrixIndex][1].z);
             if (arg0->mode == 0x40000) {
                 matrix_rotate_fixed(matrix, 0.0f, 0.0f, arg0->roll);
             }
@@ -331,9 +335,9 @@ void camera_build_view_matrix(Game159940Motion *arg0) {
         camera_stretch_view(arg0);
         if (!(arg0->mode & 0x40000)) {
             matrix_translate_fixed(offsetMatrix,
-                          gCameraShakes[arg0->matrixIndex].offset.x + D_800DCDE0[arg0->matrixIndex][0].x,
-                          gCameraShakes[arg0->matrixIndex].offset.y + D_800DCDE0[arg0->matrixIndex][0].y,
-                          gCameraShakes[arg0->matrixIndex].offset.z + D_800DCDE0[arg0->matrixIndex][0].z);
+                          gCameraShakes[arg0->matrixIndex].offset.x + gViewShakeOffsets[arg0->matrixIndex][0].x,
+                          gCameraShakes[arg0->matrixIndex].offset.y + gViewShakeOffsets[arg0->matrixIndex][0].y,
+                          gCameraShakes[arg0->matrixIndex].offset.z + gViewShakeOffsets[arg0->matrixIndex][0].z);
             guMtxCatL(gViewMatrices[gFrameBufferIndex] + (arg0->matrixIndex << 6), offsetMatrix,
                           gViewMatrices[gFrameBufferIndex] + (arg0->matrixIndex << 6));
         }

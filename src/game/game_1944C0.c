@@ -1556,7 +1556,7 @@ EffectClass gEffectTypes[104] = {
         (EffectDestroyCallback)mesh_effect_call_free_later, (EffectDestroyCallback)mesh_effect_call_free, 1,
     },
     /* 57 */ {
-        (EffectNodeCallback)func_1516489C, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+        (EffectNodeCallback)camera_shake_effect_update, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
         NULL, NULL, -1,
     },
     /* 58 */ {
@@ -1827,7 +1827,7 @@ TextureSource *gEffectTextureSources[] = {
     &D_80090468, &gDripSpriteTexture,
 };
 void (*gEffectFrameCallbacks[])(void) = {
-    func_15164EE4,
+    camera_shake_effect_clear_offsets,
     func_1515C158,
     func_151787A4,
 };

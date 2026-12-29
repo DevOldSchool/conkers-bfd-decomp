@@ -649,15 +649,15 @@ s32 func_15014220(Zone *zone) {
     return 1;
 }
 
-s32 func_150142AC(Zone *arg0) {
-    s32 temp_v1;
+s32 zone_register_event_27(Zone *zone) {
+    s32 slot;
 
-    temp_v1 = arg0->unk_18.ub[3];
-    arg0->flags |= 4;
-    if ((temp_v1 < 0) || (temp_v1 >= 3)) {
+    slot = zone->unk_18.ub[3];
+    zone->flags |= 4;
+    if ((slot < 0) || (slot >= 3)) {
         return 1;
     }
-    D_800D9AA0[temp_v1] = arg0;
+    gEvent27Zones[slot] = zone;
     return 1;
 }
 typedef struct Game40490ScaledPacket {
@@ -1196,7 +1196,7 @@ s32 (*gZoneType3Callbacks[])(Zone *) = {
     (ZoneSubtypeCallback)zone_register_weighted_area, (ZoneSubtypeCallback)zone_create_green_vapor_emitter, NULL, NULL,
     (ZoneSubtypeCallback)func_15013D38, zone_create_flame, NULL,
     (ZoneSubtypeCallback)func_15014040, (ZoneSubtypeCallback)zone_create_ground_beam_emitter,
-    (ZoneSubtypeCallback)func_15014220, (ZoneSubtypeCallback)func_150142AC,
+    (ZoneSubtypeCallback)func_15014220, (ZoneSubtypeCallback)zone_register_event_27,
     (ZoneSubtypeCallback)zone_create_electric_danger, NULL,
      (ZoneSubtypeCallback)spray_emitter_create_across_diameter,
 };

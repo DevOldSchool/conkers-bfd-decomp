@@ -10,9 +10,9 @@
 void func_15103800(void);
 
 void func_15011C70(void) {
-    D_800D9AA0[0] = 0;
-    D_800D9AA0[1] = 0;
-    D_800D9AA0[2] = 0;
+    gEvent27Zones[0] = 0;
+    gEvent27Zones[1] = 0;
+    gEvent27Zones[2] = 0;
     func_15103800();
 }
 void level_wmp_beach_init(void) {
