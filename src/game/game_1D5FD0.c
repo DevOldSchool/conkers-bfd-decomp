@@ -13,20 +13,20 @@ f32 zone_get_area(Zone *);
 void collision_select_layer(s32);
 void *spatial_tree_find_leaf(s32, s32);
 
-void *scatter_effect_create(void *arg0, s16 arg1, s32 arg2, u8 arg3, s32 group) {
+void *scatter_effect_create(void *params, s16 lifetime, s32 extraBytes, u8 eventKey, s32 group) {
     ScatterEffect *result;
     ScatterState packet;
 
-    memcpy(&packet, arg0, 0x28);
-    packet.state44 = 0;
-    packet.state48 = 0;
-    packet.state49 = 0;
-    packet.state4C = 0;
-    packet.time = 0.0f;
-    packet.limit = 99999.9f;
-    result = timer_callback_object_create(arg1 == -1 ? 0x12C : arg1, -1, 0x25, -1,
-                           arg1 == -1 ? 0 : 1, 0x22,
-                           arg2 + 0x58, arg3, group);
+    memcpy(&packet, params, 0x28);
+    packet.groundObject = 0;
+    packet.groundFlags = 0;
+    packet.groundActive = 0;
+    packet.groundPlacedObject = 0;
+    packet.accumulator = 0.0f;
+    packet.groundY = 99999.9f;
+    result = timer_callback_object_create(lifetime == -1 ? 0x12C : lifetime, -1, 0x25, -1,
+                           lifetime == -1 ? 0 : 1, 0x22,
+                           extraBytes + 0x58, eventKey, group);
     if (result != 0) {
         ScatterState *payload;
 
@@ -49,9 +49,9 @@ void *scatter_effect_create(void *arg0, s16 arg1, s32 arg2, u8 arg3, s32 group) 
             payload->node = 0;
         }
         if ((payload->flags & 2) && (payload->owner != 0)) {
-            payload->squaredRadius = zone_get_area(payload->owner);
+            payload->area = zone_get_area(payload->owner);
         } else {
-            payload->squaredRadius = payload->radius * payload->radius * 3.1415927f;
+            payload->area = payload->radius * payload->radius * 3.1415927f;
         }
     }
     return result;
@@ -61,16 +61,16 @@ s32 collision_find_ground(f32 *, u16, f32, void *);
 void scatter_effect_random_zone_point(ScatterEffect *, f32 *, f32 *, f32 *);
 void scatter_effect_random_circle_point(ScatterEffect *, f32 *, f32 *, f32 *);
 
-void scatter_effect_update(ScatterEffect *arg0) {
-    ScatterState *payload = &arg0->scatter;
+void scatter_effect_update(ScatterEffect *effect) {
+    ScatterState *payload = &effect->scatter;
     void (*generate)(ScatterEffect *, f32 *, f32 *, f32 *);
     f32 position[3];
     f32 lower;
     f32 upper;
     u8 unavailable;
 
-    if (payload->testCallback != -1 && gScatterEffectTestCallbacks[payload->testCallback](arg0) == 0) {
-        arg0->timed.timer = -1;
+    if (payload->testCallback != -1 && gScatterEffectTestCallbacks[payload->testCallback](effect) == 0) {
+        effect->timed.timer = -1;
         return;
     }
     if ((payload->flags & 4) && payload->node != 0 && view_mask_is_hidden(payload->node) != 0) {
@@ -79,57 +79,57 @@ void scatter_effect_update(ScatterEffect *arg0) {
     if (!(payload->flags & 1)) {
         return;
     }
-    payload->time += (payload->rate + random_fraction() * payload->randomRate) *
-                     gFrameTimeStep * payload->squaredRadius;
-    if (payload->time > 1.0f) {
+    payload->accumulator += (payload->rate + random_fraction() * payload->randomRate) *
+                     gFrameTimeStep * payload->area;
+    if (payload->accumulator > 1.0f) {
         generate = ((payload->flags & 2) && payload->owner != 0) ?
                    scatter_effect_random_zone_point : scatter_effect_random_circle_point;
         do {
-            generate(arg0, position, &upper, &lower);
+            generate(effect, position, &upper, &lower);
             if (payload->flags & 8) {
                 unavailable = 1;
                 position[1] = lower;
-            } else if (collision_find_ground(position, 0, lower, &payload->limit) != 0) {
-                position[1] = payload->limit;
+            } else if (collision_find_ground(position, 0, lower, &payload->groundY) != 0) {
+                position[1] = payload->groundY;
             } else {
                 position[1] = lower;
                 unavailable = 1;
             }
             if (payload->emitCallback != -1) {
-                gScatterEffectEmitCallbacks[payload->emitCallback](arg0, position, upper, unavailable);
+                gScatterEffectEmitCallbacks[payload->emitCallback](effect, position, upper, unavailable);
             }
-            payload->time -= 1.0f;
-        } while (payload->time > 1.0f);
+            payload->accumulator -= 1.0f;
+        } while (payload->accumulator > 1.0f);
     }
 }
 void zone_random_ground_point(s32, f32 *, f32 *, f32 *, f32 *);
 
-void scatter_effect_random_zone_point(ScatterEffect *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
-    zone_random_ground_point((s32)arg0->scatter.owner, arg1, arg1 + 2, arg2, arg3);
-    arg1[1] = *arg2;
+void scatter_effect_random_zone_point(ScatterEffect *effect, f32 *position, f32 *upperY, f32 *lowerY) {
+    zone_random_ground_point((s32)effect->scatter.owner, position, position + 2, upperY, lowerY);
+    position[1] = *upperY;
 }
 f32 random_fraction(void);
 
-void scatter_effect_random_circle_point(ScatterEffect *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
+void scatter_effect_random_circle_point(ScatterEffect *effect, f32 *position, f32 *upperY, f32 *lowerY) {
     ScatterState *state;
 
-    state = &arg0->scatter;
+    state = &effect->scatter;
     math_polar_to_xy((s16)(random_u32() & 0xFF), state->radius * random_fraction(),
-                  arg1, arg1 + 2);
-    arg1[0] += state->x;
-    arg1[2] += state->z;
-    arg1[1] = state->y;
-    *arg2 = state->y;
-    *arg3 = state->value1C;
+                  position, position + 2);
+    position[0] += state->x;
+    position[2] += state->z;
+    position[1] = state->y;
+    *upperY = state->y;
+    *lowerY = state->lowerY;
 }
 
-void func_151A931C(void *, u8 *, u8);
+void scatter_set_enabled_by_key(void *, u8 *, u8);
 
-void scatter_effect_event(ScatterEffect *arg0, s32 arg1, u8 arg2) {
-    if (arg0->scatter.pad24 != 1) {
+void scatter_effect_event(ScatterEffect *effect, s32 event, u8 code) {
+    if (effect->scatter.eventMode != 1) {
         return;
     }
-    func_151A931C(arg0, (u8 *)arg1, arg2);
+    scatter_set_enabled_by_key(effect, (u8 *)event, code);
 }
 
 /*
@@ -138,8 +138,8 @@ void scatter_effect_event(ScatterEffect *arg0, s32 arg1, u8 arg2) {
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 void (*gScatterEffectEmitCallbacks[])(ScatterEffect *, f32 *, f32, u8) = {
-    (void (*)(ScatterEffect *, f32 *, f32, u8))func_151A91AC,
-    (void (*)(ScatterEffect *, f32 *, f32, u8))func_151A9634,
+    (void (*)(ScatterEffect *, f32 *, f32, u8))scatter_emit_ground_quad,
+    (void (*)(ScatterEffect *, f32 *, f32, u8))scatter_emit_rising_beam,
     (void (*)(ScatterEffect *, f32 *, f32, u8))scatter_effect_emit_smoke_source,
     (void (*)(ScatterEffect *, f32 *, f32, u8))scatter_effect_emit_smoke_vent,
 };

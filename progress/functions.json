@@ -4989,7 +4989,7 @@
           },
           "size_bytes": 144,
           "state": "matched",
-          "symbol": "func_15012020",
+          "symbol": "zone_create_smoke_vent_scatter",
           "vram": "0x15012020"
         }
       },
@@ -16833,7 +16833,7 @@
           },
           "size_bytes": 220,
           "state": "matched",
-          "symbol": "func_15014144",
+          "symbol": "zone_create_rising_beam_scatter",
           "vram": "0x15014144"
         }
       },
@@ -73215,7 +73215,7 @@
           },
           "size_bytes": 96,
           "state": "matched",
-          "symbol": "func_151A9060",
+          "symbol": "zone_dispatch_scatter",
           "vram": "0x151A9060"
         }
       },
@@ -79227,7 +79227,7 @@
           },
           "size_bytes": 236,
           "state": "matched",
-          "symbol": "func_151A90C0",
+          "symbol": "zone_create_ground_quad_scatter",
           "vram": "0x151A90C0"
         }
       },
@@ -79245,7 +79245,7 @@
           },
           "size_bytes": 368,
           "state": "matched",
-          "symbol": "func_151A91AC",
+          "symbol": "scatter_emit_ground_quad",
           "vram": "0x151A91AC"
         }
       },
@@ -79263,7 +79263,7 @@
           },
           "size_bytes": 116,
           "state": "matched",
-          "symbol": "func_151A931C",
+          "symbol": "scatter_set_enabled_by_key",
           "vram": "0x151A931C"
         }
       },
@@ -79281,7 +79281,7 @@
           },
           "size_bytes": 676,
           "state": "matched",
-          "symbol": "func_151A9390",
+          "symbol": "rising_beam_scatter_create",
           "vram": "0x151A9390"
         }
       },
@@ -79299,7 +79299,7 @@
           },
           "size_bytes": 512,
           "state": "matched",
-          "symbol": "func_151A9634",
+          "symbol": "scatter_emit_rising_beam",
           "vram": "0x151A9634"
         }
       },

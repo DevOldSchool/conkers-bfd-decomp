@@ -504,7 +504,7 @@ jtbl_80099F68 = 0x80099F68; // type:jtbl size:0x12C
 // at 20), and without a size the disassembly cuts the table there.
 jtbl_800993C0 = 0x800993C0; // type:jtbl size:0x3C
 
-// type:u32 on the two records below and on D_8008F9AC: code reads their
+// type:u32 on the two records below and on gRisingBeamScatterPresets: code reads their
 // halfwords or floats, so the disassembly would write them as shorts or
 // floats and their pointer word would carry no relocation.
 D_8009055C = 0x8009055C; // type:u32 size:0xC
@@ -560,8 +560,8 @@ gHarbourTextureZones = 0x80088984; // size:0x3
 gCutsceneFlashJoint = 0x80088988; // size:0x1
 gGunAimJoint1 = 0x80088B10; // size:0x1
 gCharacterFireEventCallbacks = 0x8008D684; // size:0x8
-D_8008F9A4 = 0x8008F9A4; // size:0x6
-D_8008F9AC = 0x8008F9AC; // type:u32 size:0xB4
+gScatterGroundQuadTextures = 0x8008F9A4; // size:0x6
+gRisingBeamScatterPresets = 0x8008F9AC; // type:u32 size:0xB4
 gGroundPointCallbacks = 0x8008FA60; // size:0x8
 gMatchPartnerCount = 0x8008FD70; // size:0x1
 gMenuFadeSpeed = 0x8008FD74; // size:0x1
@@ -7698,3 +7698,22 @@ rising_beam_integrate_velocity = 0x1514BF9C; // type:func
 rising_beam_update_motion = 0x1514C258; // type:func
 rising_beam_update_upright_motion = 0x1514C288; // type:func
 rising_beam_start_second_phase = 0x1514C2B8; // type:func
+
+// Zone scatter callbacks and rising beam presets. Evidence: docs/evidence/names/zone_particle_scatter_names.md
+zone_dispatch_scatter = 0x151A9060; // type:func
+gZoneScatterCallbacks = 0x8008F984;
+zone_create_ground_quad_scatter = 0x151A90C0; // type:func
+scatter_set_enabled_by_key = 0x151A931C; // type:func
+scatter_emit_ground_quad = 0x151A91AC; // type:func
+zone_create_smoke_vent_scatter = 0x15012020; // type:func
+zone_create_rising_beam_scatter = 0x15014144; // type:func
+rising_beam_scatter_create = 0x151A9390; // type:func
+scatter_emit_rising_beam = 0x151A9634; // type:func
+gRisingBeamSettings0 = 0x800A8DF0;
+gRisingBeamSettings1And2 = 0x800A8E1C;
+gRisingBeamSettings3 = 0x800A8E48;
+gRisingBeamSettings4 = 0x800A8E74;
+gRisingBeamSettings5 = 0x800A8EA0;
+gRisingBeamSettings6 = 0x800A8ECC;
+gRisingBeamSettings7 = 0x800A8EF8;
+gRisingBeamSettings8 = 0x800A8F24;

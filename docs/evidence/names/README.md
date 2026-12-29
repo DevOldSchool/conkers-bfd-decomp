@@ -87,6 +87,7 @@
 | Character fire presets and joint point sets, waiting for review | [Character fire presets and joint point sets](character_fire_points_names.md) |
 | Character fire callbacks and damage, waiting for review | [Character fire callbacks, events and damage](character_fire_callbacks_names.md) |
 | Character fire particles and rising beams, waiting for review | [Character fire particles and rising beams](character_fire_beams_names.md) |
+| Zone scatter callbacks and rising beam presets, waiting for review | [Zone scatter and rising beam presets](zone_particle_scatter_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

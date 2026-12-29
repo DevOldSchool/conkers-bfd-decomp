@@ -887,22 +887,22 @@ typedef struct ScatterState {
     f32 rate;
     f32 randomRate;
     f32 x, y, z;
-    f32 value1C;
+    f32 lowerY;
     f32 radius;
-    u8 pad24;               // 1: scatter_effect_event passes events on
+    u8 eventMode;           // 1 forwards events to scatter_set_enabled_by_key
     s8 testCallback;
     s8 emitCallback;        // row of gScatterEffectEmitCallbacks
     u8 pad27;
-    f32 time;
-    f32 limit;
-    u8 pad30[0x14];
-    s32 state44;
-    u8 state48;
-    u8 state49;
+    f32 accumulator;
+    f32 groundY;
+    u8 triangleBytes[0x14];  // nine s16 triangle coordinates and alignment
+    s32 groundObject;
+    u8 groundFlags;
+    u8 groundActive;
     u8 pad4A[2];
-    s32 state4C;
+    s32 groundPlacedObject;
     void *node;
-    f32 squaredRadius;
+    f32 area;
 } ScatterState;
 
 typedef struct ScatterEffect {
@@ -1541,41 +1541,41 @@ typedef struct SurfaceSplashDropStyle {
     f32 probability;
 } SurfaceSplashDropStyle;
 
-/* D_8008F9A4, D_8008F9AC and the records at D_800A8DF0: the particle emitter presets of game_1D6570. func_151A9390
- * copies the emitter record of a preset into the new effect, and func_151A9634 reads the copy. */
-typedef struct Game1D6570Emitter {
-    f32 field0;
-    f32 field4;
-    f32 field8;
-    f32 fieldC;
-    s16 field10;
-    s16 field12;
-    s16 field14;
-    s16 field16;
-    s16 field18;
-    s16 field1A;
-    s16 field1C;
-    s16 field1E;
-    f32 field20;
-    f32 field24;
-    u8 flags28;
-} Game1D6570Emitter;
+/* rising_beam_scatter_create copies the selected settings after ScatterEffect.
+ * scatter_emit_rising_beam samples the two beam phases from this copy. */
+typedef struct RisingBeamScatterSettings {
+    f32 width;
+    f32 height;
+    f32 widthRange;
+    f32 heightRange;
+    s16 life;
+    s16 lifeRange;
+    s16 secondLife;
+    s16 secondLifeRange;
+    s16 alpha;
+    s16 alphaRange;
+    s16 fadeTime;
+    s16 fadeRate;
+    f32 acceleration;
+    f32 accelerationRange;
+    u8 flags;
+} RisingBeamScatterSettings;
 
-typedef struct Game1D6570Preset {
-    f32 first, second;
-    u8 field8, field9, fieldA, callbackSet, fieldC;
-    u8 padD[3];
-    const Game1D6570Emitter *data;
-} Game1D6570Preset;
+typedef struct RisingBeamScatterPreset {
+    f32 rate, randomRate;
+    u8 red, green, blue, callbackSet, lightPreset;
+    u8 unk_D[3];
+    const RisingBeamScatterSettings *settings;
+} RisingBeamScatterPreset;
 
-/* The callback tables of the particle emitter code that stand with those presets (game_data_8008F980.c). Each type
- * is the call its one reader makes: scatter_effect_update of game_1D5FD0 calls gScatterEffectTestCallbacks[testCallback](effect) and tests
- * the result; func_151A9060 of game_1D6510 calls D_8008F984[callbackIndex](effect, callbackIndex) and uses no result;
- * ground_points_run_callback of game_1D6570 calls gGroundPointCallbacks[kind](position, surface, value, kind byte, value). */
+/* The reader of each table in game_data_8008F980.c determines the type.
+ * scatter_effect_update tests the result from gScatterEffectTestCallbacks.
+ * zone_dispatch_scatter passes the zone and index to gZoneScatterCallbacks.
+ * ground_points_run_callback passes the point and four parameters to gGroundPointCallbacks. */
 struct ScatterEffect;
-struct Game1D6510State;
-typedef s32 (*Game1D5FD0TestCallback)(struct ScatterEffect *);
-typedef void (*Game1D6510Callback)(struct Game1D6510State *, s32);
+struct ScatterZone;
+typedef s32 (*ScatterTestCallback)(struct ScatterEffect *);
+typedef void (*ZoneScatterCallback)(struct ScatterZone *, s32);
 typedef void (*Game1D6570LandCallback)(f32 *, s32, s32, u8, s32);
 
 /* character_fire_event passes the fire, event and code to the selected
@@ -1583,9 +1583,9 @@ typedef void (*Game1D6570LandCallback)(f32 *, s32, s32, u8, s32);
 struct CharacterFireEffect;
 typedef void (*CharacterFireEventCallback)(struct CharacterFireEffect *, void *, u8);
 
-typedef struct Game1D6570Choices {
+typedef struct ScatterQuadTextures {
     s16 values[3];
-} Game1D6570Choices;
+} ScatterQuadTextures;
 
 /* D_800A0960: where and how large the six-beam light effect of game_FF0E0 stands; a level script sends one row to
  * the effect as message 0x32 (event_command_effect of game_CA630), and rotating_lights_event copies it. */

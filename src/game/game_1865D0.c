@@ -683,7 +683,7 @@ typedef struct BubbleZoneLocals {
 void *scatter_effect_create(void *, s16, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 
-/* An entry of D_8008F984: func_151A9060 calls it with the trigger zone and the number of the entry. */
+/* zone_dispatch_scatter passes the trigger zone and index 6. */
 void bubble_emitter_create_for_zone(Zone *zone, s32 arg1) {
     typedef struct { u8 bytes[4]; } Byte4;
     typedef struct { s32 words[10]; } Copy40;

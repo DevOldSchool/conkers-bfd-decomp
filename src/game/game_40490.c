@@ -79,7 +79,7 @@ f32 fabsf(f32);
  */
 s32 zone_run_type_12_callback(Zone *);
 s32 zone_run_type_3_callback(Zone *);
-s32 func_15014144(Zone *);
+s32 zone_create_rising_beam_scatter(Zone *);
 s32 zone_create_explosion_emitter(Zone *);
 s32 zone_create_bullet_sweep_emitter(Zone *);
 s32 zone_create_moving_light_emitter(Zone *);
@@ -89,7 +89,7 @@ s32 func_150130B4(Zone *arg0);
 void (*gZoneInitCallbacks[])(Zone *, void *) = {
     NULL, NULL, NULL, (ZoneInitCallback)zone_run_type_3_callback, NULL, NULL, NULL, NULL, NULL, NULL,
     NULL, NULL, (ZoneInitCallback)zone_run_type_12_callback, NULL, NULL, NULL, NULL,
-    (ZoneInitCallback)func_150130B4, (ZoneInitCallback)func_15014144,
+    (ZoneInitCallback)func_150130B4, (ZoneInitCallback)zone_create_rising_beam_scatter,
     (ZoneInitCallback)zone_create_explosion_emitter, (ZoneInitCallback)zone_create_bullet_sweep_emitter,
     (ZoneInitCallback)zone_create_moving_light_emitter, (ZoneInitCallback)zone_create_rotating_lights,
     (ZoneInitCallback)zone_create_beam_fan_emitter, NULL, NULL,
@@ -606,24 +606,24 @@ s32 zone_create_ground_beam_emitter(Zone *zone) {
     }
     // RULE-EXCEPTION: falling off the end, the reference never sets $v0 on the path from beqz $v0 at 0x1501411C to jr $ra; the visible trace is the s32 return copy or $v1,$v0 at 0x15014120 (register-level, tier B), and sibling callbacks return s32; the void form scores 205
 }
-void func_151A9390(s32, u8, void *, s32, f32, f32, s16, u8, s32);
+void rising_beam_scatter_create(s32, u8, void *, s32, f32, f32, s16, u8, s32);
 
-s32 func_15014144(Zone *arg0) {
+s32 zone_create_rising_beam_scatter(Zone *zone) {
     s32 flags;
-    s32 bit0;
-    s32 bit1;
-    s32 bit2;
-    s32 bit3;
-    s32 bit4;
+    s32 checkVisibility;
+    s32 skipGround;
+    s32 addLight;
+    s32 useTexture71;
+    s32 clearOption2;
 
-    flags = arg0->unk_18.w;
-    bit3 = (flags & 8) ? 8 : 0;
-    bit2 = (flags & 4) ? 4 : 0;
-    bit1 = (flags & 2) ? 0 : 2;
-    bit0 = (flags & 1) ? 1 : 0;
-    bit4 = (flags & 0x10) ? 0x10 : 0;
-    func_151A9390((bit4 | bit0 | bit1 | bit2 | bit3) & 0xFF,
-                  arg0->unk_1C.ub[3], arg0, 0,
+    flags = zone->unk_18.w;
+    useTexture71 = (flags & 8) ? 8 : 0;
+    addLight = (flags & 4) ? 4 : 0;
+    skipGround = (flags & 2) ? 0 : 2;
+    checkVisibility = (flags & 1) ? 1 : 0;
+    clearOption2 = (flags & 0x10) ? 0x10 : 0;
+    rising_beam_scatter_create((clearOption2 | checkVisibility | skipGround | addLight | useTexture71) & 0xFF,
+                  zone->unk_1C.ub[3], zone, 0,
                   -10000.0f, 100.0f, -1, 0xFF, 1);
     return 1;
 }
@@ -1191,7 +1191,7 @@ s32 (*gZoneType12Callbacks[])(Zone *) = {
      (ZoneSubtypeCallback)zone_init_liquid_column,
 };
 s32 (*gZoneType3Callbacks[])(Zone *) = {
-    NULL, NULL, NULL, zone_create_flame_emitter, (ZoneSubtypeCallback)func_151A9060, func_150156F4,
+    NULL, NULL, NULL, zone_create_flame_emitter, (ZoneSubtypeCallback)zone_dispatch_scatter, func_150156F4,
     zone_create_electric_arc_emitter, NULL, (ZoneSubtypeCallback)zone_spawn_bobbing_effects,
     (ZoneSubtypeCallback)zone_register_weighted_area, (ZoneSubtypeCallback)zone_create_green_vapor_emitter, NULL, NULL,
     (ZoneSubtypeCallback)zone_create_life_pickup, zone_create_flame, NULL,
