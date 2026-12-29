@@ -141,7 +141,7 @@ void dog_fish_destroy_animated_quads(void) {
     void **end;
     void *quad;
 
-    end = (entry = gDogFishAnimatedQuads, &D_800D98E0);
+    end = (entry = gDogFishAnimatedQuads, &gBugaGroundMarkQueue);
     do {
         quad = *entry;
         if (quad != 0) {

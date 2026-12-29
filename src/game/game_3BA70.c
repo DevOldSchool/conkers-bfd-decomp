@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_early_callback_state_groups.md
  */
 
-void func_15012470(void);
+void heavy_footstep_queue_init(void);
 void func_15008A10(void);
 void func_15012770(void);
 void bzero(void *, s32);
@@ -16,7 +16,7 @@ void func_1500E5C0(void) {
     s32 i;
     s32 j;
 
-    func_15012470();
+    heavy_footstep_queue_init();
     func_15008A10();
     func_15012770();
     for (i = 0; i < 20; i++) {

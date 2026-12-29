@@ -1964,12 +1964,12 @@ s32 func_150B961C(void *);
 s32 func_150BA35C(void *);
 s32 func_150AEDD8(void *);
 s32 func_150DE2A4(void *);
-s32 func_150BB450(void *);
+s32 quad_effect_fade_from_tail(void *);
 s8 actor_state_update_surface_mark(QuadEffect *);
 s8 actor_state_update_mark_8(QuadEffect *);
 s8 actor_state_update_mark_9(QuadEffect *);
-s32 func_150CB7CC(QuadEffect *);
-s32 func_151AFBD4(QuadEffect *);
+s32 quad_effect_fade_32_slot_10(QuadEffect *);
+s32 quad_effect_fade_32_slot_11(QuadEffect *);
 s32 func_150CA9D0(QuadEffect *);
 s32 quad_effect_fade_out(void *);
 s32 actor_state_detach_surface_mark(void *);
@@ -2033,8 +2033,8 @@ s32 func_1519187C(void *);
 s32 liquid_splash_flat_update_2(u8 *);
 s32 liquid_splash_sprite_update_2(BeamEffect *);
 s32 func_150E679C(void *);
-s32 func_151AFC08(u8 *);
-s32 func_150CBA30(void *);
+s32 dinosaur_ground_mark_update(u8 *);
+s32 buga_ground_mark_update(void *);
 s32 func_150CC638(u8 *);
 s32 func_150C2FCC(void *);
 s32 ground_stain_update_growing(void *);
@@ -2129,12 +2129,12 @@ s32 (*gQuadEffectUpdateCallbacks[])(u8 *) = {
     (Game169510Callback)func_150BA35C,
     (Game169510Callback)func_150AEDD8,
     (Game169510Callback)func_150DE2A4,
-    (Game169510Callback)func_150BB450,
+    (Game169510Callback)quad_effect_fade_from_tail,
     (Game169510Callback)actor_state_update_surface_mark,
     (Game169510Callback)actor_state_update_mark_8,
     (Game169510Callback)actor_state_update_mark_9,
-    (Game169510Callback)func_150CB7CC,
-    (Game169510Callback)func_151AFBD4,
+    (Game169510Callback)quad_effect_fade_32_slot_10,
+    (Game169510Callback)quad_effect_fade_32_slot_11,
     (Game169510Callback)func_150CA9D0,
     (Game169510Callback)quad_effect_fade_out,
 };
@@ -2211,8 +2211,8 @@ s32 (*gBeamEffectUpdateCallbacks2[])(void *) = {
     (Game169510Update)liquid_splash_flat_update_2,
     (Game169510Update)liquid_splash_sprite_update_2,
     (Game169510Update)func_150E679C,
-    (Game169510Update)func_151AFC08,
-    (Game169510Update)func_150CBA30,
+    (Game169510Update)dinosaur_ground_mark_update,
+    (Game169510Update)buga_ground_mark_update,
     (Game169510Update)func_150CC638,
     (Game169510Update)func_150C2FCC,
     (Game169510Update)ground_stain_update_growing,

@@ -1238,8 +1238,8 @@ void * memcpy(void *, const void *, u32);
 s32 cutscene_find_event(u32, s32, s32, void **, s32, s32, s32, s32, s32, s32, s32);
 void actor_hide_head(void *);
 void func_150AF738(s16, u8, void *);
-void func_150B2494(void *, s32, s32);
-void func_150BAA14(Actor *, u8, s32);
+void haybot_ground_effect(void *, s32, s32);
+void hay_covered_haybot_ground_effect(Actor *, u8, s32);
 void func_150BEF7C(s32);
 void func_150C1F60(u8);
 void func_150C2290(u8);
@@ -1334,7 +1334,7 @@ void blood_splat_around_actor(void *, f32, u8, s32);
 void actor_burst_into_parts(void *, u8, u8, u8, u8, u8, u8, s32);
 void actor_create_head_burst(void *, u8, s32);
 s32 attachment_transform_points(void *, void *, s32, const f32 **, f32 **, s32); /* extern */
-void liquid_trail_emit(Game17CAF0AngleRanges *, Game153CCCConfig *, s32, u8, s32);
+void liquid_trail_emit(LiquidTrailAngles *, LiquidTrailEmission *, s32, u8, s32);
 void actor_create_joint_10_pieces(void *, u8, s32);
 void func_1519EA78(f32 *, u16, f32, u8, s32);
 void func_151A6F00(Game50D80Smoke *, u8, u8, s32);
@@ -1649,7 +1649,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
         // RULE-EXCEPTION: empty test, the reference compares id with 6 and returns handled; without it scores 405
         } else if (command->id == 6) { // rom-evidence: 0x15027350 li at,6; 0x15027354 beq v0,at to the common return
         } else if (command->id == 7) {
-            func_150B2494(trackActor, 9, -1);
+            haybot_ground_effect(trackActor, 9, -1);
         } else if (command->id == 0x21) {
             s32 delta;
             void *handle;
@@ -2162,7 +2162,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                 }
                 break;
             case 6:
-                func_150BAA14(trackActor, 9, -1);
+                hay_covered_haybot_ground_effect(trackActor, 9, -1);
                 break;
             case 7:
                 func_150E0870(trackActor, sceneIndex, 1);
@@ -2387,34 +2387,34 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             smoke.unk_50 = 8.0f;
             func_151A6F00(&smoke, 1, sceneIndex, 1);
         } else if (command->id == 0x4F) {
-            Game153CCCConfig config;
-            Game17CAF0AngleRanges angles;
+            LiquidTrailEmission config;
+            LiquidTrailAngles angles;
 
             config.position.x = trackPosition->x;
             config.position.y = trackPosition->y;
             config.position.z = trackPosition->z;
-            config.magnitudeBase = 2.9f;
-            config.magnitudeRange = 17.0f;
-            config.scaleBase = 2.5f;
-            config.scaleRange = 0.577f;
-            config.directionBase = 25.0f;
-            config.directionRange = 20.2f;
+            config.widthBase = 2.9f;
+            config.widthRange = 17.0f;
+            config.gravityBase = 2.5f;
+            config.gravityRange = 0.577f;
+            config.speedBase = 25.0f;
+            config.speedRange = 20.2f;
             config.countBase = 0xF;
             config.countRange = 0xA;
             angles.yawBase = -0x14;
             angles.yawRange = 0x31;
             angles.pitchBase = -0x34;
             angles.pitchRange = 0x2B;
-            config.variantBase = 3;
-            config.variantRange = 4;
+            config.capacityBase = 3;
+            config.capacityRange = 4;
             config.lifeBase = 0x28;
             config.lifeRange = 0x1E;
-            config.modeBase = 0x64;
-            config.modeRange = 0x64;
+            config.alphaBase = 0x64;
+            config.alphaRange = 0x64;
             config.kind = 0;
             config.chance = 0.5f;
-            config.unk_3C = 0x10;
-            config.unk_3E = 0xF;
+            config.fadeOutStart = 0x10;
+            config.fadeOutRate = 0xF;
             config.unk_40 = 0;
             liquid_trail_emit(&angles, &config, 0, sceneIndex, 1);
         } else if (command->id == 0x24) {

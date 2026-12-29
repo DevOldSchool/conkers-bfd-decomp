@@ -556,7 +556,7 @@ extern s32 D_8008D5B0[];
 extern s32 D_8008D5B8[];
 
 /* src/game/game_1B7EC0.c */
-extern void (*D_8008D5C0[])(s32);
+extern void (*gEffectQueueReleaseCallbacks[])(s32);
 
 /* src/game/game_1B9F30.c */
 extern void (*D_8008D5D0[])(void);
@@ -729,7 +729,7 @@ extern u8 gLivesDigitColumns[];
 extern u8 gLivesDigitRows[];
 
 /* src/game/game_E8090.c */
-extern void *D_80088750;
+extern void *gHeavyFootstepQueue;
 
 /* src/game/game_F2820.c */
 extern s32 (*gTetherLineUpdateCallbacks[])(u8 *);
@@ -1098,8 +1098,8 @@ extern s16 gPlacedObjectMotionSounds[16][6];
 extern s16 gPlacedObjectMotionSoundsFromClosing[][6];
 extern s32 gCameraFrameCount;
 extern u8 D_800895D0[9][10];
-extern s32 (*D_8008A084[12])();
-extern ActorEffectHandler D_8008A0B4[20];
+extern s32 (*gActorGroundEffectSelectors[12])();
+extern ActorEffectHandler gActorGroundEffectHandlers[20];
 extern ColorRgb D_8008A160[9][4];
 extern s32 (*D_8008ADA8)(s32);
 extern s32 D_8008CA50;
@@ -1109,8 +1109,8 @@ extern s32 D_8008CAE0;
 extern s32 D_8008CB14;
 extern void (*D_8008D680[1])(void);
 extern s32 (*D_8008FD00)(void *, u8);
-extern s32 (*D_8008FD1C)(void);
-extern s32 (*D_8008FD30)(void);
+extern s32 (*gLiquidSplatTextureCallback6)(void);
+extern s32 (*gLiquidSplatTextureCallback11)(void);
 extern s8 gMatchPartnerCount;
 extern u8 gMenuFadeSpeed;
 extern s32 gMatchTicksLeft;
@@ -1669,8 +1669,8 @@ extern const u8 D_800A03A8[4];
 extern f32 D_800A041C;
 extern f32 D_800A045C;
 extern const f32 D_800A0500[5][2];
-extern const f32 D_800A05E0[3];
-extern const f32 D_800A05EC[3];
+extern const f32 gBugaJoint47GroundOffset[3];
+extern const f32 gBugaJoint40GroundOffset[3];
 extern const f32 D_800A07F0[3];
 extern const u8 D_800A0810[8];
 extern const u8 D_800A0818[4][2];
@@ -1721,7 +1721,7 @@ extern const s32 D_800A18C0[3];
 extern const f32 D_800A18CC[3];
 extern const s32 D_800A18D8[2];
 extern const f32 D_800A18E0[2];
-extern const f32 D_800A1920[3];
+extern const f32 gExperimentGroundSparkOffset[3];
 extern const Vec3f D_800A1950;
 extern const Vec3f D_800A195C;
 extern const Vec3f D_800A19E0;
@@ -1861,7 +1861,7 @@ extern const s32 gRenderModes[28][2];
 extern const u8 D_800A4BA8[92][16];
 extern const s32 gBeamEffectTypes[4];
 extern const s32 gQuadEffectTypes[3];
-extern const s32 D_800A5200[6];
+extern const s32 gMoleholeGroundEffectZones[6];
 extern const Vec3f gVectorZero;
 extern const f32 D_800A548C[102];
 extern const s32 gTrailEffectTypes[2];
@@ -2673,7 +2673,7 @@ extern s8 D_800D987C;
 extern u8 D_800D9890;
 extern void *D_800D9894;
 extern void *gDogFishAnimatedQuads[4];
-extern void *D_800D98E0;
+extern void *gBugaGroundMarkQueue;
 extern u8 D_800D98F0;
 extern u8 gStrobeLightCount;
 extern u16 D_800D9910;

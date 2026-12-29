@@ -727,10 +727,10 @@ typedef struct {
 void *memcpy(void *, const void *, u32);
 
 void *liquid_trail_create(Vec3f *position, Vec3f *velocity,
-                    f32 scale, s16 arg3, u8 arg4, f32 magnitude, s32 capacity,
+                    f32 gravity, s16 life, u8 alpha, f32 width, s32 capacity,
                     u8 arg7, f32 scaleX, f32 scaleY, u8 arg10, u8 kind,
-                    s32 arg12, s16 arg13, s16 arg14, s32 arg15,
-                    u8 arg16, s32 group) {
+                    s32 arg12, s16 fadeOutStart, s16 fadeOutRate, s32 arg15,
+                    u8 eventKey, s32 group) {
     TrailEffect *result;
     TrailEffectParams descriptor;
     TrailMotionParams config;
@@ -743,23 +743,23 @@ void *liquid_trail_create(Vec3f *position, Vec3f *velocity,
 
     descriptor.capacity = capacity;
     descriptor.position = *position;
-    descriptor.timer = arg3 + 0x10;
+    descriptor.timer = life + 0x10;
     descriptor.flags = 0x35;
     descriptor.callbackSet = 1;
     descriptor.updateCallback3 = -1;
     descriptor.unk_18 = arg15;
-    config.width = magnitude;
+    config.width = width;
     config.velocity = *velocity;
-    config.gravity = scale;
+    config.gravity = gravity;
     config.unk_14 = -10000.0f;
     flagA = gLiquidColorFlags[kind] != 0 ? 0x20 : 0;
     flagB = gLiquidModeFlags[kind] != 0 ? 0x80 : 0;
     config.flags = flagB | 8 | flagA | 0x40;
     config.texture = gLiquidTrailTextures[kind];
     config.intensity = 0xFF;
-    config.alpha = arg4;
-    config.fadeOutStart = arg13;
-    config.fadeOutRate = arg14;
+    config.alpha = alpha;
+    config.fadeOutStart = fadeOutStart;
+    config.fadeOutRate = fadeOutRate;
     if (arg7 != 0) {
         mode0 = 7;
         config.flags |= 3;
@@ -793,7 +793,7 @@ void *liquid_trail_create(Vec3f *position, Vec3f *velocity,
     }
     result = trail_effect_create_with_motion(&descriptor, &config, 0x10, 1, 0, 0,
                            mode0, mode1, 0, extraB, extraA, &preset,
-                           arg12, arg16, group);
+                           arg12, eventKey, group);
     }
     if (result != NULL) {
         memcpy((TrailMotion *)result->data + 1, &extension, 0xC);
@@ -1247,34 +1247,34 @@ s32 liquid_mist_update(Game2062D0Owner *arg0, s32 arg1) {
     return 1;
 }
 
-void liquid_trail_emit(Game17CAF0AngleRanges *, Game153CCCConfig *, s32, u8, s32);
+void liquid_trail_emit(LiquidTrailAngles *, LiquidTrailEmission *, s32, u8, s32);
 
 void liquid_trail_emit_upward(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 group) {
-    Game153CCCConfig config;
-    Game17CAF0AngleRanges angles;
+    LiquidTrailEmission config;
+    LiquidTrailAngles angles;
 
     config.position = *arg0;
     config.countBase = (s16) arg1;
     angles.yawRange = 0xFF;
     angles.pitchBase = -0x40;
     angles.pitchRange = 0x2E;
-    config.magnitudeBase = 5.5f;
+    config.widthBase = 5.5f;
     config.countRange = 0;
     angles.yawBase = 0;
-    config.variantBase = 3;
-    config.variantRange = 2;
+    config.capacityBase = 3;
+    config.capacityRange = 2;
     config.lifeBase = 0x1E;
     config.lifeRange = 0x1E;
-    config.modeBase = 0x9B;
-    config.modeRange = 0x64;
-    config.unk_3C = 0x10;
-    config.unk_3E = 0xF;
+    config.alphaBase = 0x9B;
+    config.alphaRange = 0x64;
+    config.fadeOutStart = 0x10;
+    config.fadeOutRate = 0xF;
     config.unk_40 = 0;
-    config.magnitudeRange = 2.9399998f;
-    config.scaleBase = 0.61300004f;
-    config.scaleRange = 0.60300004f;
-    config.directionBase = 10.0f;
-    config.directionRange = 10.2f;
+    config.widthRange = 2.9399998f;
+    config.gravityBase = 0.61300004f;
+    config.gravityRange = 0.60300004f;
+    config.speedBase = 10.0f;
+    config.speedRange = 10.2f;
     config.chance = 0.5f;
     config.kind = arg2;
     liquid_trail_emit(&angles, &config, 0, arg3, group);
@@ -1472,8 +1472,8 @@ typedef struct {
 void liquid_drop_emit(s16 *, f32 *, s32, u8, s32);
 
 void liquid_wound_spray_create(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 group) {
-    Game153CCCConfig config;
-    Game17CAF0AngleRanges angles;
+    LiquidTrailEmission config;
+    LiquidTrailAngles angles;
 
     config.position = *arg0;
     config.countBase = 0xA;
@@ -1481,22 +1481,22 @@ void liquid_wound_spray_create(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 grou
     angles.yawRange = 0xFF;
     angles.pitchBase = -0x40;
     angles.pitchRange = 0x28;
-    config.magnitudeBase = 3.0f;
+    config.widthBase = 3.0f;
     angles.yawBase = 0;
-    config.variantBase = 3;
-    config.variantRange = 1;
+    config.capacityBase = 3;
+    config.capacityRange = 1;
     config.lifeBase = 0x3C;
     config.lifeRange = 0x28;
-    config.modeBase = 0x64;
-    config.modeRange = 0x64;
-    config.unk_3C = 0x10;
-    config.unk_3E = 0xF;
+    config.alphaBase = 0x64;
+    config.alphaRange = 0x64;
+    config.fadeOutStart = 0x10;
+    config.fadeOutRate = 0xF;
     config.unk_40 = 0;
-    config.magnitudeRange = 4.0f;
-    config.scaleBase = 0.80700004f;
-    config.scaleRange = 0.51000005f;
-    config.directionBase = 12.0f;
-    config.directionRange = 11.0f;
+    config.widthRange = 4.0f;
+    config.gravityBase = 0.80700004f;
+    config.gravityRange = 0.51000005f;
+    config.speedBase = 12.0f;
+    config.speedRange = 11.0f;
     config.chance = 1.0f;
     config.kind = arg2;
     liquid_trail_emit(&angles, &config, arg1, arg3, group);
@@ -1530,31 +1530,31 @@ void liquid_wound_spray_create(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 grou
 }
 
 void liquid_wound_spray_create_small(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 group) {
-    Game153CCCConfig config;
-    Game17CAF0AngleRanges angles;
+    LiquidTrailEmission config;
+    LiquidTrailAngles angles;
 
     config.position = *arg0;
     config.countBase = 8;
     config.countRange = 6;
     angles.yawRange = 0xFF;
     angles.pitchBase = -0x40;
-    config.magnitudeBase = 3.0f;
+    config.widthBase = 3.0f;
     angles.yawBase = 0;
     angles.pitchRange = 0x28;
-    config.variantBase = 3;
-    config.variantRange = 0;
+    config.capacityBase = 3;
+    config.capacityRange = 0;
     config.lifeBase = 0x3C;
     config.lifeRange = 0x28;
-    config.modeBase = 0x64;
-    config.modeRange = 0x64;
-    config.unk_3C = 0x10;
-    config.unk_3E = 0xF;
+    config.alphaBase = 0x64;
+    config.alphaRange = 0x64;
+    config.fadeOutStart = 0x10;
+    config.fadeOutRate = 0xF;
     config.unk_40 = 0;
-    config.magnitudeRange = 2.0f;
-    config.scaleBase = 0.642f;
-    config.scaleRange = 0.314f;
-    config.directionBase = 8.0f;
-    config.directionRange = 5.0f;
+    config.widthRange = 2.0f;
+    config.gravityBase = 0.642f;
+    config.gravityRange = 0.314f;
+    config.speedBase = 8.0f;
+    config.speedRange = 5.0f;
     config.chance = 1.0f;
     config.kind = arg2;
     liquid_trail_emit(&angles, &config, arg1, arg3, group);
@@ -1592,7 +1592,7 @@ void liquid_wound_spray_create_small(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s3
  * padding to 0x8008FD70 (maintainer ruling 2026-12-07, bounded): three 13-entry
  * tables of this unit's functions. game_FC9E0 and game_1BF090 read the first,
  * game_11D030 its last entry (D_8008FD00), game_173D40 and game_188440 the
- * second (game_173D40 also its entries 6 and 11, D_8008FD1C and D_8008FD30).
+ * second (game_173D40 also its entries 6 and 11, gLiquidSplatTextureCallback6 and gLiquidSplatTextureCallback11).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 s32 (*gLiquidDropTextureCallbacks[])(void) = {

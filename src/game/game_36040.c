@@ -7,14 +7,14 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_small_multi_function_units.md
  */
 
-void func_15008BB0(void);
+void buga_ground_mark_queue_init(void);
 
-void func_15008B90(void) {
-    func_15008BB0();
+void buga_ground_effects_init(void) {
+    buga_ground_mark_queue_init();
 }
 
-void func_15008BB0(void) {
-    D_800D98E0 = func_1518AADC(0xC, 0x3E8, 1);
+void buga_ground_mark_queue_init(void) {
+    gBugaGroundMarkQueue = effect_queue_create(0xC, 0x3E8, 1);
 }
 
 void func_15008BE0(void) {

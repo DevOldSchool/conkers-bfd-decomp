@@ -6,17 +6,17 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_callback_clusters.md
  */
 
-s32 func_150B2480(s32 arg0, s32 arg1) {
+s32 haybot_select_ground_effect(s32 effectKind, s32 actor) {
     return 0xA;
 }
 void arc_run_point_callback(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 
-void func_150B2494(Actor *arg0, s32 arg1, s32 arg2) {
+void haybot_ground_effect(Actor *actor, s32 eventParam, s32 timer) {
     f32 position[3];
 
-    position[0] = arg0->x_position;
-    position[1] = arg0->groundY;
-    position[2] = arg0->z_position;
+    position[0] = actor->x_position;
+    position[1] = actor->groundY;
+    position[2] = actor->z_position;
     arc_run_point_callback(position[0], position[1], position[2], 135.0f,
                   0, 0xFF, (random_u32() % 15U) + 0x1B,
                   7, 0, 0.0f, 0, 0xFF);

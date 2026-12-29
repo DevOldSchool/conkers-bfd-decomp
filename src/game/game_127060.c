@@ -366,7 +366,7 @@ typedef struct {
 } Game127060DropObject;
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void collision_get_actor_ground(void *, void *);
-void liquid_trail_emit(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
+void liquid_trail_emit(LiquidTrailAngles *, LiquidTrailEmission *, void *, u8, s32);
 void liquid_drop_emit(s16 *, f32 *, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 void spark_burst_create(void *, u8, s32);
@@ -382,8 +382,8 @@ void actor_create_joint_5_splash(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
     matrix_transform_offset(&gJoint5SplashOffsets[arg1].x, &position.x, (s32)&arg0->jointMatrices[5]);
     collision_get_actor_ground(&hit, arg0);
     {
-        Game153CCCConfig spray;
-        Game17CAF0AngleRanges angles;
+        LiquidTrailEmission spray;
+        LiquidTrailAngles angles;
 
         spray.position = position;
         spray.countBase = 9;
@@ -392,21 +392,21 @@ void actor_create_joint_5_splash(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
         angles.yawRange = 0xFF;
         angles.pitchBase = -0x28;
         angles.pitchRange = 0x32;
-        spray.magnitudeBase = 4.0f;
-        spray.variantBase = 3;
-        spray.variantRange = 1;
+        spray.widthBase = 4.0f;
+        spray.capacityBase = 3;
+        spray.capacityRange = 1;
         spray.lifeBase = 0x1E;
         spray.lifeRange = 0x32;
-        spray.modeBase = 100;
-        spray.modeRange = 100;
-        spray.unk_3C = 0x10;
-        spray.unk_3E = 0xF;
+        spray.alphaBase = 100;
+        spray.alphaRange = 100;
+        spray.fadeOutStart = 0x10;
+        spray.fadeOutRate = 0xF;
         spray.unk_40 = 0;
-        spray.magnitudeRange = 3.8799999f;
-        spray.scaleBase = 0.694f;
-        spray.scaleRange = 0.45000002f;
-        spray.directionBase = 12.0f;
-        spray.directionRange = 13.900001f;
+        spray.widthRange = 3.8799999f;
+        spray.gravityBase = 0.694f;
+        spray.gravityRange = 0.45000002f;
+        spray.speedBase = 12.0f;
+        spray.speedRange = 13.900001f;
         spray.chance = 1.0f;
         spray.kind = 1;
         liquid_trail_emit(&angles, &spray, &hit, arg2, group);

@@ -29,8 +29,8 @@ void effects_init_projection(void) {
         } while (gViewLastIndex >= i);
     }
 }
-void func_15012470(void) {
-    D_80088750 = func_1518AADC(4, 0x12C, 0);
+void heavy_footstep_queue_init(void) {
+    gHeavyFootstepQueue = effect_queue_create(4, 0x12C, 0);
 }
 void *memcpy(void *, const void *, u32);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);

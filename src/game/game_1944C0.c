@@ -1426,7 +1426,7 @@ EffectClass gEffectTypes[104] = {
         (EffectDestroyCallback)beam_effect_call_free_later, (EffectDestroyCallback)beam_effect_call_free, 1,
     },
     /* 29 */ {
-        (EffectNodeCallback)func_1518AA10, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+        (EffectNodeCallback)effect_queue_update, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
         NULL, NULL, -1,
     },
     /* 30 */ {

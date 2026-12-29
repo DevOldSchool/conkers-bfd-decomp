@@ -157,8 +157,8 @@ s32 func_150C2558(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s3
 s32 func_150C16C0(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 s32 func_150C2700(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 s32 arc_point_throw_ground_bit(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-s32 func_150BAFEC(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-s32 func_150BB498(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
+s32 arc_point_heavy_footstep_dust(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 arc_point_heavy_footstep_fragment(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 s32 func_150B2570(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 s32 func_150B3C0C(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 s32 func_150B2EB4(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, f32, s32, f32, s32, u8);
@@ -166,15 +166,15 @@ s32 func_150B3188(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, f32, s32, f3
 s32 surface_splash_emit_trail(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, void *, s32);
 s32 surface_splash_emit_drop(s32, s16, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, f32, void *, s32);
 s32 func_150BD954(s32, s32, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, f32, f32 *, u8);
-s32 func_150CBABC(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-s32 func_150CB800(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-s32 func_151AFC88(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 arc_point_buga_ground_dust(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 arc_point_buga_ground_fragment(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 arc_point_dinosaur_ground_dust(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_150CC6B8(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_150CCA7C(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_150CAA04(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_150CADD0(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_151B0050(s32, s32, f32, f32, f32, s32, s32, s32, s16, s16, s32, s32, s32, s32, u8);
-s32 func_151470FC(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 arc_point_conker_ground_dust(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_150CDCF4(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_150CDF10(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_150B879C(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -190,8 +190,8 @@ s32 (*gArcPointCallbacks[])(s32, s16, f32, f32, f32, f32, f32, f32, s32, s32, f3
     (Game1797A0Callback)func_150C16C0,
     (Game1797A0Callback)func_150C2700,
     (Game1797A0Callback)arc_point_throw_ground_bit,
-    (Game1797A0Callback)func_150BAFEC,
-    (Game1797A0Callback)func_150BB498,
+    (Game1797A0Callback)arc_point_heavy_footstep_dust,
+    (Game1797A0Callback)arc_point_heavy_footstep_fragment,
     (Game1797A0Callback)func_150B2570,
     (Game1797A0Callback)func_150B3C0C,
     (Game1797A0Callback)func_150B2EB4,
@@ -199,15 +199,15 @@ s32 (*gArcPointCallbacks[])(s32, s16, f32, f32, f32, f32, f32, f32, s32, s32, f3
     (Game1797A0Callback)surface_splash_emit_trail,
     (Game1797A0Callback)surface_splash_emit_drop,
     (Game1797A0Callback)func_150BD954,
-    (Game1797A0Callback)func_150CBABC,
-    (Game1797A0Callback)func_150CB800,
-    (Game1797A0Callback)func_151AFC88,
+    (Game1797A0Callback)arc_point_buga_ground_dust,
+    (Game1797A0Callback)arc_point_buga_ground_fragment,
+    (Game1797A0Callback)arc_point_dinosaur_ground_dust,
     (Game1797A0Callback)func_150CC6B8,
     (Game1797A0Callback)func_150CCA7C,
     (Game1797A0Callback)func_150CAA04,
     (Game1797A0Callback)func_150CADD0,
     (Game1797A0Callback)func_151B0050,
-    (Game1797A0Callback)func_151470FC,
+    (Game1797A0Callback)arc_point_conker_ground_dust,
     (Game1797A0Callback)func_150CDCF4,
     (Game1797A0Callback)func_150CDF10,
     (Game1797A0Callback)func_150B879C,

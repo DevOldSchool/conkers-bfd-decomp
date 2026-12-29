@@ -7,10 +7,10 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_callback_clusters.md
  */
 
-s32 func_150C19C0(void *arg0, Actor *arg1, u8 arg2) {
+s32 rock_get_ground_effect_point(void *out, Actor *actor, u8 eventParam) {
     s32 index;
 
-    switch (arg2) {
+    switch (eventParam) {
     case 1:
         index = 0x18;
         break;
@@ -18,13 +18,13 @@ s32 func_150C19C0(void *arg0, Actor *arg1, u8 arg2) {
         index = 0x15;
         break;
     }
-    matrix_get_position(arg1->jointMatrices, index, arg0);
+    matrix_get_position(actor->jointMatrices, index, out);
     return 1;
 }
-s32 func_150C1A2C(s32 arg0, s32 arg1) {
+s32 rock_select_ground_effect(s32 effectKind, s32 actor) {
     return 7;
 }
-typedef struct GameEEE70SpawnPacket {
+typedef struct RockGroundModelParams {
     f32 unk_00, unk_04, unk_08, unk_0C;
     Vec3f rotation;
     Vec3f scale;
@@ -47,17 +47,17 @@ typedef struct GameEEE70SpawnPacket {
     u8 unk_71;
     s16 fadeTime, fadeRate;
     u8 unk_76[2];
-} GameEEE70SpawnPacket;
+} RockGroundModelParams;
 
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 void func_1514C2F0(f32, f32, f32, f32, u8, s8, s16, u8, s32, f32, s32, u8);
 f32 random_fraction(void);
 
-void func_150C1A40(Actor *owner, s32 arg1, s32 arg2) {
+void rock_ground_effect(Actor *owner, s32 eventParam, s32 arcAngle) {
     Vec3f position;
     f32 average;
     f32 radius;
-    GameEEE70SpawnPacket packet;
+    RockGroundModelParams packet;
     f32 speed;
     f32 cosine;
     f32 sine;
@@ -69,12 +69,12 @@ void func_150C1A40(Actor *owner, s32 arg1, s32 arg2) {
 
     if (owner->jointMatrices != NULL) {
         average = (owner->xz_scale + owner->y_scale) * 0.5f;
-        func_150C19C0(&position, owner, arg1);
-        arg2 = ((s32)owner->moveAngle >> 8) + 0x40;
-        arg2 &= 0xFF;
+        rock_get_ground_effect_point(&position, owner, eventParam);
+        arcAngle = ((s32)owner->moveAngle >> 8) + 0x40;
+        arcAngle &= 0xFF;
         radius = average * 70.0f;
         func_1514C2F0(position.x, owner->groundY, position.z,
-                      radius, arg2, arg1 == 1 ? 0x10 : -0x10, 8, 0, 0, radius * 4.04f, 0, 0xFF);
+                      radius, arcAngle, eventParam == 1 ? 0x10 : -0x10, 8, 0, 0, radius * 4.04f, 0, 0xFF);
         expanding_quad_create(-1, (s32)position.x,
                       (s32)((f32)(s32)owner->groundY + 2.0f),
                       (s32)position.z, 8, 0x15, 0, 0xFF, 0);

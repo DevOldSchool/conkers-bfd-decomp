@@ -710,10 +710,10 @@ typedef struct TrailRenderParams {
 } TrailRenderParams;        // size 0x20
 
 /* First argument of liquid_trail_emit: the direction of the pieces, each angle `rand % (range + 1) + base`. */
-typedef struct Game17CAF0AngleRanges {
+typedef struct LiquidTrailAngles {
     s16 yawBase, yawRange;
     s16 pitchBase, pitchRange;
-} Game17CAF0AngleRanges;
+} LiquidTrailAngles;
 
 /*
  * What the emitters of game_17CAF0.c are given. Each pair of members gives a value for every particle:
@@ -751,21 +751,21 @@ typedef struct Game152B38Config {
 } Game152B38Config;         // size 0x74
 
 /* Second argument of liquid_trail_emit. */
-typedef struct Game153CCCConfig {
+typedef struct LiquidTrailEmission {
     Vec3f position;
-    f32 magnitudeBase, magnitudeRange;
-    f32 scaleBase, scaleRange;
-    f32 directionBase, directionRange;
+    f32 widthBase, widthRange;
+    f32 gravityBase, gravityRange;
+    f32 speedBase, speedRange;
     s16 countBase, countRange;
-    s16 variantBase, variantRange;
+    s16 capacityBase, capacityRange;
     s16 lifeBase, lifeRange;
-    s16 modeBase, modeRange;
+    s16 alphaBase, alphaRange;
     u8 kind;
     u8 unk_35[3];
     f32 chance;
-    s16 unk_3C, unk_3E;
+    s16 fadeOutStart, fadeOutRate;
     s32 unk_40;
-} Game153CCCConfig;         // size 0x44
+} LiquidTrailEmission;         // size 0x44
 
 /* Argument of model_effect_emit_from_surface. */
 typedef struct Game151D6CConfig {
@@ -937,7 +937,7 @@ typedef struct FlareBeamEffect {
     u8 unk_16C[4];
 } FlareBeamEffect;          // size 0x170
 
-/* What func_151AF6D4 and actor_create_ground_impact make through beam_effect_create_on_ground: a beam that grows until its timer has
+/* What dinosaur_ground_effect and actor_create_ground_impact make through beam_effect_create_on_ground: a beam that grows until its timer has
  * come down to `duration`. */
 typedef struct BeamSprayTail {
     s16 duration;
@@ -1593,7 +1593,7 @@ typedef struct GameFF0E0Placement {
     f32 scale;
 } GameFF0E0Placement;
 
-/* One row of D_8008A0B4, game_16EE20.c: an effect that the selector callback of an actor's model (D_8008A084) can ask
+/* One row of gActorGroundEffectHandlers, game_16EE20.c: an effect that the selector callback of an actor's model (gActorGroundEffectSelectors) can ask
  * for. actor_start_effect_handler makes a timed object for it (timer_callback_object_create) and attaches it to the actor with id 0x1A;
  * actor_start_ground_effect then calls handler(actor, its own second argument, the object's timer) for every such object. */
 typedef struct ActorEffectHandler {

@@ -227,7 +227,7 @@ typedef struct BeeCavernHit {
 void collision_get_actor_ground(void *, void *);
 void model_effect_emit_each(Game15080CConfig *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
 void model_effect_emit(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
-void liquid_trail_emit(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
+void liquid_trail_emit(LiquidTrailAngles *, LiquidTrailEmission *, void *, u8, s32);
 
 void func_150BE494(void *arg0, u8 arg1, s32 group) {
     Vec3f position;
@@ -279,32 +279,32 @@ void func_150BE494(void *arg0, u8 arg1, s32 group) {
         secondary.spinRange = 29.787f;
         model_effect_emit(&secondary, D_800A0060, D_800A0064, 1, 10.0f, 0, arg1, group);
         {
-            Game153CCCConfig particles;
-            Game17CAF0AngleRanges angles;
+            LiquidTrailEmission particles;
+            LiquidTrailAngles angles;
 
             particles.position = position;
-            particles.magnitudeBase = 6.9f;
+            particles.widthBase = 6.9f;
             particles.countBase = 4;
             particles.countRange = 3;
             angles.yawBase = 0;
             angles.yawRange = 0xFF;
             angles.pitchBase = -0x2B;
             angles.pitchRange = 0x1A;
-            particles.variantBase = 3;
-            particles.variantRange = 3;
+            particles.capacityBase = 3;
+            particles.capacityRange = 3;
             particles.lifeBase = 0x1E;
             particles.lifeRange = 0x14;
-            particles.modeBase = 0x9B;
-            particles.modeRange = 0x64;
-            particles.unk_3C = 0x10;
-            particles.unk_3E = 0xF;
+            particles.alphaBase = 0x9B;
+            particles.alphaRange = 0x64;
+            particles.fadeOutStart = 0x10;
+            particles.fadeOutRate = 0xF;
             particles.unk_40 = 0;
             particles.kind = 0;
-            particles.magnitudeRange = 14.900001f;
-            particles.scaleBase = 1.281f;
-            particles.scaleRange = 0.54300004f;
-            particles.directionBase = 15.7f;
-            particles.directionRange = 18.9f;
+            particles.widthRange = 14.900001f;
+            particles.gravityBase = 1.281f;
+            particles.gravityRange = 0.54300004f;
+            particles.speedBase = 15.7f;
+            particles.speedRange = 18.9f;
             particles.chance = 0.5f;
             liquid_trail_emit(&angles, &particles, &hit, arg1, group);
             particles.kind = 2;

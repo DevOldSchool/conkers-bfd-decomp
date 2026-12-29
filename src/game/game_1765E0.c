@@ -310,7 +310,7 @@ void strobe_light_free_later(void *);
 void actor_ground_spray_free_later(void *);
 void rotating_lights_free_later(void *);
 void electric_arc_chain_free_later(void *);
-void func_15141990(void **);
+void ground_effect_timer_free_later(void **);
 void twin_jets_free_later(void *);
 void underside_beam_free_later(void *);
 void follow_trail_free_later(void *);
@@ -332,7 +332,7 @@ void strobe_light_free(void *);
 void actor_ground_spray_free(void *);
 void rotating_lights_free(void *);
 void electric_arc_chain_free(void *);
-void func_151419B0(void **);
+void ground_effect_timer_free(void **);
 void twin_jets_free(void *);
 void underside_beam_free(void *);
 void follow_trail_free(void *);
@@ -594,7 +594,7 @@ void (*gTimedEffectFreeLaterCallbacks[])(void) = {
     (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)electric_arc_chain_free_later,
     (Game1765E0Hook)timed_effect_free_later,
-    (Game1765E0Hook)func_15141990,
+    (Game1765E0Hook)ground_effect_timer_free_later,
     (Game1765E0Hook)twin_jets_free_later,
     (Game1765E0Hook)underside_beam_free_later,
     (Game1765E0Hook)timed_effect_free_later,
@@ -670,7 +670,7 @@ void (*gTimedEffectFreeCallbacks[])(void) = {
     (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)electric_arc_chain_free,
     (Game1765E0Hook)timed_effect_free,
-    (Game1765E0Hook)func_151419B0,
+    (Game1765E0Hook)ground_effect_timer_free,
     (Game1765E0Hook)twin_jets_free,
     (Game1765E0Hook)underside_beam_free,
     (Game1765E0Hook)timed_effect_free,

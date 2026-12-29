@@ -38,7 +38,7 @@ s32 func_151B0050(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s3
 void collision_get_actor_ground(void *, void *);
 s32 actor_get_fragment_effect_profile_index(void *);
 void matrix_transform_offset(const f32 *, f32 *, s32);
-void liquid_trail_emit(Game17CAF0AngleRanges *, Game153CCCConfig *, s32, u8, s32);
+void liquid_trail_emit(LiquidTrailAngles *, LiquidTrailEmission *, s32, u8, s32);
 
 /* The point of bite_blood_burst_create's effect in the space of its joint.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
@@ -51,8 +51,8 @@ static const f32 D_800AA120[3] = { 0.0f, -12.0f, 96.0f };
  * locally, before the descriptor-variant checks.
  */
 void bite_blood_burst_create(Actor *arg0, Actor *arg1) {
-    Game153CCCConfig config;
-    Game17CAF0AngleRanges angles;
+    LiquidTrailEmission config;
+    LiquidTrailAngles angles;
     u8 shade;
     Game71820Hit hit;
     s32 effectProfileIndex;
@@ -69,29 +69,29 @@ void bite_blood_burst_create(Actor *arg0, Actor *arg1) {
                 config.countBase = 0xA;
                 config.countRange = 0x14;
                 angles.yawBase = shade - 0x68;
-                config.magnitudeBase = 7.22f;
+                config.widthBase = 7.22f;
                 angles.yawRange = 0xD0;
                 angles.pitchBase = -0x1B;
                 angles.pitchRange = 0x36;
-                config.variantBase = 3;
-                config.variantRange = 2;
+                config.capacityBase = 3;
+                config.capacityRange = 2;
                 config.lifeBase = 0x1E;
                 config.lifeRange = 0x28;
-                config.modeBase = 0x9B;
-                config.modeRange = 0x64;
-                config.magnitudeRange = 3.04f;
-                config.scaleBase = 0.81000006f;
-                config.scaleRange = 0.40500003f;
-                config.directionBase = 6.0f;
-                config.directionRange = 13.900001f;
+                config.alphaBase = 0x9B;
+                config.alphaRange = 0x64;
+                config.widthRange = 3.04f;
+                config.gravityBase = 0.81000006f;
+                config.gravityRange = 0.40500003f;
+                config.speedBase = 6.0f;
+                config.speedRange = 13.900001f;
                 config.chance = 0.5f;
                 if (D_800A3FD8[effectProfileIndex].variant == 1) {
                     config.kind = 1;
                 } else {
                     config.kind = 0;
                 }
-                config.unk_3C = 0x10;
-                config.unk_3E = 0xF;
+                config.fadeOutStart = 0x10;
+                config.fadeOutRate = 0xF;
                 config.unk_40 = 0;
                 liquid_trail_emit(&angles, &config, (s32) &hit, 0xFF, 1);
             }
@@ -108,8 +108,8 @@ void *ground_stain_create_growing(f32, f32, u8, u8, s16, s32, void *, u8, u8, u8
 void liquid_splat_create(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 
 void actor_create_wide_splatter(Game1DD500Source *arg0, u8 arg1, s32 group) {
-    Game153CCCConfig config;
-    Game17CAF0AngleRanges angles;
+    LiquidTrailEmission config;
+    LiquidTrailAngles angles;
     Game71820Hit hit;
     s32 count;
     Game71820Hit probe;
@@ -125,28 +125,28 @@ void actor_create_wide_splatter(Game1DD500Source *arg0, u8 arg1, s32 group) {
     config.position.x = arg0->position.x;
     config.position.y = arg0->position.y;
     config.position.z = arg0->position.z;
-    config.magnitudeBase = 5.08f;
+    config.widthBase = 5.08f;
     config.countBase = 0xA;
     angles.yawRange = 0xFF;
     angles.pitchBase = -0x3F;
     config.countRange = 0;
     angles.yawBase = 0;
     angles.pitchRange = 0x2D;
-    config.variantBase = 3;
-    config.variantRange = 2;
+    config.capacityBase = 3;
+    config.capacityRange = 2;
     config.lifeBase = 0x28;
     config.lifeRange = 0x14;
-    config.modeBase = 0x9B;
-    config.modeRange = 0x64;
+    config.alphaBase = 0x9B;
+    config.alphaRange = 0x64;
     config.kind = 0;
-    config.unk_3C = 0x10;
-    config.unk_3E = 0xF;
+    config.fadeOutStart = 0x10;
+    config.fadeOutRate = 0xF;
     config.unk_40 = 0;
-    config.magnitudeRange = 3.02f;
-    config.scaleBase = 0.80700004f;
-    config.scaleRange = 0.70100003f;
-    config.directionBase = 18.0f;
-    config.directionRange = 11.8f;
+    config.widthRange = 3.02f;
+    config.gravityBase = 0.80700004f;
+    config.gravityRange = 0.70100003f;
+    config.speedBase = 18.0f;
+    config.speedRange = 11.8f;
     config.chance = 0.5f;
     liquid_trail_emit(&angles, &config, (s32)&hit, 0xFF, 1);
     count = random_u32() % 6U + 0xC;

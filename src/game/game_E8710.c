@@ -8,39 +8,39 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_table_runs.md
  */
 
-s32 func_150BB260(f32 *arg0, s32 arg1) {
+s32 heavy_footstep_dust_update(f32 *sprite, s32 arg1) {
     s32 count;
     f32 *damping;
 
-    damping = &arg0[0x2A];
+    damping = &sprite[0x2A];
     for (count = gFrameTicks; count != 0; count--) {
-        arg0[0x16] *= *damping;
-        arg0[0x18] *= *damping;
+        sprite[0x16] *= *damping;
+        sprite[0x18] *= *damping;
     }
     return 1;
 }
-/* The payload that func_150BB408 and func_150BB450 keep behind a QuadEffect. */
-typedef struct GameE8710Fade {
+/* The payload that heavy_footstep_mark_start_fade and quad_effect_fade_from_tail keep behind a QuadEffect. */
+typedef struct QuadEffectFade {
     s16 time;               // once the timer is below this, alpha is at most timer * rate
     s16 rate;
-} GameE8710Fade;
+} QuadEffectFade;
 
-void func_150BB408(QuadEffect *arg0) {
-    arg0->flags |= 1;
-    arg0->timer = 0x32;
-    ((GameE8710Fade *)(arg0 + 1))->time = arg0->timer;
-    ((GameE8710Fade *)(arg0 + 1))->rate = 5;
-    quad_effect_set_callbacks(arg0, 6, arg0->expiredCallback);
+void heavy_footstep_mark_start_fade(QuadEffect *quad) {
+    quad->flags |= 1;
+    quad->timer = 0x32;
+    ((QuadEffectFade *)(quad + 1))->time = quad->timer;
+    ((QuadEffectFade *)(quad + 1))->rate = 5;
+    quad_effect_set_callbacks(quad, 6, quad->expiredCallback);
 }
-s32 func_150BB450(QuadEffect *arg0) {
-    s16 temp_lo;
+s32 quad_effect_fade_from_tail(QuadEffect *quad) {
+    s16 alpha;
     s16 timer;
 
-    timer = arg0->timer;
-    if (timer < ((GameE8710Fade *)(arg0 + 1))->time) {
-        temp_lo = timer * ((GameE8710Fade *)(arg0 + 1))->rate;
-        if (temp_lo < (s32)arg0->alpha) {
-            arg0->alpha = (u8)temp_lo;
+    timer = quad->timer;
+    if (timer < ((QuadEffectFade *)(quad + 1))->time) {
+        alpha = timer * ((QuadEffectFade *)(quad + 1))->rate;
+        if (alpha < (s32)quad->alpha) {
+            quad->alpha = (u8)alpha;
         }
     }
     return 1;
@@ -48,20 +48,20 @@ s32 func_150BB450(QuadEffect *arg0) {
 f32 random_fraction(void);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
-s32 func_150BB498(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 positionZ,
-                 s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
-                 s32 arg10, s32 arg11, s32 arg12, s32 arg13, u8 arg14) {
-    s16 spBE;
-    f32 spB8;
-    f32 spB4;
-    f32 spB0;
-    f32 spAC;
-    f32 temp_fa0;
+s32 arc_point_heavy_footstep_fragment(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 positionZ,
+                 s32 arg5, s32 arg6, s32 arg7, s32 yaw, s32 arg9,
+                 s32 arg10, s32 arg11, s32 arg12, s32 arg13, u8 eventKey) {
+    s16 pitch;
+    f32 yawSin;
+    f32 yawCos;
+    f32 pitchSin;
+    f32 pitchCos;
+    f32 horizontalSpeed;
     ModelEffectParams packet;
     f32 temp_fv1;
 
-    spB8 = effect_cos_byte((u8)(arg8 - 0x40));
-    spB4 = effect_cos_byte((u8) arg8);
+    yawSin = effect_cos_byte((u8)(yaw - 0x40));
+    yawCos = effect_cos_byte((u8) yaw);
     packet.flags = 0x9E8;
     packet.rotation.z = packet.rotation.y = packet.rotation.x = 0.0f;
     packet.scale.z = packet.scale.y = packet.scale.x = 1.0f;
@@ -69,14 +69,14 @@ s32 func_150BB498(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 position
     packet.position.y = positionY;
     packet.position.z = positionZ;
     packet.unk_04 = 0.2f;
-    spBE = (random_u32() % 13U) - 0x34;
-    spB0 = effect_cos_byte((u8)(spBE - 0x40));
-    spAC = effect_cos_byte((u8) spBE);
+    pitch = (random_u32() % 13U) - 0x34;
+    pitchSin = effect_cos_byte((u8)(pitch - 0x40));
+    pitchCos = effect_cos_byte((u8) pitch);
     temp_fv1 = (random_fraction() * 9.0f) + 3.0f;
-    temp_fa0 = temp_fv1 * spAC;
-    packet.velocity.x = temp_fa0 * spB8;
-    packet.velocity.y = -temp_fv1 * spB0;
-    packet.velocity.z = temp_fa0 * spB4;
+    horizontalSpeed = temp_fv1 * pitchCos;
+    packet.velocity.x = horizontalSpeed * yawSin;
+    packet.velocity.y = -temp_fv1 * pitchSin;
+    packet.velocity.z = horizontalSpeed * yawCos;
     packet.rotationSpeed.x = random_fraction() * 50.0f + -25.0f;
     packet.rotationSpeed.y = 0.0f;
     packet.rotationSpeed.z = (random_fraction() * 50.0f) + -25.0f;
@@ -103,6 +103,6 @@ s32 func_150BB498(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 position
     packet.fadeTime = 1;
     packet.fadeRate = 0xFF;
     packet.unk_0C = temp_fv1;
-    model_effect_create(&packet, 3, 0xFF, 0, (u8) (s32) arg14, 0);
+    model_effect_create(&packet, 3, 0xFF, 0, (u8) (s32) eventKey, 0);
     return 1;
 }

@@ -949,7 +949,7 @@ s32 func_15133FD8(s32 arg0, ModelEffect *arg1, s32 arg2) {
 typedef s32 (*Game15F680Sweep)(void *, void *, f32, f32, f32);
 typedef void (*Game15F680Hook)(void);
 
-s32 func_150CBE88(ModelEffect *);
+s32 model_effect_move_with_gravity_and_spin(ModelEffect *);
 s32 func_150CCCB4(ModelEffect *);
 s32 func_150CB008(ModelEffect *);
 void func_151B5E94(void *);
@@ -1008,7 +1008,7 @@ s32 func_150AE2A0(Game15F680TransformState *);
 Game15F680Update gModelEffectUpdateCallbacks[] = {
     NULL,
     (Game15F680Update)model_effect_move_and_collide,
-    (Game15F680Update)func_150CBE88,
+    (Game15F680Update)model_effect_move_with_gravity_and_spin,
     (Game15F680Update)func_150CCCB4,
     (Game15F680Update)func_150CB008,
     (Game15F680Update)func_151B5E94,

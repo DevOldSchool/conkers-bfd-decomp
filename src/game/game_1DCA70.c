@@ -12,63 +12,63 @@ void matrix_transform_offset(const f32 *, f32 *, s32);
 s32 collision_find_ground(f32 *, u16, f32, void *);
 void collision_get_actor_ground(void *, void *);
 
-/* The two attachment points of func_151AF5C0, for arg3 2 and 1.
+/* The two attachment points of dinosaur_get_ground_effect_point, for event 2 and 1.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-static const f32 D_800AA0F0[3] = { -19.0f, 0.0f, 25.0f };
-static const f32 D_800AA0FC[3] = { 19.0f, 0.0f, 25.0f };
+static const f32 sDinosaurJoint25GroundOffset[3] = { -19.0f, 0.0f, 25.0f };
+static const f32 sDinosaurJoint32GroundOffset[3] = { 19.0f, 0.0f, 25.0f };
 
-s32 func_151AF5C0(f32 *arg0, Actor *arg1, s32 arg2, u8 arg3) {
+s32 dinosaur_get_ground_effect_point(f32 *out, Actor *actor, s32 ground, u8 eventParam) {
     f32 position[3];
-    const f32 *var_a0;
-    s32 var_a2;
+    const f32 *offset;
+    s32 matrix;
 
-    if ((arg3 != 1) && (arg3 != 2)) {
+    if ((eventParam != 1) && (eventParam != 2)) {
         return 0;
     }
-    if (arg3 == 1) {
-        var_a0 = D_800AA0FC;
+    if (eventParam == 1) {
+        offset = sDinosaurJoint32GroundOffset;
     } else {
-        var_a0 = D_800AA0F0;
+        offset = sDinosaurJoint25GroundOffset;
     }
-    if (arg3 == 1) {
-        var_a2 = (s32)&arg1->jointMatrices[0x20];
+    if (eventParam == 1) {
+        matrix = (s32)&actor->jointMatrices[0x20];
     } else {
-        var_a2 = (s32)&arg1->jointMatrices[0x19];
+        matrix = (s32)&actor->jointMatrices[0x19];
     }
-    matrix_transform_offset(var_a0, arg0, var_a2);
-    if (arg2 == 0) {
+    matrix_transform_offset(offset, out, matrix);
+    if (ground == 0) {
         return 1;
     }
-    position[0] = arg0[0];
-    position[1] = arg0[1] + 100.0f;
-    position[2] = arg0[2];
-    collision_get_actor_ground((void *)arg2, arg1);
-    return collision_find_ground(position, 0, arg0[1] - 500.0f, (void *)arg2);
+    position[0] = out[0];
+    position[1] = out[1] + 100.0f;
+    position[2] = out[2];
+    collision_get_actor_ground((void *)ground, actor);
+    return collision_find_ground(position, 0, out[1] - 500.0f, (void *)ground);
 }
-s32 func_151AF6C0(s32 arg0, s32 arg1) {
+s32 dinosaur_select_ground_effect(s32 effectKind, s32 actor) {
     return 0xC;
 }
-/* The local that func_151AF6D4 copies a BeamSprayTail from; its frame has 4 bytes more. */
-typedef struct Game1DCA70SprayTail {
+/* The local that dinosaur_ground_effect copies a BeamSprayTail from; its frame has 4 bytes more. */
+typedef struct DinosaurGroundMarkGrowth {
     s16 duration;
     f32 scale;
-    u8 pad8[4];
-} Game1DCA70SprayTail;
+    u8 unk_8[4];
+} DinosaurGroundMarkGrowth;
 
 void dust_get_color_at_z(f32, f32 *, f32 *, f32 *);
 void *memcpy(void *, const void *, u32);
 f32 random_fraction(void);
 void arc_run_point_callback(f32, f32, s32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 
-void func_151AF6D4(Actor *arg0, s32 arg1, s32 arg2) {
+void dinosaur_ground_effect(Actor *actor, s32 eventParam, s32 timer) {
     f32 position[3];
     u8 buffer[0x20];
     f32 ground;
     f32 red;
     f32 green;
     f32 blue;
-    Game1DCA70SprayTail tail;
+    DinosaurGroundMarkGrowth tail;
     BeamEffectParams packet;
     BeamSprayEffect *result;
     s16 colors[4][5];
@@ -77,13 +77,13 @@ void func_151AF6D4(Actor *arg0, s32 arg1, s32 arg2) {
     u8 g;
     u8 b;
 
-    if (arg0 == NULL) {
+    if (actor == NULL) {
         return;
     }
-    if (arg0->jointMatrices == 0) {
+    if (actor->jointMatrices == 0) {
         return;
     }
-    if (func_151AF5C0(position, arg0, (s32)&ground, (u8)arg1) == 0) {
+    if (dinosaur_get_ground_effect_point(position, actor, (s32)&ground, (u8)eventParam) == 0) {
         return;
     }
     if (gLevel == LEVEL_W1_DINO_ARENA) {
@@ -145,7 +145,7 @@ void func_151AF6D4(Actor *arg0, s32 arg1, s32 arg2) {
     {
         result = beam_effect_create_on_ground(
             &packet, (s32)colors, 0, 0x16, 0, 0,
-            (arg0->facingAngle >> 8) - ((arg1 == 1) ? -10 : 10), 500.0f, 500.0f, 0,
+            (actor->facingAngle >> 8) - ((eventParam == 1) ? -10 : 10), 500.0f, 500.0f, 0,
             (s32)buffer, 1, 8, 0xFF, 0);
         if (result != NULL) {
             memcpy(&result->tail, &tail, 8);
@@ -155,37 +155,37 @@ void func_151AF6D4(Actor *arg0, s32 arg1, s32 arg2) {
     arc_run_point_callback(position[0], position[1], *(s32 *)&position[2],
                   (random_fraction() * 17.0f) + 29.0f, 0, 0xFF, count, 0x10, 0, 0.0f, 0, 0xFF);
 }
-s32 func_151AFBD4(QuadEffect *arg0) {
+s32 quad_effect_fade_32_slot_11(QuadEffect *quad) {
     s16 timer;
-    s32 temp_v1;
+    s32 alpha;
 
-    timer = arg0->timer;
+    timer = quad->timer;
     if (timer < 0x20) {
-        temp_v1 = timer * 8;
-        if (temp_v1 < (s32)arg0->alpha) {
-            arg0->alpha = (u8) temp_v1;
+        alpha = timer * 8;
+        if (alpha < (s32)quad->alpha) {
+            quad->alpha = (u8) alpha;
         }
     }
     return 1;
 }
 
-s32 func_151AFC08(BeamSprayEffect *arg0) {
-    f32 temp_fv0;
-    BeamSprayTail *subrecord;
-    s32 temp_v0;
+s32 dinosaur_ground_mark_update(BeamSprayEffect *mark) {
+    f32 growth;
+    BeamSprayTail *tail;
+    s32 alpha;
 
-    if (arg0->beam.flags & 1) {
-        subrecord = &arg0->tail;
-        if (arg0->beam.timer < 0x20) {
-            temp_v0 = arg0->beam.timer * 8;
-            if (temp_v0 < (s32) arg0->beam.alpha) {
-                arg0->beam.alpha = (u8) temp_v0;
+    if (mark->beam.flags & 1) {
+        tail = &mark->tail;
+        if (mark->beam.timer < 0x20) {
+            alpha = mark->beam.timer * 8;
+            if (alpha < (s32) mark->beam.alpha) {
+                mark->beam.alpha = (u8) alpha;
             }
         }
-        if (subrecord->duration < arg0->beam.timer) {
-            temp_fv0 = subrecord->scale * gFrameTimeStep;
-            arg0->beam.width = (f32) (arg0->beam.width + temp_fv0);
-            arg0->beam.height = (f32) (arg0->beam.height + temp_fv0);
+        if (tail->duration < mark->beam.timer) {
+            growth = tail->scale * gFrameTimeStep;
+            mark->beam.width = (f32) (mark->beam.width + growth);
+            mark->beam.height = (f32) (mark->beam.height + growth);
         }
     }
     return 1;
@@ -195,15 +195,15 @@ void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 f32 random_fraction(void);
 
-s32 func_151AFC88(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
-                   s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
-                   s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14) {
-    SpriteEffect *temp_v0;
+s32 arc_point_dinosaur_ground_dust(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 positionZ,
+                   s32 arg5, s32 arg6, s32 arg7, s32 yaw, s32 arg9,
+                   s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 eventKey) {
+    SpriteEffect *sprite;
     SpriteEffectParams packet;
     f32 size;
-    f32 sp2C;
+    f32 damping;
     f32 fraction;
-    u32 sp24;
+    u32 pitchRandom;
 
     packet.texture = 0x29;
     packet.modes = 0xE03;
@@ -224,14 +224,15 @@ s32 func_151AFC88(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.unk_60 = 3;
     packet.unk_61 = 3;
     packet.halfHeight = (random_fraction() * 202.0f) + 101.0f;
-    packet.position.x = arg2;
-    packet.position.y = arg3;
-    packet.position.z = arg4;
+    packet.position.x = positionX;
+    packet.position.y = positionY;
+    packet.position.z = positionZ;
     size = packet.halfHeight;
     packet.halfWidth = size;
-    sp24 = random_u32();
+    pitchRandom = random_u32();
     fraction = random_fraction();
-    math_spherical_to_vector(((s16 *)&arg8)[1], (s16) ((sp24 % 21U) - 0x14), ((fraction * 301.0f) + 500.0f) * 0.01f, &packet.velocity);
+    math_spherical_to_vector(((s16 *)&yaw)[1], (s16) ((pitchRandom % 21U) - 0x14),
+                             ((fraction * 301.0f) + 500.0f) * 0.01f, &packet.velocity);
     packet.flags = 0xE05;
     packet.gravity = 0.0f;
     if (random_u32() & 1) {
@@ -246,23 +247,23 @@ s32 func_151AFC88(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.fadeRate = 0x11;
     packet.unk_22 = 0x19;
     packet.unk_24 = 1.04f;
-    sp2C = 0.94900006f;
-    temp_v0 = sprite_effect_create(&packet, 1U, 4, ((u8 *)&arg14)[3], 1);
-    if (temp_v0 != 0) {
-        memcpy(temp_v0 + 1, &sp2C, 4U);
+    damping = 0.94900006f;
+    sprite = sprite_effect_create(&packet, 1U, 4, ((u8 *)&eventKey)[3], 1);
+    if (sprite != 0) {
+        memcpy(sprite + 1, &damping, 4U);
     }
     return 1;
 }
 
-s32 func_151AFEA4(SpriteEffect *arg0, s32 arg1) {
+s32 dinosaur_ground_dust_update(SpriteEffect *sprite, s32 arg1) {
     f32 *factor;
     s32 remaining;
 
-    factor = (f32 *)(arg0 + 1);
+    factor = (f32 *)(sprite + 1);
     remaining = gFrameTicks;
     while (remaining != 0) {
-        arg0->velocity.x *= *factor;
-        arg0->velocity.z *= *factor;
+        sprite->velocity.x *= *factor;
+        sprite->velocity.z *= *factor;
         remaining--;
     }
     return 1;

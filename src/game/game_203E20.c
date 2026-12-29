@@ -49,40 +49,40 @@ typedef struct {
 } Game203E20Secondary;
 
 void collision_get_actor_ground(void *, void *);
-void liquid_trail_emit(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
+void liquid_trail_emit(LiquidTrailAngles *, LiquidTrailEmission *, void *, u8, s32);
 void liquid_drop_emit(s16 *, f32 *, void *, u8, s32);
 
 void placed_object_emit_health_pickup_effects(PlacedObject *object, Actor *actor) {
     struct { u32 words[9]; } hit;
-    Game153CCCConfig config;
-    Game17CAF0AngleRanges angles;
+    LiquidTrailEmission config;
+    LiquidTrailAngles angles;
 
     collision_get_actor_ground(&hit, actor);
     config.position.x = (f32)object->x;
     config.position.y = (f32)object->y;
     config.position.z = (f32)object->z;
-    config.magnitudeBase = 2.49f;
+    config.widthBase = 2.49f;
     config.countBase = 3;
     config.countRange = 3;
     angles.yawRange = 0xFF;
     angles.pitchBase = -0x2B;
     angles.pitchRange = 0x20;
     angles.yawBase = 0;
-    config.variantBase = 3;
-    config.variantRange = 2;
+    config.capacityBase = 3;
+    config.capacityRange = 2;
     config.lifeBase = 0x28;
     config.lifeRange = 0x14;
-    config.modeBase = 0x9B;
-    config.modeRange = 0x64;
-    config.unk_3C = 0x10;
-    config.unk_3E = 0xF;
+    config.alphaBase = 0x9B;
+    config.alphaRange = 0x64;
+    config.fadeOutStart = 0x10;
+    config.fadeOutRate = 0xF;
     config.unk_40 = 0;
     config.kind = 9;
-    config.magnitudeRange = 2.03f;
-    config.scaleBase = 0.60800004f;
-    config.scaleRange = 0.257f;
-    config.directionBase = 17.0f;
-    config.directionRange = 3.5f;
+    config.widthRange = 2.03f;
+    config.gravityBase = 0.60800004f;
+    config.gravityRange = 0.257f;
+    config.speedBase = 17.0f;
+    config.speedRange = 3.5f;
     config.chance = 0.4f;
     liquid_trail_emit(&angles, &config, &hit, 0xFF, 1);
     {

@@ -1564,9 +1564,9 @@ void line_effect_emit(Game1539B4Config *arg0, u8 arg1) {
     }
 }
 void particle_cone_from_surface(s32, u8 *);
-void liquid_trail_emit_in_cone(void *, Game153CCCConfig *, void *, u8, s32);
+void liquid_trail_emit_in_cone(void *, LiquidTrailEmission *, void *, u8, s32);
 
-void liquid_trail_emit_from_surface(void *arg0, Game153CCCConfig *arg1, void *arg2, u8 arg3, s32 group) {
+void liquid_trail_emit_from_surface(void *arg0, LiquidTrailEmission *arg1, void *arg2, u8 arg3, s32 group) {
     u8 sp24[0x30];
 
     particle_cone_from_surface((s32)arg0, sp24 + 4);
@@ -1575,24 +1575,25 @@ void liquid_trail_emit_from_surface(void *arg0, Game153CCCConfig *arg1, void *ar
 
 void *liquid_trail_create(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, void *, s16, s16, s32, u8, s32);
 
-void liquid_trail_emit_in_cone(void *arg0, Game153CCCConfig *arg1, void *arg2, u8 arg3, s32 group) {
+void liquid_trail_emit_in_cone(void *arg0, LiquidTrailEmission *emission, void *arg2, u8 eventKey, s32 group) {
     s32 count;
     f32 direction[3];
 
     if (particle_cone_normalize(arg0) != 0) {
-        count = (random_u32() % (u32)(arg1->countRange + 1)) + arg1->countBase;
+        count = (random_u32() % (u32)(emission->countRange + 1)) + emission->countBase;
         if (count != 0) {
             do {
-                particle_cone_random_direction(arg0, random_fraction() * arg1->directionRange + arg1->directionBase, direction);
-                liquid_trail_create(&arg1->position.x, direction,
-                    random_fraction() * arg1->scaleRange + arg1->scaleBase,
-                    (random_u32() % (u32)(arg1->lifeRange + 1)) + arg1->lifeBase,
-                    (random_u32() % (u32)(arg1->modeRange + 1)) + arg1->modeBase,
-                    random_fraction() * arg1->magnitudeRange + arg1->magnitudeBase,
-                    (random_u32() % (u32)(arg1->variantRange + 1)) + arg1->variantBase,
-                    random_fraction() < arg1->chance, 1.7f, 1.7f, 1,
-                    arg1->kind, arg2, arg1->unk_3C, arg1->unk_3E,
-                    arg1->unk_40, arg3, group);
+                particle_cone_random_direction(arg0, random_fraction() * emission->speedRange + emission->speedBase,
+                    direction);
+                liquid_trail_create(&emission->position.x, direction,
+                    random_fraction() * emission->gravityRange + emission->gravityBase,
+                    (random_u32() % (u32)(emission->lifeRange + 1)) + emission->lifeBase,
+                    (random_u32() % (u32)(emission->alphaRange + 1)) + emission->alphaBase,
+                    random_fraction() * emission->widthRange + emission->widthBase,
+                    (random_u32() % (u32)(emission->capacityRange + 1)) + emission->capacityBase,
+                    random_fraction() < emission->chance, 1.7f, 1.7f, 1,
+                    emission->kind, arg2, emission->fadeOutStart, emission->fadeOutRate,
+                    emission->unk_40, eventKey, group);
                 count--;
             } while (count != 0);
         }
@@ -1601,26 +1602,26 @@ void liquid_trail_emit_in_cone(void *arg0, Game153CCCConfig *arg1, void *arg2, u
 
 void math_spherical_to_vector(s16, s16, f32, void *);
 
-void liquid_trail_emit(Game17CAF0AngleRanges *arg0, Game153CCCConfig *arg1, void *arg2,
-                   u8 arg3, s32 group) {
+void liquid_trail_emit(LiquidTrailAngles *angles, LiquidTrailEmission *emission, void *arg2,
+                   u8 eventKey, s32 group) {
     s32 count;
     f32 direction[3];
 
-    count = (random_u32() % (u32)(arg1->countRange + 1)) + arg1->countBase;
+    count = (random_u32() % (u32)(emission->countRange + 1)) + emission->countBase;
     if (count != 0) {
         do {
-            math_spherical_to_vector((s16)((random_u32() % (u32)(arg0->yawRange + 1)) + arg0->yawBase),
-                (s16)((random_u32() % (u32)(arg0->pitchRange + 1)) + arg0->pitchBase),
-                random_fraction() * arg1->directionRange + arg1->directionBase, direction);
-            liquid_trail_create(&arg1->position.x, direction,
-                random_fraction() * arg1->scaleRange + arg1->scaleBase,
-                (s16)((random_u32() % (u32)(arg1->lifeRange + 1)) + arg1->lifeBase),
-                (random_u32() % (u32)(arg1->modeRange + 1)) + arg1->modeBase,
-                random_fraction() * arg1->magnitudeRange + arg1->magnitudeBase,
-                (random_u32() % (u32)(arg1->variantRange + 1)) + arg1->variantBase,
-                random_fraction() < arg1->chance, 1.7f, 1.7f, 1,
-                arg1->kind, arg2, arg1->unk_3C, arg1->unk_3E, arg1->unk_40,
-                arg3, group);
+            math_spherical_to_vector((s16)((random_u32() % (u32)(angles->yawRange + 1)) + angles->yawBase),
+                (s16)((random_u32() % (u32)(angles->pitchRange + 1)) + angles->pitchBase),
+                random_fraction() * emission->speedRange + emission->speedBase, direction);
+            liquid_trail_create(&emission->position.x, direction,
+                random_fraction() * emission->gravityRange + emission->gravityBase,
+                (s16)((random_u32() % (u32)(emission->lifeRange + 1)) + emission->lifeBase),
+                (random_u32() % (u32)(emission->alphaRange + 1)) + emission->alphaBase,
+                random_fraction() * emission->widthRange + emission->widthBase,
+                (random_u32() % (u32)(emission->capacityRange + 1)) + emission->capacityBase,
+                random_fraction() < emission->chance, 1.7f, 1.7f, 1,
+                emission->kind, arg2, emission->fadeOutStart, emission->fadeOutRate, emission->unk_40,
+                eventKey, group);
             count--;
         } while (count != 0);
     }

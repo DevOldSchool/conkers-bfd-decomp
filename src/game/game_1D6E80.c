@@ -565,7 +565,7 @@ typedef struct Game1D6E80ImpactHit {
     u8 geometry[0x20];
 } Game1D6E80ImpactHit;
 
-void liquid_trail_emit(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
+void liquid_trail_emit(LiquidTrailAngles *, LiquidTrailEmission *, void *, u8, s32);
 u8 liquid_get_level_kind(void);
 s32 collision_search_ground(void *, u16, f32, void *);
 void collision_get_actor_ground(void *, void *);
@@ -593,32 +593,32 @@ void actor_create_foot_ripple(Actor *actor, s32 footIndex) {
             position.z = joint.z;
             liquid_ripple_create(color, 40.0f, 150, (s32)hit.geometry, &position.x, 255, 1);
             {
-                Game153CCCConfig config;
-                Game17CAF0AngleRanges angles;
+                LiquidTrailEmission config;
+                LiquidTrailAngles angles;
 
                 config.position = position;
-                config.magnitudeBase = 2.5f;
-                config.magnitudeRange = 1.55f;
-                config.scaleBase = 0.791f;
-                config.scaleRange = 0.20300001f;
-                config.directionBase = 8.04f;
-                config.directionRange = 3.4499998f;
+                config.widthBase = 2.5f;
+                config.widthRange = 1.55f;
+                config.gravityBase = 0.791f;
+                config.gravityRange = 0.20300001f;
+                config.speedBase = 8.04f;
+                config.speedRange = 3.4499998f;
                 config.countBase = 3;
                 config.countRange = 3;
                 angles.yawRange = 255;
                 angles.pitchBase = -64;
                 angles.pitchRange = 26;
                 angles.yawBase = 0;
-                config.variantBase = 3;
-                config.variantRange = 1;
+                config.capacityBase = 3;
+                config.capacityRange = 1;
                 config.lifeBase = 30;
                 config.lifeRange = 20;
-                config.modeBase = 155;
-                config.modeRange = 100;
+                config.alphaBase = 155;
+                config.alphaRange = 100;
                 config.kind = color;
                 config.chance = 0.0f;
-                config.unk_3C = 16;
-                config.unk_3E = 15;
+                config.fadeOutStart = 16;
+                config.fadeOutRate = 15;
                 config.unk_40 = 0;
                 liquid_trail_emit(&angles, &config, &hit, 255, 1);
             }

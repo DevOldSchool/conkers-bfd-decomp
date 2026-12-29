@@ -11,33 +11,33 @@
 s32 collision_find_ground(f32 *, u16, f32, void *);
 void collision_get_actor_ground(void *, void *);
 
-s32 func_15146890(f32 *arg0, Actor *arg1, s32 arg2, u8 arg3) {
+s32 conker_get_ground_effect_point(f32 *out, Actor *actor, s32 ground, u8 eventParam) {
     f32 position[3];
-    s32 var_a1;
+    s32 joint;
 
-    if ((arg3 != 1) && (arg3 != 2)) {
+    if ((eventParam != 1) && (eventParam != 2)) {
         return 0;
     }
-    if (arg3 == 1) {
-        var_a1 = 0x13;
+    if (eventParam == 1) {
+        joint = 0x13;
     } else {
-        var_a1 = 0x17;
+        joint = 0x17;
     }
-    matrix_get_position(arg1->jointMatrices, var_a1, arg0);
-    if (arg2 == 0) {
+    matrix_get_position(actor->jointMatrices, joint, out);
+    if (ground == 0) {
         return 1;
     }
-    position[0] = arg0[0];
-    position[1] = arg0[1] + 10.0f;
-    position[2] = arg0[2];
-    collision_get_actor_ground((void *)arg2, arg1);
-    return collision_find_ground(position, 0, arg0[1] - 50.0f, (void *)arg2);
+    position[0] = out[0];
+    position[1] = out[1] + 10.0f;
+    position[2] = out[2];
+    collision_get_actor_ground((void *)ground, actor);
+    return collision_find_ground(position, 0, out[1] - 50.0f, (void *)ground);
 }
-s32 func_151420F8();
+s32 actor_in_molehole_ground_effect_zone();
 u32 zone_find_first_actor_hit(u32, s32, s32 *, s32);
 
-s32 func_15146970(u32 arg0, void *arg1) {
-    switch (arg0) {
+s32 conker_select_ground_effect(u32 effectKind, void *actor) {
+    switch (effectKind) {
     case 8:
         return 0x10;
     case 7:
@@ -50,7 +50,7 @@ s32 func_15146970(u32 arg0, void *arg1) {
         return 0;
     case 1:
         if (gLevel == LEVEL_W2_OUTSIDE_MOLEHOLE) {
-            if (func_151420F8(arg1) != 0) {
+            if (actor_in_molehole_ground_effect_zone(actor) != 0) {
                 return 6;
             }
             return 3;
@@ -63,8 +63,8 @@ s32 func_15146970(u32 arg0, void *arg1) {
     case 6: {
         const s32 ids[5] = { 0x401D, 0x401E, 0x401F, 0x4020, 0x4021 };
 
-        if (zone_find_first_actor_hit((Actor *)arg1 - gActors, 5, (s32 *)ids,
-                          (s32)arg1) == -1) {
+        if (zone_find_first_actor_hit((Actor *)actor - gActors, 5, (s32 *)ids,
+                          (s32)actor) == -1) {
             return -1;
         }
     }
@@ -75,14 +75,14 @@ s32 func_15146970(u32 arg0, void *arg1) {
 }
 void func_15150F90(ParticleBurstConfig *, u8, u8, s32);
 
-void func_15146A98(Actor *arg0, s32 arg1, s32 arg2) {
+void conker_ground_particle_burst(Actor *actor, s32 eventParam, s32 timer) {
     Vec3f position;
     ParticleBurstConfig effect;
 
-    if (arg0->jointMatrices == 0) {
+    if (actor->jointMatrices == 0) {
         return;
     }
-    func_15146890((f32 *)&position, arg0, 0, (u8)arg1);
+    conker_get_ground_effect_point((f32 *)&position, actor, 0, (u8)eventParam);
     effect.countBase = 5;
     effect.countRange = 0x16;
     effect.position = position;
@@ -103,78 +103,78 @@ void func_15146A98(Actor *arg0, s32 arg1, s32 arg2) {
     effect.damping = 0.95355f;
     func_15150F90(&effect, 0, 0xFF, 1);
 }
-void func_15146BF8(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void conker_ground_decal_pair(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
-void func_15146BB8(s32 arg0, s32 arg1, s32 arg2) {
-    func_15146BF8(arg0, arg1, arg2, 0);
+void conker_ground_decal_11(s32 actor, s32 eventParam, s32 timer) {
+    conker_ground_decal_pair(actor, eventParam, timer, 0);
 }
-void func_15146BD8(s32 arg0, s32 arg1, s32 arg2) {
-    func_15146BF8(arg0, arg1, arg2, 1);
+void conker_ground_decal_12(s32 actor, s32 eventParam, s32 timer) {
+    conker_ground_decal_pair(actor, eventParam, timer, 1);
 }
 void ground_decal_create(s32, void *, f32, s32, f32 *, u8);
 
-void func_15146BF8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void conker_ground_decal_pair(s32 actor, s32 eventParam, s32 timer, s32 secondTexture) {
     struct {
         s32 work[9];
         f32 position[3];
     } locals;
 
-    if (*(s32 *)((u32)arg0 + 0x1D4U) != 0) {
-        if (func_15146890(locals.position, (void *)arg0,
-                          (s32)locals.work, (u8)arg1) != 0) {
-            ground_decal_create((u8)((u8)arg3 != 0 ? 0xC : 0xB), locals.work,
-                          (f32)arg2 * 0.0076923077f,
-                          (u32)(*(f32 *)((u32)arg0 + 0x40U) * 0.7111111f) & 0xFF,
-                          locals.position, (u8)arg1);
-            if (arg2 >= 0x73) {
-                func_15142180(2, (s32 *)locals.position, locals.work[6], 1.0f, 1.0f);
+    if (*(s32 *)((u32)actor + 0x1D4U) != 0) {
+        if (conker_get_ground_effect_point(locals.position, (void *)actor,
+                          (s32)locals.work, (u8)eventParam) != 0) {
+            ground_decal_create((u8)((u8)secondTexture != 0 ? 0xC : 0xB), locals.work,
+                          (f32)timer * 0.0076923077f,
+                          (u32)(*(f32 *)((u32)actor + 0x40U) * 0.7111111f) & 0xFF,
+                          locals.position, (u8)eventParam);
+            if (timer >= 0x73) {
+                ground_effect_emit_liquid_trails(2, (s32 *)locals.position, locals.work[6], 1.0f, 1.0f);
             }
         }
     }
 }
 void ground_decal_create(s32, void *, f32, s32, f32 *, u8);
 
-void func_15146D60(Actor *arg0, s32 arg1, s32 arg2) {
+void conker_ground_decal_10(Actor *actor, s32 eventParam, s32 timer) {
     f32 position[3];
     s32 work[9];
 
-    if (arg0->jointMatrices == 0) {
+    if (actor->jointMatrices == 0) {
         return;
     }
-    if (func_15146890(position, arg0, (s32)work, (u8)arg1) != 0) {
-        ground_decal_create(0xA, work, (f32)arg2 * 0.011764706f,
-                      (u32)(arg0->yaw * 0.7111111f) & 0xFF,
-                      position, (u8)arg1);
+    if (conker_get_ground_effect_point(position, actor, (s32)work, (u8)eventParam) != 0) {
+        ground_decal_create(0xA, work, (f32)timer * 0.011764706f,
+                      (u32)(actor->yaw * 0.7111111f) & 0xFF,
+                      position, (u8)eventParam);
     }
 }
-typedef struct Game146E84Work {
+typedef struct GroundSplashProbe {
     u8 data[0x24];
     f32 position[3];
-} Game146E84Work;
+} GroundSplashProbe;
 
 
 
-s32 func_15146890(f32 *, Actor *, s32, u8);
+s32 conker_get_ground_effect_point(f32 *, Actor *, s32, u8);
 f32 random_fraction(void);
 u8 liquid_get_level_kind(void);
 void liquid_splat_create(u8, f32, u8, s32, f32 *, s16,
                    u8, u8, u8, u8, s32);
 
-void func_15146E84(void *arg0, s32 arg1, s32 arg2) {
-    Game146E84Work work;
+void conker_ground_liquid_splash(void *actor, s32 eventParam, s32 timer) {
+    GroundSplashProbe work;
     u8 kind;
     f32 copy[3];
 
-    if (((Actor *)arg0)->jointMatrices == NULL) {
+    if (((Actor *)actor)->jointMatrices == NULL) {
         return;
     }
-    if (func_15146890(work.position, arg0,
-                       (s32)work.data, (u8)arg1) == 0) {
+    if (conker_get_ground_effect_point(work.position, actor,
+                       (s32)work.data, (u8)eventParam) == 0) {
         return;
     }
     kind = liquid_get_level_kind();
-    if (arg2 >= 0x47) {
-        func_15142180(kind, work.position,
+    if (timer >= 0x47) {
+        ground_effect_emit_liquid_trails(kind, work.position,
                        *(s32 *)(work.data + 0x18), 1.0f, 1.0f);
     }
     copy[0] = work.position[0];
@@ -193,35 +193,35 @@ void func_15146E84(void *arg0, s32 arg1, s32 arg2) {
                    random_u32() % 101U + 0x64,
                    copy, 1, 0xFF, 1);
 }
-s32 func_15146890(f32 *, Actor *, s32, u8);
+s32 conker_get_ground_effect_point(f32 *, Actor *, s32, u8);
 f32 random_fraction(void);
 void arc_run_point_callback(f32, f32, s32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 
-void func_15147040(Actor *arg0, s32 arg1, s32 arg2) {
+void conker_ground_dust_ring(Actor *actor, s32 eventParam, s32 timer) {
     f32 coordinates[3];
-    s16 sp42;
+    s16 count;
 
-    if (arg0->jointMatrices == 0) {
+    if (actor->jointMatrices == 0) {
         return;
     }
-    func_15146890(coordinates, arg0, 0, (u8)arg1);
-    sp42 = (s16)((random_u32() % 11U) + 5);
+    conker_get_ground_effect_point(coordinates, actor, 0, (u8)eventParam);
+    count = (s16)((random_u32() % 11U) + 5);
     arc_run_point_callback(coordinates[0], coordinates[1], *(s32 *)&coordinates[2], random_fraction() * 11.0f,
-                  0, 0xFF, sp42, 0x16, 0, 0.0f, 0, 0xFF);
+                  0, 0xFF, count, 0x16, 0, 0.0f, 0, 0xFF);
 }
 void *memcpy(void *, const void *, u32);
 void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 f32 random_fraction(void);
 
-s32 func_151470FC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
-                   s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
-                   s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14) {
+s32 arc_point_conker_ground_dust(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 positionZ,
+                   s32 arg5, s32 arg6, s32 arg7, s32 yaw, s32 arg9,
+                   s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 eventKey) {
     SpriteEffectParams packet;
-    SpriteEffect *temp_v0;
-    f32 sp2C;
+    SpriteEffect *sprite;
+    f32 damping;
     f32 fraction;
-    u32 sp24;
+    u32 pitchRandom;
 
     packet.texture = 0x29;
     packet.modes = 0xE03;
@@ -242,13 +242,14 @@ s32 func_151470FC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.unk_60 = 3;
     packet.unk_61 = 3;
     packet.halfHeight = (random_fraction() * 95.0f) + 101.0f;
-    packet.position.x = arg2;
-    packet.position.y = arg3;
-    packet.position.z = arg4;
+    packet.position.x = positionX;
+    packet.position.y = positionY;
+    packet.position.z = positionZ;
     packet.halfWidth = packet.halfHeight;
-    sp24 = random_u32();
+    pitchRandom = random_u32();
     fraction = random_fraction();
-    math_spherical_to_vector(((s16 *)&arg8)[1], (s16) ((sp24 % 11U) - 0xB), ((fraction * 396.0f) + 202.0f) * 0.01f, &packet.velocity);
+    math_spherical_to_vector(((s16 *)&yaw)[1], (s16) ((pitchRandom % 11U) - 0xB),
+                             ((fraction * 396.0f) + 202.0f) * 0.01f, &packet.velocity);
     packet.flags = 0xE05;
     packet.gravity = 0.0f;
     if (random_u32() & 1) {
@@ -263,64 +264,64 @@ s32 func_151470FC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.fadeRate = 0xC;
     packet.unk_22 = 0x1B;
     packet.unk_24 = 1.02f;
-    sp2C = 0.94000006f;
-    temp_v0 = sprite_effect_create(&packet, 1U, 4, ((u8 *)&arg14)[3], 1);
-    if (temp_v0 != 0) {
-        memcpy(temp_v0 + 1, &sp2C, 4U);
+    damping = 0.94000006f;
+    sprite = sprite_effect_create(&packet, 1U, 4, ((u8 *)&eventKey)[3], 1);
+    if (sprite != 0) {
+        memcpy(sprite + 1, &damping, 4U);
     }
     return 1;
 }
 
-void func_15147318(Actor *arg0, s32 arg1, s32 arg2) {
+void conker_ground_liquid_decal_0(Actor *actor, s32 eventParam, s32 timer) {
     f32 position[3];
     s32 work[9];
 
-    if (arg0->jointMatrices == 0) {
+    if (actor->jointMatrices == 0) {
         return;
     }
-    if (func_15146890(position, arg0, (s32)work, (u8)arg1) != 0) {
-        if (arg2 >= 0x73) {
-            func_15142180(0, position, work[6], 1.0f, 1.0f);
+    if (conker_get_ground_effect_point(position, actor, (s32)work, (u8)eventParam) != 0) {
+        if (timer >= 0x73) {
+            ground_effect_emit_liquid_trails(0, position, work[6], 1.0f, 1.0f);
         }
         ground_decal_create(gLiquidSplatTextureCallbacks[0]() & 0xFF, work,
-                      (f32)arg2 * 0.0076923077f,
-                      (u32)(arg0->yaw * 0.7111111f) & 0xFF,
-                      position, (u8)arg1);
+                      (f32)timer * 0.0076923077f,
+                      (u32)(actor->yaw * 0.7111111f) & 0xFF,
+                      position, (u8)eventParam);
     }
 }
 
-void func_15147478(Actor *arg0, s32 arg1, s32 arg2) {
+void conker_ground_liquid_decal_6(Actor *actor, s32 eventParam, s32 timer) {
     f32 position[3];
     s32 work[9];
 
-    if (arg0->jointMatrices == 0) {
+    if (actor->jointMatrices == 0) {
         return;
     }
-    if (func_15146890(position, arg0, (s32)work, (u8)arg1) != 0) {
-        ground_decal_create(D_8008FD1C() & 0xFF, work,
-                      (f32)arg2 * 0.0076923077f,
-                      (u32)(arg0->yaw * 0.7111111f) & 0xFF,
-                      position, (u8)arg1);
-        if (arg2 >= 0x73) {
-            func_15142180(6, position, work[6], 1.0f, 1.0f);
+    if (conker_get_ground_effect_point(position, actor, (s32)work, (u8)eventParam) != 0) {
+        ground_decal_create(gLiquidSplatTextureCallback6() & 0xFF, work,
+                      (f32)timer * 0.0076923077f,
+                      (u32)(actor->yaw * 0.7111111f) & 0xFF,
+                      position, (u8)eventParam);
+        if (timer >= 0x73) {
+            ground_effect_emit_liquid_trails(6, position, work[6], 1.0f, 1.0f);
         }
     }
 }
 
-void func_151475D8(Actor *arg0, s32 arg1, s32 arg2) {
+void conker_ground_liquid_decal_11(Actor *actor, s32 eventParam, s32 timer) {
     f32 position[3];
     s32 work[9];
 
-    if (arg0->jointMatrices == 0) {
+    if (actor->jointMatrices == 0) {
         return;
     }
-    if (func_15146890(position, arg0, (s32)work, (u8)arg1) != 0) {
-        ground_decal_create(D_8008FD30() & 0xFF, work,
-                      (f32)arg2 * 0.0076923077f,
-                      (u32)(arg0->yaw * 0.7111111f) & 0xFF,
-                      position, (u8)arg1);
-        if (arg2 >= 0x73) {
-            func_15142180(0xB, position, work[6], 1.0f, 1.0f);
+    if (conker_get_ground_effect_point(position, actor, (s32)work, (u8)eventParam) != 0) {
+        ground_decal_create(gLiquidSplatTextureCallback11() & 0xFF, work,
+                      (f32)timer * 0.0076923077f,
+                      (u32)(actor->yaw * 0.7111111f) & 0xFF,
+                      position, (u8)eventParam);
+        if (timer >= 0x73) {
+            ground_effect_emit_liquid_trails(0xB, position, work[6], 1.0f, 1.0f);
         }
     }
 }

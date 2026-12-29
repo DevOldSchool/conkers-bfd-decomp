@@ -27,6 +27,7 @@
 | Expanding quads, ground marks and tiled images, waiting for review | [Effect geometry names](effect_geometry_names.md) |
 | Flock spawning, flight and wing animation, waiting for review | [Flock and swarm names](creature_flock_names.md) |
 | Rain, spray and actor trails, waiting for review | [Rain and trail names](rain_trail_names.md) |
+| Actor ground effects and release queues, waiting for review | [Ground effect selectors, joint probes and release callbacks](ground_effect_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

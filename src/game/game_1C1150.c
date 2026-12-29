@@ -108,12 +108,12 @@ void effect_impact_fire_imp(void *arg0, Game1C1150Event *owner, s32 arg2) {
     }
 }
 void collision_get_actor_ground(void *, void *);
-void liquid_trail_emit(Game17CAF0AngleRanges *, Game153CCCConfig *, s32, u8, s32);
+void liquid_trail_emit(LiquidTrailAngles *, LiquidTrailEmission *, s32, u8, s32);
 void *func_151AE7B0(void *, f32, s16, u8, s32);
 
 void func_15194408(s32 arg0, Actor *arg1) {
-    Game153CCCConfig config;
-    Game17CAF0AngleRanges angles;
+    LiquidTrailEmission config;
+    LiquidTrailAngles angles;
     u8 scratch[0x24];
 
     switch (arg1->id) {
@@ -136,28 +136,28 @@ spawn:
     config.position.x = arg1->x_position;
     config.position.y = arg1->y_position + 50.0f;
     config.position.z = arg1->z_position;
-    config.magnitudeBase = 6.0f;
+    config.widthBase = 6.0f;
     config.countBase = 0xC;
     config.countRange = 5;
     angles.yawRange = 0xFF;
     angles.pitchBase = -0x3F;
     angles.yawBase = 0;
     angles.pitchRange = 0x23;
-    config.variantBase = 3;
-    config.variantRange = 2;
+    config.capacityBase = 3;
+    config.capacityRange = 2;
     config.lifeBase = 0x1E;
     config.lifeRange = 0x1E;
-    config.modeBase = 0x64;
-    config.modeRange = 0x64;
-    config.unk_3C = 0x10;
-    config.unk_3E = 0xF;
+    config.alphaBase = 0x64;
+    config.alphaRange = 0x64;
+    config.fadeOutStart = 0x10;
+    config.fadeOutRate = 0xF;
     config.unk_40 = 0;
     config.kind = 0;
-    config.magnitudeRange = 3.0f;
-    config.scaleBase = 0.21f;
-    config.scaleRange = 0.406f;
-    config.directionBase = 13.0f;
-    config.directionRange = 8.0f;
+    config.widthRange = 3.0f;
+    config.gravityBase = 0.21f;
+    config.gravityRange = 0.406f;
+    config.speedBase = 13.0f;
+    config.speedRange = 8.0f;
     config.chance = 0.3f;
     liquid_trail_emit(&angles, &config,
                    (s32)scratch, 0xFF, 1);
@@ -174,8 +174,8 @@ s32 actor_get_fragment_effect_profile_index(void *);
 void actor_impact_blood_ahead(void *arg0, u8 *arg1, s32 arg2) {
     Vec3f position;
     s16 angle;
-    Game153CCCConfig config;
-    Game17CAF0AngleRanges angles;
+    LiquidTrailEmission config;
+    LiquidTrailAngles angles;
 
     angle = (((Actor *)arg0)->facingAngle >> 8) - 0x40;
     position.x = ((Actor *)arg1)->x_position;
@@ -192,27 +192,27 @@ void actor_impact_blood_ahead(void *arg0, u8 *arg1, s32 arg2) {
             kind = D_800A3FD8[slot].variant;
             if (kind != 2) {
                 config.position = position;
-                config.magnitudeBase = 6.7f;
+                config.widthBase = 6.7f;
                 config.countBase = 0xF;
                 config.countRange = 0xC;
-                config.magnitudeRange = 2.33f;
-                config.scaleBase = 0.68f;
-                config.scaleRange = 0.0f;
-                config.directionBase = 4.4f;
+                config.widthRange = 2.33f;
+                config.gravityBase = 0.68f;
+                config.gravityRange = 0.0f;
+                config.speedBase = 4.4f;
                 angles.yawBase = angle - 0x40;
                 angles.yawRange = 0x80;
                 angles.pitchBase = -0xA0;
                 angles.pitchRange = 0x20;
-                config.variantBase = 3;
-                config.variantRange = 1;
+                config.capacityBase = 3;
+                config.capacityRange = 1;
                 config.lifeBase = 0x1F;
                 config.lifeRange = 0x13;
-                config.modeBase = 0x9B;
-                config.modeRange = 0x64;
-                config.unk_3C = 0x10;
-                config.unk_3E = 0xF;
+                config.alphaBase = 0x9B;
+                config.alphaRange = 0x64;
+                config.fadeOutStart = 0x10;
+                config.fadeOutRate = 0xF;
                 config.unk_40 = 0;
-                config.directionRange = 5.3f;
+                config.speedRange = 5.3f;
                 config.chance = 0.5f;
                 if (kind == 1) {
                     config.kind = 1;
@@ -262,8 +262,8 @@ void actor_impact_blood_burst(s32 arg0, Game1C1150Event *arg1, s32 arg2) {
     position.y = ((Actor *)arg1)->y_position + 95.0f;
     position.z = ((Actor *)arg1)->z_position;
     {
-        Game153CCCConfig config;
-        Game17CAF0AngleRanges angles;
+        LiquidTrailEmission config;
+        LiquidTrailAngles angles;
         u8 scratch[0x24];
         Game205C90EffectParams event;
 
@@ -275,22 +275,22 @@ void actor_impact_blood_burst(s32 arg0, Game1C1150Event *arg1, s32 arg2) {
         angles.pitchBase = -0x3F;
         angles.yawBase = 0;
         angles.pitchRange = 0x39;
-        config.variantBase = 3;
-        config.variantRange = 2;
+        config.capacityBase = 3;
+        config.capacityRange = 2;
         config.lifeBase = 0x46;
         config.lifeRange = 0x16;
-        config.modeBase = 0x9B;
-        config.modeRange = 0x64;
-        config.unk_3C = 0x10;
-        config.unk_3E = 0xF;
+        config.alphaBase = 0x9B;
+        config.alphaRange = 0x64;
+        config.fadeOutStart = 0x10;
+        config.fadeOutRate = 0xF;
         config.unk_40 = 0;
         config.kind = 0;
-        config.magnitudeRange = 5.0f;
-        config.directionBase = 5.0f;
-        config.magnitudeBase = 10.0f;
-        config.scaleBase = 0.675f;
-        config.scaleRange = 0.231f;
-        config.directionRange = 25.1f;
+        config.widthRange = 5.0f;
+        config.speedBase = 5.0f;
+        config.widthBase = 10.0f;
+        config.gravityBase = 0.675f;
+        config.gravityRange = 0.231f;
+        config.speedRange = 25.1f;
         config.chance = 0.5f;
         liquid_trail_emit(&angles, &config, (s32)scratch, 0xFF, 1);
         event.flags = 1;

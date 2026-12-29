@@ -50,7 +50,7 @@ typedef struct {
 } Game1A11B0Entry;
 
 /* D_8008A080, which func_151742EC indexes below, is one null word that game_16EE20.c defines in front of its
- * selector callbacks at D_8008A084 (declared in globals.h). The GAME code has no call to func_151745F0, which
+ * selector callbacks at gActorGroundEffectSelectors (declared in globals.h). The GAME code has no call to func_151745F0, which
  * sets field_34 here, and the GAME data no pointer to it, so the call never runs and its argument list rests on
  * the call at 0x15174424 alone.
  */

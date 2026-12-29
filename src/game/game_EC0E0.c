@@ -9,59 +9,59 @@
 s32 collision_find_ground(f32 *, u16, f32, void *);
 void collision_get_actor_ground(void *, void *);
 
-s32 func_150BEC30(f32 *arg0, Actor *arg1, Game71820Hit *arg2, u8 arg3) {
+s32 cow_get_ground_effect_point(f32 *out, Actor *actor, Game71820Hit *ground, u8 eventParam) {
     f32 position[3];
-    s32 var_a1;
+    s32 joint;
 
-    switch (arg3) {
+    switch (eventParam) {
     case 4:
-        var_a1 = 0x19;
+        joint = 0x19;
         break;
     case 5:
-        var_a1 = 0x16;
+        joint = 0x16;
         break;
     case 6:
-        var_a1 = 0xC;
+        joint = 0xC;
         break;
     case 7:
     default:
-        var_a1 = 0x10;
+        joint = 0x10;
         break;
     }
-    matrix_get_position(arg1->jointMatrices, var_a1, arg0);
-    if (arg2 == 0) {
+    matrix_get_position(actor->jointMatrices, joint, out);
+    if (ground == 0) {
         return 1;
     }
-    position[0] = arg0[0];
-    position[1] = arg0[1] + 10.0f;
-    position[2] = arg0[2];
-    collision_get_actor_ground(arg2, arg1);
-    return collision_find_ground(position, 0, arg0[1] - 50.0f, arg2);
+    position[0] = out[0];
+    position[1] = out[1] + 10.0f;
+    position[2] = out[2];
+    collision_get_actor_ground(ground, actor);
+    return collision_find_ground(position, 0, out[1] - 50.0f, ground);
 }
 
-s32 func_150BED28(s32 arg0, s32 arg1) {
-    if ((arg0 == 0) || (arg0 == 1)) {
+s32 cow_select_ground_effect(s32 effectKind, s32 actor) {
+    if ((effectKind == 0) || (effectKind == 1)) {
         return 0x12;
     }
     return -1;
 }
-s32 func_150BEC30(f32 *, Actor *, Game71820Hit *, u8);
+s32 cow_get_ground_effect_point(f32 *, Actor *, Game71820Hit *, u8);
 void ground_decal_create(u8, void *, f32, s32, f32 *, u8);
 
-void func_150BED4C(Actor *arg0, s32 arg1, s32 arg2) {
+void cow_ground_decal(Actor *actor, s32 eventParam, s32 timer) {
     f32 position[3];
     Game71820Hit hit;
 
-    if (arg0->jointMatrices == 0) {
+    if (actor->jointMatrices == 0) {
         return;
     }
-    if (func_150BEC30(position, arg0, &hit, (u8)arg1) != 0) {
+    if (cow_get_ground_effect_point(position, actor, &hit, (u8)eventParam) != 0) {
         ground_decal_create(0xB, &hit,
-                      (f32)arg2 * 0.011764706f * 2,
-                      (u32)(arg0->yaw * 0.7111111f) & 0xFF,
-                      position, (u8)arg1);
-        if (arg2 >= 0x4C) {
-            func_15142180(2, position, hit.object, 3.232f, 2.436f);
+                      (f32)timer * 0.011764706f * 2,
+                      (u32)(actor->yaw * 0.7111111f) & 0xFF,
+                      position, (u8)eventParam);
+        if (timer >= 0x4C) {
+            ground_effect_emit_liquid_trails(2, position, hit.object, 3.232f, 2.436f);
         }
     }
 }

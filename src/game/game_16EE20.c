@@ -15,10 +15,10 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_state_callback_helper_groups.md
  */
 
-/* The six ids that func_151420F8 looks for on a character.
+/* The six ids that actor_in_molehole_ground_effect_zone looks for on a character.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const s32 D_800A5200[6] = { 0x402E, 0x402F, 0x4030, 0x4031, 0x4032, 0x4033 };
+const s32 gMoleholeGroundEffectZones[6] = { 0x402E, 0x402F, 0x4030, 0x4031, 0x4032, 0x4033 };
 
 /* A second run, after the unit's first switch tables in the ROM: the zero vector that 39 other units
  * copy or pass (this unit does not read it; it stands in one object with the table after it), and
@@ -45,36 +45,36 @@ const f32 D_800A548C[102] = {
 typedef struct Game118400Record Game118400Record;
 typedef struct GameEEE70State GameEEE70State;
 
-s32 func_15146970(u32 arg0, void *arg1);
-s32 func_150C1A2C(s32 arg0, s32 arg1);
-s32 func_150D8A20(s32 arg0, s32 arg1);
-s32 func_150BAA00(s32 arg0, s32 arg1);
-s32 func_150B2480(s32 arg0, s32 arg1);
-s32 func_150CB1E0(s32 arg0, s32 arg1);
-s32 func_151AF6C0(s32 arg0, s32 arg1);
-s32 func_150EB030(s32 arg0, Game118400Record *arg1);
-s32 func_150F237C(s32 arg0, s32 arg1);
-s32 func_150BEAA8(s32 arg0, s32 arg1);
-s32 func_150BED28(s32 arg0, s32 arg1);
-void func_15146BB8(s32 arg0, s32 arg1, s32 arg2);
-void func_15146BD8(s32 arg0, s32 arg1, s32 arg2);
-void func_15146A98(Actor *arg0, s32 arg1, s32 arg2);
-void func_15146D60(Actor *arg0, s32 arg1, s32 arg2);
-void func_15146E84(void *arg0, s32 arg1, s32 arg2);
-void func_15147040(Actor *arg0, s32 arg1, s32 arg2);
-void func_15147318(Actor *arg0, s32 arg1, s32 arg2);
-void func_150C1A40(GameEEE70State *arg0, s32 arg1, s32 arg2);
-void func_150D8A34(Actor *arg0, s32 arg1, s32 arg2);
-void func_150BAA14(Actor *arg0, u8 arg1, s32 arg2);
-void func_150B2494(Actor *arg0, s32 arg1, s32 arg2);
-void func_150CB1F4(Actor *arg0, s32 arg1, s32 arg2);
-void func_151AF6D4(Actor *arg0, s32 arg1, s32 arg2);
-void func_150EB090(Actor *arg0, s32 arg1, s32 arg2);
-void func_150F2390(void *arg0, s32 arg1, void *arg2);
-void func_15147478(Actor *arg0, s32 arg1, s32 arg2);
-void func_151475D8(Actor *arg0, s32 arg1, s32 arg2);
-void func_150BEACC(Actor *arg0, s32 arg1, s32 arg2);
-void func_150BED4C(Actor *arg0, s32 arg1, s32 arg2);
+s32 conker_select_ground_effect(u32 arg0, void *arg1);
+s32 rock_select_ground_effect(s32 arg0, s32 arg1);
+s32 big_big_guy_select_ground_effect(s32 arg0, s32 arg1);
+s32 hay_covered_haybot_select_ground_effect(s32 arg0, s32 arg1);
+s32 haybot_select_ground_effect(s32 arg0, s32 arg1);
+s32 buga_select_ground_effect(s32 arg0, s32 arg1);
+s32 dinosaur_select_ground_effect(s32 arg0, s32 arg1);
+s32 shc_soldier_select_ground_effect(s32 arg0, Game118400Record *arg1);
+s32 experiment_select_ground_effect(s32 arg0, s32 arg1);
+s32 bugger_lugs_select_ground_effect(s32 arg0, s32 arg1);
+s32 cow_select_ground_effect(s32 arg0, s32 arg1);
+void conker_ground_decal_11(s32 arg0, s32 arg1, s32 arg2);
+void conker_ground_decal_12(s32 arg0, s32 arg1, s32 arg2);
+void conker_ground_particle_burst(Actor *arg0, s32 arg1, s32 arg2);
+void conker_ground_decal_10(Actor *arg0, s32 arg1, s32 arg2);
+void conker_ground_liquid_splash(void *arg0, s32 arg1, s32 arg2);
+void conker_ground_dust_ring(Actor *arg0, s32 arg1, s32 arg2);
+void conker_ground_liquid_decal_0(Actor *arg0, s32 arg1, s32 arg2);
+void rock_ground_effect(GameEEE70State *arg0, s32 arg1, s32 arg2);
+void big_big_guy_ground_effect(Actor *arg0, s32 arg1, s32 arg2);
+void hay_covered_haybot_ground_effect(Actor *arg0, u8 arg1, s32 arg2);
+void haybot_ground_effect(Actor *arg0, s32 arg1, s32 arg2);
+void buga_ground_effect(Actor *arg0, s32 arg1, s32 arg2);
+void dinosaur_ground_effect(Actor *arg0, s32 arg1, s32 arg2);
+void ground_decal_at_joint_33_or_29(Actor *arg0, s32 arg1, s32 arg2);
+void experiment_ground_sparks(void *arg0, s32 arg1, void *arg2);
+void conker_ground_liquid_decal_6(Actor *arg0, s32 arg1, s32 arg2);
+void conker_ground_liquid_decal_11(Actor *arg0, s32 arg1, s32 arg2);
+void bugger_lugs_ground_decal(Actor *arg0, s32 arg1, s32 arg2);
+void cow_ground_decal(Actor *arg0, s32 arg1, s32 arg2);
 
 /*
  * This unit's .data, 0x8008A080-0x8008A1CB, plus four zero bytes to 0x8008A1D0.
@@ -90,58 +90,58 @@ void func_150BED4C(Actor *arg0, s32 arg1, s32 arg2);
 /* One zero word. This unit does not read it. func_151742EC of game_1A11B0 indexes it as a table of colour
  * callbacks, in a call that never runs: the GAME code has no call to func_151745F0, the only function that sets
  * the index, and the GAME data no pointer to it. Whether the word is an object of its own or entry 0 of one
- * 13-entry table with D_8008A084 the ROM does not show; the callbacks from D_8008A084 on take other arguments
+ * 13-entry table with gActorGroundEffectSelectors the ROM does not show; the callbacks from gActorGroundEffectSelectors on take other arguments
  * than that call passes. */
 void (*D_8008A080[1])(void *, s32, s32, s32) = { NULL };
 
 /* The effect selector of each kind of actor model: actor_get_effect_selector_callback_index gives the index, 0 to 11, and entry 11 is null.
  * actor_start_ground_effect calls an entry with the value of ground_material_get_effect_kind and the actor; the result is an index into
- * D_8008A0B4, or -1 for no effect. The table has no parameter list: the caller passes the actor as the second
- * argument, the one selector that reads it (func_150EB030) takes a pointer, func_15146970 takes void *, and the
+ * gActorGroundEffectHandlers, or -1 for no effect. The table has no parameter list: the caller passes the actor as the second
+ * argument, the one selector that reads it (shc_soldier_select_ground_effect) takes a pointer, conker_select_ground_effect takes void *, and the
  * nine that do not read it are defined with an s32. */
-s32 (*D_8008A084[12])() = {
-    func_15146970,
-    func_150C1A2C,
-    func_150D8A20,
-    func_150BAA00,
-    func_150B2480,
-    func_150CB1E0,
-    func_151AF6C0,
-    func_150EB030,
-    func_150F237C,
-    func_150BEAA8,
-    func_150BED28,
+s32 (*gActorGroundEffectSelectors[12])() = {
+    conker_select_ground_effect,
+    rock_select_ground_effect,
+    big_big_guy_select_ground_effect,
+    hay_covered_haybot_select_ground_effect,
+    haybot_select_ground_effect,
+    buga_select_ground_effect,
+    dinosaur_select_ground_effect,
+    shc_soldier_select_ground_effect,
+    experiment_select_ground_effect,
+    bugger_lugs_select_ground_effect,
+    cow_select_ground_effect,
     NULL,
 };
 
 /* The 20 effects a selector can return; actor_request_timed_effect_handler tests the index against 20, and entry 19 is null. The
  * member has no parameter list, because the ROM calls it with three arguments in one place and four in
  * another (actor_start_ground_effect), and six handlers are defined with other parameter types than the rest. */
-ActorEffectHandler D_8008A0B4[20] = {
-    { func_15146BB8, 130 },
-    { func_15146BD8, 130 },
-    { func_15146A98, 85 },
-    { func_15146D60, 85 },
-    { func_15146E84, 80 },
-    { func_15147040, -1 },
-    { func_15147318, 130 },
-    { func_150C1A40, -1 },
-    { func_150D8A34, -1 },
-    { (void (*)())func_150BAA14, -1 }, /* its second parameter is a u8, which an unprototyped pointer does not take without the cast */
-    { func_150B2494, -1 },
-    { func_150CB1F4, -1 },
-    { func_151AF6D4, -1 },
-    { func_150EB090, 85 },
-    { func_150F2390, -1 },
-    { func_15147478, 130 },
-    { func_151475D8, 130 },
-    { func_150BEACC, 85 },
-    { func_150BED4C, 85 },
+ActorEffectHandler gActorGroundEffectHandlers[20] = {
+    { conker_ground_decal_11, 130 },
+    { conker_ground_decal_12, 130 },
+    { conker_ground_particle_burst, 85 },
+    { conker_ground_decal_10, 85 },
+    { conker_ground_liquid_splash, 80 },
+    { conker_ground_dust_ring, -1 },
+    { conker_ground_liquid_decal_0, 130 },
+    { rock_ground_effect, -1 },
+    { big_big_guy_ground_effect, -1 },
+    { (void (*)())hay_covered_haybot_ground_effect, -1 }, /* its second parameter is a u8, which an unprototyped pointer does not take without the cast */
+    { haybot_ground_effect, -1 },
+    { buga_ground_effect, -1 },
+    { dinosaur_ground_effect, -1 },
+    { ground_decal_at_joint_33_or_29, 85 },
+    { experiment_ground_sparks, -1 },
+    { conker_ground_liquid_decal_6, 130 },
+    { conker_ground_liquid_decal_11, 130 },
+    { bugger_lugs_ground_decal, 85 },
+    { cow_ground_decal, 85 },
     { NULL, -1 },
 };
 
 /* Twelve zero bytes that no code reads and no data word points to. Three words is one way to write them: a
- * 21st record of D_8008A0B4 and one word fit the bytes as well. */
+ * 21st record of gActorGroundEffectHandlers and one word fit the bytes as well. */
 s32 D_8008A154[3] = { 0, 0, 0 };
 
 /* Four shades of each of nine colours, read by color_palette_random, which picks one of the four at random. The callers
@@ -188,39 +188,39 @@ enum {
     MODEL_RED_DINOSAUR = 165
 };
 
-void func_15141970(void **arg0) {
-    actor_detach_effect(arg0, arg0[0xB]);
+void ground_effect_timer_detach(void **timer) {
+    actor_detach_effect(timer, timer[0xB]);
 }
-void func_15141990(void **arg0) {
-    func_15141970(arg0);
+void ground_effect_timer_free_later(void **timer) {
+    ground_effect_timer_detach(timer);
 }
-void func_151419B0(void **arg0) {
-    func_15141970(arg0);
+void ground_effect_timer_free(void **timer) {
+    ground_effect_timer_detach(timer);
 }
 
 /* The payload of the timed effect that actor_start_effect_handler makes and attaches to the actor as kind 0x1A. */
-typedef struct Game16EE20ActorTimer {
-    s32 handlerIndex;       // row of D_8008A0B4
+typedef struct GroundEffectTimerData {
+    s32 handlerIndex;       // row of gActorGroundEffectHandlers
     EffectOwner owner;
-} Game16EE20ActorTimer;
+} GroundEffectTimerData;
 
-void timed_effect_actor_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    Game16EE20ActorTimer *payload;
+void timed_effect_actor_event(TimedEffect *timer, EffectEvent *event, u8 eventType) {
+    GroundEffectTimerData *payload;
     s32 first;
 
-    payload = (Game16EE20ActorTimer *)(arg0 + 1);
-    if (arg2 == 0) {
-        first = arg1->subject.address;
-        if ((first == (s32)payload->owner.actor) || (arg1->unk_04.key == payload->owner.actorKey)) {
-            effect_destroy(arg0);
+    payload = (GroundEffectTimerData *)(timer + 1);
+    if (eventType == 0) {
+        first = event->subject.address;
+        if ((first == (s32)payload->owner.actor) || (event->unk_04.key == payload->owner.actorKey)) {
+            effect_destroy(timer);
         }
-    } else if (arg2 == 0x2D) {
-        if (payload->owner.actor == arg1->subject.actor) {
-            payload->owner.actor = arg1->unk_04.actor;
-            payload->owner.actorKey = arg1->unk_09;
-        } else if (payload->owner.actor == arg1->unk_04.actor) {
-            payload->owner.actor = arg1->subject.actor;
-            payload->owner.actorKey = arg1->unk_08;
+    } else if (eventType == 0x2D) {
+        if (payload->owner.actor == event->subject.actor) {
+            payload->owner.actor = event->unk_04.actor;
+            payload->owner.actorKey = event->unk_09;
+        } else if (payload->owner.actor == event->unk_04.actor) {
+            payload->owner.actor = event->subject.actor;
+            payload->owner.actorKey = event->unk_08;
         }
     }
 }
@@ -230,7 +230,7 @@ s32 ground_material_get_effect_kind(u32);
 void actor_start_effect_handler(Actor *, s32);
 s32 attached_effect_find(void *, s16, void **);
 
-void actor_start_ground_effect(Actor *actor, s32 arg1) {
+void actor_start_ground_effect(Actor *actor, s32 eventParam) {
     s32 result;
     ActorEffectHandler *entry;
     AttachedEffect *current;
@@ -242,17 +242,17 @@ void actor_start_ground_effect(Actor *actor, s32 arg1) {
     {
         s32 index = actor_get_effect_selector_callback_index(actor);
 
-        if (D_8008A084[index] != NULL) {
-            result = D_8008A084[index](ground_material_get_effect_kind(material_get_kind(actor->groundMaterial)), actor);
+        if (gActorGroundEffectSelectors[index] != NULL) {
+            result = gActorGroundEffectSelectors[index](ground_material_get_effect_kind(material_get_kind(actor->groundMaterial)), actor);
 
             if (result != -1) {
-                entry = &D_8008A0B4[result];
+                entry = &gActorGroundEffectHandlers[result];
                 if (entry->handler != NULL) {
                     if (entry->timer > 0) {
                         actor_start_effect_handler(actor, result);
                     } else {
                         // The ROM passes a fourth argument here, the effect index (or $a3,$v0,$zero at 0x15141B08, kept to the jalr at 0x15141B58); the loop below passes three.
-                        entry->handler(actor, arg1, 0, result);
+                        entry->handler(actor, eventParam, 0, result);
                     }
                 }
             }
@@ -263,17 +263,18 @@ void actor_start_ground_effect(Actor *actor, s32 arg1) {
         TimedEffect *obj = current->object;
 
         // RULE-EXCEPTION: two names, the test reads current->object directly so the call reloads the handlerIndex of obj at 0x15141BA8 (lw $t4,0x28($v0)); testing it through obj scores 1643; direct read at the call index instead (test through obj) scores 20, an unused obj 1706; obj->timer may equally be read directly
-        if (D_8008A0B4[((Game16EE20ActorTimer *)((TimedEffect *)current->object + 1))->handlerIndex].handler != NULL) {
-            D_8008A0B4[((Game16EE20ActorTimer *)(obj + 1))->handlerIndex].handler(actor, arg1, obj->timer);
+        if (gActorGroundEffectHandlers[((GroundEffectTimerData *)((TimedEffect *)current->object + 1))->handlerIndex].handler != NULL) {
+            gActorGroundEffectHandlers[((GroundEffectTimerData *)(obj + 1))->handlerIndex].handler(actor,
+                                        eventParam, obj->timer);
         }
         current = current->next;
     }
 }
 /*
  * Descriptive role: actor_get_effect_selector_callback_index.
- * Actor model byte +0x04 selects one of 12 callbacks in D_8008A084;
+ * Actor model byte +0x04 selects one of 12 callbacks in gActorGroundEffectSelectors;
  * default 11 is the null slot. A selected callback returns a separate
- * D_8008A0B4 effect-handler index, or -1 when no handler is selected.
+ * gActorGroundEffectHandlers effect-handler index, or -1 when no handler is selected.
  */
 s32 actor_get_effect_selector_callback_index(Actor *actor) {
     switch (actor->id) {
@@ -364,8 +365,9 @@ void actor_request_timed_effect_handler(s32 actorAddress, s32 selectorCallbackIn
     ActorEffectHandler *handlerRecord;
 
     if ((selectorCallbackIndex < 0xC) && (selectorCallbackIndex >= 0) && (effectHandlerIndex < 0x14) && (effectHandlerIndex >= 0) &&
-        (gMultiplayer == 0) && (D_8008A084[selectorCallbackIndex] != NULL) && (effectHandlerIndex != -1)) {
-        handlerRecord = &D_8008A0B4[effectHandlerIndex];
+        (gMultiplayer == 0) && (gActorGroundEffectSelectors[selectorCallbackIndex] != NULL) &&
+         (effectHandlerIndex != -1)) {
+        handlerRecord = &gActorGroundEffectHandlers[effectHandlerIndex];
         if ((handlerRecord->handler != NULL) && (handlerRecord->timer > 0)) {
             actor_start_effect_handler((Actor *)actorAddress, effectHandlerIndex);
         }
@@ -386,8 +388,8 @@ void actor_start_effect_handler(Actor *actor, s32 handlerIndex) {
             ActorEffectHandler *entry;
 
             obj = current->object;
-            if (handlerIndex == ((Game16EE20ActorTimer *)(obj + 1))->handlerIndex) {
-                entry = &D_8008A0B4[handlerIndex];
+            if (handlerIndex == ((GroundEffectTimerData *)(obj + 1))->handlerIndex) {
+                entry = &gActorGroundEffectHandlers[handlerIndex];
                 found = current;
                 obj->timer = entry->timer;
             }
@@ -396,12 +398,12 @@ void actor_start_effect_handler(Actor *actor, s32 handlerIndex) {
     }
     if (found == NULL) {
         TimedEffect *created;
-        Game16EE20ActorTimer packet;
+        GroundEffectTimerData packet;
 
         packet.handlerIndex = handlerIndex;
         packet.owner.actor = actor;
         packet.owner.actorKey = actor->unique_id;
-        created = timer_callback_object_create((s16)D_8008A0B4[handlerIndex].timer, -1, -1, -1,
+        created = timer_callback_object_create((s16)gActorGroundEffectHandlers[handlerIndex].timer, -1, -1, -1,
                                1, 0x32, 0xC, 0xFF, 1);
         if (created != NULL) {
             memcpy(created + 1, &packet, sizeof(packet));
@@ -462,74 +464,74 @@ void ground_decal_create(u8 arg0, Game71820Hit *arg1, f32 arg2, u8 arg3,
 }
 u32 zone_find_first_actor_hit(u32, s32, s32 *, s32);
 
-s32 func_151420F8(s32 arg0) {
+s32 actor_in_molehole_ground_effect_zone(s32 actorAddress) {
     typedef struct { s32 words[6]; } Copy6;
-    Copy6 sp18;
+    Copy6 zones;
 
-    sp18 = *(Copy6 *)D_800A5200;
-    if (zone_find_first_actor_hit((arg0 - (s32)gActors) / 0x32C, 6, sp18.words, arg0) == -1) {
+    zones = *(Copy6 *)gMoleholeGroundEffectZones;
+    if (zone_find_first_actor_hit((actorAddress - (s32)gActors) / 0x32C, 6, zones.words, actorAddress) == -1) {
         return 0;
     }
     return 1;
 }
 void liquid_trail_emit(s16 *, void *, s32, u8, s32);
 
-typedef struct Game16EE20EffectPacket {
-    s16 field00;
-    s16 field02;
-    s16 field04;
-    s16 field06;
+typedef struct GroundEffectTrailParams {
+    s16 yawBase;
+    s16 yawRange;
+    s16 pitchBase;
+    s16 pitchRange;
     Vec3i position;
-    f32 field14;
-    f32 field18;
-    f32 field1C;
-    f32 field20;
-    f32 field24;
-    f32 field28;
-    s16 field2C;
-    s16 field2E;
-    s16 field30;
-    s16 field32;
-    s16 field34;
-    s16 field36;
-    s16 field38;
-    s16 field3A;
-    u8 field3C;
-    u8 pad3D[3];
-    f32 field40;
-    s16 field44;
-    s16 field46;
-    s32 field48;
-} Game16EE20EffectPacket;
+    f32 widthBase;
+    f32 widthRange;
+    f32 gravityBase;
+    f32 gravityRange;
+    f32 speedBase;
+    f32 speedRange;
+    s16 countBase;
+    s16 countRange;
+    s16 capacityBase;
+    s16 capacityRange;
+    s16 lifeBase;
+    s16 lifeRange;
+    s16 alphaBase;
+    s16 alphaRange;
+    u8 kind;
+    u8 unk_3D[3];
+    f32 chance;
+    s16 fadeOutStart;
+    s16 fadeOutRate;
+    s32 groundObject;
+} GroundEffectTrailParams;
 
-void func_15142180(u8 arg0, s32 *arg1, s32 arg2, f32 arg3, f32 arg4) {
-    Game16EE20EffectPacket packet;
+void ground_effect_emit_liquid_trails(u8 kind, s32 *point, s32 groundObject, f32 widthScale, f32 speedScale) {
+    GroundEffectTrailParams packet;
 
-    packet.position = *(Vec3i *)arg1;
-    packet.field14 = 2.5f * arg3;
-    packet.field18 = 2 * arg3;
-    packet.field1C = 0.108f;
-    packet.field20 = 0.20500001f;
-    packet.field2C = 3;
-    packet.field2E = 3;
-    packet.field02 = 0xFF;
-    packet.field04 = -0x19;
-    packet.field06 = 0xA;
-    packet.field30 = 3;
-    packet.field24 = 3.0f * arg4;
-    packet.field28 = 3.5f * arg4;
-    packet.field00 = 0;
-    packet.field32 = 1;
-    packet.field34 = 9;
-    packet.field36 = 0xF;
-    packet.field38 = 0xB4;
-    packet.field3A = 0x4B;
-    packet.field44 = 0xC;
-    packet.field46 = 0x15;
-    packet.field40 = 0.0f;
-    packet.field48 = arg2;
-    packet.field3C = arg0;
-    liquid_trail_emit(&packet.field00, &packet.position, 0, 0xFF, 1);
+    packet.position = *(Vec3i *)point;
+    packet.widthBase = 2.5f * widthScale;
+    packet.widthRange = 2 * widthScale;
+    packet.gravityBase = 0.108f;
+    packet.gravityRange = 0.20500001f;
+    packet.countBase = 3;
+    packet.countRange = 3;
+    packet.yawRange = 0xFF;
+    packet.pitchBase = -0x19;
+    packet.pitchRange = 0xA;
+    packet.capacityBase = 3;
+    packet.speedBase = 3.0f * speedScale;
+    packet.speedRange = 3.5f * speedScale;
+    packet.yawBase = 0;
+    packet.capacityRange = 1;
+    packet.lifeBase = 9;
+    packet.lifeRange = 0xF;
+    packet.alphaBase = 0xB4;
+    packet.alphaRange = 0x4B;
+    packet.fadeOutStart = 0xC;
+    packet.fadeOutRate = 0x15;
+    packet.chance = 0.0f;
+    packet.groundObject = groundObject;
+    packet.kind = kind;
+    liquid_trail_emit(&packet.yawBase, &packet.position, 0, 0xFF, 1);
 }
 s32 func_151422C0(s32 arg0, void *arg1, s32 arg2, s32 arg3, void *arg4, s32 arg5) {
     return (arg3 + arg2) >> 1;
