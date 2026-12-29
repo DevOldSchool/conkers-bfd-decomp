@@ -181,7 +181,7 @@ typedef struct LiquidDropMotion {
     u8 angleX, angleY;
     s8 stepX, stepY;
     f32 amplitudeX, amplitudeY;
-    f32 scaleX, scaleY;
+    f32 groundScale, waterScale;
     u8 kind, flags;
     u8 unk_1A[2];
 } LiquidDropMotion;
@@ -190,21 +190,21 @@ void *memcpy(void *, const void *, u32);
 f32 random_fraction(void);
 
 void *liquid_drop_create(f32 *position, f32 *velocity, u8 kind, f32 gravity,
-                   s16 arg4, u8 alpha, f32 halfHeight, u8 arg7, f32 scaleX,
-                   f32 scaleY, u8 arg10, void *arg11, u8 arg12, u8 arg13,
-                   u8 arg14, s32 group) {
+                   s16 life, u8 alpha, f32 halfSize, u8 checkLanding, f32 groundScale,
+                   f32 waterScale, u8 lit, void *ground, u8 wobble, u8 bounce,
+                   u8 eventKey, s32 group) {
     SpriteEffect *result;
     SpriteEffectParams packet;
     LiquidDropMotion motion;
     // RULE-EXCEPTION: reuse, mode holds the blend, special and motion bits and timed the visible and motion enable bits in turn (as in liquid_mist_create); separate locals grow the frame (addiu sp,sp,-200 at 0x151D9014 becomes -208) and score 699-729, other pairings score 30-155
     s32 timed;
     s32 mode;
-    s32 random2;
-    s32 random1;
-    s32 mask;
+    s32 flipX;
+    s32 flipY;
+    s32 lightingFlag;
 
     packet.texture = gLiquidDropTextureCallbacks[kind]();
-    if (arg10 != 0) mode = 0x44;
+    if (lit != 0) mode = 0x44;
     else mode = 0x22;
     packet.modes = (mode << 8) + 3;
     packet.geometrySet = 0x200005;
@@ -226,31 +226,31 @@ void *liquid_drop_create(f32 *position, f32 *velocity, u8 kind, f32 gravity,
     packet.resizeTime = 1;
     packet.gravity = gravity;
     packet.resizeRate = 1.0f;
-    if (arg10 != 0) mask = 0x10000;
-    else mask = 0;
-    if (random_u32() & 1) random1 = 0x80;
-    else random1 = 0;
-    if (random_u32() & 1) random2 = 0x40;
-    else random2 = 0;
-    if (arg4 == -0x63) timed = 0;
+    if (lit != 0) lightingFlag = 0x10000;
+    else lightingFlag = 0;
+    if (random_u32() & 1) flipY = 0x80;
+    else flipY = 0;
+    if (random_u32() & 1) flipX = 0x40;
+    else flipX = 0;
+    if (life == -0x63) timed = 0;
     else timed = 1;
     if (gLiquidModeFlags[kind] != 0) mode = 0x800000;
     else mode = 0;
     // RULE-EXCEPTION: split flag bits, the reference ORs each bit as its own constant; 6 | 0xC200 scores 300, 4 | 2 with 0xC200 scores 270
-    packet.flags = mode | timed | 4 | 2 | random2 | random1 | 0x8000 | 0x4000 | 0x200 | mask;
-    if (arg4 == -0x63) {
+    packet.flags = mode | timed | 4 | 2 | flipX | flipY | 0x8000 | 0x4000 | 0x200 | lightingFlag;
+    if (life == -0x63) {
         packet.timer = 0x12C;
         packet.fadeTime = 1;
         packet.fadeRate = 0xFF;
     } else {
-        packet.timer = arg4 + 0x12;
+        packet.timer = life + 0x12;
         packet.fadeTime = 0x12;
         packet.fadeRate = 0xE;
     }
     packet.primMode = 6;
     packet.envMode = 8;
     packet.drawCallback = -1;
-    if (arg7 != 0) packet.updateCallback = 0x21;
+    if (checkLanding != 0) packet.updateCallback = 0x21;
     else packet.updateCallback = 0x22;
     packet.expiredCallback = -1;
     packet.callbackSet = 0;
@@ -262,22 +262,22 @@ void *liquid_drop_create(f32 *position, f32 *velocity, u8 kind, f32 gravity,
     motion.angleX = random_u32() & 0xFF;
     motion.angleY = random_u32() & 0xFF;
     if (packet.texture == 0x40 || packet.texture == 0x67) {
-        motion.size = packet.halfWidth = packet.halfHeight = halfHeight * 0.7f;
+        motion.size = packet.halfWidth = packet.halfHeight = halfSize * 0.7f;
     } else {
-        motion.size = packet.halfWidth = packet.halfHeight = halfHeight;
+        motion.size = packet.halfWidth = packet.halfHeight = halfSize;
     }
     motion.stepX = random_u32() % 6U + 5;
     motion.stepY = random_u32() % 6U + 5;
     motion.amplitudeX = (random_fraction() * 0.25f + 0.2f) * motion.size;
     motion.amplitudeY = (random_fraction() * 0.25f + 0.2f) * motion.size;
-    motion.scaleX = scaleX;
+    motion.groundScale = groundScale;
     motion.kind = kind;
-    motion.scaleY = scaleY;
+    motion.waterScale = waterScale;
     // RULE-EXCEPTION: layout, both motion bit tests share a line; split over lines, li $v1,1 at 0x151D9354 moves before lbu $t4,0xFF($sp) (scores 60)
-    if (arg12 != 0) timed = 0; else timed = 1; if (arg13 != 0) mode = 2; else mode = 0;
+    if (wobble != 0) timed = 0; else timed = 1; if (bounce != 0) mode = 2; else mode = 0;
     motion.flags = mode | timed;
-    result = sprite_effect_create_with_ground(&packet, 1, arg11,
-                          0x1C, arg14, group);
+    result = sprite_effect_create_with_ground(&packet, 1, ground,
+                          0x1C, eventKey, group);
     if (result != NULL) memcpy(result + 1, &motion, 0x1C);
     return result;
 }
@@ -285,19 +285,19 @@ void *liquid_drop_create(f32 *position, f32 *velocity, u8 kind, f32 gravity,
 
 s32 liquid_drop_land(SpriteEffect *, Vec3f *);
 
-s32 liquid_drop_update(s32 actor, s32 arg1) {
-    s32 var_v1;
+s32 liquid_drop_update(s32 sprite, s32 previousPosition) {
+    s32 active;
 
-    if (liquid_drop_update_wobble((void *)actor, (void *)arg1) != 0) {
-        if (liquid_drop_land((SpriteEffect *)actor, (Vec3f *)arg1) != 0) {
-            var_v1 = 1;
+    if (liquid_drop_update_wobble((void *)sprite, (void *)previousPosition) != 0) {
+        if (liquid_drop_land((SpriteEffect *)sprite, (Vec3f *)previousPosition) != 0) {
+            active = 1;
         } else {
-            var_v1 = 0;
+            active = 0;
         }
     } else {
-        var_v1 = 0;
+        active = 0;
     }
-    return var_v1;
+    return active;
 }
 s32 liquid_drop_update_wobble(void *effect, void *sprite) {
     LiquidDropMotion *motion;
@@ -320,7 +320,7 @@ void liquid_splash_create(u8, f32, u8, s32, f32 *, u8, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-s32 liquid_drop_land(SpriteEffect *actor, Vec3f *arg1) {
+s32 liquid_drop_land(SpriteEffect *sprite, Vec3f *previousPosition) {
     u8 active;
     Vec3f point;
     f32 damping;
@@ -328,39 +328,40 @@ s32 liquid_drop_land(SpriteEffect *actor, Vec3f *arg1) {
     LiquidDropMotion *motion;
 
     active = 1;
-    if (actor->position.y < arg1->y) {
-        point.x = actor->position.x;
-        point.y = arg1->y;
-        point.z = actor->position.z;
+    if (sprite->position.y < previousPosition->y) {
+        point.x = sprite->position.x;
+        point.y = previousPosition->y;
+        point.z = sprite->position.z;
         if (vector_is_in_world(&point.x) == 0) return 0;
-        if (collision_find_ground(&point.x, 0, actor->position.y, &actor->ground) != 0) {
-            point.y = actor->ground.height + 2.0f;
-            if (((LiquidDropMotion *)(actor + 1))->flags & 2) {
+        if (collision_find_ground(&point.x, 0, sprite->position.y, &sprite->ground) != 0) {
+            point.y = sprite->ground.height + 2.0f;
+            if (((LiquidDropMotion *)(sprite + 1))->flags & 2) {
                 damping = 0.39900002f;
-                actor->position.y = actor->halfHeight * 0.060000002f + point.y;
-                actor->velocity.x *= damping;
-                actor->velocity.y *= -0.39900002f;
-                actor->velocity.z *= damping;
-                if (fabsf(actor->velocity.y) < 0.326f) {
-                    actor->velocity.x = 0.0f;
-                    actor->flags &= ~6;
-                    actor->velocity.y = 0.0f;
-                    actor->velocity.z = 0.0f;
-                    actor->gravity = 0.0f;
+                sprite->position.y = sprite->halfHeight * 0.060000002f + point.y;
+                sprite->velocity.x *= damping;
+                sprite->velocity.y *= -0.39900002f;
+                sprite->velocity.z *= damping;
+                if (fabsf(sprite->velocity.y) < 0.326f) {
+                    sprite->velocity.x = 0.0f;
+                    sprite->flags &= ~6;
+                    sprite->velocity.y = 0.0f;
+                    sprite->velocity.z = 0.0f;
+                    sprite->gravity = 0.0f;
                 }
             } else {
                 active = 0;
-                average = (actor->halfWidth + actor->halfHeight) * 0.5f;
-                motion = (LiquidDropMotion *)(actor + 1);
-                if (actor->ground.active == 3) {
-                    liquid_splash_create(motion->kind, motion->scaleY * average,
-                        actor->alpha, (s32)actor->ground.points, &point.x, actor->unk_0C, actor->link.group);
+                average = (sprite->halfWidth + sprite->halfHeight) * 0.5f;
+                motion = (LiquidDropMotion *)(sprite + 1);
+                if (sprite->ground.active == 3) {
+                    liquid_splash_create(motion->kind, motion->waterScale * average,
+                        sprite->alpha, (s32)sprite->ground.points, &point.x, sprite->unk_0C, sprite->link.group);
                 } else if (random_u32() & 1) {
-                    liquid_splat_create(motion->kind, average * 0.09f * motion->scaleX,
-                        actor->alpha, (s32)actor->ground.points, &point.x, 0x64, 0, 1, 0, actor->unk_0C, actor->link.group);
+                    liquid_splat_create(motion->kind, average * 0.09f * motion->groundScale,
+                        sprite->alpha, (s32)sprite->ground.points, &point.x, 0x64, 0, 1, 0, sprite->unk_0C,
+                                        sprite->link.group);
                 } else {
-                    liquid_splash_sprite_create(motion->kind, average * 0.025f * motion->scaleX,
-                        actor->alpha, &point.x, 1, actor->unk_0C, actor->link.group);
+                    liquid_splash_sprite_create(motion->kind, average * 0.025f * motion->groundScale,
+                        sprite->alpha, &point.x, 1, sprite->unk_0C, sprite->link.group);
                 }
             }
         }
@@ -459,39 +460,39 @@ u8 liquid_pick_splat_texture_kind_12(void) {
 }
 typedef struct {
     s16 timer;
-    u8 pad2[2];
+    u8 unk_2[2];
     f32 size;
-    Vec3f direction;
-    u8 color, mode, kind, pad17;
-} Game2062D0Secondary;
+    Vec3f position;
+    u8 alpha, lit, kind, unk_17;
+} LiquidSplatDrip;
 void *memcpy(void *, const void *, u32);
 void *quad_effect_create_on_triangle_with_lights(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
 f32 vec3f_dot(Vec3f *, Vec3f *);
 s32 triangle_get_normal(void *, void *, void *, void *);
 s32 vector_normalize(Vec3f *, Vec3f *, f32 *, f32 *);
 
-void liquid_splat_create(u8 kind, f32 size, u8 color, s32 triangle, f32 *position,
-                   s16 arg5, u8 arg6, u8 arg7, u8 arg8, u8 arg9, s32 group) {
+void liquid_splat_create(u8 kind, f32 size, u8 alpha, s32 triangle, f32 *position,
+                   s16 duration, u8 useMode2, u8 lit, u8 allowDrip, u8 eventKey, s32 group) {
     QuadEffectParams particle;
     s32 timed;
-    Vec3f first, second, normal, up;
+    Vec3f first, second, normal, down;
     s32 mode;
-    Game2062D0Secondary secondary;
+    LiquidSplatDrip drip;
     s32 lifetime;
     s32 enabled;
-    s32 random3;
-    s32 random2;
-    s32 random1;
+    s32 randomFlip1;
+    s32 randomFlip0;
+    s32 randomAngle;
 
     particle.fadeTime = 32;
     particle.fadeRate = 7;
     particle.texture = gLiquidSplatTextureCallbacks[kind]();
-    timed = arg5 == -1 ? 0 : 1;
+    timed = duration == -1 ? 0 : 1;
     mode = gLiquidModeFlags[kind] != 0 ? 0x20000 : 0;
     particle.flags = mode | timed | 0x8000 | 0x4000 | 0x2000 | 0x1000 | 0x400 | 0x200 | 0x100;
-    if (arg5 == -1) particle.timer = 300;
-    else particle.timer = arg5;
-    particle.alpha = color;
+    if (duration == -1) particle.timer = 300;
+    else particle.timer = duration;
+    particle.alpha = alpha;
     particle.frame = 0;
     particle.frameSpeed = 0;
     particle.intensity = 255;
@@ -500,39 +501,39 @@ void liquid_splat_create(u8 kind, f32 size, u8 color, s32 triangle, f32 *positio
     particle.red = 0;
     particle.colorAlpha = 255;
     // RULE-EXCEPTION: reuse, timed and mode take the particle mode halves after the flag bits (as in liquid_mist_create); separate step/shape locals make the frame 0xe0 not 0xd8 (score 468; neither reuse 0xe8, 876); reusing lifetime/enabled here and below also scores 0
-    timed = arg6 ? 2 : 3;
-    mode = arg7 ? 0x3B : 0x22;
+    timed = useMode2 ? 2 : 3;
+    mode = lit ? 0x3B : 0x22;
     particle.unk_18 = (mode << 16) + timed;
     particle.callbackSet = 0;
     particle.unk_16 = 0;
     particle.unk_17 = 7;
     particle.viewMask = 255;
     particle.unk_1C = 0;
-    random1 = random_u32();
-    random2 = random_u32();
-    random3 = random_u32();
+    randomAngle = random_u32();
+    randomFlip0 = random_u32();
+    randomFlip1 = random_u32();
     // RULE-EXCEPTION: reuse, timed and mode then hold the fade and alpha arguments; separate fade/alpha locals keep the frame at 0xe0 not 0xd8 (score 468); reusing lifetime/enabled also scores 0
-    timed = arg7 ? 3 : 0;
-    mode = arg7 ? 255 : 0;
+    timed = lit ? 3 : 0;
+    mode = lit ? 255 : 0;
     if (quad_effect_create_on_triangle_with_lights(&particle, 0, 0, triangle, position[0], position[1], position[2],
-                      size, size, random1 & 255, ((random3 & 1) * 2) + (random2 & 1),
-                      timed, mode, 0, arg9, group) != NULL && arg8 &&
+                      size, size, randomAngle & 255, ((randomFlip1 & 1) * 2) + (randomFlip0 & 1),
+                      timed, mode, 0, eventKey, group) != NULL && allowDrip &&
         triangle_get_normal((void *)triangle, &first, &second, &normal) != 0) {
-        up = gLiquidSplatDownVector;
+        down = gLiquidSplatDownVector;
         vector_normalize(&normal, &normal, NULL, NULL);
-        if (vec3f_dot(&normal, &up) < -0.5f) {
+        if (vec3f_dot(&normal, &down) < -0.5f) {
             u8 *object;
 
-            secondary.timer = 0;
-            secondary.size = size * 4.5f;
-            secondary.direction = *(Vec3f *)position;
-            secondary.color = color;
-            secondary.mode = arg7;
-            secondary.kind = kind;
-            lifetime = arg5 == -1 ? 300 : arg5;
-            enabled = arg5 == -1 ? 0 : 1;
-            object = timer_callback_object_create(lifetime, -1, 0x4A, -1, enabled, 0, 0x18, arg9, group);
-            if (object != NULL) memcpy(object + 0x28, &secondary, 0x18);
+            drip.timer = 0;
+            drip.size = size * 4.5f;
+            drip.position = *(Vec3f *)position;
+            drip.alpha = alpha;
+            drip.lit = lit;
+            drip.kind = kind;
+            lifetime = duration == -1 ? 300 : duration;
+            enabled = duration == -1 ? 0 : 1;
+            object = timer_callback_object_create(lifetime, -1, 0x4A, -1, enabled, 0, 0x18, eventKey, group);
+            if (object != NULL) memcpy(object + 0x28, &drip, 0x18);
         }
     }
 }
@@ -540,21 +541,21 @@ f32 random_fraction(void);
 void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32,
                    f32, u8, void *, u8, u8, u8, s32);
 
-void liquid_splat_update_drip(TimedEffect *arg0) {
-    Game2062D0Secondary *temp_v1;
+void liquid_splat_update_drip(TimedEffect *effect) {
+    LiquidSplatDrip *drip;
 
-    ((Game2062D0Secondary *)(arg0 + 1))->timer =
-        (s16)(((Game2062D0Secondary *)(arg0 + 1))->timer - gFrameTicks);
-    if (((Game2062D0Secondary *)(arg0 + 1))->timer < 0) {
-        temp_v1 = (Game2062D0Secondary *)(arg0 + 1);
-        liquid_drop_create(&temp_v1->direction.x, &gVectorZero.x,
-                       (s32)temp_v1->kind,
+    ((LiquidSplatDrip *)(effect + 1))->timer =
+        (s16)(((LiquidSplatDrip *)(effect + 1))->timer - gFrameTicks);
+    if (((LiquidSplatDrip *)(effect + 1))->timer < 0) {
+        drip = (LiquidSplatDrip *)(effect + 1);
+        liquid_drop_create(&drip->position.x, &gVectorZero.x,
+                       (s32)drip->kind,
                        (random_fraction() * 0.157f) + -0.657f,
                        (random_u32() % 41U) + 0x23,
-                       (s32)temp_v1->color, temp_v1->size, 0,
-                       1.0f, 1.0f, (s32)temp_v1->mode, 0, 1, 0,
-                       (s32)arg0->unk_0C, (s32)arg0->link.group);
-        temp_v1->timer =
+                       (s32)drip->alpha, drip->size, 0,
+                       1.0f, 1.0f, (s32)drip->lit, 0, 1, 0,
+                       (s32)effect->unk_0C, (s32)effect->link.group);
+        drip->timer =
             (s16)((random_u32() % 111U) + 0x1E);
     }
 }
@@ -562,42 +563,42 @@ void liquid_ripple_create(u8, f32, s16, s32, f32 *, u8, s32);
 void *liquid_splash_create_flat(u8, f32, f32, u8, s16, s32, f32 *, s32, s32);
 
 void liquid_splash_create(u8 kind, f32 size, u8 alpha, s32 triangle, f32 *position,
-                   u8 arg5, s32 group) {
-    liquid_ripple_create(kind, size * 0.5f, alpha, triangle, position, arg5, group);
+                   u8 eventKey, s32 group) {
+    liquid_ripple_create(kind, size * 0.5f, alpha, triangle, position, eventKey, group);
     if ((kind != 5) && (kind != 2)) {
         liquid_splash_create_flat(kind, size * 0.0003f, 1.01f, alpha, 0x64,
-                      triangle, position, arg5, group);
+                      triangle, position, eventKey, group);
     }
 }
-typedef struct Game1DA368Motion {
-    u8 angle0, angle1;
-    s8 speed0, speed1;
-    f32 amplitude0, amplitude1;
-    f32 phase, center, decay;
+typedef struct LiquidFlatSplashMotion {
+    u8 widthAngle, heightAngle;
+    s8 widthSpeed, heightSpeed;
+    f32 widthAmplitude, heightAmplitude;
+    f32 mistPhase, baseSize, decay;
     u8 kind;
-} Game1DA368Motion;
+} LiquidFlatSplashMotion;
 
 /* What follows a BeamEffect made by beam_effect_create_on_ground: the 0x18 bytes that function fills, then the caller's own data. */
-typedef struct Game1DA368Payload {
-    u8 unk_00[0x18];
-    Game1DA368Motion motion;
-} Game1DA368Payload;
+typedef struct LiquidFlatSplashPayload {
+    u8 unk_0[0x18];
+    LiquidFlatSplashMotion motion;
+} LiquidFlatSplashPayload;
 
 void *liquid_splash_create_flat(u8 kind, f32 size, f32 decay, u8 alpha, s16 duration, s32 triangle, f32 *position,
-                                s32 arg7, s32 arg8) {
+                                s32 eventKey, s32 group) {
     BeamEffect *result;
     BeamEffectParams packet;
-    Game1DA368Motion motion;
+    LiquidFlatSplashMotion motion;
 
-    motion.angle0 = 0;
-    motion.angle1 = 0;
-    motion.center = size;
-    motion.speed0 = random_u32() % 5U + 2;
-    motion.speed1 = random_u32() % 5U + 2;
-    motion.amplitude0 = (random_fraction() * 0.2f + 0.1f) * motion.center;
-    motion.amplitude1 = (random_fraction() * 0.2f + 0.1f) * motion.center;
+    motion.widthAngle = 0;
+    motion.heightAngle = 0;
+    motion.baseSize = size;
+    motion.widthSpeed = random_u32() % 5U + 2;
+    motion.heightSpeed = random_u32() % 5U + 2;
+    motion.widthAmplitude = (random_fraction() * 0.2f + 0.1f) * motion.baseSize;
+    motion.heightAmplitude = (random_fraction() * 0.2f + 0.1f) * motion.baseSize;
     motion.kind = kind;
-    motion.phase = 0.0f;
+    motion.mistPhase = 0.0f;
     packet.texture = gLiquidSplatTextureCallbacks[kind]();
     packet.modes = 3;
     packet.frame = 0;
@@ -646,7 +647,7 @@ void *liquid_splash_create_flat(u8 kind, f32 size, f32 decay, u8 alpha, s16 dura
     result = beam_effect_create_on_ground(&packet, 0, 0xE, 0x13, 0, (random_u32() & 1) + (random_u32() & 1),
                            random_u32() & 0xFF, 500.0f, 500.0f, 0, triangle, 0, 0x1C, 0xFF, 0);
     if (result != NULL) {
-        memcpy(&((Game1DA368Payload *)(result + 1))->motion, &motion, 0x1C);
+        memcpy(&((LiquidFlatSplashPayload *)(result + 1))->motion, &motion, 0x1C);
     }
     return result;
 }
@@ -654,14 +655,14 @@ void *liquid_mist_create(u8, f32 *, f32 *, f32, f32, f32, f32,
                     s16, u8, s16, s16, u8, u8, s32);
 
 
-s32 liquid_splash_flat_update(BeamEffect *arg0) {
-    Game1DA368Motion *motion;
+s32 liquid_splash_flat_update(BeamEffect *beam) {
+    LiquidFlatSplashMotion *motion;
 
-    motion = &((Game1DA368Payload *)(arg0 + 1))->motion;
-    motion->angle0 += motion->speed0 * gFrameTicks;
-    motion->angle1 += motion->speed1 * gFrameTicks;
-    arg0->width = effect_cos_byte(motion->angle0 - 0x40) * motion->amplitude0 + motion->center;
-    arg0->height = effect_cos_byte(motion->angle1 - 0x40) * motion->amplitude1 + motion->center;
+    motion = &((LiquidFlatSplashPayload *)(beam + 1))->motion;
+    motion->widthAngle += motion->widthSpeed * gFrameTicks;
+    motion->heightAngle += motion->heightSpeed * gFrameTicks;
+    beam->width = effect_cos_byte(motion->widthAngle - 0x40) * motion->widthAmplitude + motion->baseSize;
+    beam->height = effect_cos_byte(motion->heightAngle - 0x40) * motion->heightAmplitude + motion->baseSize;
     {
         f32 average;
         Vec3f position;
@@ -671,9 +672,9 @@ s32 liquid_splash_flat_update(BeamEffect *arg0) {
         f32 radius;
         f32 speed;
 
-        motion->phase += (0.15f + random_fraction() * 0.1f) * gFrameTimeStep;
-        average = (arg0->width + arg0->height) * 0.5f;
-        if (motion->phase > 1.0f) {
+        motion->mistPhase += (0.15f + random_fraction() * 0.1f) * gFrameTimeStep;
+        average = (beam->width + beam->height) * 0.5f;
+        if (motion->mistPhase > 1.0f) {
             do {
                 {
                     f32 cosine;
@@ -683,9 +684,9 @@ s32 liquid_splash_flat_update(BeamEffect *arg0) {
                     radius = random_fraction() * (average * 500.0f);
                     cosine = effect_cos_byte(angle - 0x40);
                     sine = effect_cos_byte(angle);
-                    position.x = arg0->position.x + sine * radius;
-                    position.y = arg0->position.y + -3.5f;
-                    position.z = arg0->position.z + cosine * radius;
+                    position.x = beam->position.x + sine * radius;
+                    position.y = beam->position.y + -3.5f;
+                    position.z = beam->position.z + cosine * radius;
                 }
                 velocity.x = 0.0f;
                 velocity.y = 0.0f;
@@ -695,23 +696,23 @@ s32 liquid_splash_flat_update(BeamEffect *arg0) {
                 liquid_mist_create(motion->kind, &position.x, &velocity.x, average * 471.0f,
                               ((speed * 154.0f) + 10106.0f) * 0.0001f,
                               1.0f, ((random_fraction() * 25.0f) + -50.0f) * 0.001f,
-                              lifetime, 0x9B, lifetime, 0xFF / lifetime, 1, arg0->unk_0C, arg0->link.group);
-                motion->phase -= 1.0f;
-            } while (motion->phase > 1.0f);
+                              lifetime, 0x9B, lifetime, 0xFF / lifetime, 1, beam->unk_0C, beam->link.group);
+                motion->mistPhase -= 1.0f;
+            } while (motion->mistPhase > 1.0f);
         }
     }
     return 1;
 }
 
-s32 liquid_splash_flat_update_2(BeamEffect *arg0) {
-    s32 var_v1;
-    Game1DA368Motion *temp_v0;
+s32 liquid_splash_flat_update_2(BeamEffect *beam) {
+    s32 ticks;
+    LiquidFlatSplashMotion *motion;
 
-    if (arg0->flags & 1) {
-        temp_v0 = &((Game1DA368Payload *)(arg0 + 1))->motion;
-        var_v1 = gFrameTicks;
-        while (var_v1--) {
-            temp_v0->center *= temp_v0->decay;
+    if (beam->flags & 1) {
+        motion = &((LiquidFlatSplashPayload *)(beam + 1))->motion;
+        ticks = gFrameTicks;
+        while (ticks--) {
+            motion->baseSize *= motion->decay;
         }
     }
     return 1;
@@ -1389,12 +1390,12 @@ void liquid_ripple_create_on_ground(u8 kind, f32 arg1, f32 magnitude, s16 durati
                    0, 0, arg8, group);
 }
 
-void liquid_hit_sprite_create(Vec3f *position, f32 arg1, u8 alpha,
-                   s16 timer, u8 kind, u8 arg5, s32 group) {
+void liquid_hit_sprite_create(Vec3f *position, f32 halfSize, u8 alpha,
+                   s16 timer, u8 kind, u8 eventKey, s32 group) {
     SpriteEffectParams packet;
-    s32 random2;
+    s32 flipX;
     s32 flags;
-    s32 random1;
+    s32 flipY;
 
     packet.texture = gLiquidHitTextures[kind];
     packet.modes = 0x4403;
@@ -1412,8 +1413,8 @@ void liquid_hit_sprite_create(Vec3f *position, f32 arg1, u8 alpha,
     packet.blue2 = 0xFF;
     packet.alpha = alpha;
     packet.intensity = 0xFF;
-    packet.halfHeight = arg1;
-    packet.halfWidth = arg1;
+    packet.halfHeight = halfSize;
+    packet.halfWidth = halfSize;
     packet.position = *position;
     packet.offset = gVectorZero;
     packet.velocity = gVectorZero;
@@ -1422,10 +1423,10 @@ void liquid_hit_sprite_create(Vec3f *position, f32 arg1, u8 alpha,
     packet.resizeTime = 1;
     packet.gravity = 0.0f;
     packet.resizeRate = 1.0f;
-    random1 = (random_u32() & 1) ? 0x80 : 0;
-    random2 = (random_u32() & 1) ? 0x40 : 0;
+    flipY = (random_u32() & 1) ? 0x80 : 0;
+    flipX = (random_u32() & 1) ? 0x40 : 0;
     flags = (gLiquidModeFlags[kind] != 0) ? 0x800000 : 0;
-    packet.flags = flags | 1 | random2 | random1 | 0x8000 | 0x4000 | 0x200 | 0x10000;
+    packet.flags = flags | 1 | flipX | flipY | 0x8000 | 0x4000 | 0x200 | 0x10000;
     packet.primMode = 6;
     packet.envMode = 8;
     packet.updateCallback = -1;
@@ -1436,7 +1437,7 @@ void liquid_hit_sprite_create(Vec3f *position, f32 arg1, u8 alpha,
     packet.viewMask = 0xFF;
     packet.minSize = 0x3E8;
     packet.maxSize = 1000.0f;
-    sprite_effect_create_with_ground(&packet, 1, 0, 0, arg5, group);
+    sprite_effect_create_with_ground(&packet, 1, 0, 0, eventKey, group);
 }
 
 /* The second descriptor has the same 0x48-byte layout used by

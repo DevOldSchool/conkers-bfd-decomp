@@ -243,12 +243,12 @@ TextureSource D_80090730 = { { (u32)D_8009071C }, 5, 0, 32, 32, 0, 3 };
 /* Frame tables of eight gTextureSources entries. */
 u32 gDebrisGroundTexture4Ids[1] = { 0x79B }; /* [4] */
 u32 D_80090740[1] = { 0x79C }; /* [5] */
-u32 D_80090744[1] = { 0x3FE }; /* [0] */
-u32 D_80090748[1] = { 0x3FF }; /* [1] */
-u32 D_8009074C[1] = { 0x400 }; /* [2] */
-u32 D_80090750[1] = { 0xE51 }; /* [143] */
-u32 D_80090754[1] = { 0xE52 }; /* [144] */
-u32 D_80090758[1] = { 0xE53 }; /* [145] */
+u32 gLiquidSplatTexture0Ids[1] = { 0x3FE }; /* [0] */
+u32 gLiquidSplatTexture1Ids[1] = { 0x3FF }; /* [1] */
+u32 gLiquidSplatTexture2Ids[1] = { 0x400 }; /* [2] */
+u32 gLiquidSplatTexture143Ids[1] = { 0xE51 }; /* [143] */
+u32 gLiquidSplatTexture144Ids[1] = { 0xE52 }; /* [144] */
+u32 gLiquidSplatTexture145Ids[1] = { 0xE53 }; /* [145] */
 
 /* Named by gEffectTextureSources. D_8009078C and D_80090798 share one frame table. */
 TextureSource D_8009075C = { { 0x401 }, 1, 0, 16, 64, 0, 3 };
@@ -259,8 +259,8 @@ TextureSource D_8009078C = { { (u32)D_80090788 }, 1, 0, 32, 32, 0, 3 };
 TextureSource D_80090798 = { { (u32)D_80090788 }, 1, 0, 32, 32, 0, 3 };
 
 /* Frame tables of two gTextureSources entries. */
-u32 D_800907A4[1] = { 0x544 }; /* [8] */
-u32 D_800907A8[1] = { 0x545 }; /* [9] */
+u32 gLiquidSplatTexture8Ids[1] = { 0x544 }; /* [8] */
+u32 gLiquidSplatTexture9Ids[1] = { 0x545 }; /* [9] */
 
 /* Not read: two records of five frames with their frame tables. No instruction and no data word names the
  * records. The same ten ids are the frame tables of gTextureSources[102] and [103]. */
@@ -279,8 +279,8 @@ TextureSource D_8009080C = { { (u32)D_80090808 }, 1, 0, 16, 16, 5, 2 };
 /* Frame tables of gTextureSources entries, with the entry's index beside each. */
 u32 gBlastDustTextureIds[1] = { 0x721 }; /* [22] */
 u32 D_8009081C[1] = { 0xD93 }; /* [37] */
-u32 D_80090820[1] = { 0x1C26 }; /* [13] */
-u32 D_80090824[1] = { 0x1C27 }; /* [14] */
+u32 gLiquidSplatTexture13Ids[1] = { 0x1C26 }; /* [13] */
+u32 gLiquidSplatTexture14Ids[1] = { 0x1C27 }; /* [14] */
 u32 D_80090828[1] = { 0xF80 }; /* [10] */
 u32 D_8009082C[1] = { 0xD0C }; /* [11] */
 u32 D_80090830[1] = { 0xFDE }; /* [12] */
@@ -302,14 +302,14 @@ u32 gSparkingWallSpriteTextureIds[1] = { 0x1042 }; /* [43] */
 u32 gElectricArcTextureIds[1] = { 0x753 }; /* [44] */
 u32 gLinkedTrailTextureIds[1] = { 0xB39 }; /* [120] */
 u32 gParticleRampTextureIds[1] = { 0x78A }; /* [39] */
-u32 D_80090884[1] = { 0x1C2B }; /* [45] */
-u32 D_80090888[1] = { 0x1C2D }; /* [46] */
+u32 gLiquidTexture45Ids[1] = { 0x1C2B }; /* [45] */
+u32 gLiquidDropTexture46Ids[1] = { 0x1C2D }; /* [46] */
 u32 gBubbleSpriteTextureIds[1] = { 0x4B3 }; /* [47] */
-u32 D_80090890[1] = { 0x185 }; /* [48] */
-u32 D_80090894[1] = { 0x187 }; /* [49] */
-u32 D_80090898[1] = { 0x188 }; /* [50] */
-u32 D_8009089C[1] = { 0x189 }; /* [51] */
-u32 D_800908A0[1] = { 0x18A }; /* [52] */
+u32 gLiquidDropTexture48Ids[1] = { 0x185 }; /* [48] */
+u32 gLiquidSplatTexture49Ids[1] = { 0x187 }; /* [49] */
+u32 gLiquidSplatTexture50Ids[1] = { 0x188 }; /* [50] */
+u32 gLiquidTexture51Ids[1] = { 0x189 }; /* [51] */
+u32 gLiquidDropTexture52Ids[1] = { 0x18A }; /* [52] */
 u32 D_800908A4[1] = { 0x183 }; /* [53] */
 u32 gRopeLineTextureIds[1] = { 0x184 }; /* [54] */
 u32 gGroundGlowTextureIds[20] = {
@@ -349,8 +349,8 @@ u32 gJointStrandTextureIds[1] = { 0xE27 }; /* [127] */
 u32 gFadingBeamTextureIds[1] = { 0x617 }; /* [87] */
 u32 gZoneDarkSpriteLargeTextureIds[1] = { 0x407 }; /* [88] */
 u32 gTripwireBeamTextureIds[1] = { 0xB97 }; /* [89] */
-u32 D_80090980[1] = { 0x542 }; /* [90] */
-u32 D_80090984[1] = { 0x543 }; /* [91] */
+u32 gLiquidDropTexture90Ids[1] = { 0x542 }; /* [90] */
+u32 gLiquidTexture91Ids[1] = { 0x543 }; /* [91] */
 u32 gBulletHoleTextureIds[1] = { 0xA5A }; /* [92] */
 u32 gSightCorner93TextureIds[1] = { 0xFEE }; /* [93] */
 u32 gSightCorner101TextureIds[1] = { 0xFF0 }; /* [101] */
@@ -373,8 +373,8 @@ u32 gSightCorner114TextureIds[1] = { 0xD1A }; /* [114] */
 u32 gSightCorner115TextureIds[1] = { 0xD1B }; /* [115] */
 
 /* Frame tables of gTextureSources entries, continued. */
-u32 D_800909C4[5] = { 0x102F, 0x1030, 0x1031, 0x1032, 0x1033 }; /* [102] */
-u32 D_800909D8[5] = { 0x1034, 0x1035, 0x1036, 0x1037, 0x1038 }; /* [103] */
+u32 gLiquidDropTexture102Ids[5] = { 0x102F, 0x1030, 0x1031, 0x1032, 0x1033 }; /* [102] */
+u32 gLiquidTexture103Ids[5] = { 0x1034, 0x1035, 0x1036, 0x1037, 0x1038 }; /* [103] */
 u32 gZoneFlareTexture104Ids[1] = { 0x11F }; /* [104] */
 u32 gExpressionFlareTextureIds[1] = { 0x173 }; /* [105] */
 u32 gGroundBeamTextureIds[1] = { 0xFD8 }; /* [106] */
@@ -384,9 +384,9 @@ u32 D_80090A00[1] = { 0x4BF }; /* [110] */
 u32 D_80090A04[1] = { 0x4C1 }; /* [111] */
 u32 D_80090A08[1] = { 0x4BE }; /* [112] */
 u32 D_80090A0C[3] = { 0x1DF, 0x1DD, 0x1DE }; /* [116] */
-u32 D_80090A18[1] = { 0xE4A }; /* [117] */
-u32 D_80090A1C[1] = { 0xE4B }; /* [118] */
-u32 D_80090A20[1] = { 0x406 }; /* [119] */
+u32 gLiquidDropTexture117Ids[1] = { 0xE4A }; /* [117] */
+u32 gLiquidHitTexture118Ids[1] = { 0xE4B }; /* [118] */
+u32 gLiquidHitTexture119Ids[1] = { 0x406 }; /* [119] */
 u32 gTargetRingTextureIds[1] = { 0xDD0 }; /* [121] */
 u32 D_80090A28[1] = { 0xC80 }; /* [122] */
 u32 gSightSideReadyTextureIds[1] = { 0x3D1 }; /* [123] */
@@ -408,19 +408,19 @@ u32 gTripwireDefault55Segment6Ids[1] = { 0xBA2 }; /* [140] */
 u32 gTripwireDefault56Segment4Ids[1] = { 0xBA3 }; /* [141] */
 u32 gTripwireDefault56Segment6Ids[1] = { 0xBA4 }; /* [142] */
 u32 D_80090A74[1] = { 0x1C3D }; /* [146] */
-u32 D_80090A78[1] = { 0x1C60 }; /* [147] */
+u32 gLiquidTexture147Ids[1] = { 0x1C60 }; /* [147] */
 u32 gLightningBeamTextureIds[1] = { 0x1BF7 }; /* [148] */
-u32 D_80090A80[1] = { 0x3B5 }; /* [149] */
-u32 D_80090A84[1] = { 0x1039 }; /* [150] */
-u32 D_80090A88[1] = { 0x103A }; /* [151] */
-u32 D_80090A8C[1] = { 0x103B }; /* [152] */
+u32 gLiquidTexture149Ids[1] = { 0x3B5 }; /* [149] */
+u32 gLiquidSplatTexture150Ids[1] = { 0x1039 }; /* [150] */
+u32 gLiquidSplatTexture151Ids[1] = { 0x103A }; /* [151] */
+u32 gLiquidSplatTexture152Ids[1] = { 0x103B }; /* [152] */
 u32 gSightVerticalMarkTextureIds[1] = { 0x1197 }; /* [156] */
 u32 gSightHorizontalMarkTextureIds[1] = { 0x1198 }; /* [157] */
 u32 gSightDiagonalMarkTextureIds[1] = { 0x1127 }; /* [158] */
-u32 D_80090A9C[1] = { 0x538 }; /* [159] */
-u32 D_80090AA0[1] = { 0x539 }; /* [160] */
-u32 D_80090AA4[1] = { 0x53A }; /* [161] */
-u32 D_80090AA8[1] = { 0x53B }; /* [162] */
+u32 gLiquidTexture159Ids[1] = { 0x538 }; /* [159] */
+u32 gLiquidSplatTexture160Ids[1] = { 0x539 }; /* [160] */
+u32 gLiquidSplatTexture161Ids[1] = { 0x53A }; /* [161] */
+u32 gLiquidSplatTexture162Ids[1] = { 0x53B }; /* [162] */
 u32 D_80090AAC[1] = { 0x53C }; /* [163] */
 u32 D_80090AB0[1] = { 0x1C02 }; /* [164] */
 u32 D_80090AB4[1] = { 0x7A3 }; /* [165] */
@@ -437,16 +437,16 @@ u32 D_80090ADC[1] = { 0x4AA }; /* [175] */
 u32 D_80090AE0[1] = { 0x403 }; /* [176] */
 u32 D_80090AE4[1] = { 0x53C }; /* [177] */
 u32 D_80090AE8[1] = { 0xE34 }; /* [178] */
-u32 D_80090AEC[1] = { 0xE35 }; /* [179] */
+u32 gLiquidTexture179Ids[1] = { 0xE35 }; /* [179] */
 u32 gSightSingleSpriteTextureIds[1] = { 0xD0E }; /* [180] */
 u32 gSightPanelTexture181Ids[1] = { 0xAFA }; /* [181] */
 u32 gSightPanelTexture182Ids[1] = { 0xAFB }; /* [182] */
 u32 gSightPanelTexture183Ids[1] = { 0xAFC }; /* [183] */
 u32 gSightPanelTexture184Ids[1] = { 0xAFD }; /* [184] */
 u32 gMissileSmokeTextureIds[1] = { 0x549 }; /* [31] */
-u32 D_80090B08[1] = { 0xB05 }; /* [185] */
-u32 D_80090B0C[1] = { 0xB06 }; /* [186] */
-u32 D_80090B10[1] = { 0xB07 }; /* [187] */
+u32 gLiquidSplatTexture185Ids[1] = { 0xB05 }; /* [185] */
+u32 gLiquidSplatTexture186Ids[1] = { 0xB06 }; /* [186] */
+u32 gLiquidSplatTexture187Ids[1] = { 0xB07 }; /* [187] */
 u32 D_80090B14[1] = { 0x6C5 }; /* [188] */
 
 /* Frame tables of gTextureSources[189] to [206]. Those entries are in the table by fit only, and so are these. */
@@ -474,9 +474,9 @@ extern u32 gSmallSplatTexture27Ids[1];
 extern u32 gSmallSplatTexture28Ids[1];
 extern u32 gLargeSplatTexture29Ids[1];
 extern u32 gLargeSplatTexture30Ids[1];
-extern u32 D_80091530[1];
-extern u32 D_80091534[1];
-extern u32 D_80091538[1];
+extern u32 gLiquidSplatTexture15Ids[1];
+extern u32 gLiquidSplatTexture16Ids[1];
+extern u32 gLiquidTexture17Ids[1];
 extern u32 gFlameTexture19Ids[5];
 extern u32 gFlameTexture20Ids[5];
 extern u32 D_800915BC[5];
@@ -494,24 +494,24 @@ extern u32 gTripwireFlareTextureIds[1];
  * 206 are reached by no constant number. Entry 55 holds a texture id in place of a table; entry 94 has no
  * image and 22 frames. */
 TextureSource gTextureSources[207] = {
-    /*   0 */ { { (u32)D_80090744 }, 1, 0, 32, 32, 0, 3 },
-    /*   1 */ { { (u32)D_80090748 }, 1, 0, 32, 32, 0, 3 },
-    /*   2 */ { { (u32)D_8009074C }, 1, 0, 32, 32, 0, 3 },
+    /*   0 */ { { (u32)gLiquidSplatTexture0Ids }, 1, 0, 32, 32, 0, 3 },
+    /*   1 */ { { (u32)gLiquidSplatTexture1Ids }, 1, 0, 32, 32, 0, 3 },
+    /*   2 */ { { (u32)gLiquidSplatTexture2Ids }, 1, 0, 32, 32, 0, 3 },
     /*   3 */ { { (u32)gJointFlareTextureIds }, 1, 0, 64, 64, 4, 1 },
     /*   4 */ { { (u32)gDebrisGroundTexture4Ids }, 1, 0, 32, 32, 0, 3 },
     /*   5 */ { { (u32)D_80090740 }, 1, 0, 32, 32, 0, 3 },
     /*   6 */ { { (u32)D_800915D0 }, 1, 0, 32, 32, 0, 3 },
     /*   7 */ { { (u32)D_800915D4 }, 1, 0, 32, 32, 0, 3 },
-    /*   8 */ { { (u32)D_800907A4 }, 1, 0, 32, 32, 0, 3 },
-    /*   9 */ { { (u32)D_800907A8 }, 1, 0, 32, 32, 0, 3 },
+    /*   8 */ { { (u32)gLiquidSplatTexture8Ids }, 1, 0, 32, 32, 0, 3 },
+    /*   9 */ { { (u32)gLiquidSplatTexture9Ids }, 1, 0, 32, 32, 0, 3 },
     /*  10 */ { { (u32)D_80090828 }, 1, 0, 16, 16, 0, 3 },
     /*  11 */ { { (u32)D_8009082C }, 1, 0, 16, 16, 0, 3 },
     /*  12 */ { { (u32)D_80090830 }, 1, 0, 16, 16, 0, 3 },
-    /*  13 */ { { (u32)D_80090820 }, 1, 0, 32, 32, 0, 3 },
-    /*  14 */ { { (u32)D_80090824 }, 1, 0, 32, 32, 0, 3 },
-    /*  15 */ { { (u32)D_80091530 }, 1, 0, 32, 32, 0, 3 },
-    /*  16 */ { { (u32)D_80091534 }, 1, 0, 32, 32, 0, 3 },
-    /*  17 */ { { (u32)D_80091538 }, 1, 0, 32, 32, 0, 3 },
+    /*  13 */ { { (u32)gLiquidSplatTexture13Ids }, 1, 0, 32, 32, 0, 3 },
+    /*  14 */ { { (u32)gLiquidSplatTexture14Ids }, 1, 0, 32, 32, 0, 3 },
+    /*  15 */ { { (u32)gLiquidSplatTexture15Ids }, 1, 0, 32, 32, 0, 3 },
+    /*  16 */ { { (u32)gLiquidSplatTexture16Ids }, 1, 0, 32, 32, 0, 3 },
+    /*  17 */ { { (u32)gLiquidTexture17Ids }, 1, 0, 32, 32, 0, 3 },
     /*  18 */ { { (u32)D_80090858 }, 1, 0, 32, 32, 0, 3 },
     /*  19 */ { { (u32)gFlameTexture19Ids }, 5, 0, 16, 32, 0, 3 },
     /*  20 */ { { (u32)gFlameTexture20Ids }, 5, 0, 16, 32, 0, 3 },
@@ -539,14 +539,14 @@ TextureSource gTextureSources[207] = {
     /*  42 */ { { (u32)gHeavyFootstepTextureIds }, 3, 0, 64, 64, 4, 0 },
     /*  43 */ { { (u32)gSparkingWallSpriteTextureIds }, 1, 0, 16, 16, 3, 2 },
     /*  44 */ { { (u32)gElectricArcTextureIds }, 1, 0, 16, 16, 3, 2 },
-    /*  45 */ { { (u32)D_80090884 }, 1, 0, 16, 16, 0, 3 },
-    /*  46 */ { { (u32)D_80090888 }, 1, 0, 16, 16, 0, 3 },
+    /*  45 */ { { (u32)gLiquidTexture45Ids }, 1, 0, 16, 16, 0, 3 },
+    /*  46 */ { { (u32)gLiquidDropTexture46Ids }, 1, 0, 16, 16, 0, 3 },
     /*  47 */ { { (u32)gBubbleSpriteTextureIds }, 1, 0, 32, 32, 0, 3 },
-    /*  48 */ { { (u32)D_80090890 }, 1, 0, 16, 16, 0, 3 },
-    /*  49 */ { { (u32)D_80090894 }, 1, 0, 32, 32, 0, 3 },
-    /*  50 */ { { (u32)D_80090898 }, 1, 0, 32, 32, 0, 3 },
-    /*  51 */ { { (u32)D_8009089C }, 1, 0, 32, 32, 0, 3 },
-    /*  52 */ { { (u32)D_800908A0 }, 1, 0, 16, 16, 0, 3 },
+    /*  48 */ { { (u32)gLiquidDropTexture48Ids }, 1, 0, 16, 16, 0, 3 },
+    /*  49 */ { { (u32)gLiquidSplatTexture49Ids }, 1, 0, 32, 32, 0, 3 },
+    /*  50 */ { { (u32)gLiquidSplatTexture50Ids }, 1, 0, 32, 32, 0, 3 },
+    /*  51 */ { { (u32)gLiquidTexture51Ids }, 1, 0, 32, 32, 0, 3 },
+    /*  52 */ { { (u32)gLiquidDropTexture52Ids }, 1, 0, 16, 16, 0, 3 },
     /*  53 */ { { (u32)D_800908A4 }, 1, 0, 64, 16, 0, 3 },
     /*  54 */ { { (u32)gRopeLineTextureIds }, 1, 0, 16, 16, 0, 3 },
     /*  55 */ { { 0x734 }, 1, 0, 32, 64, 2, 1 },
@@ -584,8 +584,8 @@ TextureSource gTextureSources[207] = {
     /*  87 */ { { (u32)gFadingBeamTextureIds }, 1, 0, 16, 16, 3, 1 },
     /*  88 */ { { (u32)gZoneDarkSpriteLargeTextureIds }, 1, 0, 32, 32, 0, 3 },
     /*  89 */ { { (u32)gTripwireBeamTextureIds }, 1, 0, 128, 32, 4, 1 },
-    /*  90 */ { { (u32)D_80090980 }, 1, 0, 32, 32, 0, 3 },
-    /*  91 */ { { (u32)D_80090984 }, 1, 0, 32, 32, 0, 3 },
+    /*  90 */ { { (u32)gLiquidDropTexture90Ids }, 1, 0, 32, 32, 0, 3 },
+    /*  91 */ { { (u32)gLiquidTexture91Ids }, 1, 0, 32, 32, 0, 3 },
     /*  92 */ { { (u32)gBulletHoleTextureIds }, 1, 0, 32, 32, 0, 3 },
     /*  93 */ { { (u32)gSightCorner93TextureIds }, 1, 0, 64, 64, 4, 1 },
     /*  94 */ { { 0 }, 22, 0, 32, 32, 0, 3 },
@@ -596,8 +596,8 @@ TextureSource gTextureSources[207] = {
     /*  99 */ { { (u32)gRocketSprite99Start }, 3, 0, 32, 32, 0, 3 },
     /* 100 */ { { (u32)gSightDotTextureIds }, 1, 0, 32, 32, 4, 1 },
     /* 101 */ { { (u32)gSightCorner101TextureIds }, 1, 0, 64, 64, 4, 1 },
-    /* 102 */ { { (u32)D_800909C4 }, 5, 0, 32, 32, 0, 3 },
-    /* 103 */ { { (u32)D_800909D8 }, 5, 0, 32, 32, 0, 3 },
+    /* 102 */ { { (u32)gLiquidDropTexture102Ids }, 5, 0, 32, 32, 0, 3 },
+    /* 103 */ { { (u32)gLiquidTexture103Ids }, 5, 0, 32, 32, 0, 3 },
     /* 104 */ { { (u32)gZoneFlareTexture104Ids }, 1, 0, 32, 32, 0, 3 },
     /* 105 */ { { (u32)gExpressionFlareTextureIds }, 1, 0, 64, 64, 4, 1 },
     /* 106 */ { { (u32)gGroundBeamTextureIds }, 1, 0, 16, 64, 0, 3 },
@@ -611,9 +611,9 @@ TextureSource gTextureSources[207] = {
     /* 114 */ { { (u32)gSightCorner114TextureIds }, 1, 0, 32, 32, 4, 1 },
     /* 115 */ { { (u32)gSightCorner115TextureIds }, 1, 0, 32, 32, 4, 1 },
     /* 116 */ { { (u32)D_80090A0C }, 3, 0, 64, 32, 0, 2 },
-    /* 117 */ { { (u32)D_80090A18 }, 1, 0, 32, 32, 0, 3 },
-    /* 118 */ { { (u32)D_80090A1C }, 1, 0, 32, 32, 0, 3 },
-    /* 119 */ { { (u32)D_80090A20 }, 1, 0, 32, 32, 0, 3 },
+    /* 117 */ { { (u32)gLiquidDropTexture117Ids }, 1, 0, 32, 32, 0, 3 },
+    /* 118 */ { { (u32)gLiquidHitTexture118Ids }, 1, 0, 32, 32, 0, 3 },
+    /* 119 */ { { (u32)gLiquidHitTexture119Ids }, 1, 0, 32, 32, 0, 3 },
     /* 120 */ { { (u32)gLinkedTrailTextureIds }, 1, 0, 256, 1, 4, 1 },
     /* 121 */ { { (u32)gTargetRingTextureIds }, 1, 0, 64, 64, 4, 1 },
     /* 122 */ { { (u32)D_80090A28 }, 1, 0, 32, 32, 4, 1 },
@@ -637,26 +637,26 @@ TextureSource gTextureSources[207] = {
     /* 140 */ { { (u32)gTripwireDefault55Segment6Ids }, 1, 0, 32, 64, 2, 1 },
     /* 141 */ { { (u32)gTripwireDefault56Segment4Ids }, 1, 0, 32, 64, 2, 1 },
     /* 142 */ { { (u32)gTripwireDefault56Segment6Ids }, 1, 0, 32, 64, 2, 1 },
-    /* 143 */ { { (u32)D_80090750 }, 1, 0, 32, 32, 0, 3 },
-    /* 144 */ { { (u32)D_80090754 }, 1, 0, 32, 32, 0, 3 },
-    /* 145 */ { { (u32)D_80090758 }, 1, 0, 32, 32, 0, 3 },
+    /* 143 */ { { (u32)gLiquidSplatTexture143Ids }, 1, 0, 32, 32, 0, 3 },
+    /* 144 */ { { (u32)gLiquidSplatTexture144Ids }, 1, 0, 32, 32, 0, 3 },
+    /* 145 */ { { (u32)gLiquidSplatTexture145Ids }, 1, 0, 32, 32, 0, 3 },
     /* 146 */ { { (u32)D_80090A74 }, 1, 0, 64, 16, 0, 3 },
-    /* 147 */ { { (u32)D_80090A78 }, 1, 0, 16, 16, 0, 3 },
+    /* 147 */ { { (u32)gLiquidTexture147Ids }, 1, 0, 16, 16, 0, 3 },
     /* 148 */ { { (u32)gLightningBeamTextureIds }, 1, 0, 32, 4, 0, 3 },
-    /* 149 */ { { (u32)D_80090A80 }, 1, 0, 16, 16, 0, 3 },
-    /* 150 */ { { (u32)D_80090A84 }, 1, 0, 32, 32, 0, 3 },
-    /* 151 */ { { (u32)D_80090A88 }, 1, 0, 32, 32, 0, 3 },
-    /* 152 */ { { (u32)D_80090A8C }, 1, 0, 32, 32, 0, 3 },
+    /* 149 */ { { (u32)gLiquidTexture149Ids }, 1, 0, 16, 16, 0, 3 },
+    /* 150 */ { { (u32)gLiquidSplatTexture150Ids }, 1, 0, 32, 32, 0, 3 },
+    /* 151 */ { { (u32)gLiquidSplatTexture151Ids }, 1, 0, 32, 32, 0, 3 },
+    /* 152 */ { { (u32)gLiquidSplatTexture152Ids }, 1, 0, 32, 32, 0, 3 },
     /* 153 */ { { (u32)gSightZoomMarkerTextureIds }, 1, 0, 8, 8, 4, 1 },
     /* 154 */ { { (u32)gSightYawScaleTextureIds }, 1, 0, 16, 8, 4, 1 },
     /* 155 */ { { (u32)gSightPitchScaleTextureIds }, 1, 0, 8, 16, 4, 1 },
     /* 156 */ { { (u32)gSightVerticalMarkTextureIds }, 1, 0, 16, 16, 4, 0 },
     /* 157 */ { { (u32)gSightHorizontalMarkTextureIds }, 1, 0, 16, 16, 4, 0 },
     /* 158 */ { { (u32)gSightDiagonalMarkTextureIds }, 1, 0, 16, 16, 4, 1 },
-    /* 159 */ { { (u32)D_80090A9C }, 1, 0, 16, 16, 0, 3 },
-    /* 160 */ { { (u32)D_80090AA0 }, 1, 0, 32, 32, 0, 3 },
-    /* 161 */ { { (u32)D_80090AA4 }, 1, 0, 32, 32, 0, 3 },
-    /* 162 */ { { (u32)D_80090AA8 }, 1, 0, 32, 32, 0, 3 },
+    /* 159 */ { { (u32)gLiquidTexture159Ids }, 1, 0, 16, 16, 0, 3 },
+    /* 160 */ { { (u32)gLiquidSplatTexture160Ids }, 1, 0, 32, 32, 0, 3 },
+    /* 161 */ { { (u32)gLiquidSplatTexture161Ids }, 1, 0, 32, 32, 0, 3 },
+    /* 162 */ { { (u32)gLiquidSplatTexture162Ids }, 1, 0, 32, 32, 0, 3 },
     /* 163 */ { { (u32)D_80090AAC }, 1, 0, 16, 64, 0, 3 },
     /* 164 */ { { (u32)D_80090AB0 }, 1, 0, 16, 64, 0, 3 },
     /* 165 */ { { (u32)D_80090AB4 }, 1, 0, 16, 64, 0, 3 },
@@ -673,15 +673,15 @@ TextureSource gTextureSources[207] = {
     /* 176 */ { { (u32)D_80090AE0 }, 1, 0, 16, 64, 0, 3 },
     /* 177 */ { { (u32)D_80090AE4 }, 1, 0, 16, 64, 0, 3 },
     /* 178 */ { { (u32)D_80090AE8 }, 1, 0, 16, 64, 0, 3 },
-    /* 179 */ { { (u32)D_80090AEC }, 1, 0, 16, 16, 0, 3 },
+    /* 179 */ { { (u32)gLiquidTexture179Ids }, 1, 0, 16, 16, 0, 3 },
     /* 180 */ { { (u32)gSightSingleSpriteTextureIds }, 1, 0, 64, 64, 4, 1 },
     /* 181 */ { { (u32)gSightPanelTexture181Ids }, 1, 0, 32, 32, 0, 3 },
     /* 182 */ { { (u32)gSightPanelTexture182Ids }, 1, 0, 32, 32, 0, 3 },
     /* 183 */ { { (u32)gSightPanelTexture183Ids }, 1, 0, 32, 32, 0, 3 },
     /* 184 */ { { (u32)gSightPanelTexture184Ids }, 1, 0, 32, 32, 0, 3 },
-    /* 185 */ { { (u32)D_80090B08 }, 1, 0, 32, 32, 0, 3 },
-    /* 186 */ { { (u32)D_80090B0C }, 1, 0, 32, 32, 0, 3 },
-    /* 187 */ { { (u32)D_80090B10 }, 1, 0, 32, 32, 0, 3 },
+    /* 185 */ { { (u32)gLiquidSplatTexture185Ids }, 1, 0, 32, 32, 0, 3 },
+    /* 186 */ { { (u32)gLiquidSplatTexture186Ids }, 1, 0, 32, 32, 0, 3 },
+    /* 187 */ { { (u32)gLiquidSplatTexture187Ids }, 1, 0, 32, 32, 0, 3 },
     /* 188 */ { { (u32)D_80090B14 }, 1, 0, 32, 32, 0, 3 },
     /* 189 */ { { (u32)D_80090B18 }, 1, 0, 16, 16, 0, 3 },
     /* 190 */ { { (u32)gCanyonBeamTextureIds }, 1, 0, 32, 32, 0, 3 },
@@ -712,9 +712,9 @@ u32 gSmallSplatTexture27Ids[1] = { 0x3B6 }; /* [27] */
 u32 gSmallSplatTexture28Ids[1] = { 0x3B7 }; /* [28] */
 u32 gLargeSplatTexture29Ids[1] = { 0xFD9 }; /* [29] */
 u32 gLargeSplatTexture30Ids[1] = { 0xFDA }; /* [30] */
-u32 D_80091530[1] = { 0x1C5C }; /* [15] */
-u32 D_80091534[1] = { 0x1C5D }; /* [16] */
-u32 D_80091538[1] = { 0x1C5E }; /* [17] */
+u32 gLiquidSplatTexture15Ids[1] = { 0x1C5C }; /* [15] */
+u32 gLiquidSplatTexture16Ids[1] = { 0x1C5D }; /* [16] */
+u32 gLiquidTexture17Ids[1] = { 0x1C5E }; /* [17] */
 u32 gFlameTexture19Ids[5] = { 0x8FF, 0x900, 0x901, 0x902, 0x903 }; /* [19] */
 u32 gFlameTexture20Ids[5] = { 0x904, 0x905, 0x906, 0x907, 0x908 }; /* [20] */
 
