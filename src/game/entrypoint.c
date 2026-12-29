@@ -22,7 +22,7 @@ void font_load(s16);
 void action_dialogue_index_language(void);
 void player_state_reset(void);
 void game_run_level(void);
-void func_15042D50(void);
+void hud_init_layouts(void);
 void task_move_done_bits(void);
 void random_set_seed(s32);
 void options_reset(void);
@@ -49,10 +49,10 @@ void game_main(void) {
     options_reset();
     font_load(0);
     fades_reset();
-    func_15042D50();
+    hud_init_layouts();
     gLevelChange = 5;
-    D_800BEA04 = 0;
-    D_800BEA00 = 1;
+    gNextViewMode = 0;
+    gNextPlayerMask = 1;
     D_800BEAAA = 1;
     task_move_done_bits();
     while (1) {
@@ -66,7 +66,7 @@ void game_main(void) {
             if (gMenuScreen == 2) {
                 random_set_seed(0x81280783);
             }
-            game_start_at_level(((s16 *)&D_800BEA04)[1], ((s16 *)&D_800BEA00)[1], ((s16 *)&gNextLevel)[1]);
+            game_start_at_level(((s16 *)&gNextViewMode)[1], ((s16 *)&gNextPlayerMask)[1], ((s16 *)&gNextLevel)[1]);
             /* fallthrough */
         case 3:
             level_load();

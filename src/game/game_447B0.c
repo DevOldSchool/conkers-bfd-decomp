@@ -14,14 +14,14 @@ void bzero(void *arg0, s32 arg1);
 void func_1501748C(s16);
 void player_set_stat(s16, s16, s32);
 
-void player_state_init(s16 arg0, s16 arg1) {
+void player_state_init(s16 viewMode, s16 playerMask) {
     s32 i;
     PlayerState *state = &gPlayerState;
 
     bzero(state, 0x20C);
-    state->unk_00 = arg0;
+    state->viewMode = viewMode;
     for (i = 0; i < 16; i++) {
-        if ((1 << i) & arg1) {
+        if ((1 << i) & playerMask) {
             player_set_stat(i, 0, gPlayerAppearances[i]);
             gHealthPiecesTarget = gHealthPiecesShown = 6;
             player_set_stat(i, 5, gStartingHealth);
@@ -30,9 +30,9 @@ void player_state_init(s16 arg0, s16 arg1) {
                 player_set_stat(i, 9, gStartingScore);
             }
         }
-        func_1501748C(arg1);
+        func_1501748C(playerMask);
     }
-    gPlayerMask = arg1;
+    gPlayerMask = playerMask;
     gLevelChangeAirUsedTicks = 0;
 }
 void func_1501748C(s16 arg0) {

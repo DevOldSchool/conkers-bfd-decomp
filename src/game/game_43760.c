@@ -12,11 +12,11 @@ void actors_reset(void) {
     bzero(gActors, 0x4F4C);
     D_80086000 = 0;
 
-    if (gPlayerState.unk_00 == 2) {
+    if (gPlayerState.viewMode == 2) {
         *(u8 *)&D_800CC26E = 2;
-    } else if (gPlayerState.unk_00 == 3) {
+    } else if (gPlayerState.viewMode == 3) {
         *(u8 *)&D_800CC26E = 3;
-    } else if (gPlayerState.unk_00 == 4) {
+    } else if (gPlayerState.viewMode == 4) {
         *(u8 *)&D_800CC26E = 4;
     } else {
         *(u8 *)&D_800CC26E = 0;

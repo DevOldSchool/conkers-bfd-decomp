@@ -18,15 +18,15 @@ void tasks_init(void);
 void task_list_reset_motion(void);
 void bots_reset(void);
 
-void game_start_at_level(s16 arg0, s16 arg1, s16 arg2) {
+void game_start_at_level(s16 viewMode, s16 playerMask, s16 level) {
     gLevelStartKind = 2;
     task_list_reset_motion();
-    gLevel = gNextLevel = arg2;
+    gLevel = gNextLevel = level;
     level_reset_entrances(gLevelEntrances[0]);
     cutscene_clear_pending();
     func_15005270();
-    player_state_init(arg0, arg1);
-    multiplayer_update_flag(gViewCountsByPlayerState[gPlayerState.unk_00], arg2);
+    player_state_init(viewMode, playerMask);
+    multiplayer_update_flag(gViewCountsByPlayerState[gPlayerState.viewMode], level);
     player_reset_health_display();
     tasks_init();
     bots_reset();

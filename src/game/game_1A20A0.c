@@ -592,7 +592,7 @@ void creature_flock_update_member(CreatureFlockMember *actor) {
     if ((actor->flags & 2) &&
         view_point_outside_frustum((f32 *)gViewMatricesFloat, actor->x, actor->y, actor->z, gNearPlane, gFarPlane,
                                    gViewScaleX, gViewScaleY, NULL, NULL) != 0 &&
-        (gPlayerState.unk_00 != 1 ||
+        (gPlayerState.viewMode != 1 ||
          view_point_outside_frustum((f32 *)gSecondViewMatrixFloat, actor->x, actor->y, actor->z, gNearPlane, gFarPlane,
                                     gViewScaleX, gViewScaleY, NULL, NULL) != 0)) {
         effect_destroy(actor);

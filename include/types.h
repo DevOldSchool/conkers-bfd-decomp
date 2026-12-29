@@ -1525,7 +1525,7 @@ typedef struct MenuState {
     s8  route;
     s8  stop;
     s8  page;  // page of the nearest stop
-    /* 0x2D */ s8  nearestStop;  // stop nearest to the camera, before D_800AB570 turns it into page
+    /* 0x2D */ s8  nearestStop;  // stop nearest to the camera, before gMatchMenuPages turns it into page
     s8  stickX[4];
     s8  stickY[4];
     s8  holdX[4];  // time the stick has been held
@@ -1535,8 +1535,8 @@ typedef struct MenuState {
     /* 0x40 */ s8  drawnSetupScreen;  // setupScreen before this update, for drawing
     s8  cursor;
     s8  rules;  // index of the chosen rules in gMatchRules
-    s8  unk_43;
-    s8  unk_44;
+    /* 0x43 */ s8  queuedTurn;
+    /* 0x44 */ s8  turnOnReturn;
     u8  pad45;
     s16 scores[16];
     MenuPlayerStats players[4];
@@ -1555,7 +1555,7 @@ typedef struct PlayerRecord {
 } PlayerRecord;
 /* The player block at gPlayerState, cleared as one unit of 0x20C bytes. */
 typedef struct PlayerState {
-    s32 unk_00;  // 1 to 4, selects an entry of gViewCountsByPlayerState
+    /* 0x0 */ s32 viewMode;  // index into gViewCountsByPlayerState
     PlayerRecord records[16];
     u8  pad1C4[0x44];
     u16 playerMask;  // one bit per player; code also reaches it as gPlayerMask

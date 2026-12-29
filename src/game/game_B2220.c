@@ -45,7 +45,7 @@ s32 respawn_choose_point(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 
         update = 0;
         gRespawnAfterDeath = 0;
     }
-    if (gMultiplayer != 0 && gMenuState->rules == 0 && D_800E0BE3 != 0) {
+    if (gMultiplayer != 0 && gMenuState->rules == 0 && gMatchTimeLimitMinutes != 0) {
         update = 0;
     }
     if (arg0 != 0xFF) {
@@ -107,7 +107,7 @@ s32 respawn_choose_point(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 
                 }
             }
             inner = (GameB21B0Inner *)gActors[arg0].extension;
-            if (gMenuState->rules != 0 || D_800E0BE3 == 0) {
+            if (gMenuState->rules != 0 || gMatchTimeLimitMinutes == 0) {
                 arg1 = candidates[best];
             }
             inner->unk_1B0 = arg1;

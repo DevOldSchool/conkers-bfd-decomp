@@ -200,6 +200,12 @@
 | Paging setup and storage, waiting for review | [Page tables, workspace addresses and level resets](paging_storage_names.md) |
 | ROM request queues, waiting for review | [PI manager slots, blocking and nonblocking requests and direct read flags](rom_request_queues_names.md) |
 | Controller reads and rumble, waiting for review | [Serial events, controller pad aliases and motor timing](controller_reads_names.md) |
+| Menu camera routes and page lamps, waiting for review | [Main and match menu paths, turn requests, music cues and lamp thresholds](menu_camera_names.md) |
+| Match rules and cutscene selection, waiting for review | [Rule fields, team positions, bot limits and the result screen](match_rules_names.md) |
+| Match slots and player view modes, waiting for review | [One-based slot lookup, pending level arguments and player initialization](player_view_modes_names.md) |
+| Title, chapter and pause menu navigation, waiting for review | [Stick history, chapter colors, title text timing and menu option aliases](menu_navigation_names.md) |
+| Ring buffer byte operations, waiting for review | [Wraparound copies, length prefixes and truncated records](ring_buffer_names.md) |
+| Queued HUD layouts, waiting for review | [Layout node links, selector metadata, format strings and style state](hud_layout_queue_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

@@ -155,7 +155,7 @@ void save_load_record(s32 arg0) {
             if (gSaveSlots[slotIndex].count >= gSaveMostTasks) {
                 gSaveMostTasks = gSaveSlots[slotIndex].count;
                 if (gKnownActionsLastByte & 0x20) {
-                    D_800BE3DE = 1;
+                    gChapter8Task3Unlocked = 1;
                 }
             } else {
                 for (i = 0; i < 27; i++) {
@@ -402,7 +402,7 @@ void options_load(void) {
     gOptions[0x10] = saved;
     options_reset_invalid();
     menu_check_code();
-    D_8008FE30 = 1;
+    gOptionsLoaded = 1;
 }
 
 
@@ -476,7 +476,7 @@ void save_reset_state(void) {
     gSaveSlots[1].unk_0E = -1;
     gSaveSlots[2].unk_0E = -1;
     gSaveMostTasks = -1;
-    D_800BE3DE = 0;
+    gChapter8Task3Unlocked = 0;
     gSaveScanning = 1;
     for (i = 0; i < 27; i++) {
         gTaskDoneBits[i] = 0;

@@ -36,7 +36,7 @@
  *   gMenuState: game_B2220, game_B4080, game_BC510, game_215960.
  * From 0x8008FDE0 on, besides game_20B0D0: gMenuMarkerMove, gMenuChoice and gJoinedPlayerCount: game_215960.
  *   gHudScaleX: game_70200, game_BC510, game_215960.  gHudScaleY: game_70200, game_215960.
- *   D_8008FE30: game_33990.  gMenuSlotPlayers: game_AEB40, game_215960.
+ *   gOptionsLoaded: game_33990.  gMenuSlotPlayers: game_AEB40, game_215960.
  *   gOptionDefaults, gOptionMinimums, gOptionMaximums: game_20AE20.
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
@@ -55,8 +55,7 @@ void menu_update_credits(void);
 void menu_update_credits_end(void);
 
 /* The width of each variable is that of its loads and stores; the bytes after a one- or two-byte variable are
- * alignment. gMatchRestart, gBotCount, gTeamSizeShift and D_8008FDDC are only stored or have their
- * address taken. */
+ * alignment. gMatchRestart, gBotCount and gTeamSizeShift are only stored or have their address taken. */
 s8 gMatchPartnerCount = 0;
 u8 gMenuFadeSpeed = 8;
 s32 gMatchTicksLeft = 1000;
@@ -76,17 +75,17 @@ s8 gSaveSlotPlaying = -1;
 s16 gChapterTaskOverride = 0;
 s8 gSubChapterCursor = 0;
 u8 gChapterOverrideMode = 0;
-u8 D_8008FDB8 = 0;
+u8 gPauseSingleChoice = 0;
 u16 gMatchFlags = 0;
 u16 gMatchHudFlags = 0;
 s8 gTeamSizeShift = 0;
 s8 gMatchFreeForAll = 0;
 s16 gHudFade = 0;
-f32 D_8008FDD0 = 1.0f;
+f32 gMenuInverseFade = 1.0f;
 /* The menu state. */
 MenuState *gMenuState = NULL;
 u8 *gChapterTextData = NULL;
-s8 D_8008FDDC = 0;
+s8 gMenuStickXBlockMask = 0;
 
 /* 0x8008FDE0-0x8008FEF0: menu state that game_20B0D0 and other units read (the header names them). */
 s8 gOptionsChanged = 0;
@@ -106,7 +105,7 @@ f32 gHudScaleY = 1.0f;
 s32 D_8008FE24 = 0;
 s8 gMenuIgnoreFrames = 0;
 s8 gMenuChoice = 0;
-s8 D_8008FE30 = 0;
+s8 gOptionsLoaded = 0;
 u8 gOptionCursor = 0;
 f32 gOptionCursorMove = 0.0f;
 f32 gOptionCursorMoveSpeed = 0.0f;
@@ -126,5 +125,5 @@ s8 gMatchDefaultCharacters[8 * 4] = {
     0, 2, 11, 4, 0, 2, 11, 4, 0, 2, 11, 4, 4, 5, 0, 11,
     6, 7, 8, 10, 7, 8, 9, 14, 13, 12, 11, 11, 0, 0, 0, 0,
 };
-s8 D_8008FEE4[8] = { 0, 0, 0, 0, 0, 1, 0, 1 };
+s8 gBotLimitRows[8] = { 0, 0, 0, 0, 0, 1, 0, 1 };
 s8 gPauseCooldown = 0;

@@ -30171,7 +30171,7 @@
           },
           "size_bytes": 40,
           "state": "matched",
-          "symbol": "func_15042D50",
+          "symbol": "hud_init_layouts",
           "vram": "0x15042D50"
         }
       },
@@ -30369,7 +30369,7 @@
           },
           "size_bytes": 168,
           "state": "matched",
-          "symbol": "func_15043A20",
+          "symbol": "ring_buffer_write_bytes",
           "vram": "0x15043A20"
         }
       },
@@ -30387,7 +30387,7 @@
           },
           "size_bytes": 168,
           "state": "matched",
-          "symbol": "func_15043AC8",
+          "symbol": "ring_buffer_read_bytes",
           "vram": "0x15043AC8"
         }
       },
@@ -30405,7 +30405,7 @@
           },
           "size_bytes": 72,
           "state": "matched",
-          "symbol": "func_15043B70",
+          "symbol": "ring_buffer_skip_bytes",
           "vram": "0x15043B70"
         }
       },
@@ -77409,7 +77409,7 @@
           },
           "size_bytes": 220,
           "state": "matched",
-          "symbol": "func_151E7DC0",
+          "symbol": "menu_set_title_lamps",
           "vram": "0x151E7DC0"
         }
       },

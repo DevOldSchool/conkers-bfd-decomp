@@ -12,11 +12,11 @@
  * HUD layout naming evidence: docs/evidence/assets/naming/hud_layout_semantics.md
  */
 
-typedef u8 *Game70200VaList;
-#define GAME70200_VA_START(ap, last) ((ap) = (u8 *)&(last) + sizeof(last))
-#define GAME70200_VA_ARG(ap, type) \
+typedef u8 *HudLayoutArgs;
+#define HUD_VA_START(ap, last) ((ap) = (u8 *)&(last) + sizeof(last))
+#define HUD_VA_ARG(ap, type) \
     (*(((type *)((ap) = (u8 *)((((s32)(ap) + 3) & ~3) + sizeof(type)))) - 1))
-#define GAME70200_VA_END(ap) ((void)0)
+#define HUD_VA_END(ap) ((void)0)
 
 typedef union Game70200Command {
     struct { u32 w0; u32 w1; } words;
@@ -26,57 +26,57 @@ typedef union Game70200Command {
 Gfx *hud_draw_queued_layouts(Gfx *dl);
 void *memcpy(void *, const void *, u32);
 
-void func_15042D50(void) {
-    D_800CBD64 = 0;
+void hud_init_layouts(void) {
+    gHudLayoutHead = 0;
     hud_draw_queued_layouts(0);
 }
 void hud_parse_and_queue_layout();
 
 /* hud_set_layout_flags: set raw flags for subsequently queued layout nodes. */
 void hud_set_layout_flags(u8 flagsRaw) {
-    D_800CBD74 = flagsRaw;
+    gHudLayoutFlags = flagsRaw;
 }
 /* hud_queue_layout_at: set position/flags and pass sixteen argument words to the parser. */
 void hud_queue_layout_at(s32 x, s32 y, u8 flagsRaw, u8 *format, ...) {
-    Game70200VaList args;
+    HudLayoutArgs args;
     s32 argumentWords[16];
     s32 argumentIndex;
 
-    D_800CBD74 = flagsRaw;
-    D_800CBD70 = x;
-    D_800CBD72 = y;
-    GAME70200_VA_START(args, format);
+    gHudLayoutFlags = flagsRaw;
+    gHudLayoutX = x;
+    gHudLayoutY = y;
+    HUD_VA_START(args, format);
     for (argumentIndex = 0; argumentIndex < 16; argumentIndex++) {
-        argumentWords[argumentIndex] = GAME70200_VA_ARG(args, s32);
+        argumentWords[argumentIndex] = HUD_VA_ARG(args, s32);
     }
-    GAME70200_VA_END(args);
+    HUD_VA_END(args);
     hud_parse_and_queue_layout(format, argumentWords);
 }
 
 /* hud_queue_layout_at_current_position: pass sixteen argument words to the parser. */
 void hud_queue_layout_at_current_position(u8 *format, ...) {
-    Game70200VaList args;
+    HudLayoutArgs args;
     s32 argumentWords[16];
     s32 argumentIndex;
 
-    GAME70200_VA_START(args, format);
+    HUD_VA_START(args, format);
     for (argumentIndex = 0; argumentIndex < 16; argumentIndex++) {
-        argumentWords[argumentIndex] = GAME70200_VA_ARG(args, s32);
+        argumentWords[argumentIndex] = HUD_VA_ARG(args, s32);
     }
-    GAME70200_VA_END(args);
+    HUD_VA_END(args);
     hud_parse_and_queue_layout(format, argumentWords);
 }
 
-typedef struct Game70200Anchor {
-    u8 pad0[0x14];
+typedef struct HudLayoutAnchor {
+    u8 unk_0[0x14];
     f32 x;
     f32 y;
     f32 z;
-} Game70200Anchor;
+} HudLayoutAnchor;
 
-/* 0x5C-byte queued layout node; field_12..field_15 remain unresolved. */
-typedef struct Game70200TextNode {
-    Game70200Anchor *attachedObject;
+/* 0x5C-byte queued layout node; unk_12..unk_15 remain unresolved. */
+typedef struct HudLayoutNode {
+    HudLayoutAnchor *attachedObject;
     f32 scale;
     s16 x;
     s16 yOrVerticalOffset;
@@ -86,25 +86,25 @@ typedef struct Game70200TextNode {
     u8 primaryGreen;
     u8 primaryBlue;
     u8 primaryAlpha;
-    u8 field_12;
-    u8 field_13;
-    u8 field_14;
-    u8 field_15;
-    u8 pad_16[2];
-    struct Game70200TextNode *next;
+    u8 unk_12;
+    u8 unk_13;
+    u8 unk_14;
+    u8 unk_15;
+    u8 unk_16[2];
+    struct HudLayoutNode *next;
     u8 text[0x40];
-} Game70200TextNode;
+} HudLayoutNode;
 
 void *memory_alloc(s32, s32, s32, s32);
 s32 sprintf(u8 *, const u8 *, ...);
-/* Eight-byte HUD selector metadata at D_800859E0; scaleByte is divided by 128. */
-typedef struct Game70200Effect {
+/* Eight-byte HUD selector metadata at gHudImageSelectors; scaleByte is divided by 128. */
+typedef struct HudImageSelector {
     u8 tileColumns;
     u8 tileRows;
     u8 scaleByte;
     u8 flagsRaw;
     s32 flatAssetIndex;
-} Game70200Effect;
+} HudImageSelector;
 
 /*
  * This unit's .data from 0x800859E0: the 92 HUD selector records hud_draw_queued_layouts indexes
@@ -112,7 +112,7 @@ typedef struct Game70200Effect {
  * "%s%s" prefix the copied conversion for floats, and (in hud_draw_queued_layouts) the frame counter.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game70200Effect D_800859E0[] = {
+HudImageSelector gHudImageSelectors[] = {
     { 1, 1, 0x80, 0, 0x894 }, { 1, 1, 0x80, 0, 0x895 }, { 1, 1, 0x80, 0, 0x896 },
     { 1, 1, 0x80, 0, 0x897 }, { 1, 1, 0x80, 0, 0x87B }, { 1, 1, 0x80, 0, 0x876 },
     { 1, 1, 0x80, 0, 0x877 }, { 1, 1, 0x80, 0, 0x8A7 }, { 1, 1, 0x80, 0, 0x8A3 },
@@ -145,20 +145,20 @@ Game70200Effect D_800859E0[] = {
     { 2, 1, 0x80, 0, 0x853 }, { 2, 1, 0x55, 0, 0x863 }, { 2, 1, 0x55, 0, 0x851 },
     { 3, 1, 0x55, 0, 0x858 }, { 3, 1, 0x55, 0, 0x86F },
 };
-u8 D_80085CC0[] = "%s%s        ";
-/* Record 25 of D_800859E0 and byte 4 of D_80085CC0, addressed by their own symbols. */
-extern Game70200Effect D_80085AA8;
-extern Game70200TextNode *D_800CBD68;
+u8 gHudFloatFormat[] = "%s%s        ";
+/* Record 25 of gHudImageSelectors and byte 4 of gHudFloatFormat, addressed by their own symbols. */
+extern HudImageSelector gHudAnimatedSelector;
+extern HudLayoutNode *gHudLayoutTail;
 
 /* hud_parse_and_queue_layout: append text or 1-based HUD sprite-selector nodes. */
 void hud_parse_and_queue_layout(u8 *format, s32 *argumentWords) {
     struct {
-        Game70200TextNode *node;
+        HudLayoutNode *node;
         s32 pad;
         s32 finished;
         s32 pad2;
     } local;
-    Game70200TextNode *node;
+    HudLayoutNode *node;
     u8 *out;
     s32 argumentIndex;
     s32 conversionIndex;
@@ -167,18 +167,18 @@ void hud_parse_and_queue_layout(u8 *format, s32 *argumentWords) {
     u8 *conversion;
 
     argumentIndex = 0;
-    conversion = &D_80085CC4;
+    conversion = &gHudConversionFormat;
     while (*format != 0) {
-        local.node = memory_alloc(sizeof(Game70200TextNode), 1, 0, 1);
+        local.node = memory_alloc(sizeof(HudLayoutNode), 1, 0, 1);
         if (local.node == 0) {
             return;
         }
         local.node->next = 0;
         local.finished = 0;
-        if (D_800CBD68 == 0) {
-            D_800CBD64 = (s32)local.node;
+        if (gHudLayoutTail == 0) {
+            gHudLayoutHead = (s32)local.node;
         } else {
-            D_800CBD68->next = local.node;
+            gHudLayoutTail->next = local.node;
         }
         out = local.node->text;
         local.node->kindSelector = 0;
@@ -188,7 +188,7 @@ void hud_parse_and_queue_layout(u8 *format, s32 *argumentWords) {
                 format++;
                 *conversion = '%';
                 for (conversionIndex = 1; conversionIndex != 0; conversionIndex++, format++) {
-                    u8 *destination = &(&D_80085CC4)[conversionIndex];
+                    u8 *destination = &(&gHudConversionFormat)[conversionIndex];
 
                     destination[0] = *format;
                     destination[1] = 0;
@@ -196,7 +196,7 @@ void hud_parse_and_queue_layout(u8 *format, s32 *argumentWords) {
                     case 'X':
                     case 'd':
                     case 'x':
-                        sprintf(out, &D_80085CC4,
+                        sprintf(out, &gHudConversionFormat,
                                      argumentWords[argumentIndex++]);
                         while (*out != 0) {
                             out++;
@@ -208,7 +208,7 @@ void hud_parse_and_queue_layout(u8 *format, s32 *argumentWords) {
                         f32 *number = (f32 *)argumentWords[argumentIndex++];
                         f32 value = *number;
 
-                        sprintf(out, D_80085CC0, "", "",
+                        sprintf(out, gHudFloatFormat, "", "",
                                      (f64)value);
                         while (*out != 0) {
                             out++;
@@ -217,7 +217,7 @@ void hud_parse_and_queue_layout(u8 *format, s32 *argumentWords) {
                         break;
                     }
                     case 's':
-                        sprintf(out, &D_80085CC4,
+                        sprintf(out, &gHudConversionFormat,
                                      argumentWords[argumentIndex++]);
                         while (*out != 0) {
                             out++;
@@ -250,65 +250,65 @@ void hud_parse_and_queue_layout(u8 *format, s32 *argumentWords) {
         } while (local.finished == 0);
 
         node = local.node;
-        node->flagsRaw = D_800CBD74;
-        node->attachedObject = (Game70200Anchor *)D_800CBD78;
+        node->flagsRaw = gHudLayoutFlags;
+        node->attachedObject = (HudLayoutAnchor *)gHudLayoutObject;
         if (node->attachedObject != 0) {
-            node->yOrVerticalOffset = D_800CBD7C;
+            node->yOrVerticalOffset = gHudLayoutVerticalOffset;
             flags = node->flagsRaw | 1;
             node->flagsRaw = (node->flagsRaw = flags);
             if (gPlayerCount >= 2) {
-                node->scale = D_800CBD80 + D_800CBD80;
+                node->scale = gHudLayoutScale + gHudLayoutScale;
             } else {
-                node->scale = D_800CBD80;
+                node->scale = gHudLayoutScale;
             }
         } else {
-            node->x = D_800CBD70;
-            node->yOrVerticalOffset = D_800CBD72;
-            node->scale = D_800CBD80;
+            node->x = gHudLayoutX;
+            node->yOrVerticalOffset = gHudLayoutY;
+            node->scale = gHudLayoutScale;
         }
-        node->primaryRed = D_800CBD60;
-        node->primaryGreen = D_800CBD61;
-        node->primaryBlue = D_800CBD62;
-        node->primaryAlpha = D_800CBD63;
-        node->field_12 = D_800CBD6C;
-        node->field_13 = D_800CBD6D;
-        node->field_14 = D_800CBD6E;
-        node->field_15 = D_800CBD6F;
-        D_800CBD68 = node;
+        node->primaryRed = gHudPrimaryRed;
+        node->primaryGreen = gHudPrimaryGreen;
+        node->primaryBlue = gHudPrimaryBlue;
+        node->primaryAlpha = gHudPrimaryAlpha;
+        node->unk_12 = D_800CBD6C;
+        node->unk_13 = D_800CBD6D;
+        node->unk_14 = D_800CBD6E;
+        node->unk_15 = D_800CBD6F;
+        gHudLayoutTail = node;
         if (node->kindSelector != 0) {
             node->primaryRed = 0xFF;
             node->primaryGreen = 0xFF;
             node->primaryBlue = 0xFF;
         } else {
-            D_800CBD72 += 0xB;
+            gHudLayoutY += 0xB;
         }
     }
-    D_800CBD78 = 0;
+    gHudLayoutObject = 0;
 }
 
 /* hud_set_layout_scale: set scale for subsequently queued layout nodes. */
 void hud_set_layout_scale(f32 scale) {
-    D_800CBD80 = scale;
+    gHudLayoutScale = scale;
 }
 
 /* hud_attach_layout_to_object: set the object and pre-projection vertical offset. */
 void hud_attach_layout_to_object(s32 attachedObject, s32 verticalOffset) {
-    D_800CBD74 = (D_800CBD74 |= 1);
-    D_800CBD7C = verticalOffset;
-    D_800CBD78 = attachedObject;
+    gHudLayoutFlags = (gHudLayoutFlags |= 1);
+    gHudLayoutVerticalOffset = verticalOffset;
+    gHudLayoutObject = attachedObject;
 }
 /* hud_set_layout_position: set X/Y for subsequently queued screen layout nodes. */
 void hud_set_layout_position(s16 x, s16 y) {
-    D_800CBD70 = x;
-    D_800CBD72 = y;
+    gHudLayoutX = x;
+    gHudLayoutY = y;
 }
 
 /* hud_set_primary_rgba: set primary color bytes for subsequently queued nodes. */
 void hud_set_primary_rgba(u8 red, u8 green, u8 blue, u8 alpha) {
-    D_800CBD60 = red;
-    D_800CBD61 = green;
-    D_800CBD62 = blue;
-    D_800CBD63 = alpha;
+    gHudPrimaryRed = red;
+    gHudPrimaryGreen = green;
+    gHudPrimaryBlue = blue;
+    gHudPrimaryAlpha = alpha;
 }
 void memory_free(s32);
 s32 strlen(const void *);
@@ -323,8 +323,8 @@ Gfx *hud_draw_queued_layouts(Gfx *dl) {
     s32 width;
     s32 unused1;
     s32 unused2;
-    Game70200TextNode *text;
-    Game70200Effect *effect;
+    HudLayoutNode *text;
+    HudImageSelector *effect;
     s32 visible;
     s32 extra_pass;
     f32 scale;
@@ -335,9 +335,9 @@ Gfx *hud_draw_queued_layouts(Gfx *dl) {
     f32 projected_z;
     f32 projected_w;
     s32 base;
-    Game70200TextNode *next;
+    HudLayoutNode *next;
 
-    text = (Game70200TextNode *)D_800CBD64;
+    text = (HudLayoutNode *)gHudLayoutHead;
     frameCounter++;
     if (text != NULL) {
         gSPDisplayList(dl++, gTextDrawSetupDL);
@@ -361,8 +361,8 @@ Gfx *hud_draw_queued_layouts(Gfx *dl) {
                 pulse = (s32)text->attachedObject;
                 if (pulse != 0) {
                     gViewCurrent = 0;
-                    visible = sprite_project_point(((Game70200Anchor *)pulse)->x,
-                        ((Game70200Anchor *)pulse)->y + (f32)text->yOrVerticalOffset, ((Game70200Anchor *)pulse)->z,
+                    visible = sprite_project_point(((HudLayoutAnchor *)pulse)->x,
+                        ((HudLayoutAnchor *)pulse)->y + (f32)text->yOrVerticalOffset, ((HudLayoutAnchor *)pulse)->z,
                         &projected_x, &projected_y,
                                             &projected_z, &projected_w, 30000.0f);
                     if (visible != 0) {
@@ -370,7 +370,7 @@ Gfx *hud_draw_queued_layouts(Gfx *dl) {
                         text->yOrVerticalOffset = projected_y;
                     }
                 }
-                if (text->flagsRaw == 1 || text->field_15 != 0) {
+                if (text->flagsRaw == 1 || text->unk_15 != 0) {
                     text_measure(text->text, &width, &unused1, &unused2);
                     width = (f32)width * text->scale;
                 }
@@ -390,7 +390,7 @@ Gfx *hud_draw_queued_layouts(Gfx *dl) {
                 gDPPipeSync(dl++);
             } else {
                 index = text->kindSelector - 1;
-                effect = &D_800859E0[index];
+                effect = &gHudImageSelectors[index];
                 scale = (f32)effect->scaleByte * 0.0078125f;
                 gDPSetCombine(dl++, 0x12D225, 0xFFA7FFFF);
                 if (effect->flagsRaw & 2) {
@@ -400,9 +400,10 @@ Gfx *hud_draw_queued_layouts(Gfx *dl) {
                 if (effect->flagsRaw & 1) {
                     gDPPipeSync(dl++);
                     gDPSetEnvColor(dl++, text->primaryRed, text->primaryGreen, text->primaryBlue, text->primaryAlpha);
-                    gHudImage.image.id = D_800859E0[index - 1].flatAssetIndex;
-                    dl = image_draw_blocks(dl, &gHudImage, text->x, text->yOrVerticalOffset, D_800859E0[index - 1].tileColumns,
-                                       D_800859E0[index - 1].tileRows, scale, 0);
+                    gHudImage.image.id = gHudImageSelectors[index - 1].flatAssetIndex;
+                    dl = image_draw_blocks(dl, &gHudImage, text->x, text->yOrVerticalOffset,
+                                           gHudImageSelectors[index - 1].tileColumns,
+                                       gHudImageSelectors[index - 1].tileRows, scale, 0);
                     pulse = (gDisplayTicks * 2) & 0x7F;
                     if (pulse >= 0x40) {
                         pulse = 0x7F - pulse;
@@ -417,7 +418,7 @@ Gfx *hud_draw_queued_layouts(Gfx *dl) {
                 gDPSetEnvColor(dl++, text->primaryRed, text->primaryGreen, text->primaryBlue, text->primaryAlpha);
                 base = effect->flatAssetIndex;
                 gHudImage.image.id = base;
-                if (effect == &D_80085AA8) {
+                if (effect == &gHudAnimatedSelector) {
                     pulse = (frameCounter >> 1) % 10;
                     if (pulse >= 6) {
                         pulse = 10 - pulse;
@@ -439,145 +440,147 @@ Gfx *hud_draw_queued_layouts(Gfx *dl) {
         }
         gDPPipeSync(dl++);
     }
-    D_800CBD60 = 0xFF;
-    D_800CBD61 = 0xFF;
-    D_800CBD62 = 0xFF;
-    D_800CBD63 = 0xFF;
+    gHudPrimaryRed = 0xFF;
+    gHudPrimaryGreen = 0xFF;
+    gHudPrimaryBlue = 0xFF;
+    gHudPrimaryAlpha = 0xFF;
     D_800CBD6C = 0;
     D_800CBD6D = 0;
     D_800CBD6E = 0;
     D_800CBD6F = 0x80;
-    D_800CBD70 = 10;
-    D_800CBD72 = 10;
-    D_800CBD80 = 1.0f;
-    D_800CBD74 = 0;
-    D_800CBD64 = 0;
-    D_800CBD68 = 0;
-    D_800CBD78 = 0;
+    gHudLayoutX = 10;
+    gHudLayoutY = 10;
+    gHudLayoutScale = 1.0f;
+    gHudLayoutFlags = 0;
+    gHudLayoutHead = 0;
+    gHudLayoutTail = 0;
+    gHudLayoutObject = 0;
     return dl;
 }
-typedef struct Game70200Entry {
-    s32 field_0;
-    s32 field_4;
-    s32 field_8;
-    s32 field_C;
-} Game70200Entry;
+typedef struct RingBuffer {
+    s32 storage;
+    s32 capacity;
+    s32 readPosition;
+    s32 writePosition;
+} RingBuffer;
 
-void ring_buffer_init(Game70200Entry *arg0, s32 arg1, s32 arg2) {
-    if (arg0) {
-        arg0->field_0 = arg1;
-        arg0->field_4 = arg2;
-        arg0->field_C = 0;
-        arg0->field_8 = 0;
+void ring_buffer_init(RingBuffer *buffer, s32 storage, s32 capacity) {
+    if (buffer) {
+        buffer->storage = storage;
+        buffer->capacity = capacity;
+        buffer->writePosition = 0;
+        buffer->readPosition = 0;
     }
 }
-s32 func_15043A20(s32 arg0, s32 arg1, s32 arg2, s32 *arg3, s32 arg4) {
+s32 ring_buffer_write_bytes(s32 storage, s32 capacity, s32 position, s32 *source, s32 size) {
     s32 count;
 
-    if (arg4 != 0) {
+    if (size != 0) {
         do {
-            if (arg1 < arg2 + arg4) {
-                count = arg1 - arg2;
+            if (capacity < position + size) {
+                count = capacity - position;
             } else {
-                count = arg4;
+                count = size;
             }
-            memcpy((u8 *)arg0 + arg2, arg3, count);
-            arg2 += count;
-            arg3 = (s32 *)((u8 *)arg3 + count);
-            arg4 -= count;
-            if (arg2 >= arg1) {
-                arg2 = 0;
+            memcpy((u8 *)storage + position, source, count);
+            position += count;
+            source = (s32 *)((u8 *)source + count);
+            size -= count;
+            if (position >= capacity) {
+                position = 0;
             }
-        } while (arg4 != 0);
+        } while (size != 0);
     }
-    return arg2;
+    return position;
 }
-s32 func_15043AC8(s32 arg0, s32 arg1, s32 arg2, s32 *arg3, s32 arg4) {
+s32 ring_buffer_read_bytes(s32 storage, s32 capacity, s32 position, s32 *destination, s32 size) {
     s32 count;
 
-    if (arg4 != 0) {
+    if (size != 0) {
         do {
-            if (arg1 < arg2 + arg4) {
-                count = arg1 - arg2;
+            if (capacity < position + size) {
+                count = capacity - position;
             } else {
-                count = arg4;
+                count = size;
             }
-            memcpy(arg3, (u8 *)arg0 + arg2, count);
-            arg2 += count;
-            arg3 = (s32 *)((u8 *)arg3 + count);
-            arg4 -= count;
-            if (arg2 >= arg1) {
-                arg2 = 0;
+            memcpy(destination, (u8 *)storage + position, count);
+            position += count;
+            destination = (s32 *)((u8 *)destination + count);
+            size -= count;
+            if (position >= capacity) {
+                position = 0;
             }
-        } while (arg4 != 0);
+        } while (size != 0);
     }
-    return arg2;
+    return position;
 }
-s32 func_15043B70(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    s32 var_v0;
+s32 ring_buffer_skip_bytes(s32 storage, s32 capacity, s32 position, s32 size) {
+    s32 count;
 
-    if (arg3 != 0) {
+    if (size != 0) {
         do {
-            if (arg1 < (arg2 + arg3)) {
-                var_v0 = arg1 - arg2;
+            if (capacity < (position + size)) {
+                count = capacity - position;
             } else {
-                var_v0 = arg3;
+                count = size;
             }
-            arg2 += var_v0;
-            arg3 -= var_v0;
-            if (arg2 >= arg1) {
-                arg2 = 0;
+            position += count;
+            size -= count;
+            if (position >= capacity) {
+                position = 0;
             }
-        } while (arg3 != 0);
+        } while (size != 0);
     }
-    return arg2;
+    return position;
 }
-s32 func_15043A20(s32, s32, s32, s32 *, s32);       /* extern */
+s32 ring_buffer_write_bytes(s32, s32, s32, s32 *, s32);       /* extern */
 
-s32 ring_buffer_write(Game70200Entry *arg0, s32 *arg1, s32 arg2) {
+s32 ring_buffer_write(RingBuffer *buffer, s32 *source, s32 size) {
     s32 position;
     s32 limit;
 
-    if (arg2 != 0 && arg1 != 0) {
-        arg2 += 4;
-        arg2 = (arg2 + 3) & ~3;
-        position = arg0->field_C;
-        limit = arg0->field_8;
+    if (size != 0 && source != 0) {
+        size += 4;
+        size = (size + 3) & ~3;
+        position = buffer->writePosition;
+        limit = buffer->readPosition;
         if (position < limit) {
-            if (position + arg2 >= limit) {
+            if (position + size >= limit) {
                 return 1;
             }
-        } else if (position + arg2 - arg0->field_4 >= limit) {
+        } else if (position + size - buffer->capacity >= limit) {
             return 1;
         }
-        arg2 -= 4;
-        arg0->field_C = func_15043A20(arg0->field_0, arg0->field_4,
-            func_15043A20(arg0->field_0, arg0->field_4, position, &arg2, 4),
-            arg1, arg2);
+        size -= 4;
+        buffer->writePosition = ring_buffer_write_bytes(buffer->storage, buffer->capacity,
+            ring_buffer_write_bytes(buffer->storage, buffer->capacity, position, &size, 4),
+            source, size);
     }
     return 0;
 }
-s32 func_15043AC8(s32, s32, s32, s32 *, s32);       /* extern */
+s32 ring_buffer_read_bytes(s32, s32, s32, s32 *, s32);       /* extern */
 
-s32 ring_buffer_read(Game70200Entry *arg0, u8 *arg1, s32 arg2) {
-    s32 count[2];
+s32 ring_buffer_read(RingBuffer *buffer, u8 *destination, s32 capacity) {
+    s32 length[2];
     s32 position;
-    s32 result;
+    s32 nextPosition;
 
-    count[0] = 0;
-    position = arg0->field_8;
-    if (position == arg0->field_C) {
+    length[0] = 0;
+    position = buffer->readPosition;
+    if (position == buffer->writePosition) {
         return 0;
     }
-    result = func_15043AC8(arg0->field_0, arg0->field_4, position, count, 4);
-    if (arg2 < count[0]) {
-        arg2 -= 1;
-        result = func_15043AC8(arg0->field_0, arg0->field_4, result, (s32 *)arg1, arg2);
-        arg1[arg2] = 0;
-        result = func_15043B70(arg0->field_0, arg0->field_4, result, count[0] - arg2);
-    } else if (count[0] != 0) {
-        result = func_15043AC8(arg0->field_0, arg0->field_4, result, (s32 *)arg1, count[0]);
+    nextPosition = ring_buffer_read_bytes(buffer->storage, buffer->capacity, position, length, 4);
+    if (capacity < length[0]) {
+        capacity -= 1;
+        nextPosition = ring_buffer_read_bytes(buffer->storage, buffer->capacity, nextPosition, (s32 *)destination,
+            capacity);
+        destination[capacity] = 0;
+        nextPosition = ring_buffer_skip_bytes(buffer->storage, buffer->capacity, nextPosition, length[0] - capacity);
+    } else if (length[0] != 0) {
+        nextPosition = ring_buffer_read_bytes(buffer->storage, buffer->capacity, nextPosition, (s32 *)destination,
+            length[0]);
     }
-    arg0->field_8 = result;
-    return count[0];
+    buffer->readPosition = nextPosition;
+    return length[0];
 }

@@ -531,8 +531,8 @@ gThroneImage2 = 0x80091948; // size:0xC
 //   byte of a row), gPipeStreamCapacities (code reads the low half of each word),
 //   D_8008FE44, D_8008FE54, D_8008FE6C and D_8008FE84 (code reads elements by
 //   their own addresses) and gMatchDefaultCharacters (code names its last byte, 0x8008FEE3,
-//   as the element before D_8008FEE4);
-// - D_8008FEE4, which no code names by its own address, so the reference has
+//   as the element before gBotLimitRows);
+// - gBotLimitRows, which no code names by its own address, so the reference has
 //   no symbol there.
 // The sizes are those of the definitions. See
 // docs/evidence/data-layout/game_data_files.md.
@@ -580,18 +580,18 @@ gSaveSlotPlaying = 0x8008FDA8; // size:0x1
 gChapterTaskOverride = 0x8008FDAC; // size:0x2
 gSubChapterCursor = 0x8008FDB0; // size:0x1
 gChapterOverrideMode = 0x8008FDB4; // size:0x1
-D_8008FDB8 = 0x8008FDB8; // size:0x1
+gPauseSingleChoice = 0x8008FDB8; // size:0x1
 gMatchFlags = 0x8008FDBC; // size:0x2
 gMatchHudFlags = 0x8008FDC0; // size:0x2
 gTeamSizeShift = 0x8008FDC4; // size:0x1
 gMatchFreeForAll = 0x8008FDC8; // size:0x1
 gHudFade = 0x8008FDCC; // size:0x2
-D_8008FDDC = 0x8008FDDC; // size:0x1
+gMenuStickXBlockMask = 0x8008FDDC; // size:0x1
 gOptionsChanged = 0x8008FDE0; // size:0x1
 gMenuMarkerLine = 0x8008FDE4; // size:0x1
 gMenuIgnoreFrames = 0x8008FE28; // size:0x1
 gMenuChoice = 0x8008FE2C; // size:0x1
-D_8008FE30 = 0x8008FE30; // size:0x1
+gOptionsLoaded = 0x8008FE30; // size:0x1
 gOptionCursor = 0x8008FE34; // size:0x1
 gJoinedPlayerCount = 0x8008FE40; // size:0x1
 gMenuSlotPlayers = 0x8008FE44; // size:0x10
@@ -599,7 +599,7 @@ gOptionDefaults = 0x8008FE54; // size:0x17
 gOptionMinimums = 0x8008FE6C; // size:0x17
 gOptionMaximums = 0x8008FE84; // size:0x17
 gMatchDefaultCharacters = 0x8008FEC4; // size:0x20
-D_8008FEE4 = 0x8008FEE4; // size:0x8
+gBotLimitRows = 0x8008FEE4; // size:0x8
 gPauseCooldown = 0x8008FEEC; // size:0x1
 D_80095CC4 = 0x80095CC4; // size:0xF
 gGroundSpriteTextureInfo = 0x80095CE0; // size:0x2B2
@@ -9197,3 +9197,70 @@ gControllerPadPointers = 0x800BE730;
 gControllerPadChannel1 = 0x800BE74E;
 gControllerPadChannel2 = 0x800BE754;
 gControllerPadChannel3 = 0x800BE75A;
+
+// Menu camera routes and page lamps. Evidence: docs/evidence/names/menu_camera_names.md
+gMenuStopNodeIds = 0x8008FF40;
+gMenuTravelSpeeds = 0x8008FF48;
+gMenuStopMusic = 0x800AB908;
+gMatchMenuStopNodeIds = 0x8008FF88;
+gMatchMenuTravelSpeeds = 0x8008FF90;
+gMatchMenuStopMusic = 0x800AB920;
+gMatchMenuPages = 0x800AB570;
+gMenuInverseFade = 0x8008FDD0;
+gMenuTravelReductions = 0x8008FF60;
+gMenuLampIds = 0x8008FFB0;
+gMenuLampOnPercent = 0x8008FF78;
+gMenuLampOffPercent = 0x8008FF80;
+menu_set_title_lamps = 0x151E7DC0; // type:func
+
+// Match rules and cutscene selection. Evidence: docs/evidence/names/match_rules_names.md
+gTeamLabelOffsets = 0x8008FF34;
+gMatchIntroScenes = 0x800AB7A4;
+gMatchResultScenes = 0x800AB7BC;
+gFirstPadStickX = 0x800BE91A;
+gFirstPadStickY = 0x800BE91B;
+sResultsPrevStickX = 0x8008FF3C;
+
+// Match slots and player view modes. Evidence: docs/evidence/names/player_view_modes_names.md
+gMatchViewModes = 0x8008FF38;
+gMatchViewModesOneBased = 0x8008FF37;
+gNextViewMode = 0x800BEA04;
+gNextPlayerMask = 0x800BEA00;
+
+// Title, chapter and pause menu navigation. Evidence: docs/evidence/names/menu_navigation_names.md
+gMenuStateStorage = 0x800E0AF0;
+sTitlePromptTicks = 0x8008FEFC;
+gMatchTimeLimitMinutes = 0x800E0BE3;
+gSoundOption = 0x800E0BE9;
+gChapter8Task3Unlocked = 0x800BE3DE;
+sChapterColors = 0x8008FF08;
+sSubChapterScrollY = 0x8008FF24;
+sPreviousSubChapter = 0x8008FF28;
+sChapterStep = 0x8008FF2C;
+sSubChapterPulseTicks = 0x8008FF30;
+sPausePrevStickX = 0x8008FEF4;
+gPausePrevStickY = 0x800E0A85;
+
+// Ring buffer byte operations. Evidence: docs/evidence/names/ring_buffer_names.md
+ring_buffer_write_bytes = 0x15043A20; // type:func
+ring_buffer_read_bytes = 0x15043AC8; // type:func
+ring_buffer_skip_bytes = 0x15043B70; // type:func
+
+// Queued HUD layouts. Evidence: docs/evidence/names/hud_layout_queue_names.md
+hud_init_layouts = 0x15042D50; // type:func
+gHudLayoutHead = 0x800CBD64;
+gHudLayoutTail = 0x800CBD68;
+gHudFloatFormat = 0x80085CC0;
+gHudConversionFormat = 0x80085CC4;
+gHudLayoutX = 0x800CBD70;
+gHudLayoutY = 0x800CBD72;
+gHudLayoutFlags = 0x800CBD74;
+gHudLayoutObject = 0x800CBD78;
+gHudLayoutVerticalOffset = 0x800CBD7C;
+gHudLayoutScale = 0x800CBD80;
+gHudPrimaryRed = 0x800CBD60;
+gHudPrimaryGreen = 0x800CBD61;
+gHudPrimaryBlue = 0x800CBD62;
+gHudPrimaryAlpha = 0x800CBD63;
+gHudImageSelectors = 0x800859E0;
+gHudAnimatedSelector = 0x80085AA8;
