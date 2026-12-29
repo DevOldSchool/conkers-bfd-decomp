@@ -13,24 +13,24 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_owner_audio_effect.md
  */
 
-void func_150D4C2C(TrailEffect *arg0);
+void attachment_trail_stop(TrailEffect *arg0);
 
 void *actor_find_attachment(void *, s32, s32);
-s32 func_150D4AE0(f32 *arg0, f32 *arg1, Actor *arg2, s32 arg3);
-s32 func_150D5124(SoundSource *, s32, u32 *, s32, s32 *, s32, u16 *);
+s32 attachment_trail_get_endpoints(f32 *arg0, f32 *arg1, Actor *arg2, s32 arg3);
+s32 attachment_trail_update_sound(SoundSource *, s32, u32 *, s32, s32 *, s32, u16 *);
 
-typedef struct Game100810Link {
+typedef struct AttachmentTrailState {
     Actor *actor;
     u8 actorKey;            // the unique_id of the actor
-    u8 active;
-    u8 pad6[2];
-    void *handle;
-    struct Game100810Effect *effects[2];
-    f32 field14;
-    f32 field18;
-} Game100810Link;
+    u8 mode;
+    u8 unk_6[2];
+    void *attachment;
+    struct AttachmentTrailFlare *flares[2];
+    f32 width;
+    f32 targetWidth;
+} AttachmentTrailState;
 
-typedef struct Game100810EffectParameters {
+typedef struct AttachmentTrailFlarePrefix {
     f32 values[9];
     s32 handles[4];
     s32 links[4];
@@ -38,80 +38,82 @@ typedef struct Game100810EffectParameters {
     f32 multiplier;
     s16 angles[4];
     u8 colors[4];
-    u8 state;
-    s8 mode;
-} Game100810EffectParameters;
+    u8 callbackSet;
+    s8 visibleCallback;
+} AttachmentTrailFlarePrefix;
 
-typedef struct Game100810EffectLink {
-    s16 timer;
-    f32 scale;
-} Game100810EffectLink;
+typedef struct AttachmentTrailSpark {
+    s16 textureTimer;
+    f32 targetSize;
+} AttachmentTrailSpark;
 
-typedef struct Game100810Effect {
+typedef struct AttachmentTrailFlare {
     u8 unk_00[0x34];
     Vec3f start;
     Vec3f end;
     u8 unk_4C[0xC];
-    s32 state;
+    s32 flags;
     u8 unk_5C[0x114];
-    Game100810EffectLink effect;
-} Game100810Effect;
+    AttachmentTrailSpark spark;
+} AttachmentTrailFlare;
 
 void *memcpy(void *, const void *, u32);
 void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 s32 flare_beam_effect_create(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
 
-void func_150D3360(Actor *actor, u8 arg1, s32 group) {
+void attachment_trail_create(Actor *actor, u8 eventKey, s32 group) {
     TrailEffectParams spawn;
-    Game100810Link owner;
-    TrailEffect *object;
-    Vec3f direction;
-    Game100810Link *link;
+    AttachmentTrailState owner;
+    TrailEffect *trail;
+    Vec3f end;
+    AttachmentTrailState *link;
 
     spawn.capacity = 0x19;
     spawn.timer = 0x12C;
     spawn.flags = 0x12;
     spawn.callbackSet = 0xF;
     spawn.updateCallback3 = 1;
-    owner.field18 = 20.0f;
-    owner.field14 = 20.0f;
-    owner.active = 1;
-    owner.effects[0] = 0;
-    owner.effects[1] = 0;
+    owner.targetWidth = 20.0f;
+    owner.width = 20.0f;
+    owner.mode = 1;
+    owner.flares[0] = 0;
+    owner.flares[1] = 0;
     owner.actor = actor;
     owner.actorKey = actor->unique_id;
-    owner.handle = actor_find_attachment(actor, (actor->id == 0x48) ? 0x7A : 0x79, 0);
-    if (owner.handle == NULL) {
+    owner.attachment = actor_find_attachment(actor, (actor->id == 0x48) ? 0x7A : 0x79, 0);
+    if (owner.attachment == NULL) {
         return;
     }
-    if (func_150D4AE0(&spawn.position.x, &direction.x, actor, (s32)owner.handle) != 0) {
+    if (attachment_trail_get_endpoints(&spawn.position.x, &end.x, actor, (s32)owner.attachment) != 0) {
         spawn.flags |= 4;
     } else {
         spawn.position.x = 0.0f;
         spawn.position.y = 0.0f;
         spawn.position.z = 0.0f;
-        direction.x = 0.0f;
-        direction.z = 0.0f;
-        direction.y = 500.0f;
+        end.x = 0.0f;
+        end.z = 0.0f;
+        end.y = 500.0f;
     }
-    object = trail_effect_create(&spawn, (void *)0x20, 0x14, 0, 0xD, 0xD, 0, 0, 0, arg1, group);
-    if (object == NULL) {
+    trail = trail_effect_create(&spawn, (void *)0x20, 0x14, 0, 0xD, 0xD, 0, 0, 0, eventKey, group);
+    if (trail == NULL) {
         return;
     }
-    link = object->data;
+    link = trail->data;
     memcpy(link, &owner, 0x1C);
     if (gPlayerCountWithBots < 5) {
         sound_start_dynamic(0x5B3, link->actor->x_position, link->actor->y_position,
-                      link->actor->z_position, 1000, 1000, 200, func_150D5124, (s32)link, 0x5B3, 0xC, 0);
+                      link->actor->z_position, 1000, 1000, 200, attachment_trail_update_sound, (s32)link, 0x5B3,
+                          0xC, 0);
     }
     sound_start_dynamic(0x5B4, link->actor->x_position, link->actor->y_position,
-                  link->actor->z_position, 1000, 1000, 200, func_150D5124, (s32)link, 0x5B4, 0xC, 0);
+                  link->actor->z_position, 1000, 1000, 200, attachment_trail_update_sound, (s32)link, 0x5B4, 0xC, 0);
     if (gPlayerCountWithBots < 7 || actor->camera != 0) {
         sound_start_dynamic(0x5BC, link->actor->x_position, link->actor->y_position,
-                      link->actor->z_position, 1000, 1000, 200, func_150D5124, (s32)link, 0x5BC, 0xC, 0);
+                      link->actor->z_position, 1000, 1000, 200, attachment_trail_update_sound, (s32)link, 0x5BC,
+                          0xC, 0);
     }
     {
-        Game100810EffectParameters glowParameters;
+        AttachmentTrailFlarePrefix glowParameters;
         BeamEffectParams glow;
 
         glowParameters.values[0] = 200.0f;
@@ -141,8 +143,8 @@ void func_150D3360(Actor *actor, u8 arg1, s32 group) {
         glowParameters.colors[1] = 0;
         glowParameters.colors[2] = 0;
         glowParameters.colors[3] = 0;
-        glowParameters.state = 0;
-        glowParameters.mode = -1;
+        glowParameters.callbackSet = 0;
+        glowParameters.visibleCallback = -1;
         glow.texture = 0x15;
         glow.callbackSet = 3;
         glow.modes = 0x5503;
@@ -156,7 +158,7 @@ void func_150D3360(Actor *actor, u8 arg1, s32 group) {
         glow.width = 100.0f;
         glow.height = 100.0f;
         glow.position = spawn.position;
-        glow.unk_28 = direction;
+        glow.unk_28 = end;
         glow.unk_34.x = 1.0f;
         glow.unk_34.y = 1.0f;
         glow.unk_34.z = 1.0f;
@@ -167,15 +169,16 @@ void func_150D3360(Actor *actor, u8 arg1, s32 group) {
         glow.unk_47 = 6;
         glow.visibility = 0;
         glow.viewMask = 0xFF;
-        link->effects[0] = (struct Game100810Effect *)flare_beam_effect_create(&glowParameters, 0x60, &glow, 0, 0, 0, 0, -1, arg1, group);
+        link->flares[0] = (struct AttachmentTrailFlare *)flare_beam_effect_create(&glowParameters, 0x60, &glow, 0,
+                           0, 0, 0, -1, eventKey, group);
     }
     {
-        Game100810EffectParameters sparkParameters;
+        AttachmentTrailFlarePrefix sparkParameters;
         BeamEffectParams spark;
-        Game100810EffectLink sparkLink;
+        AttachmentTrailSpark sparkLink;
 
-        sparkLink.timer = 0;
-        sparkLink.scale = 1.0f;
+        sparkLink.textureTimer = 0;
+        sparkLink.targetSize = 1.0f;
         sparkParameters.values[1] = 45.0f;
         sparkParameters.values[0] = 45.0f;
         sparkParameters.values[3] = 25.5f;
@@ -201,11 +204,11 @@ void func_150D3360(Actor *actor, u8 arg1, s32 group) {
         sparkParameters.colors[1] = 0;
         sparkParameters.colors[2] = 0;
         sparkParameters.colors[3] = 0;
-        sparkParameters.state = 0;
-        sparkParameters.mode = -1;
+        sparkParameters.callbackSet = 0;
+        sparkParameters.visibleCallback = -1;
         sparkParameters.values[7] = 0.8f;
         sparkParameters.values[8] = 0.000001f;
-        spark.texture = D_800A09C0[random_u32() & 3];
+        spark.texture = gAttachmentTrailSparkTextures[random_u32() & 3];
         spark.callbackSet = 3;
         spark.modes = 0x2203;
         spark.timer = 0x12C;
@@ -218,7 +221,7 @@ void func_150D3360(Actor *actor, u8 arg1, s32 group) {
         spark.width = 100.0f;
         spark.height = 100.0f;
         spark.position = spawn.position;
-        spark.unk_28 = direction;
+        spark.unk_28 = end;
         spark.flags = 0xCD2006;
         spark.alpha = 0xFF;
         spark.intensity = 0xFF;
@@ -229,35 +232,36 @@ void func_150D3360(Actor *actor, u8 arg1, s32 group) {
         spark.unk_34.x = 1.0f;
         spark.unk_34.y = 1.0f;
         spark.unk_34.z = 1.0f;
-        link->effects[1] = (struct Game100810Effect *)flare_beam_effect_create(&sparkParameters, 0x68, &spark, 0, 0x27, 0, 0, -1, arg1, group);
-        if (link->effects[1] != 0) {
-            memcpy(&link->effects[1]->effect, &sparkLink, 8);
+        link->flares[1] = (struct AttachmentTrailFlare *)flare_beam_effect_create(&sparkParameters, 0x68, &spark, 0,
+                           0x27, 0, 0, -1, eventKey, group);
+        if (link->flares[1] != 0) {
+            memcpy(&link->flares[1]->spark, &sparkLink, 8);
         }
     }
 }
-typedef struct Game100810Control {
+typedef struct AttachmentTrailControl {
     u8 unk_00[0x84];
-    u8 unk_84;
-} Game100810Control;
+    u8 computerControlled;
+} AttachmentTrailControl;
 
-typedef struct Game100810TrailPoint {
+typedef struct AttachmentTrailPoint {
     Vec3f position;
-    f32 unk_0C;
+    f32 distance;
     f32 width;
-} Game100810TrailPoint;
+} AttachmentTrailPoint;
 
-typedef struct Game100810TrailVertex {
+typedef struct AttachmentTrailVertex {
     s16 x, y, z;
     s16 flag;
     s16 s, t;
     u8 r, g, b, a;
-} Game100810TrailVertex;
+} AttachmentTrailVertex;
 
-typedef struct Game100810Trail {
+typedef struct AttachmentTrail {
     u8 unk_00;
     u8 group;
     u8 unk_02[0xA];
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
     Vec3f position;
     u8 unk_1C[2];
@@ -270,224 +274,225 @@ typedef struct Game100810Trail {
     s8 head;
     u8 unk_2F[0x55];
     void *vertexBuffers[4];
-    Game100810TrailPoint *points;
-    Game100810Link *link;
-} Game100810Trail;
+    AttachmentTrailPoint *points;
+    AttachmentTrailState *link;
+} AttachmentTrail;
 
-void func_150D4D58(Vec3f *arg0, Vec3f *arg1, f32 arg2, u8 arg3, s32 arg4);
+void attachment_trail_emit_sparks(Vec3f *arg0, Vec3f *arg1, f32 arg2, u8 arg3, s32 arg4);
 
-s32 func_150D3A68(Game100810Trail *arg0) {
-    Game100810Link *link;
-    Game100810TrailPoint *points;
+s32 attachment_trail_sample(AttachmentTrail *trail) {
+    AttachmentTrailState *link;
+    AttachmentTrailPoint *points;
     Actor *actor;
-    s32 key;
-    Vec3f prev;
+    s32 attachment;
+    Vec3f previous;
     Vec3f delta;
     f32 length;
-    Vec3f target;
-    Game100810EffectLink *sub;
-    Game100810Control *control;
+    Vec3f end;
+    AttachmentTrailSpark *spark;
+    AttachmentTrailControl *control;
     u8 oldMode;
 
-    link = arg0->link;
-    points = arg0->points;
+    link = trail->link;
+    points = trail->points;
     actor = link->actor;
-    key = (s32)link->handle;
+    attachment = (s32)link->attachment;
     if (actor->interaction_state == 0 || actor->unique_id != link->actorKey) {
         return 0;
     }
     if (gFrameTicks > 0) {
-        prev = arg0->position;
-        switch (func_150D4AE0(&arg0->position.x, &target.x, actor, key)) {
+        previous = trail->position;
+        switch (attachment_trail_get_endpoints(&trail->position.x, &end.x, actor, attachment)) {
         case 0:
-            if (link->effects[0] != NULL) {
-                link->effects[0]->state &= ~2;
+            if (link->flares[0] != NULL) {
+                link->flares[0]->flags &= ~2;
             }
-            if (link->effects[1] != NULL) {
-                link->effects[1]->state &= ~2;
+            if (link->flares[1] != NULL) {
+                link->flares[1]->flags &= ~2;
             }
-            arg0->flags &= ~4;
+            trail->flags &= ~4;
             return 1;
         case 1:
-            if (!(arg0->flags & 4)) {
-                prev = arg0->position;
+            if (!(trail->flags & 4)) {
+                previous = trail->position;
             }
-            arg0->flags |= 4;
-            if (link->effects[0] != NULL) {
-                link->effects[0]->start = arg0->position;
-                link->effects[0]->end = target;
-                link->effects[0]->state &= ~4;
-                link->effects[0]->state |= 2;
+            trail->flags |= 4;
+            if (link->flares[0] != NULL) {
+                link->flares[0]->start = trail->position;
+                link->flares[0]->end = end;
+                link->flares[0]->flags &= ~4;
+                link->flares[0]->flags |= 2;
             }
-            if (link->effects[1] != NULL) {
-                link->effects[1]->start = arg0->position;
-                link->effects[1]->end = target;
-                link->effects[1]->state &= ~4;
-                link->effects[1]->state |= 2;
+            if (link->flares[1] != NULL) {
+                link->flares[1]->start = trail->position;
+                link->flares[1]->end = end;
+                link->flares[1]->flags &= ~4;
+                link->flares[1]->flags |= 2;
             }
             break;
         case 2:
-            if (!(arg0->flags & 4)) {
-                prev = arg0->position;
+            if (!(trail->flags & 4)) {
+                previous = trail->position;
             }
-            arg0->flags |= 4;
-            if (link->effects[0] != NULL) {
-                link->effects[0]->state &= ~2;
+            trail->flags |= 4;
+            if (link->flares[0] != NULL) {
+                link->flares[0]->flags &= ~2;
             }
-            if (link->effects[1] != NULL) {
-                link->effects[1]->state &= ~2;
+            if (link->flares[1] != NULL) {
+                link->flares[1]->flags &= ~2;
             }
             break;
         }
-        delta.x = arg0->position.x - prev.x;
-        delta.y = arg0->position.y - prev.y;
-        delta.z = arg0->position.z - prev.z;
+        delta.x = trail->position.x - previous.x;
+        delta.y = trail->position.y - previous.y;
+        delta.z = trail->position.z - previous.z;
         length = vector_length(&delta);
         {
-            Game100810TrailPoint *entry = &points[arg0->head];
+            AttachmentTrailPoint *entry = &points[trail->head];
 
-            entry->position = arg0->position;
-            entry->unk_0C = length;
+            entry->position = trail->position;
+            entry->distance = length;
             entry->width = 100.0f;
         }
-        arg0->head++;
-        if (arg0->head == arg0->capacity) {
-            arg0->head = 0;
+        trail->head++;
+        if (trail->head == trail->capacity) {
+            trail->head = 0;
         }
-        arg0->count++;
-        if (arg0->head == arg0->tail) {
-            arg0->tail++;
-            if (arg0->tail == arg0->capacity) {
-                arg0->tail = 0;
+        trail->count++;
+        if (trail->head == trail->tail) {
+            trail->tail++;
+            if (trail->tail == trail->capacity) {
+                trail->tail = 0;
             }
-            arg0->count--;
+            trail->count--;
         }
-        control = (Game100810Control *)actor->extension;
+        control = (AttachmentTrailControl *)actor->extension;
         if (control != NULL) {
-            sub = (link->effects[1] != NULL) ? &link->effects[1]->effect : NULL;
-            oldMode = link->active;
-            if (control->unk_84 != 0) {
+            spark = (link->flares[1] != NULL) ? &link->flares[1]->spark : NULL;
+            oldMode = link->mode;
+            if (control->computerControlled != 0) {
                 if (actor->stickSpeed > 6.0f) {
-                    link->active = 0;
+                    link->mode = 0;
                 } else if (actor->stickSpeed > 3.0f) {
-                    link->active = 1;
+                    link->mode = 1;
                 } else {
-                    link->active = 2;
+                    link->mode = 2;
                 }
             } else if ((u8)(actor - gActors) >= 4) {
-                link->active = 1;
+                link->mode = 1;
             } else if (gPlayerControllers[(u8)(actor - gActors)]->stick_y > 20) {
-                link->active = 0;
+                link->mode = 0;
             } else if (gPlayerControllers[(u8)(actor - gActors)]->stick_y < -20) {
-                link->active = 2;
+                link->mode = 2;
             } else {
-                link->active = 1;
+                link->mode = 1;
             }
-            if (link->active == 0) {
-                if (sub != NULL) {
-                    sub->scale = 2.1f;
+            if (link->mode == 0) {
+                if (spark != NULL) {
+                    spark->targetSize = 2.1f;
                 }
-                link->field18 = 50.0f;
-                if (oldMode != link->active) {
+                link->targetWidth = 50.0f;
+                if (oldMode != link->mode) {
                     u8 *out;
 
                     if (actor_get_reverse_velocity((struct ActorVelocityOwner *)actor, &out) == 0) {
                         out = (u8 *)&gVectorZero;
                     }
-                    func_150D4D58(&arg0->position, (Vec3f *)out, actor->yaw, arg0->unk_0C, arg0->group);
+                    attachment_trail_emit_sparks(&trail->position, (Vec3f *)out, actor->yaw, trail->eventKey,
+                        trail->group);
                 }
-            } else if (link->active == 2) {
-                if (sub != NULL) {
-                    sub->scale = 0.2f;
+            } else if (link->mode == 2) {
+                if (spark != NULL) {
+                    spark->targetSize = 0.2f;
                 }
-                link->field18 = 10.0f;
-                // rom-evidence: lbu $v0,0x5($t0) at 0x150D3F60 reloads active and beq $v0,$a1 at 0x150D3F6C tests it against oldMode; the other arm holds only the join code. Without it 800
-                if (oldMode != link->active) {
+                link->targetWidth = 10.0f;
+                // rom-evidence: lbu $v0,0x5($t0) at 0x150D3F60 reloads mode and beq $v0,$a1 at 0x150D3F6C tests it against oldMode; the other arm holds only the join code. Without it 800
+                if (oldMode != link->mode) {
                 }
             } else {
-                link->field18 = 20.0f;
-                if (sub != NULL) {
-                    sub->scale = 1.0f;
+                link->targetWidth = 20.0f;
+                if (spark != NULL) {
+                    spark->targetSize = 1.0f;
                 }
             }
         }
     }
-    link->field14 += (link->field18 - link->field14) * 0.35000002f;
+    link->width += (link->targetWidth - link->width) * 0.35000002f;
     return 1;
 }
 
-s32 func_150D3FD4(Game100810Trail *arg0) {
-    Game100810Link *link;
-    Game100810TrailPoint *points;
+s32 attachment_trail_trim(AttachmentTrail *trail) {
+    AttachmentTrailState *link;
+    AttachmentTrailPoint *points;
     f32 total;
     f32 inverse;
-    u8 *object;
-    f32 volume;
-    f32 limit;
+    u8 *velocity;
+    f32 speed;
+    f32 maxLength;
     f32 fraction;
     f32 x, y, z;
-    Game100810TrailPoint *point;
-    Game100810TrailPoint *next;
+    AttachmentTrailPoint *point;
+    AttachmentTrailPoint *next;
     s32 index;
 
-    link = arg0->link;
-    points = arg0->points;
+    link = trail->link;
+    points = trail->points;
     if (gCutsceneState[0] != 1) {
-        if (actor_get_reverse_velocity((struct ActorVelocityOwner *)link->actor, &object) != 0) {
-            volume = vector_length(object);
+        if (actor_get_reverse_velocity((struct ActorVelocityOwner *)link->actor, &velocity) != 0) {
+            speed = vector_length(velocity);
         } else {
-            volume = 0.0f;
+            speed = 0.0f;
         }
     } else if (gCameras->specialFlags & 4) {
-        volume = 0.0f;
+        speed = 0.0f;
     } else {
-        volume = 128.0f;
+        speed = 128.0f;
     }
-    if (volume < 10.0f) {
-        limit = 0.0f;
-    } else if (volume > 70.0f) {
-        limit = 600.0f;
+    if (speed < 10.0f) {
+        maxLength = 0.0f;
+    } else if (speed > 70.0f) {
+        maxLength = 600.0f;
     } else {
-        limit = (volume - 10.0f) * 0.016666668f * 600.0f;
+        maxLength = (speed - 10.0f) * 0.016666668f * 600.0f;
     }
-    if (arg0->count >= 2) {
+    if (trail->count >= 2) {
         s32 current;
 
         total = 0.0f;
-        index = arg0->head - 1;
+        index = trail->head - 1;
         if (index < 0) {
-            index = arg0->capacity - 1;
+            index = trail->capacity - 1;
         }
-        while (index != arg0->tail) {
+        while (index != trail->tail) {
             current = index;
             index--;
             if (index < 0) {
-                index = arg0->capacity - 1;
+                index = trail->capacity - 1;
             }
             point = &points[current];
             next = &points[index];
-            total += point->unk_0C;
-            if (!(limit < total)) {
+            total += point->distance;
+            if (!(maxLength < total)) {
                 continue;
             }
             // RULE-EXCEPTION: mixed zero spelling, the reference materialises a separate zero here (0x150D416C mtc1 $zero,$ft1); 0.0f keeps it in $fs4 and scores 3013 (frame 0x98)
-            if (point->unk_0C != 0) {
-                fraction = (total - limit) / point->unk_0C;
+            if (point->distance != 0) {
+                fraction = (total - maxLength) / point->distance;
                 x = next->position.x - point->position.x;
                 y = next->position.y - point->position.y;
                 z = next->position.z - point->position.z;
                 next->position.x = next->position.x - x * fraction;
                 next->position.y = next->position.y - y * fraction;
                 next->position.z = next->position.z - z * fraction;
-                point->unk_0C *= 1.0f - fraction;
+                point->distance *= 1.0f - fraction;
             }
-            total = limit;
-            while (index != arg0->tail) {
-                arg0->tail++;
-                if (arg0->tail == arg0->capacity) {
-                    arg0->tail = 0;
+            total = maxLength;
+            while (index != trail->tail) {
+                trail->tail++;
+                if (trail->tail == trail->capacity) {
+                    trail->tail = 0;
                 }
-                arg0->count--;
+                trail->count--;
             }
         }
         if (total != 0.0f) {
@@ -496,25 +501,25 @@ s32 func_150D3FD4(Game100810Trail *arg0) {
             inverse = 0.0f;
         }
     }
-    if (arg0->count >= 2) {
+    if (trail->count >= 2) {
         f32 scale;
         f32 remaining;
         s32 slot;
 
-        slot = arg0->head;
+        slot = trail->head;
         remaining = total;
-        scale = link->field14 * inverse;
+        scale = link->width * inverse;
         do {
-            Game100810TrailPoint *entry;
+            AttachmentTrailPoint *entry;
 
             slot--;
             if (slot < 0) {
-                slot = arg0->capacity - 1;
+                slot = trail->capacity - 1;
             }
             entry = &points[slot];
             entry->width = remaining * scale;
-            remaining -= entry->unk_0C;
-        } while (slot != arg0->tail);
+            remaining -= entry->distance;
+        } while (slot != trail->tail);
     }
     return 1;
 }
@@ -528,8 +533,8 @@ Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
-Gfx *func_150D4300(Game100810Trail *arg0, Gfx *gdl, s16 arg2) {
-    Game100810Link *link;
+Gfx *attachment_trail_draw(AttachmentTrail *trail, Gfx *gdl, s16 view) {
+    AttachmentTrailState *link;
     Vec3f next;
     Vec3f cur;
     s32 index;
@@ -538,32 +543,33 @@ Gfx *func_150D4300(Game100810Trail *arg0, Gfx *gdl, s16 arg2) {
     Vec3f toCamera;
     Vec3f delta;
     Vec3f normal;
-    Game100810TrailPoint *points;
+    AttachmentTrailPoint *points;
     f32 lengthSquared;
     u8 flag;
     f32 nextWidth;
     f32 curWidth;
     Actor *owner;
-    Game100810TrailVertex *vtx;
+    AttachmentTrailVertex *vtx;
     u8 created;
     s32 x, y, z;
     s32 ix, iy, iz;
 
-    if (arg0->count < 2) {
+    if (trail->count < 2) {
         return gdl;
     }
-    link = arg0->link;
-    points = arg0->points;
+    link = trail->link;
+    points = trail->points;
     owner = link->actor;
     if (owner->jointMatrices == NULL || (owner->hiddenViews & 0xF) == 0xF) {
         return gdl;
     }
-    double_buffer_get(arg0->vertexBuffers, arg2, (arg0->capacity * 3 + 15) * sizeof(Game100810TrailVertex), (void **)&vtx, &created);
+    double_buffer_get(trail->vertexBuffers, view, (trail->capacity * 3 + 15) * sizeof(AttachmentTrailVertex),
+                      (void **)&vtx, &created);
     if (created != 0) {
-        Game100810TrailVertex *v = arg0->vertexBuffers[arg2];
+        AttachmentTrailVertex *v = trail->vertexBuffers[view];
         s32 i;
 
-        for (i = 0; i < arg0->capacity * 2 + 10; i++) {
+        for (i = 0; i < trail->capacity * 2 + 10; i++) {
             v[0].s = 5;
             v[0].t = 0;
             v[0].flag = 0;
@@ -576,20 +582,20 @@ Gfx *func_150D4300(Game100810Trail *arg0, Gfx *gdl, s16 arg2) {
             v += 3;
         }
     }
-    camera = camera_get_position(arg2);
+    camera = camera_get_position(view);
     flag = 1;
     gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[120], 0, 0, 0, 0, 0x78, 0, 0, &flag, 0x3E);
     gdl = render_set_env_color(gdl, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
     gdl = render_set_geometry_mode(gdl, 0x200005, 0x1F0600);
     gdl = render_set_combine_mode(gdl, 0x55, &flag);
     gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, gRenderModes[3][0] | gRenderModes[3][1], &flag);
-    previous = arg0->head - 1;
+    previous = trail->head - 1;
     if (previous < 0) {
-        previous = arg0->capacity - 1;
+        previous = trail->capacity - 1;
     }
     index = previous - 1;
     if (index < 0) {
-        index = arg0->capacity - 1;
+        index = trail->capacity - 1;
     }
     cur = points[previous].position;
     curWidth = points[previous].width;
@@ -686,130 +692,130 @@ Gfx *func_150D4300(Game100810Trail *arg0, Gfx *gdl, s16 arg2) {
             previous = index;
             index--;
             if (index < 0) {
-                index = arg0->capacity - 1;
+                index = trail->capacity - 1;
             }
-            if (previous != arg0->tail) {
+            if (previous != trail->tail) {
                 cur = points[previous].position;
                 next = points[index].position;
                 nextWidth = points[index].width;
             }
-        } while (previous != arg0->tail);
+        } while (previous != trail->tail);
     }
     return gdl;
 }
 
-void func_150D49C0(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    Game100810Link *link;
+void attachment_trail_event(TrailEffect *trail, EffectEvent *event, u8 code) {
+    AttachmentTrailState *link;
     Actor *other;
 
-    link = arg0->data;
-    if ((arg2 == 0) || (arg2 == 0x2E) || (arg2 == 3)) {
-        other = arg1->subject.actor;
-        if ((other == link->actor) || (arg1->unk_04.key == link->actorKey)) {
-            effect_destroy(arg0);
+    link = trail->data;
+    if ((code == 0) || (code == 0x2E) || (code == 3)) {
+        other = event->subject.actor;
+        if ((other == link->actor) || (event->unk_04.key == link->actorKey)) {
+            effect_destroy(trail);
         }
-    } else if (arg2 == 0x2D) {
-        if (link->actor == arg1->subject.actor) {
-            link->actor = arg1->unk_04.actor;
-            link->actorKey = arg1->unk_09;
-            link->handle = actor_find_attachment(link->actor, (link->actor->id == 0x48) ? 0x7A : 0x79, 0);
-        } else if (link->actor == arg1->unk_04.actor) {
-            link->actor = arg1->subject.actor;
-            link->actorKey = arg1->unk_08;
-            link->handle = actor_find_attachment(link->actor, (link->actor->id == 0x48) ? 0x7A : 0x79, 0);
+    } else if (code == 0x2D) {
+        if (link->actor == event->subject.actor) {
+            link->actor = event->unk_04.actor;
+            link->actorKey = event->unk_09;
+            link->attachment = actor_find_attachment(link->actor, (link->actor->id == 0x48) ? 0x7A : 0x79, 0);
+        } else if (link->actor == event->unk_04.actor) {
+            link->actor = event->subject.actor;
+            link->actorKey = event->unk_08;
+            link->attachment = actor_find_attachment(link->actor, (link->actor->id == 0x48) ? 0x7A : 0x79, 0);
         }
     }
 }
 
-/* Four texture ids picked at random, and two points on a model that func_150D4AE0 transforms.
- * Defined at the top of the file, D_800A09C0 changes the code of func_150D4300.
+/* Four texture ids picked at random, and two points on a model that attachment_trail_get_endpoints transforms.
+ * Defined at the top of the file, gAttachmentTrailSparkTextures changes the code of attachment_trail_draw.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const s32 D_800A09C0[4] = { 96, 97, 98, 99 };
-const Vec3f D_800A09D0 = { -151.7874f, -23.267801f, -20.8778f };
-const Vec3f D_800A09DC = { -283.44f, -23.267801f, -20.8778f };
+const s32 gAttachmentTrailSparkTextures[4] = { 96, 97, 98, 99 };
+const Vec3f gAttachmentTrailStart = { -151.7874f, -23.267801f, -20.8778f };
+const Vec3f gAttachmentTrailEnd = { -283.44f, -23.267801f, -20.8778f };
 
 s32 attachment_transform_points(void *, s32, s32, void **, void **, s32);
 
-s32 func_150D4AE0(f32 *arg0, f32 *arg1, Actor *arg2, s32 arg3) {
-    void *sp30[2];
-    void *sp28[2];
+s32 attachment_trail_get_endpoints(f32 *start, f32 *end, Actor *actor, s32 attachment) {
+    void *offsets[2];
+    void *outputs[2];
 
-    if (arg2->jointMatrices != 0) {
-        sp30[0] = &D_800A09D0;
-        sp30[1] = &D_800A09DC;
-        sp28[0] = arg0;
-        sp28[1] = arg1;
-        if (attachment_transform_points(arg2, arg3, 0, sp30, sp28, 2) != 0) {
+    if (actor->jointMatrices != 0) {
+        offsets[0] = &gAttachmentTrailStart;
+        offsets[1] = &gAttachmentTrailEnd;
+        outputs[0] = start;
+        outputs[1] = end;
+        if (attachment_transform_points(actor, attachment, 0, offsets, outputs, 2) != 0) {
             return 1;
         }
         return 0;
     }
-    arg0[0] = arg2->x_position;
-    arg0[1] = arg2->y_position + 100.0f;
-    arg0[2] = arg2->z_position;
-    arg1[0] = arg2->x_position;
-    arg1[1] = arg2->y_position + 100.0f + 500.0f;
-    arg1[2] = arg2->z_position;
+    start[0] = actor->x_position;
+    start[1] = actor->y_position + 100.0f;
+    start[2] = actor->z_position;
+    end[0] = actor->x_position;
+    end[1] = actor->y_position + 100.0f + 500.0f;
+    end[2] = actor->z_position;
     return 2;
 }
-void func_150D4BD4(void *arg0) {
-    func_150D4C2C(arg0);
-    trail_effect_free_later(arg0);
+void attachment_trail_free_later(void *trail) {
+    attachment_trail_stop(trail);
+    trail_effect_free_later(trail);
 }
-void func_150D4C00(void *arg0) {
-    func_150D4C2C(arg0);
-    trail_effect_free(arg0);
+void attachment_trail_free(void *trail) {
+    attachment_trail_stop(trail);
+    trail_effect_free(trail);
 }
 void sound_stop_dynamic(void *, void *, s32);
 
-void func_150D4C2C(TrailEffect *arg0) {
-    Game100810Link *temp_s0;
+void attachment_trail_stop(TrailEffect *trail) {
+    AttachmentTrailState *state;
 
-    temp_s0 = arg0->data;
+    state = trail->data;
     if (gPlayerCountWithBots < 5) {
-        sound_stop_dynamic((void *)&func_150D5124, temp_s0, 0x5B3);
+        sound_stop_dynamic((void *)&attachment_trail_update_sound, state, 0x5B3);
     }
-    sound_stop_dynamic((void *)&func_150D5124, temp_s0, 0x5B4);
-    sound_stop_dynamic((void *)&func_150D5124, temp_s0, 0x5BC);
-    if (temp_s0->effects[0] != 0) {
-        effect_destroy(temp_s0->effects[0]);
+    sound_stop_dynamic((void *)&attachment_trail_update_sound, state, 0x5B4);
+    sound_stop_dynamic((void *)&attachment_trail_update_sound, state, 0x5BC);
+    if (state->flares[0] != 0) {
+        effect_destroy(state->flares[0]);
     }
-    if (temp_s0->effects[1] != 0) {
-        effect_destroy(temp_s0->effects[1]);
+    if (state->flares[1] != 0) {
+        effect_destroy(state->flares[1]);
     }
 }
 
-s32 func_150D4CC4(FlareBeamEffect *arg0) {
-    Game100810EffectLink *link = (Game100810EffectLink *)(arg0 + 1);
-    f32 temp_fv0;
+s32 attachment_trail_update_spark(FlareBeamEffect *spark) {
+    AttachmentTrailSpark *link = (AttachmentTrailSpark *)(spark + 1);
+    f32 size;
     FlareBeamState *flare;
 
-    flare = &arg0->flare;
-    link->timer =
-        (s16)(link->timer - gFrameTicks);
-    if (link->timer < 0) {
-        arg0->beam.texture =
-            (s8)D_800A09C0[random_u32() & 3];
-        link->timer =
+    flare = &spark->flare;
+    link->textureTimer =
+        (s16)(link->textureTimer - gFrameTicks);
+    if (link->textureTimer < 0) {
+        spark->beam.texture =
+            (s8)gAttachmentTrailSparkTextures[random_u32() & 3];
+        link->textureTimer =
             (s16)((random_u32() & 7) + 3);
     }
-    temp_fv0 = flare->size;
+    size = flare->size;
     flare->size +=
-        (link->scale - temp_fv0) * 0.65000004f;
+        (link->targetSize - size) * 0.65000004f;
     return 1;
 }
 
 f32 random_fraction(void);
 void math_spherical_to_vector(s16, s16, f32, void *);
 
-void func_150D4D58(Vec3f *arg0, Vec3f *arg1, f32 arg2, u8 arg3, s32 group) {
+void attachment_trail_emit_sparks(Vec3f *position, Vec3f *reverseVelocity, f32 actorYaw, u8 eventKey, s32 group) {
     SpriteEffectParams packet;
     u32 random1;
     u32 random0;
     s32 count;
     s16 yaw;
-    f32 speed;
+    f32 velocityFactor;
 
     count = (random_u32() % 11U) + 10;
     packet.modes = 0x2203;
@@ -825,7 +831,7 @@ void func_150D4D58(Vec3f *arg0, Vec3f *arg1, f32 arg2, u8 arg3, s32 group) {
     packet.green2 = 0xFF;
     packet.blue2 = 0xFF;
     packet.intensity = 0xFF;
-    packet.position = *arg0;
+    packet.position = *position;
     packet.offset = gVectorZero;
     packet.fadeTime = 10;
     packet.fadeRate = 25;
@@ -840,12 +846,12 @@ void func_150D4D58(Vec3f *arg0, Vec3f *arg1, f32 arg2, u8 arg3, s32 group) {
     packet.visibility = 0;
     packet.viewMask = 0xFF;
     packet.resizeRate = 1.0f;
-    yaw = arg2 * 182.04445f;
+    yaw = actorYaw * 182.04445f;
     yaw >>= 8;
     yaw += 0x40;
     do {
-        speed = random_fraction() * 0.223f + 0.80500007f;
-        packet.texture = D_800A09C0[random_u32() & 3];
+        velocityFactor = random_fraction() * 0.223f + 0.80500007f;
+        packet.texture = gAttachmentTrailSparkTextures[random_u32() & 3];
         packet.timer = (random_u32() % 18U) + 27;
         packet.alpha = (random_u32() % 156U) + 100;
         packet.halfWidth = packet.halfHeight = (random_fraction() * 233.0f) + 199.0f;
@@ -853,123 +859,124 @@ void func_150D4D58(Vec3f *arg0, Vec3f *arg1, f32 arg2, u8 arg3, s32 group) {
         random0 = random_u32();
         math_spherical_to_vector((random1 % 130U) + yaw, (random0 % 81U) - 64,
                       (random_fraction() * 10.0f) + 5.0f, &packet.velocity);
-        packet.velocity.x -= arg1->x * speed;
-        packet.velocity.z -= arg1->z * speed;
+        packet.velocity.x -= reverseVelocity->x * velocityFactor;
+        packet.velocity.z -= reverseVelocity->z * velocityFactor;
         packet.gravity = random_fraction() * 0.646f + -0.794f;
         packet.flags &= ~0xC0;
         random1 = (random_u32() & 1) ? 0x80 : 0;
         random0 = (random_u32() & 1) ? 0x40 : 0;
         packet.flags |= (s32)(random0 | random1);
-        sprite_effect_create_with_ground(&packet, 1, NULL, 0, arg3, group);
+        sprite_effect_create_with_ground(&packet, 1, NULL, 0, eventKey, group);
         count--;
     } while (count > 0);
 }
 
 void sound_stop(u16);
 
-s32 func_150D5124(SoundSource *arg0, s32 arg1, u32 *arg2, s32 arg3, s32 *arg4, s32 arg5, u16 *arg6) {
-    s32 target = 0;
-    s32 pitch = 0;
-    Game100810Link *state;
+s32 attachment_trail_update_sound(SoundSource *source, s32 active, u32 *volume, s32 pan, s32 *cents, s32 mix,
+                                  u16 *sound) {
+    s32 targetLevel = 0;
+    s32 targetPitch = 0;
+    AttachmentTrailState *state;
     s32 level;
     s32 currentPitch;
     Actor *owner;
 
-    state = arg0->owner;
-    level = arg0->value;
-    currentPitch = *arg4;
-    if (arg0->key == 0x5B3) {
+    state = source->owner;
+    level = source->value;
+    currentPitch = *cents;
+    if (source->key == 0x5B3) {
         owner = state->actor;
         if (owner != 0) {
-            target = owner->heightAboveGround * 25.0f;
-            if (target > 5000) {
-                target = 5000;
-            } else if (target < 500) {
-                target = 0;
+            targetLevel = owner->heightAboveGround * 25.0f;
+            if (targetLevel > 5000) {
+                targetLevel = 5000;
+            } else if (targetLevel < 500) {
+                targetLevel = 0;
             }
-            pitch += owner->heightAboveGround * 5.0f;
-            if (pitch > 1000) {
-                pitch = 1000;
+            targetPitch += owner->heightAboveGround * 5.0f;
+            if (targetPitch > 1000) {
+                targetPitch = 1000;
             }
         }
-        if (state->active == 2) {
-            target += 7000;
-        } else if (state->active == 1) {
-            target += 7000;
-            pitch = 400;
+        if (state->mode == 2) {
+            targetLevel += 7000;
+        } else if (state->mode == 1) {
+            targetLevel += 7000;
+            targetPitch = 400;
         } else {
-            pitch = 400;
-            if (target != 0) {
-                level = target;
+            targetPitch = 400;
+            if (targetLevel != 0) {
+                level = targetLevel;
             }
         }
-    } else if (arg0->key == 0x5BC) {
-        target = 24000;
-        if (state->active == 0) {
+    } else if (source->key == 0x5BC) {
+        targetLevel = 24000;
+        if (state->mode == 0) {
             level = 24000;
         } else {
-            target = 400;
+            targetLevel = 400;
         }
-    } else if (arg0->key == 0x5B4) {
-        if (state->active == 0) {
-            target = 16000;
-            pitch = 400;
+    } else if (source->key == 0x5B4) {
+        if (state->mode == 0) {
+            targetLevel = 16000;
+            targetPitch = 400;
             level = 16000;
-        } else if (state->active == 1 || gPlayerCountWithBots >= 5) {
-            target = 12000;
+        } else if (state->mode == 1 || gPlayerCountWithBots >= 5) {
+            targetLevel = 12000;
         } else {
-            pitch = 400;
+            targetPitch = 400;
         }
     }
-    if (level != target) {
-        if (level < target) {
+    if (level != targetLevel) {
+        if (level < targetLevel) {
             level += gFrameTicks << 8;
-            if (level > target) {
-                level = target;
+            if (level > targetLevel) {
+                level = targetLevel;
             }
         } else {
             level -= gFrameTicks << 8;
-            if (level < target) {
-                level = target;
+            if (level < targetLevel) {
+                level = targetLevel;
             }
         }
     }
-    if (currentPitch != pitch) {
-        if (currentPitch < pitch) {
+    if (currentPitch != targetPitch) {
+        if (currentPitch < targetPitch) {
             currentPitch += gFrameTicks << 8;
-            if (currentPitch > pitch) {
-                currentPitch = pitch;
+            if (currentPitch > targetPitch) {
+                currentPitch = targetPitch;
             }
         } else {
             currentPitch -= gFrameTicks * 8;
-            if (currentPitch < pitch) {
-                currentPitch = pitch;
+            if (currentPitch < targetPitch) {
+                currentPitch = targetPitch;
             }
         }
     }
     if (level < 500) {
         level = 0;
-    } else if (*arg6 == 0) {
-        arg0->unk_00 = arg0->key;
-        *arg6 = arg0->key;
+    } else if (*sound == 0) {
+        source->unk_00 = source->key;
+        *sound = source->key;
     }
-    arg0->x = (s32)state->actor->x_position;
-    arg0->y = (s32)state->actor->y_position;
-    arg0->z = (s32)state->actor->z_position;
+    source->x = (s32)state->actor->x_position;
+    source->y = (s32)state->actor->y_position;
+    source->z = (s32)state->actor->z_position;
     if (gCutsceneState[0] == 1) {
-        arg0->value = level >> 1;
-        *arg2 >>= 1;
+        source->value = level >> 1;
+        *volume >>= 1;
     } else {
-        arg0->value = level;
+        source->value = level;
     }
-    arg0->cents = currentPitch;
-    *arg4 = (s16)currentPitch;
-    if (*arg2 == 0) {
-        if (arg0->handle != 0) {
-            sound_stop(arg0->handle);
-            arg0->handle = 0;
+    source->cents = currentPitch;
+    *cents = (s16)currentPitch;
+    if (*volume == 0) {
+        if (source->handle != 0) {
+            sound_stop(source->handle);
+            source->handle = 0;
         }
-        *arg6 = 0;
+        *sound = 0;
     }
     return 0;
 }

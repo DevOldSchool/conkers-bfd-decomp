@@ -17,7 +17,7 @@ typedef struct LinkedTrailSpriteTextures {
 } LinkedTrailSpriteTextures;
 
 /* trail_create_with_linked_sprite picks one of the four source indices at random.
- * The values match D_800A09C0 in game_100810.
+ * The values match gAttachmentTrailSparkTextures in game_100810.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const LinkedTrailSpriteTextures gLinkedTrailSpriteTextures = { { 96, 97, 98, 99 } };

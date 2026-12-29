@@ -8214,3 +8214,39 @@ actor_beam_flare_free_later = 0x151012D8; // type:func
 actor_beam_flare_free = 0x15101300; // type:func
 actor_beam_end_sprite_free_later = 0x15101328; // type:func
 actor_beam_end_sprite_free = 0x15101350; // type:func
+
+// Attachment trail points, flares and sound. Evidence: docs/evidence/names/attachment_trail_names.md
+attachment_trail_create = 0x150D3360; // type:func
+attachment_trail_get_endpoints = 0x150D4AE0; // type:func
+gAttachmentTrailStart = 0x800A09D0;
+gAttachmentTrailEnd = 0x800A09DC;
+attachment_trail_sample = 0x150D3A68; // type:func
+attachment_trail_trim = 0x150D3FD4; // type:func
+attachment_trail_draw = 0x150D4300; // type:func
+attachment_trail_update_spark = 0x150D4CC4; // type:func
+attachment_trail_emit_sparks = 0x150D4D58; // type:func
+gAttachmentTrailSparkTextures = 0x800A09C0;
+attachment_trail_event = 0x150D49C0; // type:func
+attachment_trail_free_later = 0x150D4BD4; // type:func
+attachment_trail_free = 0x150D4C00; // type:func
+attachment_trail_stop = 0x150D4C2C; // type:func
+attachment_trail_update_sound = 0x150D5124; // type:func
+
+// Context action 3 and its aimed stream. Evidence: docs/evidence/names/aimed_stream_names.md
+aimed_stream_get_origin = 0x150D8B10; // type:func
+aimed_stream_get_axis = 0x150D8B3C; // type:func
+aimed_stream_create = 0x150D8B88; // type:func
+aimed_stream_send_speed = 0x150DA5EC; // type:func
+aimed_stream_event = 0x150DA50C; // type:func
+aimed_stream_advance_point = 0x150D8D84; // type:func
+aimed_stream_stop_emission = 0x150D8E1C; // type:func
+aimed_stream_update_points = 0x150D8E4C; // type:func
+aimed_stream_emit = 0x150D8FAC; // type:func
+aimed_stream_trace = 0x150D942C; // type:func
+aimed_stream_draw = 0x150D9C7C; // type:func
+gAimedStreamTextureIds = 0x80090A74;
+aimed_stream_emit_impact = 0x150DA67C; // type:func
+aimed_stream_mist_update = 0x150DA628; // type:func
+aimed_stream_stop_sound = 0x150DA484; // type:func
+aimed_stream_free_later = 0x150DA4B4; // type:func
+aimed_stream_free = 0x150DA4E0; // type:func

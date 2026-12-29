@@ -831,7 +831,7 @@ ActorAttachment *attachment_find_by_id(s32 attachmentId, Actor *preferredActor) 
 }
 s32 player_get_stat(s16, s16);
 void actor_ground_spray_create(Actor *, u8, s32);
-void func_150D3360(Actor *, u8, s32);
+void attachment_trail_create(Actor *, u8, s32);
 void actor_view_timer_create();
 void twin_jets_create(void *, u8, s32);
 
@@ -859,7 +859,7 @@ void attachment_apply_actor_effects(ActorAttachment *attachment, Actor *actor) {
         light_effect_create_swing_at_joint(actor, 0xFF, 1);
         break;
     case 0x5D:
-        func_150D3360(actor, 0xFF, 1);
+        attachment_trail_create(actor, 0xFF, 1);
         actor_ground_spray_create(actor, 0xFF, 1);
         break;
     case 0x3D:

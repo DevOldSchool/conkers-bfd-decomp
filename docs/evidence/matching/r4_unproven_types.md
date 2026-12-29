@@ -32,7 +32,7 @@ the maker turns up. The byte comparison cannot show that such a type is wrong.
 | `func_151D8718` | `game_204660.c` | Offsets only |
 | `Game131F30Handle.shape`, owner in `Game131F30Spark` | `game_131F30.c` | The owner is probably `struct178` |
 | `Game169510Grow` | `game_169510.c` | Maker not traced |
-| `Game100810Link.effects` | `game_100810.c` | Class of the effects |
+| `AttachmentTrailState.flares` | `game_100810.c` | [Both traced](../names/attachment_trail_names.md) to flare_beam_effect_create |
 | `Game1CC440Attachments` | `game_1CC440.c` | Class of the members; `Game1CC440NodeData` is another view of the same bytes |
 | `Game1E37D0RingState.data` | `game_1E37D0.c` | `func_151B7678` reads it as an `EffectOwner`; that holds for the two makers found, but the data is whatever the caller copies |
 | `GameE7380Payload` | `game_E7380.c` | No maker passes this callback's number (`func_150BA424`) |

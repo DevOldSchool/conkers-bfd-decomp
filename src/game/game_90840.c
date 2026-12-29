@@ -1177,7 +1177,7 @@ void action_dialogue_close(void);
 s32 action_dialogue_is_closed(void);
 s32 actor_add_attachment_set(void *, s32, f32, s32);
 Actor *actor_find_by_id(u8);
-void func_150D8B88(void *);
+void aimed_stream_create(void *);
 void *liquid_stream_create(u8);
 void actor_start_effect_fuse(void *);
 void gun_smoke_stop(void *);
@@ -1493,7 +1493,7 @@ s32 player_dispatch_context_action(Actor *actor, s32 held, s32 pressed, f32 dela
                     actor->counter5 = 0x10;
                     if (((PlayerActionState *)actor->extension)->unk_D == 0) {
                         ((PlayerActionState *)actor->extension)->unk_D = 1;
-                        func_150D8B88(actor);
+                        aimed_stream_create(actor);
                     }
                 }
             }

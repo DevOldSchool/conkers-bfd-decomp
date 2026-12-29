@@ -2070,7 +2070,7 @@ void rising_beam_update_initial_size(u8 *);
 void rising_beam_update_released_size(u8 *);
 s32 jet_spark_update(u8 *);
 s32 func_150D317C(BeamEffect *);
-s32 func_150D4CC4(void *);
+s32 attachment_trail_update_spark(void *);
 s32 flame_column_update(u8 *);
 s32 flare_beam_pulse_size(u8 *);
 s32 twin_jet_glow_update(void *);
@@ -2249,7 +2249,7 @@ s32 (*gBeamEffectUpdateCallbacks2[])(void *) = {
     (BeamUpdateCallback)rising_beam_update_released_size,
     (BeamUpdateCallback)jet_spark_update,
     (BeamUpdateCallback)func_150D317C,
-    (BeamUpdateCallback)func_150D4CC4,
+    (BeamUpdateCallback)attachment_trail_update_spark,
     (BeamUpdateCallback)flame_column_update,
     (BeamUpdateCallback)flare_beam_pulse_size,
     (BeamUpdateCallback)twin_jet_glow_update,

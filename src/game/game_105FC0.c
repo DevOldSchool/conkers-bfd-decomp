@@ -13,79 +13,79 @@
  */
 
 /* The payload of a trail with a sound. */
-typedef struct Game105FC0SoundPayload {
+typedef struct AimedStreamSound {
     u8 unk_00[0x30];
     u16 sound;
-} Game105FC0SoundPayload;
+} AimedStreamSound;
 
-void func_150DA484(struct TrailEffect *);
+void aimed_stream_stop_sound(struct TrailEffect *);
 void sound_stop(s32 arg0, u16 arg1);
 void actor_get_aim_vectors(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
 
-void func_150D8B10(Actor *arg0, Vec3f *arg1) {
-    arg1->x = arg0->x_position;
-    arg1->y = (arg0->y_position + 20.0f);
-    arg1->z = arg0->z_position;
+void aimed_stream_get_origin(Actor *actor, Vec3f *position) {
+    position->x = actor->x_position;
+    position->y = (actor->y_position + 20.0f);
+    position->z = actor->z_position;
 }
 
-void func_150D8B3C(void *arg0, void *arg1) {
-    Vec3f first;
-    Vec3f second;
-    actor_get_aim_vectors(arg0, &first, &second, arg1,
+void aimed_stream_get_axis(void *actor, void *axis) {
+    Vec3f direction;
+    Vec3f pitchAxis;
+    actor_get_aim_vectors(actor, &direction, &pitchAxis, axis,
                   (gMultiplayer != 0) ? 0.84000003f : 1.1520001f);
 }
-typedef struct Game105FC0Payload {
+typedef struct AimedStreamEmitter {
     void *owner;
-    u8 kind;
-    Vec3f first;
-    Vec3f second;
-    Vec3f velocity;
-    f32 value2C;
+    u8 ownerKey;
+    Vec3f initialPosition;
+    Vec3f previousPosition;
+    Vec3f previousAxis;
+    f32 remainingTime;
     s16 sound;
-    f32 value34;
-    f32 value38;
-    f32 length;
-    Vec3f offset;
+    f32 emissionPhase;
+    f32 texturePhase;
+    f32 speedScale;
+    Vec3f impactCounters;
     u8 flags;
-    s8 timer;
-} Game105FC0Payload;
+    s8 attackTicks;
+} AimedStreamEmitter;
 void music_change(s32, s32, s32);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void *memcpy(void *, const void *, u32);
-void func_150D8B3C(void *, void *);
+void aimed_stream_get_axis(void *, void *);
 void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 s32 guRandom(void);
 
-void func_150D8B88(Actor *owner) {
+void aimed_stream_create(Actor *owner) {
     TrailEffectParams spawn;
-    TrailEffect *object;
-    Game105FC0Payload payload;
+    TrailEffect *trail;
+    AimedStreamEmitter payload;
     Vec3f position;
-    ActorExtension *entity;
+    ActorExtension *extension;
 
     if (owner->extension != 0) {
         if (gLevel == LEVEL_W2_BOILERROOM) {
             music_change(0xA, 0x37, 0);
         }
-        func_150D8B10(owner, &spawn.position);
-        payload.timer = 0;
+        aimed_stream_get_origin(owner, &spawn.position);
+        payload.attackTicks = 0;
         payload.flags = 1;
         payload.owner = owner;
-        payload.kind = owner->unique_id;
+        payload.ownerKey = owner->unique_id;
         position = spawn.position;
-        payload.first = position;
-        payload.second = position;
-        func_150D8B3C(owner, &payload.velocity);
-        payload.length = 0.017241f;
+        payload.initialPosition = position;
+        payload.previousPosition = position;
+        aimed_stream_get_axis(owner, &payload.previousAxis);
+        payload.speedScale = 0.017241f;
         payload.sound = sound_play((guRandom() % 2) + 0x1B6, 0x7FFFU, 0, 0, 0, 0, 0, 0, 500, 5000);
-        payload.value34 = 0.0f;
-        payload.value2C = 0.0f;
-        payload.offset.x = 0.0f;
-        payload.offset.y = 0.0f;
-        payload.offset.z = 0.0f;
-        payload.value38 = -16384.0f;
-        entity = owner->extension;
-        if (entity != 0 && entity->computerControlled != 0) {
+        payload.emissionPhase = 0.0f;
+        payload.remainingTime = 0.0f;
+        payload.impactCounters.x = 0.0f;
+        payload.impactCounters.y = 0.0f;
+        payload.impactCounters.z = 0.0f;
+        payload.texturePhase = -16384.0f;
+        extension = owner->extension;
+        if (extension != 0 && extension->computerControlled != 0) {
             payload.flags &= 0xFFFE;
         }
         spawn.capacity = 0x32;
@@ -94,40 +94,40 @@ void func_150D8B88(Actor *owner) {
         spawn.callbackSet = 2;
         spawn.updateCallback3 = 5;
         spawn.groundMaterial = 0;
-        object = trail_effect_create(&spawn, (void *)0x50, 0x24, 0xE, 1, 0x11, 3, 0xFF, 0, 0xFF, 1);
-        if (object != 0) {
-            memcpy(object->data, &payload, 0x50U);
+        trail = trail_effect_create(&spawn, (void *)0x50, 0x24, 0xE, 1, 0x11, 3, 0xFF, 0, 0xFF, 1);
+        if (trail != 0) {
+            memcpy(trail->data, &payload, 0x50U);
         }
     }
 }
 
 
-void func_150D8D84(Vec3f *arg0, Vec3f *arg1, f32 arg2) {
-    Vec3f sp4;
+void aimed_stream_advance_point(Vec3f *position, Vec3f *velocity, f32 step) {
+    Vec3f previousVelocity;
 
-    sp4 = *arg1;
-    arg1->y += -1.9120001f * arg2;
-    arg0->x += sp4.x * arg2;
-    arg0->y += (sp4.y * arg2) + (-0.95600003f * arg2 * arg2);
-    arg0->z += sp4.z * arg2;
+    previousVelocity = *velocity;
+    velocity->y += -1.9120001f * step;
+    position->x += previousVelocity.x * step;
+    position->y += (previousVelocity.y * step) + (-0.95600003f * step * step);
+    position->z += previousVelocity.z * step;
 }
-void func_150D8E1C(TrailEffect *arg0) {
-    arg0->updateCallback2 = 0;
-    arg0->flags &= 0xFFFD;
-    arg0->flags |= 8;
-    arg0->flags |= 1;
-    arg0->timer = 0x28;
+void aimed_stream_stop_emission(TrailEffect *trail) {
+    trail->updateCallback2 = 0;
+    trail->flags &= 0xFFFD;
+    trail->flags |= 8;
+    trail->flags |= 1;
+    trail->timer = 0x28;
 }
-typedef struct Game105FC0Sub {
+typedef struct AimedStreamControls {
     u8 unk_0[0x78];
-    u8 unk_78;
+    u8 currentAction;
     u8 unk_79[0x11];
-    u16 unk_8A;
+    u16 heldButtons;
     u8 unk_8C[0x11E];
-    s16 count;
-} Game105FC0Sub;
+    s16 attackCount;
+} AimedStreamControls;
 
-typedef struct Game105FC0Owner {
+typedef struct AimedStreamOwner {
     s32 interactionState;
     u8 id[0x10];
     Vec3f position;
@@ -136,125 +136,125 @@ typedef struct Game105FC0Owner {
     u8 unk_3C[0x18E];
     u8 health;
     u8 unk_1CB[0x151];
-    Game105FC0Sub *sub;
-} Game105FC0Owner;
+    AimedStreamControls *extension;
+} AimedStreamOwner;
 
-typedef struct Game105FC0Timer {
-    Game105FC0Owner *owner;
-    u8 pad4[0x2C];
+typedef struct AimedStreamTimers {
+    AimedStreamOwner *owner;
+    u8 unk_4[0x2C];
     u16 sound;
-    u8 pad32[6];
-    f32 phase;
+    u8 unk_32[6];
+    f32 texturePhase;
     u8 unk_3C[4];
-    f32 unk_40;
-    f32 unk_44;
-    f32 unk_48;
-    u8 unk_4C;
-    s8 count;
-} Game105FC0Timer;
+    f32 splatPhase;
+    f32 trailPhase;
+    f32 mistPhase;
+    u8 flags;
+    s8 attackTicks;
+} AimedStreamTimers;
 
-typedef struct Game105FC0State {
+typedef struct AimedStreamTrail {
     u8 unk_0;
     u8 group;
     u8 unk_2[0xA];
-    u8 unk_C;
+    u8 eventKey;
     u8 unk_D[3];
     Vec3f origin;
-    u8 pad1C[2];
+    u8 unk_1C[2];
     u16 flags;
-    u8 pad20[5];
+    u8 unk_20[5];
     u8 capacity;
-    u8 pad26[6];
-    s8 mode;
-    s8 stop;
-    s8 current;
-    u8 pad2F[0x25];
-    Vec3f position;
-    u8 pad60[0x34];
+    u8 unk_26[6];
+    s8 count;
+    s8 tail;
+    s8 head;
+    u8 unk_2F[0x25];
+    Vec3f lightPosition;
+    u8 unk_60[0x34];
     u8 *samples;
-    Game105FC0Timer *timer;
-} Game105FC0State;
+    AimedStreamTimers *timer;
+} AimedStreamTrail;
 
-typedef struct Game105FC0TrailRecord {
+typedef struct AimedStreamPoint {
     Vec3f position;
     Vec3f velocity;
     f32 length;
     u8 alpha;
-    u8 pad1D[3];
+    u8 unk_1D[3];
     f32 texture;
-} Game105FC0TrailRecord;
+} AimedStreamPoint;
 
-s32 func_150D8E4C(Game105FC0State *arg0) {
-    Game105FC0Timer *timer;
-    Game105FC0TrailRecord *samples;
+s32 aimed_stream_update_points(AimedStreamTrail *trail) {
+    AimedStreamTimers *timer;
+    AimedStreamPoint *samples;
 
-    timer = arg0->timer;
-    samples = (Game105FC0TrailRecord *)arg0->samples;
-    if ((arg0->mode < 2) && (arg0->flags & 8)) {
+    timer = trail->timer;
+    samples = (AimedStreamPoint *)trail->samples;
+    if ((trail->count < 2) && (trail->flags & 8)) {
         return 0;
     } else {
-        s32 index = arg0->current;
+        s32 index = trail->head;
 
-        while (index != arg0->stop) {
+        while (index != trail->tail) {
             index--;
             if (index < 0) {
-                index = arg0->capacity - 1;
+                index = trail->capacity - 1;
             }
-            func_150D8D84(&samples[index].position, &samples[index].velocity, gFrameTimeStep);
+            aimed_stream_advance_point(&samples[index].position, &samples[index].velocity, gFrameTimeStep);
         }
     }
-    if (arg0->mode > 0) {
-        arg0->position = samples[arg0->stop].position;
+    if (trail->count > 0) {
+        trail->lightPosition = samples[trail->tail].position;
     } else {
-        arg0->position.x = 0.0f;
-        arg0->position.y = 0.0f;
-        arg0->position.z = 0.0f;
+        trail->lightPosition.x = 0.0f;
+        trail->lightPosition.y = 0.0f;
+        trail->lightPosition.z = 0.0f;
     }
-    timer->count += gFrameTicks;
-    if (timer->count >= 0x3D) {
-        if (timer->owner != NULL && timer->owner->sub != NULL) {
-            timer->owner->sub->count += 1;
+    timer->attackTicks += gFrameTicks;
+    if (timer->attackTicks >= 0x3D) {
+        if (timer->owner != NULL && timer->owner->extension != NULL) {
+            timer->owner->extension->attackCount += 1;
         }
-        timer->count = 0;
+        timer->attackTicks = 0;
     }
     return 1;
 }
-s32 func_150D8FAC(Game105FC0State *arg0) {
-    Game105FC0Payload *data = (Game105FC0Payload *)arg0->timer;
-    Game105FC0TrailRecord *samples = (Game105FC0TrailRecord *)arg0->samples;
-    Game105FC0Owner *owner = data->owner;
+s32 aimed_stream_emit(AimedStreamTrail *trail) {
+    AimedStreamEmitter *data = (AimedStreamEmitter *)trail->timer;
+    AimedStreamPoint *samples = (AimedStreamPoint *)trail->samples;
+    AimedStreamOwner *owner = data->owner;
     Vec3f position;
     Vec3f velocity;
 
     // RULE-EXCEPTION: redundant test, u8 <= 0 is the reference's bgtzl at 0x150D900C; == 0 scores 200 (bnezl)
-    if (owner->sub->unk_78 != 3 || owner->health <= 0) {
-        func_150D8E1C((TrailEffect *)arg0);
+    if (owner->extension->currentAction != 3 || owner->health <= 0) {
+        aimed_stream_stop_emission((TrailEffect *)trail);
     }
-    // RULE-EXCEPTION: operand order, 0x150D9028 lbu t8,0x4(s1) loads data->kind before owner->uniqueId; data->kind first scores 20
-    if (owner->interactionState == 0 || owner->uniqueId != data->kind) {
+    // RULE-EXCEPTION: operand order, 0x150D9028 lbu t8,0x4(s1) loads data->ownerKey before owner->uniqueId; data->ownerKey first scores 20
+    if (owner->interactionState == 0 || owner->uniqueId != data->ownerKey) {
         return 0;
     }
-    func_150D8B10((Actor *)owner, &position);
-    func_150D8B3C(owner, &velocity);
-    arg0->origin = position;
+    aimed_stream_get_origin((Actor *)owner, &position);
+    aimed_stream_get_axis(owner, &velocity);
+    trail->origin = position;
     if (data->flags & 1) {
         // RULE-EXCEPTION: once-used copy, flags shifts temporaries from 0x150D8FF8 (lw t6,0x31C(s2)); the inline test scores 704, an unused u16 565
-        u16 flags = owner->sub->unk_8A;
+        u16 flags = owner->extension->heldButtons;
 
         if (flags & 0x2000) {
-            data->length += 0.001379f * gFrameTimeStep;
-            if (data->length > 0.042931f) {
-                data->length = 0.042931f;
+            data->speedScale += 0.001379f * gFrameTimeStep;
+            if (data->speedScale > 0.042931f) {
+                data->speedScale = 0.042931f;
             }
         } else {
-            data->length -= 0.001379f * gFrameTimeStep;
-            if (data->length < 0.017241f) {
-                data->length = 0.017241f;
+            data->speedScale -= 0.001379f * gFrameTimeStep;
+            if (data->speedScale < 0.017241f) {
+                data->speedScale = 0.017241f;
             }
         }
     }
-    data->value34 += 0.38000003f * gFrameTimeStep;
-    if (data->value34 > 1.0f) {
+    data->emissionPhase += 0.38000003f * gFrameTimeStep;
+    if (data->emissionPhase > 1.0f) {
         f32 time;
         f32 inv;
         f32 step;
@@ -265,17 +265,17 @@ s32 func_150D8FAC(Game105FC0State *arg0) {
         Vec3f posStep;
         Vec3f velStep;
 
-        time = data->value2C + gFrameTimeStep;
-        inv = 1.0f / data->value34;
-        curPos = data->second;
-        curVel = data->velocity;
+        time = data->remainingTime + gFrameTimeStep;
+        inv = 1.0f / data->emissionPhase;
+        curPos = data->previousPosition;
+        curVel = data->previousAxis;
         step = time * inv;
-        deltaPos.x = position.x - data->second.x;
-        deltaPos.y = position.y - data->second.y;
-        deltaPos.z = position.z - data->second.z;
-        deltaVel.x = velocity.x - data->velocity.x;
-        deltaVel.y = velocity.y - data->velocity.y;
-        deltaVel.z = velocity.z - data->velocity.z;
+        deltaPos.x = position.x - data->previousPosition.x;
+        deltaPos.y = position.y - data->previousPosition.y;
+        deltaPos.z = position.z - data->previousPosition.z;
+        deltaVel.x = velocity.x - data->previousAxis.x;
+        deltaVel.y = velocity.y - data->previousAxis.y;
+        deltaVel.z = velocity.z - data->previousAxis.z;
         posStep.x = deltaPos.x * inv;
         posStep.y = deltaPos.y * inv;
         posStep.z = deltaPos.z * inv;
@@ -283,28 +283,28 @@ s32 func_150D8FAC(Game105FC0State *arg0) {
         velStep.y = deltaVel.y * inv;
         velStep.z = deltaVel.z * inv;
         do {
-            Game105FC0TrailRecord *sample = &samples[arg0->current];
+            AimedStreamPoint *sample = &samples[trail->head];
 
             sample->position = curPos;
-            sample->velocity.x = data->length * curVel.x;
-            sample->velocity.y = data->length * curVel.y;
-            sample->velocity.z = data->length * curVel.z;
+            sample->velocity.x = data->speedScale * curVel.x;
+            sample->velocity.y = data->speedScale * curVel.y;
+            sample->velocity.z = data->speedScale * curVel.z;
             sample->length = 0.0f;
             sample->alpha = 0xFF;
             sample->texture = 0.0f;
-            func_150D8D84(&sample->position, &sample->velocity, time);
-            arg0->current++;
+            aimed_stream_advance_point(&sample->position, &sample->velocity, time);
+            trail->head++;
             time -= step;
-            if (arg0->current == arg0->capacity) {
-                arg0->current = 0;
+            if (trail->head == trail->capacity) {
+                trail->head = 0;
             }
-            arg0->mode++;
-            if (arg0->current == arg0->stop) {
-                arg0->stop++;
-                if (arg0->stop == arg0->capacity) {
-                    arg0->stop = 0;
+            trail->count++;
+            if (trail->head == trail->tail) {
+                trail->tail++;
+                if (trail->tail == trail->capacity) {
+                    trail->tail = 0;
                 }
-                arg0->mode--;
+                trail->count--;
             }
             curPos.x += posStep.x;
             curPos.y += posStep.y;
@@ -312,52 +312,52 @@ s32 func_150D8FAC(Game105FC0State *arg0) {
             curVel.x += velStep.x;
             curVel.y += velStep.y;
             curVel.z += velStep.z;
-            data->value34 -= 1.0f;
-        } while (data->value34 > 1.0f);
-        data->second = curPos;
-        data->velocity = curVel;
-        data->value2C = time;
+            data->emissionPhase -= 1.0f;
+        } while (data->emissionPhase > 1.0f);
+        data->previousPosition = curPos;
+        data->previousAxis = curVel;
+        data->remainingTime = time;
     }
     return 1;
 }
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-typedef struct Game105FC0Target {
-    u8 pad0[4];
-    u8 kind;
-    u8 pad5[0xF];
+typedef struct AimedStreamTarget {
+    u8 unk_0[4];
+    u8 modelIndex;
+    u8 unk_5[0xF];
     Vec3f position;
-    u8 pad20[0x1C];
-    f32 speed;
-    u8 pad40[0xE5];
-    u8 grounded;
-    u8 pad126[0x3E];
-    f32 headingX;
-    f32 headingZ;
-    u8 pad16C[0xAC];
-    s32 timer;
-    u8 pad21C[0x16];
-    u8 action;
-    u8 pad233[0x1E];
+    u8 unk_20[0x1C];
+    f32 xzVelocity;
+    u8 unk_40[0xE5];
+    u8 immune;
+    u8 unk_126[0x3E];
+    f32 extraVelocityX;
+    f32 extraVelocityZ;
+    u8 unk_16C[0xAC];
+    s32 scriptCommand;
+    u8 unk_21C[0x16];
+    u8 scriptKey;
+    u8 unk_233[0x1E];
     u8 mode;
-    u8 pad252[0x9A];
-    s32 hit;
-} Game105FC0Target;
+    u8 unk_252[0x9A];
+    s32 hitFlag;
+} AimedStreamTarget;
 
-typedef struct Game105FC0Blob {
+typedef struct AimedStreamTriangle {
     s16 v[9];
-} Game105FC0Blob;
+} AimedStreamTriangle;
 
-typedef struct Game105FC0Hit {
-    Game105FC0Target *object;
+typedef struct AimedStreamHit {
+    AimedStreamTarget *actor;
     f32 distance;
     Vec3f position;
     u8 unk_14[0x30];
-    Game105FC0Blob blob;
+    AimedStreamTriangle triangle;
     u8 unk_56[3];
-    u8 count;
-    u8 pad5A[0xA];
-} Game105FC0Hit;
+    u8 type;
+    u8 unk_5A[0xA];
+} AimedStreamHit;
 
 void func_1000F91C(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
 f32 math_atan2(f32, f32);
@@ -365,43 +365,43 @@ void math_approach_xz(f32, f32, f32, f32 *, f32 *);
 s32 actor_take_hit(void *, s32, u16, s32);
 f32 math_wrap_range(f32, f32, f32);
 void shot_cast_ray(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
-void func_150DA67C(struct Game105FC0State *, struct Game105FC0Hit *, Vec3f *);
+void aimed_stream_emit_impact(struct AimedStreamTrail *, struct AimedStreamHit *, Vec3f *);
 
-s32 func_150D942C(Game105FC0State *arg0) {
-    Game105FC0Timer *timer;
-    Game105FC0TrailRecord *records;
+s32 aimed_stream_trace(AimedStreamTrail *trail) {
+    AimedStreamTimers *timer;
+    AimedStreamPoint *records;
     f32 length;
-    Game105FC0Owner *owner;
+    AimedStreamOwner *owner;
     Vec3f *previous;
-    Game105FC0TrailRecord *record;
+    AimedStreamPoint *record;
     Vec3f delta;
     s32 index;
     f32 inverse;
     Vec3f direction;
 
-    timer = arg0->timer;
-    records = (Game105FC0TrailRecord *)arg0->samples;
+    timer = trail->timer;
+    records = (AimedStreamPoint *)trail->samples;
     owner = timer->owner;
-    if (arg0->mode >= 2) {
+    if (trail->count >= 2) {
         length = 0.0f;
-        index = arg0->current;
-        if (arg0->flags & 2) {
-            previous = &arg0->origin;
+        index = trail->head;
+        if (trail->flags & 2) {
+            previous = &trail->origin;
         } else {
             index--;
             if (index < 0) {
-                index = arg0->capacity - 1;
+                index = trail->capacity - 1;
             }
             previous = &records[index].position;
         }
         do {
             f32 excess;
-            Game105FC0Hit hit;
+            AimedStreamHit hit;
 
             inverse = -9999.0f;
             index--;
             if (index < 0) {
-                index = arg0->capacity - 1;
+                index = trail->capacity - 1;
             }
             record = &records[index];
             delta.x = record->position.x - previous->x;
@@ -422,12 +422,12 @@ s32 func_150D942C(Game105FC0State *arg0) {
                     record->length *= 1.0f - excess;
                 }
                 length = 1195.0f;
-                while (index != arg0->stop) {
-                    arg0->stop++;
-                    if (arg0->stop == arg0->capacity) {
-                        arg0->stop = 0;
+                while (index != trail->tail) {
+                    trail->tail++;
+                    if (trail->tail == trail->capacity) {
+                        trail->tail = 0;
                     }
-                    arg0->mode--;
+                    trail->count--;
                 }
             }
             if (record->length != 0.0f) {
@@ -439,48 +439,49 @@ s32 func_150D942C(Game105FC0State *arg0) {
                 }
                 shot_cast_ray(owner, previous->x, previous->y, previous->z, direction.x, direction.y, direction.z,
                               &hit, record->length, 0, 0, 1, -1, 0, 0);
-                if (hit.count != 0) {
-                    func_150DA67C(arg0, &hit, &direction);
-                    if (hit.count >= 2) {
-                        Game105FC0Target *target = hit.object;
+                if (hit.type != 0) {
+                    aimed_stream_emit_impact(trail, &hit, &direction);
+                    if (hit.type >= 2) {
+                        AimedStreamTarget *target = hit.actor;
 
-                        target->hit = 1;
-                        if (target->kind == 0x3A) {
-                            target->action = 0xA;
-                            target->timer = 0;
-                        } else if (target->kind == 0x10 && target->mode == 1) {
+                        target->hitFlag = 1;
+                        if (target->modelIndex == 0x3A) {
+                            target->scriptKey = 0xA;
+                            target->scriptCommand = 0;
+                        } else if (target->modelIndex == 0x10 && target->mode == 1) {
                             f32 dx = target->position.x - hit.position.x;
                             f32 dz = target->position.z - hit.position.z;
                             f32 falloff = 1.0f - (length - 50.0f) * 0.0010526315f;
                             f32 speed = falloff * 0.455f + 0.201f;
 
-                            math_approach_xz(dx, dz, speed, &target->headingX, &target->headingZ);
-                            if (target->action == 0xF) {
-                                target->timer = 0;
+                            math_approach_xz(dx, dz, speed, &target->extraVelocityX, &target->extraVelocityZ);
+                            if (target->scriptKey == 0xF) {
+                                target->scriptCommand = 0;
                             }
-                        } else if (target->kind == 0x10) {
+                        } else if (target->modelIndex == 0x10) {
                             f32 dx = record->position.x - owner->position.x;
                             f32 dz = record->position.z - owner->position.z;
 
-                            if (target->action == 0x10) {
+                            if (target->scriptKey == 0x10) {
                                 f32 distance;
                                 f32 scale;
 
-                                target->speed *= 0.72f;
+                                target->xzVelocity *= 0.72f;
                                 distance = sqrtf(dx * dx + dz * dz);
                                 scale = 1.0f / (distance * -0.07f);
-                                math_approach_xz(dx * scale, dz * scale, 0.7f, &target->headingX, &target->headingZ);
+                                math_approach_xz(dx * scale, dz * scale, 0.7f, &target->extraVelocityX,
+                                    &target->extraVelocityZ);
                             }
-                            if (target->grounded == 0) {
-                                target->action = 0xF;
-                                target->timer = 0;
+                            if (target->immune == 0) {
+                                target->scriptKey = 0xF;
+                                target->scriptCommand = 0;
                             }
-                        } else if (target->kind == 0x91) {
-                            target->action = 3;
-                            target->timer = 0;
-                        } else if (target->kind == 0x90) {
-                            target->action = 0x2C;
-                            target->timer = 0;
+                        } else if (target->modelIndex == 0x91) {
+                            target->scriptKey = 3;
+                            target->scriptCommand = 0;
+                        } else if (target->modelIndex == 0x90) {
+                            target->scriptKey = 0x2C;
+                            target->scriptCommand = 0;
                         } else {
                             actor_take_hit(target, 0xE0036,
                                           ((u16)(math_atan2(direction.x, direction.z) * 10430.378f) - 0x4000) | 1,
@@ -491,12 +492,12 @@ s32 func_150D942C(Game105FC0State *arg0) {
                     length -= record->length;
                     record->length = hit.distance;
                     length += record->length;
-                    while (index != arg0->stop) {
-                        arg0->stop++;
-                        if (arg0->stop == arg0->capacity) {
-                            arg0->stop = 0;
+                    while (index != trail->tail) {
+                        trail->tail++;
+                        if (trail->tail == trail->capacity) {
+                            trail->tail = 0;
                         }
-                        arg0->mode--;
+                        trail->count--;
                     }
                     if (timer->sound != 0) {
                         func_1000F91C(timer->sound, 0x7FFF, 0, 0, 0, record->position.x, record->position.y,
@@ -505,31 +506,31 @@ s32 func_150D942C(Game105FC0State *arg0) {
                 }
             }
             previous = &record->position;
-        } while (index != arg0->stop);
+        } while (index != trail->tail);
     }
-    if (arg0->mode >= 2) {
+    if (trail->count >= 2) {
         s32 i;
-        Game105FC0TrailRecord *entry;
+        AimedStreamPoint *entry;
         f32 sum;
 
-        timer->phase += -395.0f * gFrameTimeStep;
-        timer->phase = math_wrap_range(timer->phase, 16383.0f, -16384.0f);
+        timer->texturePhase += -395.0f * gFrameTimeStep;
+        timer->texturePhase = math_wrap_range(timer->texturePhase, 16383.0f, -16384.0f);
         sum = 0.0f;
-        i = arg0->current;
+        i = trail->head;
         for (;;) {
             i--;
             if (i < 0) {
-                i = arg0->capacity - 1;
+                i = trail->capacity - 1;
             }
             entry = &records[i];
             sum += entry->length;
-            entry->texture = math_wrap_range(timer->phase + sum * 29.029999f, 16383.0f, -16384.0f);
-            if (i == arg0->stop) {
+            entry->texture = math_wrap_range(timer->texturePhase + sum * 29.029999f, 16383.0f, -16384.0f);
+            if (i == trail->tail) {
                 break;
             }
         }
     }
-    if (arg0->mode >= 2) {
+    if (trail->count >= 2) {
         f32 fade;
         f32 sum;
         f32 range;
@@ -540,11 +541,11 @@ s32 func_150D942C(Game105FC0State *arg0) {
         sum = 0.0f;
         range = length - fade;
         scale = 1.0f / range;
-        i = arg0->current;
+        i = trail->head;
         do {
             i--;
             if (i < 0) {
-                i = arg0->capacity - 1;
+                i = trail->capacity - 1;
             }
             record = &records[i];
             sum += record->length;
@@ -556,7 +557,7 @@ s32 func_150D942C(Game105FC0State *arg0) {
             } else {
                 record->alpha = 155;
             }
-        } while (i != arg0->stop);
+        } while (i != trail->tail);
     }
     return 1;
 }
@@ -568,14 +569,14 @@ Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
-Gfx *func_150D9C7C(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
-    Game105FC0TrailRecord *records;
+Gfx *aimed_stream_draw(TrailEffect *trail, Gfx *gdl, s16 view) {
+    AimedStreamPoint *records;
     Vec3f next;
     Vec3f cur;
     Vec3f toCamera;
     Vec3f delta;
     Vec3f normal;
-    Game105FC0Payload *state;
+    AimedStreamEmitter *state;
     Vec3f *camera;
     s32 index;
     s32 previous;
@@ -586,36 +587,36 @@ Gfx *func_150D9C7C(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
     f32 curTexture;
     Vtx_t *vtx;
 
-    if (arg0->count < 2) {
+    if (trail->count < 2) {
         return gdl;
     }
-    state = arg0->data;
-    records = arg0->points;
-    double_buffer_get(arg0->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
+    state = trail->data;
+    records = trail->points;
+    double_buffer_get(trail->buffers, view, (trail->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
     if (vtx == NULL) {
         return gdl;
     }
-    camera = camera_get_position(arg2);
+    camera = camera_get_position(view);
     flag = 1;
     gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[146], 0, 0, 0, 0, 0x92, 0, 0, &flag, 3);
     gdl = render_set_geometry_mode(gdl, 0x220005, 0x1D0600);
     gdl = render_set_combine_mode(gdl, 0x4E, &flag);
     gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, gRenderModes[3][0] | gRenderModes[3][1], &flag);
-    if (arg0->flags & 2) {
-        index = arg0->head - 1;
+    if (trail->flags & 2) {
+        index = trail->head - 1;
         if (index < 0) {
-            index = arg0->capacity - 1;
+            index = trail->capacity - 1;
         }
-        cur = arg0->position;
-        curTexture = state->value38;
+        cur = trail->position;
+        curTexture = state->texturePhase;
     } else {
-        previous = arg0->head - 1;
+        previous = trail->head - 1;
         if (previous < 0) {
-            previous = arg0->capacity - 1;
+            previous = trail->capacity - 1;
         }
         index = previous - 1;
         if (index < 0) {
-            index = arg0->capacity - 1;
+            index = trail->capacity - 1;
         }
         cur = records[previous].position;
         curTexture = records[previous].texture;
@@ -723,95 +724,95 @@ Gfx *func_150D9C7C(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
         previous = index;
         index--;
         if (index < 0) {
-            index = arg0->capacity - 1;
+            index = trail->capacity - 1;
         }
         cur = records[previous].position;
         next = records[index].position;
         alpha = records[index].alpha;
         curTexture = records[previous].texture;
         nextTexture = records[index].texture;
-    } while (previous != arg0->tail);
+    } while (previous != trail->tail);
     return gdl;
 }
-void func_150DA484(TrailEffect *arg0) {
-    Game105FC0SoundPayload *temp_v0;
+void aimed_stream_stop_sound(TrailEffect *trail) {
+    AimedStreamSound *state;
     u16 sound;
 
-    temp_v0 = arg0->data;
-    sound = temp_v0->sound;
+    state = trail->data;
+    sound = state->sound;
     if (sound != 0) {
         sound_stop(sound & 0xFFFF, sound);
     }
 }
-void func_150DA4B4(void *arg0) {
-    func_150DA484(arg0);
-    trail_effect_free_later(arg0);
+void aimed_stream_free_later(void *trail) {
+    aimed_stream_stop_sound(trail);
+    trail_effect_free_later(trail);
 }
-void func_150DA4E0(void *arg0) {
-    func_150DA484(arg0);
-    trail_effect_free(arg0);
+void aimed_stream_free(void *trail) {
+    aimed_stream_stop_sound(trail);
+    trail_effect_free(trail);
 }
 
 /* Event 0x44: the new length of the trails of one actor. */
-typedef struct Game105FC0LengthEvent {
+typedef struct AimedStreamSpeedEvent {
     void *owner;
-    u8 kind;
-    f32 length;
-} Game105FC0LengthEvent;
+    u8 ownerKey;
+    f32 speedScale;
+} AimedStreamSpeedEvent;
 
-void func_150DA50C(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void aimed_stream_event(TrailEffect *trail, EffectEvent *message, u8 code) {
     s32 value;
-    Game105FC0Payload *data;
+    AimedStreamEmitter *data;
 
-    data = arg0->data;
-    value = arg2;
+    data = trail->data;
+    value = code;
     if (value == 0x44) {
-        if ((arg1->subject.address == (s32)data->owner) || (arg1->unk_04.key == data->kind)) {
-            Game105FC0LengthEvent *event = (Game105FC0LengthEvent *)arg1;
+        if ((message->subject.address == (s32)data->owner) || (message->unk_04.key == data->ownerKey)) {
+            AimedStreamSpeedEvent *event = (AimedStreamSpeedEvent *)message;
 
-            data->length = event->length;
+            data->speedScale = event->speedScale;
         }
     } else if (value == 0) {
-        value = arg1->subject.address;
-        if (((s32)data->owner == value) || (data->kind == arg1->unk_04.key)) {
-            effect_destroy(arg0);
+        value = message->subject.address;
+        if (((s32)data->owner == value) || (data->ownerKey == message->unk_04.key)) {
+            effect_destroy(trail);
         }
     } else if (value == 0x2D) {
-        if ((s32)data->owner == arg1->subject.address) {
-            data->owner = (void *)arg1->unk_04.address;
-            data->kind = arg1->unk_09;
-        } else if ((s32)data->owner == arg1->unk_04.address) {
-            data->owner = (void *)arg1->subject.address;
-            data->kind = arg1->unk_08;
+        if ((s32)data->owner == message->subject.address) {
+            data->owner = (void *)message->unk_04.address;
+            data->ownerKey = message->unk_09;
+        } else if ((s32)data->owner == message->unk_04.address) {
+            data->owner = (void *)message->subject.address;
+            data->ownerKey = message->unk_08;
         }
     }
 }
 void trail_effect_send_event(void *, u8);
 
-void func_150DA5EC(Actor *arg0, f32 arg1) {
+void aimed_stream_send_speed(Actor *owner, f32 speedScale) {
     struct {
-        void *object;
-        u8 type;
-        f32 value;
+        void *actor;
+        u8 ownerKey;
+        f32 scale;
     } packet;
 
-    packet.object = arg0;
-    packet.type = arg0->unique_id;
-    packet.value = arg1;
+    packet.actor = owner;
+    packet.ownerKey = owner->unique_id;
+    packet.scale = speedScale;
     trail_effect_send_event(&packet, 0x44);
 }
 void sprite_apply_horizontal_sway(s32, s32, s32, s32);
 void vector_damp(void *, f32, s32);
 
-s32 func_150DA628(s32 arg0, s32 arg1) {
+s32 aimed_stream_mist_update(s32 sprite, s32 previousPosition) {
     struct {
         s32 state;
         s32 pad;
     } locals;
 
-    locals.state = arg0 + 0xA8;
-    sprite_apply_horizontal_sway(arg0, arg0 + 0xAC, locals.state, arg0 + 0xAA);
-    vector_damp((void *)(arg0 + 0x58), *(f32 *)(locals.state + 0xC), locals.state);
+    locals.state = sprite + 0xA8;
+    sprite_apply_horizontal_sway(sprite, sprite + 0xAC, locals.state, sprite + 0xAA);
+    vector_damp((void *)(sprite + 0x58), *(f32 *)(locals.state + 0xC), locals.state);
     return 1;
 }
 f32 random_fraction(void);
@@ -820,55 +821,55 @@ void liquid_trail_emit_from_surface(void *, void *, void *, u8, s32);
 void liquid_trail_emit_in_cone(void *, void *, void *, u8, s32);
 void liquid_splat_create(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 
-typedef struct Game105FC0SparkAux {
-    u8 field0, field1, field2, field3;
-    f32 x, y, z;
-} Game105FC0SparkAux;
+typedef struct AimedStreamMistSway {
+    u8 phaseX, phaseZ, stepX, stepZ;
+    f32 amplitudeX, amplitudeZ, damping;
+} AimedStreamMistSway;
 
-typedef struct Game105FC0SparkEffect {
+typedef struct AimedStreamMistSprite {
     u8 unk_0[0xA8];
-    Game105FC0SparkAux aux;
-} Game105FC0SparkEffect;
+    AimedStreamMistSway aux;
+} AimedStreamMistSprite;
 
-typedef struct Game105FC0DebrisConfig {
+typedef struct AimedStreamSplashParams {
     Vec3f position;
-    f32 f0C, f10, f14, f18, f1C, f20;
-    s16 s24, s26, s28, s2A, s2C, s2E, s30, s32;
+    f32 widthBase, widthRange, gravityBase, gravityRange, speedBase, speedRange;
+    s16 countBase, countRange, capacityBase, capacityRange, lifeBase, lifeRange, alphaBase, alphaRange;
     u8 kind;
     u8 unk_35[3];
     f32 chance;
-    s16 field3C, field3E;
-    s32 field40;
-} Game105FC0DebrisConfig;
+    s16 fadeOutStart, fadeOutRate;
+    s32 groundMaterial;
+} AimedStreamSplashParams;
 
-typedef struct Game105FC0DebrisBurst {
+typedef struct AimedStreamSplashCone {
     s8 flag;
     f32 x, y, z;
     Vec3f a, b;
     f32 range;
-} Game105FC0DebrisBurst;
+} AimedStreamSplashCone;
 
-typedef struct Game105FC0DebrisSpray {
+typedef struct AimedStreamSurfaceSplash {
     f32 x, y, z;
-    Game105FC0Blob blob;
+    AimedStreamTriangle triangle;
     f32 range;
-} Game105FC0DebrisSpray;
+} AimedStreamSurfaceSplash;
 
-void func_150DA67C(Game105FC0State *arg0, Game105FC0Hit *arg1, Vec3f *arg2) {
-    Game105FC0Target *target;
-    Game105FC0Timer *timer;
+void aimed_stream_emit_impact(AimedStreamTrail *trail, AimedStreamHit *hit, Vec3f *direction) {
+    AimedStreamTarget *target;
+    AimedStreamTimers *timer;
     SpriteEffectParams packet;
-    Game105FC0SparkAux aux;
+    AimedStreamMistSway aux;
 
-    timer = arg0->timer;
-    target = arg1->object;
-    if (arg1->count != 0) {
-        if (arg1->count >= 2 && (target->kind == 0x33 || target->kind == 0x3A)) {
-            timer->unk_48 += (0.19900002f + random_fraction() * 0.15400001f) * gFrameTimeStep;
-            if (timer->unk_48 > 1.0f) {
-                Game105FC0SparkEffect *result;
+    timer = trail->timer;
+    target = hit->actor;
+    if (hit->type != 0) {
+        if (hit->type >= 2 && (target->modelIndex == 0x33 || target->modelIndex == 0x3A)) {
+            timer->mistPhase += (0.19900002f + random_fraction() * 0.15400001f) * gFrameTimeStep;
+            if (timer->mistPhase > 1.0f) {
+                AimedStreamMistSprite *result;
 
-                aux.z = 0.993627f;
+                aux.damping = 0.993627f;
                 packet.texture = 0x6C;
                 packet.modes = 0x5103;
                 packet.geometrySet = 0x200005;
@@ -897,94 +898,94 @@ void func_150DA67C(Game105FC0State *arg0, Game105FC0Hit *arg1, Vec3f *arg2) {
                 packet.offset.x = 0.0f;
                 packet.offset.y = 0.0f;
                 packet.offset.z = 0.0f;
-                packet.position = arg1->position;
+                packet.position = hit->position;
                 packet.velocity = gVectorZero;
                 do {
-                    aux.field0 = random_u32();
+                    aux.phaseX = random_u32();
                     // RULE-EXCEPTION: value-neutral cast, (s16) makes the reference's move t9,v0 at 0x150DA884; without it 975
-                    aux.field1 = (s16)random_u32();
-                    aux.field2 = random_u32() % 5U + 4;
-                    aux.field3 = random_u32() % 5U + 4;
-                    aux.x = random_fraction() * 10.0f;
-                    aux.y = random_fraction() * 10.0f;
+                    aux.phaseZ = (s16)random_u32();
+                    aux.stepX = random_u32() % 5U + 4;
+                    aux.stepZ = random_u32() % 5U + 4;
+                    aux.amplitudeX = random_fraction() * 10.0f;
+                    aux.amplitudeZ = random_fraction() * 10.0f;
                     packet.gravity = random_fraction() * 0.091000006f + 0.101f;
                     packet.flags &= ~0xC0;
                     packet.flags |= (random_u32() & 1 ? 0x40 : 0) | (random_u32() & 1 ? 0x80 : 0);
                     packet.alpha = random_u32() % 101U + 0x64;
                     packet.timer = random_u32() % 11U + 0x46;
                     packet.halfWidth = packet.halfHeight = random_fraction() * 116.0f + 131.0f;
-                    result = sprite_effect_create_with_ground(&packet, 1, NULL, 0x10, arg0->unk_C, arg0->group);
+                    result = sprite_effect_create_with_ground(&packet, 1, NULL, 0x10, trail->eventKey, trail->group);
                     if (result != NULL) {
                         memcpy(&result->aux, &aux, 0x10);
                     }
-                    timer->unk_48 -= 1.0f;
-                } while (timer->unk_48 > 1.0f);
+                    timer->mistPhase -= 1.0f;
+                } while (timer->mistPhase > 1.0f);
             }
         } else {
-            timer->unk_44 += (0.060000002f + random_fraction() * 0.060000002f) * gFrameTimeStep;
-            if (timer->unk_44 > 1.0f) {
-                Game105FC0DebrisConfig config;
-                u8 out[0x24];
+            timer->trailPhase += (0.060000002f + random_fraction() * 0.060000002f) * gFrameTimeStep;
+            if (timer->trailPhase > 1.0f) {
+                AimedStreamSplashParams config;
+                u8 ground[0x24];
 
-                collision_hit_from_ray(out, arg1);
-                config.position = arg1->position;
-                config.f0C = 3.48f;
-                config.s24 = 1;
-                config.s26 = 2;
-                config.s28 = 3;
-                config.s2A = 1;
-                config.s2C = 0x14;
-                config.s2E = 0xA;
-                config.s30 = 0xC8;
-                config.s32 = 0x37;
-                config.field3C = 0x10;
-                config.field3E = 0xF;
-                config.field40 = 0;
+                collision_hit_from_ray(ground, hit);
+                config.position = hit->position;
+                config.widthBase = 3.48f;
+                config.countBase = 1;
+                config.countRange = 2;
+                config.capacityBase = 3;
+                config.capacityRange = 1;
+                config.lifeBase = 0x14;
+                config.lifeRange = 0xA;
+                config.alphaBase = 0xC8;
+                config.alphaRange = 0x37;
+                config.fadeOutStart = 0x10;
+                config.fadeOutRate = 0xF;
+                config.groundMaterial = 0;
                 config.kind = 3;
-                config.f10 = 2.6599998f;
-                config.f14 = 1.3310001f;
-                config.f18 = 1.1600001f;
-                config.f1C = 0.015f;
-                config.f20 = 0.0069999998f;
+                config.widthRange = 2.6599998f;
+                config.gravityBase = 1.3310001f;
+                config.gravityRange = 1.1600001f;
+                config.speedBase = 0.015f;
+                config.speedRange = 0.0069999998f;
                 config.chance = 0.2f;
-                if (arg1->count >= 2) {
-                    Game105FC0DebrisBurst burst;
+                if (hit->type >= 2) {
+                    AimedStreamSplashCone burst;
 
                     burst.flag = 1;
-                    burst.x = -arg2->x;
-                    burst.y = -arg2->y;
-                    burst.z = -arg2->z;
+                    burst.x = -direction->x;
+                    burst.y = -direction->y;
+                    burst.z = -direction->z;
                     burst.a = burst.b = gVectorZero;
                     burst.range = 300.0f;
                     do {
-                        liquid_trail_emit_in_cone(&burst, &config, out, arg0->unk_C, arg0->group);
-                        timer->unk_44 -= 1.0f;
-                    } while (timer->unk_44 > 1.0f);
+                        liquid_trail_emit_in_cone(&burst, &config, ground, trail->eventKey, trail->group);
+                        timer->trailPhase -= 1.0f;
+                    } while (timer->trailPhase > 1.0f);
                 } else {
-                    Game105FC0DebrisSpray spray;
+                    AimedStreamSurfaceSplash spray;
 
-                    spray.x = -arg2->x;
-                    spray.y = -arg2->y;
-                    spray.z = -arg2->z;
-                    spray.blob = arg1->blob;
+                    spray.x = -direction->x;
+                    spray.y = -direction->y;
+                    spray.z = -direction->z;
+                    spray.triangle = hit->triangle;
                     spray.range = 300.0f;
                     do {
-                        liquid_trail_emit_from_surface(&spray, &config, out, arg0->unk_C, arg0->group);
-                        timer->unk_44 -= 1.0f;
-                    } while (timer->unk_44 > 1.0f);
+                        liquid_trail_emit_from_surface(&spray, &config, ground, trail->eventKey, trail->group);
+                        timer->trailPhase -= 1.0f;
+                    } while (timer->trailPhase > 1.0f);
                 }
             }
         }
-        if (arg1->count == 1) {
-            timer->unk_40 += (0.2f + random_fraction() * 0.104f) * gFrameTimeStep;
-            if (timer->unk_40 > 1.0f) {
+        if (hit->type == 1) {
+            timer->splatPhase += (0.2f + random_fraction() * 0.104f) * gFrameTimeStep;
+            if (timer->splatPhase > 1.0f) {
                 do {
                     liquid_splat_create(3, random_fraction() * 30.0f + 15.0f,
-                                  random_u32() % 101U + 0x64, &arg1->blob,
-                                  &arg1->position.x, random_u32() % 81U + 0x3C,
-                                  1, 1, 1, arg0->unk_C, arg0->group);
-                    timer->unk_40 -= 1.0f;
-                } while (timer->unk_40 > 1.0f);
+                                  random_u32() % 101U + 0x64, &hit->triangle,
+                                  &hit->position.x, random_u32() % 81U + 0x3C,
+                                  1, 1, 1, trail->eventKey, trail->group);
+                    timer->splatPhase -= 1.0f;
+                } while (timer->splatPhase > 1.0f);
             }
         }
     }

@@ -2487,7 +2487,7 @@ typedef struct GameB4080CameraTarget {
 
 f32 sinf(f32);
 void math_wrap_degrees_in_place(f32 *);
-void func_150DA5EC(Actor *, f32);
+void aimed_stream_send_speed(Actor *, f32);
 f32 math_wrap_degrees(f32);
 
 s32 bot_aim_at_target(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
@@ -2737,7 +2737,7 @@ s32 bot_aim_at_target(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5
                 actor->moveAngle -= (s32)(yaw * 16.0f);
                 actor->facingAngle = actor->moveAngle;
                 actor->yaw = (s16)(actor->facingAngle + 0x4000) * 0.005493164f;
-                func_150DA5EC(actor, rate);
+                aimed_stream_send_speed(actor, rate);
             } else if (gBotTable->fireTimers[arg0] >= 0) {
                 ((GameB4080CameraLink *)actor->extension)->buttons = 0x2000;
                 if (mode == 1) {

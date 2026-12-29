@@ -873,7 +873,7 @@ s32 volcano_race_flash_update(u8 *, s32);
 s32 gun_smoke_sprite_update(s32, s32);
 s32 liquid_drop_update(s32, s32);
 s32 liquid_drop_land(SpriteEffect *, Vec3f *);
-s32 func_150DA628(s32, s32);
+s32 aimed_stream_mist_update(s32, s32);
 s32 actor_glow_update(SpriteEffect *, s32);
 void func_150C1198(SpriteEffect *);
 s32 actor_beam_start_sprite_visible(void *, s16);
@@ -952,7 +952,7 @@ Game15D730Update gSpriteEffectUpdateCallbacks[] = {
     (Game15D730Update)liquid_drop_update,
     (Game15D730Update)liquid_drop_update_wobble,
     (Game15D730Update)liquid_drop_land,
-    (Game15D730Update)func_150DA628,
+    (Game15D730Update)aimed_stream_mist_update,
     (Game15D730Update)actor_glow_update,
     (Game15D730Update)sprite_effect_pulse_size,
     (Game15D730Update)sprite_effect_update_cutscene_flash,
