@@ -12,16 +12,16 @@ void bzero(void *, s32);
 void upright_sprite_init_vertices(void *, u8, u8, u8, u8);
 
 /* The payload of the timed effect whose end drip_emitter_expire handles. */
-typedef struct Game1C0840Place {
+typedef struct DripEmitterParams {
     s16 x;
     s16 y;
     s16 z;
     s16 height;             // -10000 for none
-    u8 unk_08;
-} Game1C0840Place;
+    u8 makeRipple;
+} DripEmitterParams;
 
-void drip_emitter_expire(TimedEffect *arg0) {
-    Game1C0840Place *pos = (Game1C0840Place *)(arg0 + 1);
+void drip_emitter_expire(TimedEffect *emitter) {
+    DripEmitterParams *pos = (DripEmitterParams *)(emitter + 1);
     s16 height;
     UprightSpritePacket packet;
 
@@ -31,7 +31,7 @@ void drip_emitter_expire(TimedEffect *arg0) {
         packet.unk_96 = height;
     } else {
         packet.unk_96 = (s16)((f32)pos->y - 200.0f);
-        pos->unk_08 = 0;
+        pos->makeRipple = 0;
     }
     packet.x = pos->x;
     packet.y = pos->y;
@@ -41,41 +41,42 @@ void drip_emitter_expire(TimedEffect *arg0) {
     packet.callback = 0xF;
     packet.texture = 0x45;
     packet.unk_86 = 0xA;
-    packet.unk_A3 = pos->unk_08;
+    packet.unk_A3 = pos->makeRipple;
     packet.flags = 0x4880;
     packet.alpha = 0x80;
     upright_sprite_init_vertices(&packet, 0xFF, 0xFF, 0xFF, 0x80);
-    upright_sprite_create(&packet, arg0->unk_0C, arg0->link.group);
-    arg0->timer = (random_u32() & 0x7F) + 0x64;
+    upright_sprite_create(&packet, emitter->unk_0C, emitter->link.group);
+    emitter->timer = (random_u32() & 0x7F) + 0x64;
 }
 void liquid_ripple_create(u8, f32, s16, s32, f32 *, u8, s32);
 
-void func_151934B4(u8 *actor) {
+void drip_sprite_update(u8 *drop) {
     s32 quarter;
     f32 position[3];
     s16 timer;
 
-    if (((Game1C0840Effect *)actor)->packet.halfHeight < ((Game1C0840Effect *)actor)->packet.unk_86) {
-        timer = ((Game1C0840Effect *)actor)->packet.unk_9A;
+    if (((DripSpriteEffect *)drop)->packet.halfHeight < ((DripSpriteEffect *)drop)->packet.unk_86) {
+        timer = ((DripSpriteEffect *)drop)->packet.unk_9A;
         quarter = timer >> 2;
-        ((Game1C0840Effect *)actor)->packet.halfHeight = (quarter * 0x18) / 3;
-        ((Game1C0840Effect *)actor)->packet.halfWidth = (quarter * 6) / 3;
-        ((Game1C0840Effect *)actor)->packet.unk_9A = (s32)((u32)(s32)timer + (u32)gFrameTicks);
+        ((DripSpriteEffect *)drop)->packet.halfHeight = (quarter * 0x18) / 3;
+        ((DripSpriteEffect *)drop)->packet.halfWidth = (quarter * 6) / 3;
+        ((DripSpriteEffect *)drop)->packet.unk_9A = (s32)((u32)(s32)timer + (u32)gFrameTicks);
         return;
     }
 
-    ((Game1C0840Effect *)actor)->packet.unk_84 += 1;
-    if (((Game1C0840Effect *)actor)->packet.unk_84 >= 0x15) {
-        ((Game1C0840Effect *)actor)->packet.unk_84 = 0x14;
+    ((DripSpriteEffect *)drop)->packet.unk_84 += 1;
+    if (((DripSpriteEffect *)drop)->packet.unk_84 >= 0x15) {
+        ((DripSpriteEffect *)drop)->packet.unk_84 = 0x14;
     }
-    ((Game1C0840Effect *)actor)->packet.y = (s32)((u32)(s32)((Game1C0840Effect *)actor)->packet.y - (u32)((s32)((u32)(s32)((Game1C0840Effect *)actor)->packet.unk_84 * (u32)gFrameTicks) >> 1));
-    if (((Game1C0840Effect *)actor)->packet.y < ((Game1C0840Effect *)actor)->packet.unk_96) {
-        if (((Game1C0840Effect *)actor)->packet.unk_A3 == 1) {
-            position[0] = ((Game1C0840Effect *)actor)->packet.x;
-            position[1] = ((Game1C0840Effect *)actor)->packet.unk_96;
-            position[2] = ((Game1C0840Effect *)actor)->packet.z;
-            liquid_ripple_create(5, 30.0f, 0xFF, 0, position, ((Game1C0840Effect *)actor)->unk_0C, ((Game1C0840Effect *)actor)->link.group);
+    ((DripSpriteEffect *)drop)->packet.y = (s32)((u32)(s32)((DripSpriteEffect *)drop)->packet.y - (u32)((s32)((u32)(s32)((DripSpriteEffect *)drop)->packet.unk_84 * (u32)gFrameTicks) >> 1));
+    if (((DripSpriteEffect *)drop)->packet.y < ((DripSpriteEffect *)drop)->packet.unk_96) {
+        if (((DripSpriteEffect *)drop)->packet.unk_A3 == 1) {
+            position[0] = ((DripSpriteEffect *)drop)->packet.x;
+            position[1] = ((DripSpriteEffect *)drop)->packet.unk_96;
+            position[2] = ((DripSpriteEffect *)drop)->packet.z;
+            liquid_ripple_create(5, 30.0f, 0xFF, 0, position, ((DripSpriteEffect *)drop)->unk_0C,
+                                 ((DripSpriteEffect *)drop)->link.group);
         }
-        ((Game1C0840Effect *)actor)->packet.frame = -1;
+        ((DripSpriteEffect *)drop)->packet.frame = -1;
     }
 }

@@ -397,7 +397,7 @@ f32 func_1504B0FC(Actor *arg0, f32 arg1) {
     if (arg0->in_water != 1U || arg0->heightAboveGround >= 10.0f ||
         arg0->y_position < (arg0->waterY - 60.0f) + 20.0f) {
         if (arg0->in_water == 1U) {
-            if ((((arg0->waterY - 50.0f) < arg0->unk1A6) || (((Game77BE0Inner *)arg0->extension)->unk_20 & 1)) &&
+            if ((((arg0->waterY - 50.0f) < arg0->boxFrontY) || (((Game77BE0Inner *)arg0->extension)->unk_20 & 1)) &&
                 arg0->health != 0) {
                 if (arg0->unkB2 > 30) {
                     if (arg0->unkB2 > 1500) {

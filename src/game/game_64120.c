@@ -980,8 +980,8 @@ s32 actor_look_find_candidate(f32 *output, s32 originJoint, s32 basisJoint, s32 
             distance = 0.0f;
         }
         if ((distance < radius && distance < *bestDistance) || preferredType == gActors[index].id) {
-            if (actor_look_accept_target(ownerIndex, originJoint, basisJoint, gActors[index].unk_1A4,
-                                         gActors[index].unk_1AA, gActors[index].unk_1A8, output, yawRange,
+            if (actor_look_accept_target(ownerIndex, originJoint, basisJoint, gActors[index].boxFrontX,
+                                         gActors[index].boxTopY, gActors[index].boxFrontZ, output, yawRange,
                                          bypass, axisMode) != 0) {
                 *bestDistance = distance;
                 found = index;
@@ -1674,42 +1674,42 @@ void actor_update_model_box_points(Actor *actor) {
             y *= m;
             z *= m;
             inv = 127.0f / k;
-            actor->unk_1B8[0] = x * inv;
-            actor->unk_1B8[1] = y * inv;
-            actor->unk_1B8[2] = z * inv;
+            actor->boxForward[0] = x * inv;
+            actor->boxForward[1] = y * inv;
+            actor->boxForward[2] = z * inv;
         } else {
             m = sqrtf(x * x + y * y + z * z);
             if (m) {
                 m = 127.0f / m;
             }
-            actor->unk_1B8[0] = x * m;
-            actor->unk_1B8[1] = y * m;
-            actor->unk_1B8[2] = z * m;
+            actor->boxForward[0] = x * m;
+            actor->boxForward[1] = y * m;
+            actor->boxForward[2] = z * m;
             x = y = z = 0.0f;
         }
-        actor->unk_1A4 = (*v)[3][0] + x;
-        actor->unk1A6 = (*v)[3][1] + y;
-        actor->unk_1A8 = (*v)[3][2] + z;
-        actor->unk_1AA = (*v)[3][1] + by;
-        actor->unk_1AC = actor->unk_1A4 + ax + bx;
-        actor->unk_1AE = actor->unk1A6 + ay + by;
-        actor->unk_1B0 = actor->unk_1A8 + az + bz;
-        actor->unk_1B2 = actor->unk_1A4 - ax + bx;
-        actor->unk_1B4 = actor->unk1A6 - ay + by;
-        actor->unk_1B6 = actor->unk_1A8 - az + bz;
+        actor->boxFrontX = (*v)[3][0] + x;
+        actor->boxFrontY = (*v)[3][1] + y;
+        actor->boxFrontZ = (*v)[3][2] + z;
+        actor->boxTopY = (*v)[3][1] + by;
+        actor->boxPointAX = actor->boxFrontX + ax + bx;
+        actor->boxPointAY = actor->boxFrontY + ay + by;
+        actor->boxPointAZ = actor->boxFrontZ + az + bz;
+        actor->boxPointBX = actor->boxFrontX - ax + bx;
+        actor->boxPointBY = actor->boxFrontY - ay + by;
+        actor->boxPointBZ = actor->boxFrontZ - az + bz;
     } else {
         height = (gModelDescriptors[actor->id] != NULL) ? gModelDescriptors[actor->id]->boxHeight : 0;
         actor_get_size(actor, &h, &u1, &u2);
-        actor->unk_1A4 = actor->x_position;
-        actor->unk1A6 = actor->y_position + (h * 7) / 8;
-        actor->unk_1A8 = actor->z_position;
-        actor->unk_1AA = actor->unk1A6 + height * actor->y_scale;
-        actor->unk_1AC = actor->unk_1A4;
-        actor->unk_1AE = actor->unk_1AA;
-        actor->unk_1B0 = actor->unk_1A8;
-        actor->unk_1B2 = actor->unk_1A4;
-        actor->unk_1B4 = actor->unk_1AA;
-        actor->unk_1B6 = actor->unk_1A8;
+        actor->boxFrontX = actor->x_position;
+        actor->boxFrontY = actor->y_position + (h * 7) / 8;
+        actor->boxFrontZ = actor->z_position;
+        actor->boxTopY = actor->boxFrontY + height * actor->y_scale;
+        actor->boxPointAX = actor->boxFrontX;
+        actor->boxPointAY = actor->boxTopY;
+        actor->boxPointAZ = actor->boxFrontZ;
+        actor->boxPointBX = actor->boxFrontX;
+        actor->boxPointBY = actor->boxTopY;
+        actor->boxPointBZ = actor->boxFrontZ;
         actor->lookYaw = 0;
     }
 }

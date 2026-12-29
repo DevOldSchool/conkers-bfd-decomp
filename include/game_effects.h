@@ -2027,12 +2027,12 @@ typedef struct UprightSpritePacket {
 } UprightSpritePacket;   // size 0xA8
 
 /* Type 0xE: what upright_sprite_create makes of the packet. */
-typedef struct Game1C0840Effect {
+typedef struct DripSpriteEffect {
     EffectLink link;
     u8 unk_0C;
     u8 unk_0D[3];
     UprightSpritePacket packet;
-} Game1C0840Effect;         // size 0xB8
+} DripSpriteEffect;         // size 0xB8
 
 /* How a spark ends: once the timer is below a limit, colour and alpha are timer * rate and the size changes by sizeRate
  * for each 1/60 s. */

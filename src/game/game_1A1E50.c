@@ -97,7 +97,7 @@ void (*gLevelUpdateCallbacks[])(s32) = {
     level_w2_boilerroom_update,
     level_w1_bronto_cavern_update,
     level_w2_outside_molehole_update,
-    func_150DEC90,
+    level_update_rain_and_reset_timer,
     level_w1_barn_update,
     level_w1_inside_safe_update,
     level_w2_harbour_update,

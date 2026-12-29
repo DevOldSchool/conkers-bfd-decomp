@@ -521,17 +521,17 @@ struct Actor {
     /* 0x19E */ u16 groundTriangleIndex;  // index of the ground triangle in the level's list, or in the list of the model stood on for layer 3
     /* 0x1A0 */ u16 groundObjectIndexPlusOne;  // layer 2 placement index plus one, zero for none
     /* 0x1A2 */ u16 groundLayer;  // collision layer the ground was found on, 0 to 3
-    s16 unk_1A4;
-    s16 unk1A6;
-    s16 unk_1A8;
-    s16 unk_1AA;
-    s16 unk_1AC;
-    s16 unk_1AE;
-    s16 unk_1B0;
-    s16 unk_1B2;
-    s16 unk_1B4;
-    s16 unk_1B6;
-    s8  unk_1B8[3];
+    s16 boxFrontX;
+    s16 boxFrontY;
+    s16 boxFrontZ;
+    s16 boxTopY;
+    s16 boxPointAX;
+    s16 boxPointAY;
+    s16 boxPointAZ;
+    s16 boxPointBX;
+    s16 boxPointBY;
+    s16 boxPointBZ;
+    s8  boxForward[3];
     u8  pad1BB;
     s16 unk_1BC;  // position of a joint plus an offset along it, or of the actor when it is not drawn; x, y, z from func_15060BE0
     s16 unk_1BE;

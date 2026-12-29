@@ -487,7 +487,7 @@ void func_150ED748(Actor *arg0) {
                 if (gMultiplayer) {
                     limit = target->y_position + 40.0f;
                 } else {
-                    limit = target->unk_1AA;
+                    limit = target->boxTopY;
                 }
                 turn = func_150ED298(arg0, 0.0f, target->x_position, limit, target->z_position, 0.0f) * 0.001f;
                 limit = 4.0f * gFrameTimeStep;

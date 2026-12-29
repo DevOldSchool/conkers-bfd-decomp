@@ -7,9 +7,9 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_units_up_to_64_bytes.md
  */
 
-void func_15179008(s32 arg0);
+void rain_update(s32 arg0);
 
-void func_150DEC90(s32 arg0) {
-    func_15179008(0);
-    D_800DD444 = 0;
+void level_update_rain_and_reset_timer(s32 arg0) {
+    rain_update(0);
+    gRainStateTimer = 0;
 }

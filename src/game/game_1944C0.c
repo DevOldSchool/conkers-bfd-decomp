@@ -1326,7 +1326,7 @@ EffectClass gEffectTypes[104] = {
         gRadialSpikesSetupDL, NULL, NULL, NULL, NULL, gRadialSpikesEndDL, NULL, NULL, 1,
     },
     /* 7 */ {
-        (EffectNodeCallback)func_151B9CB0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+        (EffectNodeCallback)radial_sprite_emitter_update, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
         NULL, NULL, 0,
     },
     /* 8 */ {
@@ -1411,7 +1411,7 @@ EffectClass gEffectTypes[104] = {
         (EffectDestroyCallback)model_effect_call_free_later, (EffectDestroyCallback)model_effect_call_free, 1,
     },
     /* 26 */ {
-        (EffectNodeCallback)func_15189A00, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+        (EffectNodeCallback)spray_emitter_update, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
         NULL, NULL, -1,
     },
     /* 27 */ {
@@ -1433,7 +1433,8 @@ EffectClass gEffectTypes[104] = {
         NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, -1,
     },
     /* 31 */ {
-        (EffectNodeCallback)func_1518BD60, NULL, NULL, NULL, NULL, NULL, NULL, (EffectEventCallback)func_1518C850,
+        (EffectNodeCallback)actor_trail_emitter_update, NULL, NULL, NULL, NULL, NULL, NULL,
+         (EffectEventCallback)actor_trail_emitter_event,
         NULL, NULL, NULL, NULL, -1,
     },
     /* 32 */ {
@@ -1765,8 +1766,8 @@ EffectClass gEffectTypes[104] = {
     },
 };
 void (*gMovingEffectUpdateCallbacks[22])(void) = {
-    (EffectCallback)func_151B9964,
-    (EffectCallback)func_151797B0,
+    (EffectCallback)radial_sprite_update,
+    (EffectCallback)rain_update_drop,
     (EffectCallback)moving_effect_fade_after_delay,
     NULL, NULL,
     (EffectCallback)func_15174920,
@@ -1778,8 +1779,8 @@ void (*gMovingEffectUpdateCallbacks[22])(void) = {
     (EffectCallback)func_150AED4C,
     (EffectCallback)func_150DE2C4,
     (EffectCallback)func_150E4CBC,
-    (EffectCallback)func_15179CB0,
-    (EffectCallback)func_151934B4,
+    (EffectCallback)rain_update_splash_alpha,
+    (EffectCallback)drip_sprite_update,
     (EffectCallback)func_151A175C,
     (EffectCallback)func_151A1E34,
     (EffectCallback)func_151A24A8,
@@ -1805,7 +1806,7 @@ TextureSource *gEffectTextureSources[] = {
     &D_800903C8, &D_800903D4, &gSwarmLargeProjectionTexture, &gSwarmMediumProjectionTexture,
     &gSwarmNonnegativeSideTexture, &gSwarmNegativeSideTexture, &D_8009053C, &D_80090600,
     &D_80090634, &D_8009053C, NULL, &D_8009080C,
-    &D_800907FC, &D_80090690, &D_800906C4, &D_800906F8,
+    &D_800907FC, &gRainDropTexture, &gSplashSpriteTexture, &gRadialSpriteDecalTexture,
     &D_800905C0, &D_800905A8, &D_800905B4, &D_800905CC,
     &D_800905D8, &D_800905E4, &D_800905F0, &D_80090420,
     NULL, NULL, NULL, NULL,
@@ -1818,7 +1819,7 @@ TextureSource *gEffectTextureSources[] = {
     &D_80091870, &D_8009187C, &D_80091888, &D_80091894,
     &D_800918A0, &D_800918AC, &D_800918B8, &D_800918C4,
     &D_800918D0, &D_8009184C, &D_80091858, &D_8009045C,
-    &D_80090468, &D_80090474,
+    &D_80090468, &gDripSpriteTexture,
 };
 void (*gEffectFrameCallbacks[])(void) = {
     func_15164EE4,

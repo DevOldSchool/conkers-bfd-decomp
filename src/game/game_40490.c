@@ -1196,7 +1196,8 @@ s32 (*gZoneType3Callbacks[])(Zone *) = {
     (Game40490SimpleCallback)func_15013D38, zone_create_flame, NULL,
     (Game40490SimpleCallback)func_15014040, (Game40490SimpleCallback)zone_create_ground_beam_emitter,
     (Game40490SimpleCallback)func_15014220, (Game40490SimpleCallback)func_150142AC,
-    (Game40490SimpleCallback)zone_create_electric_danger, NULL, (Game40490SimpleCallback)func_15008BF0,
+    (Game40490SimpleCallback)zone_create_electric_danger, NULL,
+     (Game40490SimpleCallback)spray_emitter_create_across_diameter,
 };
 Game40490Callback D_80082F28[] = {
     (Game40490Callback)func_1500C2F0, (Game40490Callback)func_1500C8D0,

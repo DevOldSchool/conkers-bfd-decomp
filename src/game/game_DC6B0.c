@@ -343,12 +343,12 @@ void func_150AFE64(s32 owner) {
                      0.0f, 0.0f, -150.0f, 3, 255, 4, 0);
     }
 }
-void func_15179008(s32);
+void rain_update(s32);
 void func_150AF200(s32, s32);
 
 void level_the_windmill_update(s32 arg0) {
     if (gLevel == LEVEL_THE_WINDMILL) {
-        func_15179008(0);
+        rain_update(0);
         func_150AF200(0xE2, 0xE1);
         return;
     }

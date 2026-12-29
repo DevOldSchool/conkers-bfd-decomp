@@ -659,8 +659,8 @@ void actor_run_script_movement(Actor *arg0) {
             if (info->minSpeed <= arg0->xz_velocity) {
                 if (actor_path_area_contains(arg0, 0) != 0) {
                     found = 0;
-                    ddx = gFirstActorX - arg0->unk_1A4;
-                    ddz = arg0->unk_1A8 - gFirstActorZ;
+                    ddx = gFirstActorX - arg0->boxFrontX;
+                    ddz = arg0->boxFrontZ - gFirstActorZ;
                     if (arg0->id == 0x9E && arg0->unk2E4.w == 0) {
                         rangeSq = 129600.0f;
                     }

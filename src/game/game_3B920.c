@@ -23,7 +23,7 @@ void func_15008B90(void);
 void func_15008BE0(void);
 void ground_sprites_load_choices(s32);
 void motion_trail_reset(void);
-void func_15178EB0(void);
+void rain_reset(void);
 
 void effects_init_level(s32 level) {
     u8 initializer;
@@ -61,7 +61,7 @@ void effects_init_level(s32 level) {
     ground_sprites_create();
     ground_sprites_find_textures();
     shadow_init_level(level);
-    func_15178EB0();
+    rain_reset();
     motion_trail_reset();
     initializer = (gTaskDoneBits[TASK_ROLL_AND_RAT >> 3] & (1 << (TASK_ROLL_AND_RAT & 7))) == 0;
     func_151645C4(initializer);

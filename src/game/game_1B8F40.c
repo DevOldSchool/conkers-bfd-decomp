@@ -8,39 +8,39 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_isolated_selectors_and_calls.md
  */
 
-typedef struct Game1B8F40Node {
+typedef struct ActorTrailNode {
     EffectLink link;
-    u8 padC[0x18];
+    u8 unk_C[0x18];
     void *owner;
-    u8 type;
-} Game1B8F40Node;
+    u8 ownerId;
+} ActorTrailNode;
 
-typedef struct Game1B8F40Effect {
-    u8 pad0[0x10];
-    u8 field10[0x1C];
-    s32 field2C;
-    s32 field30;
-} Game1B8F40Effect;
+typedef struct ActorTrailStorage {
+    u8 unk_0[0x10];
+    u8 params[0x1C];
+    s32 firstTimer;
+    s32 secondTimer;
+} ActorTrailStorage;
 
-Game1B8F40Effect *func_1518BCD0(void *, u8, s32);
+ActorTrailStorage *actor_trail_emitter_create(void *, u8, s32);
 
-typedef struct Game1B8F40Spawn {
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 scale;
-    s16 field10;
-    s16 field12;
+typedef struct ActorTrailParams {
+    f32 speedBase;
+    f32 speedRange;
+    f32 widthBase;
+    f32 widthRange;
+    s16 countRange;
+    s16 angleRange;
     void *owner;
-    u8 type;
-    s8 field19;
-    s8 field1A;
-} Game1B8F40Spawn;
+    u8 ownerId;
+    s8 texture;
+    s8 motionFlags;
+} ActorTrailParams;
 
-Game1B8F40Effect *func_1518BA90(Actor *owner, u8 arg1, s32 group) {
+ActorTrailStorage *actor_trail_find_or_create(Actor *owner, u8 key, s32 group) {
     EffectLink *(*block)[104];
-    Game1B8F40Spawn spawn;
-    Game1B8F40Node *node;
+    ActorTrailParams spawn;
+    ActorTrailNode *node;
     s32 i;
 
     if (owner == 0) {
@@ -49,10 +49,10 @@ Game1B8F40Effect *func_1518BA90(Actor *owner, u8 arg1, s32 group) {
     i = 0;
     do {
         block = &gEffectLists[i];
-        for (node = (Game1B8F40Node *)(*block)[31]; node != 0; node = (Game1B8F40Node *)node->link.next) {
+        for (node = (ActorTrailNode *)(*block)[31]; node != 0; node = (ActorTrailNode *)node->link.next) {
             if (node->owner == owner ||
-                node->type == owner->unique_id) {
-                return (Game1B8F40Effect *)node;
+                node->ownerId == owner->unique_id) {
+                return (ActorTrailStorage *)node;
             }
         }
         i++;
@@ -62,46 +62,46 @@ Game1B8F40Effect *func_1518BA90(Actor *owner, u8 arg1, s32 group) {
     case 0:
         return 0;
     case 8:
-        spawn.field12 = 0x37;
-        spawn.field10 = 4;
-        spawn.field19 = 5;
-        spawn.field1A = 0x13;
-        spawn.x = 2.76f;
-        spawn.y = 5.96f;
-        spawn.z = 3.21f;
-        spawn.scale = 5.0f;
+        spawn.angleRange = 0x37;
+        spawn.countRange = 4;
+        spawn.texture = 5;
+        spawn.motionFlags = 0x13;
+        spawn.speedBase = 2.76f;
+        spawn.speedRange = 5.96f;
+        spawn.widthBase = 3.21f;
+        spawn.widthRange = 5.0f;
         break;
     case 1:
     case 2:
     case 3:
     case 4:
     case 5:
-        spawn.field12 = 0;
-        spawn.field10 = 5;
-        spawn.field19 = 5;
-        spawn.field1A = 0x13;
-        spawn.x = 10.0f;
-        spawn.y = 10.0f;
-        spawn.z = 10.0f;
-        spawn.scale = 10.0f;
+        spawn.angleRange = 0;
+        spawn.countRange = 5;
+        spawn.texture = 5;
+        spawn.motionFlags = 0x13;
+        spawn.speedBase = 10.0f;
+        spawn.speedRange = 10.0f;
+        spawn.widthBase = 10.0f;
+        spawn.widthRange = 10.0f;
         break;
     default:
         return 0;
     }
     spawn.owner = owner;
-    spawn.type = owner->unique_id;
-    return func_1518BCD0(&spawn, arg1, group);
+    spawn.ownerId = owner->unique_id;
+    return actor_trail_emitter_create(&spawn, key, group);
 }
 
-void func_1518BBF4(Actor *owner) {
+void actor_trail_destroy_all(Actor *owner) {
     EffectLink *(*block)[104];
     EffectLink *(*end)[104];
 
     if (owner != 0) {
         for (block = gEffectLists, end = gEffectLists + 2; block != end; block++) {
-            Game1B8F40Node *node;
+            ActorTrailNode *node;
 
-            node = (Game1B8F40Node *)(*block)[31];
+            node = (ActorTrailNode *)(*block)[31];
             gEffectWalkDepth += 1;
             if (node != 0) {
                 EffectLink **link;
@@ -110,11 +110,11 @@ void func_1518BBF4(Actor *owner) {
                 do {
                     *link = node->link.next;
                     node->owner = owner;
-                    if ((owner != 0) || (node->type == owner->unique_id)) {
+                    if ((owner != 0) || (node->ownerId == owner->unique_id)) {
                         effect_destroy((u8 *)node);
                     }
                     link = &gEffectWalkNext[gEffectWalkDepth];
-                    node = (Game1B8F40Node *)*link;
+                    node = (ActorTrailNode *)*link;
                 } while (node != 0);
             }
             gEffectWalkDepth -= 1;
@@ -123,15 +123,15 @@ void func_1518BBF4(Actor *owner) {
 }
 void *memcpy(void *, const void *, u32);
 
-Game1B8F40Effect *func_1518BCD0(void *arg0, u8 arg1, s32 group) {
-    Game1B8F40Effect *temp_v0;
+ActorTrailStorage *actor_trail_emitter_create(void *params, u8 key, s32 group) {
+    ActorTrailStorage *emitter;
 
-    temp_v0 = effect_create(0x1F, group, 0x44, 1, (s32) arg1, 1);
-    if (temp_v0 == 0) {
+    emitter = effect_create(0x1F, group, 0x44, 1, (s32) key, 1);
+    if (emitter == 0) {
         return 0;
     }
-    memcpy(temp_v0->field10, arg0, 0x1C);
-    temp_v0->field2C = random_u32() & 0x1F;
-    temp_v0->field30 = random_u32() & 0x1F;
-    return temp_v0;
+    memcpy(emitter->params, params, 0x1C);
+    emitter->firstTimer = random_u32() & 0x1F;
+    emitter->secondTimer = random_u32() & 0x1F;
+    return emitter;
 }

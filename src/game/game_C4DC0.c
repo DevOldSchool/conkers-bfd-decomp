@@ -159,8 +159,8 @@ s32 path_node_find_index_by_id(s32);
 void collision_query_ground_in_range(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 void func_1514DE94(Actor *);
 void player_respawn_at_entrance(void *, s32);
-void *func_1518BA90(void *, u8, s32);
-void func_1518BBF4(void *);
+void *actor_trail_find_or_create(void *, u8, s32);
+void actor_trail_destroy_all(void *);
 void actor_create_joint_10_pieces(u8 *, u8, s32);
 void func_151D6BFC(Actor *, u8, s32);
 
@@ -383,9 +383,9 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     case 0x17:
         if (arg2[2] != 0) {
-            func_1518BA90(actor, 0xFF, 0);
+            actor_trail_find_or_create(actor, 0xFF, 0);
         } else {
-            func_1518BBF4(actor);
+            actor_trail_destroy_all(actor);
         }
         break;
     case 0x72: {

@@ -286,7 +286,7 @@ s32 func_150B9D14(void *arg0, GameE6A10TransformCommand *arg1) {
     return 1;
 }
 
-void func_150B9D8C(Game1C0840Effect *arg0) {
+void func_150B9D8C(DripSpriteEffect *arg0) {
     s32 unused0;
     QuadEffectParams packet;
     s32 random2;

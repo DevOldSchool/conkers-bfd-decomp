@@ -43,7 +43,7 @@ void func_151CD35C(s32);
 void music_post_cue(u32, s32);
 void *actor_electric_shock_create(void *, s16, u8, s32);
 void func_150BEF7C(s32);
-void func_15178EFC(s32);
+void rain_set_mode(s32);
 s32 func_150E3208(s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_150E32D0(s32, s32, s32, s32, s32, f32);
 s32 func_150E3414(s32, s32, s32, s32, s32, s32, s32, s32, f32);
@@ -187,7 +187,7 @@ s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
         D_800D9920 = 1;
         break;
     case 3:
-        func_15178EFC(arg1->args[0]);
+        rain_set_mode(arg1->args[0]);
         break;
     case 4:
         result = func_150E3208(arg1->args[0], arg1->args[1], arg1->args[2], arg1->args[3],
@@ -259,7 +259,7 @@ void func_150C5C9C(void *);
 void func_150F6DB0(Actor *);
 void func_151CD394(s32);
 void scrolling_overlay_fade_out(s16);
-void func_150C522C(void);
+void dog_fish_destroy_animated_quads(void);
 void func_150E35DC(s32);
 void func_150EB8C4(void);
 void func_150F9720(u8);
@@ -308,7 +308,7 @@ s32 event_dispatch_effect_native_4(s32 arg0, s32 *arg1) {
         func_150C5C9C(temp_v0);
         return;
     case 10:
-        func_150C522C();
+        dog_fish_destroy_animated_quads();
         return;
     case 19:
         scrolling_overlay_fade_out(arg1[1]);

@@ -39,5 +39,5 @@ void func_150F55C8(void *arg0) {
     ((TiledImageEffect *)arg0)->alpha = (((TiledImageEffect *)arg0)->timer * 0xFF) / hi1C;
 }
 void level_w5_throne_room_update(s32 arg0) {
-    func_15179008(0);
+    rain_update(0);
 }

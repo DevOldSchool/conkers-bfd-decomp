@@ -1257,7 +1257,7 @@ void actor_event_set_underwater_expression(void)
   {
     return;
   }
-  if (waterY < ((f32) v0->unk1A6))
+  if (waterY < ((f32) v0->boxFrontY))
   {
     return;
   }

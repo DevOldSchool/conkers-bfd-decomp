@@ -11,7 +11,7 @@
 void *quad_effect_create_flat(QuadEffectParams *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
 s32 guRandom(void);
 
-void *func_1500F290(f32 arg0, f32 arg1, f32 arg2) {
+void *dog_fish_create_animated_quad(f32 x, f32 y, f32 z) {
     QuadEffectParams packet;
     s32 rand;
 
@@ -28,142 +28,143 @@ void *func_1500F290(f32 arg0, f32 arg1, f32 arg2) {
     packet.blue = 0;
     packet.colorAlpha = 0xFF;
     packet.unk_18 = 0x30001;
-    return quad_effect_create_flat(&packet, 0, 0, 0, arg0, arg1, arg2, 110.0f, 110.0f, 0, 0, 0, 0xFF, 0);
+    return quad_effect_create_flat(&packet, 0, 0, 0, x, y, z, 110.0f, 110.0f, 0, 0, 0, 0xFF, 0);
 }
 typedef struct {
-    u8 pad0[0x28];
-    s16 field_28;
-    s16 field_2A;
-    s16 field_2C;
-    s16 field_2E;
-    s8 field_30;
-} Game3C740Object;
+    u8 unk_0[0x28];
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 height;
+    s8 makeRipple;
+} DogFishDripEmitter;
 
 
-void dog_fish_drip_emitter_create(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    Game3C740Object *temp_v0;
+void dog_fish_drip_emitter_create(s32 x, s32 y, s32 z, s32 height) {
+    DogFishDripEmitter *emitter;
 
-    temp_v0 = timer_callback_object_create_without_draw_callback((s16)((random_u32() & 0x7F) + 0xA), 1, -1, 1, 0, 0xA, 0xFF, 0);
-    if (temp_v0 != 0) {
-        temp_v0->field_28 = (s16)arg0;
-        temp_v0->field_2A = (s16)arg1;
-        temp_v0->field_2C = (s16)arg2;
-        temp_v0->field_2E = (s16)arg3;
-        temp_v0->field_30 = 1;
+    emitter = timer_callback_object_create_without_draw_callback((s16)((random_u32() & 0x7F) + 0xA), 1, -1, 1, 0,
+        0xA, 0xFF, 0);
+    if (emitter != 0) {
+        emitter->x = (s16)x;
+        emitter->y = (s16)y;
+        emitter->z = (s16)z;
+        emitter->height = (s16)height;
+        emitter->makeRipple = 1;
     }
 }
-typedef struct Game3C740Descriptor {
-    s16 angle, field2, field4, field6;
+typedef struct DogFishSprayParams {
+    s16 yaw, yawSpread, pitch, pitchRange;
     f32 x, y, z;
-    f32 width, field18, depth;
-    f32 field20, field24, field28, field2C, field30, field34;
-    s16 field38, field3A;
-    f32 field3C, field40;
-    s16 field44, field46;
-    s32 field48, field4C;
-} Game3C740Descriptor;
+    f32 deltaX, deltaY, deltaZ;
+    f32 speedBase, speedRange, rateBase, rateRange, widthBase, widthRange;
+    s16 alphaBase, alphaRange;
+    f32 gravityBase, gravityRange;
+    s16 timerBase, timerRange;
+    s32 capacityBase, capacityRange;
+} DogFishSprayParams;
 
 f32 math_atan2(f32, f32);
-void func_15189900(void *, u8);
+void spray_emitter_create(void *, u8);
 
 void level_w1_dog_fish_init(void) {
     dog_fish_drip_emitter_create(0x1612, -0x553, -0x2DC, -0x69F);
     dog_fish_drip_emitter_create(0x1633, -0x553, -0x3C2, -0x69F);
-    D_800D98D0[0] = func_1500F290(4054.0f, -1692.0f, 0.0f);
-    D_800D98D0[1] = func_1500F290(3890.0f, -1692.0f, -78.0f);
-    D_800D98D0[2] = func_1500F290(4380.0f, -1692.0f, -664.0f);
-    D_800D98D0[3] = func_1500F290(4218.0f, -1692.0f, -740.0f);
+    gDogFishAnimatedQuads[0] = dog_fish_create_animated_quad(4054.0f, -1692.0f, 0.0f);
+    gDogFishAnimatedQuads[1] = dog_fish_create_animated_quad(3890.0f, -1692.0f, -78.0f);
+    gDogFishAnimatedQuads[2] = dog_fish_create_animated_quad(4380.0f, -1692.0f, -664.0f);
+    gDogFishAnimatedQuads[3] = dog_fish_create_animated_quad(4218.0f, -1692.0f, -740.0f);
     {
-        Game3C740Descriptor descriptor;
+        DogFishSprayParams descriptor;
 
-        descriptor.field28 = 0.0f;
-        descriptor.field2C = 0.24000002f;
-        descriptor.field30 = 2.0f;
-        descriptor.field34 = 6.0f;
-        descriptor.field20 = 7.0f;
-        descriptor.field24 = 10.0f;
-        descriptor.field3C = 0.497f;
-        descriptor.field40 = 0.31500003f;
-        descriptor.field48 = 3;
-        descriptor.field4C = 2;
-        descriptor.field2 = 0x12;
-        descriptor.field4 = -0x15;
-        descriptor.field6 = 0xF;
-        descriptor.field38 = 0x9B;
-        descriptor.field3A = 0x64;
-        descriptor.field44 = 0x29;
-        descriptor.field46 = 0x29;
+        descriptor.rateBase = 0.0f;
+        descriptor.rateRange = 0.24000002f;
+        descriptor.widthBase = 2.0f;
+        descriptor.widthRange = 6.0f;
+        descriptor.speedBase = 7.0f;
+        descriptor.speedRange = 10.0f;
+        descriptor.gravityBase = 0.497f;
+        descriptor.gravityRange = 0.31500003f;
+        descriptor.capacityBase = 3;
+        descriptor.capacityRange = 2;
+        descriptor.yawSpread = 0x12;
+        descriptor.pitch = -0x15;
+        descriptor.pitchRange = 0xF;
+        descriptor.alphaBase = 0x9B;
+        descriptor.alphaRange = 0x64;
+        descriptor.timerBase = 0x29;
+        descriptor.timerRange = 0x29;
         descriptor.x = 2686.0f;
         descriptor.y = -1667.0f;
         descriptor.z = 2063.0f;
-        descriptor.width = 2810.0f - descriptor.x;
-        descriptor.field18 = 0;
-        descriptor.depth = 1637.0f - descriptor.z;
-        descriptor.angle = (s16)(math_atan2(descriptor.width, descriptor.depth) * 40.743664f) - 64;
-        func_15189900(&descriptor, 1);
+        descriptor.deltaX = 2810.0f - descriptor.x;
+        descriptor.deltaY = 0;
+        descriptor.deltaZ = 1637.0f - descriptor.z;
+        descriptor.yaw = (s16)(math_atan2(descriptor.deltaX, descriptor.deltaZ) * 40.743664f) - 64;
+        spray_emitter_create(&descriptor, 1);
         descriptor.x = 2810.0f;
         descriptor.y = -1667.0f;
         descriptor.z = 1637.0f;
-        descriptor.width = 2667.0f - descriptor.x;
-        descriptor.field18 = -1668.0f - descriptor.y;
-        descriptor.depth = 1236.0f - descriptor.z;
-        descriptor.angle = (s16)(math_atan2(descriptor.width, descriptor.depth) * 40.743664f) - 64;
-        func_15189900(&descriptor, 1);
+        descriptor.deltaX = 2667.0f - descriptor.x;
+        descriptor.deltaY = -1668.0f - descriptor.y;
+        descriptor.deltaZ = 1236.0f - descriptor.z;
+        descriptor.yaw = (s16)(math_atan2(descriptor.deltaX, descriptor.deltaZ) * 40.743664f) - 64;
+        spray_emitter_create(&descriptor, 1);
         descriptor.x = 2667.0f;
         descriptor.y = -1668.0f;
         descriptor.z = 1236.0f;
-        descriptor.width = 2220.0f - descriptor.x;
-        descriptor.field18 = -1676.0f - descriptor.y;
-        descriptor.depth = 1025.0f - descriptor.z;
-        descriptor.angle = (s16)(math_atan2(descriptor.width, descriptor.depth) * 40.743664f) - 64;
-        func_15189900(&descriptor, 1);
+        descriptor.deltaX = 2220.0f - descriptor.x;
+        descriptor.deltaY = -1676.0f - descriptor.y;
+        descriptor.deltaZ = 1025.0f - descriptor.z;
+        descriptor.yaw = (s16)(math_atan2(descriptor.deltaX, descriptor.deltaZ) * 40.743664f) - 64;
+        spray_emitter_create(&descriptor, 1);
         descriptor.x = 1894.0f;
         descriptor.y = -1674.0f;
         descriptor.z = 788.0f;
-        descriptor.width = 1841.0f - descriptor.x;
-        descriptor.field18 = -1677.0f - descriptor.y;
-        descriptor.depth = 557.0f - descriptor.z;
-        descriptor.angle = (s16)(math_atan2(descriptor.width, descriptor.depth) * 40.743664f) - 64;
-        func_15189900(&descriptor, 1);
+        descriptor.deltaX = 1841.0f - descriptor.x;
+        descriptor.deltaY = -1677.0f - descriptor.y;
+        descriptor.deltaZ = 557.0f - descriptor.z;
+        descriptor.yaw = (s16)(math_atan2(descriptor.deltaX, descriptor.deltaZ) * 40.743664f) - 64;
+        spray_emitter_create(&descriptor, 1);
         descriptor.x = 1841.0f;
         descriptor.y = -1677.0f;
         descriptor.z = 557.0f;
-        descriptor.width = 1594.0f - descriptor.x;
-        descriptor.field18 = -1678.0f - descriptor.y;
-        descriptor.depth = 455.0f - descriptor.z;
-        descriptor.angle = (s16)(math_atan2(descriptor.width, descriptor.depth) * 40.743664f) - 64;
-        func_15189900(&descriptor, 1);
+        descriptor.deltaX = 1594.0f - descriptor.x;
+        descriptor.deltaY = -1678.0f - descriptor.y;
+        descriptor.deltaZ = 455.0f - descriptor.z;
+        descriptor.yaw = (s16)(math_atan2(descriptor.deltaX, descriptor.deltaZ) * 40.743664f) - 64;
+        spray_emitter_create(&descriptor, 1);
         descriptor.x = 1594.0f;
         descriptor.y = -1678.0f;
         descriptor.z = 455.0f;
-        descriptor.width = 1400.0f - descriptor.x;
-        descriptor.field18 = 0.0f;
-        descriptor.depth = 613.0f - descriptor.z;
-        descriptor.angle = (s16)(math_atan2(descriptor.width, descriptor.depth) * 40.743664f) - 64;
-        func_15189900(&descriptor, 1);
+        descriptor.deltaX = 1400.0f - descriptor.x;
+        descriptor.deltaY = 0.0f;
+        descriptor.deltaZ = 613.0f - descriptor.z;
+        descriptor.yaw = (s16)(math_atan2(descriptor.deltaX, descriptor.deltaZ) * 40.743664f) - 64;
+        spray_emitter_create(&descriptor, 1);
         descriptor.x = 1253.0f;
         descriptor.y = -1673.0f;
         descriptor.z = 668.0f;
-        descriptor.width = 1075.0f - descriptor.x;
-        descriptor.field18 = -1682.0f - descriptor.y;
-        descriptor.depth = 572.0f - descriptor.z;
-        descriptor.angle = (s16)(math_atan2(descriptor.width, descriptor.depth) * 40.743664f) - 64;
-        func_15189900(&descriptor, 1);
+        descriptor.deltaX = 1075.0f - descriptor.x;
+        descriptor.deltaY = -1682.0f - descriptor.y;
+        descriptor.deltaZ = 572.0f - descriptor.z;
+        descriptor.yaw = (s16)(math_atan2(descriptor.deltaX, descriptor.deltaZ) * 40.743664f) - 64;
+        spray_emitter_create(&descriptor, 1);
         descriptor.x = 1075.0f;
         descriptor.y = -1682.0f;
         descriptor.z = 572.0f;
-        descriptor.width = 872.0f - descriptor.x;
-        descriptor.field18 = -1680.0f - descriptor.y;
-        descriptor.depth = 687.0f - descriptor.z;
-        descriptor.angle = (s16)(math_atan2(descriptor.width, descriptor.depth) * 40.743664f) - 64;
-        func_15189900(&descriptor, 1);
+        descriptor.deltaX = 872.0f - descriptor.x;
+        descriptor.deltaY = -1680.0f - descriptor.y;
+        descriptor.deltaZ = 687.0f - descriptor.z;
+        descriptor.yaw = (s16)(math_atan2(descriptor.deltaX, descriptor.deltaZ) * 40.743664f) - 64;
+        spray_emitter_create(&descriptor, 1);
         descriptor.x = 872.0f;
         descriptor.y = -1680.0f;
         descriptor.z = 687.0f;
-        descriptor.width = 772.0f - descriptor.x;
-        descriptor.field18 = -1676.0f - descriptor.y;
-        descriptor.depth = 931.0f - descriptor.z;
-        descriptor.angle = (s16)(math_atan2(descriptor.width, descriptor.depth) * 40.743664f) - 64;
-        func_15189900(&descriptor, 1);
+        descriptor.deltaX = 772.0f - descriptor.x;
+        descriptor.deltaY = -1676.0f - descriptor.y;
+        descriptor.deltaZ = 931.0f - descriptor.z;
+        descriptor.yaw = (s16)(math_atan2(descriptor.deltaX, descriptor.deltaZ) * 40.743664f) - 64;
+        spray_emitter_create(&descriptor, 1);
     }
 }

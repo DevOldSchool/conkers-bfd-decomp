@@ -5271,7 +5271,7 @@
           },
           "size_bytes": 48,
           "state": "matched",
-          "symbol": "func_150DEC90",
+          "symbol": "level_update_rain_and_reset_timer",
           "vram": "0x150DEC90"
         }
       },
@@ -6873,7 +6873,7 @@
           },
           "size_bytes": 480,
           "state": "matched",
-          "symbol": "func_15008BF0",
+          "symbol": "spray_emitter_create_across_diameter",
           "vram": "0x15008BF0"
         }
       },
@@ -55281,7 +55281,7 @@
           },
           "size_bytes": 76,
           "state": "matched",
-          "symbol": "func_15178EB0",
+          "symbol": "rain_reset",
           "vram": "0x15178EB0"
         }
       },
@@ -55299,7 +55299,7 @@
           },
           "size_bytes": 268,
           "state": "matched",
-          "symbol": "func_15178EFC",
+          "symbol": "rain_set_mode",
           "vram": "0x15178EFC"
         }
       },
@@ -55317,7 +55317,7 @@
           },
           "size_bytes": 1216,
           "state": "matched",
-          "symbol": "func_15179008",
+          "symbol": "rain_update",
           "vram": "0x15179008"
         }
       },
@@ -55335,7 +55335,7 @@
           },
           "size_bytes": 312,
           "state": "matched",
-          "symbol": "func_151794C8",
+          "symbol": "rain_update_center",
           "vram": "0x151794C8"
         }
       },
@@ -55353,7 +55353,7 @@
           },
           "size_bytes": 432,
           "state": "matched",
-          "symbol": "func_15179600",
+          "symbol": "rain_create_drop",
           "vram": "0x15179600"
         }
       },
@@ -55371,7 +55371,7 @@
           },
           "size_bytes": 776,
           "state": "matched",
-          "symbol": "func_151797B0",
+          "symbol": "rain_update_drop",
           "vram": "0x151797B0"
         }
       },
@@ -55389,7 +55389,7 @@
           },
           "size_bytes": 92,
           "state": "matched",
-          "symbol": "func_15179AB8",
+          "symbol": "rain_retire_one_drop",
           "vram": "0x15179AB8"
         }
       },
@@ -55407,7 +55407,7 @@
           },
           "size_bytes": 412,
           "state": "matched",
-          "symbol": "func_15179B14",
+          "symbol": "rain_create_ground_splashes",
           "vram": "0x15179B14"
         }
       },
@@ -55425,7 +55425,7 @@
           },
           "size_bytes": 256,
           "state": "matched",
-          "symbol": "func_15179CB0",
+          "symbol": "rain_update_splash_alpha",
           "vram": "0x15179CB0"
         }
       },
@@ -63633,7 +63633,7 @@
           },
           "size_bytes": 232,
           "state": "matched",
-          "symbol": "func_1500F290",
+          "symbol": "dog_fish_create_animated_quad",
           "vram": "0x1500F290"
         }
       },
@@ -63849,7 +63849,7 @@
           },
           "size_bytes": 724,
           "state": "matched",
-          "symbol": "func_151B9690",
+          "symbol": "radial_sprite_create",
           "vram": "0x151B9690"
         }
       },
@@ -63867,7 +63867,7 @@
           },
           "size_bytes": 652,
           "state": "matched",
-          "symbol": "func_151B9964",
+          "symbol": "radial_sprite_update",
           "vram": "0x151B9964"
         }
       },
@@ -63885,7 +63885,7 @@
           },
           "size_bytes": 192,
           "state": "matched",
-          "symbol": "func_151B9BF0",
+          "symbol": "radial_sprite_emitter_create",
           "vram": "0x151B9BF0"
         }
       },
@@ -63903,7 +63903,7 @@
           },
           "size_bytes": 592,
           "state": "matched",
-          "symbol": "func_151B9CB0",
+          "symbol": "radial_sprite_emitter_update",
           "vram": "0x151B9CB0"
         }
       },
@@ -64011,7 +64011,7 @@
           },
           "size_bytes": 256,
           "state": "matched",
-          "symbol": "func_15189900",
+          "symbol": "spray_emitter_create",
           "vram": "0x15189900"
         }
       },
@@ -64029,7 +64029,7 @@
           },
           "size_bytes": 1212,
           "state": "matched",
-          "symbol": "func_15189A00",
+          "symbol": "spray_emitter_update",
           "vram": "0x15189A00"
         }
       },
@@ -64047,7 +64047,7 @@
           },
           "size_bytes": 276,
           "state": "matched",
-          "symbol": "func_15189EBC",
+          "symbol": "spray_trail_check_water",
           "vram": "0x15189EBC"
         }
       },
@@ -69465,7 +69465,7 @@
           },
           "size_bytes": 428,
           "state": "matched",
-          "symbol": "func_151934B4",
+          "symbol": "drip_sprite_update",
           "vram": "0x151934B4"
         }
       },
@@ -71697,7 +71697,7 @@
           },
           "size_bytes": 856,
           "state": "matched",
-          "symbol": "func_1518BD60",
+          "symbol": "actor_trail_emitter_update",
           "vram": "0x1518BD60"
         }
       },
@@ -71715,7 +71715,7 @@
           },
           "size_bytes": 1160,
           "state": "matched",
-          "symbol": "func_1518C0B8",
+          "symbol": "actor_trail_grow_from_box",
           "vram": "0x1518C0B8"
         }
       },
@@ -71733,7 +71733,7 @@
           },
           "size_bytes": 60,
           "state": "matched",
-          "symbol": "func_1518C540",
+          "symbol": "actor_trail_fade",
           "vram": "0x1518C540"
         }
       },
@@ -71751,7 +71751,7 @@
           },
           "size_bytes": 288,
           "state": "matched",
-          "symbol": "func_1518C57C",
+          "symbol": "actor_trail_hit_ground",
           "vram": "0x1518C57C"
         }
       },
@@ -71769,7 +71769,7 @@
           },
           "size_bytes": 436,
           "state": "matched",
-          "symbol": "func_1518C69C",
+          "symbol": "actor_trail_hit_water",
           "vram": "0x1518C69C"
         }
       },
@@ -71787,7 +71787,7 @@
           },
           "size_bytes": 176,
           "state": "matched",
-          "symbol": "func_1518C850",
+          "symbol": "actor_trail_emitter_event",
           "vram": "0x1518C850"
         }
       },
@@ -78867,7 +78867,7 @@
           },
           "size_bytes": 84,
           "state": "matched",
-          "symbol": "func_150C522C",
+          "symbol": "dog_fish_destroy_animated_quads",
           "vram": "0x150C522C"
         }
       },
@@ -89727,7 +89727,7 @@
           },
           "size_bytes": 356,
           "state": "matched",
-          "symbol": "func_1518BA90",
+          "symbol": "actor_trail_find_or_create",
           "vram": "0x1518BA90"
         }
       },
@@ -89745,7 +89745,7 @@
           },
           "size_bytes": 220,
           "state": "matched",
-          "symbol": "func_1518BBF4",
+          "symbol": "actor_trail_destroy_all",
           "vram": "0x1518BBF4"
         }
       },
@@ -89763,7 +89763,7 @@
           },
           "size_bytes": 144,
           "state": "matched",
-          "symbol": "func_1518BCD0",
+          "symbol": "actor_trail_emitter_create",
           "vram": "0x1518BCD0"
         }
       },

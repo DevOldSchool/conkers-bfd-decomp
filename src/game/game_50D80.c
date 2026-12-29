@@ -1307,7 +1307,7 @@ void ground_bits_ring_create(Actor *, s16, u8, s32);
 void missile_effects_create(Actor *, u8);
 void actor_create_blood_from_row(void *, u8, u8, s32);
 s32 actor_pair_strand_create(s16, u8, s32);
-void func_151B9BF0(s32, s32, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s32, u8, s32);
+void radial_sprite_emitter_create(s32, s32, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s32, u8, s32);
 void attached_gun_muzzle_flash_create(s32, s32, s16, u8, s32);
 void muzzle_flash_small_light_create(Vec3f *, u8, s32);
 void sight_flash_zoom_bar(s32);
@@ -1487,7 +1487,8 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             delta = cutscene_find_event((u32) command, command->type, track, &handle, 1, command->id, 0, 0, 0, 0,
                                         sceneSlot) - eventTime;
             if (command->mode == 0) {
-                func_151B9BF0(3, 3, 0, 0, 0, 0x320, 0x4B0, 0x190, 0xC8, 0x66, 0x1C7, 2, delta, (s32) trackPosition,
+                radial_sprite_emitter_create(3, 3, 0, 0, 0, 0x320, 0x4B0, 0x190, 0xC8, 0x66, 0x1C7, 2, delta,
+                                             (s32) trackPosition,
                               sceneIndex, 0);
             }
         } else if (command->id == 0xB) {
@@ -1497,7 +1498,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             delta = cutscene_find_event((u32) command, command->type, track, &handle, 1, command->id, 0, 0, 0, 0,
                                         sceneSlot) - eventTime;
             if (command->mode == 0) {
-                func_151B9BF0(0x2F, 1, 0, 0, 0, 0x7D0, 0x3E8, 0x190, 0xC8, 0x400, 0x400, 6, delta,
+                radial_sprite_emitter_create(0x2F, 1, 0, 0, 0, 0x7D0, 0x3E8, 0x190, 0xC8, 0x400, 0x400, 6, delta,
                               (s32) trackPosition, sceneIndex, 0);
             }
         } else if (command->id == 0xC) {
@@ -2616,7 +2617,7 @@ void music_stop(s32, s32);
 void actor_play_animation(void *, u16, f32, f32, f32, f32, s32);
 void actor_remove(u8 *, s32);
 void func_150F5420(s32, s32, s32, s32);
-void func_15178EFC(s32);
+void rain_set_mode(s32);
 void motion_trail_set(s32, s32);
 void motion_trail_start_for_object(s32, s32, s32);
 void motion_trail_start(u8 *, s32, s32);
@@ -2853,14 +2854,14 @@ s32 cutscene_handle_skip_aware_event(CutsceneEventRecord *event, s32 track, s32 
         } else if (event->value == 0x56) {
             if (event->unk_4 == 0) {
                 if (skipping == 0) {
-                    func_15178EFC(3);
+                    rain_set_mode(3);
                 }
             } else if (skipping != 0) {
-                func_15178EFC(2);
+                rain_set_mode(2);
             } else if (event->unk_5 == 0) {
-                func_15178EFC(0);
+                rain_set_mode(0);
             } else {
-                func_15178EFC(1);
+                rain_set_mode(1);
             }
         } else if (event->value == 0x76) {
             s32 mode;

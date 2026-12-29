@@ -227,7 +227,7 @@ void actor_create_death_drips(Actor *owner) {
 }
 
 void func_150AECCC(void *arg0) {
-    Game1C0840Effect *effect = arg0;
+    DripSpriteEffect *effect = arg0;
 
     effect->packet.unk_86 += effect->packet.unk_84 * gFrameTicks;
     if (effect->packet.unk_86 >= 0x1401) {
