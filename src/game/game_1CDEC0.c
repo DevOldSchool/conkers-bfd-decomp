@@ -117,10 +117,10 @@ s32 arc_point_throw_ground_bit(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     particle.step = 0;
     switch (arg11) {
         case 0:
-            particle.source = &D_800918A0;
+            particle.source = &gShotImpactSharedTexture;
             break;
         case 1:
-            particle.source = &D_8009187C;
+            particle.source = &gShotImpactKind17Texture;
             break;
     }
     particle.lifetime = 0xC8;

@@ -35,77 +35,79 @@ typedef struct GameAEB40Blend {
 
 void bzero(void *, s32);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
-s32 func_1508114C(Actor *, void *, void *, void *, void *, void *, f32 *, s32 *, s32 *, s32 *, void *);
-s32 func_15081C20(void *arg0, void *arg1, Actor *arg2, s32 arg3, s32 arg4, f32 *arg5, f32 *arg6);
+s32 shot_intersect_joint_spheres(Actor *, void *, void *, void *, void *, void *, f32 *, s32 *, s32 *, s32 *, void *);
+s32 shot_intersect_actor_ellipsoid(void *arg0, void *arg1, Actor *arg2, s32 arg3, s32 arg4, f32 *arg5, f32 *arg6);
 
 typedef struct {
     f32 x;
     f32 y;
     f32 z;
-} Vec3fAEB40;
+} ShotRayVector;
 
 typedef struct {
     Actor *actor;
     f32 dist;
-    Vec3fAEB40 hit;
-    Vec3fAEB40 normal;
-    Vec3fAEB40 point;
-    Vec3fAEB40 start;
-    Vec3fAEB40 end;
+    ShotRayVector hit;
+    ShotRayVector normal;
+    ShotRayVector point;
+    ShotRayVector start;
+    ShotRayVector end;
     s16 surface[9];
     u16 joint;
-    u8 field_58;
+    u8 priority;
     u8 type;
-    u8 field_5A;
-    u8 pad5B;
-    PlacedObject *field_5C;
-    s32 field_60;
-} HitAEB40;
+    u8 sphereIndex;
+    u8 unk_5B;
+    PlacedObject *placedObject;
+    s32 surfaceFlags;
+} ShotRayHit;
 
-void shot_cast_ray(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, HitAEB40 *arg7, f32 arg8, s32 arg9, s32 arg10, s32 arg11, s8 arg12, s32 arg13, s32 arg14) {
+void shot_cast_ray(Actor *shooter, f32 originX, f32 originY, f32 originZ, f32 dirX, f32 dirY, f32 dirZ,
+                   ShotRayHit *result, f32 maxDistance, s32 skipWorld, s32 skipActors, s32 skipJointSpheres,
+                   s8 filterIndex, s32 filterArg, s32 excludedActors) {
     f32 sp124;
-    f32 sp120;
-    f32 sp11C;
-    f32 sp118;
+    f32 worldX;
+    f32 worldY;
+    f32 worldZ;
     f32 dist;
-    f32 sp110;
-    s32 sp10C;
-    s32 sp108;
+    f32 secondDistance;
+    s32 priority;
+    s32 joint;
     s32 sp104;
-    s32 sp100;
+    s32 localOffset;
     Actor *actor;
     s32 i;
     s32 best;
     s32 self;
     s32 r;
     u8 map[0x1C];
-    Vec3fAEB40 hit;
-    Vec3fAEB40 point;
-    Vec3fAEB40 normal;
-    Vec3fAEB40 start;
-    Vec3fAEB40 end;
-    s32 sp90;
-    s32 sp8C;
+    ShotRayVector hit;
+    ShotRayVector point;
+    ShotRayVector normal;
+    ShotRayVector start;
+    ShotRayVector end;
+    s32 sphereIndex;
+    s32 placedIndex;
 
-    start.x = arg1;
-    start.y = arg2;
-    start.z = arg3;
-    end.x = arg4;
-    end.y = arg5;
-    end.z = arg6;
-    arg7->dist = -1.0f;
-    arg7->actor = NULL;
-    arg7->type = 0;
-    arg7->start = start;
+    start.x = originX;
+    start.y = originY;
+    start.z = originZ;
+    end.x = dirX;
+    end.y = dirY;
+    end.z = dirZ;
+    result->dist = -1.0f;
+    result->actor = NULL;
+    result->type = 0;
+    result->start = start;
     best = -1;
-    arg7->end = end;
-    arg7->field_5C = NULL;
-    arg7->field_60 = 0;
-    if (arg8 == 0.0f) {
-        arg8 = 9999999.0f;
+    result->end = end;
+    result->placedObject = NULL;
+    result->surfaceFlags = 0;
+    if (maxDistance == 0.0f) {
+        maxDistance = 9999999.0f;
     }
-    if (arg0 != NULL) {
-        self = arg0->owner - 1;
+    if (shooter != NULL) {
+        self = shooter->owner - 1;
     } else {
         self = -1;
     }
@@ -119,24 +121,25 @@ void shot_cast_ray(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5
             map[actor->parentIndexPlusOne - 1] = i + 1;
         }
     }
-    if (arg9 == 0 && collision_cast_ray(arg1, arg2, arg3, arg4, arg5, arg6, &sp124, arg7->surface, &sp120, &sp11C, &sp118, &dist, &sp8C, &arg7->field_60, 0.0f) != 0 && dist < arg8) {
-        arg7->dist = dist;
-        arg7->type = 1;
-        arg7->hit.x = sp120;
-        arg7->hit.y = sp11C;
-        arg7->hit.z = sp118;
-        arg7->point = arg7->hit;
-        if (sp8C != -1) {
-            arg7->field_5C = &gPlacedObjects[sp8C];
+    if (skipWorld == 0 &&
+         collision_cast_ray(originX, originY, originZ, dirX, dirY, dirZ, &sp124, result->surface, &worldX, &worldY, &worldZ, &dist, &placedIndex, &result->surfaceFlags, 0.0f) != 0 && dist < maxDistance) {
+        result->dist = dist;
+        result->type = 1;
+        result->hit.x = worldX;
+        result->hit.y = worldY;
+        result->hit.z = worldZ;
+        result->point = result->hit;
+        if (placedIndex != -1) {
+            result->placedObject = &gPlacedObjects[placedIndex];
         } else {
-            arg7->field_5C = NULL;
+            result->placedObject = NULL;
         }
     }
-    if (arg10 != 0) {
+    if (skipActors != 0) {
         return;
     }
     for (i = 0; i != 0x19; i++) {
-        if ((1 << i) & arg14) {
+        if ((1 << i) & excludedActors) {
             continue;
         }
         if (self == i) {
@@ -149,102 +152,103 @@ void shot_cast_ray(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5
         if (actor->drawType == 3) {
             continue;
         }
-        if (actor == arg0) {
+        if (actor == shooter) {
             continue;
         }
         if (!(actor->noShoveFlags & 0x40)) {
             continue;
         }
-        if (arg12 != -1 && gShotFilterCallbacks[arg12](actor, arg0, arg13) == 0) {
+        if (filterIndex != -1 && gShotFilterCallbacks[filterIndex](actor, shooter, filterArg) == 0) {
             continue;
         }
-        if (arg11 == 0) {
-            r = func_1508114C(actor, &start, &end, &hit, &point, &normal, &dist, &sp90, &sp108, &sp10C, &sp100);
-            if (r > 0 && dist < arg8 && (arg7->dist == -1.0f || dist < arg7->dist) && best != map[i]) {
-                arg7->dist = dist;
-                arg7->actor = actor;
+        if (skipJointSpheres == 0) {
+            r = shot_intersect_joint_spheres(actor, &start, &end, &hit, &point, &normal, &dist, &sphereIndex,
+                                             &joint, &priority, &localOffset);
+            if (r > 0 && dist < maxDistance && (result->dist == -1.0f || dist < result->dist) && best != map[i]) {
+                result->dist = dist;
+                result->actor = actor;
                 best = i + 1;
-                arg7->field_58 = sp10C;
-                arg7->joint = sp108;
-                arg7->hit = hit;
-                arg7->normal = normal;
-                arg7->field_5A = sp90;
-                arg7->point = point;
-                arg7->type = 3;
+                result->priority = priority;
+                result->joint = joint;
+                result->hit = hit;
+                result->normal = normal;
+                result->sphereIndex = sphereIndex;
+                result->point = point;
+                result->type = 3;
             }
             if (r != -1) {
                 continue;
             }
         }
-        if (func_15081C20(&start, &end, actor, (s32)&hit, (s32)&point, &dist, &sp110) != 0 && dist < arg8 && (arg7->dist == -1.0f || dist < arg7->dist) && best != map[i]) {
-            arg7->dist = dist;
-            arg7->actor = actor;
+        if (shot_intersect_actor_ellipsoid(&start, &end, actor, (s32)&hit, (s32)&point, &dist, &secondDistance) != 0 && dist < maxDistance && (result->dist == -1.0f || dist < result->dist) && best != map[i]) {
+            result->dist = dist;
+            result->actor = actor;
             best = i + 1;
-            arg7->hit = hit;
-            arg7->point = point;
-            arg7->type = 2;
+            result->hit = hit;
+            result->point = point;
+            result->type = 2;
         }
     }
 }
 s32 ray_intersect_sphere(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);
 s32 vector_normalize(void *, void *, f32 *, f32 *);
 
-s32 func_15081C20(void *arg0, void *arg1, Actor *arg2,
-                   s32 arg3, s32 arg4, f32 *arg5, f32 *arg6) {
+s32 shot_intersect_actor_ellipsoid(void *rayOrigin, void *rayDirection, Actor *actor,
+                   s32 outHit, s32 outSecondPoint, f32 *outDistance, f32 *outSecondDistance) {
     f32 world[3];
 
-    world[0] = arg2->x_position;
-    world[1] = arg2->y_position + (f32)arg2->hitCenterY;
-    world[2] = arg2->z_position;
+    world[0] = actor->x_position;
+    world[1] = actor->y_position + (f32)actor->hitCenterY;
+    world[2] = actor->z_position;
     {
         f32 origin[3];
         f32 direction[3];
         f32 center[3];
-        f32 scale = arg2->hitRadiusOverHeight;
-        f32 inverse = arg2->hitHeightOverRadius;
+        f32 scale = actor->hitRadiusOverHeight;
+        f32 inverse = actor->hitHeightOverRadius;
 
-        origin[0] = ((f32 *)arg0)[0];
-        origin[1] = ((f32 *)arg0)[1] * scale;
-        origin[2] = ((f32 *)arg0)[2];
-        direction[0] = ((f32 *)arg1)[0];
-        direction[1] = ((f32 *)arg1)[1] * scale;
-        direction[2] = ((f32 *)arg1)[2];
+        origin[0] = ((f32 *)rayOrigin)[0];
+        origin[1] = ((f32 *)rayOrigin)[1] * scale;
+        origin[2] = ((f32 *)rayOrigin)[2];
+        direction[0] = ((f32 *)rayDirection)[0];
+        direction[1] = ((f32 *)rayDirection)[1] * scale;
+        direction[2] = ((f32 *)rayDirection)[2];
         if (vector_normalize(direction, direction, NULL, NULL) == 0) {
             return 0;
         }
         center[0] = world[0];
         center[1] = world[1] * scale;
         center[2] = world[2];
-        if (ray_intersect_sphere(origin, direction, (Vec3f *)center, (f32)arg2->hitRadius,
-                           (Vec3f *)arg3, (Vec3f *)arg4, arg5, arg6) == 0) {
+        if (ray_intersect_sphere(origin, direction, (Vec3f *)center, (f32)actor->hitRadius,
+                           (Vec3f *)outHit, (Vec3f *)outSecondPoint, outDistance, outSecondDistance) == 0) {
             return 0;
         }
-        ((f32 *)arg3)[1] *= inverse;
-        ((f32 *)arg4)[1] *= inverse;
+        ((f32 *)outHit)[1] *= inverse;
+        ((f32 *)outSecondPoint)[1] *= inverse;
         {
             f32 delta[3];
 
-            delta[0] = ((f32 *)arg3)[0] - ((f32 *)arg0)[0];
-            delta[1] = ((f32 *)arg3)[1] - ((f32 *)arg0)[1];
-            delta[2] = ((f32 *)arg3)[2] - ((f32 *)arg0)[2];
-            *arg5 = vector_length(delta);
-            delta[0] = ((f32 *)arg4)[0] - ((f32 *)arg0)[0];
-            delta[1] = ((f32 *)arg4)[1] - ((f32 *)arg0)[1];
-            delta[2] = ((f32 *)arg4)[2] - ((f32 *)arg0)[2];
-            *arg6 = vector_length(delta);
+            delta[0] = ((f32 *)outHit)[0] - ((f32 *)rayOrigin)[0];
+            delta[1] = ((f32 *)outHit)[1] - ((f32 *)rayOrigin)[1];
+            delta[2] = ((f32 *)outHit)[2] - ((f32 *)rayOrigin)[2];
+            *outDistance = vector_length(delta);
+            delta[0] = ((f32 *)outSecondPoint)[0] - ((f32 *)rayOrigin)[0];
+            delta[1] = ((f32 *)outSecondPoint)[1] - ((f32 *)rayOrigin)[1];
+            delta[2] = ((f32 *)outSecondPoint)[2] - ((f32 *)rayOrigin)[2];
+            *outSecondDistance = vector_length(delta);
         }
     }
     return 1;
 }
-void func_1507DF10(void *, s32);
+void actor_hide_parts_by_hit_priority(void *, s32);
 
-void func_15081E0C(Actor *arg0, u16 arg1, u8 arg2) {
+void actor_apply_shot_part_damage(Actor *actor, u16 priority, u8 distant) {
     if (gMultiplayer == 0) {
-        if (arg0->health != 0) {
-            arg0->health = 7;
+        if (actor->health != 0) {
+            actor->health = 7;
         }
-        if ((arg2 == 0) || (arg1 != 0xA)) {
-            func_1507DF10(arg0, arg1);
+        if ((distant == 0) || (priority != 0xA)) {
+            actor_hide_parts_by_hit_priority(actor, priority);
         }
     }
 }
@@ -264,8 +268,8 @@ void actor_create_hit_effects(void *, void *, void *, void *, u8, s32);
 void func_150D7120(void *, u8, s32);
 s32 actor_take_hit(void *, s32, u16, s32);
 
-s32 func_15081E78(Actor *arg0, HitAEB40 *arg1, u32 arg2) {
-    s32 sound;
+s32 shot_apply_hit(Actor *shooter, ShotRayHit *shot, u32 attackIndex) {
+    s32 attackMove;
     f32 yaw;
     f32 pitch;
     u8 collide;
@@ -275,16 +279,16 @@ s32 func_15081E78(Actor *arg0, HitAEB40 *arg1, u32 arg2) {
     s32 far;
 
     collide = 1;
-    if (arg0->extension != NULL) {
-        arg0->extension->attackCount++;
+    if (shooter->extension != NULL) {
+        shooter->extension->attackCount++;
     }
-    if (arg1->type == 0) {
+    if (shot->type == 0) {
         return 0;
     }
-    if (arg1->type == 1) {
+    if (shot->type == 1) {
         s32 effect;
 
-        switch (arg2) {
+        switch (attackIndex) {
         case 18:
             effect = 4;
             break;
@@ -305,7 +309,7 @@ s32 func_15081E78(Actor *arg0, HitAEB40 *arg1, u32 arg2) {
             break;
         case 13:
             effect = -1;
-            func_150D728C(arg1->surface, &arg1->hit, &arg1->end.x, 0xFF, 1);
+            func_150D728C(shot->surface, &shot->hit, &shot->end.x, 0xFF, 1);
             break;
         case 5:
             if (gLevel == LEVEL_W2_TANK_FACTORY) {
@@ -313,32 +317,32 @@ s32 func_15081E78(Actor *arg0, HitAEB40 *arg1, u32 arg2) {
                 Vec3f near;
                 Vec3f farPoint;
 
-                near.x = arg1->hit.x + arg1->end.x * 5.0f;
-                near.y = arg1->hit.y + arg1->end.y * 5.0f;
-                near.z = arg1->hit.z + arg1->end.z * 5.0f;
-                farPoint.x = arg1->hit.x - arg1->end.x * 5.0f;
-                farPoint.y = arg1->hit.y - arg1->end.y * 5.0f;
-                farPoint.z = arg1->hit.z - arg1->end.z * 5.0f;
+                near.x = shot->hit.x + shot->end.x * 5.0f;
+                near.y = shot->hit.y + shot->end.y * 5.0f;
+                near.z = shot->hit.z + shot->end.z * 5.0f;
+                farPoint.x = shot->hit.x - shot->end.x * 5.0f;
+                farPoint.y = shot->hit.y - shot->end.y * 5.0f;
+                farPoint.z = shot->hit.z - shot->end.z * 5.0f;
                 func_150EB484(&near, &farPoint.x, result);
             }
         case 9:
         case 10:
             effect = -1;
-            func_15104608(arg1->hit.x, arg1->hit.y, arg1->hit.z, arg0->owner);
-            func_1506AC8C(arg0, 2, 0);
+            func_15104608(shot->hit.x, shot->hit.y, shot->hit.z, shooter->owner);
+            func_1506AC8C(shooter, 2, 0);
             break;
         default:
             effect = 5;
             break;
         }
         if (effect != -1) {
-            func_151D3480(&arg1->hit, &arg1->end.x, arg1->surface, effect & 0xFF, 0xFF, 1);
+            func_151D3480(&shot->hit, &shot->end.x, shot->surface, effect & 0xFF, 0xFF, 1);
         }
         return 1;
     }
-    actor = arg1->actor;
-    if (arg2 == 5 || arg2 == 9 || arg2 == 10) {
-        func_1506AC8C(arg0, 3, 0);
+    actor = shot->actor;
+    if (attackIndex == 5 || attackIndex == 9 || attackIndex == 10) {
+        func_1506AC8C(shooter, 3, 0);
     }
     if (actor->health == 0) {
         alive = 1;
@@ -349,46 +353,47 @@ s32 func_15081E78(Actor *arg0, HitAEB40 *arg1, u32 arg2) {
         return 2;
     }
     far = 0;
-    sound = D_80099AC4[arg2];
-    if (arg2 == 7 && gLevel == LEVEL_WMP_BEACH) {
-        sound = 0x27;
+    attackMove = D_80099AC4[attackIndex];
+    if (attackIndex == 7 && gLevel == LEVEL_WMP_BEACH) {
+        attackMove = 0x27;
     }
-    vector_to_yaw_pitch(&arg1->end, &yaw, &pitch);
-    if (arg1->type == 2) {
+    vector_to_yaw_pitch(&shot->end, &yaw, &pitch);
+    if (shot->type == 2) {
         if (actor->id == 0x94) {
             collide = 0;
-            spark_trail_burst_create_large(&arg1->hit, 0xFF, 1, (void *)arg2);
+            spark_trail_burst_create_large(&shot->hit, 0xFF, 1, (void *)attackIndex);
             func_150B6754(0xFF, 1);
         }
-    } else if (arg1->type == 3) {
-        if (gMultiplayer == 0 && (actor->id == 0x9F || actor->id == 0xA0) && arg1->dist > 1000.0f) {
+    } else if (shot->type == 3) {
+        if (gMultiplayer == 0 && (actor->id == 0x9F || actor->id == 0xA0) && shot->dist > 1000.0f) {
             far = 1;
         }
-        if (arg1->field_58 == 10 && (actor->extension == NULL || ((GameAEB40NestedState *)actor->extension)->field_1AD == 0) && far == 0) {
-            if (arg2 != 2 && arg2 != 0x12 && arg2 != 0xB && arg2 != 0xC) {
+        if (shot->priority == 10 && (actor->extension == NULL ||
+             ((GameAEB40NestedState *)actor->extension)->field_1AD == 0) && far == 0) {
+            if (attackIndex != 2 && attackIndex != 0x12 && attackIndex != 0xB && attackIndex != 0xC) {
                 actor_hide_head(actor);
                 if (actor->extension != NULL) {
                     ((GameAEB40NestedState *)actor->extension)->field_1AD = 1;
                 }
-                if (actor->id == 0x80 && arg1->field_5A == 0 && arg1->normal.y < arg1->hit.y - 5.5f) {
+                if (actor->id == 0x80 && shot->sphereIndex == 0 && shot->normal.y < shot->hit.y - 5.5f) {
                     actor_play_voice_sound((random_u32() & 7) + 0x2E3, actor);
                 }
                 actor_create_head_burst(actor, 0xFF, 1);
-                sound = 0x20;
+                attackMove = 0x20;
                 if ((actor->id == 0x9F || actor->id == 0xA0) && actor->unk2EC != 0) {
-                    sound = 0x3D;
+                    attackMove = 0x3D;
                 }
                 actor_play_sound(0xAA, actor);
             } else {
                 actor_play_sound(0x107, actor);
             }
-            if (arg2 != 0xB && arg2 != 0xC && actor->health != 0) {
+            if (attackIndex != 0xB && attackIndex != 0xC && actor->health != 0) {
                 actor->health = 1;
             }
         } else if (actor->id == 0x9F || actor->id == 0xA0) {
-            func_15081E0C(actor, arg1->field_58, far);
+            actor_apply_shot_part_damage(actor, shot->priority, far);
         }
-        switch (arg2) {
+        switch (attackIndex) {
         case 2:
             effect2 = 0x2A;
             break;
@@ -408,28 +413,28 @@ s32 func_15081E78(Actor *arg0, HitAEB40 *arg1, u32 arg2) {
         if (effect2 != 0 && actor->health < 2) {
             Actor spawn;
 
-            spawn.x_position = arg1->hit.x;
-            spawn.y_position = arg1->hit.y;
-            spawn.z_position = arg1->hit.z;
+            spawn.x_position = shot->hit.x;
+            spawn.y_position = shot->hit.y;
+            spawn.z_position = shot->hit.z;
             spawn.pitch = pitch;
             spawn.yaw = yaw + 180.0f;
             spawn.roll = 0.0f;
             spawn.xz_scale = actor->xz_scale;
             spawn.y_scale = actor->y_scale;
-            attachment_create_from_actor_transform(&spawn, actor, effect2, arg1->joint, 1, 0);
-            if (arg1->field_58 == 10) {
-                sound = 0x20;
+            attachment_create_from_actor_transform(&spawn, actor, effect2, shot->joint, 1, 0);
+            if (shot->priority == 10) {
+                attackMove = 0x20;
             }
         }
     }
     if (collide) {
-        actor_create_hit_effects(arg1->actor, &arg1->hit, &arg1->point, &arg1->end, 0xFF, 1);
+        actor_create_hit_effects(shot->actor, &shot->hit, &shot->point, &shot->end, 0xFF, 1);
     }
-    if (D_80099AD1 == &D_80099AC4[arg2]) {
-        func_150D7120(&arg1->hit, 0xFF, 1);
+    if (D_80099AD1 == &D_80099AC4[attackIndex]) {
+        func_150D7120(&shot->hit, 0xFF, 1);
     }
     if (alive == 0) {
-        actor_take_hit(actor, sound | 0x80000, (yaw - 90.0f) * 182.04445f, arg0 - gActors);
+        actor_take_hit(actor, attackMove | 0x80000, (yaw - 90.0f) * 182.04445f, shooter - gActors);
     }
     return 2;
 }
@@ -1600,7 +1605,7 @@ s32 func_15084CB0(s32 arg0) {
     return result;
 }
 
-typedef s32 (*GameAEB40Filter)(Actor *, void *, s32);
+typedef s32 (*ShotFilterCallback)(Actor *, void *, s32);
 
 /* Model index lists and command entry lists in this unit's .rodata. */
 
@@ -1612,11 +1617,11 @@ typedef s32 (*GameAEB40Filter)(Actor *, void *, s32);
  */
 /* Hit filters shot_cast_ray calls by index; handlers of later units. */
 s32 (*gShotFilterCallbacks[5])(Actor *, void *, s32) = {
-    (GameAEB40Filter)func_150FC930,
-    (GameAEB40Filter)func_150FF6B4,
-    (GameAEB40Filter)func_151C6290,
-    (GameAEB40Filter)shot_filter_rocket,
-    (GameAEB40Filter)func_150EF784,
+    (ShotFilterCallback)shot_filter_exclude_models_12_23_73_8a,
+    (ShotFilterCallback)shot_filter_exclude_helmet_weasel,
+    (ShotFilterCallback)shot_filter_exclude_tediz_set,
+    (ShotFilterCallback)shot_filter_rocket,
+    (ShotFilterCallback)shot_filter_only_model_28,
 };
 /* Unreferenced by native code; two zero words. */
 s32 D_80086CA4[] = { 0, 0 };

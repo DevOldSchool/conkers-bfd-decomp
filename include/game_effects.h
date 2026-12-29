@@ -50,12 +50,12 @@ typedef struct GameAF328State {
 
 /*
  * Type 0x27, game_1104D0.c. A point that moves to a target; shots fly from
- * source to the ground under the path of the point. D_800D99D0 holds up to
+ * source to the ground under the path of the point. gGroundFireSweeps holds up to
  * eight of these, and scripts name one by its index plus 1.
  */
 typedef struct SweepEffect {
     EffectLink link;
-    u8 unk_0C;              // the fifth argument of effect_create
+    u8 eventKey;              // the fifth argument of effect_create
     u8 unk_0D[3];
     Vec3f position;
     Vec3f target;
@@ -63,13 +63,13 @@ typedef struct SweepEffect {
     f32 speed;              // units per 1/60 s
     f32 startY;             // position.y at the start; nothing reads it
     struct Actor *targetActor;  // target follows this actor while it is not NULL
-    s32 unk_40;             // handed to bullet_create for each shot
+    s32 hitFlags;             // handed to bullet_create for each shot
     s32 overrunTimer;       // time left, in 1/60 s, after the point has passed an actor; 0 before
-    u8 index;               // in D_800D99D0; also 0 when all eight places were taken, and then the object is not in the table
+    u8 index;               // in gGroundFireSweeps; also 0 when all eight places were taken, and then the object is not in the table
     u8 unk_49;
     u16 soundHandle;        // from sound_start_dynamic, 0 for none
     f32 shotRemainder;      // shots due but not fired yet, a fraction between updates
-    f32 unk_50;             // the same count for the calls of func_15103254 at source
+    f32 flashRemainder;             // the same count for the calls of muzzle_flash_sprite_create at source
     Game71820Hit ground;    // under the last shot
     Vec3f *targetPosition;  // target follows this while targetActor is NULL
     s16 timer;              // time left, in 1/60 s; -0x63 for no limit

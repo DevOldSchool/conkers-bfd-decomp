@@ -12,18 +12,18 @@ typedef struct Game131F30Choices {
     u8 bytes[9];
 } Game131F30Choices;
 
-typedef struct Game131F30Color { s32 value; } Game131F30Color;
+typedef struct BulletFragmentModel { s32 value; } BulletFragmentModel;
 
-typedef struct Game131F30Factor { f32 value; } Game131F30Factor;
+typedef struct BulletFragmentScale { f32 value; } BulletFragmentScale;
 
-/* Three nine-entry choice lists for placed objects 0xF9, 0xF8 and 0xF7 (func_15104A80), then the one model id and scale of func_1510558C.
+/* Three nine-entry choice lists for placed objects 0xF9, 0xF8 and 0xF7 (func_15104A80), then the one model id and scale of bullet_end_hole_and_fragments.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const Game131F30Choices D_800A2380 = { { 0, 1, 2, 3, 4, 5, 15, 16, 17 } };
 const Game131F30Choices D_800A238C = { { 6, 7, 8, 24, 25, 26, 18, 19, 20 } };
 const Game131F30Choices D_800A2398 = { { 9, 10, 11, 12, 13, 14, 21, 22, 23 } };
-const Game131F30Color D_800A23A4 = { 133 };
-const Game131F30Factor D_800A23A8 = { 0.1f };
+const BulletFragmentModel gBulletImpactFragmentModel = { 133 };
+const BulletFragmentScale gBulletImpactFragmentScale = { 0.1f };
 
 typedef struct Game131F30Request {
     s32 count;
@@ -301,62 +301,62 @@ void electric_rectangle_event(TimedEffect *arg0, s32 *arg1, u8 arg2) {
         temp_v0->timer = 0x12C;
     }
 }
-typedef struct Game131F30Part {
-    u8 pad0[0x30];
+typedef struct BulletImpactData {
+    u8 unk_0[0x30];
     Vec3f position;
-    u8 pad3C[0x24];
-    Vec3f velocity;
+    u8 unk_3C[0x24];
+    Vec3f direction;
     ParticleTriangle surface;
-    u8 pad7E[0xA];
+    u8 unk_7E[0xA];
     s32 flags;
-} Game131F30Part;
-typedef struct Game131F30Emitter {
-    u8 pad0, group, pad2[0xA], mode, padD[0x103];
-    Game131F30Part part;
-} Game131F30Emitter;
+} BulletImpactData;
+typedef struct BulletImpactEffect {
+    u8 unk_0, group, unk_2[0xA], eventKey, unk_D[0x103];
+    BulletImpactData part;
+} BulletImpactEffect;
 
 s32 bullet_hole_create(f32, s32, void *, void *, s16, u8, u8, s32, u8, s32);
 f32 random_fraction(void);
 void spark_burst_create(void *, u8, s32);
-void model_effect_emit_from_surface(Game151D6CConfig *, Game131F30Color *, Game131F30Factor *, u32, u8, s32);
+void model_effect_emit_from_surface(Game151D6CConfig *, BulletFragmentModel *, BulletFragmentScale *, u32, u8, s32);
 
-void func_1510558C(Game131F30Emitter *arg0) {
-    Game131F30Part *part;
+void bullet_end_hole_and_fragments(BulletImpactEffect *bullet) {
+    BulletImpactData *part;
     u32 flags;
     struct {
-        Game131F30Factor factor;
-        Game131F30Color color;
+        BulletFragmentScale factor;
+        BulletFragmentModel model;
         Game151D6CConfig descriptor;
     } work;
     u32 lifetime;
     u32 random;
     f32 fraction;
 
-    part = &arg0->part;
+    part = &bullet->part;
     fraction = random_fraction();
     random = random_u32();
     lifetime = random_u32() % 81U + 0x32;
     bullet_hole_create(fraction * 25.0f + 15.0f, ((random % 56U) + 0xC8) & 0xFF,
                   &part->surface, &part->position, lifetime, 1, 1,
-                  part->flags, arg0->mode, arg0->group);
+                  part->flags, bullet->eventKey, bullet->group);
     flags = part->flags;
     if ((flags & 0x1F) == 9) {
         if (random_fraction() < 0.4f) {
-            spark_burst_create(&part->position, arg0->mode, arg0->group);
+            spark_burst_create(&part->position, bullet->eventKey, bullet->group);
         }
     } else {
         if (random_fraction() < 0.1f) {
-            spark_burst_create(&part->position, arg0->mode, arg0->group);
+            spark_burst_create(&part->position, bullet->eventKey, bullet->group);
         }
         if (random_fraction() < 0.4f) {
-            work.color = D_800A23A4;
-            work.factor = D_800A23A8;
+            work.model = gBulletImpactFragmentModel;
+            work.factor = gBulletImpactFragmentScale;
             work.descriptor.countBase = 1;
             work.descriptor.countRange = 3;
             work.descriptor.position = part->position;
-            work.descriptor.normal.x = -part->velocity.x;
-            work.descriptor.normal.y = -part->velocity.y;
-            work.descriptor.normal.z = -part->velocity.z;
+            work.descriptor.normal.x = -part->direction.x;
+            work.descriptor.normal.y = -part->direction.y;
+            work.descriptor.normal.z = -part->direction.z;
             work.descriptor.triangle = part->surface;
             work.descriptor.spread = 614.0f;
             work.descriptor.speedBase = 0.009000001f;
@@ -368,7 +368,8 @@ void func_1510558C(Game131F30Emitter *arg0) {
             work.descriptor.sizeBase = 0.060000002f;
             work.descriptor.sizeRange = 0.142f;
             work.descriptor.spinRange = 25.777f;
-            model_effect_emit_from_surface(&work.descriptor, &work.color, &work.factor, 1, arg0->mode, arg0->group);
+            model_effect_emit_from_surface(&work.descriptor, &work.model, &work.factor, 1, bullet->eventKey,
+                                           bullet->group);
         }
     }
 }

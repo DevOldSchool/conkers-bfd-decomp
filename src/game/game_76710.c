@@ -36,7 +36,7 @@ void func_150492CC(f32 arg0, f32 arg1, f32 arg2) {
     D_800CC23C = arg2 / arg0;
 }
 
-void func_15049350(Game76710CallArgs args) {
+void collision_compute_triangle_plane(Game76710CallArgs args) {
     f32 x;
     f32 y;
     f32 dx1;

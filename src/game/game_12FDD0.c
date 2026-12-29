@@ -116,7 +116,7 @@ typedef struct Game12FDD0Effect {
 
 void *memcpy(void *, const void *, u32);
 void *beam_effect_create_with_colors(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
-void func_15103254(s32, s32, f32, s32, s32, u8, s32);
+void muzzle_flash_sprite_create(s32, s32, f32, s32, s32, u8, s32);
 
 void *muzzle_flash_create(Game12FDD0Object *actor, u8 arg1, Game12FDD0Copy3 *arg2,
     Game12FDD0Copy3 *arg3, Game12FDD0Copy2 *arg4, s16 lifetime, u8 alpha,
@@ -165,6 +165,6 @@ void *muzzle_flash_create(Game12FDD0Object *actor, u8 arg1, Game12FDD0Copy3 *arg
     if (result != 0) {
         memcpy((u8 *)(result + 1), &extra, 0x30);
     }
-    func_15103254(lifetime, alpha, arg7, arg8, viewMask, arg12, group);
+    muzzle_flash_sprite_create(lifetime, alpha, arg7, arg8, viewMask, arg12, group);
     return result;
 }

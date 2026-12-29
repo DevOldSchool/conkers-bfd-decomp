@@ -1403,28 +1403,28 @@ void moving_effect_emit(Game153298Config *arg0, u8 arg1, s32 group) {
         } while (count != 0);
     }
 }
-typedef struct Game153634Config {
+typedef struct SpriteEmission {
     s16 countBase, countRange;
-    u8 kind, pad05;
-    u16 variant;
-    s32 flags, field0C;
+    u8 texture, unk_5;
+    u16 renderModes;
+    s32 geometrySet, geometryClear;
     s16 lifeBase, lifeRange;
-    s32 field14, field18;
-    u8 colors[7], alphaBase, alphaRange, field25;
-    s16 field26, field28, field2A;
-    f32 size, sizeBase, sizeRange;
+    s32 frameSpeedBase, frameSpeedRange;
+    u8 colors[7], alphaBase, alphaRange, intensity;
+    s16 fadeTime, fadeRate, unk_2A;
+    f32 unk_2C, sizeBase, sizeRange;
     Vec3f position;
     s16 yawBase, pitchBase, yawRange, pitchRange;
-    f32 speedBase, speedRange, growthBase, growthRange;
-    s32 flags5C;
-    s8 modes[2];
-    u8 mode62, mode63, spawnKind, pad65[3];
+    f32 speedBase, speedRange, gravityBase, gravityRange;
+    s32 spriteFlags;
+    s8 callbacks[2];
+    u8 unk_62, unk_63, spawnKind, unk_65[3];
     f32 extra;
-} Game153634Config;
+} SpriteEmission;
 
 void *memcpy(void *, const void *, u32);
 
-void sprite_effect_emit(Game153634Config *arg0, u8 priority, u8 arg2, s32 group) {
+void sprite_effect_emit(SpriteEmission *emission, u8 viewMask, u8 eventKey, s32 group) {
     SpriteEffectParams packet;
     f32 extra;
     f32 speed;
@@ -1438,52 +1438,52 @@ void sprite_effect_emit(Game153634Config *arg0, u8 priority, u8 arg2, s32 group)
     s32 count;
     SpriteEffect *result;
 
-    count = random_u32() % (u32)(arg0->countRange + 1) + arg0->countBase;
-    extra = arg0->extra;
-    packet.texture = arg0->kind;
-    packet.modes = arg0->variant;
-    packet.geometryClear = arg0->field0C;
-    packet.geometrySet = arg0->flags;
+    count = random_u32() % (u32)(emission->countRange + 1) + emission->countBase;
+    extra = emission->extra;
+    packet.texture = emission->texture;
+    packet.modes = emission->renderModes;
+    packet.geometryClear = emission->geometryClear;
+    packet.geometrySet = emission->geometrySet;
     packet.frame = 0;
-    packet.red = arg0->colors[0];
-    packet.green = arg0->colors[1];
-    packet.blue = arg0->colors[2];
-    packet.colorAlpha = arg0->colors[3];
-    packet.red2 = arg0->colors[4];
-    packet.green2 = arg0->colors[5];
-    packet.blue2 = arg0->colors[6];
-    packet.position = arg0->position;
-    packet.flags = arg0->flags5C;
-    packet.intensity = arg0->field25;
-    packet.updateCallback = arg0->modes[0];
-    packet.expiredCallback = arg0->modes[1];
-    packet.fadeTime = arg0->field26;
-    packet.fadeRate = arg0->field28;
-    packet.unk_60 = arg0->mode62;
-    packet.unk_61 = arg0->mode63;
-    packet.unk_22 = arg0->field2A;
-    packet.unk_24 = arg0->size;
-    packet.viewMask = priority;
+    packet.red = emission->colors[0];
+    packet.green = emission->colors[1];
+    packet.blue = emission->colors[2];
+    packet.colorAlpha = emission->colors[3];
+    packet.red2 = emission->colors[4];
+    packet.green2 = emission->colors[5];
+    packet.blue2 = emission->colors[6];
+    packet.position = emission->position;
+    packet.flags = emission->spriteFlags;
+    packet.intensity = emission->intensity;
+    packet.updateCallback = emission->callbacks[0];
+    packet.expiredCallback = emission->callbacks[1];
+    packet.fadeTime = emission->fadeTime;
+    packet.fadeRate = emission->fadeRate;
+    packet.unk_60 = emission->unk_62;
+    packet.unk_61 = emission->unk_63;
+    packet.unk_22 = emission->unk_2A;
+    packet.unk_24 = emission->unk_2C;
+    packet.viewMask = viewMask;
     if (count != 0) {
         do {
-            yaw = (random_u32() % (u32) (arg0->yawRange + 1)) + arg0->yawBase;
-            pitch = (random_u32() % (u32) (arg0->pitchRange + 1)) + arg0->pitchBase;
+            yaw = (random_u32() % (u32) (emission->yawRange + 1)) + emission->yawBase;
+            pitch = (random_u32() % (u32) (emission->pitchRange + 1)) + emission->pitchBase;
             sinePitch = effect_cos_byte(pitch);
             cosinePitch = effect_cos_byte(pitch - 0x40);
             sineYaw = effect_cos_byte(yaw);
             cosineYaw = effect_cos_byte(yaw - 0x40);
-            speed = (random_fraction() * arg0->speedRange) + arg0->speedBase;
-            packet.timer = (random_u32() % (u32) (arg0->lifeRange + 1)) + arg0->lifeBase;
-            packet.frameSpeed = (random_u32() % (u32) (arg0->field18 + 1)) + arg0->field14;
-            packet.halfHeight = (random_fraction() * arg0->sizeRange) + arg0->sizeBase;
+            speed = (random_fraction() * emission->speedRange) + emission->speedBase;
+            packet.timer = (random_u32() % (u32) (emission->lifeRange + 1)) + emission->lifeBase;
+            packet.frameSpeed = (random_u32() % (u32) (emission->frameSpeedRange + 1)) + emission->frameSpeedBase;
+            packet.halfHeight = (random_fraction() * emission->sizeRange) + emission->sizeBase;
             horizontal = speed * sinePitch;
             packet.halfWidth = packet.halfHeight;
             packet.velocity.x = horizontal * cosineYaw;
             packet.velocity.y = -speed * cosinePitch;
             packet.velocity.z = horizontal * sineYaw;
-            packet.gravity = (random_fraction() * arg0->growthRange) + arg0->growthBase;
-            packet.alpha = (random_u32() % (u32) (arg0->alphaRange + 1)) + arg0->alphaBase;
-            result = sprite_effect_create_with_ground(&packet, arg0->spawnKind, NULL, 4, arg2, group);
+            packet.gravity = (random_fraction() * emission->gravityRange) + emission->gravityBase;
+            packet.alpha = (random_u32() % (u32) (emission->alphaRange + 1)) + emission->alphaBase;
+            result = sprite_effect_create_with_ground(&packet, emission->spawnKind, NULL, 4, eventKey, group);
             if (result != NULL) {
                 memcpy(result + 1, &extra, 4U);
             }

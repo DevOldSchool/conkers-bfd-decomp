@@ -169,7 +169,7 @@ typedef struct {
     /* 0xAD */ u8  unkAD;
     u8  padAE;
     u8  unk_AF;
-    /* 0xB0 */ u8  unk_B0[0x2C];  // a Game1F1F60Hit starts here and ends at 0x114; func_15063628 and func_151D57F8 have shot_cast_ray fill it
+    /* 0xB0 */ u8  unk_B0[0x2C];  // a ShotPath starts here and ends at 0x114; func_15063628 and func_151D57F8 have shot_cast_ray fill it
     f32 unk_DC[3];  // position
     f32 unk_E8[3];  // direction
     u8  padF4[0x20];

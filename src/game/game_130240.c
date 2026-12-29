@@ -159,22 +159,22 @@ void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
  * 0x80088BD0-0x80088BE0 indexed by random_u32() & 3.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-s32 D_80088BD0[] = { 0x60, 0x61, 0x62, 0x63 };
+s32 gMuzzleFlashSpriteTextures[] = { 0x60, 0x61, 0x62, 0x63 };
 
 // arg5 is a u8: its home byte is read with lbu 0xB7($sp) at 0x1510340C; callers pass u8 values (rocket_create reloads lbu 0x31B at 0x151C108C).
-void func_15103254(s32 arg0, s32 arg1, f32 arg2, Vec3f *arg3,
-                   s32 arg4, u8 arg5, s32 group) {
+void muzzle_flash_sprite_create(s32 lifetime, s32 alpha, f32 halfSize, Vec3f *position,
+                   s32 viewMask, u8 eventKey, s32 group) {
     s32 index;
     SpriteEffectParams descriptor;
     s32 second;
     s32 first;
 
     index = random_u32() & 3;
-    descriptor.texture = D_80088BD0[index];
+    descriptor.texture = gMuzzleFlashSpriteTextures[index];
     descriptor.modes = 0x2203;
     descriptor.geometrySet = 0x200005;
     descriptor.geometryClear = 0x20000;
-    descriptor.timer = (s16)arg0 + 1;
+    descriptor.timer = (s16)lifetime + 1;
     descriptor.frame = 0;
     descriptor.frameSpeed = 0;
     descriptor.red = 0xFF;
@@ -184,11 +184,11 @@ void func_15103254(s32 arg0, s32 arg1, f32 arg2, Vec3f *arg3,
     descriptor.red2 = 0xFF;
     descriptor.green2 = 0xFF;
     descriptor.blue2 = 0xFF;
-    descriptor.alpha = ((u8 *)&arg1)[3];
+    descriptor.alpha = ((u8 *)&alpha)[3];
     descriptor.intensity = 0xFF;
-    descriptor.halfHeight = arg2;
-    descriptor.halfWidth = arg2;
-    descriptor.position = *arg3;
+    descriptor.halfHeight = halfSize;
+    descriptor.halfWidth = halfSize;
+    descriptor.position = *position;
     descriptor.fadeTime = 3;
     descriptor.fadeRate = 0x55;
     descriptor.unk_22 = 1;
@@ -213,6 +213,6 @@ void func_15103254(s32 arg0, s32 arg1, f32 arg2, Vec3f *arg3,
     descriptor.expiredCallback = -1;
     descriptor.drawCallback = -1;
     descriptor.callbackSet = 0;
-    descriptor.viewMask = ((u8 *)&arg4)[3];
-    sprite_effect_create(&descriptor, 1, 0, arg5, group);
+    descriptor.viewMask = ((u8 *)&viewMask)[3];
+    sprite_effect_create(&descriptor, 1, 0, eventKey, group);
 }

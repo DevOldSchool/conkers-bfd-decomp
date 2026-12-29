@@ -178,7 +178,7 @@ void func_150636A4(Actor *arg0) {
     ActorExtension *extension;
     Actor *actor;
 
-    actor = ((Game1F1F60Hit *)arg0->extension->unk_B0)->actor;
+    actor = ((ShotPath *)arg0->extension->unk_B0)->actor;
     if (actor != NULL) {
         extension = actor->extension;
         if (actor->extension != NULL) {
@@ -190,7 +190,7 @@ void func_150636A4(Actor *arg0) {
 void func_15063628(Actor *, f32);
 void func_15063FA0(Actor *, s32);
 void func_151D57F8(Actor *, s32);
-s32 func_15081E78(Actor *, void *, u32);
+s32 shot_apply_hit(Actor *, void *, u32);
 s32 sound_actor_is_playing(void *);
 void sound_play_at_actor_delayed(u16, void *, s32, s32, s32, s32);
 void shotgun_hit_from_muzzle(void *, void *, void *, void *, void *);
@@ -256,7 +256,7 @@ void func_150636F0(void) {
                     }
                     break;
                 case 0x24:
-                    if (func_15081E78(actor, requests->unk_B0, 7) != 2) {
+                    if (shot_apply_hit(actor, requests->unk_B0, 7) != 2) {
                         requests = actor->extension;
                         if (requests->unk_AF != 0) {
                             requests->unk_AF = 0;
@@ -272,12 +272,12 @@ void func_150636F0(void) {
                     }
                     break;
                 case 0x3B:
-                    func_15081E78(actor, requests->unk_B0, 0x10);
+                    shot_apply_hit(actor, requests->unk_B0, 0x10);
                     shotgun_hit_from_muzzle(actor, position, direction, side, up);
                     func_150FFD84(position, direction, 0xFF, 1);
                     break;
                 case 0x23:
-                    func_15081E78(actor, requests->unk_B0, 8);
+                    shot_apply_hit(actor, requests->unk_B0, 8);
                     resource = actor->camera;
                     if (resource != NULL) {
                         camera_start_view_animation(resource, 0);

@@ -302,10 +302,11 @@ void func_150AFDB0(void) {
     gEffectWalkDepth--;
 }
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void func_150E1AB0(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, s16, u16, s8, s16, s16, s32, u8, u8, s32, u8, u8, f32, f32, f32, f32, f32, f32);
-void func_150E2DB4(s32, u8, s16, s32, f32, f32, f32, f32, f32, f32, s16, s16, u16, u8);
+void shot_tracer_create(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, s16, u16, s8, s16, s16, s32, u8, u8,
+                        s32, u8, u8, f32, f32, f32, f32, f32, f32);
+void shot_tracer_attach(s32, u8, s16, s32, f32, f32, f32, f32, f32, f32, s16, s16, u16, u8);
 
-void func_150AFE64(s32 owner) {
+void actor_fire_joint_2_or_3_tracers(s32 owner) {
     f32 near_x;
     f32 near_y;
     f32 near_z;
@@ -333,12 +334,12 @@ void func_150AFE64(s32 owner) {
         far_y = 0.0f;
         far_z = -150.0f;
         matrix_transform_point(matrix[0], 0.0f, 0.0f, -150.0f, &far_x, &far_y, &far_z);
-        func_150E1AB0(0, near_x, near_y, near_z, far_x, far_y, far_z,
+        shot_tracer_create(0, near_x, near_y, near_z, far_x, far_y, far_z,
                      40.0f, 0.0f, 2.0f, 120.0f, 60, 35,
                      0, 0, 0, 0, 0, 0, 0, 0, 0,
                      0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
         owner = (s32)gActorCurrent;
-        func_150E2DB4(owner, ((Actor *)owner)->unique_id,
+        shot_tracer_attach(owner, ((Actor *)owner)->unique_id,
                      (s16)index, -1, 0.0f, 0.0f, -39.0f,
                      0.0f, 0.0f, -150.0f, 3, 255, 4, 0);
     }

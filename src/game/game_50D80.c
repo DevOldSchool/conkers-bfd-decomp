@@ -1256,9 +1256,10 @@ void caption_create_white(u8, u8 *, s16, u8, s32);
 void func_150DB518(s32, s32, s32, s32, s32, s16, u8, s32);
 void func_150DB9E0(void *, s32, u8);
 void func_150E06D8(void *, u8, u8, s32);
-void func_150E1AB0(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, s16, u16, s8, s16, s16, s32, u8, u8, s32, u8, u8, f32, f32, f32, f32, f32, f32);
-void func_150E2DB4(s32, u8, s16, s32, f32, f32, f32, f32, f32, f32, s16, s16, u16, u8);
-void func_150E3340(void *, void *, s32, s16);
+void shot_tracer_create(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, s16, u16, s8, s16, s16, s32, u8, u8,
+                        s32, u8, u8, f32, f32, f32, f32, f32, f32);
+void shot_tracer_attach(s32, u8, s16, s32, f32, f32, f32, f32, f32, f32, s16, s16, u16, u8);
+void ground_fire_sweep_follow_position(void *, void *, s32, s16);
 s32 func_150E9FE0(void *, s16, s32, s32);
 void func_150EA500(void *, s16, s32, s32);
 void actor_joint_5_smoke_create(void *, s16, u8, s32);
@@ -1548,7 +1549,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                 break;
             case 0:
             default:
-                func_150E1AB0(0, gCutscenePaths[sceneSlot][track]->x, gCutscenePaths[sceneSlot][track]->y,
+                shot_tracer_create(0, gCutscenePaths[sceneSlot][track]->x, gCutscenePaths[sceneSlot][track]->y,
                               gCutscenePaths[sceneSlot][track]->z, gCutsceneTrackStates[sceneSlot][track].x,
                               gCutsceneTrackStates[sceneSlot][track].y +
                               gCutsceneTrackStates[sceneSlot][track].height,
@@ -1572,7 +1573,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             default:
                 return 1;
             }
-            func_150E2DB4((s32) trackActor, trackActor->unique_id, kind, -1, 0.0f, 0.0f, 156.0f, 0.0f, 0.0f,
+            shot_tracer_attach((s32) trackActor, trackActor->unique_id, kind, -1, 0.0f, 0.0f, 156.0f, 0.0f, 0.0f,
                           636.0f, 3, 0xA, 0xF0, 0);
         } else if (command->id == 0x1B) {
             s32 delta;
@@ -1869,7 +1870,8 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                     to.x = gCutsceneTrackStates[sceneSlot][track].x;
                     to.y = gCutsceneTrackStates[sceneSlot][track].y;
                     to.z = gCutsceneTrackStates[sceneSlot][track].z;
-                    func_150E3340(&from, &to, (s32) &gCutsceneTrackStates[sceneSlot][track], delta);
+                    ground_fire_sweep_follow_position(&from, &to, (s32) &gCutsceneTrackStates[sceneSlot][track],
+                        delta);
                     break;
                 }
                 case 26:

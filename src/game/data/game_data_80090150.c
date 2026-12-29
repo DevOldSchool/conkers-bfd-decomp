@@ -161,7 +161,7 @@ u32 D_80090400[5] = { 0xFD3, 0xFD4, 0xFD5, 0xFD6, 0xFD7 };
 TextureSource D_80090414 = { { (u32)D_80090400 }, 5, 0, 32, 32, 0, 3 };
 
 /* Named by gEffectTextureSources. effects/characterflamethrower and game_108E90 also store D_80090514 in a descriptor
- * and game_111A00 D_80090520; moving_effect_draw of game_1944C0 compares a source with D_8009053C. */
+ * and game_111A00 gShotImpactKind8Texture; moving_effect_draw of game_1944C0 compares a source with D_8009053C. */
 TextureSource D_80090420 = { { 0x52F }, 1, 0, 16, 16, 3, 1 };
 TextureSource D_8009042C = { { 0xB05 }, 1, 0, 32, 32, 0, 3 };
 TextureSource D_80090438 = { { 0xB06 }, 1, 0, 32, 32, 0, 3 };
@@ -182,7 +182,7 @@ TextureSource D_800904F0 = { { 0x4AC }, 1, 0, 32, 32, 0, 3 };
 TextureSource D_800904FC = { { 0x1043 }, 1, 0, 32, 32, 3, 1 };
 TextureSource D_80090508 = { { 0x1E30 }, 1, 0, 32, 32, 0, 3 };
 TextureSource D_80090514 = { { 0xBA6 }, 1, 0, 16, 16, 0, 3 };
-TextureSource D_80090520 = { { 0x1C2B }, 1, 0, 16, 16, 0, 3 };
+TextureSource gShotImpactKind8Texture = { { 0x1C2B }, 1, 0, 16, 16, 0, 3 };
 TextureSource D_8009052C = { { 0x4BD }, 1, 0, 16, 16, 5, 2 };
 u32 D_80090538[1] = { 0x721 };
 TextureSource D_8009053C = { { (u32)D_80090538 }, 1, 0, 32, 32, 3, 1 };
@@ -813,18 +813,18 @@ TextureSource D_8009181C = { { 0x9CA }, 1, 0, 32, 32, 0, 3 };
 TextureSource D_80091828 = { { 0x9B2 }, 1, 0, 32, 32, 4, 1 };
 
 /* Named by gEffectTextureSources, except D_80091840, which air_bubbles_draw of game_BC510 draws. game_111A00 and
- * game_1CDEC0 also store D_8009187C and D_800918A0 in particle descriptors, and game_111A00 D_800918AC. */
+ * game_1CDEC0 also store gShotImpactKind17Texture and gShotImpactSharedTexture in particle descriptors, and game_111A00 gShotImpactDefaultTexture. */
 TextureSource D_80091834 = { { 0x1101 }, 1, 0, 32, 32, 0, 3 };
 TextureSource D_80091840 = { { 0x4B5 }, 1, 0, 32, 32, 5, 2 };
 TextureSource D_8009184C = { { 0x443 }, 1, 0, 64, 64, 4, 1 };
 TextureSource D_80091858 = { { 0xEBF }, 1, 0, 64, 64, 4, 0 };
 TextureSource D_80091864 = { { 0x4C2 }, 1, 0, 16, 32, 5, 2 };
 TextureSource D_80091870 = { { 0x4C1 }, 1, 0, 16, 16, 5, 2 };
-TextureSource D_8009187C = { { 0x4C0 }, 1, 0, 16, 16, 5, 2 };
+TextureSource gShotImpactKind17Texture = { { 0x4C0 }, 1, 0, 16, 16, 5, 2 };
 TextureSource D_80091888 = { { 0x4BF }, 1, 0, 16, 32, 5, 2 };
 TextureSource D_80091894 = { { 0x4BE }, 1, 0, 16, 16, 5, 2 };
-TextureSource D_800918A0 = { { 0x4BD }, 1, 0, 16, 16, 5, 2 };
-TextureSource D_800918AC = { { 0x4C4 }, 1, 0, 16, 16, 5, 2 };
+TextureSource gShotImpactSharedTexture = { { 0x4BD }, 1, 0, 16, 16, 5, 2 };
+TextureSource gShotImpactDefaultTexture = { { 0x4C4 }, 1, 0, 16, 16, 5, 2 };
 TextureSource D_800918B8 = { { 0x4C3 }, 1, 0, 16, 32, 5, 2 };
 TextureSource D_800918C4 = { { 0x4C5 }, 1, 0, 32, 32, 5, 2 };
 TextureSource D_800918D0 = { { 0x11A9 }, 1, 0, 64, 64, 4, 1 };

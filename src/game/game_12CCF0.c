@@ -37,7 +37,7 @@ void func_150FFD84(f32 *, f32 *, u8, s32);
 void func_150FFB6C(Vec3f *, void *, Actor *, s32);
 void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 void shot_cast_ray(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
-s32 func_15081E78(void *, void *, u32);
+s32 shot_apply_hit(void *, void *, u32);
 
 void shotgun_fire(Actor *actor, u8 arg1, u8 arg2, u8 arg3, s32 group) {
     Vec3f position, direction, third, fourth;
@@ -86,7 +86,7 @@ void shotgun_fire(Actor *actor, u8 arg1, u8 arg2, u8 arg3, s32 group) {
                      direction.x * 0.001f, direction.y * 0.001f,
                      direction.z * 0.001f, result, 2000.0f,
                      0, 0, 0, -1, 0, 0);
-        func_15081E78(actor, result, 0x10);
+        shot_apply_hit(actor, result, 0x10);
     }
     func_150FFC3C(actor);
 }
@@ -132,14 +132,14 @@ void shotgun_hit_from_muzzle(void *arg0, void *arg1, void *arg2, void *arg3, voi
     func_151D5A18(arg0, arg1, arg2, arg3, arg4, D_8008FC8C[0], *D_8008FC94[0]);
     gun_blast_hit_actors(arg0, arg1, arg1, 0x8003A);
 }
-void func_15081E0C(void *, u16, u8);
+void actor_apply_shot_part_damage(void *, u16, u8);
 
 void func_150FFD2C(s32 arg0, Actor *arg1, s32 arg2) {
     u8 temp_v0;
 
     temp_v0 = arg1->id;
     if (((temp_v0 == 0x9F) || (temp_v0 == 0xA0)) && !(arg1->hiddenParts & 0x80)) {
-        func_15081E0C(arg1, 4, 0);
+        actor_apply_shot_part_damage(arg1, 4, 0);
     }
 }
 typedef struct Game12CCF0Particle {

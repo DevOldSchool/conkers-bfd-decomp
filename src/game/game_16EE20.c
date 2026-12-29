@@ -1862,8 +1862,8 @@ s32 ray_intersect_sphere_within(void *arg0, void *arg1, Vec3f *arg2, f32 arg3, f
 }
 f32 vec3f_dot(Vec3f *, Vec3f *);
 
-s32 ray_intersect_sphere(void *arg0, void *arg1, Vec3f *arg2, f32 arg3,
-                  Vec3f *arg4, Vec3f *arg5, f32 *arg6, f32 *arg7) {
+s32 ray_intersect_sphere(void *rayOrigin, void *rayDirection, Vec3f *center, f32 radius,
+                  Vec3f *firstPoint, Vec3f *secondPoint, f32 *firstDistance, f32 *secondDistance) {
     f32 dx;
     f32 dy;
     f32 dz;
@@ -1876,37 +1876,37 @@ s32 ray_intersect_sphere(void *arg0, void *arg1, Vec3f *arg2, f32 arg3,
     f32 farDistance;
     f32 dot;
 
-    dx = arg2->x - ((Vec3f *)arg0)->x;
-    dy = arg2->y - ((Vec3f *)arg0)->y;
-    dz = arg2->z - ((Vec3f *)arg0)->z;
-    direction = *(Vec3f *)arg1;
-    origin = *(Vec3f *)arg0;
+    dx = center->x - ((Vec3f *)rayOrigin)->x;
+    dy = center->y - ((Vec3f *)rayOrigin)->y;
+    dz = center->z - ((Vec3f *)rayOrigin)->z;
+    direction = *(Vec3f *)rayDirection;
+    origin = *(Vec3f *)rayOrigin;
     projection = dx * direction.x + dy * direction.y + dz * direction.z;
     lenSq = dx * dx + dy * dy + dz * dz;
-    if (arg3 * arg3 < lenSq - projection * projection) {
+    if (radius * radius < lenSq - projection * projection) {
         return 0;
     }
-    root = sqrtf(arg3 * arg3 - (lenSq - projection * projection));
+    root = sqrtf(radius * radius - (lenSq - projection * projection));
     if (projection < root) {
         root = -root;
     }
     nearDistance = projection - root;
     farDistance = projection + root;
-    arg4->x = nearDistance * direction.x + origin.x;
-    arg4->y = nearDistance * direction.y + origin.y;
-    arg4->z = nearDistance * direction.z + origin.z;
-    *arg6 = nearDistance;
-    arg5->x = farDistance * direction.x + origin.x;
-    arg5->y = farDistance * direction.y + origin.y;
-    arg5->z = farDistance * direction.z + origin.z;
-    *arg7 = farDistance;
+    firstPoint->x = nearDistance * direction.x + origin.x;
+    firstPoint->y = nearDistance * direction.y + origin.y;
+    firstPoint->z = nearDistance * direction.z + origin.z;
+    *firstDistance = nearDistance;
+    secondPoint->x = farDistance * direction.x + origin.x;
+    secondPoint->y = farDistance * direction.y + origin.y;
+    secondPoint->z = farDistance * direction.z + origin.z;
+    *secondDistance = farDistance;
     {
         Vec3f delta;
 
-        delta.x = arg4->x - ((Vec3f *)arg0)->x;
-        delta.y = arg4->y - ((Vec3f *)arg0)->y;
-        delta.z = arg4->z - ((Vec3f *)arg0)->z;
-        dot = vec3f_dot(&delta, arg1);
+        delta.x = firstPoint->x - ((Vec3f *)rayOrigin)->x;
+        delta.y = firstPoint->y - ((Vec3f *)rayOrigin)->y;
+        delta.z = firstPoint->z - ((Vec3f *)rayOrigin)->z;
+        dot = vec3f_dot(&delta, rayDirection);
     }
     if (dot < 0.0f) {
         return 0;

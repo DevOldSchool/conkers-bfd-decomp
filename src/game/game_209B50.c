@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_loader_transfer_emission_groups.md
  */
 
-void func_15103254(s32, s32, f32, void *, s32, u8, s32);
+void muzzle_flash_sprite_create(s32, s32, f32, void *, s32, u8, s32);
 void liquid_drop_emit(s16 *, f32 *, s32, u8, s32);
 void view_color_flash_create(u8, u8, u8, s32, s16, u8, u8, s32);
 f32 random_fraction(void);
@@ -32,7 +32,7 @@ typedef struct Game209B50Secondary {
 } Game209B50Secondary;
 
 void func_151DC6A0(void *arg0, s32 arg1, s32 group) {
-    func_15103254((s16)((random_u32() % 5U) + 0xC), ((random_u32() % 56U) + 0xC8) & 0xFF,
+    muzzle_flash_sprite_create((s16)((random_u32() % 5U) + 0xC), ((random_u32() % 56U) + 0xC8) & 0xFF,
                   (random_fraction() * 600.0f) + 1700.0f, arg0, 0xFF, ((u8 *)&arg1)[3], group);
     {
         Game209B50Secondary packet;

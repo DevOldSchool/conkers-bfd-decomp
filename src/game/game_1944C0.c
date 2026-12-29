@@ -1228,7 +1228,7 @@ void *moving_effect_draw(void *, struct MovingEffect *, s16);
 /* Draw callbacks of other units: game_functions.h has no Gfx type. */
 Gfx *tether_line_draw(Gfx *, void *, s16);
 Gfx *func_150C8DB8(Gfx *, void *, s16);
-Gfx *func_150E28DC(Gfx *, struct Game10EF60Effect *, s16);
+Gfx *shot_tracer_draw(Gfx *, struct ShotTracer *, s16);
 Gfx *electric_arc_draw(Gfx *, u8 *, s16);
 Gfx *quad_effect_draw(Gfx *, struct Game169510DrawOwner *, s16);
 Gfx *beam_effect_draw(Gfx *, struct Game169510Effect *, s16);
@@ -1245,7 +1245,7 @@ extern Gfx D_80088768[];
 extern Gfx D_80088790[];
 extern Gfx D_80088828[];
 extern Gfx D_80088848[];
-extern Gfx D_800889E0[];
+extern Gfx gShotTracerSetupDL[];
 extern Gfx D_80088BE0[];
 extern Gfx D_80088C00[];
 extern Gfx gGroundShadowSetupDisplayList[];
@@ -1344,8 +1344,9 @@ EffectClass gEffectTypes[104] = {
         NULL, (EffectPreDrawCallback)creature_flock_draw_setup, NULL, NULL, NULL, NULL, NULL, NULL, 1,
     },
     /* 11 */ {
-        (EffectNodeCallback)func_150E1D14, NULL, (EffectDrawCallback)func_150E28DC, NULL,
-        D_800889E0, NULL, NULL, (EffectEventCallback)func_150E2FC0, (EffectPostDrawCallback)func_150E2F90, NULL, NULL,
+        (EffectNodeCallback)shot_tracer_update, NULL, (EffectDrawCallback)shot_tracer_draw, NULL,
+        gShotTracerSetupDL, NULL, NULL, (EffectEventCallback)shot_tracer_event,
+                                         (EffectPostDrawCallback)shot_tracer_post_draw, NULL, NULL,
         NULL, 1,
     },
     /* 12 */ {
@@ -1470,7 +1471,7 @@ EffectClass gEffectTypes[104] = {
         NULL, NULL, -1,
     },
     /* 39 */ {
-        (EffectNodeCallback)func_150E3738, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+        (EffectNodeCallback)ground_fire_sweep_update, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
         NULL, NULL, -1,
     },
     /* 40 */ {
@@ -1778,7 +1779,7 @@ void (*gMovingEffectUpdateCallbacks[22])(void) = {
     (EffectCallback)func_150AECCC,
     (EffectCallback)func_150AED4C,
     (EffectCallback)func_150DE2C4,
-    (EffectCallback)func_150E4CBC,
+    (EffectCallback)shot_impact_sprite_update,
     (EffectCallback)rain_update_splash_alpha,
     (EffectCallback)drip_sprite_update,
     (EffectCallback)func_151A175C,
@@ -1815,9 +1816,9 @@ TextureSource *gEffectTextureSources[] = {
     &D_80090730, &D_8009075C, &D_800904D8, &D_800904E4,
     &D_800904F0, &D_80090508, &D_8009077C, &D_80090514,
     &D_8009078C, &D_80090798, &D_80090704, &D_80090710,
-    &D_80090520, &D_800907EC, &D_80091834, &D_80091864,
-    &D_80091870, &D_8009187C, &D_80091888, &D_80091894,
-    &D_800918A0, &D_800918AC, &D_800918B8, &D_800918C4,
+    &gShotImpactKind8Texture, &D_800907EC, &D_80091834, &D_80091864,
+    &D_80091870, &gShotImpactKind17Texture, &D_80091888, &D_80091894,
+    &gShotImpactSharedTexture, &gShotImpactDefaultTexture, &D_800918B8, &D_800918C4,
     &D_800918D0, &D_8009184C, &D_80091858, &D_8009045C,
     &D_80090468, &gDripSpriteTexture,
 };

@@ -21,7 +21,7 @@ typedef struct Game71820Hit {
 } Game71820Hit;
 
 /* What shot_cast_ray finds along a line. */
-typedef struct Game1F1F60Hit {
+typedef struct ShotPath {
     void *actor;
     f32 dist;
     Vec3f hit;
@@ -30,13 +30,13 @@ typedef struct Game1F1F60Hit {
     Vec3f start;
     Vec3f end;              // not a point: the direction from start
     s16 surface[9];
-    s16 field_56;
-    u8 field_58;
+    s16 joint;
+    u8 priority;
     u8 type;
-    s8 field_5A;
-    u8 pad5B;
-    PlacedObject *field_5C;
-    s32 field_60;
-} Game1F1F60Hit;
+    s8 sphereIndex;
+    u8 unk_5B;
+    PlacedObject *placedObject;
+    s32 surfaceFlags;
+} ShotPath;
 
 #endif

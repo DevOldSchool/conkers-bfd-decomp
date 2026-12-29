@@ -1647,7 +1647,7 @@ typedef struct Game83300Triangle {
     Game83300Point vertices[3];
 } Game83300Triangle;
 
-void func_15049350(Game83300Triangle);
+void collision_compute_triangle_plane(Game83300Triangle);
 
 void actor_move(Actor *arg0) {
     f32 x;
@@ -1724,7 +1724,7 @@ void actor_move(Actor *arg0) {
             triangle.vertices[i].values[1] = arg0->groundVertices[i][1];
             triangle.vertices[i].values[2] = arg0->groundVertices[i][2];
         }
-        func_15049350(triangle);
+        collision_compute_triangle_plane(triangle);
         if (D_800CC214 != 0.0f) {
             vertical = (-D_800CC210 * x - D_800CC218 * z) / D_800CC214;
             if (vertical > 4.0f || arg0->interaction_state != 1 ||

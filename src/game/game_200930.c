@@ -713,34 +713,36 @@ struct Game1C2050Owner;
 struct Game1EF500EmitterVector;
 void bullet_post_hit_cue(struct Game1C2050Owner *, struct Game1EF500EmitterVector *, struct Game1EF500EmitterVector *, s32, f32);
 
-void bullet_damage_actor(void *actor, s32 arg1, void *arg2, void *arg3, void *arg4, s32 arg5, s32 arg6, s32 arg7, s32 group) {
+void bullet_damage_actor(void *actor, s32 arg1, void *arg2, void *arg3, void *arg4, s32 hitFlags, s32 arg6,
+                         s32 eventKey, s32 group) {
     s32 sp24;
     s32 temp_v0_3;
 
     if ((((Actor *)actor)->id == 9) || (((Actor *)actor)->id == 0xF) || (((Actor *)actor)->id == 0x10) || (((Actor *)actor)->id == 0x12) || (((Actor *)actor)->id == 0x17) || (((Actor *)actor)->id == 0x1B) || (((Actor *)actor)->id == 0x1E) || (((Actor *)actor)->id == 0x28) || (((Actor *)actor)->id == 0x29) || (((Actor *)actor)->id == 0x2A) || (((Actor *)actor)->id == 0x2B) || (((Actor *)actor)->id == 0x2C) || (((Actor *)actor)->id == 0x2E) || (((Actor *)actor)->id == 0x38) || (((Actor *)actor)->id == 0x41) || (((Actor *)actor)->id == 0x42) || (((Actor *)actor)->id == 0x4B) || (((Actor *)actor)->id == 0x46) || (((Actor *)actor)->id == 0x47) || (((Actor *)actor)->id == 0x49) || (((Actor *)actor)->id == 0x4A) || (((Actor *)actor)->id == 0x4C) || (((Actor *)actor)->id == 0x4D) || (((Actor *)actor)->id == 0x4E) || (((Actor *)actor)->id == 0x4F) || (((Actor *)actor)->id == 0x52) || (((Actor *)actor)->id == 0x5D) || (((Actor *)actor)->id == 0x60) || (((Actor *)actor)->id == 0x61) || (((Actor *)actor)->id == 0x66) || (((Actor *)actor)->id == 0x67) || (((Actor *)actor)->id == 0x70) || (((Actor *)actor)->id == 0x73) || (((Actor *)actor)->id == 0x77) || (((Actor *)actor)->id == 0x7B) || (((Actor *)actor)->id == 0x89) || (((Actor *)actor)->id == 0x8C) || (((Actor *)actor)->id == 0x8E) || (((Actor *)actor)->id == 0x8F) || (((Actor *)actor)->id == 0x91) || (((Actor *)actor)->id == 0x9E) || (((Actor *)actor)->id == 0xA6) || (((Actor *)actor)->id == 0xAB) || (((Actor *)actor)->id == 0xAC) || (((Actor *)actor)->id == 0xB2) || (((Actor *)actor)->id == 0xB4) || (((Actor *)actor)->id == 0x5B)) {
         bullet_post_hit_cue(arg1, arg2, arg6, 9,
-                      arg4 != 0 ? ((Game1F1F60Hit *)arg4)->dist : 0.0f);
+                      arg4 != 0 ? ((ShotPath *)arg4)->dist : 0.0f);
     }
     if (((Actor *)actor)->health == 0) {
         sp24 = 1;
     } else {
         sp24 = 0;
     }
-    arg5 = arg5 | 0x60000;
-    if ((arg4 != 0) && (((Game1F1F60Hit *)arg4)->type == 3) && (((Game1F1F60Hit *)arg4)->field_58 == 0xA)) {
+    hitFlags = hitFlags | 0x60000;
+    if ((arg4 != 0) && (((ShotPath *)arg4)->type == 3) && (((ShotPath *)arg4)->priority == 0xA)) {
         if ((s32)((Actor *)actor)->health >= 3) {
             ((Actor *)actor)->health--;
         } else {
             ((Actor *)actor)->health = 0U;
             actor_hide_head(actor);
             actor_create_head_burst(actor, 0xFF, 1);
-            arg5 = 0x100020;
+            hitFlags = 0x100020;
         }
     }
-    actor_create_hit_effects(actor, arg2, arg3, arg6, (s32)(u8)arg7, group);
+    actor_create_hit_effects(actor, arg2, arg3, arg6, (s32)(u8)eventKey, group);
     if (sp24 == 0) {
         temp_v0_3 = (u32) (math_atan2(((Vec3f *)arg6)->x, ((Vec3f *)arg6)->z) * 10430.378f) & 0xFFFF;
-        actor_take_hit(actor, arg5 | 0x80000, ((temp_v0_3 - 0x4000) | 1) & 0xFFFF, arg1 != 0 ? (arg1 - (s32)gActors) / 812 : -1);
+        actor_take_hit(actor, hitFlags | 0x80000, ((temp_v0_3 - 0x4000) | 1) & 0xFFFF,
+                       arg1 != 0 ? (arg1 - (s32)gActors) / 812 : -1);
     }
 }
 
@@ -988,23 +990,23 @@ void func_151D57F8(void *arg0, s32 arg1) {
     func_151D5174(arg0, &position, &direction, &first, &second,
                   &result_position, &result_direction, (void **)&position_ptr,
                   (void **)&direction_ptr, 0);
-    ((Game1F1F60Hit *)((Actor *)arg0)->extension->unk_B0)->type = 1;
+    ((ShotPath *)((Actor *)arg0)->extension->unk_B0)->type = 1;
     if (position_ptr == 0) {
         position_ptr = &position;
     }
     if (direction_ptr == 0) {
         direction_ptr = &direction;
     }
-    ((Game1F1F60Hit *)((Actor *)arg0)->extension->unk_B0)->hit.x = position_ptr->x + direction_ptr->x * 9999.0f;
-    ((Game1F1F60Hit *)((Actor *)arg0)->extension->unk_B0)->hit.y = position_ptr->y + direction_ptr->y * 9999.0f;
-    ((Game1F1F60Hit *)((Actor *)arg0)->extension->unk_B0)->hit.z = position_ptr->z + direction_ptr->z * 9999.0f;
-    if (((Game1F1F60Hit *)((Actor *)arg0)->extension->unk_B0)->type != 0) {
+    ((ShotPath *)((Actor *)arg0)->extension->unk_B0)->hit.x = position_ptr->x + direction_ptr->x * 9999.0f;
+    ((ShotPath *)((Actor *)arg0)->extension->unk_B0)->hit.y = position_ptr->y + direction_ptr->y * 9999.0f;
+    ((ShotPath *)((Actor *)arg0)->extension->unk_B0)->hit.z = position_ptr->z + direction_ptr->z * 9999.0f;
+    if (((ShotPath *)((Actor *)arg0)->extension->unk_B0)->type != 0) {
         Vec3f delta;
         f32 length;
 
-        delta.x = ((Game1F1F60Hit *)((Actor *)arg0)->extension->unk_B0)->hit.x - position.x;
-        delta.y = ((Game1F1F60Hit *)((Actor *)arg0)->extension->unk_B0)->hit.y - position.y;
-        delta.z = ((Game1F1F60Hit *)((Actor *)arg0)->extension->unk_B0)->hit.z - position.z;
+        delta.x = ((ShotPath *)((Actor *)arg0)->extension->unk_B0)->hit.x - position.x;
+        delta.y = ((ShotPath *)((Actor *)arg0)->extension->unk_B0)->hit.y - position.y;
+        delta.z = ((ShotPath *)((Actor *)arg0)->extension->unk_B0)->hit.z - position.z;
         if (vector_normalize(&delta.x, &delta.x, &length, 0) != 0) {
             shot_cast_ray(arg0, position.x, position.y, position.z,
                           delta.x, delta.y, delta.z,
@@ -1057,7 +1059,7 @@ void func_151D5A18(Actor *arg0, s32 arg1, void *arg2, void *arg3, void *arg4, s3
 }
 s32 ray_intersect_sphere(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);
 
-s32 shot_get_excluded_actors(void *arg0, void *arg1, void *arg2, s8 arg3, s32 arg4) {
+s32 shot_get_excluded_actors(void *origin, void *direction, void *shooter, s8 filterIndex, s32 filterArg) {
     s32 index;
     s32 result;
     Actor *actor;
@@ -1074,13 +1076,13 @@ s32 shot_get_excluded_actors(void *arg0, void *arg1, void *arg2, s8 arg3, s32 ar
         if (gLevel != LEVEL_W2_WARBOSS && actor->id == 0xFF) {
             continue;
         }
-        if (actor == arg2) {
+        if (actor == shooter) {
             continue;
         }
         if (!(actor->noShoveFlags & 0x40)) {
             continue;
         }
-        if (arg3 != -1 && gShotFilterCallbacks[arg3](actor, arg2, arg4) == 0) {
+        if (filterIndex != -1 && gShotFilterCallbacks[filterIndex](actor, shooter, filterArg) == 0) {
             continue;
         }
         {
@@ -1103,7 +1105,7 @@ s32 shot_get_excluded_actors(void *arg0, void *arg1, void *arg2, s8 arg3, s32 ar
             position.x = actor->x_position;
             position.y = actor->y_position + actor->hitCenterY;
             position.z = actor->z_position;
-            if (ray_intersect_sphere(arg0, arg1, &position, 2.0f * radius, &first, &second, &near_distance,
+            if (ray_intersect_sphere(origin, direction, &position, 2.0f * radius, &first, &second, &near_distance,
                               &far_distance) != 0) {
                 result &= ~(1 << index);
             }

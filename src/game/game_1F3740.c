@@ -6,11 +6,11 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_singletons_final.md
  */
 
-s32 func_151C6290(Actor *arg0, s32 arg1, s32 arg2) {
-    u8 temp_v0;
+s32 shot_filter_exclude_tediz_set(Actor *actor, s32 arg1, s32 arg2) {
+    u8 model;
 
-    temp_v0 = arg0->id;
-    if ((temp_v0 == 0x5A) || (temp_v0 == 0x74) || (temp_v0 == 0x7A)) {
+    model = actor->id;
+    if ((model == 0x5A) || (model == 0x74) || (model == 0x7A)) {
         return 0;
     }
     return 1;

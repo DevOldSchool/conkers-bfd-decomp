@@ -349,7 +349,7 @@ void *func_151B8400(void *);
 void *func_151B8668(s32, u8, s32);
 void matrix_transform_offsets(f32 **, f32 **, s32, s32);
 void *muzzle_flash_create(void *, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
-void func_15103254(s32, s32, f32, Vec3f *, s32, u8, s32);
+void muzzle_flash_sprite_create(s32, s32, f32, Vec3f *, s32, u8, s32);
 void rocket_launch_light_create(Vec3f *arg0, u8 arg1, s32 arg2);
 
 void rocket_create(Actor *arg0, Actor *arg1, Game1ED0F0Query *arg2,
@@ -553,7 +553,7 @@ void rocket_create(Actor *arg0, Actor *arg1, Game1ED0F0Query *arg2,
                               (random_u32() % 3U) + 8, (random_u32() % 56U) + 0xC8,
                               random_fraction() * 204.0f + 601.0f, (s32)&outputStart, 0xFF, 0,
                               -1, arg4, group);
-                func_15103254((s16)((random_u32() % 3U) + 8),
+                muzzle_flash_sprite_create((s16)((random_u32() % 3U) + 8),
                               ((random_u32() % 56U) + 0xC8) & 0xFF,
                               random_fraction() * 204.0f + 601.0f, &outputEnd, 0xFF, arg4, group);
                 rocket_launch_light_create(&outputEnd, arg4, group);

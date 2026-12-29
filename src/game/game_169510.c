@@ -2004,7 +2004,7 @@ s32 func_150F00EC(u8 *);
 s32 flamethrower_beam_move(void *);
 s32 func_1514C258(s32);
 s32 func_1514C288(s32);
-s32 func_150E4174(void *);
+s32 beam_effect_grow_by_xz_rates(void *);
 s32 func_151B8CFC(u8 *);
 s32 func_150F7E20(u8 *);
 s32 func_15141928(void *);
@@ -2110,7 +2110,7 @@ void tripwire_beam_event(BeamEffect *, void *, u8);
 void flare_beam_call_event(u8 *, u8 *, u8);
 void func_150EF910(BeamEffect *, EffectEvent *, u8);
 void func_151BE604(s32, s32, u8);
-void func_151C4AB0(BeamEffect *, EffectEvent *, u8);
+void bullet_owner_event(BeamEffect *, EffectEvent *, u8);
 void func_150FDB0C(u8 *, u8 *, u8);
 void func_150F31D4(s32, s32, u8);
 
@@ -2179,7 +2179,7 @@ s32 (*gBeamEffectUpdateCallbacks[])(void *) = {
     (Game169510Update)flamethrower_beam_move,
     (Game169510Update)func_1514C258,
     (Game169510Update)func_1514C288,
-    (Game169510Update)func_150E4174,
+    (Game169510Update)beam_effect_grow_by_xz_rates,
     (Game169510Update)func_151B8CFC,
     (Game169510Update)func_150F7E20,
     (Game169510Update)func_15141928,
@@ -2341,7 +2341,7 @@ void (*gBeamEffectEventCallbacks[])(void *, s32, u8) = {
     (Game169510Event)func_150EF910,
     (Game169510Event)func_151BE604,
     (Game169510Event)func_151BE604,
-    (Game169510Event)func_151C4AB0,
+    (Game169510Event)bullet_owner_event,
     (Game169510Event)func_150FDB0C,
     (Game169510Event)func_150F31D4,
 };

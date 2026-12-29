@@ -77,7 +77,7 @@ void actor_apply_gravity(void *);
 void actor_update_ground(void *, f32);
 void actor_update_landing(void *, f32);
 void shot_cast_ray(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
-s32 func_15081E78(void *, void *, s32);
+s32 shot_apply_hit(void *, void *, s32);
 s32 sound_actor_is_playing(void *);
 void actor_play_sound(s32, void *);
 void actor_play_sound_on_channel(s32, void *, u16, s32, s32, s32, s32);
@@ -335,7 +335,7 @@ void func_150538CC(Actor *actor) {
         motion[2] *= inverse;
         shot_cast_ray(actor, actor->old_x_position, actor->old_y_position, actor->old_z_position, motion[0], motion[1], motion[2],
                       &((Game80B80State *)actor->extension)->unk_B0, length, 0, 0, 0, -1, 0, 0);
-        result = func_15081E78(actor, &((Game80B80State *)actor->extension)->unk_B0, mode);
+        result = shot_apply_hit(actor, &((Game80B80State *)actor->extension)->unk_B0, mode);
         if (result != 0) {
             done = TRUE;
             if (result == 1 && actor->owner > 0) {
@@ -716,7 +716,7 @@ void actor_apply_gravity(void *);
 void actor_update_landing(void *, f32);
 s32 actor_test_attack(Actor *, s32);
 void actor_event_play_channel2_to_1800(void);
-s32 func_15081574(s32, f32, f32, void **, s32, s32);
+s32 actor_attack_first_sphere_model(s32, f32, f32, void **, s32, s32);
 void camera_shake(Camera *, s32, s32);
 void flame_create_short_lived(Vec3f *, s32, s32);
 void func_151DCDE0(void *, u8, s32);
@@ -755,7 +755,7 @@ void func_1505528C(Actor *actor) {
             if (actor->gravity && (actor->y_velocity > 0.0f || actor->heightAboveGround > floor)) {
                 actor->pitch = -math_atan2(actor->y_velocity, actor->xz_velocity) * 57.295776f;
             }
-            hit = func_15081574((s32)actor, 40.0f, 10.0f, &target, 0xF, 0x53);
+            hit = actor_attack_first_sphere_model((s32)actor, 40.0f, 10.0f, &target, 0xF, 0x53);
             if (hit != 0) {
                 func_15055260(actor, target, hit - 1);
                 actor_remove((u8 *)actor, 1);

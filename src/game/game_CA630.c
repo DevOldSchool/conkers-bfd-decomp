@@ -13,7 +13,7 @@ typedef struct GameCA630Node {
     u8 kind;
 } GameCA630Node;
 
-void func_150E36BC(s32, s32 *, s32 *, s32 *);
+void ground_fire_sweep_get_position(s32, s32 *, s32 *, s32 *);
 
 typedef struct GameCA630Command {
     s32 type;
@@ -44,9 +44,9 @@ void music_post_cue(u32, s32);
 void *actor_electric_shock_create(void *, s16, u8, s32);
 void func_150BEF7C(s32);
 void rain_set_mode(s32);
-s32 func_150E3208(s32, s32, s32, s32, s32, s32, s32, s32);
-s32 func_150E32D0(s32, s32, s32, s32, s32, f32);
-s32 func_150E3414(s32, s32, s32, s32, s32, s32, s32, s32, f32);
+s32 ground_fire_sweep_between_points(s32, s32, s32, s32, s32, s32, s32, s32);
+s32 ground_fire_sweep_toward_actor(s32, s32, s32, s32, s32, f32);
+s32 ground_fire_sweep_toward_actor_with_sound(s32, s32, s32, s32, s32, s32, s32, s32, f32);
 void explosion_with_aftermath_create(f32 *, u8, s32);
 void func_150E81A8(u8, u8, s32);
 void distant_blast_create(void);
@@ -190,7 +190,7 @@ s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
         rain_set_mode(arg1->args[0]);
         break;
     case 4:
-        result = func_150E3208(arg1->args[0], arg1->args[1], arg1->args[2], arg1->args[3],
+        result = ground_fire_sweep_between_points(arg1->args[0], arg1->args[1], arg1->args[2], arg1->args[3],
                                arg1->args[4], arg1->args[5], arg1->args[6],
                                arg1->args[7]);
         if (result != 0) {
@@ -201,7 +201,7 @@ s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
         void *object = actor_find_by_spawn_index(arg1->args[3] & 0xFFF);
 
         if (object != NULL) {
-            result = func_150E32D0(arg1->args[0], arg1->args[1], arg1->args[2], (s32)object,
+            result = ground_fire_sweep_toward_actor(arg1->args[0], arg1->args[1], arg1->args[2], (s32)object,
                                    arg1->args[4], arg1->args[6]);
             if (result != 0) {
                 result = (result << 6) | 0xE000 | 4;
@@ -210,7 +210,7 @@ s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
     }
         break;
     case 6:
-        result = func_150E3414(arg1->args[0], arg1->args[1], arg1->args[2], arg1->args[3],
+        result = ground_fire_sweep_toward_actor_with_sound(arg1->args[0], arg1->args[1], arg1->args[2], arg1->args[3],
                                arg1->args[4], arg1->args[5], (s32)gActors,
                                arg1->args[6], arg1->args[7]);
         if (result != 0) {
@@ -260,7 +260,7 @@ void func_150F6DB0(Actor *);
 void func_151CD394(s32);
 void scrolling_overlay_fade_out(s16);
 void dog_fish_destroy_animated_quads(void);
-void func_150E35DC(s32);
+void ground_fire_sweep_stop(s32);
 void func_150EB8C4(void);
 void func_150F9720(u8);
 
@@ -295,7 +295,7 @@ s32 event_dispatch_effect_native_4(s32 arg0, s32 *arg1) {
     case 4:
     case 5:
     case 6:
-        func_150E35DC(arg0 >> 6);
+        ground_fire_sweep_stop(arg0 >> 6);
         return;
     case 8:
         func_150B3DD0();
@@ -477,7 +477,7 @@ s32 event_query_effect(s32 arg0, s32 arg1, s32 *arg2) {
     case 6:
         if ((arg1 == 0) || (arg1 == 1)) {
             if ((arg0 >> 6) != 0) {
-                func_150E36BC(arg0 >> 6, &sp3C, &sp38, &sp34);
+                ground_fire_sweep_get_position(arg0 >> 6, &sp3C, &sp38, &sp34);
                 if (arg1 == 0) {
                     sp38 = (sp3C << 16) | (sp34 & 0xFFFF);
                 }

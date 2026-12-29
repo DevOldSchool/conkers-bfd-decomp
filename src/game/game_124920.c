@@ -9,7 +9,7 @@
  */
 
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
-s32 bullet_trace_path(Game1F1F60Hit *, Game1F1F60Hit *, Vec3f *, Vec3f *, f32 *, f32, u8, Vec3f *,
+s32 bullet_trace_path(ShotPath *, ShotPath *, Vec3f *, Vec3f *, f32 *, f32, u8, Vec3f *,
                   Vec3f *, u8 *, u8, f32, void *, s8, u8, u8, s32, u8);
 s32 vector_get_perpendiculars(void *, void *, void *);
 void vector_to_yaw_pitch(void *, f32 *, f32 *);
@@ -18,7 +18,7 @@ void *model_effect_create_with_params(ModelEffectParams *, s32, s32, s32, s32, u
 void *memcpy(void *, const void *, u32);
 
 typedef struct Game78B4State {
-    Game1F1F60Hit path;
+    ShotPath path;
     s32 unk_64;
     f32 timer;
     f32 speed;
@@ -66,7 +66,7 @@ void slow_bullet_create(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4
         }
         useSource = 1;
     }
-    if (bullet_trace_path((Game1F1F60Hit *)arg5, &state.path, arg0,
+    if (bullet_trace_path((ShotPath *)arg5, &state.path, arg0,
                       useSource ? &sourceDir : NULL, &state.timer, arg7, arg10, (Vec3f *)arg2,
                       useTarget ? &targetDir : NULL, &state.flags, 1, arg8, arg9,
                       arg15, arg12, arg13, 0, arg17) == 0) {
@@ -168,7 +168,7 @@ s32 func_150F78B4(Game78B4Actor *arg0) {
     s32 sound;
     // RULE-EXCEPTION: frame, the reference reserves homes at 0x198..0x19F that no instruction touches; without these sound-position copies the frame is 0x1B0 not 0x1B8 (score 66); dropping z or y,z scores 234
     s16 x, y, z;
-    Game1F1F60Hit hit;
+    ShotPath hit;
     f32 step;
 
     alive = 1;

@@ -260,11 +260,11 @@ s8 func_15101378(Game12E540Beam *arg0) {
 
             matrix_transform_offset(&state->start.x, &arg0->start.x, (s32)matrix);
             if (state->flags & 2) {
-                mode = ((Game1F1F60Hit *)owner->extension->unk_B0)->type;
+                mode = ((ShotPath *)owner->extension->unk_B0)->type;
                 if (mode != 0) {
-                    arg0->end = ((Game1F1F60Hit *)owner->extension->unk_B0)->hit;
-                    state->maxLength = ((Game1F1F60Hit *)owner->extension->unk_B0)->dist;
-                    hitData = *(Game12E540Hit *)((Game1F1F60Hit *)owner->extension->unk_B0)->surface;
+                    arg0->end = ((ShotPath *)owner->extension->unk_B0)->hit;
+                    state->maxLength = ((ShotPath *)owner->extension->unk_B0)->dist;
+                    hitData = *(Game12E540Hit *)((ShotPath *)owner->extension->unk_B0)->surface;
                     delta.x = arg0->end.x - arg0->start.x;
                     delta.y = arg0->end.y - arg0->start.y;
                     delta.z = arg0->end.z - arg0->start.z;
@@ -272,9 +272,9 @@ s8 func_15101378(Game12E540Beam *arg0) {
                     valid = 0;
                     mode = 2;
                     state->maxLength = 2000.0f;
-                    delta.x = ((Game1F1F60Hit *)owner->extension->unk_B0)->end.x * 2000.0f;
-                    delta.y = ((Game1F1F60Hit *)owner->extension->unk_B0)->end.y * 2000.0f;
-                    delta.z = ((Game1F1F60Hit *)owner->extension->unk_B0)->end.z * 2000.0f;
+                    delta.x = ((ShotPath *)owner->extension->unk_B0)->end.x * 2000.0f;
+                    delta.y = ((ShotPath *)owner->extension->unk_B0)->end.y * 2000.0f;
+                    delta.z = ((ShotPath *)owner->extension->unk_B0)->end.z * 2000.0f;
                     arg0->end.x = arg0->start.x + delta.x;
                     arg0->end.y = arg0->start.y + delta.y;
                     arg0->end.z = arg0->start.z + delta.z;

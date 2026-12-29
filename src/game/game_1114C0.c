@@ -11,28 +11,28 @@
 f32 math_atan2(f32, f32);
 void area_attack_apply(f32, f32, f32, s32, s32, u16, s32, s32);
 
-typedef struct Game1114C0Payload {
+typedef struct BulletAreaHit {
     u8 unk_00[0x30];
     Vec3f position;
     u8 unk_3C[0x24];
-    f32 unk_60;
-    f32 unk_64;
+    f32 directionX;
+    f32 directionY;
     u8 unk_68[0x3C];
-    s32 unk_A4;
-} Game1114C0Payload;
+    s32 hitFlags;
+} BulletAreaHit;
 
-void func_150E4010(void *arg0) {
-    Game1114C0Payload *temp_v0;
+void bullet_end_area_attack(void *bullet) {
+    BulletAreaHit *state;
 
-    temp_v0 = (Game1114C0Payload *)((BeamEffect *)arg0 + 1);
-    if (((Game1114C0Payload *)((BeamEffect *)arg0 + 1))->unk_A4 != 0) {
-        area_attack_apply(temp_v0->position.x,
-                      temp_v0->position.y,
-                      temp_v0->position.z,
-                      temp_v0->unk_A4 | 0x60000,
+    state = (BulletAreaHit *)((BeamEffect *)bullet + 1);
+    if (((BulletAreaHit *)((BeamEffect *)bullet + 1))->hitFlags != 0) {
+        area_attack_apply(state->position.x,
+                      state->position.y,
+                      state->position.z,
+                      state->hitFlags | 0x60000,
                       -1,
-                      (((u32)(math_atan2(temp_v0->unk_60,
-                                            temp_v0->unk_64) *
+                      (((u32)(math_atan2(state->directionX,
+                                            state->directionY) *
                                10430.378f) &
                         0xFFFF) -
                        0x4000) |
@@ -40,14 +40,14 @@ void func_150E4010(void *arg0) {
                       0, 0);
     }
 }
-void func_151C3B0C(void *, f32, f32, f32, f32, u8, u8, u8);
+void bullet_create_surface_effects(void *, f32, f32, f32, f32, u8, u8, u8);
 
-void func_150E411C(void *arg0) {
-    func_151C3B0C(arg0, 0.35200003f, 0.70100003f, 0.56600004f, 0.22800002f, 0xFF, 0xFF, 0xFF);
+void bullet_end_sweep_impact(void *bullet) {
+    bullet_create_surface_effects(bullet, 0.35200003f, 0.70100003f, 0.56600004f, 0.22800002f, 0xFF, 0xFF, 0xFF);
 }
 
-s32 func_150E4174(BeamEffect *arg0) {
-    arg0->width = (arg0->width + (arg0->unk_4C.x * gFrameTimeStep));
-    arg0->height = (arg0->height + (arg0->unk_4C.z * gFrameTimeStep));
+s32 beam_effect_grow_by_xz_rates(BeamEffect *beam) {
+    beam->width = (beam->width + (beam->unk_4C.x * gFrameTimeStep));
+    beam->height = (beam->height + (beam->unk_4C.z * gFrameTimeStep));
     return 1;
 }

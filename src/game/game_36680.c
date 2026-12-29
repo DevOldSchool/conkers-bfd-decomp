@@ -732,7 +732,7 @@ typedef struct {
     Vec3f points[3];
 } Game36680Triangle;
 
-void func_15049350(Game36680Triangle);
+void collision_compute_triangle_plane(Game36680Triangle);
 
 u32 ground_sprites_place_pattern(s16 pattern, s32 variant, s32 slot, s32 shade, u32 nextIndex, s16 **vertices) {
     f32 centerX;
@@ -755,7 +755,7 @@ u32 ground_sprites_place_pattern(s16 pattern, s32 variant, s32 slot, s32 shade, 
         centerY += triangle.points[index].y / 3.0f;
         centerZ += triangle.points[index].z / 3.0f;
     }
-    func_15049350(triangle);
+    collision_compute_triangle_plane(triangle);
     for (index = 1; index <= gGroundSpritePatterns[pattern][0] * 2;) {
         x = gGroundSpritePatterns[pattern][index++] + centerX;
         z = gGroundSpritePatterns[pattern][index++] + centerZ;

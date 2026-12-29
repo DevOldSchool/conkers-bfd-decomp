@@ -140,7 +140,7 @@ void actor_gunfire_shoot(Actor *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 g
         if (!aiming || actor->camera == NULL) {
             mask = 0xFF;
         } else {
-            // RULE-EXCEPTION: compiler-deleted & 0xFF (as in func_150FC368), without it here and for flashMask below
+            // RULE-EXCEPTION: compiler-deleted & 0xFF (as in bullet_end_impact_except_owner_view), without it here and for flashMask below
             // the temporaries are renumbered and the score is 1695
             mask = ~(1U << actor->camera->viewIndex) & 0xFF;
         }
@@ -236,29 +236,32 @@ void actor_gunfire_shoot(Actor *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 g
     }
 }
 
-/* Call context: func_151C3B0C: unique active project prototype */
-void func_151C3B0C(void *, f32, f32, f32, f32, u8, u8, u8);
+/* Call context: bullet_create_surface_effects: unique active project prototype */
+void bullet_create_surface_effects(void *, f32, f32, f32, f32, u8, u8, u8);
 
 /* What bullet_create (game_1EF500) puts behind its beam, 0xB0 bytes, as far as it is used here. */
-typedef struct Game128D70Shot {
+typedef struct BulletOwnerState {
     u8 unk_00[0x90];
     Actor *owner;       // who fired it
     u8 ownerId;             // the unique_id of owner
-} Game128D70Shot;
+} BulletOwnerState;
 
-void func_150FC368(BeamEffect *arg0) {
-    u8 var_v0;
+void bullet_end_impact_except_owner_view(BeamEffect *bullet) {
+    u8 beamMask;
     Actor *owner;
     ActorExtension *extension;
     Camera *camera;
 
-    owner = ((Game128D70Shot *)(arg0 + 1))->owner;
-    if ((owner == 0) || (owner->interaction_state == 0) || (owner->id == 0xFF) || (owner->unique_id != ((Game128D70Shot *)(arg0 + 1))->ownerId) || (extension = owner->extension, (extension == 0)) || (extension->computerControlled != 0) || (owner->playerIndex == 0xFF) || (camera = owner->camera, (camera == 0))) {
-        var_v0 = 0xFF;
+    owner = ((BulletOwnerState *)(bullet + 1))->owner;
+    if ((owner == 0) || (owner->interaction_state == 0) || (owner->id == 0xFF) ||
+         (owner->unique_id != ((BulletOwnerState *)(bullet + 1))->ownerId) ||
+         (extension = owner->extension, (extension == 0)) || (extension->computerControlled != 0) ||
+         (owner->playerIndex == 0xFF) || (camera = owner->camera, (camera == 0))) {
+        beamMask = 0xFF;
     } else {
-        var_v0 = ~(1U << camera->viewIndex) & 0xFF;
+        beamMask = ~(1U << camera->viewIndex) & 0xFF;
     }
-    func_151C3B0C(arg0, 1.0f, 1.0f, 0.6f, 0.0f, 0xFF, 0xFF, var_v0);
+    bullet_create_surface_effects(bullet, 1.0f, 1.0f, 0.6f, 0.0f, 0xFF, 0xFF, beamMask);
 }
 
 typedef struct Game128D70Owner {

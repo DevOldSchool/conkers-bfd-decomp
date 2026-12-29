@@ -1438,7 +1438,7 @@ void particle_emitter_create_ground_single(s32, s32, u8, s32);
 void particle_emitter_create_ground_pair(s32, s32, s32, s32, u8, s32);
 void radial_spikes_create(f32, f32, f32, s32, s32, s32, f32, f32);
 void func_150AFDB0(void);
-void func_150AFE64(s32);
+void actor_fire_joint_2_or_3_tracers(s32);
 void actor_create_large_square_effect(void);
 void actor_create_small_square_effect(void);
 
@@ -1484,10 +1484,10 @@ void actor_event_ground_effect(void) {
         actor_create_large_square_effect();
         return;
     case 9:
-        func_150AFE64(0);
+        actor_fire_joint_2_or_3_tracers(0);
         return;
     case 10:
-        func_150AFE64(1);
+        actor_fire_joint_2_or_3_tracers(1);
         return;
     case 11:
         actor_create_small_square_effect();
@@ -2256,33 +2256,33 @@ void func_1506F8C0(s32 arg0) {
 }
 f32 random_fraction(void);
 
-void func_1506F8F0(s32 owner) {
+void actor_callback_tracer_joint_20_x482(s32 owner) {
     register f32 random;
 
     random = random_fraction();
     owner = (s32)gActorCurrent;
-    func_150E2EA4(owner, *(u8 *)(owner + 0x3B), 0x14, -1, 482.0f,
+    shot_tracer_attach_sized(owner, *(u8 *)(owner + 0x3B), 0x14, -1, 482.0f,
                   -127.0f, -45.0f, 659.0f, -211.0f, -114.0f,
                   3, 3, 5, 20.0f, (random * 10.0f) + 40.0f,
                   0, 0.0f);
 }
-void func_1506F9C0(s32 owner) {
+void actor_callback_tracer_joint_20_x241(s32 owner) {
     register f32 random;
 
     random = random_fraction();
     owner = (s32)gActorCurrent;
-    func_150E2EA4(owner, *(u8 *)(owner + 0x3B), 0x14, -1, 241.0f,
+    shot_tracer_attach_sized(owner, *(u8 *)(owner + 0x3B), 0x14, -1, 241.0f,
                   -127.0f, -45.0f, 418.0f, -211.0f, -114.0f,
                   3, 3, 5, 20.0f, (random * 10.0f) + 40.0f,
                   0, 0.0f);
 }
 
-void func_1506FA90(s32 owner) {
+void actor_callback_tracer_joint_26(s32 owner) {
     register f32 random;
 
     random = random_fraction();
     owner = (s32)gActorCurrent;
-    func_150E2EA4(owner, *(u8 *)(owner + 0x3B), 0x1A, -1, -181.0f,
+    shot_tracer_attach_sized(owner, *(u8 *)(owner + 0x3B), 0x1A, -1, -181.0f,
                   -218.0f, -1.0f, -681.0f, -584.0f, -2.0f,
                   3, 3, 5, 20.0f, (random * 10.0f) + 40.0f,
                   0, 0.0f);
@@ -2329,13 +2329,13 @@ void actor_callback_flame_jet_5(s32 arg0) {
 }
 f32 random_fraction(void);
 
-void func_1506FD30(s32 arg0) {
+void actor_callback_tracer_joint_1(s32 arg0) {
     register f32 random;
 
     random = random_fraction();
     // RULE-EXCEPTION: value-neutral (s32) round trip, it makes the ID read share the pointer the first argument loads into $a0 (0x1506FD58
     // lui $a0; lbu $a1,0x3B($a0)); a plain gActorCurrent->unique_id loads it into $v0 and moves it to $a0 (8 instruction diff lines)
-    func_150E2EA4((s32)gActorCurrent, ((Actor *)(s32)gActorCurrent)->unique_id, 1, -1,
+    shot_tracer_attach_sized((s32)gActorCurrent, ((Actor *)(s32)gActorCurrent)->unique_id, 1, -1,
                   0.0f, 0, 345.0f, 0.0f, 0, 414.0f,
                   3, 3, 5, 20.0f, (random * 10.0f) + 40.0f,
                   1, 50.0f);
@@ -4478,12 +4478,13 @@ void (*gActorCallbacks[])(s32) = {
     actor_callback_shed_piece_ahead, actor_callback_shed_piece_aside, NULL, actor_callback_debris_burst,
     actor_callback_liquid_stream_50, NULL, actor_callback_heavy_step_left, actor_callback_heavy_step_right,
     actor_callback_trail_ring_burst, actor_callback_flamethrower_joint_12, actor_callback_stop_flame_jet, func_1506F8C0,
-    actor_callback_flamethrower_joint_13, actor_callback_stop_flamethrower, NULL, func_1506F8F0,
-    func_1506F9C0, func_1506FA90, NULL, actor_callback_fire_twin_gun,
+    actor_callback_flamethrower_joint_13, actor_callback_stop_flamethrower, NULL, actor_callback_tracer_joint_20_x482,
+    actor_callback_tracer_joint_20_x241, actor_callback_tracer_joint_26, NULL, actor_callback_fire_twin_gun,
     actor_callback_fire_twin_gun, NULL, NULL, actor_callback_ground_bits_ring_70,
     actor_callback_joint_trail_pair_stop, actor_callback_ground_bits_ring_40, NULL, actor_callback_heavy_footstep_0,
     actor_callback_heavy_footstep_1, actor_callback_joint_25_impact, NULL, actor_callback_stop_flame_jet,
-    func_1506FD30, actor_callback_flame_jet_5, actor_callback_joint_trail_pair_watch, actor_callback_foot_ripple_0,
+    actor_callback_tracer_joint_1, actor_callback_flame_jet_5, actor_callback_joint_trail_pair_watch,
+        actor_callback_foot_ripple_0,
     actor_callback_foot_ripple_1, actor_callback_four_foot_ripple_0, actor_callback_four_foot_ripple_1, actor_callback_four_foot_ripple_2,
     actor_callback_four_foot_ripple_3, func_1506FEF8, func_1506FF24, actor_callback_liquid_spray,
     actor_callback_ground_impact_0, actor_callback_ground_impact_1, actor_callback_ground_impact_2, actor_callback_stomp,

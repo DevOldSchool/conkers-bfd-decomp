@@ -1264,13 +1264,13 @@ void collision_get_actor_ground(Game71820Hit *arg0, Game71820CollisionState *arg
     }
 }
 typedef struct Game71820HalfBlock18 { u16 h[9]; } Game71820HalfBlock18;
-void collision_hit_from_ray(Game71820Hit *surfaceHit, Game1F1F60Hit *rayHit) {
+void collision_hit_from_ray(Game71820Hit *surfaceHit, ShotPath *rayHit) {
     surfaceHit->height = rayHit->hit.y;
     *(Game71820HalfBlock18 *)surfaceHit->points = *(Game71820HalfBlock18 *)rayHit->surface;
-    surfaceHit->object = rayHit->field_60;
+    surfaceHit->object = rayHit->surfaceFlags;
     surfaceHit->flags = ((rayHit->type == 1) ? 1 : 0) | ((rayHit->type == 1) ? 2 : 0) | ((rayHit->type == 1) ? 4 : 0);
     surfaceHit->active = (rayHit->type == 1) ? 1 : 0;
-    surfaceHit->field20 = rayHit->field_5C;
+    surfaceHit->field20 = rayHit->placedObject;
 }
 typedef struct Game71820Matrix {
     f32 elements[16];

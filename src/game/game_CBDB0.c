@@ -14,7 +14,7 @@ typedef struct GameCBDB0Query {
 s32 path_node_get_position(s32, f32 *, f32 *, f32 *);
 s32 path_node_find_index_by_id(s32);
 void func_15173C90(s32, s32, s32);
-void func_150E4928(PlacedObject *);
+void placed_object_create_shot_impact(PlacedObject *);
 
 s32 event_command_placed_object(s32 objectId, s32 arg1, GameCBDB0Query *arg2) {
     PlacedObject *object;
@@ -103,7 +103,7 @@ s32 event_command_placed_object(s32 objectId, s32 arg1, GameCBDB0Query *arg2) {
         object->unk_7C.w = args[3];
         return 1;
     case 9:
-        func_150E4928(object);
+        placed_object_create_shot_impact(object);
         break;
     case 10:
         object->update = D_80088C90[args[2]].update;

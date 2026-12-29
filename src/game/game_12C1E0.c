@@ -271,8 +271,8 @@ void func_150FF474(void *arg0, void *arg1, u8 arg2, s32 group) {
                       variant + 1, 0, 0, 0, arg2, group);
     }
 }
-s32 func_150FF6B4(Actor *arg0, s32 arg1, s32 arg2) {
-    if (arg0->id == 0x98) {
+s32 shot_filter_exclude_helmet_weasel(Actor *actor, s32 arg1, s32 arg2) {
+    if (actor->id == 0x98) {
         return 0;
     }
     return 1;

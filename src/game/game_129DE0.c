@@ -13,11 +13,11 @@ typedef struct Game129DE0Payload {
     void *child;
 } Game129DE0Payload;
 
-s32 func_150FC930(Actor *arg0, s32 arg1, s32 arg2) {
-    u8 temp_v0;
+s32 shot_filter_exclude_models_12_23_73_8a(Actor *actor, s32 arg1, s32 arg2) {
+    u8 model;
 
-    temp_v0 = arg0->id;
-    if ((temp_v0 == 0x12) || (temp_v0 == 0x23) || (temp_v0 == 0x73) || (temp_v0 == 0x8A)) {
+    model = actor->id;
+    if ((model == 0x12) || (model == 0x23) || (model == 0x73) || (model == 0x8A)) {
         return 0;
     }
     return 1;

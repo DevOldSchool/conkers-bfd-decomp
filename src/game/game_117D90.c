@@ -8,7 +8,7 @@
  */
 
 void level_w2_outside_molehole_update(s32 arg0) {
-    func_150E5AE0();
+    molehole_update_tracers();
 }
 
 void func_150EA904(void *arg0, s32 arg1) {

@@ -682,31 +682,31 @@ void actor_hide_head(Actor *arg0) {
         arg0->hiddenJoints |= 0xFF8;
     }
 }
-void func_1507DF10(Actor *arg0, s32 arg1) {
-    switch (arg1) {
+void actor_hide_parts_by_hit_priority(Actor *actor, s32 priority) {
+    switch (priority) {
     case 9:
-        arg0->hiddenParts = (arg0->hiddenParts | 0x20);
-        arg0->hiddenJoints = (arg0->hiddenJoints | 0x78);
-        arg0->unk2E4.w = 1;
+        actor->hiddenParts = (actor->hiddenParts | 0x20);
+        actor->hiddenJoints = (actor->hiddenJoints | 0x78);
+        actor->unk2E4.w = 1;
         return;
     case 8:
-        arg0->hiddenParts |= 0x40;
-        arg0->hiddenParts &= ~0x200;
-        arg0->hiddenJoints = (arg0->hiddenJoints | 0xF00);
-        arg0->unk2E4.w = 2;
+        actor->hiddenParts |= 0x40;
+        actor->hiddenParts &= ~0x200;
+        actor->hiddenJoints = (actor->hiddenJoints | 0xF00);
+        actor->unk2E4.w = 2;
         return;
     case 6:
     case 7:
-        arg0->hiddenParts |= 0xE;
-        arg0->hiddenParts &= ~0x410;
-        arg0->hiddenJoints = (arg0->hiddenJoints | 0xEE0000);
-        arg0->unk2E4.w = 4;
+        actor->hiddenParts |= 0xE;
+        actor->hiddenParts &= ~0x410;
+        actor->hiddenJoints = (actor->hiddenJoints | 0xEE0000);
+        actor->unk2E4.w = 4;
         return;
     case 4:
     case 5:
-        arg0->hiddenParts |= 0x80;
-        arg0->hiddenParts &= ~0x500;
-        arg0->unk2E4.w = 8;
+        actor->hiddenParts |= 0x80;
+        actor->hiddenParts &= ~0x500;
+        actor->unk2E4.w = 8;
         /* fallthrough */
     default:
         return;

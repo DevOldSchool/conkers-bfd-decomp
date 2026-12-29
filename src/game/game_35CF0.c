@@ -9,5 +9,5 @@
 void bzero(void *arg0, s32 arg1);
 
 void func_15008840(void) {
-    bzero(D_800D99D0, 0x20);
+    bzero(gGroundFireSweeps, 0x20);
 }

@@ -333,8 +333,8 @@ s32 lightning_beam_update(Game11C2B0Beam *arg0) {
     }
     return 1;
 }
-s32 func_150EF784(Actor *arg0, s32 arg1, s32 arg2) {
-    if (arg0->id == 0x28) {
+s32 shot_filter_only_model_28(Actor *actor, s32 arg1, s32 arg2) {
+    if (actor->id == 0x28) {
         return 1;
     }
     return 0;

@@ -8,9 +8,9 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_slot_motion_attachment_groups.md
  */
 
-SweepEffect *func_150E3020(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
-                   s32 arg4, s32 arg5, s32 arg6, f32 speed, s32 targetActor,
-                   f32 arg9, f32 arg10, f32 arg11, s32 targetPosition, s16 timer) {
+SweepEffect *ground_fire_sweep_create(s32 startX, s32 startY, s32 startZ, s32 targetX,
+                   s32 targetY, s32 targetZ, s32 hitFlags, f32 speed, s32 targetActor,
+                   f32 sourceX, f32 sourceY, f32 sourceZ, s32 targetPosition, s16 timer) {
     SweepEffect *object;
     f32 y;
     s32 i;
@@ -20,7 +20,7 @@ SweepEffect *func_150E3020(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
         return NULL;
     }
     object->shotRemainder = 0.0f;
-    object->unk_50 = 0.0f;
+    object->flashRemainder = 0.0f;
     object->ground.height = -10000.0f;
     object->ground.object = 0;
     object->ground.flags = 0;
@@ -28,24 +28,24 @@ SweepEffect *func_150E3020(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
     object->ground.field20 = NULL;
     object->timer = timer;
     object->targetPosition = (Vec3f *)targetPosition;
-    object->position.x = arg0;
-    object->position.y = y = arg1;
-    object->position.z = arg2;
-    object->target.x = arg3;
-    object->target.y = arg4;
-    object->target.z = arg5;
-    object->source.x = arg9;
-    object->source.y = arg10;
-    object->source.z = arg11;
+    object->position.x = startX;
+    object->position.y = y = startY;
+    object->position.z = startZ;
+    object->target.x = targetX;
+    object->target.y = targetY;
+    object->target.z = targetZ;
+    object->source.x = sourceX;
+    object->source.y = sourceY;
+    object->source.z = sourceZ;
     object->speed = speed;
     object->startY = y;
     object->targetActor = (Actor *)targetActor;
-    object->unk_40 = arg6;
+    object->hitFlags = hitFlags;
     object->overrunTimer = 0;
     object->soundHandle = 0;
     for (i = 0; i < 8; i++) {
-        if (D_800D99D0[i] == NULL) {
-            D_800D99D0[i] = object;
+        if (gGroundFireSweeps[i] == NULL) {
+            gGroundFireSweeps[i] = object;
             object->index = i;
             return object;
         }
@@ -55,62 +55,68 @@ SweepEffect *func_150E3020(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
 }
 /* Call context: math_approximate_length: unique active project prototype */
 s32 math_approximate_length(s32, s32, s32);
-SweepEffect *func_150E3020(s32, s32, s32, s32, s32, s32, s32, f32, s32, f32, f32, f32, s32, s16); /* extern */
+SweepEffect *ground_fire_sweep_create(s32, s32, s32, s32, s32, s32, s32, f32, s32, f32, f32, f32, s32, s16); /* extern */
 
-s32 func_150E3208(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
-    SweepEffect *temp_v0;
+s32 ground_fire_sweep_between_points(s32 startX, s32 startY, s32 startZ, s32 targetX, s32 targetY, s32 targetZ,
+                                     s32 hitFlags, s32 duration) {
+    SweepEffect *sweep;
 
-    temp_v0 = func_150E3020(arg0, arg1, arg2, arg3, arg4, arg5, arg6, (f32) math_approximate_length(arg0 - arg3, arg1 - arg4, arg2 - arg5) / (f32) arg7, 0, 0.0f, 0.0f, 0.0f, 0, -0x63);
-    if (temp_v0 != 0) {
-        return temp_v0->index + 1;
+    sweep = ground_fire_sweep_create(startX, startY, startZ, targetX, targetY, targetZ, hitFlags,
+                                     (f32) math_approximate_length(startX - targetX, startY - targetY,
+                                     startZ - targetZ) / (f32) duration, 0, 0.0f, 0.0f, 0.0f, 0, -0x63);
+    if (sweep != 0) {
+        return sweep->index + 1;
     }
     return 0;
 }
-/* Call context: func_150E3020: unique active project prototype */
-SweepEffect *func_150E3020(s32, s32, s32, s32, s32, s32, s32, f32, s32, f32, f32, f32, s32, s16);
+/* Call context: ground_fire_sweep_create: unique active project prototype */
+SweepEffect *ground_fire_sweep_create(s32, s32, s32, s32, s32, s32, s32, f32, s32, f32, f32, f32, s32, s16);
 
-s32 func_150E32D0(s32 arg0, s32 arg1, s32 arg2, s32 targetActor, s32 arg4, f32 speed) {
-    SweepEffect *temp_v0;
+s32 ground_fire_sweep_toward_actor(s32 startX, s32 startY, s32 startZ, s32 targetActor, s32 hitFlags, f32 speed) {
+    SweepEffect *sweep;
 
-    temp_v0 = func_150E3020(arg0, arg1, arg2, 0, 0, 0, arg4, speed, targetActor, 0.0f, 0.0f, 0.0f, 0, -0x63);
-    if (temp_v0 != 0) {
-        return temp_v0->index + 1;
+    sweep = ground_fire_sweep_create(startX, startY, startZ, 0, 0, 0, hitFlags, speed, targetActor, 0.0f, 0.0f,
+                                     0.0f, 0, -0x63);
+    if (sweep != 0) {
+        return sweep->index + 1;
     }
     return 0;
 }
-/* Call context: func_150E3020: unique active project prototype */
+/* Call context: ground_fire_sweep_create: unique active project prototype */
 
-void func_150E3340(Vec3f *arg0, Vec3i *arg1, s32 targetPosition, s16 timer) {
-    s32 temp_a0;
-    s32 temp_a1;
-    s32 temp_a2;
+void ground_fire_sweep_follow_position(Vec3f *source, Vec3i *start, s32 targetPosition, s16 timer) {
+    s32 startX;
+    s32 startY;
+    s32 startZ;
 
-    temp_a0 = arg1->x;
-    temp_a1 = arg1->y;
-    temp_a2 = arg1->z;
-    func_150E3020(temp_a0, temp_a1, temp_a2, temp_a0, temp_a1, temp_a2, 0x1A, 10.0f, 0, arg0->x, arg0->y, arg0->z, targetPosition, (s32) timer);
+    startX = start->x;
+    startY = start->y;
+    startZ = start->z;
+    ground_fire_sweep_create(startX, startY, startZ, startX, startY, startZ, 0x1A, 10.0f, 0, source->x, source->y,
+                             source->z, targetPosition, (s32) timer);
 }
 void music_post_cue(s32, s32);
 
-s32 func_150E33CC(s32 arg0, s32 arg1, void **arg2, s32 arg3) {
-    if (*arg2 == NULL) {
+s32 ground_fire_sweep_sound_callback(s32 arg0, s32 arg1, void **cueValue, s32 arg3) {
+    if (*cueValue == NULL) {
         return 1;
     }
-    music_post_cue(2, (s32)*arg2);
+    music_post_cue(2, (s32)*cueValue);
     return 0;
 }
-s32 func_150E33CC(s32, s32, void **, s32);
+s32 ground_fire_sweep_sound_callback(s32, s32, void **, s32);
 
-s32 func_150E3414(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 targetActor, s32 arg7, f32 speed) {
-    SweepEffect *temp_v0;
+s32 ground_fire_sweep_toward_actor_with_sound(s32 sourceX, s32 sourceY, s32 sourceZ, s32 startX, s32 startY,
+    s32 startZ, s32 targetActor, s32 hitFlags, f32 speed) {
+    SweepEffect *sweep;
 
-    temp_v0 = func_150E3020(arg3, arg4, arg5, 0, 0, 0, arg7, speed, targetActor,
-                            (f32) arg0, (f32) arg1, (f32) arg2, 0, -0x63);
-    if (temp_v0 != 0) {
-        temp_v0->soundHandle = sound_start_dynamic(
-            0x2D0, (s16) arg0, (s16) arg1, (s16) arg2,
-            0x5DC0, 0x1770, 0x3E8, (void *)func_150E33CC, 0, 0, 0, 0);
-        return temp_v0->index + 1;
+    sweep = ground_fire_sweep_create(startX, startY, startZ, 0, 0, 0, hitFlags, speed, targetActor,
+                            (f32) sourceX, (f32) sourceY, (f32) sourceZ, 0, -0x63);
+    if (sweep != 0) {
+        sweep->soundHandle = sound_start_dynamic(
+            0x2D0, (s16) sourceX, (s16) sourceY, (s16) sourceZ,
+            0x5DC0, 0x1770, 0x3E8, (void *)ground_fire_sweep_sound_callback, 0, 0, 0, 0);
+        return sweep->index + 1;
     }
     return 0;
 }
@@ -118,44 +124,44 @@ s32 func_150E3414(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void sound_stop(u16);
 
-void func_150E3514(SweepEffect *arg0) {
+void ground_fire_sweep_destroy(SweepEffect *sweep) {
     SweepEffect **slot;
     u16 handle;
     u8 index;
 
-    index = arg0->index;
+    index = sweep->index;
     if ((s32) index >= 0) {
-        slot = &D_800D99D0[index];
-        if (arg0 == *slot) {
+        slot = &gGroundFireSweeps[index];
+        if (sweep == *slot) {
             *slot = 0;
         }
     }
-    handle = arg0->soundHandle;
+    handle = sweep->soundHandle;
     if (handle != 0) {
         sound_stop(handle);
-        arg0->soundHandle = 0;
+        sweep->soundHandle = 0;
         sound_play(0x2D7, 0x5DC0, 0, 0, 0,
-                      (s32) arg0->source.x,
-                      (s32) arg0->source.y,
-                      (s32) arg0->source.z,
+                      (s32) sweep->source.x,
+                      (s32) sweep->source.y,
+                      (s32) sweep->source.z,
                       0x3E8, 0x1770);
     }
-    effect_destroy(arg0);
+    effect_destroy(sweep);
 }
 
-void func_150E35DC(s32 arg0) {
+void ground_fire_sweep_stop(s32 handle) {
     EffectLink *(*block)[104];
     EffectLink *(*end)[104];
 
-    arg0 -= 1;
+    handle -= 1;
     for (block = gEffectLists, end = gEffectLists + 2; block != end; block++) {
         SweepEffect *node = (SweepEffect *)(*block)[39];
 
         gEffectWalkDepth += 1;
         while (node != 0) {
             gEffectWalkNext[gEffectWalkDepth] = node->link.next;
-            if ((arg0 == -1) || (arg0 == node->index)) {
-                func_150E3514(node);
+            if ((handle == -1) || (handle == node->index)) {
+                ground_fire_sweep_destroy(node);
             }
             node = (SweepEffect *)gEffectWalkNext[gEffectWalkDepth];
         }
@@ -163,16 +169,16 @@ void func_150E35DC(s32 arg0) {
     }
 }
 
-void func_150E36BC(s32 arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
+void ground_fire_sweep_get_position(s32 handle, s32 *outX, s32 *outY, s32 *outZ) {
     SweepEffect *slot;
 
-    arg0--;
-    if ((arg0 >= 0) && (arg0 < 8)) {
-        slot = D_800D99D0[arg0];
+    handle--;
+    if ((handle >= 0) && (handle < 8)) {
+        slot = gGroundFireSweeps[handle];
         if ((slot != 0) && (slot->link.type == 0x27)) {
-            *arg1 = (s32) slot->position.x;
-            *arg2 = (s32) slot->position.y;
-            *arg3 = (s32) slot->position.z;
+            *outX = (s32) slot->position.x;
+            *outY = (s32) slot->position.y;
+            *outZ = (s32) slot->position.z;
         }
     }
 }
@@ -183,36 +189,36 @@ s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);
 s32 vector_normalize(Vec3f *, Vec3f *, f32 *, f32 *);
 void *bullet_create(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *,
                     u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
-void func_15103254(s32, s32, f32, Vec3f *, s32, s32, s32);
+void muzzle_flash_sprite_create(s32, s32, f32, Vec3f *, s32, s32, s32);
 
 
 /* Copies the nine corner values of a Game71820Hit in one assignment. */
-typedef struct Game1104D0Points {
+typedef struct SweepShotTriangle {
     s16 value[9];
-} Game1104D0Points;
+} SweepShotTriangle;
 
-typedef struct Game1104D0Particle {
+typedef struct SweepShotPath {
     s32 zero;
     f32 length;
-    Vec3f position0;
-    Vec3f position1;
-    Vec3f position2;
+    Vec3f hit;
+    Vec3f normal;
+    Vec3f point;
     Vec3f start;
     Vec3f direction;
-    Game1104D0Points points;
+    SweepShotTriangle points;
     s16 zero56;
     u8 zero58;
     u8 one59;
     u8 zero5A;
-    u8 pad5B;
+    u8 unk_5B;
     s32 extra;
     s32 flags;
     s32 unused64;
     s32 unused68;
-} Game1104D0Particle;
+} SweepShotPath;
 
-void func_150E3738(void *arg0) {
-    SweepEffect *slot = arg0;
+void ground_fire_sweep_update(void *data) {
+    SweepEffect *slot = data;
     Vec3f origin;
     Vec3f next;
     Vec3f delta;
@@ -232,13 +238,13 @@ void func_150E3738(void *arg0) {
     if (slot->timer != -0x63) {
         slot->timer -= gFrameTicks;
         if (slot->timer < 0) {
-            func_150E3514(slot);
+            ground_fire_sweep_destroy(slot);
         }
     }
     origin = slot->position;
     if (slot->targetActor != NULL) {
         if (slot->targetActor->interaction_state == 0) {
-            func_150E3514(slot);
+            ground_fire_sweep_destroy(slot);
             return;
         }
         slot->target.x = slot->targetActor->x_position;
@@ -264,14 +270,14 @@ void func_150E3738(void *arg0) {
                     slot->target.y += delta.y * 500.0f;
                     slot->target.z += delta.z * 500.0f;
                 } else {
-                    func_150E3514(slot);
+                    ground_fire_sweep_destroy(slot);
                     return;
                 }
             }
         } else {
             slot->overrunTimer -= gFrameTicks;
             if (slot->overrunTimer <= 0) {
-                func_150E3514(slot);
+                ground_fire_sweep_destroy(slot);
                 return;
             }
         }
@@ -312,7 +318,7 @@ void func_150E3738(void *arg0) {
         direction.z = ground.z - start.z;
         {
             f32 inverse;
-            Game1104D0Particle particle;
+            SweepShotPath path;
             f32 rnd;
             f32 u;
 
@@ -323,42 +329,43 @@ void func_150E3738(void *arg0) {
                 start.z += direction.z * (190.0f * rnd);
                 length -= 190.0f * rnd;
             }
-            particle.zero = 0;
-            particle.length = length;
-            particle.position0 = ground;
-            particle.position1 = ground;
-            particle.position2 = ground;
-            particle.start = start;
-            particle.direction = direction;
-            particle.points = *(Game1104D0Points *)slot->ground.points;
-            particle.zero56 = 0;
-            particle.zero58 = 0;
-            particle.one59 = 1;
-            particle.zero5A = 0;
+            path.zero = 0;
+            path.length = length;
+            path.hit = ground;
+            path.normal = ground;
+            path.point = ground;
+            path.start = start;
+            path.direction = direction;
+            path.points = *(SweepShotTriangle *)slot->ground.points;
+            path.zero56 = 0;
+            path.zero58 = 0;
+            path.one59 = 1;
+            path.zero5A = 0;
             if (slot->ground.active == 2 || slot->ground.active == 3) {
-                particle.extra = (s32)slot->ground.field20;
+                path.extra = (s32)slot->ground.field20;
             } else {
-                particle.extra = 0;
+                path.extra = 0;
             }
-            particle.flags = slot->ground.object;
+            path.flags = slot->ground.object;
             u = random_fraction();
             t = random_fraction();
             r2 = random_u32();
-            if (bullet_create(&start, NULL, 0, NULL, 0, &particle, 190.0f, 1.0f / 190.0f, u * 50.0f + 10.0f,
+            if (bullet_create(&start, NULL, 0, NULL, 0, &path, 190.0f, 1.0f / 190.0f, u * 50.0f + 10.0f,
                               t * 191.0f + 160.0f, 80.0f, r2 % 176 + 80, 0, 0, 0, 0, 0, 0, 1, (spawned != 0 || slot->targetPosition != 0) ? 2 : 1,
-                              slot->unk_40, 0.0f, 0xFF, -1, 0, slot->unk_0C, slot->link.group) != 0) {
+                              slot->hitFlags, 0.0f, 0xFF, -1, 0, slot->eventKey, slot->link.group) != 0) {
                 spawned = 1;
             }
         }
         slot->shotRemainder -= 1.0f;
     }
     if (slot->targetPosition == 0) {
-        slot->unk_50 += (56.0f + random_fraction() * 235.0f) * 0.001f * gFrameTimeStep;
-        while (slot->unk_50 > 1.0f) {
+        slot->flashRemainder += (56.0f + random_fraction() * 235.0f) * 0.001f * gFrameTimeStep;
+        while (slot->flashRemainder > 1.0f) {
             r2 = random_u32();
-            func_15103254((s16)((r2 & 3) + 6), (u8)(random_u32() % 156 + 100), random_fraction() * 1548.0f + 1093.0f,
-                          &slot->source, 0xFF, slot->unk_0C, slot->link.group);
-            slot->unk_50 -= 1.0f;
+            muzzle_flash_sprite_create((s16)((r2 & 3) + 6), (u8)(random_u32() % 156 + 100),
+                                       random_fraction() * 1548.0f + 1093.0f,
+                          &slot->source, 0xFF, slot->eventKey, slot->link.group);
+            slot->flashRemainder -= 1.0f;
         }
     }
 }

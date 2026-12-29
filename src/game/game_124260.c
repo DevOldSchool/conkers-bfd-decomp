@@ -21,7 +21,7 @@ void func_150F6DB0(Actor *arg0) {
 typedef struct Game124260Spawn {
     EffectOwner owner;
     SpriteEffect *children[2];
-    Game1F1F60Hit contact;
+    ShotPath contact;
     u8 active;
     u8 pad75[3];
 } Game124260Spawn;
