@@ -12189,7 +12189,7 @@
           },
           "size_bytes": 36,
           "state": "matched",
-          "symbol": "func_15142A5C",
+          "symbol": "actor_animation_is_blending",
           "vram": "0x15142A5C"
         }
       },
@@ -55551,7 +55551,7 @@
           },
           "size_bytes": 408,
           "state": "matched",
-          "symbol": "func_151C6EA0",
+          "symbol": "player_create_animation_e9_model",
           "vram": "0x151C6EA0"
         }
       },
@@ -55569,7 +55569,7 @@
           },
           "size_bytes": 360,
           "state": "matched",
-          "symbol": "func_151C7038",
+          "symbol": "model_effect_update_animation_e9",
           "vram": "0x151C7038"
         }
       },
@@ -76653,7 +76653,7 @@
           },
           "size_bytes": 36,
           "state": "matched",
-          "symbol": "func_151037DC",
+          "symbol": "sound_callback_action_57_voice",
           "vram": "0x151037DC"
         }
       },

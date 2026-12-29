@@ -14,17 +14,17 @@
  */
 
 /* Three tables of this unit's own functions.
- * D_80099420: the run time of animations 20 to 23 of character 0x92, which animation_start reads by
+ * gModel92AnimationDurations: the run time of animations 20 to 23 of character 0x92, which animation_start reads by
  * the animation id less 20. The index has no check; four entries reach the next table.
- * D_80099428: the animation list, ended by 0, that player_choose_animation hands to the sound callback
+ * gSound61EAnimations: the animation list, ended by 0, that player_choose_animation hands to the sound callback
  * D_1000EFB4.
- * D_8009942C: the eye texture of each blink step (0 to 2) of character 0x5B, which actors_scroll_textures
+ * gModel5BBlinkTextures: the eye texture of each blink step (0 to 2) of character 0x5B, which actors_scroll_textures
  * reads.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const u16 D_80099420[4] = { 533, 270, 264, 585 };
-const u16 D_80099428[2] = { 0xE9, 0 };
-const s32 D_8009942C[3] = { 18, 11, 19 };
+const u16 gModel92AnimationDurations[4] = { 533, 270, 264, 585 };
+const u16 gSound61EAnimations[2] = { 0xE9, 0 };
+const s32 gModel5BBlinkTextures[3] = { 18, 11, 19 };
 
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -3568,7 +3568,7 @@ void animation_start(Actor *arg0, AnimationRoute *arg1, struct197 *arg2, s32 arg
         if (arg2->unk_43 == 0xFF && arg0 != NULL) {
             switch (arg0->id) {
             case 0x92:
-                arg2->duration = (u32)D_80099420[arg0->animationId.uh - 20];
+                arg2->duration = (u32)gModel92AnimationDurations[arg0->animationId.uh - 20];
                 break;
             case 0xB7:
             case 0xB8:
@@ -3999,7 +3999,7 @@ void func_15052F58(s32, s32);
 void actor_fade(Actor *, u8, u8, u8, u8);
 void animation_end_play_38(void);
 void sound_stop_actor_channel2(s32);
-void func_151C6EA0(void *, u8, s32);
+void player_create_animation_e9_model(void *, u8, s32);
 s32 D_1000EFB4(void *, s32, s32 *, u8 *, s32, s32 *, u16 *);
 
 void player_choose_animation(Actor *actor, OSContPad *input) {
@@ -4362,8 +4362,8 @@ void player_choose_animation(Actor *actor, OSContPad *input) {
                         if (actor->animationId.uh != 0xE9) {
                             sound_stop_actor_channel2((s32)actor);
                             sound_start_dynamic(0x61E, actor->x_position, actor->y_position, actor->z_position, 0x7FFF, 500, 200, D_1000EFB4,
-                                          (s32)actor, (s32)D_80099428, 0, 0);
-                            func_151C6EA0((u8 *)actor, 0xFF, 1);
+                                          (s32)actor, (s32)gSound61EAnimations, 0, 0);
+                            player_create_animation_e9_model((u8 *)actor, 0xFF, 1);
                         }
                     }
                     goto dispatch;
@@ -5182,7 +5182,7 @@ void actors_scroll_textures(void) {
                     if (level >= 10) {
                         level -= 10;
                     } else {
-                        level = D_8009942C[level];
+                        level = gModel5BBlinkTextures[level];
                     }
                     actor->textureIndex[i] = level;
                 }

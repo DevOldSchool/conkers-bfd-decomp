@@ -977,7 +977,7 @@ s32 func_150F78B4(void *);
 s32 func_150F81BC(void *);
 s32 func_1519ED24(void *);
 s32 func_150F48D0(void *);
-s32 func_151C7038(ModelEffect *);
+s32 model_effect_update_animation_e9(ModelEffect *);
 s32 dog_fish_life_model_update(ModelEffect *);
 s32 model_0d_debris_track_conker(void *);
 s32 falling_fragment_split_at_ground(void *);
@@ -1039,7 +1039,7 @@ ModelEffectUpdateCallback gModelEffectUpdateCallbacks[] = {
     (ModelEffectUpdateCallback)func_150F81BC,
     (ModelEffectUpdateCallback)func_1519ED24,
     (ModelEffectUpdateCallback)func_150F48D0,
-    (ModelEffectUpdateCallback)func_151C7038,
+    (ModelEffectUpdateCallback)model_effect_update_animation_e9,
     (ModelEffectUpdateCallback)dog_fish_life_model_update,
 };
 ModelEffectUpdateCallback gModelEffectUpdateCallbacks2[] = {

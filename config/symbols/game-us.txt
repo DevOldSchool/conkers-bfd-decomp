@@ -500,7 +500,7 @@ D_800903A0 = 0x800903A0; // size:0xC
 // and without a size the disassembly cuts the table there.
 jtbl_80099F68 = 0x80099F68; // type:jtbl size:0x12C
 // game_80B80's second switch table. game_83300's code builds the address
-// 0x800993F8, its last word (the base of D_80099420 for an index that starts
+// 0x800993F8, its last word (the base of gModel92AnimationDurations for an index that starts
 // at 20), and without a size the disassembly cuts the table there.
 jtbl_800993C0 = 0x800993C0; // type:jtbl size:0x3C
 
@@ -7552,3 +7552,12 @@ math_wrap_by_255 = 0x15144C2C; // type:func
 gQuarterCircleHeights = 0x800A548C;
 math_quarter_circle_height = 0x15145A0C; // type:func
 effect_update_flicker_value = 0x151467A4; // type:func
+
+// Animation blending and the airborne model effect. Evidence: docs/evidence/names/animation_blend_effects_names.md
+actor_animation_is_blending = 0x15142A5C; // type:func
+player_create_animation_e9_model = 0x151C6EA0; // type:func
+model_effect_update_animation_e9 = 0x151C7038; // type:func
+gSound61EAnimations = 0x80099428;
+sound_callback_action_57_voice = 0x151037DC; // type:func
+gModel92AnimationDurations = 0x80099420;
+gModel5BBlinkTextures = 0x8009942C;

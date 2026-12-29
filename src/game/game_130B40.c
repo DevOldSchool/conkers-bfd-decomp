@@ -52,6 +52,6 @@ void fragment_model_226_burst(Vec3i *origin, u8 eventKey, s32 group) {
     params.spinRange = 30.696001f;
     model_effect_emit(&params, &model, &scale, 1, 0.0f, 1, eventKey, group);
 }
-s32 func_151037DC(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 sound_callback_action_57_voice(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return 0;
 }

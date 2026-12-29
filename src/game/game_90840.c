@@ -1194,7 +1194,7 @@ void actor_gunfire_create(void *, void *, u8, u8);
 s32 func_151F2CDC(void);
 s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
 s32 D_1000EFB4(void *, s32, s32 *, u8 *, s32, s32 *, u16 *);
-s32 func_151037DC(s32, s32, s32, s32);
+s32 sound_callback_action_57_voice(s32, s32, s32, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
@@ -1895,9 +1895,10 @@ s32 player_dispatch_context_action(Actor *actor, s32 held, s32 pressed, f32 dela
                             gActorEventParameter = 0x53;
                             actor_event_run_callback();
                         }
-                        sound_stop_dynamic(func_151037DC, actor, actor->unique_id);
+                        sound_stop_dynamic(sound_callback_action_57_voice, actor, actor->unique_id);
                         voice = (random_u32() & 1) + 0x2F3;
-                        sound_start_dynamic(voice, actor->x_position, actor->y_position, actor->z_position, 0x7D00, 1500, 500, func_151037DC, (s32)actor,
+                        sound_start_dynamic(voice, actor->x_position, actor->y_position, actor->z_position, 0x7D00,
+                                            1500, 500, sound_callback_action_57_voice, (s32)actor,
                                       actor->unique_id, 0, 0);
                         if (actor->camera != NULL) {
                             sound_play_at_actor_delayed((random_u32() % 3) + 0x2EB, actor, 0x7D00, 100, 120, 30);

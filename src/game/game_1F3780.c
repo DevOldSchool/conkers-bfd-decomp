@@ -47,7 +47,7 @@ const Vec3f D_800AAB80[10] = {
 };
 
 f32 random_fraction(void);
-s32 func_15142A5C(void *);
+s32 actor_animation_is_blending(void *);
 void actor_get_aim_vectors(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
 s32 attachment_transform_points(void *, void *, s32, f32 **, f32 **, s32);
 void matrix_transform_offsets(f32 **, f32 **, s32, s32);
@@ -83,7 +83,7 @@ void *twin_gun_fire(Actor *owner, u8 arg1, u8 arg2, void *arg3, s16 part, u8 arg
     if (arg1 >= 2) {
         return NULL;
     }
-    if (func_15142A5C(owner) != 0) {
+    if (actor_animation_is_blending(owner) != 0) {
         return NULL;
     }
     actor_use_round(owner);
@@ -248,7 +248,7 @@ void twin_gun_fire_slow_bullet(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
     if (arg1 >= 2) {
         goto end;
     }
-    if (func_15142A5C(arg0) != 0) {
+    if (actor_animation_is_blending(arg0) != 0) {
         goto end;
     }
     actor_use_round(arg0);

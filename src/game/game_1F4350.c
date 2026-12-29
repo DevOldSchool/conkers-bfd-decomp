@@ -11,14 +11,14 @@
 void *model_effect_create_with_params(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 
-void func_151C6EA0(Actor *arg0, u8 arg1, s32 group) {
+void player_create_animation_e9_model(Actor *actor, u8 eventKey, s32 group) {
     ModelEffectParams params;
     struct {
-        u8 flags;
-    } state;
+        u8 joint;
+    } attachment;
     ModelEffect *result;
 
-    state.flags = 0;
+    attachment.joint = 0;
     params.groundOffset = 1.0f;
     params.bounce = 1.0f;
     params.yScale = 1.0f;
@@ -47,39 +47,39 @@ void func_151C6EA0(Actor *arg0, u8 arg1, s32 group) {
     params.drawCallback = -1;
     params.lightMode = 1;
     params.gravity = 0.0f;
-    params.actor = arg0;
-    params.actorKey = arg0->unique_id;
+    params.actor = actor;
+    params.actorKey = actor->unique_id;
     params.fadeTime = 1;
     params.fadeRate = 0xFF;
     params.soundHandle = 0;
-    result = model_effect_create_with_params(&params, 3, 0xFF, 0, 1, arg1, group);
+    result = model_effect_create_with_params(&params, 3, 0xFF, 0, 1, eventKey, group);
     if (result != 0) {
-        memcpy(result + 1, &state, 1);
+        memcpy(result + 1, &attachment, 1);
     }
 }
-s32 func_15142A5C(void *);          /* extern */
+s32 actor_animation_is_blending(void *);          /* extern */
 
-s32 func_151C7038(ModelEffect *arg0) {
-    Actor *target;
+s32 model_effect_update_animation_e9(ModelEffect *effect) {
+    Actor *actor;
 
-    target = arg0->actor;
-    if (target->animationId.uh != 0xE9) {
+    actor = effect->actor;
+    if (actor->animationId.uh != 0xE9) {
         return 0;
     }
-    if (func_15142A5C(target) != 0) {
-        arg0->flags |= 0x20000;
+    if (actor_animation_is_blending(actor) != 0) {
+        effect->flags |= 0x20000;
     } else {
-        arg0->flags &= ~0x20000;
+        effect->flags &= ~0x20000;
     }
     {
-        f32 value = target->animation_speed * 35.0f;
+        f32 alpha = actor->animation_speed * 35.0f;
 
-        if (value > 255.0f) {
-            value = 255.0;
-        } else if (value < 0.0f) {
-            value = 0.0f;
+        if (alpha > 255.0f) {
+            alpha = 255.0;
+        } else if (alpha < 0.0f) {
+            alpha = 0.0f;
         }
-        arg0->alpha = value;
+        effect->alpha = alpha;
     }
     return 1;
 }

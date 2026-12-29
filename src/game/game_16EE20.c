@@ -734,10 +734,10 @@ void color_palette_random(u8 arg0, u8 *arg1, u8 *arg2, u8 *arg3) {
     *arg2 = entry->green;
     *arg3 = entry->blue;
 }
-s32 func_15142A5C(Actor *arg0) {
-    s16 *state = (s16 *)arg0->animation;
+s32 actor_animation_is_blending(Actor *actor) {
+    s16 *animationHalfwords = (s16 *)actor->animation;
 
-    if (state[0x1E] > 0) {
+    if (animationHalfwords[0x1E] > 0) {
         return 1;
     }
     return 0;
