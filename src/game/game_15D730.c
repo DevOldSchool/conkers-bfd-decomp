@@ -858,7 +858,7 @@ s32 func_151045F4(s32, s32);
 void func_151BD79C(SpriteEffect *, s32);
 s32 bubble_update_wobble(u8 *, s32);
 u8 bubble_update_wobble_and_surface(u8 *, s32);
-s32 func_150AF6E4(s32, s32);
+s32 sprite_effect_sway_and_damp(s32, s32);
 void sprite_effect_bob_and_wobble(void *, void *);
 s32 func_15108658(SpriteEffect *, s32);
 s32 func_150E8824(s32, s32);
@@ -868,7 +868,7 @@ s32 gun_smoke_sprite_update(s32, s32);
 s32 liquid_drop_update(s32, s32);
 s32 liquid_drop_land(SpriteEffect *, Vec3f *);
 s32 func_150DA628(s32, s32);
-s32 func_150F0E48(SpriteEffect *, s32);
+s32 actor_glow_update(SpriteEffect *, s32);
 void func_150C1198(SpriteEffect *);
 s32 func_1510281C(void *, s16);
 s32 func_15102884(void *, s32);
@@ -882,7 +882,7 @@ void func_151D0F34(void *);
 void func_151BE558(void *, void *, u8);
 void func_150D6E60(void *, void *, u8);
 void func_150D7068(void *, void *, u8);
-void func_150F1020(void *, void *, u8);
+void actor_glow_event(void *, void *, u8);
 
 /*
  * This unit's complete .data section, 0x80089700-0x800898A4 plus end-of-object
@@ -932,7 +932,7 @@ Game15D730Update gSpriteEffectUpdateCallbacks[] = {
     (Game15D730Update)func_151BD79C,
     (Game15D730Update)bubble_update_wobble,
     (Game15D730Update)bubble_update_wobble_and_surface,
-    (Game15D730Update)func_150AF6E4,
+    (Game15D730Update)sprite_effect_sway_and_damp,
     (Game15D730Update)sprite_effect_bob_and_wobble,
     (Game15D730Update)func_15108658,
     (Game15D730Update)func_150E8824,
@@ -947,7 +947,7 @@ Game15D730Update gSpriteEffectUpdateCallbacks[] = {
     (Game15D730Update)liquid_drop_update_wobble,
     (Game15D730Update)liquid_drop_land,
     (Game15D730Update)func_150DA628,
-    (Game15D730Update)func_150F0E48,
+    (Game15D730Update)actor_glow_update,
     (Game15D730Update)func_15131D9C,
     (Game15D730Update)func_15131DEC,
 };
@@ -1002,5 +1002,5 @@ void (*gSpriteEffectEventCallbacks[])(void *, s32, u8) = {
     (Game15D730Callback)func_151BE558,
     (Game15D730Callback)func_150D6E60,
     (Game15D730Callback)func_150D7068,
-    (Game15D730Callback)func_150F1020,
+    (Game15D730Callback)actor_glow_event,
 };

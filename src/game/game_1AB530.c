@@ -95,9 +95,9 @@ s32 flares_draw(s32 arg0, s32 level) {
     s32 distance;
     u8 *flag;
     f32 *position;
-    Game11D830Flags first;
-    Game11D830Flags second;
-    Game11D830Flags third;
+    EffectBytePair first;
+    EffectBytePair second;
+    EffectBytePair third;
     FlareNode *node;
 
     first = D_8008D004;
@@ -354,6 +354,6 @@ s32 func_1517EC1C(FlareNode *arg0, s32 *arg1) {
  */
 f32 D_8008CFF0[] = { -73.0f, 80.0f, -95.0f };
 f32 *D_8008CFFC[] = { NULL, D_8008CFF0 };
-Game11D830Flags D_8008D004 = { 0x0001 };
-Game11D830Flags D_8008D008 = { 0x0703 };
-Game11D830Flags D_8008D00C = { 0x011E };
+EffectBytePair D_8008D004 = { 0x0001 };
+EffectBytePair D_8008D008 = { 0x0703 };
+EffectBytePair D_8008D00C = { 0x011E };

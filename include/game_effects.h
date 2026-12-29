@@ -828,7 +828,7 @@ typedef struct AttachedEffect {
 typedef struct SpriteSway {
     u8 phase[2];
     u8 phaseStep[2];
-    f32 speed[2];
+    f32 amplitude[2];
     f32 damping;
 } SpriteSway;
 
@@ -1356,9 +1356,9 @@ typedef struct Game15D730FallPayload {
     Game15D730Bounce landing;
 } Game15D730FallPayload;
 
-/* Two bytes copied as one halfword: the hiddenParts bit of each side in D_800A1810 (func_150F16DC),
- * a byte per kind of flare in D_8008D004, D_8008D008 and D_8008D00C (flares_draw). */
-typedef union { u16 word; u8 bytes[2]; } Game11D830Flags;
+/* Two bytes copied as a halfword. gSideFlashHiddenParts gives a hiddenParts bit per side.
+ * flares_draw reads one byte per kind from D_8008D004, D_8008D008 and D_8008D00C. */
+typedef union { u16 word; u8 bytes[2]; } EffectBytePair;
 
 /* D_800AAF40: the resource ids of seven burst pieces; func_151CFA4C copies the whole struct and reads ids[i]. */
 typedef struct Game1FC830ImpactResources {

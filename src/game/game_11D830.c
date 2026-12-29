@@ -50,42 +50,42 @@ LightningLightParent *lightning_beam_light_unlink(LightningLightObject *light) {
     parent->light = 0;
     return parent;
 }
-typedef struct Game11D830Motion {
+typedef struct SideFlashMotion {
     u32 seed;
-    f32 values[2];
-} Game11D830Motion;
+    f32 size[2];
+} SideFlashMotion;
 
 f32 random_fraction(void);
 void matrix_transform_offsets(f32 **, f32 **, s32, s32);
 void *muzzle_flash_create(s32, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 void *bullet_create(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 
-s32 actor_fire_side_bullet(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
+s32 actor_fire_side_bullet(Actor *actor, u8 side, u8 eventKey, s32 group) {
     s32 result;
     Vec3f position;
     Vec3f direction;
 
-    if (arg0 == NULL) {
+    if (actor == NULL) {
         return 0;
     }
-    if (arg1 >= 2) {
+    if (side >= 2) {
         return 0;
     }
-    if (arg0->jointMatrices == NULL) {
+    if (actor->jointMatrices == NULL) {
         return 0;
     }
-    if (arg0->unk2EC < 90) {
+    if (actor->unk2EC < 90) {
         return 0;
     }
     {
         f32 *inputs[2];
         f32 *outputs[2];
 
-        inputs[0] = &D_800A1640[arg1].x;
-        inputs[1] = &D_800A1658[arg1].x;
+        inputs[0] = &gSideBulletMuzzleOffsets[side].x;
+        inputs[1] = &gSideBulletAimOffsets[side].x;
         outputs[0] = &position.x;
         outputs[1] = &direction.x;
-        matrix_transform_offsets(inputs, outputs, (s32)&arg0->jointMatrices[D_800A1670[arg1]], 2);
+        matrix_transform_offsets(inputs, outputs, (s32)&actor->jointMatrices[gSideBulletJoints[side]], 2);
     }
     direction.x -= position.x;
     direction.y -= position.y;
@@ -97,8 +97,8 @@ s32 actor_fire_side_bullet(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
                                     150.0f, 0.006666667f, random_fraction() * 19.0f + 38.0f,
                                     random_fraction() * 363.0f + 149.0f, 50.0f,
                                     random_u32() % 1U + 0xFF,
-                                    (u8 *)arg0, 1, 1, 0, 8, 0, 1, 0, 0xA0038, 0.0f,
-                                    255, -1, 0, arg2, group);
+                                    (u8 *)actor, 1, 1, 0, 8, 0, 1, 0, 0xA0038, 0.0f,
+                                    255, -1, 0, eventKey, group);
         {
             s32 lightPosition[3];
             f32 values[2];
@@ -111,13 +111,14 @@ s32 actor_fire_side_bullet(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
             lightPosition[1] = position.y;
             lightPosition[2] = position.z;
             light_effect_create(&light, lightPosition, random_u32() % 51U + 80,
-                          255, 255, 255, 255, 0, 0, arg2, group);
+                          255, 255, 255, 255, 0, 0, eventKey, group);
             values[1] = (random_fraction() * 1906.0f + 969.0f) * 0.001f;
             values[0] = (random_fraction() * 911.0f + 628.0f) * 0.1f;
-            muzzle_flash_create((s32)arg0, D_800A1670[arg1], &D_800A1640[arg1], &D_800A1658[arg1], values,
+            muzzle_flash_create((s32)actor, gSideBulletJoints[side], &gSideBulletMuzzleOffsets[side],
+                                &gSideBulletAimOffsets[side], values,
                           random_u32() % 3U + 8, random_u32() % 1U + 0xFF,
                           random_fraction() * 2000.0f + 2000.0f,
-                          (s32)&position, 255, 0, -1, arg2, group);
+                          (s32)&position, 255, 0, -1, eventKey, group);
         }
     }
     return result;
@@ -238,21 +239,21 @@ void lightning_beam_emit_trails(void *position) {
     colored_trail_emit(&packet, 0xFF, 1, position);
 }
 /* Payload of the sprites that actor_create_glow makes; it begins like an EffectOwner. */
-typedef struct Game11D830SpawnTail {
+typedef struct ActorGlowLink {
     Actor *actor;
     u8 actorKey;
-    u8 pad5[3];
-    f32 x;
-    f32 y;
-    f32 z;
-} Game11D830SpawnTail;
+    u8 unk_5[3];
+    f32 widthPhase;
+    f32 heightPhase;
+    f32 alphaPhase;
+} ActorGlowLink;
 
 f32 random_fraction(void);
 void *memcpy(void *, const void *, u32);
 
 void actor_create_glow(Actor *actor) {
     SpriteEffectParams packet;
-    Game11D830SpawnTail tail;
+    ActorGlowLink tail;
     SpriteEffect *result;
     s32 flags2;
     s32 flags1;
@@ -308,9 +309,9 @@ void actor_create_glow(Actor *actor) {
     tail.actor = actor;
     packet.maxSize = 10000.0f;
     tail.actorKey = actor->unique_id;
-    tail.x = 2.0f * random_fraction() * 3.1415927f;
-    tail.y = 2.0f * random_fraction() * 3.1415927f;
-    tail.z = 2.0f * random_fraction() * 3.1415927f;
+    tail.widthPhase = 2.0f * random_fraction() * 3.1415927f;
+    tail.heightPhase = 2.0f * random_fraction() * 3.1415927f;
+    tail.alphaPhase = 2.0f * random_fraction() * 3.1415927f;
     result = sprite_effect_create_with_ground(&packet, 1, 0, 0x14, 0xFF, 1);
     if (result != 0) {
         memcpy(result + 1, &tail, 0x14);
@@ -320,92 +321,92 @@ void actor_create_glow(Actor *actor) {
 f32 sinf(f32);
 f32 math_wrap_two_pi(f32);                             /* extern */
 
-s32 func_150F0E48(SpriteEffect *arg0, s32 arg1) {
-    Game11D830SpawnTail *tail = (Game11D830SpawnTail *)(arg0 + 1);
-    Actor *actor = tail->actor;
+s32 actor_glow_update(SpriteEffect *sprite, s32 arg1) {
+    ActorGlowLink *link = (ActorGlowLink *)(sprite + 1);
+    Actor *actor = link->actor;
 
-    if (actor->unique_id != tail->actorKey) {
+    if (actor->unique_id != link->actorKey) {
         return 0;
     }
-    arg0->position.x = actor->x_position;
-    arg0->position.y = actor->y_position;
-    arg0->position.z = actor->z_position;
-    tail->x += 0.263f * gFrameTimeStep;
-    tail->y += 0.303f * gFrameTimeStep;
-    tail->z += 0.25f * gFrameTimeStep;
-    tail->x = math_wrap_two_pi(tail->x);
-    tail->y = math_wrap_two_pi(tail->y);
-    tail->z = math_wrap_two_pi(tail->z);
-    arg0->halfWidth = sinf(tail->x) * 243.0f + 780.0f;
-    arg0->halfHeight = sinf(tail->y) * 243.0f + 780.0f;
-    arg0->alpha = sinf(tail->z) * 50.0f + 200.0f;
+    sprite->position.x = actor->x_position;
+    sprite->position.y = actor->y_position;
+    sprite->position.z = actor->z_position;
+    link->widthPhase += 0.263f * gFrameTimeStep;
+    link->heightPhase += 0.303f * gFrameTimeStep;
+    link->alphaPhase += 0.25f * gFrameTimeStep;
+    link->widthPhase = math_wrap_two_pi(link->widthPhase);
+    link->heightPhase = math_wrap_two_pi(link->heightPhase);
+    link->alphaPhase = math_wrap_two_pi(link->alphaPhase);
+    sprite->halfWidth = sinf(link->widthPhase) * 243.0f + 780.0f;
+    sprite->halfHeight = sinf(link->heightPhase) * 243.0f + 780.0f;
+    sprite->alpha = sinf(link->alphaPhase) * 50.0f + 200.0f;
     return 1;
 }
 
-void func_150F1020(SpriteEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    s32 temp_t6;
-    Game11D830SpawnTail *temp_v0;
+void actor_glow_event(SpriteEffect *sprite, EffectEvent *event, u8 kind) {
+    s32 eventKind;
+    ActorGlowLink *link;
 
-    temp_t6 = arg2;
-    temp_v0 = (Game11D830SpawnTail *)(arg0 + 1);
-    if (temp_t6 == 0x2D) {
-        if ((s32)temp_v0->actor == arg1->subject.address) {
-            temp_v0->actor = (Actor *)arg1->unk_04.address;
-            temp_v0->actorKey = arg1->unk_09;
-        } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
-            Game11D830SpawnTail *dst = temp_v0;
+    eventKind = kind;
+    link = (ActorGlowLink *)(sprite + 1);
+    if (eventKind == 0x2D) {
+        if ((s32)link->actor == event->subject.address) {
+            link->actor = (Actor *)event->unk_04.address;
+            link->actorKey = event->unk_09;
+        } else if ((s32)link->actor == event->unk_04.address) {
+            ActorGlowLink *dst = link;
 
-            dst->actor = (Actor *)arg1->subject.address;
-            dst->actorKey = arg1->unk_08;
+            dst->actor = (Actor *)event->subject.address;
+            dst->actorKey = event->unk_08;
         }
-    } else if ((temp_t6 == 0) || (temp_t6 == 0x43)) {
-        s32 temp_v1 = arg1->subject.address;
+    } else if ((eventKind == 0) || (eventKind == 0x43)) {
+        s32 subject = event->subject.address;
 
-        if ((temp_v1 == (s32)temp_v0->actor) ||
-            (arg1->unk_04.key == temp_v0->actorKey)) {
-            effect_destroy(arg0);
+        if ((subject == (s32)link->actor) ||
+            (event->unk_04.key == link->actorKey)) {
+            effect_destroy(sprite);
         }
     }
 }
 void *memcpy(void *, const void *, u32);
 
 /* Payload of the timed effect that actor_mist_trail_create makes. */
-typedef struct Game11D830SpawnPacket {
+typedef struct ActorMistTrailLink {
     Actor *actor;
     u8 actorKey;
-    u8 pad5[3];
-    f32 field_8;            // sprites due but not made yet
+    u8 unk_5[3];
+    f32 accumulator;            // sprites due but not made yet
     Vec3f position;         // the actor's, as of the last update
-} Game11D830SpawnPacket;
+} ActorMistTrailLink;
 
 void actor_mist_trail_create(Actor *actor) {
-    Game11D830SpawnPacket packet;
-    TimedEffect *temp_v0;
+    ActorMistTrailLink packet;
+    TimedEffect *emitter;
 
     packet.actor = actor;
     packet.actorKey = actor->unique_id;
-    packet.field_8 = 0.0f;
+    packet.accumulator = 0.0f;
     packet.position.x = actor->x_position;
     packet.position.y = actor->y_position;
     packet.position.z = actor->z_position;
-    temp_v0 = timer_callback_object_create(0x12C, -1, 0x4C, -1, 0, 0x3A, 0x18, 0xFF, 1);
-    if (temp_v0 != 0) {
-        memcpy(temp_v0 + 1, &packet, 0x18);
+    emitter = timer_callback_object_create(0x12C, -1, 0x4C, -1, 0, 0x3A, 0x18, 0xFF, 1);
+    if (emitter != 0) {
+        memcpy(emitter + 1, &packet, 0x18);
     }
 }
 
-typedef struct Game11D830SparkTail {
-    u8 field_0;
-    u8 field_1;
-    u8 field_2;
-    u8 field_3;
-    f32 field_4;
-    f32 field_8;
-    f32 field_C;
-} Game11D830SparkTail;
+typedef struct MistSpriteSway {
+    u8 phaseX;
+    u8 phaseZ;
+    u8 stepX;
+    u8 stepZ;
+    f32 amplitudeX;
+    f32 amplitudeZ;
+    f32 damping;
+} MistSpriteSway;
 
-void actor_mist_trail_update(TimedEffect *arg0) {
-    Game11D830SpawnPacket *state;
+void actor_mist_trail_update(TimedEffect *emitter) {
+    ActorMistTrailLink *state;
     Actor *target;
     Vec3f old;
     f32 dx;
@@ -413,11 +414,11 @@ void actor_mist_trail_update(TimedEffect *arg0) {
     f32 dz;
     SpriteEffectParams packet;
 
-    target = ((Game11D830SpawnPacket *)(arg0 + 1))->actor;
-    old = ((Game11D830SpawnPacket *)(arg0 + 1))->position;
-    state = (Game11D830SpawnPacket *)(arg0 + 1);
+    target = ((ActorMistTrailLink *)(emitter + 1))->actor;
+    old = ((ActorMistTrailLink *)(emitter + 1))->position;
+    state = (ActorMistTrailLink *)(emitter + 1);
     if (target->interaction_state == 0 || target->unique_id != state->actorKey) {
-        arg0->timer = -1;
+        emitter->timer = -1;
         return;
     }
     state->position.x = target->x_position;
@@ -426,13 +427,13 @@ void actor_mist_trail_update(TimedEffect *arg0) {
     dx = state->position.x - old.x;
     dy = state->position.y - old.y;
     dz = state->position.z - old.z;
-    state->field_8 += (0.109000005f + random_fraction() * 0.284f) * gFrameTimeStep;
-    if (state->field_8 > 1.0f) {
-        Game11D830SparkTail tail;
+    state->accumulator += (0.109000005f + random_fraction() * 0.284f) * gFrameTimeStep;
+    if (state->accumulator > 1.0f) {
+        MistSpriteSway tail;
         s32 flags2;
         s32 flags1;
 
-        tail.field_C = 0.986372f;
+        tail.damping = 0.986372f;
         packet.texture = 0x6C;
         packet.modes = 0x5103;
         packet.geometrySet = 0x200005;
@@ -475,12 +476,12 @@ void actor_mist_trail_update(TimedEffect *arg0) {
             packet.velocity.x = dx * gFrameTimeStepInverse * 0.333f;
             packet.velocity.y = dy * gFrameTimeStepInverse * 0.333f;
             packet.velocity.z = dz * gFrameTimeStepInverse * 0.333f;
-            tail.field_0 = random_u32() & 0xFF;
-            tail.field_1 = (u8)(random_u32() & 0xFF);
-            tail.field_2 = random_u32() % 5 + 4;
-            tail.field_3 = random_u32() % 5 + 4;
-            tail.field_4 = random_fraction() * 39.0f;
-            tail.field_8 = random_fraction() * 39.0f;
+            tail.phaseX = random_u32() & 0xFF;
+            tail.phaseZ = (u8)(random_u32() & 0xFF);
+            tail.stepX = random_u32() % 5 + 4;
+            tail.stepZ = random_u32() % 5 + 4;
+            tail.amplitudeX = random_fraction() * 39.0f;
+            tail.amplitudeZ = random_fraction() * 39.0f;
             packet.gravity = random_fraction() * 0.514f + 0.656f;
             packet.flags &= ~0xC0;
             if (random_u32() & 1) {
@@ -497,69 +498,70 @@ void actor_mist_trail_update(TimedEffect *arg0) {
             packet.alpha = random_u32() % 71 + 0x50;
             packet.timer = random_u32() % 31 + 0x3C;
             packet.halfWidth = packet.halfHeight = random_fraction() * 514.0f + 404.0f;
-            result = sprite_effect_create_with_ground(&packet, 1, NULL, 0x10, arg0->unk_0C, arg0->link.group);
+            result = sprite_effect_create_with_ground(&packet, 1, NULL, 0x10, emitter->unk_0C, emitter->link.group);
             if (result != NULL) {
                 memcpy(result + 1, &tail, 0x10);
             }
-            state->field_8 -= 1.0f;
-        } while (state->field_8 > 1.0f);
+            state->accumulator -= 1.0f;
+        } while (state->accumulator > 1.0f);
     }
 }
 void effect_forward_owner_event(s32, u8, s32, s32, s32);
 
-void actor_mist_trail_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    EffectOwner *temp_a2;
-    s32 word;
+void actor_mist_trail_event(TimedEffect *emitter, EffectEvent *event, u8 kind) {
+    EffectOwner *owner;
+    s32 subject;
 
-    temp_a2 = (EffectOwner *)(arg0 + 1);
-    if (arg2 == 0x43) {
-        if ((word = arg1->subject.address) == (s32)temp_a2->actor) {
+    owner = (EffectOwner *)(emitter + 1);
+    if (kind == 0x43) {
+        if ((subject = event->subject.address) == (s32)owner->actor) {
             goto hit;
         }
-        if (arg1->unk_04.key == temp_a2->actorKey) {
+        if (event->unk_04.key == owner->actorKey) {
         hit:
-            effect_destroy(arg0);
+            effect_destroy(emitter);
         }
     } else {
-        effect_forward_owner_event((s32) arg1, arg2, (s32) temp_a2, (s32) &temp_a2->actorKey, (s32) arg0);
+        effect_forward_owner_event((s32) event, kind, (s32) owner, (s32) &owner->actorKey, (s32) emitter);
     }
 }
 /* The start of the payload with callbackSet 0x15, compared as a number. */
-typedef struct Game11D830LightOwner {
+typedef struct GlowLightOwner {
     s32 subject;
     u8 key;
-} Game11D830LightOwner;
+} GlowLightOwner;
 
-void func_150F1684(LightEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    s32 word;
-    Game11D830LightOwner *temp_v1;
+void actor_glow_light_event(LightEffect *light, EffectEvent *event, u8 kind) {
+    s32 subject;
+    GlowLightOwner *owner;
 
-    temp_v1 = (Game11D830LightOwner *)(arg0 + 1);
-    if ((arg2 == 0x43) && (((word = arg1->subject.address) == temp_v1->subject) || (arg1->unk_04.key == temp_v1->key))) {
-        effect_destroy(arg0);
+    owner = (GlowLightOwner *)(light + 1);
+    if ((kind == 0x43) && (((subject = event->subject.address) == owner->subject) ||
+         (event->unk_04.key == owner->key))) {
+        effect_destroy(light);
     }
 }
 void *muzzle_flash_create(s32, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 
-void func_150F16DC(Actor *actor, u8 arg1, u8 arg2, u8 arg3, s32 group) {
+void actor_create_side_muzzle_flash(Actor *actor, u8 side, u8 row, u8 eventKey, s32 group) {
     f32 position[3];
     u8 variant;
 
     if (actor == NULL) {
         return;
     }
-    if (arg2 >= 4) {
+    if (row >= 4) {
         return;
     }
-    if (arg1 >= 2) {
+    if (side >= 2) {
         return;
     }
     if (actor->id == 0x23) {
         variant = 1;
     } else {
-        Game11D830Flags flags = D_800A1810;
+        EffectBytePair flags = gSideFlashHiddenParts;
 
-        if (actor->hiddenParts & flags.bytes[arg1]) {
+        if (actor->hiddenParts & flags.bytes[side]) {
             return;
         }
         variant = 0;
@@ -571,14 +573,14 @@ void func_150F16DC(Actor *actor, u8 arg1, u8 arg2, u8 arg3, s32 group) {
         f32 *inputs[1];
         f32 *outputs[1];
 
-        inputs[0] = &D_800A168C[variant][arg2][arg1].x;
+        inputs[0] = &gSideFlashMuzzleOffsets[variant][row][side].x;
         outputs[0] = position;
-        matrix_transform_offsets(inputs, outputs, (s32)&actor->jointMatrices[D_800A180C[variant][arg1]], 1);
+        matrix_transform_offsets(inputs, outputs, (s32)&actor->jointMatrices[gSideFlashJoints[variant][side]], 1);
     }
     {
         LightSettings light;
         s32 lightPosition[3];
-        Game11D830Motion motion;
+        SideFlashMotion motion;
         f32 angle;
         u32 random;
 
@@ -592,18 +594,18 @@ void func_150F16DC(Actor *actor, u8 arg1, u8 arg2, u8 arg3, s32 group) {
         // RULE-EXCEPTION: reuse, random holds the light radius before the lifetime roll; an inline radius call or a separate radius local moves the spills at 0x150F17E8 (sw v1,0x48(sp) / sw v0,0x4C(sp)) one word down (16-41)
         random = random_u32() % 51U + 0x50;
         light_effect_create(&light, lightPosition, random,
-                      255, 255, 255, 255, 0, 0, arg3, group);
+                      255, 255, 255, 255, 0, 0, eventKey, group);
 
-        motion.values[1] = (random_fraction() * 701.0f + 1925.0f) * 0.001f;
-        motion.values[0] = (random_fraction() * 1155.0f + 1526.0f) * 0.1f;
+        motion.size[1] = (random_fraction() * 701.0f + 1925.0f) * 0.001f;
+        motion.size[0] = (random_fraction() * 1155.0f + 1526.0f) * 0.1f;
         random = random_u32();
         motion.seed = random_u32();
         angle = random_fraction();
-        muzzle_flash_create((s32)actor, D_800A180C[variant][arg1], &D_800A168C[variant][arg2][arg1],
-                      &D_800A174C[variant][arg2][arg1],
-                      motion.values, random % 6U + 8, 255,
+        muzzle_flash_create((s32)actor, gSideFlashJoints[variant][side], &gSideFlashMuzzleOffsets[variant][row][side],
+                      &gSideFlashEndOffsets[variant][row][side],
+                      motion.size, random % 6U + 8, 255,
                       angle * 1877.0f + 2414.0f,
-                      (s32)position, 255, 0, -1, arg3, group);
+                      (s32)position, 255, 0, -1, eventKey, group);
     }
 }
 typedef struct ModelScaleSteps {

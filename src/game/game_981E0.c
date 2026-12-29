@@ -2596,17 +2596,17 @@ void *actor_fire_side_bullet(Actor *, s32, s32, s32);
 
 void actor_callback_fire_side_bullets(s32 arg0) {
     s32 hiddenParts;
-    Actor *temp_a0;
+    Actor *actor;
 
-    temp_a0 = gActorCurrent;
-    hiddenParts = temp_a0->hiddenParts;
+    actor = gActorCurrent;
+    hiddenParts = actor->hiddenParts;
     if (!(hiddenParts & 0x10)) {
-        actor_fire_side_bullet(temp_a0, 0, 0xFF, 1);
-        temp_a0 = gActorCurrent;
-        hiddenParts = temp_a0->hiddenParts;
+        actor_fire_side_bullet(actor, 0, 0xFF, 1);
+        actor = gActorCurrent;
+        hiddenParts = actor->hiddenParts;
     }
     if (!(hiddenParts & 8)) {
-        actor_fire_side_bullet(temp_a0, 1, 0xFF, 1);
+        actor_fire_side_bullet(actor, 1, 0xFF, 1);
     }
 }
 s32 actor_fire_scattered_bullet(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -2964,19 +2964,19 @@ void actor_callback_start_glow_of_actor_18(s32 arg0) {
 
 void actor_callback_stop_glow_of_actor_18(s32 arg0) {
     struct {
-        Actor *ptr;
-        u8 id;
-        u8 pad[3];
-    } sp20;
-    void *temp_v0 = actor_find_by_id(0x12);
-    if (temp_v0 != 0) {
-        sp20.ptr = temp_v0;
-        sp20.id = ((Actor *)temp_v0)->unique_id;
-        /* Both callees take pointers, but the integer address (s32)&sp20 is
-         * what IDO saves once and reloads for the second call; a plain &sp20
+        Actor *actor;
+        u8 actorKey;
+        u8 unk_5[3];
+    } event;
+    void *actor = actor_find_by_id(0x12);
+    if (actor != 0) {
+        event.actor = actor;
+        event.actorKey = ((Actor *)actor)->unique_id;
+        /* Both callees take pointers, but the integer address (s32)&event is
+         * what IDO saves once and reloads for the second call; a plain &event
          * is recomputed per call (CURRENT 300). */
-        sprite_effect_send_event((void *)(s32)&sp20, 0x43);
-        timed_effect_send_event((void *)(s32)&sp20, 0x43);
+        sprite_effect_send_event((void *)(s32)&event, 0x43);
+        timed_effect_send_event((void *)(s32)&event, 0x43);
     }
 }
 void twin_jets_create_timed(u8 *arg0, u8 arg1, s32 arg2);
@@ -3953,7 +3953,7 @@ void actor_event_clear_action_flags(void) {
 s32 attachment_update_dynamic_sound(void *, s32, s32 *, s32, s32, s32, s16 *);
 s32 D_1000EE70(void *, s32, s32 *, s32, s32, s32 *, s32);
 void sound_change_dynamic_owner(void *, void *, void *, void *, void *, s32);
-void func_150F16DC(void *, u8, u8, u8, s32);
+void actor_create_side_muzzle_flash(void *, u8, u8, u8, s32);
 void actor_dispatch_projectile_effect(void *, s32, s32);
 
 #define PATH_POINTS(o) (gSpawnPaths[(o)->spawnIndex])
@@ -4092,7 +4092,7 @@ void actor_event_spawn_projectile(void) {
             {
                 s32 random = random_u32();
 
-                func_150F16DC(gActorCurrent, random & 1, random_u32() & 3, 0xFF, 1);
+                actor_create_side_muzzle_flash(gActorCurrent, random & 1, random_u32() & 3, 0xFF, 1);
             }
         } else if (mode == 0xA) {
             state = 0xE;

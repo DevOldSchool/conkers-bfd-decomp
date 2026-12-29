@@ -7128,3 +7128,17 @@ lightning_bolt_create_at_joint = 0x151A8624; // type:func
 lightning_bolt_update_at_joint = 0x151A87F8; // type:func
 lightning_bolt_joint_event = 0x151A8A78; // type:func
 gLightningBoltSecondaryCallbacks = 0x8008F948;
+
+// Side muzzle flashes, actor glow and mist. Evidence: docs/evidence/names/side_flashes_names.md
+actor_glow_update = 0x150F0E48; // type:func
+actor_glow_event = 0x150F1020; // type:func
+actor_glow_light_event = 0x150F1684; // type:func
+sprite_effect_sway_and_damp = 0x150AF6E4; // type:func
+actor_create_side_muzzle_flash = 0x150F16DC; // type:func
+gSideBulletMuzzleOffsets = 0x800A1640;
+gSideBulletAimOffsets = 0x800A1658;
+gSideBulletJoints = 0x800A1670;
+gSideFlashMuzzleOffsets = 0x800A168C;
+gSideFlashEndOffsets = 0x800A174C;
+gSideFlashJoints = 0x800A180C;
+gSideFlashHiddenParts = 0x800A1810;

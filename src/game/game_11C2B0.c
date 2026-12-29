@@ -18,12 +18,12 @@ const Vec3f D_800A1608[2] = { { -150.0f, 0.0f, 0.0f }, { 150.0f, 0.0f, 0.0f } };
 const f32 gLightningBoltOffsets[2][3] = { { -78.0f, 20.0f, 0.0f }, { 78.0f, 20.0f, 0.0f } };
 const u8 gLightningBeamJoints[2] = { 22, 26 };
 const u8 gLightningBeamHiddenParts[2] = { 0x40, 0x20 };
-const Vec3f D_800A1640[2] = { { -175.0f, 42.0f, 0.0f }, { 175.0f, 42.0f, 0.0f } };
-const Vec3f D_800A1658[2] = { { -300.0f, 42.0f, 0.0f }, { 300.0f, 42.0f, 0.0f } };
-const u8 D_800A1670[2] = { 22, 26 };
+const Vec3f gSideBulletMuzzleOffsets[2] = { { -175.0f, 42.0f, 0.0f }, { 175.0f, 42.0f, 0.0f } };
+const Vec3f gSideBulletAimOffsets[2] = { { -300.0f, 42.0f, 0.0f }, { 300.0f, 42.0f, 0.0f } };
+const u8 gSideBulletJoints[2] = { 22, 26 };
 const Vec3f gStartLightJoint37Offset = { 0.0f, -29.0f, 0.0f };
 const Vec3f gStartLightJoint2Offset = { 0.0f, 62.0f, 98.0f };
-const Vec3f D_800A168C[2][4][2] = {
+const Vec3f gSideFlashMuzzleOffsets[2][4][2] = {
     {
         { { -125.0f, 10.0f, -30.0f }, { 125.0f, 10.0f, 30.0f } },
         { { -125.0f, 10.0f, 30.0f }, { 125.0f, 10.0f, -30.0f } },
@@ -37,7 +37,7 @@ const Vec3f D_800A168C[2][4][2] = {
         { { -170.0f, 90.0f, 40.0f }, { 170.0f, 90.0f, -40.0f } },
     },
 };
-const Vec3f D_800A174C[2][4][2] = {
+const Vec3f gSideFlashEndOffsets[2][4][2] = {
     {
         { { -200.0f, 10.0f, -30.0f }, { 200.0f, 10.0f, 30.0f } },
         { { -200.0f, 10.0f, 30.0f }, { 200.0f, 10.0f, -30.0f } },
@@ -51,8 +51,8 @@ const Vec3f D_800A174C[2][4][2] = {
         { { -270.0f, 90.0f, 40.0f }, { 270.0f, 90.0f, -40.0f } },
     },
 };
-const u8 D_800A180C[2][2] = { { 22, 26 }, { 9, 6 } };
-const Game11D830Flags D_800A1810 = { 0x0402 };
+const u8 gSideFlashJoints[2][2] = { { 22, 26 }, { 9, 6 } };
+const EffectBytePair gSideFlashHiddenParts = { 0x0402 };
 
 void matrix_transform_offset(const f32 *, f32 *, s32);
 typedef struct LightningCaster {

@@ -699,7 +699,7 @@ s32 gun_smoke_sprite_update(s32 sprite, s32 arg1) {
 
     motion = (SpriteSway *)((SpriteEffect *)sprite + 1);
     savedMotion = motion;
-    sprite_apply_horizontal_sway(sprite, (s32)((SpriteSway *)((SpriteEffect *)sprite + 1))->speed, (s32)motion,
+    sprite_apply_horizontal_sway(sprite, (s32)((SpriteSway *)((SpriteEffect *)sprite + 1))->amplitude, (s32)motion,
                                  (s32)((SpriteSway *)((SpriteEffect *)sprite + 1))->phaseStep);
     vector_damp(&((SpriteEffect *)sprite)->velocity, motion->damping,
                   (s32)motion);

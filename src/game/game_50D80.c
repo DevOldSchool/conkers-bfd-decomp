@@ -1327,7 +1327,7 @@ void cutscene_launch_model_with_trail(Vec3f *, Vec3f *, u8, s32);
 void *func_150CE150(void *, s16, u8, s32);
 void func_150DAE70(void *, s32, u8, s32);
 void func_150E0870(void *, u8, s32);
-void func_150F16DC(void *, u8, u8, u8, s32);
+void actor_create_side_muzzle_flash(void *, u8, u8, u8, s32);
 void cutscene_fire_joint_14(void *, s32, s32);
 void *actor_electric_arc_create(void *, s16, s16, s16, s32, f32, f32, s16, s16, s8 *, u8, s32);
 void *blood_screen_splat_create(f32 *, f32, f32, f32, u8, u8, s16, s16, s16, s16, u8, s32);
@@ -2267,7 +2267,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                 break;
             }
             case 16:
-                func_150F16DC(trackActor, command->variant, command->value, sceneIndex, 1);
+                actor_create_side_muzzle_flash(trackActor, command->variant, command->value, sceneIndex, 1);
                 break;
             case 17:
             {

@@ -1907,7 +1907,7 @@ void (*gLightEffectFreeCallbacks[])(LightEffect *) = {
 };
 void (*gLightEffectActorEventCallbacks[])(LightEffect *, EffectEvent *, u8) = {
     NULL,
-    func_150F1684,
+    actor_glow_light_event,
     NULL,
 };
 void (*gLightEffectCyclePhaseCallbacks[])(LightEffect *) = {

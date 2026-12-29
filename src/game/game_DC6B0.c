@@ -115,15 +115,15 @@ void ground_vapor_update(TimedEffect *arg0) {
 void sprite_apply_horizontal_sway(s32, s32, s32, s32);
 void vector_damp(void *, f32, s32);
 
-s32 func_150AF6E4(s32 arg0, s32 arg1) {
-    SpriteSway *sp20;
-    SpriteSway *temp_a2;
+s32 sprite_effect_sway_and_damp(s32 sprite, s32 arg1) {
+    SpriteSway *savedMotion;
+    SpriteSway *motion;
 
-    temp_a2 = (SpriteSway *)((SpriteEffect *)arg0 + 1);
-    sp20 = temp_a2;
-    sprite_apply_horizontal_sway(arg0, (s32)((SpriteSway *)((SpriteEffect *)arg0 + 1))->speed, (s32)temp_a2,
-                                 (s32)((SpriteSway *)((SpriteEffect *)arg0 + 1))->phaseStep);
-    vector_damp(&((SpriteEffect *)arg0)->velocity, temp_a2->damping, (s32)temp_a2);
+    motion = (SpriteSway *)((SpriteEffect *)sprite + 1);
+    savedMotion = motion;
+    sprite_apply_horizontal_sway(sprite, (s32)((SpriteSway *)((SpriteEffect *)sprite + 1))->amplitude, (s32)motion,
+                                 (s32)((SpriteSway *)((SpriteEffect *)sprite + 1))->phaseStep);
+    vector_damp(&((SpriteEffect *)sprite)->velocity, motion->damping, (s32)motion);
     return 1;
 }
 struct ColourFramebufferEffect;

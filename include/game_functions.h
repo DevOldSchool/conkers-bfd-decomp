@@ -421,7 +421,7 @@ void level_w2_outside_molehole_update(s32);
 s32 func_150EAE24(struct LightEffect *);
 void lightning_beam_light_free_later(struct LightEffect *);
 void lightning_beam_light_free(struct LightEffect *);
-void func_150F1684(struct LightEffect *, struct EffectEvent *, u8);
+void actor_glow_light_event(struct LightEffect *, struct EffectEvent *, u8);
 void level_w2_warboss_update(s32);
 s32 light_effect_follow_model_tilt(struct LightEffect *);
 void level_w3_haunted_house_update(s32);

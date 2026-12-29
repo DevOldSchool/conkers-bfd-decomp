@@ -83259,7 +83259,7 @@
           },
           "size_bytes": 472,
           "state": "matched",
-          "symbol": "func_150F0E48",
+          "symbol": "actor_glow_update",
           "vram": "0x150F0E48"
         }
       },
@@ -83277,7 +83277,7 @@
           },
           "size_bytes": 180,
           "state": "matched",
-          "symbol": "func_150F1020",
+          "symbol": "actor_glow_event",
           "vram": "0x150F1020"
         }
       },
@@ -83349,7 +83349,7 @@
           },
           "size_bytes": 88,
           "state": "matched",
-          "symbol": "func_150F1684",
+          "symbol": "actor_glow_light_event",
           "vram": "0x150F1684"
         }
       },
@@ -83367,7 +83367,7 @@
           },
           "size_bytes": 804,
           "state": "matched",
-          "symbol": "func_150F16DC",
+          "symbol": "actor_create_side_muzzle_flash",
           "vram": "0x150F16DC"
         }
       },
@@ -85257,7 +85257,7 @@
           },
           "size_bytes": 84,
           "state": "matched",
-          "symbol": "func_150AF6E4",
+          "symbol": "sprite_effect_sway_and_damp",
           "vram": "0x150AF6E4"
         }
       },
