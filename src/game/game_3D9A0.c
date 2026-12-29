@@ -10,11 +10,11 @@
 
 void level_w2_harbour_init(void) {
     typedef struct {
-        u8 unk[3];
-    } Col;
-    Col *c = (Col *)&D_800D9950;
+        u8 ticks[3];
+    } HarbourScrollCounters;
+    HarbourScrollCounters *counters = (HarbourScrollCounters *)&gHarbourScrollTicks;
 
-    c->unk[0] = c->unk[1] = c->unk[2] = 0;
+    counters->ticks[0] = counters->ticks[1] = counters->ticks[2] = 0;
     ((PlacedObject *)placed_object_find_by_id(0xF6))->unk_7C.f = 2.0f;
     gPatchMeshStarted = 0;
 }

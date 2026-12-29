@@ -45,7 +45,7 @@ PlacedObjectTextureSequence gPlacedObjectTextureSequences[24] = {
     { gPlacedObjectBounceTextures, 15, 11, LEVEL_W3_HORROR_INTRO, 1, 1, { 0 } },
     { gPlacedObjectBounceTextures, 15, 12, LEVEL_W3_HORROR_INTRO, 1, 1, { 0 } },
     { gPlacedObjectBounceTextures, 15, 13, LEVEL_W3_HORROR_INTRO, 1, 1, { 0 } },
-    { &D_80090324[5], 3, 255, LEVEL_W1_DOG_FISH_NURSERY_PART1, 3, 0, { 0 } },
+    { &gLevelSegmentTextureIds[5], 3, 255, LEVEL_W1_DOG_FISH_NURSERY_PART1, 3, 0, { 0 } },
 };
 /* placed_object_update_linked_scroll uses an unchecked byte as the index and updates the counter.
  * Two records fit before the matrix at 0x80089470. */

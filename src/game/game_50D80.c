@@ -556,9 +556,9 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
             bone = actor_find_attachment(actor, record->value + 1, 0);
             if (bone != NULL) {
                 if (record->unk_4 == 2) {
-                    bone->textures[0] = D_80090214[record->unk_5];
+                    bone->textures[0] = gCutsceneBoneTextureIds[record->unk_5];
                 } else if (record->unk_4 == 3) {
-                    bone->textures[1] = D_80090214[record->unk_5];
+                    bone->textures[1] = gCutsceneBoneTextureIds[record->unk_5];
                 }
             }
         }

@@ -717,7 +717,7 @@ void level_wmp_raptor_camera_init(Camera *);
 void level_w1_inside_safe_camera_init(struct Game334C0State *);
 void level_w1_dog_fish_nursery_part1_camera_init(struct Game334C0State *);
 void func_15006170(struct Game33620State *);
-/* Scene initializers in game_3B920's table D_80082D90. */
+/* Scene initializers in game_3B920's table gLevelInitCallbacks. */
 void level_w1_training_init(void);
 void level_the_windmill_init(void);
 void level_w1_bee_cavern_init(void);

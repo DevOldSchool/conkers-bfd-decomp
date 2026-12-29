@@ -100,11 +100,11 @@ void level_load_model(s32 level) {
         }
     }
     if (gSceneHeader->assetList != 0) {
-        value = D_80082B20[gSceneHeader->assetList][0];
+        value = gLevelAssetLists[gSceneHeader->assetList][0];
         offset = 1;
         while (value != 0) {
             flat_asset_load(value, &ignored, 0x3E, 0);
-            value = D_80082B20[gSceneHeader->assetList][offset];
+            value = gLevelAssetLists[gSceneHeader->assetList][offset];
             offset++;
         }
     }
@@ -748,4 +748,4 @@ void collision_set_surface_flags(s32 arg0) {
  * the per-scene asset lists level_load_model indexes by gSceneHeader->assetList (index 0 is unused).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-s32 *D_80082B20[5] = { NULL, D_8009016C, D_80090184, D_800901C4, D_80090150 };
+s32 *gLevelAssetLists[5] = { NULL, gLevelAssetList1, gLevelAssetList2, gLevelAssetList3, gLevelAssetList4 };

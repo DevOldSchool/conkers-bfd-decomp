@@ -14,7 +14,7 @@
 
 /* One ping-pong texture animation of game_F5800.c, gTextureSwings points to ten of them. */
 typedef struct TextureSwing {
-    u8  table;          // 0 or 1, index into D_80088810
+    u8  table;          // 0 or 1, index into gDinoArenaTextureTables
     u8  pad01;
     s8  dir;            // 1 or -1
     u8  pad03;
@@ -958,11 +958,11 @@ typedef struct Game1EB6C0Choices {
     s32 values[4];
 } Game1EB6C0Choices;
 
-/* D_80088984: three indices that func_150DF8C0 of game_10CD70 copies to a local; D_8008FBC0: the same in
- * func_151BEEE0 of game_1EC390. */
-typedef struct Game10CD70Indices {
+/* harbour_texture_zone_disabled copies gHarbourTextureZones.
+ * func_151BEEE0 in game_1EC390 makes the same three-byte copy of D_8008FBC0. */
+typedef struct ThreeByteIndices {
     u8 values[3];
-} Game10CD70Indices;
+} ThreeByteIndices;
 
 /* Placed-object tables shared with the data unit at 0x80089320.
  * The morph updater reads a bank and frame count. Texture animation selects a sequence by

@@ -7,14 +7,14 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_narrow_effect_record_cores.md
  */
 
-void func_150C8350(void) {
+void texture_swings_update(void) {
     s32 i;
     s32 target;
-    s32 diff;
+    s32 difference;
     s32 step;
-    s32 dist;
+    s32 distance;
     s32 sign;
-    s32 pos;
+    s32 position;
 
     for (i = 0; i < 10; i++) {
         if (gTextureSwings[i].speed != gTextureSwings[i].target) {
@@ -22,13 +22,13 @@ void func_150C8350(void) {
             if (gTextureSwings[i].speed < 0) {
                 target = -target;
             }
-            diff = target - gTextureSwings[i].speed;
+            difference = target - gTextureSwings[i].speed;
             step = gFrameTicks * 0x10;
-            dist = diff < 0 ? -diff : diff;
-            if (dist < step) {
+            distance = difference < 0 ? -difference : difference;
+            if (distance < step) {
                 gTextureSwings[i].speed = target;
             } else {
-                if (diff < 0) {
+                if (difference < 0) {
                     sign = -1;
                 } else {
                     sign = 1;
@@ -37,16 +37,16 @@ void func_150C8350(void) {
             }
         }
         gTextureSwings[i].pos += gTextureSwings[i].speed * gTextureSwings[i].dir * gFrameSteps;
-        pos = gTextureSwings[i].pos;
-        if (pos >= 0x500) {
-            gTextureSwings[i].pos = pos - 0x500;
+        position = gTextureSwings[i].pos;
+        if (position >= 0x500) {
+            gTextureSwings[i].pos = position - 0x500;
             gTextureSwings[i].pos = 0x500 - gTextureSwings[i].pos;
             gTextureSwings[i].dir = -gTextureSwings[i].dir;
             if (gTextureSwings[i].pos >= 0x500) {
                 gTextureSwings[i].pos = 0x4FF;
             }
-        } else if (pos < 0) {
-            gTextureSwings[i].pos = -pos;
+        } else if (position < 0) {
+            gTextureSwings[i].pos = -position;
             gTextureSwings[i].dir = -gTextureSwings[i].dir;
             if (gTextureSwings[i].pos < 0) {
                 gTextureSwings[i].pos = 0;
@@ -56,7 +56,7 @@ void func_150C8350(void) {
 }
 void level_w1_dino_arena_update(s32 arg0) {
     if (arg0 == 0) {
-        func_150C8350();
+        texture_swings_update();
     }
 }
 void func_150CDB6C(s32);
@@ -78,36 +78,36 @@ void texture_swings_set_target(s32 target) {
 }
 s32 flat_asset_load(s32, s32 *, s32, s32);
 
-typedef struct GameF5800Command {
+typedef struct DinoArenaSegmentCommand {
     u32 w0;
     u32 w1;
-} GameF5800Command;
+} DinoArenaSegmentCommand;
 
-GameF5800Command *level_w1_dino_arena_draw(GameF5800Command *arg0) {
+DinoArenaSegmentCommand *level_w1_dino_arena_draw(DinoArenaSegmentCommand *gdl) {
     typedef struct { s32 *entries[2]; } PointerPair;
-    s32 record_offset;
-    s32 command_offset;
+    s32 swingOffset;
+    s32 segmentOffset;
     s32 workspace[2];
     s32 variant;
     PointerPair tables;
     s32 result;
 
-    tables = *(PointerPair *)D_80088810;
-    // RULE-EXCEPTION: R4, the reference steps a byte offset in $s0 by 0xA (0x150C86FC) and adds it to a reloaded gTextureSwings (0x150C8670, 0x150C86B4); an index in place of record_offset changes the frame, the registers or the order (about 45 loops tried)
-    for (record_offset = 0, command_offset = 4; command_offset != 0x2C; command_offset += 4, record_offset += sizeof(TextureSwing)) {
-        variant = ((TextureSwing *)((u8 *)gTextureSwings + record_offset))->pos >> 8;
+    tables = *(PointerPair *)gDinoArenaTextureTables;
+    // RULE-EXCEPTION: R4, the reference steps a byte offset in $s0 by 0xA (0x150C86FC) and adds it to a reloaded gTextureSwings (0x150C8670, 0x150C86B4); an index in place of swingOffset changes the frame, the registers or the order (about 45 loops tried)
+    for (swingOffset = 0, segmentOffset = 4; segmentOffset != 0x2C; segmentOffset += 4, swingOffset += sizeof(TextureSwing)) {
+        variant = ((TextureSwing *)((u8 *)gTextureSwings + swingOffset))->pos >> 8;
         if (variant < 0) {
             variant = 0;
         } else if (variant >= 5) {
             variant = 4;
         }
-        if (((TextureSwing *)((u8 *)gTextureSwings + record_offset))->table >= 2) {
-            ((TextureSwing *)((u8 *)gTextureSwings + record_offset))->table = 0;
+        if (((TextureSwing *)((u8 *)gTextureSwings + swingOffset))->table >= 2) {
+            ((TextureSwing *)((u8 *)gTextureSwings + swingOffset))->table = 0;
         }
-        result = flat_asset_load(tables.entries[((TextureSwing *)((u8 *)gTextureSwings + record_offset))->table][variant], workspace, 3, 0);
-        { GameF5800Command *command = arg0++; command->w0 = (command_offset & 0xFFFF) | 0xDB060000; command->w1 = result; }
+        result = flat_asset_load(tables.entries[((TextureSwing *)((u8 *)gTextureSwings + swingOffset))->table][variant], workspace, 3, 0);
+        { DinoArenaSegmentCommand *command = gdl++; command->w0 = (segmentOffset & 0xFFFF) | 0xDB060000; command->w1 = result; }
     }
-    return arg0;
+    return gdl;
 }
 
 /*
@@ -115,4 +115,4 @@ GameF5800Command *level_w1_dino_arena_draw(GameF5800Command *arg0) {
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 
-s32 *D_80088810[2] = { D_80090230, D_80090244 };
+s32 *gDinoArenaTextureTables[2] = { gArenaRaceTextureFrames0, gArenaRaceTextureFrames1 };

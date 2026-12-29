@@ -11,7 +11,7 @@ void bzero(void *, s32);
 s32 target_points_load(s32);
 void ground_sprites_find_textures(void);
 void ground_sprites_create(void);
-void func_1500E5C0(void);
+void level_reset_effect_state(void);
 void effects_init_projection(void);
 void func_150127B0(void);
 void func_151645C4(s32);
@@ -52,10 +52,10 @@ void effects_init_level(s32 level) {
     texture_scroll_init();
     func_15008BE0();
     buga_ground_effects_init();
-    func_1500E5C0();
+    level_reset_effect_state();
     initializer = gSceneHeader->initializer;
     if (initializer != 0) {
-        D_80082D90[initializer]();
+        gLevelInitCallbacks[initializer]();
     }
     ground_sprites_load_choices(level);
     ground_sprites_create();
@@ -72,7 +72,7 @@ void effects_init_level(s32 level) {
  * the scene initializers effects_init_level calls by gSceneHeader->initializer (index 0 is unused).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-void (*D_80082D90[])(void) = {
+void (*gLevelInitCallbacks[])(void) = {
     NULL, level_the_windmill_init, level_w2_boilerroom_init, level_w1_barn_inside_init, level_w1_barn_outside_init, level_w1_bronto_cavern_init, level_w2_outside_molehole_init,
     func_150106A0, level_w1_dog_fish_init, level_w1_barn_arena_init, level_w2_tank_factory_init, level_w1_cog_land_init, level_w1_dino_arena_init,
     level_w5_throne_room_init, level_wmp_heist_init, level_w2_harbour_init, level_w2_lifttunnel_init, level_frontend_init, level_w2_warboss_init,

@@ -874,9 +874,9 @@ void attachment_apply_actor_effects(ActorAttachment *attachment, Actor *actor) {
         break;
     case 0x8D:
         if (player_get_stat(0, 6) < 0x64) {
-            attachment->textures[0] = D_80090228;
+            attachment->textures[0] = gAttachment8DBelow100Texture;
         } else {
-            attachment->textures[0] = D_8009022C;
+            attachment->textures[0] = gAttachment8DAtLeast100Texture;
         }
         break;
     case 0x82:

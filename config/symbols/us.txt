@@ -657,3 +657,6 @@ music_update_underwater_volume = 0x8000B830; // type:func
 music_update_underwater = 0x8000C934; // type:func
 sound_callback_follow_actor_animation = 0x8000EFB4; // type:func
 views_set_layouts = 0x15015FBC; // type:func
+
+// Start of GAME data used by main_thread. See docs/evidence/names/level_texture_loads_names.md
+gLevelAssetLists = 0x80082B20;

@@ -41,6 +41,7 @@
 | Trails sampled from actors and moving models, waiting for review | [Linked trail names](linked_trails_names.md) |
 | Mesh animation, cutscene lamp tracks and vehicle attachments, waiting for review | [Mesh effect names](mesh_effects_names.md) |
 | Muzzle flashes and beam geometry, waiting for review | [Muzzle flashes and beam vertices](beam_vertices_names.md) |
+| Level texture loads, segments and animated surfaces, waiting for review | [Level texture selectors](level_texture_loads_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

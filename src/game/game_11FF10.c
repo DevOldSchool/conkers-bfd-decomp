@@ -52,10 +52,10 @@ void level_w3_haunted_house_update(s32 arg0) {
             } else {
                 i = 0;
             }
-            texture_scroll_set_speed(D_800BE4F0[0], i, 0);
-            texture_scroll_set_speed(D_800BE4F0[1], 0, -i);
-            texture_scroll_set_speed(D_800BE4F0[2], i, 0);
-            texture_scroll_set_speed(D_800BE4F0[3], -i, 0);
+            texture_scroll_set_speed(gHauntedHouseScrollHandles[0], i, 0);
+            texture_scroll_set_speed(gHauntedHouseScrollHandles[1], 0, -i);
+            texture_scroll_set_speed(gHauntedHouseScrollHandles[2], i, 0);
+            texture_scroll_set_speed(gHauntedHouseScrollHandles[3], -i, 0);
         }
     }
 }

@@ -12,7 +12,7 @@ void func_15008A10(void);
 void func_15012770(void);
 void bzero(void *, s32);
 
-void func_1500E5C0(void) {
+void level_reset_effect_state(void) {
     s32 i;
     s32 j;
 
@@ -39,13 +39,13 @@ void func_1500E5C0(void) {
         p[3] = 0;
     }
     D_80088870 = 0;
-    bzero(D_800BE500, 5);
-    D_800D9950[0] = D_800D9950[1] = D_800D9950[2] = 0;
+    bzero(gHeistLightStates, 5);
+    gHarbourScrollTicks[0] = gHarbourScrollTicks[1] = gHarbourScrollTicks[2] = 0;
     gPatchMeshStarted = 0;
     D_800D9AA0[0] = 0;
     D_800D9AA0[1] = 0;
     D_800D9AA0[2] = 0;
-    D_800BE4F0 = 0;
+    gHauntedHouseScrollHandles = 0;
     gDriftingModelsRequested = 0;
 }
 void func_1500E70C(s32 level) {
@@ -169,6 +169,6 @@ void level_the_windmill_init(void) {
 void texture_scroll_add(Gfx *, s32, s32, s32, s32, s32, s32, s32);
 
 void level_w1_bee_cavern_init(void) {
-    texture_scroll_add(gLevelDisplayLists[0], D_80090320, 0, -1, 0, 0, 0, -8);
-    texture_scroll_add(gLevelSecondaryDisplayList, D_80090320, 0, -1, 0, 1, 0, -8);
+    texture_scroll_add(gLevelDisplayLists[0], gBeeCavernScrollTexture, 0, -1, 0, 0, 0, -8);
+    texture_scroll_add(gLevelSecondaryDisplayList, gBeeCavernScrollTexture, 0, -1, 0, 1, 0, -8);
 }

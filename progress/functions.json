@@ -16401,7 +16401,7 @@
           },
           "size_bytes": 332,
           "state": "matched",
-          "symbol": "func_1500E5C0",
+          "symbol": "level_reset_effect_state",
           "vram": "0x1500E5C0"
         }
       },
@@ -63507,7 +63507,7 @@
           },
           "size_bytes": 420,
           "state": "matched",
-          "symbol": "func_150C8350",
+          "symbol": "texture_swings_update",
           "vram": "0x150C8350"
         }
       },
@@ -66585,7 +66585,7 @@
           },
           "size_bytes": 96,
           "state": "matched",
-          "symbol": "func_150DF8C0",
+          "symbol": "harbour_texture_zone_disabled",
           "vram": "0x150DF8C0"
         }
       },
@@ -78345,7 +78345,7 @@
           },
           "size_bytes": 44,
           "state": "matched",
-          "symbol": "func_150DFDA4",
+          "symbol": "harbour_set_joint_1_position",
           "vram": "0x150DFDA4"
         }
       },

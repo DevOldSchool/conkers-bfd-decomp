@@ -52,7 +52,7 @@ void *func_151BEEE0(f32 rotationY, Vec3f *arg1, s32 arg2,
                    u8 arg3, u8 arg4, u8 arg5, s32 visibility,
                    u8 arg7, s32 group) {
     f32 scale;
-    Game10CD70Indices selectors;
+    ThreeByteIndices selectors;
     u8 *object;
     Game1EC390Spawn spawn;
 
@@ -475,4 +475,4 @@ void lives_display_free_later(void *arg0) {
  * padding to 0x8008FBD0: the three selector bytes func_151BEEE0 copies whole.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game10CD70Indices D_8008FBC0 = { { 4, 2, 3 } };
+ThreeByteIndices D_8008FBC0 = { { 4, 2, 3 } };

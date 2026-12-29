@@ -13,7 +13,7 @@
 
 void level_wmp_volcano_race_update(s32 arg0) {
     if (arg0 == 0) {
-        D_800D9910 += gFrameTicks << 6;
+        gVolcanoRaceTexturePhase += gFrameTicks << 6;
     }
 }
 s32 flat_asset_load(s32, s32 *, s32, s32);
@@ -22,26 +22,26 @@ s32 flat_asset_load(s32, s32 *, s32, s32);
  * to 0x80088910 (partial: the zero block at 0x800888F0 stays outside).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-s32 *D_80088900[2] = { D_80090230, D_80090244 };
+s32 *gVolcanoRaceTextureTables[2] = { gArenaRaceTextureFrames0, gArenaRaceTextureFrames1 };
 
 typedef struct { s32 *entries[2]; } PointerPair;
 Gfx *level_wmp_volcano_race_draw(Gfx *gdl) {
-    s32 temp_v0;
-    s32 sp60[3];
+    s32 texture;
+    s32 workspace[3];
     s32 i;
     s32 base;
-    s32 var_s2;
+    s32 sequence;
     PointerPair table;
 
-    var_s2 = 0;
-    table = *(PointerPair *)D_80088900;
-    base = D_800D9910 >> 8;
+    sequence = 0;
+    table = *(PointerPair *)gVolcanoRaceTextureTables;
+    base = gVolcanoRaceTexturePhase >> 8;
     for (i = 0; i < 6; i++) {
         if (i >= 4) {
-            var_s2 = 1;
+            sequence = 1;
         }
-        temp_v0 = flat_asset_load(table.entries[var_s2][(base + i * 13) % 5], sp60, 3, 0);
-        gSPSegment(gdl++, i + 2, temp_v0);
+        texture = flat_asset_load(table.entries[sequence][(base + i * 13) % 5], workspace, 3, 0);
+        gSPSegment(gdl++, i + 2, texture);
     }
     return gdl;
 }

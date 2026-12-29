@@ -34,7 +34,7 @@ void func_1503453C(s32 arg0) {
     }
 }
 void func_15034EB4(void *, s32, s32);
-void func_150DFDA4(Actor *);
+void harbour_set_joint_1_position(Actor *);
 void func_150F1A00(Actor *);
 void func_15036310(s32, s32, s32, s32);
 
@@ -61,7 +61,7 @@ void func_150345E4(s32 arg0) {
             func_150F1A00(&gActors[arg0]);
             return;
         case 0x60:
-            func_150DFDA4(&gActors[arg0]);
+            harbour_set_joint_1_position(&gActors[arg0]);
             break;
         }
     }

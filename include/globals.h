@@ -169,7 +169,7 @@ extern const s32 D_8009FC8C[3];
 extern const u8 D_800A094C[6][3];
 extern const Game126BD0LookupRecord D_800A1C40[4];
 extern char D_80087414[20];
-extern Game10CD70Indices D_80088984;
+extern ThreeByteIndices gHarbourTextureZones;
 extern PlacedObjectMorphAnimation gPlacedObjectMorphAnimations[2];
 extern PlacedObjectTextureSequence gPlacedObjectTextureSequences[24];
 extern PlacedObjectScrollPreset gPlacedObjectScrollPresets[2];
@@ -263,7 +263,7 @@ extern const Game1EB6C0Choices D_800AA7A8;
 extern Game11D830Flags D_8008D00C;
 extern Game11D830Flags D_8008D008;
 extern Game11D830Flags D_8008D004;
-extern Game10CD70Indices D_8008FBC0;
+extern ThreeByteIndices D_8008FBC0;
 
 /* BEGIN hoist-externs generated section: ./conker hoist-externs rewrites it */
 #include "game_vec.h"
@@ -634,7 +634,7 @@ extern Actor *gMenuCharacters[4];
 extern s8 gOptions[];
 
 /* src/game/game_305D0.c */
-extern s32 *D_80082B20[5];
+extern s32 *gLevelAssetLists[5];
 
 /* src/game/game_33990.c */
 extern s8 gSaveRequest;
@@ -649,7 +649,7 @@ extern void (*D_80082BD4)(void);
 extern const f32 *gGroundSpritePatterns[];
 
 /* src/game/game_3B920.c */
-extern void (*D_80082D90[])(void);
+extern void (*gLevelInitCallbacks[])(void);
 
 /* src/game/game_40490.c */
 extern void (*gZoneInitCallbacks[])(Zone *, void *);
@@ -744,7 +744,7 @@ extern Vec3f gActorStateMark8Anchor;
 extern s32 D_80088800;
 
 /* src/game/game_F5800.c */
-extern s32 *D_80088810[2];
+extern s32 *gDinoArenaTextureTables[2];
 
 /* src/game/game_F5D80.c */
 extern void (*gImpactRingEmitCallbacks[])(void *, f32 *, u8, f32, f32);
@@ -1163,29 +1163,29 @@ extern s8 gMatchDefaultCharacters[8 * 4];
 extern s8 D_8008FEE4[8];
 extern s8 gPauseCooldown;
 extern s8 D_8008FF37[];
-extern s32 D_80090150[7];
-extern s32 D_8009016C[6];
-extern s32 D_80090184[16];
-extern s32 D_800901C4[11];
+extern s32 gLevelAssetList4[7];
+extern s32 gLevelAssetList1[6];
+extern s32 gLevelAssetList2[16];
+extern s32 gLevelAssetList3[11];
 extern s32 gPlacedObjectTexturePairs[2][2];
-extern s32 D_80090214[5];
-extern s32 D_80090228;
-extern s32 D_8009022C;
-extern s32 D_80090230[5];
-extern s32 D_80090244[5];
-extern s32 D_80090258;
-extern s32 D_80090260;
-extern s32 D_80090264;
-extern s32 D_8009026C;
-extern s32 D_80090270;
+extern s32 gCutsceneBoneTextureIds[5];
+extern s32 gAttachment8DBelow100Texture;
+extern s32 gAttachment8DAtLeast100Texture;
+extern s32 gArenaRaceTextureFrames0[5];
+extern s32 gArenaRaceTextureFrames1[5];
+extern s32 gAirGaugeBelow960Texture;
+extern s32 gAirGaugeAtLeast1200Texture;
+extern s32 gAirGauge960To1199Texture;
+extern s32 gAirGaugeBelow480Texture;
+extern s32 gAirGaugeAtLeast480Texture;
 extern s32 gAttachmentTextureFrames[9];
 extern s32 gSharedTextureIds[29];
-extern s32 D_80090310;
-extern s32 D_80090314;
-extern s32 D_80090318;
-extern s32 D_8009031C;
-extern s32 D_80090320;
-extern s32 D_80090324[13];
+extern s32 gHauntedHouseObjectScrollTexture;
+extern s32 gHauntedHouseMainScrollTexture;
+extern s32 gHauntedOuthouseVerticalTexture;
+extern s32 gHauntedOuthouseHorizontalTexture;
+extern s32 gBeeCavernScrollTexture;
+extern s32 gLevelSegmentTextureIds[13];
 extern TextureSource D_80090388;
 extern ResolvedTexture D_800903AC;
 extern TextureSource D_800903BC;
@@ -1687,7 +1687,7 @@ extern const f32 D_800A0E8C[15];
 extern const f32 D_800A0EC8[15];
 extern const Vec3f gCutsceneFlashStarts[2];
 extern const Vec3f gCutsceneFlashEnds[2];
-extern const f32 D_800A0FA0[2];
+extern const f32 gHarbourYawSpeedLimits[2];
 extern const u8 gSmokeEmitterObjectIds[2];
 extern const f32 D_800A0FE4[2][3];
 extern const f32 D_800A0FFC[2][3];
@@ -2165,8 +2165,8 @@ extern s16 gGroundSpriteDimensions[][2];
 extern u16 gGroundSpriteTriangleCounts[];
 extern u8 gGroundSpriteChoices[0x3C];
 extern TextureSwing *gTextureSwings;
-extern void **D_800BE4F0;
-extern u8 D_800BE500[];
+extern void **gHauntedHouseScrollHandles;
+extern u8 gHeistLightStates[];
 extern u8 *D_800BE510[4]; /* palettes of RGB byte triples */
 extern u8 (***D_800BE520)[3];
 extern u16 *D_800BE524;
@@ -2676,12 +2676,12 @@ extern void *gDogFishAnimatedQuads[4];
 extern void *gBugaGroundMarkQueue;
 extern u8 D_800D98F0;
 extern u8 gStrobeLightCount;
-extern u16 D_800D9910;
+extern u16 gVolcanoRaceTexturePhase;
 extern s8 D_800D9920;
 extern u8 D_800D9921;
 extern u8 D_800D9928[];
 extern u8 D_800D9938[];
-extern u8 D_800D9950[];
+extern u8 gHarbourScrollTicks[];
 extern ShotImpact gPlayerShotImpacts[4];
 extern s16 gCameraShotImpactCenter[];
 extern s32 gMoleholeTracerHeadingDegrees;

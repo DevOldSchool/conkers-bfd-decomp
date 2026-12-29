@@ -664,31 +664,31 @@ void air_gauge_update(void) {
         out[i].v.ob[2] = base[i].pos[2] + ((f32)target[i].pos[2] - base[i].pos[2]) * blend;
     }
     if (level < 480) {
-        id = D_8009026C;
+        id = gAirGaugeBelow480Texture;
         gAirGauge.resources[3] = id;
         gAirGauge.resources[2] = id;
-        id = D_80090258;
+        id = gAirGaugeBelow960Texture;
         gAirGauge.resources[1] = id;
         gAirGauge.resources[0] = id;
     } else if (level < 960) {
-        id = D_80090270;
+        id = gAirGaugeAtLeast480Texture;
         gAirGauge.resources[3] = id;
         gAirGauge.resources[2] = id;
-        id = D_80090258;
+        id = gAirGaugeBelow960Texture;
         gAirGauge.resources[1] = id;
         gAirGauge.resources[0] = id;
     } else if (level < 1200) {
-        id = D_80090270;
+        id = gAirGaugeAtLeast480Texture;
         gAirGauge.resources[3] = id;
         gAirGauge.resources[2] = id;
-        id = D_80090264;
+        id = gAirGauge960To1199Texture;
         gAirGauge.resources[1] = id;
         gAirGauge.resources[0] = id;
     } else {
-        id = D_80090270;
+        id = gAirGaugeAtLeast480Texture;
         gAirGauge.resources[3] = id;
         gAirGauge.resources[2] = id;
-        id = D_80090260;
+        id = gAirGaugeAtLeast1200Texture;
         gAirGauge.resources[1] = id;
         gAirGauge.resources[0] = id;
     }

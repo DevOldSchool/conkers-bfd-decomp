@@ -470,11 +470,11 @@ D_800A5FCC = 0x800A5FCC; // size:0x8
 
 // Objects of the data-only file game_data_80090150.c (texture ids and texture
 // records) whose extent the reference would otherwise read differently.
-// - Code reads the low half of five id words at +2 (D_80090258, D_80090260,
-//   D_80090264, D_8009026C, D_80090270), elements of gSharedTextureIds and entries
+// - Code reads the low half of five id words at +2 (gAirGaugeBelow960Texture, gAirGaugeAtLeast1200Texture,
+//   gAirGauge960To1199Texture, gAirGaugeBelow480Texture, gAirGaugeAtLeast480Texture), elements of gSharedTextureIds and entries
 //   and members of the record table D_80090B60 by their own addresses, and
 //   the width of the records D_8009055C and D_8009057C; a pointer
-//   of gPlacedObjectTextureSequences enters D_80090324 at its sixth element.
+//   of gPlacedObjectTextureSequences enters gLevelSegmentTextureIds at its sixth element.
 // - No code and no pointer names D_8009025C, D_80090268, D_8009030C,
 //   D_80090394, D_800903A0, D_800907D4, D_800907E0 and D_800917BC, so the
 //   reference has no symbol there and the object before each would run over
@@ -483,16 +483,16 @@ D_800A5FCC = 0x800A5FCC; // size:0x8
 //   0x80091960 are the padding of the file's section, not part of it.
 // The sizes are those of the definitions. See
 // docs/evidence/data-layout/game_data_files.md.
-D_80090258 = 0x80090258; // size:0x4
+gAirGaugeBelow960Texture = 0x80090258; // size:0x4
 D_8009025C = 0x8009025C; // size:0x4
-D_80090260 = 0x80090260; // size:0x4
-D_80090264 = 0x80090264; // size:0x4
+gAirGaugeAtLeast1200Texture = 0x80090260; // size:0x4
+gAirGauge960To1199Texture = 0x80090264; // size:0x4
 D_80090268 = 0x80090268; // size:0x4
-D_8009026C = 0x8009026C; // size:0x4
-D_80090270 = 0x80090270; // size:0x4
+gAirGaugeBelow480Texture = 0x8009026C; // size:0x4
+gAirGaugeAtLeast480Texture = 0x80090270; // size:0x4
 gSharedTextureIds = 0x80090298; // size:0x74
 D_8009030C = 0x8009030C; // size:0x4
-D_80090324 = 0x80090324; // size:0x34
+gLevelSegmentTextureIds = 0x80090324; // size:0x34
 D_80090394 = 0x80090394; // size:0xC
 D_800903A0 = 0x800903A0; // size:0xC
 // game_981E0's last switch table. game_75E60's code builds the address
@@ -556,7 +556,7 @@ D_800886F0 = 0x800886F0; // size:0x3
 D_800886F4 = 0x800886F4; // size:0x3
 D_800886F8 = 0x800886F8; // size:0x3
 gPatchMeshStarted = 0x80088980; // size:0x1
-D_80088984 = 0x80088984; // size:0x3
+gHarbourTextureZones = 0x80088984; // size:0x3
 gCutsceneFlashJoint = 0x80088988; // size:0x1
 gGunAimJoint1 = 0x80088B10; // size:0x1
 D_8008D684 = 0x8008D684; // size:0x8
@@ -6403,3 +6403,33 @@ beam_effect_build_billboard_default = 0x1513EDB4; // type:func
 beam_effect_build_billboard_shifted = 0x1513EDE4; // type:func
 gEffectCombineInputs = 0x800A4BA8;
 render_combine_mode_key = 0x15143044; // type:func
+
+// Level texture loads, segments and animated surfaces. Evidence: docs/evidence/names/level_texture_loads_names.md
+gLevelAssetLists = 0x80082B20;
+gLevelAssetList1 = 0x8009016C;
+gLevelAssetList2 = 0x80090184;
+gLevelAssetList3 = 0x800901C4;
+gLevelAssetList4 = 0x80090150;
+level_reset_effect_state = 0x1500E5C0; // type:func
+harbour_texture_zone_disabled = 0x150DF8C0; // type:func
+gHarbourScrollTicks = 0x800D9950;
+gHarbourYawSpeedLimits = 0x800A0FA0;
+harbour_set_joint_1_position = 0x150DFDA4; // type:func
+gHeistLightSelectors = 0x80088BC0;
+gHeistLightStates = 0x800BE500;
+texture_swings_update = 0x150C8350; // type:func
+gDinoArenaTextureTables = 0x80088810;
+gVolcanoRaceTextureTables = 0x80088900;
+gArenaRaceTextureFrames0 = 0x80090230;
+gArenaRaceTextureFrames1 = 0x80090244;
+gVolcanoRaceTexturePhase = 0x800D9910;
+gHauntedHouseScrollHandles = 0x800BE4F0;
+gHauntedHouseObjectScrollTexture = 0x80090310;
+gHauntedHouseMainScrollTexture = 0x80090314;
+gHauntedOuthouseVerticalTexture = 0x80090318;
+gHauntedOuthouseHorizontalTexture = 0x8009031C;
+gBeeCavernScrollTexture = 0x80090320;
+gCutsceneBoneTextureIds = 0x80090214;
+gAttachment8DBelow100Texture = 0x80090228;
+gAttachment8DAtLeast100Texture = 0x8009022C;
+gLevelInitCallbacks = 0x80082D90;

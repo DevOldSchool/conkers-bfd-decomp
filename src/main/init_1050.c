@@ -129,13 +129,13 @@ void main_thread(s32 arg0) {
     gFrameBuffers[1] = (u16 *)memory_alloc_block(framebufferSize, 0xFF, 3, 1, 0);
     osCreateViManager(0xFE);
     offset = (s32)&D_42450;
-    rom_read(offset, D_80082B20, 0x10U, 1);
+    rom_read(offset, gLevelAssetLists, 0x10U, 1);
     /* The game .data address holds the ROM offset table until func_80006240 unpacks the section there. */
-    sp44 = (s32)D_80082B20[0] + offset;
+    sp44 = (s32)gLevelAssetLists[0] + offset;
     sp28 = (u32)&D_19EA88 - sp44;
     sp40 = memory_alloc(sp28, 1, 2, 0);
     rom_read(sp44, (void *)sp40, sp28, 1);
-    func_80006240((void *)sp40, D_80082B20, (void *)D_8003809C);
+    func_80006240((void *)sp40, gLevelAssetLists, (void *)D_8003809C);
     memory_free(sp40);
     D_800354F8 = ((s32)&D_80033330 + 0xF) & ~0xF;
     block_count = ((u32)&D_151FA130 - (u32)&D_15000000 + 0xFFF) >> 12;

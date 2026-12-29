@@ -1317,7 +1317,7 @@ typedef struct SceneHeader {
     u8  color[3];
     u8  mode;  // index into D_800891D8
     u8  selection;  // index into D_800891BC
-    u8  initializer;  // index into D_80082D90, 0 for none
+    u8  initializer;  // index into gLevelInitCallbacks, 0 for none
     u8  updateCallback;  // index into gLevelUpdateCallbacks, 0 for none
     u8  firstDrawCallback;  // index into gLevelFirstDrawCallbacks, 0 for none
     u8  secondDrawCallback;  // index into gLevelSecondDrawCallbacks, 0 for none
@@ -1350,7 +1350,7 @@ typedef struct SceneHeader {
     u8  unk_47[0x2];
     /* 0x49 */ u8  actorPreUpdateCallback;  // index into D_80086004, 0 for none; called for each actor before its update
     /* 0x4A */ u8  actorPostUpdateCallback;  // index into D_8008600C, 0 for none; called for each actor after its update
-    u8  assetList;  // index into D_80082B20, 0 for none
+    u8  assetList;  // index into gLevelAssetLists, 0 for none
 } SceneHeader;
 
 /* 0x10-byte node of the map's path network, gPathNodes[gPathNodeCount].
