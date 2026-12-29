@@ -16,9 +16,9 @@
 #define enable_interrupts __osSetFpcCsr
 #define queue_message func_800037F0
 #define start_task osStartThread
-#define bss_start D_8002D4B0
-#define task_stack D_8002D8B0
-#define task_queue D_800318B0
+#define bss_start gIdleThreadStack
+#define task_stack gMainThreadStack
+#define task_queue gIdleThread
 #define queue_end D_80043B40
 #else
 #define queue_start func_80022A10
@@ -38,10 +38,10 @@
 /* The ROM range GAME loads a bank from, by bank number: the first runs from
  * the GAME archive index to the debugger, the second is empty. GAME
  * placed_object_interpolate_morph_frames reads it. */
-RomRange D_8002AAD0[2] = { { (s32)&D_42450, (s32)&D_19EA88 } };
+RomRange gGameArchiveRanges[2] = { { (s32)&D_42450, (s32)&D_19EA88 } };
 /* Set by the pre-NMI thread and by GAME; read by the TLB code and the pre-NMI thread. */
 u8 D_8002AAE0 = 0;
-u8 D_8002AAE4 = 0;
+u8 gControllersInitialized = 0;
 /* The two framebuffers, allocated below. */
 u16 *gFrameBuffers[2] = { 0, 0 };
 
@@ -61,7 +61,7 @@ void func_8000709C(void);
 void osInvalICache(void *, s32);
 void osInvalDCache(void *, s32);
 void osSetThreadPri(OSThread *, s32);
-void func_80001420(void);
+void paging_clear_table(void);
 void memory_free(s32);
 void func_80005B04(s32);
 void func_80005BE0(void);
@@ -80,46 +80,46 @@ extern OSThread task_queue;
 extern s32 queue_end[508][2];
 #endif
 
-void func_80001050(void) {
+void boot_start_idle_thread(void) {
     queue_start(bss_start, (u8 *)queue_end - bss_start);
     configure_task(1, 0x1F);
     reset_task();
     set_interrupt_mask(get_interrupt_mask() | 0x20000000 | 0x04000000);
     enable_interrupts(0x01000000);
-    queue_message(&task_queue, 1, &D_100010F8, 0, task_stack, 5);
+    queue_message(&task_queue, 1, &idle_thread_runtime, 0, task_stack, 5);
     start_task(&task_queue);
 }
 
-void idle_thread(s32 arg0) {
+void idle_thread(s32 argument) {
     rom_init();
-    queue_message(&D_80031AE0, 3, &D_10001194, arg0, &task_queue, 10);
+    queue_message(&gMainThread, 3, &main_thread_runtime, argument, &task_queue, 10);
     if ((gShuttingDown == 0) && (osCicId == 0x17D9)) {
-        start_task(&D_80031AE0);
+        start_task(&gMainThread);
     }
     osSetThreadPri(&task_queue, 0);
     for (;;) {
     }
 }
 
-void main_thread(s32 arg0) {
-    u32 sp28;
-    u32 block_count;
-    s32 sp44;
-    s32 sp40;
+void main_thread(s32 argument) {
+    u32 sizeOrCount;
+    u32 pageCount;
+    s32 dataOffset;
+    s32 packedData;
     s32 offset;
-    s32 clear_size;
+    s32 clearSize;
     s32 i;
     u32 framebufferSize;
 
     reset_init();
-    clear_size = 0x80400000 - (s32)queue_end;
+    clearSize = 0x80400000 - (s32)queue_end;
     if (osResetType == 0) {
-        queue_start(queue_end, clear_size);
+        queue_start(queue_end, clearSize);
     } else {
         queue_start(&gHeapStart, 0x80400000 - (s32)&gHeapStart);
     }
-    osInvalICache(queue_end, clear_size);
-    osInvalDCache(queue_end, clear_size);
+    osInvalICache(queue_end, clearSize);
+    osInvalDCache(queue_end, clearSize);
     func_80003920();
     memory_set_limits();
     memory_init();
@@ -131,25 +131,25 @@ void main_thread(s32 arg0) {
     offset = (s32)&D_42450;
     rom_read(offset, gLevelAssetLists, 0x10U, 1);
     /* The game .data address holds the ROM offset table until func_80006240 unpacks the section there. */
-    sp44 = (s32)gLevelAssetLists[0] + offset;
-    sp28 = (u32)&D_19EA88 - sp44;
-    sp40 = memory_alloc(sp28, 1, 2, 0);
-    rom_read(sp44, (void *)sp40, sp28, 1);
-    func_80006240((void *)sp40, gLevelAssetLists, (void *)D_8003809C);
-    memory_free(sp40);
-    D_800354F8 = ((s32)&D_80033330 + 0xF) & ~0xF;
-    block_count = ((u32)&D_151FA130 - (u32)&D_15000000 + 0xFFF) >> 12;
-    D_800354FC = ((s32)&D_80032B30 + 0xF) & ~0xF;
-    sp28 = block_count + 1;
+    dataOffset = (s32)gLevelAssetLists[0] + offset;
+    sizeOrCount = (u32)&D_19EA88 - dataOffset;
+    packedData = memory_alloc(sizeOrCount, 1, 2, 0);
+    rom_read(dataOffset, (void *)packedData, sizeOrCount, 1);
+    func_80006240((void *)packedData, gLevelAssetLists, (void *)D_8003809C);
+    memory_free(packedData);
+    D_800354F8 = ((s32)&gPagingPackedStorage + 0xF) & ~0xF;
+    pageCount = ((u32)&gGameCodeEnd - (u32)&D_15000000 + 0xFFF) >> 12;
+    D_800354FC = ((s32)&gPagingOffsetStorage + 0xF) & ~0xF;
+    sizeOrCount = pageCount + 1;
     rom_read(offset + 4, (void *)D_800354FC,
-                  ((((block_count + 2) << 2) + 0xF) | 0xF) ^ 0xF, 1);
-    for (i = 0; i < sp28; i++) {
+                  ((((pageCount + 2) << 2) + 0xF) | 0xF) ^ 0xF, 1);
+    for (i = 0; i < sizeOrCount; i++) {
         ((s32 *)D_800354FC)[i] =
             (((s32 *)D_800354FC)[i] ^ 0x8039CCCA) + offset;
     }
     D_8003BE74 = 0;
     func_80005B04(0xEB);
-    func_80001420();
+    paging_clear_table();
     func_80005BE0();
     func_85007830();
 }

@@ -22,12 +22,12 @@ void __osDevMgrMain(void *args) {
         osRecvMesg(dm->cmdQueue, (void **) &mb, 1);
         switch (mb->hdr.type) {
         case 0xB:
-            if (D_8003A572 != 0) {
-                D_8003A575 = 1;
+            if (gRomDirectReadActive != 0) {
+                gPiWaitingForDirectRead = 1;
                 osStopThread(&piThread);
-                D_8003A575 = 0;
+                gPiWaitingForDirectRead = 0;
             }
-            D_8003A573 = 1;
+            gPiReadActive = 1;
             osRecvMesg(dm->acsQueue, &dummy, 1);
             ret = dm->dma(0, mb->devAddr,
                                   mb->dramAddr, mb->size);
@@ -62,7 +62,7 @@ void __osDevMgrMain(void *args) {
             osSendMesg(mb->hdr.retQueue, mb, 0);
             osSendMesg(dm->acsQueue, 0, 0);
             if (mb->hdr.type == 0xB) {
-                D_8003A573 = 0;
+                gPiReadActive = 0;
             }
         }
     }

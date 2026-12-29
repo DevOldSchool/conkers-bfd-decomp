@@ -194,6 +194,12 @@
 | Actor script targets and command slots, waiting for review | [Target selection, script state, path steps and empty command handlers](actor_script_targets_names.md) |
 | Audio manager storage, waiting for review | [Task queue, command buffers, bank requests and driver storage](audio_manager_storage_names.md) |
 | Audio callback addresses, waiting for review | [Runtime entry points for the thread and DMA and bank callbacks](audio_runtime_callbacks_names.md) |
+| Scheduler task events, waiting for review | [Game notifications, retrace timing and graphics task completion](scheduler_task_events_names.md) |
+| Scheduler and reset threads, waiting for review | [Thread storage, event queues and controller shutdown](scheduler_threads_names.md) |
+| Boot thread entries, waiting for review | [Initial stacks and runtime entries for the four system threads](boot_thread_entries_names.md) |
+| Paging setup and storage, waiting for review | [Page tables, workspace addresses and level resets](paging_storage_names.md) |
+| ROM request queues, waiting for review | [PI manager slots, blocking and nonblocking requests and direct read flags](rom_request_queues_names.md) |
+| Controller reads and rumble, waiting for review | [Serial events, controller pad aliases and motor timing](controller_reads_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

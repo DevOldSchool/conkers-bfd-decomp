@@ -8,7 +8,7 @@
 
 void func_10023790(OSMesgQueue *, void *, s32);
 void scheduler_init(void *);
-void func_100051E8(void);
+void scheduler_notify_game(void);
 void audio_init(void);
 void music_init(void);
 void flat_assets_read_sizes(void);
@@ -75,7 +75,7 @@ void game_main(void) {
         case 4:
             break;
         }
-        func_100051E8();
+        scheduler_notify_game();
         gPlayerViewLastIndex = 0;
         game_run_level();
     }

@@ -35,35 +35,35 @@ void __osViInit(void);
 void osViSetEvent(OSMesgQueue *, OSMesg, u32);
 void osWritebackDCacheAll(void);
 u64 osGetTime(void);
-void D_100049E0(void *);
-void D_100052A0(void *);
+void scheduler_thread_runtime(void *);
+void reset_thread_runtime(void *);
 
-static u64 D_8003B260[0x80];
-static OSMesg D_8003B660[3];
-static OSMesg D_8003B670[4];
-static OSMesg D_8003B680[8];
-static SchedulerThread D_8003B6A0;
-static u64 D_8003B8D0[0x20];
-static OSMesgQueue D_8003B9D0;
-static OSMesg D_8003B9E8[2];
-static SchedulerThread D_8003B9F0;
+static u64 sSchedulerStack[0x80];
+static OSMesg sGraphicsTaskMessages[3];
+static OSMesg sAudioTaskMessages[4];
+static OSMesg sSchedulerMessages[8];
+static SchedulerThread sSchedulerThread;
+static u64 sResetStack[0x20];
+static OSMesgQueue sResetQueue;
+static OSMesg sResetMessages[2];
+static SchedulerThread sResetThread;
 
 void scheduler_init(OSMesgQueue *queue) {
-    D_8003B260[0] = 0xFEFEFEFE;
+    sSchedulerStack[0] = 0xFEFEFEFE;
     gSchedulerClients = 0;
-    D_8003B230 = queue;
+    gSchedulerGameQueue = queue;
     gRetraceCount = 0xFF;
-    D_8003B239 = 0;
-    D_8003B23A = 0;
-    osCreateMesgQueue(&gGraphicsTaskQueue, D_8003B660, 3);
-    osCreateMesgQueue(&gAudioTaskQueue, D_8003B670, 1);
-    osCreateMesgQueue(&gSchedulerQueue, D_8003B680, 8);
+    gSchedulerRetraceTarget = 0;
+    gSchedulerRetraceCountdown = 0;
+    osCreateMesgQueue(&gGraphicsTaskQueue, sGraphicsTaskMessages, 3);
+    osCreateMesgQueue(&gAudioTaskQueue, sAudioTaskMessages, 1);
+    osCreateMesgQueue(&gSchedulerQueue, sSchedulerMessages, 8);
     video_init();
     osViSetEvent(&gSchedulerQueue, 0, 1);
     func_800237C0(9, &gSchedulerQueue, (OSMesg)1);
     func_800237C0(4, &gSchedulerQueue, (OSMesg)2);
-    func_800037F0(&D_8003B6A0.thread, 0x14, D_100049E0, 0, &D_8003B260[0x80], 13);
-    osStartThread(&D_8003B6A0.thread);
+    func_800037F0(&sSchedulerThread.thread, 0x14, scheduler_thread_runtime, 0, &sSchedulerStack[0x80], 13);
+    osStartThread(&sSchedulerThread.thread);
 }
 
 void scheduler_add_client(SchedulerClient *client, OSMesgQueue *queue) {
@@ -72,15 +72,15 @@ void scheduler_add_client(SchedulerClient *client, OSMesgQueue *queue) {
     gSchedulerClients = client;
 }
 
-void func_800051E8(void) {
-    osSendMesg(D_8003B230, D_8003B240, 0);
+void scheduler_notify_game(void) {
+    osSendMesg(gSchedulerGameQueue, gSchedulerRetraceMessage, 0);
 }
 
 void reset_init(void) {
-    osCreateMesgQueue(&D_8003B9D0, D_8003B9E8, 2);
-    func_800237C0(14, &D_8003B9D0, (OSMesg)5);
-    func_800037F0(&D_8003B9F0.thread, 0x15, D_100052A0, 0, &D_8003B8D0[0x20], 250);
-    osStartThread(&D_8003B9F0.thread);
+    osCreateMesgQueue(&sResetQueue, sResetMessages, 2);
+    func_800237C0(14, &sResetQueue, (OSMesg)5);
+    func_800037F0(&sResetThread.thread, 0x15, reset_thread_runtime, 0, &sResetStack[0x20], 250);
+    osStartThread(&sResetThread.thread);
 }
 
 void func_80005298(void) {
@@ -92,19 +92,19 @@ void reset_thread(void *argument) {
     s32 i;
 
     if (__osShutdown == 0) {
-        osRecvMesg(&D_8003B9D0, &message, 1);
+        osRecvMesg(&sResetQueue, &message, 1);
     }
     gShuttingDown = 1;
     osStopThread(&piThread);
-    osStopThread(&D_80031AE0);
+    osStopThread(&gMainThread);
     audio_stop_thread();
     resetTime = osGetTime();
     __osViInit();
     D_8002AAE0 = 1;
     osSetThreadPri(0, 11);
-    if (D_8002AAE4 != 0) {
-        if (D_80084064 == 0) {
-            osRecvMesg(&gSerialQueue, &D_800BE990, 1);
+    if (gControllersInitialized != 0) {
+        if (gControllerReadReady == 0) {
+            osRecvMesg(&gSerialQueue, &gControllerReadMessage, 1);
         }
         for (i = 0; i < 4; i++) {
             if (gRumbleConnected[i] != 0) {

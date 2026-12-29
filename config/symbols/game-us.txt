@@ -9168,3 +9168,32 @@ gFirstActorScriptState = 0x800CC521;
 
 // Audio manager storage. Evidence: docs/evidence/names/audio_manager_storage_names.md
 gAudioFreeUnusedBanksRequested = 0x8003E384;
+
+// Scheduler task events. Evidence: docs/evidence/names/scheduler_task_events_names.md
+scheduler_notify_game = 0x100051E8; // type:func
+
+// Controller shutdown. Evidence: docs/evidence/names/scheduler_threads_names.md
+gControllersInitialized = 0x8002AAE4;
+gControllerReadReady = 0x80084064;
+gControllerReadMessage = 0x800BE990;
+
+// Paging setup and storage. Evidence: docs/evidence/names/paging_storage_names.md
+paging_reset_for_level = 0x10001444; // type:func
+paging_resize_pool = 0x100014C4; // type:func
+gGameArchiveRanges = 0x8002AAD0;
+
+// ROM request queues. Evidence: docs/evidence/names/rom_request_queues_names.md
+gRomBlockingQueues = 0x80038908;
+gMenuRomRequest = 0x800388E0;
+
+// Controller reads and rumble. Evidence: docs/evidence/names/controller_reads_names.md
+gSerialMessages = 0x800BE2D0;
+gSerialEventMessage = 0x800BE9E0;
+gControllerReadTimer = 0x800BE6E0;
+gEepromProbeResult = 0x80084068;
+gControllerStatus = 0x800BE2C0;
+gControllerCount = 0x800BE72C;
+gControllerPadPointers = 0x800BE730;
+gControllerPadChannel1 = 0x800BE74E;
+gControllerPadChannel2 = 0x800BE754;
+gControllerPadChannel3 = 0x800BE75A;

@@ -54,9 +54,9 @@ The range is the start of main `.data`; `xprintf.o`'s placed data follows at
 
 | Address | Definition | Evidence |
 | --- | --- | --- |
-| `0x8002AAD0` | `RomRange D_8002AAD0[2] = { { (s32)&D_42450, (s32)&D_19EA88 } }` (`include/rom_range.h`) | GAME `func_15116EA4` takes the address and reads a start and an end for a bank number |
+| `0x8002AAD0` | `RomRange gGameArchiveRanges[2] = { { (s32)&D_42450, (s32)&D_19EA88 } }` (`include/rom_range.h`) | GAME `func_15116EA4` takes the address and reads a start and an end for a bank number |
 | `0x8002AAE0` | `u8 D_8002AAE0 = 0` | `sb`/`lbu` in `50A0` and `5AB0` |
-| `0x8002AAE4` | `u8 D_8002AAE4 = 0` | `lbu` in `50A0`, `sb` in GAME `61B0` |
+| `0x8002AAE4` | `u8 gControllersInitialized = 0` | `lbu` in `50A0`, `sb` in GAME `61B0` |
 | `0x8002AAE8` | `u16 *D_8002AAE8[2]` | `init_1050` stores the two framebuffers it allocates; read by `39C0`, `71D0`, the debugger and GAME |
 
 - **For `init_1050`:** it is the only one of the three objects that refers to

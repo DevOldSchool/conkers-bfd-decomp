@@ -259,11 +259,11 @@ void func_1600078C(void) {
         ((u32)address < 0x80800001U)) {
         if (gDebuggerStackWordOffset == 0) {
             func_16001338(0xFF, 0, 0);
-        } else if (((u32)address >= (u32)D_8002D4B0) &&
-                   ((u32)address < ((u32)D_8002D4B0 + 0x400))) {
+        } else if (((u32)address >= (u32)gIdleThreadStack) &&
+                   ((u32)address < ((u32)gIdleThreadStack + 0x400))) {
             func_16001338(0x80, 0x80, 0xFF);
-        } else if (((u32)address >= (u32)D_8002D8B0) &&
-                   ((u32)address < ((u32)D_8002D8B0 + 0x4000))) {
+        } else if (((u32)address >= (u32)gMainThreadStack) &&
+                   ((u32)address < ((u32)gMainThreadStack + 0x4000))) {
             func_16001338(0xFF, 0x80, 0x80);
         } else {
             func_16001338(0xFF, 0xFF, 0xFF);
@@ -291,11 +291,11 @@ void func_1600078C(void) {
             func_160012B0(decimal_position, D_160047C0);
             func_16001338(0xFF, 0xFF, 0xFF);
             func_16001044(decimal_position, 1, value);
-            if (((u32)address >= (u32)D_8002D4B0) &&
-                ((u32)address < ((u32)D_8002D4B0 + 0x400))) {
+            if (((u32)address >= (u32)gIdleThreadStack) &&
+                ((u32)address < ((u32)gIdleThreadStack + 0x400))) {
                 func_16001338(0x80, 0x80, 0xFF);
-            } else if (((u32)address >= (u32)D_8002D8B0) &&
-                       ((u32)address < ((u32)D_8002D8B0 + 0x4000))) {
+            } else if (((u32)address >= (u32)gMainThreadStack) &&
+                       ((u32)address < ((u32)gMainThreadStack + 0x4000))) {
                 func_16001338(0xFF, 0x80, 0x80);
             } else {
                 func_16001338(0xFF, 0xFF, 0xFF);
@@ -398,7 +398,7 @@ s32 func_16000B14(struct OSThread_s *thread) {
         }
     }
     if ((((u32)gLastActivity >> 24) & 0xFF) == 0xC) {
-        thread = &D_80031AE0;
+        thread = &gMainThread;
     }
     frame = (u32 *)__osViCurr->framep; /* the SDK __osViCurr */
     if ((saved = frame) == (u32 *)gFrameBuffers[1]) {

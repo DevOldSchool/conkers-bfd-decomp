@@ -15,13 +15,13 @@ s32 osSetTimer(void *, u64, u64, void *, void *);
 void rumble_start(u8, f32, f32);
 
 void controllers_schedule_read(void) {
-    u64 temp_ret;
+    u64 delayTicks;
 
-    if (D_80084064 != 0) {
-        temp_ret = __ll_mul(25ULL, osClockRate);
-        temp_ret = __ull_div(temp_ret, 1000000ULL);
-        osSetTimer(D_800BE6E0, temp_ret, 0ULL, &gSchedulerQueue, (void *)6);
-        D_80084064 = 0;
+    if (gControllerReadReady != 0) {
+        delayTicks = __ll_mul(25ULL, osClockRate);
+        delayTicks = __ull_div(delayTicks, 1000000ULL);
+        osSetTimer(gControllerReadTimer, delayTicks, 0ULL, &gSchedulerQueue, (void *)6);
+        gControllerReadReady = 0;
     }
 }
 s32 func_10023440(OSMesgQueue *, OSMesg *, s32);
@@ -45,10 +45,10 @@ OSContPad **controller_read(void) {
     for (i = 0; i < 4; i++) {
         gControllerPrevious[i] = gControllerPads[i].button;
     }
-    func_10023440(&gSerialQueue, &D_800BE990, 1);
+    func_10023440(&gSerialQueue, &gControllerReadMessage, 1);
     osContGetReadData(pads);
     save_process_request();
-    D_80084064 = 1;
+    gControllerReadReady = 1;
     gControllerConnectedMask = 0;
     for (i = 0; i < 4; i++) {
         if (pads[i].errno != 0) {
@@ -117,49 +117,49 @@ OSContPad **controller_read(void) {
             }
         }
     }
-    return D_800BE730;
+    return gControllerPadPointers;
 }
 
-void rumble_start_level(u8 arg0, u8 arg1) {
+void rumble_start_level(u8 player, u8 level) {
     f32 offset;
-    f32 first;
-    f32 second;
+    f32 onTime;
+    f32 offTime;
 
-    if (arg1 > 8) {
-        arg1 = 8;
+    if (level > 8) {
+        level = 8;
     }
-    if (arg1 == 8) {
-        first = 20.0f;
-        second = 0.0f;
-    } else if (arg1 == 0) {
-        first = 0.0f;
-        second = 99.0f;
+    if (level == 8) {
+        onTime = 20.0f;
+        offTime = 0.0f;
+    } else if (level == 0) {
+        onTime = 0.0f;
+        offTime = 99.0f;
     } else {
-        offset = ((f32)arg1 - 1.0f) * 0.16666667f * 5.0f;
-        first = offset + 2.0f;
-        second = 7.0f - offset;
+        offset = ((f32)level - 1.0f) * 0.16666667f * 5.0f;
+        onTime = offset + 2.0f;
+        offTime = 7.0f - offset;
     }
-    rumble_start(arg0, first, second);
+    rumble_start(player, onTime, offTime);
 }
 
-void rumble_start(u8 arg0, f32 arg1, f32 arg2) {
-    u8 temp_v0;
+void rumble_start(u8 player, f32 onTime, f32 offTime) {
+    u8 channel;
 
-    temp_v0 = gPlayerPads[arg0];
-    if ((temp_v0 < 4) && (gRumbleConnected[temp_v0] != 0)) {
-        gRumbleActive[temp_v0] = 1;
-        gRumbleTimer[temp_v0] = 0.0f;
-        gRumbleOnTime[temp_v0] = arg1;
-        gRumbleOffTime[temp_v0] = arg2;
-        gRumblePeriod[temp_v0] = arg1 + arg2;
+    channel = gPlayerPads[player];
+    if ((channel < 4) && (gRumbleConnected[channel] != 0)) {
+        gRumbleActive[channel] = 1;
+        gRumbleTimer[channel] = 0.0f;
+        gRumbleOnTime[channel] = onTime;
+        gRumbleOffTime[channel] = offTime;
+        gRumblePeriod[channel] = onTime + offTime;
     }
 }
 
-void rumble_stop(u8 arg0) {
-    u8 temp_v0 = gPlayerPads[arg0];
+void rumble_stop(u8 player) {
+    u8 channel = gPlayerPads[player];
 
-    if ((s32)temp_v0 < 4) {
-        gRumbleActive[temp_v0] = 0;
+    if ((s32)channel < 4) {
+        gRumbleActive[channel] = 0;
     }
 }
 s32 osMotorInit(OSMesgQueue *, OSPfs *, s32);
@@ -255,10 +255,10 @@ u8 osEepromProbe(OSMesgQueue *);
 void save_process_request(void) {
     eeprom_write_poll(0);
     if (gSaveRequest != 0) {
-        if (D_80084068 != 2) {
-            D_80084068 = osEepromProbe(&gSerialQueue);
+        if (gEepromProbeResult != 2) {
+            gEepromProbeResult = osEepromProbe(&gSerialQueue);
         }
-        if (D_80084068 != 2) {
+        if (gEepromProbeResult != 2) {
             s32 count;
 
             // RULE-EXCEPTION: empty switch, the reference dispatches cases 1-7 through jtbl_80096964_game (0x1501C5E0..0x1501C5FC), all seven words 0x1501C604; without it scores 1035
@@ -325,5 +325,5 @@ void save_process_request(void) {
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 u8 gPlayerPads[4] = { 0, 1, 2, 3 };
-u8 D_80084064 = 1;
-u8 D_80084068 = 3;
+u8 gControllerReadReady = 1;
+u8 gEepromProbeResult = 3;

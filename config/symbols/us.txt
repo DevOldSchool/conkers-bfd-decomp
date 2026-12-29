@@ -752,3 +752,64 @@ audio_bank_fetch_runtime = 0x10009CBC; // type:func
 audio_bank_release_runtime = 0x10009B2C; // type:func
 audio_bank_release_now_runtime = 0x10009B4C; // type:func
 audio_bank_retain_runtime = 0x10009B90; // type:func
+
+// Scheduler task events. Evidence: docs/evidence/names/scheduler_task_events_names.md
+scheduler_notify_game = 0x800051E8; // type:func
+gSchedulerGameQueue = 0x8003B230;
+gSchedulerRetraceMessage = 0x8003B240;
+gSchedulerAudioTimer = 0x8003A588;
+gLastStartedGraphicsTask = 0x8002AC58;
+gGraphicsTaskResumed = 0x8003A580;
+gGraphicsSpBusy = 0x8003A583;
+gGraphicsDpDone = 0x8003A584;
+gSchedulerRetraceTarget = 0x8003B239;
+gSchedulerRetraceCountdown = 0x8003B23A;
+
+// Scheduler and reset threads. Evidence: docs/evidence/names/scheduler_threads_names.md
+sSchedulerStack = 0x8003B260;
+sGraphicsTaskMessages = 0x8003B660;
+sAudioTaskMessages = 0x8003B670;
+sSchedulerMessages = 0x8003B680;
+sSchedulerThread = 0x8003B6A0;
+sResetStack = 0x8003B8D0;
+sResetQueue = 0x8003B9D0;
+sResetMessages = 0x8003B9E8;
+sResetThread = 0x8003B9F0;
+gMainThread = 0x80031AE0;
+gControllersInitialized = 0x8002AAE4;
+gControllerReadReady = 0x80084064;
+gControllerReadMessage = 0x800BE990;
+
+// Boot thread entries. Evidence: docs/evidence/names/boot_thread_entries_names.md
+boot_start_idle_thread = 0x80001050; // type:func
+boot_stop_main_thread = 0x800014A0; // type:func
+gIdleThreadStack = 0x8002D4B0;
+gMainThreadStack = 0x8002D8B0;
+gIdleThread = 0x800318B0;
+idle_thread_runtime = 0x100010F8; // type:func
+main_thread_runtime = 0x10001194; // type:func
+scheduler_thread_runtime = 0x100049E0; // type:func
+reset_thread_runtime = 0x100052A0; // type:func
+
+// Paging setup and storage. Evidence: docs/evidence/names/paging_storage_names.md
+paging_clear_table = 0x80001420; // type:func
+paging_reset_for_level = 0x80001444; // type:func
+paging_resize_pool = 0x800014C4; // type:func
+gGameArchiveRanges = 0x8002AAD0;
+gMainRuntimeTextEnd = 0x1002AAD0;
+gGameCodeEnd = 0x151FA130;
+gPagingOffsetStorage = 0x80032B30;
+gPagingPackedStorage = 0x80033330;
+
+// ROM request queues. Evidence: docs/evidence/names/rom_request_queues_names.md
+gPiManagerMessages = 0x800380E0;
+gPiManagerQueue = 0x800388B0;
+gRomReadMessages = 0x80038400;
+gRomBlockingMessages = 0x800388F8;
+gRomBlockingMessagesEnd = 0x80038904;
+gRomBlockingQueues = 0x80038908;
+gRomReadRequests = 0x80038950;
+gRomReadRequestIndex = 0x8003A570;
+gRomDirectReadActive = 0x8003A572;
+gPiReadActive = 0x8003A573;
+gPiWaitingForDirectRead = 0x8003A575;

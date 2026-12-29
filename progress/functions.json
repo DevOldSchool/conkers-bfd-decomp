@@ -16,7 +16,7 @@
           },
           "size_bytes": 36,
           "state": "matched",
-          "symbol": "func_80001420",
+          "symbol": "paging_clear_table",
           "vram": "0x80001420"
         }
       },
@@ -45,7 +45,7 @@
           },
           "size_bytes": 168,
           "state": "matched",
-          "symbol": "func_80001050",
+          "symbol": "boot_start_idle_thread",
           "vram": "0x80001050"
         }
       },
@@ -94569,7 +94569,7 @@
           },
           "size_bytes": 92,
           "state": "matched",
-          "symbol": "func_80001444",
+          "symbol": "paging_reset_for_level",
           "vram": "0x80001444"
         }
       },
@@ -94587,7 +94587,7 @@
           },
           "size_bytes": 36,
           "state": "matched",
-          "symbol": "func_800014A0",
+          "symbol": "boot_stop_main_thread",
           "vram": "0x800014A0"
         }
       },
@@ -94605,7 +94605,7 @@
           },
           "size_bytes": 140,
           "state": "matched",
-          "symbol": "func_800014C4",
+          "symbol": "paging_resize_pool",
           "vram": "0x800014C4"
         }
       },
@@ -98648,7 +98648,7 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "35ac9b87bf468a64c3c0e2783888e9b5d1849fcf41778032ee24d4ab66dee8b1",
+            "assembly_sha256": "52cb43a14a618bbcea6b5c2123231b396c1968532c5b8c6f73f3792041bbe37e",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "99c643c8698f78f90aae3800d4fa030773ff099291c01f0e5d18fbec662042e2",
             "verified_revision": "working-tree"
@@ -99543,7 +99543,7 @@
           },
           "size_bytes": 48,
           "state": "matched",
-          "symbol": "func_800051E8",
+          "symbol": "scheduler_notify_game",
           "vram": "0x800051E8"
         }
       },

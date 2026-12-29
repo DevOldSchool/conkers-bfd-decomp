@@ -19,7 +19,7 @@
  * game_main_loop.h, which declares D_800BE5E0 before most of them: with fewer than eight declarations
  * between that one and the static locals, the same static locals move. */
 
-void func_10001444(void);
+void paging_reset_for_level(void);
 void display_list_write_header(void);
 void menu_text_reset(void);
 s32 game_update_message(void);
@@ -30,7 +30,7 @@ u8 D_800BE5E0;
 OSContPad **controller_read(void);
 
 void game_run_level(void) {
-    func_10001444();
+    paging_reset_for_level();
     display_list_write_header();
     menu_text_reset();
     D_800BE5E0 = 1;

@@ -11,12 +11,12 @@ void func_100237C0(s32, OSMesgQueue *, s32);
 void func_15007644(void);
 
 void serial_init(void) {
-    func_10023790(&gSerialQueue, D_800BE2D0, 8);
-    func_100237C0(5, &gSerialQueue, D_800BE9E0);
-    D_800BE730[0] = gControllerPads;
-    D_800BE730[1] = &D_800BE74E;
-    D_800BE730[2] = &D_800BE754;
-    D_800BE730[3] = &D_800BE75A;
+    func_10023790(&gSerialQueue, gSerialMessages, 8);
+    func_100237C0(5, &gSerialQueue, gSerialEventMessage);
+    gControllerPadPointers[0] = gControllerPads;
+    gControllerPadPointers[1] = &gControllerPadChannel1;
+    gControllerPadPointers[2] = &gControllerPadChannel2;
+    gControllerPadPointers[3] = &gControllerPadChannel3;
     func_15007644();
 }
 /* SDK controller status and Pak storage, four independent channel lanes. */
@@ -30,9 +30,9 @@ void controller_init(void) {
     s32 result;
     u8 present;
 
-    while (osContInit(&gSerialQueue, &present, D_800BE2C0) != 0) {
+    while (osContInit(&gSerialQueue, &present, gControllerStatus) != 0) {
     }
-    D_800BE72C = 0;
+    gControllerCount = 0;
     for (channel = 0; channel != 4; channel++) {
         gRumbleConnected[channel] = 0;
         gRumbleActive[channel] = 0;
@@ -44,10 +44,10 @@ void controller_init(void) {
         gRumblePeriod[channel] = gRumbleOnTime[channel] + gRumbleOffTime[channel];
         gPadExtraButtons[channel] = 0;
         if (present & (1 << channel)) {
-            if (!(D_800BE2C0[channel].errno & 8)) {
+            if (!(gControllerStatus[channel].errno & 8)) {
                 gControllerConnectedMask |= 1 << channel;
-                D_800BE72C++;
-                if ((D_800BE2C0[channel].type & 4) && (D_800BE2C0[channel].status & 1)) {
+                gControllerCount++;
+                if ((gControllerStatus[channel].type & 4) && (gControllerStatus[channel].status & 1)) {
                     result = func_10027660(&gSerialQueue, &gRumblePaks[channel], channel);
                     if (result == 10 || result == 11) {
                         if (osMotorInit(&gSerialQueue, &gRumblePaks[channel], channel) == 0) {
@@ -59,5 +59,5 @@ void controller_init(void) {
             }
         }
     }
-    D_8002AAE4 = 1;
+    gControllersInitialized = 1;
 }

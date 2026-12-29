@@ -350,15 +350,15 @@ void menu_update_in_play(void) {
                     }
                     addr = func_151DDB94(-0xF81);
                     osWritebackDCache(p, 0x10);
-                    osPiStartDma(&D_800388E0, 0, 0, addr, p, 0x10, &D_80038908[0]);
-                    func_10023440(&D_80038908[0], NULL, 1);
+                    osPiStartDma(&gMenuRomRequest, 0, 0, addr, p, 0x10, &gRomBlockingQueues[0]);
+                    func_10023440(&gRomBlockingQueues[0], NULL, 1);
                     osInvalDCache(p, 0x10);
                     p[0] -= 0x3E0EF0F0;
                     p[1] -= 0x3E0EF0F0;
                     if ((p[0] != 0x3050A14A) || (p[1] != 0xBCFCF506)) {
-                        osPiStartDma(&D_800388E0, 0, 0, random_u32() & 0xFFFF,
-                                      (void *)((random_u32() & 0xFFFFE) + 0x80300000), 0x100, &D_80038908[0]);
-                        func_10023440(&D_80038908[0], NULL, 1);
+                        osPiStartDma(&gMenuRomRequest, 0, 0, random_u32() & 0xFFFF,
+                                      (void *)((random_u32() & 0xFFFFE) + 0x80300000), 0x100, &gRomBlockingQueues[0]);
+                        func_10023440(&gRomBlockingQueues[0], NULL, 1);
                     }
                     gMenuChoice -= 2;
                 }

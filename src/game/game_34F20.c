@@ -104,7 +104,7 @@ void lives_display_create(u8, s32);
 void rumble_effect_destroy_all(void);
 void func_151E562C(void);
 s8 player_get_count(void);
-void func_100014C4(s32);
+void paging_resize_pool(s32);
 void framebuffer_fill(s32, s32, s32);
 void memory_free_temporary(void);
 void sound_init_level(s32);
@@ -169,7 +169,7 @@ void level_load(void) {
         value = gSceneHeader->unk_11 + 0xEB;
         break;
     }
-    func_100014C4(value);
+    paging_resize_pool(value);
     gRumbleStopRequested = 0;
     effects_set_detail();
     model_resources_reset();
