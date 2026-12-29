@@ -713,9 +713,10 @@ s32 func_150FB188(Game127060State *arg0) {
     return 1;
 }
 
-void *func_15157F80(s32, s32, s32, s32, s32);
-s32 func_151D710C(s32, s32, s32, s32, s32);
+void *animated_model_load_ortho(s32, s32, s32, s32, s32);
+s32 animated_model_bind_texture_pair(s32, s32, s32, s32, s32);
 
-void func_150FB1E8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    func_15157F80(func_151D710C(arg0, arg1, arg2, arg3, arg4), arg1, arg2, arg3, arg4);
+void animated_model_bind_ortho_pair(s32 gdl, s32 effect, s32 viewport, s32 sync, s32 proceed) {
+    animated_model_load_ortho(animated_model_bind_texture_pair(gdl, effect, viewport, sync, proceed), effect,
+                              viewport, sync, proceed);
 }

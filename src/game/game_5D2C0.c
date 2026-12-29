@@ -678,9 +678,9 @@ s32 attachment_draw(Game5D2C0Command *dl, ActorAttachment *arg1, Actor *arg2, s3
         alpha = (scale * alpha) >> 8;
     }
     if (alpha < 0xFF) {
-        { Game5D2C0Command *g = dl++; g->w0 = 0xDB060020; g->w1 = (u32)D_80082FC0; }
+        { Game5D2C0Command *g = dl++; g->w0 = 0xDB060020; g->w1 = (u32)gActorFadedRenderLists; }
     } else {
-        { Game5D2C0Command *g = dl++; g->w0 = 0xDB060020; g->w1 = (u32)D_80083140; }
+        { Game5D2C0Command *g = dl++; g->w0 = 0xDB060020; g->w1 = (u32)gActorFullAlphaRenderLists; }
     }
     if (attachment_resolve_matrices(arg1, arg2, &matrix, &parent) == 0) {
         return (s32)dl;

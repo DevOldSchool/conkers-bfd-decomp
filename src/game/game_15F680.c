@@ -406,7 +406,7 @@ void model_effect_update_matrix(Game15F680TransformState *arg0) {
 s32 *render_set_geometry_mode(s32 *, s32, s32);
 void *render_set_env_color(void *, s32, s32, s32, s32, u8 *);
 s32 effect_draw_lights(s32, u8 *, u8, u8 *, u8, s16, f32 *, u8, s32);
-typedef s32 *(*Game15F680Draw)(s32 *, Game15F680TransformState *, s32);
+typedef s32 *(*ModelEffectDrawCallback)(s32 *, Game15F680TransformState *, s32);
 
 typedef struct Game15F680Command {
     u32 w0;
@@ -428,9 +428,9 @@ s32 *model_effect_draw(s32 *gdl, Game15F680TransformState *arg1, s16 viewport) {
     }
     enabled = 1;
     if (state->alpha70 < 0xFF) {
-        { Game15F680Command *command = (Game15F680Command *)gdl; gdl += 2; command->w0 = 0xDB060020; command->w1 = (u32)&D_80083740; }
+        { Game15F680Command *command = (Game15F680Command *)gdl; gdl += 2; command->w0 = 0xDB060020; command->w1 = (u32)&gModelEffectFadedRenderLists; }
     } else {
-        { Game15F680Command *command = (Game15F680Command *)gdl; gdl += 2; command->w0 = 0xDB060020; command->w1 = (u32)&D_800838C0; }
+        { Game15F680Command *command = (Game15F680Command *)gdl; gdl += 2; command->w0 = 0xDB060020; command->w1 = (u32)&gModelEffectFullAlphaRenderLists; }
     }
     if (state->flags60 & 0x10000) {
         if (state->drawMode79 != -1) {
@@ -866,29 +866,33 @@ void model_effect_send_event(s32 arg0, u8 arg1) {
     sp18 = gModelEffectTypes;
     effect_send_event(&sp18, 2, arg0, arg1);
 }
-/* Call context: func_15133EEC: unique active project prototype */
-s32 func_15133EEC(s32, u16, u8, s32);
+/* Call context: model_effect_bind_texture: unique active project prototype */
+s32 model_effect_bind_texture(s32, u16, u8, s32);
 
-/* What func_15133EEC draws with: a row of gTextureSources, a segment and a frame. */
-typedef struct Game15F680TextureUse {
+/* What model_effect_bind_texture draws with: a row of gTextureSources, a segment and a minimum asset user count. */
+typedef struct ModelTextureBinding {
     u16 texture;
     u8 segment;
-    s32 frame;
-} Game15F680TextureUse;
+    s32 minUsers;
+} ModelTextureBinding;
 
-/* The payload of a model with two of them. */
-typedef struct Game15F680SecondTexture {
+/* The binding starts one word into this payload. */
+typedef struct ModelOffsetTexture {
     u8 unk_00[4];
-    Game15F680TextureUse use;
-} Game15F680SecondTexture;
+    ModelTextureBinding use;
+} ModelOffsetTexture;
 
-void func_15133E84(s32 arg0, ModelEffect *arg1, s32 arg2) {
-    func_15133EEC(arg0, ((Game15F680TextureUse *)(arg1 + 1))->texture, ((Game15F680TextureUse *)(arg1 + 1))->segment, ((Game15F680TextureUse *)(arg1 + 1))->frame);
+void model_effect_bind_payload_texture(s32 gdl, ModelEffect *effect, s32 viewport) {
+    model_effect_bind_texture(gdl, ((ModelTextureBinding *)(effect + 1))->texture,
+                              ((ModelTextureBinding *)(effect + 1))->segment,
+                              ((ModelTextureBinding *)(effect + 1))->minUsers);
 }
-/* Call context: func_15133EEC: unique active project prototype */
+/* Call context: model_effect_bind_texture: unique active project prototype */
 
-void func_15133EB8(s32 arg0, ModelEffect *arg1, s32 arg2) {
-    func_15133EEC(arg0, ((Game15F680SecondTexture *)(arg1 + 1))->use.texture, ((Game15F680SecondTexture *)(arg1 + 1))->use.segment, ((Game15F680SecondTexture *)(arg1 + 1))->use.frame);
+void model_effect_bind_offset_texture(s32 gdl, ModelEffect *effect, s32 viewport) {
+    model_effect_bind_texture(gdl, ((ModelOffsetTexture *)(effect + 1))->use.texture,
+                              ((ModelOffsetTexture *)(effect + 1))->use.segment,
+                              ((ModelOffsetTexture *)(effect + 1))->use.minUsers);
 }
 typedef struct Game15F680TextureLocals {
     s32 offset;
@@ -899,51 +903,51 @@ typedef struct Game15F680TextureLocals {
 
 s32 flat_asset_load(s32, s32 *, s32, s32);
 
-s32 func_15133EEC(s32 arg0, u16 arg1, u8 arg2, s32 arg3) {
+s32 model_effect_bind_texture(s32 gdl, u16 texture, u8 segment, s32 minUsers) {
     s32 source;
-    u8 mode;
-    u8 count;
-    s32 result;
-    s32 offset;
+    u8 format;
+    u8 size;
+    s32 data;
+    s32 unpackedSize;
 
-    source = *gTextureSources[arg1].image.table;
-    mode = gTextureSources[arg1].format;
-    count = gTextureSources[arg1].size;
-    result = flat_asset_load(source, &offset, arg3, 0);
-    { Game15F680Command *command = (Game15F680Command *)arg0; arg0 += sizeof(Game15F680Command); command->w0 = _SHIFTL(0xDB, 24, 8) | _SHIFTL(6, 16, 8) | _SHIFTL(arg2 * 4, 0, 16); command->w1 = result; }
-    if (mode == 2) {
-        { Game15F680Command *command = (Game15F680Command *)arg0; arg0 += sizeof(Game15F680Command); command->w0 = _SHIFTL(0xDB, 24, 8) | _SHIFTL(6, 16, 8) | _SHIFTL((arg2 + 1) * 4, 0, 16); command->w1 = result + offset - (count == 1 ? 0x200 : 0x20); }
+    source = *gTextureSources[texture].image.table;
+    format = gTextureSources[texture].format;
+    size = gTextureSources[texture].size;
+    data = flat_asset_load(source, &unpackedSize, minUsers, 0);
+    { Game15F680Command *command = (Game15F680Command *)gdl; gdl += sizeof(Game15F680Command); command->w0 = _SHIFTL(0xDB, 24, 8) | _SHIFTL(6, 16, 8) | _SHIFTL(segment * 4, 0, 16); command->w1 = data; }
+    if (format == 2) {
+        { Game15F680Command *command = (Game15F680Command *)gdl; gdl += sizeof(Game15F680Command); command->w0 = _SHIFTL(0xDB, 24, 8) | _SHIFTL(6, 16, 8) | _SHIFTL((segment + 1) * 4, 0, 16); command->w1 = data + unpackedSize - (size == 1 ? 0x200 : 0x20); }
     }
-    return arg0;
+    return gdl;
 }
-s32 func_15133EEC(s32, u16, u8, s32);               /* extern */
+s32 model_effect_bind_texture(s32, u16, u8, s32);               /* extern */
 
 /* The payload of a model that changes textures: the first `count` entries are in use. */
-typedef struct Game15F680TexturePayload {
+typedef struct ModelTextureList {
     u8 count;
     u8 unk_01[3];
-    Game15F680TextureUse uses[1];
-} Game15F680TexturePayload;
+    ModelTextureBinding uses[1];
+} ModelTextureList;
 
-s32 func_15133FD8(s32 arg0, ModelEffect *arg1, s32 arg2) {
-    s32 var_s0;
-    Game15F680TextureUse *use;
-    Game15F680TexturePayload *records;
-    u8 *count_ptr;
-    s32 next_result;
+s32 model_effect_bind_texture_list(s32 gdl, ModelEffect *effect, s32 viewport) {
+    s32 index;
+    ModelTextureBinding *use;
+    ModelTextureList *records;
+    u8 *countPtr;
+    s32 next;
 
-    records = (Game15F680TexturePayload *)(arg1 + 1);
-    count_ptr = &records->count;
-    var_s0 = 0;
+    records = (ModelTextureList *)(effect + 1);
+    countPtr = &records->count;
+    index = 0;
     if (records->count > 0) {
         do {
-            use = &records->uses[var_s0];
-            next_result = func_15133EEC(arg0, use->texture, use->segment, use->frame);
-            var_s0 = (u8)(var_s0 + 1);
-            arg0 = next_result;
-        } while (var_s0 < *count_ptr);
+            use = &records->uses[index];
+            next = model_effect_bind_texture(gdl, use->texture, use->segment, use->minUsers);
+            index = (u8)(index + 1);
+            gdl = next;
+        } while (index < *countPtr);
     }
-    return arg0;
+    return gdl;
 }
 
 typedef s32 (*Game15F680Sweep)(void *, void *, f32, f32, f32);
@@ -1082,10 +1086,10 @@ s32 (*gModelEffectMatrixCallbacks[])(void *, void *) = {
     (Game15F680Callback)func_151B9310,
     (Game15F680Callback)model_effect_copy_joint_matrix,
 };
-Game15F680Draw gModelEffectDrawCallbacks[] = {
-    (Game15F680Draw)func_15133E84,
-    (Game15F680Draw)func_15133EB8,
-    (Game15F680Draw)func_15133FD8,
+ModelEffectDrawCallback gModelEffectDrawCallbacks[] = {
+    (ModelEffectDrawCallback)model_effect_bind_payload_texture,
+    (ModelEffectDrawCallback)model_effect_bind_offset_texture,
+    (ModelEffectDrawCallback)model_effect_bind_texture_list,
 };
 void (*gModelEffectFreeLaterCallbacks[])(void) = {
     (Game15F680Hook)model_effect_free_later,

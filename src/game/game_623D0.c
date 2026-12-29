@@ -348,9 +348,9 @@ Gfx *attachment_draw_reflections(Gfx *gdl, ActorAttachment *attachment, s32 r, s
         gSPSegment(gdl++, 3, *(u32 *)entry);
         gDPSetEnvColor(gdl++, r, g, b, alpha);
         if (alpha < 255) {
-            gSPSegment(gdl++, 8, D_80082FC0);
+            gSPSegment(gdl++, 8, gActorFadedRenderLists);
         } else {
-            gSPSegment(gdl++, 8, D_80083140);
+            gSPSegment(gdl++, 8, gActorFullAlphaRenderLists);
         }
         for (j = 0; j < attachment->partCount; j++) {
             if (!(attachment->hiddenParts & (1 << j))) {

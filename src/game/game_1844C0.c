@@ -184,8 +184,8 @@ typedef struct Game1844C0RenderActor {
     u8 attachments[4];
 } Game1844C0RenderActor;
 
-typedef Gfx *(*Game1844C0PreCallback)(Gfx *, Game1844C0RenderActor *, s16, u8 *, u8 *);
-typedef Gfx *(*Game1844C0PostCallback)(Gfx *, Game1844C0RenderActor *, s16, u8 *);
+typedef Gfx *(*AnimatedModelPreDrawCallback)(Gfx *, Game1844C0RenderActor *, s16, u8 *, u8 *);
+typedef Gfx *(*AnimatedModelPostDrawCallback)(Gfx *, Game1844C0RenderActor *, s16, u8 *);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *render_set_prim_color(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
@@ -246,9 +246,9 @@ Gfx *animated_model_effect_draw(Gfx *gdl, Game1844C0RenderActor *arg1, s16 viewp
     gSPSegment(gdl++, 3, *(u32 *)(arg1->textures + gFrameBufferIndex * 4 + 0x3E8));
     gSPSegment(gdl++, 1, arg1->segment4);
     if (arg1->color1[3] < 0xFF || arg1->color0[3] < 0xFF) {
-        gSPSegment(gdl++, 8, (arg1->flags & 0x40) ? D_80083A40 : D_80083740);
+        gSPSegment(gdl++, 8, (arg1->flags & 0x40) ? gAnimatedModelFadedRenderLists : gModelEffectFadedRenderLists);
     } else {
-        gSPSegment(gdl++, 8, (arg1->flags & 0x40) ? D_80083BC0 : D_800838C0);
+        gSPSegment(gdl++, 8, (arg1->flags & 0x40) ? gAnimatedModelFullAlphaRenderLists : gModelEffectFullAlphaRenderLists);
     }
     {
         s32 i;
@@ -257,7 +257,7 @@ Gfx *animated_model_effect_draw(Gfx *gdl, Game1844C0RenderActor *arg1, s16 viewp
         }
     }
     if (arg1->postCallback != -1) {
-        gdl = D_8008ADCC[arg1->postCallback](gdl, arg1, viewport, &sync);
+        gdl = gAnimatedModelEffectPostDrawCallbacks[arg1->postCallback](gdl, arg1, viewport, &sync);
     }
     return gdl;
 }
@@ -393,23 +393,24 @@ void func_15157DEC(AnimatedModelEffect *arg0, Game1844C0Transform *arg1) {
     arg0->matrices[gFrameBufferIndex][9] *= arg1->scale;
     arg0->matrices[gFrameBufferIndex][10] *= arg1->scale;
 }
-typedef struct Game1844C0DisplayCommand {
+typedef struct AnimatedModelMatrixCommand {
     u32 word0;
     void *word1;
-} Game1844C0DisplayCommand;
+} AnimatedModelMatrixCommand;
 
-Game1844C0DisplayCommand *func_15157F80(Game1844C0DisplayCommand *arg0, s32 arg1,
-                                       s32 arg2, s32 arg3, u8 *arg4) {
-    { Game1844C0DisplayCommand *command = arg0++; command->word0 = 0xDA380003; command->word1 = &gMatrixIdentity; }
-    { Game1844C0DisplayCommand *command = arg0++; command->word0 = 0xDA380007; command->word1 = &D_800DCC10[arg2]; }
-    *arg4 = 1;
-    return arg0;
+AnimatedModelMatrixCommand *animated_model_load_ortho(AnimatedModelMatrixCommand *gdl, s32 effect,
+                                       s32 viewport, s32 sync, u8 *proceed) {
+    { AnimatedModelMatrixCommand *command = gdl++; command->word0 = 0xDA380003; command->word1 = &gMatrixIdentity; }
+    { AnimatedModelMatrixCommand *command = gdl++; command->word0 = 0xDA380007; command->word1 = &gEffectOrthoMatrices[viewport]; }
+    *proceed = 1;
+    return gdl;
 }
 
-Game1844C0DisplayCommand *func_15157FE8(Game1844C0DisplayCommand *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    { Game1844C0DisplayCommand *command = arg0++; command->word0 = 0xDA380007; command->word1 = &gViews[arg2].matrices[gFrameBufferIndex]; }
-    { Game1844C0DisplayCommand *command = arg0++; command->word0 = 0xDA380005; command->word1 = gViewMatrices[gFrameBufferIndex] + (arg2 << 6); }
-    return arg0;
+AnimatedModelMatrixCommand *animated_model_restore_view(AnimatedModelMatrixCommand *gdl, s32 effect, s32 viewport,
+    s32 sync) {
+    { AnimatedModelMatrixCommand *command = gdl++; command->word0 = 0xDA380007; command->word1 = &gViews[viewport].matrices[gFrameBufferIndex]; }
+    { AnimatedModelMatrixCommand *command = gdl++; command->word0 = 0xDA380005; command->word1 = gViewMatrices[gFrameBufferIndex] + (viewport << 6); }
+    return gdl;
 }
 void animated_model_effect_send_event(s32 arg0, u8 arg1) {
     effect_send_event(&gAnimatedModelEffectTypes, 3, arg0, arg1);
@@ -425,8 +426,8 @@ s32 func_151D6E60(u8 *);
 s32 func_150FB188(void *);
 s32 dog_fish_life_pickup_update(s32);
 s32 animated_model_allow_draw(s32, s32, s32, s32, s8 *);
-s32 func_151D710C(void *, u8 *, s32, s32, s8 *);
-void func_150FB1E8(s32, s32, s32, s32, s32);
+s32 animated_model_bind_texture_pair(void *, u8 *, s32, s32, s8 *);
+void animated_model_bind_ortho_pair(s32, s32, s32, s32, s32);
 
 /*
  * This unit's complete .data section, 0x8008AD60-0x8008ADD0: two display
@@ -463,12 +464,12 @@ Game1844C0Update gAnimatedModelEffectUpdateCallbacks2[] = {
     (Game1844C0Update)func_15157DC8,
     (Game1844C0Update)dog_fish_life_pickup_update,
 };
-Game1844C0PreCallback gAnimatedModelEffectDrawCallbacks[] = {
-    (Game1844C0PreCallback)animated_model_allow_draw,
-    (Game1844C0PreCallback)func_151D710C,
-    (Game1844C0PreCallback)func_150FB1E8,
-    (Game1844C0PreCallback)func_15157F80,
+AnimatedModelPreDrawCallback gAnimatedModelEffectDrawCallbacks[] = {
+    (AnimatedModelPreDrawCallback)animated_model_allow_draw,
+    (AnimatedModelPreDrawCallback)animated_model_bind_texture_pair,
+    (AnimatedModelPreDrawCallback)animated_model_bind_ortho_pair,
+    (AnimatedModelPreDrawCallback)animated_model_load_ortho,
 };
-Game1844C0PostCallback D_8008ADCC[] = {
-    (Game1844C0PostCallback)func_15157FE8,
+AnimatedModelPostDrawCallback gAnimatedModelEffectPostDrawCallbacks[] = {
+    (AnimatedModelPostDrawCallback)animated_model_restore_view,
 };

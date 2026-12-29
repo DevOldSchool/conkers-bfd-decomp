@@ -93,22 +93,23 @@ void caption_follow_owner_event(void *arg0, EffectEvent *arg1, u8 arg2) {
     temp_a2 = (s32)((GameFD1D0TextCursor *)((TimedEffect *)arg0 + 1))->state;
     effect_follow_owner_event(arg1, (s32) arg2, temp_a2, temp_a2 + 4, (s32) arg0);
 }
-s32 func_15133EEC(s32, u16, u8, s32);
+s32 model_effect_bind_texture(s32, u16, u8, s32);
 
-typedef struct Game204310Command {
+typedef struct AnimatedModelSegmentCommand {
     u32 w0;
     u32 w1;
-} Game204310Command;
+} AnimatedModelSegmentCommand;
 
-s32 func_151D710C(Game204310Command *arg0, u8 *arg1, s32 arg2, s32 arg3, s8 *arg4) {
-    s32 result;
+s32 animated_model_bind_texture_pair(AnimatedModelSegmentCommand *gdl, u8 *effect, s32 viewport, s32 sync,
+                                     s8 *proceed) {
+    s32 next;
 
-    if (arg1[0x43] < 0xFF) {
-        { Game204310Command *command = arg0++; command->w0 = 0xDB060020; command->w1 = (u32)D_80083740; }
+    if (effect[0x43] < 0xFF) {
+        { AnimatedModelSegmentCommand *command = gdl++; command->w0 = 0xDB060020; command->w1 = (u32)gModelEffectFadedRenderLists; }
     } else {
-        { Game204310Command *command = arg0++; command->w0 = 0xDB060020; command->w1 = (u32)D_800838C0; }
+        { AnimatedModelSegmentCommand *command = gdl++; command->w0 = 0xDB060020; command->w1 = (u32)gModelEffectFullAlphaRenderLists; }
     }
-    result = func_15133EEC(func_15133EEC((s32)arg0, 0xC3, 6, 3), 0xC3, 7, 3);
-    *arg4 = 1;
-    return result;
+    next = model_effect_bind_texture(model_effect_bind_texture((s32)gdl, 0xC3, 6, 3), 0xC3, 7, 3);
+    *proceed = 1;
+    return next;
 }

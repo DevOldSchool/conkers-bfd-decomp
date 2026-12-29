@@ -777,9 +777,9 @@ Gfx *air_gauge_draw(Gfx *dl) {
     gSPClearGeometryMode(dl++, 0x0E0201);
     gSPClearGeometryMode(dl++, 0x420000);
     if (gAirGauge.alpha < 0xFF) {
-        gSPSegment(dl++, 8, D_80083440);
+        gSPSegment(dl++, 8, gAirGaugeFadedRenderLists);
     } else {
-        gSPSegment(dl++, 8, D_800835C0);
+        gSPSegment(dl++, 8, gAirGaugeFullAlphaRenderLists);
     }
     y = -11.0f + gAirGauge.angleY;
     x = -1.0f - gAirGauge.angleX;

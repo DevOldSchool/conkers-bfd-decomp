@@ -12,21 +12,21 @@
 void guOrtho(void *, f32, f32, f32, f32, f32, f32, f32);
 
 void effects_init_projection(void) {
-    s32 i;
-    f32 foo;
+    s32 viewport;
+    f32 farPlane;
 
-    i = 0;
+    viewport = 0;
     if (gViewLastIndex >= 0) {
-        foo = 20000.0f;
+        farPlane = 20000.0f;
         do {
-            guOrtho(&D_800DCC10[i],
-                    -(gViews[i].width * 0.5f),
-                    (gViews[i].width * 0.5f),
-                    -(gViews[i].height * 0.5f),
-                    gViews[i].height * 0.5f,
-                    1.0f, foo, 1.0f);
-            i = (i + 1) & 0xFF;
-        } while (gViewLastIndex >= i);
+            guOrtho(&gEffectOrthoMatrices[viewport],
+                    -(gViews[viewport].width * 0.5f),
+                    (gViews[viewport].width * 0.5f),
+                    -(gViews[viewport].height * 0.5f),
+                    gViews[viewport].height * 0.5f,
+                    1.0f, farPlane, 1.0f);
+            viewport = (viewport + 1) & 0xFF;
+        } while (gViewLastIndex >= viewport);
     }
 }
 void heavy_footstep_queue_init(void) {

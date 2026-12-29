@@ -50799,7 +50799,7 @@
           },
           "size_bytes": 104,
           "state": "matched",
-          "symbol": "func_15157F80",
+          "symbol": "animated_model_load_ortho",
           "vram": "0x15157F80"
         }
       },
@@ -50817,7 +50817,7 @@
           },
           "size_bytes": 144,
           "state": "matched",
-          "symbol": "func_15157FE8",
+          "symbol": "animated_model_restore_view",
           "vram": "0x15157FE8"
         }
       },
@@ -52491,7 +52491,7 @@
           },
           "size_bytes": 52,
           "state": "matched",
-          "symbol": "func_15133E84",
+          "symbol": "model_effect_bind_payload_texture",
           "vram": "0x15133E84"
         }
       },
@@ -52509,7 +52509,7 @@
           },
           "size_bytes": 52,
           "state": "matched",
-          "symbol": "func_15133EB8",
+          "symbol": "model_effect_bind_offset_texture",
           "vram": "0x15133EB8"
         }
       },
@@ -52527,7 +52527,7 @@
           },
           "size_bytes": 236,
           "state": "matched",
-          "symbol": "func_15133EEC",
+          "symbol": "model_effect_bind_texture",
           "vram": "0x15133EEC"
         }
       },
@@ -52545,7 +52545,7 @@
           },
           "size_bytes": 152,
           "state": "matched",
-          "symbol": "func_15133FD8",
+          "symbol": "model_effect_bind_texture_list",
           "vram": "0x15133FD8"
         }
       },
@@ -70347,7 +70347,7 @@
           },
           "size_bytes": 164,
           "state": "matched",
-          "symbol": "func_151D710C",
+          "symbol": "animated_model_bind_texture_pair",
           "vram": "0x151D710C"
         }
       },
@@ -83673,7 +83673,7 @@
           },
           "size_bytes": 88,
           "state": "matched",
-          "symbol": "func_150FB1E8",
+          "symbol": "animated_model_bind_ortho_pair",
           "vram": "0x150FB1E8"
         }
       },

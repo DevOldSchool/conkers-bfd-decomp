@@ -7322,3 +7322,26 @@ gLifePickupMatrixCallback = 0x8008ADA8;
 dog_fish_pickup_cutscene_active = 0x150C5280; // type:func
 dog_fish_life_pickup_update = 0x150C52CC; // type:func
 dog_fish_life_model_update = 0x150C5310; // type:func
+
+// Model materials, texture bindings and projection callbacks. Evidence: docs/evidence/names/model_material_names.md
+model_effect_bind_texture = 0x15133EEC; // type:func
+model_effect_bind_payload_texture = 0x15133E84; // type:func
+model_effect_bind_offset_texture = 0x15133EB8; // type:func
+model_effect_bind_texture_list = 0x15133FD8; // type:func
+animated_model_bind_texture_pair = 0x151D710C; // type:func
+animated_model_bind_ortho_pair = 0x150FB1E8; // type:func
+animated_model_load_ortho = 0x15157F80; // type:func
+animated_model_restore_view = 0x15157FE8; // type:func
+gAnimatedModelEffectPostDrawCallbacks = 0x8008ADCC;
+gEffectOrthoMatrices = 0x800DCC10;
+gActorFadedRenderLists = 0x80082FC0;
+gActorFullAlphaRenderLists = 0x80083140;
+gActorNoDepthRenderLists = 0x800832C0;
+gAirGaugeFadedRenderLists = 0x80083440;
+gAirGaugeFullAlphaRenderLists = 0x800835C0;
+gModelEffectFadedRenderLists = 0x80083740;
+gModelEffectFullAlphaRenderLists = 0x800838C0;
+gAnimatedModelFadedRenderLists = 0x80083A40;
+gAnimatedModelFullAlphaRenderLists = 0x80083BC0;
+gPlacedObjectFadedRenderLists = 0x80083D40;
+gPlacedObjectFullAlphaRenderLists = 0x80083EC0;

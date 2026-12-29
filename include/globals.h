@@ -136,7 +136,7 @@ extern Mtx gHealthPieceMatrices[][2];
 extern Ambient gLevelAmbientLights[4][2];
 extern Vtx *gSkyVertices[4][2];
 extern Vtx **gPlacedObjectVertices;
-extern Mtx D_800DCC10[4];
+extern Mtx gEffectOrthoMatrices[4];
 extern Vp gShadowReceiverViewports[];
 extern OSMesgQueue *gEepromWriteQueue;
 extern SweepEffect *gGroundFireSweeps[8];
@@ -182,17 +182,17 @@ extern void (*D_8008A080[1])(void *, s32, s32, s32); /* game_16EE20.c; game_1A11
 
 /* The eleven tables of display-list pairs in game_data_80082FA0.c. They stand here, outside the generated
  * section below, because hoist-externs cannot see the type Gfx there. */
-extern Gfx D_80082FC0[24][2];
-extern Gfx D_80083140[24][2];
-extern Gfx D_800832C0[24][2];
-extern Gfx D_80083440[24][2];
-extern Gfx D_800835C0[24][2];
-extern Gfx D_80083740[24][2];
-extern Gfx D_800838C0[24][2];
-extern Gfx D_80083A40[24][2];
-extern Gfx D_80083BC0[24][2];
-extern Gfx D_80083D40[24][2];
-extern Gfx D_80083EC0[24][2];
+extern Gfx gActorFadedRenderLists[24][2];
+extern Gfx gActorFullAlphaRenderLists[24][2];
+extern Gfx gActorNoDepthRenderLists[24][2];
+extern Gfx gAirGaugeFadedRenderLists[24][2];
+extern Gfx gAirGaugeFullAlphaRenderLists[24][2];
+extern Gfx gModelEffectFadedRenderLists[24][2];
+extern Gfx gModelEffectFullAlphaRenderLists[24][2];
+extern Gfx gAnimatedModelFadedRenderLists[24][2];
+extern Gfx gAnimatedModelFullAlphaRenderLists[24][2];
+extern Gfx gPlacedObjectFadedRenderLists[24][2];
+extern Gfx gPlacedObjectFullAlphaRenderLists[24][2];
 
 /* Tables of callbacks and other data of one unit each. The structures without a definition here belong to that unit;
  * hoist-externs cannot see them. */
@@ -231,7 +231,7 @@ extern s32 (*gTimedEffectDrawCallbacks[])(s32, struct Game1765E0DispatchState *,
 extern s32 (*gAnimatedModelEffectUpdateCallbacks[])(AnimatedModelEffect *);
 extern s32 (*gAnimatedModelEffectUpdateCallbacks2[])(AnimatedModelEffect *);
 extern Gfx *(*gAnimatedModelEffectDrawCallbacks[])(Gfx *, struct Game1844C0RenderActor *, s16, u8 *, u8 *);
-extern Gfx *(*D_8008ADCC[])(Gfx *, struct Game1844C0RenderActor *, s16, u8 *);
+extern Gfx *(*gAnimatedModelEffectPostDrawCallbacks[])(Gfx *, struct Game1844C0RenderActor *, s16, u8 *);
 extern s32 (*gDisplayListEffectMatrixCallbacks[])(void *, struct DisplayListEffect *);
 extern void (*gColourFramebufferCallbacks[])(struct ColourFramebufferEffect *, s32);
 extern s32 (*gParticleSpriteUpdates[])(ParticleSprite *);

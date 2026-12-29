@@ -478,9 +478,9 @@ s32 placed_object_draw(s32 gdl, PlacedObject *object, s32 matrixAddress, s32 vie
     }
     { Game13F9D0Command *command = (Game13F9D0Command *)gdl; gdl += 8; command->word0 = 0xE7000000; command->word1 = 0; }
     if (alpha < 0xFF) {
-        { Game13F9D0Command *command = (Game13F9D0Command *)gdl; gdl += 8; command->word0 = 0xDB060020; command->word1 = (u32)D_80083D40; }
+        { Game13F9D0Command *command = (Game13F9D0Command *)gdl; gdl += 8; command->word0 = 0xDB060020; command->word1 = (u32)gPlacedObjectFadedRenderLists; }
     } else {
-        { Game13F9D0Command *command = (Game13F9D0Command *)gdl; gdl += 8; command->word0 = 0xDB060020; command->word1 = (u32)D_80083EC0; }
+        { Game13F9D0Command *command = (Game13F9D0Command *)gdl; gdl += 8; command->word0 = 0xDB060020; command->word1 = (u32)gPlacedObjectFullAlphaRenderLists; }
     }
     if ((object->flags & 2) == 2) {
         { Game13F9D0Command *command = (Game13F9D0Command *)gdl; gdl += 8; command->word0 = 0xD9FFFFFF; command->word1 = 0x400000; }

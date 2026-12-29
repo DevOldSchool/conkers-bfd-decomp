@@ -565,13 +565,13 @@ void *actor_draw_model(Game58F80Command *dl, s32 arg1, void *viewport, s32 arg3,
     actor_get_draw_colors(actor, (s32)viewport, arg4, arg5, &primR, &primG, &primB, &envR, &envG, &envB, &fogR,
                           &fogG, &fogB, &fogA);
     if (arg6 == 5) {
-        { Game58F80Command *g = dl++; g->first = 0xDB060020; g->second = (u32)D_800832C0; }
+        { Game58F80Command *g = dl++; g->first = 0xDB060020; g->second = (u32)gActorNoDepthRenderLists; }
     } else if (arg6 == 3) {
-        { Game58F80Command *g = dl++; g->first = 0xDB060020; g->second = (u32)D_800832C0; }
+        { Game58F80Command *g = dl++; g->first = 0xDB060020; g->second = (u32)gActorNoDepthRenderLists; }
     } else if (arg4 < 0xFF) {
-        { Game58F80Command *g = dl++; g->first = 0xDB060020; g->second = (u32)D_80082FC0; }
+        { Game58F80Command *g = dl++; g->first = 0xDB060020; g->second = (u32)gActorFadedRenderLists; }
     } else {
-        { Game58F80Command *g = dl++; g->first = 0xDB060020; g->second = (u32)D_80083140; }
+        { Game58F80Command *g = dl++; g->first = 0xDB060020; g->second = (u32)gActorFullAlphaRenderLists; }
     }
     { Game58F80Command *g = dl++; g->first = 0xD9FFF9FF; g->second = 0; }
     if (arg6 == 0) {
