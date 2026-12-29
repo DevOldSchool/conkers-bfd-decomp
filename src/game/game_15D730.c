@@ -861,7 +861,7 @@ s32 actor_stream_drop_check_ground(s32, s32);
 s32 actor_stream_drop_update(s32, s32);
 void particle_stream_update_sprite(SpriteEffect *, s32);
 s32 func_151045F4(s32, s32);
-void func_151BD79C(SpriteEffect *, s32);
+void blood_spray_smoke_follow_actor(SpriteEffect *, s32);
 s32 bubble_update_wobble(u8 *, s32);
 u8 bubble_update_wobble_and_surface(u8 *, s32);
 s32 sprite_effect_sway_and_damp(s32, s32);
@@ -885,7 +885,7 @@ void func_151D0F08(void *);
 void func_151012B0(u8 *);
 void func_15101350(u8 *);
 void func_151D0F34(void *);
-void func_151BE558(void *, void *, u8);
+void blood_spray_smoke_event(void *, void *, u8);
 void func_150D6E60(void *, void *, u8);
 void func_150D7068(void *, void *, u8);
 void actor_glow_event(void *, void *, u8);
@@ -935,7 +935,7 @@ Game15D730Update gSpriteEffectUpdateCallbacks[] = {
     (Game15D730Update)sprite_effect_damp,
     (Game15D730Update)particle_stream_update_sprite,
     (Game15D730Update)func_151045F4,
-    (Game15D730Update)func_151BD79C,
+    (Game15D730Update)blood_spray_smoke_follow_actor,
     (Game15D730Update)bubble_update_wobble,
     (Game15D730Update)bubble_update_wobble_and_surface,
     (Game15D730Update)sprite_effect_sway_and_damp,
@@ -1005,7 +1005,7 @@ void (*gSpriteEffectEventCallbacks[])(void *, s32, u8) = {
     NULL,
     NULL,
     NULL,
-    (Game15D730Callback)func_151BE558,
+    (Game15D730Callback)blood_spray_smoke_event,
     (Game15D730Callback)func_150D6E60,
     (Game15D730Callback)func_150D7068,
     (Game15D730Callback)actor_glow_event,

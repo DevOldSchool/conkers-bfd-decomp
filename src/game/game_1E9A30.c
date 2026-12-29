@@ -389,121 +389,122 @@ void lit_projectile_trail_event(TrailEffect *trail, EffectEvent *event, u8 kind)
     }
 }
 /* The light projectile_create_lit_trail makes: update row 14, then its owner. */
-typedef struct Game1E9A30Light {
+typedef struct LitProjectileLight {
     LightEffect light;
     u8 target[0x10];
     Actor *actor;
     u8 uniqueId;
-} Game1E9A30Light;
+} LitProjectileLight;
 
-s32 func_151BD2BC(LightEffect *arg0) {
+s32 lit_projectile_light_check_owner(LightEffect *effect) {
     Actor *actor;
 
-    actor = ((Game1E9A30Light *)arg0)->actor;
+    actor = ((LitProjectileLight *)effect)->actor;
     if (actor->interaction_state == 0) {
         return 0;
     }
-    if (actor->unique_id != ((Game1E9A30Light *)arg0)->uniqueId) {
+    if (actor->unique_id != ((LitProjectileLight *)effect)->uniqueId) {
         return 0;
     }
     return 1;
 }
 typedef struct {
-    s16 copyValue;
-    u8 pad02[2];
-    u8 id;
-    u8 pad05[3];
-    void *object;
-    s8 active;
-    u8 pad0D[3];
-    f32 x1;
-    f32 y1;
-    f32 z1;
-    f32 x2;
-    f32 y2;
-    f32 z2;
-    s8 field28;
-    u8 pad29;
-    s16 field2A;
-    s16 field2C;
-    s16 field2E;
-    u8 pad30[2];
-    s8 field32;
-    s8 field33;
-    s8 field34;
-    u8 pad35[3];
-    f32 scale;
-    s8 field3C;
-    s8 field3D;
-    u8 pad3E[2];
-} Game1E9A30Spawn;
+    s16 growthTicks;
+    u8 unk_2[2];
+    u8 actorKey;
+    u8 unk_5[3];
+    void *actor;
+    s8 joint;
+    u8 unk_D[3];
+    f32 startX;
+    f32 startY;
+    f32 startZ;
+    f32 endX;
+    f32 endY;
+    f32 endZ;
+    s8 cycleFlags;
+    u8 unk_29;
+    s16 onTime;
+    s16 offTime;
+    s16 timer;
+    u8 unk_30[2];
+    s8 cycleCallback;
+    s8 shapeCallback;
+    s8 scaleCallback;
+    u8 unk_35[3];
+    f32 rate;
+    s8 callbackSet;
+    s8 updateCallback;
+    u8 unk_3E[2];
+} ActorSmokeSprayParams;
 
 void *memcpy(void *, const void *, u32);
 void *blood_spray_create(void *, s32);
 
-void actor_create_smoke_spray_pair(Actor *arg0, s32 arg1, s32 arg2) {
-    Game1E9A30Spawn spawn;
+void actor_create_smoke_spray_pair(Actor *actor, s32 arg1, s32 arg2) {
+    ActorSmokeSprayParams spawn;
     BloodSprayEffect *result;
 
-    if (arg0 != 0) {
-        spawn.id = arg0->unique_id;
-        spawn.object = arg0;
-        spawn.active = 1;
-        spawn.x1 = 31.0f;
-        spawn.y1 = -34.0f;
-        spawn.z1 = -117.0f;
-        spawn.x2 = 35.0f;
-        spawn.y2 = -24.0f;
-        spawn.z2 = -182.0f;
-        spawn.scale = 0.30061f;
-        spawn.field28 = 0;
-        spawn.field2A = 0x32;
-        spawn.field2C = 0x64;
-        spawn.field2E = 0x12C;
-        spawn.field32 = 4;
-        spawn.field33 = 4;
-        spawn.field34 = 3;
-        spawn.field3C = 5;
-        spawn.field3D = -1;
-        spawn.copyValue = 0;
-        result = blood_spray_create(&spawn.id, 2);
+    if (actor != 0) {
+        spawn.actorKey = actor->unique_id;
+        spawn.actor = actor;
+        spawn.joint = 1;
+        spawn.startX = 31.0f;
+        spawn.startY = -34.0f;
+        spawn.startZ = -117.0f;
+        spawn.endX = 35.0f;
+        spawn.endY = -24.0f;
+        spawn.endZ = -182.0f;
+        spawn.rate = 0.30061f;
+        spawn.cycleFlags = 0;
+        spawn.onTime = 0x32;
+        spawn.offTime = 0x64;
+        spawn.timer = 0x12C;
+        spawn.cycleCallback = 4;
+        spawn.shapeCallback = 4;
+        spawn.scaleCallback = 3;
+        spawn.callbackSet = 5;
+        spawn.updateCallback = -1;
+        spawn.growthTicks = 0;
+        result = blood_spray_create(&spawn.actorKey, 2);
         if (result != 0) {
-            memcpy(result + 1, &spawn.copyValue, 2);
+            memcpy(result + 1, &spawn.growthTicks, 2);
         }
-        spawn.x1 = -spawn.x1;
-        spawn.x2 = -spawn.x2;
-        result = blood_spray_create(&spawn.id, 2);
+        spawn.startX = -spawn.startX;
+        spawn.endX = -spawn.endX;
+        result = blood_spray_create(&spawn.actorKey, 2);
         if (result != 0) {
-            memcpy(result + 1, &spawn.copyValue, 2);
+            memcpy(result + 1, &spawn.growthTicks, 2);
         }
     }
 }
-s32 blood_spray_update_smoke(BloodSprayEffect *arg0) {
-    *(s16 *)(arg0 + 1) = 0;
+s32 blood_spray_update_smoke(BloodSprayEffect *spray) {
+    *(s16 *)(spray + 1) = 0;
     return 1;
 }
-typedef struct Game1E9A30Owner {
-    void *object;
-    u8 id;
-} Game1E9A30Owner;
+typedef struct SpraySmokeOwner {
+    void *actor;
+    u8 actorKey;
+} SpraySmokeOwner;
 
 void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 f32 random_fraction(void);
 
 /* What follows the SpriteEffect that blood_spray_emit_smoke makes. */
-typedef struct Game1E9A30Payload {
+typedef struct SpraySmokeState {
     f32 drag;
     u8 unk_04[4];
-    Game1E9A30Owner owner;
-} Game1E9A30Payload;
+    SpraySmokeOwner owner;
+} SpraySmokeState;
 
-void blood_spray_emit_smoke(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, BloodSprayEffect *arg5) {
+void blood_spray_emit_smoke(Vec3f *start, Vec3f *end, s32 startVelocity, s32 endVelocity, f32 age,
+                            BloodSprayEffect *spray) {
     SpriteEffectParams particle;
-    f32 scale;
+    f32 drag;
     SpriteEffect *spawned;
-    Game1E9A30Owner owner;
-    // RULE-EXCEPTION: once-used copy, obj holds arg5->actor in $v0 at 0x151BD460 (lw $v0,0x1C($s0)) and its home sizes the 0xB8 frame; reading arg5->actor directly scores 895 with frame 0xB0
-    Actor *obj = arg5->actor;
+    SpraySmokeOwner owner;
+    // RULE-EXCEPTION: once-used copy, obj holds spray->actor in $v0 at 0x151BD460 (lw $v0,0x1C($s0)) and its home sizes the 0xB8 frame; reading spray->actor directly scores 895 with frame 0xB0
+    Actor *obj = spray->actor;
 
     if ((obj->hiddenViews & 0xF) != 0xF) {
         particle.texture = 0x29;
@@ -529,55 +530,55 @@ void blood_spray_emit_smoke(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 ar
         particle.red2 = 0x57;
         particle.green2 = 0x55;
         particle.blue2 = 0x5A;
-        scale = 0.934719f;
+        drag = 0.934719f;
         particle.resizeRate = 1.034358f;
         particle.alpha = random_u32() % 156U + 0x64;
         particle.intensity = 0xFF;
         particle.timer = random_u32() % 18U + 0x19;
         particle.halfWidth = particle.halfHeight = random_fraction() * 53.0f + 49.0f;
-        particle.velocity.x = (arg1->x - arg0->x) * arg5->power;
-        particle.velocity.y = (arg1->y - arg0->y) * arg5->power;
-        particle.velocity.z = (arg1->z - arg0->z) * arg5->power;
-        particle.position.x = arg0->x - arg5->actor->x_position;
-        particle.position.y = arg0->y - arg5->actor->y_position;
-        particle.position.z = arg0->z - arg5->actor->z_position;
-        particle.position.x += particle.velocity.x * arg4;
-        particle.position.y += particle.velocity.y * arg4;
-        particle.position.z += particle.velocity.z * arg4;
-        owner.object = arg5->actor;
-        owner.id = arg5->actor->unique_id;
+        particle.velocity.x = (end->x - start->x) * spray->power;
+        particle.velocity.y = (end->y - start->y) * spray->power;
+        particle.velocity.z = (end->z - start->z) * spray->power;
+        particle.position.x = start->x - spray->actor->x_position;
+        particle.position.y = start->y - spray->actor->y_position;
+        particle.position.z = start->z - spray->actor->z_position;
+        particle.position.x += particle.velocity.x * age;
+        particle.position.y += particle.velocity.y * age;
+        particle.position.z += particle.velocity.z * age;
+        owner.actor = spray->actor;
+        owner.actorKey = spray->actor->unique_id;
         particle.updateCallback = 0x13;
-        particle.offset.x = arg5->actor->x_position;
-        particle.offset.y = arg5->actor->y_position;
-        particle.offset.z = arg5->actor->z_position;
-        spawned = sprite_effect_create(&particle, 1, 0x10, arg5->eventKey, arg5->link.group);
+        particle.offset.x = spray->actor->x_position;
+        particle.offset.y = spray->actor->y_position;
+        particle.offset.z = spray->actor->z_position;
+        spawned = sprite_effect_create(&particle, 1, 0x10, spray->eventKey, spray->link.group);
         if (spawned != NULL) {
-            memcpy(&((Game1E9A30Payload *)(spawned + 1))->drag, &scale, 4);
-            memcpy(&((Game1E9A30Payload *)(spawned + 1))->owner, &owner, 8);
+            memcpy(&((SpraySmokeState *)(spawned + 1))->drag, &drag, 4);
+            memcpy(&((SpraySmokeState *)(spawned + 1))->owner, &owner, 8);
         }
     }
 }
 
-f32 blood_spray_power_growing(BloodSprayEffect *arg0) {
+f32 blood_spray_power_growing(BloodSprayEffect *spray) {
     f32 result;
 
-    result = (((f32) *(s16 *)(arg0 + 1) * 2) * 0.001f) + 0.040000003f;
-    *(s16 *)(arg0 + 1) += gFrameTicks;
+    result = (((f32) *(s16 *)(spray + 1) * 2) * 0.001f) + 0.040000003f;
+    *(s16 *)(spray + 1) += gFrameTicks;
     return result;
 }
 /* Call context: sprite_effect_damp: unique active project prototype */
 s32 sprite_effect_damp(SpriteEffect *, s32);
 
-void func_151BD79C(SpriteEffect *arg0, s32 arg1) {
-    Actor *temp_v0;
+void blood_spray_smoke_follow_actor(SpriteEffect *sprite, s32 previousPosition) {
+    Actor *actor;
 
-    temp_v0 = ((Game1E9A30Payload *)(arg0 + 1))->owner.object;
-    if ((temp_v0->interaction_state != 0) && (temp_v0->id != 0xFF)) {
-        arg0->offset.x = temp_v0->x_position;
-        arg0->offset.y = temp_v0->y_position;
-        arg0->offset.z = temp_v0->z_position;
+    actor = ((SpraySmokeState *)(sprite + 1))->owner.actor;
+    if ((actor->interaction_state != 0) && (actor->id != 0xFF)) {
+        sprite->offset.x = actor->x_position;
+        sprite->offset.y = actor->y_position;
+        sprite->offset.z = actor->z_position;
     }
-    sprite_effect_damp(arg0, arg1);
+    sprite_effect_damp(sprite, previousPosition);
 }
 
 void twin_jets_request_removal(Actor *actor) {

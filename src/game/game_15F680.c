@@ -1000,7 +1000,7 @@ void explosion_debris_expire(void *);
 void func_151B5FCC(ModelEffect *);
 s32 model_effect_matrix_look_at_point(void *, void *);
 s32 model_effect_set_identity_matrix(void *, s32);
-s32 func_151B9310(s32, void *);
+s32 swinging_beam_lamp_build_matrix(s32, void *);
 void rocket_free_later(void *);
 void cutscene_model_with_trail_free_later(void *);
 void rocket_free(void *);
@@ -1089,7 +1089,7 @@ s32 (*gModelEffectMatrixCallbacks[])(void *, void *) = {
     (ModelMatrixCallback)model_effect_matrix_look_at_point,
     (ModelMatrixCallback)model_effect_build_matrix,
     (ModelMatrixCallback)model_effect_set_identity_matrix,
-    (ModelMatrixCallback)func_151B9310,
+    (ModelMatrixCallback)swinging_beam_lamp_build_matrix,
     (ModelMatrixCallback)model_effect_copy_joint_matrix,
 };
 ModelEffectDrawCallback gModelEffectDrawCallbacks[] = {

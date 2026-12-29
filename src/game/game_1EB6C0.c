@@ -68,34 +68,34 @@ void *jet_spark_build_vertices(BeamEffect *owner, s16 view) {
     return beam_effect_build_ribbon_vertices(owner, 0, &scale, view);
 }
 /* What follows the sprites that blood_spray_emit_smoke makes. */
-typedef struct Game1EB6C0SpritePayload {
+typedef struct SpraySmokeEventState {
     f32 drag;
     u8 unk_04[4];
     EffectOwner owner;
-} Game1EB6C0SpritePayload;
+} SpraySmokeEventState;
 
-void func_151BE558(void *arg0, void *arg1, u8 arg2) {
-    s32 temp_t6;
-    EffectOwner *temp_v0;
+void blood_spray_smoke_event(void *sprite, void *event, u8 code) {
+    s32 kind;
+    EffectOwner *owner;
 
-    temp_t6 = arg2;
-    temp_v0 = &((Game1EB6C0SpritePayload *)((SpriteEffect *)arg0 + 1))->owner;
-    if (temp_t6 == 0x2D) {
-        if ((s32)temp_v0->actor == ((EffectEvent *)arg1)->subject.address) {
-            temp_v0->actor = (Actor *)((EffectEvent *)arg1)->unk_04.address;
-            temp_v0->actorKey = ((EffectEvent *)arg1)->unk_09;
-        } else if ((s32)temp_v0->actor == ((EffectEvent *)arg1)->unk_04.address) {
-            EffectOwner *dst = temp_v0;
+    kind = code;
+    owner = &((SpraySmokeEventState *)((SpriteEffect *)sprite + 1))->owner;
+    if (kind == 0x2D) {
+        if ((s32)owner->actor == ((EffectEvent *)event)->subject.address) {
+            owner->actor = (Actor *)((EffectEvent *)event)->unk_04.address;
+            owner->actorKey = ((EffectEvent *)event)->unk_09;
+        } else if ((s32)owner->actor == ((EffectEvent *)event)->unk_04.address) {
+            EffectOwner *dst = owner;
 
-            dst->actor = (Actor *)((EffectEvent *)arg1)->subject.address;
-            dst->actorKey = ((EffectEvent *)arg1)->unk_08;
+            dst->actor = (Actor *)((EffectEvent *)event)->subject.address;
+            dst->actorKey = ((EffectEvent *)event)->unk_08;
         }
-    } else if (temp_t6 == 0) {
-        s32 temp_v1 = ((EffectEvent *)arg1)->subject.address;
+    } else if (kind == 0) {
+        s32 subject = ((EffectEvent *)event)->subject.address;
 
-        if ((temp_v1 == (s32)temp_v0->actor) ||
-            (((EffectEvent *)arg1)->unk_04.key == temp_v0->actorKey)) {
-            effect_destroy((u8 *)arg0);
+        if ((subject == (s32)owner->actor) ||
+            (((EffectEvent *)event)->unk_04.key == owner->actorKey)) {
+            effect_destroy((u8 *)sprite);
         }
     }
 }

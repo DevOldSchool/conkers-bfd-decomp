@@ -614,7 +614,7 @@ void holten_rope_free(void *);
 s32 swinging_beam_lamp_update_light(struct LightEffect *);
 void radial_sprite_update(struct RadialSprite *);
 void radial_sprite_emitter_update(u8 *);
-s32 func_151BD2BC(struct LightEffect *);
+s32 lit_projectile_light_check_owner(struct LightEffect *);
 s32 light_effect_joint_test_neutral_expression(struct LightEffect *);
 void scrolling_overlay_update(void *);
 void *scrolling_overlay_draw(struct ScrollingOverlayCommand *, struct ScrollingOverlayEffect *, s16);

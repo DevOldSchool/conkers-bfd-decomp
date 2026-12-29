@@ -1245,51 +1245,51 @@ typedef struct LightTarget {
     u8 eventCallback;       // row of gLightEffectPointersEventCallbacks with callbackSet 0x1F
 } LightTarget;
 
-LightEffect *light_effect_create_at_pointers(LightSettings *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s8 updateCallback,
-                  u8 eventCallback, u8 range, u8 arg7, u8 arg8, u8 arg9, u8 objectMask,
-                  u8 disabled, s32 arg12, u8 arg13, s32 group) {
+LightEffect *light_effect_create_at_pointers(LightSettings *settings, f32 *x, f32 *y, f32 *z, s8 updateCallback,
+                  u8 eventCallback, u8 range, u8 red, u8 green, u8 blue, u8 objectMask,
+                  u8 disabled, s32 dataSize, u8 eventKey, s32 group) {
     LightEffect *result;
     LightTarget payload;
     s32 position[3];
 
-    payload.x = arg1;
-    payload.y = arg2;
-    payload.z = arg3;
+    payload.x = x;
+    payload.y = y;
+    payload.z = z;
     payload.updateCallback = updateCallback;
     payload.eventCallback = eventCallback;
-    position[0] = (s32)*arg1;
-    position[1] = (s32)*arg2;
-    position[2] = (s32)*arg3;
-    result = light_effect_create(arg0, position, (s32)range, (s32)arg7,
-                            (s32)arg8, (s32)arg9, (s32)objectMask, (s32)disabled,
-                            arg12 + sizeof(payload), (s32)arg13, group);
+    position[0] = (s32)*x;
+    position[1] = (s32)*y;
+    position[2] = (s32)*z;
+    result = light_effect_create(settings, position, (s32)range, (s32)red,
+                            (s32)green, (s32)blue, (s32)objectMask, (s32)disabled,
+                            dataSize + sizeof(payload), (s32)eventKey, group);
     if (result != 0) {
         memcpy(result + 1, &payload, sizeof(payload));
     }
     return result;
 }
 
-s32 light_effect_follow_pointers(LightEffect *arg0) {
+s32 light_effect_follow_pointers(LightEffect *effect) {
     s32 result;
     s8 *handler;
 
     result = 1;
-    handler = &((LightTarget *)(arg0 + 1))->updateCallback;
-    arg0->light->position[0] = (s16)(s32)*((LightTarget *)(arg0 + 1))->x;
-    arg0->light->position[1] = (s16)(s32)*((LightTarget *)(arg0 + 1))->y;
-    arg0->light->position[2] = (s16)(s32)*((LightTarget *)(arg0 + 1))->z;
-    if (((LightTarget *)(arg0 + 1))->updateCallback != -1) {
-        return gLightEffectPointersUpdateCallbacks[*handler](arg0);
+    handler = &((LightTarget *)(effect + 1))->updateCallback;
+    effect->light->position[0] = (s16)(s32)*((LightTarget *)(effect + 1))->x;
+    effect->light->position[1] = (s16)(s32)*((LightTarget *)(effect + 1))->y;
+    effect->light->position[2] = (s16)(s32)*((LightTarget *)(effect + 1))->z;
+    if (((LightTarget *)(effect + 1))->updateCallback != -1) {
+        return gLightEffectPointersUpdateCallbacks[*handler](effect);
     }
     return result;
 }
 
-void light_effect_pointers_event(LightEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void light_effect_pointers_event(LightEffect *effect, EffectEvent *event, u8 code) {
     u8 *handler;
 
-    handler = &((LightTarget *)(arg0 + 1))->eventCallback;
-    if (gLightEffectPointersEventCallbacks[((LightTarget *)(arg0 + 1))->eventCallback] != 0) {
-        gLightEffectPointersEventCallbacks[*handler](arg0, arg1, arg2);
+    handler = &((LightTarget *)(effect + 1))->eventCallback;
+    if (gLightEffectPointersEventCallbacks[((LightTarget *)(effect + 1))->eventCallback] != 0) {
+        gLightEffectPointersEventCallbacks[*handler](effect, event, code);
     }
 }
 
@@ -1928,7 +1928,7 @@ void (*gLightEffectCyclePhaseCallbacks[])(LightEffect *) = {
     light_cycle_turn_off,
 };
 s32 (*gLightEffectPointersUpdateCallbacks[])(LightEffect *) = {
-    func_151BD2BC,
+    lit_projectile_light_check_owner,
 };
 void (*gLightEffectPointersEventCallbacks[])(LightEffect *, EffectEvent *, u8) = {
     NULL,

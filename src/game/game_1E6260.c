@@ -11,7 +11,7 @@
 /* Position and scale of the six effect sites.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Vec3f D_800AA4E0[6] = {
+const Vec3f gSwingingBeamLampPositions[6] = {
     { 1993.0f, 367.0f, 7294.0f },
     { 1993.0f, 367.0f, 6183.0f },
     { 695.0f, 737.0f, -2.0f },
@@ -19,7 +19,7 @@ const Vec3f D_800AA4E0[6] = {
     { -1860.0f, 737.0f, 1650.0f },
     { -1830.0f, 737.0f, 3017.0f },
 };
-const f32 D_800AA528[6] = { 1.0f, 1.0f, 2.0f, 2.0f, 2.0f, 2.0f };
+const f32 gSwingingBeamLampScales[6] = { 1.0f, 1.0f, 2.0f, 2.0f, 2.0f, 2.0f };
 
 void *memcpy(void *, const void *, u32);
 f32 random_fraction(void);
@@ -28,8 +28,8 @@ void *spatial_tree_find_leaf(s32, s32);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 s32 flare_beam_effect_create(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
 
-typedef struct Game1E6260Particle {
-    f32 unk_00, unk_04, unk_08, unk_0C;
+typedef struct SwingingBeamLampModelPrefix {
+    f32 groundOffset, bounce, xzScale, yScale;
     f32 rotation[3], scale[3];
     Vec3f position;
     f32 velocity[3];
@@ -38,163 +38,163 @@ typedef struct Game1E6260Particle {
     s16 timer, modelIndex;
     u8 callbackSet, unk_59[3];
     void *visibility;
-    u8 channels[8];
-    u8 matrixCallback, drawCallback, unk_6A, unk_6B;
+    u8 alphaAndCallbacks[8];
+    u8 matrixCallback, drawCallback, lightMode, unk_6B;
     s32 actor;
     u8 actorKey, unk_71;
     s16 fadeTime, fadeRate;
     u8 unk_76[2];
-} Game1E6260Particle;
+} SwingingBeamLampModelPrefix;
 
-typedef struct Game1E6260Link {
-    void *object;
-    s32 handle;
-    f32 inverse;
-} Game1E6260Link;
+typedef struct SwingingBeamLampLink {
+    void *model;
+    s32 flare;
+    f32 inverseScale;
+} SwingingBeamLampLink;
 
-typedef struct Game1E6260Light {
-    f32 field00[2];
-    f32 field08[2];
-    f32 field10, field14, field18, field1C, field20;
-    s32 field24[4];
-    s32 field34[4];
-    s32 field44;
-    f32 field48;
-    s16 field4C[4];
-    u8 field54[5];
-    s8 field59;
+typedef struct SwingingBeamLampFlare {
+    f32 nearSize[2];
+    f32 farSize[2];
+    f32 nearOffset, farOffset, nearTint, farTint, falloff;
+    s32 sampleX[4];
+    s32 sampleY[4];
+    s32 flareNode;
+    f32 size;
+    s16 packedDepth[4];
+    u8 alphaAndSet[5];
+    s8 visibleCallback;
     u8 unk_5A[6];
-} Game1E6260Light;
+} SwingingBeamLampFlare;
 
 typedef struct {
-    f32 out;
-    f32 amp;
+    f32 angleZ;
+    f32 amplitude;
     f32 phase;
     f32 speed;
-    f32 targetAmp;
+    f32 targetAmplitude;
     f32 targetSpeed;
     f32 timer;
-    f32 ampRate;
+    f32 amplitudeRate;
     f32 speedRate;
-} Osc151B9214;
+} SwingingBeamLampMotion;
 
-typedef struct Game1E6260Owner {
-    u8 unk_000[0x170];
-    Osc151B9214 osc;
-} Game1E6260Owner;
+typedef struct SwingingBeamLampModel {
+    u8 unk_0[0x170];
+    SwingingBeamLampMotion osc;
+} SwingingBeamLampModel;
 
-typedef struct Game1E6260Linked {
+typedef struct SwingingBeamLampLight {
     LightEffect light;
-    Game1E6260Link link;
-} Game1E6260Linked;
+    SwingingBeamLampLink link;
+} SwingingBeamLampLight;
 
-void swinging_beam_lamp_create(PointLight *arg0, u8 arg1, u8 arg2, s32 group) {
-    Game1E6260Owner *result;
+void swinging_beam_lamp_create(PointLight *point, u8 site, u8 eventKey, s32 group) {
+    SwingingBeamLampModel *result;
     s32 flags;
-    Game1E6260Particle particle;
-    Osc151B9214 osc;
+    SwingingBeamLampModelPrefix model;
+    SwingingBeamLampMotion osc;
     LightSettings desc;
 
-    osc.out = 0.0f;
-    osc.amp = 17.316f;
-    osc.targetAmp = 17.316f;
+    osc.angleZ = 0.0f;
+    osc.amplitude = 17.316f;
+    osc.targetAmplitude = 17.316f;
     osc.phase = random_fraction() * 6.2831855f;
     osc.speed = 0.088f;
     osc.targetSpeed = 0.088f;
-    particle.unk_00 = 1.0f;
-    particle.unk_04 = 1.0f;
-    particle.scale[0] = 1.0f;
-    particle.scale[1] = 1.0f;
-    particle.scale[2] = 1.0f;
+    model.groundOffset = 1.0f;
+    model.bounce = 1.0f;
+    model.scale[0] = 1.0f;
+    model.scale[1] = 1.0f;
+    model.scale[2] = 1.0f;
     osc.timer = 0.0f;
-    osc.ampRate = 0.0f;
+    osc.amplitudeRate = 0.0f;
     osc.speedRate = 0.0f;
-    particle.rotation[0] = 0.0f;
-    particle.rotation[1] = 0.0f;
-    particle.rotation[2] = 0.0f;
-    particle.unk_0C = D_800AA528[arg1];
-    particle.unk_08 = particle.unk_0C;
-    particle.position = D_800AA4E0[arg1];
-    particle.timer = 0x12C;
-    particle.modelIndex = 0x22;
-    particle.velocity[0] = 0.0f;
-    particle.velocity[1] = 0.0f;
-    particle.velocity[2] = 0.0f;
-    particle.rotationSpeedX = 0.0f;
-    particle.rotationSpeedY = 0.0f;
-    particle.rotationSpeedZ = 0.0f;
-    particle.gravity = 0.0f;
+    model.rotation[0] = 0.0f;
+    model.rotation[1] = 0.0f;
+    model.rotation[2] = 0.0f;
+    model.yScale = gSwingingBeamLampScales[site];
+    model.xzScale = model.yScale;
+    model.position = gSwingingBeamLampPositions[site];
+    model.timer = 0x12C;
+    model.modelIndex = 0x22;
+    model.velocity[0] = 0.0f;
+    model.velocity[1] = 0.0f;
+    model.velocity[2] = 0.0f;
+    model.rotationSpeedX = 0.0f;
+    model.rotationSpeedY = 0.0f;
+    model.rotationSpeedZ = 0.0f;
+    model.gravity = 0.0f;
     collision_select_layer(0);
-    particle.visibility = spatial_tree_find_leaf((s32)particle.position.x, (s32)particle.position.z);
-    if (particle.visibility) {
+    model.visibility = spatial_tree_find_leaf((s32)model.position.x, (s32)model.position.z);
+    if (model.visibility) {
         flags = 0x400;
     } else {
         flags = 0;
     }
-    particle.flags = flags | 0x800 | 0x100;
-    particle.callbackSet = 0;
-    particle.channels[0] = 0xFF;
-    particle.channels[1] = 9;
-    particle.channels[2] = 0;
-    particle.channels[3] = 0;
-    particle.channels[4] = 0;
-    particle.channels[5] = 0;
-    particle.channels[6] = 0;
-    particle.channels[7] = 0;
-    particle.matrixCallback = 4;
-    particle.unk_6A = 2;
-    particle.actor = 0;
-    particle.actorKey = 0;
-    particle.fadeTime = 1;
-    particle.fadeRate = 0xFF;
-    result = model_effect_create((ModelEffectParams *)&particle, 3, 0xFF, 0x24, arg2, group);
+    model.flags = flags | 0x800 | 0x100;
+    model.callbackSet = 0;
+    model.alphaAndCallbacks[0] = 0xFF;
+    model.alphaAndCallbacks[1] = 9;
+    model.alphaAndCallbacks[2] = 0;
+    model.alphaAndCallbacks[3] = 0;
+    model.alphaAndCallbacks[4] = 0;
+    model.alphaAndCallbacks[5] = 0;
+    model.alphaAndCallbacks[6] = 0;
+    model.alphaAndCallbacks[7] = 0;
+    model.matrixCallback = 4;
+    model.lightMode = 2;
+    model.actor = 0;
+    model.actorKey = 0;
+    model.fadeTime = 1;
+    model.fadeRate = 0xFF;
+    result = model_effect_create((ModelEffectParams *)&model, 3, 0xFF, 0x24, eventKey, group);
     if (result != 0) {
         memcpy(&result->osc, &osc, sizeof(osc));
         // RULE-EXCEPTION: block, link is scoped after the osc copy so sw $zero,268($sp) stays after sw $v1,264($sp) (0x151B8FA8); declared in the if body scores 18 (both blocks removed 138)
         {
-            Game1E6260Link link;
-            Game1E6260Linked *object;
+            SwingingBeamLampLink link;
+            SwingingBeamLampLight *object;
 
-            link.object = result;
-            link.handle = 0;
-            link.inverse = 1.0f / D_800AA528[arg1];
+            link.model = result;
+            link.flare = 0;
+            link.inverseScale = 1.0f / gSwingingBeamLampScales[site];
             desc.flags = 0;
             desc.updateCallback = 7;
             desc.timer = 0x12C;
             desc.callbackSet = 0x12;
-            object = (Game1E6260Linked *)light_effect_create_with_light(&desc, arg0, 0xC, arg2, group);
+            object = (SwingingBeamLampLight *)light_effect_create_with_light(&desc, point, 0xC, eventKey, group);
             if (object != 0) {
                 memcpy(&object->link, &link, sizeof(link));
                 // RULE-EXCEPTION: block, light/beam/target scoped after the link copy (0x151B9010 lw $t4,68($sp)); declared in the if body scores 120
                 {
-                    Game1E6260Light light;
+                    SwingingBeamLampFlare light;
                     BeamEffectParams beam;
-                    Game1E6260Link *target = &object->link;
+                    SwingingBeamLampLink *target = &object->link;
 
-                    light.field00[1] = D_800AA528[arg1] * 43.3f;
-                    light.field08[1] = D_800AA528[arg1] * 30.2f;
-                    light.field24[0] = -1;
-                    light.field34[0] = -1;
-                    light.field24[1] = -1;
-                    light.field34[1] = -1;
-                    light.field24[2] = -1;
-                    light.field34[2] = -1;
-                    light.field24[3] = -1;
-                    light.field00[0] = light.field00[1];
-                    light.field08[0] = light.field08[1];
-                    light.field34[3] = -1;
-                    light.field59 = -1;
-                    light.field44 = 0;
-                    light.field48 = 1.0f;
-                    light.field4C[0] = 0;
-                    light.field4C[1] = 0;
-                    light.field4C[2] = 0;
-                    light.field4C[3] = 0;
-                    light.field54[0] = 0;
-                    light.field54[1] = 0;
-                    light.field54[2] = 0;
-                    light.field54[3] = 0;
-                    light.field54[4] = 0;
+                    light.nearSize[1] = gSwingingBeamLampScales[site] * 43.3f;
+                    light.farSize[1] = gSwingingBeamLampScales[site] * 30.2f;
+                    light.sampleX[0] = -1;
+                    light.sampleY[0] = -1;
+                    light.sampleX[1] = -1;
+                    light.sampleY[1] = -1;
+                    light.sampleX[2] = -1;
+                    light.sampleY[2] = -1;
+                    light.sampleX[3] = -1;
+                    light.nearSize[0] = light.nearSize[1];
+                    light.farSize[0] = light.farSize[1];
+                    light.sampleY[3] = -1;
+                    light.visibleCallback = -1;
+                    light.flareNode = 0;
+                    light.size = 1.0f;
+                    light.packedDepth[0] = 0;
+                    light.packedDepth[1] = 0;
+                    light.packedDepth[2] = 0;
+                    light.packedDepth[3] = 0;
+                    light.alphaAndSet[0] = 0;
+                    light.alphaAndSet[1] = 0;
+                    light.alphaAndSet[2] = 0;
+                    light.alphaAndSet[3] = 0;
+                    light.alphaAndSet[4] = 0;
                     beam.texture = 0x69;
                     beam.callbackSet = 3;
                     beam.modes = 0x3403;
@@ -207,15 +207,15 @@ void swinging_beam_lamp_create(PointLight *arg0, u8 arg1, u8 arg2, s32 group) {
                     beam.colorAlpha = 0xFF;
                     beam.width = 100.0f;
                     beam.height = 100.0f;
-                    light.field10 = 0.2f;
-                    light.field14 = 0.25f;
-                    light.field18 = 0.8f;
-                    light.field1C = 0.6f;
-                    light.field20 = 0.000001f;
-                    beam.position = particle.position;
-                    beam.unk_28.x = particle.position.x;
-                    beam.unk_28.y = particle.position.y - 500.0f;
-                    beam.unk_28.z = particle.position.z;
+                    light.nearOffset = 0.2f;
+                    light.farOffset = 0.25f;
+                    light.nearTint = 0.8f;
+                    light.farTint = 0.6f;
+                    light.falloff = 0.000001f;
+                    beam.position = model.position;
+                    beam.unk_28.x = model.position.x;
+                    beam.unk_28.y = model.position.y - 500.0f;
+                    beam.unk_28.z = model.position.z;
                     beam.unk_34.x = 1.0f;
                     beam.unk_34.y = 1.0f;
                     beam.unk_34.z = 1.0f;
@@ -224,9 +224,9 @@ void swinging_beam_lamp_create(PointLight *arg0, u8 arg1, u8 arg2, s32 group) {
                     beam.intensity = 0xFF;
                     beam.unk_46 = 0;
                     beam.unk_47 = 6;
-                    beam.visibility = particle.visibility;
+                    beam.visibility = model.visibility;
                     beam.viewMask = 0xFF;
-                    target->handle = flare_beam_effect_create(&light, 0x60, &beam, 0, 0, 0, 0, -1, arg2, group);
+                    target->flare = flare_beam_effect_create(&light, 0x60, &beam, 0, 0, 0, 0, -1, eventKey, group);
                 }
             }
         }
@@ -237,20 +237,20 @@ void swinging_beam_lamp_create(PointLight *arg0, u8 arg1, u8 arg2, s32 group) {
 f32 sinf(f32);
 f32 math_wrap_two_pi(f32);                             /* extern */
 
-s32 swinging_beam_lamp_swing(ModelEffect *arg0) {
-    Osc151B9214 *s;
+s32 swinging_beam_lamp_swing(ModelEffect *model) {
+    SwingingBeamLampMotion *motion;
 
-    s = (Osc151B9214 *)(arg0 + 1);
-    s->phase += s->speed * gFrameTimeStep;
-    s->phase = math_wrap_two_pi(s->phase);
-    s->out = sinf(s->phase) * s->amp;
-    if (s->timer > 0.0f) {
-        s->timer -= gFrameTimeStep;
-        s->speed += s->speedRate * gFrameTimeStep;
-        s->amp = s->amp + s->ampRate * gFrameTimeStep;
+    motion = (SwingingBeamLampMotion *)(model + 1);
+    motion->phase += motion->speed * gFrameTimeStep;
+    motion->phase = math_wrap_two_pi(motion->phase);
+    motion->angleZ = sinf(motion->phase) * motion->amplitude;
+    if (motion->timer > 0.0f) {
+        motion->timer -= gFrameTimeStep;
+        motion->speed += motion->speedRate * gFrameTimeStep;
+        motion->amplitude = motion->amplitude + motion->amplitudeRate * gFrameTimeStep;
     } else {
-        s->speed += (s->targetSpeed - s->speed) * 0.0234f;
-        s->amp += (s->targetAmp - s->amp) * 0.0234f;
+        motion->speed += (motion->targetSpeed - motion->speed) * 0.0234f;
+        motion->amplitude += (motion->targetAmplitude - motion->amplitude) * 0.0234f;
     }
     return 1;
 }

@@ -72165,7 +72165,7 @@
           },
           "size_bytes": 248,
           "state": "matched",
-          "symbol": "func_151B9310",
+          "symbol": "swinging_beam_lamp_build_matrix",
           "vram": "0x151B9310"
         }
       },
@@ -74925,7 +74925,7 @@
           },
           "size_bytes": 172,
           "state": "matched",
-          "symbol": "func_151BE558",
+          "symbol": "blood_spray_smoke_event",
           "vram": "0x151BE558"
         }
       },
@@ -82107,7 +82107,7 @@
           },
           "size_bytes": 60,
           "state": "matched",
-          "symbol": "func_151BD2BC",
+          "symbol": "lit_projectile_light_check_owner",
           "vram": "0x151BD2BC"
         }
       },
@@ -82197,7 +82197,7 @@
           },
           "size_bytes": 88,
           "state": "matched",
-          "symbol": "func_151BD79C",
+          "symbol": "blood_spray_smoke_follow_actor",
           "vram": "0x151BD79C"
         }
       },

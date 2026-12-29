@@ -7916,3 +7916,11 @@ gLightPendulumObjectIds = 0x80082BEC;
 gLongLightPendulumObjectIds = 0x80082BF4;
 gZoneLightEventSets = 0x80082BE0;
 gZoneLightEventSets2 = 0x80082BE4;
+
+// Lights and smoke that follow moving objects. Evidence: docs/evidence/names/following_lights_and_smoke_names.md
+gSwingingBeamLampPositions = 0x800AA4E0;
+gSwingingBeamLampScales = 0x800AA528;
+swinging_beam_lamp_build_matrix = 0x151B9310; // type:func
+lit_projectile_light_check_owner = 0x151BD2BC; // type:func
+blood_spray_smoke_follow_actor = 0x151BD79C; // type:func
+blood_spray_smoke_event = 0x151BE558; // type:func
