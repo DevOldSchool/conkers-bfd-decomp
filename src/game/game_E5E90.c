@@ -8,40 +8,40 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_table_runs.md
  */
 
-typedef struct GameE5E90Object {
-    u8 pad00;
+typedef struct DebrisCollisionState {
+    u8 unk_0;
     u8 group;
-    u8 pad02[0xA];
-    u8 field0C;
-    u8 pad0D[3];
-    f32 field10;
-    f32 damping;
-    u8 pad18[8];
+    u8 unk_2[0xA];
+    u8 eventKey;
+    u8 unk_D[3];
+    f32 groundOffset;
+    f32 bounce;
+    u8 unk_18[8];
+    Vec3f rotation;
+    u8 unk_2C[0xC];
     Vec3f position;
-    u8 pad2C[0xC];
-    Vec3f origin;
     Vec3f velocity;
-    Vec3f spin;
-    u8 pad5C[4];
+    Vec3f rotationSpeed;
+    u8 unk_5C[4];
     s32 flags;
-    u8 pad64[0xE];
-    u8 field72;
-    u8 pad73[5];
-    u8 field78;
-    u8 pad79[0xAF];
-    s32 field128;
-    u8 pad12C[0x14];
-    f32 timer;
-    u8 pad144[8];
+    u8 unk_64[0xE];
+    u8 updateCallback2;
+    u8 unk_73[5];
+    u8 matrixCallback;
+    u8 unk_79[0xAF];
+    s32 groundObject;
+    u8 unk_12C[0x14];
+    f32 speed;
+    u8 unk_144[8];
     s32 maxLights;
-    u8 pad150[0x18];
-    s32 mask;
-} GameE5E90Object;
+    u8 unk_150[0x18];
+    s32 lightMask;
+} DebrisCollisionState;
 
-typedef struct GameE5E90Particle {
-    u8 pad000[0x128];
-    f32 field128[2];
-} GameE5E90Particle;
+typedef struct DebrisImpactBeam {
+    u8 unk_0[0x128];
+    f32 growthPayload[2];
+} DebrisImpactBeam;
 
 typedef struct BounceTrailBurst {
     Vec3f position;
@@ -66,14 +66,15 @@ f32 random_fraction(void);
 void *beam_effect_create_on_ground_with_lights(BeamEffectParams *, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
 void trail_motion_emit(BounceTrailBurst *, u8, s32);
 
-s32 func_150B89E0(GameE5E90Object *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
+s32 model_0d_debris_hit_ground(DebrisCollisionState *debris, f32 priorX, f32 priorY, f32 priorZ, f32 groundY,
+                               s32 triangle) {
     BeamEffectParams descriptor;
-    GameE5E90Particle *object;
-    f32 rate;
+    DebrisImpactBeam *beam;
+    f32 growthRate;
 
-    arg0->origin.y = arg0->field10 + arg4;
-    if (arg0->timer > 15.0f) {
-        if (arg0->timer > 30.0f) {
+    debris->position.y = debris->groundOffset + groundY;
+    if (debris->speed > 15.0f) {
+        if (debris->speed > 30.0f) {
             descriptor.fadeTime = 0x19;
             descriptor.fadeRate = 0xA;
             descriptor.texture = 4;
@@ -93,32 +94,32 @@ s32 func_150B89E0(GameE5E90Object *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
             descriptor.intensity = 0xFF;
             descriptor.unk_46 = 0;
             descriptor.unk_47 = 7;
-            descriptor.position.x = arg1;
+            descriptor.position.x = priorX;
             descriptor.unk_28.x = 0.0f;
             descriptor.unk_28.y = 0.0f;
             descriptor.unk_28.z = 0.0f;
             descriptor.unk_34.x = 0.0f;
             descriptor.unk_34.y = 0.0f;
             descriptor.unk_34.z = 0.0f;
-            descriptor.position.y = arg4;
-            descriptor.position.z = arg3;
-            rate = (random_fraction() * 80.0f + 50.0f) * 1e-05f;
-            descriptor.groundMaterial = arg0->field128;
-            object = beam_effect_create_on_ground_with_lights(&descriptor, (s32)gBeamDefaultColors, 0x18, 0, 0,
+            descriptor.position.y = groundY;
+            descriptor.position.z = priorZ;
+            growthRate = (random_fraction() * 80.0f + 50.0f) * 1e-05f;
+            descriptor.groundMaterial = debris->groundObject;
+            beam = beam_effect_create_on_ground_with_lights(&descriptor, (s32)gBeamDefaultColors, 0x18, 0, 0,
                                    (random_u32() & 1) * 2 + (random_u32() & 1),
                                    random_u32() & 0xFF, 500.0f, 500.0f, 0,
-                                   arg5, arg0->maxLights, arg0->mask, 0, 8,
-                                   arg0->field0C, arg0->group);
-            if (object != NULL) {
-                /* The original copies 8 bytes from the 4-byte rate local. */
-                memcpy(object->field128, &rate, 8);
+                                   triangle, debris->maxLights, debris->lightMask, 0, 8,
+                                   debris->eventKey, debris->group);
+            if (beam != NULL) {
+                /* The original copies 8 bytes from the 4-byte growthRate local. */
+                memcpy(beam->growthPayload, &growthRate, 8);
             }
             {
                 BounceTrailBurst burst;
 
-                burst.position.x = arg1;
-                burst.position.y = arg4;
-                burst.position.z = arg3;
+                burst.position.x = priorX;
+                burst.position.y = groundY;
+                burst.position.z = priorZ;
                 burst.widthBase = 3.0f;
                 burst.widthRange = 3.0f;
                 burst.gravityBase = 0.661f;
@@ -147,8 +148,8 @@ s32 func_150B89E0(GameE5E90Object *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
                 burst.intensity = 0;
                 burst.alphaBase = 0x9B;
                 burst.alphaRange = 0x64;
-                burst.maxLights = arg0->maxLights;
-                burst.lightMask = arg0->mask;
+                burst.maxLights = debris->maxLights;
+                burst.lightMask = debris->lightMask;
                 burst.renderSettings[0] = 0;
                 burst.renderSettings[1] = 0x220005;
                 burst.renderSettings[2] = 0x1D0600;
@@ -160,45 +161,45 @@ s32 func_150B89E0(GameE5E90Object *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
                 burst.envMode = 7;
                 burst.fadeOutStart = 0xA;
                 burst.fadeOutRate = 0x19;
-                burst.groundMaterial = arg0->field128;
-                trail_motion_emit(&burst, arg0->field0C, arg0->group);
+                burst.groundMaterial = debris->groundObject;
+                trail_motion_emit(&burst, debris->eventKey, debris->group);
             }
-            sound_play(D_80088734[random_u32() & 1], 0x7D00, 0, 0, 0,
-                          arg0->origin.x, arg4 + 25.0f, arg0->origin.z, 1000, 4000);
+            sound_play(gDebrisBreakSounds[random_u32() & 1], 0x7D00, 0, 0, 0,
+                          debris->position.x, groundY + 25.0f, debris->position.z, 1000, 4000);
             return 0;
         }
-        arg0->velocity.x *= arg0->damping;
-        arg0->velocity.y = -arg0->velocity.y * arg0->damping;
-        arg0->velocity.z *= arg0->damping;
-        arg0->spin.x *= arg0->damping;
-        arg0->spin.y *= arg0->damping;
-        arg0->spin.z *= arg0->damping;
-        sound_play(D_8008873C, 0x7D00, 0, 0, 0, arg0->origin.x, arg0->origin.y,
-                      arg0->origin.z, 1000, 4000);
+        debris->velocity.x *= debris->bounce;
+        debris->velocity.y = -debris->velocity.y * debris->bounce;
+        debris->velocity.z *= debris->bounce;
+        debris->rotationSpeed.x *= debris->bounce;
+        debris->rotationSpeed.y *= debris->bounce;
+        debris->rotationSpeed.z *= debris->bounce;
+        sound_play(gDebrisBounceSound, 0x7D00, 0, 0, 0, debris->position.x, debris->position.y,
+                      debris->position.z, 1000, 4000);
     } else {
         f32 matrix[4][4];
 
-        arg0->field72 = 1;
-        arg0->field78 = 1;
-        arg0->flags &= ~0xFF;
-        matrix_rotate(matrix, arg0->position.x, arg0->position.y, arg0->position.z);
-        matrix_transform_point(matrix, 0.0f, 0.0f, 200.0f, &arg0->position.x, &arg0->position.y,
-                      &arg0->position.z);
-        arg0->position.x += arg0->origin.x;
-        arg0->position.y += arg0->origin.y;
-        arg0->position.z += arg0->origin.z;
+        debris->updateCallback2 = 1;
+        debris->matrixCallback = 1;
+        debris->flags &= ~0xFF;
+        matrix_rotate(matrix, debris->rotation.x, debris->rotation.y, debris->rotation.z);
+        matrix_transform_point(matrix, 0.0f, 0.0f, 200.0f, &debris->rotation.x, &debris->rotation.y,
+                      &debris->rotation.z);
+        debris->rotation.x += debris->position.x;
+        debris->rotation.y += debris->position.y;
+        debris->rotation.z += debris->position.z;
     }
     return 1;
 }
 
-typedef struct GameE5E90Surface {
-    s16 data[9];
-} GameE5E90Surface;
+typedef struct DebrisHitTriangle {
+    s16 points[9];
+} DebrisHitTriangle;
 
 typedef struct ImpactSurfaceTrailBurst {
     Vec3f position;
     Vec3f normal;
-    GameE5E90Surface surface;
+    DebrisHitTriangle surface;
     u8 unk_2A[2];
     f32 spread;
     f32 widthBase, widthRange, gravityBase, gravityRange, speedBase, speedRange;
@@ -213,10 +214,10 @@ typedef struct ImpactSurfaceTrailBurst {
     s32 groundMaterial;
 } ImpactSurfaceTrailBurst;
 
-typedef struct GameE5E90Target {
-    u8 pad00[0x14];
+typedef struct DebrisWallProbe {
+    u8 unk_0[0x14];
     Vec3f position;
-} GameE5E90Target;
+} DebrisWallProbe;
 
 s32 zone_point_in_neutral_subtype(s32, s16, s16, s16);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *,
@@ -226,26 +227,27 @@ void trail_motion_emit_from_surface(ImpactSurfaceTrailBurst *, u8, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-s32 func_150B8F44(GameE5E90Object *arg0, GameE5E90Target *arg1, f32 arg2, f32 arg3, f32 arg4) {
-    f32 height;
+s32 model_0d_debris_hit_wall(DebrisCollisionState *debris, DebrisWallProbe *probe, f32 priorX, f32 priorY,
+                             f32 priorZ) {
+    f32 speedDifference;
 
-    height = arg0->timer - fabsf(arg0->velocity.y);
-    if (height > 6.0f) {
-        if (zone_point_in_neutral_subtype(1, arg1->position.x, arg1->position.y, arg1->position.z) == 0) {
+    speedDifference = debris->speed - fabsf(debris->velocity.y);
+    if (speedDifference > 6.0f) {
+        if (zone_point_in_neutral_subtype(1, probe->position.x, probe->position.y, probe->position.z) == 0) {
             Vec3f delta;
             Vec3f hit;
-            GameE5E90Surface surface;
-            s32 id;
+            DebrisHitTriangle surface;
+            s32 objectId;
             BeamEffectParams descriptor;
-            GameE5E90Particle *object;
-            f32 rate;
+            DebrisImpactBeam *beam;
+            f32 growthRate;
 
-            delta.x = arg0->origin.x - arg2;
-            delta.y = arg0->origin.y - arg3;
-            delta.z = arg0->origin.z - arg4;
-            if (collision_cast_ray(arg2, arg3, arg4, delta.x, delta.y, delta.z, NULL, surface.data,
-                              &hit.x, &hit.y, &hit.z, NULL, &id, NULL, 0.0f) != 0) {
-                switch (placed_object_allows_surface_mark(id)) {
+            delta.x = debris->position.x - priorX;
+            delta.y = debris->position.y - priorY;
+            delta.z = debris->position.z - priorZ;
+            if (collision_cast_ray(priorX, priorY, priorZ, delta.x, delta.y, delta.z, NULL, surface.points,
+                              &hit.x, &hit.y, &hit.z, NULL, &objectId, NULL, 0.0f) != 0) {
+                switch (placed_object_allows_surface_mark(objectId)) {
                 case 0:
                     break;
                 default:
@@ -275,16 +277,16 @@ s32 func_150B8F44(GameE5E90Object *arg0, GameE5E90Target *arg1, f32 arg2, f32 ar
                     descriptor.unk_34.x = 0.0f;
                     descriptor.unk_34.y = 0.0f;
                     descriptor.unk_34.z = 0.0f;
-                    rate = (random_fraction() * 80.0f + 50.0f) * 1e-05f;
-                    descriptor.groundMaterial = arg0->field128;
-                    object = beam_effect_create_on_ground_with_lights(&descriptor, (s32)gBeamDefaultColors, 0x18, 0, 0,
+                    growthRate = (random_fraction() * 80.0f + 50.0f) * 1e-05f;
+                    descriptor.groundMaterial = debris->groundObject;
+                    beam = beam_effect_create_on_ground_with_lights(&descriptor, (s32)gBeamDefaultColors, 0x18, 0, 0,
                                            (random_u32() & 1) * 2 + (random_u32() & 1),
                                            random_u32() & 0xFF, 500.0f, 500.0f, 0,
-                                           (s32)&surface, arg0->maxLights, arg0->mask, 0, 8,
-                                           arg0->field0C, arg0->group);
-                    if (object != NULL) {
-                        /* The original copies 8 bytes from the 4-byte rate local. */
-                        memcpy(object->field128, &rate, 8);
+                                           (s32)&surface, debris->maxLights, debris->lightMask, 0, 8,
+                                           debris->eventKey, debris->group);
+                    if (beam != NULL) {
+                        /* The original copies 8 bytes from the 4-byte growthRate local. */
+                        memcpy(beam->growthPayload, &growthRate, 8);
                     }
                     break;
                 }
@@ -321,8 +323,8 @@ s32 func_150B8F44(GameE5E90Object *arg0, GameE5E90Target *arg1, f32 arg2, f32 ar
                     burst.intensity = 0;
                     burst.alphaBase = 0x9B;
                     burst.alphaRange = 0x64;
-                    burst.maxLights = arg0->maxLights;
-                    burst.lightMask = arg0->mask;
+                    burst.maxLights = debris->maxLights;
+                    burst.lightMask = debris->lightMask;
                     burst.renderSettings[0] = 0;
                     burst.renderSettings[1] = 0x220005;
                     burst.renderSettings[2] = 0x1D0600;
@@ -334,27 +336,27 @@ s32 func_150B8F44(GameE5E90Object *arg0, GameE5E90Target *arg1, f32 arg2, f32 ar
                     burst.envMode = 7;
                     burst.fadeOutStart = 0xA;
                     burst.fadeOutRate = 0x19;
-                    burst.groundMaterial = arg0->field128;
-                    trail_motion_emit_from_surface(&burst, arg0->field0C, arg0->group);
+                    burst.groundMaterial = debris->groundObject;
+                    trail_motion_emit_from_surface(&burst, debris->eventKey, debris->group);
                 }
             }
         }
-        sound_play(D_80088734[random_u32() & 1], 0x7D00, 0, 0, 0,
-                      arg0->origin.x, arg0->origin.y, arg0->origin.z, 1000, 4000);
+        sound_play(gDebrisBreakSounds[random_u32() & 1], 0x7D00, 0, 0, 0,
+                      debris->position.x, debris->position.y, debris->position.z, 1000, 4000);
         return 0;
     }
-    arg0->velocity.x = 0.0f;
-    arg0->velocity.z = 0.0f;
-    if (arg0->velocity.y > 0.0f) {
-        arg0->velocity.y *= arg0->damping;
+    debris->velocity.x = 0.0f;
+    debris->velocity.z = 0.0f;
+    if (debris->velocity.y > 0.0f) {
+        debris->velocity.y *= debris->bounce;
     }
-    arg0->origin.x = arg1->position.x;
-    arg0->origin.y = arg1->position.y;
-    arg0->origin.z = arg1->position.z;
-    arg0->spin.x *= arg0->damping;
-    arg0->spin.y *= arg0->damping;
-    arg0->spin.z *= arg0->damping;
-    sound_play(D_8008873C, 0xFA00, 0, 0, 0, arg1->position.x, arg1->position.y,
-                  arg1->position.z, 1000, 4000);
+    debris->position.x = probe->position.x;
+    debris->position.y = probe->position.y;
+    debris->position.z = probe->position.z;
+    debris->rotationSpeed.x *= debris->bounce;
+    debris->rotationSpeed.y *= debris->bounce;
+    debris->rotationSpeed.z *= debris->bounce;
+    sound_play(gDebrisBounceSound, 0xFA00, 0, 0, 0, probe->position.x, probe->position.y,
+                  probe->position.z, 1000, 4000);
     return 1;
 }

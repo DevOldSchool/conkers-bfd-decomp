@@ -10,10 +10,10 @@ void *actor_find_by_id(u8);
 
 void func_15008A10(void) {
     gConkerActor = actor_find_by_id(1);
-    D_80088724.x = 0.0f;
-    D_80088724.y = 0.0f;
-    D_80088724.z = 0.0f;
-    D_80088730 = actor_find_by_id(1);
+    gDebrisLookTarget.x = 0.0f;
+    gDebrisLookTarget.y = 0.0f;
+    gDebrisLookTarget.z = 0.0f;
+    gDebrisContactActor = actor_find_by_id(1);
 }
 
 void fades_reset(void) {

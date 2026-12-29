@@ -979,14 +979,14 @@ s32 func_1519ED24(void *);
 s32 func_150F48D0(void *);
 s32 func_151C7038(ModelEffect *);
 s32 dog_fish_life_model_update(ModelEffect *);
-s32 func_150B963C(void *);
+s32 model_0d_debris_track_conker(void *);
 s32 falling_fragment_split_at_ground(void *);
 s32 fragment_test_ground_height(void *);
 s32 fragment_fade_by_height_and_time(void *);
 s32 explosion_debris_update_trail(void *);
 s32 func_150C7670(void *);
 s32 func_150F4A38(void *);
-s32 func_150B89E0(void *, f32, f32, f32, f32, s32);
+s32 model_0d_debris_hit_ground(void *, f32, f32, f32, f32, s32);
 s32 func_150BCFB8(ModelEffect *, s32, s32, s32, f32);
 s32 model_effect_bounce_on_ground(void *, s32, s32, s32, f32, void *);
 s32 explosion_debris_hit_ground(void *, f32, s32, f32, f32);
@@ -995,10 +995,10 @@ s32 head_model_land(void *, s32, s32, s32, f32, s32);
 s32 head_part_land(void *, s32, s32, s32, f32, s32);
 s32 rock_fragment_break_on_ground(void *, s32, s32, s32, f32);
 s32 impact_debris_split_or_bounce(ModelEffect *, f32, f32, f32, f32, s32);
-s32 func_150B8F44(void *, void *, f32, f32, f32);
+s32 model_0d_debris_hit_wall(void *, void *, f32, f32, f32);
 void explosion_debris_expire(void *);
 void func_151B5FCC(ModelEffect *);
-s32 func_150B9D14(void *, void *);
+s32 model_effect_matrix_look_at_point(void *, void *);
 s32 func_150C773C(void *, s32);
 s32 func_151B9310(s32, void *);
 void rocket_free_later(void *);
@@ -1044,7 +1044,7 @@ ModelEffectUpdateCallback gModelEffectUpdateCallbacks[] = {
 };
 ModelEffectUpdateCallback gModelEffectUpdateCallbacks2[] = {
     NULL,
-    (ModelEffectUpdateCallback)func_150B963C,
+    (ModelEffectUpdateCallback)model_0d_debris_track_conker,
     (ModelEffectUpdateCallback)falling_fragment_split_at_ground,
     (ModelEffectUpdateCallback)fragment_test_ground_height,
     (ModelEffectUpdateCallback)fragment_fade_by_height_and_time,
@@ -1054,7 +1054,7 @@ ModelEffectUpdateCallback gModelEffectUpdateCallbacks2[] = {
 };
 s32 (*gModelEffectGroundCallbacks[])(void *, f32, f32, f32, f32, void *) = {
     NULL,
-    (ModelGroundCallback)func_150B89E0,
+    (ModelGroundCallback)model_0d_debris_hit_ground,
     (ModelGroundCallback)func_150BCFB8,
     (ModelGroundCallback)model_effect_bounce_on_ground,
     (ModelGroundCallback)explosion_debris_hit_ground,
@@ -1074,7 +1074,7 @@ s32 (*gModelEffectSecondListCallbacks[])(void *, f32, f32, f32, f32) = {
 };
 s32 (*gModelEffectWallCallbacks[])(void *, void *, f32, f32, f32) = {
     NULL,
-    (ModelWallCallback)func_150B8F44,
+    (ModelWallCallback)model_0d_debris_hit_wall,
 };
 ModelEffectExpiredCallback gModelEffectExpiredCallbacks[] = {
     NULL,
@@ -1086,7 +1086,7 @@ ModelEffectUpdateCallback gModelEffectImpactCallbacks[] = {
 };
 s32 (*gModelEffectMatrixCallbacks[])(void *, void *) = {
     (ModelMatrixCallback)model_effect_build_scaled_matrix,
-    (ModelMatrixCallback)func_150B9D14,
+    (ModelMatrixCallback)model_effect_matrix_look_at_point,
     (ModelMatrixCallback)model_effect_build_matrix,
     (ModelMatrixCallback)func_150C773C,
     (ModelMatrixCallback)func_151B9310,

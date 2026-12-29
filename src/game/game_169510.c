@@ -1981,7 +1981,7 @@ typedef void (*QuadBeamFreeCallback)(void);
 typedef void (*BeamEventCallback)(void *, s32, u8);
 
 s32 quad_effect_update_fade_out(QuadEffect *);
-s32 func_150B961C(void *);
+s32 quad_effect_fade_last_64_ticks(void *);
 s32 func_150BA35C(void *);
 s32 quad_effect_fade_32_slot_4(void *);
 s32 quad_effect_fade_32_slot_5(void *);
@@ -1997,7 +1997,7 @@ s32 actor_state_detach_surface_mark(void *);
 s32 actor_state_detach_mark_8(void *);
 s32 actor_state_detach_mark_9(void *);
 s32 flare_beam_update_on_joint(void *);
-s32 func_150B9560(BeamEffect *);
+s32 beam_effect_fall_and_stretch(BeamEffect *);
 s32 func_150BA37C(void *);
 s32 func_1514A4EC(void *);
 s32 func_1514A594(void *);
@@ -2033,7 +2033,7 @@ s32 target_ring_beam_update(u8 *);
 s32 func_1519EF04(void *);
 s32 canyon_zone_beam_update(void *);
 s32 muzzle_flash_update_endpoints(void *);
-s32 func_150B95FC(void *);
+s32 beam_effect_fade_last_32_ticks(void *);
 s32 func_150BA424(void *);
 void flare_beam_update_linked_position(void *);
 s32 func_1514A19C(void *);
@@ -2146,7 +2146,7 @@ void target_ring_beam_event(s32, s32, u8);
 s32 (*gQuadEffectUpdateCallbacks[])(u8 *) = {
     NULL,
     (QuadUpdateCallback)quad_effect_update_fade_out,
-    (QuadUpdateCallback)func_150B961C,
+    (QuadUpdateCallback)quad_effect_fade_last_64_ticks,
     (QuadUpdateCallback)func_150BA35C,
     (QuadUpdateCallback)quad_effect_fade_32_slot_4,
     (QuadUpdateCallback)quad_effect_fade_32_slot_5,
@@ -2169,7 +2169,7 @@ s32 (*gBeamEffectUpdateCallbacks[])(void *) = {
     NULL,
     (BeamUpdateCallback)beam_effect_update_motion,
     (BeamUpdateCallback)flare_beam_update_on_joint,
-    (BeamUpdateCallback)func_150B9560,
+    (BeamUpdateCallback)beam_effect_fall_and_stretch,
     (BeamUpdateCallback)func_150BA37C,
     (BeamUpdateCallback)func_1514A4EC,
     (BeamUpdateCallback)func_1514A594,
@@ -2211,7 +2211,7 @@ s32 (*gBeamEffectUpdateCallbacks[])(void *) = {
 };
 s32 (*gBeamEffectUpdateCallbacks2[])(void *) = {
     NULL,
-    (BeamUpdateCallback)func_150B95FC,
+    (BeamUpdateCallback)beam_effect_fade_last_32_ticks,
     (BeamUpdateCallback)func_150BA424,
     (BeamUpdateCallback)flare_beam_update_linked_position,
     (BeamUpdateCallback)func_1514A19C,

@@ -7526,3 +7526,18 @@ rock_fragment_break_on_ground = 0x150C01DC; // type:func
 gRockFragmentChipModel = 0x800A0100;
 gRockFragmentChipScale = 0x800A0104;
 particle_emitter_create_mirrored_z_pair = 0x150BEF7C; // type:func
+
+// Debris collision and tracking for actor model 0x0D. Evidence: docs/evidence/names/model_0d_debris_names.md
+model_0d_debris_hit_ground = 0x150B89E0; // type:func
+model_0d_debris_hit_wall = 0x150B8F44; // type:func
+model_0d_debris_track_conker = 0x150B963C; // type:func
+model_effect_matrix_look_at_point = 0x150B9D14; // type:func
+gDebrisLookTarget = 0x80088724;
+gDebrisContactActor = 0x80088730;
+gDebrisBreakSounds = 0x80088734;
+gDebrisBounceSound = 0x8008873C;
+gDebrisContactSound = 0x80088740;
+beam_effect_fall_and_stretch = 0x150B9560; // type:func
+beam_effect_fade_last_32_ticks = 0x150B95FC; // type:func
+quad_effect_fade_last_64_ticks = 0x150B961C; // type:func
+drip_sprite_place_quad_on_frame_minus_one = 0x150B9D8C; // type:func
