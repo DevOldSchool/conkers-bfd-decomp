@@ -63,7 +63,7 @@ s32 D_800901C4[11] = {
  * id for each frame: texture_source_resolve of game_C2350 reads table[frame >> 8]. Every u32 array of this file is a
  * frame table. One that a gTextureSources entry points at has the entry's index beside it; the others stand
  * before their records. */
-u32 D_800901F0[5] = { 0x909, 0x90B, 0x90C, 0x90D, 0x90E };
+u32 gFlameTexture113Ids[5] = { 0x909, 0x90B, 0x90C, 0x90D, 0x90E };
 
 /* In game_10B7D0, placed_object_bind_rotating_texture_pairs uses state->kind to select a row
  * and passes both IDs to flat_asset_load. Two rows fit up to D_80090214. The index is unchecked. */
@@ -137,7 +137,7 @@ u32 D_80090358[12] = {
 TextureSource D_80090388 = { { (u32)D_80090358 }, 12, 0, 44, 44, 0, 2 };
 
 /* Not read: two records that no instruction and no data word names. The first has the same bytes as
- * D_800903D4. */
+ * gAirBubbleTexture. */
 TextureSource D_80090394 = { { 0x4B2 }, 1, 0, 32, 32, 5, 2 };
 TextureSource D_800903A0 = { { 0x619 }, 1, 0, 32, 32, 0, 2 };
 
@@ -149,9 +149,9 @@ u32 D_800903B8[1] = { 0x50D };
 TextureSource D_800903BC = { { (u32)D_800903B8 }, 1, 0, 32, 16, 0, 2 };
 
 /* Named by gEffectTextureSources. game_109220 also stores D_800903C8 in an effect descriptor, and air_bubbles_draw of
- * game_BC510 draws D_800903D4. */
+ * game_BC510 draws gAirBubbleTexture. */
 TextureSource D_800903C8 = { { 0x714 }, 1, 0, 16, 16, 3, 1 };
-TextureSource D_800903D4 = { { 0x4B2 }, 1, 0, 32, 32, 5, 2 };
+TextureSource gAirBubbleTexture = { { 0x4B2 }, 1, 0, 32, 32, 5, 2 };
 
 /* gExpandingQuadTexture is the record expanding_quad_draw_setup of game_193430 selects; game_109220 stores D_80090414 in an effect
  * descriptor. */
@@ -161,7 +161,7 @@ u32 D_80090400[5] = { 0xFD3, 0xFD4, 0xFD5, 0xFD6, 0xFD7 };
 TextureSource D_80090414 = { { (u32)D_80090400 }, 5, 0, 32, 32, 0, 3 };
 
 /* Named by gEffectTextureSources. effects/characterflamethrower and game_108E90 also store D_80090514 in a descriptor
- * and game_111A00 gShotImpactKind8Texture; moving_effect_draw of game_1944C0 compares a source with D_8009053C. */
+ * and game_111A00 gShotImpactKind8Texture; moving_effect_draw of game_1944C0 compares a source with gPuffTexture. */
 TextureSource D_80090420 = { { 0x52F }, 1, 0, 16, 16, 3, 1 };
 TextureSource D_8009042C = { { 0xB05 }, 1, 0, 32, 32, 0, 3 };
 TextureSource D_80090438 = { { 0xB06 }, 1, 0, 32, 32, 0, 3 };
@@ -184,8 +184,8 @@ TextureSource D_80090508 = { { 0x1E30 }, 1, 0, 32, 32, 0, 3 };
 TextureSource D_80090514 = { { 0xBA6 }, 1, 0, 16, 16, 0, 3 };
 TextureSource gShotImpactKind8Texture = { { 0x1C2B }, 1, 0, 16, 16, 0, 3 };
 TextureSource D_8009052C = { { 0x4BD }, 1, 0, 16, 16, 5, 2 };
-u32 D_80090538[1] = { 0x721 };
-TextureSource D_8009053C = { { (u32)D_80090538 }, 1, 0, 32, 32, 3, 1 };
+u32 gPuffTextureIds[1] = { 0x721 };
+TextureSource gPuffTexture = { { (u32)gPuffTextureIds }, 1, 0, 32, 32, 3, 1 };
 
 /* gTripleStripTexture is the record triple_strip_draw_setup of game_193E50 selects. The five after it are drawn by game_197F20,
  * which also reads the width and height of D_8009055C and D_8009057C. D_8009055C is a table of one: six of
@@ -269,10 +269,10 @@ u32 D_800907C0[5] = { 0x1034, 0x1035, 0x1036, 0x1037, 0x1038 };
 TextureSource D_800907D4 = { { (u32)D_800907AC }, 5, 0, 32, 32, 0, 3 };
 TextureSource D_800907E0 = { { (u32)D_800907C0 }, 5, 0, 32, 32, 0, 3 };
 
-/* Named by gEffectTextureSources; moving_effect_draw compares a source with D_800907FC. */
+/* Named by gEffectTextureSources; moving_effect_draw compares a source with gBlueEnvMovingTexture. */
 TextureSource D_800907EC = { { 0x102E }, 1, 0, 16, 64, 0, 3 };
-u32 D_800907F8[1] = { 0x103C };
-TextureSource D_800907FC = { { (u32)D_800907F8 }, 1, 0, 32, 32, 4, 1 };
+u32 gBlueEnvMovingTextureIds[1] = { 0x103C };
+TextureSource gBlueEnvMovingTexture = { { (u32)gBlueEnvMovingTextureIds }, 1, 0, 32, 32, 4, 1 };
 u32 D_80090808[1] = { 0x103D };
 TextureSource D_8009080C = { { (u32)D_80090808 }, 1, 0, 16, 16, 5, 2 };
 
@@ -294,7 +294,7 @@ u32 D_8009084C[1] = { 0x4BB }; /* [35] */
 u32 D_80090850[1] = { 0x4BC }; /* [36] */
 u32 D_80090854[1] = { 0x4C0 }; /* [38] */
 u32 D_80090858[1] = { 0x1C03 }; /* [18] */
-u32 D_8009085C[1] = { 0xBA6 }; /* [40] */
+u32 gFlameColumnParticleTextureIds[1] = { 0xBA6 }; /* [40] */
 u32 gGroundDustTextureIds[1] = { 0x721 }; /* [41] */
 u32 D_80090864[1] = { 0x71F }; /* [108] */
 u32 D_80090868[3] = { 0x931, 0x932, 0x933 }; /* [42] */
@@ -312,7 +312,7 @@ u32 D_8009089C[1] = { 0x189 }; /* [51] */
 u32 D_800908A0[1] = { 0x18A }; /* [52] */
 u32 D_800908A4[1] = { 0x183 }; /* [53] */
 u32 D_800908A8[1] = { 0x184 }; /* [54] */
-u32 D_800908AC[20] = {
+u32 gGroundGlowTextureIds[20] = {
     0xED9, 0xED9, 0xEDF, 0xEDF, 0xEE0, 0xEE0, 0xEE1, 0xEE1, 0xEE2, 0xEE2,
     0xEDA, 0xEDA, 0xEDB, 0xEDB, 0xEDC, 0xEDC, 0xEDD, 0xEDD, 0xEDE, 0xEDE,
 }; /* [56] */
@@ -378,7 +378,7 @@ u32 D_800909D8[5] = { 0x1034, 0x1035, 0x1036, 0x1037, 0x1038 }; /* [103] */
 u32 D_800909EC[1] = { 0x11F }; /* [104] */
 u32 D_800909F0[1] = { 0x173 }; /* [105] */
 u32 D_800909F4[1] = { 0xFD8 }; /* [106] */
-u32 D_800909F8[1] = { 0x916 }; /* [107] */
+u32 gFlameColumnTextureIds[1] = { 0x916 }; /* [107] */
 u32 D_800909FC[1] = { 0x4C2 }; /* [109] */
 u32 D_80090A00[1] = { 0x4BF }; /* [110] */
 u32 D_80090A04[1] = { 0x4C1 }; /* [111] */
@@ -477,8 +477,8 @@ extern u32 D_8009152C[1];
 extern u32 D_80091530[1];
 extern u32 D_80091534[1];
 extern u32 D_80091538[1];
-extern u32 D_8009153C[5];
-extern u32 D_80091550[5];
+extern u32 gFlameTexture19Ids[5];
+extern u32 gFlameTexture20Ids[5];
 extern u32 D_800915BC[5];
 extern u32 D_800915D0[1];
 extern u32 D_800915D4[1];
@@ -513,8 +513,8 @@ TextureSource gTextureSources[207] = {
     /*  16 */ { { (u32)D_80091534 }, 1, 0, 32, 32, 0, 3 },
     /*  17 */ { { (u32)D_80091538 }, 1, 0, 32, 32, 0, 3 },
     /*  18 */ { { (u32)D_80090858 }, 1, 0, 32, 32, 0, 3 },
-    /*  19 */ { { (u32)D_8009153C }, 5, 0, 16, 32, 0, 3 },
-    /*  20 */ { { (u32)D_80091550 }, 5, 0, 16, 32, 0, 3 },
+    /*  19 */ { { (u32)gFlameTexture19Ids }, 5, 0, 16, 32, 0, 3 },
+    /*  20 */ { { (u32)gFlameTexture20Ids }, 5, 0, 16, 32, 0, 3 },
     /*  21 */ { { (u32)D_800917E8 }, 1, 0, 64, 64, 4, 1 },
     /*  22 */ { { (u32)D_80090818 }, 1, 0, 32, 32, 3, 1 },
     /*  23 */ { { (u32)D_800915BC }, 5, 0, 64, 64, 4, 1 },
@@ -534,7 +534,7 @@ TextureSource gTextureSources[207] = {
     /*  37 */ { { (u32)D_8009081C }, 1, 0, 16, 16, 0, 3 },
     /*  38 */ { { (u32)D_80090854 }, 1, 0, 16, 16, 5, 2 },
     /*  39 */ { { (u32)D_80090880 }, 1, 0, 32, 32, 0, 3 },
-    /*  40 */ { { (u32)D_8009085C }, 1, 0, 16, 16, 0, 3 },
+    /*  40 */ { { (u32)gFlameColumnParticleTextureIds }, 1, 0, 16, 16, 0, 3 },
     /*  41 */ { { (u32)gGroundDustTextureIds }, 1, 0, 32, 32, 3, 1 },
     /*  42 */ { { (u32)D_80090868 }, 3, 0, 64, 64, 4, 0 },
     /*  43 */ { { (u32)gSparkingWallSpriteTextureIds }, 1, 0, 16, 16, 3, 2 },
@@ -550,7 +550,7 @@ TextureSource gTextureSources[207] = {
     /*  53 */ { { (u32)D_800908A4 }, 1, 0, 64, 16, 0, 3 },
     /*  54 */ { { (u32)D_800908A8 }, 1, 0, 16, 16, 0, 3 },
     /*  55 */ { { 0x734 }, 1, 0, 32, 64, 2, 1 },
-    /*  56 */ { { (u32)D_800908AC }, 20, 0, 64, 64, 4, 1 },
+    /*  56 */ { { (u32)gGroundGlowTextureIds }, 20, 0, 64, 64, 4, 1 },
     /*  57 */ { { (u32)D_800908FC }, 1, 0, 32, 16, 3, 2 },
     /*  58 */ { { (u32)D_80090900 }, 1, 0, 32, 32, 0, 3 },
     /*  59 */ { { (u32)D_80090904 }, 1, 0, 32, 32, 0, 3 },
@@ -601,13 +601,13 @@ TextureSource gTextureSources[207] = {
     /* 104 */ { { (u32)D_800909EC }, 1, 0, 32, 32, 0, 3 },
     /* 105 */ { { (u32)D_800909F0 }, 1, 0, 64, 64, 4, 1 },
     /* 106 */ { { (u32)D_800909F4 }, 1, 0, 16, 64, 0, 3 },
-    /* 107 */ { { (u32)D_800909F8 }, 1, 0, 32, 32, 0, 3 },
+    /* 107 */ { { (u32)gFlameColumnTextureIds }, 1, 0, 32, 32, 0, 3 },
     /* 108 */ { { (u32)D_80090864 }, 1, 0, 32, 32, 4, 1 },
     /* 109 */ { { (u32)D_800909FC }, 1, 0, 16, 32, 5, 2 },
     /* 110 */ { { (u32)D_80090A00 }, 1, 0, 16, 32, 5, 2 },
     /* 111 */ { { (u32)D_80090A04 }, 1, 0, 16, 16, 5, 2 },
     /* 112 */ { { (u32)D_80090A08 }, 1, 0, 16, 16, 5, 2 },
-    /* 113 */ { { (u32)D_800901F0 }, 5, 0, 16, 32, 0, 3 },
+    /* 113 */ { { (u32)gFlameTexture113Ids }, 5, 0, 16, 32, 0, 3 },
     /* 114 */ { { (u32)D_800909BC }, 1, 0, 32, 32, 4, 1 },
     /* 115 */ { { (u32)D_800909C0 }, 1, 0, 32, 32, 4, 1 },
     /* 116 */ { { (u32)D_80090A0C }, 3, 0, 64, 32, 0, 2 },
@@ -715,8 +715,8 @@ u32 D_8009152C[1] = { 0xFDA }; /* [30] */
 u32 D_80091530[1] = { 0x1C5C }; /* [15] */
 u32 D_80091534[1] = { 0x1C5D }; /* [16] */
 u32 D_80091538[1] = { 0x1C5E }; /* [17] */
-u32 D_8009153C[5] = { 0x8FF, 0x900, 0x901, 0x902, 0x903 }; /* [19] */
-u32 D_80091550[5] = { 0x904, 0x905, 0x906, 0x907, 0x908 }; /* [20] */
+u32 gFlameTexture19Ids[5] = { 0x8FF, 0x900, 0x901, 0x902, 0x903 }; /* [19] */
+u32 gFlameTexture20Ids[5] = { 0x904, 0x905, 0x906, 0x907, 0x908 }; /* [20] */
 
 /* Texture ids that texture_get_image of game_16EE20 and trail_motion_draw of game_175250 index with a number from
  * effect data. Count by fit: 16 words reach D_800915A4. */

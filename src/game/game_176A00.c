@@ -8,65 +8,66 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_extended.md
  */
 
-typedef struct Game176A00Emitter {
+typedef struct FlameParams {
     Vec3f position;
-    f32 maxA;
-    f32 maxB;
-    f32 minA;
-    f32 minB;
-    f32 alternateB;
-    s16 maxC;
-    s16 minC;
-    s16 life;
+    f32 maxWidth;
+    f32 maxHeight;
+    f32 minWidth;
+    f32 minHeight;
+    f32 peakHeight;
+    s16 maxFrameSpeed;
+    s16 minFrameSpeed;
+    s16 timer;
     u8 color[4];
-    u16 mode;
+    u16 flags;
     u8 alpha;
     u8 intensity;
-    u8 kindArg;
-    u8 layerArg;
-    s32 size;
-    u8 effect;
-    u8 pad35[3];
-    f32 scale;
-    f32 field4C;
-    f32 field40;
-    f32 field44f;
-} Game176A00Emitter;
+    u8 updateCallback;
+    u8 expiredCallback;
+    s32 extraSize;
+    u8 finalUpdate;
+    u8 unk_35[3];
+    f32 accelerationY;
+    f32 ceilingY;
+    f32 shrinkRate;
+    f32 growthRate;
+} FlameParams;
 
-typedef struct Game176A00Motion {
-    f32 maxA, minA, targetA;
-    s16 timerA;
-    s16 rangeA;
-    f32 factorA;
-    f32 maxB, minB, alternateB, targetB;
-    s16 timerB;
-    s16 rangeB;
-    f32 factorB;
-    s32 maxC, minC, targetC;
-    s16 timerC;
-    s16 rangeC;
-    f32 factorC;
-    f32 field40;
-    f32 factor44;
-    u8 effect;
-    u8 pad49[3];
-    f32 field4C;
-} Game176A00Motion;
+typedef struct FlameMotion {
+    f32 maxWidth, minWidth, targetWidth;
+    s16 widthTimer;
+    s16 widthTimerRange;
+    f32 widthRate;
+    f32 maxHeight, minHeight, peakHeight, targetHeight;
+    s16 heightTimer;
+    s16 heightTimerRange;
+    f32 heightRate;
+    s32 maxFrameSpeed, minFrameSpeed, targetFrameSpeed;
+    s16 frameSpeedTimer;
+    s16 frameSpeedTimerRange;
+    f32 frameSpeedRate;
+    f32 shrinkRate;
+    f32 growthRate;
+    u8 finalUpdate;
+    u8 unk_49[3];
+    f32 ceilingY;
+} FlameMotion;
 
 void *memcpy(void *, const void *, u32);
 void collision_select_layer(s32);
 s32 spatial_tree_find_leaf(s32, s32);
 void *beam_effect_create(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
 
-void *flame_create(Game176A00Emitter *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, s32 group) {
+void *flame_create(FlameParams *params, u8 vertexCallback, u8 useVisibility, u8 textureChoice, u8 eventKey,
+                   s32 group) {
     BeamEffect *result;
     BeamEffectParams packet;
-    Game176A00Motion motion;
+    FlameMotion motion;
     s32 flip;
 
-    packet.flags = arg0->mode | 0x40000000;
-    packet.position = arg0->position;
-    if (arg2) {
+    packet.flags = params->flags | 0x40000000;
+    packet.position = params->position;
+    if (useVisibility) {
         packet.flags |= 0x01000000;
         collision_select_layer(0);
         packet.visibility = (s16 *)spatial_tree_find_leaf(packet.position.x, packet.position.z);
@@ -74,7 +75,7 @@ void *flame_create(Game176A00Emitter *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, 
         packet.flags &= ~0x01000000;
         packet.visibility = 0;
     }
-    switch (arg3) {
+    switch (textureChoice) {
     case 1:
         packet.texture = 0x13;
         break;
@@ -91,53 +92,54 @@ void *flame_create(Game176A00Emitter *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, 
         break;
     }
     packet.modes = 0x301;
-    packet.timer = arg0->life;
-    packet.red = arg0->color[0];
-    packet.green = arg0->color[1];
-    packet.blue = arg0->color[2];
-    packet.colorAlpha = arg0->color[3];
-    packet.alpha = arg0->alpha;
-    packet.intensity = arg0->intensity;
+    packet.timer = params->timer;
+    packet.red = params->color[0];
+    packet.green = params->color[1];
+    packet.blue = params->color[2];
+    packet.colorAlpha = params->color[3];
+    packet.alpha = params->alpha;
+    packet.intensity = params->intensity;
     packet.unk_28.x = 0.0f;
     packet.unk_28.y = 0.0f;
     packet.unk_28.z = 0.0f;
-    packet.unk_34.x = arg0->scale;
+    packet.unk_34.x = params->accelerationY;
     packet.unk_34.y = 0.0f;
     packet.unk_34.z = 1.0f;
-    motion.maxA = arg0->maxA;
-    motion.minA = arg0->minA;
-    motion.targetA = (motion.maxA + motion.minA) * 0.5f;
-    motion.timerA = 0;
-    motion.rangeA = 6;
-    motion.factorA = 0.186f;
-    motion.maxB = arg0->maxB;
-    motion.minB = arg0->minB;
-    motion.alternateB = arg0->alternateB;
-    motion.targetB = (motion.maxB + motion.minB) * 0.5f;
-    motion.timerB = 0;
-    motion.rangeB = 0x11;
-    motion.factorB = 0.359f;
-    motion.maxC = arg0->maxC;
-    motion.minC = arg0->minC;
-    motion.targetC = 0;
-    motion.timerC = 0;
-    motion.rangeC = 0xF;
-    motion.factorC = 0.231f;
-    motion.field40 = arg0->field40;
-    motion.factor44 = arg0->field44f;
+    motion.maxWidth = params->maxWidth;
+    motion.minWidth = params->minWidth;
+    motion.targetWidth = (motion.maxWidth + motion.minWidth) * 0.5f;
+    motion.widthTimer = 0;
+    motion.widthTimerRange = 6;
+    motion.widthRate = 0.186f;
+    motion.maxHeight = params->maxHeight;
+    motion.minHeight = params->minHeight;
+    motion.peakHeight = params->peakHeight;
+    motion.targetHeight = (motion.maxHeight + motion.minHeight) * 0.5f;
+    motion.heightTimer = 0;
+    motion.heightTimerRange = 0x11;
+    motion.heightRate = 0.359f;
+    motion.maxFrameSpeed = params->maxFrameSpeed;
+    motion.minFrameSpeed = params->minFrameSpeed;
+    motion.targetFrameSpeed = 0;
+    motion.frameSpeedTimer = 0;
+    motion.frameSpeedTimerRange = 0xF;
+    motion.frameSpeedRate = 0.231f;
+    motion.shrinkRate = params->shrinkRate;
+    motion.growthRate = params->growthRate;
     packet.frame = 0;
-    packet.frameSpeed = (motion.maxC + motion.minC) >> 1;
+    packet.frameSpeed = (motion.maxFrameSpeed + motion.minFrameSpeed) >> 1;
     packet.width = 0.0f;
     packet.height = 0.0f;
-    motion.effect = arg0->effect;
-    motion.field4C = arg0->field4C;
+    motion.finalUpdate = params->finalUpdate;
+    motion.ceilingY = params->ceilingY;
     if (random_u32() & 1) {
         flip = 1;
     } else {
         flip = 0;
     }
-    result = beam_effect_create(&packet, arg0->kindArg, 0xE, arg0->layerArg, arg1, flip | 2,
-                           arg0->size + 0x50, arg4, group);
+    result = beam_effect_create(&packet, params->updateCallback, 0xE, params->expiredCallback, vertexCallback,
+                                flip | 2,
+                           params->extraSize + 0x50, eventKey, group);
     if (result != NULL) {
         memcpy((u8 *)(result + 1), &motion, 0x50);
     }
@@ -145,101 +147,103 @@ void *flame_create(Game176A00Emitter *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, 
 }
 f32 random_fraction(void);
 
-s32 func_15149838(BeamEffect *arg0) {
-    Game176A00Motion *motion;
+s32 flame_flicker(BeamEffect *flame) {
+    FlameMotion *motion;
     u32 random;
-    s32 minimumC;
+    s32 minFrameSpeed;
 
-    motion = (Game176A00Motion *)(arg0 + 1);
-    motion->timerA -= gFrameTicks;
-    if (motion->timerA < 0) {
-        motion->timerA = random_u32() % (u32)motion->rangeA;
-        motion->targetA = random_fraction() * (motion->maxA - motion->minA) + motion->minA;
+    motion = (FlameMotion *)(flame + 1);
+    motion->widthTimer -= gFrameTicks;
+    if (motion->widthTimer < 0) {
+        motion->widthTimer = random_u32() % (u32)motion->widthTimerRange;
+        motion->targetWidth = random_fraction() * (motion->maxWidth - motion->minWidth) + motion->minWidth;
     }
-    arg0->width += (motion->targetA - arg0->width) * motion->factorA;
-    motion->timerB -= gFrameTicks;
-    if (motion->timerB < 0) {
-        motion->timerB = random_u32() % (u32)motion->rangeB;
+    flame->width += (motion->targetWidth - flame->width) * motion->widthRate;
+    motion->heightTimer -= gFrameTicks;
+    if (motion->heightTimer < 0) {
+        motion->heightTimer = random_u32() % (u32)motion->heightTimerRange;
         if (random_u32() & 3) {
-            motion->targetB = random_fraction() * (motion->maxB - motion->minB) + motion->minB;
+            motion->targetHeight = random_fraction() * (motion->maxHeight - motion->minHeight) + motion->minHeight;
         } else {
-            motion->targetB = random_fraction() * (motion->alternateB - motion->maxB) + motion->maxB;
+            motion->targetHeight = random_fraction() * (motion->peakHeight - motion->maxHeight) + motion->maxHeight;
         }
     }
-    arg0->height += (motion->targetB - arg0->height) * motion->factorB;
-    motion->timerC -= gFrameTicks;
-    if (motion->timerC < 0) {
-        motion->timerC = random_u32() % (u32)motion->rangeC;
+    flame->height += (motion->targetHeight - flame->height) * motion->heightRate;
+    motion->frameSpeedTimer -= gFrameTicks;
+    if (motion->frameSpeedTimer < 0) {
+        motion->frameSpeedTimer = random_u32() % (u32)motion->frameSpeedTimerRange;
         random = random_u32();
-        minimumC = motion->minC;
-        motion->targetC = random % (u32)(motion->maxC - minimumC + 1) + minimumC;
+        minFrameSpeed = motion->minFrameSpeed;
+        motion->targetFrameSpeed = random % (u32)(motion->maxFrameSpeed - minFrameSpeed + 1) + minFrameSpeed;
     }
-    arg0->frameSpeed += (s32)(((f32)motion->targetC - (f32)arg0->frameSpeed) * motion->factorC);
-    if (arg0->timer < 5) {
-        beam_effect_set_callbacks(arg0, arg0->updateCallback, motion->effect, arg0->expiredCallback, arg0->vertexCallback);
-        arg0->timer = 0x12C;
-        arg0->flags &= ~1;
+    flame->frameSpeed += (s32)(((f32)motion->targetFrameSpeed - (f32)flame->frameSpeed) * motion->frameSpeedRate);
+    if (flame->timer < 5) {
+        beam_effect_set_callbacks(flame, flame->updateCallback, motion->finalUpdate, flame->expiredCallback,
+                                  flame->vertexCallback);
+        flame->timer = 0x12C;
+        flame->flags &= ~1;
     }
     return 1;
 }
 
-s32 func_15149A94(BeamEffect *arg0) {
-    Game176A00Motion *motion = (Game176A00Motion *)(arg0 + 1);
-    s32 flags = arg0->unk_74;
+s32 flame_grow(BeamEffect *flame) {
+    FlameMotion *motion = (FlameMotion *)(flame + 1);
+    s32 flags = flame->unk_74;
     s32 ready = TRUE;
 
     if (!(flags & 2)) {
-        arg0->width += (motion->targetA - arg0->width) * motion->factor44;
-        if (motion->targetA * 0.95f < arg0->width) {
-            flags = arg0->unk_74 |= 2;
+        flame->width += (motion->targetWidth - flame->width) * motion->growthRate;
+        if (motion->targetWidth * 0.95f < flame->width) {
+            flags = flame->unk_74 |= 2;
         } else {
             ready = FALSE;
-            flags = arg0->unk_74;
+            flags = flame->unk_74;
         }
     }
     if (!(flags & 8)) {
-        arg0->height += (motion->targetB - arg0->height) * motion->factor44;
-        if (motion->targetB * 0.95f < arg0->height) {
-            arg0->unk_74 |= 8;
+        flame->height += (motion->targetHeight - flame->height) * motion->growthRate;
+        if (motion->targetHeight * 0.95f < flame->height) {
+            flame->unk_74 |= 8;
         } else {
             ready = FALSE;
         }
     }
     if (ready) {
-        beam_effect_set_callbacks(arg0, arg0->updateCallback, 0xD, arg0->expiredCallback, arg0->vertexCallback);
+        beam_effect_set_callbacks(flame, flame->updateCallback, 0xD, flame->expiredCallback, flame->vertexCallback);
     }
-    if (arg0->timer < 5) {
-        beam_effect_set_callbacks(arg0, arg0->updateCallback, motion->effect, arg0->expiredCallback, arg0->vertexCallback);
-        arg0->timer = 100;
-        arg0->flags &= ~1;
+    if (flame->timer < 5) {
+        beam_effect_set_callbacks(flame, flame->updateCallback, motion->finalUpdate, flame->expiredCallback,
+                                  flame->vertexCallback);
+        flame->timer = 100;
+        flame->flags &= ~1;
     }
     return 1;
 }
-s32 func_15149BF4(BeamEffect *arg0) {
-    arg0->width -= arg0->width * ((Game176A00Motion *)(arg0 + 1))->field40;
-    arg0->height -= arg0->height * ((Game176A00Motion *)(arg0 + 1))->field40;
-    if ((arg0->width < 2.0f) || (arg0->height < 2.0f)) {
+s32 flame_shrink(BeamEffect *flame) {
+    flame->width -= flame->width * ((FlameMotion *)(flame + 1))->shrinkRate;
+    flame->height -= flame->height * ((FlameMotion *)(flame + 1))->shrinkRate;
+    if ((flame->width < 2.0f) || (flame->height < 2.0f)) {
         return 0;
     }
     return 1;
 }
 
-s32 func_15149C58(BeamEffect *arg0) {
+s32 flame_rise_and_shrink(BeamEffect *flame) {
     f32 height;
     f32 width;
-    f32 temp_fv1;
+    f32 shrinkRate;
 
-    width = arg0->width;
-    temp_fv1 = ((Game176A00Motion *)(arg0 + 1))->field40;
-    height = arg0->height;
-    arg0->width = (f32) (width - (width * temp_fv1));
-    arg0->height = (f32) (height - (height * temp_fv1));
-    arg0->unk_4C.y += arg0->unk_4C.x * gFrameTimeStep;
-    arg0->position.y += arg0->unk_4C.y * gFrameTimeStep;
-    if (((Game176A00Motion *)(arg0 + 1))->field4C < arg0->position.y) {
+    width = flame->width;
+    shrinkRate = ((FlameMotion *)(flame + 1))->shrinkRate;
+    height = flame->height;
+    flame->width = (f32) (width - (width * shrinkRate));
+    flame->height = (f32) (height - (height * shrinkRate));
+    flame->unk_4C.y += flame->unk_4C.x * gFrameTimeStep;
+    flame->position.y += flame->unk_4C.y * gFrameTimeStep;
+    if (((FlameMotion *)(flame + 1))->ceilingY < flame->position.y) {
         return 0;
     }
-    if ((arg0->width < 4.0f) || (arg0->height < 4.0f)) {
+    if ((flame->width < 4.0f) || (flame->height < 4.0f)) {
         return 0;
     }
     return 1;
@@ -247,99 +251,99 @@ s32 func_15149C58(BeamEffect *arg0) {
 void *memcpy(void *, const void *, u32);
 void double_buffer_get(void *, s16, s32, void **, u8 *);
 
-typedef struct Game176A00QuadVertex {
+typedef struct FlameVertex {
     s16 x, y, z, flag;
     u8 other[8];
-} Game176A00QuadVertex;
+} FlameVertex;
 
-typedef struct Game176A00QuadOwner {
-    u8 pad0[0x2C];
-    f32 scale;
+typedef struct FlameQuad {
+    u8 unk_0[0x2C];
+    f32 width;
     f32 height;
     f32 x, y, z;
-    u8 pad40[0x80];
+    u8 unk_40[0x80];
     u8 templateData[0x40];
     u8 *buffers[1];
-} Game176A00QuadOwner;
+} FlameQuad;
 
-void *func_15149D18(Game176A00QuadOwner *arg0, s16 arg1) {
-    Game176A00QuadVertex *vertices;
+void *flame_build_vertices(FlameQuad *flame, s16 view) {
+    FlameVertex *vertices;
     void *result;
     f32 offsetZ;
     f32 offsetX;
     u8 fresh;
 
-    double_buffer_get(arg0->buffers, arg1, 0x40, (void **)&vertices, &fresh);
+    double_buffer_get(flame->buffers, view, 0x40, (void **)&vertices, &fresh);
     result = vertices;
     if (vertices != 0) {
         if (fresh != 0) {
-            memcpy(arg0->buffers[arg1], arg0->templateData, 0x40);
-            memcpy(arg0->buffers[arg1] + 0x40, arg0->templateData, 0x40);
+            memcpy(flame->buffers[view], flame->templateData, 0x40);
+            memcpy(flame->buffers[view] + 0x40, flame->templateData, 0x40);
         }
     } else {
         return 0;
     }
-    offsetZ = gViewYawSin[arg1] * arg0->scale;
-    offsetX = gViewYawCos[arg1] * arg0->scale;
-    vertices[0].x = vertices[3].x = (s32)(arg0->x + offsetX);
-    vertices[0].y = vertices[1].y = (s32)arg0->y;
-    vertices[0].z = vertices[3].z = (s32)(arg0->z - offsetZ);
-    vertices[1].x = vertices[2].x = (s32)(arg0->x - offsetX);
-    vertices[2].y = vertices[3].y = (s32)(arg0->y + arg0->height);
-    vertices[1].z = vertices[2].z = (s32)(arg0->z + offsetZ);
+    offsetZ = gViewYawSin[view] * flame->width;
+    offsetX = gViewYawCos[view] * flame->width;
+    vertices[0].x = vertices[3].x = (s32)(flame->x + offsetX);
+    vertices[0].y = vertices[1].y = (s32)flame->y;
+    vertices[0].z = vertices[3].z = (s32)(flame->z - offsetZ);
+    vertices[1].x = vertices[2].x = (s32)(flame->x - offsetX);
+    vertices[2].y = vertices[3].y = (s32)(flame->y + flame->height);
+    vertices[1].z = vertices[2].z = (s32)(flame->z + offsetZ);
     return result;
 }
 typedef struct {
     s32 values[3];
-} Game176A00Position;
+} FlamePuffPosition;
 
 typedef struct {
-    Game176A00Position position;
-    u8 pad0C[0xA];
-    s16 field16;
-    s16 field18;
-    s16 field1A;
-    s16 field1C;
-    s16 field1E;
-    s16 field20;
-    s16 field22;
-    s16 field24;
-    s16 field26;
-    u8 field28;
-    u8 field29;
-    u8 field2A;
-    u8 field2B;
-    u8 field2C;
-    u8 field2D;
-    u8 field2E;
-    s8 field2F;
-    s8 field30;
-    s8 field31;
-} Game176A00Effect;
+    FlamePuffPosition position;
+    u8 unk_C[0xA];
+    s16 scaleX;
+    s16 scaleY;
+    s16 scaleStepX;
+    s16 scaleStepY;
+    s16 vx;
+    s16 vz;
+    s16 vy;
+    s16 gravity;
+    s16 lifetime;
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 envRed;
+    u8 envGreen;
+    u8 envBlue;
+    u8 brightness;
+    s8 alpha;
+    s8 fade;
+    s8 endFlags;
+} FlamePuffParams;
 
 void color_palette_random(u8, u8 *, u8 *, u8 *);
-void func_1518CA80();
+void moving_effect_create_puff();
 
-s32 func_15149EC4(void *arg0) {
-    u8 effect_storage[sizeof(Game176A00Effect)];
-    Game176A00Effect *effect = (Game176A00Effect *)effect_storage;
+s32 flame_emit_puff_on_expiry(void *flame) {
+    u8 puffStorage[sizeof(FlamePuffParams)];
+    FlamePuffParams *puff = (FlamePuffParams *)puffStorage;
 
-    effect->position = *(Game176A00Position *)&((BeamEffect *)arg0)->position;
-    effect->field16 = 0;
-    effect->field18 = 0;
-    effect->field1C = (random_u32() % 6U) + 8;
-    effect->field1A = effect->field1C;
-    effect->field1E = 0;
-    effect->field20 = 0;
-    effect->field22 = (random_u32() % 201U) + 0x64;
-    effect->field24 = (random_u32() % 5U) + 3;
-    effect->field26 = 0x258;
-    color_palette_random(3, &effect->field28, &effect->field29, &effect->field2A);
-    color_palette_random(4, &effect->field2B, &effect->field2C, &effect->field2D);
-    effect->field2E = 0xFF;
-    effect->field2F = (random_u32() % 65U) + 0x5C;
-    effect->field30 = (random_u32() % 3U) + 1;
-    effect->field31 = 0;
-    func_1518CA80(effect, 1);
+    puff->position = *(FlamePuffPosition *)&((BeamEffect *)flame)->position;
+    puff->scaleX = 0;
+    puff->scaleY = 0;
+    puff->scaleStepY = (random_u32() % 6U) + 8;
+    puff->scaleStepX = puff->scaleStepY;
+    puff->vx = 0;
+    puff->vz = 0;
+    puff->vy = (random_u32() % 201U) + 0x64;
+    puff->gravity = (random_u32() % 5U) + 3;
+    puff->lifetime = 0x258;
+    color_palette_random(3, &puff->red, &puff->green, &puff->blue);
+    color_palette_random(4, &puff->envRed, &puff->envGreen, &puff->envBlue);
+    puff->brightness = 0xFF;
+    puff->alpha = (random_u32() % 65U) + 0x5C;
+    puff->fade = (random_u32() % 3U) + 1;
+    puff->endFlags = 0;
+    moving_effect_create_puff(puff, 1);
     return 0;
 }

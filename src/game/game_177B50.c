@@ -9,30 +9,30 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_extended.md
  */
 
-typedef struct Game177B50Vertex {
+typedef struct ProgressBeamVertex {
     s16 x, y, z, flag;
     u8 other[8];
-} Game177B50Vertex;
+} ProgressBeamVertex;
 
-typedef struct Game177B50Beam {
-    u8 unknown0[0x2C];
+typedef struct ProgressBeam {
+    u8 unk_0[0x2C];
     f32 width;
     f32 progress;
     Vec3f start;
     Vec3f end;
     f32 range;
-    u8 unknown50[0x70];
+    u8 unk_50[0x70];
     u8 vertexTemplate[0x40];
     u8 *buffers[1];
-} Game177B50Beam;
+} ProgressBeam;
 
 void *memcpy(void *, const void *, u32);
 void double_buffer_get(void *, s16, s32, void **, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void *func_1514A6A0(Game177B50Beam *arg0, s16 arg1) {
-    Game177B50Vertex *vertices;
+void *beam_build_vertices_to_progress(ProgressBeam *beam, s16 view) {
+    ProgressBeamVertex *vertices;
     void *result;
     Vec3f *eye;
     Vec3f tip;
@@ -44,39 +44,39 @@ void *func_1514A6A0(Game177B50Beam *arg0, s16 arg1) {
     f32 limit;
     u8 fresh;
 
-    double_buffer_get(arg0->buffers, arg1, 0x40, (void **)&vertices, &fresh);
+    double_buffer_get(beam->buffers, view, 0x40, (void **)&vertices, &fresh);
     result = vertices;
     if (vertices != NULL) {
         if (fresh != 0) {
-            memcpy(arg0->buffers[arg1], arg0->vertexTemplate, 0x40);
-            memcpy(arg0->buffers[arg1] + 0x40, arg0->vertexTemplate, 0x40);
+            memcpy(beam->buffers[view], beam->vertexTemplate, 0x40);
+            memcpy(beam->buffers[view] + 0x40, beam->vertexTemplate, 0x40);
         }
     } else {
         return NULL;
     }
-    dx = arg0->end.x - arg0->start.x;
-    dy = arg0->end.y - arg0->start.y;
-    dz = arg0->end.z - arg0->start.z;
-    tip.x = arg0->start.x + dx * arg0->progress;
-    tip.y = arg0->start.y + dy * arg0->progress;
-    tip.z = arg0->start.z + dz * arg0->progress;
-    eye = &gCameras[arg1].position;
-    dx = tip.x - arg0->start.x;
-    dy = tip.y - arg0->start.y;
-    dz = tip.z - arg0->start.z;
+    dx = beam->end.x - beam->start.x;
+    dy = beam->end.y - beam->start.y;
+    dz = beam->end.z - beam->start.z;
+    tip.x = beam->start.x + dx * beam->progress;
+    tip.y = beam->start.y + dy * beam->progress;
+    tip.z = beam->start.z + dz * beam->progress;
+    eye = &gCameras[view].position;
+    dx = tip.x - beam->start.x;
+    dy = tip.y - beam->start.y;
+    dz = tip.z - beam->start.z;
     distance = dx * dx + dy * dy + dz * dz;
-    limit = arg0->range * arg0->range;
+    limit = beam->range * beam->range;
     if (distance < limit) {
         f32 factor;
 
-        factor = 1.0f - sqrtf(distance) / arg0->range;
+        factor = 1.0f - sqrtf(distance) / beam->range;
         dx += dx * factor;
         dy += dy * factor;
         dz += dz * factor;
     }
-    vx = arg0->start.x - eye->x;
-    vy = arg0->start.y - eye->y;
-    vz = arg0->start.z - eye->z;
+    vx = beam->start.x - eye->x;
+    vy = beam->start.y - eye->y;
+    vz = beam->start.z - eye->z;
     nx = dy * vz - vy * dz;
     ny = dz * vx - vz * dx;
     nz = dx * vy - vx * dy;
@@ -88,19 +88,19 @@ void *func_1514A6A0(Game177B50Beam *arg0, s16 arg1) {
     } else {
         f32 scale;
 
-        scale = arg0->width / sqrtf(lengthSquared);
+        scale = beam->width / sqrtf(lengthSquared);
         nx *= scale;
         ny *= scale;
         nz *= scale;
     }
-    vertices->x = arg0->start.x + nx;
-    vertices->y = arg0->start.y + ny;
-    vertices->z = arg0->start.z + nz;
+    vertices->x = beam->start.x + nx;
+    vertices->y = beam->start.y + ny;
+    vertices->z = beam->start.z + nz;
     vertices->flag = 0;
     vertices++;
-    vertices->x = arg0->start.x - nx;
-    vertices->y = arg0->start.y - ny;
-    vertices->z = arg0->start.z - nz;
+    vertices->x = beam->start.x - nx;
+    vertices->y = beam->start.y - ny;
+    vertices->z = beam->start.z - nz;
     vertices->flag = 0;
     vertices++;
     dx = -dx;
@@ -120,7 +120,7 @@ void *func_1514A6A0(Game177B50Beam *arg0, s16 arg1) {
     } else {
         f32 scale;
 
-        scale = arg0->width / sqrtf(lengthSquared);
+        scale = beam->width / sqrtf(lengthSquared);
         nx *= scale;
         ny *= scale;
         nz *= scale;
@@ -138,36 +138,36 @@ void *func_1514A6A0(Game177B50Beam *arg0, s16 arg1) {
 }
 typedef struct {
     Vec3f position;
-    f32 field0C;
-    f32 field10;
-    f32 field14;
-    f32 field18;
-    f32 field1C;
-    s16 field20;
-    s16 field22;
-    s16 field24;
-    u8 color26[4];
-    s16 field2A;
-    u8 field2C;
-    u8 field2D;
-    u8 field2E;
-    u8 field2F;
-    s32 field30;
-    u8 field34;
-    u8 pad35[3];
-    f32 field38;
-    f32 field3C;
-    f32 field40;
-    f32 field44;
-} Game177B50Particle;
+    f32 maxWidth;
+    f32 maxHeight;
+    f32 minWidth;
+    f32 minHeight;
+    f32 peakHeight;
+    s16 maxFrameSpeed;
+    s16 minFrameSpeed;
+    s16 timer;
+    u8 color[4];
+    s16 flags;
+    u8 alpha;
+    u8 intensity;
+    u8 updateCallback;
+    u8 expiredCallback;
+    s32 extraSize;
+    u8 finalUpdate;
+    u8 unk_35[3];
+    f32 accelerationY;
+    f32 ceilingY;
+    f32 shrinkRate;
+    f32 growthRate;
+} CircleFlameParams;
 
 void *flame_create(f32 *, u8, u8, u8, u8, s32);
 f32 random_fraction(void);
 
-void flames_create_in_circle(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4,
-                   f32 arg5, f32 arg6, f32 arg7, f32 arg8,
-                   s16 arg9, s16 arg10, u8 arg11) {
-    Game177B50Particle particle;
+void flames_create_in_circle(f32 x, f32 y, f32 z, f32 radiusLimit, s16 count,
+                   f32 xScaleBase, f32 xScaleRange, f32 yScaleBase, f32 yScaleRange,
+                   s16 lifeBase, s16 lifeRange, u8 expiredCallback) {
+    CircleFlameParams particle;
     f32 radius;
     f32 xScale;
     f32 sine;
@@ -175,142 +175,142 @@ void flames_create_in_circle(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4,
     f32 yScale;
     u8 angle;
 
-    if (arg4 > 0) {
-        particle.field20 = 0x6231; particle.field22 = 0x1A4D;
-        particle.color26[0] = 0;
-        particle.color26[1] = 0;
-        particle.color26[2] = 0;
-        particle.color26[3] = 0xFF;
-        particle.field2A = 1;
-        particle.field2C = 0xFF;
-        particle.field2D = 0xFF;
-        particle.field30 = 0;
-        particle.field2E = 0;
-        particle.field2F = arg11;
-        particle.field34 = 0xF;
-        particle.position.y = arg1;
-        particle.field38 = 0.0f;
-        particle.field40 = 0.045f;
-        particle.field44 = 0.7f;
+    if (count > 0) {
+        particle.maxFrameSpeed = 0x6231; particle.minFrameSpeed = 0x1A4D;
+        particle.color[0] = 0;
+        particle.color[1] = 0;
+        particle.color[2] = 0;
+        particle.color[3] = 0xFF;
+        particle.flags = 1;
+        particle.alpha = 0xFF;
+        particle.intensity = 0xFF;
+        particle.extraSize = 0;
+        particle.updateCallback = 0;
+        particle.expiredCallback = expiredCallback;
+        particle.finalUpdate = 0xF;
+        particle.position.y = y;
+        particle.accelerationY = 0.0f;
+        particle.shrinkRate = 0.045f;
+        particle.growthRate = 0.7f;
         do {
             angle = random_u32() & 0xFF;
             sine = effect_cos_byte(angle - 0x40);
             cosine = effect_cos_byte(angle);
-            radius = random_fraction() * arg3;
-            xScale = random_fraction() * arg6 + arg5;
+            radius = random_fraction() * radiusLimit;
+            xScale = random_fraction() * xScaleRange + xScaleBase;
             yScale = random_fraction();
-            particle.position.x = radius * sine + arg0;
-            particle.position.z = radius * cosine + arg2;
-            particle.field0C = 22.6f * xScale;
-            particle.field14 = 13.786f * xScale;
-            yScale = yScale * arg8 + arg7;
-            particle.field10 = 57.969f * yScale;
-            particle.field18 = 42.714f * yScale;
-            particle.field1C = 118.763f * yScale;
-            particle.field24 = random_u32() % (u32)(arg10 + 1) + arg9;
+            particle.position.x = radius * sine + x;
+            particle.position.z = radius * cosine + z;
+            particle.maxWidth = 22.6f * xScale;
+            particle.minWidth = 13.786f * xScale;
+            yScale = yScale * yScaleRange + yScaleBase;
+            particle.maxHeight = 57.969f * yScale;
+            particle.minHeight = 42.714f * yScale;
+            particle.peakHeight = 118.763f * yScale;
+            particle.timer = random_u32() % (u32)(lifeRange + 1) + lifeBase;
             flame_create(&particle.position.x, 0xA, 0, 0, 0xFF, 1);
-            arg4 -= 1;
-        } while (arg4 != 0);
+            count -= 1;
+        } while (count != 0);
     }
 }
 
-void flame_create_short_lived(Vec3f *arg0, s32 arg1, s32 group) {
-    Game177B50Particle particle;
-    f32 x_scale;
-    f32 y_scale;
+void flame_create_short_lived(Vec3f *position, s32 eventKey, s32 group) {
+    CircleFlameParams particle;
+    f32 xScale;
+    f32 yScale;
     f32 random_y;
 
-    particle.field20 = 0x6231; particle.field22 = 0x1A4D;
-    particle.position = *arg0;
-    particle.color26[0] = 0;
-    particle.color26[1] = 0;
-    particle.color26[2] = 0;
-    particle.color26[3] = 0xFF;
-    particle.field2D = 0xFF;
-    particle.field2E = 0;
-    particle.field2F = 1;
-    particle.field30 = 0;
-    particle.field2A = 1;
-    particle.field34 = 0x1C;
-    particle.field3C = 0.0f;
-    particle.field40 = 0.080000006f;
-    particle.field44 = 0.4f;
-    x_scale = (random_fraction() * 501.0f + 999.0f) * 0.001f;
+    particle.maxFrameSpeed = 0x6231; particle.minFrameSpeed = 0x1A4D;
+    particle.position = *position;
+    particle.color[0] = 0;
+    particle.color[1] = 0;
+    particle.color[2] = 0;
+    particle.color[3] = 0xFF;
+    particle.intensity = 0xFF;
+    particle.updateCallback = 0;
+    particle.expiredCallback = 1;
+    particle.extraSize = 0;
+    particle.flags = 1;
+    particle.finalUpdate = 0x1C;
+    particle.ceilingY = 0.0f;
+    particle.shrinkRate = 0.080000006f;
+    particle.growthRate = 0.4f;
+    xScale = (random_fraction() * 501.0f + 999.0f) * 0.001f;
     random_y = random_fraction();
-    particle.field0C = 22.6f * x_scale;
-    particle.field14 = 13.786f * x_scale;
-    y_scale = (random_y * 1007.0f + 1505.0f) * 0.001f;
-    particle.field10 = 57.969f * y_scale;
-    particle.field18 = 42.714f * y_scale;
-    particle.field1C = 118.763f * y_scale;
-    particle.field24 = random_u32() % 17U + 0x10;
-    particle.field38 = (random_fraction() * 347.0f + 50.0f) * 0.001f;
-    particle.field2C = random_u32() % 156U + 0x64;
-    flame_create(&particle.position.x, 10, 0, 0, ((u8 *)&arg1)[3], group);
+    particle.maxWidth = 22.6f * xScale;
+    particle.minWidth = 13.786f * xScale;
+    yScale = (random_y * 1007.0f + 1505.0f) * 0.001f;
+    particle.maxHeight = 57.969f * yScale;
+    particle.minHeight = 42.714f * yScale;
+    particle.peakHeight = 118.763f * yScale;
+    particle.timer = random_u32() % 17U + 0x10;
+    particle.accelerationY = (random_fraction() * 347.0f + 50.0f) * 0.001f;
+    particle.alpha = random_u32() % 156U + 0x64;
+    flame_create(&particle.position.x, 10, 0, 0, ((u8 *)&eventKey)[3], group);
 }
 
-typedef struct Game177B50Decay {
-    u8 pad0[0x2C];
-    f32 width, height, unk34, offset;
-    u8 pad3C[0x10];
-    f32 acceleration, velocity;
-    u8 pad54[0xFC];
-    f32 decay;
-} Game177B50Decay;
+typedef struct ShrinkingFlame {
+    u8 unk_0[0x2C];
+    f32 width, height, x, y;
+    u8 unk_3C[0x10];
+    f32 accelerationY, velocityY;
+    u8 unk_54[0xFC];
+    f32 shrinkRate;
+} ShrinkingFlame;
 
-s32 func_1514AF74(Game177B50Decay *arg0) {
+s32 flame_shrink_with_acceleration(ShrinkingFlame *flame) {
     f32 *dt = &gFrameTimeStep;
 
-    arg0->width = arg0->width - (arg0->width * arg0->decay);
-    arg0->height = arg0->height - (arg0->height * arg0->decay);
-    arg0->offset += (arg0->velocity * *dt) + (((0.5f * arg0->acceleration) * *dt) * *dt);
-    arg0->velocity += arg0->acceleration * *dt;
-    if ((arg0->width < 10.0f) || (arg0->height < 10.0f)) {
+    flame->width = flame->width - (flame->width * flame->shrinkRate);
+    flame->height = flame->height - (flame->height * flame->shrinkRate);
+    flame->y += (flame->velocityY * *dt) + (((0.5f * flame->accelerationY) * *dt) * *dt);
+    flame->velocityY += flame->accelerationY * *dt;
+    if ((flame->width < 10.0f) || (flame->height < 10.0f)) {
         return 0;
     }
     return 1;
 }
 
-void flames_create_around_point(Vec3f *arg0, u8 arg1, s32 group) {
+void flames_create_around_point(Vec3f *center, u8 eventKey, s32 group) {
     f32 count;
-    Game177B50Particle particle;
+    CircleFlameParams particle;
     f32 xScale;
     f32 yScale;
 
     count = (random_fraction() * 20.0f + 29.0f) * 0.0001f * 5541.7695f;
     if (count > 1.0f) {
-        particle.field20 = 0x6231;
-        particle.field22 = 0x1A4D;
-        particle.position.y = arg0->y;
-        particle.field3C = 0.0f;
-        particle.color26[0] = 0;
-        particle.color26[1] = 0;
-        particle.color26[2] = 0;
-        particle.color26[3] = 0xFF;
-        particle.field2D = 0xFF;
-        particle.field2E = 0;
-        particle.field2F = 1;
-        particle.field30 = 0;
-        particle.field2A = 1;
-        particle.field34 = 0x1C;
+        particle.maxFrameSpeed = 0x6231;
+        particle.minFrameSpeed = 0x1A4D;
+        particle.position.y = center->y;
+        particle.ceilingY = 0.0f;
+        particle.color[0] = 0;
+        particle.color[1] = 0;
+        particle.color[2] = 0;
+        particle.color[3] = 0xFF;
+        particle.intensity = 0xFF;
+        particle.updateCallback = 0;
+        particle.expiredCallback = 1;
+        particle.extraSize = 0;
+        particle.flags = 1;
+        particle.finalUpdate = 0x1C;
         do {
             math_polar_to_xy((s16)(random_u32() & 0xFF), random_fraction() * 42.0f,
                           &particle.position.x, &particle.position.z);
-            particle.position.x += arg0->x;
-            particle.position.z += arg0->z;
-            particle.field40 = (random_fraction() * 16.0f + 29.0f) * 0.001f;
-            particle.field44 = (random_fraction() * 600.0f + 400.0f) * 0.001f;
+            particle.position.x += center->x;
+            particle.position.z += center->z;
+            particle.shrinkRate = (random_fraction() * 16.0f + 29.0f) * 0.001f;
+            particle.growthRate = (random_fraction() * 600.0f + 400.0f) * 0.001f;
             xScale = (random_fraction() * 1205.0f + 304.0f) * 0.001f;
             yScale = (random_fraction() * 1006.0f + 504.0f) * 0.001f;
-            particle.field0C = 22.6f * xScale;
-            particle.field14 = 13.786f * xScale;
-            particle.field10 = 57.969f * yScale;
-            particle.field18 = 42.714f * yScale;
-            particle.field1C = 118.763f * yScale;
-            particle.field24 = random_u32() % 31U + 0x14;
-            particle.field38 = random_fraction() * 497.0f * 0.001f;
-            particle.field2C = random_u32() % 156U + 0x64;
-            flame_create(&particle.position.x, 10, 0, 0, arg1, group);
+            particle.maxWidth = 22.6f * xScale;
+            particle.minWidth = 13.786f * xScale;
+            particle.maxHeight = 57.969f * yScale;
+            particle.minHeight = 42.714f * yScale;
+            particle.peakHeight = 118.763f * yScale;
+            particle.timer = random_u32() % 31U + 0x14;
+            particle.accelerationY = random_fraction() * 497.0f * 0.001f;
+            particle.alpha = random_u32() % 156U + 0x64;
+            flame_create(&particle.position.x, 10, 0, 0, eventKey, group);
             count -= 1.0f;
         } while (count > 1.0f);
     }

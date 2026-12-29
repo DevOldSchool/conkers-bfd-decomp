@@ -11,7 +11,8 @@
 f32 sinf(f32);
 f32 cosf(f32);
 
-void actor_create_ground_puff(s32 arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4, s32 arg5, s32 vy, u8 arg7, s32 group) {
+void actor_create_ground_puff(s32 actorIndex, s32 offsetRange, s32 growth, u32 growthRange, s32 scale, s32 fadeRate,
+                              s32 vy, u8 eventKey, s32 group) {
     f32 angle;
     f32 x;
     f32 y;
@@ -22,26 +23,26 @@ void actor_create_ground_puff(s32 arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4, 
     s32 offset;
     MovingEffectParams effect;
 
-    if (gActors[arg0].in_water == 0 && gActors[arg0].waterY == -10000.0f) {
-        x = gActors[arg0].x_position;
-        y = gActors[arg0].y_position + 5.0f;
-        z = gActors[arg0].z_position;
-        angle = gActors[arg0].yaw * 0.017453292f;
+    if (gActors[actorIndex].in_water == 0 && gActors[actorIndex].waterY == -10000.0f) {
+        x = gActors[actorIndex].x_position;
+        y = gActors[actorIndex].y_position + 5.0f;
+        z = gActors[actorIndex].z_position;
+        angle = gActors[actorIndex].yaw * 0.017453292f;
         x -= 10.0f * sinf(angle);
         z -= 10.0f * cosf(angle);
-        if (arg1 != 0) {
+        if (offsetRange != 0) {
             random[0] = random_u32();
             offset = random[0];
-            x += (f32)(offset % arg1);
+            x += (f32)(offset % offsetRange);
             random[0] = random_u32();
-            z += (f32)(random[0] % arg1);
+            z += (f32)(random[0] % offsetRange);
         }
-        if (arg3 != 0) {
-            arg2 += random_u32() % arg3;
+        if (growthRange != 0) {
+            growth += random_u32() % growthRange;
         }
         effect.source = gEffectTextureSources[0];
-        effect.unk_04 = arg2;
-        effect.unk_08 = arg5;
+        effect.unk_04 = growth;
+        effect.unk_08 = fadeRate;
         effect.frame = 0;
         effect.step = 0x100;
         effect.x = x;
@@ -53,8 +54,8 @@ void actor_create_ground_puff(s32 arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4, 
         effect.callback = 5;
         effect.vy = vy;
         effect.gravity = 0;
-        effect.scaleX = arg4;
-        effect.scaleY = arg4;
+        effect.scaleX = scale;
+        effect.scaleY = scale;
         effect.lifetime = 0x200;
         effect.fade = 0;
         effect.unk_2B = 0;
@@ -63,25 +64,25 @@ void actor_create_ground_puff(s32 arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4, 
         effect.blue = 0xFF;
         effect.alpha = 0xFF;
         effect.flags = 0;
-        moving_effect_create(&effect, 0, 0, -1, arg7, group);
+        moving_effect_create(&effect, 0, 0, -1, eventKey, group);
     }
 }
 
-void func_15174920(MovingEffect *arg0) {
-    s32 temp_v1;
-    s32 value;
+void ground_puff_update(MovingEffect *puff) {
+    s32 growth;
+    s32 alpha;
 
-    value = arg0->alpha;
-    if (value >= 0xC9) {
-        value = 0xC8;
+    alpha = puff->alpha;
+    if (alpha >= 0xC9) {
+        alpha = 0xC8;
     }
-    value -= gFrameTicks * arg0->unk_18;
-    if (value < 0) {
-        arg0->lifetime = 0;
+    alpha -= gFrameTicks * puff->unk_18;
+    if (alpha < 0) {
+        puff->lifetime = 0;
         return;
     }
-    temp_v1 = arg0->unk_14;
-    arg0->alpha = (u8) value;
-    arg0->scaleX = (s16) (arg0->scaleX + temp_v1);
-    arg0->scaleY = (s16) (arg0->scaleY + ((s32) (temp_v1 * 8) / 7));
+    growth = puff->unk_14;
+    puff->alpha = (u8) alpha;
+    puff->scaleX = (s16) (puff->scaleX + growth);
+    puff->scaleY = (s16) (puff->scaleY + ((s32) (growth * 8) / 7));
 }

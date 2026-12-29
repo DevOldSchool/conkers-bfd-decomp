@@ -2024,10 +2024,10 @@ s32 func_1518F1A0(void *);
 s32 func_150DB630(void *);
 s32 flame_jet_beam_grow_and_fade(void *);
 s32 func_1518F384(u8 *);
-s32 func_15149838(u8 *);
-s32 func_15149A94(u8 *);
-s32 func_15149BF4(void *);
-s32 func_15149C58(void *);
+s32 flame_flicker(u8 *);
+s32 flame_grow(u8 *);
+s32 flame_shrink(void *);
+s32 flame_rise_and_shrink(void *);
 s32 func_151ACA20(void *);
 s32 func_1519187C(void *);
 s32 liquid_splash_flat_update_2(u8 *);
@@ -2039,7 +2039,7 @@ s32 ground_impact_mark_update(u8 *);
 s32 func_150C2FCC(void *);
 s32 ground_stain_update_growing(void *);
 s32 func_151B1478(void *);
-s32 func_1514AF74(void *);
+s32 flame_shrink_with_acceleration(void *);
 s32 func_1514B8B0(void *);
 s32 func_151022AC(u8 *);
 s32 flare_beam_flicker_size(u8 *);
@@ -2050,20 +2050,20 @@ void func_1514BF7C(u8 *);
 s32 func_151BE210(u8 *);
 s32 func_150D317C(BeamEffect *);
 s32 func_150D4CC4(void *);
-s32 func_151A6600(u8 *);
+s32 flame_column_update(u8 *);
 s32 flare_beam_pulse_size(u8 *);
 s32 func_151BE6CC(void *);
 s32 func_150FD514(BeamEffect *);
-s32 func_15149EC4(void *);
+s32 flame_emit_puff_on_expiry(void *);
 s32 func_1514C2B8(void *);
 void * func_15149FD0(void *, s16);
-void * func_1514A6A0(void *, s16);
+void * beam_build_vertices_to_progress(void *, s16);
 void * func_1518E73C(void *, s16);
 void * func_1518EB10(void *, s16);
 void * func_150DB2D8(void *, s16);
 void * func_150DB714(void *, s16);
 void * flame_jet_beam_build_vertices(void *, s16);
-void * func_15149D18(void *, s16);
+void * flame_build_vertices(void *, s16);
 void * func_151AC810(void *, s16);
 void * func_1519108C(u8 *, s16);
 void * liquid_splash_sprite_build_vertices(void *, s16);
@@ -2080,7 +2080,7 @@ void func_151B863C(void *, s16);
 void * flamethrower_beam_build_vertices(void *, s16);
 void * func_151BE4B8(void *, s16);
 void * func_150D2D6C(void *, s16);
-void * func_151A6350(void *, s16);
+void * flame_column_build_vertices(void *, s16);
 void func_150F7F58(s32, s16);
 void * func_150FDBA0(void *, s16);
 void func_150F337C(s32, s16);
@@ -2094,7 +2094,7 @@ void tripwire_beam_free_later(void *);
 void func_150EF7B0(void *);
 void func_151BE674(void *);
 void func_150F6420(void *);
-void func_151A6B10(void *);
+void flame_column_free_later(void *);
 void func_150FDCAC(void *);
 void func_15101148(void *);
 void func_15101210(u8 *);
@@ -2103,7 +2103,7 @@ void tripwire_beam_free(void *);
 void func_150EF860(void *);
 void func_151BE6A0(void *);
 void func_150F644C(void *);
-void func_151A6B3C(void *);
+void flame_column_free(void *);
 void func_150FDCD8(void *);
 void func_15102D50(s32, s32, u8);
 void tripwire_beam_event(BeamEffect *, void *, u8);
@@ -2202,10 +2202,10 @@ s32 (*gBeamEffectUpdateCallbacks2[])(void *) = {
     (Game169510Update)func_150DB630,
     (Game169510Update)flame_jet_beam_grow_and_fade,
     (Game169510Update)func_1518F384,
-    (Game169510Update)func_15149838,
-    (Game169510Update)func_15149A94,
-    (Game169510Update)func_15149BF4,
-    (Game169510Update)func_15149C58,
+    (Game169510Update)flame_flicker,
+    (Game169510Update)flame_grow,
+    (Game169510Update)flame_shrink,
+    (Game169510Update)flame_rise_and_shrink,
     (Game169510Update)func_151ACA20,
     (Game169510Update)func_1519187C,
     (Game169510Update)liquid_splash_flat_update_2,
@@ -2217,7 +2217,7 @@ s32 (*gBeamEffectUpdateCallbacks2[])(void *) = {
     (Game169510Update)func_150C2FCC,
     (Game169510Update)ground_stain_update_growing,
     (Game169510Update)func_151B1478,
-    (Game169510Update)func_1514AF74,
+    (Game169510Update)flame_shrink_with_acceleration,
     (Game169510Update)func_1514B8B0,
     (Game169510Update)func_150CD17C,
     (Game169510Update)func_151022AC,
@@ -2229,14 +2229,14 @@ s32 (*gBeamEffectUpdateCallbacks2[])(void *) = {
     (Game169510Update)func_151BE210,
     (Game169510Update)func_150D317C,
     (Game169510Update)func_150D4CC4,
-    (Game169510Update)func_151A6600,
+    (Game169510Update)flame_column_update,
     (Game169510Update)flare_beam_pulse_size,
     (Game169510Update)func_151BE6CC,
     (Game169510Update)func_150FD514,
 };
 s32 (*gBeamEffectExpiredCallbacks[])(void *) = {
     NULL,
-    (Game169510Update)func_15149EC4,
+    (Game169510Update)flame_emit_puff_on_expiry,
     (Game169510Update)func_1514C2B8,
 };
 Game169510Vertices gBeamEffectVertexCallbacks[] = {
@@ -2244,13 +2244,13 @@ Game169510Vertices gBeamEffectVertexCallbacks[] = {
     (Game169510Vertices)flare_beam_build_vertices,
     (Game169510Vertices)func_15149FD0,
     (Game169510Vertices)func_1513F114,
-    (Game169510Vertices)func_1514A6A0,
+    (Game169510Vertices)beam_build_vertices_to_progress,
     (Game169510Vertices)func_1518E73C,
     (Game169510Vertices)func_1518EB10,
     (Game169510Vertices)func_150DB2D8,
     (Game169510Vertices)func_150DB714,
     (Game169510Vertices)flame_jet_beam_build_vertices,
-    (Game169510Vertices)func_15149D18,
+    (Game169510Vertices)flame_build_vertices,
     (Game169510Vertices)func_151AC810,
     (Game169510Vertices)beam_effect_build_axis_vertices_from_data,
     (Game169510Vertices)func_1519108C,
@@ -2272,7 +2272,7 @@ Game169510Vertices gBeamEffectVertexCallbacks[] = {
     (Game169510Vertices)func_151BE4B8,
     (Game169510Vertices)func_15140190,
     (Game169510Vertices)func_150D2D6C,
-    (Game169510Vertices)func_151A6350,
+    (Game169510Vertices)flame_column_build_vertices,
     (Game169510Vertices)func_150F7F58,
     (Game169510Vertices)func_1513EDB4,
     (Game169510Vertices)func_1513EDE4,
@@ -2312,7 +2312,7 @@ void (*gBeamEffectFreeLaterCallbacks[])(void) = {
     (Game169510Hook)func_150EF7B0,
     (Game169510Hook)func_151BE674,
     (Game169510Hook)func_150F6420,
-    (Game169510Hook)func_151A6B10,
+    (Game169510Hook)flame_column_free_later,
     (Game169510Hook)func_150FDCAC,
     (Game169510Hook)beam_effect_free_later,
 };
@@ -2327,7 +2327,7 @@ void (*gBeamEffectFreeCallbacks[])(void) = {
     (Game169510Hook)func_150EF860,
     (Game169510Hook)func_151BE6A0,
     (Game169510Hook)func_150F644C,
-    (Game169510Hook)func_151A6B3C,
+    (Game169510Hook)flame_column_free,
     (Game169510Hook)func_150FDCD8,
     (Game169510Hook)beam_effect_free,
 };

@@ -10,7 +10,7 @@
  * because two more units, game_131F30 and game_1D3FC0, read it too, and the rule for a table in its only
  * reader asks for one reader.
  * Candidates: game_1765E0; game_175250, which links before it and reads neither list; an object of its own.
- * Read by: game_1765E0 (timed_effect_send_event), game_131F30 (func_15105C24), game_1D3FC0 (func_151A6BD8).
+ * Read by: game_1765E0 (timed_effect_send_event), game_131F30 (func_15105C24), game_1D3FC0 (flame_column_find_trigger).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 

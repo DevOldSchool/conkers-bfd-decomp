@@ -7,37 +7,37 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_recovered_pointer_helper_groups.md
  */
 
-void func_151A6AB8(void *arg0);
+void flame_column_cleanup(void *arg0);
 
-typedef struct Game1D3FC0Node {
+typedef struct FlameColumnTriggerNode {
     EffectLink link;
-    u8 padC[7];
-    u8 unk_13;
-    u8 pad14[0x14];
-    s32 unk_28;
-    u8 pad2C[0xC];
-    Actor *field_38;
-} Game1D3FC0Node;
+    u8 unk_C[7];
+    u8 callbackSet;
+    u8 unk_14[0x14];
+    s32 zone;
+    u8 unk_2C[0xC];
+    Actor *sourceActor;
+} FlameColumnTriggerNode;
 
 s32 actor_take_hit(void *, s32, u16, s32);
-Game1D3FC0Node *func_151A6BD8(s32);
+FlameColumnTriggerNode *flame_column_find_trigger(s32);
 
-void func_151A6B10(void *arg0) {
-    func_151A6AB8(arg0);
-    beam_effect_free_later(arg0);
+void flame_column_free_later(void *column) {
+    flame_column_cleanup(column);
+    beam_effect_free_later(column);
 }
-void func_151A6B3C(void *arg0) {
-    func_151A6AB8(arg0);
-    beam_effect_free(arg0);
+void flame_column_free(void *column) {
+    flame_column_cleanup(column);
+    beam_effect_free(column);
 }
 void zone_apply_hit_60034(Actor *target, s32 zone) {
-    Game1D3FC0Node *node;
+    FlameColumnTriggerNode *node;
     Actor *actor = 0;
     s32 sourceIndex;
 
-    node = func_151A6BD8(zone);
+    node = flame_column_find_trigger(zone);
     if (node != 0) {
-        actor = node->field_38;
+        actor = node->sourceActor;
     }
     if (actor != 0) {
         sourceIndex = actor - gActors;
@@ -47,21 +47,21 @@ void zone_apply_hit_60034(Actor *target, s32 zone) {
     actor_take_hit(target, 0x60034, target->facingAngle, sourceIndex);
 }
 
-Game1D3FC0Node *func_151A6BD8(s32 arg0) {
+FlameColumnTriggerNode *flame_column_find_trigger(s32 zone) {
     s32 outer;
     s32 inner;
-    Game1D3FC0Node *node;
+    FlameColumnTriggerNode *node;
 
     outer = 0; outer_loop: inner = 0;
 inner_loop:
-    node = (Game1D3FC0Node *)gEffectLists[inner][gTimedEffectTypes[outer]];
+    node = (FlameColumnTriggerNode *)gEffectLists[inner][gTimedEffectTypes[outer]];
     if (node != 0) {
 node_loop:
-        if ((node->unk_13 == 0x2C) &&
-            (node->unk_28 == arg0)) {
+        if ((node->callbackSet == 0x2C) &&
+            (node->zone == zone)) {
             return node;
         }
-        node = (Game1D3FC0Node *)node->link.next;
+        node = (FlameColumnTriggerNode *)node->link.next;
         if (node == 0) goto next_inner;
         goto node_loop;
     }

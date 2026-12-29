@@ -643,11 +643,11 @@ void *moving_effect_draw(void *gdl, MovingEffect *arg1, s16 arg2) {
         envRed = arg1->env0;
         envGreen = arg1->env1;
         envBlue = arg1->env2;
-    } else if (arg1->source == &D_800907FC) {
+    } else if (arg1->source == &gBlueEnvMovingTexture) {
         envRed = 0x80;
         envGreen = 0x80;
         envBlue = 0xFF;
-    } else if (arg1->source == &D_8009053C) {
+    } else if (arg1->source == &gPuffTexture) {
         envRed = 0xFF;
         envGreen = 0xFF;
         envBlue = 0xFF;
@@ -1775,11 +1775,11 @@ void (*gMovingEffectUpdateCallbacks[22])(void) = {
     (EffectCallback)rain_update_drop,
     (EffectCallback)moving_effect_fade_after_delay,
     NULL, NULL,
-    (EffectCallback)func_15174920,
+    (EffectCallback)ground_puff_update,
     (EffectCallback)swarm_update_member,
     (EffectCallback)func_1516A3F4,
     NULL,
-    (EffectCallback)func_1518CCA8,
+    (EffectCallback)puff_update,
     (EffectCallback)func_150AECCC,
     (EffectCallback)func_150AED4C,
     (EffectCallback)func_150DE2C4,
@@ -1807,11 +1807,11 @@ void (*gAnimatedEffectUpdateCallbacks[])(void) = {
 };
 
 TextureSource *gEffectTextureSources[] = {
-    &D_8009053C, &D_80090388, &D_800904FC, &D_8009052C,
-    &D_800903C8, &D_800903D4, &gSwarmLargeProjectionTexture, &gSwarmMediumProjectionTexture,
-    &gSwarmNonnegativeSideTexture, &gSwarmNegativeSideTexture, &D_8009053C, &D_80090600,
-    &D_80090634, &D_8009053C, NULL, &D_8009080C,
-    &D_800907FC, &gRainDropTexture, &gSplashSpriteTexture, &gRadialSpriteDecalTexture,
+    &gPuffTexture, &D_80090388, &D_800904FC, &D_8009052C,
+    &D_800903C8, &gAirBubbleTexture, &gSwarmLargeProjectionTexture, &gSwarmMediumProjectionTexture,
+    &gSwarmNonnegativeSideTexture, &gSwarmNegativeSideTexture, &gPuffTexture, &D_80090600,
+    &D_80090634, &gPuffTexture, NULL, &D_8009080C,
+    &gBlueEnvMovingTexture, &gRainDropTexture, &gSplashSpriteTexture, &gRadialSpriteDecalTexture,
     &D_800905C0, &D_800905A8, &D_800905B4, &D_800905CC,
     &D_800905D8, &D_800905E4, &D_800905F0, &D_80090420,
     NULL, NULL, NULL, NULL,

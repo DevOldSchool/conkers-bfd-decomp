@@ -144,7 +144,7 @@ extern TimedEffect *gJointTrailPairWatch;
 extern const Game1BC650DispatchDescriptor D_800A74D4;
 extern const Game1BC650Record D_800A74D8[19];
 extern const u8 D_80095CA4[32];
-extern const Game40490EmitterTemplate gFlameEmitterTemplates[6];
+extern const FlameEmitterTemplate gFlameEmitterTemplates[6];
 extern const SurfaceSplashSelection gSurfaceSplashSelections[6];
 extern const SurfaceSplashRange gSurfaceSplashTrailRanges[5];
 extern const SurfaceSplashTrailStyle gSurfaceSplashTrailStyles[5];
@@ -559,7 +559,7 @@ extern s32 D_8008D5B8[];
 extern void (*gEffectQueueReleaseCallbacks[])(s32);
 
 /* src/game/game_1B9F30.c */
-extern void (*D_8008D5D0[])(void);
+extern void (*gPuffEndCallbacks[])(void);
 
 /* src/game/game_1BA670.c */
 extern void (*D_8008D620[])(s8 *, u8 *, s8 *, s8 *, s8 *, u8 *, s16 *);
@@ -1190,7 +1190,7 @@ extern TextureSource D_80090388;
 extern ResolvedTexture D_800903AC;
 extern TextureSource D_800903BC;
 extern TextureSource D_800903C8;
-extern TextureSource D_800903D4;
+extern TextureSource gAirBubbleTexture;
 extern TextureSource gExpandingQuadTexture;
 extern TextureSource D_80090414;
 extern TextureSource D_80090420;
@@ -1213,7 +1213,7 @@ extern TextureSource D_80090508;
 extern TextureSource D_80090514;
 extern TextureSource gShotImpactKind8Texture;
 extern TextureSource D_8009052C;
-extern TextureSource D_8009053C;
+extern TextureSource gPuffTexture;
 extern TextureSource gTripleStripTexture;
 extern TextureSource D_8009055C[1];
 extern TextureSource D_8009056C;
@@ -1245,7 +1245,7 @@ extern TextureSource D_8009077C;
 extern TextureSource D_8009078C;
 extern TextureSource D_80090798;
 extern TextureSource D_800907EC;
-extern TextureSource D_800907FC;
+extern TextureSource gBlueEnvMovingTexture;
 extern TextureSource D_8009080C;
 extern TextureSource gTextureSources[207];
 extern ResolvedTexture D_80091514;

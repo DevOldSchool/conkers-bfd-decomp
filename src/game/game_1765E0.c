@@ -299,7 +299,7 @@ s32 view_color_flash_draw(s32, u8 *, s16);
 s32 caption_draw(s32, void *, s32);
 void joint_trail_restart_free_later(void *);
 void joint_trail_pair_watch_free_later(void *);
-void func_151A5CAC(void *);
+void flame_emitter_free_later(void *);
 void bite_blood_free_later(void *);
 void reins_free_later(void *);
 void rein_line_free_later(void *);
@@ -321,7 +321,7 @@ void actor_ground_track_free_later(void *);
 void lives_display_free_later(void *);
 void joint_trail_restart_free(void *);
 void joint_trail_pair_watch_free(void *);
-void func_151A5CEC(void *);
+void flame_emitter_free(void *);
 void bite_blood_free(void *);
 void reins_free(void *);
 void rein_line_free(void *);
@@ -554,7 +554,7 @@ void (*gTimedEffectFreeLaterCallbacks[])(void) = {
     (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)timed_effect_free_later,
-    (Game1765E0Hook)func_151A5CAC,
+    (Game1765E0Hook)flame_emitter_free_later,
     (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)timed_effect_free_later,
@@ -630,7 +630,7 @@ void (*gTimedEffectFreeCallbacks[])(void) = {
     (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)timed_effect_free,
-    (Game1765E0Hook)func_151A5CEC,
+    (Game1765E0Hook)flame_emitter_free,
     (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)timed_effect_free,

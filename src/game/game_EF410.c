@@ -397,30 +397,30 @@ void blood_trail_emit_drop_kind_6(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 ar
                    1, 0, 1, 0, arg6->unk_0C,
                    arg6->link.group);
 }
-typedef struct GameEF410Particle {
+typedef struct DiscFlameParams {
     f32 position[3];
-    f32 field0C;
-    f32 field10;
-    f32 field14;
-    f32 field18;
-    f32 field1C;
-    s16 field20;
-    s16 field22;
-    s16 field24;
-    u8 color26[4];
-    s16 field2A;
-    u8 field2C;
-    u8 field2D;
-    u8 field2E;
-    u8 field2F;
-    s32 field30;
-    u8 field34;
-    u8 pad35[3];
-    f32 field38;
-    f32 field3C;
-    f32 field40;
-    f32 field44;
-} GameEF410Particle;
+    f32 maxWidth;
+    f32 maxHeight;
+    f32 minWidth;
+    f32 minHeight;
+    f32 peakHeight;
+    s16 maxFrameSpeed;
+    s16 minFrameSpeed;
+    s16 timer;
+    u8 color[4];
+    s16 flags;
+    u8 alpha;
+    u8 intensity;
+    u8 updateCallback;
+    u8 expiredCallback;
+    s32 extraSize;
+    u8 finalUpdate;
+    u8 unk_35[3];
+    f32 accelerationY;
+    f32 ceilingY;
+    f32 shrinkRate;
+    f32 growthRate;
+} DiscFlameParams;
 
 typedef struct GameEF410Emitter {
     u8 pad0;
@@ -437,7 +437,7 @@ void *flame_create(f32 *, u8, u8, u8, u8, s32);
 
 void disc_flame_emitter_expire(GameEF410Emitter *arg0) {
     f32 *position;
-    GameEF410Particle packet;
+    DiscFlameParams packet;
     f32 firstScale;
     f32 secondScale;
     u8 angle;
@@ -450,33 +450,33 @@ void disc_flame_emitter_expire(GameEF410Emitter *arg0) {
     waveZ = effect_cos_byte(angle);
     position = arg0->field28;
     radius = position[2] * random_fraction();
-    packet.field20 = 0x6231; packet.field22 = 0x1A4D;
-    packet.color26[0] = 0;
-    packet.color26[1] = 0;
-    packet.color26[2] = 0;
-    packet.color26[3] = 0xFF;
-    packet.field2C = 0xFF;
-    packet.field2D = 0xFF;
-    packet.field30 = 0;
-    packet.field2A = 1;
-    packet.field2E = 0;
-    packet.field2F = 1;
-    packet.field24 = (random_u32() % 201U) + 100;
-    packet.field34 = 0xF;
-    packet.field38 = 0.0f;
-    packet.field40 = 0.045f;
-    packet.field44 = 0.7f;
+    packet.maxFrameSpeed = 0x6231; packet.minFrameSpeed = 0x1A4D;
+    packet.color[0] = 0;
+    packet.color[1] = 0;
+    packet.color[2] = 0;
+    packet.color[3] = 0xFF;
+    packet.alpha = 0xFF;
+    packet.intensity = 0xFF;
+    packet.extraSize = 0;
+    packet.flags = 1;
+    packet.updateCallback = 0;
+    packet.expiredCallback = 1;
+    packet.timer = (random_u32() % 201U) + 100;
+    packet.finalUpdate = 0xF;
+    packet.accelerationY = 0.0f;
+    packet.shrinkRate = 0.045f;
+    packet.growthRate = 0.7f;
     packet.position[0] = position[0] + radius * waveX;
     packet.position[1] = position[3];
     packet.position[2] = position[1] + radius * waveZ;
-    packet.field3C = 10000.0f;
+    packet.ceilingY = 10000.0f;
     firstScale = random_fraction() * 0.5f + 1.0f;
     secondScale = random_fraction() * 0.5f + 1.0f;
-    packet.field0C = 22.6f * firstScale;
-    packet.field14 = 13.786f * firstScale;
-    packet.field10 = 57.969f * secondScale;
-    packet.field18 = 42.714f * secondScale;
-    packet.field1C = 118.763f * secondScale;
+    packet.maxWidth = 22.6f * firstScale;
+    packet.minWidth = 13.786f * firstScale;
+    packet.maxHeight = 57.969f * secondScale;
+    packet.minHeight = 42.714f * secondScale;
+    packet.peakHeight = 118.763f * secondScale;
     flame_create(packet.position, 0xA, 1, 0, arg0->fieldC, arg0->group);
     arg0->timerE = (random_u32() % 51U) + 25;
 }
@@ -489,7 +489,7 @@ void distant_flame_emitter_update(GameEF410Emitter *arg0) {
     f32 *timer;
     Vec3f *vector;
     GameEF410Spawned *created;
-    GameEF410Particle packet;
+    DiscFlameParams packet;
     f32 distance;
     f32 angle;
 
@@ -499,22 +499,22 @@ void distant_flame_emitter_update(GameEF410Emitter *arg0) {
         vector = camera_get_position(gViewCurrent);
         distance = vector->x * vector->x + vector->z * vector->z;
         if (2500000.0f < distance) {
-            packet.field20 = 0x6231;
-            packet.field22 = 0x1A4D;
+            packet.maxFrameSpeed = 0x6231;
+            packet.minFrameSpeed = 0x1A4D;
             packet.position[1] = -390.0f;
-            packet.color26[0] = 0;
-            packet.color26[1] = 0;
-            packet.color26[2] = 0;
-            packet.color26[3] = 255;
-            packet.field2D = 255;
-            packet.field2E = 20;
-            packet.field2F = 1;
-            packet.field30 = 4;
-            packet.field2A = 1;
-            packet.field34 = 25;
-            packet.field3C = 0.0f;
-            packet.field40 = 0.045f;
-            packet.field44 = 0.7f;
+            packet.color[0] = 0;
+            packet.color[1] = 0;
+            packet.color[2] = 0;
+            packet.color[3] = 255;
+            packet.intensity = 255;
+            packet.updateCallback = 20;
+            packet.expiredCallback = 1;
+            packet.extraSize = 4;
+            packet.flags = 1;
+            packet.finalUpdate = 25;
+            packet.ceilingY = 0.0f;
+            packet.shrinkRate = 0.045f;
+            packet.growthRate = 0.7f;
             do {
                 angle = random_fraction() * 5.8659425f + 0.957204f;
                 if (angle_difference_radians(math_atan2(vector->x, vector->z), angle) < 0.4f) {
@@ -525,14 +525,14 @@ void distant_flame_emitter_update(GameEF410Emitter *arg0) {
                                   &packet.position[0], &packet.position[2]);
                     firstScale = (random_fraction() * 1991.0f + 1985.0f) * 0.001f;
                     secondScale = (random_fraction() * 1493.0f + 3000.0f) * 0.001f;
-                    packet.field0C = 22.6f * firstScale;
-                    packet.field14 = 13.786f * firstScale;
-                    packet.field10 = 57.969f * secondScale;
-                    packet.field18 = 42.714f * secondScale;
-                    packet.field1C = 118.763f * secondScale;
-                    packet.field24 = random_u32() % 151U + 50;
-                    packet.field38 = random_fraction() * 500.0f * 0.001f;
-                    packet.field2C = random_u32() % 156U + 100;
+                    packet.maxWidth = 22.6f * firstScale;
+                    packet.minWidth = 13.786f * firstScale;
+                    packet.maxHeight = 57.969f * secondScale;
+                    packet.minHeight = 42.714f * secondScale;
+                    packet.peakHeight = 118.763f * secondScale;
+                    packet.timer = random_u32() % 151U + 50;
+                    packet.accelerationY = random_fraction() * 500.0f * 0.001f;
+                    packet.alpha = random_u32() % 156U + 100;
                     created = flame_create(packet.position, 10, 1, 0, arg0->fieldC, arg0->group);
                     if (created != 0) {
                         memcpy(&created->unk_160, &angle, 4U);

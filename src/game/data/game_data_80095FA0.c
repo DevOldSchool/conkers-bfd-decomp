@@ -14,7 +14,7 @@
 
 /* Emitter templates; zone_create_flame_emitter takes the one that the level object's word 0x18 names. The reader does not
  * bound the index: six are what fits up to the next object. */
-const Game40490EmitterTemplate gFlameEmitterTemplates[6] = {
+const FlameEmitterTemplate gFlameEmitterTemplates[6] = {
     { 6.5e-07f, { 2.18f, 1.23f, 1.61f, 4.83f }, { 252, 50 }, { 0.39999998f, 0.099999994f }, { 0.0162f, 0.0053f,
       0.86f, 0.59400004f }, { 1, 255, 0 }, 0, 0, { 0 } },
     { 3.5e-07f, { 1.42f, 0.55f, 1.64f, 2.6299999f }, { 252, 50 }, { 0.59999996f, 0.17999999f }, { 0.0263f,

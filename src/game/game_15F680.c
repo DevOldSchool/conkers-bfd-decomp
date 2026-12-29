@@ -970,9 +970,9 @@ s32 func_150F48D0(void *);
 s32 func_151C7038(ModelEffect *);
 s32 func_150C5310(ModelEffect *);
 s32 func_150B963C(void *);
-s32 func_1518AD20(void *);
-s32 func_1518B1AC(void *);
-s32 func_1518B1D8(void *);
+s32 falling_fragment_split_at_ground(void *);
+s32 fragment_test_ground_height(void *);
+s32 fragment_fade_by_height_and_time(void *);
 s32 func_151A73EC(void *);
 s32 func_150C7670(void *);
 s32 func_150F4A38(void *);
@@ -1035,9 +1035,9 @@ Game15F680Update gModelEffectUpdateCallbacks[] = {
 Game15F680Update gModelEffectUpdateCallbacks2[] = {
     NULL,
     (Game15F680Update)func_150B963C,
-    (Game15F680Update)func_1518AD20,
-    (Game15F680Update)func_1518B1AC,
-    (Game15F680Update)func_1518B1D8,
+    (Game15F680Update)falling_fragment_split_at_ground,
+    (Game15F680Update)fragment_test_ground_height,
+    (Game15F680Update)fragment_fade_by_height_and_time,
     (Game15F680Update)func_151A73EC,
     (Game15F680Update)func_150C7670,
     (Game15F680Update)func_150F4A38,

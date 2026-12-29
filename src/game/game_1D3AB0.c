@@ -10,37 +10,38 @@
 
 typedef struct {
     Zone *trigger;     // its place is the centre, halfWidth the radius
-    f32 angle;
-    f32 speed;
-    u8 pad0C[4];
-    void *effect;           // ends with the beam
+    f32 textureStart;
+    f32 scrollSpeed;
+    u8 textureLength[4];
+    void *light;           // ends with the beam
     u8 phase;
     u8 phaseRate;
     u8 alpha;
-    u8 pad17;
+    u8 botDanger;
     f32 pending;
-} Game1D3AB0State;
+} FlameColumnState;
 
 void bot_add_danger_area(f32, f32, f32, f32);
 f32 math_wrap_range(f32, f32, f32);
 f32 random_fraction(void);
 void math_spherical_to_vector(s16, s16, f32, void *);
 
-s32 func_151A6600(u8 *arg0) {
-    Game1D3AB0State *state;
+s32 flame_column_update(u8 *column) {
+    FlameColumnState *state;
     SpriteEffectParams packet;
-    u32 first;
-    u32 second;
+    u32 randomA;
+    u32 randomB;
 
-    state = (Game1D3AB0State *)((BeamEffect *)arg0 + 1);
-    if (arg0[0x127] != 0) {
-        bot_add_danger_area(((BeamEffect *)arg0)->position.x, ((BeamEffect *)arg0)->position.y, ((BeamEffect *)arg0)->position.z, 500.0f);
+    state = (FlameColumnState *)((BeamEffect *)column + 1);
+    if (column[0x127] != 0) {
+        bot_add_danger_area(((BeamEffect *)column)->position.x, ((BeamEffect *)column)->position.y,
+                            ((BeamEffect *)column)->position.z, 500.0f);
     }
-    state->angle += state->speed * gFrameTimeStep;
-    state->angle = math_wrap_range(state->angle, 2048.0f, 0.0f);
+    state->textureStart += state->scrollSpeed * gFrameTimeStep;
+    state->textureStart = math_wrap_range(state->textureStart, 2048.0f, 0.0f);
     state->phase += state->phaseRate * gFrameTicks;
     state->alpha = effect_cos_byte(state->phase - 0x40) * 63.0f + 192.0f;
-    if (!view_mask_is_hidden(((BeamEffect *)arg0)->visibility)) {
+    if (!view_mask_is_hidden(((BeamEffect *)column)->visibility)) {
         state->pending += (0.393f + random_fraction() * 0.437f) * gFrameTimeStep;
         if (1.0f < state->pending) {
             packet.texture = 0x28;
@@ -71,19 +72,21 @@ s32 func_151A6600(u8 *arg0) {
             packet.drawCallback = -1;
             packet.callbackSet = 0;
             do {
-                first = random_u32();
-                math_polar_to_xy((u8)first, state->trigger->halfWidth * random_fraction(), &packet.position.x, &packet.position.z);
+                randomA = random_u32();
+                math_polar_to_xy((u8)randomA, state->trigger->halfWidth * random_fraction(), &packet.position.x,
+                                 &packet.position.z);
                 packet.position.x += state->trigger->x;
                 packet.position.y = state->trigger->y;
                 packet.position.z += state->trigger->z;
                 packet.timer = (random_u32() & 0xF) + 0x19;
                 packet.alpha = random_u32() % 101 + 100;
                 packet.halfWidth = packet.halfHeight = random_fraction() * 205.0f + 98.0f;
-                second = random_u32();
-                first = random_u32();
-                math_spherical_to_vector((u8)second, first % 35 - 0x40, random_fraction() * 10.0f + 10.0f, &packet.velocity);
+                randomB = random_u32();
+                randomA = random_u32();
+                math_spherical_to_vector((u8)randomB, randomA % 35 - 0x40, random_fraction() * 10.0f + 10.0f,
+                                         &packet.velocity);
                 packet.gravity = random_fraction() * 0.284f + -0.91f;
-                sprite_effect_create_with_ground(&packet, 1, 0, 0, arg0[0xC], arg0[1]);
+                sprite_effect_create_with_ground(&packet, 1, 0, 0, column[0xC], column[1]);
                 state->pending -= 1.0f;
     } while (1.0f < state->pending);
         }
@@ -93,13 +96,13 @@ s32 func_151A6600(u8 *arg0) {
 void sound_stop_dynamic(void *, void *, s32, void *);
 s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 
-void func_151A6AB8(BeamEffect *arg0) {
-    void *effect;
+void flame_column_cleanup(BeamEffect *column) {
+    void *light;
 
-    ((Game1D3AB0State *)(arg0 + 1))->trigger->disabled = 1;
-    sound_stop_dynamic(D_1000EF40, ((Game1D3AB0State *)(arg0 + 1))->trigger, 0, arg0);
-    effect = ((Game1D3AB0State *)(arg0 + 1))->effect;
-    if (effect != 0) {
-        effect_destroy(effect);
+    ((FlameColumnState *)(column + 1))->trigger->disabled = 1;
+    sound_stop_dynamic(D_1000EF40, ((FlameColumnState *)(column + 1))->trigger, 0, column);
+    light = ((FlameColumnState *)(column + 1))->light;
+    if (light != 0) {
+        effect_destroy(light);
     }
 }

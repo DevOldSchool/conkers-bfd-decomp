@@ -1296,9 +1296,9 @@ void func_151711C4(u8 *);
 void func_15171600(void *, u8, s32);
 void cutscene_emit_actor_burst(u8 *, u8);
 void swarm_create(u8, s32, u8, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_1518B264(void *, f32, f32, s32, u8);
-void func_1518B2A8(f32 *, f32, f32, s32, u16, s32, u8);
-void func_1518B6B0(f32, f32, f32, u8, s32);
+void falling_fragments_create_model_4(void *, f32, f32, s32, u8);
+void falling_fragments_create(f32 *, f32, f32, s32, u16, s32, u8);
+void fragment_burst_create(f32, f32, f32, u8, s32);
 s32 actor_start_liquid_stream(Actor *, s16, u8, s32);
 s32 actor_side_dust_create(void *, s16, u8, s32);
 void * func_1519E970(s16, s32, u8, s32, s32, u8, s32);
@@ -2505,40 +2505,40 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             }
         } else if (command->id == 0x27) {
             f32 scale;
-            f32 time;
-            s32 kind;
+            f32 spreadRadius;
+            s32 count;
 
-            kind = 1;
+            count = 1;
             scale = 1.0f;
-            time = 30.0f;
+            spreadRadius = 30.0f;
             if (command->mode != 0) {
-                kind = command->mode;
+                count = command->mode;
             }
             if (command->variant != 0) {
                 scale = command->variant * 0.1f;
             }
             if (command->value >= 0) {
-                time = command->value;
+                spreadRadius = command->value;
             }
-            func_1518B264(trackPosition, time, scale, kind, sceneIndex);
+            falling_fragments_create_model_4(trackPosition, spreadRadius, scale, count, sceneIndex);
         } else if (command->id == 2) {
             f32 scale;
-            f32 time;
-            s32 kind;
+            f32 spreadRadius;
+            s32 count;
 
-            kind = 1;
+            count = 1;
             scale = 1.0f;
-            time = 30.0f;
+            spreadRadius = 30.0f;
             if (command->mode != 0) {
-                kind = command->mode;
+                count = command->mode;
             }
             if (command->variant != 0) {
                 scale = command->variant * 0.1f;
             }
             if (command->value >= 0) {
-                time = command->value;
+                spreadRadius = command->value;
             }
-            func_1518B2A8(&trackPosition->x, time, scale, kind, 0x1E, 0x64, sceneIndex);
+            falling_fragments_create(&trackPosition->x, spreadRadius, scale, count, 0x1E, 0x64, sceneIndex);
         } else if (command->id == 0x28) {
             if (trackObject != NULL) {
                 func_15171600(trackObject, sceneIndex, 0);
@@ -2554,7 +2554,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
         // RULE-EXCEPTION: empty test, the reference compares id with 0x2A and returns handled; without it scores 405
         } else if (command->id == 0x2A) { // rom-evidence: 0x15029994 li at,42; 0x15029998 beq v0,at to the common return
         } else if (command->id == 0x2B) {
-            func_1518B6B0(trackPosition->x, trackPosition->y, trackPosition->z, sceneIndex, 0);
+            fragment_burst_create(trackPosition->x, trackPosition->y, trackPosition->z, sceneIndex, 0);
         } else if (command->id == 0x2C) {
             s32 delta;
             void *handle;

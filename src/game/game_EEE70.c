@@ -136,38 +136,38 @@ void rock_ground_effect(Actor *owner, s32 eventParam, s32 arcAngle) {
 }
 
 void color_palette_random(u8, u8 *, u8 *, u8 *);
-void func_1518CA80();
+void moving_effect_create_puff();
 
-typedef struct GameEEE70EffectPacket {
+typedef struct RockDustPuff {
     f32 position[3];
-    u8 pad0C[0xA];
-    s16 values[9];
-    u8 colors[10];
-} GameEEE70EffectPacket;
+    u8 unk_C[0xA];
+    s16 motion[9];
+    u8 colorAndFade[10];
+} RockDustPuff;
 
-s32 func_150C1E34(s32 arg0, s32 arg1, f32 arg2, f32 arg3,
-                   f32 arg4, f32 arg5, f32 arg6, f32 arg7,
-                   f32 arg8, f32 arg9, f32 arg10, f32 arg11, f32 arg12) {
-    GameEEE70EffectPacket packet;
+s32 arc_point_rock_dust(s32 mode, s32 index, f32 x, f32 y,
+                   f32 z, f32 centerX, f32 centerY, f32 centerZ,
+                   f32 angle, f32 arg9, f32 radius, f32 arg11, f32 scale) {
+    RockDustPuff packet;
 
-    packet.position[0] = arg2;
-    packet.position[1] = arg3;
-    packet.position[2] = arg4;
-    packet.values[4] = (arg2 - arg5) * 10.0f;
-    packet.values[5] = (arg4 - arg7) * 10.0f;
-    packet.values[1] = arg12;
-    packet.values[0] = packet.values[1];
-    packet.values[2] = arg12 * 0.1757;
-    packet.values[3] = packet.values[2];
-    packet.values[6] = 0x96;
-    packet.values[7] = 0x14;
-    packet.values[8] = 0x258;
-    color_palette_random(0, &packet.colors[0], &packet.colors[1], &packet.colors[2]);
-    color_palette_random(0, &packet.colors[3], &packet.colors[4], &packet.colors[5]);
-    packet.colors[6] = 0xFF;
-    packet.colors[7] = 0xFF;
-    packet.colors[8] = (random_u32() & 0xF) + 0xC;
-    packet.colors[9] = 1;
-    func_1518CA80(&packet, 1);
+    packet.position[0] = x;
+    packet.position[1] = y;
+    packet.position[2] = z;
+    packet.motion[4] = (x - centerX) * 10.0f;
+    packet.motion[5] = (z - centerZ) * 10.0f;
+    packet.motion[1] = scale;
+    packet.motion[0] = packet.motion[1];
+    packet.motion[2] = scale * 0.1757;
+    packet.motion[3] = packet.motion[2];
+    packet.motion[6] = 0x96;
+    packet.motion[7] = 0x14;
+    packet.motion[8] = 0x258;
+    color_palette_random(0, &packet.colorAndFade[0], &packet.colorAndFade[1], &packet.colorAndFade[2]);
+    color_palette_random(0, &packet.colorAndFade[3], &packet.colorAndFade[4], &packet.colorAndFade[5]);
+    packet.colorAndFade[6] = 0xFF;
+    packet.colorAndFade[7] = 0xFF;
+    packet.colorAndFade[8] = (random_u32() & 0xF) + 0xC;
+    packet.colorAndFade[9] = 1;
+    moving_effect_create_puff(&packet, 1);
     return 1;
 }

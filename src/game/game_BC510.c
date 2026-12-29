@@ -500,7 +500,7 @@ Gfx *air_bubbles_draw(Gfx *dl) {
             if (first != 0) {
                 flat_asset_load(D_80091840.image.id, &loaded, 3, 0);
                 first = 0;
-                dl = (Gfx *)texture_source_load((s32)dl, &D_800903D4,
+                dl = (Gfx *)texture_source_load((s32)dl, &gAirBubbleTexture,
                                           0, &sprite, 0, 0, 0, 2, 3);
             }
             wave = math_sin_byte(gAirBubbles[i].phase);

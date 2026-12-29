@@ -14,13 +14,13 @@ typedef struct Game1BFC70State {
     s8 unk3B;
 } Game1BFC70State;
 
-void func_151927C0(s8 *arg0)
+void puff_restart_half_step(s8 *puff)
 {
-  s16 new_var;
+  s16 step;
 
-  new_var = (s16) (((s32) ((*((s32 *) (((s8 *) arg0) + 0x14))) & 0xFF)) >> 1);
-  *((s16 *) (((s8 *) arg0) + 0x38)) = 0x12C;
-  *((s8 *) (((s8 *) arg0) + 0x3A)) = 0xA;
-  *((s32 *) (((s8 *) arg0) + 0x14)) = (s32) ((new_var << 16) + new_var);
-  *((s8 *) (((s8 *) arg0) + 0x3B)) = 0;
+  step = (s16) (((s32) ((*((s32 *) (((s8 *) puff) + 0x14))) & 0xFF)) >> 1);
+  *((s16 *) (((s8 *) puff) + 0x38)) = 0x12C;
+  *((s8 *) (((s8 *) puff) + 0x3A)) = 0xA;
+  *((s32 *) (((s8 *) puff) + 0x14)) = (s32) ((step << 16) + step);
+  *((s8 *) (((s8 *) puff) + 0x3B)) = 0;
 }

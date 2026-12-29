@@ -328,7 +328,7 @@ void placed_object_update_cavern_rotation_and_scroll(u8 *object) {
 
 void scene_group_remove_by_member(u16, u16);
 void *camera_shake_effect_create(u8, u8, void *, u8, s32);
-void func_1518B6B0(f32, f32, f32, u8, s32);
+void fragment_burst_create(f32, f32, f32, u8, s32);
 void func_1518CD20(void *, u8, s32);
 void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 s32 guRandom(void);
@@ -373,7 +373,7 @@ void placed_object_update_lift(PlacedObject *lift) {
     }
 
     if ((lift->flags & 4) && gActors[0].extension->slamLanded == 1) {
-        func_1518B6B0(gActors[0].x_position, gActors[0].y_position,
+        fragment_burst_create(gActors[0].x_position, gActors[0].y_position,
                       gActors[0].z_position, 255, 0);
         if (state == 0) {
             camera_shake_effect_create(3, D_800BE9EB, NULL, 255, 0);

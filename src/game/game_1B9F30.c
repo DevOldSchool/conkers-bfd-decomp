@@ -8,89 +8,89 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_compact_display_resource_pairs.md
  */
 
-typedef struct Game1B9F30Input {
+typedef struct PuffParams {
     f32 x, y, z;
-    s16 integer_x, integer_y, integer_z;
-    u8 fraction_x, fraction_z, fraction_y, pad15;
-    s16 scaleX, scaleY, delta_high, delta_low;
+    s16 integerX, integerY, integerZ;
+    u8 fractionX, fractionZ, fractionY, unk_15;
+    s16 scaleX, scaleY, scaleStepX, scaleStepY;
     s16 vx, vz, vy, gravity, lifetime;
-    u8 color0[3];
-    u8 color1[3];
+    u8 color[3];
+    u8 envColor[3];
     u8 brightness, alpha;
-    s8 callback;
-    u8 callback_flags;
-} Game1B9F30Input;
+    s8 fade;
+    u8 endFlags;
+} PuffParams;
 
-void func_1518CA80(Game1B9F30Input *arg0, u8 arg1) {
+void moving_effect_create_puff(PuffParams *params, u8 useFloatPosition) {
     MovingEffectParams packet;
     u8 brightness;
 
-    brightness = arg0->brightness;
-    packet.red = (arg0->color0[0] * brightness) >> 8;
-    packet.green = (arg0->color0[1] * brightness) >> 8;
-    packet.blue = (arg0->color0[2] * brightness) >> 8;
-    packet.env0 = (arg0->color1[0] * brightness) >> 8;
-    packet.env1 = (arg0->color1[1] * brightness) >> 8;
-    packet.env2 = (arg0->color1[2] * brightness) >> 8;
-    packet.lifetime = arg0->lifetime;
-    packet.alpha = arg0->alpha;
-    packet.fade = arg0->callback;
+    brightness = params->brightness;
+    packet.red = (params->color[0] * brightness) >> 8;
+    packet.green = (params->color[1] * brightness) >> 8;
+    packet.blue = (params->color[2] * brightness) >> 8;
+    packet.env0 = (params->envColor[0] * brightness) >> 8;
+    packet.env1 = (params->envColor[1] * brightness) >> 8;
+    packet.env2 = (params->envColor[2] * brightness) >> 8;
+    packet.lifetime = params->lifetime;
+    packet.alpha = params->alpha;
+    packet.fade = params->fade;
     packet.source = gEffectTextureSources[0];
     packet.frame = 0;
     packet.step = 0x100;
-    if (arg1 == 1) {
-        packet.x = (s32)arg0->x;
-        packet.y = (s32)arg0->y;
-        packet.z = (s32)arg0->z;
-        packet.fx = (u16)(s32)(arg0->x * 256.0f);
-        packet.fy = (u16)(s32)(arg0->y * 256.0f);
-        packet.fz = (u16)(s32)(arg0->z * 256.0f);
+    if (useFloatPosition == 1) {
+        packet.x = (s32)params->x;
+        packet.y = (s32)params->y;
+        packet.z = (s32)params->z;
+        packet.fx = (u16)(s32)(params->x * 256.0f);
+        packet.fy = (u16)(s32)(params->y * 256.0f);
+        packet.fz = (u16)(s32)(params->z * 256.0f);
     } else {
-        packet.x = arg0->integer_x;
-        packet.y = arg0->integer_y;
-        packet.z = arg0->integer_z;
-        packet.fx = arg0->fraction_x;
-        packet.fy = arg0->fraction_y;
-        packet.fz = arg0->fraction_z;
+        packet.x = params->integerX;
+        packet.y = params->integerY;
+        packet.z = params->integerZ;
+        packet.fx = params->fractionX;
+        packet.fy = params->fractionY;
+        packet.fz = params->fractionZ;
     }
-    packet.vx = arg0->vx;
-    packet.vz = arg0->vz;
-    packet.vy = arg0->vy;
-    packet.gravity = arg0->gravity;
+    packet.vx = params->vx;
+    packet.vz = params->vz;
+    packet.vy = params->vy;
+    packet.gravity = params->gravity;
     packet.callback = 9;
     packet.flags = 1;
-    packet.scaleX = arg0->scaleX;
-    packet.scaleY = arg0->scaleY;
-    packet.unk_04 = arg0->delta_high << 16;
-    packet.unk_04 += arg0->delta_low;
-    packet.unk_2B = arg0->callback_flags;
+    packet.scaleX = params->scaleX;
+    packet.scaleY = params->scaleY;
+    packet.unk_04 = params->scaleStepX << 16;
+    packet.unk_04 += params->scaleStepY;
+    packet.unk_2B = params->endFlags;
     packet.unk_1A = 0;
     packet.unk_08 = 0;
     moving_effect_create(&packet, 0, 0, -1, 0xFF, 1);
 }
-typedef struct Game1B9F30State {
-    u8 pad0[0x14];
-    s32 packed_delta;
-    u8 pad18[0x1C];
-    s16 field_34;
-    s16 field_36;
-    s16 field_38;
-    u8 pad3A;
-    u8 callback_flags;
-} Game1B9F30State;
+typedef struct PuffUpdateState {
+    u8 unk_0[0x14];
+    s32 scaleSteps;
+    u8 unk_18[0x1C];
+    s16 scaleX;
+    s16 scaleY;
+    s16 lifetime;
+    u8 unk_3A;
+    u8 endFlags;
+} PuffUpdateState;
 
-void func_1518CCA8(Game1B9F30State *arg0) {
-    s32 packed_delta;
+void puff_update(PuffUpdateState *puff) {
+    s32 scaleSteps;
 
-    packed_delta = arg0->packed_delta;
-    arg0->field_34 += (u32)(packed_delta & 0xFFFF0000) >> 16;
-    arg0->field_36 += packed_delta & 0xFFFF;
-    if (arg0->field_38 == 0) {
-        s32 callback_index;
+    scaleSteps = puff->scaleSteps;
+    puff->scaleX += (u32)(scaleSteps & 0xFFFF0000) >> 16;
+    puff->scaleY += scaleSteps & 0xFFFF;
+    if (puff->lifetime == 0) {
+        s32 endCallback;
 
-        callback_index = arg0->callback_flags & 0xF;
-        if (callback_index != 0) {
-            D_8008D5D0[callback_index]();
+        endCallback = puff->endFlags & 0xF;
+        if (endCallback != 0) {
+            gPuffEndCallbacks[endCallback]();
         }
     }
 }
@@ -99,6 +99,6 @@ void func_1518CCA8(Game1B9F30State *arg0) {
  * This unit's complete .data section, 0x8008D5D0-0x8008D5D8 plus end-of-object padding to 0x8008D5E0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-void func_151927C0(s8 *);
+void puff_restart_half_step(s8 *);
 
-void (*D_8008D5D0[])(void) = { NULL, (void (*)(void))func_151927C0 };
+void (*gPuffEndCallbacks[])(void) = { NULL, (void (*)(void))puff_restart_half_step };

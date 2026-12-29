@@ -328,86 +328,86 @@ s32 zone_run_type_3_callback(Zone *arg0) {
     }
     return 1;
 }
-typedef struct Game40490EmitterPacket {
-    Zone *object;
-    f32 radiusSq;
-    f32 scale;
-    f32 zeroC;
-    f32 range;
-    f32 values14[4];
-    s16 angles[2];
-    f32 values28[2];
-    f32 values30[4];
-    u8 color[3];
-    u8 pad43;
+typedef struct FlameEmitterParams {
+    Zone *zone;
+    f32 area;
+    f32 density;
+    f32 pending;
+    f32 ceilingY;
+    f32 scaleRanges[4];
+    s16 timerRange[2];
+    f32 accelerationRange[2];
+    f32 sizeRates[4];
+    u8 groundAndAlpha[3];
+    u8 unk_43;
     s16 sound;
-    u8 pad46[2];
-    f32 constant48;
-    u8 pad4C[0x14];
+    u8 unk_46[2];
+    f32 groundY;
+    u8 unk_4C[0x14];
     s32 zero60;
     s8 zero64;
     s8 zero65;
-    u8 pad66[2];
+    u8 unk_66[2];
     s32 zero68;
-    s32 region;
-} Game40490EmitterPacket;
+    s32 visibility;
+} FlameEmitterParams;
 
 void collision_select_layer(s32);
 s32 spatial_tree_find_leaf();
 
-s32 zone_create_flame_emitter(Zone *arg0) {
-    Game40490EmitterPacket packet;
+s32 zone_create_flame_emitter(Zone *zone) {
+    FlameEmitterParams packet;
     s32 index;
     TimedEffect *effect;
 
-    index = arg0->unk_18.w;
-    arg0->flags |= 4;
-    packet.object = arg0;
-    packet.zeroC = 0.0f;
-    switch (arg0->kindAndShape & 3) {
+    index = zone->unk_18.w;
+    zone->flags |= 4;
+    packet.zone = zone;
+    packet.pending = 0.0f;
+    switch (zone->kindAndShape & 3) {
     default:
-        packet.radiusSq = 1.0f;
-        packet.range = 1000.0f;
+        packet.area = 1.0f;
+        packet.ceilingY = 1000.0f;
         break;
     case 2:
-        packet.radiusSq = (f32)(arg0->halfWidth * arg0->halfDepth) * 4.0f;
-        packet.range = (f32)(arg0->y + arg0->height);
+        packet.area = (f32)(zone->halfWidth * zone->halfDepth) * 4.0f;
+        packet.ceilingY = (f32)(zone->y + zone->height);
         break;
     case 0:
     case 1:
-        packet.radiusSq = (f32)(arg0->halfWidth * arg0->halfWidth) * 3.1415927f;
-        packet.range = (f32)(arg0->y + arg0->height);
+        packet.area = (f32)(zone->halfWidth * zone->halfWidth) * 3.1415927f;
+        packet.ceilingY = (f32)(zone->y + zone->height);
         break;
     }
-    packet.values14[0] = gFlameEmitterTemplates[index].values4[0];
-    packet.values14[1] = gFlameEmitterTemplates[index].values4[1];
-    packet.values14[2] = gFlameEmitterTemplates[index].values4[2];
-    packet.values14[3] = gFlameEmitterTemplates[index].values4[3];
-    packet.values28[0] = gFlameEmitterTemplates[index].values18[0];
-    packet.values28[1] = gFlameEmitterTemplates[index].values18[1];
+    packet.scaleRanges[0] = gFlameEmitterTemplates[index].scaleRanges[0];
+    packet.scaleRanges[1] = gFlameEmitterTemplates[index].scaleRanges[1];
+    packet.scaleRanges[2] = gFlameEmitterTemplates[index].scaleRanges[2];
+    packet.scaleRanges[3] = gFlameEmitterTemplates[index].scaleRanges[3];
+    packet.accelerationRange[0] = gFlameEmitterTemplates[index].accelerationRange[0];
+    packet.accelerationRange[1] = gFlameEmitterTemplates[index].accelerationRange[1];
     packet.zero60 = 0;
     packet.zero64 = 0;
     packet.zero65 = 0;
     packet.zero68 = 0;
-    packet.angles[0] = gFlameEmitterTemplates[index].angles[0];
-    packet.angles[1] = gFlameEmitterTemplates[index].angles[1];
-    packet.values30[0] = gFlameEmitterTemplates[index].values20[0];
-    packet.values30[1] = gFlameEmitterTemplates[index].values20[1];
-    packet.values30[2] = gFlameEmitterTemplates[index].values20[2];
-    packet.values30[3] = gFlameEmitterTemplates[index].values20[3];
-    packet.scale = gFlameEmitterTemplates[index].scale;
-    packet.color[0] = gFlameEmitterTemplates[index].color[0];
-    packet.color[1] = gFlameEmitterTemplates[index].color[1];
-    packet.color[2] = gFlameEmitterTemplates[index].color[2];
-    packet.constant48 = -10000.0f;
-    if (gFlameEmitterTemplates[index].hasRegion != 0) {
+    packet.timerRange[0] = gFlameEmitterTemplates[index].timerRange[0];
+    packet.timerRange[1] = gFlameEmitterTemplates[index].timerRange[1];
+    packet.sizeRates[0] = gFlameEmitterTemplates[index].sizeRates[0];
+    packet.sizeRates[1] = gFlameEmitterTemplates[index].sizeRates[1];
+    packet.sizeRates[2] = gFlameEmitterTemplates[index].sizeRates[2];
+    packet.sizeRates[3] = gFlameEmitterTemplates[index].sizeRates[3];
+    packet.density = gFlameEmitterTemplates[index].density;
+    packet.groundAndAlpha[0] = gFlameEmitterTemplates[index].groundAndAlpha[0];
+    packet.groundAndAlpha[1] = gFlameEmitterTemplates[index].groundAndAlpha[1];
+    packet.groundAndAlpha[2] = gFlameEmitterTemplates[index].groundAndAlpha[2];
+    packet.groundY = -10000.0f;
+    if (gFlameEmitterTemplates[index].useVisibility != 0) {
         collision_select_layer(0);
-        packet.region = spatial_tree_find_leaf(arg0->x, arg0->z);
+        packet.visibility = spatial_tree_find_leaf(zone->x, zone->z);
     } else {
-        packet.region = 0;
+        packet.visibility = 0;
     }
     if (gFlameEmitterTemplates[index].hasSound != 0) {
-        packet.sound = sound_start_dynamic(0x4D, arg0->x, arg0->y, arg0->z,
+        packet.sound = sound_start_dynamic(0x4D, zone->x, zone->y, zone->z,
                                      0x5DC0, 0x3E8, 0x12C, NULL, 0, 0, 0, 0);
     } else {
         packet.sound = 0;
@@ -475,55 +475,55 @@ s32 func_15013D38(Game40490DispatchState *arg0) {
 }
 void *flame_create(f32 *, u8, u8, s32, u8, s32);
 
-s32 zone_create_flame(Zone *arg0) {
+s32 zone_create_flame(Zone *zone) {
     struct {
         f32 position[3];
-        f32 offsets[5];
-        s16 first;
-        s16 second;
-        s16 angle;
-        u8 bytes56[4];
-        s16 short5A;
-        u8 bytes5C[4];
-        s32 field60;
-        u8 field64;
-        u8 pad65[3];
-        f32 zero;
-        f32 value6C;
-        f32 value70;
-        f32 value74;
+        f32 sizes[5];
+        s16 maxFrameSpeed;
+        s16 minFrameSpeed;
+        s16 timer;
+        u8 color[4];
+        s16 flags;
+        u8 alphaIntensityCallbacks[4];
+        s32 extraSize;
+        u8 finalUpdate;
+        u8 unk_35[3];
+        f32 accelerationY;
+        f32 ceilingY;
+        f32 shrinkRate;
+        f32 growthRate;
     } packet;
     f32 scaledX;
     f32 scaledY;
-    s32 mode;
+    s32 textureChoice;
 
-    arg0->flags |= 4;
-    scaledX = (f32)arg0->halfWidth * 0.05f;
-    scaledY = (f32)arg0->height * 0.02f;
-    packet.first = 0x6231; packet.second = 0x1A4D;
-    packet.bytes56[0] = 0;
-    packet.bytes56[1] = 0;
-    packet.bytes56[2] = 0;
-    packet.bytes56[3] = 0xFF;
-    packet.short5A = 0;
-    packet.bytes5C[1] = 0xFF;
-    packet.field60 = 0;
-    packet.bytes5C[2] = 0;
-    packet.bytes5C[3] = 0;
-    packet.field64 = 0;
-    packet.value6C = 99999.9f;
-    packet.position[0] = (f32)arg0->x;
-    packet.position[1] = (f32)arg0->y;
-    packet.position[2] = (f32)arg0->z;
-    packet.angle = 300;
-    packet.zero = 0.0f;
-    packet.value70 = 0.045f;
-    packet.value74 = 0.7f;
-    packet.bytes5C[0] = (random_u32() % 56U) + 200;
-    packet.offsets[0] = 22.6f * scaledX; packet.offsets[2] = 13.786f * scaledX;
-    packet.offsets[1] = 57.969f * scaledY; packet.offsets[3] = 42.714f * scaledY; packet.offsets[4] = 118.763f * scaledY;
-    mode = arg0->unk_18.w ? 2 : 1;
-    flame_create(packet.position, 10, 1, mode & 0xFF, 0xFF, 1);
+    zone->flags |= 4;
+    scaledX = (f32)zone->halfWidth * 0.05f;
+    scaledY = (f32)zone->height * 0.02f;
+    packet.maxFrameSpeed = 0x6231; packet.minFrameSpeed = 0x1A4D;
+    packet.color[0] = 0;
+    packet.color[1] = 0;
+    packet.color[2] = 0;
+    packet.color[3] = 0xFF;
+    packet.flags = 0;
+    packet.alphaIntensityCallbacks[1] = 0xFF;
+    packet.extraSize = 0;
+    packet.alphaIntensityCallbacks[2] = 0;
+    packet.alphaIntensityCallbacks[3] = 0;
+    packet.finalUpdate = 0;
+    packet.ceilingY = 99999.9f;
+    packet.position[0] = (f32)zone->x;
+    packet.position[1] = (f32)zone->y;
+    packet.position[2] = (f32)zone->z;
+    packet.timer = 300;
+    packet.accelerationY = 0.0f;
+    packet.shrinkRate = 0.045f;
+    packet.growthRate = 0.7f;
+    packet.alphaIntensityCallbacks[0] = (random_u32() % 56U) + 200;
+    packet.sizes[0] = 22.6f * scaledX; packet.sizes[2] = 13.786f * scaledX;
+    packet.sizes[1] = 57.969f * scaledY; packet.sizes[3] = 42.714f * scaledY; packet.sizes[4] = 118.763f * scaledY;
+    textureChoice = zone->unk_18.w ? 2 : 1;
+    flame_create(packet.position, 10, 1, textureChoice & 0xFF, 0xFF, 1);
     return 1;
 }
 s32 zone_create_liquid_column(s32 arg0, u8 arg1, s32 arg2);
@@ -948,41 +948,41 @@ s32 func_150150A4(s32 zone) {
 void *memcpy(void *, const void *, u32);
 void collision_select_layer(s32);
 
-typedef struct Game40490SpawnPacket {
+typedef struct FlameColumnTriggerParams {
     void *object;
-    s8 value4;
-    u8 pad5[3];
-    s32 value8;
-    s8 valueC;
-    u8 padD[3];
-    s32 value10;
-} Game40490SpawnPacket;
+    s8 id;
+    u8 unk_5[3];
+    s32 visibility;
+    s8 flags;
+    u8 unk_D[3];
+    s32 sourceActor;
+} FlameColumnTriggerParams;
 
-s32 zone_create_flame_column(Zone *arg0) {
-    Game40490SpawnPacket packet;
+s32 zone_create_flame_column(Zone *zone) {
+    FlameColumnTriggerParams packet;
     TimedEffect *result;
     s32 present;
-    s32 flag1;
-    s32 flag2;
+    s32 lightAndSound;
+    s32 botDanger;
 
-    arg0->disabled = 1;
-    packet.object = arg0;
-    packet.value4 = arg0->unk_1C.w;
+    zone->disabled = 1;
+    packet.object = zone;
+    packet.id = zone->unk_1C.w;
     collision_select_layer(0);
-    packet.value8 = spatial_tree_find_leaf(arg0->x, arg0->z, arg0);
-    present = arg0->unk_20;
+    packet.visibility = spatial_tree_find_leaf(zone->x, zone->z, zone);
+    present = zone->unk_20;
     if (present != 0) {
-        flag1 = 1;
+        lightAndSound = 1;
     } else {
-        flag1 = 0;
+        lightAndSound = 0;
     }
     if (present != 0) {
-        flag2 = 2;
+        botDanger = 2;
     } else {
-        flag2 = 0;
+        botDanger = 0;
     }
-    packet.valueC = flag2 | flag1;
-    packet.value10 = 0;
+    packet.flags = botDanger | lightAndSound;
+    packet.sourceActor = 0;
     result = timer_callback_object_create(0x12C, -1, -1, -1, 0, 0x2C, 0x14, 0xFF,
                            0);
     if (result != NULL) {

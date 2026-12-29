@@ -1479,17 +1479,17 @@ typedef struct Game1BC650DispatchDescriptor {
 } Game1BC650DispatchDescriptor;
 
 /* gFlameEmitterTemplates: an emitter template of zone_create_flame_emitter (game_40490), 0x38 bytes; the level object's word 0x18 picks one. */
-typedef struct Game40490EmitterTemplate {
-    f32 scale;
-    f32 values4[4];
-    s16 angles[2];
-    f32 values18[2];
-    f32 values20[4];
-    u8 color[3];
+typedef struct FlameEmitterTemplate {
+    f32 density;
+    f32 scaleRanges[4];
+    s16 timerRange[2];
+    f32 accelerationRange[2];
+    f32 sizeRates[4];
+    u8 groundAndAlpha[3];
     u8 hasSound;
-    u8 hasRegion;
-    u8 pad35[3];
-} Game40490EmitterTemplate;
+    u8 useVisibility;
+    u8 unk_35[3];
+} FlameEmitterTemplate;
 
 /* Each splash kind selects a trail burst, a drop burst and a ripple.
  * A negative index disables that part of the splash. */

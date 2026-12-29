@@ -187,7 +187,7 @@ void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 void explosion_scorch_create(s32, s32, u8, s32);
 void func_150D6388(f32 *, u8, s32);
 void func_150D6434(s32, u8, s32);
-void func_150D65F0(s32, s32, u8, s32);
+void ground_glow_create_random(s32, s32, u8, s32);
 void func_150D66A4(u8, u8, s32);
 
 void func_150D5A6C(Actor *owner, u8 arg1, s32 group) {
@@ -371,7 +371,7 @@ void func_150D5A6C(Actor *owner, u8 arg1, s32 group) {
             }
             if (info.hit != 0 && owner->camera != NULL) {
                 if ((surface & 0x1F) == 0xE) {
-                    func_150D65F0((s32)&info, (s32)&hitPos, arg1, group);
+                    ground_glow_create_random((s32)&info, (s32)&hitPos, arg1, group);
                 } else {
                     explosion_scorch_create((s32)&info, (s32)&hitPos, arg1, group);
                 }
@@ -438,9 +438,9 @@ void func_150D64E8(ParticleSpreadConfig *arg0, f32 *arg1) {
     }
     arg0->callbackIndex = 0;
 }
-void *func_151A5D58(f32, u8, s32, f32 *, s16, u8, u8, u8, s32);
+void *ground_glow_create(f32, u8, s32, f32 *, s16, u8, u8, u8, s32);
 
-void func_150D65F0(s32 arg0, s32 arg1, u8 arg2, s32 group) {
+void ground_glow_create_random(s32 triangle, s32 position, u8 eventKey, s32 group) {
     struct {
         f32 value;
         u32 random_value;
@@ -450,10 +450,10 @@ void func_150D65F0(s32 arg0, s32 arg1, u8 arg2, s32 group) {
     locals.value = random_fraction();
     locals.random_value = random_u32();
     locals.final_random = random_u32();
-    func_151A5D58((locals.value * 100.0f) + 150.0f,
+    ground_glow_create((locals.value * 100.0f) + 150.0f,
                   (locals.random_value % 71U) + 0x82,
-                  arg0, (f32 *)arg1, (locals.final_random % 31U) + 0x32,
-                  0, 1, (u32)arg2, group);
+                  triangle, (f32 *)position, (locals.final_random % 31U) + 0x32,
+                  0, 1, (u32)eventKey, group);
 }
 void view_color_flash_create(u8, u8, u8, s32, s16, u8, u8, s32);
 

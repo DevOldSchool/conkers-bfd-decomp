@@ -152,7 +152,7 @@ void arc_run_vertical_callback(f32 centerX, f32 centerY, f32 centerZ, f32 radius
     }
 }
 
-s32 func_150C1E34(s32, s32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
+s32 arc_point_rock_dust(s32, s32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 s32 func_150C2558(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 s32 func_150C16C0(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 s32 func_150C2700(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
@@ -185,7 +185,7 @@ s32 func_150B879C(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s3
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 s32 (*gArcPointCallbacks[])(s32, s16, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, f32, s32, s32) = {
-    (ArcPointCallback)func_150C1E34,
+    (ArcPointCallback)arc_point_rock_dust,
     (ArcPointCallback)func_150C2558,
     (ArcPointCallback)func_150C16C0,
     (ArcPointCallback)func_150C2700,
