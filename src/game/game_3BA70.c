@@ -31,8 +31,8 @@ void level_reset_effect_state(void) {
     {
         void **p = gDogFishAnimatedQuads;
 
-        D_800D9890 = 0;
-        D_800D9894 = 0;
+        gBarnOverlayCommand = 0;
+        gBarnOverlayPulse = 0;
         p[0] = 0;
         p[1] = 0;
         p[2] = 0;

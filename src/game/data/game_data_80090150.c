@@ -830,13 +830,13 @@ TextureSource D_800918C4 = { { 0x4C5 }, 1, 0, 32, 32, 5, 2 };
 TextureSource D_800918D0 = { { 0x11A9 }, 1, 0, 64, 64, 4, 1 };
 
 /* Seven records that game_E4070 stores in effect descriptors. */
-TextureSource D_800918DC = { { 0x1154 }, 1, 0, 64, 64, 3, 1 };
-TextureSource D_800918E8 = { { 0x1190 }, 1, 0, 64, 64, 3, 1 };
-TextureSource D_800918F4 = { { 0x1195 }, 1, 0, 64, 64, 4, 0 };
-TextureSource D_80091900 = { { 0x1196 }, 1, 0, 64, 1, 4, 0 };
-TextureSource D_8009190C = { { 0x1192 }, 1, 0, 64, 16, 4, 0 };
-TextureSource D_80091918 = { { 0x1153 }, 1, 0, 128, 16, 4, 0 };
-TextureSource D_80091924 = { { 0x1197 }, 1, 0, 16, 16, 4, 0 };
+TextureSource gBarnOverlayTopImage = { { 0x1154 }, 1, 0, 64, 64, 3, 1 };
+TextureSource gBarnOverlayPanelImage = { { 0x1190 }, 1, 0, 64, 64, 3, 1 };
+TextureSource gBarnOverlayScrollImage = { { 0x1195 }, 1, 0, 64, 64, 4, 0 };
+TextureSource gBarnOverlayScrollStrip = { { 0x1196 }, 1, 0, 64, 1, 4, 0 };
+TextureSource gBarnOverlayRowImage = { { 0x1192 }, 1, 0, 64, 16, 4, 0 };
+TextureSource gBarnOverlayBannerImage = { { 0x1153 }, 1, 0, 128, 16, 4, 0 };
+TextureSource gCutsceneMarkerImage = { { 0x1197 }, 1, 0, 16, 16, 4, 0 };
 
 /* Three records that cutscene_create_throne_image of game_1228D0 stores in an effect descriptor. */
 TextureSource gThroneImage1 = { { 0x9E2 }, 1, 0, 32, 64, 0, 2 };

@@ -441,7 +441,7 @@ void game_end(s32);
 void func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
 void actor_set_timed_expression(Actor *, u8, u8, u16, s32);
 void actor_set_default_expression(Actor *, s32);
-void func_150B7220(s32, s32, s32, s32);
+void cutscene_create_sliding_markers(s32, s32, s32, s32);
 void *text_box_create(u32, s32, s32, void (*)(TextDescriptor *, s32, s32), TextDescriptor *, s32);
 void *joint_emitter_create_preset(void *, s16, s16, u8, u8, s32, const void *);
 
@@ -928,23 +928,23 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
             }
         } else if (record->value == 0x42) {
             if (record->unk_4 == 0) {
-                D_800D9890 = 1;
+                gBarnOverlayCommand = 1;
             } else if (record->unk_4 == 1) {
-                D_800D9890 = 4;
+                gBarnOverlayCommand = 4;
             } else if (record->unk_4 == 3) {
-                D_800D9890 = 2;
+                gBarnOverlayCommand = 2;
             } else if (record->unk_4 == 4) {
-                D_800D9890 = 5;
+                gBarnOverlayCommand = 5;
             } else if (record->unk_4 == 5) {
-                D_800D9890 = 6;
+                gBarnOverlayCommand = 6;
             } else if (record->unk_4 == 6) {
-                D_800D9890 = 7;
+                gBarnOverlayCommand = 7;
             } else if (record->unk_4 == 7) {
-                D_800D9890 = 8;
+                gBarnOverlayCommand = 8;
             } else if (record->unk_4 == 8) {
-                D_800D9890 = 9;
+                gBarnOverlayCommand = 9;
             } else if (record->unk_4 == 9) {
-                D_800D9890 = 10;
+                gBarnOverlayCommand = 10;
             }
         } else if (record->value == 0x43) {
             if (record->unk_4 == 0) {
@@ -953,7 +953,7 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
 
                 time = cutscene_find_event((u32)record, record->kind, track, &event, 1, record->value, 0, 0, 0, 0,
                                            sceneSlot) - eventTime;
-                func_150B7220(gCutsceneTrackStates[sceneSlot][track].unk_24,
+                cutscene_create_sliding_markers(gCutsceneTrackStates[sceneSlot][track].unk_24,
                               gCutsceneTrackStates[sceneSlot][track].unk_28, time, sceneIndex);
             }
         } else if (record->value == 0x45) {

@@ -44697,7 +44697,7 @@
           },
           "size_bytes": 164,
           "state": "matched",
-          "symbol": "func_150B6C90",
+          "symbol": "barn_overlay_start",
           "vram": "0x150B6C90"
         }
       },
@@ -44715,7 +44715,7 @@
           },
           "size_bytes": 68,
           "state": "matched",
-          "symbol": "func_150B6D34",
+          "symbol": "barn_overlay_stop_rows",
           "vram": "0x150B6D34"
         }
       },
@@ -44733,7 +44733,7 @@
           },
           "size_bytes": 132,
           "state": "matched",
-          "symbol": "func_150B6D78",
+          "symbol": "barn_overlay_clear",
           "vram": "0x150B6D78"
         }
       },
@@ -44751,7 +44751,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "func_150B6DFC",
+          "symbol": "barn_overlay_scroll_s",
           "vram": "0x150B6DFC"
         }
       },
@@ -44769,7 +44769,7 @@
           },
           "size_bytes": 608,
           "state": "matched",
-          "symbol": "func_150B6E3C",
+          "symbol": "barn_overlay_update_row",
           "vram": "0x150B6E3C"
         }
       },
@@ -44787,7 +44787,7 @@
           },
           "size_bytes": 268,
           "state": "matched",
-          "symbol": "func_150B709C",
+          "symbol": "barn_overlay_move_banner",
           "vram": "0x150B709C"
         }
       },
@@ -44805,7 +44805,7 @@
           },
           "size_bytes": 120,
           "state": "matched",
-          "symbol": "func_150B71A8",
+          "symbol": "tiled_image_grow_axes",
           "vram": "0x150B71A8"
         }
       },
@@ -44823,7 +44823,7 @@
           },
           "size_bytes": 464,
           "state": "matched",
-          "symbol": "func_150B7220",
+          "symbol": "cutscene_create_sliding_markers",
           "vram": "0x150B7220"
         }
       },
@@ -44841,7 +44841,7 @@
           },
           "size_bytes": 148,
           "state": "matched",
-          "symbol": "func_150B73F0",
+          "symbol": "tiled_image_slide",
           "vram": "0x150B73F0"
         }
       },
@@ -44859,7 +44859,7 @@
           },
           "size_bytes": 220,
           "state": "matched",
-          "symbol": "func_150B7484",
+          "symbol": "barn_overlay_open_top",
           "vram": "0x150B7484"
         }
       },
@@ -44877,7 +44877,7 @@
           },
           "size_bytes": 252,
           "state": "matched",
-          "symbol": "func_150B7560",
+          "symbol": "barn_overlay_animate_top",
           "vram": "0x150B7560"
         }
       },
@@ -44895,7 +44895,7 @@
           },
           "size_bytes": 48,
           "state": "matched",
-          "symbol": "func_150B765C",
+          "symbol": "barn_overlay_open_left",
           "vram": "0x150B765C"
         }
       },
@@ -44913,7 +44913,7 @@
           },
           "size_bytes": 48,
           "state": "matched",
-          "symbol": "func_150B768C",
+          "symbol": "barn_overlay_open_right",
           "vram": "0x150B768C"
         }
       },
@@ -44931,7 +44931,7 @@
           },
           "size_bytes": 236,
           "state": "matched",
-          "symbol": "func_150B76BC",
+          "symbol": "barn_overlay_open_panel",
           "vram": "0x150B76BC"
         }
       },
@@ -44949,7 +44949,7 @@
           },
           "size_bytes": 372,
           "state": "matched",
-          "symbol": "func_150B77A8",
+          "symbol": "barn_overlay_scroll_left",
           "vram": "0x150B77A8"
         }
       },
@@ -44967,7 +44967,7 @@
           },
           "size_bytes": 548,
           "state": "matched",
-          "symbol": "func_150B791C",
+          "symbol": "barn_overlay_scroll_right",
           "vram": "0x150B791C"
         }
       },

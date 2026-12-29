@@ -8,140 +8,140 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_connected_controller_groups.md
  */
 
-void func_150B6C90(void);
-void func_150B6D34(void);
-void func_150B6D78(void);
-void func_150B7484(void);
-void func_150B7560(void);
-void func_150B765C(void);
-void func_150B768C(void);
-void func_150B77A8(void);
-void func_150B791C(void);
+void barn_overlay_start(void);
+void barn_overlay_stop_rows(void);
+void barn_overlay_clear(void);
+void barn_overlay_open_top(void);
+void barn_overlay_animate_top(void);
+void barn_overlay_open_left(void);
+void barn_overlay_open_right(void);
+void barn_overlay_scroll_left(void);
+void barn_overlay_scroll_right(void);
 
 void level_w1_barn_update(s32 arg0) {
-    switch ((u8)D_800D9890) {
+    switch ((u8)gBarnOverlayCommand) {
     case 1:
-        func_150B6C90();
+        barn_overlay_start();
         return;
     case 2:
-        func_150B6D34();
+        barn_overlay_stop_rows();
         return;
     case 4:
-        func_150B6D78();
+        barn_overlay_clear();
         return;
     case 5:
-        func_150B7484();
+        barn_overlay_open_top();
         return;
     case 6:
-        func_150B7560();
+        barn_overlay_animate_top();
         return;
     case 7:
-        func_150B765C();
+        barn_overlay_open_left();
         return;
     case 8:
-        func_150B77A8();
+        barn_overlay_scroll_left();
         return;
     case 9:
-        func_150B768C();
+        barn_overlay_open_right();
         return;
     case 10:
-        func_150B791C();
+        barn_overlay_scroll_right();
     default:
         return;
     }
 }
-void *D_800D9898[10];
+void *gBarnOverlayImages[10];
 
-void func_150B6C90(void) {
+void barn_overlay_start(void) {
     s32 i;
 
-    if (D_800D9894 != 0) {
-        effect_destroy(D_800D9894);
+    if (gBarnOverlayPulse != 0) {
+        effect_destroy(gBarnOverlayPulse);
     }
-    D_800D9894 = framebuffer_pulse_create(0, 0, 0xFF, 0, 0, D_800BE9E8, 0, 0);
-    D_800D9890 = 3;
+    gBarnOverlayPulse = framebuffer_pulse_create(0, 0, 0xFF, 0, 0, D_800BE9E8, 0, 0);
+    gBarnOverlayCommand = 3;
     for (i = 0; i < 10; i++) {
-        D_800D9898[i] = 0;
+        gBarnOverlayImages[i] = 0;
     }
 }
 
 /* The effect allocator reserves 0x4C bytes and copies its 0x3C-byte payload at +0x10. */
-typedef struct GameE4070Effect {
-    u8 unknown00[0x10];
-    void *resource;
-    u8 unknown14[4];
-    s32 target_phase;
-    s32 target_y;
+typedef struct BarnOverlayRow {
+    u8 unk_0[0x10];
+    void *image;
+    u8 unk_14[4];
+    s32 targetFrameOrProgress;
+    s32 targetY;
     s32 cycles;
-    s16 lifetime;
-    s16 phase;
-    u8 unknown28[4];
+    s16 timer;
+    s16 frame;
+    u8 unk_28[4];
     f32 x;
     f32 y;
-    u8 unknown34[8];
-    s16 width;
-    s16 height;
+    u8 unk_34[8];
+    s16 imageWidth;
+    s16 imageHeight;
     s8 callback;
-    u8 frame_count;
-    u8 unknown42[3];
+    u8 frameCount;
+    u8 unk_42[3];
     u8 opacity;
-    u8 unknown46[6];
-} GameE4070Effect;
+    u8 unk_46[6];
+} BarnOverlayRow;
 
-void func_150B6D34(void) {
+void barn_overlay_stop_rows(void) {
     s32 i;
-    GameE4070Effect *temp_v0;
+    BarnOverlayRow *row;
 
     for (i = 0; i < 3; i++) {
-        temp_v0 = D_800D9898[i + 5];
-        if (temp_v0 != 0) {
-            temp_v0->cycles = 1;
+        row = gBarnOverlayImages[i + 5];
+        if (row != 0) {
+            row->cycles = 1;
         }
     }
-    D_800D9890 = 3;
+    gBarnOverlayCommand = 3;
 }
 
-void func_150B6D78(void) {
-    void **var_s0;
-    void **var_s1;
-    void *temp_a0;
+void barn_overlay_clear(void) {
+    void **slot;
+    void **end;
+    void *image;
 
-    if (D_800D9894 != 0) {
-        effect_destroy(D_800D9894);
-        D_800D9894 = 0;
+    if (gBarnOverlayPulse != 0) {
+        effect_destroy(gBarnOverlayPulse);
+        gBarnOverlayPulse = 0;
     }
-    var_s1 = (var_s0 = D_800D9898, &D_800D9898[10]);
+    end = (slot = gBarnOverlayImages, &gBarnOverlayImages[10]);
     do {
-        temp_a0 = *var_s0;
-        if (temp_a0 != 0) {
-            effect_destroy(temp_a0);
-            *var_s0 = 0;
+        image = *slot;
+        if (image != 0) {
+            effect_destroy(image);
+            *slot = 0;
         }
-        var_s0 += 1;
-    } while (var_s0 != var_s1);
-    D_800D9890 = 3;
+        slot += 1;
+    } while (slot != end);
+    gBarnOverlayCommand = 3;
 }
 
-void func_150B6DFC(TiledImageEffect *arg0) {
-    arg0->sOffset = (s16)(arg0->sOffset + (gFrameTicks * 0x30));
-    if (arg0->sOffset >= 0x801) {
-        arg0->sOffset = -0xC00;
+void barn_overlay_scroll_s(TiledImageEffect *image) {
+    image->sOffset = (s16)(image->sOffset + (gFrameTicks * 0x30));
+    if (image->sOffset >= 0x801) {
+        image->sOffset = -0xC00;
     }
 }
-void func_150B6E3C(GameE4070Effect *effect) {
+void barn_overlay_update_row(BarnOverlayRow *effect) {
     s32 distance;
     s32 opacity;
     // RULE-EXCEPTION: dead store, the compiler deletes this initialiser but it makes dist the first float range so the reference colours |y - target| f0, y f2, target f12 (0x150B6E64 lwc1 $f2,48(a0); 0x150B6E84 sub.s $f0,$f2,$f12); without it y/target take f0/f2 (210); any initial value scores 0
     f32 dist = 0.0f;
 
     // RULE-EXCEPTION: write-only store, dist is never read but the ternary arms assign it so |y - target| is computed in f0 (0x150B6E64 lwc1 $f2,48(a0); 0x150B6E84 sub.s $f0,$f2,$f12); the arms without the assignments score 210
-    if (effect->cycles == 0 || effect->phase != effect->target_phase ||
-        (effect->y < (f32)effect->target_y ? (dist = -(effect->y - (f32)effect->target_y)) : (dist = effect->y - (f32)effect->target_y)) > (f32)(gFrameTicks * 3)) {
+    if (effect->cycles == 0 || effect->frame != effect->targetFrameOrProgress ||
+        (effect->y < (f32)effect->targetY ? (dist = -(effect->y - (f32)effect->targetY)) : (dist = effect->y - (f32)effect->targetY)) > (f32)(gFrameTicks * 3)) {
         effect->y -= (f32)(gFrameTicks * 3);
         if (effect->y <= 140.0f) {
-            effect->phase += 0x100;
-            if (effect->phase >= (effect->frame_count << 8)) {
-                effect->phase = 0;
+            effect->frame += 0x100;
+            if (effect->frame >= (effect->frameCount << 8)) {
+                effect->frame = 0;
             }
             effect->y = 200.0f - (140.0f - effect->y);
         }
@@ -156,21 +156,21 @@ void func_150B6E3C(GameE4070Effect *effect) {
         }
         effect->opacity = opacity;
     } else {
-        effect->y = effect->target_y;
-        if (effect->target_y == 170) {
+        effect->y = effect->targetY;
+        if (effect->targetY == 170) {
             // RULE-EXCEPTION: in-place, the reference loads the opacity straight into its accumulator and adds in place (0x150B6FC4 lbu v1,69(a0); addu v1,v1,t3); the joined form scores 150
             opacity = effect->opacity;
             opacity += gFrameTicks * 8;
             if (opacity >= 0x100) {
                 effect->cycles++;
                 if (effect->cycles == 3) {
-                    effect->resource = &D_80091918;
+                    effect->image = &gBarnOverlayBannerImage;
                     effect->callback = 8;
                     effect->opacity = 0xFF;
-                    effect->width = 0x80;
-                    effect->height = 0x10;
-                    effect->phase = 0;
-                    effect->target_phase = 0;
+                    effect->imageWidth = 0x80;
+                    effect->imageHeight = 0x10;
+                    effect->frame = 0;
+                    effect->targetFrameOrProgress = 0;
                     return;
                 }
                 opacity = 0;
@@ -190,378 +190,378 @@ void func_150B6E3C(GameE4070Effect *effect) {
         }
     }
 }
-void func_150B709C(GameE4070Effect *arg0) {
-    s32 var_v0;
-    s32 var_v1;
+void barn_overlay_move_banner(BarnOverlayRow *row) {
+    s32 progress;
+    s32 alpha;
 
-    var_v0 = arg0->target_phase;
-    if (var_v0 == 0x1E) {
-        var_v1 = arg0->opacity;
-        var_v1 += gFrameTicks * 8;
-        if (var_v1 >= 0x100) {
-            var_v1 = 0;
+    progress = row->targetFrameOrProgress;
+    if (progress == 0x1E) {
+        alpha = row->opacity;
+        alpha += gFrameTicks * 8;
+        if (alpha >= 0x100) {
+            alpha = 0;
         }
-        arg0->opacity = (u8) var_v1;
+        row->opacity = (u8) alpha;
     }
-    var_v0 += gFrameTicks * 2;
-    if (var_v0 >= 0x1F) {
-        var_v0 = 0x1E;
+    progress += gFrameTicks * 2;
+    if (progress >= 0x1F) {
+        progress = 0x1E;
     }
-    arg0->target_phase = var_v0;
-    arg0->x = (f32) (((s32) (var_v0 * -0x54) / 30) + 0xE6);
-    arg0->y = (f32) (((s32) (var_v0 * -0x32) / 30) + 0xAA);
+    row->targetFrameOrProgress = progress;
+    row->x = (f32) (((s32) (progress * -0x54) / 30) + 0xE6);
+    row->y = (f32) (((s32) (progress * -0x32) / 30) + 0xAA);
 }
-void func_150B71A8(void *arg0) {
-    s32 height;
+void tiled_image_grow_axes(void *image) {
+    s32 yScale;
     s32 limit;
 
     limit = 0x1000;
-    if (limit != ((TiledImageEffect *)arg0)->scaleX) {
-        ((TiledImageEffect *)arg0)->scaleX = (s16) (((TiledImageEffect *)arg0)->scaleX + ((u32)gFrameTicks << 8));
-        if (((TiledImageEffect *)arg0)->scaleX >= 0x1001) {
-            ((TiledImageEffect *)arg0)->scaleX = limit;
+    if (limit != ((TiledImageEffect *)image)->scaleX) {
+        ((TiledImageEffect *)image)->scaleX = (s16) (((TiledImageEffect *)image)->scaleX + ((u32)gFrameTicks << 8));
+        if (((TiledImageEffect *)image)->scaleX >= 0x1001) {
+            ((TiledImageEffect *)image)->scaleX = limit;
         }
     } else {
-        height = ((TiledImageEffect *)arg0)->scaleY;
-        if (limit != height) {
-            ((TiledImageEffect *)arg0)->scaleY = (s16) (height + ((u32)gFrameTicks << 8));
-            if (((TiledImageEffect *)arg0)->scaleY >= 0x1001) {
-                ((TiledImageEffect *)arg0)->scaleY = limit;
+        yScale = ((TiledImageEffect *)image)->scaleY;
+        if (limit != yScale) {
+            ((TiledImageEffect *)image)->scaleY = (s16) (yScale + ((u32)gFrameTicks << 8));
+            if (((TiledImageEffect *)image)->scaleY >= 0x1001) {
+                ((TiledImageEffect *)image)->scaleY = limit;
             }
         }
     }
 }
 typedef struct {
-    void *resource;
-    void *resource2;
-    s32 field08;
-    s32 field0C;
-    s32 field10;
-    s16 position[3];
-    u8 pad1A[2];
-    f32 scale_x;
-    f32 scale_y;
-    s16 field24;
-    s16 field26;
-    s16 field28;
-    s16 field2A;
-    s16 field2C;
-    s16 field2E;
-    u8 field30;
-    u8 field31;
-    u8 field32;
-    u8 field33;
-    u8 field34;
-    u8 field35;
-    u8 field36;
-    u8 field37;
-    u8 field38;
-    u8 field39;
-} GameE4070Descriptor;
+    void *image;
+    void *palette;
+    s32 targetFrameOrEnd;
+    s32 targetYOrDuration;
+    s32 cyclesOrStart;
+    s16 timing[3];
+    u8 unk_1A[2];
+    f32 x;
+    f32 y;
+    s16 sOffset;
+    s16 rightEdgeOffset;
+    s16 scaleX;
+    s16 scaleY;
+    s16 imageWidth;
+    s16 imageHeight;
+    u8 callback;
+    u8 frameCount;
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 alpha;
+    u8 mode;
+    u8 material;
+    u8 blend;
+    u8 flags;
+} BarnOverlayImageParams;
 
-void func_150B7220(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    GameE4070Descriptor descriptor;
+void cutscene_create_sliding_markers(s32 endX, s32 endY, s32 duration, s32 key) {
+    BarnOverlayImageParams descriptor;
     s32 y;
     s32 extent;
     s32 width;
 
-    // RULE-EXCEPTION: copy, y holds arg1 in callee-saved $s2 (move $s2,$a1 at 0x150B7230); arg1 throughout gives frame 0x70 not 0x80 (score 4018)
-    y = arg1;
-    descriptor.resource = &D_80091924;
-    descriptor.field08 = (arg0 << 16) | (y & 0xFFFF);
-    descriptor.field28 = 0x1000;
-    descriptor.field2A = 0x1000;
-    descriptor.field0C = arg2;
-    descriptor.position[0] = arg2;
-    descriptor.position[2] = 0;
-    descriptor.field24 = 0;
-    descriptor.field26 = 0;
-    descriptor.field2C = 0x10;
-    descriptor.field2E = 0x10;
-    descriptor.field30 = 7;
-    descriptor.field31 = 2;
-    descriptor.field32 = 0xFF;
-    descriptor.field33 = 0;
-    descriptor.field34 = 0;
-    descriptor.field35 = 0xFF;
-    descriptor.field36 = 7;
-    descriptor.field37 = 0x11;
+    // RULE-EXCEPTION: copy, y holds endY in callee-saved $s2 (move $s2,$a1 at 0x150B7230); endY throughout gives frame 0x70 not 0x80 (score 4018)
+    y = endY;
+    descriptor.image = &gCutsceneMarkerImage;
+    descriptor.targetFrameOrEnd = (endX << 16) | (y & 0xFFFF);
+    descriptor.scaleX = 0x1000;
+    descriptor.scaleY = 0x1000;
+    descriptor.targetYOrDuration = duration;
+    descriptor.timing[0] = duration;
+    descriptor.timing[2] = 0;
+    descriptor.sOffset = 0;
+    descriptor.rightEdgeOffset = 0;
+    descriptor.imageWidth = 0x10;
+    descriptor.imageHeight = 0x10;
+    descriptor.callback = 7;
+    descriptor.frameCount = 2;
+    descriptor.red = 0xFF;
+    descriptor.green = 0;
+    descriptor.blue = 0;
+    descriptor.alpha = 0xFF;
+    descriptor.mode = 7;
+    descriptor.material = 0x11;
     width = D_800BE638[0];
-    if (arg0 < (width >> 1)) {
-        extent = width - arg0;
+    if (endX < (width >> 1)) {
+        extent = width - endX;
     } else {
-        extent = arg0;
+        extent = endX;
     }
-    descriptor.field10 = (arg0 << 16) | ((y - extent) & 0xFFFF);
-    descriptor.field39 = 0;
-    descriptor.position[1] = 0;
-    descriptor.scale_x = arg0;
-    descriptor.scale_y = y - extent;
-    tiled_image_effect_create(&descriptor, arg3);
-    descriptor.field10 = (arg0 << 16) | ((y + extent) & 0xFFFF);
-    descriptor.field39 = 8;
-    descriptor.scale_y = y + extent;
-    tiled_image_effect_create(&descriptor, arg3);
-    descriptor.scale_x = arg0 - extent;
-    // RULE-EXCEPTION: interchangeable, arg1 read beside its copy y lowers y's priority so extent takes $s1 (sw $s2,0x20($sp) at 0x150B7224); y here swaps $s1/$s2 (score 73); arg1 in the next field10 also scores 0
-    descriptor.field10 = ((arg0 - extent) << 16) | (arg1 & 0xFFFF);
-    descriptor.field39 = 4;
-    descriptor.position[1] = 0x100;
-    descriptor.scale_y = y;
-    tiled_image_effect_create(&descriptor, arg3);
-    descriptor.field10 = ((arg0 + extent) << 16) | (y & 0xFFFF);
-    descriptor.field39 = 0;
-    descriptor.scale_x = arg0 + extent;
-    tiled_image_effect_create(&descriptor, arg3);
+    descriptor.cyclesOrStart = (endX << 16) | ((y - extent) & 0xFFFF);
+    descriptor.flags = 0;
+    descriptor.timing[1] = 0;
+    descriptor.x = endX;
+    descriptor.y = y - extent;
+    tiled_image_effect_create(&descriptor, key);
+    descriptor.cyclesOrStart = (endX << 16) | ((y + extent) & 0xFFFF);
+    descriptor.flags = 8;
+    descriptor.y = y + extent;
+    tiled_image_effect_create(&descriptor, key);
+    descriptor.x = endX - extent;
+    // RULE-EXCEPTION: interchangeable, endY read beside its copy y lowers y's priority so extent takes $s1 (sw $s2,0x20($sp) at 0x150B7224); y here swaps $s1/$s2 (score 73); endY in the next cyclesOrStart also scores 0
+    descriptor.cyclesOrStart = ((endX - extent) << 16) | (endY & 0xFFFF);
+    descriptor.flags = 4;
+    descriptor.timing[1] = 0x100;
+    descriptor.y = y;
+    tiled_image_effect_create(&descriptor, key);
+    descriptor.cyclesOrStart = ((endX + extent) << 16) | (y & 0xFFFF);
+    descriptor.flags = 0;
+    descriptor.x = endX + extent;
+    tiled_image_effect_create(&descriptor, key);
 }
-void func_150B73F0(void *arg0) {
-    s16 start_y;
-    s16 start_x;
-    s16 scale;
-    s16 end_y;
-    s32 divisor;
-    s16 end_x;
-    s32 temp_lo;
+void tiled_image_slide(void *image) {
+    s16 startY;
+    s16 startX;
+    s16 remaining;
+    s16 endY;
+    s32 duration;
+    s16 endX;
+    s32 fraction;
 
-    end_x = ((TiledImageEffect *)arg0)->own.slide.endX;
-    end_y = ((TiledImageEffect *)arg0)->own.slide.endY;
-    start_x = ((TiledImageEffect *)arg0)->own.slide.startX;
-    start_y = ((TiledImageEffect *)arg0)->own.slide.startY;
-    divisor = ((TiledImageEffect *)arg0)->own.slide.duration;
-    scale = ((TiledImageEffect *)arg0)->timer;
-    temp_lo = (scale * 0x10000) / divisor;
-    ((TiledImageEffect *)arg0)->x = (f32) (((s32) ((start_x - end_x) * temp_lo) >> 0x10) + end_x);
-    ((TiledImageEffect *)arg0)->y = (f32) (((s32) ((start_y - end_y) * temp_lo) >> 0x10) + end_y);
-}
-
-
-void func_150B7484(void) {
-    GameE4070Descriptor descriptor;
-
-    descriptor.field31 = 1;
-    descriptor.field2C = 0x58;
-    descriptor.scale_x = 60.0f;
-    descriptor.scale_y = 60.0f;
-    descriptor.position[0] = 0;
-    descriptor.position[1] = 0;
-    descriptor.position[2] = 0;
-    descriptor.field2E = 0x58;
-    descriptor.field30 = 6;
-    descriptor.resource = &D_800918DC;
-    descriptor.field32 = 0xFF;
-    descriptor.field33 = 0;
-    descriptor.field34 = 0;
-    descriptor.field35 = 0xFF;
-    descriptor.field24 = 0;
-    descriptor.field26 = 0;
-    descriptor.field39 = 0;
-    descriptor.field36 = 7;
-    descriptor.field37 = 0x15;
-    descriptor.field38 = 1;
-    descriptor.field28 = 0x51;
-    descriptor.field2A = 0x51;
-    if (D_800D9898[0] != 0) {
-        effect_destroy(D_800D9898[0]);
-    }
-    D_800D9898[0] = tiled_image_effect_create_default(&descriptor);
-    D_800D9890 = 3;
-}
-void func_150B7560(void) {
-    GameE4070Descriptor descriptor;
-
-    if (D_800D9898[0] != 0) {
-        effect_destroy(D_800D9898[0]);
-        D_800D9898[0] = 0;
-    }
-    descriptor.position[2] = 0x4D;
-    descriptor.field31 = 0xF;
-    descriptor.position[0] = 0;
-    descriptor.position[1] = 0;
-    descriptor.field2C = 0x58;
-    descriptor.field2E = 0x58;
-    descriptor.field30 = 0;
-    descriptor.resource = &D_800918DC;
-    descriptor.field24 = 0;
-    descriptor.field26 = 0;
-    descriptor.field32 = 0xFF;
-    descriptor.field33 = 0;
-    descriptor.field34 = 0;
-    descriptor.field35 = 0xFF;
-    descriptor.field36 = 7;
-    descriptor.field37 = 0x11;
-    descriptor.field38 = 1;
-    descriptor.field39 = 0;
-    descriptor.field28 = 0x1000;
-    descriptor.field2A = 0x1000;
-    descriptor.scale_x = 60.0f;
-    descriptor.scale_y = 60.0f;
-    if (D_800D9898[3] != 0) {
-        effect_destroy(D_800D9898[3]);
-    }
-    D_800D9898[3] = tiled_image_effect_create_default(&descriptor);
-    D_800D9890 = 3;
-}
-void func_150B76BC(s32 arg0, s32 arg1);
-
-void func_150B765C(void) {
-    func_150B76BC(0x3C, 1);
-    D_800D9890 = 3;
-}
-void func_150B768C(void) {
-    func_150B76BC(0xE6, 2);
-    D_800D9890 = 3;
+    endX = ((TiledImageEffect *)image)->own.slide.endX;
+    endY = ((TiledImageEffect *)image)->own.slide.endY;
+    startX = ((TiledImageEffect *)image)->own.slide.startX;
+    startY = ((TiledImageEffect *)image)->own.slide.startY;
+    duration = ((TiledImageEffect *)image)->own.slide.duration;
+    remaining = ((TiledImageEffect *)image)->timer;
+    fraction = (remaining * 0x10000) / duration;
+    ((TiledImageEffect *)image)->x = (f32) (((s32) ((startX - endX) * fraction) >> 0x10) + endX);
+    ((TiledImageEffect *)image)->y = (f32) (((s32) ((startY - endY) * fraction) >> 0x10) + endY);
 }
 
-void func_150B76BC(s32 arg0, s32 arg1) {
-    GameE4070Descriptor descriptor;
 
-    descriptor.scale_x = arg0;
-    descriptor.scale_y = 170.0f;
-    descriptor.field31 = 1;
-    descriptor.field2C = 0x58;
-    descriptor.position[0] = 0;
-    descriptor.position[1] = 0;
-    descriptor.position[2] = 0;
-    descriptor.field2E = 0x40;
-    descriptor.field30 = 6;
-    descriptor.resource = &D_800918E8;
-    descriptor.field32 = 0xFF;
-    descriptor.field33 = 0;
-    descriptor.field34 = 0;
-    descriptor.field35 = 0xFF;
-    descriptor.field24 = 0;
-    descriptor.field26 = 0;
-    descriptor.field39 = 0;
-    descriptor.field36 = 7;
-    descriptor.field37 = 0x15;
-    descriptor.field38 = 1;
-    descriptor.field28 = 0x51;
-    descriptor.field2A = 0x51;
-    if (D_800D9898[arg1] != 0) {
-        effect_destroy(D_800D9898[arg1]);
+void barn_overlay_open_top(void) {
+    BarnOverlayImageParams descriptor;
+
+    descriptor.frameCount = 1;
+    descriptor.imageWidth = 0x58;
+    descriptor.x = 60.0f;
+    descriptor.y = 60.0f;
+    descriptor.timing[0] = 0;
+    descriptor.timing[1] = 0;
+    descriptor.timing[2] = 0;
+    descriptor.imageHeight = 0x58;
+    descriptor.callback = 6;
+    descriptor.image = &gBarnOverlayTopImage;
+    descriptor.red = 0xFF;
+    descriptor.green = 0;
+    descriptor.blue = 0;
+    descriptor.alpha = 0xFF;
+    descriptor.sOffset = 0;
+    descriptor.rightEdgeOffset = 0;
+    descriptor.flags = 0;
+    descriptor.mode = 7;
+    descriptor.material = 0x15;
+    descriptor.blend = 1;
+    descriptor.scaleX = 0x51;
+    descriptor.scaleY = 0x51;
+    if (gBarnOverlayImages[0] != 0) {
+        effect_destroy(gBarnOverlayImages[0]);
     }
-    D_800D9898[arg1] = tiled_image_effect_create_default(&descriptor);
+    gBarnOverlayImages[0] = tiled_image_effect_create_default(&descriptor);
+    gBarnOverlayCommand = 3;
+}
+void barn_overlay_animate_top(void) {
+    BarnOverlayImageParams descriptor;
+
+    if (gBarnOverlayImages[0] != 0) {
+        effect_destroy(gBarnOverlayImages[0]);
+        gBarnOverlayImages[0] = 0;
+    }
+    descriptor.timing[2] = 0x4D;
+    descriptor.frameCount = 0xF;
+    descriptor.timing[0] = 0;
+    descriptor.timing[1] = 0;
+    descriptor.imageWidth = 0x58;
+    descriptor.imageHeight = 0x58;
+    descriptor.callback = 0;
+    descriptor.image = &gBarnOverlayTopImage;
+    descriptor.sOffset = 0;
+    descriptor.rightEdgeOffset = 0;
+    descriptor.red = 0xFF;
+    descriptor.green = 0;
+    descriptor.blue = 0;
+    descriptor.alpha = 0xFF;
+    descriptor.mode = 7;
+    descriptor.material = 0x11;
+    descriptor.blend = 1;
+    descriptor.flags = 0;
+    descriptor.scaleX = 0x1000;
+    descriptor.scaleY = 0x1000;
+    descriptor.x = 60.0f;
+    descriptor.y = 60.0f;
+    if (gBarnOverlayImages[3] != 0) {
+        effect_destroy(gBarnOverlayImages[3]);
+    }
+    gBarnOverlayImages[3] = tiled_image_effect_create_default(&descriptor);
+    gBarnOverlayCommand = 3;
+}
+void barn_overlay_open_panel(s32 arg0, s32 arg1);
+
+void barn_overlay_open_left(void) {
+    barn_overlay_open_panel(0x3C, 1);
+    gBarnOverlayCommand = 3;
+}
+void barn_overlay_open_right(void) {
+    barn_overlay_open_panel(0xE6, 2);
+    gBarnOverlayCommand = 3;
 }
 
-void func_150B77A8(void) {
-    GameE4070Descriptor descriptor;
+void barn_overlay_open_panel(s32 x, s32 slot) {
+    BarnOverlayImageParams descriptor;
 
-    if (D_800D9898[1] != 0) {
-        effect_destroy(D_800D9898[1]);
-        D_800D9898[1] = 0;
+    descriptor.x = x;
+    descriptor.y = 170.0f;
+    descriptor.frameCount = 1;
+    descriptor.imageWidth = 0x58;
+    descriptor.timing[0] = 0;
+    descriptor.timing[1] = 0;
+    descriptor.timing[2] = 0;
+    descriptor.imageHeight = 0x40;
+    descriptor.callback = 6;
+    descriptor.image = &gBarnOverlayPanelImage;
+    descriptor.red = 0xFF;
+    descriptor.green = 0;
+    descriptor.blue = 0;
+    descriptor.alpha = 0xFF;
+    descriptor.sOffset = 0;
+    descriptor.rightEdgeOffset = 0;
+    descriptor.flags = 0;
+    descriptor.mode = 7;
+    descriptor.material = 0x15;
+    descriptor.blend = 1;
+    descriptor.scaleX = 0x51;
+    descriptor.scaleY = 0x51;
+    if (gBarnOverlayImages[slot] != 0) {
+        effect_destroy(gBarnOverlayImages[slot]);
     }
-    descriptor.scale_x = 60.0f;
-    descriptor.scale_y = 170.0f;
-    descriptor.field2C = 0x40;
-    descriptor.field2E = 0x40;
-    descriptor.field30 = 4;
-    descriptor.resource = &D_800918F4;
-    descriptor.resource2 = &D_80091900;
-    descriptor.position[0] = 0;
-    descriptor.position[1] = 0;
-    descriptor.position[2] = 0;
-    descriptor.field31 = 0;
-    descriptor.field24 = -0x800;
-    descriptor.field26 = 9;
-    descriptor.field32 = 0xFF;
-    descriptor.field33 = 0;
-    descriptor.field34 = 0;
-    descriptor.field35 = 0xFF;
-    descriptor.field36 = 0xD;
-    descriptor.field37 = 0x12;
-    descriptor.field38 = 2;
-    descriptor.field39 = 3;
-    descriptor.field28 = 0x1000;
-    descriptor.field2A = 0x1000;
-    if (D_800D9898[4] != 0) {
-        effect_destroy(D_800D9898[4]);
-    }
-    D_800D9898[4] = tiled_image_effect_create_default(&descriptor);
-    descriptor.field24 = 0;
-    descriptor.field26 = 0;
-    descriptor.field2C = 0x58;
-    descriptor.field2E = 0x40;
-    descriptor.field30 = 0;
-    descriptor.field36 = 7;
-    descriptor.field37 = 0x11;
-    descriptor.resource = &D_800918E8;
-    descriptor.field38 = 1;
-    if (D_800D9898[8] != 0) {
-        effect_destroy(D_800D9898[8]);
-    }
-    D_800D9898[8] = tiled_image_effect_create_default(&descriptor);
-    D_800D9890 = 3;
+    gBarnOverlayImages[slot] = tiled_image_effect_create_default(&descriptor);
 }
 
-void func_150B791C(void) {
-    GameE4070Descriptor descriptor;
+void barn_overlay_scroll_left(void) {
+    BarnOverlayImageParams descriptor;
 
-    if (D_800D9898[2] != 0) {
-        effect_destroy(D_800D9898[2]);
-        D_800D9898[2] = 0;
+    if (gBarnOverlayImages[1] != 0) {
+        effect_destroy(gBarnOverlayImages[1]);
+        gBarnOverlayImages[1] = 0;
     }
-    descriptor.scale_x = 230.0f;
-    descriptor.field31 = 3;
-    descriptor.field2C = 0x40;
-    descriptor.field2E = 0x10;
-    descriptor.field30 = 5;
-    descriptor.field24 = 0;
-    descriptor.field26 = 0;
-    descriptor.position[0] = 0;
-    descriptor.position[1] = 0;
-    descriptor.position[2] = 0;
-    descriptor.resource = &D_8009190C;
-    descriptor.scale_y = 150.0f;
-    descriptor.field0C = (s32)descriptor.scale_y;
-    descriptor.resource2 = 0;
-    descriptor.field08 = 0;
-    descriptor.field10 = 0;
-    descriptor.field32 = 0xFF;
-    descriptor.field33 = 0;
-    descriptor.field34 = 0;
-    descriptor.field35 = 0x80;
-    descriptor.field36 = 7;
-    descriptor.field37 = 0x11;
-    descriptor.field38 = 1;
-    descriptor.field39 = 0;
-    descriptor.field28 = 0x1000;
-    descriptor.field2A = 0x1000;
-    if (D_800D9898[5] != 0) {
-        effect_destroy(D_800D9898[5]);
+    descriptor.x = 60.0f;
+    descriptor.y = 170.0f;
+    descriptor.imageWidth = 0x40;
+    descriptor.imageHeight = 0x40;
+    descriptor.callback = 4;
+    descriptor.image = &gBarnOverlayScrollImage;
+    descriptor.palette = &gBarnOverlayScrollStrip;
+    descriptor.timing[0] = 0;
+    descriptor.timing[1] = 0;
+    descriptor.timing[2] = 0;
+    descriptor.frameCount = 0;
+    descriptor.sOffset = -0x800;
+    descriptor.rightEdgeOffset = 9;
+    descriptor.red = 0xFF;
+    descriptor.green = 0;
+    descriptor.blue = 0;
+    descriptor.alpha = 0xFF;
+    descriptor.mode = 0xD;
+    descriptor.material = 0x12;
+    descriptor.blend = 2;
+    descriptor.flags = 3;
+    descriptor.scaleX = 0x1000;
+    descriptor.scaleY = 0x1000;
+    if (gBarnOverlayImages[4] != 0) {
+        effect_destroy(gBarnOverlayImages[4]);
     }
-    D_800D9898[5] = tiled_image_effect_create_default(&descriptor);
-    descriptor.position[1] = 0x100;
-    descriptor.field08 = 0x100;
-    descriptor.scale_y = 170.0f;
-    descriptor.field0C = (s32)descriptor.scale_y;
-    descriptor.field35 = 0xFF;
-    if (D_800D9898[6] != 0) {
-        effect_destroy(D_800D9898[5]);
+    gBarnOverlayImages[4] = tiled_image_effect_create_default(&descriptor);
+    descriptor.sOffset = 0;
+    descriptor.rightEdgeOffset = 0;
+    descriptor.imageWidth = 0x58;
+    descriptor.imageHeight = 0x40;
+    descriptor.callback = 0;
+    descriptor.mode = 7;
+    descriptor.material = 0x11;
+    descriptor.image = &gBarnOverlayPanelImage;
+    descriptor.blend = 1;
+    if (gBarnOverlayImages[8] != 0) {
+        effect_destroy(gBarnOverlayImages[8]);
     }
-    D_800D9898[6] = tiled_image_effect_create_default(&descriptor);
-    descriptor.position[1] = 0x200;
-    descriptor.field08 = 0x200;
-    descriptor.scale_y = 190.0f;
-    descriptor.field0C = (s32)descriptor.scale_y;
-    descriptor.field35 = 0x80;
-    if (D_800D9898[7] != 0) {
-        effect_destroy(D_800D9898[5]);
+    gBarnOverlayImages[8] = tiled_image_effect_create_default(&descriptor);
+    gBarnOverlayCommand = 3;
+}
+
+void barn_overlay_scroll_right(void) {
+    BarnOverlayImageParams descriptor;
+
+    if (gBarnOverlayImages[2] != 0) {
+        effect_destroy(gBarnOverlayImages[2]);
+        gBarnOverlayImages[2] = 0;
     }
-    D_800D9898[7] = tiled_image_effect_create_default(&descriptor);
-    descriptor.position[0] = 0;
-    descriptor.position[1] = 0;
-    descriptor.position[2] = 0;
-    descriptor.field31 = 0;
-    descriptor.field2C = 0x58;
-    descriptor.field2E = 0x40;
-    descriptor.field35 = 0xFF;
-    descriptor.field30 = 0;
-    descriptor.resource = &D_800918E8;
-    descriptor.scale_x = 230.0f;
-    descriptor.scale_y = 170.0f;
-    if (D_800D9898[9] != 0) {
-        effect_destroy(D_800D9898[9]);
+    descriptor.x = 230.0f;
+    descriptor.frameCount = 3;
+    descriptor.imageWidth = 0x40;
+    descriptor.imageHeight = 0x10;
+    descriptor.callback = 5;
+    descriptor.sOffset = 0;
+    descriptor.rightEdgeOffset = 0;
+    descriptor.timing[0] = 0;
+    descriptor.timing[1] = 0;
+    descriptor.timing[2] = 0;
+    descriptor.image = &gBarnOverlayRowImage;
+    descriptor.y = 150.0f;
+    descriptor.targetYOrDuration = (s32)descriptor.y;
+    descriptor.palette = 0;
+    descriptor.targetFrameOrEnd = 0;
+    descriptor.cyclesOrStart = 0;
+    descriptor.red = 0xFF;
+    descriptor.green = 0;
+    descriptor.blue = 0;
+    descriptor.alpha = 0x80;
+    descriptor.mode = 7;
+    descriptor.material = 0x11;
+    descriptor.blend = 1;
+    descriptor.flags = 0;
+    descriptor.scaleX = 0x1000;
+    descriptor.scaleY = 0x1000;
+    if (gBarnOverlayImages[5] != 0) {
+        effect_destroy(gBarnOverlayImages[5]);
     }
-    D_800D9898[9] = tiled_image_effect_create_default(&descriptor);
-    D_800D9890 = 3;
+    gBarnOverlayImages[5] = tiled_image_effect_create_default(&descriptor);
+    descriptor.timing[1] = 0x100;
+    descriptor.targetFrameOrEnd = 0x100;
+    descriptor.y = 170.0f;
+    descriptor.targetYOrDuration = (s32)descriptor.y;
+    descriptor.alpha = 0xFF;
+    if (gBarnOverlayImages[6] != 0) {
+        effect_destroy(gBarnOverlayImages[5]);
+    }
+    gBarnOverlayImages[6] = tiled_image_effect_create_default(&descriptor);
+    descriptor.timing[1] = 0x200;
+    descriptor.targetFrameOrEnd = 0x200;
+    descriptor.y = 190.0f;
+    descriptor.targetYOrDuration = (s32)descriptor.y;
+    descriptor.alpha = 0x80;
+    if (gBarnOverlayImages[7] != 0) {
+        effect_destroy(gBarnOverlayImages[5]);
+    }
+    gBarnOverlayImages[7] = tiled_image_effect_create_default(&descriptor);
+    descriptor.timing[0] = 0;
+    descriptor.timing[1] = 0;
+    descriptor.timing[2] = 0;
+    descriptor.frameCount = 0;
+    descriptor.imageWidth = 0x58;
+    descriptor.imageHeight = 0x40;
+    descriptor.alpha = 0xFF;
+    descriptor.callback = 0;
+    descriptor.image = &gBarnOverlayPanelImage;
+    descriptor.x = 230.0f;
+    descriptor.y = 170.0f;
+    if (gBarnOverlayImages[9] != 0) {
+        effect_destroy(gBarnOverlayImages[9]);
+    }
+    gBarnOverlayImages[9] = tiled_image_effect_create_default(&descriptor);
+    gBarnOverlayCommand = 3;
 }
