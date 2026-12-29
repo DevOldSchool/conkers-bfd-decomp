@@ -897,7 +897,7 @@ void actor_become_corpse(Actor *actor, s32 duration) {
     actor_play_animation((u8 *)actor, (s32)actor->animationId.uh, 0.0, 0.0f, 0.0f, 0.0f, 0);
     actor->collisionRadius = 0;
     actor->collisionHalfHeight = 0;
-    actor->unk21C = (s16) duration;
+    actor->scriptTimer = (s16) duration;
 }
 /* Call context: actor_remove: unique active project prototype */
 
@@ -906,12 +906,12 @@ void actor_update_corpse(Actor *actor) {
 
     actor->yaw = ((f32)(s16)(actor->facingAngle + 0x4000) * 0.005493164f);
     actor->noShoveFlags = (actor->noShoveFlags | 0x01000000);
-    remaining = actor->unk21C;
+    remaining = actor->scriptTimer;
     if ((s32) gFrameSteps < (s32) remaining) {
-        actor->unk21C = (u16) (remaining - gFrameTicks);
+        actor->scriptTimer = (u16) (remaining - gFrameTicks);
         return;
     }
-    actor->unk21C = 0U;
+    actor->scriptTimer = 0U;
     if (actor->jointMatrices == 0) {
         actor_remove((u8 *)actor, 1);
     }

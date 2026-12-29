@@ -20,7 +20,7 @@ s32 actor_take_hit(void *, s32, u16, s32);
 void func_150AF200(s32 arg0, s32 arg1) {
     s32 delta;
 
-    if (D_800CC3D4 == 0) {
+    if (gFirstActorStunned == 0) {
         delta = (PlacedObject *)placed_object_find_by_id((u8)arg0) - gPlacedObjects;
         if (gPlacedObjectContactMasks[delta] & 1) {
             actor_take_hit(gActors, 0x3F, 0x6E00, -1);

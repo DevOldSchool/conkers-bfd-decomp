@@ -61,7 +61,7 @@ the maker turns up. The byte comparison cannot show that such a type is wrong.
 | Member | Source | What is open |
 | --- | --- | --- |
 | `FlatQuadEffect.unk_20`, `unk_24` | `include/game_effects.h` | Meaning |
-| `GameA28B0RouteHeader.records` | `game_A28B0.c` | Meaning |
+| `ModelRouteHeader.records` | `game_A28B0.c` | Meaning |
 | `struct126.unk_1B1`, `unk_56`, `unk_7A` | `include/types.h` | Meaning |
 | `Game71820Hit` flags in `func_151AA264` | `game_1D6E80.c` | Meaning of the bits |
 | `Game131F30Spark.unk_70` | `game_131F30.c` | What the value sent with event 0x38 means (`func_15105548`) |
@@ -117,6 +117,6 @@ prove that they are the same object.
   `Game1765E0Effect`, `Game1765E0DispatchState` and
   `Game1844C0RenderActor`: older names of the shared effect classes, used in
   the callback tables of `include/globals.h`.
-- `Game6A3D0Resource` and `GameA28B0RouteHeader`: the 0x10 bytes before a
+- `Game6A3D0Resource` and `ModelRouteHeader`: the 0x10 bytes before a
   model's `AnimationRoute` table.
 - `Game58F80Anim`: a view of `struct197`.

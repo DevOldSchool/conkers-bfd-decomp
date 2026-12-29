@@ -184,7 +184,7 @@ void func_150B17DC(Actor *arg0) {
     if (arg0->moveTurnStep == 2) {
         arg0->x_position = temp_s0->x_position;
         arg0->z_position = temp_s0->z_position;
-        arg0->y_position = temp_s0->y_position + ((f32)((s32)arg0->unk21C / 5) + 160.0f);
+        arg0->y_position = temp_s0->y_position + ((f32)((s32)arg0->scriptTimer / 5) + 160.0f);
         arg0->y_velocity = 0.0f;
         arg0->gravity = (f32) -0.35f;
         arg0->unk7E = 0U;
@@ -234,7 +234,7 @@ void func_150B19E0(Actor *arg0) {
     random = arg0->taskAttributes;
     arg0->stunned = 10;
     arg0->hitRuleSet = 3;
-    arg0->unkFC = 0xA7;
+    arg0->hitVoice = 0xA7;
     arg0->counter2 = 1;
     if (random & 0x40) {
         arg0->taskAttributes = random & ~0x40;
@@ -243,7 +243,7 @@ void func_150B19E0(Actor *arg0) {
     }
     if (arg0->carrierActor != 0) {
         actor_update_carried((u8 *)arg0);
-        if ((D_800B86A4[arg0->carrierActor * 0x32C] == 0 || (gActorUpdateSteps & 4)) && arg0->unk21C >= 9) {
+        if ((D_800B86A4[arg0->carrierActor * 0x32C] == 0 || (gActorUpdateSteps & 4)) && arg0->scriptTimer >= 9) {
             target = -20.0f;
         }
     }

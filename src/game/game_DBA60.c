@@ -41,7 +41,7 @@ void level_the_windmill_camera_update(GameDBA60Camera *arg0) {
         if (event_script_query(0, 0x2000, 0xBB) != -1) {
             if (camera_save_mode(arg0, arg0->flags2C, 0, arg0->angleOffsetPreset, CAMERA_SLOT_PICKED_UP) != 0) {
                 arg0->flags84 |= 0x01000000;
-                camera_enter_aim(arg0, D_800CC335 - 1);
+                camera_enter_aim(arg0, gFirstActorParentIndexPlusOne - 1);
             }
         } else if (camera_restore_mode(arg0, CAMERA_SLOT_PICKED_UP) != 0) {
             camera_enter_aim(arg0, 0);

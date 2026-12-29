@@ -50,14 +50,14 @@ void level_w1_dino_arena_camera_update(GameF52B0Camera *arg0) {
         if ((sp30 != -1) && (sp34 == 0)) {
             if (camera_save_mode(arg0, arg0->mode, 0, arg0->player, CAMERA_SLOT_TRANSPORT) != 0) {
                 arg0->flags = (s32) (arg0->flags | 0x01000000);
-                camera_enter_aim(arg0, D_800CC335 - 1);
+                camera_enter_aim(arg0, gFirstActorParentIndexPlusOne - 1);
                 arg0->target = 0.0f;
             }
         } else {
             if ((sp30 != -1) && (sp34 != 0)) {
                 camera_restore_mode(arg0, CAMERA_SLOT_ZONES);
                 if (camera_save_mode(arg0, 8, 0, arg0->player, CAMERA_SLOT_TRANSPORT) != 0) {
-                    camera_enter_aim(arg0, D_800CC335 - 1);
+                    camera_enter_aim(arg0, gFirstActorParentIndexPlusOne - 1);
                     arg0->flags = (s32) (arg0->flags & ~4);
                     arg0->target = 0.0f;
                     camera_update_relative_yaw(arg0);

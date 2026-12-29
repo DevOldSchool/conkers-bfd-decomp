@@ -919,12 +919,12 @@ typedef struct {
 } Game83300Move;
 
 /* What stands before the animation routes of a model (gModelAnimationRoutes). */
-typedef struct GameA28B0RouteHeader {
-    void *entries;  // GameA28B0ScriptEntry entries, NULL for none
-    Game83300Move *unk_04;  // the model's moves, NULL for none; actor_get_moves returns it
+typedef struct ModelRouteHeader {
+    void *entries;  // ActorScriptEntry entries, NULL for none
+    Game83300Move *moves;  // the model's moves, NULL for none; actor_get_moves returns it
     void *records;  // Game83300AnimationRecord entries, NULL for none
     s32 recordsSize;  // in bytes
-} GameA28B0RouteHeader;
+} ModelRouteHeader;
 
 /* One hit rule, four bytes; gActorHitRuleSets gives the rules of a rule set and gActorHitRuleCounts their number
  * (actor_receive_attack). Bit 7 of action inverts the id test. */

@@ -187,8 +187,8 @@ void actor_update_transport(Actor *actor) {
         } else {
             actor->y_velocity = 0.0f;
         }
-        old = actor->unk21C;
-        actor->unk21C += (s16)(heading - old) / 3;
+        old = actor->scriptTimer;
+        actor->scriptTimer += (s16)(heading - old) / 3;
         actor->facingAngle = old;
         actor->moveAngle = old;
         actor->xz_velocity = other->xz_velocity;
@@ -196,7 +196,7 @@ void actor_update_transport(Actor *actor) {
             actor_test_attack(actor, gDebugActorIndex);
         }
     } else {
-        actor->unk21C = actor->facingAngle;
+        actor->scriptTimer = actor->facingAngle;
         if (actor->carriedActor != 0) {
             if (gActors[target].stunned != 0) {
                 actor->target_speed = 15.0f;

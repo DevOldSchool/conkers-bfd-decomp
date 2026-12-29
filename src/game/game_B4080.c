@@ -42,18 +42,18 @@ s16 gBotFireDelays[] = {
 
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-f32 path_nodes_get_distance(s32 arg0, s32 arg1) {
-    f32 temp_fa0;
-    f32 temp_fa1;
-    f32 temp_fv1;
+f32 path_nodes_get_distance(s32 first, s32 second) {
+    f32 dy;
+    f32 dz;
+    f32 dx;
 
-    if ((arg0 == 0xFF) || (arg1 == 0xFF)) {
+    if ((first == 0xFF) || (second == 0xFF)) {
         return 0.0f;
     }
-    temp_fv1 = (f32) (gPathNodes[arg0].pos[0] - gPathNodes[arg1].pos[0]);
-    temp_fa0 = (f32) (gPathNodes[arg0].pos[1] - gPathNodes[arg1].pos[1]);
-    temp_fa1 = (f32) (gPathNodes[arg0].pos[2] - gPathNodes[arg1].pos[2]);
-    return sqrtf((temp_fv1 * temp_fv1) + (temp_fa0 * temp_fa0) + (temp_fa1 * temp_fa1));
+    dx = (f32) (gPathNodes[first].pos[0] - gPathNodes[second].pos[0]);
+    dy = (f32) (gPathNodes[first].pos[1] - gPathNodes[second].pos[1]);
+    dz = (f32) (gPathNodes[first].pos[2] - gPathNodes[second].pos[2]);
+    return sqrtf((dx * dx) + (dy * dy) + (dz * dz));
 }
 void func_15086C68(void) {
 
@@ -62,36 +62,36 @@ Zone *zone_find_at_point(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 // Returns zone_find_at_point's result: v0 stays live after the jal at 0x15086CA4 and
 // func_15086098 tests it at 0x1508611C and passes it on at 0x15086120.
-Zone *path_node_find_zone(s32 arg0) {
+Zone *path_node_find_zone(s32 index) {
     s32 z;
 
-    z = gPathNodes[arg0].pos[2];
-    return zone_find_at_point(3, 0xB, gPathNodes[arg0].pos[0], gPathNodes[arg0].pos[1], z);
+    z = gPathNodes[index].pos[2];
+    return zone_find_at_point(3, 0xB, gPathNodes[index].pos[0], gPathNodes[index].pos[1], z);
 }
 
-s32 path_node_get_position(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
-    if ((arg0 < 0) || (arg0 >= gPathNodeCount)) {
+s32 path_node_get_position(s32 index, f32 *x, f32 *y, f32 *z) {
+    if ((index < 0) || (index >= gPathNodeCount)) {
         return 0;
     }
-    *arg1 = (f32) gPathNodes[arg0].pos[0];
-    *arg2 = (f32) gPathNodes[arg0].pos[1];
-    *arg3 = (f32) gPathNodes[arg0].pos[2];
+    *x = (f32) gPathNodes[index].pos[0];
+    *y = (f32) gPathNodes[index].pos[1];
+    *z = (f32) gPathNodes[index].pos[2];
     return 1;
 }
 
-s32 path_node_find_index_by_id(s32 arg0) {
+s32 path_node_find_index_by_id(s32 id) {
     s32 i;
 
     for (i = 0; i < gPathNodeCount; i++) {
-        if (arg0 == gPathNodes[i].id) {
+        if (id == gPathNodes[i].id) {
             return i;
         }
     }
     return 0xFF;
 }
-u8 func_15085DA8(f32);
+u8 path_nodes_group_at_height(f32);
 
-f32 path_links_find_crossing(f32 x, f32 arg1, f32 z, f32 dx, f32 dz) {
+f32 path_links_find_crossing(f32 x, f32 y, f32 z, f32 dx, f32 dz) {
     s32 group;
     s32 i;
     s32 j;
@@ -109,7 +109,7 @@ f32 path_links_find_crossing(f32 x, f32 arg1, f32 z, f32 dx, f32 dz) {
     f32 t;
     f32 best;
 
-    group = func_15085DA8(arg1);
+    group = path_nodes_group_at_height(y);
     best = 100.0f;
     for (i = 0; i < gPathNodeCount; i++) {
         node = &gPathNodes[i];
@@ -602,7 +602,7 @@ s32 race_entry_give_to_script(RaceEntry *arg0, Actor *arg1, s32 scriptKey) {
     gActorCurrent = arg1;
     gDebugActorIndex = arg0->actor;
     arg1->scriptCommand = (struct216 *)actor_find_script_command(0, scriptKey);
-    arg1->unk21C = 0;
+    arg1->scriptTimer = 0;
     arg1->immune = 0xFF;
     arg0->state = 2;
     return 0;
@@ -1090,22 +1090,22 @@ void race_entry_get_curve(RaceEntry *entry, f32 *arg1, f32 *arg2, f32 *arg3) {
         }
     }
 }
-u8 path_node_find_link(u8 arg0, u8 arg1, u8 arg2, u8 arg3) {
+u8 path_node_find_link(u8 index, u8 type, u8 exclude, u8 preferredRaceCode) {
     PathNode *entry;
     PathNode *neighbor;
     u8 fallback;
     s32 i;
 
     fallback = 0xFF;
-    if (arg0 >= gPathNodeCount) {
+    if (index >= gPathNodeCount) {
         return 0xFF;
     }
-    entry = &gPathNodes[arg0];
+    entry = &gPathNodes[index];
     for (i = 0; i < 5; i++) {
-        if (entry->links[i] != 0xFF && entry->links[i] != arg2) {
+        if (entry->links[i] != 0xFF && entry->links[i] != exclude) {
             neighbor = &gPathNodes[entry->links[i]];
-            if (neighbor->type == arg1 || arg1 == 0xFF) {
-                if (neighbor->raceCode == arg3) {
+            if (neighbor->type == type || type == 0xFF) {
+                if (neighbor->raceCode == preferredRaceCode) {
                     return entry->links[i];
                 }
                 fallback = entry->links[i];
@@ -1696,7 +1696,7 @@ s32 bot_table_update(void) {
                 gBotTable->grenadeCounts[i] = actor->extension->grenade_count;
             }
             links[i] = player_get_stat(i, 4);
-            zones[i] = func_15085DA8(actor->y_position);
+            zones[i] = path_nodes_group_at_height(actor->y_position);
             if (links[i] == 0 || added != 0 || actor->snapUpdates != 0) {
                 if (flags35C[i] == 0) {
                     node = actor->pathNode;
@@ -1898,7 +1898,7 @@ void path_find_exits_from_area(u8 arg0, GameB4080FloodState *state) {
         }
     }
 }
-s32 func_15085DF8(f32 x, f32 y, f32 z, s8 type, s8 group);
+s32 path_nodes_find_nearest(f32 x, f32 y, f32 z, s8 type, s8 group);
 void bzero(void *, s32);
 
 void bots_find_danger_exits(void) {
@@ -1947,8 +1947,8 @@ void bots_find_danger_exits(void) {
                     closest = 0xFF;
                     if (searched == 0) {
                         search.count = 0;
-                        group = func_15085DA8(y);
-                        node = func_15085DF8(x, y, z, 0, group);
+                        group = path_nodes_group_at_height(y);
+                        node = path_nodes_find_nearest(x, y, z, 0, group);
                         searched = 1;
                         if (node != -1) {
                             search.x = x;

@@ -24,12 +24,12 @@ s32 actor_die(Actor *owner) {
         return 1;
     }
     flags = gModelDescriptors[index]->flags;
-    if (owner->unk10E != 0 && owner->unk10E < 0xF0) {
+    if (owner->deathActionKind != 0 && owner->deathActionKind < 0xF0) {
         actor_start_death_action(owner, 9);
     } else {
         s32 result = 0;
 
-        if (owner->unk10E < 0xF0 && (flags & 0x20)) {
+        if (owner->deathActionKind < 0xF0 && (flags & 0x20)) {
             triple_strip_create(owner->x_position, owner->y_position + 50.0f, owner->z_position, 0.5f, 0xFF, 0);
         }
         if (flags & 4) {

@@ -142,7 +142,7 @@ void vector_get_direction(void *, void *, void *);
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 Actor *actor_find_by_spawn_index(s32);
 s32 spawn_find_index_by_id(u8);
-s32 func_15085DF8(f32, f32, f32, s8, s8);
+s32 path_nodes_find_nearest(f32, f32, f32, s8, s8);
 f32 math_cos(f32);
 f32 math_sin(f32);
 f32 vector_dot(void *, void *);
@@ -213,7 +213,7 @@ void camera_apply_zone(Game15BD90Actor *actor) {
             PathNode *node;
             s32 index;
 
-            index = func_15085DF8(actor->position.x, actor->position.y, actor->position.z, 7, 0);
+            index = path_nodes_find_nearest(actor->position.x, actor->position.y, actor->position.z, 7, 0);
             node = &gPathNodes[index];
             bestDist = 1e14f;
             if (actor->mode & 0x100) {

@@ -8981,3 +8981,33 @@ electric_arc_surface_event = 0x151078E4; // type:func
 electric_arc_joint_event = 0x15107F98; // type:func
 gElectricArcReleaseCallbacks = 0x80088C18;
 electric_arc_clear_chain_child = 0x15107604; // type:func
+
+// Actor scripts, hit voices and death actions. Evidence: docs/evidence/names/actor_script_inputs_names.md
+gActorFallbackScriptEntries = 0x80086A88;
+gActorDefaultScript = 0x8009A120;
+gActorScriptCheatMode = 0x800BE9EC;
+gActorScriptTimeScales = 0x800D1898;
+actor_script_set_hit_voice = 0x1507BAD0; // type:func
+actor_script_forward_chase = 0x15075DC8; // type:func
+actor_script_create_triple_strip = 0x150762D4; // type:func
+actor_script_set_sight_height_alt = 0x1507AE78; // type:func
+actor_script_set_death_action = 0x15077174; // type:func
+actor_script_place_fire_imp = 0x15079790; // type:func
+actor_script_stop_and_animate = 0x1507A210; // type:func
+actor_script_set_hidden = 0x15077318; // type:func
+gFirstActorXzVelocity = 0x800CC30C;
+gFirstActorParentIndexPlusOne = 0x800CC335;
+gFirstActorStunned = 0x800CC3D4;
+gFirstActorImmune = 0x800CC3F5;
+gFirstActorAnimation = 0x800CC5A0;
+
+// Path node searches and height groups. Evidence: docs/evidence/names/path_node_search_names.md
+gPathNodeHeaderHalfword = 0x80087294;
+path_nodes_build_height_groups = 0x15085BE8; // type:func
+gPathHeightGroupCount = 0x800D2358;
+gPathHeightGroups = 0x800D237C;
+gPathHeightLimits = 0x800D2360;
+path_nodes_group_at_height = 0x15085DA8; // type:func
+path_nodes_find_nearest = 0x15085DF8; // type:func
+gPathNodeSearchHint = 0x8008729C;
+gPathSearchDistance = 0x800D2354;

@@ -728,7 +728,7 @@ void menu_update_options(void) {
                 gActorCurrent = actor;
                 gDebugActorIndex = gActorCurrent - gActors;
                 actor->scriptCommand = (struct216 *)actor_find_script_command(0, actor->scriptKey);
-                actor->unk21C = 0;
+                actor->scriptTimer = 0;
                 actor->unk_201 = 0x14;
             }
             gMenuPageNext = -1;
@@ -767,9 +767,9 @@ void menu_update_options(void) {
             hud_set_primary_rgba(0xFF, 0, 0, alpha);
             hud_queue_layout_at(0x94, 0x14, 0x81, (u8 *)"#\0", 0x10);
         }
-        D_800BE9EC = 0;
-        if (gCheatFlags & 0x400000) D_800BE9EC = 1;
-        if (gCheatFlags & 0x800000) D_800BE9EC = 2;
+        gActorScriptCheatMode = 0;
+        if (gCheatFlags & 0x400000) gActorScriptCheatMode = 1;
+        if (gCheatFlags & 0x800000) gActorScriptCheatMode = 2;
     }
 }
 u8 chapter_load_tasks(s32, s32 *);

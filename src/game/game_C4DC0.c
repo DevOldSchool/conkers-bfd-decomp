@@ -250,7 +250,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         gActorCurrent = actor;
         gDebugActorIndex = gActorCurrent - gActors;
         actor->scriptCommand = (struct216 *)actor_find_script_command(0, actor->scriptKey);
-        actor->unk21C = 0;
+        actor->scriptTimer = 0;
         break;
     case 0x61: {
         s32 value;
@@ -349,7 +349,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         gActorCurrent = actor;
         gDebugActorIndex = gActorCurrent - gActors;
         actor->scriptCommand = (struct216 *)actor_find_script_command(0, actor->scriptKey);
-        actor->unk21C = 0;
+        actor->scriptTimer = 0;
         break;
     case 0x5B:
         if (arg2[2] < 0) {
@@ -367,9 +367,9 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     case 0x5D:
         if (arg2[2] < 0) {
-            actor->unk212[0] = 0xFF;
+            actor->pathNodeHints[0] = 0xFF;
         } else {
-            actor->unk212[0] = path_node_find_index_by_id(arg2[2]);
+            actor->pathNodeHints[0] = path_node_find_index_by_id(arg2[2]);
         }
         break;
     case 0xB:
@@ -572,7 +572,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         actor->lastHitBy = arg2[2];
         break;
     case 0x33:
-        D_800D1898[arg2[2]] = arg2[3] * (1.0f / 65536.0f);
+        gActorScriptTimeScales[arg2[2]] = arg2[3] * (1.0f / 65536.0f);
         break;
     case 0x34: {
         s32 x;
@@ -606,7 +606,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         gActorCurrent = actor;
         gDebugActorIndex = gActorCurrent - gActors;
         actor->scriptCommand = (struct216 *)actor_find_script_command(0, arg2[2]);
-        actor->unk21C = 0;
+        actor->scriptTimer = 0;
         break;
     case 0x36:
         if (arg2[2] != 0) {
@@ -785,7 +785,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
     }
         break;
     case 0x57:
-        actor->unk21C = arg2[2];
+        actor->scriptTimer = arg2[2];
         break;
     case 0x58:
         actor->unk140 = arg2[2];
@@ -1064,7 +1064,7 @@ f32 sqrtf(f32);
 void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 u16 math_heading(f32, f32, s32);
 u8 func_15085420(void *);
-u8 func_15085DA8(f32);
+u8 path_nodes_group_at_height(f32);
 s32 func_15086098(f32, f32, f32, s8, s8, u8 *, u8 *);
 s32 func_15086364(s32, s8, s8, u8 *, u8 *);
 f32 path_links_find_crossing(f32, f32, f32, f32, f32);
@@ -1111,7 +1111,7 @@ s32 event_query_actor(s32 arg0, s32 arg1, s32 *arg2) {
     case 0x91:
         return obj->scriptKey;
     case 0x92:
-        return obj->unk21C;
+        return obj->scriptTimer;
     case 0x93:
         return obj->health;
     case 0xA8:
@@ -1345,16 +1345,16 @@ s32 event_query_actor(s32 arg0, s32 arg1, s32 *arg2) {
         return dist;
     }
     case 0xC9:
-        return func_15085DA8(obj->y_position);
+        return path_nodes_group_at_height(obj->y_position);
     case 0xCA: {
         u8 none = 0xFF;
 
         if (obj->pathNode != 0xFF) {
             return gPathNodes[obj->pathNode].id;
         }
-        D_8008729C = obj->unk212[1];
+        gPathNodeSearchHint = obj->pathNodeHints[1];
         result = func_15086098(obj->x_position, obj->y_position, obj->z_position, 0, 0, &none, &none);
-        obj->unk212[1] = result;
+        obj->pathNodeHints[1] = result;
         if (result != 0xFF) {
             return gPathNodes[result].id;
         }

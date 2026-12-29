@@ -91,7 +91,7 @@ void actors_update(void) {
     OSContPad sp5C;
     f32 limit;
 
-    D_800BE9EC = 0;
+    gActorScriptCheatMode = 0;
     gActorUpdateCount++;
     gActorUpdateSteps += gFrameSteps;
     gDebugActorIndex = 0;

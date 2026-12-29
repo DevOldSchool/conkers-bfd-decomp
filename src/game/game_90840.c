@@ -1621,7 +1621,7 @@ s32 player_dispatch_context_action(Actor *actor, s32 held, s32 pressed, f32 dela
                     other->animationId.uh = 0;
                 }
                 other->scriptCommand = (struct216 *)actor_find_script_command(1, mode);
-                other->unk21C = 0;
+                other->scriptTimer = 0;
                 gActorCurrent = actor;
                 other->sightDelay = 0;
             }

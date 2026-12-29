@@ -98,7 +98,7 @@ only.
 | `game_AE1D0` | `0x80086C60`-`0x80086C90` | 48 | 12 collision-sphere list pointers |
 | `game_AEB40` | `0x80086C90`-`0x80087240` | 1452 | five hit filters, two unreferenced zero words, six model-list pointers and 175 command-list records |
 | `game_B21B0` | `0x80087240`-`0x80087260` | 28 | seven model-group pointers |
-| `game_B3020` (partial) | `0x80087290`-`0x800872A0` | 13 (16) | two `s16` image sizes and two `u8` point indices |
+| `game_B3020` (partial) | `0x80087290`-`0x800872A0` | 13 (16) | two `s16` header fields and two `u8` point indices |
 | `game_B4080` (partial) | `0x800872A0`-`0x80087390` | 228 | record pointer, eight five-entry tables indexed by `D_800E0BD0`, a 5x3 range table, `func_1508DC24`'s counter, two byte tables and a count |
 | `game_BC510` (partial) | `0x80087390`-`0x800873D0` | 60 | one display list, the four-byte initializer of the local `bars` array in `func_150918EC` (`0x800873B0`) and four byte tables |
 | `game_C2350` (partial) | `0x800873D0`-`0x80087410` | 64 | two display lists |
@@ -650,7 +650,7 @@ casts the loaded entry, which keeps `func_1505E0C4` byte-identical.
 fixed). `func_1507BC14` dispatches opcodes below `0xF7` through
 `0x80086730`; the 214 entries end at `0x80086A88`, where the default script
 table `func_1507BB28` searches begins: two `{script, key}` records naming the
-unit's own `.rodata` script `D_8009A120` and a `NULL` terminator, ending at
+unit's own `.rodata` script `gActorDefaultScript` and a `NULL` terminator, ending at
 `0x80086AA0`. The 56-pointer table from `0x80086AA0`, which `game_83300` reads,
 points at byte scripts at `0x8009A42C`-`0x8009A69C` in `.rodata` between this
 unit's and `game_A9820`'s, so whether it belongs to this unit, `game_A9260` or

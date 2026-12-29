@@ -286,7 +286,7 @@ void func_150ED748(Actor *arg0) {
                 slot = gMatchPartnerSlots[idx];
             }
             if (gControllerPressed[slot] & 0x2000) {
-                arg0->unk21C = 0;
+                arg0->scriptTimer = 0;
                 arg0->scriptCommand = (struct216 *)actor_find_script_command(0, 2);
             }
         }

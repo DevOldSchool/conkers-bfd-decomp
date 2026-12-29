@@ -174,6 +174,8 @@
 | Animation event inputs and actor look modes, waiting for review | [Animation filters, walk choices, height checks and event parameter aliases](animation_event_inputs_names.md) |
 | Projectile origins and muzzle flash offsets, waiting for review | [Thrown object joints, rocket and twin flashes, drips and debris](actor_projectile_offsets_names.md) |
 | Electric arc curves and owner links, waiting for review | [Bézier tangents, jitter points, joint and surface attachments and chain release](electric_arc_curve_names.md) |
+| Actor scripts, hit voices and death actions, waiting for review | [Model entries, fallback keys, command inputs and the shared actor timer](actor_script_inputs_names.md) |
+| Path node searches and height groups, waiting for review | [Height boundaries, nearest nodes, penalized routes and the two distance results](path_node_search_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

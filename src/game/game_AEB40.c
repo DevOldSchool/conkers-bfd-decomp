@@ -640,7 +640,7 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
     actor->x_position = spawnRecord->x;
     actor->y_position = spawnRecord->y;
     actor->z_position = spawnRecord->z;
-    actor->unk212[0] = 0xFF;
+    actor->pathNodeHints[0] = 0xFF;
     actor->pathNode = 0xFF;
     actor->previousPathNode = 0xFF;
     actor->goalPathNode = 0xFF;
@@ -1463,7 +1463,7 @@ void actor_release_model_resources(Actor *actor) {
             if (freeRoute) {
                 if (gModelAnimationRoutes[list[i]] != NULL) {
                     route = gModelAnimationRoutes[list[i]];
-                    memory_set_tag((s32)((GameA28B0RouteHeader *)route - 1), 3);
+                    memory_set_tag((s32)((ModelRouteHeader *)route - 1), 3);
                     for (k = 0; k < 187; k++) {
                         if (route == gModelAnimationRoutes[k]) {
                             gModelAnimationRoutes[k] = NULL;

@@ -26,7 +26,7 @@ void level_w1_bull_paddock_camera_update(Camera *arg0) {
             camera_reset_to_player(arg0);
         }
         if (camera_save_mode(arg0, 8, 0, arg0->angleOffsetPreset, CAMERA_SLOT_TRANSPORT) != 0) {
-            camera_enter_aim(arg0, D_800CC335 - 1);
+            camera_enter_aim(arg0, gFirstActorParentIndexPlusOne - 1);
             arg0->availableModes |= 0x01000200;
             arg0->aiming = 0;
             arg0->availableModes &= ~4;

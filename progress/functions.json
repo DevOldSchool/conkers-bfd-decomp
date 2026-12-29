@@ -25131,7 +25131,7 @@
           },
           "size_bytes": 32,
           "state": "matched",
-          "symbol": "func_15075DC8",
+          "symbol": "actor_script_forward_chase",
           "vram": "0x15075DC8"
         }
       },
@@ -25383,7 +25383,7 @@
           },
           "size_bytes": 108,
           "state": "matched",
-          "symbol": "func_150762D4",
+          "symbol": "actor_script_create_triple_strip",
           "vram": "0x150762D4"
         }
       },
@@ -25995,7 +25995,7 @@
           },
           "size_bytes": 28,
           "state": "matched",
-          "symbol": "func_15077174",
+          "symbol": "actor_script_set_death_action",
           "vram": "0x15077174"
         }
       },
@@ -26085,7 +26085,7 @@
           },
           "size_bytes": 68,
           "state": "matched",
-          "symbol": "func_15077318",
+          "symbol": "actor_script_set_hidden",
           "vram": "0x15077318"
         }
       },
@@ -27093,7 +27093,7 @@
           },
           "size_bytes": 240,
           "state": "matched",
-          "symbol": "func_15079790",
+          "symbol": "actor_script_place_fire_imp",
           "vram": "0x15079790"
         }
       },
@@ -27381,7 +27381,7 @@
           },
           "size_bytes": 96,
           "state": "matched",
-          "symbol": "func_1507A210",
+          "symbol": "actor_script_stop_and_animate",
           "vram": "0x1507A210"
         }
       },
@@ -27939,7 +27939,7 @@
           },
           "size_bytes": 28,
           "state": "matched",
-          "symbol": "func_1507AE78",
+          "symbol": "actor_script_set_sight_height_alt",
           "vram": "0x1507AE78"
         }
       },
@@ -28497,7 +28497,7 @@
           },
           "size_bytes": 40,
           "state": "matched",
-          "symbol": "func_1507BAD0",
+          "symbol": "actor_script_set_hit_voice",
           "vram": "0x1507BAD0"
         }
       },
@@ -76059,7 +76059,7 @@
           },
           "size_bytes": 448,
           "state": "matched",
-          "symbol": "func_15085BE8",
+          "symbol": "path_nodes_build_height_groups",
           "vram": "0x15085BE8"
         }
       },
@@ -76077,7 +76077,7 @@
           },
           "size_bytes": 80,
           "state": "matched",
-          "symbol": "func_15085DA8",
+          "symbol": "path_nodes_group_at_height",
           "vram": "0x15085DA8"
         }
       },
@@ -76095,7 +76095,7 @@
           },
           "size_bytes": 672,
           "state": "matched",
-          "symbol": "func_15085DF8",
+          "symbol": "path_nodes_find_nearest",
           "vram": "0x15085DF8"
         }
       },

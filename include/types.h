@@ -451,7 +451,7 @@ struct Actor {
     /* 0xF0 */ f32 collisionHeightOverRadius;  // collisionHalfHeight / collisionRadius, 0 if either was 0 in actor_update_collision_ratios; some actors store 1.0
     s32 movementControl;
     s32 noShoveFlags;  // flags
-    s32 unkFC;
+    s32 hitVoice;
     u8  unk100;  // used; flags
     u8  unk101;  // flags
     u8  unk102;
@@ -465,7 +465,7 @@ struct Actor {
     /* 0x10A */ u8  lastHitBy;  // index of the actor that hit this one last, plus 0x80; the owner's index if that actor has one; below 0x80 for none
     u8  unk10B;
     s16 unk10C;
-    u8  unk10E;
+    u8  deathActionKind;
     u8  unk10F;
     u8  unk_110;
     u8  pad111;
@@ -582,11 +582,11 @@ struct Actor {
     /* 0x20F */ u8  pathNode;  // node the actor walks to next or stands at, index in gPathNodes; 0xFF if none
     /* 0x210 */ u8  previousPathNode;  // the node before pathNode, 0xFF if none
     /* 0x211 */ u8  goalPathNode;  // last node of the walk, index in gPathNodes; 0xFF if none
-    u8  unk212[0x2];
+    u8  pathNodeHints[0x2];  // node to avoid and last nearest node, respectively
     s16 unk214;
     /* 0x216 */ s16 goalPathDistance;  // path length from pathNode to goalPathNode; no meaning while goalPathNode is 0xFF
     /* 0x218 */ struct216 *scriptCommand;  // next command of the actor's script; NULL starts the script of scriptKey
-    u16 unk21C;
+    u16 scriptTimer;
     /* 0x21E */ u8  pathPointIndex;  // point the actor goes to: entry + 1 of gSpawnPaths[spawnIndex]
     /* 0x21F */ u8  pathPointLimit;  // one past the last point; 0 for the whole path
     /* 0x220 */ u8  firstPathPoint;  // lowest value of pathPointIndex
@@ -1358,7 +1358,7 @@ typedef struct SceneHeader {
  * path_node_find_index_by_id finds a node by its id; an unused link is 0xFF. */
 typedef struct PathNode {
     /* 0x0 */ s16 pos[3];
-    /* 0x6 */ u8 group; /* height band, see func_15085DA8 */
+    /* 0x6 */ u8 group; /* height band, see path_nodes_group_at_height */
     /* 0x7 */ u8 id;
     /* 0x8 */ u8 radius;
     /* 0x9 */ u8 links[5];
@@ -1617,7 +1617,7 @@ typedef struct BotTable {
     /* 0x18 */ s32 seenInactiveMask;  // one bit per actor without its activeMask bit that had its last update; stays set when the actor gets the activeMask bit back
     s32 unk_1C[16];
     s32 unk_5C[16];
-    /* 0x9C */ s32 pathGroups[16];  // node group for the height of the actor (func_15085DA8), -1 when not updated
+    /* 0x9C */ s32 pathGroups[16];  // height group (path_nodes_group_at_height), -1 when not updated
     u8  padDC[0x40];
     /* 0x11C */ s32 targetActors[16];  // actor index, -1 for none
     s32 unk_15C[16];

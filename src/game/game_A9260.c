@@ -99,7 +99,7 @@ void func_1507BDB0(GameA9260Anim *arg0, f32 arg1, Actor *arg2, s32 arg3) {
             arg2->targetAngle = arg2->moveAngle;
             arg0->time = arg0->start;
             if (arg2->movementControl & 4) {
-                arg2->unk21C = 0;
+                arg2->scriptTimer = 0;
             }
         } else if (flags == 0 && (limit = arg0->end) <= time) {
             changed = 1;
@@ -113,7 +113,7 @@ void func_1507BDB0(GameA9260Anim *arg0, f32 arg1, Actor *arg2, s32 arg3) {
             } else if (arg0->time < limit) {
                 arg0->time = limit;
                 if (arg2 != NULL && (arg2->movementControl & 4)) {
-                    arg2->unk21C = 0;
+                    arg2->scriptTimer = 0;
                 }
             } else {
                 arg0->time = arg0->start;

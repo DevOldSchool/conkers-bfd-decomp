@@ -294,7 +294,7 @@ void actor_play_turn_to_player(void) {
     }
     gActorCurrent->specialCounter = 0;
     gActorCurrent->wantedAnimation = gAnimationEventFilterIds[index + 12];
-    gActorCurrent->unk21C = 20000;
+    gActorCurrent->scriptTimer = 20000;
 }
 
 void actor_event_turn_to_player(void) {
@@ -306,7 +306,7 @@ void player_play_idle(void);
 void camera_shake(Camera *arg0, s32 arg1, s32 arg2);
 
 void animation_end_finish_script_wait(void) {
-    gActorCurrent->unk21C = 0;
+    gActorCurrent->scriptTimer = 0;
 }
 void player_die(void *, s32);
 
@@ -1851,7 +1851,7 @@ void actor_event_block_hover_and_slam(void) {
     gActorCurrent->extension->jumpStage = 0;
 }
 void actor_event_set_script_time(void) {
-    gActorCurrent->unk21C = (s16)gActorEventParameter;
+    gActorCurrent->scriptTimer = (s16)gActorEventParameter;
 }
 void actor_event_set_movement_control(void) {
     gActorCurrent->movementControl = gActorEventParameter;
@@ -3891,7 +3891,7 @@ void actor_event_release_fangy(void) {
 
     temp_v0 = actor_find_active_by_id(0x53U);
     if ((temp_v0 != 0) && (temp_v0->wantedAnimation == 0x1F)) {
-        temp_v0->unk21C = 0;
+        temp_v0->scriptTimer = 0;
     }
 }
 /* Call context: actor_set_collision_radius: unique active project prototype */

@@ -7,31 +7,31 @@
  */
 
 typedef struct {
-    s16 width;
-    s16 height;
+    s16 nodeCount;
+    s16 headerHalfword;
     PathNode nodes[1];
-} GameB3020Image;
+} PathNodeImage;
 
-GameB3020Image *asset_load(u32 *, s32, ...);
-s32 func_15085BE8(void);
+PathNodeImage *asset_load(u32 *, s32, ...);
+s32 path_nodes_build_height_groups(void);
 
-void path_nodes_load(void *arg0) {
-    GameB3020Image *image;
+void path_nodes_load(void *level) {
+    PathNodeImage *image;
 
-    image = asset_load(0, 2, 0x19, arg0);
+    image = asset_load(0, 2, 0x19, level);
     if (image == 0) {
         gPathNodeCount = 0;
-        D_80087294 = 0;
+        gPathNodeHeaderHalfword = 0;
         gPathNodes = 0;
     } else {
-        gPathNodeCount = image->width;
-        D_80087294 = image->height;
+        gPathNodeCount = image->nodeCount;
+        gPathNodeHeaderHalfword = image->headerHalfword;
         gPathNodes = image->nodes;
     }
-    func_15085BE8();
+    path_nodes_build_height_groups();
 }
 
-s32 func_15085BE8(void) {
+s32 path_nodes_build_height_groups(void) {
     s32 overlap;
     s32 i;
     s32 slot;
@@ -56,38 +56,38 @@ s32 func_15085BE8(void) {
             maximum[slot] = value;
         }
     }
-    D_800D2358 = 0;
+    gPathHeightGroupCount = 0;
     for (i = 0; i < 6; i++) {
         if (minimum[i] <= maximum[i]) {
-            D_800D237C[D_800D2358] = i;
-            D_800D2358++;
+            gPathHeightGroups[gPathHeightGroupCount] = i;
+            gPathHeightGroupCount++;
         }
     }
-    for (i = 0; i < D_800D2358 - 1; i++) {
-        lo = D_800D237C[i];
-        hi = D_800D237C[i + 1];
-        (&D_800D2360)[i] = (maximum[lo] + minimum[hi]) * 0.5f;
+    for (i = 0; i < gPathHeightGroupCount - 1; i++) {
+        lo = gPathHeightGroups[i];
+        hi = gPathHeightGroups[i + 1];
+        (&gPathHeightLimits)[i] = (maximum[lo] + minimum[hi]) * 0.5f;
         if (minimum[hi] < maximum[lo]) {
             overlap = 1;
         }
     }
-    (&D_800D2360)[i] = 100000.0f;
+    (&gPathHeightLimits)[i] = 100000.0f;
     return overlap;
 }
-u8 func_15085DA8(f32 arg0) {
-    s32 i;
+u8 path_nodes_group_at_height(f32 y) {
+    s32 band;
 
-    i = 0;
-    while ((&D_800D2360)[i] <= arg0) {
-        i++;
+    band = 0;
+    while ((&gPathHeightLimits)[band] <= y) {
+        band++;
     }
-    return D_800D237C[i];
+    return gPathHeightGroups[band];
 }
 f32 path_links_find_crossing(f32, f32, f32, f32, f32);         /* extern */
 
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-s32 func_15085DF8(f32 x, f32 y, f32 z, s8 type, s8 group) {
+s32 path_nodes_find_nearest(f32 x, f32 y, f32 z, s8 type, s8 group) {
     PathNode *point;
     f32 best;
     f32 dist;
@@ -103,15 +103,15 @@ s32 func_15085DF8(f32 x, f32 y, f32 z, s8 type, s8 group) {
     if (type == 0) {
         checkSight = 1;
     }
-    if (D_8008729C != 0xFF) {
-        point = &gPathNodes[D_8008729C];
+    if (gPathNodeSearchHint != 0xFF) {
+        point = &gPathNodes[gPathNodeSearchHint];
         dx = point->pos[0] - x;
         dy = point->pos[1] - y;
         dz = point->pos[2] - z;
         if (checkSight == 0 || (checkSight != 0 && path_links_find_crossing(x, y, z, dx, dz) < 0.0f)) {
             best = dx * dx + dy * dy + dz * dz + 10.0f;
         }
-        D_8008729C = 0xFF;
+        gPathNodeSearchHint = 0xFF;
     }
     found = 0xFF;
     for (i = 0; i < gPathNodeCount; i++) {
@@ -127,7 +127,7 @@ s32 func_15085DF8(f32 x, f32 y, f32 z, s8 type, s8 group) {
             }
         }
     }
-    D_800D2354 = sqrtf(best);
+    gPathSearchDistance = sqrtf(best);
     return found;
 }
 Zone *path_node_find_zone(s32);
@@ -156,7 +156,7 @@ s32 func_15086098(f32 x, f32 y, f32 z, s8 targetCount, s8 avoidCount, u8 *target
     s32 firstLink = 0;
 
     result = 0xFF;
-    node = func_15085DF8(x, y, z, 0, func_15085DA8(y));
+    node = path_nodes_find_nearest(x, y, z, 0, path_nodes_group_at_height(y));
     if (targetCount > 0 && node != 0xFF) {
         target = path_node_find_zone(node);
         if (target != NULL && zone_contains_point(target, x, y, z) != 0) {
@@ -240,7 +240,7 @@ s32 func_15086364(s32 start, s8 targetCount, s8 avoidCount, u8 *targets, u8 *avo
     u8 visible[64];
 
     D_80087298 = 0xFF;
-    D_800D2354 = 0;
+    gPathSearchDistance = 0;
     if (targetCount <= 0) {
         return 0xFF;
     }
@@ -388,17 +388,17 @@ s32 func_15086364(s32 start, s8 targetCount, s8 avoidCount, u8 *targets, u8 *avo
         }
         length = i;
     }
-    D_800D2354 = total;
+    gPathSearchDistance = total;
     return result;
 }
 
 /*
- * This unit's .data from 0x80087290 (partial): two half-word image sizes and
+ * This unit's .data from 0x80087290 (partial): two header halfwords and
  * two byte point indices, 0xFF when unset. game_C4DC0 also reads
- * D_80087298 and D_8008729C.
+ * D_80087298 and gPathNodeSearchHint.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 s16 gPathNodeCount = 0;
-s16 D_80087294 = 0;
+s16 gPathNodeHeaderHalfword = 0;
 u8 D_80087298 = 0xFF;
-u8 D_8008729C = 0xFF;
+u8 gPathNodeSearchHint = 0xFF;

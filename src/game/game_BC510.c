@@ -1416,7 +1416,7 @@ Gfx *timer_draw(Gfx *dl) {
 f32 cosf(f32);
 f32 sinf(f32);
 s32 player_get_stat(s16, s16);
-u8 func_15085DA8(f32);
+u8 path_nodes_group_at_height(f32);
 
 Gfx *radar_draw(Gfx *dl, s32 step, s16 *rows, s32 mode, u8 zoomed) {
     s32 texture;
@@ -1506,7 +1506,7 @@ Gfx *radar_draw(Gfx *dl, s32 step, s16 *rows, s32 mode, u8 zoomed) {
                 px = gActors[i].x_position;
                 pz = gActors[i].z_position;
                 other = -1;
-                level = func_15085DA8(gActors[i].y_position);
+                level = path_nodes_group_at_height(gActors[i].y_position);
             } else {
                 other = 0;
                 if (gActors[i].camera != NULL) {
@@ -1518,7 +1518,7 @@ Gfx *radar_draw(Gfx *dl, s32 step, s16 *rows, s32 mode, u8 zoomed) {
                 target = &gActors[other];
                 px = target->x_position;
                 pz = target->z_position;
-                level = func_15085DA8(target->y_position);
+                level = path_nodes_group_at_height(target->y_position);
             }
             for (j = 0; j < 25; j++) {
                 if (j == i || j == other) {
@@ -1551,7 +1551,7 @@ Gfx *radar_draw(Gfx *dl, s32 step, s16 *rows, s32 mode, u8 zoomed) {
                             sx = (s32)((dx * cosA - dz * sinA) * zoom) + x;
                             sy = (s32)((dx * sinA + dz * cosA) * zoom) + y;
                             gSPScisTextureRectangle(dl++, sx - size, sy - size, sx + size, sy + size, G_TX_RENDERTILE, 0, 0, 0x400, 0x400);
-                            otherLevel = func_15085DA8(actor->y_position);
+                            otherLevel = path_nodes_group_at_height(actor->y_position);
                             if (level != otherLevel) {
                                 gDPPipeSync(dl++);
                                 gDPSetEnvColor(dl++, 0x00, 0x00, 0x00, 0xFF);
