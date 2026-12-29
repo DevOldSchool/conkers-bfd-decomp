@@ -55,6 +55,7 @@
 | Actor joint commands and the chain at joints 24 through 27, waiting for review | [Joint commands and chain motion](joint_commands_names.md) |
 | Actor start callbacks, level selectors and attached effect kinds, waiting for review | [Start and control actor effects](actor_start_effects_names.md) |
 | Lightning beam links and child effects, waiting for review | [Fire a lightning beam and free its children](lightning_beam_names.md) |
+| Lightning bolt shape and actor joint callbacks, waiting for review | [Attach a lightning bolt to a joint and cache its endpoint](joint_lightning_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

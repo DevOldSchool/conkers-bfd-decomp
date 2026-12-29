@@ -7122,3 +7122,9 @@ lightning_beam_light_free_later = 0x150F0390; // type:func
 lightning_beam_light_free = 0x150F03BC; // type:func
 lightning_beam_light_unlink = 0x150F03E8; // type:func
 gLiquidDropTextureCallback12 = 0x8008FD00;
+
+// Lightning bolt shape and actor joint callbacks. Evidence: docs/evidence/names/joint_lightning_names.md
+lightning_bolt_create_at_joint = 0x151A8624; // type:func
+lightning_bolt_update_at_joint = 0x151A87F8; // type:func
+lightning_bolt_joint_event = 0x151A8A78; // type:func
+gLightningBoltSecondaryCallbacks = 0x8008F948;

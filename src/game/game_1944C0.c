@@ -1238,7 +1238,7 @@ Gfx *animated_model_effect_draw(Gfx *, struct Game1844C0RenderActor *, s16);
 Gfx *expanding_quad_draw(Gfx *, u8 *, s32);
 Gfx *tiled_image_effect_draw(Gfx *, struct TiledImageEffect *, s32);
 Gfx *decal_draw(Gfx *, struct DecalEffect *, s32);
-Gfx *lightning_bolt_draw(Gfx *, struct Game1D4E00Bolt *, s16);
+Gfx *lightning_bolt_draw(Gfx *, struct LightningBoltDrawState *, s16);
 Gfx *func_151AD92C(Gfx *, struct Game1D9F10Line *, s32);
 Gfx *holten_rope_draw(Gfx *, struct HoltenRopeEffect *, s16);
 extern Gfx gTetherLineSetupDL[];

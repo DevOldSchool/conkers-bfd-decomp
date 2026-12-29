@@ -56721,7 +56721,7 @@
           },
           "size_bytes": 468,
           "state": "matched",
-          "symbol": "func_151A8624",
+          "symbol": "lightning_bolt_create_at_joint",
           "vram": "0x151A8624"
         }
       },
@@ -56739,7 +56739,7 @@
           },
           "size_bytes": 552,
           "state": "matched",
-          "symbol": "func_151A87F8",
+          "symbol": "lightning_bolt_update_at_joint",
           "vram": "0x151A87F8"
         }
       },
@@ -56775,7 +56775,7 @@
           },
           "size_bytes": 168,
           "state": "matched",
-          "symbol": "func_151A8A78",
+          "symbol": "lightning_bolt_joint_event",
           "vram": "0x151A8A78"
         }
       },
