@@ -59,7 +59,7 @@ void placed_object_scroll_with_cog_speed(PlacedObject *object) {
 }
 void music_change(s32, s32, s32);
 void music_stop(s32, s32);
-void func_15179FE0(u8, s16, s16, s16, s8, u16, u16, u8, u8, u8, s32);
+void tumbling_strip_create(u8, s16, s16, s16, s8, u16, u16, u8, u8, u8, s32);
 /* This unit's complete .data section, 0x800887F0-0x800887F8 plus end-of-object
  * padding to 0x80088800.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
@@ -73,7 +73,7 @@ void level_w1_cog_land_update(s32 arg0) {
     s32 z;
     s32 dy;
     s32 distance;
-    s32 yaw;
+    s32 textureFrame;
     u8 angle;
 
     x = (s32)gCameras[arg0].position.x + 0x972;
@@ -98,8 +98,8 @@ void level_w1_cog_land_update(s32 arg0) {
         // RULE-EXCEPTION: reuse, x and z hold the spawn position after 0x150C7BB4/0x150C7BD8 (mfc1 $s0,$ft2 / mfc1 $s1,$ft0 overwrite the offset registers); separate spawn locals score 5179
         x = math_cos_byte(angle) * (f32)distance + -2418.0f;
         z = math_sin_byte(angle) * (f32)distance + 1775.0f;
-        yaw = (random_u32() & 0xFFFF) * 2 * (1.0f / 65536.0f);
-        func_15179FE0(yaw, x, 0x62F, z, 7, 0x4B0, 0x25, 0xA, 0x1E, 3, 8);
+        textureFrame = (random_u32() & 0xFFFF) * 2 * (1.0f / 65536.0f);
+        tumbling_strip_create(textureFrame, x, 0x62F, z, 7, 0x4B0, 0x25, 0xA, 0x1E, 3, 8);
     }
 }
 

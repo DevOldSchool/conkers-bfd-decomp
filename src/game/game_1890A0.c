@@ -33,32 +33,36 @@ void *render_set_other_mode(void *, s32, s32, u8 *);
 void effect_get_prim_color(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
 void effect_get_env_color(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
 
-void *func_1515BBF0(s32 *arg0, FlatQuadEffect *arg1, s32 arg2) {
+void *flat_quad_effect_draw(s32 *displayList, FlatQuadEffect *effect, s32 arg2) {
     Gfx *gdl;
     u8 state;
-    s16 a, b, c, d;
-    s16 e, f, g, h;
+    s16 primRed, primGreen, primBlue, primAlpha;
+    s16 envRed, envGreen, envBlue, envAlpha;
     s32 flags;
 
     state = 1;
-    effect_get_prim_color(&a, &b, &c, &d, arg1->unk_20[0], arg1->unk_20[1], arg1->unk_20[2], arg1->unk_20[3],
-        arg1->unk_24[0], arg1->unk_24[1], arg1->unk_24[2], arg1->unk_24[3], arg1->unk_28, arg1->primMode);
-    effect_get_env_color(&e, &f, &g, &h, arg1->unk_20[0], arg1->unk_20[1], arg1->unk_20[2], arg1->unk_20[3],
-        arg1->unk_24[0], arg1->unk_24[1], arg1->unk_24[2], arg1->unk_24[3], arg1->unk_28, arg1->envMode);
-    gdl = render_set_env_color(render_set_geometry_mode(arg0, arg1->geometrySet, arg1->geometryClear),
-        e, f, g, h, &state);
-    gdl = render_set_prim_color(gdl, 0, 0, a, b, c, d, &state);
-    gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[arg1->texture],
-        arg1->frame, 0, 0, 0, arg1->texture, 0, 0, &state, 3);
-    gdl = (Gfx *)render_set_combine_mode((s32 *)gdl, arg1->unk_2C, &state);
-    if (arg1->flags & 2) {
+    effect_get_prim_color(&primRed, &primGreen, &primBlue, &primAlpha, effect->colorA[0], effect->colorA[1],
+                          effect->colorA[2], effect->colorA[3],
+        effect->colorB[0], effect->colorB[1], effect->colorB[2], effect->colorB[3], effect->colorScale,
+            effect->primMode);
+    effect_get_env_color(&envRed, &envGreen, &envBlue, &envAlpha, effect->colorA[0], effect->colorA[1],
+                         effect->colorA[2], effect->colorA[3],
+        effect->colorB[0], effect->colorB[1], effect->colorB[2], effect->colorB[3], effect->colorScale,
+            effect->envMode);
+    gdl = render_set_env_color(render_set_geometry_mode(displayList, effect->geometrySet, effect->geometryClear),
+        envRed, envGreen, envBlue, envAlpha, &state);
+    gdl = render_set_prim_color(gdl, 0, 0, primRed, primGreen, primBlue, primAlpha, &state);
+    gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[effect->texture],
+        effect->frame, 0, 0, 0, effect->texture, 0, 0, &state, 3);
+    gdl = (Gfx *)render_set_combine_mode((s32 *)gdl, effect->combineMode, &state);
+    if (effect->flags & 2) {
         flags = 0x100000;
     } else {
         flags = 0;
     }
     gdl = render_set_other_mode(gdl, flags | 0x80000 | gTextureLutMode | 0x2000 | 0xC00 | 0x80 | 0x20,
-        gRenderModes[arg1->renderMode][0] | gRenderModes[arg1->renderMode][1], &state);
-    gSPVertex(gdl++, arg1->vertices, 4, 0);
+        gRenderModes[effect->renderMode][0] | gRenderModes[effect->renderMode][1], &state);
+    gSPVertex(gdl++, effect->vertices, 4, 0);
     gSP1Triangle(gdl++, 0, 1, 2, 0);
     gSP1Triangle(gdl++, 0, 2, 3, 0);
     return gdl;

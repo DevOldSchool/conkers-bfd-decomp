@@ -21,7 +21,7 @@ void swarm_create(u8, s32, u8, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_15174BF0(s32, s32, s32, s32, s32, s32, f32, f32, s32);
 void func_15174FA4(s32, s32, s32, s32, s32, s32, s32, s32, f32, f32);
 void func_15175390(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u32, s32, s32, s32, f32, f32, s32);
-void func_1517AA20(f32, s32, s32, s32, s32);
+void tumbling_strip_scatter_at_ground(f32, s32, s32, s32, s32);
 void func_151838B0(s32);
 void func_15183974(s32);
 void func_151839F0(s32, s32);
@@ -100,7 +100,8 @@ s32 creature_flock_spawn(s32 homeX, s32 homeY, s32 homeZ, s32 arg3, s32 arg4, s3
                       arg10);
         break;
     case 9:
-        func_1517AA20(target->xz_velocity, target->x_position, target->y_position, target->z_position, arg3);
+        tumbling_strip_scatter_at_ground(target->xz_velocity, target->x_position, target->y_position,
+                                         target->z_position, arg3);
         break;
     }
     if (arg4 != 9) {

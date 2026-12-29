@@ -66,5 +66,5 @@ void func_1510A930(s32 arg0, s32 arg1, s32 arg2) {
     descriptor.field_16 = 0;
     descriptor.field_1C = 228.0f;
     descriptor.field_20 = 252.59259f;
-    func_15169968(&descriptor);
+    tiled_image_effect_create_default(&descriptor);
 }

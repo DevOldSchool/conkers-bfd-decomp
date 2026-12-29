@@ -315,12 +315,12 @@ typedef struct Game1C1150ActorState {
     Game1C1150TimerState *timer_state;
 } Game1C1150ActorState;
 
-void func_15104170(s32, s32, s32);
+void impact_camera_effect_create(s32, s32, s32);
 
 void impact_create_cheat_effects(s32 arg0, Game1C1150ActorState *arg1, s32 arg2) {
     if ((gPlayerCount == 1) && (arg1->field_127 == 0) &&
         (gCheatFlags & 8) && (arg1->timer_state->timer == 0)) {
-        func_15104170(arg0, (s32)arg1, arg2);
+        impact_camera_effect_create(arg0, (s32)arg1, arg2);
         arg1->timer_state->timer = 0x4B0;
     }
 }

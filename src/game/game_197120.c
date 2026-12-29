@@ -234,7 +234,7 @@ void func_1516A3F4(Game1944C0MovingEffect *arg0) {
         arg0->vz = (s32)((f32)arg0->vz * 0.98f);
     }
 }
-void func_15171D4C(f32, f32, f32, s16, u16, u8, f32, s32, s32, s32, s32, s32, u8, s32);
+void decal_create(f32, f32, f32, s16, u16, u8, f32, s32, s32, s32, s32, s32, u8, s32);
 
 void func_1516A538(u8 *arg0) {
     u32 angle;
@@ -245,7 +245,7 @@ void func_1516A538(u8 *arg0) {
         type = random_u32(arg0) % 3U;
         alpha = ((Game1944C0AnimatedEffect *)arg0)->unk_25;
         angle = random_u32(arg0) % 360U;
-        func_15171D4C((f32)((Game1944C0AnimatedEffect *)arg0)->x,
+        decal_create((f32)((Game1944C0AnimatedEffect *)arg0)->x,
                       (f32)(((Game1944C0AnimatedEffect *)arg0)->y - 0xA),
                       (f32)((Game1944C0AnimatedEffect *)arg0)->z, 0x64, 0,
                       type + 0x20, (f32)angle, 0,

@@ -11,138 +11,139 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_animated_emission_controllers.md
  */
 
-/* Texture coordinates of the four corners of a decal quad, one table per texture size (64, 32 and 16 texels). func_151725FC picks one, rotates it and writes it to the vertices.
+/* Texture coordinates of the four corners of a decal quad, one table per texture size (64, 32 and 16 texels). decal_set_vertices_on_triangle picks one, rotates it and writes it to the vertices.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const s16 D_800A6FD0[4][2] = { { 2048, 0 }, { 0, 0 }, { 0, 2048 }, { 2048, 2048 } };
-const s16 D_800A6FE0[4][2] = { { 1024, 0 }, { 0, 0 }, { 0, 1024 }, { 1024, 1024 } };
-const s16 D_800A6FF0[4][2] = { { 512, 0 }, { 0, 0 }, { 0, 512 }, { 512, 512 } };
+const s16 gDecalTexcoords64[4][2] = { { 2048, 0 }, { 0, 0 }, { 0, 2048 }, { 2048, 2048 } };
+const s16 gDecalTexcoords32[4][2] = { { 1024, 0 }, { 0, 0 }, { 0, 1024 }, { 1024, 1024 } };
+const s16 gDecalTexcoords16[4][2] = { { 512, 0 }, { 0, 0 }, { 0, 512 }, { 512, 512 } };
 
-typedef struct Game19F150Object {
-    u8 pad0[0x10];
-    Vtx unk_10[4];
-    s16 field_50;
-    s16 field_52;
-    s16 field_54;
-    u16 field_56;
-    u8 field_58;
-    u8 field_59;
-} Game19F150Object;
+typedef struct DecalEffect {
+    u8 unk_0[0x10];
+    Vtx vertices[4];
+    s16 timer;
+    s16 framePosition;
+    s16 frameStep;
+    u16 color;
+    u8 textureIndex;
+    u8 flags;
+} DecalEffect;
 
-Game19F150Object *func_15171CA0(s16 arg0, u16 arg1, u8 arg2, s32 arg3, s32 arg4, s32 arg5, u8 arg6, s32 group) {
-    Game19F150Object *var_v1;
+DecalEffect *decal_allocate(s16 lifetime, u16 color, u8 textureIndex, s32 flags, s32 frameStep, s32 alternateClass,
+                            u8 key, s32 group) {
+    DecalEffect *decal;
 
-    var_v1 = effect_create(arg5 == 0 ? 0xF : 0x43, group, 0x60, 1, arg6, 1);
-    if (var_v1 == 0) {
+    decal = effect_create(alternateClass == 0 ? 0xF : 0x43, group, 0x60, 1, key, 1);
+    if (decal == 0) {
         return 0;
     }
-    var_v1->field_50 = arg0;
-    var_v1->field_52 = 0;
-    var_v1->field_54 = arg4;
-    var_v1->field_56 = arg1;
-    var_v1->field_58 = arg2;
-    var_v1->field_59 = arg3;
-    var_v1->unk_10[0].v.flag = 0;
-    var_v1->unk_10[1].v.flag = 0;
-    var_v1->unk_10[2].v.flag = 0;
-    var_v1->unk_10[3].v.flag = 0;
-    return var_v1;
+    decal->timer = lifetime;
+    decal->framePosition = 0;
+    decal->frameStep = frameStep;
+    decal->color = color;
+    decal->textureIndex = textureIndex;
+    decal->flags = flags;
+    decal->vertices[0].v.flag = 0;
+    decal->vertices[1].v.flag = 0;
+    decal->vertices[2].v.flag = 0;
+    decal->vertices[3].v.flag = 0;
+    return decal;
 }
-Game19F150Object *func_15171CA0(s16, u16, u8, s32, s32, s32, u8, s32);
-s32 func_15172B20(s32, f32, f32, f32, f32, s32, s32, u8);
+DecalEffect *decal_allocate(s16, u16, u8, s32, s32, s32, u8, s32);
+s32 decal_set_vertices_on_ground(s32, f32, f32, f32, f32, s32, s32, u8);
 
-void func_15171D4C(f32 positionX, f32 arg1, f32 positionZ, s16 arg3,
-                    u16 arg4, u8 arg5, f32 yaw, s32 arg7,
-                    s32 arg8, s32 arg9, s32 arg10, s32 arg11,
-                    u8 arg12, s32 group) {
-    Game19F150Object *object;
+void decal_create(f32 positionX, f32 positionY, f32 positionZ, s16 lifetime,
+                    u16 color, u8 textureIndex, f32 yaw, s32 offset,
+                    s32 size, s32 flags, s32 frameStep, s32 alternateClass,
+                    u8 key, s32 group) {
+    DecalEffect *object;
 
-    object = func_15171CA0(arg3, arg4, arg5, arg9, arg10, arg11, arg12, group);
+    object = decal_allocate(lifetime, color, textureIndex, flags, frameStep, alternateClass, key, group);
     if (object != 0) {
-        if (!(arg9 & 2)) {
-            if (func_15172B20((s32)object->unk_10, positionX, arg1, positionZ, yaw, arg7, arg8,
-                              gEffectTextureSources[object->field_58]->width) == 0) {
+        if (!(flags & 2)) {
+            if (decal_set_vertices_on_ground((s32)object->vertices, positionX, positionY, positionZ, yaw, offset, size,
+                              gEffectTextureSources[object->textureIndex]->width) == 0) {
                 effect_destroy(object);
             }
         } else {
-            object->unk_10[0].v.ob[0] = object->unk_10[3].v.ob[0] = positionX - (f32)arg8;
-            object->unk_10[1].v.ob[0] = object->unk_10[2].v.ob[0] = (f32)arg8 + positionX;
-            object->unk_10[0].v.ob[1] = object->unk_10[1].v.ob[1] = object->unk_10[2].v.ob[1] = object->unk_10[3].v.ob[1] = arg1;
-            object->unk_10[0].v.ob[2] = object->unk_10[1].v.ob[2] = positionZ - (f32)arg8;
-            object->unk_10[2].v.ob[2] = object->unk_10[3].v.ob[2] = (f32)arg8 + positionZ;
-            object->unk_10[0].v.tc[0] = object->unk_10[3].v.tc[0] = 0x2000;
-            object->unk_10[1].v.tc[0] = object->unk_10[2].v.tc[0] = (gEffectTextureSources[arg5]->width + 0x100) << 5;
-            object->unk_10[0].v.tc[1] = object->unk_10[1].v.tc[1] = 0x2000;
-            object->unk_10[2].v.tc[1] = object->unk_10[3].v.tc[1] = (gEffectTextureSources[arg5]->height + 0x100) << 5;
+            object->vertices[0].v.ob[0] = object->vertices[3].v.ob[0] = positionX - (f32)size;
+            object->vertices[1].v.ob[0] = object->vertices[2].v.ob[0] = (f32)size + positionX;
+            object->vertices[0].v.ob[1] = object->vertices[1].v.ob[1] = object->vertices[2].v.ob[1] = object->vertices[3].v.ob[1] = positionY;
+            object->vertices[0].v.ob[2] = object->vertices[1].v.ob[2] = positionZ - (f32)size;
+            object->vertices[2].v.ob[2] = object->vertices[3].v.ob[2] = (f32)size + positionZ;
+            object->vertices[0].v.tc[0] = object->vertices[3].v.tc[0] = 0x2000;
+            object->vertices[1].v.tc[0] = object->vertices[2].v.tc[0] = (gEffectTextureSources[textureIndex]->width + 0x100) << 5;
+            object->vertices[0].v.tc[1] = object->vertices[1].v.tc[1] = 0x2000;
+            object->vertices[2].v.tc[1] = object->vertices[3].v.tc[1] = (gEffectTextureSources[textureIndex]->height + 0x100) << 5;
         }
     }
 }
-Game19F150Object *func_15171CA0(s16, u16, u8, s32, s32, s32, u8, s32);
-s32 func_151725FC(Vtx_t *, s32, f32, f32, f32, f32, s32, u8);
+DecalEffect *decal_allocate(s16, u16, u8, s32, s32, s32, u8, s32);
+s32 decal_set_vertices_on_triangle(Vtx_t *, s32, f32, f32, f32, f32, s32, u8);
 f32 cosf(f32);
 f32 sinf(f32);
 void collision_query_ground_default(s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, u16, s32);
 
-void func_15171F04(f32 positionX, f32 positionY, f32 positionZ, s32 surface,
-                   s16 arg4, u16 arg5, u8 arg6, s32 arg7, s32 arg8,
-                   s32 arg9, s32 arg10, u8 arg11, s32 group) {
-    Game19F150Object *object;
+void decal_create_on_triangle(f32 positionX, f32 positionY, f32 positionZ, s32 surface,
+                   s16 lifetime, u16 color, u8 textureIndex, s32 size, s32 flags,
+                   s32 frameStep, s32 alternateClass, u8 key, s32 group) {
+    DecalEffect *object;
 
-    object = func_15171CA0(arg4, arg5, arg6, arg8, arg9, arg10,
-                           (u8)arg11, group);
+    object = decal_allocate(lifetime, color, textureIndex, flags, frameStep, alternateClass,
+                           (u8)key, group);
     if (object != 0) {
-        if (func_151725FC(&object->unk_10[0].v, surface, positionX, positionY,
-                          positionZ, 0.0f, arg7,
-                          gEffectTextureSources[object->field_58]->width) == 0) {
+        if (decal_set_vertices_on_triangle(&object->vertices[0].v, surface, positionX, positionY,
+                          positionZ, 0.0f, size,
+                          gEffectTextureSources[object->textureIndex]->width) == 0) {
             effect_destroy(object);
         }
     }
 }
 
-void func_15171FC0(Game19F150Object *arg0) {
-    s16 temp_v0;
+void decal_update(DecalEffect *decal) {
+    s16 timer;
     s32 frames;
 
-    temp_v0 = arg0->field_50;
-    if (temp_v0 < -1) {
-        arg0->field_50 = temp_v0 + 1;
-        if (arg0->field_50 == -1) {
-            effect_destroy(arg0);
+    timer = decal->timer;
+    if (timer < -1) {
+        decal->timer = timer + 1;
+        if (decal->timer == -1) {
+            effect_destroy(decal);
         }
     } else {
-        if (temp_v0 == 0) {
-            arg0->field_50 = -3;
+        if (timer == 0) {
+            decal->timer = -3;
             return;
         }
-        if (temp_v0 != -1) {
-            if (!(arg0->field_59 & 4)) {
-                if (gFrameTicks < temp_v0) {
-                    arg0->field_50 = temp_v0 - gFrameTicks;
+        if (timer != -1) {
+            if (!(decal->flags & 4)) {
+                if (gFrameTicks < timer) {
+                    decal->timer = timer - gFrameTicks;
                 } else {
-                    arg0->field_50 = 0;
+                    decal->timer = 0;
                 }
             }
-            arg0->field_52 += arg0->field_54;
-            frames = gEffectTextureSources[arg0->field_58]->frames;
-            if (((s16) arg0->field_52 / 256) >= (s32) frames) {
-                if (arg0->field_59 & 4) {
-                    arg0->field_50 = -3;
+            decal->framePosition += decal->frameStep;
+            frames = gEffectTextureSources[decal->textureIndex]->frames;
+            if (((s16) decal->framePosition / 256) >= (s32) frames) {
+                if (decal->flags & 4) {
+                    decal->timer = -3;
                     return;
                 }
-                arg0->field_52 = (frames << 8) - 0x100;
+                decal->framePosition = (frames << 8) - 0x100;
             }
         }
     }
 }
 typedef struct Game1720C4Owner {
     u8 unk_0[0x10];
-    void *unk_10;
+    void *vertices;
 } Game1720C4Owner;
 
 s32 texture_source_load(s32, TextureSource *, s32, void *, s32, s32, s32, s32, s32);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
-Gfx *func_151720C4(Gfx *gdl, Game19F150Object *arg1, s32 arg2) {
+Gfx *decal_draw(Gfx *gdl, DecalEffect *decal, s32 arg2) {
     s32 red;
     s32 green;
     s32 blue;
@@ -161,9 +162,9 @@ Gfx *func_151720C4(Gfx *gdl, Game19F150Object *arg1, s32 arg2) {
     s32 modeL;
 
     changed = 1;
-    if (arg1->field_50 >= 2) {
-        descriptor = gEffectTextureSources[arg1->field_58];
-        frame = arg1->field_52 >> 8;
+    if (decal->timer >= 2) {
+        descriptor = gEffectTextureSources[decal->textureIndex];
+        frame = decal->framePosition >> 8;
         word = descriptor->image.id;
         data = word;
         if (word >= 0x10000000U) {
@@ -171,13 +172,13 @@ Gfx *func_151720C4(Gfx *gdl, Game19F150Object *arg1, s32 arg2) {
             frame = 0;
         }
         if (data != gEffectLastImage || frame != gEffectLastFrame) {
-            gdl = (Gfx *)texture_source_load((s32)gdl, descriptor, arg1->field_52, &owner, 0, 0, 0, 2, 3);
+            gdl = (Gfx *)texture_source_load((s32)gdl, descriptor, decal->framePosition, &owner, 0, 0, 0, 2, 3);
             gEffectLastImage = data;
             gEffectLastFrame = frame;
         }
         cycle = gEffectBlendMode & 0xF;
         combine = gEffectBlendMode & 0xF0;
-        if (!(arg1->field_59 & 1)) {
+        if (!(decal->flags & 1)) {
             wantCycle = 1;
         } else {
             wantCycle = 2;
@@ -215,15 +216,15 @@ Gfx *func_151720C4(Gfx *gdl, Game19F150Object *arg1, s32 arg2) {
         // RULE-EXCEPTION: uninitialised read, when cycle == wantCycle the reference loads modeH and modeL from homes it never stored on that path (0x151721E8 beq $t0,$v1 to 0x151722BC lw $t5,0x84($sp); 0x151722DC lw $a2,0x80($sp)); initialising both to 0 scores 3738
         // RULE-EXCEPTION: cast, changed is a word (0x151720E4 sw $t6,0x8C($sp); 0x151721EC lw $t3,0x8C($sp)) passed as the callee's u8 * (0x151721D8 addiu $a3,$sp,0x8C); a u8 changed scores 1005
         gdl = render_set_other_mode(gdl, modeH | G_TP_PERSP | gTextureLutMode | G_TF_BILERP | G_TC_FILT | G_CD_NOISE | G_AD_DISABLE, modeL, (u8 *)&changed);
-        if (!(arg1->field_59 & 8)) {
+        if (!(decal->flags & 8)) {
             if (descriptor->format == 0) {
-                if (arg1->field_56 != 0) {
+                if (decal->color != 0) {
                     wantCombine = 0x10;
                 } else {
                     wantCombine = 0x20;
                 }
             } else if (descriptor->format == 5) {
-                if (arg1->field_56 != 0) {
+                if (decal->color != 0) {
                     wantCombine = 0x60;
                 } else {
                     wantCombine = 0x50;
@@ -261,13 +262,13 @@ Gfx *func_151720C4(Gfx *gdl, Game19F150Object *arg1, s32 arg2) {
             }
         }
         gEffectBlendMode = cycle | combine;
-        red = (arg1->field_56 >> 8) & 0xF8;
-        green = (arg1->field_56 >> 3) & 0xF8;
-        blue = (arg1->field_56 << 2) & 0xF8;
-        if (arg1->field_50 >= 0x1A) {
+        red = (decal->color >> 8) & 0xF8;
+        green = (decal->color >> 3) & 0xF8;
+        blue = (decal->color << 2) & 0xF8;
+        if (decal->timer >= 0x1A) {
             alpha = 0xFF;
         } else {
-            alpha = arg1->field_50 * 10;
+            alpha = decal->timer * 10;
         }
         if (red != gRenderPrimRed || green != gRenderPrimGreen || blue != gRenderPrimBlue ||
              alpha != gRenderPrimAlpha) {
@@ -280,7 +281,7 @@ Gfx *func_151720C4(Gfx *gdl, Game19F150Object *arg1, s32 arg2) {
             }
             gDPSetPrimColor(gdl++, 1, 0, red, green, blue, alpha);
         }
-        gSPVertex(gdl++, arg1->unk_10, 4, 0);
+        gSPVertex(gdl++, decal->vertices, 4, 0);
         gSP1Triangle(gdl++, 0, 1, 2, 0);
         gSP1Triangle(gdl++, 0, 2, 3, 0);
     }
@@ -290,7 +291,8 @@ s32 collision_triangle_slopes(s16 **, s16 (*)[3], f32 *, f32 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-s32 func_151725FC(Vtx_t *vtx, s32 surface, f32 posX, f32 posY, f32 posZ, f32 yaw, s32 size, u8 format) {
+s32 decal_set_vertices_on_triangle(Vtx_t *vtx, s32 surface, f32 posX, f32 posY, f32 posZ, f32 yaw, s32 size,
+                                   u8 textureWidth) {
     // RULE-EXCEPTION: frame, found, yawDelta and maxLenSq have homes that no instruction touches; without any one of them the frame is 0xA0, not 0xA8
     s32 found;
     f32 yawDelta;
@@ -366,15 +368,15 @@ s32 func_151725FC(Vtx_t *vtx, s32 surface, f32 posX, f32 posY, f32 posZ, f32 yaw
     yawAngle = yawDelta * 0.017453292f;
     rotCos = cosf(yawAngle);
     rotSin = sinf(yawAngle);
-    if (format == 0x10) {
+    if (textureWidth == 0x10) {
         centerV = centerU = 256.0f;
-        uvTable = D_800A6FF0;
-    } else if (format == 0x20) {
+        uvTable = gDecalTexcoords16;
+    } else if (textureWidth == 0x20) {
         centerV = centerU = 512.0f;
-        uvTable = D_800A6FE0;
+        uvTable = gDecalTexcoords32;
     } else {
         centerV = centerU = 1024.0f;
-        uvTable = D_800A6FD0;
+        uvTable = gDecalTexcoords64;
     }
     for (i = 0; i < 4; i++) {
         vtx[i].tc[0] = ((uvTable[i][0] - centerU) * rotCos - (uvTable[i][1] - centerV) * rotSin) + centerU + 8192.0f;
@@ -387,29 +389,30 @@ s32 func_151725FC(Vtx_t *vtx, s32 surface, f32 posX, f32 posY, f32 posZ, f32 yaw
     }
     return 1;
 }
-s32 func_15172B20(s32 vtx, f32 positionX, f32 arg2, f32 positionZ, f32 yaw,
-                   s32 arg5, s32 arg6, u8 format) {
+s32 decal_set_vertices_on_ground(s32 vtx, f32 positionX, f32 positionY, f32 positionZ, f32 yaw,
+                   s32 offset, s32 size, u8 textureWidth) {
     f32 scale;
-    f32 sp50;
-    f32 cosv;
+    f32 directionZ;
+    f32 directionX;
     s32 sp48;
-    f32 sp44;
-    s32 sp40;
+    f32 groundY;
+    s32 surface;
 
-    sp50 = cosf((yaw - 90.0f) * 0.017453292f);
-    cosv = sinf((yaw - 90.0f) * 0.017453292f);
-    scale = (f32)arg5;
-    positionX += scale * cosv;
-    positionZ += scale * sp50;
-    collision_query_ground_default((s32)&sp40, 0, (s32)&sp44, 0, (s32)&sp48, 0,
-                  positionX, arg2, positionZ, arg2, 0, 0);
-    if (sp40 == 0) {
+    directionZ = cosf((yaw - 90.0f) * 0.017453292f);
+    directionX = sinf((yaw - 90.0f) * 0.017453292f);
+    scale = (f32)offset;
+    positionX += scale * directionX;
+    positionZ += scale * directionZ;
+    collision_query_ground_default((s32)&surface, 0, (s32)&groundY, 0, (s32)&sp48, 0,
+                  positionX, positionY, positionZ, positionY, 0, 0);
+    if (surface == 0) {
         return 0;
     }
-    if (sp44 == -10000.0f) {
+    if (groundY == -10000.0f) {
         return 0;
     }
-    return func_151725FC((Vtx_t *)vtx, sp40, positionX, sp44, positionZ, yaw, arg6, format);
+    return decal_set_vertices_on_triangle((Vtx_t *)vtx, surface, positionX, groundY, positionZ, yaw, size,
+                                          textureWidth);
 }
 
 /*
@@ -418,7 +421,7 @@ s32 func_15172B20(s32 vtx, f32 positionX, f32 arg2, f32 positionZ, f32 yaw,
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 
-Gfx D_8008CC30[] = {
+Gfx gDecalSetupDL[] = {
     gsSPMatrix(&gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsSPClearGeometryMode(G_CULL_BOTH | G_FOG | G_LOD),
     gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),
@@ -426,7 +429,7 @@ Gfx D_8008CC30[] = {
     gsSPEndDisplayList(),
 };
 
-Gfx D_8008CC58[] = {
+Gfx gDecalEndDL[] = {
     gsSPSetGeometryMode(G_CULL_BACK),
     gsDPPipeSync(),
     gsSPEndDisplayList(),

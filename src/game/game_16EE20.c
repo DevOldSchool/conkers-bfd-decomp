@@ -1304,39 +1304,39 @@ u8 camera_shake_unless_in_zone(s32 arg0, s32 arg1) {
     return success;
 }
 
-s32 texture_animate_frame(u8 arg0, s32 *arg1, s32 *arg2, u8 arg3) {
+s32 texture_animate_frame(u8 textureIndex, s32 *frameStep, s32 *framePosition, u8 flags) {
     s32 boundary;
     s32 result = 0;
-    u8 w;
+    u8 frameCount;
 
-    w = gTextureSources[arg0].frames;
-    boundary = (w << 16) - 1;
-    *arg2 += *arg1 * gFrameTicks;
-    if (boundary < *arg2) {
-        if (arg3 & 1) {
+    frameCount = gTextureSources[textureIndex].frames;
+    boundary = (frameCount << 16) - 1;
+    *framePosition += *frameStep * gFrameTicks;
+    if (boundary < *framePosition) {
+        if (flags & 1) {
             result = 1;
-        } else if (arg3 & 2) {
-            *arg1 = 0;
-            *arg2 = boundary;
-        } else if (arg3 & 4) {
-            *arg2 = boundary - (*arg2 % boundary);
-            *arg1 = -*arg1;
+        } else if (flags & 2) {
+            *frameStep = 0;
+            *framePosition = boundary;
+        } else if (flags & 4) {
+            *framePosition = boundary - (*framePosition % boundary);
+            *frameStep = -*frameStep;
         } else {
             do {
-                *arg2 -= boundary;
-            } while (boundary < *arg2);
+                *framePosition -= boundary;
+            } while (boundary < *framePosition);
         }
-    } else if (*arg2 < 0 && !(arg3 & 8)) {
-        if (arg3 & 0x10) {
-            *arg1 = 0;
-            *arg2 = 0;
-        } else if (arg3 & 4) {
-            *arg2 = -*arg2 % boundary;
-            *arg1 = -*arg1;
+    } else if (*framePosition < 0 && !(flags & 8)) {
+        if (flags & 0x10) {
+            *frameStep = 0;
+            *framePosition = 0;
+        } else if (flags & 4) {
+            *framePosition = -*framePosition % boundary;
+            *frameStep = -*frameStep;
         } else {
             do {
-                *arg2 += boundary;
-            } while (*arg2 < 0);
+                *framePosition += boundary;
+            } while (*framePosition < 0);
         }
     }
     return result;

@@ -1436,7 +1436,7 @@ void actor_event_two_ground_puffs(void) {
 }
 void particle_emitter_create_ground_single(s32, s32, u8, s32);
 void particle_emitter_create_ground_pair(s32, s32, s32, s32, u8, s32);
-void func_151875E0(f32, f32, f32, s32, s32, s32, f32, f32);
+void radial_spikes_create(f32, f32, f32, s32, s32, s32, f32, f32);
 void func_150AFDB0(void);
 void func_150AFE64(s32);
 void actor_create_large_square_effect(void);
@@ -1446,7 +1446,7 @@ void actor_event_ground_effect(void) {
     switch (gActorEventParameter) {
     case 0:
         if (gActorCurrent->heightAboveGround == 0.0f) {
-            func_151875E0(gActorCurrent->x_position,
+            radial_spikes_create(gActorCurrent->x_position,
                           gActorCurrent->y_position,
                           gActorCurrent->z_position,
                           30, 30, 7, 0.1f, 0.1f);
@@ -1454,7 +1454,7 @@ void actor_event_ground_effect(void) {
         return;
     case 1:
         if ((u32)(random_u32() & 0xFF) < 0x40U) {
-            func_151875E0(gActorCurrent->x_position,
+            radial_spikes_create(gActorCurrent->x_position,
                           gActorCurrent->y_position,
                           gActorCurrent->z_position,
                           10, 20, 7, 0.03f, 0.02f);
@@ -1503,7 +1503,7 @@ void actor_event_ground_effect(void) {
 
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void particle_sprite_scatter_on_square(f32 (*)[3], f32, f32, s32, f32, s32, s32, s32, u8, s32);
-void func_151875E0(f32, f32, f32, s32, s32, s32, f32, f32);
+void radial_spikes_create(f32, f32, f32, s32, s32, s32, f32, f32);
 
 void actor_create_large_square_effect(void) {
     f32 x;
@@ -1529,7 +1529,7 @@ void actor_create_large_square_effect(void) {
             vertices[i][0] = x;
             vertices[i][1] = height;
             vertices[i][2] = z;
-            func_151875E0(x, y, z, 0x1E, 0x14, 7, 0.13f, 0.1f);
+            radial_spikes_create(x, y, z, 0x1E, 0x14, 7, 0.13f, 0.1f);
             if (i == 0) {
                 z = depth;
                 x = -width;
@@ -4318,7 +4318,7 @@ void func_15074C00(s32 arg0, Game981E0SightActor *arg1, s32 arg2) {
     }
 }
 f32 math_atan2(f32, f32);
-void func_15166118(s32, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+void expanding_quad_create_rotated(s32, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
 void actor_impact_thrown_object(Actor *arg0, Actor *arg1, s32 arg2) {
     s32 effect;
@@ -4342,7 +4342,10 @@ void actor_impact_thrown_object(Actor *arg0, Actor *arg1, s32 arg2) {
         arg0->health = 0;
     }
     if (arg1->interaction_state == 0x19) {
-        func_15166118((s32)(256.0f - (math_atan2(arg0->y_velocity, arg0->xz_velocity) * 40.743664f)), 0xC0 - ((s32)arg0->moveAngle >> 8), (s32)arg0->x_position, (s32)arg0->y_position, (s32)arg0->z_position, 0x10, 0x14, 0, 0xFF, 0);
+        expanding_quad_create_rotated((s32)(256.0f - (math_atan2(arg0->y_velocity,
+                                      arg0->xz_velocity) * 40.743664f)), 0xC0 - ((s32)arg0->moveAngle >> 8),
+                                      (s32)arg0->x_position, (s32)arg0->y_position, (s32)arg0->z_position, 0x10,
+                                      0x14, 0, 0xFF, 0);
     }
 }
 void func_15074DEC(Actor *arg0, s32 arg1, s32 arg2) {

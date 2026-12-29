@@ -18,53 +18,53 @@ s32 texture_animate_frame(u8, void *, void *, u8);
  * them) and the update and action callback tables.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Gfx D_8008B050[] = {
+Gfx gFlatQuadSetupDL[] = {
     gsDPPipeSync(),
     gsSPTexture(32768, 32768, 0, 0, 1),
     gsSPEndDisplayList(),
 };
 
-Gfx D_8008B068[] = {
+Gfx gFlatQuadEndDL[] = {
     gsSPTexture(0, 0, 0, 0, 0),
     gsSPEndDisplayList(),
 };
 
-s32 (*D_8008B078[])(u8 *) = { NULL };
-s32 (*D_8008B07C[])(u8 *) = { NULL };
+s32 (*gFlatQuadUpdateCallbacks[])(u8 *) = { NULL };
+s32 (*gFlatQuadExpiryCallbacks[])(u8 *) = { NULL };
 
-void func_1515BAE0(FlatQuadEffect *arg0) {
+void flat_quad_effect_update(FlatQuadEffect *effect) {
     s8 updateCallback;
     s16 expiredCallback;
-    u8 var_v1;
+    u8 expired;
 
-    var_v1 = 0;
-    if (arg0->flags & 1) {
-        arg0->timer =
-            (s16)(arg0->timer - gFrameTicks);
-        if (arg0->timer < 0) {
-            var_v1 = 1;
+    expired = 0;
+    if (effect->flags & 1) {
+        effect->timer =
+            (s16)(effect->timer - gFrameTicks);
+        if (effect->timer < 0) {
+            expired = 1;
         }
     }
-    if (var_v1 == 0) {
-        updateCallback = arg0->updateCallback;
+    if (expired == 0) {
+        updateCallback = effect->updateCallback;
         if (updateCallback != -1) {
-            if (D_8008B078[updateCallback]((u8 *)arg0) == 0) {
-                var_v1 = 1;
+            if (gFlatQuadUpdateCallbacks[updateCallback]((u8 *)effect) == 0) {
+                expired = 1;
             }
         }
-        if (arg0->frameSpeed != 0) {
-            var_v1 = texture_animate_frame(arg0->texture, &arg0->frameSpeed,
-                                   &arg0->frame, arg0->unk_12);
+        if (effect->frameSpeed != 0) {
+            expired = texture_animate_frame(effect->texture, &effect->frameSpeed,
+                                   &effect->frame, effect->animationFlags);
         }
     }
-    if (var_v1 != 0) {
-        expiredCallback = arg0->expiredCallback;
+    if (expired != 0) {
+        expiredCallback = effect->expiredCallback;
         if (expiredCallback != -1) {
-            if (D_8008B07C[expiredCallback]((u8 *)arg0) != 0) {
-                effect_destroy(arg0);
+            if (gFlatQuadExpiryCallbacks[expiredCallback]((u8 *)effect) != 0) {
+                effect_destroy(effect);
             }
         } else {
-            effect_destroy(arg0);
+            effect_destroy(effect);
         }
     }
 }

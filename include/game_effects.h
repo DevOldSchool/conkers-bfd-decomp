@@ -1087,31 +1087,31 @@ typedef struct AnimatedModelEffect {
     u8 unk_11C[4];
 } AnimatedModelEffect;      // size 0x120
 
-/* Type 0x61, drawn by func_1515BBF0 and updated by func_1515BAE0. A textured quad. No code that makes one is known. */
+/* Type 0x61, drawn by flat_quad_effect_draw and updated by flat_quad_effect_update. A textured quad. No code that makes one is known. */
 typedef struct FlatQuadEffect {
     EffectLink link;
     u8 unk_0C;
     u8 unk_0D[3];
     u8 texture;             // row of gTextureSources
     u8 flags;               // bit 0: count the timer down
-    u8 unk_12;
+    u8 animationFlags;
     u8 unk_13;
     s16 timer;
     u8 unk_16[2];
     s32 frame;
     s32 frameSpeed;
-    u8 unk_20[4];
-    u8 unk_24[4];
-    u8 unk_28;
+    u8 colorA[4];
+    u8 colorB[4];
+    u8 colorScale;
     u8 primMode;            // see effect_get_prim_color
     u8 envMode;             // see effect_get_env_color
     u8 renderMode;          // row of gRenderModes
-    u8 unk_2C;
+    u8 combineMode;
     u8 unk_2D[3];
     s32 geometrySet;
     s32 geometryClear;
-    s8 updateCallback;      // row of D_8008B078, -1 for none
-    s8 expiredCallback;     // row of D_8008B07C, -1 for none
+    s8 updateCallback;      // row of gFlatQuadUpdateCallbacks, -1 for none
+    s8 expiredCallback;     // row of gFlatQuadExpiryCallbacks, -1 for none
     u8 unk_3A[0x16];
     u8 vertices[0x40];
 } FlatQuadEffect;           // read up to 0x90
@@ -1844,8 +1844,8 @@ typedef struct ParticleSpriteEmitter {
     u8 pad49[3];
 } ParticleSpriteEmitter;
 
-/* Object type 0x5E, a picture on the screen: func_15169900 makes it. */
-typedef struct Game196DB0RenderEffect {
+/* Object type 0x5E, a picture on the screen: tiled_image_effect_create makes it. */
+typedef struct TiledImageEffect {
     EffectLink link;
     u8 unk_0C[4];
     void *image;
@@ -1874,7 +1874,7 @@ typedef struct Game196DB0RenderEffect {
     u8 frameCount;
     u8 red, green, blue, alpha;
     u8 mode, material, blend, flags;
-} Game196DB0RenderEffect;
+} TiledImageEffect;
 
 /* What follows a beam or a light that swings with a placed object. */
 typedef struct Game16DC80Reach {

@@ -30,7 +30,7 @@ s32 actor_die(Actor *owner) {
         s32 result = 0;
 
         if (owner->unk10E < 0xF0 && (flags & 0x20)) {
-            func_151669A0(owner->x_position, owner->y_position + 50.0f, owner->z_position, 0.5f, 0xFF, 0);
+            triple_strip_create(owner->x_position, owner->y_position + 50.0f, owner->z_position, 0.5f, 0xFF, 0);
         }
         if (flags & 4) {
             result = actor_create_death_effect((u8 *)owner);

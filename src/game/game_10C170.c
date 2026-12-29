@@ -141,7 +141,7 @@ void explosion_with_aftermath_create(f32 *arg0, u8 arg1, s32 group) {
             }
             model_effect_create_with_params(&packet, 3, 0xFF, 0, 0, arg1, group);
         }
-        func_15165F80(-1, arg0[0], arg0[1], arg0[2], 0x1E, 0x32, 0, arg1, group);
+        expanding_quad_create(-1, arg0[0], arg0[1], arg0[2], 0x1E, 0x32, 0, arg1, group);
         explosion_rumble_create(arg0, 506.0f, 1013.0f, 0.0009871669f, 0xF, 0x14, arg1, group);
         explosion_shake_views(arg0, 506.0f, 1013.0f, 0.0009871669f, 5, arg1, group);
         explosion_sparks_create(arg0, arg1, group);

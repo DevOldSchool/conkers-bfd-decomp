@@ -50,7 +50,7 @@ s32 func_150E3414(s32, s32, s32, s32, s32, s32, s32, s32, f32);
 void explosion_with_aftermath_create(f32 *, u8, s32);
 void func_150E81A8(u8, u8, s32);
 void distant_blast_create(void);
-void func_151D26C0(s16);
+void scrolling_overlay_create(s16);
 void func_150D5A6C(void *, u8, s32);
 
 s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
@@ -236,7 +236,7 @@ s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
         distant_blast_create();
         break;
     case 19:
-        func_151D26C0(arg1->args[0]);
+        scrolling_overlay_create(arg1->args[0]);
         break;
     case 22:
         light_effect_send_event(0x23, 0x27, 0);
@@ -258,7 +258,7 @@ void func_150B3DD0(void);
 void func_150C5C9C(void *);
 void func_150F6DB0(Actor *);
 void func_151CD394(s32);
-void func_151D2718(s16);
+void scrolling_overlay_fade_out(s16);
 void func_150C522C(void);
 void func_150E35DC(s32);
 void func_150EB8C4(void);
@@ -311,7 +311,7 @@ s32 event_dispatch_effect_native_4(s32 arg0, s32 *arg1) {
         func_150C522C();
         return;
     case 19:
-        func_151D2718(arg1[1]);
+        scrolling_overlay_fade_out(arg1[1]);
         return;
     case 21:
         light_effect_send_event(0x20, 0x18, 0);

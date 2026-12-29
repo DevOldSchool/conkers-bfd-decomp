@@ -312,7 +312,7 @@ f32 math_atan2(f32, f32);
 f32 math_cos(f32);
 f32 math_sin(f32);
 s32 math_approximate_distance(s32, s32, s32, s32);
-s32 func_1510AEE0(f32 *, f32, f32, f32, f32, f32, f32, f32, f32 *, f32 *);
+s32 view_point_outside_frustum(f32 *, f32, f32, f32, f32, f32, f32, f32, f32 *, f32 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 f32 fabsf(f32);
@@ -586,9 +586,11 @@ void func_15175958(Game174BF0Actor *actor) {
         D_800DDF60[actor->group] = (random_u32() & 0x3F) + 0x1E;
     }
     if ((actor->flags & 2) &&
-        func_1510AEE0((f32 *)gViewMatricesFloat, actor->x, actor->y, actor->z, gNearPlane, gFarPlane, gViewScaleX, gViewScaleY, NULL, NULL) != 0 &&
+        view_point_outside_frustum((f32 *)gViewMatricesFloat, actor->x, actor->y, actor->z, gNearPlane, gFarPlane,
+                                   gViewScaleX, gViewScaleY, NULL, NULL) != 0 &&
         (gPlayerState.unk_00 != 1 ||
-         func_1510AEE0((f32 *)D_800D9C50, actor->x, actor->y, actor->z, gNearPlane, gFarPlane, gViewScaleX, gViewScaleY, NULL, NULL) != 0)) {
+         view_point_outside_frustum((f32 *)D_800D9C50, actor->x, actor->y, actor->z, gNearPlane, gFarPlane,
+                                    gViewScaleX, gViewScaleY, NULL, NULL) != 0)) {
         effect_destroy(actor);
     }
 }
@@ -828,13 +830,13 @@ typedef struct Game1770C8Packet {
 
 void matrix_to_fixed(void *, s32);
 void matrix_rotate(void *, f32, f32, f32);
-s32 func_1510AEE0(f32 *, f32, f32, f32, f32, f32, f32, f32, f32 *, f32 *);
+s32 view_point_outside_frustum(f32 *, f32, f32, f32, f32, f32, f32, f32, f32 *, f32 *);
 
 void *func_151770C8(u32 *gdl, Game174BF0Actor *arg1, s16 arg2) {
     Game1770C8Packet packet;
     s32 culled;
 
-    culled = func_1510AEE0((f32 *)(gViewMatricesFloat + (arg2 << 6)),
+    culled = view_point_outside_frustum((f32 *)(gViewMatricesFloat + (arg2 << 6)),
                       arg1->x, arg1->y, arg1->z,
                       gNearPlane, 4000.0f, gViewScaleX, gViewScaleY, 0, 0);
     if (culled == 0) {

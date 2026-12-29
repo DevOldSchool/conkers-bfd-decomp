@@ -75,7 +75,7 @@ void func_150C1A40(Actor *owner, s32 arg1, s32 arg2) {
         radius = average * 70.0f;
         func_1514C2F0(position.x, owner->groundY, position.z,
                       radius, arg2, arg1 == 1 ? 0x10 : -0x10, 8, 0, 0, radius * 4.04f, 0, 0xFF);
-        func_15165F80(-1, (s32)position.x,
+        expanding_quad_create(-1, (s32)position.x,
                       (s32)((f32)(s32)owner->groundY + 2.0f),
                       (s32)position.z, 8, 0x15, 0, 0xFF, 0);
         packet.modelIndex = 5;

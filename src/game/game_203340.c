@@ -19,7 +19,7 @@ Gfx *framebuffer_draw_copy(Gfx *arg0, u16 *arg1, s32 arg2, s32 arg3) {
 
     width = gScreenWidth;
     height = gScreenHeight;
-    // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x88 that no instruction touches; without this local the frame is 0x90 not 0x98 (score 84), an unused declaration scores 26; copying arg2/arg3 or leaving address unread also scores 0 (interchangeable), the read copy follows func_151D6418
+    // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x88 that no instruction touches; without this local the frame is 0x90 not 0x98 (score 84), an unused declaration scores 26; copying arg2/arg3 or leaving address unread also scores 0 (interchangeable), the read copy follows motion_trail_blend_buffer
     address = arg1;
     gDPPipeSync(arg0++);
     gDPSetCombineMode(arg0++, G_CC_DECALRGBA, G_CC_DECALRGBA);
@@ -84,7 +84,7 @@ void framebuffer_blur(void *arg0) {
         row += width;
     }
 }
-Gfx *func_151D6418(Gfx *arg0, s32 arg1, s32 arg2, s32 arg3) {
+Gfx *motion_trail_blend_buffer(Gfx *gdl, s32 buffer, s32 rightInset, s32 alpha) {
     u32 width;
     u32 y;
     u32 height;
@@ -93,37 +93,39 @@ Gfx *func_151D6418(Gfx *arg0, s32 arg1, s32 arg2, s32 arg3) {
 
     width = gScreenWidth;
     height = gScreenHeight;
-    address = arg1;
+    address = buffer;
     stride = width * 8;
-    gDPSetPrimColor(arg0++, 0, 0, 255, 255, 255, arg3);
-    gDPSetCombineMode(arg0++, G_CC_MODULATEI_PRIM, G_CC_MODULATEI_PRIM);
-    gDPSetOtherMode(arg0++, G_AD_DISABLE | G_CD_DISABLE | G_CK_NONE | G_TC_FILT | G_TF_POINT | G_TT_NONE | G_TL_TILE | G_TD_CLAMP | G_TP_NONE | G_CYC_1CYCLE | G_PM_NPRIMITIVE | 0xF,
+    gDPSetPrimColor(gdl++, 0, 0, 255, 255, 255, alpha);
+    gDPSetCombineMode(gdl++, G_CC_MODULATEI_PRIM, G_CC_MODULATEI_PRIM);
+    gDPSetOtherMode(gdl++,
+                    G_AD_DISABLE | G_CD_DISABLE | G_CK_NONE | G_TC_FILT | G_TF_POINT | G_TT_NONE | G_TL_TILE | G_TD_CLAMP | G_TP_NONE | G_CYC_1CYCLE | G_PM_NPRIMITIVE | 0xF,
         G_RM_CLD_SURF | G_RM_CLD_SURF2);
-    gSPLoadGeometryMode(arg0++, 0);
-    gSPTexture(arg0++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
+    gSPLoadGeometryMode(gdl++, 0);
+    gSPTexture(gdl++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
     for (y = 0; y < height; y += 4) {
-        gDPLoadTextureBlock(arg0++, address + 0x80000000, G_IM_FMT_RGBA, G_IM_SIZ_16b, width, 4, 0,
+        gDPLoadTextureBlock(gdl++, address + 0x80000000, G_IM_FMT_RGBA, G_IM_SIZ_16b, width, 4, 0,
             G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
-        gSPTextureRectangle(arg0++, 0 << 2, y << 2, (width - arg2) << 2, (y + 4) << 2, G_TX_RENDERTILE, 0, 0, 1 << 10, 1 << 10);
-        gDPPipeSync(arg0++);
+        gSPTextureRectangle(gdl++, 0 << 2, y << 2, (width - rightInset) << 2, (y + 4) << 2, G_TX_RENDERTILE, 0, 0,
+                            1 << 10, 1 << 10);
+        gDPPipeSync(gdl++);
         address += stride;
     }
-    return arg0;
+    return gdl;
 }
 void memory_set_tag(void *, s32);
 
-void func_151D66F0(s32 arg0, s32 arg1) {
+void motion_trail_set(s32 alpha, s32 mode) {
     if ((gLevel != LEVEL_THE_WINDMILL) || (gMemoryExpanded != 0)) {
-        if (arg1 == 0) {
-            arg0 = 0;
+        if (mode == 0) {
+            alpha = 0;
         }
-        gMotionTrailAlpha = arg0;
-        if (arg0 != 0) {
-            gMotionTrailMode = arg1;
+        gMotionTrailAlpha = alpha;
+        if (alpha != 0) {
+            gMotionTrailMode = mode;
         } else {
             gMotionTrailMode = 0;
         }
-        if ((arg0 == 0) && (gMotionTrailBuffer != 0)) {
+        if ((alpha == 0) && (gMotionTrailBuffer != 0)) {
             memory_set_tag((void *)gMotionTrailBuffer, 3);
             gMotionTrailBuffer = 0;
         }
@@ -131,7 +133,7 @@ void func_151D66F0(s32 arg0, s32 arg1) {
 }
 Gfx *render_set_color_image(Gfx *);
 s32 memory_alloc(s32, s32, s32, s32);
-Gfx *func_151D6418(Gfx *, s32, s32, s32);
+Gfx *motion_trail_blend_buffer(Gfx *, s32, s32, s32);
 Gfx *framebuffer_draw_copy(Gfx *, u16 *, s32, s32);
 
 
@@ -145,7 +147,7 @@ Gfx *motion_trail_draw(Gfx *arg0) {
     if (flags != 0) {
         gDPPipeSync(arg0++);
         if (gMotionTrailBuffer != 0) {
-            arg0 = func_151D6418(arg0, gMotionTrailBuffer, 0, flags);
+            arg0 = motion_trail_blend_buffer(arg0, gMotionTrailBuffer, 0, flags);
         } else {
             gMotionTrailBuffer = memory_alloc(gScreenWidth * gScreenHeight * 2, 1, 3, 1);
             if (gMotionTrailBuffer == 0) {

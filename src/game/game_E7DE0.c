@@ -57,7 +57,7 @@ void func_150BAA14(Actor *arg0, u8 arg1, s32 arg2) {
         return;
     }
     angle = (s32)(gCameras[gViewCurrent].viewYaw * 0.7111111f);
-    func_15165F80(-1, (s32)position[0], (s32)(position[1] + 6.0f),
+    expanding_quad_create(-1, (s32)position[0], (s32)(position[1] + 6.0f),
                  (s32)position[2], 0x19, 0x12, 0, 0xFF, 1);
     arc_run_point_callback(position[0], position[1], position[2], random_fraction() * 50.0f + 40.0f,
                  (s32)((u32)angle + 0x3CU), (s32)((u32)angle - 0x3CU), (random_u32() % 11U) + 0x1E,

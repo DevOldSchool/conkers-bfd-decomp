@@ -8,34 +8,34 @@
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-s32 func_1510AEE0(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
-                   f32 arg5, f32 arg6, f32 arg7, f32 *arg8, f32 *arg9) {
-    f32 sp0;
+s32 view_point_outside_frustum(f32 *matrix, f32 x, f32 y, f32 z, f32 nearPlane,
+                   f32 farPlane, f32 scaleX, f32 scaleY, f32 *marginX, f32 *marginY) {
+    f32 vertical;
     f32 horizontal;
     f32 depth;
 
-    depth = -((arg0[2] * arg1) + (arg0[6] * arg2) + (arg0[10] * arg3) + arg0[14]);
-    if (depth < arg4) {
+    depth = -((matrix[2] * x) + (matrix[6] * y) + (matrix[10] * z) + matrix[14]);
+    if (depth < nearPlane) {
         return 1;
     }
-    if (arg5 < depth) {
+    if (farPlane < depth) {
         return 1;
     }
-    horizontal = (arg0[0] * arg1) + (arg0[4] * arg2) + (arg0[8] * arg3) + arg0[12];
-    horizontal = fabsf(horizontal) * arg6;
+    horizontal = (matrix[0] * x) + (matrix[4] * y) + (matrix[8] * z) + matrix[12];
+    horizontal = fabsf(horizontal) * scaleX;
     if (depth < horizontal) {
         return 1;
     }
-    sp0 = (arg0[1] * arg1) + (arg0[5] * arg2) + (arg0[9] * arg3) + arg0[13];
-    sp0 = fabsf(sp0) * arg7;
-    if (depth < sp0) {
+    vertical = (matrix[1] * x) + (matrix[5] * y) + (matrix[9] * z) + matrix[13];
+    vertical = fabsf(vertical) * scaleY;
+    if (depth < vertical) {
         return 1;
     }
-    if (arg8 != 0) {
-        *arg8 = 1.0f - (horizontal / depth);
+    if (marginX != 0) {
+        *marginX = 1.0f - (horizontal / depth);
     }
-    if (arg9 != 0) {
-        *arg9 = 1.0f - (sp0 / depth);
+    if (marginY != 0) {
+        *marginY = 1.0f - (vertical / depth);
     }
     return 0;
 }

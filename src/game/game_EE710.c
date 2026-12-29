@@ -50,7 +50,8 @@ void heavy_step_effect_create(Actor *owner, u8 arg1) {
     matrix_get_position((void *)(s32)owner->jointMatrices, joint, &position.x);
     radius = scale * 80.0f;
     func_1514C2F0(position.x, owner->groundY, position.z, radius, 0, 0x10, 0x10, 0, 0, radius * 4.0f, 0, 0xFF);
-    func_15165F80(-1, (s32)position.x, (s32)((f32)(s32)owner->groundY + 2.0f), (s32)position.z, 0xB, 0x13, 0, 0xFF, 0);
+    expanding_quad_create(-1, (s32)position.x, (s32)((f32)(s32)owner->groundY + 2.0f), (s32)position.z, 0xB, 0x13,
+                          0, 0xFF, 0);
     particle.modelIndex = 5;
     particle.flags = 0x29E8;
     particle.callbackSet = 0;

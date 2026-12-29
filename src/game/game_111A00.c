@@ -57,8 +57,8 @@ s32 guRandom(void);
 void upright_sprite_init_vertices(u8 *, u8, u8, u8, u8);
 void spark_burst_create(f32 *, u8, s32);
 void func_150E4E04(f32, f32, f32, s32, s32, s32, s32);
-void func_15171D4C(f32, f32, f32, s16, u16, u8, f32, s32, s32, s32, s32, s32, u8, s32);
-void func_15171F04(f32, f32, f32, s32, s16, u16, u8, s32, s32, s32, s32, u8, s32);
+void decal_create(f32, f32, f32, s16, u16, u8, f32, s32, s32, s32, s32, s32, u8, s32);
+void decal_create_on_triangle(f32, f32, f32, s32, s16, u16, u8, s32, s32, s32, s32, u8, s32);
 
 void func_150E4550(f32 positionX, f32 positionY, f32 positionZ, s32 arg3, s32 arg4, s32 surface, s32 arg6) {
     s32 count;
@@ -81,11 +81,13 @@ void func_150E4550(f32 positionX, f32 positionY, f32 positionZ, s32 arg3, s32 ar
         }
         count = (s32)(D_800A111C[arg3] * (f32)count);
         if (entry->particle == 0x13) {
-            func_15171D4C(positionX, positionY, positionZ, 30, 0, 0x13, 0.0f, 0, count, 0xF, 0x55, 0, 0xFF, 0);
+            decal_create(positionX, positionY, positionZ, 30, 0, 0x13, 0.0f, 0, count, 0xF, 0x55, 0, 0xFF, 0);
         } else if (surface != 0) {
-            func_15171F04(positionX, positionY, positionZ, surface, lifetime, 0xB5AD, entry->particle, count, 0, 0, 0, 0xFF, 0);
+            decal_create_on_triangle(positionX, positionY, positionZ, surface, lifetime, 0xB5AD, entry->particle,
+                                     count, 0, 0, 0, 0xFF, 0);
         } else {
-            func_15171D4C(positionX, positionY, positionZ, lifetime, 0xB5AD, entry->particle, 0.0f, 0, count, 0, 0, 0, 0xFF, 0);
+            decal_create(positionX, positionY, positionZ, lifetime, 0xB5AD, entry->particle, 0.0f, 0, count, 0, 0,
+                         0, 0xFF, 0);
         }
     }
     if (entry->secondary != 0) {

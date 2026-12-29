@@ -1643,7 +1643,8 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
             }
             missile_effects_create(trackActor, sceneIndex);
         } else if (command->id == 0x20) {
-            func_15165F80(-1, trackPosition->x, trackPosition->y, trackPosition->z, 0x14, 0x14, 1, sceneIndex, 1);
+            expanding_quad_create(-1, trackPosition->x, trackPosition->y, trackPosition->z, 0x14, 0x14, 1,
+                                  sceneIndex, 1);
         // RULE-EXCEPTION: empty test, the reference compares id with 6 and returns handled; without it scores 405
         } else if (command->id == 6) { // rom-evidence: 0x15027350 li at,6; 0x15027354 beq v0,at to the common return
         } else if (command->id == 7) {
@@ -2616,7 +2617,7 @@ void actor_play_animation(void *, u16, f32, f32, f32, f32, s32);
 void actor_remove(u8 *, s32);
 void func_150F5420(s32, s32, s32, s32);
 void func_15178EFC(s32);
-void func_151D66F0(s32, s32);
+void motion_trail_set(s32, s32);
 void motion_trail_start_for_object(s32, s32, s32);
 void motion_trail_start(u8 *, s32, s32);
 void motion_trail_remove_actor(s32);
@@ -2871,7 +2872,7 @@ s32 cutscene_handle_skip_aware_event(CutsceneEventRecord *event, s32 track, s32 
             } else {
                 mode = 1;
             }
-            func_151D66F0(event->unk_6, mode);
+            motion_trail_set(event->unk_6, mode);
         } else if (event->value == 0x2D) {
             s32 time2D;
             CutsceneEventRecord *rec2D;

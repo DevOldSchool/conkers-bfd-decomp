@@ -153,10 +153,10 @@ TextureSource D_800903BC = { { (u32)D_800903B8 }, 1, 0, 32, 16, 0, 2 };
 TextureSource D_800903C8 = { { 0x714 }, 1, 0, 16, 16, 3, 1 };
 TextureSource D_800903D4 = { { 0x4B2 }, 1, 0, 32, 32, 5, 2 };
 
-/* D_800903F4 is the record func_151668B8 of game_193430 selects; game_109220 stores D_80090414 in an effect
+/* gExpandingQuadTexture is the record expanding_quad_draw_setup of game_193430 selects; game_109220 stores D_80090414 in an effect
  * descriptor. */
-u32 D_800903E0[5] = { 0x910, 0x911, 0x912, 0x913, 0x914 };
-TextureSource D_800903F4 = { { (u32)D_800903E0 }, 5, 0, 32, 32, 0, 3 };
+u32 gExpandingQuadTextureIds[5] = { 0x910, 0x911, 0x912, 0x913, 0x914 };
+TextureSource gExpandingQuadTexture = { { (u32)gExpandingQuadTextureIds }, 5, 0, 32, 32, 0, 3 };
 u32 D_80090400[5] = { 0xFD3, 0xFD4, 0xFD5, 0xFD6, 0xFD7 };
 TextureSource D_80090414 = { { (u32)D_80090400 }, 5, 0, 32, 32, 0, 3 };
 
@@ -187,12 +187,12 @@ TextureSource D_8009052C = { { 0x4BD }, 1, 0, 16, 16, 5, 2 };
 u32 D_80090538[1] = { 0x721 };
 TextureSource D_8009053C = { { (u32)D_80090538 }, 1, 0, 32, 32, 3, 1 };
 
-/* D_8009054C is the record func_15166F6C of game_193E50 selects. The five after it are drawn by game_197F20,
+/* gTripleStripTexture is the record triple_strip_draw_setup of game_193E50 selects. The five after it are drawn by game_197F20,
  * which also reads the width and height of D_8009055C and D_8009057C. D_8009055C is a table of one: six of
  * the 13 reads of its width and height give the ROM's code only as elements of an array, and the other
  * seven do so as well. D_8009057C gives the ROM's code only as a single record. */
-u32 D_80090548[1] = { 0x10B3 };
-TextureSource D_8009054C = { { (u32)D_80090548 }, 1, 0, 64, 32, 4, 1 };
+u32 gTripleStripTextureIds[1] = { 0x10B3 };
+TextureSource gTripleStripTexture = { { (u32)gTripleStripTextureIds }, 1, 0, 64, 32, 4, 1 };
 u32 D_80090558[1] = { 0x1047 };
 TextureSource D_8009055C[1] = { { { (u32)D_80090558 }, 1, 0, 64, 64, 3, 1 } };
 u32 D_80090568[1] = { 0x1048 };
@@ -215,9 +215,9 @@ TextureSource D_800905F0 = { { 0x3F4 }, 1, 0, 64, 64, 3, 1 };
 u32 D_800905FC[1] = { 0x619 };
 TextureSource D_80090600 = { { (u32)D_800905FC }, 1, 0, 32, 32, 0, 2 };
 
-/* Drawn by func_1517A9A8 of game_1A7490. */
-u32 D_8009060C[2] = { 0xBAE, 0xBAC };
-TextureSource D_80090614 = { { (u32)D_8009060C }, 2, 0, 32, 44, 2, 1 };
+/* Drawn by tumbling_strip_load_frame of game_1A7490. */
+u32 gTumblingStripTextureIds[2] = { 0xBAE, 0xBAC };
+TextureSource gTumblingStripTexture = { { (u32)gTumblingStripTextureIds }, 2, 0, 32, 44, 2, 1 };
 
 /* Named by gEffectTextureSources. The four tables at D_80090640 stand before their four records. */
 u32 D_80090620[5] = { 0x1090, 0x1091, 0x1092, 0x1093, 0x1094 };

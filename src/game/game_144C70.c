@@ -742,7 +742,7 @@ void placed_object_update_z_door(PlacedObject *object) {
             } else {
                 object->unk_80.f *= 0.5f;
             }
-            func_151669A0(object->x, object->y, object->z, 0.15f,
+            triple_strip_create(object->x, object->y, object->z, 0.15f,
                           0xFF, 0);
         } else if (remaining > 0.0f) {
             speed += accel;

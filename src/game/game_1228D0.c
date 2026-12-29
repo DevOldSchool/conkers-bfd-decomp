@@ -87,5 +87,5 @@ void func_150F5420(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     spawn.zero3A = 0;
     spawn.value0 = 146.0f;
     spawn.value1 = 100.0f;
-    func_15169968(&spawn);
+    tiled_image_effect_create_default(&spawn);
 }

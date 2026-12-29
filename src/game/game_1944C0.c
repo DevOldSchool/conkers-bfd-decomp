@@ -191,9 +191,9 @@ s32 effect_draw_layer(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
                     mark1 = arg0;
                 }
                 gSpriteSkipPrimColor = 0;
-                D_800DD228 = NULL;
-                D_800DD220 = 0;
-                D_800DD224 = 2;
+                gEffectSetupTextureSource = NULL;
+                gEffectSetupTextureFrame = 0;
+                gEffectSetupTextureWrapMode = 2;
                 gRenderLastTexture = -1;
                 gEffectLastImage = -1;
                 gEffectLastFrame = -1;
@@ -1235,9 +1235,9 @@ Gfx *beam_effect_draw(Gfx *, struct Game169510Effect *, s16);
 Gfx *screen_effect_draw(Gfx *, struct ScreenEffect *, s16);
 Gfx *action_marker_draw(Gfx *, struct Game182C30Effect *, s16);
 Gfx *animated_model_effect_draw(Gfx *, struct Game1844C0RenderActor *, s16);
-Gfx *func_15166268(Gfx *, u8 *, s32);
-Gfx *func_15169A48(Gfx *, struct Game196DB0RenderEffect *, s32);
-Gfx *func_151720C4(Gfx *, struct Game19F150Object *, s32);
+Gfx *expanding_quad_draw(Gfx *, u8 *, s32);
+Gfx *tiled_image_effect_draw(Gfx *, struct TiledImageEffect *, s32);
+Gfx *decal_draw(Gfx *, struct DecalEffect *, s32);
 Gfx *lightning_bolt_draw(Gfx *, struct Game1D4E00Bolt *, s16);
 Gfx *func_151AD92C(Gfx *, struct Game1D9F10Line *, s32);
 Gfx *holten_rope_draw(Gfx *, struct HoltenRopeEffect *, s16);
@@ -1267,18 +1267,18 @@ extern Gfx D_8008AD60[];
 extern Gfx D_8008AD80[];
 extern Gfx D_8008ADD0[];
 extern Gfx D_8008ADF0[];
-extern Gfx D_8008B050[];
-extern Gfx D_8008B068[];
-extern Gfx D_8008B3A0[];
-extern Gfx D_8008B440[];
+extern Gfx gFlatQuadSetupDL[];
+extern Gfx gFlatQuadEndDL[];
+extern Gfx gExpandingQuadSetupDL[];
+extern Gfx gTripleStripSetupDL[];
 extern Gfx gParticleSpriteSetupDL[];
 extern Gfx gParticleSpriteEndDL[];
-extern Gfx D_8008CC30[];
-extern Gfx D_8008CC58[];
-extern Gfx D_8008CE20[];
-extern Gfx D_8008CE40[];
-extern Gfx D_8008D4F0[];
-extern Gfx D_8008D520[];
+extern Gfx gDecalSetupDL[];
+extern Gfx gDecalEndDL[];
+extern Gfx gTumblingStripDepthSetupDL[];
+extern Gfx gTumblingStripOverlaySetupDL[];
+extern Gfx gRadialSpikesSetupDL[];
+extern Gfx gRadialSpikesEndDL[];
 extern Gfx D_8008F910[];
 extern Gfx D_8008F930[];
 extern Gfx D_8008FB18[];
@@ -1312,8 +1312,8 @@ EffectClass gEffectTypes[104] = {
         gSpriteDrawSetupDL, NULL, NULL, NULL, NULL, gSpriteDrawEndDL, NULL, NULL, 1,
     },
     /* 4 */ {
-        (EffectNodeCallback)func_15166204, NULL, (EffectDrawCallback)func_15166268, NULL,
-        D_8008B3A0, (EffectPreDrawCallback)func_151668B8, NULL, NULL, NULL, NULL, NULL, NULL, 1,
+        (EffectNodeCallback)expanding_quad_update, NULL, (EffectDrawCallback)expanding_quad_draw, NULL,
+        gExpandingQuadSetupDL, (EffectPreDrawCallback)expanding_quad_draw_setup, NULL, NULL, NULL, NULL, NULL, NULL, 1,
     },
     /* 5 */ {
         (EffectNodeCallback)moving_effect_update, NULL, (EffectDrawCallback)moving_effect_draw, NULL,
@@ -1322,20 +1322,22 @@ EffectClass gEffectTypes[104] = {
         1,
     },
     /* 6 */ {
-        (EffectNodeCallback)func_15187978, NULL, (EffectDrawCallback)func_15187A98, NULL,
-        D_8008D4F0, NULL, NULL, NULL, NULL, D_8008D520, NULL, NULL, 1,
+        (EffectNodeCallback)radial_spikes_update, NULL, (EffectDrawCallback)radial_spikes_draw, NULL,
+        gRadialSpikesSetupDL, NULL, NULL, NULL, NULL, gRadialSpikesEndDL, NULL, NULL, 1,
     },
     /* 7 */ {
         (EffectNodeCallback)func_151B9CB0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
         NULL, NULL, 0,
     },
     /* 8 */ {
-        (EffectNodeCallback)func_1517A1EC, NULL, (EffectDrawCallback)func_1517A3A0, NULL,
-        D_8008CE20, (EffectPreDrawCallback)func_1517A958, NULL, NULL, NULL, NULL, NULL, NULL, 1,
+        (EffectNodeCallback)tumbling_strip_update, NULL, (EffectDrawCallback)tumbling_strip_draw, NULL,
+        gTumblingStripDepthSetupDL, (EffectPreDrawCallback)tumbling_strip_draw_setup, NULL, NULL, NULL, NULL, NULL,
+                                     NULL, 1,
     },
     /* 9 */ {
-        (EffectNodeCallback)func_1517A84C, NULL, (EffectDrawCallback)func_1517A3A0, NULL,
-        D_8008CE20, (EffectPreDrawCallback)func_1517A958, NULL, NULL, NULL, NULL, NULL, NULL, 1,
+        (EffectNodeCallback)tumbling_strip_update_landing, NULL, (EffectDrawCallback)tumbling_strip_draw, NULL,
+        gTumblingStripDepthSetupDL, (EffectPreDrawCallback)tumbling_strip_draw_setup, NULL, NULL, NULL, NULL, NULL,
+                                     NULL, 1,
     },
     /* 10 */ {
         (EffectNodeCallback)func_15175958, NULL, (EffectDrawCallback)func_15176DF0, NULL,
@@ -1347,22 +1349,22 @@ EffectClass gEffectTypes[104] = {
         NULL, 1,
     },
     /* 12 */ {
-        (EffectNodeCallback)func_1517A1EC, NULL, (EffectDrawCallback)func_1517A3A0, NULL,
-        D_8008CE40, (EffectPreDrawCallback)func_1517A958, NULL, NULL,
-        (EffectPostDrawCallback)func_1517AB7C, gSpriteDrawEndDL, NULL, NULL, 1,
+        (EffectNodeCallback)tumbling_strip_update, NULL, (EffectDrawCallback)tumbling_strip_draw, NULL,
+        gTumblingStripOverlaySetupDL, (EffectPreDrawCallback)tumbling_strip_draw_setup, NULL, NULL,
+        (EffectPostDrawCallback)tumbling_strip_restore_view, gSpriteDrawEndDL, NULL, NULL, 1,
     },
     /* 13 */ {
-        (EffectNodeCallback)func_15166B50, NULL, (EffectDrawCallback)func_15166D68, NULL,
-        D_8008B440, (EffectPreDrawCallback)func_15166F6C, NULL, NULL,
-        (EffectPostDrawCallback)func_15166FD8, NULL, NULL, NULL, 1,
+        (EffectNodeCallback)triple_strip_update, NULL, (EffectDrawCallback)triple_strip_draw, NULL,
+        gTripleStripSetupDL, (EffectPreDrawCallback)triple_strip_draw_setup, NULL, NULL,
+        (EffectPostDrawCallback)triple_strip_restore_identity, NULL, NULL, NULL, 1,
     },
     /* 14 */ {
         (EffectNodeCallback)upright_sprite_update, NULL, (EffectDrawCallback)func_150A6860, NULL,
         D_8008B480, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1,
     },
     /* 15 */ {
-        (EffectNodeCallback)func_15171FC0, NULL, (EffectDrawCallback)func_151720C4, NULL,
-        D_8008CC30, NULL, NULL, NULL, NULL, D_8008CC58, NULL, NULL, 0,
+        (EffectNodeCallback)decal_update, NULL, (EffectDrawCallback)decal_draw, NULL,
+        gDecalSetupDL, NULL, NULL, NULL, NULL, gDecalEndDL, NULL, NULL, 0,
     },
     /* 16 */ {
         (EffectNodeCallback)animated_effect_dispatch_update, NULL, (EffectDrawCallback)animated_effect_draw_state,
@@ -1563,7 +1565,7 @@ EffectClass gEffectTypes[104] = {
         gSpriteDrawSetupDL, (EffectPreDrawCallback)moving_effect_draw_setup, NULL, NULL, NULL, NULL, NULL, NULL, 1,
     },
     /* 60 */ {
-        (EffectNodeCallback)func_151D275C, NULL, (EffectDrawCallback)func_151D2830, NULL,
+        (EffectNodeCallback)scrolling_overlay_update, NULL, (EffectDrawCallback)scrolling_overlay_draw, NULL,
         NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0,
     },
     /* 61 */ {
@@ -1596,8 +1598,8 @@ EffectClass gEffectTypes[104] = {
         1,
     },
     /* 67 */ {
-        (EffectNodeCallback)func_15171FC0, NULL, (EffectDrawCallback)func_151720C4, NULL,
-        D_8008CC30, NULL, NULL, NULL, NULL, D_8008CC58, NULL, NULL, 0,
+        (EffectNodeCallback)decal_update, NULL, (EffectDrawCallback)decal_draw, NULL,
+        gDecalSetupDL, NULL, NULL, NULL, NULL, gDecalEndDL, NULL, NULL, 0,
     },
     /* 68 */ {
         (EffectNodeCallback)func_15175958, NULL, (EffectDrawCallback)func_15176DF0, NULL,
@@ -1699,9 +1701,9 @@ EffectClass gEffectTypes[104] = {
         NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, -1,
     },
     /* 89 */ {
-        (EffectNodeCallback)func_1517A1EC, NULL, (EffectDrawCallback)func_1517A3A0, NULL,
-        D_8008CE40, (EffectPreDrawCallback)func_1517A958, NULL, NULL,
-        (EffectPostDrawCallback)func_1517AB7C, NULL, NULL, NULL, 1,
+        (EffectNodeCallback)tumbling_strip_update, NULL, (EffectDrawCallback)tumbling_strip_draw, NULL,
+        gTumblingStripOverlaySetupDL, (EffectPreDrawCallback)tumbling_strip_draw_setup, NULL, NULL,
+        (EffectPostDrawCallback)tumbling_strip_restore_view, NULL, NULL, NULL, 1,
     },
     /* 90 */ {
         (EffectNodeCallback)framebuffer_pulse_update, NULL, (EffectDrawCallback)framebuffer_pulse_draw, NULL,
@@ -1722,7 +1724,7 @@ EffectClass gEffectTypes[104] = {
         NULL, 1,
     },
     /* 94 */ {
-        (EffectNodeCallback)func_15169988, NULL, (EffectDrawCallback)func_15169A48, NULL,
+        (EffectNodeCallback)tiled_image_effect_update, NULL, (EffectDrawCallback)tiled_image_effect_draw, NULL,
         gSpriteDrawSetupDL, (EffectPreDrawCallback)moving_effect_draw_setup, NULL, NULL, NULL, gSpriteDrawEndDL,
                              NULL, NULL,
         1,
@@ -1736,8 +1738,8 @@ EffectClass gEffectTypes[104] = {
         NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, -1,
     },
     /* 97 */ {
-        (EffectNodeCallback)func_1515BAE0, NULL, (EffectDrawCallback)func_1515BBF0, NULL,
-        D_8008B050, NULL, NULL, NULL, NULL, D_8008B068, NULL, NULL, 1,
+        (EffectNodeCallback)flat_quad_effect_update, NULL, (EffectDrawCallback)flat_quad_effect_draw, NULL,
+        gFlatQuadSetupDL, NULL, NULL, NULL, NULL, gFlatQuadEndDL, NULL, NULL, 1,
     },
     /* 98 */ {
         NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1,
@@ -1746,7 +1748,7 @@ EffectClass gEffectTypes[104] = {
         NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, -1,
     },
     /* 100 */ {
-        NULL, (EffectNodeCallback)func_151041E4, (EffectDrawCallback)func_1510448C, NULL,
+        NULL, (EffectNodeCallback)impact_camera_effect_update, (EffectDrawCallback)impact_camera_effect_draw, NULL,
         NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1,
     },
     /* 101 */ {

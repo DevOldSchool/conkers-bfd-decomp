@@ -122,7 +122,7 @@ void func_150B6D78(void) {
     D_800D9890 = 3;
 }
 
-void func_150B6DFC(Game196DB0RenderEffect *arg0) {
+void func_150B6DFC(TiledImageEffect *arg0) {
     arg0->scale_s = (s16)(arg0->scale_s + (gFrameTicks * 0x30));
     if (arg0->scale_s >= 0x801) {
         arg0->scale_s = -0xC00;
@@ -216,17 +216,17 @@ void func_150B71A8(void *arg0) {
     s32 limit;
 
     limit = 0x1000;
-    if (limit != ((Game196DB0RenderEffect *)arg0)->width) {
-        ((Game196DB0RenderEffect *)arg0)->width = (s16) (((Game196DB0RenderEffect *)arg0)->width + ((u32)gFrameTicks << 8));
-        if (((Game196DB0RenderEffect *)arg0)->width >= 0x1001) {
-            ((Game196DB0RenderEffect *)arg0)->width = limit;
+    if (limit != ((TiledImageEffect *)arg0)->width) {
+        ((TiledImageEffect *)arg0)->width = (s16) (((TiledImageEffect *)arg0)->width + ((u32)gFrameTicks << 8));
+        if (((TiledImageEffect *)arg0)->width >= 0x1001) {
+            ((TiledImageEffect *)arg0)->width = limit;
         }
     } else {
-        height = ((Game196DB0RenderEffect *)arg0)->height;
+        height = ((TiledImageEffect *)arg0)->height;
         if (limit != height) {
-            ((Game196DB0RenderEffect *)arg0)->height = (s16) (height + ((u32)gFrameTicks << 8));
-            if (((Game196DB0RenderEffect *)arg0)->height >= 0x1001) {
-                ((Game196DB0RenderEffect *)arg0)->height = limit;
+            ((TiledImageEffect *)arg0)->height = (s16) (height + ((u32)gFrameTicks << 8));
+            if (((TiledImageEffect *)arg0)->height >= 0x1001) {
+                ((TiledImageEffect *)arg0)->height = limit;
             }
         }
     }
@@ -297,22 +297,22 @@ void func_150B7220(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     descriptor.position[1] = 0;
     descriptor.scale_x = arg0;
     descriptor.scale_y = y - extent;
-    func_15169900(&descriptor, arg3);
+    tiled_image_effect_create(&descriptor, arg3);
     descriptor.field10 = (arg0 << 16) | ((y + extent) & 0xFFFF);
     descriptor.field39 = 8;
     descriptor.scale_y = y + extent;
-    func_15169900(&descriptor, arg3);
+    tiled_image_effect_create(&descriptor, arg3);
     descriptor.scale_x = arg0 - extent;
     // RULE-EXCEPTION: interchangeable, arg1 read beside its copy y lowers y's priority so extent takes $s1 (sw $s2,0x20($sp) at 0x150B7224); y here swaps $s1/$s2 (score 73); arg1 in the next field10 also scores 0
     descriptor.field10 = ((arg0 - extent) << 16) | (arg1 & 0xFFFF);
     descriptor.field39 = 4;
     descriptor.position[1] = 0x100;
     descriptor.scale_y = y;
-    func_15169900(&descriptor, arg3);
+    tiled_image_effect_create(&descriptor, arg3);
     descriptor.field10 = ((arg0 + extent) << 16) | (y & 0xFFFF);
     descriptor.field39 = 0;
     descriptor.scale_x = arg0 + extent;
-    func_15169900(&descriptor, arg3);
+    tiled_image_effect_create(&descriptor, arg3);
 }
 void func_150B73F0(void *arg0) {
     s16 start_y;
@@ -323,15 +323,15 @@ void func_150B73F0(void *arg0) {
     s16 end_x;
     s32 temp_lo;
 
-    end_x = ((Game196DB0RenderEffect *)arg0)->own.slide.endX;
-    end_y = ((Game196DB0RenderEffect *)arg0)->own.slide.endY;
-    start_x = ((Game196DB0RenderEffect *)arg0)->own.slide.startX;
-    start_y = ((Game196DB0RenderEffect *)arg0)->own.slide.startY;
-    divisor = ((Game196DB0RenderEffect *)arg0)->own.slide.duration;
-    scale = ((Game196DB0RenderEffect *)arg0)->timer;
+    end_x = ((TiledImageEffect *)arg0)->own.slide.endX;
+    end_y = ((TiledImageEffect *)arg0)->own.slide.endY;
+    start_x = ((TiledImageEffect *)arg0)->own.slide.startX;
+    start_y = ((TiledImageEffect *)arg0)->own.slide.startY;
+    divisor = ((TiledImageEffect *)arg0)->own.slide.duration;
+    scale = ((TiledImageEffect *)arg0)->timer;
     temp_lo = (scale * 0x10000) / divisor;
-    ((Game196DB0RenderEffect *)arg0)->x = (f32) (((s32) ((start_x - end_x) * temp_lo) >> 0x10) + end_x);
-    ((Game196DB0RenderEffect *)arg0)->y = (f32) (((s32) ((start_y - end_y) * temp_lo) >> 0x10) + end_y);
+    ((TiledImageEffect *)arg0)->x = (f32) (((s32) ((start_x - end_x) * temp_lo) >> 0x10) + end_x);
+    ((TiledImageEffect *)arg0)->y = (f32) (((s32) ((start_y - end_y) * temp_lo) >> 0x10) + end_y);
 }
 
 
@@ -363,7 +363,7 @@ void func_150B7484(void) {
     if (D_800D9898[0] != 0) {
         effect_destroy(D_800D9898[0]);
     }
-    D_800D9898[0] = func_15169968(&descriptor);
+    D_800D9898[0] = tiled_image_effect_create_default(&descriptor);
     D_800D9890 = 3;
 }
 void func_150B7560(void) {
@@ -398,7 +398,7 @@ void func_150B7560(void) {
     if (D_800D9898[3] != 0) {
         effect_destroy(D_800D9898[3]);
     }
-    D_800D9898[3] = func_15169968(&descriptor);
+    D_800D9898[3] = tiled_image_effect_create_default(&descriptor);
     D_800D9890 = 3;
 }
 void func_150B76BC(s32 arg0, s32 arg1);
@@ -440,7 +440,7 @@ void func_150B76BC(s32 arg0, s32 arg1) {
     if (D_800D9898[arg1] != 0) {
         effect_destroy(D_800D9898[arg1]);
     }
-    D_800D9898[arg1] = func_15169968(&descriptor);
+    D_800D9898[arg1] = tiled_image_effect_create_default(&descriptor);
 }
 
 void func_150B77A8(void) {
@@ -476,7 +476,7 @@ void func_150B77A8(void) {
     if (D_800D9898[4] != 0) {
         effect_destroy(D_800D9898[4]);
     }
-    D_800D9898[4] = func_15169968(&descriptor);
+    D_800D9898[4] = tiled_image_effect_create_default(&descriptor);
     descriptor.field24 = 0;
     descriptor.field26 = 0;
     descriptor.field2C = 0x58;
@@ -489,7 +489,7 @@ void func_150B77A8(void) {
     if (D_800D9898[8] != 0) {
         effect_destroy(D_800D9898[8]);
     }
-    D_800D9898[8] = func_15169968(&descriptor);
+    D_800D9898[8] = tiled_image_effect_create_default(&descriptor);
     D_800D9890 = 3;
 }
 
@@ -529,7 +529,7 @@ void func_150B791C(void) {
     if (D_800D9898[5] != 0) {
         effect_destroy(D_800D9898[5]);
     }
-    D_800D9898[5] = func_15169968(&descriptor);
+    D_800D9898[5] = tiled_image_effect_create_default(&descriptor);
     descriptor.position[1] = 0x100;
     descriptor.field08 = 0x100;
     descriptor.scale_y = 170.0f;
@@ -538,7 +538,7 @@ void func_150B791C(void) {
     if (D_800D9898[6] != 0) {
         effect_destroy(D_800D9898[5]);
     }
-    D_800D9898[6] = func_15169968(&descriptor);
+    D_800D9898[6] = tiled_image_effect_create_default(&descriptor);
     descriptor.position[1] = 0x200;
     descriptor.field08 = 0x200;
     descriptor.scale_y = 190.0f;
@@ -547,7 +547,7 @@ void func_150B791C(void) {
     if (D_800D9898[7] != 0) {
         effect_destroy(D_800D9898[5]);
     }
-    D_800D9898[7] = func_15169968(&descriptor);
+    D_800D9898[7] = tiled_image_effect_create_default(&descriptor);
     descriptor.position[0] = 0;
     descriptor.position[1] = 0;
     descriptor.position[2] = 0;
@@ -562,6 +562,6 @@ void func_150B791C(void) {
     if (D_800D9898[9] != 0) {
         effect_destroy(D_800D9898[9]);
     }
-    D_800D9898[9] = func_15169968(&descriptor);
+    D_800D9898[9] = tiled_image_effect_create_default(&descriptor);
     D_800D9890 = 3;
 }

@@ -376,7 +376,7 @@ void func_150762B0(void) {
 }
 
 void func_150762D4(void) {
-    func_151669A0((s32)gActorCurrent->x_position,
+    triple_strip_create((s32)gActorCurrent->x_position,
                   (s32)(gActorCurrent->y_position + 100.0f),
                   (s32)gActorCurrent->z_position, 0.45f, 0xFF, 0);
 }

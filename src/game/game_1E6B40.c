@@ -115,7 +115,7 @@ typedef struct Game1E6B40Pulse {
 } Game1E6B40Pulse;
 
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_15171D4C(f32, f32, f32, s16, u16, u8, f32, s32, s32, s32, s32, s32, u8, s32);
+void decal_create(f32, f32, f32, s16, u16, u8, f32, s32, s32, s32, s32, s32, u8, s32);
 
 void func_151B9964(Game1E6B40Pulse *arg0) {
     s32 target;
@@ -162,7 +162,7 @@ void func_151B9964(Game1E6B40Pulse *arg0) {
         if (mode == 0) {
             rnd = random_u32() & 0xFF;
             if (rnd < 0x40) {
-                func_15171D4C((f32)arg0->x, (f32)height, (f32)arg0->z,
+                decal_create((f32)arg0->x, (f32)height, (f32)arg0->z,
                     0xA, 0, 0x13, 0.0f, 0, 0x32, 0xF, 0x100, 0,
                     arg0->owner, arg0->kind);
             }

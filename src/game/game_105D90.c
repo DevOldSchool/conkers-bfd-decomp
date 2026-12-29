@@ -49,16 +49,16 @@ s32 func_150D88E0(f32 *arg0, Actor *arg1, u8 arg2) {
 s32 func_150D8A20(s32 arg0, s32 arg1) {
     return 8;
 }
-void func_151875E0(f32, f32, f32, s32, s32, s32, f32, f32);
+void radial_spikes_create(f32, f32, f32, s32, s32, s32, f32, f32);
 
 void func_150D8A34(Actor *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
 
     if (arg0->jointMatrices != 0) {
         func_150D88E0(position, arg0, arg1);
-        func_151875E0(position[0], position[1], position[2],
+        radial_spikes_create(position[0], position[1], position[2],
                       0x1E, 0xF, 7, 0.1f, 0.03f);
-        func_15165F80(-1, (s32)position[0],
+        expanding_quad_create(-1, (s32)position[0],
                       (s32)(arg0->groundY + 4.0f),
                       (s32)position[2], 4, 0x32, 0, 0xFF, 0);
     }

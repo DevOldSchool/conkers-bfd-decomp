@@ -53,7 +53,7 @@ void actor_create_heavy_footstep(Actor *arg0, u8 arg1, u8 arg2) {
     matrix_get_position((void *)(s32)arg0->jointMatrices, type, position);
     position[1] = arg0->groundY;
     camera_shake_unless_in_zone(5, 0x4022);
-    func_15165F80(-1, (s32)position[0], (s32)(position[1] + 6.0f),
+    expanding_quad_create(-1, (s32)position[0], (s32)(position[1] + 6.0f),
                  (s32)position[2], 0x19, 0x12, 0, arg2, 1);
     arc_run_point_callback(position[0], position[1], position[2], random_fraction() * 50.0f + 40.0f,
                  (s16)(angle + 0x3C), (s16)(angle - 0x3C), (random_u32() % 11U) + 0x1E, 5, 0, 0.0f, 0, arg2);
