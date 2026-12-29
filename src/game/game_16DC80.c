@@ -526,18 +526,18 @@ s32 func_151028AC(void *, s16);
 s32 sight_beam_is_on(void *, s32);
 void func_151012D8(u8 *);
 void lightning_beam_flare_free_later(void *);
-void func_151BE7F8(void *);
+void twin_jet_glow_free_later(void *);
 void func_150F6484(void *);
 void func_15101300(u8 *);
 void lightning_beam_flare_free(void *);
-void func_151BE824(void *);
+void twin_jet_glow_free(void *);
 void func_150F64B0(void *);
 void lightning_beam_flare_event(void *, u8 *, u8);
 void func_1518A360(u8 *, u8 *, u8);
 void func_150D7420(BeamEffect *, u8 *, u8);
 void func_150D74DC(BeamEffect *, u8 *, u8);
 void func_150D758C(BeamEffect *, u8 *, u8);
-void func_151BE788(s32, s32, u8);
+void jet_glow_event(s32, s32, u8);
 void func_150FADC8(BeamEffect *, s32, u8);
 
 /*
@@ -567,7 +567,7 @@ FlareBeamReleaseCallback gFlareBeamFreeLaterCallbacks[] = {
     (FlareBeamReleaseCallback)flare_beam_free_later,
     (FlareBeamReleaseCallback)flare_beam_free_later,
     (FlareBeamReleaseCallback)flare_beam_free_later,
-    (FlareBeamReleaseCallback)func_151BE7F8,
+    (FlareBeamReleaseCallback)twin_jet_glow_free_later,
     (FlareBeamReleaseCallback)func_150F6484,
     (FlareBeamReleaseCallback)flare_beam_free_later,
 };
@@ -587,7 +587,7 @@ FlareBeamReleaseCallback gFlareBeamFreeCallbacks[] = {
     (FlareBeamReleaseCallback)flare_beam_free,
     (FlareBeamReleaseCallback)flare_beam_free,
     (FlareBeamReleaseCallback)flare_beam_free,
-    (FlareBeamReleaseCallback)func_151BE824,
+    (FlareBeamReleaseCallback)twin_jet_glow_free,
     (FlareBeamReleaseCallback)func_150F64B0,
     (FlareBeamReleaseCallback)flare_beam_free,
 };
@@ -607,8 +607,8 @@ void (*gFlareBeamEventCallbacks[])(u8 *, u8 *, u8) = {
     (Game16DC80Callback)func_150D7420,
     (Game16DC80Callback)func_150D74DC,
     (Game16DC80Callback)func_150D758C,
-    (Game16DC80Callback)func_151BE788,
-    (Game16DC80Callback)func_151BE788,
+    (Game16DC80Callback)jet_glow_event,
+    (Game16DC80Callback)jet_glow_event,
     (Game16DC80Callback)func_150FADC8,
 };
 Game16DC80Pair D_8008A074 = { 0x1C, 0x56 };

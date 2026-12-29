@@ -13,8 +13,8 @@
  */
 const Vec3f D_800A1B00 = { 0.0f, 0.0f, 14.0f };
 const Vec3f D_800A1B0C = { 0.0f, 0.0f, 78.0f };
-const Vec3f D_800A1B18 = { 0.0f, -55.0f, 0.0f };
-const Vec3f D_800A1B24 = { 0.0f, -115.0f, 0.0f };
+const Vec3f gUndersideBeamStart = { 0.0f, -55.0f, 0.0f };
+const Vec3f gUndersideBeamEnd = { 0.0f, -115.0f, 0.0f };
 const f32 D_800A1B30[3] = { 0.0f, 465.0f, -102.0f };
 
 void underside_beam_destroy_children(TimedEffect *);
@@ -276,48 +276,48 @@ void actor_joint_5_smoke_event(s32 arg0, s32 arg1, u8 arg2) {
 }
 void matrix_transform_offsets(s32 *, s32 *, s32, s32);
 
-void underside_beam_update(TimedEffect *arg0) {
+void underside_beam_update(TimedEffect *effect) {
     Actor *actor;
-    Game3E890Controller *entry;
-    Vec3f vector0;
-    Vec3f vector1;
+    UndersideBeamState *entry;
+    Vec3f start;
+    Vec3f end;
     u8 *source[2];
     Vec3f *target[2];
     LightEffect *light;
     PointLight *hiddenLight;
-    Game127060BurstSpark *hidden;
-    Game127060BurstSpark *spark;
+    JetSparkState *hidden;
+    JetSparkState *spark;
 
-    entry = (Game3E890Controller *)(arg0 + 1);
+    entry = (UndersideBeamState *)(effect + 1);
     actor = entry->owner;
     if (actor->interaction_state == 0 || actor->unique_id != entry->id) {
-        arg0->timer = -1;
+        effect->timer = -1;
         return;
     }
     if (actor->jointMatrices != 0 && !(actor->hiddenParts & 2)) {
-        source[0] = (u8 *)&D_800A1B18;
-        source[1] = (u8 *)&D_800A1B24;
-        target[0] = &vector0;
-        target[1] = &vector1;
+        source[0] = (u8 *)&gUndersideBeamStart;
+        source[1] = (u8 *)&gUndersideBeamEnd;
+        target[0] = &start;
+        target[1] = &end;
         matrix_transform_offsets((s32 *)source, (s32 *)target, (s32)actor->jointMatrices, 2);
         if (entry->effect != 0) {
             BeamEffect *beam = entry->effect;
-            ((Game127060BurstSpark *)(beam + 1))->field58 |= 1;
-            beam->position = vector0;
-            beam->unk_40 = vector1;
+            ((JetSparkState *)(beam + 1))->flags |= 1;
+            beam->position = start;
+            beam->unk_40 = end;
         }
         light = entry->light;
         if (light != 0) {
             PointLight *point = light->light;
             point->disabled = 0;
-            point->position[0] = (s32)vector0.x;
-            point->position[1] = (s32)vector0.y;
-            point->position[2] = (s32)vector0.z;
+            point->position[0] = (s32)start.x;
+            point->position[1] = (s32)start.y;
+            point->position[2] = (s32)start.z;
         }
     } else {
         if (entry->effect != 0) {
-            hidden = (Game127060BurstSpark *)(entry->effect + 1);
-            hidden->field58 &= ~1;
+            hidden = (JetSparkState *)(entry->effect + 1);
+            hidden->flags &= ~1;
         }
         light = entry->light;
         if (light != 0) {
@@ -326,9 +326,9 @@ void underside_beam_update(TimedEffect *arg0) {
         }
     }
     if (entry->effect != 0) {
-        spark = (Game127060BurstSpark *)(entry->effect + 1);
-        spark->field48 = 4.0f;
-        spark->field4C = 8.0f;
+        spark = (JetSparkState *)(entry->effect + 1);
+        spark->targetWidthScale = 4.0f;
+        spark->targetLengthScale = 8.0f;
     }
 }
 /* The payload of the effect that underside_beam_destroy_children releases: two linked effects that end with it. */

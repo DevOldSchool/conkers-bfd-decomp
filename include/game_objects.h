@@ -954,8 +954,8 @@ typedef struct CanyonBeamTextures {
     s32 value[2];
 } CanyonBeamTextures;
 
-/* D_800AA7A8 and gGrowingStainTextures hold four texture indices each.
- * func_151BE6CC and ground_stain_create_growing copy a whole list, then pick one with two random bits. */
+/* gTwinJetGlowTextures and gGrowingStainTextures hold four texture indices each.
+ * twin_jet_glow_update and ground_stain_create_growing copy a whole list, then pick one with two random bits. */
 typedef struct EffectTextureChoices {
     s32 values[4];
 } EffectTextureChoices;

@@ -73503,7 +73503,7 @@
           },
           "size_bytes": 44,
           "state": "matched",
-          "symbol": "func_150F6420",
+          "symbol": "underside_beam_child_free_later",
           "vram": "0x150F6420"
         }
       },
@@ -73521,7 +73521,7 @@
           },
           "size_bytes": 44,
           "state": "matched",
-          "symbol": "func_150F644C",
+          "symbol": "underside_beam_child_free",
           "vram": "0x150F644C"
         }
       },
@@ -74889,7 +74889,7 @@
           },
           "size_bytes": 680,
           "state": "matched",
-          "symbol": "func_151BE210",
+          "symbol": "jet_spark_update",
           "vram": "0x151BE210"
         }
       },
@@ -74907,7 +74907,7 @@
           },
           "size_bytes": 160,
           "state": "matched",
-          "symbol": "func_151BE4B8",
+          "symbol": "jet_spark_build_vertices",
           "vram": "0x151BE4B8"
         }
       },
@@ -74943,7 +74943,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "func_151BE604",
+          "symbol": "jet_spark_event",
           "vram": "0x151BE604"
         }
       },
@@ -74961,7 +74961,7 @@
           },
           "size_bytes": 48,
           "state": "matched",
-          "symbol": "func_151BE644",
+          "symbol": "twin_jet_unlink_spark",
           "vram": "0x151BE644"
         }
       },
@@ -74979,7 +74979,7 @@
           },
           "size_bytes": 44,
           "state": "matched",
-          "symbol": "func_151BE674",
+          "symbol": "twin_jet_spark_free_later",
           "vram": "0x151BE674"
         }
       },
@@ -74997,7 +74997,7 @@
           },
           "size_bytes": 44,
           "state": "matched",
-          "symbol": "func_151BE6A0",
+          "symbol": "twin_jet_spark_free",
           "vram": "0x151BE6A0"
         }
       },
@@ -75015,7 +75015,7 @@
           },
           "size_bytes": 188,
           "state": "matched",
-          "symbol": "func_151BE6CC",
+          "symbol": "twin_jet_glow_update",
           "vram": "0x151BE6CC"
         }
       },
@@ -75033,7 +75033,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "func_151BE788",
+          "symbol": "jet_glow_event",
           "vram": "0x151BE788"
         }
       },
@@ -75051,7 +75051,7 @@
           },
           "size_bytes": 48,
           "state": "matched",
-          "symbol": "func_151BE7C8",
+          "symbol": "twin_jet_unlink_glow",
           "vram": "0x151BE7C8"
         }
       },
@@ -75069,7 +75069,7 @@
           },
           "size_bytes": 44,
           "state": "matched",
-          "symbol": "func_151BE7F8",
+          "symbol": "twin_jet_glow_free_later",
           "vram": "0x151BE7F8"
         }
       },
@@ -75087,7 +75087,7 @@
           },
           "size_bytes": 44,
           "state": "matched",
-          "symbol": "func_151BE824",
+          "symbol": "twin_jet_glow_free",
           "vram": "0x151BE824"
         }
       },
@@ -82215,7 +82215,7 @@
           },
           "size_bytes": 52,
           "state": "matched",
-          "symbol": "func_151BD7F4",
+          "symbol": "twin_jets_request_removal",
           "vram": "0x151BD7F4"
         }
       },
@@ -92625,7 +92625,7 @@
           },
           "size_bytes": 32,
           "state": "matched",
-          "symbol": "func_150F6400",
+          "symbol": "underside_beam_unlink",
           "vram": "0x150F6400"
         }
       },

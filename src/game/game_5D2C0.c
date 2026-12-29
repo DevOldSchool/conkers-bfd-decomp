@@ -894,7 +894,7 @@ s32 attachment_update_dynamic_sound();
 void func_15100180(void *);
 void beam_effect_send_owner_event(void *);
 void trail_effect_send_event(void *, u8);
-void func_151BD7F4(void *);
+void twin_jets_request_removal(void *);
 void gun_smoke_stop(void *);
 void func_151D747C(void *);
 
@@ -937,7 +937,7 @@ void attachment_clear_actor_effects(ActorAttachment *attachment) {
             timed_effect_send_event((s32 *)(s32)&second, 0x2F);
             break;
         case 0x3D:
-            func_151BD7F4(object);
+            twin_jets_request_removal(object);
             break;
         case 0x1A:
         case 0x1B:

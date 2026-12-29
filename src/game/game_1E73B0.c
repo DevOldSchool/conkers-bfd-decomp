@@ -874,16 +874,16 @@ void explosion_create_at_segment_center(s32 actor, f32 *start, f32 *end, u8 even
     }
 }
 /* End points that vehicle_create_light_ray passes to light_effect_create_ray, four end points that twin_jets_update of
- * game_1E9A30 reads, and four choices that func_151BE6CC of game_1EB6C0 copies.
+ * game_1E9A30 reads, and four choices that twin_jet_glow_update of game_1EB6C0 copies.
  * They precede this unit's literals, so this object defines them.
  */
 const Vec3f gVehicleLightRayStart = { 0.0f, 100.0f, 80.0f };
 const Vec3f gVehicleLightRayEnd = { 0.0f, -90.0f, 450.0f };
-const Vec3f D_800AA778 = { 37.0f, -58.0f, -241.0f };
-const Vec3f D_800AA784 = { -37.0f, -58.0f, -241.0f };
-const Vec3f D_800AA790 = { 45.0f, -58.0f, -300.0f };
-const Vec3f D_800AA79C = { -45.0f, -58.0f, -300.0f };
-const EffectTextureChoices D_800AA7A8 = { { 96, 97, 98, 99 } };
+const Vec3f gTwinJetStart0 = { 37.0f, -58.0f, -241.0f };
+const Vec3f gTwinJetStart1 = { -37.0f, -58.0f, -241.0f };
+const Vec3f gTwinJetEnd0 = { 45.0f, -58.0f, -300.0f };
+const Vec3f gTwinJetEnd1 = { -45.0f, -58.0f, -300.0f };
+const EffectTextureChoices gTwinJetGlowTextures = { { 96, 97, 98, 99 } };
 
 
 void explosion_create_orange_light(Vec3f *center, u8 eventKey, s32 group) {

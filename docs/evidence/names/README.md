@@ -94,6 +94,7 @@
 | Sight sprites, zoom limits and panel events, waiting for review | [Sight sprites and zoom limits](sight_overlay_names.md) |
 | Framebuffer filters, actor mosaic and camera pulse, waiting for review | [Framebuffer filters, actor mosaic and camera pulse](framebuffer_filters_names.md) |
 | Tripwire contact and end models, waiting for review | [Tripwire contact, phase and end models](tripwire_beams_names.md) |
+| Twin jets and the underside beam, waiting for review | [Twin jet spark, glow and attachment callbacks](twin_jet_children_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

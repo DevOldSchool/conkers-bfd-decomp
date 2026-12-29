@@ -7,13 +7,13 @@
  */
 
 
-void func_150F6420(void *arg0) {
-    func_150F6400(arg0);
-    beam_effect_free_later(arg0);
+void underside_beam_child_free_later(void *beam) {
+    underside_beam_unlink(beam);
+    beam_effect_free_later(beam);
 }
-void func_150F644C(void *arg0) {
-    func_150F6400(arg0);
-    beam_effect_free(arg0);
+void underside_beam_child_free(void *beam) {
+    underside_beam_unlink(beam);
+    beam_effect_free(beam);
 }
 void func_150F6478(u8 *arg0) {
 

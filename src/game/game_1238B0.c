@@ -6,27 +6,27 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_directly_called_families.md
  */
 
-typedef struct Game1238B0Substate {
-    u8 pad0[8];
-    s32 field_8;
-} Game1238B0Substate;
+typedef struct UndersideBeamSlot {
+    u8 unk_0[8];
+    s32 beam;
+} UndersideBeamSlot;
 
-typedef struct Game1238B0Inner {
-    u8 pad0[0x28];
-    Game1238B0Substate field_28;
-} Game1238B0Inner;
+typedef struct UndersideBeamParent {
+    u8 unk_0[0x28];
+    UndersideBeamSlot slot;
+} UndersideBeamParent;
 
-typedef struct Game1238B0Object {
-    u8 pad0[0x160];
-    Game1238B0Inner *field_160;
-} Game1238B0Object;
+typedef struct UndersideBeamChild {
+    u8 unk_0[0x160];
+    UndersideBeamParent *parent;
+} UndersideBeamChild;
 
-void func_150F6400(Game1238B0Object *arg0) {
-    Game1238B0Inner **inner = &arg0->field_160;
+void underside_beam_unlink(UndersideBeamChild *child) {
+    UndersideBeamParent **parentLink = &child->parent;
 
-    if (*inner) {
-        Game1238B0Substate *state = &(*inner)->field_28;
+    if (*parentLink) {
+        UndersideBeamSlot *state = &(*parentLink)->slot;
 
-        state->field_8 = 0;
+        state->beam = 0;
     }
 }

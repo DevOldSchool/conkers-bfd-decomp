@@ -1623,54 +1623,54 @@ typedef struct Game108320Payload {
 
 /* The bursts of twin_jets_create_timed (game_127060) and twin_jets_create (game_1E9A30): a timed effect that lists two
  * flickering beams and two flares, and what each of those keeps. */
-typedef struct Game127060BurstData {
+typedef struct TwinJetState {
     void *owner;
     u8 id;
-    u8 pad05[3];
+    u8 unk_5[3];
     BeamEffect *sparks[2];
     FlareBeamEffect *glows[2];
-} Game127060BurstData;
+} TwinJetState;
 
-typedef struct Game127060BurstSpark {
+typedef struct JetSparkState {
     void *owner;
     u8 id;
     u8 index;
-    u8 pad06[2];
-    f32 field08;
-    f32 field0C;
-    f32 field10;
-    f32 field14;
-    f32 field18;
-    f32 field1C;
-    f32 field20;
-    f32 field24;
-    f32 field28;
-    f32 field2C;
-    f32 field30;
-    f32 field34;
-    f32 field38;
+    u8 unk_6[2];
+    f32 widthBase;
+    f32 heightBase;
+    f32 widthRange;
+    f32 shortHeightRange;
+    f32 targetWidth;
+    f32 targetHeight;
+    f32 longHeightRange;
+    f32 widthTimer;
+    f32 heightTimer;
+    f32 alphaBase;
+    f32 alphaRange;
+    f32 targetAlpha;
+    f32 alphaTimer;
     f32 alpha;
-    f32 field40;
-    f32 field44;
-    f32 field48;
-    f32 field4C;
+    f32 widthScale;
+    f32 lengthScale;
+    f32 targetWidthScale;
+    f32 targetLengthScale;
     TimedEffect *object;    // the one that lists this, 0 for none
-    f32 field54;
-    u8 field58;             // 1: drawn
-    u8 pad59[3];
-} Game127060BurstSpark;
+    f32 ownerScale;
+    u8 flags;                // bit 0 enables the spark ribbon
+    u8 unk_59[3];
+} JetSparkState;
 
-typedef struct Game127060BurstGlow {
-    s16 field00;
-    u8 pad02[2];
-    f32 field04;
+typedef struct TwinJetGlowState {
+    s16 textureTimer;
+    u8 unk_2[2];
+    f32 targetSize;
     TimedEffect *object;    // the one that lists this, 0 for none
     u8 index;
-    u8 pad0D[3];
+    u8 unk_D[3];
     void *owner;
     u8 id;
-    u8 pad15[3];
-} Game127060BurstGlow;
+    u8 unk_15[3];
+} TwinJetGlowState;
 
 /* muzzle_flash_create stores two endpoints relative to a joint or attachment. */
 typedef struct MuzzleFlashLink {
@@ -1957,12 +1957,12 @@ typedef struct Game12E540LinkState {
 } Game12E540LinkState;
 
 /* The payload of the timed effect that actor_create_underside_beam makes: a beam and a light that stay on an actor. */
-typedef struct Game3E890Controller {
+typedef struct UndersideBeamState {
     struct Actor *owner;
     u8 id;                  // the unique_id of owner
-    BeamEffect *effect;     // a Game127060BurstSpark follows it
+    BeamEffect *effect;     // a JetSparkState follows it
     LightEffect *light;
-} Game3E890Controller;
+} UndersideBeamState;
 
 /* Payload of an effect of type 0x3F: explosion_rumble_create copies it behind the effect, rumble_effect_update_distance reads it. */
 typedef struct Game200930EventPayload {
