@@ -606,16 +606,16 @@ void func_150F16DC(Actor *actor, u8 arg1, u8 arg2, u8 arg3, s32 group) {
                       (s32)position, 255, 0, -1, arg3, group);
     }
 }
-typedef struct Game11D830Weights {
+typedef struct ModelScaleSteps {
     u16 value[3];
-} Game11D830Weights;
+} ModelScaleSteps;
 
 f32 cosf(f32);
 /* This unit's .data section, 0x80088B00-0x80088B06 plus end-of-object padding
  * to 0x80088B10 (partial: the byte at 0x80088B10 stays outside).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game11D830Weights D_80088B00 = { { 720, 2000, 3000 } };
+ModelScaleSteps gModel7BScaleSteps = { { 720, 2000, 3000 } };
 
 /* The three kinds and their scales that func_150F1D10 gives to model_effect_emit_each, then the two kinds and
  * their scales it gives to model_effect_emit.
@@ -626,9 +626,9 @@ const f32 D_800A18CC[3] = { 1.0f, 1.0f, 1.0f };
 const s32 D_800A18D8[2] = { 45, 46 };
 const f32 D_800A18E0[2] = { 1.0f, 1.0f };
 
-void func_150F1A00(Actor *arg0) {
+void model_7b_scale_joint_62(Actor *actor) {
     s32 i;
-    Game11D830Weights weights;
+    ModelScaleSteps steps;
     s32 j;
     s32 index;
     s32 flags;
@@ -636,23 +636,23 @@ void func_150F1A00(Actor *arg0) {
     f32 (*base)[4][4];
     f32 scale;
     s16 *angle;
-    s32 weight;
+    s32 step;
 
-    weights = D_80088B00;
+    steps = gModel7BScaleSteps;
     index = 0;
-    flags = arg0->unk2E4.w;
+    flags = actor->unk2E4.w;
     if ((flags & 3) == 3) {
         index = 1;
     }
     if ((flags & 0xC) == 0xC) {
         index = 2;
     }
-    angle = &D_800CC298.scaleAngle;
-    weight = weights.value[index];
-    *angle += weight * gFrameTicks;
+    angle = &gModelAnimationState.scaleAngle;
+    step = steps.value[index];
+    *angle += step * gFrameTicks;
     scale = ((cosf((f32)*angle * 0.0000958738f) + 1.0f)
              * 0.5f * 0.35000002f) + 0.9f;
-    base = arg0->jointMatrices;
+    base = actor->jointMatrices;
     for (i = 0, row = base[0x3E][0]; i != 3; i++, row += 4) {
         for (j = 0; j != 3; j++) {
             row[j] *= scale;
@@ -660,52 +660,52 @@ void func_150F1A00(Actor *arg0) {
     }
 }
 
-GameCommand *func_150F1B48(GameCommand *arg0, s32 arg1) {
-    s32 matched;
+GameCommand *model_7b_append_joint_angles(GameCommand *commands, s32 actorIndex) {
+    s32 decreasing;
     s32 increment;
     s32 value;
     s32 i;
 
-    if (*(u16 *)((u8 *)&D_800CC354 + arg1 * 0x32C) == 0x21) {
-        matched = 1;
+    if (*(u16 *)((u8 *)&gFirstActorAnimationId + actorIndex * 0x32C) == 0x21) {
+        decreasing = 1;
     } else {
-        matched = 0;
+        decreasing = 0;
     }
     increment = gFrameTicks * 0x222;
-    if (matched != 0) {
-        value = D_800CC298.unk_12 - increment;
+    if (decreasing != 0) {
+        value = gModelAnimationState.jointAngle - increment;
         if ((f32)value > -6553.6f) {
-            D_800CC298.unk_12 = value;
+            gModelAnimationState.jointAngle = value;
         } else {
-            D_800CC298.unk_12 = -0x1999;
+            gModelAnimationState.jointAngle = -0x1999;
         }
     } else {
-        value = D_800CC298.unk_12 + increment;
+        value = gModelAnimationState.jointAngle + increment;
         if ((f32)value < 5461.3335f) {
-            D_800CC298.unk_12 = value;
+            gModelAnimationState.jointAngle = value;
         } else {
-            D_800CC298.unk_12 = 0x1555;
+            gModelAnimationState.jointAngle = 0x1555;
         }
     }
     for (i = 0; i < 6; i++) {
-        arg0->opcode = i * 6 + 0xB2;
-        arg0->value = D_800CC298.unk_12;
-        arg0++;
+        commands->opcode = i * 6 + 0xB2;
+        commands->value = gModelAnimationState.jointAngle;
+        commands++;
     }
-    return arg0;
+    return commands;
 }
-void func_150F1CB0(Actor *arg0) {
-    if (arg0->animationId.uh == 0x14) {
-        arg0->textureIndex[0] = 0x1B;
+void model_7b_update_textures(Actor *actor) {
+    if (actor->animationId.uh == 0x14) {
+        actor->textureIndex[0] = 0x1B;
     } else {
-        arg0->textureIndex[0] = 0xC;
+        actor->textureIndex[0] = 0xC;
     }
-    arg0->textureIndex[1] = 0x13;
-    if ((arg0->unk2E4.w & 3) == 3) {
-        arg0->textureIndex[1] = 0x14;
+    actor->textureIndex[1] = 0x13;
+    if ((actor->unk2E4.w & 3) == 3) {
+        actor->textureIndex[1] = 0x14;
     }
-    if ((arg0->unk2E4.w & 0xC) == 0xC) {
-        arg0->textureIndex[1] = 0x17;
+    if ((actor->unk2E4.w & 0xC) == 0xC) {
+        actor->textureIndex[1] = 0x17;
     }
 }
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);

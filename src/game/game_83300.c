@@ -5059,17 +5059,17 @@ void actors_update_visibility(void) {
  * model 75 (Haybot); within that branch +0x69 is its selector phase.
  * Do not name this entire routine or the shared actor field after Haybot.
  */
-typedef struct Game83300MorphOffsets {
+typedef struct ModelColorAngleSteps {
     u8 values[4];
-} Game83300MorphOffsets;
+} ModelColorAngleSteps;
 
 void model_scroll_texture(s32, s32, s32, s32, s32, s32);
 void actors_scroll_model_texture(s32, s32, s32, s32, s32, s32, s32);
 void actor_scroll_texture(Actor *, s32, s32, s32, s32, s32, s32, s32);
-void func_1501B660(void *, f32 *, s32);
-void func_150F1CB0(void *);
+void actor_apply_vertex_color_ramps(void *, f32 *, s32);
+void model_7b_update_textures(void *);
 /* The unit's last .data object, 0x800860F0 (see D_800860C0). */
-Game83300MorphOffsets D_800860F0 = { { 4, 6, 4, 5 } };
+ModelColorAngleSteps gModel3AColorAngleSteps = { { 4, 6, 4, 5 } };
 
 void actors_scroll_textures(void) {
     Actor *actor;
@@ -5097,43 +5097,45 @@ void actors_scroll_textures(void) {
                 done[1] = 1;
             } else if (kind == 0x24 && done[2] == 0) {
                 if (random_u32() % 1000 < 300) {
-                    D_800CC298.jitter = random_u32() % 5 - 2;
+                    gModelAnimationState.jitter = random_u32() % 5 - 2;
                 }
-                model_scroll_texture(kind, 4, -4, D_800CC298.jitter, 0, 0);
+                model_scroll_texture(kind, 4, -4, gModelAnimationState.jitter, 0, 0);
                 if (gModelVertexOffsets[kind] != NULL) {
-                    actors_scroll_model_texture(kind, gModelVertexOffsets[kind][0], 0x37, 0, D_800CC298.slowSpin, 2, 1);
-                    actors_scroll_model_texture(kind, gModelVertexOffsets[kind][1], 0x27, 0x37, D_800CC298.spin, 1, 0);
+                    actors_scroll_model_texture(kind, gModelVertexOffsets[kind][0], 0x37, 0,
+                        gModelAnimationState.slowSpin, 2, 1);
+                    actors_scroll_model_texture(kind, gModelVertexOffsets[kind][1], 0x27, 0x37,
+                        gModelAnimationState.spin, 1, 0);
                 }
-                D_800CC298.spin += -4.0f * gFrameTicks;
-                if (D_800CC298.spin <= 0.0f) {
-                    D_800CC298.spin += 360.0f;
+                gModelAnimationState.spin += -4.0f * gFrameTicks;
+                if (gModelAnimationState.spin <= 0.0f) {
+                    gModelAnimationState.spin += 360.0f;
                 }
-                D_800CC298.slowSpin += -0.5f * gFrameTicks;
-                if (D_800CC298.slowSpin <= 0.0f) {
-                    D_800CC298.slowSpin += 360.0f;
+                gModelAnimationState.slowSpin += -0.5f * gFrameTicks;
+                if (gModelAnimationState.slowSpin <= 0.0f) {
+                    gModelAnimationState.slowSpin += 360.0f;
                 }
                 done[2] = 1;
             } else if (kind == 0x2C && done[3] == 0) {
-                if (D_800CC298.scroll > 0x28) {
-                    D_800CC298.scrollStep = -1;
-                } else if (D_800CC298.scroll <= 0) {
-                    D_800CC298.scrollStep = 1;
+                if (gModelAnimationState.scroll > 0x28) {
+                    gModelAnimationState.scrollStep = -1;
+                } else if (gModelAnimationState.scroll <= 0) {
+                    gModelAnimationState.scrollStep = 1;
                 }
-                D_800CC298.scroll += D_800CC298.scrollStep;
-                model_scroll_texture(kind, 0xAA, D_800CC298.scroll, 0, 0, 1);
+                gModelAnimationState.scroll += gModelAnimationState.scrollStep;
+                model_scroll_texture(kind, 0xAA, gModelAnimationState.scroll, 0, 0, 1);
                 done[3] = 1;
             } else if (kind == 0x3A && done[4] == 0) {
                 f32 weights[4];
                 s32 i;
-                Game83300MorphOffsets offsets;
+                ModelColorAngleSteps offsets;
 
-                offsets = D_800860F0;
+                offsets = gModel3AColorAngleSteps;
                 if (actor->jointMatrices != 0) {
                     for (i = 0; i < 4; i++) {
-                        weights[i] = (math_cos_byte(D_800CC298.colorAngle[i]) + 1.0f) * 0.5f;
-                        D_800CC298.colorAngle[i] += offsets.values[i];
+                        weights[i] = (math_cos_byte(gModelAnimationState.colorAngle[i]) + 1.0f) * 0.5f;
+                        gModelAnimationState.colorAngle[i] += offsets.values[i];
                     }
-                    func_1501B660(actor, weights, 1);
+                    actor_apply_vertex_color_ramps(actor, weights, 1);
                     done[4] = 1;
                 }
             } else if (kind == 0x3F && done[5] == 0) {
@@ -5146,8 +5148,8 @@ void actors_scroll_textures(void) {
                     model_scroll_texture(kind, 0x175, -2, 0, 0, 0);
                     model_scroll_texture(kind, 0x177, -1, 0, 0, 0);
                 }
-                if (D_800CC298.timer >= 4) {
-                    D_800CC298.timer = 0;
+                if (gModelAnimationState.timer >= 4) {
+                    gModelAnimationState.timer = 0;
                     if (actor->textureIndex[1] == 5) {
                         actor->textureIndex[1] = 0;
                     } else {
@@ -5160,7 +5162,7 @@ void actors_scroll_textures(void) {
                     }
                     actor->textureIndex[0] += 0xF;
                 } else {
-                    D_800CC298.timer += gFrameTicks;
+                    gModelAnimationState.timer += gFrameTicks;
                 }
             } else if (kind == 0x45) {
                 s32 level = actor->blinkCode[1];
@@ -5188,20 +5190,20 @@ void actors_scroll_textures(void) {
                 f32 fade;
 
                 if (actor->unk2EC != 0) {
-                    if (D_800CC298.fade < 0xEB) {
-                        D_800CC298.fade += 20;
+                    if (gModelAnimationState.fade < 0xEB) {
+                        gModelAnimationState.fade += 20;
                     } else {
-                        D_800CC298.fade = 0xFF;
+                        gModelAnimationState.fade = 0xFF;
                     }
                 } else {
-                    if (D_800CC298.fade > 20) {
-                        D_800CC298.fade -= 20;
+                    if (gModelAnimationState.fade > 20) {
+                        gModelAnimationState.fade -= 20;
                     } else {
-                        D_800CC298.fade = 0;
+                        gModelAnimationState.fade = 0;
                     }
                 }
-                fade = (u32)D_800CC298.fade * 0.003921569f;
-                func_1501B660(actor, &fade, 0);
+                fade = (u32)gModelAnimationState.fade * 0.003921569f;
+                actor_apply_vertex_color_ramps(actor, &fade, 0);
             } else if (kind == 0x8A) {
                 if (gLevel != LEVEL_WMP_BEACH_WAR) {
                     if (actor->animationId.uh == 1) {
@@ -5236,7 +5238,7 @@ void actors_scroll_textures(void) {
                     actor->textureIndex[0] = 0xD;
                 }
             } else if (kind == 0x7B) {
-                func_150F1CB0(actor);
+                model_7b_update_textures(actor);
             } else if (kind == 0x92 && done[9] == 0) {
                 model_scroll_texture(kind, 4, 0, -2, 0, 0);
                 model_scroll_texture(kind, 0x13B, 0, -2, 0, 0);

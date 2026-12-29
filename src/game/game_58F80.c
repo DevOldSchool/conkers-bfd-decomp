@@ -1561,16 +1561,16 @@ void actor_apply_platform_motion(Actor *platform, f32 *x, f32 *y, f32 *z, s32 tr
     f32 v;
 
     model = platform->id;
-    if (D_800C6070[model] == NULL) {
+    if (gModelTriangleOffsets[model] == NULL) {
         return;
     }
     for (i = 0; i < 3; i++) {
-        verts[i] = (Vtx *)(D_800C6070[model][triangleIndex][i] + (u8 *)gModelVertices[model]);
+        verts[i] = (Vtx *)(gModelTriangleOffsets[model][triangleIndex][i] + (u8 *)gModelVertices[model]);
     }
     j = 0;
     found = 0;
     do {
-        if (j == D_800C5EF8[model]) {
+        if (j == gModelVertexBatchCounts[model]) {
             return;
         }
         for (i = 0; i < 3; i++) {

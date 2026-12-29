@@ -1254,7 +1254,7 @@ s32 actor_prepare_representation_vertices(Actor *actor, s32 representation) {
         if (actor->representationVertices[representation][0] == 0 ||
             actor->representationVertices[representation][0] == gModelVertices[model]) {
             if (gModelVertexReferences[model] != 0) {
-                size = D_800C57A0[model] * 0x10;
+                size = gModelVertexCounts[model] * 0x10;
                 actor->representationVertices[representation][0] = memory_alloc(size, 1, 2, 2);
                 if (actor->representationVertices[representation][0] == 0) {
                     failed = 1;
@@ -1281,7 +1281,7 @@ s32 actor_prepare_representation_vertices(Actor *actor, s32 representation) {
                 (i == 1 && actor->representationVertices[representation][0] ==
                     actor->representationVertices[representation][1])) {
                 if (gModelVertexReferences[model] != 0) {
-                    size = D_800C57A0[model] * 0x10;
+                    size = gModelVertexCounts[model] * 0x10;
                     actor->representationVertices[representation][i] = memory_alloc(size, 1, 2, 2);
                     if (actor->representationVertices[representation][i] == 0) {
                         failed = 1;
@@ -1484,8 +1484,8 @@ void actor_release_model_resources(Actor *actor) {
                     if (gModelVertexBatches[model] != NULL) {
                         memory_free((s32)gModelVertexBatches[model]);
                         gModelVertexBatches[model] = NULL;
-                        memory_free((s32)D_800C6070[model]);
-                        D_800C6070[model] = NULL;
+                        memory_free((s32)gModelTriangleOffsets[model]);
+                        gModelTriangleOffsets[model] = NULL;
                     }
                     // RULE-EXCEPTION: value-neutral cast, the reference loads, tests and passes one copy in $a0 (0x15084948-0x15084954); without it a move $a0,$v0 is added
                     if ((s32)gModelSavedTextureCoords[model] != 0) {

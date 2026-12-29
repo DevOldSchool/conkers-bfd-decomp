@@ -831,57 +831,57 @@ s32 collision_get_max_triangles(void) {
     return maximum;
 }
 
-s32 model_build_vertex_batches(s32 arg0) {
+s32 model_build_vertex_batches(s32 model) {
     s32 j;
     s32 k;
-    s32 n;
+    s32 listCount;
     s32 m;
     s32 i;
-    s32 op;
+    s32 opcode;
     ConkerGfx *cmd;
     s32 count;
-    s32 nBatch;
-    s32 nTri;
+    s32 batchCount;
+    s32 triangleCount;
     s32 addr;
     u32 offset;
     ConkerGfx *list;
     Vtx *base;
-    s32 verts[32];
+    s32 vertexOffsets[32];
     u32 matrix;
 
     matrix = 0;
-    if (gModelVertexBatches[arg0] != 0) {
+    if (gModelVertexBatches[model] != 0) {
         return 0;
     }
-    n = 1;
+    listCount = 1;
     count = 0;
-    for (i = 0; i < n; i++) {
-        cmd = (ConkerGfx *)gModelDisplayLists[arg0][i];
+    for (i = 0; i < listCount; i++) {
+        cmd = (ConkerGfx *)gModelDisplayLists[model][i];
         for (j = 0; *(s8 *)&cmd[j] != -0x21; j++) {
             if (*(s8 *)&cmd[j] == 1) {
                 count++;
             }
         }
     }
-    gModelVertexBatches[arg0] = (ModelVertexBatch *) memory_alloc(count * sizeof(ModelVertexBatch), 1, 0, 2);
-    if (gModelVertexBatches[arg0] == 0) {
+    gModelVertexBatches[model] = (ModelVertexBatch *) memory_alloc(count * sizeof(ModelVertexBatch), 1, 0, 2);
+    if (gModelVertexBatches[model] == 0) {
         return 1;
     }
-    D_800C6070[arg0] = (s32 (*)[3]) memory_alloc(D_800C5918[arg0] * sizeof(s32 [3]), 1, 0, 2);
-    if (D_800C6070[arg0] == 0) {
-        memory_free((s32) gModelVertexBatches[arg0]);
-        gModelVertexBatches[arg0] = 0;
+    gModelTriangleOffsets[model] = (s32 (*)[3]) memory_alloc(gModelTriangleCounts[model] * sizeof(s32 [3]), 1, 0, 2);
+    if (gModelTriangleOffsets[model] == 0) {
+        memory_free((s32) gModelVertexBatches[model]);
+        gModelVertexBatches[model] = 0;
         return 1;
     }
-    nBatch = 0;
-    nTri = 0;
-    base = gModelVertices[arg0];
-    for (i = 0; i < n; i++) {
-        list = (ConkerGfx *)gModelDisplayLists[arg0][i];
+    batchCount = 0;
+    triangleCount = 0;
+    base = gModelVertices[model];
+    for (i = 0; i < listCount; i++) {
+        list = (ConkerGfx *)gModelDisplayLists[model][i];
         for (j = 0; *(s8 *)&list[j] != -0x21; j++) {
             cmd = &list[j];
-            op = *(u8 *)cmd;
-            if (op == 1) {
+            opcode = *(u8 *)cmd;
+            if (opcode == 1) {
                 s32 start;
 
                 count = (cmd->w0 >> 12) & 0xFF;
@@ -891,36 +891,36 @@ s32 model_build_vertex_batches(s32 arg0) {
                 addr -= 0x38;
                 offset = (u32) ((cmd->w1 - 0x38) & 0xFFFFFF) >> 4;
                 for (k = 0; k < count; k++) {
-                    verts[k + start] = addr + (k << 4);
+                    vertexOffsets[k + start] = addr + (k << 4);
                 }
-                if (nBatch != 0 &&
-                    base + offset == gModelVertexBatches[arg0][nBatch - 1].vertices + gModelVertexBatches[arg0][nBatch - 1].count &&
-                    matrix == gModelVertexBatches[arg0][nBatch - 1].matrix) {
-                    gModelVertexBatches[arg0][nBatch - 1].count += count;
+                if (batchCount != 0 &&
+                    base + offset == gModelVertexBatches[model][batchCount - 1].vertices + gModelVertexBatches[model][batchCount - 1].count &&
+                    matrix == gModelVertexBatches[model][batchCount - 1].matrix) {
+                    gModelVertexBatches[model][batchCount - 1].count += count;
                 } else {
-                    gModelVertexBatches[arg0][nBatch].vertices = base + offset;
-                    gModelVertexBatches[arg0][nBatch].matrix = matrix;
-                    gModelVertexBatches[arg0][nBatch].count = count;
-                    nBatch++;
+                    gModelVertexBatches[model][batchCount].vertices = base + offset;
+                    gModelVertexBatches[model][batchCount].matrix = matrix;
+                    gModelVertexBatches[model][batchCount].count = count;
+                    batchCount++;
                 }
-            } else if (op == 0xDA) {
+            } else if (opcode == 0xDA) {
                 matrix = cmd->w1 & 0xFFFFFFU;
                 matrix >>= 6;
-            } else if (op == 5) {
+            } else if (opcode == 5) {
                 for (k = 0; k < 3; k++) {
                     addr = ((u8 *)cmd)[k + 1];
-                    D_800C6070[arg0][nTri][k] = verts[addr >> 1];
+                    gModelTriangleOffsets[model][triangleCount][k] = vertexOffsets[addr >> 1];
                 }
-                nTri++;
-            } else if (op == 6) {
+                triangleCount++;
+            } else if (opcode == 6) {
                 for (m = 0; m < 8; m += 4) {
                     for (k = 0; k < 3; k++) {
                         addr = ((u8 *)cmd)[m + k + 1];
-                        D_800C6070[arg0][nTri][k] = verts[addr >> 1];
+                        gModelTriangleOffsets[model][triangleCount][k] = vertexOffsets[addr >> 1];
                     }
-                    nTri++;
+                    triangleCount++;
                 }
-            } else if ((op >> 4) == 1) {
+            } else if ((opcode >> 4) == 1) {
                 s32 q;
                 s32 idx[3];
 
@@ -943,24 +943,24 @@ s32 model_build_vertex_batches(s32 arg0) {
                         idx[2] = ((cmd->w1 >> 30) & 3) | ((cmd->w0 >> 13) & 0x1C);
                     }
                     for (k = 0; k < 3; k++) {
-                        D_800C6070[arg0][nTri][k] = verts[idx[k]];
+                        gModelTriangleOffsets[model][triangleCount][k] = vertexOffsets[idx[k]];
                     }
-                    nTri++;
+                    triangleCount++;
                 }
             }
         }
     }
-    D_800C5EF8[arg0] = nBatch;
+    gModelVertexBatchCounts[model] = batchCount;
     for (j = 1;;) {
-        if (j >= D_800C5EF8[arg0]) {
+        if (j >= gModelVertexBatchCounts[model]) {
             break;
         }
-        if (gModelVertexBatches[arg0][j].vertices < gModelVertexBatches[arg0][j - 1].vertices) {
+        if (gModelVertexBatches[model][j].vertices < gModelVertexBatches[model][j - 1].vertices) {
             ModelVertexBatch tmp;
 
-            tmp = gModelVertexBatches[arg0][j];
-            gModelVertexBatches[arg0][j] = gModelVertexBatches[arg0][j - 1];
-            gModelVertexBatches[arg0][j - 1] = tmp;
+            tmp = gModelVertexBatches[model][j];
+            gModelVertexBatches[model][j] = gModelVertexBatches[model][j - 1];
+            gModelVertexBatches[model][j - 1] = tmp;
             if (j >= 2) {
                 j--;
             }

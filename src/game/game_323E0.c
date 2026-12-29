@@ -16,6 +16,6 @@ void model_reset_resource_tables(void) {
     bzero(gModelAnimationRoutes, 0x2EC);
     bzero(gModelAnimationRouteCounts, 0x176);
     bzero(gModelVertexBatches, 0x2EC);
-    bzero(D_800C6070, 0x2EC);
+    bzero(gModelTriangleOffsets, 0x2EC);
     bzero(gModelSavedTextureCoords, 0x2EC);
 }

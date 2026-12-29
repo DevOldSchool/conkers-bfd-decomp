@@ -463,7 +463,7 @@ typedef struct GameTrackChannel {
 
 /*
  * A run of consecutive vertices that one matrix transforms. model_build_vertex_batches builds the array of a model at gModelVertexBatches,
- * sorted by vertices, with D_800C5EF8 entries.
+ * sorted by vertices, with gModelVertexBatchCounts entries.
  */
 typedef struct ModelVertexBatch {
     Vtx *vertices;
@@ -694,8 +694,8 @@ typedef struct ResolvedTexture {
 } ResolvedTexture;
 
 /*
- * Shared animation state of some actor models at D_800CC298, 0x18 bytes, cleared by actors_reset.
- * actors_scroll_textures holds one part per model id; func_150F1A00 and func_150F1B48 own the last two members.
+ * Shared animation state of some actor models at gModelAnimationState, 0x18 bytes, cleared by actors_reset.
+ * actors_scroll_textures holds one part per model id; model_7b_scale_joint_62 and model_7b_append_joint_angles own the last two members.
  */
 typedef struct ModelAnimationState {
     f32 spin;  // degrees, turns the texture coordinates of one part of model 0x24
@@ -707,7 +707,7 @@ typedef struct ModelAnimationState {
     u8 timer;  // model 0x4B
     u8 fade;  // model 0x54
     u8 pad11;
-    s16 unk_12;
+    s16 jointAngle;
     s16 scaleAngle;
 } ModelAnimationState;
 

@@ -6983,3 +6983,23 @@ gTextIconBA = 0x80091750;
 gTextIconBAIds = 0x8009174C;
 gTextIconBB = 0x80091764;
 gTextIconBBIds = 0x8009175C;
+
+// Model triangle offsets, vertex color ramps and joint animation. Evidence: docs/evidence/names/model_vertices_names.md
+gModelVertexCounts = 0x800C57A0;
+gModelTriangleCounts = 0x800C5918;
+gModelVertexBatchCounts = 0x800C5EF8;
+gModelTriangleOffsets = 0x800C6070;
+actor_apply_vertex_color_ramps = 0x1501B660; // type:func
+gVertexColorRamps = 0x80084040;
+gVertexColorRampLengths = 0x80096920;
+gVertexColorRamp1And2 = 0x80096928;
+gVertexColorRamp3 = 0x80096934;
+gVertexColorRamp4 = 0x80096940;
+gVertexColorRamp5 = 0x8009694C;
+gModel3AColorAngleSteps = 0x800860F0;
+gModelAnimationState = 0x800CC298;
+gFirstActorAnimationId = 0x800CC354;
+gModel7BScaleSteps = 0x80088B00;
+model_7b_scale_joint_62 = 0x150F1A00; // type:func
+model_7b_append_joint_angles = 0x150F1B48; // type:func
+model_7b_update_textures = 0x150F1CB0; // type:func

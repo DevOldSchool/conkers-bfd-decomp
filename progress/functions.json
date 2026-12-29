@@ -83385,7 +83385,7 @@
           },
           "size_bytes": 328,
           "state": "matched",
-          "symbol": "func_150F1A00",
+          "symbol": "model_7b_scale_joint_62",
           "vram": "0x150F1A00"
         }
       },
@@ -83403,7 +83403,7 @@
           },
           "size_bytes": 360,
           "state": "matched",
-          "symbol": "func_150F1B48",
+          "symbol": "model_7b_append_joint_angles",
           "vram": "0x150F1B48"
         }
       },
@@ -83421,7 +83421,7 @@
           },
           "size_bytes": 96,
           "state": "matched",
-          "symbol": "func_150F1CB0",
+          "symbol": "model_7b_update_textures",
           "vram": "0x150F1CB0"
         }
       },
@@ -92697,7 +92697,7 @@
           },
           "size_bytes": 1216,
           "state": "matched",
-          "symbol": "func_1501B660",
+          "symbol": "actor_apply_vertex_color_ramps",
           "vram": "0x1501B660"
         }
       },
@@ -93476,7 +93476,7 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "957e8a34135876939224431448956972b8636e77a9fc4ef9f6b168e411ac7792",
+            "assembly_sha256": "082dc92feccc90f2d1145b5d2f3fc50a8106fbea1c6139a8e4ddc7766b232981",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "2c6eff9cdf4b0e4805fa99a9e90232323ac0f7d7d2c1f5dc6bcb37f8b8790c99",
             "verified_revision": "working-tree"
@@ -93500,7 +93500,7 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "c6bba03ec648c846234c4a1d4167f3ea91285e4d7099a092c647d6aa90b3a924",
+            "assembly_sha256": "d7fe38441e4b7a10193b79d2dd25688c407765049f223c3170d964e2f6b198df",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "ae19597257807c5db472150bf02abf66d6c23c0bc969dfe40383805b77acbc26",
             "verified_revision": "working-tree"
@@ -94316,7 +94316,7 @@
       "regions": {
         "us": {
           "evidence": {
-            "assembly_sha256": "bf84577324abddff368e819c4956702f998ce2eb79014fbefc78a3db60b0232b",
+            "assembly_sha256": "7cc81640020036e31c77c527f8dfcd2bdd5fd3b85b13323b24a084d3f469b888",
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "span_sha256": "1889fe8d3f0b8865066cd0db94c444dfadd3c2bb2cf27dfa2154b36caf6afc14",
             "verified_revision": "working-tree"

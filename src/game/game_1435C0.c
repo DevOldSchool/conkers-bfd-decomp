@@ -54,7 +54,7 @@ void placed_object_follow_surface_height(PlacedObject *object) {
         object->settings.w = object->settings.w + delta * 0.2f;
     } else {
         targetOffset = -0x14;
-        if (D_800CC354 == 0x4B) {
+        if (gFirstActorAnimationId == 0x4B) {
             targetOffset = -0x28;
         }
         delta = targetOffset - object->settings.w;

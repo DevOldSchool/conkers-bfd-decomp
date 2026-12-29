@@ -14,7 +14,7 @@ GameCommand *func_15034420(GameCommand *, s32);
 s16 *func_150344A0(s16 *, s32);
 void *func_150BE438(void *, s32);
 GameCommand *func_150B58F0(GameCommand *, s32);
-GameCommand *func_150F1B48(GameCommand *, s32);
+GameCommand *model_7b_append_joint_angles(GameCommand *, s32);
 s32 model_get_data_byte(s32, s32);
 s16 *func_15034860(GameCommand *, Actor *, s32, s32);
 
@@ -44,7 +44,7 @@ void func_15033FE0(GameCommand *arg0, s32 arg1) {
             cursor = func_150B58F0(arg0, arg1);
             break;
         case 0x7B:
-            cursor = func_150F1B48(arg0, arg1);
+            cursor = model_7b_append_joint_angles(arg0, arg1);
             break;
         case 0x8A:
             cursor = func_15034420(arg0, arg1);

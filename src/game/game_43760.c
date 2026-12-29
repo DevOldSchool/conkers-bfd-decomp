@@ -23,7 +23,7 @@ void actors_reset(void) {
     }
 
     gActorShotRequestsPending = 0;
-    bzero(&D_800CC298, 0x18);
-    D_800CC298.scrollStep = 1;
+    bzero(&gModelAnimationState, 0x18);
+    gModelAnimationState.scrollStep = 1;
     D_800D18D0 = 0;
 }

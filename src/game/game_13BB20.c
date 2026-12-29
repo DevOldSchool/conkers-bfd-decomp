@@ -301,7 +301,7 @@ void collision_query_surfaces(s16 *(**outTriangle)[3], s16 (*groundVertices)[3],
                             actor->groundTriangleIndex = hit->tri - gCollisionTriangles;
                         }
                     } else if (actor != NULL) {
-                        actor->groundTriangleIndex = (s32 (*)[3])hit->tri - D_800C6070[gActors[hit->id].id];
+                        actor->groundTriangleIndex = (s32 (*)[3])hit->tri - gModelTriangleOffsets[gActors[hit->id].id];
                     }
                     if (base == NULL && outTriangle != NULL) {
                         *outTriangle = hit->tri;

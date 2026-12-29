@@ -35,7 +35,7 @@ void func_1503453C(s32 arg0) {
 }
 void func_15034EB4(void *, s32, s32);
 void harbour_set_joint_1_position(Actor *);
-void func_150F1A00(Actor *);
+void model_7b_scale_joint_62(Actor *);
 void func_15036310(s32, s32, s32, s32);
 
 void func_150345E4(s32 arg0) {
@@ -58,7 +58,7 @@ void func_150345E4(s32 arg0) {
             func_15034EB4(&gActors[arg0], 10, 11);
             return;
         case 0x7B:
-            func_150F1A00(&gActors[arg0]);
+            model_7b_scale_joint_62(&gActors[arg0]);
             return;
         case 0x60:
             harbour_set_joint_1_position(&gActors[arg0]);
