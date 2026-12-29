@@ -56487,7 +56487,7 @@
           },
           "size_bytes": 716,
           "state": "matched",
-          "symbol": "func_1519203C",
+          "symbol": "actor_stream_drop_create",
           "vram": "0x1519203C"
         }
       },
@@ -56505,7 +56505,7 @@
           },
           "size_bytes": 80,
           "state": "matched",
-          "symbol": "func_15192308",
+          "symbol": "sprite_effect_pulse_size_base_first",
           "vram": "0x15192308"
         }
       },
@@ -56523,7 +56523,7 @@
           },
           "size_bytes": 548,
           "state": "matched",
-          "symbol": "func_15192358",
+          "symbol": "actor_stream_drop_check_ground",
           "vram": "0x15192358"
         }
       },
@@ -56541,7 +56541,7 @@
           },
           "size_bytes": 72,
           "state": "matched",
-          "symbol": "func_1519257C",
+          "symbol": "actor_stream_drop_update",
           "vram": "0x1519257C"
         }
       },

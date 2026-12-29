@@ -7442,3 +7442,21 @@ sprite_advance_size_pulse = 0x15131C84; // type:func
 sprite_effect_pulse_size = 0x15131D9C; // type:func
 sprite_effect_update_cutscene_flash = 0x15131DEC; // type:func
 sprite_effect_create_cutscene_flash = 0x15131EE4; // type:func
+
+// Actor stream profiles and pulsing drops. Evidence: docs/evidence/names/actor_stream_drop_names.md
+gActorStreamOffsets = 0x800A8030;
+gActorStreamJoints = 0x800A8060;
+gActorStreamRateBases = 0x800A8064;
+gActorStreamRateRanges = 0x800A8074;
+gActorStreamGravityBases = 0x800A8084;
+gActorStreamGravityRanges = 0x800A8094;
+gActorStreamLifeBases = 0x800A80A4;
+gActorStreamLifeRanges = 0x800A80AC;
+gActorStreamSizeBases = 0x800A80B4;
+gActorStreamSizeRanges = 0x800A80C4;
+gActorStreamGroundThresholds = 0x800A80D4;
+gActorStreamLiquidKinds = 0x800A80E4;
+actor_stream_drop_create = 0x1519203C; // type:func
+sprite_effect_pulse_size_base_first = 0x15192308; // type:func
+actor_stream_drop_check_ground = 0x15192358; // type:func
+actor_stream_drop_update = 0x1519257C; // type:func

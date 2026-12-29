@@ -8,178 +8,181 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_composite_emitter_timed_groups.md
  */
 
-/* Offset, then colour, size, life and speed parameters of four effect kinds.
+/* Joint offset, emission rate, gravity, life, size and contact settings for four actor profiles.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Vec3f D_800A8030[4] = {
+const Vec3f gActorStreamOffsets[4] = {
     { 0.0f, -6.0f, 9.0f },
     { 0.0f, 12.0f, 30.0f },
     { 0.0f, -12.0f, 24.0f },
     { 0.0f, 0.0f, -91.0f },
 };
-const u8 D_800A8060[4] = { 15, 5, 8, 2 };
-const f32 D_800A8064[4] = { 0.110549994f, 0.39999998f, 0.110549994f, 0.110549994f };
-const f32 D_800A8074[4] = { 0.35678f, 0.48718f, 0.35678f, 0.35678f };
-const f32 D_800A8084[4] = { -0.259f, -0.65500003f, -0.259f, -0.259f };
-const f32 D_800A8094[4] = { 0.10300001f, 0.30200002f, 0.10300001f, 0.10300001f };
-const s16 D_800A80A4[4] = { 40, 25, 40, 50 };
-const s16 D_800A80AC[4] = { 0, 15, 0, 30 };
-const f32 D_800A80B4[4] = { 126.1f, 350.6f, 126.1f, 124.0f };
-const f32 D_800A80C4[4] = { 146.0f, 206.7f, 146.0f, 176.2f };
-const f32 D_800A80D4[4] = { 0.011000001f, 0.006f, 0.011000001f, 0.011000001f };
-const u8 D_800A80E4[4] = { 4, 4, 4, 2 };
+const u8 gActorStreamJoints[4] = { 15, 5, 8, 2 };
+const f32 gActorStreamRateBases[4] = { 0.110549994f, 0.39999998f, 0.110549994f, 0.110549994f };
+const f32 gActorStreamRateRanges[4] = { 0.35678f, 0.48718f, 0.35678f, 0.35678f };
+const f32 gActorStreamGravityBases[4] = { -0.259f, -0.65500003f, -0.259f, -0.259f };
+const f32 gActorStreamGravityRanges[4] = { 0.10300001f, 0.30200002f, 0.10300001f, 0.10300001f };
+const s16 gActorStreamLifeBases[4] = { 40, 25, 40, 50 };
+const s16 gActorStreamLifeRanges[4] = { 0, 15, 0, 30 };
+const f32 gActorStreamSizeBases[4] = { 126.1f, 350.6f, 126.1f, 124.0f };
+const f32 gActorStreamSizeRanges[4] = { 146.0f, 206.7f, 146.0f, 176.2f };
+const f32 gActorStreamGroundThresholds[4] = { 0.011000001f, 0.006f, 0.011000001f, 0.011000001f };
+const u8 gActorStreamLiquidKinds[4] = { 4, 4, 4, 2 };
 
-typedef struct Game1BF090Payload {
+typedef struct ActorStreamPayload {
     void *owner;
-    u8 mode;                // the unique_id of owner
-    u8 pad5[3];
-    Vec3f origin;
-    s32 radius;
-    f32 zero;
-    f32 start;
-    f32 end;
-    u8 scratch[0x24];
-    f32 scaleX;
-    f32 scaleY;
-    s16 field50;
-    s16 field52;
-    u8 field54;
-    u8 field55;
-    u8 pad56[2];
-    f32 scaleZ;
-    f32 field5C;
-    f32 field60;
-    u8 field64;
-    u8 pad65[3];
-} Game1BF090Payload;
+    u8 actorKey;                // the unique_id of owner
+    u8 unk_5[3];
+    Vec3f jointOffset;
+    s32 matrixOffset;
+    f32 accumulator;
+    f32 rateBase;
+    f32 rateRange;
+    u8 ground[0x24];
+    f32 gravityBase;
+    f32 gravityRange;
+    s16 lifeBase;
+    s16 lifeRange;
+    u8 alphaBase;
+    u8 alphaRange;
+    u8 unk_56[2];
+    f32 sizeBase;
+    f32 sizeRange;
+    f32 groundThreshold;
+    u8 kind;
+    u8 unk_65[3];
+} ActorStreamPayload;
 
 void collision_get_actor_ground(void *, void *);
 void *memcpy(void *, const void *, u32);
 
-s32 actor_liquid_stream_create(Actor *owner, Vec3f *arg1, u8 arg2,
-                  f32 start, f32 end, s16 arg5, f32 scaleX, f32 scaleY,
-                  s16 arg8, s16 arg9, u8 arg10, u8 arg11, f32 scaleZ,
-                  f32 arg13, f32 arg14, u8 arg15, u8 arg16, s32 group) {
+s32 actor_liquid_stream_create(Actor *owner, Vec3f *jointOffset, u8 joint,
+                  f32 rateBase, f32 rateRange, s16 lifetime, f32 gravityBase, f32 gravityRange,
+                  s16 lifeBase, s16 lifeRange, u8 alphaBase, u8 alphaRange, f32 sizeBase,
+                  f32 sizeRange, f32 groundThreshold, u8 kind, u8 eventKey, s32 group) {
     TimedEffect *effect;
-    Game1BF090Payload payload;
+    ActorStreamPayload payload;
 
     if (owner == 0) {
         return 0;
     }
     payload.owner = owner;
-    payload.mode = owner->unique_id;
-    payload.origin = *arg1;
-    payload.radius = arg2 << 6;
-    payload.zero = 0.0f;
-    payload.start = start;
-    payload.end = end;
-    collision_get_actor_ground(payload.scratch, owner);
-    payload.scaleX = scaleX;
-    payload.scaleY = scaleY;
-    payload.field50 = arg8;
-    payload.field52 = arg9;
-    payload.field54 = arg10;
-    payload.field55 = arg11;
-    payload.scaleZ = scaleZ;
-    payload.field5C = arg13;
-    payload.field60 = arg14;
-    payload.field64 = arg15;
-    effect = timer_callback_object_create((arg5 == -1) ? 0x12C : arg5, -1, 0x1D, -1, (arg5 == -1) ? 0 : 1, 0x1D, 0x68, arg16, group);
+    payload.actorKey = owner->unique_id;
+    payload.jointOffset = *jointOffset;
+    payload.matrixOffset = joint << 6;
+    payload.accumulator = 0.0f;
+    payload.rateBase = rateBase;
+    payload.rateRange = rateRange;
+    collision_get_actor_ground(payload.ground, owner);
+    payload.gravityBase = gravityBase;
+    payload.gravityRange = gravityRange;
+    payload.lifeBase = lifeBase;
+    payload.lifeRange = lifeRange;
+    payload.alphaBase = alphaBase;
+    payload.alphaRange = alphaRange;
+    payload.sizeBase = sizeBase;
+    payload.sizeRange = sizeRange;
+    payload.groundThreshold = groundThreshold;
+    payload.kind = kind;
+    effect = timer_callback_object_create((lifetime == -1) ? 0x12C : lifetime, -1, 0x1D, -1,
+                                          (lifetime == -1) ? 0 : 1, 0x1D, 0x68, eventKey, group);
     if (effect != 0) {
         memcpy(effect + 1, &payload, 0x68);
     }
     return (s32)effect;
 }
-struct Game1BF090Packed;
+struct StreamDropTriangle;
 f32 random_fraction(void);
 void matrix_transform_offset(const f32 *, f32 *, s32);
 s32 vector_is_in_world(f32 *);
 s32 collision_find_ground_with_actors(f32 *, u16, f32, void *);
-void *func_1519203C(Vec3f *, Vec3f *, f32, s32, s32,
-                    s32, f32, s32, f32, struct Game1BF090Packed *, s32, s32, s32);
+void *actor_stream_drop_create(Vec3f *, Vec3f *, f32, s32, s32,
+                    s32, f32, s32, f32, struct StreamDropTriangle *, s32, s32, s32);
 
-void actor_liquid_stream_update(u8 *arg0) {
-    f32 limit;
+void actor_liquid_stream_update(u8 *effect) {
+    f32 limitOrRoll;
     f32 height;
     Vec3f position;
     s32 enabled;
-    Vec3f direction;
-    f32 (*transform)[4][4];
+    Vec3f velocity;
+    f32 (*jointMatrices)[4][4];
     Actor *owner;
-    Game1BF090Payload *payload;
+    ActorStreamPayload *payload;
 
-    owner = *(Actor **)((TimedEffect *)arg0 + 1);
-    payload = (Game1BF090Payload *)((TimedEffect *)arg0 + 1);
-    if (owner->interaction_state == 0 || owner->unique_id != payload->mode) {
-        ((TimedEffect *)arg0)->timer = -1;
+    owner = *(Actor **)((TimedEffect *)effect + 1);
+    payload = (ActorStreamPayload *)((TimedEffect *)effect + 1);
+    if (owner->interaction_state == 0 || owner->unique_id != payload->actorKey) {
+        ((TimedEffect *)effect)->timer = -1;
         return;
     }
-    payload->zero += (payload->start + random_fraction() * payload->end) * gFrameTimeStep;
-    if (payload->zero > 1.0f) {
-        transform = owner->jointMatrices;
-        if (transform != NULL) {
-            matrix_transform_offset((f32 *)&payload->origin, (f32 *)&position, (s32)((u8 *)transform + payload->radius));
-            if (payload->field60 > 0.0f) {
+    payload->accumulator += (payload->rateBase + random_fraction() * payload->rateRange) * gFrameTimeStep;
+    if (payload->accumulator > 1.0f) {
+        jointMatrices = owner->jointMatrices;
+        if (jointMatrices != NULL) {
+            matrix_transform_offset((f32 *)&payload->jointOffset, (f32 *)&position,
+                                    (s32)((u8 *)jointMatrices + payload->matrixOffset));
+            if (payload->groundThreshold > 0.0f) {
                 if (vector_is_in_world((f32 *)&position) == 0) {
                     height = -9500.0f;
                 } else {
-                    limit = -9500.0f;
-                    height = (collision_find_ground_with_actors((f32 *)&position, 0, limit, payload->scratch) != 0)
-                                 ? *(f32 *)payload->scratch : limit;
+                    limitOrRoll = -9500.0f;
+                    height = (collision_find_ground_with_actors((f32 *)&position, 0, limitOrRoll,
+                              payload->ground) != 0)
+                                 ? *(f32 *)payload->ground : limitOrRoll;
                 }
             } else {
                 height = -9500.0f;
             }
             do {
-                limit = random_fraction();
-                enabled = (limit < payload->field60) ? 1 : 0;
-                ((f32 *)&direction)[0] = 0.0f;
-                ((f32 *)&direction)[1] = 0.0f;
-                ((f32 *)&direction)[2] = 0.0f;
-                func_1519203C(&position, &direction,
-                    random_fraction() * payload->scaleY + payload->scaleX,
-                    (s16)(random_u32() % (u32)(payload->field52 + 1) + payload->field50),
-                    random_u32() % (u32)(payload->field55 + 1) + payload->field54,
-                    0xFF, random_fraction() * payload->field5C + payload->scaleZ,
-                    enabled, height, (struct Game1BF090Packed *)(payload->scratch + 4),
-                    payload->field64, arg0[0xC], arg0[1]);
-                payload->zero -= 1.0f;
-            } while (payload->zero > 1.0f);
+                limitOrRoll = random_fraction();
+                enabled = (limitOrRoll < payload->groundThreshold) ? 1 : 0;
+                ((f32 *)&velocity)[0] = 0.0f;
+                ((f32 *)&velocity)[1] = 0.0f;
+                ((f32 *)&velocity)[2] = 0.0f;
+                actor_stream_drop_create(&position, &velocity,
+                    random_fraction() * payload->gravityRange + payload->gravityBase,
+                    (s16)(random_u32() % (u32)(payload->lifeRange + 1) + payload->lifeBase),
+                    random_u32() % (u32)(payload->alphaRange + 1) + payload->alphaBase,
+                    0xFF, random_fraction() * payload->sizeRange + payload->sizeBase,
+                    enabled, height, (struct StreamDropTriangle *)(payload->ground + 4),
+                    payload->kind, effect[0xC], effect[1]);
+                payload->accumulator -= 1.0f;
+            } while (payload->accumulator > 1.0f);
             return;
         }
-        if (payload->zero > 1.0f) {
+        if (payload->accumulator > 1.0f) {
             do {
-                payload->zero -= 1.0f;
-            } while (payload->zero > 1.0f);
+                payload->accumulator -= 1.0f;
+            } while (payload->accumulator > 1.0f);
         }
     }
 }
 
-typedef struct Game1BF090Packed {
+typedef struct StreamDropTriangle {
     u8 bytes[16];
     u16 last;
-} Game1BF090Packed;
+} StreamDropTriangle;
 
-typedef struct Game1BF090Fragment {
-    f32 scale;
-    u8 random[4];
-    f32 scaleX, scaleY, height;
-    Game1BF090Packed body;
+typedef struct StreamDropPayload {
+    f32 halfSize;
+    u8 phasesAndSteps[4];
+    f32 widthAmplitude, heightAmplitude, height;
+    StreamDropTriangle triangle;
     u8 kind;
-} Game1BF090Fragment;
+} StreamDropPayload;
 
 f32 random_fraction(void);
 void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 
-void *func_1519203C(Vec3f *position, Vec3f *direction,
-                    f32 speed, s32 lifetime, s32 mode, s32 group,
-                    f32 scale, s32 unused, f32 height, Game1BF090Packed *body,
-                    s32 kind, s32 priority, s32 owner) {
+void *actor_stream_drop_create(Vec3f *position, Vec3f *velocity,
+                    f32 gravity, s32 lifetime, s32 alpha, s32 intensity,
+                    f32 halfSize, s32 unused, f32 height, StreamDropTriangle *triangle,
+                    s32 kind, s32 eventKey, s32 effectGroup) {
     SpriteEffect *effect;
     SpriteEffectParams spawn;
-    Game1BF090Fragment fragment;
-    s32 second;
-    s32 first;
+    StreamDropPayload fragment;
+    s32 flipY;
+    s32 flipX;
 
     spawn.modes = 0x4401;
     spawn.geometrySet = 0x200005;
@@ -193,27 +196,27 @@ void *func_1519203C(Vec3f *position, Vec3f *direction,
     spawn.red2 = 0;
     spawn.green2 = 0;
     spawn.blue2 = 0;
-    spawn.alpha = ((u8 *)&mode)[3];
-    spawn.intensity = ((u8 *)&group)[3];
+    spawn.alpha = ((u8 *)&alpha)[3];
+    spawn.intensity = ((u8 *)&intensity)[3];
     spawn.position = *position;
     spawn.offset.x = 0.0f;
     spawn.offset.y = 0.0f;
     spawn.offset.z = 0.0f;
-    spawn.velocity = *direction;
-    spawn.gravity = speed;
+    spawn.velocity = *velocity;
+    spawn.gravity = gravity;
     spawn.resizeTime = 1;
     spawn.resizeRate = 1.0f;
     if (random_u32() & 1) {
-        first = 0x40;
+        flipX = 0x40;
     } else {
-        first = 0;
+        flipX = 0;
     }
     if (random_u32() & 1) {
-        second = 0x80;
+        flipY = 0x80;
     } else {
-        second = 0;
+        flipY = 0;
     }
-    spawn.flags = second | 0xC207 | first | 0x10000;
+    spawn.flags = flipY | 0xC207 | flipX | 0x10000;
     spawn.timer = (s16)lifetime + 0x12;
     spawn.fadeTime = 0x12;
     spawn.fadeRate = 0xE;
@@ -223,142 +226,142 @@ void *func_1519203C(Vec3f *position, Vec3f *direction,
     spawn.expiredCallback = -1;
     spawn.drawCallback = -1;
     spawn.callbackSet = 3;
-    fragment.random[0] = random_u32() & 0xFF;
-    fragment.random[1] = random_u32() & 0xFF;
+    fragment.phasesAndSteps[0] = random_u32() & 0xFF;
+    fragment.phasesAndSteps[1] = random_u32() & 0xFF;
     spawn.texture = gLiquidDropTextureCallbacks[((u8 *)&kind)[3]]();
-    spawn.halfHeight = scale;
-    spawn.halfWidth = scale;
-    fragment.scale = scale;
-    fragment.random[2] = random_u32() % 6U + 5;
-    fragment.random[3] = random_u32() % 6U + 5;
-    fragment.scaleX = (random_fraction() * 0.25f + 0.2f) * fragment.scale;
-    fragment.scaleY = (random_fraction() * 0.25f + 0.2f) * fragment.scale;
+    spawn.halfHeight = halfSize;
+    spawn.halfWidth = halfSize;
+    fragment.halfSize = halfSize;
+    fragment.phasesAndSteps[2] = random_u32() % 6U + 5;
+    fragment.phasesAndSteps[3] = random_u32() % 6U + 5;
+    fragment.widthAmplitude = (random_fraction() * 0.25f + 0.2f) * fragment.halfSize;
+    fragment.heightAmplitude = (random_fraction() * 0.25f + 0.2f) * fragment.halfSize;
     fragment.height = height;
-    fragment.body = *body;
+    fragment.triangle = *triangle;
     fragment.kind = ((u8 *)&kind)[3];
-    effect = sprite_effect_create(&spawn, 1, 0x28, ((u8 *)&priority)[3], owner);
+    effect = sprite_effect_create(&spawn, 1, 0x28, ((u8 *)&eventKey)[3], effectGroup);
     if (effect != 0) {
         memcpy(effect + 1, &fragment, 0x28U);
     }
     return effect;
 }
 /* The payload of sprites whose half sizes sprite_advance_size_pulse makes swing. */
-typedef struct Game1BF090Pulse {
+typedef struct SpriteSizeBasePulse {
     f32 base;
     u8 phase[2];
     s8 phaseStep[2];
     f32 amplitude[2];
-} Game1BF090Pulse;
+} SpriteSizeBasePulse;
 
 void sprite_advance_size_pulse(u8 *, s8 *, f32, f32 *, f32 *, f32 *);
 
-s32 func_15192308(s32 arg0, s32 arg1) {
-    Game1BF090Pulse *pulse = (Game1BF090Pulse *)((SpriteEffect *)arg0 + 1);
+s32 sprite_effect_pulse_size_base_first(s32 sprite, s32 previousPosition) {
+    SpriteSizeBasePulse *pulse = (SpriteSizeBasePulse *)((SpriteEffect *)sprite + 1);
 
     sprite_advance_size_pulse(pulse->phase, pulse->phaseStep, pulse->base, pulse->amplitude,
-                              &((SpriteEffect *)arg0)->halfWidth, &((SpriteEffect *)arg0)->halfHeight);
+                              &((SpriteEffect *)sprite)->halfWidth, &((SpriteEffect *)sprite)->halfHeight);
     return 1;
 }
-typedef struct Game1BF090FloatVector {
+typedef struct StreamDropVector {
     f32 values[3];
-} Game1BF090FloatVector;
+} StreamDropVector;
 
-typedef struct Game1BF090Emitter {
-    f32 scale;
-    u8 pad4[0xC];
+typedef struct StreamDropContact {
+    f32 halfSize;
+    u8 unk_4[0xC];
     f32 height;
-    u8 data[0x12];
+    u8 triangle[0x12];
     u8 kind;
-} Game1BF090Emitter;
+} StreamDropContact;
 
-typedef struct Game1BF090Effect {
-    u8 pad0;
+typedef struct StreamDropSprite {
+    u8 unk_0;
     u8 group;
-    u8 pad2[0xA];
-    u8 mode;
-    u8 padD[0x1E];
-    u8 index;
-    u8 pad2C[0x14];
+    u8 unk_2[0xA];
+    u8 eventKey;
+    u8 unk_D[0x1E];
+    u8 alpha;
+    u8 unk_2C[0x14];
     f32 position[3];
-    u8 pad4C[0x5C];
-    Game1BF090Emitter emitter;
-} Game1BF090Effect;
+    u8 unk_4C[0x5C];
+    StreamDropContact contact;
+} StreamDropSprite;
 
 void liquid_splat_create(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
 void *liquid_trail_create(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
 f32 random_fraction(void);
 
-s32 func_15192358(s32 arg0, s32 arg1) {
+s32 actor_stream_drop_check_ground(s32 sprite, s32 previousPosition) {
     u8 result;
     f32 factor;
-    Game1BF090FloatVector position;
-    Game1BF090FloatVector direction;
-    f32 size_random;
-    f32 speed_random;
-    f32 angle_random;
-    register u32 count_random;
-    u32 duration_random;
-    Game1BF090Emitter *emitter;
+    StreamDropVector position;
+    StreamDropVector direction;
+    f32 sizeSample;
+    f32 speedSample;
+    f32 angleSample;
+    register u32 countSample;
+    u32 durationSample;
+    StreamDropContact *contact;
 
     result = 1;
-    emitter = &((Game1BF090Effect *)arg0)->emitter;
-    if (((Game1BF090Effect *)arg0)->position[1] < ((Game1BF090Effect *)arg0)->emitter.height) {
+    contact = &((StreamDropSprite *)sprite)->contact;
+    if (((StreamDropSprite *)sprite)->position[1] < ((StreamDropSprite *)sprite)->contact.height) {
         result = 0;
-        position.values[0] = ((Game1BF090Effect *)arg0)->position[0];
-        position.values[1] = emitter->height + 2.0f;
-        position.values[2] = ((Game1BF090Effect *)arg0)->position[2];
-        liquid_splat_create(emitter->kind, emitter->scale * 0.08308f,
-                      ((Game1BF090Effect *)arg0)->index, (s32)emitter->data, (f32 *)&position,
-                      100, 0, 1, 0, ((Game1BF090Effect *)arg0)->mode,
-                      ((Game1BF090Effect *)arg0)->group);
-        angle_random = random_fraction();
-        speed_random = random_fraction();
-        size_random = random_fraction();
+        position.values[0] = ((StreamDropSprite *)sprite)->position[0];
+        position.values[1] = contact->height + 2.0f;
+        position.values[2] = ((StreamDropSprite *)sprite)->position[2];
+        liquid_splat_create(contact->kind, contact->halfSize * 0.08308f,
+                      ((StreamDropSprite *)sprite)->alpha, (s32)contact->triangle, (f32 *)&position,
+                      100, 0, 1, 0, ((StreamDropSprite *)sprite)->eventKey,
+                      ((StreamDropSprite *)sprite)->group);
+        angleSample = random_fraction();
+        speedSample = random_fraction();
+        sizeSample = random_fraction();
         factor = 0.001f;
-        vector_from_yaw_pitch(angle_random * 6.2831855f,
-                      (speed_random * 1000.0f + -1207.0f) * factor,
-                      (size_random * 3557.0f + 5336.0f) * factor,
+        vector_from_yaw_pitch(angleSample * 6.2831855f,
+                      (speedSample * 1000.0f + -1207.0f) * factor,
+                      (sizeSample * 3557.0f + 5336.0f) * factor,
                       (f32 *)&direction);
-        size_random = random_fraction();
-        duration_random = random_u32();
-        count_random = random_u32();
+        sizeSample = random_fraction();
+        durationSample = random_u32();
+        countSample = random_u32();
         factor = 1.0f;
-        liquid_trail_create((f32 *)&position, (f32 *)&direction, size_random * 0.20600002f + 0.20600002f,
-                      (s16)(duration_random % 21U + 35), ((Game1BF090Effect *)arg0)->index,
-                      emitter->scale * 0.02495f, count_random % 7U + 5, 0,
-                      factor, factor, 1, emitter->kind, 0, 0x10, 0xF, 0,
-                      ((Game1BF090Effect *)arg0)->mode, ((Game1BF090Effect *)arg0)->group);
+        liquid_trail_create((f32 *)&position, (f32 *)&direction, sizeSample * 0.20600002f + 0.20600002f,
+                      (s16)(durationSample % 21U + 35), ((StreamDropSprite *)sprite)->alpha,
+                      contact->halfSize * 0.02495f, countSample % 7U + 5, 0,
+                      factor, factor, 1, contact->kind, 0, 0x10, 0xF, 0,
+                      ((StreamDropSprite *)sprite)->eventKey, ((StreamDropSprite *)sprite)->group);
     }
     return result;
 }
-s32 func_15192308(s32, s32);                        /* extern */
-s32 func_15192358(s32, s32);                        /* extern */
+s32 sprite_effect_pulse_size_base_first(s32, s32);                        /* extern */
+s32 actor_stream_drop_check_ground(s32, s32);                        /* extern */
 
-s32 func_1519257C(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-    s32 var_v1;
+s32 actor_stream_drop_update(s32 sprite, s32 previousPosition) {
+    s32 pulseResult;
+    s32 keep;
 
-    temp_v0 = func_15192308(arg0, arg1);
-    var_v1 = temp_v0 & 0xFF;
-    if (temp_v0 != 0) {
-        var_v1 = func_15192358(arg0, arg1) & 0xFF;
+    pulseResult = sprite_effect_pulse_size_base_first(sprite, previousPosition);
+    keep = pulseResult & 0xFF;
+    if (pulseResult != 0) {
+        keep = actor_stream_drop_check_ground(sprite, previousPosition) & 0xFF;
     }
-    return var_v1;
+    return keep;
 }
 
 s32 actor_liquid_stream_create(Actor *, Vec3f *, u8, f32, f32, s16,
                   f32, f32, s16, s16, u8, u8, f32, f32, f32,
                   u8, u8, s32);
 
-s32 actor_start_liquid_stream(Actor *owner, s16 arg1, u8 arg2, s32 group) {
-    s32 kind;
+s32 actor_start_liquid_stream(Actor *owner, s16 lifetime, u8 eventKey, s32 group) {
+    s32 profile;
     s32 result;
     u8 mode;
 
     if (owner == 0) {
         return 0;
     }
-    kind = -1;
+    profile = -1;
     result = 0;
     switch (owner->id) {
     case 0:
@@ -366,30 +369,30 @@ s32 actor_start_liquid_stream(Actor *owner, s16 arg1, u8 arg2, s32 group) {
     case 2:
     case 3:
     case 4:
-        kind = 0;
+        profile = 0;
         break;
     case 0x10:
-        kind = 1;
+        profile = 1;
         break;
     case 0x58:
-        kind = 2;
+        profile = 2;
         break;
     case 0x79:
-        kind = 3;
+        profile = 3;
         break;
     }
-    if (kind != -1) {
-        result = actor_liquid_stream_create(owner, (Vec3f *)&D_800A8030[kind],
-                               D_800A8060[kind], D_800A8064[kind],
-                               D_800A8074[kind], arg1,
-                               D_800A8084[kind], D_800A8094[kind],
-                               D_800A80A4[kind], D_800A80AC[kind],
-                               0x64, 0x9B, D_800A80B4[kind],
-                               D_800A80C4[kind], D_800A80D4[kind],
-                               D_800A80E4[kind], arg2, group);
+    if (profile != -1) {
+        result = actor_liquid_stream_create(owner, (Vec3f *)&gActorStreamOffsets[profile],
+                               gActorStreamJoints[profile], gActorStreamRateBases[profile],
+                               gActorStreamRateRanges[profile], lifetime,
+                               gActorStreamGravityBases[profile], gActorStreamGravityRanges[profile],
+                               gActorStreamLifeBases[profile], gActorStreamLifeRanges[profile],
+                               0x64, 0x9B, gActorStreamSizeBases[profile],
+                               gActorStreamSizeRanges[profile], gActorStreamGroundThresholds[profile],
+                               gActorStreamLiquidKinds[profile], eventKey, group);
     }
     return result;
 }
-void actor_liquid_stream_event(s32 arg0, s32 arg1, u8 arg2) {
-    effect_follow_owner_event(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
+void actor_liquid_stream_event(s32 effect, s32 event, u8 code) {
+    effect_follow_owner_event(event, code, effect + 0x28, effect + 0x2C, effect);
 }

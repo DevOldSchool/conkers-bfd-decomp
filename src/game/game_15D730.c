@@ -856,9 +856,9 @@ s32 ground_impact_dust_update(SpriteEffect *, s32);
 s32 stomp_dust_update(SpriteEffect *, s32);
 s32 func_151025F4(SpriteEffect *, s32);
 s32 bubble_column_particle_update(SpriteEffect *, s32);
-s32 func_15192308(s32, s32);
-s32 func_15192358(s32, s32);
-s32 func_1519257C(s32, s32);
+s32 sprite_effect_pulse_size_base_first(s32, s32);
+s32 actor_stream_drop_check_ground(s32, s32);
+s32 actor_stream_drop_update(s32, s32);
 void particle_stream_update_sprite(SpriteEffect *, s32);
 s32 func_151045F4(s32, s32);
 void func_151BD79C(SpriteEffect *, s32);
@@ -929,9 +929,9 @@ Game15D730Update gSpriteEffectUpdateCallbacks[] = {
     (Game15D730Update)sprite_effect_damp_horizontal,
     (Game15D730Update)func_151025F4,
     (Game15D730Update)bubble_column_particle_update,
-    (Game15D730Update)func_15192308,
-    (Game15D730Update)func_15192358,
-    (Game15D730Update)func_1519257C,
+    (Game15D730Update)sprite_effect_pulse_size_base_first,
+    (Game15D730Update)actor_stream_drop_check_ground,
+    (Game15D730Update)actor_stream_drop_update,
     (Game15D730Update)sprite_effect_damp,
     (Game15D730Update)particle_stream_update_sprite,
     (Game15D730Update)func_151045F4,

@@ -72,6 +72,7 @@
 | Actor fragment model lists and explosion effects, waiting for review | [Actor fragment profiles, ground callbacks and explosion effects](actor_fragment_names.md) |
 | Stuffing sprites and ground contact, waiting for review | [Stuffing sprites, damping and ground contact](stuffing_landing_names.md) |
 | Sprite colour selection, size and cutscene flashes, waiting for review | [Sprite colour selection, size and cutscene flashes](sprite_color_names.md) |
+| Actor stream profiles and pulsing drops, waiting for review | [Actor stream profiles and pulsing drops](actor_stream_drop_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and
