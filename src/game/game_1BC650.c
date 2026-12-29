@@ -142,7 +142,7 @@ typedef struct CharacterFireListParams {
 } CharacterFireListParams;
 
 void *memcpy(void *, const void *, u32);
-LightEffect *func_1519021C(s32, Actor *, u8, s16, u8, s32);
+LightEffect *character_fire_create_light(s32, Actor *, u8, s16, u8, s32);
 void emission_points_acquire(s32);
 void *particle_list_create(void *, s32, u8, s32);
 
@@ -183,7 +183,7 @@ s32 character_fire_create_from_settings(Actor *owner, s32 settings, s16 duration
         data = &((CharacterFireEffect *)result)->packet;
         memcpy(data, &packet, 0x5CU);
         if (lightPreset != -1) {
-            data->light = func_1519021C((s32)result, owner,
+            data->light = character_fire_create_light((s32)result, owner,
                 lightPreset, duration, eventKey, group);
         } else {
             data->light = NULL;
@@ -635,58 +635,58 @@ const u8 *character_fire_get_variants(u8 *actor, s32 *count) {
     }
     return variants;
 }
-/* The payload of the light that func_1519021C makes. */
-typedef struct Game19021CPayload {
+/* The payload of the light that character_fire_create_light makes. */
+typedef struct CharacterFireLightPayload {
     EffectOwner owner;
     f32 values[8];
-    s32 source;
-} Game19021CPayload;
+    s32 parent;
+} CharacterFireLightPayload;
 
-typedef struct Game19021CLocals {
+typedef struct CharacterFireLightSetup {
     s32 position[3];
-    s32 source;
+    s32 parent;
     f32 values[8];
-    void *node;
-    u8 color;
-    u8 pad35[3];
+    void *actor;
+    u8 actorKey;
+    u8 unk_35[3];
     LightSettings descriptor;
-    u8 pad3E[6];
-} Game19021CLocals;
+    u8 unk_3E[6];
+} CharacterFireLightSetup;
 
 void *memcpy(void *, const void *, u32);
 
-LightEffect *func_1519021C(s32 arg0, Actor *arg1, u8 arg2, s16 arg3, u8 arg4,
+LightEffect *character_fire_create_light(s32 parent, Actor *actor, u8 preset, s16 lifetime, u8 eventKey,
                    s32 group) {
-    Game19021CLocals locals;
+    CharacterFireLightSetup locals;
     LightEffect *result;
 
-    if (arg2 >= 0x18) {
+    if (preset >= 0x18) {
         return 0;
     }
-    locals.source = arg0;
-    locals.values[0] = D_800A67C0[arg2];
-    locals.values[1] = D_800A6760[arg2];
-    locals.values[2] = D_800A6820[arg2];
+    locals.parent = parent;
+    locals.values[0] = gLightFlickerPivots[preset];
+    locals.values[1] = gLightFlickerLows[preset];
+    locals.values[2] = gLightFlickerHighs[preset];
     locals.values[3] = 1.0f;
     locals.values[5] = 5.0f;
     locals.values[4] = 0.0f;
     locals.values[7] = 0.0f;
     locals.values[6] = 0.2489f;
-    locals.descriptor.flags = (arg3 == -1 ? 0 : 1) | 2;
+    locals.descriptor.flags = (lifetime == -1 ? 0 : 1) | 2;
     locals.descriptor.updateCallback = 0x12;
-    locals.descriptor.timer = arg3 == -1 ? 0x12C : arg3;
+    locals.descriptor.timer = lifetime == -1 ? 0x12C : lifetime;
     locals.descriptor.callbackSet = 0x25;
-    locals.node = arg1;
-    locals.color = arg1->unique_id;
-    locals.position[0] = (s32)arg1->x_position;
-    locals.position[1] = (s32)arg1->y_position;
-    locals.position[2] = (s32)arg1->z_position;
+    locals.actor = actor;
+    locals.actorKey = actor->unique_id;
+    locals.position[0] = (s32)actor->x_position;
+    locals.position[1] = (s32)actor->y_position;
+    locals.position[2] = (s32)actor->z_position;
     result = light_effect_create(&locals.descriptor, locals.position,
-                           0, 0xFF, 0xD1, 0, 0xFF, 0, 0x30, arg4, group);
+                           0, 0xFF, 0xD1, 0, 0xFF, 0, 0x30, eventKey, group);
     if (result != 0) {
-        memcpy(result + 1, &locals.node, 8);
-        memcpy(((Game19021CPayload *)(result + 1))->values, locals.values, 0x20);
-        memcpy(&((Game19021CPayload *)(result + 1))->source, &locals.source, 4);
+        memcpy(result + 1, &locals.actor, 8);
+        memcpy(((CharacterFireLightPayload *)(result + 1))->values, locals.values, 0x20);
+        memcpy(&((CharacterFireLightPayload *)(result + 1))->parent, &locals.parent, 4);
     }
     return result;
 }

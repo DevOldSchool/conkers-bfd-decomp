@@ -2638,7 +2638,7 @@
             "verified_revision": "working-tree"
           },
           "state": "matched",
-          "symbol": "func_15163A60",
+          "symbol": "light_effect_create_green_swing_for_object",
           "vram": "0x15163A60"
         }
       },
@@ -6837,7 +6837,7 @@
           },
           "size_bytes": 432,
           "state": "matched",
-          "symbol": "func_150121C0",
+          "symbol": "spark_light_create_model",
           "vram": "0x150121C0"
         }
       },
@@ -15159,7 +15159,7 @@
           },
           "size_bytes": 104,
           "state": "matched",
-          "symbol": "func_15009A38",
+          "symbol": "zone_light_start_owned_without_update",
           "vram": "0x15009A38"
         }
       },
@@ -15393,7 +15393,7 @@
           },
           "size_bytes": 44,
           "state": "matched",
-          "symbol": "func_15009EC8",
+          "symbol": "zone_light_start_without_update_32",
           "vram": "0x15009EC8"
         }
       },
@@ -68277,7 +68277,7 @@
           },
           "size_bytes": 204,
           "state": "matched",
-          "symbol": "func_150C7670",
+          "symbol": "spark_model_alpha_from_light",
           "vram": "0x150C7670"
         }
       },
@@ -68295,7 +68295,7 @@
           },
           "size_bytes": 52,
           "state": "matched",
-          "symbol": "func_150C773C",
+          "symbol": "model_effect_set_identity_matrix",
           "vram": "0x150C773C"
         }
       },
@@ -70797,7 +70797,7 @@
           },
           "size_bytes": 300,
           "state": "matched",
-          "symbol": "func_150EAE24",
+          "symbol": "light_effect_move_over_ground",
           "vram": "0x150EAE24"
         }
       },
@@ -74115,7 +74115,7 @@
           },
           "size_bytes": 16,
           "state": "matched",
-          "symbol": "func_15190454",
+          "symbol": "character_fire_unlink_light",
           "vram": "0x15190454"
         }
       },
@@ -74133,7 +74133,7 @@
           },
           "size_bytes": 44,
           "state": "matched",
-          "symbol": "func_15190464",
+          "symbol": "character_fire_light_free_later",
           "vram": "0x15190464"
         }
       },
@@ -78255,7 +78255,7 @@
           },
           "size_bytes": 44,
           "state": "matched",
-          "symbol": "func_15190490",
+          "symbol": "character_fire_light_free",
           "vram": "0x15190490"
         }
       },
@@ -83061,7 +83061,7 @@
           },
           "size_bytes": 436,
           "state": "matched",
-          "symbol": "func_1519021C",
+          "symbol": "character_fire_create_light",
           "vram": "0x1519021C"
         }
       },

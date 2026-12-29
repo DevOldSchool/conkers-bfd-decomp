@@ -10,9 +10,9 @@
 void sound_stop_dynamic(void *, void *, s32);
 void emission_points_release(s32);
 
-void func_15190490(LightEffect *arg0) {
-    func_15190454((struct Game1BD8B0Object *)arg0);
-    light_effect_free(arg0);
+void character_fire_light_free(LightEffect *light) {
+    character_fire_unlink_light((struct CharacterFireLight *)light);
+    light_effect_free(light);
 }
 void character_fire_release(CharacterFireEffect *owner) {
     CharacterFirePacket *packet = &owner->packet;

@@ -984,7 +984,7 @@ s32 falling_fragment_split_at_ground(void *);
 s32 fragment_test_ground_height(void *);
 s32 fragment_fade_by_height_and_time(void *);
 s32 explosion_debris_update_trail(void *);
-s32 func_150C7670(void *);
+s32 spark_model_alpha_from_light(void *);
 s32 func_150F4A38(void *);
 s32 model_0d_debris_hit_ground(void *, f32, f32, f32, f32, s32);
 s32 func_150BCFB8(ModelEffect *, s32, s32, s32, f32);
@@ -999,7 +999,7 @@ s32 model_0d_debris_hit_wall(void *, void *, f32, f32, f32);
 void explosion_debris_expire(void *);
 void func_151B5FCC(ModelEffect *);
 s32 model_effect_matrix_look_at_point(void *, void *);
-s32 func_150C773C(void *, s32);
+s32 model_effect_set_identity_matrix(void *, s32);
 s32 func_151B9310(s32, void *);
 void rocket_free_later(void *);
 void cutscene_model_with_trail_free_later(void *);
@@ -1049,7 +1049,7 @@ ModelEffectUpdateCallback gModelEffectUpdateCallbacks2[] = {
     (ModelEffectUpdateCallback)fragment_test_ground_height,
     (ModelEffectUpdateCallback)fragment_fade_by_height_and_time,
     (ModelEffectUpdateCallback)explosion_debris_update_trail,
-    (ModelEffectUpdateCallback)func_150C7670,
+    (ModelEffectUpdateCallback)spark_model_alpha_from_light,
     (ModelEffectUpdateCallback)func_150F4A38,
 };
 s32 (*gModelEffectGroundCallbacks[])(void *, f32, f32, f32, f32, void *) = {
@@ -1088,7 +1088,7 @@ s32 (*gModelEffectMatrixCallbacks[])(void *, void *) = {
     (ModelMatrixCallback)model_effect_build_scaled_matrix,
     (ModelMatrixCallback)model_effect_matrix_look_at_point,
     (ModelMatrixCallback)model_effect_build_matrix,
-    (ModelMatrixCallback)func_150C773C,
+    (ModelMatrixCallback)model_effect_set_identity_matrix,
     (ModelMatrixCallback)func_151B9310,
     (ModelMatrixCallback)model_effect_copy_joint_matrix,
 };

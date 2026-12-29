@@ -243,7 +243,7 @@ s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
         light_effect_send_event(0x24, 0x27, 0);
         break;
     case 23:
-        func_15163A60(arg1->args[0], 0xFF, 1);
+        light_effect_create_green_swing_for_object(arg1->args[0], 0xFF, 1);
         break;
     case 32: {
         void *object = actor_find_by_spawn_index(arg1->args[0] & 0xFFF);
