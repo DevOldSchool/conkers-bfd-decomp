@@ -1211,69 +1211,69 @@ typedef struct {
     u16 flags;
     s32 callbackSet;
     s8 updateCallback3, capacity;
-} Game152B38Spawn;
+} ColoredTrailSpawnPrefix;
 
 typedef struct {
-    f32 size;
+    f32 width;
     Vec3f velocity;
-    f32 spread;
-    u8 field14, field15, field16, field17, field18, field19, field1A;
-    u8 field1B, field1C, field1D, field1E, field1F, field20, field21;
-    s32 flags, mode;
-    s16 duration, period, repeat;
-    u8 field32;
-    f32 scale;
-    s8 field38, field39;
-} Game152B38Motion;
+    f32 gravity;
+    u8 flags, primMode, envMode, secondRed, secondGreen, secondBlue, alpha;
+    u8 red, green, blue, colorAlpha, intensity, renderMode, combineMode;
+    s32 geometrySet, geometryClear;
+    s16 fadeOutStart, fadeOutRate, widthDecayStart;
+    u8 widthDecayPaused;
+    f32 widthDecayFactor;
+    s8 pointCallback, lengthCallback;
+} ColoredTrailMotionParams;
 
 void *colored_trail_create(TrailEffectParams *, void *, s32, s32, u8, s32);
 
-void colored_trail_emit(Game152B38Config *arg0, u8 arg1, s32 group) {
+void colored_trail_emit(ColoredTrailEmission *emission, u8 eventKey, s32 group) {
     s32 count;
-    Game152B38Spawn spawn;
-    Game152B38Motion motion;
-    Game152B38Motion *motionPtr;
+    ColoredTrailSpawnPrefix spawn;
+    ColoredTrailMotionParams motion;
+    ColoredTrailMotionParams *motionPtr;
 
-    count = random_u32() % (u32)(arg0->countRange + 1) + arg0->countBase;
-    spawn.position = arg0->position;
-    spawn.flags = arg0->kind;
+    count = random_u32() % (u32)(emission->countRange + 1) + emission->countBase;
+    spawn.position = emission->position;
+    spawn.flags = emission->trailFlags;
     spawn.callbackSet = 10;
-    motion.field14 = arg0->unk_42;
-    motion.field15 = arg0->unk_43;
-    motion.field16 = arg0->unk_44;
-    motion.field20 = arg0->unk_57;
-    motion.field21 = arg0->unk_58;
-    motion.flags = arg0->flags;
-    motion.mode = arg0->mode;
-    motion.duration = arg0->duration;
-    motion.period = arg0->period;
-    motion.field38 = arg0->unk_70;
-    motion.field39 = arg0->unk_71;
-    motion.repeat = arg0->repeat;
-    motion.field32 = arg0->unk_6A;
-    motion.scale = arg0->scale;
+    motion.flags = emission->motionFlags;
+    motion.primMode = emission->primMode;
+    motion.envMode = emission->envMode;
+    motion.renderMode = emission->renderMode;
+    motion.combineMode = emission->combineMode;
+    motion.geometrySet = emission->geometrySet;
+    motion.geometryClear = emission->geometryClear;
+    motion.fadeOutStart = emission->fadeOutStart;
+    motion.fadeOutRate = emission->fadeOutRate;
+    motion.pointCallback = emission->pointCallback;
+    motion.lengthCallback = emission->lengthCallback;
+    motion.widthDecayStart = emission->widthDecayStart;
+    motion.widthDecayPaused = emission->widthDecayPaused;
+    motion.widthDecayFactor = emission->widthDecayFactor;
     motionPtr = &motion;
     if (count != 0) {
         do {
-            spawn.capacity = random_u32() % (u32)(arg0->burstRange + 1) + arg0->burstBase;
-            spawn.timer = random_u32() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
-            motion.size = random_fraction() * arg0->sizeRange + arg0->sizeBase;
-            motion.spread = random_fraction() * arg0->spreadRange + arg0->spreadBase;
+            spawn.capacity = random_u32() % (u32)(emission->capacityRange + 1) + emission->capacityBase;
+            spawn.timer = random_u32() % (u32)(emission->lifeRange + 1) + emission->lifeBase;
+            motion.width = random_fraction() * emission->widthRange + emission->widthBase;
+            motion.gravity = random_fraction() * emission->gravityRange + emission->gravityBase;
             math_spherical_to_vector(
-                random_u32() % (u32)(arg0->yawRange + 1) + arg0->yawBase,
-                random_u32() % (u32)(arg0->pitchRange + 1) + arg0->pitchBase,
-                random_fraction() * arg0->speedRange + arg0->speedBase,
+                random_u32() % (u32)(emission->yawRange + 1) + emission->yawBase,
+                random_u32() % (u32)(emission->pitchRange + 1) + emission->pitchBase,
+                random_fraction() * emission->speedRange + emission->speedBase,
                 &motion.velocity);
-            motion.field17 = arg0->colorBase[0] + random_u32() % (u32)(arg0->colorRange[0] + 1);
-            motion.field18 = arg0->colorBase[1] + random_u32() % (u32)(arg0->colorRange[1] + 1);
-            motion.field19 = arg0->colorBase[2] + random_u32() % (u32)(arg0->colorRange[2] + 1);
-            motion.field1A = arg0->colorBase[3] + random_u32() % (u32)(arg0->colorRange[3] + 1);
-            motion.field1B = arg0->fadeBase[0] + random_u32() % (u32)(arg0->fadeRange[0] + 1);
-            motion.field1C = arg0->fadeBase[1] + random_u32() % (u32)(arg0->fadeRange[1] + 1);
-            motion.field1D = arg0->fadeBase[2] + random_u32() % (u32)(arg0->fadeRange[2] + 1);
-            motion.field1E = arg0->fadeBase[3] + random_u32() % (u32)(arg0->fadeRange[3] + 1);
-            motion.field1F = arg0->unk_55 + random_u32() % (u32)(arg0->unk_56 + 1);
-            colored_trail_create((TrailEffectParams *)&spawn, NULL, (s32)motionPtr, 0, arg1, group);
+            motion.secondRed = emission->secondColorBase[0] + random_u32() % (u32)(emission->secondColorRange[0] + 1);
+            motion.secondGreen = emission->secondColorBase[1] + random_u32() % (u32)(emission->secondColorRange[1] + 1);
+            motion.secondBlue = emission->secondColorBase[2] + random_u32() % (u32)(emission->secondColorRange[2] + 1);
+            motion.alpha = emission->secondColorBase[3] + random_u32() % (u32)(emission->secondColorRange[3] + 1);
+            motion.red = emission->colorBase[0] + random_u32() % (u32)(emission->colorRange[0] + 1);
+            motion.green = emission->colorBase[1] + random_u32() % (u32)(emission->colorRange[1] + 1);
+            motion.blue = emission->colorBase[2] + random_u32() % (u32)(emission->colorRange[2] + 1);
+            motion.colorAlpha = emission->colorBase[3] + random_u32() % (u32)(emission->colorRange[3] + 1);
+            motion.intensity = emission->intensityBase + random_u32() % (u32)(emission->intensityRange + 1);
+            colored_trail_create((TrailEffectParams *)&spawn, NULL, (s32)motionPtr, 0, eventKey, group);
             count--;
         } while (count != 0);
     }

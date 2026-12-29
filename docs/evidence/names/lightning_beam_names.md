@@ -74,7 +74,7 @@ the respective parent slots before releasing the effects.
 copies 0x3C bytes from the spark configuration. The updater
 uses the first float as width, the next three as velocity and
 the fifth as gravity. The renderer reads the first RGB triple
-as the second color. This matches Game1897A0TrailSettings
+as the second color. This matches ColoredTrailMotion
 through its two signed callback indices at offsets 56 and 57.
 
 | Was | Name | Evidence |

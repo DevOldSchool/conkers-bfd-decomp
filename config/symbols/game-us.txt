@@ -8172,3 +8172,6 @@ lava_impact_create_effects = 0x1514B364; // type:func
 lava_trail_fade = 0x1514B844; // type:func
 lava_ground_beam_grow = 0x1514B87C; // type:func
 lava_ground_beam_fade = 0x1514B8B0; // type:func
+
+// Colored trail packets and point updates. Evidence: docs/evidence/names/colored_trail_motion_names.md
+gColoredTrailPointCallbacks = 0x8008B080;

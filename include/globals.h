@@ -498,7 +498,7 @@ extern void (*gActorStateEffectCallbacks[])(ActorStateEffect *);
 extern s8 *gActorStateEffectProfiles[];
 
 /* src/game/game_1897A0.c */
-extern s32 (*D_8008B080[])(void *);
+extern s32 (*gColoredTrailPointCallbacks[])(void *);
 extern s32 (*gColoredTrailLengthCallbacks[])(void *, void *);
 
 /* src/game/game_18A8F0.c */

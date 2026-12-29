@@ -14,7 +14,7 @@ typedef struct Game125A50Position {
 } Game125A50Position;
 
 /* The raw callee consumes only a0-a2; incoming a3 is not saved before its call. */
-void colored_trail_emit(Game152B38Config *, u8, s32);
+void colored_trail_emit(ColoredTrailEmission *, u8, s32);
 
 void actor_impact_white_sparks(s32 arg0, Game125A50Position *arg1, s32 arg2) {
     Vec3f position;
@@ -25,7 +25,7 @@ void actor_impact_white_sparks(s32 arg0, Game125A50Position *arg1, s32 arg2) {
     {
         LightSettings light;
         s32 coordinates[3];
-        Game152B38Config descriptor;
+        ColoredTrailEmission descriptor;
 
         light.flags = 3;
         light.updateCallback = -1;
@@ -39,24 +39,32 @@ void actor_impact_white_sparks(s32 arg0, Game125A50Position *arg1, s32 arg2) {
         descriptor.countBase = 8;
         descriptor.countRange = 0xC;
         descriptor.position = position;
-        descriptor.sizeBase = 3.07f;
-        descriptor.sizeRange = 6.2f;
-        descriptor.spreadBase = -0.96900004f;
-        descriptor.spreadRange = 0.71800005f;
+        descriptor.widthBase = 3.07f;
+        descriptor.widthRange = 6.2f;
+        descriptor.gravityBase = -0.96900004f;
+        descriptor.gravityRange = 0.71800005f;
         descriptor.speedBase = 15.0f;
         descriptor.speedRange = 30.0f;
         descriptor.yawBase = 0;
         descriptor.yawRange = 0xFF;
         descriptor.pitchBase = -0x40;
         descriptor.pitchRange = 0x50;
-        descriptor.burstBase = 3;
-        descriptor.burstRange = 1;
+        descriptor.capacityBase = 3;
+        descriptor.capacityRange = 1;
         descriptor.lifeBase = 0x14;
         descriptor.lifeRange = 0xF;
-        descriptor.kind = 1;
-        descriptor.unk_42 = 4;
-        descriptor.unk_43 = 2;
-        descriptor.unk_44 = 3;
+        descriptor.trailFlags = 1;
+        descriptor.motionFlags = 4;
+        descriptor.primMode = 2;
+        descriptor.envMode = 3;
+        descriptor.secondColorBase[0] = 0xFF;
+        descriptor.secondColorBase[1] = 0xFF;
+        descriptor.secondColorBase[2] = 0xFF;
+        descriptor.secondColorBase[3] = 0xFF;
+        descriptor.secondColorRange[0] = 0;
+        descriptor.secondColorRange[1] = 0;
+        descriptor.secondColorRange[2] = 0;
+        descriptor.secondColorRange[3] = 0;
         descriptor.colorBase[0] = 0xFF;
         descriptor.colorBase[1] = 0xFF;
         descriptor.colorBase[2] = 0xFF;
@@ -65,27 +73,19 @@ void actor_impact_white_sparks(s32 arg0, Game125A50Position *arg1, s32 arg2) {
         descriptor.colorRange[1] = 0;
         descriptor.colorRange[2] = 0;
         descriptor.colorRange[3] = 0;
-        descriptor.fadeBase[0] = 0xFF;
-        descriptor.fadeBase[1] = 0xFF;
-        descriptor.fadeBase[2] = 0xFF;
-        descriptor.fadeBase[3] = 0xFF;
-        descriptor.fadeRange[0] = 0;
-        descriptor.fadeRange[1] = 0;
-        descriptor.fadeRange[2] = 0;
-        descriptor.fadeRange[3] = 0;
-        descriptor.unk_55 = 0xFF;
-        descriptor.unk_56 = 0;
-        descriptor.unk_57 = 3;
-        descriptor.unk_58 = 0x24;
-        descriptor.flags = 0x200005;
-        descriptor.mode = 0x60600;
-        descriptor.duration = 8;
-        descriptor.period = 0x1F;
-        descriptor.repeat = 1;
-        descriptor.unk_6A = 0;
-        descriptor.scale = 1.0f;
-        descriptor.unk_70 = -1;
-        descriptor.unk_71 = 0;
+        descriptor.intensityBase = 0xFF;
+        descriptor.intensityRange = 0;
+        descriptor.renderMode = 3;
+        descriptor.combineMode = 0x24;
+        descriptor.geometrySet = 0x200005;
+        descriptor.geometryClear = 0x60600;
+        descriptor.fadeOutStart = 8;
+        descriptor.fadeOutRate = 0x1F;
+        descriptor.widthDecayStart = 1;
+        descriptor.widthDecayPaused = 0;
+        descriptor.widthDecayFactor = 1.0f;
+        descriptor.pointCallback = -1;
+        descriptor.lengthCallback = 0;
         descriptor.unk_72 = -1;
         descriptor.unk_73 = -1;
         colored_trail_emit(&descriptor, 0xFF, 1);

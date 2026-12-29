@@ -114,6 +114,7 @@
 | Body drip points, attached beams and landing, waiting for review | [Joint slots, size oscillation and the handoff to falling beams](body_drip_beams_names.md) |
 | Bite blood attachment and release, waiting for review | [Joint layouts and the change from attached to falling beams](bite_blood_beams_names.md) |
 | Lava and thrown debris impacts, waiting for review | [Ground probe, trail records and debris model selection](lava_and_piece_effects_names.md) |
+| Colored trail packets and point updates, waiting for review | [Trail lengths, motion, geometry and both colors](colored_trail_motion_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and
@@ -467,7 +468,7 @@ and its members carry the names of the effect's members. The one difference is
 | `Game1944C0MovingEffect` | `func_15167D84` | `Game1944C0MovingEffectParams` | 0x38 bytes to `0x10` |
 | `Game205C90Effect` | `func_151D8868` | `Game205C90EffectParams` | 8 bytes to `0xE` |
 | - | `func_15152190` | `RandomModelBurst` | each member is used as `rand % (range + 1) + base` |
-| - | `func_15152B38` | `Game152B38Config` | each member is used as `rand % (range + 1) + base` |
+| - | `func_15152B38` | `ColoredTrailEmission` | each member is used as `rand % (range + 1) + base` |
 | - | `func_15153F18` (`arg0`) | `Game17CAF0AngleRanges` | each member is used as `rand % (range + 1) + base` |
 | - | `func_15153F18` (`arg1`) | `Game153CCCConfig` | each member is used as `rand % (range + 1) + base` |
 | - | `func_15151D6C` | `Game151D6CConfig` | each member is used as `rand * range + base` |
@@ -483,7 +484,7 @@ shared names, and the call casts them. With the shared type the object changes.
 | --- | --- | --- | --- |
 | `CharacterFlamethrowerJetSpawn` | `effects/characterflamethrower.c` | 0x18 of 0x1C | the full size changes the stack frame |
 | `Game131F30Spawn` | `game_131F30.c` | 0x18 of 0x1C | the same |
-| `Game152B38Spawn` | `game_17CAF0.c` | 0x18 of 0x1C | the same |
+| `ColoredTrailSpawnPrefix` | `game_17CAF0.c` | 0x18 of 0x1C | the same |
 | `Game175250PrimaryPacket` | `game_175250.c` | 0x18 of 0x1C | the same |
 | `CharacterFlamethrowerSparkPacket` | `effects/characterflamethrower.c` | 0x4C of 0x58 | the same |
 | `ShotgunSparkPrefix` | `game_12CCF0.c` | 0x68 of 0x70 | the same |
@@ -525,7 +526,7 @@ settled. `screen_effect_create` and `func_15167D84` are defined in two of them
 | `MovingEffectParams` | `game_1CE2F0.c` |
 | `Game205C90EffectParams` | `game_16EE20.c` |
 | `RandomModelBurst` | `effects/blood.c`, `game_1E73B0.c` |
-| `Game152B38Config` | `game_1CE2F0.c` |
+| `ColoredTrailEmission` | `game_1CE2F0.c` |
 | `LiquidTrailEmission`, `LiquidTrailAngles` | `effects/blood.c`, `game_16EE20.c`, `game_1DC150.c` |
 | `Game151D6CConfig` | `game_1E73B0.c` |
 | `ModelListBurst` | `effects/blood.c` |

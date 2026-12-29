@@ -731,24 +731,24 @@ typedef struct RandomModelBurst {
 } RandomModelBurst;         // size 0x3C
 
 /* Argument of colored_trail_emit. */
-typedef struct Game152B38Config {
+typedef struct ColoredTrailEmission {
     s32 countBase, countRange;
     Vec3f position;
-    f32 sizeBase, sizeRange, spreadBase, spreadRange, speedBase, speedRange;
+    f32 widthBase, widthRange, gravityBase, gravityRange, speedBase, speedRange;
     s16 yawBase, yawRange, pitchBase, pitchRange;
-    s32 burstBase, burstRange;
+    s32 capacityBase, capacityRange;
     s16 lifeBase, lifeRange;
-    u16 kind;
-    u8 unk_42, unk_43, unk_44;
-    u8 colorBase[4], colorRange[4], fadeBase[4], fadeRange[4];
-    u8 unk_55, unk_56, unk_57, unk_58;
+    u16 trailFlags;
+    u8 motionFlags, primMode, envMode;
+    u8 secondColorBase[4], secondColorRange[4], colorBase[4], colorRange[4];
+    u8 intensityBase, intensityRange, renderMode, combineMode;
     u8 unk_59[3];
-    s32 flags, mode;
-    s16 duration, period, repeat;
-    u8 unk_6A, unk_6B;
-    f32 scale;
-    s8 unk_70, unk_71, unk_72, unk_73;
-} Game152B38Config;         // size 0x74
+    s32 geometrySet, geometryClear;
+    s16 fadeOutStart, fadeOutRate, widthDecayStart;
+    u8 widthDecayPaused, unk_6B;
+    f32 widthDecayFactor;
+    s8 pointCallback, lengthCallback, unk_72, unk_73;
+} ColoredTrailEmission;         // size 0x74
 
 /* Second argument of liquid_trail_emit. */
 typedef struct LiquidTrailEmission {
