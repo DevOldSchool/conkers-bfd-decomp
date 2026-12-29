@@ -301,7 +301,7 @@ void actor_impact_blood_burst(s32 arg0, Game1C1150Event *arg1, s32 arg2) {
         rumble_effect_create(&event, 0, 0xFF, 0);
     }
 }
-void func_151949E0(s32 arg0, s32 arg1, s32 arg2) {
+void actor_impact_noop_16(s32 attacker, s32 target, s32 action) {
 }
 typedef struct Game1C1150TimerState {
     u8 pad0[0x1A0];
@@ -720,20 +720,20 @@ void actor_impact_bite_blood(u8 *arg0, s32 arg1, s32 arg2) {
     bite_blood_burst_create(arg0, (void *) arg1);
     bite_blood_create(arg0, (u8 *)arg1, 0x3E8, 0xFF, 0);
 }
-void func_15195698(Actor *arg0, Actor *arg1, s32 arg2) {
-    if ((arg1->health == 0) && (arg1->playerIndex != 0xFF)) {
-        actor_burst_into_parts(arg1, 1, 1, 1, 1, 0, 0xFF, 1);
-        actor_hide_body((u8 *)arg1);
-        player_die(arg1, 6);
+void actor_impact_burst_dead_player(Actor *attacker, Actor *target, s32 action) {
+    if ((target->health == 0) && (target->playerIndex != 0xFF)) {
+        actor_burst_into_parts(target, 1, 1, 1, 1, 0, 0xFF, 1);
+        actor_hide_body((u8 *)target);
+        player_die(target, 6);
     }
-    if (arg0->id == 0x47) {
-        arg0->health = 0;
+    if (attacker->id == 0x47) {
+        attacker->health = 0;
     }
 }
 
 void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 
-void func_15195738(s32 arg0, s32 arg1, s32 arg2) {
+void actor_impact_rumble_view_0(s32 attacker, s32 target, s32 action) {
     Game205C90EffectParams packet;
 
     packet.flags = 1;

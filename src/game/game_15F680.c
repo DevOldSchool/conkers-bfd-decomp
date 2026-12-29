@@ -993,8 +993,8 @@ s32 explosion_debris_hit_ground(void *, f32, s32, f32, f32);
 s32 pipe_fragment_hit_ground(void *, s32, s32, s32, f32);
 s32 head_model_land(void *, s32, s32, s32, f32, s32);
 s32 head_part_land(void *, s32, s32, s32, f32, s32);
-s32 func_150C01DC(void *, s32, s32, s32, f32);
-s32 func_150C0648(ModelEffect *, f32, f32, f32, f32, s32);
+s32 rock_fragment_break_on_ground(void *, s32, s32, s32, f32);
+s32 impact_debris_split_or_bounce(ModelEffect *, f32, f32, f32, f32, s32);
 s32 func_150B8F44(void *, void *, f32, f32, f32);
 void explosion_debris_expire(void *);
 void func_151B5FCC(ModelEffect *);
@@ -1066,8 +1066,8 @@ s32 (*gModelEffectGroundCallbacks[])(void *, f32, f32, f32, f32, void *) = {
     (ModelGroundCallback)model_effect_bounce_until_slow,
     (ModelGroundCallback)fragment_bounce_with_sound,
     (ModelGroundCallback)model_effect_bounce_with_sound,
-    (ModelGroundCallback)func_150C01DC,
-    (ModelGroundCallback)func_150C0648,
+    (ModelGroundCallback)rock_fragment_break_on_ground,
+    (ModelGroundCallback)impact_debris_split_or_bounce,
 };
 s32 (*gModelEffectSecondListCallbacks[])(void *, f32, f32, f32, f32) = {
     NULL,

@@ -4296,28 +4296,28 @@ void actor_event_go_to_time(void) {
         gActorCurrent->specialCounter = 0;
     }
 }
-void func_15074BD8(s32 arg0, s32 arg1, s32 arg2) {
+void actor_impact_noop_0(s32 attacker, s32 target, s32 action) {
 }
-void func_15074BEC(s32 arg0, s32 arg1, s32 arg2) {
+void actor_impact_noop_1(s32 attacker, s32 target, s32 action) {
 }
-typedef struct Game981E0SightActor {
-    u8 pad0[0x239];
+typedef struct ImpactRuleTarget {
+    u8 unk_0[0x239];
     u8 hitRuleSet;
-} Game981E0SightActor;
+} ImpactRuleTarget;
 
 void collision_get_actor_ground(void *, void *);
-void func_150C04C0(void *, s32, s32, u8, u8, s32);
+void impact_create_splitting_debris(void *, s32, s32, u8, u8, s32);
 
-void func_15074C00(s32 arg0, Game981E0SightActor *arg1, s32 arg2) {
-    f32 sp44[3];
-    u8 sp20[0x24];
+void actor_impact_rule_5_debris(s32 attacker, ImpactRuleTarget *target, s32 action) {
+    f32 position[3];
+    u8 ground[0x24];
 
-    if ((arg1->hitRuleSet & 0x7F) == 5) {
-        collision_get_actor_ground(sp20, arg1);
-        sp44[0] = D_800CC2C0;
-        sp44[1] = D_800CC2C4;
-        sp44[2] = D_800CC2C8;
-        func_150C04C0(sp44, (s32) sp20, 0x16, 1, 0xFF, 0);
+    if ((target->hitRuleSet & 0x7F) == 5) {
+        collision_get_actor_ground(ground, target);
+        position[0] = D_800CC2C0;
+        position[1] = D_800CC2C4;
+        position[2] = D_800CC2C8;
+        impact_create_splitting_debris(position, (s32) ground, 0x16, 1, 0xFF, 0);
     }
 }
 f32 math_atan2(f32, f32);
@@ -4351,8 +4351,8 @@ void actor_impact_thrown_object(Actor *arg0, Actor *arg1, s32 arg2) {
                                       0x14, 0, 0xFF, 0);
     }
 }
-void func_15074DEC(Actor *arg0, s32 arg1, s32 arg2) {
-    arg0->unk2E8 = 1;
+void actor_impact_set_attacker_word_1(Actor *attacker, s32 target, s32 action) {
+    attacker->unk2E8 = 1;
 }
 void particle_emitter_create_impact_pair(s32, s32, u8, s32);
 void *joint_emitter_create_preset(void *, s16, s16, u8, u8, s32, const void *);
@@ -4432,8 +4432,8 @@ void actor_impact_recoil(Actor *arg0, s32 arg1, s32 arg2) {
     arg0->gravity = 5.0f;
     arg0->y_velocity = 12.0f;
 }
-void func_150750A4(f32 *arg0, s32 arg1, s32 arg2) {
-    arg0[9] = 5.0f;
+void actor_impact_set_gravity_5(f32 *attacker, s32 target, s32 action) {
+    attacker[9] = 5.0f;
 }
 /* Call context: actor_hide_body: unique active project prototype */
 void actor_hide_body(u8 *);
@@ -4466,7 +4466,7 @@ s32 *actor_find_rider(s32 arg0) {
 
 void animation_end_play_follow_up(void);
 
-typedef void (*Game981E0ActionHandler)(void *, void *, u8 *);
+typedef void (*ActorImpactCallback)(void *, void *, u8 *);
 
 /*
  * This unit's complete .data section, 0x80086150-0x80086728 plus
@@ -4577,41 +4577,41 @@ Game6AD30Callback *gActorEventCallbacks[] = {
 u32 D_80086690[] = { 0x0FA10CDF };
 /* Action handlers game_83300 calls by handler index. */
 void (*gActorImpactCallbacks[])(void *, void *, u8 *) = {
-    (Game981E0ActionHandler)func_15074BD8,
-    (Game981E0ActionHandler)func_15074BEC,
-    (Game981E0ActionHandler)effect_impact_lava_boulder,
-    (Game981E0ActionHandler)func_15074C00,
-    (Game981E0ActionHandler)actor_impact_thrown_object,
-    (Game981E0ActionHandler)effect_impact_fire_imp,
-    (Game981E0ActionHandler)func_15074DEC,
-    (Game981E0ActionHandler)actor_impact_smoke_create,
-    (Game981E0ActionHandler)actor_impact_attacker_blood_sprays,
-    (Game981E0ActionHandler)actor_impact_bite_and_grab,
-    (Game981E0ActionHandler)actor_impact_blood_ahead,
-    (Game981E0ActionHandler)actor_impact_blood_burst,
-    (Game981E0ActionHandler)actor_impact_grab_joint_7,
-    (Game981E0ActionHandler)actor_impact_set_attacker_script,
-    (Game981E0ActionHandler)actor_impact_throw_to_spot,
-    (Game981E0ActionHandler)actor_impact_grab,
-    (Game981E0ActionHandler)func_151949E0,
-    (Game981E0ActionHandler)actor_impact_recoil,
-    (Game981E0ActionHandler)actor_impact_gib,
-    (Game981E0ActionHandler)actor_impact_fire_with_damage,
-    (Game981E0ActionHandler)actor_impact_lose_head,
-    (Game981E0ActionHandler)actor_impact_throw_pieces,
-    (Game981E0ActionHandler)actor_impact_burst_upper_body,
-    (Game981E0ActionHandler)actor_impact_flash_and_gib,
-    (Game981E0ActionHandler)actor_impact_explode,
-    (Game981E0ActionHandler)actor_impact_white_sparks,
-    (Game981E0ActionHandler)actor_impact_fire,
-    (Game981E0ActionHandler)actor_impact_hit_from_side,
-    (Game981E0ActionHandler)actor_impact_wound_spray,
-    (Game981E0ActionHandler)func_150750A4,
-    (Game981E0ActionHandler)actor_impact_kill,
-    (Game981E0ActionHandler)actor_impact_damage_part_4,
-    (Game981E0ActionHandler)actor_impact_bite_blood,
-    (Game981E0ActionHandler)actor_impact_wound_spray_small,
-    (Game981E0ActionHandler)func_15195698,
-    (Game981E0ActionHandler)effect_impact_lava,
-    (Game981E0ActionHandler)func_15195738,
+    (ActorImpactCallback)actor_impact_noop_0,
+    (ActorImpactCallback)actor_impact_noop_1,
+    (ActorImpactCallback)effect_impact_lava_boulder,
+    (ActorImpactCallback)actor_impact_rule_5_debris,
+    (ActorImpactCallback)actor_impact_thrown_object,
+    (ActorImpactCallback)effect_impact_fire_imp,
+    (ActorImpactCallback)actor_impact_set_attacker_word_1,
+    (ActorImpactCallback)actor_impact_smoke_create,
+    (ActorImpactCallback)actor_impact_attacker_blood_sprays,
+    (ActorImpactCallback)actor_impact_bite_and_grab,
+    (ActorImpactCallback)actor_impact_blood_ahead,
+    (ActorImpactCallback)actor_impact_blood_burst,
+    (ActorImpactCallback)actor_impact_grab_joint_7,
+    (ActorImpactCallback)actor_impact_set_attacker_script,
+    (ActorImpactCallback)actor_impact_throw_to_spot,
+    (ActorImpactCallback)actor_impact_grab,
+    (ActorImpactCallback)actor_impact_noop_16,
+    (ActorImpactCallback)actor_impact_recoil,
+    (ActorImpactCallback)actor_impact_gib,
+    (ActorImpactCallback)actor_impact_fire_with_damage,
+    (ActorImpactCallback)actor_impact_lose_head,
+    (ActorImpactCallback)actor_impact_throw_pieces,
+    (ActorImpactCallback)actor_impact_burst_upper_body,
+    (ActorImpactCallback)actor_impact_flash_and_gib,
+    (ActorImpactCallback)actor_impact_explode,
+    (ActorImpactCallback)actor_impact_white_sparks,
+    (ActorImpactCallback)actor_impact_fire,
+    (ActorImpactCallback)actor_impact_hit_from_side,
+    (ActorImpactCallback)actor_impact_wound_spray,
+    (ActorImpactCallback)actor_impact_set_gravity_5,
+    (ActorImpactCallback)actor_impact_kill,
+    (ActorImpactCallback)actor_impact_damage_part_4,
+    (ActorImpactCallback)actor_impact_bite_blood,
+    (ActorImpactCallback)actor_impact_wound_spray_small,
+    (ActorImpactCallback)actor_impact_burst_dead_player,
+    (ActorImpactCallback)effect_impact_lava,
+    (ActorImpactCallback)actor_impact_rumble_view_0,
 };

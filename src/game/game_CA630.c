@@ -42,7 +42,7 @@ s32 placed_object_smoke_emitter_create(u8, u8, s32);
 void func_151CD35C(s32);
 void music_post_cue(u32, s32);
 void *actor_electric_shock_create(void *, s16, u8, s32);
-void func_150BEF7C(s32);
+void particle_emitter_create_mirrored_z_pair(s32);
 void rain_set_mode(s32);
 s32 ground_fire_sweep_between_points(s32, s32, s32, s32, s32, s32, s32, s32);
 s32 ground_fire_sweep_toward_actor(s32, s32, s32, s32, s32, f32);
@@ -181,7 +181,7 @@ s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
     }
         break;
     case 1:
-        func_150BEF7C(arg1->args[0]);
+        particle_emitter_create_mirrored_z_pair(arg1->args[0]);
         return 1;
     case 2:
         D_800D9920 = 1;

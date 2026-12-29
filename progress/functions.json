@@ -24519,7 +24519,7 @@
           },
           "size_bytes": 20,
           "state": "matched",
-          "symbol": "func_15074BD8",
+          "symbol": "actor_impact_noop_0",
           "vram": "0x15074BD8"
         }
       },
@@ -24537,7 +24537,7 @@
           },
           "size_bytes": 20,
           "state": "matched",
-          "symbol": "func_15074BEC",
+          "symbol": "actor_impact_noop_1",
           "vram": "0x15074BEC"
         }
       },
@@ -24555,7 +24555,7 @@
           },
           "size_bytes": 128,
           "state": "matched",
-          "symbol": "func_15074C00",
+          "symbol": "actor_impact_rule_5_debris",
           "vram": "0x15074C00"
         }
       },
@@ -24591,7 +24591,7 @@
           },
           "size_bytes": 24,
           "state": "matched",
-          "symbol": "func_15074DEC",
+          "symbol": "actor_impact_set_attacker_word_1",
           "vram": "0x15074DEC"
         }
       },
@@ -24735,7 +24735,7 @@
           },
           "size_bytes": 32,
           "state": "matched",
-          "symbol": "func_150750A4",
+          "symbol": "actor_impact_set_gravity_5",
           "vram": "0x150750A4"
         }
       },
@@ -49467,7 +49467,7 @@
           },
           "size_bytes": 20,
           "state": "matched",
-          "symbol": "func_151949E0",
+          "symbol": "actor_impact_noop_16",
           "vram": "0x151949E0"
         }
       },
@@ -49773,7 +49773,7 @@
           },
           "size_bytes": 160,
           "state": "matched",
-          "symbol": "func_15195698",
+          "symbol": "actor_impact_burst_dead_player",
           "vram": "0x15195698"
         }
       },
@@ -49791,7 +49791,7 @@
           },
           "size_bytes": 120,
           "state": "matched",
-          "symbol": "func_15195738",
+          "symbol": "actor_impact_rumble_view_0",
           "vram": "0x15195738"
         }
       },
@@ -53103,7 +53103,7 @@
           },
           "size_bytes": 1036,
           "state": "matched",
-          "symbol": "func_15150400",
+          "symbol": "model_effect_emit_with_ground",
           "vram": "0x15150400"
         }
       },
@@ -86787,7 +86787,7 @@
           },
           "size_bytes": 376,
           "state": "matched",
-          "symbol": "func_150BEF7C",
+          "symbol": "particle_emitter_create_mirrored_z_pair",
           "vram": "0x150BEF7C"
         }
       },
@@ -86895,7 +86895,7 @@
           },
           "size_bytes": 740,
           "state": "matched",
-          "symbol": "func_150C01DC",
+          "symbol": "rock_fragment_break_on_ground",
           "vram": "0x150C01DC"
         }
       },
@@ -86913,7 +86913,7 @@
           },
           "size_bytes": 392,
           "state": "matched",
-          "symbol": "func_150C04C0",
+          "symbol": "impact_create_splitting_debris",
           "vram": "0x150C04C0"
         }
       },
@@ -86931,7 +86931,7 @@
           },
           "size_bytes": 872,
           "state": "matched",
-          "symbol": "func_150C0648",
+          "symbol": "impact_debris_split_or_bounce",
           "vram": "0x150C0648"
         }
       },

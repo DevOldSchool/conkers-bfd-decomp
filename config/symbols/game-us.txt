@@ -7507,3 +7507,22 @@ gModelResourceTextureLists = 0x800DC640;
 gModelEffectSecondListCallbacks = 0x80089970;
 gModelEffectImpactCallbacks = 0x80089988;
 model_effect_update_impact = 0x151332DC; // type:func
+
+// Actor impact slots and splitting model debris. Evidence: docs/evidence/names/impact_debris_names.md
+actor_impact_noop_0 = 0x15074BD8; // type:func
+actor_impact_noop_1 = 0x15074BEC; // type:func
+actor_impact_rule_5_debris = 0x15074C00; // type:func
+actor_impact_set_attacker_word_1 = 0x15074DEC; // type:func
+actor_impact_noop_16 = 0x151949E0; // type:func
+actor_impact_set_gravity_5 = 0x150750A4; // type:func
+actor_impact_burst_dead_player = 0x15195698; // type:func
+actor_impact_rumble_view_0 = 0x15195738; // type:func
+impact_create_splitting_debris = 0x150C04C0; // type:func
+gImpactDebrisScale = 0x800A0108;
+model_effect_emit_with_ground = 0x15150400; // type:func
+impact_debris_split_or_bounce = 0x150C0648; // type:func
+gSplitDebrisScale = 0x800A010C;
+rock_fragment_break_on_ground = 0x150C01DC; // type:func
+gRockFragmentChipModel = 0x800A0100;
+gRockFragmentChipScale = 0x800A0104;
+particle_emitter_create_mirrored_z_pair = 0x150BEF7C; // type:func

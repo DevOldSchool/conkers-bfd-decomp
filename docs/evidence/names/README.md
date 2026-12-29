@@ -75,6 +75,7 @@
 | Actor stream profiles and pulsing drops, waiting for review | [Actor stream profiles and pulsing drops](actor_stream_drop_names.md) |
 | Head part masks, models and fragment bursts, waiting for review | [Head part masks, models and fragment bursts](head_part_names.md) |
 | Model resources, scaling and impact motion, waiting for review | [Model resources, scaling and impact motion](model_effect_impact_names.md) |
+| Actor impact slots and splitting model debris, waiting for review | [Actor impact slots and splitting model debris](impact_debris_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

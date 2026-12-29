@@ -1240,7 +1240,7 @@ void actor_hide_head(void *);
 void func_150AF738(s16, u8, void *);
 void haybot_ground_effect(void *, s32, s32);
 void hay_covered_haybot_ground_effect(Actor *, u8, s32);
-void func_150BEF7C(s32);
+void particle_emitter_create_mirrored_z_pair(s32);
 void cutscene_emit_negative_z_sprays(u8);
 void cutscene_emit_positive_z_spray(u8);
 void cutscene_emit_spray_lines(u8);
@@ -1588,7 +1588,7 @@ s32 cutscene_handle_playback_event(CutsceneCommandFields *command, s32 track, s3
                         sceneIndex, 0);
                     break;
                 case 1:
-                    func_150BEF7C(delta);
+                    particle_emitter_create_mirrored_z_pair(delta);
                     break;
                 case 2:
                 {
