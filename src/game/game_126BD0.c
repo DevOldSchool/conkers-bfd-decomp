@@ -7,33 +7,33 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
 
-typedef struct Game126BD0Message {
-    s32 value;
+typedef struct DamageStageSelection {
+    s32 zone;
     u8 selector;
-} Game126BD0Message;
+} DamageStageSelection;
 
 
-void func_150F9720(u8 arg0) {
-    Game126BD0Message message;
+void damage_stages_finish_pair(u8 pairIndex) {
+    DamageStageSelection message;
 
-    message.value = 0;
-    message.selector = D_800A1C40[arg0].first;
+    message.zone = 0;
+    message.selector = gDamageStageSelectorPairs[pairIndex].first;
     timed_effect_send_event((void *)(s32)&message, 0x42);
-    message.selector = D_800A1C40[arg0].second;
+    message.selector = gDamageStageSelectorPairs[pairIndex].second;
     timed_effect_send_event((void *)(s32)&message, 0x42);
 }
 void func_150F9788(u8 *arg0) {
 
 }
 
-void damage_stages_free_later(void *arg0) {
-    func_150F9788(arg0);
-    timed_effect_free_later(arg0);
+void damage_stages_free_later(void *timer) {
+    func_150F9788(timer);
+    timed_effect_free_later(timer);
 }
 
-void damage_stages_free(void *arg0) {
-    func_150F9788(arg0);
-    timed_effect_free(arg0);
+void damage_stages_free(void *timer) {
+    func_150F9788(timer);
+    timed_effect_free(timer);
 }
 void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 void matrix_transform_offsets(s32 *, s32 *, s32, s32);

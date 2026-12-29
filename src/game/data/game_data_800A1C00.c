@@ -28,8 +28,8 @@ const u8 gDamageStageObjectIds[8][8] = {
     { 198, 197, 196, 195, 194, 193, 192, 191 },
     { 190, 189, 188, 187, 186, 185, 184, 183 },
 };
-/* The two selectors that func_150F9720 sends for a number from a level message; four rows are what fits. */
-const Game126BD0LookupRecord D_800A1C40[4] = { { 0, 4 }, { 1, 5 }, { 2, 6 }, { 3, 7 } };
+/* The two selectors that damage_stages_finish_pair sends for a number from a level message; four rows are what fits. */
+const DamageStageSelectorPair gDamageStageSelectorPairs[4] = { { 0, 4 }, { 1, 5 }, { 2, 6 }, { 3, 7 } };
 /* The two ends of a beam in a joint's space (cutscene_create_joint_23_flash). */
 const Vec3f gSceneFlashMuzzleOffset = { -124.0f, -8.0f, 28.0f };
 const Vec3f gSceneFlashEndOffset = { -170.0f, -8.0f, 28.0f };

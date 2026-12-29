@@ -867,7 +867,7 @@ u8 bubble_update_wobble_and_surface(u8 *, s32);
 s32 sprite_effect_sway_and_damp(s32, s32);
 void sprite_effect_bob_and_wobble(void *, void *);
 s32 func_15108658(SpriteEffect *, s32);
-s32 func_150E8824(s32, s32);
+s32 smoke_column_sprite_sway(s32, s32);
 s32 volcano_race_smoke_update(SpriteEffect *, s32);
 s32 volcano_race_flash_update(u8 *, s32);
 s32 gun_smoke_sprite_update(s32, s32);
@@ -941,7 +941,7 @@ Game15D730Update gSpriteEffectUpdateCallbacks[] = {
     (Game15D730Update)sprite_effect_sway_and_damp,
     (Game15D730Update)sprite_effect_bob_and_wobble,
     (Game15D730Update)func_15108658,
-    (Game15D730Update)func_150E8824,
+    (Game15D730Update)smoke_column_sprite_sway,
     (Game15D730Update)sprite_effect_damp_vertical,
     (Game15D730Update)sprite_effect_test_landing,
     (Game15D730Update)sprite_effect_damp_and_test_landing,

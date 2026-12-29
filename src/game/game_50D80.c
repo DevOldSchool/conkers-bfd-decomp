@@ -413,7 +413,7 @@ void patch_mesh_enable_once(void);
 void func_150F5340(void);
 void cutscene_create_throne_image(s32, s32, s32, s32);
 void zone_drifting_model_emitter_create(u8, s32);
-void func_150FAD28(void);
+void level_enable_zone_25_lights(void);
 void cutscene_create_frontend_image(s32, s32, s32);
 void view_set_clip_planes(s32, f32, f32);
 void trail_effect_send_event(s32, u8);
@@ -771,7 +771,7 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
                 patch_mesh_enable_once();
                 break;
             case 13:
-                func_150FAD28();
+                level_enable_zone_25_lights();
                 break;
             case 14:
                 func_150F5340();

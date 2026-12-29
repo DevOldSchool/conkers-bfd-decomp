@@ -13,24 +13,24 @@ void level_wmp_main_war_init(void) {
     func_15103800();
 }
 
-typedef struct Game3F1F0State {
-    void *owner;
-    u8 index;
-    s8 flag;
-    s16 randomValue;
-    s8 unk8;
-    u8 pad9[3];
-    s32 values[8];
-    f32 unk2C;
-    f32 unk30;
-    f32 unk34;
-    f32 unk38;
-    s16 unk3C;
-    u8 pad3E[2];
-    f32 positionX;
-    f32 positionZ;
+typedef struct DamageStageSpawn {
+    void *zone;
+    u8 selector;
+    s8 mirrorAngles;
+    s16 stageTimer;
+    s8 stage;
+    u8 unk_9[3];
+    s32 objects[8];
+    f32 pendingMist;
+    f32 pendingSmokeBursts;
+    f32 pendingDebrisBursts;
+    f32 pendingSparks;
+    s16 soundTimer;
+    u8 unk_3E[2];
+    f32 originX;
+    f32 originZ;
     f32 radius;
-} Game3F1F0State;
+} DamageStageSpawn;
 
 typedef struct DamageStageZonePattern {
     u8 unk_0[0x15];
@@ -46,52 +46,52 @@ void *memcpy(void *, const void *, u32);
 Zone *zone_find_last_matching(s32 start, s32 end, u16 matchMask, Zone *pattern);
 
 s32 zone_create_damage_stages(void *owner) {
-    Game3F1F0State state;
+    DamageStageSpawn state;
     DamageStageZonePattern pattern;
-    u8 *object;
+    u8 *timer;
     u8 i;
-    s8 flag;
+    s8 mirrorAngles;
 
     bzero(&state, sizeof(state));
-    state.unk8 = 0;
-    state.randomValue = (random_u32() % 121U) + 0x12C;
-    state.owner = owner;
-    state.index = ((s32 *)owner)[7];
-    if (state.index >= 4) {
-        flag = 1;
+    state.stage = 0;
+    state.stageTimer = (random_u32() % 121U) + 0x12C;
+    state.zone = owner;
+    state.selector = ((s32 *)owner)[7];
+    if (state.selector >= 4) {
+        mirrorAngles = 1;
     } else {
-        flag = 0;
+        mirrorAngles = 0;
     }
-    state.flag = flag;
+    state.mirrorAngles = mirrorAngles;
 
     for (i = 0; i < 8; i++) {
-        state.values[i] = (s32)placed_object_find_by_id(gDamageStageObjectIds[i][state.index]);
+        state.objects[i] = (s32)placed_object_find_by_id(gDamageStageObjectIds[i][state.selector]);
     }
 
-    state.unk3C = 0;
-    state.unk2C = 0.0f;
-    state.unk30 = 0.0f;
-    state.unk34 = 0.0f;
-    state.unk38 = 0.0f;
+    state.soundTimer = 0;
+    state.pendingMist = 0.0f;
+    state.pendingSmokeBursts = 0.0f;
+    state.pendingDebrisBursts = 0.0f;
+    state.pendingSparks = 0.0f;
     {
         Zone *position;
 
         pattern.kind = 3;
         pattern.subType = 0x15;
-        pattern.index = state.index;
+        pattern.index = state.selector;
         position = zone_find_last_matching(0, gZoneCount, 0x11A0, (Zone *)&pattern);
         if (position != 0) {
-            state.positionX = position->x;
-            state.positionZ = position->z;
+            state.originX = position->x;
+            state.originZ = position->z;
             state.radius = position->halfWidth;
         } else {
             state.radius = 10.0f;
         }
     }
 
-    object = timer_callback_object_create(0x12C, -1, -1, -1, 0, 0x38, 0x4C, 0xFF, 1);
-    if (object != 0) {
-        memcpy(object + 0x28, &state, sizeof(state));
+    timer = timer_callback_object_create(0x12C, -1, -1, -1, 0, 0x38, 0x4C, 0xFF, 1);
+    if (timer != 0) {
+        memcpy(timer + 0x28, &state, sizeof(state));
     }
 
     return 1;

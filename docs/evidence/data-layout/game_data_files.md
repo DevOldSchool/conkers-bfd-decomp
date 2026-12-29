@@ -85,7 +85,7 @@ Sizes, in `config/symbols/game-us.txt`, each the size of the definition:
 | `D_8008851C` | `u16[6]` | 0xC | its file's last object; eight zero bytes of section padding follow |
 | `D_800A2CD0`, `D_800A2CE8`, `D_800A2CEC`, `D_800A2D04` | `u8[7][3]`, `u8[1][3]`, `u8[7][3]`, `u8[7][3]` | 0x15, 0x3, 0x15, 0x15 | padding follows each |
 | `gPipeStreamPointLifetimes`, `gPipeStreamCapacities` | `s16[3]`, `s32[3]` | 0x6, 0xC | padding follows the first; code reads the low half of each word of the second |
-| `D_800A0938`, `D_800A094C` | `u8[6][3]` each | 0x12 | two padding bytes follow each; nothing names the second |
+| `gRotatingLightColors`, `gLightUnusedColorPairs` | `u8[6][3]` each | 0x12 | two padding bytes follow each and the second table has no known reader |
 | `D_8008F9A4` | `Game1D6570Choices` | 0x6 | two padding bytes follow |
 | `D_8008FE44` | `s8[16]` | 0x10 | code reads the second and the fifth slot by their own addresses |
 | `D_8008FE54`, `D_8008FE6C`, `D_8008FE84` | `s8[23]` each | 0x17 | one padding byte follows each; code reads elements by their own addresses, and the byte after the first and after the third (`0x8008FE6B`, `0x8008FE9B`) is also named by code, the first as the end of a loop over the 23 entries, the second as the element before the next table |
@@ -150,7 +150,7 @@ relocation.
 | `game_data_800A7230.c` | `0x800A7230`-`0x800A7240` | 16 | `game_1A8060`, `game_AEB40` | two morph vertex sets |
 | `game_data_8008D680.c` | `.data 0x8008D680`-`0x8008D68C` (placed to `0x8008D690`) | 12 | `game_1BC650`, `game_1BDA00` | two callback tables of one and two entries |
 | `game_data_800A0010.c` | `0x800A0010`-`0x800A0068` | 88 | `effects/sfx_w1_bee_cavern` | ten and one model ids with their scales |
-| `game_data_800A08F0.c` | `0x800A08F0`-`0x800A0990` | 160 | `game_FF0E0`, `game_40490`, `game_CA630` | six beam ends, six light colours, six colours without a reader, three placements |
+| `game_data_800A08F0.c` | `0x800A08F0`-`0x800A0990` | 160 | `game_FF0E0`, `game_40490`, `game_CA630` | six beam ends, six light colours, six colours without a reader, three motion presets |
 | `game_data_800A1C00.c` | `0x800A1C00`-`0x800A1C60` | 96 | `game_3F1F0`, `game_126BD0` | an 8 by 8 table of object ids, four selector pairs, two beam ends |
 | `game_data_8008FD70.c` | `.data 0x8008FD70`-`0x8008FEED` (placed to `0x8008FEF0`) | 381 | `game_20B0D0`, `game_20AE20`, `game_20B050`, `game_215960` and 37 earlier units (named below) | 42 menu variables, the twelve mode callbacks, the 16 player slots, three tables of the 23 options and four tables by page and by team |
 | `game_data_80088720.c` | `.data 0x80088720`-`0x80088740` | 32 | `game_E5E90`, `game_E6A10`, `game_35EC0` | two actor pointers, a position, three sound ids |
@@ -936,21 +936,21 @@ With a split, the tables are the second object's own.
 `game_FF0E0`. `func_150D1C30` of that unit reads the six beam ends,
 `func_15014B60` of `game_40490` the six light colours for the lights it
 creates with the effect, and `func_1509D8FC` of `game_CA630` sends one of
-three placements to the effect after a check that the index is 0 to 2. That
+three motion presets to the effect after a check that the index is 0 to 2. That
 call casts the constant row to `void *`: `func_151494E0` of `game_1765E0`
 hands its message on to the event callbacks, which take it without `const`,
 so its parameter cannot be `const`. The 18
 bytes at `0x800A094C`, a second set of six colours by their form, have no
-reader and are defined as such. `GameFF0E0Placement` moved from
+reader and are defined as such. `RotatingLightPreset` moved from
 `game_FF0E0.c` to `include/game_effects.h`. The block is 0xA0 bytes on
 16-byte addresses at both ends with no zero run inside, so nothing shows
 where its object ends: `game_FF0E0`'s whole `.rodata`, the head of
 `game_FFBA0`'s, or an object of its own are all possible.
 
 `game_data_800A1C00.c`: `func_15011D60` of `game_3F1F0` reads one column of
-the 8 by 8 id table in a loop over its rows; `func_150F9720` of `game_126BD0`
-reads the two bytes of `D_800A1C40[n]`, and `func_150F97EC` passes the two
-points to the beam spawner. `Game126BD0LookupRecord` moved from
+the 8 by 8 id table in a loop over its rows; `damage_stages_finish_pair` of `game_126BD0`
+reads the two bytes of `gDamageStageSelectorPairs[n]`, and `func_150F97EC` passes the two
+points to the beam spawner. `DamageStageSelectorPair` moved from
 `game_126BD0.c` to `include/game_objects.h`; the points were declared `s32`
 and are `Vec3f`. The tables stand directly before `game_125A50`'s literals,
 and `game_126BD0` links right after that unit, which fits one original object

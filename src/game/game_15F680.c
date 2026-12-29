@@ -9,14 +9,14 @@
  */
 
 typedef struct {
-    s32 field0;
-    s32 field4;
-} Func15133E3CData;
+    s32 first;
+    s32 second;
+} ModelEffectTypePair;
 
 /* The two effect kinds (0x19 and 0x48) that model_effect_send_event sends an event to.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Func15133E3CData gModelEffectTypes = { 25, 72 };
+const ModelEffectTypePair gModelEffectTypes = { 25, 72 };
 
 typedef struct ModelGroundObject {
     u8 unk_00[0x4F];
@@ -866,11 +866,11 @@ void model_effect_destroy_with_actor_event(ModelEffect *arg0, EffectEvent *arg1,
 }
 void effect_send_event(void *, s32, s32, u8);
 
-void model_effect_send_event(s32 arg0, u8 arg1) {
-    Func15133E3CData sp18;
+void model_effect_send_event(s32 event, u8 code) {
+    ModelEffectTypePair types;
 
-    sp18 = gModelEffectTypes;
-    effect_send_event(&sp18, 2, arg0, arg1);
+    types = gModelEffectTypes;
+    effect_send_event(&types, 2, event, code);
 }
 /* Call context: model_effect_bind_texture: unique active project prototype */
 s32 model_effect_bind_texture(s32, u16, u8, s32);
@@ -971,7 +971,7 @@ s32 shot_impact_model_swing(u8 *);
 s32 model_effect_bob_and_spin(void *);
 s32 model_effect_update_expanding(u8 *);
 s32 lab_model_update_swing(ModelEffect *);
-s32 func_150E971C(void *);
+s32 model_effect_move_and_test_mark_height(void *);
 s32 model_effect_update_pulse(u8 *);
 s32 slow_bullet_update(void *);
 s32 cutscene_slow_bullet_update(void *);
@@ -987,7 +987,7 @@ s32 explosion_debris_update_trail(void *);
 s32 spark_model_alpha_from_light(void *);
 s32 func_150F4A38(void *);
 s32 model_0d_debris_hit_ground(void *, f32, f32, f32, f32, s32);
-s32 func_150BCFB8(ModelEffect *, s32, s32, s32, f32);
+s32 model_effect_bounce_or_settle(ModelEffect *, s32, s32, s32, f32);
 s32 model_effect_bounce_on_ground(void *, s32, s32, s32, f32, void *);
 s32 explosion_debris_hit_ground(void *, f32, s32, f32, f32);
 s32 pipe_fragment_hit_ground(void *, s32, s32, s32, f32);
@@ -1033,7 +1033,7 @@ ModelEffectUpdateCallback gModelEffectUpdateCallbacks[] = {
     (ModelEffectUpdateCallback)model_effect_bob_and_spin,
     (ModelEffectUpdateCallback)model_effect_update_expanding,
     (ModelEffectUpdateCallback)lab_model_update_swing,
-    (ModelEffectUpdateCallback)func_150E971C,
+    (ModelEffectUpdateCallback)model_effect_move_and_test_mark_height,
     (ModelEffectUpdateCallback)model_effect_update_pulse,
     (ModelEffectUpdateCallback)slow_bullet_update,
     (ModelEffectUpdateCallback)cutscene_slow_bullet_update,
@@ -1055,7 +1055,7 @@ ModelEffectUpdateCallback gModelEffectUpdateCallbacks2[] = {
 s32 (*gModelEffectGroundCallbacks[])(void *, f32, f32, f32, f32, void *) = {
     NULL,
     (ModelGroundCallback)model_0d_debris_hit_ground,
-    (ModelGroundCallback)func_150BCFB8,
+    (ModelGroundCallback)model_effect_bounce_or_settle,
     (ModelGroundCallback)model_effect_bounce_on_ground,
     (ModelGroundCallback)explosion_debris_hit_ground,
     (ModelGroundCallback)pipe_fragment_hit_ground,

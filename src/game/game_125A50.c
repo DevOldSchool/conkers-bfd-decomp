@@ -93,71 +93,71 @@ void actor_impact_white_sparks(s32 arg0, Game125A50Position *arg1, s32 arg2) {
 }
 
 void zone_send_timed_effect_event(s32 actor, s32 zone) {
-    s32 sp18[2];
+    s32 message[2];
 
-    sp18[0] = zone;
-    timed_effect_send_event(&sp18[0], 0x3F);
+    message[0] = zone;
+    timed_effect_send_event(&message[0], 0x3F);
 }
-typedef struct Game125A50Item {
-    u8 pad0[0x10];
+typedef struct DamageStageObject {
+    u8 unk_0[0x10];
     s16 x;
     s16 y;
     s16 z;
-    u8 pad16[0x58];
-    u8 active;
-} Game125A50Item;
+    u8 unk_16[0x58];
+    u8 disabled;
+} DamageStageObject;
 
-typedef struct Game125A50Group {
-    s32 id;
-    u8 key;
-    u8 flags;
-    s16 timer;
-    u8 count;
-    u8 pad9[3];
-    Game125A50Item *items[8];
-    f32 dustRate;
-    f32 smokeRate;
-    f32 sparkRate;
-    f32 debrisRate;
+typedef struct DamageStageState {
+    s32 zone;
+    u8 selector;
+    u8 mirrorAngles;
+    s16 stageTimer;
+    u8 stage;
+    u8 unk_9[3];
+    DamageStageObject *objects[8];
+    f32 pendingMist;
+    f32 pendingSmokeBursts;
+    f32 pendingDebrisBursts;
+    f32 pendingSparks;
     s16 soundTimer;
-    u8 pad3E[2];
+    u8 unk_3E[2];
     f32 originX;
     f32 originZ;
     f32 radius;
-} Game125A50Group;
+} DamageStageState;
 
-typedef struct Game125A50Owner {
-    u8 pad0;
-    u8 unk_1;
-    u8 pad2[0xA];
-    u8 unk_C;
-    u8 padD[0x1B];
-    Game125A50Group group;
-} Game125A50Owner;
+typedef struct DamageStageEffect {
+    u8 type;
+    u8 group;
+    u8 unk_2[0xA];
+    u8 eventKey;
+    u8 unk_D[0x1B];
+    DamageStageState stages;
+} DamageStageEffect;
 
-typedef struct Game125A50Message {
-    s32 id;
-    u8 key;
-} Game125A50Message;
+typedef struct DamageStageEvent {
+    s32 zone;
+    u8 selector;
+} DamageStageEvent;
 
-void damage_stages_advance(Game125A50Owner *arg0);
+void damage_stages_advance(DamageStageEffect *effect);
 
-void damage_stages_event(Game125A50Owner *arg0, Game125A50Message *arg1, u8 arg2) {
-    Game125A50Group *group = &arg0->group;
+void damage_stages_event(DamageStageEffect *effect, DamageStageEvent *message, u8 code) {
+    DamageStageState *stages = &effect->stages;
 
-    if (arg2 == 0x42) {
-        if (group->key == arg1->key) {
+    if (code == 0x42) {
+        if (stages->selector == message->selector) {
             u8 i;
 
             for (i = 0; i < 7; i++) {
-                group->items[i]->active = 1;
+                stages->objects[i]->disabled = 1;
             }
-            group->items[7]->active = 0;
-            group->count = 7;
+            stages->objects[7]->disabled = 0;
+            stages->stage = 7;
         }
-    } else if (arg2 == 0x3F) {
-        if (group->id == arg1->id) {
-            damage_stages_advance(arg0);
+    } else if (code == 0x3F) {
+        if (stages->zone == message->zone) {
+            damage_stages_advance(effect);
         }
     }
 }
@@ -170,11 +170,11 @@ void math_spherical_to_vector(s16, s16, f32, void *);
 void *model_effect_create_with_params(ModelEffectParams *, s32, s32, void *, s32, u8, s32);
 void *liquid_mist_create(u8, f32 *, f32 *, f32, f32, f32, f32, s16, u8, s16, s16, u8, u8, s32);
 
-void damage_stages_advance(Game125A50Owner *arg0) {
-    Game125A50Group *group;
-    s32 count;
+void damage_stages_advance(DamageStageEffect *effect) {
+    DamageStageState *stages;
+    s32 matches;
 
-    count = 0;
+    matches = 0;
     {
         Actor *actor;
         s32 i;
@@ -182,35 +182,35 @@ void damage_stages_advance(Game125A50Owner *arg0) {
         actor = gActors;
         for (i = 0; i < 25; i++) {
             if (actor->id == 0x98 && actor->animationId.uh == 0x1EB && actor->unk222 == 0) {
-                count++;
+                matches++;
             }
             actor++;
         }
     }
-    group = &arg0->group;
-    if (count != 0) {
-        if (group->count < 7) {
-            group->timer -= gFrameTicks * count;
-            if (group->timer < 0) {
+    stages = &effect->stages;
+    if (matches != 0) {
+        if (stages->stage < 7) {
+            stages->stageTimer -= gFrameTicks * matches;
+            if (stages->stageTimer < 0) {
                 Game205C90EffectParams event;
 
-                sound_play((random_u32() % 3U) + 0x2B3, 0x5DC0, 0, 0, -1, group->items[group->count]->x,
-                              group->items[group->count]->y, group->items[group->count]->z, 500, 1000);
-                group->items[group->count]->active = 1;
-                group->count++;
-                group->items[group->count]->active = 0;
-                camera_shake_effect_create(7, 0, NULL, arg0->unk_C, arg0->unk_1);
+                sound_play((random_u32() % 3U) + 0x2B3, 0x5DC0, 0, 0, -1, stages->objects[stages->stage]->x,
+                              stages->objects[stages->stage]->y, stages->objects[stages->stage]->z, 500, 1000);
+                stages->objects[stages->stage]->disabled = 1;
+                stages->stage++;
+                stages->objects[stages->stage]->disabled = 0;
+                camera_shake_effect_create(7, 0, NULL, effect->eventKey, effect->group);
                 event.flags = 1;
                 event.timer = 0x19;
                 event.viewMask = 1;
                 event.strength = 8;
                 event.updateCallback = -1;
-                rumble_effect_create(&event, 0, arg0->unk_C, arg0->unk_1);
-                group->timer = (random_u32() % 31U) + 0x46;
+                rumble_effect_create(&event, 0, effect->eventKey, effect->group);
+                stages->stageTimer = (random_u32() % 31U) + 0x46;
             }
         }
-        group->soundTimer -= gFrameTicks * count;
-        if (group->soundTimer < 0) {
+        stages->soundTimer -= gFrameTicks * matches;
+        if (stages->soundTimer < 0) {
             Game205C90EffectParams event;
 
             event.flags = 1;
@@ -218,33 +218,33 @@ void damage_stages_advance(Game125A50Owner *arg0) {
             event.viewMask = 1;
             event.strength = (random_u32() & 3) + 1;
             event.updateCallback = -1;
-            rumble_effect_create(&event, 0, arg0->unk_C, arg0->unk_1);
-            sound_play((random_u32() & 3) + 0x6D6, 0x5DC0, 0, 0, -1, group->items[group->count]->x,
-                          group->items[group->count]->y, group->items[group->count]->z, 500, 1000);
-            group->soundTimer = (random_u32() % 151U) + 0x96;
+            rumble_effect_create(&event, 0, effect->eventKey, effect->group);
+            sound_play((random_u32() & 3) + 0x6D6, 0x5DC0, 0, 0, -1, stages->objects[stages->stage]->x,
+                          stages->objects[stages->stage]->y, stages->objects[stages->stage]->z, 500, 1000);
+            stages->soundTimer = (random_u32() % 151U) + 0x96;
         }
-        group->debrisRate += (0.020000001f + random_fraction() * 0.025f) * (gFrameTimeStep * count);
-        if (group->debrisRate > 1.0f) {
-            s16 sign;
+        stages->pendingSparks += (0.020000001f + random_fraction() * 0.025f) * (gFrameTimeStep * matches);
+        if (stages->pendingSparks > 1.0f) {
+            s16 angleSign;
             Vec3f position;
 
-            sign = (group->flags & 1) ? -1 : 1;
+            angleSign = (stages->mirrorAngles & 1) ? -1 : 1;
             do {
-                math_polar_to_xy(((random_u32() % 126U) - 0xDC) * sign, group->radius, &position.x, &position.z);
+                math_polar_to_xy(((random_u32() % 126U) - 0xDC) * angleSign, stages->radius, &position.x, &position.z);
                 position.y = (random_fraction() * 150.0f) + 30.0f;
-                position.x += group->originX;
-                position.z += group->originZ;
-                spark_burst_create(&position, arg0->unk_C, arg0->unk_1);
-                group->debrisRate -= 1.0f;
-            } while (group->debrisRate > 1.0f);
+                position.x += stages->originX;
+                position.z += stages->originZ;
+                spark_burst_create(&position, effect->eventKey, effect->group);
+                stages->pendingSparks -= 1.0f;
+            } while (stages->pendingSparks > 1.0f);
         }
-        group->sparkRate += (0.020000001f + random_fraction() * 0.060000002f) * (gFrameTimeStep * count);
-        if (group->sparkRate > 1.0f) {
-            s16 sign;
-            s16 m;
+        stages->pendingDebrisBursts += (0.020000001f + random_fraction() * 0.060000002f) * (gFrameTimeStep * matches);
+        if (stages->pendingDebrisBursts > 1.0f) {
+            s16 angleSign;
+            s16 debrisLeft;
             ModelEffectParams debris;
 
-            sign = (group->flags & 1) ? -1 : 1;
+            angleSign = (stages->mirrorAngles & 1) ? -1 : 1;
             debris.groundOffset = 1.0f;
             debris.bounce = 1.0f;
             debris.scale.x = 1.0f;
@@ -273,13 +273,13 @@ void damage_stages_advance(Game125A50Owner *arg0) {
             do {
                 s16 angle;
 
-                m = (random_u32() % 7U) + 5;
-                angle = ((random_u32() % 126U) - 0xDC) * sign;
-                math_polar_to_xy(angle, group->radius, &debris.position.x, &debris.position.z);
+                debrisLeft = (random_u32() % 7U) + 5;
+                angle = ((random_u32() % 126U) - 0xDC) * angleSign;
+                math_polar_to_xy(angle, stages->radius, &debris.position.x, &debris.position.z);
                 debris.position.y = (random_fraction() * 150.0f) + 30.0f;
-                debris.position.x += group->originX;
-                debris.position.z += group->originZ;
-                while (m > 0) {
+                debris.position.x += stages->originX;
+                debris.position.z += stages->originZ;
+                while (debrisLeft > 0) {
                     debris.timer = (random_u32() & 0xF) + 0x23;
                     debris.xzScale = debris.yScale = (random_fraction() * 0.012f) + 0.005f;
                     debris.rotation.x = random_fraction() * 360.0f;
@@ -291,18 +291,18 @@ void damage_stages_advance(Game125A50Owner *arg0) {
                     debris.rotationSpeed.z = (random_fraction() * 32.41f) + -16.205f;
                     debris.gravity = (random_fraction() * 0.337f) + -1.177f;
                     model_effect_create_with_params(&debris, 3, 1, NULL, 0, 0xFF, 1);
-                    m--;
+                    debrisLeft--;
                 }
-                group->sparkRate -= 1.0f;
-            } while (group->sparkRate > 1.0f);
+                stages->pendingDebrisBursts -= 1.0f;
+            } while (stages->pendingDebrisBursts > 1.0f);
         }
-        group->smokeRate += (0.055000003f + random_fraction() * 0.05f) * (gFrameTimeStep * count);
-        if (group->smokeRate > 1.0f) {
-            s16 sign;
-            s32 n;
+        stages->pendingSmokeBursts += (0.055000003f + random_fraction() * 0.05f) * (gFrameTimeStep * matches);
+        if (stages->pendingSmokeBursts > 1.0f) {
+            s16 angleSign;
+            s32 smokeLeft;
             SpriteEffectParams smoke;
 
-            sign = (group->flags & 1) ? -1 : 1;
+            angleSign = (stages->mirrorAngles & 1) ? -1 : 1;
             smoke.texture = 0x86;
             smoke.modes = 0x4404;
             smoke.geometrySet = 0x200005;
@@ -337,13 +337,13 @@ void damage_stages_advance(Game125A50Owner *arg0) {
                 u32 random0;
                 s16 angle;
 
-                n = (random_u32() % 13U) + 7;
-                angle = ((random_u32() % 126U) - 0xDC) * sign;
-                math_polar_to_xy(angle, group->radius, &smoke.position.x, &smoke.position.z);
+                smokeLeft = (random_u32() % 13U) + 7;
+                angle = ((random_u32() % 126U) - 0xDC) * angleSign;
+                math_polar_to_xy(angle, stages->radius, &smoke.position.x, &smoke.position.z);
                 smoke.position.y = (random_fraction() * 150.0f) + 30.0f;
-                smoke.position.x += group->originX;
-                smoke.position.z += group->originZ;
-                while (n > 0) {
+                smoke.position.x += stages->originX;
+                smoke.position.z += stages->originZ;
+                while (smokeLeft > 0) {
                     smoke.timer = (random_u32() % 21U) + 0x1E;
                     smoke.alpha = (random_u32() % 156U) + 100;
                     smoke.halfWidth = smoke.halfHeight = (random_fraction() * 110.0f) + 70.0f;
@@ -357,33 +357,33 @@ void damage_stages_advance(Game125A50Owner *arg0) {
                                   (random_fraction() * 10.0f) + 6.0f, &smoke.velocity);
                     smoke.gravity = (random_fraction() * 0.268f) + -0.38700002f;
                     sprite_effect_create_with_ground(&smoke, 1, NULL, 0, 0xFF, 1);
-                    n--;
+                    smokeLeft--;
                 }
-                group->smokeRate -= 1.0f;
-            } while (group->smokeRate > 1.0f);
+                stages->pendingSmokeBursts -= 1.0f;
+            } while (stages->pendingSmokeBursts > 1.0f);
         }
-        group->dustRate += (0.33600003f + random_fraction() * 0.126f) * (gFrameTimeStep * count);
-        if (group->dustRate > 1.0f) {
-            s16 sign;
+        stages->pendingMist += (0.33600003f + random_fraction() * 0.126f) * (gFrameTimeStep * matches);
+        if (stages->pendingMist > 1.0f) {
+            s16 angleSign;
             Vec3f position;
             Vec3f velocity;
 
-            sign = (group->flags & 1) ? -1 : 1;
+            angleSign = (stages->mirrorAngles & 1) ? -1 : 1;
             do {
                 s16 angle;
 
-                angle = ((random_u32() % 126U) - 0xDC) * sign;
-                math_polar_to_xy(angle, group->radius, &position.x, &position.z);
+                angle = ((random_u32() % 126U) - 0xDC) * angleSign;
+                math_polar_to_xy(angle, stages->radius, &position.x, &position.z);
                 position.y = (random_fraction() * 150.0f) + 30.0f;
-                position.x += group->originX;
-                position.z += group->originZ;
+                position.x += stages->originX;
+                position.z += stages->originZ;
                 math_spherical_to_vector((random_u32() % 9U) + angle - 4, (random_u32() & 7) - 0x10,
                               (random_fraction() * 6.0f) + 4.0f, &velocity);
                 liquid_mist_create(8, &position.x, &velocity.x, (random_fraction() * 200.0f) + 200.0f, 1.025439f, 0.938816f,
                               (random_fraction() * 0.20700002f) + -0.16900001f, (random_u32() % 21U) + 0x23,
                               (random_u32() % 121U) + 100, 0x32, 5, 0, 0xFF, 1);
-                group->dustRate -= 1.0f;
-            } while (group->dustRate > 1.0f);
+                stages->pendingMist -= 1.0f;
+            } while (stages->pendingMist > 1.0f);
         }
     }
 }

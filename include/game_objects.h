@@ -943,11 +943,11 @@ typedef struct Game1A8060Config {
     u16 vertexCounts[3];
 } Game1A8060Config;
 
-/* D_800A1C40: the two selectors that func_150F9720 of game_126BD0 sends as message 0x42 for one number. */
-typedef struct Game126BD0LookupRecord {
+/* damage_stages_finish_pair sends both selectors in a row of gDamageStageSelectorPairs with event 0x42. */
+typedef struct DamageStageSelectorPair {
     u8 first;
     u8 second;
-} Game126BD0LookupRecord;
+} DamageStageSelectorPair;
 
 /* The Canyon emitter copies both texture indices before choosing one at random. */
 typedef struct CanyonBeamTextures {

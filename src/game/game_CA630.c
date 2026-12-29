@@ -21,12 +21,12 @@ typedef struct GameCA630Command {
 } GameCA630Command;
 
 void *actor_find_by_spawn_index(s32);
-void func_150BD070(u8, s32);
-void func_150FAD28(void);
+void event_explode_zones_76_77(u8, s32);
+void level_enable_zone_25_lights(void);
 void zone_drifting_model_emitter_create(u8, s32);
-void func_15108120(Actor *, u8, s32);
+void actor_burst_with_smoke_column(Actor *, u8, s32);
 void actor_splash_and_tint_green(void *, u8, s32);
-void func_150FAD78(void);
+void level_disable_zone_25_lights(void);
 void func_150FCFD4(Actor *, u8, s32);
 void patch_mesh_enable_once(void);
 void action_marker_show(s32, s32, f32);
@@ -48,7 +48,7 @@ s32 ground_fire_sweep_between_points(s32, s32, s32, s32, s32, s32, s32, s32);
 s32 ground_fire_sweep_toward_actor(s32, s32, s32, s32, s32, f32);
 s32 ground_fire_sweep_toward_actor_with_sound(s32, s32, s32, s32, s32, s32, s32, s32, f32);
 void explosion_with_aftermath_create(f32 *, u8, s32);
-void func_150E81A8(u8, u8, s32);
+void event_create_indexed_explosion(u8, u8, s32);
 void distant_blast_create(void);
 void scrolling_overlay_create(s16);
 void actor_explode_into_fragments(void *, u8, s32);
@@ -58,10 +58,10 @@ s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
 
     switch (arg0) {
     case 51:
-        func_150BD070(0xFF, 1);
+        event_explode_zones_76_77(0xFF, 1);
         break;
     case 49:
-        func_150FAD28();
+        level_enable_zone_25_lights();
         break;
     case 48:
         zone_drifting_model_emitter_create(0xFF, 1);
@@ -70,7 +70,7 @@ s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
         void *object = actor_find_by_spawn_index(arg1->args[0] & 0xFFF);
 
         if (object != NULL) {
-            func_15108120(object, 0xFF, 1);
+            actor_burst_with_smoke_column(object, 0xFF, 1);
         }
     }
         break;
@@ -83,7 +83,7 @@ s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
     }
         break;
     case 44:
-        func_150FAD78();
+        level_disable_zone_25_lights();
         break;
     case 42: {
         void *object = actor_find_by_spawn_index(arg1->args[0] & 0xFFF);
@@ -228,7 +228,7 @@ s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
             position.z = arg1->args[3];
             explosion_with_aftermath_create(&position.x, 0xFF, 1);
         } else {
-            func_150E81A8(id, 0xFF, 1);
+            event_create_indexed_explosion(id, 0xFF, 1);
         }
     }
         break;
@@ -262,7 +262,7 @@ void scrolling_overlay_fade_out(s16);
 void dog_fish_destroy_animated_quads(void);
 void ground_fire_sweep_stop(s32);
 void event_create_explosion_with_fragments(void);
-void func_150F9720(u8);
+void damage_stages_finish_pair(u8);
 
 s32 event_dispatch_effect_native_4(s32 arg0, s32 *arg1) {
     Actor *temp_v0;
@@ -272,7 +272,7 @@ s32 event_dispatch_effect_native_4(s32 arg0, s32 *arg1) {
         event_create_explosion_with_fragments();
         return;
     case 39:
-        func_150F9720(arg1[1]);
+        damage_stages_finish_pair(arg1[1]);
         return;
     case 38:
         light_effect_send_event(0x29, 0x18, 0);
@@ -409,7 +409,7 @@ s32 event_command_effect(s32 arg0, s32 arg1, GameCA630Input *arg2) {
             if (index < 0 || index >= 3) return 1;
             /* The row is sent as an event message. timed_effect_send_event hands a message on to the event callbacks, which
              * take it without const, so its parameter cannot be const and the constant row is cast. */
-            timed_effect_send_event((void *)&D_800A0960[index], 0x32);
+            timed_effect_send_event((void *)&gRotatingLightPresets[index], 0x32);
             return;
         }
         return;

@@ -72,9 +72,9 @@ const TracerSegment gTracerPositiveXPathStart = { { 4176.0f, 214.0f, 4711.0f }, 
 const TracerSegment gTracerPositiveXPathMiddle = { { 3843.0f, 240.0f, 6531.0f }, { 3730.0f, -266.0f, 8330.0f } };
 const TracerSegment gTracerPositiveXPathEnd = { { 3730.0f, -266.0f, 8330.0f }, { 3603.0f, -866.0f, 9595.0f } };
 
-/* Effect positions; func_150E81A8 reads rows 4 to 7 (it checks arg0 for those four values), so rows 0 to 3 are
- * not read. */
-const Vec3f D_800A1290[8] = {
+/* Effect positions; event_create_indexed_explosion reads rows 4 to 7 (it checks index for those four
+ * values), so rows 0 to 3 are not read. */
+const Vec3f gEventExplosionPositions[8] = {
     { -780.895f, -32.0f, 2153.627f },
     { -172.0f, -32.0f, 942.0f },
     { -852.0f, -32.0f, -638.0f },
@@ -87,8 +87,8 @@ const Vec3f D_800A1290[8] = {
 
 /* The kind and scale factor of the one particle type that distant_blast_debris_source_update emits: it picks the entry with
  * random % 1. */
-const u8 D_800A12F0[1] = { 7 };
-const f32 D_800A12F4[1] = { 0.1f };
+const u8 gBlastDebrisModelIds[1] = { 7 };
+const f32 gBlastDebrisScales[1] = { 0.1f };
 
 void tracer_start_on_weighted_line(Vec3f *start);
 void tracer_start_in_zone(Vec3f *start);
@@ -709,98 +709,98 @@ void *scorch_mark_create(f32 arg0, u8 arg1, s32 arg2, f32 *arg3, s16 arg4, u8 ar
     return result;
 }
 
-typedef struct GameE81A8Effect {
-    s16 field00, field02, field04, field06;
-    s32 field08, field0C;
+typedef struct EventExplosionSpread {
+    s16 yawBase, yawRange, pitchBase, pitchRange;
+    s32 streamCountBase, streamCountRange;
     Vec3f position;
-    f32 field1C, field20, field24, field28, field2C, field30;
-    s32 field34, field38;
-    f32 field3C, field40, field44, field48;
-    s16 field4C, field4E, field50, field52, field54, field56;
-    s8 field58;
-} GameE81A8Effect;
+    f32 speedBase, speedRange, sizeBase, sizeRange, growthBase, growthRange;
+    s32 countBase, countRange;
+    f32 scatterRadius, damping, gravityBase, gravityRange;
+    s16 lifeBase, lifeRange, alphaBase, alphaRange, fadeSteps, trackSteps;
+    s8 callbackIndex;
+} EventExplosionSpread;
 
 void particle_spread_create(s16 *, u8, s32);
 
-void func_150E81A8(u8 arg0, u8 arg1, s32 group) {
+void event_create_indexed_explosion(u8 index, u8 eventKey, s32 group) {
     Vec3f position;
-    GameE81A8Effect effect;
-    Game205C90EffectParams event;
+    EventExplosionSpread spread;
+    Game205C90EffectParams rumble;
 
-    if (arg0 == 4 || arg0 == 5 || arg0 == 6 || arg0 == 7) {
-        position = D_800A1290[arg0];
+    if (index == 4 || index == 5 || index == 6 || index == 7) {
+        position = gEventExplosionPositions[index];
         position.y += 200.0f;
-        explosion_light_create(&position.x, arg1, group);
-        effect.field00 = 0;
-        effect.field02 = 0xFF;
-        effect.field04 = -0x40;
-        effect.field06 = 0x4D;
-        effect.field08 = 0xA;
-        effect.field0C = 5;
-        effect.position = position;
-        effect.field1C = 252.0f;
-        effect.field20 = 117.0f;
-        effect.field24 = 308.0f;
-        effect.field28 = 256.0f;
-        effect.field34 = 4;
-        effect.field38 = 7;
-        effect.field4C = 0x19;
-        effect.field4E = 0xF;
-        effect.field50 = 0x64;
-        effect.field52 = 0x64;
-        effect.field54 = 0xC;
-        effect.field56 = 0x14;
-        effect.field58 = 0;
-        effect.field2C = 699.0f;
-        effect.field30 = 511.0f;
-        effect.field3C = 27.0f;
-        effect.field40 = 0.78200006f;
-        effect.field44 = -0.93000007f;
-        effect.field48 = 0.73f;
-        particle_spread_create(&effect.field00, arg1, group);
-        event.flags = 1;
-        event.timer = ((u32)random_u32() % 11U) + 0x1E;
-        event.strength = 8;
-        event.updateCallback = -1;
-        event.viewMask = 1;
-        rumble_effect_create(&event, 0, 0xFF, 0);
+        explosion_light_create(&position.x, eventKey, group);
+        spread.yawBase = 0;
+        spread.yawRange = 0xFF;
+        spread.pitchBase = -0x40;
+        spread.pitchRange = 0x4D;
+        spread.streamCountBase = 0xA;
+        spread.streamCountRange = 5;
+        spread.position = position;
+        spread.speedBase = 252.0f;
+        spread.speedRange = 117.0f;
+        spread.sizeBase = 308.0f;
+        spread.sizeRange = 256.0f;
+        spread.countBase = 4;
+        spread.countRange = 7;
+        spread.lifeBase = 0x19;
+        spread.lifeRange = 0xF;
+        spread.alphaBase = 0x64;
+        spread.alphaRange = 0x64;
+        spread.fadeSteps = 0xC;
+        spread.trackSteps = 0x14;
+        spread.callbackIndex = 0;
+        spread.growthBase = 699.0f;
+        spread.growthRange = 511.0f;
+        spread.scatterRadius = 27.0f;
+        spread.damping = 0.78200006f;
+        spread.gravityBase = -0.93000007f;
+        spread.gravityRange = 0.73f;
+        particle_spread_create(&spread.yawBase, eventKey, group);
+        rumble.flags = 1;
+        rumble.timer = ((u32)random_u32() % 11U) + 0x1E;
+        rumble.strength = 8;
+        rumble.updateCallback = -1;
+        rumble.viewMask = 1;
+        rumble_effect_create(&rumble, 0, 0xFF, 0);
     }
 }
 
-void smoke_column_create(void *arg0, s16 arg1, u8 arg2, s32 group) {
+void smoke_column_create(void *position, s16 lifetime, u8 eventKey, s32 group) {
     struct {
-        Vec3f header;
-        f32 value;
+        Vec3f position;
+        f32 pending;
     } packet;
-    u8 *temp_v0;
+    u8 *timer;
 
-    packet.header = *(Vec3f *)arg0;
-    packet.value = 0.0f;
-    temp_v0 = timer_callback_object_create(arg1 == -1 ? 0x12C : arg1, -1, 0x28, -1, arg1 == -1 ? 0 : 1, 0, 0x10,
-        (s32)arg2, group);
-    if (temp_v0 == 0) {
+    packet.position = *(Vec3f *)position;
+    packet.pending = 0.0f;
+    timer = timer_callback_object_create(lifetime == -1 ? 0x12C : lifetime, -1, 0x28, -1,
+                                         lifetime == -1 ? 0 : 1, 0, 0x10, (s32)eventKey, group);
+    if (timer == 0) {
         return;
     }
-    memcpy(temp_v0 + 0x28, &packet, 0x10);
+    memcpy(timer + 0x28, &packet, 0x10);
 }
-typedef struct GameE8470Extension {
-    s8 field0, field1, field2, field3;
-    f32 field4, field8;
-} GameE8470Extension;
+typedef struct SmokeColumnSway {
+    s8 phaseX, phaseZ, stepX, stepZ;
+    f32 amplitudeX, amplitudeZ;
+} SmokeColumnSway;
 
-typedef struct GameE8470State {
+typedef struct SmokeColumnState {
     Vec3f position;
     f32 pending;
-} GameE8470State;
+} SmokeColumnState;
 
-void smoke_column_update(TimedEffect *arg0) {
+void smoke_column_update(TimedEffect *timer) {
     SpriteEffect *result;
     SpriteEffectParams packet;
-    GameE8470Extension extension;
+    SmokeColumnSway sway;
     s32 firstFlip, secondFlip;
-    GameE8470State *state;
+    SmokeColumnState *state;
 
-    state = (GameE8470State *)(arg0 + 1);
+    state = (SmokeColumnState *)(timer + 1);
     state->pending += (0.099999994f + random_fraction() * 0.0879f) * gFrameTimeStep;
     if (state->pending > 1.0f) {
         f32 speedScale;
@@ -814,8 +814,8 @@ void smoke_column_update(TimedEffect *arg0) {
         packet.envMode = 6;
         packet.updateCallback = 0x19;
         packet.expiredCallback = -1;
-        extension.field0 = 0;
-        extension.field1 = 0;
+        sway.phaseX = 0;
+        sway.phaseZ = 0;
         packet.geometryClear = 0;
         packet.frame = 0;
         packet.frameSpeed = 0;
@@ -840,10 +840,10 @@ void smoke_column_update(TimedEffect *arg0) {
         packet.velocity.y = 0.0f;
         packet.velocity.z = 0.0f;
         do {
-            extension.field2 = (u32)random_u32() % 5U + 4;
-            extension.field3 = (u32)random_u32() % 5U + 4;
-            extension.field4 = random_fraction() * 13.0f;
-            extension.field8 = random_fraction() * 13.0f;
+            sway.stepX = (u32)random_u32() % 5U + 4;
+            sway.stepZ = (u32)random_u32() % 5U + 4;
+            sway.amplitudeX = random_fraction() * 13.0f;
+            sway.amplitudeZ = random_fraction() * 13.0f;
             packet.gravity = (random_fraction() * 40.0f + 68.0f) * speedScale;
             packet.flags &= ~0xC0;
             firstFlip = (random_u32() & 1) ? 0x80 : 0;
@@ -853,8 +853,8 @@ void smoke_column_update(TimedEffect *arg0) {
             packet.alpha = (u32)random_u32() % 156U + 0x64;
             packet.timer = (u32)random_u32() % 34U + 0x8D;
             packet.halfWidth = packet.halfHeight = random_fraction() * 71.0f + 80.0f;
-            result = sprite_effect_create_with_ground(&packet, 1, NULL, 0xC, arg0->unk_0C, arg0->link.group);
-            if (result != NULL) memcpy(result + 1, &extension, 0xC);
+            result = sprite_effect_create_with_ground(&packet, 1, NULL, 0xC, timer->unk_0C, timer->link.group);
+            if (result != NULL) memcpy(result + 1, &sway, 0xC);
             state->pending -= 1.0f;
         } while (state->pending > 1.0f);
     }
@@ -862,58 +862,58 @@ void smoke_column_update(TimedEffect *arg0) {
 
 void sprite_apply_horizontal_sway(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
-s32 func_150E8824(s32 arg0, s32 arg1) {
-    sprite_apply_horizontal_sway(arg0, arg0 + 0xAC, arg0 + 0xA8, arg0 + 0xAA);
+s32 smoke_column_sprite_sway(s32 sprite, s32 previousPosition) {
+    sprite_apply_horizontal_sway(sprite, sprite + 0xAC, sprite + 0xA8, sprite + 0xAA);
     return 1;
 }
 
 void distant_blast_timer_create(void) {
-    u8 *object;
-    f32 value;
+    u8 *timer;
+    f32 delay;
 
-    value = 10.0f;
-    object = timer_callback_object_create(0x12C, -1, 0x35, -1, 0, 0, 4, 0xFF, 1);
-    if (object != 0) {
-        memcpy(object + 0x28, &value, 4);
+    delay = 10.0f;
+    timer = timer_callback_object_create(0x12C, -1, 0x35, -1, 0, 0, 4, 0xFF, 1);
+    if (timer != 0) {
+        memcpy(timer + 0x28, &delay, 4);
     }
 }
 
-typedef struct Game115D70State {
-    u8 pad0[0x28];
-    f32 timer_28;
-} Game115D70State;
+typedef struct DistantBlastTimer {
+    u8 unk_0[0x28];
+    f32 delay;
+} DistantBlastTimer;
 
 void distant_blast_create();
 
-void distant_blast_timer_update(Game115D70State *arg0) {
-    arg0->timer_28 -= gFrameTimeStep;
-    if (arg0->timer_28 < 0.0f) {
-        arg0->timer_28 = (random_fraction() * 337.0f) + 201.0f;
-        distant_blast_create(arg0);
+void distant_blast_timer_update(DistantBlastTimer *timer) {
+    timer->delay -= gFrameTimeStep;
+    if (timer->delay < 0.0f) {
+        timer->delay = (random_fraction() * 337.0f) + 201.0f;
+        distant_blast_create(timer);
     }
 }
-typedef struct Game115D70Pair {
+typedef struct BlastModelTypes {
     s32 first;
     s32 second;
-} Game115D70Pair;
+} BlastModelTypes;
 
-void effect_send_event(Game115D70Pair *, s32, s32, u8);
+void effect_send_event(BlastModelTypes *, s32, s32, u8);
 void distant_blast_dust_create(void);
 void distant_blast_debris_create(void);
 
 void distant_blast_create(void) {
-    Game115D70Pair sp30 = { 25, 72 };
-    Game205C90EffectParams sp28;
+    BlastModelTypes modelTypes = { 25, 72 };
+    Game205C90EffectParams rumble;
     WeightedZone *active;
 
-    effect_send_event(&sp30, 2, 0, 0x1B);
+    effect_send_event(&modelTypes, 2, 0, 0x1B);
     camera_shake_effect_create(0, gPlayerViewLastIndexByte, 0, 0xFF, 1);
-    sp28.flags = 1;
-    sp28.timer = (random_u32() % 21U) + 0x14;
-    sp28.viewMask = 1;
-    sp28.strength = (random_u32() % 6U) + 3;
-    sp28.updateCallback = -1;
-    rumble_effect_create(&sp28, 0, 0xFF, 1);
+    rumble.flags = 1;
+    rumble.timer = (random_u32() % 21U) + 0x14;
+    rumble.viewMask = 1;
+    rumble.strength = (random_u32() % 6U) + 3;
+    rumble.updateCallback = -1;
+    rumble_effect_create(&rumble, 0, 0xFF, 1);
     active = gWeightedZones;
     if (active != NULL) {
         distant_blast_dust_create();
@@ -928,43 +928,43 @@ void distant_blast_create(void) {
                    (s16)(0x200 - (random_u32() & 0x400)), 0);
 }
 
-typedef struct Game115F30Packet {
-    f32 field_0;
-    f32 field_4;
-    f32 field_8;
-} Game115F30Packet;
+typedef struct BlastSourceRates {
+    f32 baseRate;
+    f32 rateRange;
+    f32 pending;
+} BlastSourceRates;
 
 void distant_blast_dust_create(void) {
-    u8 *temp_v0;
-    Game115F30Packet packet;
+    u8 *timer;
+    BlastSourceRates rates;
 
-    packet.field_0 = 1.2e-07f;
-    packet.field_4 = 3.2e-07f;
-    packet.field_8 = 0.0f;
-    temp_v0 = timer_callback_object_create((s16) ((random_u32() % 41U) + 0x1E), -1, 0x33, -1, 1, 0, 0xC, 0xFF, 1);
-    if (temp_v0 != 0) {
-        memcpy(temp_v0 + 0x28, &packet, 0xC);
+    rates.baseRate = 1.2e-07f;
+    rates.rateRange = 3.2e-07f;
+    rates.pending = 0.0f;
+    timer = timer_callback_object_create((s16) ((random_u32() % 41U) + 0x1E), -1, 0x33, -1, 1, 0, 0xC, 0xFF, 1);
+    if (timer != 0) {
+        memcpy(timer + 0x28, &rates, 0xC);
     }
 }
 Vec3f *camera_get_position(s32);
 
-void distant_blast_dust_update(TimedEffect *arg0) {
-    f32 *state;
-    f32 *reference;
+void distant_blast_dust_update(TimedEffect *timer) {
+    f32 *rates;
+    f32 *cameraPosition;
     WeightedZone *node;
-    s32 result;
-    f32 packet[6];
+    s32 sourceTimer;
+    f32 source[6];
     f32 dx;
     f32 dy;
     f32 dz;
     f32 selection;
     f32 weight;
-    f32 distance;
+    f32 distanceSquared;
 
-    reference = (f32 *)camera_get_position(gPlayerViewLastIndex);
-    state = (f32 *)(arg0 + 1);
-    state[2] += (state[0] + random_fraction() * state[1]) * gFrameTimeStep * gWeightedZoneArea;
-    for (; state[2] > 1.0f; state[2] -= 1.0f) {
+    cameraPosition = (f32 *)camera_get_position(gPlayerViewLastIndex);
+    rates = (f32 *)(timer + 1);
+    rates[2] += (rates[0] + random_fraction() * rates[1]) * gFrameTimeStep * gWeightedZoneArea;
+    for (; rates[2] > 1.0f; rates[2] -= 1.0f) {
         selection = random_fraction() * gWeightedZoneArea;
         node = gWeightedZones;
         weight = node->area;
@@ -973,36 +973,36 @@ void distant_blast_dust_update(TimedEffect *arg0) {
             selection -= weight;
             weight = node->area;
         }
-        zone_random_point(node->zone, packet);
-        dx = packet[0] - reference[0];
-        dy = packet[1] - reference[1];
-        dz = packet[2] - reference[2];
-        distance = dx * dx + dy * dy + dz * dz;
-        if (distance < 3240000.0f) {
-            packet[3] = 0.31712f;
-            packet[4] = 1.04651f;
-            packet[5] = 0.0f;
-            result = (s32)timer_callback_object_create((s16)((random_u32() % 13U) + 5),
+        zone_random_point(node->zone, source);
+        dx = source[0] - cameraPosition[0];
+        dy = source[1] - cameraPosition[1];
+        dz = source[2] - cameraPosition[2];
+        distanceSquared = dx * dx + dy * dy + dz * dz;
+        if (distanceSquared < 3240000.0f) {
+            source[3] = 0.31712f;
+            source[4] = 1.04651f;
+            source[5] = 0.0f;
+            sourceTimer = (s32)timer_callback_object_create((s16)((random_u32() % 13U) + 5),
                                   -1, 0x34, -1, 1, 0, 0x18,
-                                  arg0->unk_0C, arg0->link.group);
-            if (result == 0) {
+                                  timer->unk_0C, timer->link.group);
+            if (sourceTimer == 0) {
                 continue;
             }
-            memcpy(result + 0x28, packet, 0x18);
+            memcpy(sourceTimer + 0x28, source, 0x18);
         }
     }
 }
 void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 
-void distant_blast_dust_source_update(TimedEffect *arg0) {
-    f32 *state;
+void distant_blast_dust_source_update(TimedEffect *timer) {
+    f32 *source;
 
-    state = (f32 *)(arg0 + 1);
-    state[5] += (state[3] + random_fraction() * state[4]) * gFrameTimeStep;
-    if (state[5] > 1.0f) {
+    source = (f32 *)(timer + 1);
+    source[5] += (source[3] + random_fraction() * source[4]) * gFrameTimeStep;
+    if (source[5] > 1.0f) {
         SpriteEffectParams descriptor;
-        u8 *result;
-        f32 spin;
+        u8 *sprite;
+        f32 verticalDamping;
         s32 flip;
         f32 yaw;
         f32 pitch;
@@ -1029,7 +1029,7 @@ void distant_blast_dust_source_update(TimedEffect *arg0) {
         descriptor.velocity.x = 0.0f;
         descriptor.velocity.z = 0.0f;
         do {
-            spin = 0.9701f;
+            verticalDamping = 0.9701f;
             descriptor.resizeTime = descriptor.timer = (random_u32() & 0xF) + 0x28;
             descriptor.alpha = random_u32() % 119U + 100;
             descriptor.halfWidth = descriptor.halfHeight = random_fraction() * 59.0f + 80.0f;
@@ -1046,52 +1046,52 @@ void distant_blast_dust_source_update(TimedEffect *arg0) {
             yaw = random_fraction();
             pitch = random_fraction();
             vector_from_yaw_pitch(yaw * 6.2831855f, pitch * 6.2831855f, random_fraction() * 20.0f, &descriptor.position.x);
-            descriptor.position.x += state[0];
-            descriptor.position.y += state[1];
-            descriptor.position.z += state[2];
+            descriptor.position.x += source[0];
+            descriptor.position.y += source[1];
+            descriptor.position.z += source[2];
             descriptor.velocity.y = (random_fraction() * 471.0f + -1242.0f) * 0.01f;
-            result = sprite_effect_create(&descriptor, 0, 4, arg0->unk_0C, arg0->link.group);
-            if (result != NULL) {
-                memcpy(result + 0xA8, &spin, 4);
+            sprite = sprite_effect_create(&descriptor, 0, 4, timer->unk_0C, timer->link.group);
+            if (sprite != NULL) {
+                memcpy(sprite + 0xA8, &verticalDamping, 4);
             }
-            state[5] -= 1.0f;
-        } while (state[5] > 1.0f);
+            source[5] -= 1.0f;
+        } while (source[5] > 1.0f);
     }
 }
 void distant_blast_debris_create(void) {
-    u8 *temp_v0;
-    Game115F30Packet packet;
+    u8 *timer;
+    BlastSourceRates rates;
 
-    packet.field_0 = 2e-07f;
-    packet.field_4 = 1.5e-07f;
-    packet.field_8 = 0.0f;
-    temp_v0 = timer_callback_object_create((s16) ((random_u32() % 26U) + 5), -1, 0x36, -1, 1, 0, 0xC, 0xFF, 1);
-    if (temp_v0 != 0) {
-        memcpy(temp_v0 + 0x28, &packet, 0xC);
+    rates.baseRate = 2e-07f;
+    rates.rateRange = 1.5e-07f;
+    rates.pending = 0.0f;
+    timer = timer_callback_object_create((s16) ((random_u32() % 26U) + 5), -1, 0x36, -1, 1, 0, 0xC, 0xFF, 1);
+    if (timer != 0) {
+        memcpy(timer + 0x28, &rates, 0xC);
     }
 }
 typedef union {
     f32 words[15];
     s32 integers[15];
     u8 bytes[0x3C];
-} Game115F30SpawnPacket;
+} BlastDebrisSourcePacket;
 
-void distant_blast_debris_update(TimedEffect *arg0) {
-    f32 *state;
-    f32 *reference;
+void distant_blast_debris_update(TimedEffect *timer) {
+    f32 *rates;
+    f32 *cameraPosition;
     WeightedZone *node;
-    s32 result;
-    Game115F30SpawnPacket packet;
+    s32 sourceTimer;
+    BlastDebrisSourcePacket source;
     f32 dx;
     f32 dy;
     f32 dz;
     f32 selection;
     f32 weight;
 
-    reference = (f32 *)camera_get_position(gPlayerViewLastIndex);
-    state = (f32 *)(arg0 + 1);
-    state[2] += (state[0] + random_fraction() * state[1]) * gFrameTimeStep * gWeightedZoneArea;
-    for (; state[2] > 1.0f; state[2] -= 1.0f) {
+    cameraPosition = (f32 *)camera_get_position(gPlayerViewLastIndex);
+    rates = (f32 *)(timer + 1);
+    rates[2] += (rates[0] + random_fraction() * rates[1]) * gFrameTimeStep * gWeightedZoneArea;
+    for (; rates[2] > 1.0f; rates[2] -= 1.0f) {
         selection = random_fraction() * gWeightedZoneArea;
         node = gWeightedZones;
         weight = node->area;
@@ -1100,52 +1100,52 @@ void distant_blast_debris_update(TimedEffect *arg0) {
             selection -= weight;
             weight = node->area;
         }
-        zone_random_point(node->zone, packet.words);
-        dx = packet.words[0] - reference[0];
-        dy = packet.words[1] - reference[1];
-        dz = packet.words[2] - reference[2];
+        zone_random_point(node->zone, source.words);
+        dx = source.words[0] - cameraPosition[0];
+        dy = source.words[1] - cameraPosition[1];
+        dz = source.words[2] - cameraPosition[2];
         if (dx * dx + dy * dy + dz * dz < 1960000.0f) {
-            packet.words[3] = 0.19324f;
-            packet.words[4] = 0.31401f;
-            packet.words[5] = 0.0f;
-            packet.words[6] = 99999.9f;
-            packet.integers[12] = 0;
-            packet.bytes[0x34] = 0;
-            packet.bytes[0x35] = 0;
-            packet.integers[14] = 0;
-            result = (s32)timer_callback_object_create((s16)((random_u32() % 13U) + 5),
+            source.words[3] = 0.19324f;
+            source.words[4] = 0.31401f;
+            source.words[5] = 0.0f;
+            source.words[6] = 99999.9f;
+            source.integers[12] = 0;
+            source.bytes[0x34] = 0;
+            source.bytes[0x35] = 0;
+            source.integers[14] = 0;
+            sourceTimer = (s32)timer_callback_object_create((s16)((random_u32() % 13U) + 5),
                                   -1, 0x37, -1, 1, 0, 0x3C,
-                                  arg0->unk_0C, arg0->link.group);
-            if (result == 0) {
+                                  timer->unk_0C, timer->link.group);
+            if (sourceTimer == 0) {
                 continue;
             }
-            memcpy(result + 0x28, &packet, 0x3C);
+            memcpy(sourceTimer + 0x28, &source, 0x3C);
         }
     }
 }
 
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
-typedef struct Game115F30Emitter {
-    u8 unk_0;
+typedef struct BlastDebrisSource {
+    u8 type;
     u8 group;
     u8 unk_2[0xA];
-    u8 unk_C;
+    u8 eventKey;
     u8 unk_D[0x1B];
-    f32 unk_28[6];
-} Game115F30Emitter;
+    f32 source[6];
+} BlastDebrisSource;
 
-void distant_blast_debris_source_update(Game115F30Emitter *arg0) {
-    f32 *state;
+void distant_blast_debris_source_update(BlastDebrisSource *timer) {
+    f32 *source;
 
-    state = arg0->unk_28;
-    state[5] += (state[3] + random_fraction() * state[4]) * gFrameTimeStep;
-    if (state[5] > 1.0f) {
+    source = timer->source;
+    source[5] += (source[3] + random_fraction() * source[4]) * gFrameTimeStep;
+    if (source[5] > 1.0f) {
         ModelEffectParams particle;
-        u8 *result;
+        u8 *model;
         // RULE-EXCEPTION: uninitialised read, the reference passes sp+0x88 to memcpy (0x150E9484 addiu $s7,$sp,0x88; 0x150E96AC or $a1,$s7) and never stores 0x88..0xA3; zeroing it scores 2122
         f32 extra[7];
-        f32 random0, random1;
+        f32 yawRoll, pitchRoll;
         s32 index;
 
         particle.groundOffset = 0.0f;
@@ -1176,8 +1176,9 @@ void distant_blast_debris_source_update(Game115F30Emitter *arg0) {
         do {
             // RULE-EXCEPTION: % 1U, the reference keeps the zero index in a register (0x150E9534 or $s1,$zero,$zero; 0x150E9554 sll $t4,$s1,2); index = 0 after the call scores 3148
             index = random_u32() % 1U;
-            particle.modelIndex = D_800A12F0[index];
-            particle.xzScale = particle.yScale = D_800A12F4[index] * ((random_fraction() * 351.0f) + 400.0f) * 0.001f;
+            particle.modelIndex = gBlastDebrisModelIds[index];
+            particle.xzScale = particle.yScale =
+                gBlastDebrisScales[index] * ((random_fraction() * 351.0f) + 400.0f) * 0.001f;
             particle.rotation.x = random_fraction() * 360.0f;
             particle.rotation.y = random_fraction() * 360.0f;
             particle.rotation.z = random_fraction() * 360.0f;
@@ -1186,72 +1187,72 @@ void distant_blast_debris_source_update(Game115F30Emitter *arg0) {
             particle.timer = 100;
             particle.rotationSpeed.x = ((random_fraction() * 27374.0f) + -13687.0f) * 0.001f;
             particle.rotationSpeed.z = ((random_fraction() * 27374.0f) + -13687.0f) * 0.001f;
-            random0 = random_fraction();
-            random1 = random_fraction();
-            vector_from_yaw_pitch(random0 * 6.2831855f, random1 * 6.2831855f,
+            yawRoll = random_fraction();
+            pitchRoll = random_fraction();
+            vector_from_yaw_pitch(yawRoll * 6.2831855f, pitchRoll * 6.2831855f,
                           random_fraction() * 50.0f, &particle.position.x);
-            particle.position.x += state[0];
-            particle.position.y += state[1];
-            particle.position.z += state[2];
+            particle.position.x += source[0];
+            particle.position.y += source[1];
+            particle.position.z += source[2];
             particle.updateCallback = 8;
-            result = model_effect_create(&particle, 3, 0xFF, 0x1C, arg0->unk_C, arg0->group);
-            if (result != NULL) {
-                memcpy(result + 0x170, extra, 0x1C);
+            model = model_effect_create(&particle, 3, 0xFF, 0x1C, timer->eventKey, timer->group);
+            if (model != NULL) {
+                memcpy(model + 0x170, extra, 0x1C);
             }
-            state[5] -= 1.0f;
-        } while (state[5] > 1.0f);
+            source[5] -= 1.0f;
+        } while (source[5] > 1.0f);
     }
 }
-typedef struct Game115F30Owner {
-    u8 pad0;
+typedef struct HeightMarkModel {
+    u8 type;
     u8 group;
-    u8 pad2[0xA];
-    u8 fieldC;
-    u8 padD[0x2B];
-    f32 field38;
-    f32 field3C;
-    f32 field40;
-    u8 pad44[0x12C];
-    f32 field170;
-    s32 field174;
-    u8 field178;
-} Game115F30Owner;
+    u8 unk_2[0xA];
+    u8 eventKey;
+    u8 unk_D[0x2B];
+    f32 x;
+    f32 y;
+    f32 z;
+    u8 unk_44[0x12C];
+    f32 markHeight;
+    s32 markSelector;
+    u8 triangleData;
+} HeightMarkModel;
 
 s32 model_effect_move(void *);
 
-s32 func_150E971C(Game115F30Owner *arg0) {
-    s32 random;
-    QuadEffectParams effect;
-    f32 scale;
-    f32 *timing;
+s32 model_effect_move_and_test_mark_height(HeightMarkModel *model) {
+    s32 angleRoll;
+    QuadEffectParams mark;
+    f32 size;
+    f32 *markHeight;
 
-    model_effect_move(arg0);
-    timing = &arg0->field170;
-    if (arg0->field3C < *timing) {
-        if ((((s32 *)timing)[1] & 0x1F) == 0xA) {
-            scale = random_fraction() * 20.0f + 20.0f;
-            effect.texture = 0xB;
-            effect.flags = 0x9701;
-            effect.timer = 100;
-            effect.callbackSet = 0;
-            effect.frame = 0;
-            effect.frameSpeed = 0;
-            effect.alpha = 0xFF;
-            effect.intensity = 0xFF;
-            effect.red = 0xFF;
-            effect.green = 0xFF;
-            effect.blue = 0xFF;
-            effect.colorAlpha = 0xFF;
-            effect.unk_18 = 0x3B0003;
-            effect.unk_16 = 0;
-            effect.unk_17 = 7;
-            effect.fadeTime = 0x14;
-            effect.fadeRate = 0xC;
-            random = random_u32();
-            quad_effect_create_on_triangle(&effect, 0, 0, (s32)(timing + 2),
-                          arg0->field38, *timing + 5.0f, arg0->field40,
-                          scale, scale, random & 0xFF, 0, 0,
-                          arg0->fieldC, arg0->group);
+    model_effect_move(model);
+    markHeight = &model->markHeight;
+    if (model->y < *markHeight) {
+        if ((((s32 *)markHeight)[1] & 0x1F) == 0xA) {
+            size = random_fraction() * 20.0f + 20.0f;
+            mark.texture = 0xB;
+            mark.flags = 0x9701;
+            mark.timer = 100;
+            mark.callbackSet = 0;
+            mark.frame = 0;
+            mark.frameSpeed = 0;
+            mark.alpha = 0xFF;
+            mark.intensity = 0xFF;
+            mark.red = 0xFF;
+            mark.green = 0xFF;
+            mark.blue = 0xFF;
+            mark.colorAlpha = 0xFF;
+            mark.unk_18 = 0x3B0003;
+            mark.unk_16 = 0;
+            mark.unk_17 = 7;
+            mark.fadeTime = 0x14;
+            mark.fadeRate = 0xC;
+            angleRoll = random_u32();
+            quad_effect_create_on_triangle(&mark, 0, 0, (s32)(markHeight + 2),
+                          model->x, *markHeight + 5.0f, model->z,
+                          size, size, angleRoll & 0xFF, 0, 0,
+                          model->eventKey, model->group);
         }
         return 0;
     }

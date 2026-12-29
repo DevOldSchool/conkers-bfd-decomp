@@ -25,7 +25,7 @@ as informational data with `SUBALIGN(4)`, an exact 16-byte size assertion and a
 16-byte payload-size symbol. The existing verifier compares every payload byte
 with the ROM.
 
-The two words before the pool, `D_800A2430` (`000000E2`) and `D_800A2434`
+The two words before the pool, `gActorSmokeBurstModelIds` (`000000E2`) and `gActorSmokeBurstScales`
 (`3F800000`), are passed by address to `func_15152190` and stay external
 references; this mapping does not own them. The preceding `game_133190` pool
 ends at `0x800A2430`. If those objects are later defined in this unit, they

@@ -323,22 +323,22 @@ void twin_jets_update_timed(TimedEffect *effect) {
 }
 void light_set_ambient(s32, s32, s32, u8);
 
-void ambient_switched_light_event(TimedEffect *arg0, s32 arg1, u8 arg2) {
-    if (arg2 == 0x4C) {
-        arg0->tickCallback = -1;
+void ambient_switched_light_event(TimedEffect *timer, s32 event, u8 code) {
+    if (code == 0x4C) {
+        timer->tickCallback = -1;
         light_set_ambient(0, 0, 0, 0xFF);
         return;
     }
-    if (arg2 == 0x4D) {
-        arg0->tickCallback = 0x1E;
+    if (code == 0x4D) {
+        timer->tickCallback = 0x1E;
         return;
     }
-    if (arg2 == 0x4E) {
-        arg0->tickCallback = -1;
+    if (code == 0x4E) {
+        timer->tickCallback = -1;
         return;
     }
-    if (arg2 == 0x4F) {
-        arg0->tickCallback = -1;
+    if (code == 0x4F) {
+        timer->tickCallback = -1;
         light_set_ambient(0xFF, 0xFF, 0xFF, 0xFF);
     }
 }
@@ -568,13 +568,13 @@ void zone_drifting_model_emitter_event(void *arg0, s32 arg1, u8 arg2) {
     }
 }
 
-void func_150FAD28(void) {
+void level_enable_zone_25_lights(void) {
     point_light_set_group_disabled(8, 0);
     point_light_set_group_disabled(0xB, 1);
     timed_effect_send_event(&gZones[25], 0x30);
     timed_effect_send_event(0, 0x4D);
 }
-void func_150FAD78(void) {
+void level_disable_zone_25_lights(void) {
     point_light_set_group_disabled(8, 1);
     point_light_set_group_disabled(7, 0);
     timed_effect_send_event(&gZones[25], 0x31);

@@ -605,8 +605,8 @@ D_80095CC4 = 0x80095CC4; // size:0xF
 gGroundSpriteTextureInfo = 0x80095CE0; // size:0x2B2
 gPipeStreamPointLifetimes = 0x8009FC84; // size:0x6
 gPipeStreamCapacities = 0x8009FC8C; // size:0xC
-D_800A0938 = 0x800A0938; // size:0x12
-D_800A094C = 0x800A094C; // size:0x12
+gRotatingLightColors = 0x800A0938; // size:0x12
+gLightUnusedColorPairs = 0x800A094C; // size:0x12
 gViewTintPresets = 0x800A2CD0; // size:0x15
 gViewTintRatePresets = 0x800A2CE8; // size:0x3
 gViewTintAmplitudePresets = 0x800A2CEC; // size:0x15
@@ -8499,3 +8499,30 @@ tracer_beam_create_impact_mark = 0x150E67D0; // type:func
 // Screen impact positions and overlap tests. Evidence: docs/evidence/names/screen_impact_marks_names.md
 zone_try_screen_impact = 0x150E7290; // type:func
 screen_impact_mark_create_at_edge = 0x150E76D0; // type:func
+
+// Indexed explosions and smoke columns. Evidence: docs/evidence/names/smoke_column_and_spread_names.md
+event_create_indexed_explosion = 0x150E81A8; // type:func
+gEventExplosionPositions = 0x800A1290;
+smoke_column_sprite_sway = 0x150E8824; // type:func
+
+// Distant blast sources and the model height test. Evidence: docs/evidence/names/distant_blast_debris_names.md
+gBlastDebrisModelIds = 0x800A12F0;
+gBlastDebrisScales = 0x800A12F4;
+model_effect_move_and_test_mark_height = 0x150E971C; // type:func
+
+// Rotating light presets and zone 25 switches. Evidence: docs/evidence/names/rotating_light_presets_names.md
+gRotatingLightDirections = 0x800A08F0;
+gRotatingLightPresets = 0x800A0960;
+level_enable_zone_25_lights = 0x150FAD28; // type:func
+level_disable_zone_25_lights = 0x150FAD78; // type:func
+
+// Damage stage pairs and object visibility. Evidence: docs/evidence/names/damage_stage_pairs_names.md
+gDamageStageSelectorPairs = 0x800A1C40;
+damage_stages_finish_pair = 0x150F9720; // type:func
+
+// Event fragment bursts and model settling. Evidence: docs/evidence/names/event_fragment_bursts_names.md
+actor_burst_with_smoke_column = 0x15108120; // type:func
+gActorSmokeBurstModelIds = 0x800A2430;
+gActorSmokeBurstScales = 0x800A2434;
+event_explode_zones_76_77 = 0x150BD070; // type:func
+model_effect_bounce_or_settle = 0x150BCFB8; // type:func

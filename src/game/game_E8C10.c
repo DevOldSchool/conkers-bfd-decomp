@@ -102,25 +102,25 @@ s32 actor_shed_piece_ahead(Actor *actor) {
         }
     }
 }
-typedef struct GameE8C10EffectPacket {
-    u8 pad0[0x80];
-    s32 field80;
-    u8 pad84[4];
-    s16 field88;
-    s16 field8A;
-    s16 field8C;
-    s16 field8E;
-    s16 field90;
-    s16 field92;
-    s16 field94;
+typedef struct Model20BurstSprite {
+    u8 vertexData[0x80];
+    s32 unk_80;
+    u8 unk_84[4];
+    s16 frame;
+    s16 frameSpeed;
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 halfWidth;
+    s16 halfHeight;
     s16 groundY;
-    s16 field98;
-    u8 pad9A[6];
-    s8 fieldA0;
-    s8 fieldA1;
-    s8 fieldA2;
-    u8 padA3[5];
-} GameE8C10EffectPacket;
+    s16 flags;
+    u8 unk_9A[6];
+    s8 texture;
+    s8 unk_A1;
+    s8 callback;
+    u8 unk_A3[5];
+} Model20BurstSprite;
 
 void upright_sprite_init_vertices(u8 *, u8, u8, u8, u8);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -129,7 +129,7 @@ void *liquid_trail_create(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8
 s32 actor_death_model_20_burst(Actor *actor) {
     ModelEffectParams particle;
     s32 count;
-    GameE8C10EffectPacket packet;
+    Model20BurstSprite packet;
     f32 width;
     f32 height;
     s32 total;
@@ -157,19 +157,19 @@ s32 actor_death_model_20_burst(Actor *actor) {
         } else {
             alpha = 0xFF;
         }
-        packet.field8A = 0x80;
-        packet.field88 = 0;
-        packet.field8C = actor->x_position;
-        packet.field8E = actor->groundY + 60.0f;
-        packet.field90 = actor->z_position;
-        packet.field92 = width;
-        packet.field94 = height;
+        packet.frameSpeed = 0x80;
+        packet.frame = 0;
+        packet.x = actor->x_position;
+        packet.y = actor->groundY + 60.0f;
+        packet.z = actor->z_position;
+        packet.halfWidth = width;
+        packet.halfHeight = height;
         packet.groundY = actor->groundY;
-        packet.fieldA2 = -1;
-        packet.fieldA0 = 0x2E;
-        packet.field98 = 0x34;
-        packet.field80 = alpha;
-        packet.fieldA1 = 0;
+        packet.callback = -1;
+        packet.texture = 0x2E;
+        packet.flags = 0x34;
+        packet.unk_80 = alpha;
+        packet.unk_A1 = 0;
         upright_sprite_init_vertices((u8 *)&packet, 0xFF, 0xFF, 0xFF, 0xFF);
         upright_sprite_create(&packet, 0xFF, 0);
         particle.modelIndex = 1;
@@ -518,19 +518,19 @@ s32 actor_death_model_20_fast_fall(Actor *actor) {
         }
     }
 }
-s32 actor_shed_piece_aside(Actor *arg0) {
-    f32 width;
-    f32 height;
+s32 actor_shed_piece_aside(Actor *actor) {
+    f32 radius;
+    f32 halfHeight;
     s32 count;
     s32 ok;
     ModelEffectParams particle;
 
-    if (arg0->id != 0x20) {
+    if (actor->id != 0x20) {
         return 1;
     }
-    if (arg0 != NULL && arg0->interaction_state != 0) {
-        width = arg0->collisionRadius;
-        height = arg0->collisionHalfHeight;
+    if (actor != NULL && actor->interaction_state != 0) {
+        radius = actor->collisionRadius;
+        halfHeight = actor->collisionHalfHeight;
         count = random_u32() & 1;
         particle.modelIndex = 1;
         particle.timer = 0x96;
@@ -565,7 +565,7 @@ s32 actor_shed_piece_aside(Actor *arg0) {
             f32 distance;
             f32 spreadX;
             f32 spreadZ;
-            f32 sizeA;
+            f32 yScale;
             s32 heading;
             f32 headingSine;
             f32 headingCosine;
@@ -576,15 +576,15 @@ s32 actor_shed_piece_aside(Actor *arg0) {
             angle = random_u32();
             spreadSine = effect_cos_byte(angle);
             spreadCosine = effect_cos_byte(angle - 0x40);
-            distance = random_fraction() * width;
+            distance = random_fraction() * radius;
             spreadX = spreadSine * distance;
             spreadZ = -spreadCosine * distance;
             distance = random_fraction() * 0.03f + 0.01f;
-            sizeA = random_fraction() * 0.03f + 0.01f;
+            yScale = random_fraction() * 0.03f + 0.01f;
             if (random_u32() & 1) {
-                heading = (u8)((arg0->moveAngle >> 8) + (s32)(8 - (random_u32() & 0xF)));
+                heading = (u8)((actor->moveAngle >> 8) + (s32)(8 - (random_u32() & 0xF)));
             } else {
-                heading = (u8)((arg0->moveAngle >> 8) + (s32)(8 - (random_u32() & 0xF)) - 0x80);
+                heading = (u8)((actor->moveAngle >> 8) + (s32)(8 - (random_u32() & 0xF)) - 0x80);
             }
             headingSine = effect_cos_byte(heading);
             headingCosine = effect_cos_byte(heading - 0x40);
@@ -592,14 +592,14 @@ s32 actor_shed_piece_aside(Actor *arg0) {
             velocityX = headingCosine * speed;
             velocityZ = headingSine * speed;
             particle.xzScale = distance;
-            particle.yScale = sizeA;
-            particle.groundOffset = (distance + sizeA) * 0.5f;
+            particle.yScale = yScale;
+            particle.groundOffset = (distance + yScale) * 0.5f;
             particle.rotation.x = random_fraction() * 360.0f;
             particle.rotation.y = random_fraction() * 360.0f;
             particle.rotation.z = random_fraction() * 360.0f;
-            particle.position.x = arg0->x_position + spreadX;
-            particle.position.y = arg0->y_position + random_fraction() * height + 4.0f;
-            particle.position.z = arg0->z_position + spreadZ;
+            particle.position.x = actor->x_position + spreadX;
+            particle.position.y = actor->y_position + random_fraction() * halfHeight + 4.0f;
+            particle.position.z = actor->z_position + spreadZ;
             particle.velocity.x = velocityX;
             particle.velocity.y = random_fraction() * 5.0f + 3.0f;
             particle.velocity.z = velocityZ;
@@ -613,37 +613,37 @@ s32 actor_shed_piece_aside(Actor *arg0) {
     }
 }
 
-s32 func_150BCFB8(ModelEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
-    f32 temp_fv0;
-    f32 temp_fv1;
+s32 model_effect_bounce_or_settle(ModelEffect *model, s32 priorX, s32 priorY, s32 priorZ, f32 groundHeight) {
+    f32 verticalSpeed;
+    f32 bounce;
 
-    arg0->position.y = ((arg0->groundOffset * 1.1f) + arg4);
-    if (-2.0f < (temp_fv0 = arg0->velocity.y)) {
-        arg0->velocity.x = 0.0f;
-        arg0->flags = (arg0->flags & ~0x6F);
-        arg0->velocity.y = 0.0f;
-        arg0->velocity.z = 0.0f;
+    model->position.y = ((model->groundOffset * 1.1f) + groundHeight);
+    if (-2.0f < (verticalSpeed = model->velocity.y)) {
+        model->velocity.x = 0.0f;
+        model->flags = (model->flags & ~0x6F);
+        model->velocity.y = 0.0f;
+        model->velocity.z = 0.0f;
     } else {
-        temp_fv1 = arg0->bounce;
-        arg0->velocity.x = (arg0->velocity.x * temp_fv1);
-        arg0->velocity.y = (f32) (-temp_fv0 * temp_fv1);
-        arg0->velocity.z = (arg0->velocity.z * temp_fv1);
-        arg0->rotationSpeed.x = (arg0->rotationSpeed.x * temp_fv1);
-        arg0->rotationSpeed.y = (arg0->rotationSpeed.y * temp_fv1);
-        arg0->rotationSpeed.z = (arg0->rotationSpeed.z * temp_fv1);
+        bounce = model->bounce;
+        model->velocity.x = (model->velocity.x * bounce);
+        model->velocity.y = (f32) (-verticalSpeed * bounce);
+        model->velocity.z = (model->velocity.z * bounce);
+        model->rotationSpeed.x = (model->rotationSpeed.x * bounce);
+        model->rotationSpeed.y = (model->rotationSpeed.y * bounce);
+        model->rotationSpeed.z = (model->rotationSpeed.z * bounce);
     }
     return 1;
 }
 
-typedef struct GameE8C10Spawn {
+typedef struct ZoneExplosionFragment {
     ModelEffectParams params;
-    u8 pad7C[0x4];
-} GameE8C10Spawn;
+    u8 unk_7C[0x4];
+} ZoneExplosionFragment;
 
-typedef struct GameE8C10SmokeObject {
-    u8 padding[0xA8];
-    f32 scale;
-} GameE8C10SmokeObject;
+typedef struct ZoneExplosionSmoke {
+    u8 unk_0[0xA8];
+    f32 damping;
+} ZoneExplosionSmoke;
 
 void *memcpy(void *, const void *, u32);
 void math_spherical_to_vector(s16, s16, f32, void *);
@@ -651,62 +651,62 @@ void zone_random_point(Zone *, Vec3f *);
 void *model_effect_create_with_params(ModelEffectParams *, s32, s32, void *, s32, u8, s32);
 void explosion_shake_views(void *, f32, f32, f32, u8, u8, s32);
 
-void func_150BD070(u8 owner, s32 list) {
+void event_explode_zones_76_77(u8 eventKey, s32 group) {
     Zone *zones[2];
-    const u8 ids[2] = { 0x4C, 0x4D };
+    const u8 zoneIds[2] = { 0x4C, 0x4D };
 
-    zones[0] = &gZones[ids[0]];
-    zones[1] = &gZones[ids[1]];
+    zones[0] = &gZones[zoneIds[0]];
+    zones[1] = &gZones[zoneIds[1]];
     {
-        GameE8C10Spawn spark;
+        ZoneExplosionFragment fragment;
         s16 count;
 
         count = (random_u32() % 9) + 13;
-        spark.params.groundOffset = 1.0f;
-        spark.params.bounce = 1.0f;
-        spark.params.scale.x = 1.0f;
-        spark.params.scale.y = 1.0f;
-        spark.params.scale.z = 1.0f;
-        spark.params.rotationSpeed.y = 0.0f;
-        spark.params.flags = 0x12DE8;
-        spark.params.modelIndex = 1;
-        spark.params.callbackSet = 0;
-        spark.params.visibility = 0;
-        spark.params.alpha = 0xFF;
-        spark.params.updateCallback = 8;
-        spark.params.updateCallback2 = 0;
-        spark.params.groundCallback = 0;
-        spark.params.secondListCallback = 0;
-        spark.params.wallCallback = 0;
-        spark.params.expiredCallback = 0;
-        spark.params.impactCallback = 0;
-        spark.params.matrixCallback = 2;
-        spark.params.drawCallback = -1;
-        spark.params.lightMode = 2;
-        spark.params.actor = 0;
-        spark.params.actorKey = 0;
-        spark.params.fadeTime = 0xC;
-        spark.params.fadeRate = 0x15;
-        spark.params.soundHandle = 0;
+        fragment.params.groundOffset = 1.0f;
+        fragment.params.bounce = 1.0f;
+        fragment.params.scale.x = 1.0f;
+        fragment.params.scale.y = 1.0f;
+        fragment.params.scale.z = 1.0f;
+        fragment.params.rotationSpeed.y = 0.0f;
+        fragment.params.flags = 0x12DE8;
+        fragment.params.modelIndex = 1;
+        fragment.params.callbackSet = 0;
+        fragment.params.visibility = 0;
+        fragment.params.alpha = 0xFF;
+        fragment.params.updateCallback = 8;
+        fragment.params.updateCallback2 = 0;
+        fragment.params.groundCallback = 0;
+        fragment.params.secondListCallback = 0;
+        fragment.params.wallCallback = 0;
+        fragment.params.expiredCallback = 0;
+        fragment.params.impactCallback = 0;
+        fragment.params.matrixCallback = 2;
+        fragment.params.drawCallback = -1;
+        fragment.params.lightMode = 2;
+        fragment.params.actor = 0;
+        fragment.params.actorKey = 0;
+        fragment.params.fadeTime = 0xC;
+        fragment.params.fadeRate = 0x15;
+        fragment.params.soundHandle = 0;
         while (count > 0) {
-            spark.params.timer = (random_u32() % 26) + 40;
-            spark.params.xzScale = spark.params.yScale = (random_fraction() * 0.24700001f) + 0.20300001f;
-            spark.params.rotation.x = random_fraction() * 360.0f;
-            spark.params.rotation.y = random_fraction() * 360.0f;
-            spark.params.rotation.z = random_fraction() * 360.0f;
-            spark.params.rotationSpeed.x = (random_fraction() * 45.466003f) + -22.733002f;
-            spark.params.rotationSpeed.z = (random_fraction() * 45.466003f) + -22.733002f;
-            zone_random_point(zones[random_u32() & 1], &spark.params.position);
+            fragment.params.timer = (random_u32() % 26) + 40;
+            fragment.params.xzScale = fragment.params.yScale = (random_fraction() * 0.24700001f) + 0.20300001f;
+            fragment.params.rotation.x = random_fraction() * 360.0f;
+            fragment.params.rotation.y = random_fraction() * 360.0f;
+            fragment.params.rotation.z = random_fraction() * 360.0f;
+            fragment.params.rotationSpeed.x = (random_fraction() * 45.466003f) + -22.733002f;
+            fragment.params.rotationSpeed.z = (random_fraction() * 45.466003f) + -22.733002f;
+            zone_random_point(zones[random_u32() & 1], &fragment.params.position);
             math_spherical_to_vector((random_u32() % 31) - 84, (random_u32() % 26) - 45,
-                          (random_fraction() * 21.800001f) + 30.2f, &spark.params.velocity);
-            spark.params.gravity = (random_fraction() * 1.1290001f) + -1.909f;
-            model_effect_create_with_params(&spark.params, 3, 0xFF, NULL, 0, owner, list);
+                          (random_fraction() * 21.800001f) + 30.2f, &fragment.params.velocity);
+            fragment.params.gravity = (random_fraction() * 1.1290001f) + -1.909f;
+            model_effect_create_with_params(&fragment.params, 3, 0xFF, NULL, 0, eventKey, group);
             count--;
         }
         {
             SpriteEffectParams smoke;
-            f32 scale;
-            GameE8C10SmokeObject *object;
+            f32 damping;
+            ZoneExplosionSmoke *sprite;
             Vec3f position;
             Vec3f origin;
 
@@ -740,7 +740,7 @@ void func_150BD070(u8 owner, s32 list) {
             smoke.viewMask = 0xFF;
             smoke.minSize = 0;
             smoke.maxSize = 0.0f;
-            scale = 0.917015f;
+            damping = 0.917015f;
             while (count > 0) {
                 smoke.resizeTime = smoke.timer = (random_u32() % 31) + 30;
                 smoke.alpha = (random_u32() % 101) + 155;
@@ -749,20 +749,20 @@ void func_150BD070(u8 owner, s32 list) {
                 math_spherical_to_vector((random_u32() % 41) - 89, (random_u32() % 51) - 64,
                               (random_fraction() * 45.600002f) + 18.800001f, &smoke.velocity);
                 smoke.gravity = (random_fraction() * 0.559f) + -0.777f;
-                object = sprite_effect_create_with_ground(&smoke, 1, NULL, 4, owner, list);
-                if (object != NULL) {
-                    memcpy(&object->scale, &scale, sizeof(scale));
+                sprite = sprite_effect_create_with_ground(&smoke, 1, NULL, 4, eventKey, group);
+                if (sprite != NULL) {
+                    memcpy(&sprite->damping, &damping, sizeof(damping));
                 }
                 count--;
             }
             position.x = zones[0]->x;
             position.y = zones[0]->y;
             position.z = zones[0]->z;
-            explosion_shake_views(&position, 0.0f, 1000.0f, 0.001f, 5, owner, list);
+            explosion_shake_views(&position, 0.0f, 1000.0f, 0.001f, 5, eventKey, group);
             origin.x = zones[0]->x;
             origin.y = zones[0]->y;
             origin.z = zones[0]->z;
-            explosion_rumble_create(&origin, 506.0f, 1013.0f, 0.0009871669f, 15, 20, owner, list);
+            explosion_rumble_create(&origin, 506.0f, 1013.0f, 0.0009871669f, 15, 20, eventKey, group);
         }
     }
 }

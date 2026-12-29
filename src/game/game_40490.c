@@ -825,35 +825,35 @@ s32 zone_create_moving_light_emitter(Zone *arg) {
 }
 u32 osGetCount(void);
 
-typedef struct Game4049014B60Packet {
+typedef struct RotatingLightSpawn {
     f32 position[3];
-    f32 angle[3];
-    f32 scale[3];
-    LightEffect *lights[6];
-    f32 rate;
-    void *owner;
-    s8 active;
-} Game4049014B60Packet;
+    f32 rotation[3];
+    f32 angularVelocity[3];
+    LightEffect *children[6];
+    f32 rangeScale;
+    void *zone;
+    s8 flags;
+} RotatingLightSpawn;
 
 s32 zone_create_rotating_lights(Zone *zone) {
-    Game4049014B60Packet packet;
+    RotatingLightSpawn packet;
     TimedEffect *result;
     s32 i;
     s32 lightPosition[3];
 
     zone->flags |= 4;
-    packet.active = 1;
-    packet.owner = zone;
+    packet.flags = 1;
+    packet.zone = zone;
     packet.position[0] = zone->x;
     packet.position[1] = zone->y;
     packet.position[2] = zone->z;
-    packet.angle[0] = (f32)((osGetCount() * random_u32()) & 0xFFFF) * 0.000015259022f * 360.0f;
-    packet.angle[1] = (f32)((osGetCount() * random_u32()) & 0xFFFF) * 0.000015259022f * 360.0f;
-    packet.angle[2] = (f32)((osGetCount() * random_u32()) & 0xFFFF) * 0.000015259022f * 360.0f;
-    packet.scale[0] = (f32)(zone->unk_18.w & 0xFFFF) * 0.15258789f * 0.001f;
-    packet.scale[1] = (f32)((zone->unk_18.w >> 16) & 0xFFFF) * 0.15258789f * 0.001f;
-    packet.scale[2] = (f32)(zone->unk_1C.w & 0xFFFF) * 0.15258789f * 0.001f;
-    packet.rate = (f32)((zone->unk_1C.w >> 16) & 0xFFFF) * 0.45776367f * 0.000001f;
+    packet.rotation[0] = (f32)((osGetCount() * random_u32()) & 0xFFFF) * 0.000015259022f * 360.0f;
+    packet.rotation[1] = (f32)((osGetCount() * random_u32()) & 0xFFFF) * 0.000015259022f * 360.0f;
+    packet.rotation[2] = (f32)((osGetCount() * random_u32()) & 0xFFFF) * 0.000015259022f * 360.0f;
+    packet.angularVelocity[0] = (f32)(zone->unk_18.w & 0xFFFF) * 0.15258789f * 0.001f;
+    packet.angularVelocity[1] = (f32)((zone->unk_18.w >> 16) & 0xFFFF) * 0.15258789f * 0.001f;
+    packet.angularVelocity[2] = (f32)(zone->unk_1C.w & 0xFFFF) * 0.15258789f * 0.001f;
+    packet.rangeScale = (f32)((zone->unk_1C.w >> 16) & 0xFFFF) * 0.45776367f * 0.000001f;
     lightPosition[0] = zone->x;
     lightPosition[1] = zone->y;
     lightPosition[2] = zone->z;
@@ -864,18 +864,19 @@ s32 zone_create_rotating_lights(Zone *zone) {
         light.updateCallback = -1;
         light.timer = 0x12C;
         light.callbackSet = 0;
-        packet.lights[i] = light_effect_create(&light, lightPosition, 5,
-                                                 (gLevel == LEVEL_W5_END_ARENA) ? 0xFF : D_800A0938[i][0],
-                                                 (gLevel == LEVEL_W5_END_ARENA) ? 0 : D_800A0938[i][1],
-                                                 (gLevel == LEVEL_W5_END_ARENA) ? 0 : D_800A0938[i][2], 0xFF, 0, 0, 0xFF, 0);
+        packet.children[i] = light_effect_create(&light, lightPosition, 5,
+                                                 (gLevel == LEVEL_W5_END_ARENA) ? 0xFF : gRotatingLightColors[i][0],
+                                                 (gLevel == LEVEL_W5_END_ARENA) ? 0 : gRotatingLightColors[i][1],
+                                                 (gLevel == LEVEL_W5_END_ARENA) ? 0 : gRotatingLightColors[i][2],
+                                                 0xFF, 0, 0, 0xFF, 0);
     }
     result = timer_callback_object_create(0x12C, -1, 0x2E, -1, 0, 0x29, 0x48, 0xFF, 0);
     if (result != NULL) {
         memcpy(result + 1, &packet, 0x48);
     } else {
         for (i = 0; i < 6; i++) {
-            if (packet.lights[i] != NULL) {
-                effect_destroy(packet.lights[i]);
+            if (packet.children[i] != NULL) {
+                effect_destroy(packet.children[i]);
             }
         }
     }

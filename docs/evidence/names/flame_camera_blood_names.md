@@ -378,7 +378,7 @@ tick table that the maker names.
 | `func_151CD4C0` | `liquid_column_create` | makes the trail that falls from the top of the zone |
 | `func_151CE47C` | `liquid_column_stop` | lets the falling trail run out |
 | `func_15011D60` | `zone_create_damage_stages` | zone callback that finds the eight placed objects of its row and makes their timed effect |
-| `func_150F887C` | `damage_stages_event` | event 0x42 clears the active mark of the last of the eight objects and sets it on the others, event 0x3F goes on to the next stage |
+| `func_150F887C` | `damage_stages_event` | event 0x42 disables the first seven objects and enables the last, event 0x3F requests a stage update |
 | `func_150F892C` | `damage_stages_advance` | while actors with id 0x98 play animation 0x1EB, goes on to the next of the eight objects after a delay, with a sound, a shake, debris and sparks |
 | `func_150F9794` | `damage_stages_free_later` | free-later callback |
 | `func_150F97C0` | `damage_stages_free` | free callback |

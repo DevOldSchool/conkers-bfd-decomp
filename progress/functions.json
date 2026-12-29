@@ -80163,7 +80163,7 @@
           },
           "size_bytes": 516,
           "state": "matched",
-          "symbol": "func_150E81A8",
+          "symbol": "event_create_indexed_explosion",
           "vram": "0x150E81A8"
         }
       },
@@ -80217,7 +80217,7 @@
           },
           "size_bytes": 48,
           "state": "matched",
-          "symbol": "func_150E8824",
+          "symbol": "smoke_column_sprite_sway",
           "vram": "0x150E8824"
         }
       },
@@ -83583,7 +83583,7 @@
           },
           "size_bytes": 80,
           "state": "matched",
-          "symbol": "func_150FAD28",
+          "symbol": "level_enable_zone_25_lights",
           "vram": "0x150FAD28"
         }
       },
@@ -83601,7 +83601,7 @@
           },
           "size_bytes": 80,
           "state": "matched",
-          "symbol": "func_150FAD78",
+          "symbol": "level_disable_zone_25_lights",
           "vram": "0x150FAD78"
         }
       },
@@ -87183,7 +87183,7 @@
           },
           "size_bytes": 372,
           "state": "matched",
-          "symbol": "func_150E971C",
+          "symbol": "model_effect_move_and_test_mark_height",
           "vram": "0x150E971C"
         }
       },
@@ -87273,7 +87273,7 @@
           },
           "size_bytes": 184,
           "state": "matched",
-          "symbol": "func_150BCFB8",
+          "symbol": "model_effect_bounce_or_settle",
           "vram": "0x150BCFB8"
         }
       },
@@ -87291,7 +87291,7 @@
           },
           "size_bytes": 1744,
           "state": "matched",
-          "symbol": "func_150BD070",
+          "symbol": "event_explode_zones_76_77",
           "vram": "0x150BD070"
         }
       },
@@ -87957,7 +87957,7 @@
           },
           "size_bytes": 104,
           "state": "matched",
-          "symbol": "func_150F9720",
+          "symbol": "damage_stages_finish_pair",
           "vram": "0x150F9720"
         }
       },
@@ -92997,7 +92997,7 @@
           },
           "size_bytes": 432,
           "state": "matched",
-          "symbol": "func_15108120",
+          "symbol": "actor_burst_with_smoke_column",
           "vram": "0x15108120"
         }
       },

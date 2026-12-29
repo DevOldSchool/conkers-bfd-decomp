@@ -1587,12 +1587,12 @@ typedef struct ScatterQuadTextures {
     s16 values[3];
 } ScatterQuadTextures;
 
-/* D_800A0960: where and how large the six-beam light effect of game_FF0E0 stands; a level script sends one row to
- * the effect as message 0x32 (event_command_effect of game_CA630), and rotating_lights_event copies it. */
-typedef struct GameFF0E0Placement {
-    Vec3f position;
-    f32 scale;
-} GameFF0E0Placement;
+/* gRotatingLightPresets holds angular velocities and a range scale.
+ * event_command_effect sends one row to rotating_lights_event as event 0x32. */
+typedef struct RotatingLightPreset {
+    Vec3f angularVelocity;
+    f32 rangeScale;
+} RotatingLightPreset;
 
 /* One row of gActorGroundEffectHandlers, game_16EE20.c: an effect that the selector callback of an actor's model (gActorGroundEffectSelectors) can ask
  * for. actor_start_effect_handler makes a timed object for it (timer_callback_object_create) and attaches it to the actor with id 0x1A;
