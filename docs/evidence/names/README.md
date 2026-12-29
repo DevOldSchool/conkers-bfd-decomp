@@ -42,6 +42,7 @@
 | Mesh animation, cutscene lamp tracks and vehicle attachments, waiting for review | [Mesh effect names](mesh_effects_names.md) |
 | Muzzle flashes and beam geometry, waiting for review | [Muzzle flashes and beam vertices](beam_vertices_names.md) |
 | Level texture loads, segments and animated surfaces, waiting for review | [Level texture selectors](level_texture_loads_names.md) |
+| Dino Arena particles and actor target rings, waiting for review | [Drifting beams and target rings](drifting_beams_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and
@@ -423,7 +424,7 @@ shared names, and the call casts them. With the shared type the object changes.
 | `RockGroundModelParams` | `game_EEE70.c` | 0x78 of 0x7C | the same |
 | `Game1BA670Packet` | `game_1BA670.c` | 0x58 | the shared type changes the stack frame |
 | `MuzzleFlashBeamParams` | `game_12FDD0.c` | 0x58 | `width` and `height` are copied as one struct |
-| `GameFA360Packet` | `game_FA360.c` | 0x58 | `width` and `height` are copied as one struct |
+| `FadingBeamInit` | `game_FA360.c` | 0x58 | `width` and `height` are copied as one struct |
 | `SparkingWallSprite` | `game_183640.c` | 0x70 | `halfWidth` and `halfHeight` are copied as one struct |
 | `Game114740Rectangle` | `game_113D60.c` | 0x58 | `x` and `y` are copied as one struct |
 | `GameFC9E0SpawnPacket` | `game_FC9E0.c` | 0x58 | `x` and `y` are copied as one struct |

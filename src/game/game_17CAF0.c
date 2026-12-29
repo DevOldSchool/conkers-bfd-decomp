@@ -12,7 +12,7 @@
 /* Five red, green and blue colours; particle_color_from_palette picks one at random for a particle.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const u8 D_800A5FE0[15] = { 222, 162, 42, 56, 136, 204, 151, 193, 42, 189, 36, 9, 176, 170, 142 };
+const u8 gFadingBeamPalette[15] = { 222, 162, 42, 56, 136, 204, 151, 193, 42, 189, 36, 9, 176, 170, 142 };
 
 f32 vec3f_dot(Vec3f *, Vec3f *);                  /* extern */
 s32 triangle_get_normal(void *, void *, void *, void *);  /* extern */
@@ -1122,84 +1122,84 @@ void animated_model_effect_emit(Game152520Config *arg0, u8 arg1, s32 group) {
     }
 }
 
-typedef struct Game152874Config {
+typedef struct FadingBeamBurst {
     s32 countBase, countRange;
     Vec3f position;
-    s16 angleBase, angleRange, pitchBase, pitchRange;
-    f32 speedBase, speedRange, field24;
-    f32 scaleBase, scaleRange;
+    s16 yawBase, yawRange, pitchBase, pitchRange;
+    f32 speedBase, speedRange, drag;
+    f32 gravityBase, gravityRange;
     s8 colorIndex;
-    u8 pad31;
+    u8 unk_31;
     s16 lifeBase, lifeRange;
-    u8 pad36[2];
-    f32 field38, field3C, field40, field44, field48;
-} Game152874Config;
+    u8 unk_36[2];
+    f32 widthBase, heightBase, widthRange, heightRange, minVy;
+} FadingBeamBurst;
 
 typedef struct {
-    Vec3f position, direction;
-    f32 field18, field1C;
+    Vec3f position, velocity;
+    f32 drag, gravity;
     EmitterColor color;
     s32 lifetime;
-    f32 field28, field2C, field30;
-} Game152874Packet;
+    f32 width, height, minVy;
+} FadingBeamSpawn;
 
 void math_spherical_to_vector(s16, s16, f32, void *);
-void *func_150CCEB0(Game152874Packet *, u8, u8);
-typedef void (*Game17CAF0ColorCallback)(EmitterColor *);
+void *fading_beam_create(FadingBeamSpawn *, u8, u8);
+typedef void (*FadingBeamColorCallback)(EmitterColor *);
 
-extern Game17CAF0ColorCallback D_8008AC60[];
+extern FadingBeamColorCallback gFadingBeamColorCallbacks[];
 
-void fading_beam_emit(Game152874Config *arg0, u8 arg1, s32 arg2) {
-    u8 mode;
-    Game152874Packet packet;
+void fading_beam_emit(FadingBeamBurst *burst, u8 eventKey, s32 groupOrYaw) {
+    u8 key;
+    FadingBeamSpawn packet;
     s32 count;
     u32 randomPitch;
-    u8 priority;
+    u8 group;
 
-    mode = arg1;
-    count = (random_u32() % (u32)(arg0->countRange + 1)) + arg0->countBase;
-    packet.position = arg0->position;
-    packet.field18 = arg0->field24;
-    packet.field30 = arg0->field48;
-    priority = arg2;
+    key = eventKey;
+    count = (random_u32() % (u32)(burst->countRange + 1)) + burst->countBase;
+    packet.position = burst->position;
+    packet.drag = burst->drag;
+    packet.minVy = burst->minVy;
+    group = groupOrYaw;
     if (count != 0) {
         do {
-            arg2 = random_u32();
+            groupOrYaw = random_u32();
             randomPitch = random_u32();
             math_spherical_to_vector(
-                ((u32)arg2 % (u32)(arg0->angleRange + 1)) + arg0->angleBase,
-                (randomPitch % (u32)(arg0->pitchRange + 1)) + arg0->pitchBase,
-                random_fraction() * arg0->speedRange + arg0->speedBase,
-                &packet.direction);
-            packet.field1C = random_fraction() * arg0->scaleRange + arg0->scaleBase;
-            packet.lifetime = (random_u32() % (u32)(arg0->lifeRange + 1)) + arg0->lifeBase;
-            packet.field28 = random_fraction() * arg0->field40 + arg0->field38;
-            packet.field2C = random_fraction() * arg0->field44 + arg0->field3C;
-            if (arg0->colorIndex != -1) {
-                D_8008AC60[arg0->colorIndex](&packet.color);
+                ((u32)groupOrYaw % (u32)(burst->yawRange + 1)) + burst->yawBase,
+                (randomPitch % (u32)(burst->pitchRange + 1)) + burst->pitchBase,
+                random_fraction() * burst->speedRange + burst->speedBase,
+                &packet.velocity);
+            packet.gravity = random_fraction() * burst->gravityRange + burst->gravityBase;
+            packet.lifetime = (random_u32() % (u32)(burst->lifeRange + 1)) + burst->lifeBase;
+            packet.width = random_fraction() * burst->widthRange + burst->widthBase;
+            packet.height = random_fraction() * burst->heightRange + burst->heightBase;
+            if (burst->colorIndex != -1) {
+                gFadingBeamColorCallbacks[burst->colorIndex](&packet.color);
             } else {
                 packet.color.red = 0xFF;
                 packet.color.green = 0xFF;
                 packet.color.blue = 0xFF;
                 packet.color.alpha = 0xFF;
             }
-            func_150CCEB0(&packet, mode, priority);
+            fading_beam_create(&packet, key, group);
             count--;
         } while (count != 0);
     }
 }
 
-void particle_color_from_palette(EmitterColor *arg0) {
+void particle_color_from_palette(EmitterColor *result) {
     struct {
         u8 *color;
         u8 *unused;
     } locals;
 
-    locals.color = (((random_u32() % 5U) & 0xFF) * 3) + D_800A5FE0;
-    arg0->alpha = (random_u32() % 101U) + 0x9B;
-    arg0->red = locals.color[0];
-    arg0->green = locals.color[1];
-    arg0->blue = locals.color[2];
+    locals.color = (((random_u32() % 5U) & 0xFF) * 3) + gFadingBeamPalette;
+    result->alpha = (random_u32() % 101U) + 0x9B;
+    result->red = locals.color[0];
+    result->green = locals.color[1];
+    result->blue = locals.color[2];
 }
 typedef struct {
     Vec3f position;
@@ -1893,4 +1893,4 @@ s32 model_effect_update_pulse(ModelEffect *arg0) {
  * 0x8008AC60 plus end-of-object padding to 0x8008AC70.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game17CAF0ColorCallback D_8008AC60[] = { particle_color_from_palette };
+FadingBeamColorCallback gFadingBeamColorCallbacks[] = { particle_color_from_palette };

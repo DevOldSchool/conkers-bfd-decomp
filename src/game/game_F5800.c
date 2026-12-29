@@ -59,7 +59,7 @@ void level_w1_dino_arena_update(s32 arg0) {
         texture_swings_update();
     }
 }
-void func_150CDB6C(s32);
+void dino_arena_set_particle_rate(s32);
 
 void texture_swings_set_target(s32 target) {
     s32 base;
@@ -67,7 +67,7 @@ void texture_swings_set_target(s32 target) {
     s32 i;
 
     if (gTextureSwings != 0) {
-        func_150CDB6C(target);
+        dino_arena_set_particle_rate(target);
         range = ((s32)(target * 0x32) >> 8) + 0x32; base = (s32)(target * 0x12C) >> 8;
         for (i = 0; i < 10; i++) {
             target = base;

@@ -70959,7 +70959,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "func_150F31D4",
+          "symbol": "target_ring_beam_event",
           "vram": "0x150F31D4"
         }
       },
@@ -70977,7 +70977,7 @@
           },
           "size_bytes": 360,
           "state": "matched",
-          "symbol": "func_150F3214",
+          "symbol": "target_ring_beam_update",
           "vram": "0x150F3214"
         }
       },
@@ -70995,7 +70995,7 @@
           },
           "size_bytes": 52,
           "state": "matched",
-          "symbol": "func_150F337C",
+          "symbol": "target_ring_beam_vertices",
           "vram": "0x150F337C"
         }
       },
@@ -79749,7 +79749,7 @@
           },
           "size_bytes": 716,
           "state": "matched",
-          "symbol": "func_150CCEB0",
+          "symbol": "fading_beam_create",
           "vram": "0x150CCEB0"
         }
       },
@@ -79767,7 +79767,7 @@
           },
           "size_bytes": 1056,
           "state": "matched",
-          "symbol": "func_150CD17C",
+          "symbol": "fading_beam_update",
           "vram": "0x150CD17C"
         }
       },
@@ -79785,7 +79785,7 @@
           },
           "size_bytes": 604,
           "state": "matched",
-          "symbol": "func_150CD59C",
+          "symbol": "fading_beam_build_vertices",
           "vram": "0x150CD59C"
         }
       },
@@ -79803,7 +79803,7 @@
           },
           "size_bytes": 884,
           "state": "matched",
-          "symbol": "func_150CD7F8",
+          "symbol": "dino_arena_emit_particles",
           "vram": "0x150CD7F8"
         }
       },
@@ -79821,7 +79821,7 @@
           },
           "size_bytes": 68,
           "state": "matched",
-          "symbol": "func_150CDB6C",
+          "symbol": "dino_arena_set_particle_rate",
           "vram": "0x150CDB6C"
         }
       },

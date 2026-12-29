@@ -217,7 +217,7 @@ void bite_blood_update(u8 *);
 void actor_feet_dust_update(TimedEffect *);
 void actor_joint_dust_pair_update(void *);
 void reins_update(void *);
-void func_150CD7F8(u8 *);
+void dino_arena_emit_particles(u8 *);
 void actor_side_dust_update(TimedEffect *);
 void bubble_column_update(TimedEffect *);
 void actor_joint_9_line_emitter_update(void *);
@@ -459,7 +459,7 @@ Game1765E0Hook2 gTimedEffectTickCallbacks[] = {
     (Game1765E0Hook2)actor_feet_dust_update,
     (Game1765E0Hook2)actor_joint_dust_pair_update,
     (Game1765E0Hook2)reins_update,
-    (Game1765E0Hook2)func_150CD7F8,
+    (Game1765E0Hook2)dino_arena_emit_particles,
     (Game1765E0Hook2)actor_side_dust_update,
     (Game1765E0Hook2)bubble_column_update,
     (Game1765E0Hook2)actor_joint_9_line_emitter_update,

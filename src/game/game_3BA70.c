@@ -38,7 +38,7 @@ void level_reset_effect_state(void) {
         p[2] = 0;
         p[3] = 0;
     }
-    D_80088870 = 0;
+    gDinoArenaParticleTimer = 0;
     bzero(gHeistLightStates, 5);
     gHarbourScrollTicks[0] = gHarbourScrollTicks[1] = gHarbourScrollTicks[2] = 0;
     gPatchMeshStarted = 0;

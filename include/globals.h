@@ -752,7 +752,7 @@ extern s32 (*gImpactRingCheckCallbacks[])(void *);
 extern void (*gImpactRingUpdateCallbacks[])(void *, f32);
 
 /* src/game/game_FA360.c */
-extern s32 D_80088870;
+extern s32 gDinoArenaParticleTimer;
 
 /* src/game/game_FC9E0.c */
 extern s32 D_80088890;
@@ -1722,8 +1722,8 @@ extern const f32 D_800A18CC[3];
 extern const s32 D_800A18D8[2];
 extern const f32 D_800A18E0[2];
 extern const f32 gExperimentGroundSparkOffset[3];
-extern const Vec3f D_800A1950;
-extern const Vec3f D_800A195C;
+extern const Vec3f gTargetRingOrigin;
+extern const Vec3f gTargetRingDirectionPoint;
 extern const Vec3f gGunAimOffset1;
 extern const u16 D_800A19F0[3];
 extern const f32 D_800A19F8[3];
@@ -1936,7 +1936,7 @@ extern const s16 D_800A5FB4[4];
 extern const s16 D_800A5FBC[4];
 extern const s16 D_800A5FC4[4];
 extern const s16 D_800A5FCC[4];
-extern const u8 D_800A5FE0[15];
+extern const u8 gFadingBeamPalette[15];
 extern const s32 gAnimatedModelEffectTypes[3];
 extern const s8 gActorStateProfile0[28];
 extern const s8 gActorStateProfile1[28];

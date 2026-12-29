@@ -2013,7 +2013,7 @@ s8 func_150E6230(void *);
 s32 func_151B118C(void *);
 s32 func_151B1828(u8 *);
 s32 func_1514B87C(BeamEffect *);
-s32 func_150CD17C(void *);
+s32 fading_beam_update(void *);
 s32 func_150C308C(void *);
 s8 bullet_update(void *);
 s32 func_150AE35C(s32);
@@ -2029,7 +2029,7 @@ s32 beam_effect_grow_by_xz_rates(void *);
 s32 func_151B8CFC(u8 *);
 s32 func_150F7E20(u8 *);
 s32 func_15141928(void *);
-s32 func_150F3214(u8 *);
+s32 target_ring_beam_update(u8 *);
 s32 func_1519EF04(void *);
 s32 canyon_zone_beam_update(void *);
 s32 muzzle_flash_update_endpoints(void *);
@@ -2090,7 +2090,7 @@ void * func_1519108C(u8 *, s16);
 void * liquid_splash_sprite_build_vertices(void *, s16);
 void * func_150E63A0(void *, s16);
 void * func_151B14AC(u8 *, s16);
-void * func_150CD59C(void *, s16);
+void * fading_beam_build_vertices(void *, s16);
 void * func_151019C4(void *, s16);
 void * func_15101F50(u8 *, s32);
 void * bullet_write_vertices(void *, s16);
@@ -2104,7 +2104,7 @@ void * func_150D2D6C(void *, s16);
 void * flame_column_build_vertices(void *, s16);
 void func_150F7F58(s32, s16);
 void * func_150FDBA0(void *, s16);
-void func_150F337C(s32, s16);
+void target_ring_beam_vertices(s32, s16);
 s32 canyon_zone_beam_build_vertices(s32, s16);
 s32 func_15101378(void *);
 Vtx *flare_beam_build_vertices(BeamDrawState *, s16);
@@ -2133,7 +2133,7 @@ void func_150EF910(BeamEffect *, EffectEvent *, u8);
 void func_151BE604(s32, s32, u8);
 void bullet_owner_event(BeamEffect *, EffectEvent *, u8);
 void func_150FDB0C(u8 *, u8 *, u8);
-void func_150F31D4(s32, s32, u8);
+void target_ring_beam_event(s32, s32, u8);
 
 /*
  * This unit's complete .data section, 0x80089C70-0x80089F90: the effect
@@ -2185,7 +2185,7 @@ s32 (*gBeamEffectUpdateCallbacks[])(void *) = {
     (BeamUpdateCallback)func_151B118C,
     (BeamUpdateCallback)func_151B1828,
     (BeamUpdateCallback)func_1514B87C,
-    (BeamUpdateCallback)func_150CD17C,
+    (BeamUpdateCallback)fading_beam_update,
     (BeamUpdateCallback)func_150C308C,
     (BeamUpdateCallback)func_15101378,
     (BeamUpdateCallback)bullet_update,
@@ -2204,7 +2204,7 @@ s32 (*gBeamEffectUpdateCallbacks[])(void *) = {
     (BeamUpdateCallback)func_151B8CFC,
     (BeamUpdateCallback)func_150F7E20,
     (BeamUpdateCallback)func_15141928,
-    (BeamUpdateCallback)func_150F3214,
+    (BeamUpdateCallback)target_ring_beam_update,
     (BeamUpdateCallback)func_1519EF04,
     (BeamUpdateCallback)canyon_zone_beam_update,
     (BeamUpdateCallback)muzzle_flash_update_endpoints,
@@ -2240,7 +2240,7 @@ s32 (*gBeamEffectUpdateCallbacks2[])(void *) = {
     (BeamUpdateCallback)func_151B1478,
     (BeamUpdateCallback)flame_shrink_with_acceleration,
     (BeamUpdateCallback)func_1514B8B0,
-    (BeamUpdateCallback)func_150CD17C,
+    (BeamUpdateCallback)fading_beam_update,
     (BeamUpdateCallback)func_151022AC,
     (BeamUpdateCallback)flare_beam_flicker_size,
     (BeamUpdateCallback)flare_beam_cycle_size,
@@ -2278,7 +2278,7 @@ BeamVertexCallback gBeamEffectVertexCallbacks[] = {
     (BeamVertexCallback)liquid_splash_sprite_build_vertices,
     (BeamVertexCallback)func_150E63A0,
     (BeamVertexCallback)func_151B14AC,
-    (BeamVertexCallback)func_150CD59C,
+    (BeamVertexCallback)fading_beam_build_vertices,
     (BeamVertexCallback)func_151019C4,
     (BeamVertexCallback)func_15101F50,
     (BeamVertexCallback)bullet_write_vertices,
@@ -2298,7 +2298,7 @@ BeamVertexCallback gBeamEffectVertexCallbacks[] = {
     (BeamVertexCallback)beam_effect_build_billboard_default,
     (BeamVertexCallback)beam_effect_build_billboard_shifted,
     (BeamVertexCallback)func_150FDBA0,
-    (BeamVertexCallback)func_150F337C,
+    (BeamVertexCallback)target_ring_beam_vertices,
     (BeamVertexCallback)canyon_zone_beam_build_vertices,
 };
 
@@ -2364,5 +2364,5 @@ void (*gBeamEffectEventCallbacks[])(void *, s32, u8) = {
     (BeamEventCallback)func_151BE604,
     (BeamEventCallback)bullet_owner_event,
     (BeamEventCallback)func_150FDB0C,
-    (BeamEventCallback)func_150F31D4,
+    (BeamEventCallback)target_ring_beam_event,
 };

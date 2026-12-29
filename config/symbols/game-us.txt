@@ -6433,3 +6433,21 @@ gCutsceneBoneTextureIds = 0x80090214;
 gAttachment8DBelow100Texture = 0x80090228;
 gAttachment8DAtLeast100Texture = 0x8009022C;
 gLevelInitCallbacks = 0x80082D90;
+
+// Dino Arena particles and actor target rings. Evidence: docs/evidence/names/drifting_beams_names.md
+gDinoArenaParticleTimer = 0x80088870;
+dino_arena_set_particle_rate = 0x150CDB6C; // type:func
+dino_arena_emit_particles = 0x150CD7F8; // type:func
+gDinoArenaParticleAngles = 0x80088874;
+gFadingBeamColorCallbacks = 0x8008AC60;
+gFadingBeamPalette = 0x800A5FE0;
+fading_beam_create = 0x150CCEB0; // type:func
+fading_beam_update = 0x150CD17C; // type:func
+fading_beam_build_vertices = 0x150CD59C; // type:func
+gFadingBeamTextureIds = 0x80090974;
+gTargetRingOrigin = 0x800A1950;
+gTargetRingDirectionPoint = 0x800A195C;
+target_ring_beam_event = 0x150F31D4; // type:func
+target_ring_beam_update = 0x150F3214; // type:func
+target_ring_beam_vertices = 0x150F337C; // type:func
+gTargetRingTextureIds = 0x80090A24;
