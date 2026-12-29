@@ -232,10 +232,10 @@ void wipe_set_center(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
         if (w == 0.0f) {
             w = 1.0f;
         }
-        x = (gViews[arg4].field0C * x) / w;
-        y = (gViews[arg4].field10 * y) / w;
-        x += gViews[arg4].field0C;
-        y = gViews[arg4].field10 - y;
+        x = (gViews[arg4].halfWidth * x) / w;
+        y = (gViews[arg4].halfHeight * y) / w;
+        x += gViews[arg4].halfWidth;
+        y = gViews[arg4].halfHeight - y;
         x += gViews[arg4].left;
         y += gViews[arg4].top;
     } else {
@@ -253,8 +253,8 @@ void wipe_set_center(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
         y = -10000.0f;
     }
     output = (f32 *)(gWipeCenters + arg4 * 8);
-    output[0] = x - gViews[arg4].field0C;
-    output[1] = y - gViews[arg4].field10;
+    output[0] = x - gViews[arg4].halfWidth;
+    output[1] = y - gViews[arg4].halfHeight;
 }
 
 void *viewport_fill_rect(Game1AC2F0FillCommand *arg0, s32 x1, s32 y1, s32 x2, s32 y2, s32 viewport_index) {
@@ -307,10 +307,10 @@ typedef struct Game1AC2F0Vector {
 /* Draw the four mirrored corner quads at (+-dx, +-dy) around the viewport's fade centre. */
 Game1AC2F0FillCommand *func_1517FB9C(Game1AC2F0FillCommand *gdl, s32 size, s32 texSize, f32 dx, f32 dy,
                                      s32 viewport_index) {
-    f32 x = GAME1AC2F0_VIEW(viewport_index)->field0C + GAME1AC2F0_OFFSET(viewport_index)->field_0;
+    f32 x = GAME1AC2F0_VIEW(viewport_index)->halfWidth + GAME1AC2F0_OFFSET(viewport_index)->field_0;
     // The reference frame has room for one pointer besides x and y; reading x through it as well gives it the $v0 of the view (0x1517FBC8)
     Game1AC2F0Vector *offset = GAME1AC2F0_OFFSET(viewport_index);
-    f32 y = GAME1AC2F0_VIEW(viewport_index)->field10 + offset->field_4;
+    f32 y = GAME1AC2F0_VIEW(viewport_index)->halfHeight + offset->field_4;
     f32 xl;
     f32 yl;
     f32 xh;
@@ -423,21 +423,21 @@ Game1AC2F0FillCommand *wipe_draw(Game1AC2F0FillCommand *gdl, s32 arg1) {
         x1 = left;
         y1 = top;
         x2 = right;
-        y2 = GAME1AC2F0_VIEW(arg1)->field10 + GAME1AC2F0_OFFSET(arg1)->field_4 - radius;
+        y2 = GAME1AC2F0_VIEW(arg1)->halfHeight + GAME1AC2F0_OFFSET(arg1)->field_4 - radius;
         gdl = viewport_fill_rect(gdl, x1, y1, x2, y2, arg1);
         x1 = left;
-        y1 = GAME1AC2F0_VIEW(arg1)->field10 + GAME1AC2F0_OFFSET(arg1)->field_4 + radius;
+        y1 = GAME1AC2F0_VIEW(arg1)->halfHeight + GAME1AC2F0_OFFSET(arg1)->field_4 + radius;
         x2 = right;
         y2 = bottom;
         gdl = viewport_fill_rect(gdl, x1, y1, x2, y2, arg1);
         x1 = left;
-        y1 = GAME1AC2F0_VIEW(arg1)->field10 + GAME1AC2F0_OFFSET(arg1)->field_4 - radius;
-        y2 = GAME1AC2F0_VIEW(arg1)->field10 + GAME1AC2F0_OFFSET(arg1)->field_4 + radius;
-        x2 = GAME1AC2F0_VIEW(arg1)->field0C + GAME1AC2F0_OFFSET(arg1)->field_0 - radius;
+        y1 = GAME1AC2F0_VIEW(arg1)->halfHeight + GAME1AC2F0_OFFSET(arg1)->field_4 - radius;
+        y2 = GAME1AC2F0_VIEW(arg1)->halfHeight + GAME1AC2F0_OFFSET(arg1)->field_4 + radius;
+        x2 = GAME1AC2F0_VIEW(arg1)->halfWidth + GAME1AC2F0_OFFSET(arg1)->field_0 - radius;
         gdl = viewport_fill_rect(gdl, x1, y1, x2, y2, arg1);
-        y1 = GAME1AC2F0_VIEW(arg1)->field10 + GAME1AC2F0_OFFSET(arg1)->field_4 - radius;
-        x1 = GAME1AC2F0_VIEW(arg1)->field0C + GAME1AC2F0_OFFSET(arg1)->field_0 + radius;
-        y2 = GAME1AC2F0_VIEW(arg1)->field10 + GAME1AC2F0_OFFSET(arg1)->field_4 + radius;
+        y1 = GAME1AC2F0_VIEW(arg1)->halfHeight + GAME1AC2F0_OFFSET(arg1)->field_4 - radius;
+        x1 = GAME1AC2F0_VIEW(arg1)->halfWidth + GAME1AC2F0_OFFSET(arg1)->field_0 + radius;
+        y2 = GAME1AC2F0_VIEW(arg1)->halfHeight + GAME1AC2F0_OFFSET(arg1)->field_4 + radius;
         x2 = right;
         gdl = viewport_fill_rect(gdl, x1, y1, x2, y2, arg1);
         if (D_800DDE1C[arg1] != 0) {
@@ -447,20 +447,20 @@ Game1AC2F0FillCommand *wipe_draw(Game1AC2F0FillCommand *gdl, s32 arg1) {
             GAME1AC2F0_COMMAND(gdl, 0xFA000000, 0xFF);
             for (i = 0; i < 2; i++) {
                 x1 = left;
-                y1 = GAME1AC2F0_VIEW(arg1)->field10 - 1;
+                y1 = GAME1AC2F0_VIEW(arg1)->halfHeight - 1;
                 x2 = right;
-                y2 = GAME1AC2F0_VIEW(arg1)->field10 + 1;
+                y2 = GAME1AC2F0_VIEW(arg1)->halfHeight + 1;
                 gdl = viewport_fill_rect(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
-                x1 = GAME1AC2F0_VIEW(arg1)->field0C - 1;
+                x1 = GAME1AC2F0_VIEW(arg1)->halfWidth - 1;
                 y1 = top;
-                x2 = GAME1AC2F0_VIEW(arg1)->field0C + 1;
+                x2 = GAME1AC2F0_VIEW(arg1)->halfWidth + 1;
                 y2 = bottom;
                 gdl = viewport_fill_rect(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
                 if (D_800DDE1C[arg1] == 1) {
                     s32 center[2];
 
-                    center[0] = GAME1AC2F0_VIEW(arg1)->field0C + GAME1AC2F0_OFFSET(arg1)->field_0;
-                    center[1] = GAME1AC2F0_VIEW(arg1)->field10 + GAME1AC2F0_OFFSET(arg1)->field_4;
+                    center[0] = GAME1AC2F0_VIEW(arg1)->halfWidth + GAME1AC2F0_OFFSET(arg1)->field_0;
+                    center[1] = GAME1AC2F0_VIEW(arg1)->halfHeight + GAME1AC2F0_OFFSET(arg1)->field_4;
 
                     y1 = center[1] - 60;
                     x1 = center[0] - 60;

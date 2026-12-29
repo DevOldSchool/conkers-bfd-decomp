@@ -117,8 +117,8 @@ Gfx *screen_effect_draw(Gfx *gdl, ScreenEffect *sprite, s16 player) {
     gdl = render_set_combine_mode(gdl, sprite->combineMode, &sync);
     gdl = render_set_other_mode(gdl, sprite->renderFlags | gTextureLutMode | 0x2000 | 0xC00 | sprite->renderFlags2 | sprite->renderFlags3,
                         gRenderModes[sprite->renderMode][0] | gRenderModes[sprite->renderMode][1], &sync);
-    x = view->center_x + sprite->x * view->spriteScaleX;
-    y = view->center_y + sprite->y * view->spriteScaleY;
+    x = view->centerX + sprite->x * view->spriteScaleX;
+    y = view->centerY + sprite->y * view->spriteScaleY;
     width = sprite->halfWidth * view->spriteScaleX;
     height = sprite->halfHeight * view->spriteScaleY;
     xl = (x - width) * 4.0f;

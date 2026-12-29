@@ -116,7 +116,8 @@ void camera_update(Camera *arg0) {
     } else {
         var_fv0 = 0.0f;
     }
-    view_set_field_of_view(arg0->viewIndex, arg0->fovOffsetX, arg0->fovOffsetY, gViews[arg0->viewIndex].field84, var_fv0);
+    view_set_field_of_view(arg0->viewIndex, arg0->fovOffsetX, arg0->fovOffsetY,
+                           gViews[arg0->viewIndex].projectionScale, var_fv0);
     camera_point_view_move_back(arg0->viewIndex);
     camera_update_front_view(arg0);
     camera_process_commands(arg0);
@@ -1440,9 +1441,9 @@ s32 camera_update_first_person(Camera *camera) {
     f32 dx;
 
     state = camera->actorExtension;
-    aspect = gViews[camera->viewIndex].scale_y / gViews[camera->viewIndex].scale_x;
-    min_zoom = -(gViews[camera->viewIndex].scale_x - 5.0f);
-    zoom_step = gViews[camera->viewIndex].scale_x * 0.02f;
+    aspect = gViews[camera->viewIndex].baseFovY / gViews[camera->viewIndex].baseFovX;
+    min_zoom = -(gViews[camera->viewIndex].baseFovX - 5.0f);
+    zoom_step = gViews[camera->viewIndex].baseFovX * 0.02f;
     mode = camera->actorContext;
     if ((mode == 0xC && camera->actor->animationId.uh != 0x76) || mode == 0x1B) {
         camera->pressedButtons |= 0x10;
@@ -1522,7 +1523,7 @@ s32 camera_update_first_person(Camera *camera) {
         camera->targetFovOffsetX = state->viewZoomX;
         camera->targetFovOffsetY = state->viewZoomY;
         view_set_field_of_view_twice(camera->viewIndex, camera->fovOffsetX, camera->fovOffsetY, 1.0f);
-        gViews[camera->viewIndex].field84 = 1.0f;
+        gViews[camera->viewIndex].projectionScale = 1.0f;
         actor_update_pose_flags(camera->actor);
         gCameraSnapFrames[camera->viewIndex] = 2;
         if (mode == 0x24 || mode == 0x23) {
@@ -1640,9 +1641,9 @@ s32 camera_update_first_person(Camera *camera) {
         state->viewOrigin = camera->position;
         state->viewDirection = dir;
         vector_subtract(&state->viewOrigin, &state->viewTarget, &state->viewDirection);
-        gViews[camera->viewIndex].field84 = -0.94f * ratio + 1.0f;
+        gViews[camera->viewIndex].projectionScale = -0.94f * ratio + 1.0f;
         view_set_field_of_view(camera->viewIndex, camera->fovOffsetX, camera->fovOffsetY,
-                      gViews[camera->viewIndex].field84, 71.0f * ratio + 54.0f);
+                      gViews[camera->viewIndex].projectionScale, 71.0f * ratio + 54.0f);
         return 1;
     }
     // RULE-EXCEPTION: fall-off end, the reference leaves status in v0 (or v0,a0 at 0x15126B98) when status is neither 0 nor 2; return status scores 605
@@ -1883,7 +1884,7 @@ void camera_leave_first_person(Camera *arg0)
   arg0->targetFovOffsetX = 0.0f;
   arg0->targetFovOffsetY = 0.0f;
   view_set_field_of_view_twice(arg0->viewIndex, 0.0f, 0.0f, 1.0f);
-  gViews[arg0->viewIndex].field84 = 1.0f;
+  gViews[arg0->viewIndex].projectionScale = 1.0f;
   actor_update_pose_flags(arg0->actor);
   gCameraSnapFrames[arg0->viewIndex] = 2;
   v1 = arg0->actor;

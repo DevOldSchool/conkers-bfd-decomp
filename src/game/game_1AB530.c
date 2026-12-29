@@ -300,8 +300,8 @@ s32 flare_project_point(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4) {
     yaw = -gCameras[gViewCurrent].viewYaw;
     roll = gCameras[gViewCurrent].roll;
     sky_build_view_matrix(gViewCurrent, transform, pitch, yaw, roll);
-    cameraX = gViews[gViewCurrent].field0C;
-    cameraY = gViews[gViewCurrent].field10;
+    cameraX = gViews[gViewCurrent].halfWidth;
+    cameraY = gViews[gViewCurrent].halfHeight;
     matrix_transform_point_w(transform, arg0, arg1, arg2, &x, &y, &z, &w);
     if (w > 10.0f) {
         scale = 1.0f / w;

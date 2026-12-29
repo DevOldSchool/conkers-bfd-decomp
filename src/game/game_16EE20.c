@@ -1764,10 +1764,10 @@ s32 view_project_point(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3,
     } else {
         return 0;
     }
-    sx = gViews[arg5].field0C;
-    sy = gViews[arg5].field10;
-    arg1[0] = gViews[arg5].center_x + (arg1[0] * (sx + 5.0f) * *arg4);
-    arg1[1] = gViews[arg5].center_y - (arg1[1] * (sy + 5.0f) * *arg4);
+    sx = gViews[arg5].halfWidth;
+    sy = gViews[arg5].halfHeight;
+    arg1[0] = gViews[arg5].centerX + (arg1[0] * (sx + 5.0f) * *arg4);
+    arg1[1] = gViews[arg5].centerY - (arg1[1] * (sy + 5.0f) * *arg4);
     return 1;
 }
 

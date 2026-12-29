@@ -135,10 +135,10 @@ void view_project_to_viewport(s16 view, f32 x, f32 y, f32 z, f32 *screenX,
     matrix_transform_point_w(gViewProjectionMatrices[view], x, y, z,
                    &clipX, &clipY, &clipZ, &w);
     w = 1.0f / w;
-    *screenX = gViews[view].center_x +
-            ((gViews[view].field0C + 5.0f) * clipX * w);
-    *screenY = gViews[view].center_y -
-            ((gViews[view].field10 + 5.0f) *
+    *screenX = gViews[view].centerX +
+            ((gViews[view].halfWidth + 5.0f) * clipX * w);
+    *screenY = gViews[view].centerY -
+            ((gViews[view].halfHeight + 5.0f) *
              clipY * w);
     z = clipZ * w;
     *depth = (z *
@@ -164,27 +164,27 @@ void view_layout(s32 view, s32 layout, s32 maxDepth, s16 adjustFov) {
         gViews[view].width -= 2.0f;
         gViews[view].height -= 2.0f;
     }
-    gViews[view].base_x = gViewLayoutBaseScaleX[layout];
-    gViews[view].base_y = 2.0f;
+    gViews[view].baseScaleX = gViewLayoutBaseScaleX[layout];
+    gViews[view].baseScaleY = 2.0f;
     if (layout == 1) {
         gViews[view].width *= gTwoPlayerWidthScale;
-        gViews[view].scale_x = 103.02f * gTwoPlayerWidthScale;
-        gViews[view].scale_y = 50.0f;
+        gViews[view].baseFovX = 103.02f * gTwoPlayerWidthScale;
+        gViews[view].baseFovY = 50.0f;
     } else {
-        gViews[view].scale_x = 60.6f;
-        gViews[view].scale_y = 50.0f;
+        gViews[view].baseFovX = 60.6f;
+        gViews[view].baseFovY = 50.0f;
     }
-    gViews[view].value_x = gViews[view].scale_x;
-    gViews[view].value_y = gViews[view].scale_y;
+    gViews[view].fovX = gViews[view].baseFovX;
+    gViews[view].fovY = gViews[view].baseFovY;
     gViews[view].aspect = gViews[view].width / gViews[view].height;
-    gViews[view].field0C = gViews[view].width * 0.5f;
-    gViews[view].field10 = gViews[view].height * 0.5f;
-    gViews[view].center_x = gViewCenters[layout][view][0];
-    gViews[view].center_y = gViewCenters[layout][view][1];
-    gViews[view].left = gViews[view].center_x - gViews[view].field0C;
-    gViews[view].top = gViews[view].center_y - gViews[view].field10;
-    gViews[view].right = gViews[view].center_x + gViews[view].field0C;
-    gViews[view].bottom = gViews[view].center_y + gViews[view].field10;
+    gViews[view].halfWidth = gViews[view].width * 0.5f;
+    gViews[view].halfHeight = gViews[view].height * 0.5f;
+    gViews[view].centerX = gViewCenters[layout][view][0];
+    gViews[view].centerY = gViewCenters[layout][view][1];
+    gViews[view].left = gViews[view].centerX - gViews[view].halfWidth;
+    gViews[view].top = gViews[view].centerY - gViews[view].halfHeight;
+    gViews[view].right = gViews[view].centerX + gViews[view].halfWidth;
+    gViews[view].bottom = gViews[view].centerY + gViews[view].halfHeight;
     if (adjustFov != 0) {
         view_adjust_layout_fov(view, layout);
     } else {
@@ -194,26 +194,26 @@ void view_layout(s32 view, s32 layout, s32 maxDepth, s16 adjustFov) {
         gViews[view].spriteScaleY = gViews[view].height / (f32)gViewLayoutHeights[0];
     }
     half = maxDepth >> 1;
-    angle = gViews[view].scale_x * 0.5f * 0.017453292f;
+    angle = gViews[view].baseFovX * 0.5f * 0.017453292f;
     sine = sinf(angle);
-    gViews[view].tangentPerPixelX = sine / (cosf(angle) * gViews[view].field0C);
-    angle = gViews[view].scale_y * 0.5f * 0.017453292f;
+    gViews[view].tangentPerPixelX = sine / (cosf(angle) * gViews[view].halfWidth);
+    angle = gViews[view].baseFovY * 0.5f * 0.017453292f;
     sine = sinf(angle);
-    gViews[view].tangentPerPixelY = sine / (cosf(angle) * gViews[view].field10);
+    gViews[view].tangentPerPixelY = sine / (cosf(angle) * gViews[view].halfHeight);
     ((Vp *)gViewports)[view].vp.vscale[0] = 2.0f * (gViews[view].width + 10.0f);
     ((Vp *)gViewports)[view].vp.vscale[1] = 2.0f * (gViews[view].height + 10.0f);
     ((Vp *)gViewports)[view].vp.vscale[2] = half;
     ((Vp *)gViewports)[view].vp.vscale[3] = 0;
-    ((Vp *)gViewports)[view].vp.vtrans[0] = gViews[view].center_x * 4.0f;
-    ((Vp *)gViewports)[view].vp.vtrans[1] = gViews[view].center_y * 4.0f;
+    ((Vp *)gViewports)[view].vp.vtrans[0] = gViews[view].centerX * 4.0f;
+    ((Vp *)gViewports)[view].vp.vtrans[1] = gViews[view].centerY * 4.0f;
     ((Vp *)gViewports)[view].vp.vtrans[2] = half;
     ((Vp *)gViewports)[view].vp.vtrans[3] = 0;
     gViews[view].viewports[gFrameBufferIndex] = ((Vp *)gViewports)[view];
     gViews[view].viewports[!gFrameBufferIndex] = gViews[view].viewports[gFrameBufferIndex];
-    gViews[view].field84 = 1.0f;
-    gViews[view].unk_01 = view_bounds_fit_screen(view);
+    gViews[view].projectionScale = 1.0f;
+    gViews[view].boundsFitScreen = view_bounds_fit_screen(view);
     view_clamp_screen_rect(&gViews[view].left, &gViews[view].top, &gViews[view].right, &gViews[view].bottom);
-    view_set_field_of_view_twice(view, 0.0f, 0.0f, gViews[view].field84);
+    view_set_field_of_view_twice(view, 0.0f, 0.0f, gViews[view].projectionScale);
     gViewOrder[view] = view;
 }
 
@@ -309,46 +309,46 @@ void view_adjust_layout_fov(s32 view, s32 layout) {
     f32 offsetX;
     f32 offsetY;
 
-    angleX = gViews[view].scale_x * 0.008726646f;
-    angleY = gViews[view].scale_y * 0.008726646f;
+    angleX = gViews[view].baseFovX * 0.008726646f;
+    angleY = gViews[view].baseFovY * 0.008726646f;
     tanX = sinf(angleX) / cosf(angleX);
     tanY = sinf(angleY) / cosf(angleY);
     distX = (f32)gViewLayoutWidths[layout] / (2.0f * tanX);
     distY = (f32)gViewLayoutHeights[layout] / (2.0f * tanY);
-    offsetX = math_atan2(gViews[view].field0C, distX) * 114.59155f - gViews[layout].scale_x;
-    offsetY = math_atan2(gViews[view].field10, distY) * 114.59155f - gViews[layout].scale_y;
+    offsetX = math_atan2(gViews[view].halfWidth, distX) * 114.59155f - gViews[layout].baseFovX;
+    offsetY = math_atan2(gViews[view].halfHeight, distY) * 114.59155f - gViews[layout].baseFovY;
     view_set_field_of_view(view, offsetX, offsetY, 1.0f, 0.0f);
 }
 f32 cosf(f32);
 f32 sinf(f32);
 
-void view_update_planes(s32 arg0) {
-    f32 s;
-    f32 n;
-    f32 c;
-    f32 hx;
+void view_update_planes(s32 viewIndex) {
+    f32 sine;
+    f32 negativeCosine;
+    f32 cosine;
+    f32 halfFovX;
     GameRenderView *view;
-    f32 hy;
+    f32 halfFovY;
 
-    view = &gViews[arg0];
-    hx = view->value_x * 0.5f;
-    hy = view->value_y * 0.5f;
-    c = cosf(-hx * 0.017453292f);
-    s = sinf(-hx * 0.017453292f);
-    n = -c;
-    view->unk_88.x = -n;
-    view->unk_94.x = n;
-    view->unk_94.z = s;
-    view->unk_88.z = s;
-    view->unk_94.y = 0.0f;
-    view->unk_88.y = 0.0f;
-    c = cosf(hy * 0.017453292f);
-    s = -sinf(hy * 0.017453292f);
-    n = -c;
-    view->unk_A0.x = 0.0f;
-    view->unk_A0.y = n;
-    view->unk_A0.z = s;
-    view->unk_AC.x = 0.0f;
-    view->unk_AC.y = -n;
-    view->unk_AC.z = s;
+    view = &gViews[viewIndex];
+    halfFovX = view->fovX * 0.5f;
+    halfFovY = view->fovY * 0.5f;
+    cosine = cosf(-halfFovX * 0.017453292f);
+    sine = sinf(-halfFovX * 0.017453292f);
+    negativeCosine = -cosine;
+    view->leftNormal.x = -negativeCosine;
+    view->rightNormal.x = negativeCosine;
+    view->rightNormal.z = sine;
+    view->leftNormal.z = sine;
+    view->rightNormal.y = 0.0f;
+    view->leftNormal.y = 0.0f;
+    cosine = cosf(halfFovY * 0.017453292f);
+    sine = -sinf(halfFovY * 0.017453292f);
+    negativeCosine = -cosine;
+    view->topNormal.x = 0.0f;
+    view->topNormal.y = negativeCosine;
+    view->topNormal.z = sine;
+    view->bottomNormal.x = 0.0f;
+    view->bottomNormal.y = -negativeCosine;
+    view->bottomNormal.z = sine;
 }

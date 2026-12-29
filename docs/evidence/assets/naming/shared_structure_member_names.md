@@ -455,8 +455,8 @@ original source.
 | `unk_754` | `offsetZ` | shift of position and lookAt along z, world units | game_159940.c:199, 204, 207; camera_camera.c:247; game_68C70.c:241 |
 | `unk_79C` | `offsetVelocityX` | | camera_camera.c:245; game_14D110.c:562, 566 (`unk_5C`) |
 | `unk_7A0` | `offsetVelocityZ` | | camera_camera.c:247; game_14D110.c:563, 567 (`unk_60`) |
-| `unk19C` | `fovOffsetX` | degrees added to the field of view of GameRenderView.scale_x; below 0 zooms in | camera_camera.c:111 to func_1510B128 game_138520.c:29-30, 38, which halves the sum for sin and cos |
-| `unk1A0` | `fovOffsetY` | the same for GameRenderView.scale_y | camera_camera.c:111; game_138520.c:31-32, 43 |
+| `unk19C` | `fovOffsetX` | degrees added to the field of view of GameRenderView.baseFovX; below 0 zooms in | camera_camera.c:111 to func_1510B128 game_138520.c:29-30, 38, which halves the sum for sin and cos |
+| `unk1A0` | `fovOffsetY` | the same for GameRenderView.baseFovY | camera_camera.c:111; game_138520.c:31-32, 43 |
 | `unk1A4` | `targetFovOffsetX` | value fovOffsetX moves to | camera_camera.c:97-103; game_C3E20.c:258; camera_camera.c:1519, 1611 |
 | `unk1A8` | `targetFovOffsetY` | value fovOffsetY moves to | camera_camera.c:98-104; game_C3E20.c:259; game_B4080.c:2776 multiplies by the aspect |
 | `unk_8E4` | `recenterHeldTicks` | button 0x4: 1 at the press, counts to 15 (1/60 s) while held; keeps its value while the turn goes on after a short press, 0 when no turn runs | camera_camera.c:443-473. Check: camera_camera.c:443-473. Unit: camera_camera.c:448 adds D_800BEA08 |

@@ -184,10 +184,10 @@ s32 sprite_project_point(f32 worldX, f32 worldY, f32 worldZ, f32 *screenX, f32 *
     worldX = 1.0f / worldY;
     x = *screenX;
     y = *screenY;
-    x = (gViews[gViewCurrent].field0C + 5.0f) * x * worldX;
-    y = (gViews[gViewCurrent].field10 + 5.0f) * y * worldX;
-    x += gViews[gViewCurrent].center_x;
-    y = gViews[gViewCurrent].center_y - y;
+    x = (gViews[gViewCurrent].halfWidth + 5.0f) * x * worldX;
+    y = (gViews[gViewCurrent].halfHeight + 5.0f) * y * worldX;
+    x += gViews[gViewCurrent].centerX;
+    y = gViews[gViewCurrent].centerY - y;
     *screenX = x;
     *screenY = y;
     return 1;

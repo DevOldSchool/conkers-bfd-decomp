@@ -161,7 +161,7 @@ void camera_build_view_matrix(Game159940Motion *arg0) {
 
 
     // RULE-EXCEPTION: in-place update, the reference stores scale's home twice (swc1 $f4,0xC4($sp) at 0x1512C4C8, swc1 $f10,0xC4($sp) at 0x1512C4E4); one expression scores 2090
-    scale = gViews[arg0->matrixIndex].field84;
+    scale = gViews[arg0->matrixIndex].projectionScale;
     scale = (1.0f - scale) * 0.5f + scale;
     if (arg0->target->unk_120 != 0) {
         arg0->targetSideOffset = 0.0f;

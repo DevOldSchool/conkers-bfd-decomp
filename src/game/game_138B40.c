@@ -16,7 +16,7 @@
 
 typedef struct {
     u32 words[0x10];
-} Game138B40Work;
+} ViewProjectionWork;
 
 void matrix_multiply(void *, void *, void *);
 void guMtxL2F(void *, s32);
@@ -24,40 +24,40 @@ void view_update_planes(s32);
 
 void view_update_projections(void) {
     s16 i;
-    Game138B40Work sp4C;
+    ViewProjectionWork projection;
 
     for (i = 0; i <= gViewLastIndex; i++) {
-        guMtxL2F(&sp4C, (s32)&gViews[i].matrices[gFrameBufferIndex]);
+        guMtxL2F(&projection, (s32)&gViews[i].matrices[gFrameBufferIndex]);
         guMtxL2F(gViewMatricesFloat + i * 64, (s32)(gViewMatrices[gFrameBufferIndex] + (i << 6)));
-        matrix_multiply(gViewMatricesFloat + i * 64, &sp4C, gViewProjectionMatrices[i]);
+        matrix_multiply(gViewMatricesFloat + i * 64, &projection, gViewProjectionMatrices[i]);
         view_update_planes(i);
     }
 }
 
-typedef struct Game138B40Command {
+typedef struct ViewMatrixCommand {
     u32 word0;
     u32 word1;
-} Game138B40Command;
+} ViewMatrixCommand;
 
-Game138B40Command *view_load_matrices(Game138B40Command *arg0, s32 arg1) {
-    { Game138B40Command *command = arg0++; command->word0 = 0xE7000000; command->word1 = 0; }
-    { Game138B40Command *command = arg0++; command->word0 = 0xF9000000; command->word1 = 1; }
-    { Game138B40Command *command = arg0++; command->word0 = 0xDA380003; command->word1 = (s32)&gMatrixIdentity; }
-    { Game138B40Command *command = arg0++; command->word0 = 0xDB0E0000; command->word1 = gViews[arg1].normalization; }
-    { Game138B40Command *command = arg0++; command->word0 = 0xDB040004; command->word1 = 3; }
-    { Game138B40Command *command = arg0++; command->word0 = 0xDB04000C; command->word1 = 3; }
-    { Game138B40Command *command = arg0++; command->word0 = 0xDB040014; command->word1 = 0xFFFD; }
-    { Game138B40Command *command = arg0++; command->word0 = 0xDB04001C; command->word1 = 0xFFFD; }
-    { Game138B40Command *command = arg0++; command->word0 = 0xD9EFFFFF; command->word1 = 0; }
-    { Game138B40Command *command = arg0++; command->word0 = 0xDA380007; command->word1 = (s32)&gViews[arg1].matrices[gFrameBufferIndex]; }
-    { Game138B40Command *command = arg0++; command->word0 = 0xDA380005; command->word1 = (s32)(gViewMatrices[gFrameBufferIndex] + (arg1 << 6)); }
-    { Game138B40Command *command = arg0++; command->word0 = 0xEF082C3F; command->word1 = 0x552230; }
-    return arg0;
+ViewMatrixCommand *view_load_matrices(ViewMatrixCommand *gdl, s32 view) {
+    { ViewMatrixCommand *command = gdl++; command->word0 = 0xE7000000; command->word1 = 0; }
+    { ViewMatrixCommand *command = gdl++; command->word0 = 0xF9000000; command->word1 = 1; }
+    { ViewMatrixCommand *command = gdl++; command->word0 = 0xDA380003; command->word1 = (s32)&gMatrixIdentity; }
+    { ViewMatrixCommand *command = gdl++; command->word0 = 0xDB0E0000; command->word1 = gViews[view].normalization; }
+    { ViewMatrixCommand *command = gdl++; command->word0 = 0xDB040004; command->word1 = 3; }
+    { ViewMatrixCommand *command = gdl++; command->word0 = 0xDB04000C; command->word1 = 3; }
+    { ViewMatrixCommand *command = gdl++; command->word0 = 0xDB040014; command->word1 = 0xFFFD; }
+    { ViewMatrixCommand *command = gdl++; command->word0 = 0xDB04001C; command->word1 = 0xFFFD; }
+    { ViewMatrixCommand *command = gdl++; command->word0 = 0xD9EFFFFF; command->word1 = 0; }
+    { ViewMatrixCommand *command = gdl++; command->word0 = 0xDA380007; command->word1 = (s32)&gViews[view].matrices[gFrameBufferIndex]; }
+    { ViewMatrixCommand *command = gdl++; command->word0 = 0xDA380005; command->word1 = (s32)(gViewMatrices[gFrameBufferIndex] + (view << 6)); }
+    { ViewMatrixCommand *command = gdl++; command->word0 = 0xEF082C3F; command->word1 = 0x552230; }
+    return gdl;
 }
 
-void view_update_scale(s32 arg0) {
-    gViewScaleX = gViews[arg0].base_x + (((gViews[arg0].value_x / gViews[arg0].scale_x) - 1.0f) * -1.0f);
-    gViewScaleY = gViews[arg0].base_y + (((gViews[arg0].value_y / gViews[arg0].scale_y) - 1.0f) * -1.0f);
+void view_update_scale(s32 view) {
+    gViewScaleX = gViews[view].baseScaleX + (((gViews[view].fovX / gViews[view].baseFovX) - 1.0f) * -1.0f);
+    gViewScaleY = gViews[view].baseScaleY + (((gViews[view].fovY / gViews[view].baseFovY) - 1.0f) * -1.0f);
 }
 
 void view_update_tint(s32);
@@ -91,7 +91,7 @@ Gfx *level_draw(Gfx *gdl, s16 viewport) {
     if (gPlayersOutMask & (1 << viewport)) {
         skip = 1;
     }
-    gdl = (Gfx *)view_load_matrices((Game138B40Command *)gdl, viewport);
+    gdl = (Gfx *)view_load_matrices((ViewMatrixCommand *)gdl, viewport);
     gSPLookAtX(gdl++, &D_800D9B90[gFrameBufferIndex].l[0]);
     gSPLight(gdl++, &D_800D9B90[gFrameBufferIndex].l[1], 1);
     view_update_tint(viewport);

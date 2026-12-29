@@ -2522,7 +2522,7 @@ s32 bot_aim_at_target(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5
     headAim = 1;
     turned = 0;
     actor = &gActors[arg0];
-    aspect = gViews->scale_y / gViews->scale_x;
+    aspect = gViews->baseFovY / gViews->baseFovX;
     if (arg1 != -1) {
         vehicle = actor->camera;
         if (vehicle != NULL) {

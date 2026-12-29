@@ -8005,3 +8005,6 @@ gViewHeaderPending = 0x800BE614;
 gViewCountPending = 0x800BE617;
 gDisplayListStarts = 0x800BE9D8;
 gViewSetupDL = 0x8002C930;
+
+// Per-view angles, frustum planes and projection scales. Evidence: docs/evidence/names/view_projection_names.md
+gViewOrthoMatrix = 0x800D9B28;

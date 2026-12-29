@@ -1566,8 +1566,8 @@ void sight_create_corners_65(Camera *camera, u8 updateAlpha) {
 
         warp.owner = camera;
         warp.screen = &gViews[camera->viewIndex];
-        warp.left = (s32)(warp.screen->center_x - 12.0f);
-        warp.topOffset = (s32)(warp.screen->center_y - 12.0f) * gScreenWidth;
+        warp.left = (s32)(warp.screen->centerX - 12.0f);
+        warp.topOffset = (s32)(warp.screen->centerY - 12.0f) * gScreenWidth;
         filter.flags = 0xE;
         filter.updateCallback = -1;
         filter.applyCallback = 1;
@@ -1636,8 +1636,8 @@ void sight_warp_apply(SightWarpObject *effect, void *pixels) {
         for (y = -1.0f; y < 0.0f; y += 0.083333336f) {
             radius = math_quarter_circle_height(fabsf(y), 1.0f, 1.0f);
             if (radius) {
-                dst[1] = (s32)(screen->center_y + y * 12.0f) * gScreenWidth;
-                dst[3] = (s32)(screen->center_y - y * 12.0f) * gScreenWidth;
+                dst[1] = (s32)(screen->centerY + y * 12.0f) * gScreenWidth;
+                dst[3] = (s32)(screen->centerY - y * 12.0f) * gScreenWidth;
                 inverse = 1.0f / radius;
                 x = -radius;
                 while (x < 0.0f) {
@@ -1646,8 +1646,8 @@ void sight_warp_apply(SightWarpObject *effect, void *pixels) {
 
                     blend = math_quarter_circle_height(fabsf(x), radius,
                         inverse) * (1.0f - (1.0f - radius * 0.6693122f));
-                    dst[0] = (s32)(screen->center_x + x * 12.0f);
-                    dst[2] = (s32)(screen->center_x - x * 12.0f);
+                    dst[0] = (s32)(screen->centerX + x * 12.0f);
+                    dst[2] = (s32)(screen->centerX - x * 12.0f);
                     weight = 1.0f - blend;
                     src[0] = (s32)(x * weight * 12.0f + 12.0f);
                     src[1] = (s32)(y * weight * 12.0f + 12.0f) * 0x18;

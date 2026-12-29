@@ -762,8 +762,8 @@ struct Camera {
     /* 0x190 */ f32 targetVerticalOffset;  // value verticalOffset moves to
     /* 0x194 */ f32 sideOffset;  // shift of position and lookAt to the left of the view, world units; negative to the right
     /* 0x198 */ f32 targetSideOffset;  // value sideOffset moves to
-    /* 0x19C */ f32 fovOffsetX;  // degrees added to the field of view of GameRenderView.scale_x; below 0 zooms in
-    /* 0x1A0 */ f32 fovOffsetY;  // the same for GameRenderView.scale_y
+    /* 0x19C */ f32 fovOffsetX;  // degrees added to the field of view of GameRenderView.baseFovX; below 0 zooms in
+    /* 0x1A0 */ f32 fovOffsetY;  // the same for GameRenderView.baseFovY
     /* 0x1A4 */ f32 targetFovOffsetX;  // value fovOffsetX moves to
     /* 0x1A8 */ f32 targetFovOffsetY;  // value fovOffsetY moves to
     /* 0x1AC */ u8  pad1AC[0x8];

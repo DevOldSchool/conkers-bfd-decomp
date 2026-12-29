@@ -2699,7 +2699,7 @@ extern f32 gViewPendingFieldOfView[];
 extern f32 gViewPendingClipPlanes[];
 extern f32 gFarPlane;
 extern f32 gNearPlane;
-extern u8 D_800D9B28[];
+extern u8 gViewOrthoMatrix[];
 extern u8 gViewPrimitiveColors[4][3];
 extern u8 gView0PrimitiveGreen;
 extern u8 gView0PrimitiveBlue;
