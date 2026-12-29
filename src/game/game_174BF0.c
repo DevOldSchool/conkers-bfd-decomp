@@ -265,14 +265,14 @@ s32 attachment_trail_sample(void *);
 s32 linked_trail_sample(TrailEffect *);
 s32 ribbon_trail_sample(void *);
 s32 follow_trail_sample(void *);
-s32 func_151D15D0(u8 *);
+s32 ground_track_sample(u8 *);
 s32 func_1519A9A4(void *);
 s32 attachment_trail_trim(void *);
 s32 linked_trail_trim(TrailEffect *);
 s32 ribbon_trail_trim_and_wave(void *);
 s32 follow_trail_trim_and_fade(void *);
 s32 aimed_stream_trace(void *);
-s32 func_151D197C(void *);
+s32 ground_track_trim_and_fade(void *);
 s32 func_151CDB94(TrailEffect *);
 Gfx * trail_motion_draw(TrailEffect *, Gfx *, s16);
 Gfx * flame_jet_draw(u8 *, Gfx *, s16);
@@ -289,7 +289,7 @@ Gfx *linked_trail_draw(TrailEffect *, Gfx *, s16);
 Gfx * ribbon_trail_draw(void *, Gfx *, s16);
 Gfx * follow_trail_draw(void *, Gfx *, s16);
 Gfx * aimed_stream_draw(u8 *, Gfx *, s16);
-Gfx * func_151D1C98(u8 *, Gfx *, s16);
+Gfx * ground_track_draw(u8 *, Gfx *, s16);
 void trail_motion_free(void *);
 void aimed_stream_free_later(void *);
 void flame_jet_free_later(void *);
@@ -301,7 +301,7 @@ void flamethrower_trail_free_later(void *);
 void attachment_trail_free_later(void *);
 void linked_trail_free_later(void *);
 void follow_trail_strip_free_later(void *);
-void func_151D2258(void *);
+void ground_track_strip_free_later(void *);
 void aimed_stream_free(void *);
 void flame_jet_free(void *);
 void func_1519D000(void *);
@@ -312,7 +312,7 @@ void flamethrower_trail_free(void *);
 void attachment_trail_free(void *);
 void linked_trail_free(void *);
 void follow_trail_strip_free(void *);
-void func_151D2284(void *);
+void ground_track_strip_free(void *);
 void aimed_stream_event(TrailEffect *, EffectEvent *, u8);
 void flame_jet_event(void *, void *, u8);
 void func_1519E1F4(void *, void *, u8);
@@ -383,7 +383,7 @@ s32 (*gTrailEffectUpdateCallbacks2[])(TrailEffect *, s32) = {
     (TrailUpdateCallback)linked_trail_sample,
     (TrailUpdateCallback)ribbon_trail_sample,
     (TrailUpdateCallback)follow_trail_sample,
-    (TrailUpdateCallback)func_151D15D0,
+    (TrailUpdateCallback)ground_track_sample,
 };
 s32 (*gTrailEffectUpdateCallbacks3[])(TrailEffect *, s32) = {
     (TrailUpdateCallback)func_1519A9A4,
@@ -392,7 +392,7 @@ s32 (*gTrailEffectUpdateCallbacks3[])(TrailEffect *, s32) = {
     (TrailUpdateCallback)ribbon_trail_trim_and_wave,
     (TrailUpdateCallback)follow_trail_trim_and_fade,
     (TrailUpdateCallback)aimed_stream_trace,
-    (TrailUpdateCallback)func_151D197C,
+    (TrailUpdateCallback)ground_track_trim_and_fade,
     (TrailUpdateCallback)func_151CDB94,
 };
 s32 (*gTrailEffectDrawCallbacks[])(TrailEffect *, s32, s16) = {
@@ -414,7 +414,7 @@ s32 (*gTrailEffectDrawCallbacks[])(TrailEffect *, s32, s16) = {
     (TrailDrawCallback)ribbon_trail_draw,
     (TrailDrawCallback)follow_trail_draw,
     (TrailDrawCallback)aimed_stream_draw,
-    (TrailDrawCallback)func_151D1C98,
+    (TrailDrawCallback)ground_track_draw,
 };
 void (*gTrailEffectFreeLaterCallbacks[])(void) = {
     (TrailFreeCallback)trail_effect_free_later,
@@ -436,7 +436,7 @@ void (*gTrailEffectFreeLaterCallbacks[])(void) = {
     (TrailFreeCallback)linked_trail_free_later,
     (TrailFreeCallback)trail_effect_free_later,
     (TrailFreeCallback)follow_trail_strip_free_later,
-    (TrailFreeCallback)func_151D2258,
+    (TrailFreeCallback)ground_track_strip_free_later,
 };
 void (*gTrailEffectFreeCallbacks[])(void) = {
     (TrailFreeCallback)trail_effect_free,
@@ -458,7 +458,7 @@ void (*gTrailEffectFreeCallbacks[])(void) = {
     (TrailFreeCallback)linked_trail_free,
     (TrailFreeCallback)trail_effect_free,
     (TrailFreeCallback)follow_trail_strip_free,
-    (TrailFreeCallback)func_151D2284,
+    (TrailFreeCallback)ground_track_strip_free,
 };
 void (*gTrailEffectEventCallbacks[])(TrailEffect *, s32, u8) = {
     NULL,

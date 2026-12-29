@@ -881,10 +881,10 @@ s32 actor_beam_end_sprite_visible(void *, s32);
 s32 func_15104620(s32, s32);
 void actor_beam_start_sprite_free_later(u8 *);
 void actor_beam_end_sprite_free_later(u8 *);
-void func_151D0F08(void *);
+void joint_spray_sprite_free_later(void *);
 void actor_beam_start_sprite_free(u8 *);
 void actor_beam_end_sprite_free(u8 *);
-void func_151D0F34(void *);
+void joint_spray_sprite_free(void *);
 void blood_spray_smoke_event(void *, void *, u8);
 void volcano_race_smoke_event(void *, void *, u8);
 void volcano_race_flash_event(void *, void *, u8);
@@ -978,7 +978,7 @@ void (*gSpriteEffectFreeLaterCallbacks[])(void) = {
     (Game15D730Hook)sprite_effect_free_later,
     (Game15D730Hook)sprite_effect_free_later,
     (Game15D730Hook)sprite_effect_free_later,
-    (Game15D730Hook)func_151D0F08,
+    (Game15D730Hook)joint_spray_sprite_free_later,
 };
 void (*gSpriteEffectFreeCallbacks[])(void) = {
     (Game15D730Hook)sprite_effect_free,
@@ -992,7 +992,7 @@ void (*gSpriteEffectFreeCallbacks[])(void) = {
     (Game15D730Hook)sprite_effect_free,
     (Game15D730Hook)sprite_effect_free,
     (Game15D730Hook)sprite_effect_free,
-    (Game15D730Hook)func_151D0F34,
+    (Game15D730Hook)joint_spray_sprite_free,
 };
 s32 (*gSpriteEffectLandingCallbacks[])() = {
     (SpriteLandingCallback)sprite_effect_bounce,

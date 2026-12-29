@@ -2917,8 +2917,8 @@ void func_1507161C(s32 arg0) {
 
 }
 
-void actor_callback_start_joint_strand(s32 arg0) {
-    joint_strand_create(gActorCurrent, arg0 - 0x55, 0xFF, 1);
+void actor_callback_start_joint_strand(s32 code) {
+    joint_strand_create(gActorCurrent, code - 0x55, 0xFF, 1);
 }
 
 void actor_callback_stop_joint_strands(s32 arg0) {

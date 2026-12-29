@@ -8294,3 +8294,30 @@ gTwinSmokeOrigin0 = 0x800A2604;
 gTwinSmokeOrigin1 = 0x800A2610;
 gTwinSmokeTarget0 = 0x800A261C;
 gTwinSmokeTarget1 = 0x800A2628;
+
+// Ground track samples, taper and release. Evidence: docs/evidence/names/ground_track_names.md
+ground_track_get_actor_point = 0x151D1074; // type:func
+ground_track_get_positive_x_point = 0x151D10A4; // type:func
+ground_track_get_negative_x_point = 0x151D10C4; // type:func
+ground_track_transform_point = 0x151D10E4; // type:func
+gGroundTrackRootOffsets = 0x800AAF9C;
+ground_track_start_strip = 0x151D1448; // type:func
+ground_track_end_strip = 0x151D13E0; // type:func
+ground_track_release_strip = 0x151D1368; // type:func
+ground_track_sample = 0x151D15D0; // type:func
+ground_track_trim_and_fade = 0x151D197C; // type:func
+ground_track_draw = 0x151D1C98; // type:func
+gGroundTrackTextureIds = 0x80090B14;
+ground_track_unlink = 0x151D223C; // type:func
+ground_track_strip_free_later = 0x151D2258; // type:func
+ground_track_strip_free = 0x151D2284; // type:func
+
+// Joint strands and the joint 2 spray. Evidence: docs/evidence/names/joint_strand_names.md
+gJointStrandStarts = 0x800AAF5C;
+gJointStrandEnd = 0x800AAF74;
+gJointStrandEndJoints = 0x800AAF80;
+gJointSprayOrigin = 0x800AAF84;
+gJointSprayTarget = 0x800AAF90;
+joint_spray_destroy_trail = 0x151D0ED8; // type:func
+joint_spray_sprite_free_later = 0x151D0F08; // type:func
+joint_spray_sprite_free = 0x151D0F34; // type:func

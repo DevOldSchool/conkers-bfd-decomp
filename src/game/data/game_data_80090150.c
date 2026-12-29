@@ -447,7 +447,7 @@ u32 gMissileSmokeTextureIds[1] = { 0x549 }; /* [31] */
 u32 gLiquidSplatTexture185Ids[1] = { 0xB05 }; /* [185] */
 u32 gLiquidSplatTexture186Ids[1] = { 0xB06 }; /* [186] */
 u32 gLiquidSplatTexture187Ids[1] = { 0xB07 }; /* [187] */
-u32 D_80090B14[1] = { 0x6C5 }; /* [188] */
+u32 gGroundTrackTextureIds[1] = { 0x6C5 }; /* [188] */
 
 /* Frame tables of gTextureSources[189] to [206]. Those entries are in the table by fit only, and so are these. */
 u32 D_80090B18[1] = { 0x10DF }; /* [189] */
@@ -682,7 +682,7 @@ TextureSource gTextureSources[207] = {
     /* 185 */ { { (u32)gLiquidSplatTexture185Ids }, 1, 0, 32, 32, 0, 3 },
     /* 186 */ { { (u32)gLiquidSplatTexture186Ids }, 1, 0, 32, 32, 0, 3 },
     /* 187 */ { { (u32)gLiquidSplatTexture187Ids }, 1, 0, 32, 32, 0, 3 },
-    /* 188 */ { { (u32)D_80090B14 }, 1, 0, 32, 32, 0, 3 },
+    /* 188 */ { { (u32)gGroundTrackTextureIds }, 1, 0, 32, 32, 0, 3 },
     /* 189 */ { { (u32)D_80090B18 }, 1, 0, 16, 16, 0, 3 },
     /* 190 */ { { (u32)gCanyonBeamTextureIds }, 1, 0, 32, 32, 0, 3 },
     /* 191 */ { { (u32)gCanyonSlowBeamTextureIds }, 1, 0, 32, 32, 0, 3 },

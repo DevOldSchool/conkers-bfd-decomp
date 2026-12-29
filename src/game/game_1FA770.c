@@ -14,7 +14,7 @@
 
 /* The three trail textures of func_151CDE20. Only game_1FC830 reads the rest: attachment points and resource ids of
  * seven burst pieces (actor_death_model_25_burst), two beam starts, the beam end and two joints
- * (joint_strand_draw), and the points of actor_create_joint_2_spray and func_151D10E4.
+ * (joint_strand_draw), and the points of actor_create_joint_2_spray and ground_track_transform_point.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const s32 D_800AAEE0[3] = { 25, 26, 192 };
@@ -28,12 +28,12 @@ const f32 gModel25DeathPieceOffsets[7][3] = {
     { 14.183f, -58.028f, 35.02f },
 };
 const Model25DeathPieces gModel25DeathPieceModels = { { 111, 112, 113, 114, 115, 116, 117 } };
-const Vec3f D_800AAF5C[2] = { { -109.0f, -87.0f, 31.0f }, { 109.0f, -87.0f, 31.0f } };
-const Vec3f D_800AAF74 = { -1.0f, -27.0f, 1.0f };
-const u8 D_800AAF80[2] = { 23, 34 };
-const Vec3f D_800AAF84 = { 0.0f, -26.0f, -20.0f };
-const Vec3f D_800AAF90 = { 0.0f, 29.0f, 131.0f };
-const Vec3f D_800AAF9C[2] = { { 100.0f, 8.0f, -20.0f }, { -100.0f, 8.0f, -20.0f } };
+const Vec3f gJointStrandStarts[2] = { { -109.0f, -87.0f, 31.0f }, { 109.0f, -87.0f, 31.0f } };
+const Vec3f gJointStrandEnd = { -1.0f, -27.0f, 1.0f };
+const u8 gJointStrandEndJoints[2] = { 23, 34 };
+const Vec3f gJointSprayOrigin = { 0.0f, -26.0f, -20.0f };
+const Vec3f gJointSprayTarget = { 0.0f, 29.0f, 131.0f };
+const Vec3f gGroundTrackRootOffsets[2] = { { 100.0f, 8.0f, -20.0f }, { -100.0f, 8.0f, -20.0f } };
 
 void *memcpy(void *, const void *, u32);
 

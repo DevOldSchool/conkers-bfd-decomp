@@ -18,76 +18,80 @@ f32 vec3f_dot(Vec3f *, Vec3f *);                  /* extern */
 s32 triangle_get_normal(void *, void *, void *, void *);  /* extern */
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);      /* extern */
 
-typedef struct Game17CAF0Plane {
+typedef struct ParticleCone {
     u8 flags;               // 1: the normal has its length, 2: the tangents are made, 4: they have length 1
     u8 unk_01[3];
     Vec3f normal;           // of length 1000
     Vec3f tangent0;
     Vec3f tangent1;
     f32 spread;
-} Game17CAF0Plane;
+} ParticleCone;
 
-void particle_cone_from_surface(s32 arg0, u8 *arg1) {
+void particle_cone_from_surface(s32 surface, u8 *cone) {
 
-    ((Game17CAF0Plane *)arg1)->flags = 2;
-    ((Game17CAF0Plane *)arg1)->spread = (f32) ((ParticleSurfaceEmitter *)arg0)->spread;
-    if ((triangle_get_normal(&((ParticleSurfaceEmitter *)arg0)->triangle, &((Game17CAF0Plane *)arg1)->tangent0, &((Game17CAF0Plane *)arg1)->tangent1, &((Game17CAF0Plane *)arg1)->normal) != 0) && (vec3f_dot(&((Game17CAF0Plane *)arg1)->normal, &((ParticleSurfaceEmitter *)arg0)->axis) < 0.0f)) {
-        ((Game17CAF0Plane *)arg1)->normal.x = (f32) -((Game17CAF0Plane *)arg1)->normal.x;
-        ((Game17CAF0Plane *)arg1)->normal.y = (f32) -((Game17CAF0Plane *)arg1)->normal.y;
-        ((Game17CAF0Plane *)arg1)->normal.z = (f32) -((Game17CAF0Plane *)arg1)->normal.z;
+    ((ParticleCone *)cone)->flags = 2;
+    ((ParticleCone *)cone)->spread = (f32) ((ParticleSurfaceEmitter *)surface)->spread;
+    if ((triangle_get_normal(&((ParticleSurfaceEmitter *)surface)->triangle,
+                             &((ParticleCone *)cone)->tangent0,
+                             &((ParticleCone *)cone)->tangent1,
+                             &((ParticleCone *)cone)->normal) != 0) &&
+        (vec3f_dot(&((ParticleCone *)cone)->normal, &((ParticleSurfaceEmitter *)surface)->axis) < 0.0f)) {
+        ((ParticleCone *)cone)->normal.x = (f32) -((ParticleCone *)cone)->normal.x;
+        ((ParticleCone *)cone)->normal.y = (f32) -((ParticleCone *)cone)->normal.y;
+        ((ParticleCone *)cone)->normal.z = (f32) -((ParticleCone *)cone)->normal.z;
     }
 }
 s32 vector_get_perpendiculars(void *, void *, void *);
 
-s32 particle_cone_normalize(void *arg0) {
-    f32 *temp_a0;
-    f32 *temp_a0_2;
-    f32 *temp_a0_3;
-    s32 var_v0;
+s32 particle_cone_normalize(void *cone) {
+    f32 *normal;
+    f32 *firstTangent;
+    f32 *secondTangent;
+    s32 flags;
 
-    var_v0 = ((Game17CAF0Plane *)arg0)->flags;
-    temp_a0 = &((Game17CAF0Plane *)arg0)->normal.x;
-    if (!(var_v0 & 1)) {
-        if (vector_normalize(temp_a0, temp_a0, 0, 0) == 0) {
+    flags = ((ParticleCone *)cone)->flags;
+    normal = &((ParticleCone *)cone)->normal.x;
+    if (!(flags & 1)) {
+        if (vector_normalize(normal, normal, 0, 0) == 0) {
             return 0;
         }
-        ((Game17CAF0Plane *)arg0)->flags |= 1;
-        ((Game17CAF0Plane *)arg0)->normal.x *= 1000.0f;
-        var_v0 = ((Game17CAF0Plane *)arg0)->flags;
-        ((Game17CAF0Plane *)arg0)->normal.y *= 1000.0f;
-        ((Game17CAF0Plane *)arg0)->normal.z *= 1000.0f;
+        ((ParticleCone *)cone)->flags |= 1;
+        ((ParticleCone *)cone)->normal.x *= 1000.0f;
+        flags = ((ParticleCone *)cone)->flags;
+        ((ParticleCone *)cone)->normal.y *= 1000.0f;
+        ((ParticleCone *)cone)->normal.z *= 1000.0f;
     }
-    if (!(var_v0 & 2)) {
-        if ((var_v0 = vector_get_perpendiculars(&((Game17CAF0Plane *)arg0)->normal, &((Game17CAF0Plane *)arg0)->tangent0,
-                          &((Game17CAF0Plane *)arg0)->tangent1)) == 0) {
+    if (!(flags & 2)) {
+        if ((flags = vector_get_perpendiculars(&((ParticleCone *)cone)->normal, &((ParticleCone *)cone)->tangent0,
+                          &((ParticleCone *)cone)->tangent1)) == 0) {
             return 0;
         }
-        ((Game17CAF0Plane *)arg0)->flags |= 6;
-        var_v0 = ((Game17CAF0Plane *)arg0)->flags;
+        ((ParticleCone *)cone)->flags |= 6;
+        flags = ((ParticleCone *)cone)->flags;
     }
-    temp_a0_2 = &((Game17CAF0Plane *)arg0)->tangent0.x;
-    if (!(var_v0 & 4)) {
-        if (vector_normalize(temp_a0_2, temp_a0_2, 0, 0) == 0) {
+    firstTangent = &((ParticleCone *)cone)->tangent0.x;
+    if (!(flags & 4)) {
+        if (vector_normalize(firstTangent, firstTangent, 0, 0) == 0) {
             return 0;
         }
-        temp_a0_3 = &((Game17CAF0Plane *)arg0)->tangent1.x;
-        if (vector_normalize(temp_a0_3, temp_a0_3, 0, 0) == 0) {
+        secondTangent = &((ParticleCone *)cone)->tangent1.x;
+        if (vector_normalize(secondTangent, secondTangent, 0, 0) == 0) {
             return 0;
         }
-        ((Game17CAF0Plane *)arg0)->flags |= 4;
+        ((ParticleCone *)cone)->flags |= 4;
     }
     return 1;
 }
 f32 random_fraction(void);
 
-void particle_cone_random_direction(Game17CAF0Plane *arg0, f32 arg1, f32 *arg2) {
+void particle_cone_random_direction(ParticleCone *cone, f32 speedFactor, f32 *velocity) {
     f32 second;
     f32 first;
 
-    math_polar_to_xy((s16)(random_u32() & 0xFF), arg0->spread * random_fraction(), &first, &second);
-    arg2[0] = ((arg0->tangent0.x * first + arg0->tangent1.x * second) + arg0->normal.x) * arg1;
-    arg2[1] = ((arg0->tangent0.y * first + arg0->tangent1.y * second) + arg0->normal.y) * arg1;
-    arg2[2] = ((arg0->tangent0.z * first + arg0->tangent1.z * second) + arg0->normal.z) * arg1;
+    math_polar_to_xy((s16)(random_u32() & 0xFF), cone->spread * random_fraction(), &first, &second);
+    velocity[0] = ((cone->tangent0.x * first + cone->tangent1.x * second) + cone->normal.x) * speedFactor;
+    velocity[1] = ((cone->tangent0.y * first + cone->tangent1.y * second) + cone->normal.y) * speedFactor;
+    velocity[2] = ((cone->tangent0.z * first + cone->tangent1.z * second) + cone->normal.z) * speedFactor;
 }
 
 void particle_stream_emit_by_vector(Vec3f *, Vec3f *, f32, f32, s32, f32, f32, f32, f32,
@@ -252,7 +256,7 @@ void liquid_drop_emit_from_surface(s32 surface, LiquidDropEmission *config, s32 
     liquid_drop_emit_in_cone(coneBuffer + 4, config, ground, eventKey, group);
 }
 
-void particle_cone_random_direction(Game17CAF0Plane *, f32, f32 *);
+void particle_cone_random_direction(ParticleCone *, f32, f32 *);
 void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void *, u8, u8, u8, s32);
 
 void liquid_drop_emit_in_cone(void *cone, LiquidDropEmission *config, s32 ground, u8 eventKey, s32 group) {
@@ -1579,15 +1583,15 @@ void liquid_trail_emit_from_surface(void *arg0, LiquidTrailEmission *arg1, void 
 
 void *liquid_trail_create(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, void *, s16, s16, s32, u8, s32);
 
-void liquid_trail_emit_in_cone(void *arg0, LiquidTrailEmission *emission, void *arg2, u8 eventKey, s32 group) {
+void liquid_trail_emit_in_cone(void *cone, LiquidTrailEmission *emission, void *ground, u8 eventKey, s32 group) {
     s32 count;
     f32 direction[3];
 
-    if (particle_cone_normalize(arg0) != 0) {
+    if (particle_cone_normalize(cone) != 0) {
         count = (random_u32() % (u32)(emission->countRange + 1)) + emission->countBase;
         if (count != 0) {
             do {
-                particle_cone_random_direction(arg0, random_fraction() * emission->speedRange + emission->speedBase,
+                particle_cone_random_direction(cone, random_fraction() * emission->speedRange + emission->speedBase,
                     direction);
                 liquid_trail_create(&emission->position.x, direction,
                     random_fraction() * emission->gravityRange + emission->gravityBase,
@@ -1596,7 +1600,7 @@ void liquid_trail_emit_in_cone(void *arg0, LiquidTrailEmission *emission, void *
                     random_fraction() * emission->widthRange + emission->widthBase,
                     (random_u32() % (u32)(emission->capacityRange + 1)) + emission->capacityBase,
                     random_fraction() < emission->chance, 1.7f, 1.7f, 1,
-                    emission->kind, arg2, emission->fadeOutStart, emission->fadeOutRate,
+                    emission->kind, ground, emission->fadeOutStart, emission->fadeOutRate,
                     emission->groundMaterial, eventKey, group);
                 count--;
             } while (count != 0);
