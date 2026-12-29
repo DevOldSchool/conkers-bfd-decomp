@@ -128,6 +128,7 @@
 | Ground track samples, taper and release, waiting for review | [A timed effect follows the actor while a separate strip keeps a ring of points on the ground.](ground_track_names.md) |
 | Joint strands and the joint 2 spray, waiting for review | [Both effects start on joint 2. Strands span two joints while the spray uses two points in a single matrix.](joint_strand_names.md) |
 | Liquid column events, motion and contact, waiting for review | [The timed effect at a liquid column zone starts a falling strip, stops emission and disables the zone when the strip is freed.](liquid_column_names.md) |
+| Climbable ropes and rider motion, waiting for review | [Neutral zone subtype 5 pairs an actor with a numbered rope. The rope moves its points and a separate effect positions the rider.](climb_rope_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

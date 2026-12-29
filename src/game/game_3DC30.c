@@ -48,36 +48,36 @@ void level_w2_canyon_init(void) {
         timer_callback_object_create(5, 9, -1, -1, 1, 0, 0, 255, 1);
     }
 }
-typedef struct Game3DC30PositionBlock {
+typedef struct MachineGunNestRopeEnds {
     f32 values[6];
-} Game3DC30PositionBlock;
+} MachineGunNestRopeEnds;
 
 /* The upper and lower end of one hanging line, which level_w2_machinegunnest_init copies into the request it passes to
- * func_151ACBD4.
+ * climb_rope_create.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Game3DC30PositionBlock D_80096430 = { { -2495.0f, 729.0f, -906.0f, -2495.0f, 129.0f, -906.0f } };
+const MachineGunNestRopeEnds gMachineGunNestRope = { { -2495.0f, 729.0f, -906.0f, -2495.0f, 129.0f, -906.0f } };
 
-typedef struct Game3DC30Request {
-    s8 enabled;
-    u8 pad1[3];
-    Game3DC30PositionBlock position;
-    f32 distance;
-    s8 unused;
-} Game3DC30Request;
+typedef struct MachineGunNestRopeRequest {
+    s8 id;
+    u8 unk_1[3];
+    MachineGunNestRopeEnds ends;
+    f32 height;
+    s8 unk_20;
+} MachineGunNestRopeRequest;
 
 void distant_blast_timer_create(void);
-void func_151ACBD4(Game3DC30Request *, s32);
+void climb_rope_create(MachineGunNestRopeRequest *, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
 void level_w2_machinegunnest_init(void) {
-    Game3DC30Request request;
+    MachineGunNestRopeRequest request;
 
-    request.unused = 0;
-    request.position = D_80096430;
-    request.enabled = 1;
-    request.distance = fabsf(request.position.values[1] - request.position.values[4]);
-    func_151ACBD4(&request, 0);
+    request.unk_20 = 0;
+    request.ends = gMachineGunNestRope;
+    request.id = 1;
+    request.height = fabsf(request.ends.values[1] - request.ends.values[4]);
+    climb_rope_create(&request, 0);
     distant_blast_timer_create();
 }

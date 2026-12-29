@@ -17085,7 +17085,7 @@
           },
           "size_bytes": 540,
           "state": "matched",
-          "symbol": "func_150156F4",
+          "symbol": "zone_init_climb_rope",
           "vram": "0x150156F4"
         }
       },
@@ -23979,7 +23979,7 @@
           },
           "size_bytes": 240,
           "state": "matched",
-          "symbol": "func_15073B38",
+          "symbol": "actor_event_set_rope_swing",
           "vram": "0x15073B38"
         }
       },
@@ -53661,7 +53661,7 @@
           },
           "size_bytes": 216,
           "state": "matched",
-          "symbol": "func_151ACA60",
+          "symbol": "rope_rider_create",
           "vram": "0x151ACA60"
         }
       },
@@ -53679,7 +53679,7 @@
           },
           "size_bytes": 40,
           "state": "matched",
-          "symbol": "func_151ACB38",
+          "symbol": "rope_rider_is_eligible",
           "vram": "0x151ACB38"
         }
       },
@@ -53697,7 +53697,7 @@
           },
           "size_bytes": 52,
           "state": "matched",
-          "symbol": "func_151ACB60",
+          "symbol": "rope_rider_update",
           "vram": "0x151ACB60"
         }
       },
@@ -53715,7 +53715,7 @@
           },
           "size_bytes": 64,
           "state": "matched",
-          "symbol": "func_151ACB94",
+          "symbol": "rope_rider_event",
           "vram": "0x151ACB94"
         }
       },
@@ -53733,7 +53733,7 @@
           },
           "size_bytes": 1440,
           "state": "matched",
-          "symbol": "func_151ACBD4",
+          "symbol": "climb_rope_create",
           "vram": "0x151ACBD4"
         }
       },
@@ -53751,7 +53751,7 @@
           },
           "size_bytes": 1976,
           "state": "matched",
-          "symbol": "func_151AD174",
+          "symbol": "climb_rope_update",
           "vram": "0x151AD174"
         }
       },
@@ -53769,7 +53769,7 @@
           },
           "size_bytes": 1856,
           "state": "matched",
-          "symbol": "func_151AD92C",
+          "symbol": "climb_rope_draw",
           "vram": "0x151AD92C"
         }
       },
@@ -53787,7 +53787,7 @@
           },
           "size_bytes": 120,
           "state": "matched",
-          "symbol": "func_151AE06C",
+          "symbol": "rope_rider_enter_zone",
           "vram": "0x151AE06C"
         }
       },
@@ -53805,7 +53805,7 @@
           },
           "size_bytes": 384,
           "state": "matched",
-          "symbol": "func_151AE0E4",
+          "symbol": "rope_rider_try_grab",
           "vram": "0x151AE0E4"
         }
       },
@@ -53823,7 +53823,7 @@
           },
           "size_bytes": 88,
           "state": "matched",
-          "symbol": "func_151AE264",
+          "symbol": "rope_rider_release",
           "vram": "0x151AE264"
         }
       },
@@ -53841,7 +53841,7 @@
           },
           "size_bytes": 236,
           "state": "matched",
-          "symbol": "func_151AE2BC",
+          "symbol": "rope_rider_progress_at_y",
           "vram": "0x151AE2BC"
         }
       },
@@ -53859,7 +53859,7 @@
           },
           "size_bytes": 488,
           "state": "matched",
-          "symbol": "func_151AE3A8",
+          "symbol": "rope_rider_place",
           "vram": "0x151AE3A8"
         }
       },
@@ -53877,7 +53877,7 @@
           },
           "size_bytes": 176,
           "state": "matched",
-          "symbol": "func_151AE590",
+          "symbol": "climb_rope_find",
           "vram": "0x151AE590"
         }
       },
@@ -53895,7 +53895,7 @@
           },
           "size_bytes": 112,
           "state": "matched",
-          "symbol": "func_151AE640",
+          "symbol": "climb_rope_event",
           "vram": "0x151AE640"
         }
       },

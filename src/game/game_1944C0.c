@@ -1239,7 +1239,7 @@ Gfx *expanding_quad_draw(Gfx *, u8 *, s32);
 Gfx *tiled_image_effect_draw(Gfx *, struct TiledImageEffect *, s32);
 Gfx *decal_draw(Gfx *, struct DecalEffect *, s32);
 Gfx *lightning_bolt_draw(Gfx *, struct LightningBoltDrawState *, s16);
-Gfx *func_151AD92C(Gfx *, struct Game1D9F10Line *, s32);
+Gfx *climb_rope_draw(Gfx *, struct ClimbRope *, s32);
 Gfx *holten_rope_draw(Gfx *, struct HoltenRopeEffect *, s16);
 extern Gfx gTetherLineSetupDL[];
 extern Gfx gTetherLineEndDL[];
@@ -1509,12 +1509,12 @@ EffectClass gEffectTypes[104] = {
         (EffectDestroyCallback)actor_state_effect_free_later, (EffectDestroyCallback)actor_state_effect_free, -1,
     },
     /* 47 */ {
-        NULL, (EffectNodeCallback)func_151AD174, (EffectDrawCallback)func_151AD92C, NULL,
-        NULL, NULL, NULL, func_151AE640, NULL, NULL, NULL, NULL, 1,
+        NULL, (EffectNodeCallback)climb_rope_update, (EffectDrawCallback)climb_rope_draw, NULL,
+        NULL, NULL, NULL, climb_rope_event, NULL, NULL, NULL, NULL, 1,
     },
     /* 48 */ {
-        NULL, (EffectNodeCallback)func_151ACB60, NULL, NULL, NULL, NULL, NULL,
-        (EffectEventCallback)func_151ACB94, NULL, NULL, NULL, NULL, -1,
+        NULL, (EffectNodeCallback)rope_rider_update, NULL, NULL, NULL, NULL, NULL,
+        (EffectEventCallback)rope_rider_event, NULL, NULL, NULL, NULL, -1,
     },
     /* 49 */ {
         (EffectNodeCallback)impact_ring_update, NULL, (EffectDrawCallback)impact_ring_draw, NULL,
@@ -1654,8 +1654,8 @@ EffectClass gEffectTypes[104] = {
         (EffectDestroyCallback)trail_effect_call_free_later, (EffectDestroyCallback)trail_effect_call_free, 1,
     },
     /* 78 */ {
-        NULL, (EffectNodeCallback)func_151AD174, (EffectDrawCallback)func_151AD92C, NULL,
-        NULL, NULL, NULL, func_151AE640, NULL, NULL, NULL, NULL, 1,
+        NULL, (EffectNodeCallback)climb_rope_update, (EffectDrawCallback)climb_rope_draw, NULL,
+        NULL, NULL, NULL, climb_rope_event, NULL, NULL, NULL, NULL, 1,
     },
     /* 79 */ {
         NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, -1,

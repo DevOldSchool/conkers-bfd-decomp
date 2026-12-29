@@ -161,13 +161,13 @@ typedef struct {
     /* 0x95 */ u8  climbZone;  // 0 for none, else index + 1 in gZones; 0x80 when the climb stops at the top
     u8  pad96;
     /* 0x97 */ u8  climbFromTop;  // 1 while the actor gets onto climbZone from its top end
-    u8  pad98[0x4];
-    void *unk_9C;  // line that the actor holds, set by func_151AE0E4; NULL for none
-    u8  padA0[0x8];
-    /* 0xA8 */ f32 unkA8;
-    /* 0xAC */ u8  unkAC;
-    /* 0xAD */ u8  unkAD;
-    u8  padAE;
+    u8  unk_98[0x4];  // first byte is the climb rope ID, zero when detached
+    void *climbRope;  // rope held by the actor, set by rope_rider_try_grab
+    u8  unk_A0[0x8];  // starts with the rope progress float
+    /* 0xA8 */ f32 ropeSwingSpeed;
+    /* 0xAC */ u8  ropeSwingAngle;
+    /* 0xAD */ u8  ropeSwingTimer;
+    u8  ropePointIndex;
     u8  unk_AF;
     /* 0xB0 */ u8  unk_B0[0x2C];  // ShotPath spans +0xB0 to +0x114. Both aim traces write it here.
     f32 unk_DC[3];  // position

@@ -30,53 +30,53 @@ void cog_land_drip_emitter_create(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 ar
     }
 }
 typedef struct {
-    f32 x1, y1, z1, x2, y2, z2;
-} Game3CE80Bounds;
+    f32 topX, topY, topZ, bottomX, bottomY, bottomZ;
+} CogLandRopeEnds;
 
 /* The upper and lower end of five hanging lines, which level_w1_cog_land_init copies one by one into the request it
- * passes to func_151ACBD4 (the fourth is copied and not passed on).
+ * passes to climb_rope_create (the fourth is copied and not passed on).
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Game3CE80Bounds D_80096320 = { -2544.0f, 2426.0f, 2213.0f, -2544.0f, 1144.0f, 2213.0f };
-const Game3CE80Bounds D_80096338 = { -1987.0f, 1380.0f, 1904.0f, -1987.0f, 249.0f, 1904.0f };
-const Game3CE80Bounds D_80096350 = { -2162.0f, 534.0f, 1344.0f, -2162.0f, -645.0f, 1344.0f };
-const Game3CE80Bounds D_80096368 = { -2128.0f, -701.0f, 2129.0f, -2128.0f, -1545.0f, 2129.0f };
-const Game3CE80Bounds D_80096380 = { -2893.0f, 2648.0f, 2174.0f, -2893.0f, 2111.0f, 2174.0f };
+const CogLandRopeEnds gCogLandRope1 = { -2544.0f, 2426.0f, 2213.0f, -2544.0f, 1144.0f, 2213.0f };
+const CogLandRopeEnds gCogLandRope2 = { -1987.0f, 1380.0f, 1904.0f, -1987.0f, 249.0f, 1904.0f };
+const CogLandRopeEnds gCogLandRope3 = { -2162.0f, 534.0f, 1344.0f, -2162.0f, -645.0f, 1344.0f };
+const CogLandRopeEnds gCogLandRope4 = { -2128.0f, -701.0f, 2129.0f, -2128.0f, -1545.0f, 2129.0f };
+const CogLandRopeEnds gCogLandRope5 = { -2893.0f, 2648.0f, 2174.0f, -2893.0f, 2111.0f, 2174.0f };
 
 typedef struct {
-    u8 kind, pad1[3];
-    Game3CE80Bounds bounds;
+    u8 id, unk_1[3];
+    CogLandRopeEnds bounds;
     f32 height;
-    u8 flags, pad21[3];
-} Game3CE80Descriptor;
+    u8 unk_20, unk_21[3];
+} CogLandRopeRequest;
 
-void *func_151ACBD4(Game3CE80Descriptor *, void *);
+void *climb_rope_create(CogLandRopeRequest *, void *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
 void level_w1_cog_land_init(void) {
-    Game3CE80Descriptor descriptor;
+    CogLandRopeRequest descriptor;
 
-    descriptor.flags = 0;
-    descriptor.bounds = D_80096320;
-    descriptor.kind = 1;
-    descriptor.height = fabsf(descriptor.bounds.y1 - descriptor.bounds.y2);
-    func_151ACBD4(&descriptor, 0);
-    descriptor.bounds = D_80096338;
-    descriptor.kind = 2;
-    descriptor.height = fabsf(descriptor.bounds.y1 - descriptor.bounds.y2);
-    func_151ACBD4(&descriptor, 0);
-    descriptor.bounds = D_80096350;
-    descriptor.kind = 3;
-    descriptor.height = fabsf(descriptor.bounds.y1 - descriptor.bounds.y2);
-    func_151ACBD4(&descriptor, 0);
-    descriptor.bounds = D_80096368;
-    descriptor.kind = 4;
-    descriptor.height = fabsf(descriptor.bounds.y1 - descriptor.bounds.y2);
-    descriptor.bounds = D_80096380;
-    descriptor.kind = 5;
-    descriptor.height = fabsf(descriptor.bounds.y1 - descriptor.bounds.y2);
-    func_151ACBD4(&descriptor, 0);
+    descriptor.unk_20 = 0;
+    descriptor.bounds = gCogLandRope1;
+    descriptor.id = 1;
+    descriptor.height = fabsf(descriptor.bounds.topY - descriptor.bounds.bottomY);
+    climb_rope_create(&descriptor, 0);
+    descriptor.bounds = gCogLandRope2;
+    descriptor.id = 2;
+    descriptor.height = fabsf(descriptor.bounds.topY - descriptor.bounds.bottomY);
+    climb_rope_create(&descriptor, 0);
+    descriptor.bounds = gCogLandRope3;
+    descriptor.id = 3;
+    descriptor.height = fabsf(descriptor.bounds.topY - descriptor.bounds.bottomY);
+    climb_rope_create(&descriptor, 0);
+    descriptor.bounds = gCogLandRope4;
+    descriptor.id = 4;
+    descriptor.height = fabsf(descriptor.bounds.topY - descriptor.bounds.bottomY);
+    descriptor.bounds = gCogLandRope5;
+    descriptor.id = 5;
+    descriptor.height = fabsf(descriptor.bounds.topY - descriptor.bounds.bottomY);
+    climb_rope_create(&descriptor, 0);
     cog_land_drip_emitter_create(-0x6E7, -0x46A, 0x421, -0x648, 1);
     cog_land_drip_emitter_create(-0xA71, 0x71B, 0x82B, -0x602, 2);
     cog_land_drip_emitter_create(-0x870, 0x36E, 0x4E1, -0x602, 2);

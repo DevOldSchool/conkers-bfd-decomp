@@ -1991,7 +1991,7 @@ typedef struct Game83300ActorState {
     u8 unk_95;
     u8 pad96;
     s8 unk_97;
-    u8 unk_98;
+    u8 climbRopeId;
     u8 pad99[0x7B];
     s16 unk_114;
     u8 pad116[0x4];
@@ -2450,7 +2450,7 @@ typedef struct {
 } Game83300TeamNotice;
 
 f32 actor_run_animation_events(void *, f32, u8);
-void func_151AE264(void *);
+void rope_rider_release(void *);
 void match_record_hit(void *, void *, s32);
 void effect_send_event_to_types(s32, s32, s32, u8);
 s32 actor_event_resolve_sound(void *, s32 *, s32);
@@ -2511,8 +2511,8 @@ void actor_apply_hit(Actor *arg0, Actor *arg1, const Game83300Move *arg2, const 
         arg1->noShoveFlags &= 0xFEFF7FFF;
         ((struct Game83300ActorState *)arg1->extension)->unk_95 = 0;
         arg1->extension->unk6B = 0;
-        if (((struct Game83300ActorState *)arg1->extension)->unk_98 != 0) {
-            func_151AE264(arg1);
+        if (((struct Game83300ActorState *)arg1->extension)->climbRopeId != 0) {
+            rope_rider_release(arg1);
         }
         ((struct Game83300ActorState *)arg1->extension)->unk_54 = 0;
         arg1->unk137 = 0;
@@ -4309,7 +4309,9 @@ void player_choose_animation(Actor *actor, OSContPad *input) {
         u8 count;
 
         speed = 2.0f;
-        if ((((struct Game83300ActorState *)actor->extension)->unk_98 != 0 || ((struct Game83300ActorState *)actor->extension)->unk_95 != 0) && actor->disable_jump == 0 && (gActorButtonsPressed & 0x8000)) {
+        if ((((struct Game83300ActorState *)actor->extension)->climbRopeId != 0 ||
+             ((struct Game83300ActorState *)actor->extension)->unk_95 != 0) &&
+            actor->disable_jump == 0 && (gActorButtonsPressed & 0x8000)) {
             actor->moveAngle = actor->facingAngle = actor->extension->wantedHeading;
             actor->extension->jumpStage = 1;
             actor->counter2 = 10;
@@ -4329,8 +4331,8 @@ void player_choose_animation(Actor *actor, OSContPad *input) {
             }
             ((struct Game83300ActorState *)actor->extension)->unk_95 = 0;
             ((struct Game83300ActorState *)actor->extension)->unk_97 = 0;
-            if (((struct Game83300ActorState *)actor->extension)->unk_98 != 0) {
-                func_151AE264(actor);
+            if (((struct Game83300ActorState *)actor->extension)->climbRopeId != 0) {
+                rope_rider_release(actor);
             }
             ((struct Game83300ActorState *)actor->extension)->unk_54 = 0;
         } else if ((gActorButtonsPressed & 0x8000) && actor->extension->transport == 0 && actor->animationId.uh != 0x3B &&

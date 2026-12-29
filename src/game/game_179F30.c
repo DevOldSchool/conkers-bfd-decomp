@@ -674,7 +674,7 @@ void actor_start_effect_state_effect_1(s32 actor) {
 
 void actor_start_effect_state_effect_1_and_type_30(s32 actor) {
     actor_start_effect_state_effect_1(actor);
-    actor_attach_effect((s32) func_151ACA60((void *) actor, 20.0f, 0), actor, 0x14);
+    actor_attach_effect((s32) rope_rider_create((void *) actor, 20.0f, 0), actor, 0x14);
 }
 
 typedef struct ActorStatePacket28 {

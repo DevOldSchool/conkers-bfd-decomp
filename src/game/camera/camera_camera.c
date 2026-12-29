@@ -221,7 +221,7 @@ void camera_update_aim_mode(Camera *camera) {
     blocked = (camera->movementMode & 0x80) != 0 ||
         (camera->availableModes & 0x1000000) != 0 ||
         (target->heightAboveGround != 0.0f && target->in_water == 0 &&
-         camera->actorExtension->unk_9C == NULL &&
+         camera->actorExtension->climbRope == NULL &&
          first_flag == 0 && second_flag == 0 && camera->actorContext != 3) ||
         (target->parentIndexPlusOne != 0 && first_flag == 0 && second_flag == 0) ||
         special != 0 || camera_test_actor_depth(camera) != 0 ||
@@ -322,7 +322,7 @@ void camera_update_special_flags(Camera *camera) {
     extension = camera->actorExtension;
     wasUnderwater = camera->specialFlags & 1;
     if (extension != NULL) {
-        if (extension->unk_9C != 0 || (extension->climbZone != 0 && camera->actor->unk137 == 0)) {
+        if (extension->climbRope != 0 || (extension->climbZone != 0 && camera->actor->unk137 == 0)) {
             camera->specialFlags |= 0x40;
         } else {
             camera->specialFlags &= ~0x40;
@@ -679,7 +679,7 @@ void camera_update_focus(Camera *camera) {
     if (camera->blend.stage == 0) {
         extension = camera->actorExtension;
         if (extension != NULL) {
-            state = ((s32)extension->unk_9C | extension->climbZone) & 0xFF;
+            state = ((s32)extension->climbRope | extension->climbZone) & 0xFF;
         } else {
             state = 0;
         }

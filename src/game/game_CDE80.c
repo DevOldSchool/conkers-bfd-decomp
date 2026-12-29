@@ -209,7 +209,7 @@ void actor_init_no_shove_flags(Actor *);
 void zone_apply_camera_flags(Camera *, Zone **, s32);
 void zone_spawn_creatures(Zone *, s32);
 void camera_push_command(void *, s32, void *);
-void func_151AE06C(Actor *, void *);
+void rope_rider_enter_zone(Actor *, void *);
 
 void zone_apply_actor_effect(Zone *, Actor *, s32, s64);
 void zone_check_actor(Actor *actor) {
@@ -457,7 +457,7 @@ void zone_check_actor(Actor *actor) {
                     break;
                 case ZONE_KIND_NEUTRAL:
                     if (gZones[i].subType == 5) {
-                        func_151AE06C(actor, (&gZones[i]));
+                        rope_rider_enter_zone(actor, (&gZones[i]));
                     }
                     break;
                 case ZONE_KIND_CUTSCENE:

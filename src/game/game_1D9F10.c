@@ -12,74 +12,74 @@
  *
  */
 
-typedef struct Game1D9F10Record {
-    u8 pad0[0x10];
-    s32 field10;
-    s32 field14;
-    u8 pad18[4];
-    void *field1C;
-    u8 field20;
-    u8 pad21[3];
-    s32 field24;
-    f32 field28;
-} Game1D9F10Record;
+typedef struct RopeRiderEffect {
+    u8 unk_0[0x10];
+    s32 unk_10;
+    s32 unk_14;
+    u8 unk_18[4];
+    void *actor;
+    u8 actorKey;
+    u8 unk_21[3];
+    s32 actorIndex;
+    f32 radius;
+} RopeRiderEffect;
 
-s32 func_151ACB38(Actor *, s8 *);
+s32 rope_rider_is_eligible(Actor *, s8 *);
 
-Game1D9F10Record *func_151ACA60(void *arg0, f32 arg1, s32 arg2) {
-    Game1D9F10Record *record;
+RopeRiderEffect *rope_rider_create(void *actor, f32 radius, s32 extraSize) {
+    RopeRiderEffect *record;
 
-    if (arg0 == 0) {
+    if (actor == 0) {
         return 0;
     }
-    record = effect_create(0x30, 0, arg2 + 0x30, 1, 0xFF, 1);
+    record = effect_create(0x30, 0, extraSize + 0x30, 1, 0xFF, 1);
     if (record == 0) {
         return 0;
     }
-    if (func_151ACB38(arg0, (s8 *)record->pad18) == 0) {
+    if (rope_rider_is_eligible(actor, (s8 *)record->unk_18) == 0) {
         effect_free_now((u8 *)record);
         return 0;
     }
-    record->field1C = arg0;
-    record->field20 = ((Actor *)arg0)->unique_id;
-    record->field24 = ((s32)arg0 - (s32)gActors) / 0x32C;
-    record->field28 = arg1;
-    record->field10 = 1;
-    record->field14 = 0;
+    record->actor = actor;
+    record->actorKey = ((Actor *)actor)->unique_id;
+    record->actorIndex = ((s32)actor - (s32)gActors) / 0x32C;
+    record->radius = radius;
+    record->unk_10 = 1;
+    record->unk_14 = 0;
     return record;
 }
-s32 func_151ACB38(Actor *arg0, s8 *arg1) {
+s32 rope_rider_is_eligible(Actor *actor, s8 *matched) {
     u8 result;
 
     result = 0;
-    if (arg0->unique_id == 1) {
-        *(u8 *)arg1 = 1;
+    if (actor->unique_id == 1) {
+        *(u8 *)matched = 1;
         result = 1;
     }
     return result;
 }
-void func_151AE3A8(s32 arg0);
+void rope_rider_place(s32 arg0);
 
-typedef struct Game1D9F10ModelState {
-    u8 pad0[0x9C];
-    void *model;
-} Game1D9F10ModelState;
+typedef struct RopeRiderLink {
+    u8 unk_0[0x9C];
+    void *rope;
+} RopeRiderLink;
 
-typedef struct Game1D9F10ModelHolder {
-    u8 pad0[0x31C];
-    Game1D9F10ModelState *nested;
-} Game1D9F10ModelHolder;
+typedef struct RopeRiderLinkActor {
+    u8 unk_0[0x31C];
+    RopeRiderLink *extension;
+} RopeRiderLinkActor;
 
-typedef struct Game1D9F10Owner {
-    u8 pad0[0x1C];
-    Game1D9F10ModelHolder *actor;
-} Game1D9F10Owner;
+typedef struct RopeRiderOwner {
+    u8 unk_0[0x1C];
+    RopeRiderLinkActor *actor;
+} RopeRiderOwner;
 
-void func_151ACB60(Game1D9F10Owner *record) {
-    void *model = record->actor->nested->model;
+void rope_rider_update(RopeRiderOwner *record) {
+    void *rope = record->actor->extension->rope;
 
-    if (model != NULL) {
-        func_151AE3A8((s32)record);
+    if (rope != NULL) {
+        rope_rider_place((s32)record);
     }
     // RULE-EXCEPTION: empty test (ruling of 2026-12-25), its wording is a guess; it keeps record live past the call. Without it the
     // score is 200, a volatile record parameter scores 485.
@@ -87,78 +87,78 @@ void func_151ACB60(Game1D9F10Owner *record) {
     if (record != NULL) {
     }
 }
-void func_151ACB94(s32 arg0, s32 arg1, u8 arg2) {
-    effect_follow_owner_event(arg1, arg2, arg0 + 0x1C, arg0 + 0x20, arg0);
+void rope_rider_event(s32 effect, s32 event, u8 code) {
+    effect_follow_owner_event(event, code, effect + 0x1C, effect + 0x20, effect);
 }
-typedef struct Game1D9F10LinePoint {
+typedef struct ClimbRopePoint {
     f32 position[3];
     f32 velocity[3];
-} Game1D9F10LinePoint;
+} ClimbRopePoint;
 
-typedef struct Game1D9F10LineVertex {
+typedef struct ClimbRopeVertex {
     s16 ob[3];
     s16 flag;
     s16 tc[2];
     u8 color[4];
-} Game1D9F10LineVertex;
+} ClimbRopeVertex;
 
 typedef struct {
-    u8 pad0[0x98];
-    u8 active_type;
-    u8 pad99[3];
-    struct Game1D9F10Line *model;
+    u8 unk_0[0x98];
+    u8 activeRopeId;
+    u8 unk_99[3];
+    struct ClimbRope *rope;
     f32 progress;
-    u8 padA4[4];
+    u8 unk_A4[4];
     f32 swingSpeed;
     u8 swingAngle;
     u8 swingTimer;
-    u8 frame;
-} Game1D9F10NestedState;
+    u8 pointIndex;
+} RopeRiderState;
 
-typedef struct Game1D9F10Actor {
-    u8 pad0[0x14];
+typedef struct RopeRider {
+    u8 unk_0[0x14];
     f32 x, y, z;
-    u8 pad20[0x1C];
-    f32 speed;
-    u8 pad40[0x36];
-    u16 heading;
-    u8 pad78[0x2A4];
-    Game1D9F10NestedState *nested;
-} Game1D9F10Actor;
+    u8 unk_20[0x1C];
+    f32 xzVelocity;
+    u8 unk_40[0x36];
+    u16 moveAngle;
+    u8 unk_78[0x2A4];
+    RopeRiderState *extension;
+} RopeRider;
 
-typedef struct Game1D9F10Line {
+typedef struct ClimbRope {
     EffectLink link;
-    u8 padC[4];
-    u8 unk_10;
-    u8 pad11[3];
+    u8 unk_C[4];
+    u8 id;
+    u8 unk_11[3];
     f32 x;
     f32 top;
     f32 z;
-    u8 pad20[4];
+    u8 unk_20[4];
     f32 bottom;
-    u8 pad28[4];
+    u8 unk_28[4];
     f32 length;
-    u8 pad30[4];
+    u8 unk_30[4];
     f32 inverseLength;
-    Game1D9F10LinePoint *points;
+    ClimbRopePoint *points;
     f32 step;
     u16 texture;
     u8 count;
-    u8 pad43;
-    Game1D9F10Actor *rider;
-    Game1D9F10LineVertex *vertices;
-    f32 field4C;
-    u8 unk_50;
-    u8 frame;
-    s16 field52;
+    u8 unk_43;
+    RopeRider *rider;
+    ClimbRopeVertex *vertices;
+    f32 releaseSpeed;
+    u8 releaseAngle;
+    u8 pointIndex;
+    s16 grabDelay;
     u16 sound;
-} Game1D9F10Line;
+} ClimbRope;
 
 void *memcpy(void *, const void *, u32);
 void *memory_alloc(s32, s32, s32, s32);
 
-Game1D9F10Line *func_151ACBD4(void *arg0, s32 arg1) {
-    Game1D9F10Line *line;
+ClimbRope *climb_rope_create(void *request, s32 extraSize) {
+    ClimbRope *line;
     s32 i;
     s32 x;
     s32 top;
@@ -174,15 +174,15 @@ Game1D9F10Line *func_151ACBD4(void *arg0, s32 arg1) {
     s32 count;
     s32 index;
 
-    line = effect_create(gLevel == LEVEL_W1_POO_CABIN ? 0x4E : 0x2F, 0, arg1 + 0x58, 1, 0xFF, 1);
+    line = effect_create(gLevel == LEVEL_W1_POO_CABIN ? 0x4E : 0x2F, 0, extraSize + 0x58, 1, 0xFF, 1);
     if (line == NULL) {
         return NULL;
     }
     count = 20;
-    memcpy(&line->unk_10, arg0, 0x24);
+    memcpy(&line->id, request, 0x24);
     line->rider = NULL;
     line->inverseLength = 1.0f / line->length;
-    line->field52 = 0;
+    line->grabDelay = 0;
     line->points = memory_alloc(0x1E0, 1, 0, 0);
     x = line->x;
     z = line->z;
@@ -253,7 +253,7 @@ Game1D9F10Line *func_151ACBD4(void *arg0, s32 arg1) {
             t += height;
         }
     }
-    line->field4C = 0.0f;
+    line->releaseSpeed = 0.0f;
     return line;
 }
 f32 sqrtf(f32);
@@ -263,8 +263,8 @@ f32 fabsf(f32);
 s32 sound_is_playing(u16);
 u16 sound_start_at_position(u16, s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 
-void func_151AD174(void *arg0) {
-    Game1D9F10Line *line = arg0;
+void climb_rope_update(void *effect) {
+    ClimbRope *line = effect;
     s32 i;
     s32 j;
     s32 last;
@@ -287,37 +287,37 @@ void func_151AD174(void *arg0) {
     f32 segment;
 
     total = 0.0f;
-    if (line->field52 != 0) {
-        line->field52 -= gFrameTicks;
-        if (line->field52 < 0) {
-            line->field52 = 0;
+    if (line->grabDelay != 0) {
+        line->grabDelay -= gFrameTicks;
+        if (line->grabDelay < 0) {
+            line->grabDelay = 0;
         }
     }
     last = line->count - 1;
     if (line->rider != NULL) {
         s32 timer;
 
-        index = line->rider->nested->frame;
-        angle = (line->rider->nested->swingAngle + (line->rider->heading >> 8)) & 0xFF;
-        force = line->rider->nested->swingSpeed * 1.9f;
+        index = line->rider->extension->pointIndex;
+        angle = (line->rider->extension->swingAngle + (line->rider->moveAngle >> 8)) & 0xFF;
+        force = line->rider->extension->swingSpeed * 1.9f;
         line->points[index].velocity[0] += force * math_cos_byte(angle);
         line->points[index].velocity[2] -= force * math_sin_byte(angle);
-        angle = line->rider->heading >> 8;
-        force = line->rider->speed * 19.0f;
+        angle = line->rider->moveAngle >> 8;
+        force = line->rider->xzVelocity * 19.0f;
         line->points[index].velocity[0] += force * math_cos_byte(angle);
         line->points[index].velocity[2] -= force * math_sin_byte(angle);
         line->points[index].velocity[1] -= 1000.0f;
-        timer = line->rider->nested->swingTimer - 1;
+        timer = line->rider->extension->swingTimer - 1;
         if (timer <= 0) {
-            line->rider->nested->swingSpeed = 0.0f;
+            line->rider->extension->swingSpeed = 0.0f;
             timer = 0;
         }
-        line->rider->nested->swingTimer = timer;
+        line->rider->extension->swingTimer = timer;
     }
-    if (line->field4C != 0.0f) {
-        line->points[line->frame].velocity[0] -= line->field4C * math_cos_byte(line->unk_50);
-        line->points[line->frame].velocity[2] += line->field4C * math_sin_byte(line->unk_50);
-        line->field4C *= 0.9f;
+    if (line->releaseSpeed != 0.0f) {
+        line->points[line->pointIndex].velocity[0] -= line->releaseSpeed * math_cos_byte(line->releaseAngle);
+        line->points[line->pointIndex].velocity[2] += line->releaseSpeed * math_sin_byte(line->releaseAngle);
+        line->releaseSpeed *= 0.9f;
     }
     for (i = 0; i < last + 1; i++) {
         for (j = 0; j < 3; j++) {
@@ -400,7 +400,7 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 s32 texture_source_load_with_offset(s32, TextureSource *, s32, void *, s32, s32, s32, s32, s32, s32, s32);
 
-Gfx *func_151AD92C(Gfx *gdl, Game1D9F10Line *line, s32 arg2) {
+Gfx *climb_rope_draw(Gfx *gdl, ClimbRope *line, s32 view) {
     u16 index;
     s32 i;
     s32 count;
@@ -419,7 +419,7 @@ Gfx *func_151AD92C(Gfx *gdl, Game1D9F10Line *line, s32 arg2) {
         shift = 4;
     }
     for (i = 0; i < count; i++) {
-        Game1D9F10LinePoint *point;
+        ClimbRopePoint *point;
         f32 length;
         f32 x, y, z;
         // RULE-EXCEPTION: compiler-deleted initialiser, dy = 0.0f is dead but its first appearance before the y load
@@ -510,104 +510,104 @@ Gfx *func_151AD92C(Gfx *gdl, Game1D9F10Line *line, s32 arg2) {
     }
     return gdl;
 }
-typedef struct Game1D9F10Event {
-    u8 pad0[0x1B];
-    u8 type;
-} Game1D9F10Event;
+typedef struct ClimbRopeZone {
+    u8 unk_0[0x1B];
+    u8 ropeId;
+} ClimbRopeZone;
 
-s32 func_151ACB38(Actor *, s8 *);
-void func_151AE0E4(void *, u8);
-void func_151AE264(void *);
+s32 rope_rider_is_eligible(Actor *, s8 *);
+void rope_rider_try_grab(void *, u8);
+void rope_rider_release(void *);
 
-void func_151AE06C(Game1D9F10Actor *rider, Game1D9F10Event *arg1) {
+void rope_rider_enter_zone(RopeRider *rider, ClimbRopeZone *zone) {
     s8 matched;
-    u8 type;
-    s32 active_type;
+    u8 ropeId;
+    s32 activeRopeId;
 
-    if (func_151ACB38((Actor *)rider, &matched) != 0) {
-        type = arg1->type;
-        active_type = rider->nested->active_type;
-        if (active_type == 0) {
-            func_151AE0E4(rider, type);
+    if (rope_rider_is_eligible((Actor *)rider, &matched) != 0) {
+        ropeId = zone->ropeId;
+        activeRopeId = rider->extension->activeRopeId;
+        if (activeRopeId == 0) {
+            rope_rider_try_grab(rider, ropeId);
             return;
         }
-        if ((type - active_type) == 0) {
+        if ((ropeId - activeRopeId) == 0) {
             return;
         }
-        func_151AE264(rider);
-        func_151AE0E4(rider, type);
+        rope_rider_release(rider);
+        rope_rider_try_grab(rider, ropeId);
     }
 }
-void *func_151AE590(u8);
-void func_151AE2BC(void *, void *, f32, f32, f32);
+void *climb_rope_find(u8);
+void rope_rider_progress_at_y(void *, void *, f32, f32, f32);
 
-void func_151AE0E4(void *rider, u8 arg1) {
-    Game1D9F10Line *record;
+void rope_rider_try_grab(void *rider, u8 id) {
+    ClimbRope *rope;
     f32 point[3];
-    f32 dist;
-    s32 count;
+    f32 distanceSq;
+    s32 reservedSteps;
     s32 index;
 
-    record = func_151AE590(arg1);
-    if (record == 0) {
+    rope = climb_rope_find(id);
+    if (rope == 0) {
         for (;;) {
         }
     }
-    if (record->field52 != 0 ||
+    if (rope->grabDelay != 0 ||
         ((Actor *)rider)->health == 0 ||
         ((Actor *)rider)->stunned != 0) {
         return;
     }
-    func_151AE2BC(&((Game1D9F10Actor *)rider)->nested->progress, record,
+    rope_rider_progress_at_y(&((RopeRider *)rider)->extension->progress, rope,
                    ((Actor *)rider)->x_position,
                    ((Actor *)rider)->y_position,
                    ((Actor *)rider)->z_position);
-    count = 140.0f / record->step;
-    index = (f32)(record->count - count - 1) * ((Game1D9F10Actor *)rider)->nested->progress;
-    point[0] = record->points[index].position[0];
-    point[1] = record->points[index].position[1];
-    point[2] = record->points[index].position[2];
-    dist = (point[0] - ((Actor *)rider)->x_position) * (point[0] - ((Actor *)rider)->x_position) +
+    reservedSteps = 140.0f / rope->step;
+    index = (f32)(rope->count - reservedSteps - 1) * ((RopeRider *)rider)->extension->progress;
+    point[0] = rope->points[index].position[0];
+    point[1] = rope->points[index].position[1];
+    point[2] = rope->points[index].position[2];
+    distanceSq = (point[0] - ((Actor *)rider)->x_position) * (point[0] - ((Actor *)rider)->x_position) +
            (point[1] - ((Actor *)rider)->y_position) * (point[1] - ((Actor *)rider)->y_position) +
            (point[2] - ((Actor *)rider)->z_position) * (point[2] - ((Actor *)rider)->z_position);
-    if (dist > 10000.0f) {
+    if (distanceSq > 10000.0f) {
         return;
     }
-    ((Game1D9F10Actor *)rider)->nested->active_type = arg1;
+    ((RopeRider *)rider)->extension->activeRopeId = id;
     ((Actor *)rider)->disable_jump = 0x12;
-    ((Game1D9F10Actor *)rider)->nested->model = record;
-    record->rider = rider;
+    ((RopeRider *)rider)->extension->rope = rope;
+    rope->rider = rider;
 }
 
-void func_151AE264(void *arg0) {
-    f32 temp_fv0;
-    Game1D9F10Line *model;
+void rope_rider_release(void *actor) {
+    f32 releaseSpeed;
+    ClimbRope *rope;
 
-    model = ((Game1D9F10Actor *)arg0)->nested->model;
-    temp_fv0 = ((Actor *)arg0)->xz_velocity * 0.89f;
-    model->field4C = temp_fv0;
-    model->unk_50 = ((Actor *)arg0)->moveAngle >> 8;
-    model->frame = ((Game1D9F10Actor *)arg0)->nested->frame;
-    model->field52 = 0x14;
-    model->rider = 0;
-    ((Game1D9F10Actor *)arg0)->nested->active_type = 0;
-    ((Game1D9F10Actor *)arg0)->nested->model = 0;
+    rope = ((RopeRider *)actor)->extension->rope;
+    releaseSpeed = ((Actor *)actor)->xz_velocity * 0.89f;
+    rope->releaseSpeed = releaseSpeed;
+    rope->releaseAngle = ((Actor *)actor)->moveAngle >> 8;
+    rope->pointIndex = ((RopeRider *)actor)->extension->pointIndex;
+    rope->grabDelay = 0x14;
+    rope->rider = 0;
+    ((RopeRider *)actor)->extension->activeRopeId = 0;
+    ((RopeRider *)actor)->extension->rope = 0;
 }
 typedef struct {
-    f32 field_0;
-    f32 field_4;
-    u8 pad_8[0x10];
-} Game1D9F10CurvePoint;
+    f32 x;
+    f32 y;
+    u8 unk_8[0x10];
+} ClimbRopeHeightPoint;
 
 typedef struct {
-    u8 pad_0[0x38];
-    Game1D9F10CurvePoint *points;
-    u8 pad_3C[6];
+    u8 unk_0[0x38];
+    ClimbRopeHeightPoint *points;
+    u8 unk_3C[6];
     u8 count;
-} Game1D9F10Curve;
+} ClimbRopeCurve;
 
-void func_151AE2BC(void *arg0, void *arg1, f32 x, f32 y, f32 z) {
-    Game1D9F10Curve *curve = arg1;
+void rope_rider_progress_at_y(void *progress, void *rope, f32 x, f32 y, f32 z) {
+    ClimbRopeCurve *curve = rope;
     s32 count;
     s32 last;
     s32 upper;
@@ -618,10 +618,10 @@ void func_151AE2BC(void *arg0, void *arg1, f32 x, f32 y, f32 z) {
     last = count - 1;
     upper = count - 2;
     if (last > 0) {
-        Game1D9F10CurvePoint *point = curve->points;
+        ClimbRopeHeightPoint *point = curve->points;
 
         for (;;) {
-            if (y <= point->field_4) {
+            if (y <= point->y) {
                 break;
             }
             i++;
@@ -632,28 +632,28 @@ void func_151AE2BC(void *arg0, void *arg1, f32 x, f32 y, f32 z) {
         }
     }
     if (i >= upper) {
-        *(f32 *)arg0 = 1.0f;
+        *(f32 *)progress = 1.0f;
         return;
     }
     if (i == 0) {
-        *(f32 *)arg0 = 0.0f;
+        *(f32 *)progress = 0.0f;
         return;
     }
     {
-        Game1D9F10CurvePoint *point = &curve->points[i];
-        f32 span = point->field_4 - point[-1].field_4;
+        ClimbRopeHeightPoint *point = &curve->points[i];
+        f32 span = point->y - point[-1].y;
 
         if (span != 0.0f) {
-            span = (y - point[-1].field_4) / span;
+            span = (y - point[-1].y) / span;
         } else {
             span = 0.0f;
         }
-        *(f32 *)arg0 = (f32)(i - 1) / (f32)(count - 3) + span / (f32)last;
+        *(f32 *)progress = (f32)(i - 1) / (f32)(count - 3) + span / (f32)last;
     }
 }
 s32 actor_facing_byte_plus_quarter_turn(u16 *);
 
-void func_151AE3A8(s32 arg0) {
+void rope_rider_place(s32 effect) {
     f32 oldZ;
     f32 oldY;
     f32 oldX;
@@ -663,41 +663,41 @@ void func_151AE3A8(s32 arg0) {
     f32 interpZ;
     f32 progress;
     f32 fraction;
-    Game1D9F10Actor *actor;
-    Game1D9F10Line *model;
+    RopeRider *actor;
+    ClimbRope *rope;
     u8 angle;
     f32 cosine;
     f32 sine;
     s32 reserve;
-    Game1D9F10NestedState *state;
-    Game1D9F10Record *record = (Game1D9F10Record *)arg0;
+    RopeRiderState *state;
+    RopeRiderEffect *record = (RopeRiderEffect *)effect;
 
-    actor = record->field1C;
-    model = actor->nested->model;
+    actor = record->actor;
+    rope = actor->extension->rope;
     angle = actor_facing_byte_plus_quarter_turn((u16 *)actor) - 0x80;
     cosine = effect_cos_byte(angle - 0x40);
     sine = effect_cos_byte(angle);
-    state = actor->nested;
-    radius = record->field28;
+    state = actor->extension;
+    radius = record->radius;
     oldX = actor->x;
     progress = state->progress;
     oldY = actor->y;
     oldZ = actor->z;
-    reserve = (s32)(140.0f / model->step);
+    reserve = (s32)(140.0f / rope->step);
     {
-        s32 frame;
+        s32 pointIndex;
         f32 first[3];
         f32 next[3];
 
-        frame = (s32)((f32)(model->count - reserve - 1) * progress);
-        state->frame = frame;
-        fraction = (f32)(model->count - reserve - 1) * progress - (f32)frame;
-        first[0] = model->points[frame].position[0];
-        first[1] = model->points[frame].position[1];
-        first[2] = model->points[frame].position[2];
-        next[0] = model->points[frame + 1].position[0];
-        next[1] = model->points[frame + 1].position[1];
-        next[2] = model->points[frame + 1].position[2];
+        pointIndex = (s32)((f32)(rope->count - reserve - 1) * progress);
+        state->pointIndex = pointIndex;
+        fraction = (f32)(rope->count - reserve - 1) * progress - (f32)pointIndex;
+        first[0] = rope->points[pointIndex].position[0];
+        first[1] = rope->points[pointIndex].position[1];
+        first[2] = rope->points[pointIndex].position[2];
+        next[0] = rope->points[pointIndex + 1].position[0];
+        next[1] = rope->points[pointIndex + 1].position[1];
+        next[2] = rope->points[pointIndex + 1].position[2];
         interpX = first[0] + (next[0] - first[0]) * fraction;
         interpY = first[1] + (next[1] - first[1]) * fraction;
         interpZ = first[2] + (next[2] - first[2]) * fraction;
@@ -708,22 +708,22 @@ void func_151AE3A8(s32 arg0) {
     actor->y = (interpY - oldY) + oldY;
     actor->z = (interpZ - oldZ) + oldZ;
 }
-const s32 D_800A9270[2] = { 0x2F, 0x4E };
+const s32 gClimbRopeEffectTypes[2] = { 0x2F, 0x4E };
 
-void *func_151AE590(u8 arg0) {
-    u8 i;
+void *climb_rope_find(u8 id) {
+    u8 typeIndex;
     EffectLink *node;
 
-    for (i = 0; i < 2; i++) {
-        u8 j;
+    for (typeIndex = 0; typeIndex < 2; typeIndex++) {
+        u8 group;
 
-        for (j = 0; j < 2; j++) {
-            node = gEffectLists[j][D_800A9270[i]];
+        for (group = 0; group < 2; group++) {
+            node = gEffectLists[group][gClimbRopeEffectTypes[typeIndex]];
             while (node != 0) {
                 EffectLink *next;
 
                 next = node->next;
-                if (((Game1D9F10Line *)node)->unk_10 == arg0) {
+                if (((ClimbRope *)node)->id == id) {
                     return node;
                 }
                 node = next;
@@ -732,18 +732,18 @@ void *func_151AE590(u8 arg0) {
     }
     return 0;
 }
-void func_151AE640(void *arg0, void *arg1, u8 arg2) {
-    if (arg2 == 0) {
-        s32 id = ((EffectEvent *)arg1)->subject.address;
+void climb_rope_event(void *rope, void *event, u8 code) {
+    if (code == 0) {
+        s32 id = ((EffectEvent *)event)->subject.address;
 
-        if (id == (s32)((Game1D9F10Line *)arg0)->rider) {
-            ((Game1D9F10Line *)arg0)->rider = 0;
+        if (id == (s32)((ClimbRope *)rope)->rider) {
+            ((ClimbRope *)rope)->rider = 0;
         }
-    } else if (arg2 == 0x2D) {
-        if ((s32)((Game1D9F10Line *)arg0)->rider == ((EffectEvent *)arg1)->subject.address) {
-            ((Game1D9F10Line *)arg0)->rider = (Game1D9F10Actor *)((EffectEvent *)arg1)->unk_04.address;
-        } else if ((s32)((Game1D9F10Line *)arg0)->rider == ((EffectEvent *)arg1)->unk_04.address) {
-            ((Game1D9F10Line *)arg0)->rider = (Game1D9F10Actor *)((EffectEvent *)arg1)->subject.address;
+    } else if (code == 0x2D) {
+        if ((s32)((ClimbRope *)rope)->rider == ((EffectEvent *)event)->subject.address) {
+            ((ClimbRope *)rope)->rider = (RopeRider *)((EffectEvent *)event)->unk_04.address;
+        } else if ((s32)((ClimbRope *)rope)->rider == ((EffectEvent *)event)->unk_04.address) {
+            ((ClimbRope *)rope)->rider = (RopeRider *)((EffectEvent *)event)->subject.address;
         }
     }
 }

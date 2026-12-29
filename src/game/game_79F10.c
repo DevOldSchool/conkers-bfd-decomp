@@ -109,10 +109,10 @@ typedef struct Game79F10ActorState {
     u8 unk_95;
     u8 unk_96;
     u8 unk_97;
-    u8 unk_98;
+    u8 climbRopeId;
     u8 pad99[0x3];
-    struct Game79F10Motion *unk_9C;
-    f32 unk_A0;
+    struct ClimbRopeLength *climbRope;
+    f32 ropeProgress;
     u8 padA4[0xB];
     u8 unk_AF;
     u8 padB0[0x58];
@@ -143,10 +143,10 @@ typedef struct Game79F10ActorState {
     u8 unk_1B3;
 } Game79F10ActorState;
 
-typedef struct Game79F10Motion {
-    u8 pad0[0x2C];
-    f32 unk_2C;
-} Game79F10Motion;
+typedef struct ClimbRopeLength {
+    u8 unk_0[0x2C];
+    f32 length;
+} ClimbRopeLength;
 
 void player_update_context_action(Actor *, s32, s32, f32, s32);
 void func_15051558(Actor *, f32, f32, u16);
@@ -187,7 +187,7 @@ f32 math_sin(f32);
 void func_150D7790(u8 *, s32);
 void collision_query_ground_with_fallback_mode(void *, s16 (*)[3], f32 *, f32 *, s32 *, s16 *, f32, f32, f32, f32,
                                                u16, Actor *, f32, f32, s32);
-void func_151AE264(void *);
+void rope_rider_release(void *);
 s32 sound_actor_channel2_is_playing(void *);
 s32 sound_actor_is_playing(void *, s32);
 s32 actor_collide_with_triangles(f32, f32, f32, void *, s32, s32);
@@ -1064,13 +1064,13 @@ void player_update(Actor *arg0) {
             }
         }
     }
-    if ((((Game79F10ActorState *)arg0->extension)->unk_98 != 0) && (arg0->stunned == 0)) {
+    if ((((Game79F10ActorState *)arg0->extension)->climbRopeId != 0) && (arg0->stunned == 0)) {
         s32 climbAnimation;
         f32 rate;
         f32 stickY;
         s16 stickX;
         f32 length;
-        struct Game79F10Motion *motion;
+        struct ClimbRopeLength *motion;
 
         stickX = gActorPad->stick_x;
         stickY = gActorPad->stick_y;
@@ -1100,14 +1100,14 @@ void player_update(Actor *arg0) {
                 rate = -stickY;
             }
         }
-        motion = ((Game79F10ActorState *)arg0->extension)->unk_9C;
-        length = motion->unk_2C;
+        motion = ((Game79F10ActorState *)arg0->extension)->climbRope;
+        length = motion->length;
         length = 0.08f / length;
-        ((Game79F10ActorState *)arg0->extension)->unk_A0 += stickY * length * gActorTimeStep;
-        if (((Game79F10ActorState *)arg0->extension)->unk_A0 > 1.0f) {
-            ((Game79F10ActorState *)arg0->extension)->unk_A0 = 1.0f;
-        } else if (((Game79F10ActorState *)arg0->extension)->unk_A0 < 0.0f) {
-            func_151AE264(arg0);
+        ((Game79F10ActorState *)arg0->extension)->ropeProgress += stickY * length * gActorTimeStep;
+        if (((Game79F10ActorState *)arg0->extension)->ropeProgress > 1.0f) {
+            ((Game79F10ActorState *)arg0->extension)->ropeProgress = 1.0f;
+        } else if (((Game79F10ActorState *)arg0->extension)->ropeProgress < 0.0f) {
+            rope_rider_release(arg0);
             arg0->gravity = 5.0f;
         }
         arg0->fallStartY = arg0->y_position;

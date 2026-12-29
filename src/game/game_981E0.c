@@ -3860,15 +3860,15 @@ void actor_event_hit_grabbed(void) {
         (gActors + index)->moveAngle = gActorCurrent->facingAngle + flags;
     }
 }
-void func_15073B38(void) {
-    f32 a;
-    f32 b;
-    Actor **p = &gActorCurrent;
-    a = (f32)(gActorEventParameter & 0xFFFF);
-    (*p)->extension->unkA8 = a;
-    b = (f32)((gActorEventParameter >> 0x10) & 0xFF);
-    (*p)->extension->unkAC = (u8)((u32)b);
-    (*p)->extension->unkAD = (char)((u8)(gActorEventParameter >> 0x18));
+void actor_event_set_rope_swing(void) {
+    f32 speed;
+    f32 angle;
+    Actor **actor = &gActorCurrent;
+    speed = (f32)(gActorEventParameter & 0xFFFF);
+    (*actor)->extension->ropeSwingSpeed = speed;
+    angle = (f32)((gActorEventParameter >> 0x10) & 0xFF);
+    (*actor)->extension->ropeSwingAngle = (u8)((u32)angle);
+    (*actor)->extension->ropeSwingTimer = (char)((u8)(gActorEventParameter >> 0x18));
 }
 void animation_end_play_idle(void) {
     player_play_idle();
@@ -4564,7 +4564,8 @@ Game6AD30Callback *gActorEventCallbacks[] = {
     actor_event_show_parts, actor_event_hide_parts, actor_event_remove_actor, actor_event_remove_attached_actor,
     actor_event_shake_camera, func_150730A4, actor_event_throw_sprite, func_150730D0,
     actor_event_launch_carried, actor_event_set_loop_time, actor_event_loop_for_time, actor_event_set_stick_speed,
-    actor_event_hit_grabbed, actor_event_hide_trail_parts, func_15073B38, actor_event_fly_at_target_height,
+    actor_event_hit_grabbed, actor_event_hide_trail_parts, actor_event_set_rope_swing,
+        actor_event_fly_at_target_height,
     actor_event_attach_target, actor_event_play_channel1_to_3000, actor_event_release_fangy, actor_event_play_channel1_to_4000,
     actor_event_play_channel2_to_4000, actor_event_play_channel2_to_1300, actor_event_play_channel1_to_1300, actor_event_set_collision_radius,
     actor_event_detach_actor, actor_event_throw_object_row_2_or_18, animation_end_unblock_run, actor_event_set_bounce_factor,

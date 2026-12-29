@@ -1137,53 +1137,53 @@ s32 zone_create_electric_danger(Zone *arg0, void *arg1) {
     return 1;
 }
 
-typedef struct Game40490BoundsRequest {
-    u8 index;
-    u8 pad1[3];
+typedef struct ClimbRopeRequest {
+    u8 id;
+    u8 unk_1[3];
     Vec3f upper;
     Vec3f lower;
     f32 height;
-    u8 flag;
-    u8 pad21[3];
-} Game40490BoundsRequest;
+    u8 unk_20;
+    u8 unk_21[3];
+} ClimbRopeRequest;
 
-void func_151ACBD4(Game40490BoundsRequest *, s32);
+void climb_rope_create(ClimbRopeRequest *, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-s32 func_150156F4(Zone *arg0) {
+s32 zone_init_climb_rope(Zone *zone) {
     Vec3f points[2];
     f32 matrix[4][4];
-    Game40490BoundsRequest request;
+    ClimbRopeRequest request;
 
     if (gLevel == LEVEL_W1_COG_LAND) {
-        if (arg0->unk_18.w < 6U) {
+        if (zone->unk_18.w < 6U) {
             return 1;
         }
     } else if (gLevel == LEVEL_W1_POO_CABIN) {
-        if (arg0->unk_18.w < 7U) {
+        if (zone->unk_18.w < 7U) {
             return 1;
         }
     } else if (gLevel == LEVEL_W2_MACHINEGUNNEST) {
-        if (arg0->unk_18.w < 2U) {
+        if (zone->unk_18.w < 2U) {
             return 1;
         }
     }
-    matrix_rotate(&matrix[0][0], arg0->pitch, arg0->yaw, 0.0f);
-    matrix[3][0] = (f32)arg0->x;
-    matrix[3][1] = (f32)arg0->y;
-    matrix[3][2] = (f32)arg0->z;
-    matrix_transform_point(matrix, 0.0f, (f32)arg0->height, 0.0f,
+    matrix_rotate(&matrix[0][0], zone->pitch, zone->yaw, 0.0f);
+    matrix[3][0] = (f32)zone->x;
+    matrix[3][1] = (f32)zone->y;
+    matrix[3][2] = (f32)zone->z;
+    matrix_transform_point(matrix, 0.0f, (f32)zone->height, 0.0f,
                   &points[1].x, &points[1].y, &points[1].z);
-    points[0].x = (f32)arg0->x;
-    points[0].y = (f32)arg0->y;
-    points[0].z = (f32)arg0->z;
-    request.index = arg0->unk_18.w;
+    points[0].x = (f32)zone->x;
+    points[0].y = (f32)zone->y;
+    points[0].z = (f32)zone->z;
+    request.id = zone->unk_18.w;
     request.upper = points[points[0].y < points[1].y];
     request.lower = points[points[1].y < points[0].y];
-    request.flag = 0;
+    request.unk_20 = 0;
     request.height = fabsf(points[1].y - points[0].y);
-    func_151ACBD4(&request, 0);
+    climb_rope_create(&request, 0);
     return 1;
 }
 
@@ -1193,7 +1193,7 @@ s32 (*gZoneType12Callbacks[])(Zone *) = {
      (ZoneSubtypeCallback)zone_init_liquid_column,
 };
 s32 (*gZoneType3Callbacks[])(Zone *) = {
-    NULL, NULL, NULL, zone_create_flame_emitter, (ZoneSubtypeCallback)zone_dispatch_scatter, func_150156F4,
+    NULL, NULL, NULL, zone_create_flame_emitter, (ZoneSubtypeCallback)zone_dispatch_scatter, zone_init_climb_rope,
     zone_create_electric_arc_emitter, NULL, (ZoneSubtypeCallback)zone_spawn_bobbing_effects,
     (ZoneSubtypeCallback)zone_register_weighted_area, (ZoneSubtypeCallback)zone_create_green_vapor_emitter, NULL, NULL,
     (ZoneSubtypeCallback)zone_create_life_pickup, zone_create_flame, NULL,
