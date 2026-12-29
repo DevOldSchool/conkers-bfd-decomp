@@ -95,7 +95,7 @@ void placed_object_update_proximity_tilt(PlacedObject *object) {
     if ((flags & 3) != 3) {
         if ((flags & 3) != 2) {
             if (state->flags & 4) {
-                if (gActors[0].extension->unk57 != 0) {
+                if (gActors[0].extension->slamLanded != 0) {
                     state->state = flags & 0xFFFC;
                     state->state |= 2;
                     state->settings.w = 0;

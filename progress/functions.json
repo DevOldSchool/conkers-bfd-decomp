@@ -5661,7 +5661,7 @@
           },
           "size_bytes": 192,
           "state": "matched",
-          "symbol": "func_1500C1E0",
+          "symbol": "creature_flock_reset",
           "vram": "0x1500C1E0"
         }
       },
@@ -47973,7 +47973,7 @@
           },
           "size_bytes": 196,
           "state": "matched",
-          "symbol": "func_151838B0",
+          "symbol": "creature_flock_load_shared_variant",
           "vram": "0x151838B0"
         }
       },
@@ -47991,7 +47991,7 @@
           },
           "size_bytes": 124,
           "state": "matched",
-          "symbol": "func_15183974",
+          "symbol": "creature_flock_load_pair",
           "vram": "0x15183974"
         }
       },
@@ -48009,7 +48009,7 @@
           },
           "size_bytes": 220,
           "state": "matched",
-          "symbol": "func_151839F0",
+          "symbol": "creature_flock_load_rest_model",
           "vram": "0x151839F0"
         }
       },
@@ -48099,7 +48099,7 @@
           },
           "size_bytes": 56,
           "state": "matched",
-          "symbol": "func_15184118",
+          "symbol": "player_slam_landed",
           "vram": "0x15184118"
         }
       },
@@ -60735,7 +60735,7 @@
           },
           "size_bytes": 948,
           "state": "matched",
-          "symbol": "func_15174BF0",
+          "symbol": "creature_flock_spawn_from_slam",
           "vram": "0x15174BF0"
         }
       },
@@ -60753,7 +60753,7 @@
           },
           "size_bytes": 1004,
           "state": "matched",
-          "symbol": "func_15174FA4",
+          "symbol": "creature_flock_spawn_at_surface",
           "vram": "0x15174FA4"
         }
       },
@@ -60771,7 +60771,7 @@
           },
           "size_bytes": 1480,
           "state": "matched",
-          "symbol": "func_15175390",
+          "symbol": "creature_flock_spawn_in_range",
           "vram": "0x15175390"
         }
       },
@@ -60789,7 +60789,7 @@
           },
           "size_bytes": 3844,
           "state": "matched",
-          "symbol": "func_15175958",
+          "symbol": "creature_flock_update_member",
           "vram": "0x15175958"
         }
       },
@@ -60807,7 +60807,7 @@
           },
           "size_bytes": 808,
           "state": "matched",
-          "symbol": "func_1517685C",
+          "symbol": "creature_flock_update_takeoff",
           "vram": "0x1517685C"
         }
       },
@@ -60843,7 +60843,7 @@
           },
           "size_bytes": 728,
           "state": "matched",
-          "symbol": "func_15176DF0",
+          "symbol": "creature_flock_draw_member",
           "vram": "0x15176DF0"
         }
       },
@@ -60861,7 +60861,7 @@
           },
           "size_bytes": 404,
           "state": "matched",
-          "symbol": "func_151770C8",
+          "symbol": "creature_flock_draw_takeoff",
           "vram": "0x151770C8"
         }
       },
@@ -60879,7 +60879,7 @@
           },
           "size_bytes": 436,
           "state": "matched",
-          "symbol": "func_1517725C",
+          "symbol": "creature_flock_flap_two_pairs",
           "vram": "0x1517725C"
         }
       },
@@ -92829,7 +92829,7 @@
           },
           "size_bytes": 752,
           "state": "matched",
-          "symbol": "func_15165C80",
+          "symbol": "creature_flock_flap_vertices",
           "vram": "0x15165C80"
         }
       },
@@ -92943,7 +92943,7 @@
           },
           "size_bytes": 560,
           "state": "matched",
-          "symbol": "func_15179DB0",
+          "symbol": "creature_flock_sway_vertices",
           "vram": "0x15179DB0"
         }
       },

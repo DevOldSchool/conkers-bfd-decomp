@@ -1818,7 +1818,8 @@ void actor_event_drop_carried(void) {
 }
 
 void actor_event_loop_in_air(void) {
-    if ((0.2f < gActorCurrent->heightAboveGround) && (!(gActorEventParameter & 0x8000) || (D_800CC2E8 < gActorCurrent->y_position))) {
+    if ((0.2f < gActorCurrent->heightAboveGround) && (!(gActorEventParameter & 0x8000) ||
+         (gFirstActorY < gActorCurrent->y_position))) {
         gActorEventNewTime = (f32) (gActorEventParameter & 0xFF);
         gActorEventsContinue = 0;
         gActorCurrent->specialCounter = (u8) (gActorCurrent->specialCounter - 1);
@@ -3197,7 +3198,7 @@ void actor_event_throw_rider(void) {
             mode = 0x32;
             base->moveAngle = gActorCurrent->moveAngle;
             if (gActorCurrent->unk251 != 0) {
-                base->fallStartY = D_800CC2E8 + 800.0f;
+                base->fallStartY = gFirstActorY + 800.0f;
             }
             visible = 0;
         }
@@ -3873,7 +3874,7 @@ void animation_end_play_idle(void) {
 void func_15073C48(void) {
 }
 void actor_event_fly_at_target_height(void) {
-    gActorCurrent->unk224 = (s16) (s32) (*(f32 *)((u8 *) &D_800CC2E8 + (gActorCurrent->unk222 * 0x32C)) + (f32) gActorEventParameter);
+    gActorCurrent->unk224 = (s16) (s32) (*(f32 *)((u8 *) &gFirstActorY + (gActorCurrent->unk222 * 0x32C)) + (f32) gActorEventParameter);
 }
 /* Call context: actor_find_active_by_id: unique active project prototype */
 Actor *actor_find_active_by_id(s32);
@@ -4076,14 +4077,14 @@ void actor_event_spawn_projectile(void) {
         state = 5;
         gActors[index].xz_velocity = 0.0f;
         missile_effects_create(&gActors[index], 0xFF);
-        PATH_POINTS(&gActors[index])[1].x = D_800CC2E4;
-        PATH_POINTS(&gActors[index])[1].z = D_800CC2EC;
+        PATH_POINTS(&gActors[index])[1].x = gFirstActorX;
+        PATH_POINTS(&gActors[index])[1].z = gFirstActorZ;
     } else if (actor->id == 0x7B) {
         if (mode == 0x10) {
             state = 7;
-            PATH_POINTS(&gActors[index])[1].x = D_800CC2E4;
+            PATH_POINTS(&gActors[index])[1].x = gFirstActorX;
             PATH_POINTS(&gActors[index])[1].y = 0x3D4;
-            PATH_POINTS(&gActors[index])[1].z = D_800CC2EC;
+            PATH_POINTS(&gActors[index])[1].z = gFirstActorZ;
             gActors[index].unique_id = 0xFF - index;
             func_1506AC8C(&gActors[index], 0xC, 0);
             {

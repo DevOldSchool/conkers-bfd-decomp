@@ -22,7 +22,7 @@ typedef struct Game1B9F30Input {
 } Game1B9F30Input;
 
 void func_1518CA80(Game1B9F30Input *arg0, u8 arg1) {
-    Game1944C0MovingEffectParams packet;
+    MovingEffectParams packet;
     u8 brightness;
 
     brightness = arg0->brightness;

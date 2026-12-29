@@ -55,7 +55,7 @@ void zone_update_all(s32 arg0) {
                         // RULE-EXCEPTION: once-used local, packed holds the reloaded word (0x150A0BD4 lw $v1,0x1C($v0)); inline and an unused declaration score 275; a function-scope copy or reusing remaining as (u32) also score 0 (plain s32 reuse 200)
                         u32 packed = gZones[index].unk_1C.w;
 
-                        D_800DDF5C[(packed >> 8) & 0xFF] = 0;
+                        gCreatureFlockActive[(packed >> 8) & 0xFF] = 0;
                         gZones[index].unk_1C.w &= 0xFFFF0000;
                     }
                 }

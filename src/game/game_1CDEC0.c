@@ -80,7 +80,7 @@ void ground_bits_ring_update(Game1CDEC0Emitter *arg0) {
 s32 arc_point_throw_ground_bit(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                   s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
                   s32 arg10, s32 arg11, s32 arg12, s32 arg13, u8 arg14) {
-    Game1944C0MovingEffectParams particle;
+    MovingEffectParams particle;
     s16 angle;
     f32 sinAngle;
     f32 cosAngle;

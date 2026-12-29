@@ -454,7 +454,7 @@ s32 func_150DC558(Game109220Actor *arg0) {
             }
             state->fieldD0 += state->fieldCC;
             if (state->fieldD0 > 1.0f) {
-                Game1944C0MovingEffectParams particle;
+                MovingEffectParams particle;
                 f32 speed;
                 u8 angle;
                 u8 angle2;

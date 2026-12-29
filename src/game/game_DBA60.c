@@ -94,7 +94,7 @@ void death_drip_expire(GameDBA60Emitter *arg0) {
     f32 sinPitch;
     f32 cosPitch;
     f32 horizontal;
-    Game1944C0MovingEffectParams particle;
+    MovingEffectParams particle;
     struct GameDBA60Link *link;
     u8 angle;
     f32 duration;
@@ -240,7 +240,7 @@ void func_150AECCC(void *arg0) {
     }
 }
 
-void func_150AED4C(Game1944C0MovingEffect *arg0) {
+void func_150AED4C(MovingEffect *arg0) {
     s32 value;
     s32 limit;
 

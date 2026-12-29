@@ -120,7 +120,7 @@ typedef struct {
     /* 0x54 */ s8  noCollisionTicks;  // while above 0 the map collision check actor_collide_with_triangles is skipped; in 1/30 s
     /* 0x55 */ s8  jumpGraceUpdates;  // set to 4 on the ground, 1 less each update; a jump can still start until it reaches 0
     u8  unk_56;
-    u8  unk57;
+    /* 0x57 */ u8  slamLanded;  // set on a player slam landing, cleared before the next actor update
     u8  unk58;   // used
     u8  unk59;   // used
     s16 unk_5A;

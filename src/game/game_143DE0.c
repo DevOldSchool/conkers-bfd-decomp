@@ -14,7 +14,7 @@ void placed_object_contact_activate_motion(PlacedObject *object, Actor *actor) {
     if (object->flags & 4) {
         flags = object->state;
         if (!(flags & 3) && !(flags & 4)) {
-            if (actor->extension->unk57 == 1) {
+            if (actor->extension->slamLanded == 1) {
                 object->state = flags & 0xFFFC;
                 object->state |= 2;
             }

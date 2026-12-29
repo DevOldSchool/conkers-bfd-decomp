@@ -1407,7 +1407,7 @@ typedef struct Game1BC650CreatePacket {
 } Game1BC650CreatePacket;
 
 /* Types 5 and 0x42, moving_effect_create(params, kind, payload size, end callback, ...): a small moving picture. */
-typedef struct Game1944C0MovingEffect {
+typedef struct MovingEffect {
     EffectLink link;
     u8 unk_0C[4];
     struct TextureSource *source;
@@ -1432,10 +1432,10 @@ typedef struct Game1944C0MovingEffect {
     u8 unk_46[2];
     s8 endCallback;
     u8 unk_49[7];
-} Game1944C0MovingEffect;   // size 0x50
+} MovingEffect;   // size 0x50
 
-/* Argument of moving_effect_create, copied into a Game1944C0MovingEffect from `source` on. */
-typedef struct Game1944C0MovingEffectParams {
+/* Argument of moving_effect_create, copied into a MovingEffect from `source` on. */
+typedef struct MovingEffectParams {
     struct TextureSource *source;
     s32 unk_04;
     s32 unk_08;
@@ -1456,7 +1456,7 @@ typedef struct Game1944C0MovingEffectParams {
     u8 unk_33;
     u16 flags;
     u8 unk_36[2];
-} Game1944C0MovingEffectParams; // size 0x38
+} MovingEffectParams; // size 0x38
 
 /* What func_1518F5D0 makes: the list effect with its settings. */
 typedef struct CharacterFireEffect {

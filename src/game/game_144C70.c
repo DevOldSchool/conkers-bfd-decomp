@@ -204,7 +204,7 @@ void placed_object_contact_lift(PlacedObject *object, Actor *actor) {
     lo = object->settings.w & 0xFFFF;
     if ((actor->interaction_state == 1) && (object->flags & 4)) {
         motion = object->state;
-        if (!(motion & 3) && !(motion & 4) && (lo == 0 || actor->extension->unk57 == 1)) {
+        if (!(motion & 3) && !(motion & 4) && (lo == 0 || actor->extension->slamLanded == 1)) {
             object->state = motion & 0xFFFC;
             object->state |= 2;
         }
@@ -1052,7 +1052,7 @@ void placed_object_animate_vertex_transform(Game144C70VertexState *object) {
             z = player->z_position - object->z;
             dist = x * x + y * y + z * z;
             if (dist < 3072.0f) {
-                if (player->extension->unk57 == 1) {
+                if (player->extension->slamLanded == 1) {
                     object->timer = 0x420;
                 } else {
                     object->timer = 0x41F;

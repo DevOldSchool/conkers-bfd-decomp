@@ -8,25 +8,25 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_model_debris_family.md
  */
 
-/* The brightness for each value of bits 5 and 6 of a surface's flags, which func_15174BF0,
- * func_15175390 and func_15176DF0 read.
+/* The brightness for each value of bits 5 and 6 of a surface's flags, which creature_flock_spawn_from_slam,
+ * creature_flock_spawn_in_range and creature_flock_draw_member read.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const u8 D_800A7170[4] = { 0, 42, 84, 127 };
+const u8 gCreatureFlockSurfaceBrightness[4] = { 0, 42, 84, 127 };
 
-typedef struct Game174BF0Actor {
+typedef struct CreatureFlockMember {
     u8 kind;
-    u8 pad1[0xF];
+    u8 unk_1[0xF];
     s32 matrices[2][16];
     u8 group, phase;
     s16 flags;
     Vtx *model;
     f32 x, y, z;
     s16 timer, enabled;
-    f32 pitch, yaw, roll, velocity, yawStep, fieldBC, scale;
-    u8 padC4[4];
+    f32 pitch, yaw, roll, velocity, yawStep, unk_BC, scale;
+    u8 unk_C4[4];
     f32 baseHeight;
-    f32 fieldCC;
+    f32 angleStep;
     s16 homeX, homeY, homeZ, range, minRange, heightRange, turnTimer, climbTimer;
     f32 targetYaw, targetHeight;
     u32 surfaceFlags;
@@ -34,12 +34,13 @@ typedef struct Game174BF0Actor {
     u8 modelIndex;
     u16 sound;
     u8 opacity;
-    u8 fieldF1;
-} Game174BF0Actor;
+    u8 fading;
+} CreatureFlockMember;
 u16 sound_start_at_position(s32, s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 collision_get_level_height(s32, s32, s32, s32 *);
 
-void func_15174BF0(s32 arg0, s32 group, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f32 arg6, f32 arg7, s32 arg8) {
+void creature_flock_spawn_from_slam(s32 count, s32 group, s32 homeX, s32 homeY, s32 homeZ, s32 view, f32 baseScale,
+                                    f32 scaleVariation, s32 spawnFlags) {
     f32 height;
     s32 baseAngle;
     s32 pitch;
@@ -50,21 +51,21 @@ void func_15174BF0(s32 arg0, s32 group, s32 arg2, s32 arg3, s32 arg4, s32 arg5, 
     s32 range;
     u32 flags;
     f32 delta[3];
-    Game174BF0Actor *actor;
+    CreatureFlockMember *actor;
     s16 *(*surface)[3];
 
-    height = (f32)arg3;
-    delta[0] = (f32)arg2 - gCameras[arg5].position.x;
-    delta[1] = height - gCameras[arg5].position.y;
-    delta[2] = (f32)arg4 - gCameras[arg5].position.z;
+    height = (f32)homeY;
+    delta[0] = (f32)homeX - gCameras[view].position.x;
+    delta[1] = height - gCameras[view].position.y;
+    delta[2] = (f32)homeZ - gCameras[view].position.z;
     baseAngle = (s32)vector_get_yaw_degrees(delta);
     index = 0;
-    if (arg0 > 0) {
+    if (count > 0) {
         do {
             actor = effect_create(0xA, 0, 0xF8, 1, 0xFF, 1);
             if (actor == NULL) return;
-            x = (s32)(random_u32() & 0x7F) + arg2 - 0x3F;
-            z = (s32)(random_u32() & 0x7F) + arg4 - 0x3F;
+            x = (s32)(random_u32() & 0x7F) + homeX - 0x3F;
+            z = (s32)(random_u32() & 0x7F) + homeZ - 0x3F;
             actor->group = group;
             actor->flags = 3;
             actor->y = height;
@@ -81,17 +82,18 @@ void func_15174BF0(s32 arg0, s32 group, s32 arg2, s32 arg3, s32 arg4, s32 arg5, 
             actor->pitch = (f32)pitch;
             actor->yaw = (f32)angle;
             actor->yawStep = (f32)((s32)(random_u32() & 0xFF) - 0x80) * 0.01f;
-            actor->fieldBC = 0.0f;
-            actor->scale = (f32)(s32)(random_u32() & 0xFFFF) * 0.000030517578125f * arg7 + arg6;
+            actor->unk_BC = 0.0f;
+            actor->scale = (f32)(s32)(random_u32() & 0xFFFF) * 0.000030517578125f * scaleVariation + baseScale;
             modelIndex = random_u32() & 1;
             actor->model = gCreatureFlockModels[modelIndex].downVertices;
             actor->modelIndex = modelIndex;
-            if (index == 0) actor->sound = sound_start_at_position(0, 0xA2, 0x7D00, 0, 0, 0, x, arg3, z, 0x3E8, 0xFA0);
+            if (index == 0) actor->sound = sound_start_at_position(0, 0xA2, 0x7D00, 0, 0, 0, x, homeY, z, 0x3E8,
+                 0xFA0);
             else actor->sound = 0;
             actor->surfaceFlags = 0;
-            if (arg8 & 1) {
+            if (spawnFlags & 1) {
                 actor->flags |= 0x80;
-                actor->baseHeight = (f32)collision_get_level_height(x, arg3, z, (s32 *)&surface);
+                actor->baseHeight = (f32)collision_get_level_height(x, homeY, z, (s32 *)&surface);
                 if (surface != NULL) {
                     range = surface - gCollisionTriangles;
                     flags = ((u32 *)gCollisionSurfaceFlags)[range];
@@ -99,20 +101,20 @@ void func_15174BF0(s32 arg0, s32 group, s32 arg2, s32 arg3, s32 arg4, s32 arg5, 
                     flags = 0;
                 }
                 actor->surfaceFlags = flags;
-                actor->brightness = D_800A7170[(flags >> 5) & 3];
+                actor->brightness = gCreatureFlockSurfaceBrightness[(flags >> 5) & 3];
             } else actor->brightness = 0;
             actor->opacity = 0;
-            actor->fieldF1 = 0;
+            actor->fading = 0;
             index++;
-        } while (index != arg0);
+        } while (index != count);
     }
 }
 s32 collision_find_level_surfaces(s32, s32);
 void collision_select_layer(s32);
 
-void func_15174FA4(s32 arg0, s32 group, s32 arg2, s32 arg3,
-                   s32 homeZ, s32 arg5, s32 arg6, s32 arg7,
-                   f32 arg8, f32 arg9) {
+void creature_flock_spawn_at_surface(s32 memberCount, s32 group, s32 homeX, s32 homeY,
+                   s32 homeZ, s32 diameter, s32 arg6, s32 startFlying,
+                   f32 baseScale, f32 scaleVariation) {
     f32 height;
     s32 initialX;
     s32 initialHeight;
@@ -123,20 +125,20 @@ void func_15174FA4(s32 arg0, s32 group, s32 arg2, s32 arg3,
     s32 count;
     s32 i;
     s32 index;
-    Game174BF0Actor *actor;
+    CreatureFlockMember *actor;
 
-    initialX = arg2;
-    initialHeight = arg3;
-    if (arg7 == 0) collision_select_layer(0);
+    initialX = homeX;
+    initialHeight = homeY;
+    if (startFlying == 0) collision_select_layer(0);
     index = 0;
-    if (arg0 > 0) {
+    if (memberCount > 0) {
         do {
             actor = effect_create(0x13, 0, 0xF8, 1, 0xFF, 1);
             if (actor == NULL) return;
-            radius = arg5 >> 1;
+            radius = diameter >> 1;
             height = (f32)initialHeight;
-            x = (random_u32() % (u32)arg5) + initialX - radius;
-            z = (random_u32() % (u32)arg5) + homeZ - radius;
+            x = (random_u32() % (u32)diameter) + initialX - radius;
+            z = (random_u32() % (u32)diameter) + homeZ - radius;
             actor->group = group;
             actor->x = (f32)x;
             actor->y = height;
@@ -147,10 +149,10 @@ void func_15174FA4(s32 arg0, s32 group, s32 arg2, s32 arg3,
             actor->yaw = (f32)(random_u32() % 360U);
             actor->roll = (f32)((s32)(random_u32() & 0x1F) - 0xF);
             actor->velocity = 0.0f;
-            actor->fieldBC = 0.0f;
+            actor->unk_BC = 0.0f;
             actor->yawStep = 3.0f;
-            actor->scale = (f32)(s32)(random_u32() & 0xFFFF) * 0.000030517578125f * arg9 + arg8;
-            actor->model = (Vtx *)D_800DDF14;
+            actor->scale = (f32)(s32)(random_u32() & 0xFFFF) * 0.000030517578125f * scaleVariation + baseScale;
+            actor->model = (Vtx *)gCreatureFlockModel7DownVertices;
             actor->modelIndex = 7;
             count = collision_find_level_surfaces(x, z);
             if (count == 0) {
@@ -164,7 +166,7 @@ void func_15174FA4(s32 arg0, s32 group, s32 arg2, s32 arg3,
                 }
                 minimum >>= 8;
                 actor->baseHeight = (f32)minimum;
-                if (arg7 == 0) {
+                if (startFlying == 0) {
                     actor->phase = 0;
                     actor->y = (f32)(minimum + 10);
                     actor->flags = 1;
@@ -174,7 +176,7 @@ void func_15174FA4(s32 arg0, s32 group, s32 arg2, s32 arg3,
                     actor->targetHeight = (f32)((s32)(random_u32() & 0x7F) + minimum + 300);
                     actor->y = (f32)((s32)(random_u32() & 0x7F) + minimum + 300);
                 }
-                actor->fieldCC = 0;
+                actor->angleStep = 0;
                 actor->homeX = initialX;
                 actor->homeZ = homeZ;
                 actor->range = radius;
@@ -183,20 +185,22 @@ void func_15174FA4(s32 arg0, s32 group, s32 arg2, s32 arg3,
                 actor->surfaceFlags = 0;
                 actor->brightness = 0;
                 actor->opacity = 0;
-                actor->fieldF1 = 0;
+                actor->fading = 0;
             }
             index++;
-        } while (index != arg0);
+        } while (index != memberCount);
     }
 }
-void func_15175390(s32 arg0, s32 group, s32 homeX, s32 homeY, s32 homeZ, s32 arg5, s32 arg6, s32 heightRange,
-                   s32 minRange, s32 arg9, s32 arg10, u32 arg11, s32 arg12, s32 arg13, s32 phase,
-                   f32 arg15, f32 arg16, s32 arg17) {
+void creature_flock_spawn_in_range(s32 count, s32 group, s32 homeX, s32 homeY, s32 homeZ, s32 outerRange, s32 view,
+                                   s32 heightRange,
+                   s32 minRange, s32 flagsForMember, s32 baseType, u32 typeCount, s32 firstModel, s32 modelMask,
+                       s32 phase,
+                   f32 baseScale, f32 scaleVariation, s32 spawnFlags) {
     s32 x;
     s32 y;
     s32 z;
     s32 index;
-    Game174BF0Actor *actor;
+    CreatureFlockMember *actor;
     s32 angle;
     s32 baseAngle;
     s32 range;
@@ -205,22 +209,22 @@ void func_15175390(s32 arg0, s32 group, s32 homeX, s32 homeY, s32 homeZ, s32 arg
     u32 slot;
     s16 *(*surface)[3];
 
-    if (!(arg9 & 0x40) || heightRange > 0) {
-        if (arg9 & 0x10000) {
-            delta[0] = (f32)homeX - gCameras[arg6].position.x;
-            delta[1] = (f32)homeY - gCameras[arg6].position.y;
-            delta[2] = (f32)homeZ - gCameras[arg6].position.z;
+    if (!(flagsForMember & 0x40) || heightRange > 0) {
+        if (flagsForMember & 0x10000) {
+            delta[0] = (f32)homeX - gCameras[view].position.x;
+            delta[1] = (f32)homeY - gCameras[view].position.y;
+            delta[2] = (f32)homeZ - gCameras[view].position.z;
             baseAngle = (s32)vector_get_yaw_degrees(delta);
         }
-        for (index = 0; index < arg0; index++) {
-            if (arg11 != 0) {
-                slot = random_u32() % arg11;
+        for (index = 0; index < count; index++) {
+            if (typeCount != 0) {
+                slot = random_u32() % typeCount;
             } else {
                 slot = 0;
             }
-            actor = effect_create(arg10 + slot, 0, 0xF8, 1, 0xFF, 1);
+            actor = effect_create(baseType + slot, 0, 0xF8, 1, 0xFF, 1);
             if (actor == NULL) return;
-            range = arg5 - minRange;
+            range = outerRange - minRange;
             x = (s32)random_u32() % range;
             y = homeY;
             x = (x < 0) ? x - minRange : x + minRange;
@@ -228,7 +232,7 @@ void func_15175390(s32 arg0, s32 group, s32 homeX, s32 homeY, s32 homeZ, s32 arg
             z = (s32)random_u32() % range;
             z = (z < 0) ? z - minRange : z + minRange;
             z += homeZ;
-            if (phase == 0 || (arg17 & 1)) {
+            if (phase == 0 || (spawnFlags & 1)) {
                 actor->baseHeight = (f32)collision_get_level_height(x, homeY, z, (s32 *)&surface);
             }
             if (phase == 0) {
@@ -237,21 +241,21 @@ void func_15175390(s32 arg0, s32 group, s32 homeX, s32 homeY, s32 homeZ, s32 arg
                 y += random_u32() % (u32)heightRange;
             }
             actor->group = group;
-            actor->flags = arg9;
+            actor->flags = flagsForMember;
             actor->phase = phase;
             actor->x = (f32)x;
             actor->y = (f32)y;
             actor->z = (f32)z;
             actor->timer = random_u32() % 15U + 0xA;
             actor->enabled = 0;
-            if (arg9 & 0x10000) {
+            if (flagsForMember & 0x10000) {
                 angle = (s32)(random_u32() & 0x1F) + baseAngle - 0xF;
                 if (angle < 0) angle += 0x168;
                 else if (angle >= 0x168) angle -= 0x168;
             } else {
                 angle = random_u32() % 360U;
             }
-            if (arg9 & 0x20000) {
+            if (flagsForMember & 0x20000) {
                 actor->pitch = (f32)((s32)(random_u32() & 0x1F) - 0xF);
                 actor->velocity = -1.0f;
             } else {
@@ -261,19 +265,19 @@ void func_15175390(s32 arg0, s32 group, s32 homeX, s32 homeY, s32 homeZ, s32 arg
             actor->roll = 0.0f;
             actor->yaw = (f32)angle;
             actor->yawStep = (f32)((s32)(random_u32() & 0xFF) - 0x80) * 0.01f;
-            actor->fieldBC = 0.0f;
-            actor->scale = (f32)(s32)(random_u32() & 0xFFFF) * 0.000030517578125f * arg16 + arg15;
-            if (arg13 != -1) {
-                if (arg13 != 0) slot = random_u32() & arg13;
+            actor->unk_BC = 0.0f;
+            actor->scale = (f32)(s32)(random_u32() & 0xFFFF) * 0.000030517578125f * scaleVariation + baseScale;
+            if (modelMask != -1) {
+                if (modelMask != 0) slot = random_u32() & modelMask;
                 else slot = 0;
             }
-            slot += arg12;
+            slot += firstModel;
             actor->model = gCreatureFlockModels[slot].downVertices;
             actor->modelIndex = slot;
             actor->homeX = homeX;
             actor->homeY = homeY;
             actor->homeZ = homeZ;
-            actor->range = arg5;
+            actor->range = outerRange;
             actor->minRange = minRange;
             actor->heightRange = heightRange;
             actor->turnTimer = 0;
@@ -281,13 +285,13 @@ void func_15175390(s32 arg0, s32 group, s32 homeX, s32 homeY, s32 homeZ, s32 arg
             actor->surfaceFlags = 0;
             actor->targetYaw = 0;
             if (index == 0) {
-                if (arg10 == 0xA) {
+                if (baseType == 0xA) {
                     actor->sound = sound_start_at_position(0, 0xA2, 0x7D00, 0, 0, 0, x, y, z, 0x3E8, 0xFA0);
                 }
             } else {
                 actor->sound = 0;
             }
-            if (arg17 & 1) {
+            if (spawnFlags & 1) {
                 actor->flags |= 0x80;
                 if (surface != NULL) {
                     range = surface - gCollisionTriangles;
@@ -296,12 +300,12 @@ void func_15175390(s32 arg0, s32 group, s32 homeX, s32 homeY, s32 homeZ, s32 arg
                     flags = 0;
                 }
                 actor->surfaceFlags = flags;
-                actor->brightness = D_800A7170[(flags >> 5) & 3];
+                actor->brightness = gCreatureFlockSurfaceBrightness[(flags >> 5) & 3];
             } else {
                 actor->brightness = 0;
             }
             actor->opacity = 0;
-            actor->fieldF1 = 0;
+            actor->fading = 0;
         }
     }
 }
@@ -318,7 +322,7 @@ f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-void func_15175958(Game174BF0Actor *actor) {
+void creature_flock_update_member(CreatureFlockMember *actor) {
     s32 speed;
     f32 dir[3];
     f32 angles[3];
@@ -359,12 +363,12 @@ void func_15175958(Game174BF0Actor *actor) {
             dz = actor->z - 3858.0f;
             actor->velocity = 1.5707964f - math_atan2(dx, dz);
             actor->yawStep = 0.0115f;
-            actor->fieldBC = sqrtf(dx * dx + dz * dz);
+            actor->unk_BC = sqrtf(dx * dx + dz * dz);
         }
     }
-    if (actor->fieldF1 == 0) {
-        if ((actor->flags & 8) && D_800DDF5C[actor->group] == 0) {
-            actor->fieldF1 = 1;
+    if (actor->fading == 0) {
+        if ((actor->flags & 8) && gCreatureFlockActive[actor->group] == 0) {
+            actor->fading = 1;
         } else if (alpha != 0xFF) {
             alpha += gFrameTicks * 4;
             if (alpha >= 0x100) {
@@ -384,7 +388,7 @@ void func_15175958(Game174BF0Actor *actor) {
         actor->opacity = alpha;
     }
     models = &gCreatureFlockModels[actor->modelIndex];
-    state = &D_8008D0B0[actor->modelIndex];
+    state = &gCreatureFlockPresets[actor->modelIndex];
     gCreatureFlockModelStates[actor->modelIndex] = 1;
     sound = actor->sound;
     if (sound != 0) {
@@ -505,18 +509,18 @@ void func_15175958(Game174BF0Actor *actor) {
                 actor->yaw -= 360.0f;
             }
             if (!(actor->flags & 0x20)) {
-                actor->fieldBC = -actor->yawStep;
-                actor->roll += actor->fieldBC;
+                actor->unk_BC = -actor->yawStep;
+                actor->roll += actor->unk_BC;
                 actor->roll = (actor->roll < -state->rollLimit) ? -state->rollLimit : (state->rollLimit < actor->roll) ? state->rollLimit : actor->roll;
             }
         } else {
             // RULE-EXCEPTION: int zeros, both roll tests use the mtc1 $zero,$f14 at 0x151761C0; 0.0f in both scores 1955
             if (actor->roll > 0) {
-                actor->fieldBC = -1.0f;
+                actor->unk_BC = -1.0f;
             } else if (actor->roll < 0) {
-                actor->fieldBC = 1.0f;
+                actor->unk_BC = 1.0f;
             }
-            actor->roll += actor->fieldBC;
+            actor->roll += actor->unk_BC;
             if (fabsf(actor->roll) < 0.2f) {
                 // RULE-EXCEPTION: int zero, the reference stores that $f14 zero (swc1 $f14 at 0x15176374); 0.0f scores 2460
                 actor->roll = 0;
@@ -552,15 +556,15 @@ void func_15175958(Game174BF0Actor *actor) {
         if (0.14999999f < actor->yawStep) {
             actor->yawStep = 0.14999999f;
         }
-        actor->fieldBC -= 3.2f * frames;
-        if (actor->fieldBC < 60.0f) {
-            actor->fieldBC = 60.0f;
+        actor->unk_BC -= 3.2f * frames;
+        if (actor->unk_BC < 60.0f) {
+            actor->unk_BC = 60.0f;
         }
         sine = math_sin(actor->velocity);
         cosine = math_cos(actor->velocity);
-        actor->x = actor->fieldBC * cosine + -3478.0f;
-        actor->z = actor->fieldBC * sine + 3858.0f;
-        actor->y -= 100.0f / ((actor->fieldBC - 60.0f) + 4.0f);
+        actor->x = actor->unk_BC * cosine + -3478.0f;
+        actor->z = actor->unk_BC * sine + 3858.0f;
+        actor->y -= 100.0f / ((actor->unk_BC - 60.0f) + 4.0f);
         if (actor->y < -3100.0f || gCutsceneState[0] == 0 || gCutsceneIndex[0] != 0xF) {
             effect_destroy(actor);
             return;
@@ -581,41 +585,41 @@ void func_15175958(Game174BF0Actor *actor) {
         actor->y += dir[1] * speed;
         actor->z += dir[2] * speed;
     }
-    if (actor->kind == 0x13 && D_800DDF60[actor->group] == 0) {
+    if (actor->kind == 0x13 && gCreatureFlockSoundTimers[actor->group] == 0) {
         sound_play(0x10, 0x7FFF, (s16)(random_u32() & 0x7F), 0, 0, actor->x, actor->y, actor->z, 500, 4000);
-        D_800DDF60[actor->group] = (random_u32() & 0x3F) + 0x1E;
+        gCreatureFlockSoundTimers[actor->group] = (random_u32() & 0x3F) + 0x1E;
     }
     if ((actor->flags & 2) &&
         view_point_outside_frustum((f32 *)gViewMatricesFloat, actor->x, actor->y, actor->z, gNearPlane, gFarPlane,
                                    gViewScaleX, gViewScaleY, NULL, NULL) != 0 &&
         (gPlayerState.unk_00 != 1 ||
-         view_point_outside_frustum((f32 *)D_800D9C50, actor->x, actor->y, actor->z, gNearPlane, gFarPlane,
+         view_point_outside_frustum((f32 *)gSecondViewMatrixFloat, actor->x, actor->y, actor->z, gNearPlane, gFarPlane,
                                     gViewScaleX, gViewScaleY, NULL, NULL) != 0)) {
         effect_destroy(actor);
     }
 }
 
-typedef struct Game17685CActor {
-    u8 pad0[0x90];
+typedef struct CreatureTakeoffState {
+    u8 unk_0[0x90];
     u8 group, phase;
     s16 flags;
-    u8 pad94[4];
+    u8 unk_94[4];
     f32 x, y, z;
-    u8 padA4[4];
+    u8 unk_A4[4];
     f32 angle, yaw;
-    u8 padB0[4];
+    u8 unk_B0[4];
     f32 velocity, yawStep;
-    u8 padBC[0xC];
+    u8 unk_BC[0xC];
     f32 baseHeight, angleStep;
-    u8 padD0[0x14];
+    u8 unk_D0[0x14];
     f32 targetHeight;
-    u8 padE8[5];
+    u8 unk_E8[5];
     u8 model;
-} Game17685CActor;
+} CreatureTakeoffState;
 s32 math_approximate_distance(s32, s32, s32, s32);
 
-void func_1517685C(Game17685CActor *actor) {
-    if (D_800DDF5C[actor->group] != 0) {
+void creature_flock_update_takeoff(CreatureTakeoffState *actor) {
+    if (gCreatureFlockActive[actor->group] != 0) {
         gCreatureFlockModelStates[actor->model] = 1;
         switch (actor->phase) {
         case 0: {
@@ -669,7 +673,7 @@ void func_1517685C(Game17685CActor *actor) {
                 actor->flags |= 4;
                 actor->targetHeight = (f32)(s32)(random_u32() & 0x7F) + (300.0f + actor->baseHeight);
             }
-            func_15175958((Game174BF0Actor *)actor);
+            creature_flock_update_member((CreatureFlockMember *)actor);
             return;
         // RULE-EXCEPTION: redundant case labels, the reference tests 2 and 3 before the default branch (0x151768AC beq $v0,$at; 0x151768B4 beql $v0,$at); default alone scores 1275
         case 2:
@@ -681,35 +685,35 @@ void func_1517685C(Game17685CActor *actor) {
             } else if (actor->angle < 0) {
                 actor->velocity = 1.5f;
             }
-            func_15175958((Game174BF0Actor *)actor);
+            creature_flock_update_member((CreatureFlockMember *)actor);
             return;
         }
     } else {
         effect_destroy(actor);
     }
 }
-typedef struct Game176B84Actor {
-    u8 pad0[0x90];
+typedef struct CreatureFadeState {
+    u8 unk_0[0x90];
     u8 group, phase;
-    u8 pad92[2];
+    u8 unk_92[2];
     Vtx *model;
     f32 x, y, z;
-    u8 padA4[0x24];
+    u8 unk_A4[0x24];
     f32 floor;
-    u8 padCC[6];
+    u8 unk_CC[6];
     s16 delayBase;
-    u8 padD4[6];
+    u8 unk_D4[6];
     s16 delayRange;
-    u8 padDC[8];
+    u8 unk_DC[8];
     f32 delay;
-    u8 padE8[5];
+    u8 unk_E8[5];
     u8 slot;
-    u8 padEE[2];
+    u8 unk_EE[2];
     u8 alpha;
     u8 fading;
-} Game176B84Actor;
+} CreatureFadeState;
 
-void creature_update_fade(Game176B84Actor *actor) {
+void creature_update_fade(CreatureFadeState *actor) {
     s32 alpha;
 
     if (gCreatureFlockModels[actor->slot].resource == NULL || gCreatureFlockSetupLists[actor->slot] == 0) {
@@ -718,7 +722,7 @@ void creature_update_fade(Game176B84Actor *actor) {
     }
     alpha = actor->alpha;
     if (actor->fading == 0) {
-        if (D_800DDF5C[actor->group] == 0) {
+        if (gCreatureFlockActive[actor->group] == 0) {
             actor->fading = 1;
         } else if (alpha != 0xFF) {
             alpha += gFrameTicks * 4;
@@ -757,7 +761,7 @@ void creature_update_fade(Game176B84Actor *actor) {
     default:
     case 2:
     case 3:
-        func_15175958((Game174BF0Actor *)actor);
+        creature_flock_update_member((CreatureFlockMember *)actor);
         break;
     }
 }
@@ -766,7 +770,7 @@ void matrix_rotate(void *, f32, f32, f32);
 void matrix_multiply(void *, void *, void *);
 void *render_set_other_mode(void *, s32, s32, u8 *);
 
-void *func_15176DF0(u32 *gdl, Game174BF0Actor *state, s16 arg2) {
+void *creature_flock_draw_member(u32 *gdl, CreatureFlockMember *state, s16 arg2) {
     s32 model;
     f32 second[4][4];
     f32 first[4][4];
@@ -798,7 +802,7 @@ void *func_15176DF0(u32 *gdl, Game174BF0Actor *state, s16 arg2) {
     { u32 *g = gdl; gdl += 2; g[0] = 0xDB060004; g[1] = (u32)state->model; }
     { u32 *g = gdl; gdl += 2; g[0] = 0xE7000000; g[1] = 0; }
     brightness = state->brightness;
-    target = D_800A7170[(state->surfaceFlags >> 5) & 3];
+    target = gCreatureFlockSurfaceBrightness[(state->surfaceFlags >> 5) & 3];
     if (brightness != target) {
         if (brightness < target) {
             brightness += gFrameTicks * 4;
@@ -824,30 +828,30 @@ void *func_15176DF0(u32 *gdl, Game174BF0Actor *state, s16 arg2) {
     { u32 *g = gdl; gdl += 2; g[0] = 0xDE000000; g[1] = (u32)gCreatureFlockModels[state->modelIndex].displayList; }
     return gdl;
 }
-typedef struct Game1770C8Packet {
+typedef struct CreatureDrawMatrix {
     f32 m[4][4];
-} Game1770C8Packet;
+} CreatureDrawMatrix;
 
 void matrix_to_fixed(void *, s32);
 void matrix_rotate(void *, f32, f32, f32);
 s32 view_point_outside_frustum(f32 *, f32, f32, f32, f32, f32, f32, f32, f32 *, f32 *);
 
-void *func_151770C8(u32 *gdl, Game174BF0Actor *arg1, s16 arg2) {
-    Game1770C8Packet packet;
+void *creature_flock_draw_takeoff(u32 *gdl, CreatureFlockMember *member, s16 view) {
+    CreatureDrawMatrix packet;
     s32 culled;
 
-    culled = view_point_outside_frustum((f32 *)(gViewMatricesFloat + (arg2 << 6)),
-                      arg1->x, arg1->y, arg1->z,
+    culled = view_point_outside_frustum((f32 *)(gViewMatricesFloat + (view << 6)),
+                      member->x, member->y, member->z,
                       gNearPlane, 4000.0f, gViewScaleX, gViewScaleY, 0, 0);
     if (culled == 0) {
-        switch (arg1->phase) {
+        switch (member->phase) {
         case 0:
-            matrix_rotate(&packet, arg1->pitch, arg1->yaw, arg1->roll);
-            packet.m[3][0] = arg1->x;
-            packet.m[3][1] = arg1->y;
-            packet.m[3][2] = arg1->z;
-            matrix_to_fixed(&packet, (s32)arg1->matrices[gFrameBufferIndex]);
-            { u32 *g = gdl; gdl += 2; g[0] = 0xDA380003; g[1] = (u32)arg1->matrices[gFrameBufferIndex]; }
+            matrix_rotate(&packet, member->pitch, member->yaw, member->roll);
+            packet.m[3][0] = member->x;
+            packet.m[3][1] = member->y;
+            packet.m[3][2] = member->z;
+            matrix_to_fixed(&packet, (s32)member->matrices[gFrameBufferIndex]);
+            { u32 *g = gdl; gdl += 2; g[0] = 0xDA380003; g[1] = (u32)member->matrices[gFrameBufferIndex]; }
             { u32 *g = gdl; gdl += 2; g[0] = 0xDB060004; g[1] = (u32)gCreatureFlockModels[10].upVertices; }
             { u32 *g = gdl; gdl += 2; g[0] = 0xDE000000; g[1] = (u32)gCreatureFlockModels[10].displayList; }
             break;
@@ -855,7 +859,7 @@ void *func_151770C8(u32 *gdl, Game174BF0Actor *arg1, s16 arg2) {
         case 2:
         case 3:
         default:
-            gdl = func_15176DF0(gdl, arg1, arg2);
+            gdl = creature_flock_draw_member(gdl, member, view);
             break;
         }
     }
@@ -867,7 +871,7 @@ void *func_151770C8(u32 *gdl, Game174BF0Actor *arg1, s16 arg2) {
 f32 math_cos(f32);
 f32 math_sin(f32);
 
-void func_1517725C(u8 arg0) {
+void creature_flock_flap_two_pairs(u8 slot) {
     s16 x;
     s16 y;
     f32 trig;
@@ -876,8 +880,8 @@ void func_1517725C(u8 arg0) {
     Vtx *model;
     f32 cs;
 
-    state = &D_8008D0B0[arg0];
-    model = gCreatureFlockModels[arg0].downVertices;
+    state = &gCreatureFlockPresets[slot];
+    model = gCreatureFlockModels[slot].downVertices;
     radians = state->unk_24 * 0.017453292f;
     state->unk_18 = math_sin(radians) * state->amplitude;
     radians = state->unk_18 * 0.017453292f;

@@ -1989,7 +1989,7 @@ static const u8 D_800A8A9C[6] = { 6, 7, 8, 9, 10, 11 };
 
 void flame_jet_emit_moving_effects(CharacterFlamethrowerActor *arg0, Vec3f *arg1) {
     f32 speed;
-    Game1944C0MovingEffectParams packet;
+    MovingEffectParams packet;
     f32 cosine1;
     f32 sine1;
     f32 cosine2;

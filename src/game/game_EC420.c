@@ -372,7 +372,7 @@ void placed_object_update_lift(PlacedObject *lift) {
         return;
     }
 
-    if ((lift->flags & 4) && gActors[0].extension->unk57 == 1) {
+    if ((lift->flags & 4) && gActors[0].extension->slamLanded == 1) {
         func_1518B6B0(gActors[0].x_position, gActors[0].y_position,
                       gActors[0].z_position, 255, 0);
         if (state == 0) {

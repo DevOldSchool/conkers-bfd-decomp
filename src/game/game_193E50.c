@@ -79,7 +79,7 @@ void triple_strip_update(void *data) {
 
     if (--object[0xD0] == 5) {
         f32 scale = 4000.0f;
-        Game1944C0MovingEffectParams effect;
+        MovingEffectParams effect;
 
         effect.source = gEffectTextureSources[0];
         effect.unk_04 = 0;

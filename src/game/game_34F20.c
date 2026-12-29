@@ -116,7 +116,7 @@ void level_load_model(s32);
 void placed_objects_load(s32, s32);
 void placed_objects_init(s32);
 void cameras_init_level(s32, s32);
-void func_1500C1E0(void);
+void creature_flock_reset(void);
 void func_150169A0(s32);
 void zones_load(s32);
 void player_set_stat(s16, s16, s32);
@@ -263,7 +263,7 @@ void level_load(void) {
     func_15015910();
     func_15004F10();
     func_1501748C(gPlayerMask);
-    func_1500C1E0();
+    creature_flock_reset();
     detached_parts_reset();
     func_15004D50();
     cutscene_start_pending();

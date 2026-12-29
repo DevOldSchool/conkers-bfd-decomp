@@ -20,7 +20,7 @@ void actor_create_ground_puff(s32 arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4, 
     s32 random[1];
     // RULE-EXCEPTION: once-used copy, the reference copies the first result to $v1 as well (0x1517477C or $v1,$v0) and its overflow check reads $v1; reading random[0] directly scores 415
     s32 offset;
-    Game1944C0MovingEffectParams effect;
+    MovingEffectParams effect;
 
     if (gActors[arg0].in_water == 0 && gActors[arg0].waterY == -10000.0f) {
         x = gActors[arg0].x_position;
@@ -67,7 +67,7 @@ void actor_create_ground_puff(s32 arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4, 
     }
 }
 
-void func_15174920(Game1944C0MovingEffect *arg0) {
+void func_15174920(MovingEffect *arg0) {
     s32 temp_v1;
     s32 value;
 

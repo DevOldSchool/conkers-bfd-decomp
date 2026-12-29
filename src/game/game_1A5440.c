@@ -13,77 +13,77 @@ f32 sqrtf(f32);
 
 typedef struct {
     u8 unk_00[0x10];
-    s32 unk_10;
-    s32 unk_14;
+    s32 sourceWord0;
+    s32 sourceWord1;
     s32 x;
     s32 y;
     s32 z;
     u8 unk_24[0xA];
-    s16 unk_2E;
-    s16 field30;
-    s16 field32;
-    u8 unk_34;
-    u8 unk_35;
-    u8 unk_36;
-    u8 unk_37;
-} Game1A5440Target;
+    s16 handle;
+    s16 offsetY;
+    s16 memberSpeed;
+    u8 id;
+    u8 memberCount;
+    u8 mask;
+    u8 active;
+} SwarmTarget;
 
 
 typedef struct {
     f32 x;
     f32 y;
     f32 z;
-} Game1A5440Vec;
+} SwarmVector;
 
-/* Spawn record copied to child + 0x10; the field names follow Game1A5440Actor. */
+/* Spawn record copied to child + 0x10; the field names follow SwarmMember. */
 typedef struct {
     /* 0x00 */ TextureSource *resource;
-    /* 0x04 */ Game1A5440Target *target;
-    /* 0x08 */ s32 field18;
-    /* 0x0C */ s16 field1C;
-    /* 0x0E */ s16 unk_0E;
-    /* 0x10 */ s16 field20;
-    /* 0x12 */ s16 field22;
-    /* 0x14 */ s16 field24;
-    /* 0x16 */ s16 field26;
-    /* 0x18 */ s16 field28;
-    /* 0x1A */ s16 field2A;
-    /* 0x1C */ u8 unk_1C[3];
-    /* 0x1F */ u8 unk_1F;
-    /* 0x20 */ s16 field30;
-    /* 0x22 */ s16 field32;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ s16 unk_26;
-    /* 0x28 */ s16 unk_28;
-    /* 0x2A */ u8 unk_2A;
-    /* 0x2B */ u8 field3B;
-    /* 0x2C */ u8 unk_2C;
-    /* 0x2D */ u8 unk_2D;
-    /* 0x2E */ u8 unk_2E;
-    /* 0x2F */ u8 unk_2F;
-    /* 0x30 */ u8 unk_30[4];
-    /* 0x34 */ s16 field44;
+    /* 0x04 */ SwarmTarget *target;
+    /* 0x08 */ s32 turnState;
+    /* 0x0C */ s16 frame;
+    /* 0x0E */ s16 frameStep;
+    /* 0x10 */ s16 x;
+    /* 0x12 */ s16 y;
+    /* 0x14 */ s16 z;
+    /* 0x16 */ s16 vx;
+    /* 0x18 */ s16 vz;
+    /* 0x1A */ s16 heading;
+    /* 0x1C */ u8 positionFractions[3];
+    /* 0x1F */ u8 callback;
+    /* 0x20 */ s16 vy;
+    /* 0x22 */ s16 gravity;
+    /* 0x24 */ s16 scaleX;
+    /* 0x26 */ s16 scaleY;
+    /* 0x28 */ s16 lifetime;
+    /* 0x2A */ u8 fade;
+    /* 0x2B */ u8 turnRate;
+    /* 0x2C */ u8 red;
+    /* 0x2D */ u8 green;
+    /* 0x2E */ u8 blue;
+    /* 0x2F */ u8 alpha;
+    /* 0x30 */ u8 environment[4];
+    /* 0x34 */ s16 flags;
     /* 0x36 */ u8 unk_36[2];
-} Game1A5440ActorData;
+} SwarmMemberData;
 
 /* Spark child: the spawn record lives at + 0x10. */
-typedef struct Game1A5440Actor {
+typedef struct SwarmMember {
     /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ Game1A5440ActorData data;
-    /* 0x48 */ s8 unk_48;
-} Game1A5440Actor;
+    /* 0x10 */ SwarmMemberData data;
+    /* 0x48 */ s8 endCallback;
+} SwarmMember;
 
 void bcopy(void *, void *, s32);
 
-void swarm_create(u8 count, s32 resource, u8 arg2, s32 x, s32 y, s32 z, s32 arg6, s32 arg7, s32 arg8,
-                   s32 arg9, s32 arg10) {
-    Game1A5440ActorData data;
-    Game1A5440Target *emitter;
-    Game1A5440Actor *object;
+void swarm_create(u8 count, s32 targetPosition, u8 swarmId, s32 x, s32 y, s32 z, s32 arg6, s32 lifetime, s32 key,
+                   s32 enableSound, s32 size) {
+    SwarmMemberData data;
+    SwarmTarget *emitter;
+    SwarmMember *object;
     s32 i;
-    // RULE-EXCEPTION: constant-only local, its four loads end the uopt block before the loop so arg2
+    // RULE-EXCEPTION: constant-only local, its four loads end the uopt block before the loop so swarmId
     // (0x15177FB0 andi $s3,$a2,0xff) and i (0x151780EC move $s3,$zero) share $s3; literal 0xFF scores 393
-    // (frame 0xe8), an unused u8 local 114; a zero local for field26..field2A also scores 0
+    // (frame 0xe8), an unused u8 local 114; a zero local for vx..heading also scores 0
     u8 alpha = 0xFF;
     s32 angle;
     f32 cosine;
@@ -93,50 +93,50 @@ void swarm_create(u8 count, s32 resource, u8 arg2, s32 x, s32 y, s32 z, s32 arg6
     s32 sy;
     s32 sz;
 
-    emitter = effect_create(0x3A, 0, 0x38, 0, arg8, 1);
+    emitter = effect_create(0x3A, 0, 0x38, 0, key, 1);
     if (emitter == NULL) {
         return;
     }
-    // RULE-EXCEPTION: reuse, arg10 holds the size (0x15178014 lw $v1,0x118($sp) then li $v1,0x118/0x8C);
+    // RULE-EXCEPTION: reuse, size holds the size (0x15178014 lw $v1,0x118($sp) then li $v1,0x118/0x8C);
     // a separate s16 size local scores 215; a ternary assignment also scores 0 (interchangeable)
-    if (arg10 == 0) {
-        arg10 = 0x118;
+    if (size == 0) {
+        size = 0x118;
     } else {
-        arg10 = 0x8C;
+        size = 0x8C;
     }
-    if (resource != 0) {
-        emitter->unk_10 = resource;
-        emitter->unk_14 = 0x80000000;
+    if (targetPosition != 0) {
+        emitter->sourceWord0 = targetPosition;
+        emitter->sourceWord1 = 0x80000000;
     } else {
-        emitter->unk_10 = (x << 16) | (y & 0xFFFF);
-        emitter->unk_14 = z << 16;
+        emitter->sourceWord0 = (x << 16) | (y & 0xFFFF);
+        emitter->sourceWord1 = z << 16;
     }
     emitter->x = x;
     emitter->y = y;
     emitter->z = z;
-    emitter->field30 = 0;
-    emitter->field32 = 0x320;
-    emitter->unk_35 = count;
-    emitter->unk_34 = arg2;
-    emitter->unk_37 = arg9;
-    emitter->unk_2E = 0;
+    emitter->offsetY = 0;
+    emitter->memberSpeed = 0x320;
+    emitter->memberCount = count;
+    emitter->id = swarmId;
+    emitter->active = enableSound;
+    emitter->handle = 0;
     data.resource = gEffectTextureSource6;
     data.target = emitter;
-    data.field26 = 0;
-    data.field28 = 0;
-    data.field2A = 0;
-    data.unk_1F = 6;
-    data.field30 = 0;
-    data.field32 = 0;
-    data.unk_24 = arg10;
-    data.unk_26 = arg10;
-    data.unk_28 = arg7;
-    data.unk_2A = 0;
-    data.unk_2C = alpha;
-    data.unk_2D = alpha;
-    data.unk_2E = alpha;
-    data.unk_2F = alpha;
-    data.field44 = 0;
+    data.vx = 0;
+    data.vz = 0;
+    data.heading = 0;
+    data.callback = 6;
+    data.vy = 0;
+    data.gravity = 0;
+    data.scaleX = size;
+    data.scaleY = size;
+    data.lifetime = lifetime;
+    data.fade = 0;
+    data.red = alpha;
+    data.green = alpha;
+    data.blue = alpha;
+    data.alpha = alpha;
+    data.flags = 0;
     for (i = 0; i < count; i++) {
         angle = random_u32() & 0xFF;
         cosine = math_sin_byte(angle);
@@ -145,23 +145,23 @@ void swarm_create(u8 count, s32 resource, u8 arg2, s32 x, s32 y, s32 z, s32 arg6
         sx = x + radius * cosine;
         sz = z + radius * sine;
         sy = (u8)random_u32() + y - 78;
-        data.field3B = (random_u32() & 7) + 7;
-        data.field1C = 0;
-        data.unk_0E = 0;
-        data.field20 = sx;
-        data.field22 = sy;
-        data.field24 = sz;
-        object = effect_create(0x3B, 0, 0x4C, 0, arg8, 1);
+        data.turnRate = (random_u32() & 7) + 7;
+        data.frame = 0;
+        data.frameStep = 0;
+        data.x = sx;
+        data.y = sy;
+        data.z = sz;
+        object = effect_create(0x3B, 0, 0x4C, 0, key, 1);
         if (object == NULL) {
             break;
         }
-        // RULE-EXCEPTION: uninitialised read, data.field18 (sp+0xC0) is never stored; the copy at
+        // RULE-EXCEPTION: uninitialised read, data.turnState (sp+0xC0) is never stored; the copy at
         // 0x1517820C passes it to the child, whose swarm_update_member reads it as state at 0x15178390
         bcopy(&data, &object->data, sizeof(data));
-        object->unk_48 = -1;
+        object->endCallback = -1;
     }
 }
-void swarm_update_member(Game1A5440Actor *member) {
+void swarm_update_member(SwarmMember *member) {
     f32 dz;
     s32 count;
     s32 step;
@@ -176,7 +176,7 @@ void swarm_update_member(Game1A5440Actor *member) {
     f32 y;
     f32 z;
     s32 speed;
-    Game1A5440Vec delta;
+    SwarmVector delta;
     s32 side;
     Camera *view;
     f32 cosine2;
@@ -184,20 +184,20 @@ void swarm_update_member(Game1A5440Actor *member) {
     f32 scale;
     u8 heading;
     f32 dx;
-    Game1A5440Target *target;
+    SwarmTarget *target;
     s32 boost;
 
     target = member->data.target;
-    angle = member->data.field2A;
+    angle = member->data.heading;
     x = target->x;
     y = target->y;
     z = target->z;
-    if (target->field32 > 800) {
+    if (target->memberSpeed > 800) {
         boost = 1;
     } else {
         boost = 0;
     }
-    y += target->field30;
+    y += target->offsetY;
     {
         f32 dist;
 
@@ -212,9 +212,9 @@ void swarm_update_member(Game1A5440Actor *member) {
             z = dz * dist + target->z;
         }
     }
-    delta.x = x - member->data.field20;
-    delta.z = z - member->data.field24;
-    count = member->data.field18 & 0xF;
+    delta.x = x - member->data.x;
+    delta.z = z - member->data.z;
+    count = member->data.turnState & 0xF;
     if (count == 0) {
         goal = vector_get_yaw_byte(&delta);
         goal += (random_u32() & 0x1F) - 15;
@@ -225,10 +225,10 @@ void swarm_update_member(Game1A5440Actor *member) {
         }
     } else {
         count--;
-        goal = (member->data.field18 >> 4) & 0xFF;
+        goal = (member->data.turnState >> 4) & 0xFF;
     }
-    member->data.field18 = ((goal & 0xFF) << 4) | count;
-    rate = member->data.field3B;
+    member->data.turnState = ((goal & 0xFF) << 4) | count;
+    rate = member->data.turnRate;
     if (boost) {
         rate *= 2;
     }
@@ -247,22 +247,22 @@ void swarm_update_member(Game1A5440Actor *member) {
     } else if (angle >= 0x100) {
         angle -= 0x100;
     }
-    scale = target->field32;
+    scale = target->memberSpeed;
     sine = math_sin_byte(angle) * scale;
     sine2 = math_cos_byte(angle);
-    member->data.field26 = sine;
-    member->data.field28 = -sine2 * scale;
-    member->data.field2A = angle;
+    member->data.vx = sine;
+    member->data.vz = -sine2 * scale;
+    member->data.heading = angle;
     speed = (random_u32() & 0x7F) + 100;
-    if ((random_u32() & 0x3F) + (y + 50.0f) < member->data.field22) {
-        member->data.field32 = -speed;
+    if ((random_u32() & 0x3F) + (y + 50.0f) < member->data.y) {
+        member->data.gravity = -speed;
     } else {
-        member->data.field32 = speed;
+        member->data.gravity = speed;
     }
-    if (member->data.field30 > 0x400) {
-        member->data.field30 = 0x400;
-    } else if (member->data.field30 < -0x400) {
-        member->data.field30 = -0x400;
+    if (member->data.vy > 0x400) {
+        member->data.vy = 0x400;
+    } else if (member->data.vy < -0x400) {
+        member->data.vy = -0x400;
     }
     view = gCameras;
     heading = view->viewYaw * 0.7111111f;
@@ -270,11 +270,11 @@ void swarm_update_member(Game1A5440Actor *member) {
     // RULE-EXCEPTION: reuse, sine2 now holds the heading sine; the reference frame is 0x90 and a
     // separate local makes it 0x98 (score 323); reusing scale, dx or dz instead also scores 0
     sine2 = math_cos_byte(heading);
-    frame = member->data.field26 * sine2 - member->data.field28 * cosine2;
+    frame = member->data.vx * sine2 - member->data.vz * cosine2;
     if (frame >= 0) {
-        member->data.field44 = 0;
+        member->data.flags = 0;
     } else {
-        member->data.field44 = 4;
+        member->data.flags = 4;
         frame = -frame;
     }
     if (frame > 0x200) {
@@ -282,7 +282,7 @@ void swarm_update_member(Game1A5440Actor *member) {
     } else if (frame > 0x100) {
         index = 7;
     } else {
-        side = member->data.field26 * cosine2 + member->data.field28 * sine2;
+        side = member->data.vx * cosine2 + member->data.vz * sine2;
         if (side >= 0) {
             index = 8;
         } else {
@@ -290,5 +290,5 @@ void swarm_update_member(Game1A5440Actor *member) {
         }
     }
     member->data.resource = gEffectTextureSources[index];
-    member->data.field1C ^= 0x100;
+    member->data.frame ^= 0x100;
 }

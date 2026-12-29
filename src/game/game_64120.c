@@ -687,7 +687,7 @@ s32 actor_look_apply_override(s32 actorIndex, f32 *output) {
     return 0;
 }
 /* Lists 10 and 19 through 23 use the creature draw callbacks in game_1A20A0.c.
- * Their Game174BF0Actor has x, y and z at 0x98, 0x9C and 0xA0. */
+ * Their CreatureFlockMember has x, y and z at 0x98, 0x9C and 0xA0. */
 typedef struct Game64120Node {
     EffectLink link;
     u8 unk_0C[0x8C];

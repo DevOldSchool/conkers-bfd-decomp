@@ -134,7 +134,7 @@ void actors_update(void) {
             if (((Game77BE0Inner *)p->extension)->unk_195 < 0) {
                 ((Game77BE0Inner *)p->extension)->unk_195 = 0;
             }
-            p->extension->unk57 = 0;
+            p->extension->slamLanded = 0;
             if (i < 4) {
                 gActorPad = gPlayerControllers[i];
             } else {

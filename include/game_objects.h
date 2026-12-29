@@ -83,7 +83,7 @@ typedef struct FlareNode {
 } FlareNode;
 
 /*
- * Flight and wing settings of one model at gCreatureFlockModels; D_8008D0B0 holds 11 of them, D_8008D318
+ * Flight and wing settings of one model at gCreatureFlockModels; gCreatureFlockPresets holds 11 of them, gCreatureFlockUpPresets
  * three more for the upward wing model.
  * The meaning of 0x18 to 0x28 depends on the function that moves the model's wings.
  */
@@ -97,12 +97,12 @@ typedef struct FlyerPreset {
     f32 unk_0C;
     f32 yawStepLimit;
     f32 unk_14;
-    f32 unk_18;         // angle (func_15165C80), wing angle (func_1517725C), first step (func_15179DB0)
-    f32 unk_1C;         // step of the angle at 0x24 (func_1517725C), second step (func_15179DB0)
-    f32 unk_20;         // the up and down models swap only within this wing angle (func_15175958), first angle (func_15179DB0)
-    f32 unk_24;         // velocity (func_15165C80), angle (func_1517725C), second angle (func_15179DB0)
-    f32 amplitude;      // largest wing angle, the upper limit in func_15165C80; largest vertex x in func_15179DB0
-    f32 minAngle;       // lower limit in func_15165C80
+    f32 unk_18;         // angle (creature_flock_flap_vertices), wing angle (creature_flock_flap_two_pairs), first step (creature_flock_sway_vertices)
+    f32 unk_1C;         // step of the angle at 0x24 (creature_flock_flap_two_pairs), second step (creature_flock_sway_vertices)
+    f32 unk_20;         // the up and down models swap only within this wing angle (creature_flock_update_member), first angle (creature_flock_sway_vertices)
+    f32 unk_24;         // velocity (creature_flock_flap_vertices), angle (creature_flock_flap_two_pairs), second angle (creature_flock_sway_vertices)
+    f32 amplitude;      // largest wing angle, the upper limit in creature_flock_flap_vertices; largest vertex x in creature_flock_sway_vertices
+    f32 minAngle;       // lower limit in creature_flock_flap_vertices
     f32 radius;
     f32 secondRadius;
 } FlyerPreset;

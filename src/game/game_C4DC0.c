@@ -1199,7 +1199,7 @@ s32 event_query_actor(s32 arg0, s32 arg1, s32 *arg2) {
         return obj->facingAngle;
     case 0xA2:
         result = 0;
-        if (obj->extension->unk57 != 0) {
+        if (obj->extension->slamLanded != 0) {
             result = 1;
         }
         return result;

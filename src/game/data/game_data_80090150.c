@@ -219,17 +219,17 @@ TextureSource D_80090600 = { { (u32)D_800905FC }, 1, 0, 32, 32, 0, 2 };
 u32 gTumblingStripTextureIds[2] = { 0xBAE, 0xBAC };
 TextureSource gTumblingStripTexture = { { (u32)gTumblingStripTextureIds }, 2, 0, 32, 44, 2, 1 };
 
-/* Named by gEffectTextureSources. The four tables at D_80090640 stand before their four records. */
+/* Named by gEffectTextureSources. The four tables at gSwarmLargeProjectionIds stand before their four records. */
 u32 D_80090620[5] = { 0x1090, 0x1091, 0x1092, 0x1093, 0x1094 };
 TextureSource D_80090634 = { { (u32)D_80090620 }, 5, 0, 16, 16, 0, 2 };
-u32 D_80090640[2] = { 0x3B4, 0x3B3 };
-u32 D_80090648[2] = { 0x3AC, 0x3AB };
-u32 D_80090650[2] = { 0x3B2, 0x3B1 };
-u32 D_80090658[2] = { 0x3AE, 0x3AD };
-TextureSource D_80090660 = { { (u32)D_80090648 }, 2, 0, 32, 32, 2, 0 };
-TextureSource D_8009066C = { { (u32)D_80090640 }, 2, 0, 32, 32, 2, 0 };
-TextureSource D_80090678 = { { (u32)D_80090650 }, 2, 0, 32, 32, 2, 0 };
-TextureSource D_80090684 = { { (u32)D_80090658 }, 2, 0, 32, 32, 2, 0 };
+u32 gSwarmLargeProjectionIds[2] = { 0x3B4, 0x3B3 };
+u32 gSwarmMediumProjectionIds[2] = { 0x3AC, 0x3AB };
+u32 gSwarmNonnegativeSideIds[2] = { 0x3B2, 0x3B1 };
+u32 gSwarmNegativeSideIds[2] = { 0x3AE, 0x3AD };
+TextureSource gSwarmMediumProjectionTexture = { { (u32)gSwarmMediumProjectionIds }, 2, 0, 32, 32, 2, 0 };
+TextureSource gSwarmLargeProjectionTexture = { { (u32)gSwarmLargeProjectionIds }, 2, 0, 32, 32, 2, 0 };
+TextureSource gSwarmNonnegativeSideTexture = { { (u32)gSwarmNonnegativeSideIds }, 2, 0, 32, 32, 2, 0 };
+TextureSource gSwarmNegativeSideTexture = { { (u32)gSwarmNegativeSideIds }, 2, 0, 32, 32, 2, 0 };
 TextureSource D_80090690 = { { 0x1C28 }, 1, 0, 16, 64, 0, 3 };
 u32 D_8009069C[10] = { 0xE5E, 0xE64, 0xE65, 0xE66, 0xE67, 0xE5F, 0xE60, 0xE61, 0xE62, 0xE63 };
 TextureSource D_800906C4 = { { (u32)D_8009069C }, 10, 0, 16, 16, 4, 1 };

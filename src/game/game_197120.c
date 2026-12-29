@@ -194,7 +194,7 @@ void collision_select_layer(s32);
 s32 collision_get_level_height(s32, s32, s32, s32 *);
 void animated_effect_create(void *, u8, s32);
 
-void func_1516A3F4(Game1944C0MovingEffect *arg0) {
+void func_1516A3F4(MovingEffect *arg0) {
     s32 current;
     s32 limit;
     s32 shade;

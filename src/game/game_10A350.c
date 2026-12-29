@@ -123,7 +123,7 @@ s32 func_150DCEA0(Game10A350Actor *arg0) {
     if (state->count > 0.99999f) {
         inverse = 1.0f / state->count;
         {
-            Game1944C0MovingEffectParams packet;
+            MovingEffectParams packet;
             f32 stepX;
             f32 stepZ;
             f32 sine1;

@@ -588,7 +588,7 @@ void actor_run_script_movement(Actor *arg0) {
                 }
                 if (arg0->nearBlockedHeight != 0) {
                     lookDist = arg0->nearBlockedHeight * 8.0f;
-                    if (gDebugActorIndex != 0 && fabsf(arg0->y_position - D_800CC2E8) < lookDist) {
+                    if (gDebugActorIndex != 0 && fabsf(arg0->y_position - gFirstActorY) < lookDist) {
                         allowed = 0;
                     }
                 }
@@ -659,8 +659,8 @@ void actor_run_script_movement(Actor *arg0) {
             if (info->minSpeed <= arg0->xz_velocity) {
                 if (actor_path_area_contains(arg0, 0) != 0) {
                     found = 0;
-                    ddx = D_800CC2E4 - arg0->unk_1A4;
-                    ddz = arg0->unk_1A8 - D_800CC2EC;
+                    ddx = gFirstActorX - arg0->unk_1A4;
+                    ddz = arg0->unk_1A8 - gFirstActorZ;
                     if (arg0->id == 0x9E && arg0->unk2E4.w == 0) {
                         rangeSq = 129600.0f;
                     }
@@ -673,7 +673,7 @@ void actor_run_script_movement(Actor *arg0) {
                                 height = arg0->sightHeight * 8.0f;
                             }
                             if (gDebugActorIndex != 0 &&
-                                (!arg0->sightHeight || fabsf(arg0->y_position - D_800CC2E8) < height)) {
+                                (!arg0->sightHeight || fabsf(arg0->y_position - gFirstActorY) < height)) {
                                 if (arg0->id == 0x9E) {
                                     f32 matrix[16];
                                     f32 aimX;
@@ -686,7 +686,8 @@ void actor_run_script_movement(Actor *arg0) {
                                     aimY += arg0->y_position;
                                     func_15047390(matrix, arg0->x_position, arg0->y_position, arg0->z_position, aimX, aimY, aimZ,
                                                   0.0f, 1.0f, 0.0f);
-                                    if (matrix_depth_in_bounds(matrix, D_800CC2E4, D_800CC2E8, D_800CC2EC, 80.0f, 80.0f,
+                                    if (matrix_depth_in_bounds(matrix, gFirstActorX, gFirstActorY, gFirstActorZ,
+                                         80.0f, 80.0f,
                                                       0.0f, 4000.0f, 320.0f, 320.0f) != 0) {
                                         found = 1;
                                     }
@@ -2227,7 +2228,7 @@ void player_update_landing(Actor *actor, f32 floor) {
                         recoil = 0xFF;
                         actor_play_animation(actor, 0x4B, 1.0f, 2.0f, 0.0f, 0.0f, 0);
                         if (gDebugActorIndex < 4) {
-                            actor->extension->unk57 = 1;
+                            actor->extension->slamLanded = 1;
                         }
                         if (!woken) {
                             actor_play_voice_sound(0x19, (Game83300DispatchState *)actor);

@@ -8,11 +8,11 @@
 
 void bzero(void *, s32);
 
-void func_1500C1E0(void) {
+void creature_flock_reset(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        D_800DDF5C[i] = D_800DDF60[i] = 0;
+        gCreatureFlockActive[i] = gCreatureFlockSoundTimers[i] = 0;
     }
     for (i = 0; i < 11; i++) {
         gCreatureFlockModelStates[i] = -2;

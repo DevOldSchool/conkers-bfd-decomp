@@ -122,7 +122,7 @@ s32 func_150DE2A4(Game10B380Object *arg0) {
 
     return 1;
 }
-void func_150DE2C4(Game1944C0MovingEffect *arg0) {
+void func_150DE2C4(MovingEffect *arg0) {
     arg0->scaleX = (s16)(arg0->scaleX - 0x1A);
     arg0->scaleY = (s16)(arg0->scaleY - 0x1A);
     if ((arg0->scaleX < 0xA) || (arg0->scaleY < 0xA)) {

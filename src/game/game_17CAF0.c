@@ -1350,7 +1350,7 @@ typedef struct Game153298Config {
 } Game153298Config;
 
 void moving_effect_emit(Game153298Config *arg0, u8 arg1, s32 group) {
-    Game1944C0MovingEffectParams packet;
+    MovingEffectParams packet;
     f32 speed;
     f32 cosinePitch;
     f32 sineYaw;

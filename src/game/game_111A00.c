@@ -288,7 +288,7 @@ void func_150E4E04(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s
     f32 length;
     f32 speed;
     f32 matrix[16];
-    Game1944C0MovingEffectParams packet;
+    MovingEffectParams packet;
     f32 scale;
     s32 count;
     s32 ok;

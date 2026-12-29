@@ -43,7 +43,7 @@ void func_150B10F0(Actor *arg0) {
             temp_fv0_2 = 1100.0f - temp_ft4;
             temp_v1 = math_heading(arg0->unk_174 - gActors[0].x_position, gActors[0].z_position - arg0->unk_178, 0) & 0xFFFF;
             if (850.0f < temp_fv0_2) {
-                D_800CC2E8 = gActors[0].y_position - ((temp_fv0_2 - 820.0f) * 0.09f * gActorTimeStep);
+                gFirstActorY = gActors[0].y_position - ((temp_fv0_2 - 820.0f) * 0.09f * gActorTimeStep);
             }
             math_heading_offset(temp_v1 - 0x3000, (temp_fv0_2 * 0.045f) + 5.0f, 0.0f, &sp50, &sp4C, &sp48);
             gActors[0].extraVelocityX = sp50;
@@ -219,7 +219,7 @@ void func_150B19E0(Actor *arg0) {
     f32 speed;
     f32 sine;
     f32 cosine;
-    Game1944C0MovingEffectParams particle;
+    MovingEffectParams particle;
     s32 random;
     u8 angle;
 
@@ -238,8 +238,8 @@ void func_150B19E0(Actor *arg0) {
     arg0->counter2 = 1;
     if (random & 0x40) {
         arg0->taskAttributes = random & ~0x40;
-        arg0->old_x_position = D_800CC2E4;
-        arg0->old_z_position = D_800CC2EC;
+        arg0->old_x_position = gFirstActorX;
+        arg0->old_z_position = gFirstActorZ;
     }
     if (arg0->carrierActor != 0) {
         actor_update_carried((u8 *)arg0);

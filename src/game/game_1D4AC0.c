@@ -48,45 +48,45 @@ void blood_trail_emit_sprite(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f
 
 void func_151A77C0(u8 *arg0) {
     u8 temp_lo_2;
-    Game1D0840SparkFade *temp_v0 = (Game1D0840SparkFade *)((Game1944C0MovingEffect *)arg0 + 1);
+    Game1D0840SparkFade *temp_v0 = (Game1D0840SparkFade *)((MovingEffect *)arg0 + 1);
 
-    if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->alphaLimit) {
-        ((Game1944C0MovingEffect *)arg0)->alpha = ((Game1944C0MovingEffect *)arg0)->lifetime * temp_v0->alphaRate;
+    if (((MovingEffect *)arg0)->lifetime < temp_v0->alphaLimit) {
+        ((MovingEffect *)arg0)->alpha = ((MovingEffect *)arg0)->lifetime * temp_v0->alphaRate;
     }
-    if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->sizeLimit) {
+    if (((MovingEffect *)arg0)->lifetime < temp_v0->sizeLimit) {
         s16 temp_lo = temp_v0->sizeRate * gFrameTicks;
 
-        ((Game1944C0MovingEffect *)arg0)->scaleX += temp_lo;
-        ((Game1944C0MovingEffect *)arg0)->scaleY += temp_lo;
+        ((MovingEffect *)arg0)->scaleX += temp_lo;
+        ((MovingEffect *)arg0)->scaleY += temp_lo;
     }
-    if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->colorLimit) {
-        ((Game1944C0MovingEffect *)arg0)->callback = 0x15;
-        ((Game1944C0MovingEffect *)arg0)->flags |= 0x201;
-        temp_lo_2 = ((Game1944C0MovingEffect *)arg0)->lifetime * temp_v0->colorRate;
-        ((Game1944C0MovingEffect *)arg0)->unk_14 = 0xC000F;
-        ((Game1944C0MovingEffect *)arg0)->env2 = temp_lo_2;
-        ((Game1944C0MovingEffect *)arg0)->env1 = temp_lo_2;
-        ((Game1944C0MovingEffect *)arg0)->env0 = temp_lo_2;
+    if (((MovingEffect *)arg0)->lifetime < temp_v0->colorLimit) {
+        ((MovingEffect *)arg0)->callback = 0x15;
+        ((MovingEffect *)arg0)->flags |= 0x201;
+        temp_lo_2 = ((MovingEffect *)arg0)->lifetime * temp_v0->colorRate;
+        ((MovingEffect *)arg0)->unk_14 = 0xC000F;
+        ((MovingEffect *)arg0)->env2 = temp_lo_2;
+        ((MovingEffect *)arg0)->env1 = temp_lo_2;
+        ((MovingEffect *)arg0)->env0 = temp_lo_2;
     }
 }
 
 void func_151A787C(u8 *arg0) {
     u8 temp_lo_2;
-    Game1D0840SparkFade *temp_v0 = (Game1D0840SparkFade *)((Game1944C0MovingEffect *)arg0 + 1);
+    Game1D0840SparkFade *temp_v0 = (Game1D0840SparkFade *)((MovingEffect *)arg0 + 1);
 
-    if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->alphaLimit) {
-        ((Game1944C0MovingEffect *)arg0)->alpha = ((Game1944C0MovingEffect *)arg0)->lifetime * temp_v0->alphaRate;
+    if (((MovingEffect *)arg0)->lifetime < temp_v0->alphaLimit) {
+        ((MovingEffect *)arg0)->alpha = ((MovingEffect *)arg0)->lifetime * temp_v0->alphaRate;
     }
-    if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->sizeLimit) {
+    if (((MovingEffect *)arg0)->lifetime < temp_v0->sizeLimit) {
         s16 temp_lo = temp_v0->sizeRate * gFrameTicks;
 
-        ((Game1944C0MovingEffect *)arg0)->scaleX += temp_lo;
-        ((Game1944C0MovingEffect *)arg0)->scaleY += temp_lo;
+        ((MovingEffect *)arg0)->scaleX += temp_lo;
+        ((MovingEffect *)arg0)->scaleY += temp_lo;
     }
-    temp_lo_2 = ((Game1944C0MovingEffect *)arg0)->lifetime * temp_v0->colorRate;
-    ((Game1944C0MovingEffect *)arg0)->env2 = temp_lo_2;
-    ((Game1944C0MovingEffect *)arg0)->env1 = temp_lo_2;
-    ((Game1944C0MovingEffect *)arg0)->env0 = temp_lo_2;
+    temp_lo_2 = ((MovingEffect *)arg0)->lifetime * temp_v0->colorRate;
+    ((MovingEffect *)arg0)->env2 = temp_lo_2;
+    ((MovingEffect *)arg0)->env1 = temp_lo_2;
+    ((MovingEffect *)arg0)->env0 = temp_lo_2;
 }
 
 void func_151A7908(ModelEffect *arg0) {

@@ -1130,7 +1130,7 @@ void actor_script_skip_by_target_distance(void) {
     } else if (gActorScriptArgument2 == 1) {
         var_fv0 = actor_distance(gActorCurrent, &gActors[gActorCurrent->unk222]);
     } else {
-        var_fv0 = fabsf(gActorCurrent->y_position - *(f32 *)((u8 *)&D_800CC2E8 + gActorCurrent->unk222 * 0x32C));
+        var_fv0 = fabsf(gActorCurrent->y_position - *(f32 *)((u8 *)&gFirstActorY + gActorCurrent->unk222 * 0x32C));
     }
     var_fv1 = (f32) (gActorScriptArgument3 * 8);
     if (gActorScriptArgument3 == 0xFF) {
@@ -1485,7 +1485,7 @@ void actor_script_jump_at_target(void) {
     gActorCurrent->stickSpeed = (f32) gActorCurrent->xz_velocity;
     temp_fv1 = 2.0f * (temp_fv0 / gActorCurrent->stickSpeed);
     gActorCurrent->y_velocity = (f32) (gActorCurrent->gravity * temp_fv1 * 0.5f);
-    gActorCurrent->y_velocity += 2.0f * ((*(f32 *) ((u8 *) &D_800CC2E8 + gActorCurrent->unk222 * 0x32C) - gActorCurrent->y_position) / temp_fv1);
+    gActorCurrent->y_velocity += 2.0f * ((*(f32 *) ((u8 *) &gFirstActorY + gActorCurrent->unk222 * 0x32C) - gActorCurrent->y_position) / temp_fv1);
 }
 void actor_script_set_script_of_actor(void) {
     s32 index;

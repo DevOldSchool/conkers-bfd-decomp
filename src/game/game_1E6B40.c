@@ -14,7 +14,7 @@ f32 cosf(f32);
 void func_151B9690(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5, f32 arg6, s16 arg7,
                    s16 arg8, s16 arg9, s16 arg10, s16 arg11, s16 arg12, s16 arg13, s16 arg14, u8 arg15,
                    s32 group) {
-    Game1944C0MovingEffectParams packet;
+    MovingEffectParams packet;
     s32 initialHeight;
     f32 deltaX;
     f32 deltaZ;
