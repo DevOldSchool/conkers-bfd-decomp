@@ -1215,7 +1215,7 @@ void player_update(Actor *arg0) {
                     }
                     arg0->extension->turn = (32.0f - offsetZ) * 0.125f;
                     if (gActors[gPushActorIndex].id == 0x34) {
-                        if (gActors[gPushActorIndex].unk251 != 1) {
+                        if (gActors[gPushActorIndex].scriptState != 1) {
                             follow = 0;
                         }
                         animation = 0x23;

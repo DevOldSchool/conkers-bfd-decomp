@@ -161,17 +161,17 @@ void thrown_object_update(Actor *actor) {
             }
             race_entry_update(index, 0, dist);
             actor->teamPlusOne = 1;
-            if (actor->unk221 == -1) {
+            if (actor->pathStep == -1) {
                 other = race_entry_find_nearest_in_direction(index, dir, &blend, &tracking);
                 if (actor->owner != 0 && other == &gActors[actor->owner - 1]) {
                     other = NULL;
                 }
             } else {
-                other = &gActors[actor->unk221];
+                other = &gActors[actor->pathStep];
             }
             if (other != NULL && (other->extension->deathStage != 0 || other->immune > 0)) {
                 other = NULL;
-                actor->unk221 = -1;
+                actor->pathStep = -1;
             }
             if (other != NULL) {
                 dx = other->x_position - actor->x_position;
@@ -192,7 +192,7 @@ void thrown_object_update(Actor *actor) {
                 gRaceEntries[index].trackSide += (blend - gRaceEntries[index].trackSide) * 0.125f;
                 gRaceEntries[index].group = tracking;
             } else {
-                actor->unk221 = other - gActors;
+                actor->pathStep = other - gActors;
             }
             dist = sqrtf(dx * dx + dy * dy + dz * dz);
             if (dist > 1.0f) {

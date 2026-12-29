@@ -167,7 +167,7 @@ void actor_script_skip_by_previous_path_point(void) {
     s32 matched;
 
     matched = 0;
-    position = gActorCurrent->pathPointIndex - gActorCurrent->unk221;
+    position = gActorCurrent->pathPointIndex - gActorCurrent->pathStep;
     if (position < 0) {
         position += gSpawnPathLengths[gActorCurrent->spawnIndex] - 1;
     } else if (position >= gSpawnPathLengths[gActorCurrent->spawnIndex] - 1) {
@@ -269,7 +269,7 @@ void actor_script_fly_at_target(void) {
 void actor_script_go_to_player(void) {
     actor_script_begin_move();
     gActorCurrent->moveMode = 0xC;
-    gActorCurrent->unk222 = 0;
+    gActorCurrent->scriptTarget = 0;
 }
 void actor_script_go_to_target(void) {
     actor_script_begin_move();
@@ -372,7 +372,7 @@ void actor_script_play_sound_on_channel(void) {
 }
 extern void func_1000CBA8(u8);
 
-void func_150762B0(void) {
+void actor_script_fade_music_pair(void) {
     func_1000CBA8(gActorScriptArgument0);
 }
 
@@ -441,7 +441,7 @@ void actor_script_raise(void) {
         gActorCurrent->y_position = 1800.0f;
     }
 }
-void func_15076600(void) {
+void actor_script_noop_61(void) {
 
 }
 void actor_script_set_sharp_turn_script(void) {
@@ -466,7 +466,7 @@ void actor_script_wait_for_ground(void) {
         gActorCurrent->scriptCommand -= 1;
     }
 }
-void func_15076760(void) {
+void actor_script_noop_70(void) {
 
 }
 
@@ -499,11 +499,11 @@ void actor_script_skip_if_behind_target(void) {
     Actor *other;
     s32 angle;
 
-    other = &gActors[gActorCurrent->unk222];
+    other = &gActors[gActorCurrent->scriptTarget];
     angle = math_heading(other->x_position - gActorCurrent->x_position,
                         gActorCurrent->z_position - other->z_position, 0);
     if (((((u16) angle >> 8) -
-           (*(u16 *)((u8 *)&gFirstActorFacingAngle + gActorCurrent->unk222 * 0x32C) >> 8) +
+           (*(u16 *)((u8 *)&gFirstActorFacingAngle + gActorCurrent->scriptTarget * 0x32C) >> 8) +
           gActorScriptArgument1) & 0xFF) < gActorScriptArgument1 * 2) {
         actor_script_skip_to(gActorScriptArgument0);
     }
@@ -552,12 +552,12 @@ void actor_script_find_target(void) {
             selected = &gActors[slot];
             selected->scriptCommand = NULL;
             selected->scriptKey = gActorScriptArgument2;
-            selected->unk222 = current_index;
+            selected->scriptTarget = current_index;
         }
     }
 }
 void actor_script_target_found_actor(void) {
-    gActorCurrent->unk222 = gActorCurrent->unkA8 & 0x7F;
+    gActorCurrent->scriptTarget = gActorCurrent->unkA8 & 0x7F;
 }
 void actor_script_set_draw_type(void) {
     gActorCurrent->drawType = gActorScriptArgument0;
@@ -574,7 +574,7 @@ void actor_script_go_to_actor_id(void) {
         if ((gActorScriptArgument0 == gActors[i - 1].id) && (gActors[i - 1].health != 0)) {
                 actor_script_begin_move();
                 gActorCurrent->moveMode = 9;
-                gActorCurrent->unk222 = i - 1;
+                gActorCurrent->scriptTarget = i - 1;
                 gActorCurrent->scriptTimer = 1000;
                 return;
         }
@@ -617,7 +617,7 @@ void actor_script_set_blend_and_move_flags(void) {
     gActorCurrent->wantedBlendTime = gActorScriptArgument0;
     gActorCurrent->moveFlags = (u16) (gActorCurrent->moveFlags | gActorScriptArgument1);
 }
-void func_15076E48(void) {
+void actor_script_noop_113(void) {
 }
 /* Call context: actor_script_begin_move: unique active project prototype */
 
@@ -668,7 +668,7 @@ void actor_script_scatter(void) {
 }
 
 void actor_script_skip_if_target_slower(void) {
-    if (*(f32 *)((u8 *) &gFirstActorXzVelocity + (gActorCurrent->unk222 * 0x32C)) < (f32)(u32)gActorScriptArgument2) {
+    if (*(f32 *)((u8 *) &gFirstActorXzVelocity + (gActorCurrent->scriptTarget * 0x32C)) < (f32)(u32)gActorScriptArgument2) {
         actor_script_skip_to((s32) gActorScriptArgument3);
     }
 }
@@ -735,7 +735,7 @@ void actor_script_set_hidden(void) {
     }
     gActorCurrent->unk101 &= 0xFFFE;
 }
-void func_1507735C(void) {
+void actor_script_shared_noop(void) {
 }
 void actor_script_set_movement_rates(void) {
     if (gActorScriptArgument3 != 0) {
@@ -909,7 +909,7 @@ void actor_script_next_path_point(void) {
     if (override != 0) {
         limit = override;
     }
-    gActorCurrent->pathPointIndex += gActorCurrent->unk221;
+    gActorCurrent->pathPointIndex += gActorCurrent->pathStep;
     gActorCurrent->pathPointIndex += limit;
     gActorCurrent->pathPointIndex %= limit;
     minimum = gActorCurrent->firstPathPoint;
@@ -930,7 +930,7 @@ void actor_script_skip_if_near(void) {
 
     var_v0 = 0;
     if (gActorScriptArgument2 != 0) {
-        var_v0 = gActorCurrent->unk222;
+        var_v0 = gActorCurrent->scriptTarget;
     }
     if ((var_v0 != *(u8 *) &gDebugActorIndex) && ((temp_a1 = &gActors[var_v0], (temp_a1->interaction_state != 1)) || (temp_a1->parentIndexPlusOne == 0)) && ((distance = actor_distance_xz(gActorCurrent, temp_a1)) < (threshold = (f32) (gActorScriptArgument3 * 8)))) {
         actor_script_skip_to((s32) gActorScriptArgument0);
@@ -986,7 +986,7 @@ void actor_script_choose_target(void) {
     s32 i;
 
     best = 9999999.0f;
-    gActorCurrent->unk222 = 0;
+    gActorCurrent->scriptTarget = 0;
     for (i = 0, entry = gActors; i != 25; i++, entry++) {
         if (entry->interaction_state != 0 && entry->health != 0 &&
             (entry->immune == 0 || entry->immune == 0xFF) &&
@@ -994,13 +994,13 @@ void actor_script_choose_target(void) {
             (entry->id == gActorScriptArgument0 ||
              (entry->interaction_state == gActorScriptArgument1 && entry->stunned == 0))) {
             if (gActorScriptArgument3 == 0) {
-                gActorCurrent->unk222 = i;
+                gActorCurrent->scriptTarget = i;
                 return;
             }
             distance = actor_distance(gActorCurrent, entry);
             if (distance < best) {
                 best = distance;
-                gActorCurrent->unk222 = i;
+                gActorCurrent->scriptTarget = i;
             }
         }
     }
@@ -1073,7 +1073,7 @@ void actor_script_skip_if_any_near(void) {
     }
 }
 void actor_script_skip_if_target_gone(void) {
-    s32 index = gActorCurrent->unk222;
+    s32 index = gActorCurrent->scriptTarget;
 
     if (gActors[index].interaction_state == 0) {
         actor_script_skip_to((s32) gActorScriptArgument0);
@@ -1116,9 +1116,9 @@ void actor_script_target_actor_id(void) {
     s32 temp_v0;
 
     temp_v0 = actor_find_index_by_id(gActorScriptArgument0);
-    gActorCurrent->unk222 = temp_v0;
+    gActorCurrent->scriptTarget = temp_v0;
     if (temp_v0 == -1) {
-        gActorCurrent->unk222 = 0;
+        gActorCurrent->scriptTarget = 0;
     }
 }
 
@@ -1127,11 +1127,12 @@ void actor_script_skip_by_target_distance(void) {
     f32 var_fv1;
 
     if (gActorScriptArgument2 == 0) {
-        var_fv0 = actor_distance_xz(gActorCurrent, &gActors[gActorCurrent->unk222]);
+        var_fv0 = actor_distance_xz(gActorCurrent, &gActors[gActorCurrent->scriptTarget]);
     } else if (gActorScriptArgument2 == 1) {
-        var_fv0 = actor_distance(gActorCurrent, &gActors[gActorCurrent->unk222]);
+        var_fv0 = actor_distance(gActorCurrent, &gActors[gActorCurrent->scriptTarget]);
     } else {
-        var_fv0 = fabsf(gActorCurrent->y_position - *(f32 *)((u8 *)&gFirstActorY + gActorCurrent->unk222 * 0x32C));
+        var_fv0 = fabsf(gActorCurrent->y_position -
+                         *(f32 *)((u8 *)&gFirstActorY + gActorCurrent->scriptTarget * 0x32C));
     }
     var_fv1 = (f32) (gActorScriptArgument3 * 8);
     if (gActorScriptArgument3 == 0xFF) {
@@ -1164,13 +1165,13 @@ void actor_script_set_path_point_from_target(void) {
     command = gActorScriptArgument0;
     mode = command >> 6;
     gActorScriptArgument0 = command & 0x3F;
-    y = gActors[gActorCurrent->unk222].y_position;
-    x = gActors[gActorCurrent->unk222].x_position;
-    z = gActors[gActorCurrent->unk222].z_position;
+    y = gActors[gActorCurrent->scriptTarget].y_position;
+    x = gActors[gActorCurrent->scriptTarget].x_position;
+    z = gActors[gActorCurrent->scriptTarget].z_position;
     offset_x = (((s8)gActorScriptArgument1 * 16) | (gActorScriptArgument3 >> 4)) * 8;
     offset_z = (((s8)gActorScriptArgument2 * 16) | (gActorScriptArgument3 & 15)) * 8;
     if (mode == 0) {
-        angle = (u8)(gActors[gActorCurrent->unk222].facingAngle >> 8) - 0x40;
+        angle = (u8)(gActors[gActorCurrent->scriptTarget].facingAngle >> 8) - 0x40;
         cosine = math_sin_byte(angle);
         sine = math_cos_byte(angle);
     } else if (mode == 1) {
@@ -1192,7 +1193,7 @@ void actor_script_skip_by_target_animation_time(void) {
     f32 animationTime;
     struct197 *state;
 
-    state = *(struct197 **)((u8 *)&gFirstActorAnimation + gActorCurrent->unk222 * 0x32C);
+    state = *(struct197 **)((u8 *)&gFirstActorAnimation + gActorCurrent->scriptTarget * 0x32C);
     animationTime = state->animationTime;
     if (((gActorScriptArgument2 == 0) && (animationTime < (f32)(u32)gActorScriptArgument1)) ||
         ((gActorScriptArgument2 == 1) && ((f32)(u32)gActorScriptArgument1 < animationTime))) {
@@ -1200,22 +1201,26 @@ void actor_script_skip_by_target_animation_time(void) {
     }
 }
 void actor_script_set_state(void) {
-    gActorCurrent->unk251 = gActorScriptArgument0;
+    gActorCurrent->scriptState = gActorScriptArgument0;
 }
 void actor_script_skip_by_state(void) {
     u32 mode = gActorScriptArgument2;
 
-    if (((mode == 0) && (gActorCurrent->unk251 == gActorScriptArgument1)) || ((mode == 1) && (gActorCurrent->unk251 != gActorScriptArgument1))) {
+    if (((mode == 0) && (gActorCurrent->scriptState == gActorScriptArgument1)) ||
+         ((mode == 1) && (gActorCurrent->scriptState != gActorScriptArgument1))) {
         actor_script_skip_to((s32) gActorScriptArgument0);
     }
 }
 
 void actor_script_skip_by_target_state(void) {
     if (gActorScriptArgument3 != 0) {
-        if (gActorCurrent->unk222 == 0) {
+        if (gActorCurrent->scriptTarget == 0) {
             actor_script_skip_to((s32) gActorScriptArgument0);
         }
-    } else if (((gActorScriptArgument2 == 0) && (gActorScriptArgument1 == *(&D_800CC521 + (gActorCurrent->unk222 * 0x32C)))) || ((gActorScriptArgument2 == 1) && (gActorScriptArgument1 != *(&D_800CC521 + (gActorCurrent->unk222 * 0x32C))))) {
+    } else if (((gActorScriptArgument2 == 0) &&
+                (gActorScriptArgument1 == *(&gFirstActorScriptState + (gActorCurrent->scriptTarget * 0x32C)))) ||
+               ((gActorScriptArgument2 == 1) &&
+                (gActorScriptArgument1 != *(&gFirstActorScriptState + (gActorCurrent->scriptTarget * 0x32C))))) {
         actor_script_skip_to((s32) gActorScriptArgument0);
     }
 }
@@ -1225,7 +1230,7 @@ void actor_script_copy_target_animation_time(void) {
     struct197 *animation;
 
     animation = gActorCurrent->animation;
-    temp_a0 = *(struct197 **)((u8 *)&gFirstActorAnimation + (gActorCurrent->unk222 * 0x32C));
+    temp_a0 = *(struct197 **)((u8 *)&gFirstActorAnimation + (gActorCurrent->scriptTarget * 0x32C));
     animation->animationTime = temp_a0->animationTime;
     animation->previousAnimationTime = temp_a0->previousAnimationTime;
 }
@@ -1305,13 +1310,13 @@ s32 actor_script_test_value(s32 arg0) {
         value = gActorScriptCheatMode;
         break;
     case 15:
-        value = gActors[gActorCurrent->unk222].id;
+        value = gActors[gActorCurrent->scriptTarget].id;
         break;
     case 16:
         value = gActors[arg0].health;
         break;
     case 17:
-        value = gActors[gActorCurrent->unk222].scriptKey;
+        value = gActors[gActorCurrent->scriptTarget].scriptKey;
         break;
     case 18:
         value = gActors[arg0].disable_run;
@@ -1398,8 +1403,8 @@ void actor_script_take_hit_from_zone(void) {
     s32 temp_v1;
     s32 a2;
 
-    f0 = gZones[gActorCurrent->unk251].x;
-    f2 = gZones[gActorCurrent->unk251].z;
+    f0 = gZones[gActorCurrent->scriptState].x;
+    f2 = gZones[gActorCurrent->scriptState].z;
     temp_v1 = math_heading(gActorCurrent->x_position - f0, f2 - gActorCurrent->z_position, 0);
     a2 = temp_v1 & 0xFFFF;
     if (temp_v1 == 0) {
@@ -1482,11 +1487,13 @@ void actor_script_jump_at_target(void) {
     f32 temp_fv0;
     f32 temp_fv1;
 
-    temp_fv0 = actor_distance_xz(gActorCurrent, &gActors[gActorCurrent->unk222]);
+    temp_fv0 = actor_distance_xz(gActorCurrent, &gActors[gActorCurrent->scriptTarget]);
     gActorCurrent->stickSpeed = (f32) gActorCurrent->xz_velocity;
     temp_fv1 = 2.0f * (temp_fv0 / gActorCurrent->stickSpeed);
     gActorCurrent->y_velocity = (f32) (gActorCurrent->gravity * temp_fv1 * 0.5f);
-    gActorCurrent->y_velocity += 2.0f * ((*(f32 *) ((u8 *) &gFirstActorY + gActorCurrent->unk222 * 0x32C) - gActorCurrent->y_position) / temp_fv1);
+    gActorCurrent->y_velocity +=
+        2.0f * ((*(f32 *) ((u8 *) &gFirstActorY + gActorCurrent->scriptTarget * 0x32C) -
+                gActorCurrent->y_position) / temp_fv1);
 }
 void actor_script_set_script_of_actor(void) {
     s32 index;
@@ -1649,9 +1656,9 @@ void actor_script_change_value(void) {
     case 8: {
         u16 angle;
 
-        angle = actor_script_heading_to_path_start(gActorCurrent->unk222);
+        angle = actor_script_heading_to_path_start(gActorCurrent->scriptTarget);
         if ((actor_script_heading_to_path_start(gDebugActorIndex) - angle) & 0x8000) {
-            gActorCurrent->unk221 = gActorScriptArgument0;
+            gActorCurrent->pathStep = gActorScriptArgument0;
         }
         return;
     }
@@ -1790,12 +1797,12 @@ void actor_script_target_random_actor(void) {
     }
     if (count != 0) {
         index = random_u32() % count;
-        gActorCurrent->unkA8 = gActorCurrent->unk222;
-        gActorCurrent->unk222 = candidates[index];
+        gActorCurrent->unkA8 = gActorCurrent->scriptTarget;
+        gActorCurrent->scriptTarget = candidates[index];
     }
 }
 void actor_script_restore_target(void) {
-    gActorCurrent->unk222 = gActorCurrent->unkA8;
+    gActorCurrent->scriptTarget = gActorCurrent->unkA8;
 }
 void actor_script_set_sight_height(void) {
     gActorCurrent->sightHeight = gActorScriptArgument0;
@@ -1825,17 +1832,17 @@ void actor_script_set_path_direction(void) {
     s32 var_a0;
 
     if (gActorScriptArgument0 == 0) {
-        gActorCurrent->unk221 = gActorScriptArgument1;
+        gActorCurrent->pathStep = gActorScriptArgument1;
         return;
     }
     if (gActorScriptArgument0 == 1) {
-        gActorCurrent->unk221 = (u8) -gActorCurrent->unk221;
+        gActorCurrent->pathStep = (u8) -gActorCurrent->pathStep;
         return;
     }
     if (gActorScriptArgument0 == 2) {
         var_a0 = gActorScriptArgument2 ? gActorScriptArgument2 : gSpawnPathLengths[gActorCurrent->spawnIndex] - 1;
-        gActorCurrent->unk221 = -gActorCurrent->unk221;
-        temp_v1 = gActorCurrent->unk221;
+        gActorCurrent->pathStep = -gActorCurrent->pathStep;
+        temp_v1 = gActorCurrent->pathStep;
         var_a1 = gActorCurrent->pathPointIndex + temp_v1;
         if (temp_v1 > 0) {
             var_a1 += gActorScriptArgument3;
@@ -1858,7 +1865,7 @@ void actor_script_skip_by_heading(void) {
     u16 angle;
 
     state = gActorCurrent;
-    angle = state->unk222;
+    angle = state->scriptTarget;
     if (gActorScriptArgument1 != 0) {
         angle = state->targetAngle >> 8;
     } else {
@@ -1920,7 +1927,7 @@ void actor_script_skip_if_player_attached(void) {
 }
 
 void actor_script_skip_by_target_id(void) {
-    if (gActorScriptArgument1 == *(&gFirstActorModelId + (gActorCurrent->unk222 * 0x32C))) {
+    if (gActorScriptArgument1 == *(&gFirstActorModelId + (gActorCurrent->scriptTarget * 0x32C))) {
         gActorScriptArgument2 ^= 1;
     }
     if (gActorScriptArgument2 != 0) {
@@ -1983,7 +1990,8 @@ void actor_script_set_angles(void) {
         gActorCurrent->targetAngle = gActorCurrent->moveAngle;
         break;
     case 7:
-        gActorCurrent->moveAngle = *(u16 *)((u8 *)&gFirstActorFacingAngle + gActorCurrent->unk222 * 0x32C) + angle;
+        gActorCurrent->moveAngle =
+            *(u16 *)((u8 *)&gFirstActorFacingAngle + gActorCurrent->scriptTarget * 0x32C) + angle;
         break;
     case 8:
         gActorCurrent->moveAngle = gActorCurrent->facingAngle;
@@ -2271,7 +2279,7 @@ void actor_script_zigzag(void) {
 void actor_script_skip_by_target_down(void) {
     Actor *temp_v0;
 
-    temp_v0 = &gActors[gActorCurrent->unk222];
+    temp_v0 = &gActors[gActorCurrent->scriptTarget];
     if ((temp_v0->stunned != 0) || (temp_v0->health == 0)) {
         gActorScriptArgument1 ^= 1;
     }
@@ -2342,7 +2350,7 @@ void actor_script_set_hit_voice(void) {
 void actor_script_set_impact_sound(void) {
     gActorCurrent->impactSound = actor_script_read_word();
 }
-void func_1507BB20(void) {
+void actor_script_noop_108(void) {
 }
 typedef struct ActorScriptEntry {
     u8 *value;
@@ -2436,14 +2444,15 @@ void actor_script_change_value(void);
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 void (*gActorScriptCommands[])(void) = {
-    func_1507735C, actor_script_begin_move, actor_script_set_sight_script, actor_script_skip_if_level,
+    actor_script_shared_noop, actor_script_begin_move, actor_script_set_sight_script, actor_script_skip_if_level,
     actor_script_skip_if_buttons, actor_script_set_disable_run, actor_script_set_y_velocity, actor_script_chase,
     actor_script_jump_to_script, actor_script_flee, actor_script_set_wide_sight_script, actor_script_skip_randomly,
     actor_script_set_near_script, actor_script_charge_target, actor_script_play_random_voice, actor_script_set_hop,
     actor_script_jump_to_path_point, actor_script_orbit_path_point, actor_script_set_hit_voice,
         actor_script_orbit_target,
     actor_script_set_hit_size, actor_script_remove_attachment_set, actor_script_skip_if_health, actor_script_shake_camera,
-    actor_script_play_sound_on_channel, func_150762B0, actor_script_skip_if_player_attached, actor_script_set_angles,
+    actor_script_play_sound_on_channel, actor_script_fade_music_pair, actor_script_skip_if_player_attached,
+        actor_script_set_angles,
     actor_script_set_path_range, actor_script_set_turn_step, actor_script_skip_by_heading, actor_script_set_hit_center,
     actor_script_keep_beside_target, actor_script_skip_if_no_hit, actor_script_change_animation_rate, actor_script_intercept,
     func_15075BB8, NULL, actor_script_forward_chase, actor_script_create_triple_strip,
@@ -2452,9 +2461,11 @@ void (*gActorScriptCommands[])(void) = {
     actor_script_set_sight_delay, actor_script_set_turn_steps, actor_script_set_hit_offset, actor_script_set_immune,
     actor_script_face_facing_angle, actor_script_control_child, actor_script_raise, actor_script_skip_if_coordinate_below,
     actor_script_set_disable_jump, actor_script_play_channel1_to_1800, actor_script_play_channel1_to_3000, actor_script_play_channel2_to_1800,
-    actor_script_play_channel2_to_3000, func_15076600, actor_script_play_channel1_to_4000, actor_script_play_channel2_to_4000,
+    actor_script_play_channel2_to_3000, actor_script_noop_61, actor_script_play_channel1_to_4000,
+        actor_script_play_channel2_to_4000,
     actor_script_play_channel1_to_8000, actor_script_add_no_shove_flags, actor_script_set_collision_size, actor_script_set_sharp_turn_script,
-    actor_script_skip_by_path_point_value, actor_script_wait_for_ground, func_15076760, actor_script_control_flame_jet,
+    actor_script_skip_by_path_point_value, actor_script_wait_for_ground, actor_script_noop_70,
+        actor_script_control_flame_jet,
     actor_script_start_attack_move, actor_script_set_impact_sound, actor_script_skip_if_behind_target, actor_script_find_target,
     actor_script_target_found_actor, actor_script_set_draw_type, actor_script_begin_move, actor_script_fade_out,
     actor_script_face_target_angle, actor_script_go_to_actor_id, actor_script_add_movement_control, actor_script_clear_movement_control,
@@ -2464,14 +2475,17 @@ void (*gActorScriptCommands[])(void) = {
     actor_script_begin_move, actor_script_skip_if_computer_player, actor_script_fade, actor_script_detach_parts,
     actor_script_clear_no_shove_flags, actor_script_change_move_flags, actor_script_go_to_path_point, actor_script_set_movement_rates,
     actor_script_next_path_point, func_150779A8, actor_script_skip_if_near, actor_script_go_to_player,
-    func_1507BB20, actor_script_move_unless_at_point, actor_script_play_sound_with_volume, actor_script_patrol,
-    actor_script_set_blend_and_move_flags, func_15076E48, actor_script_skip_by_available_action, actor_script_press_b,
+    actor_script_noop_108, actor_script_move_unless_at_point, actor_script_play_sound_with_volume, actor_script_patrol,
+    actor_script_set_blend_and_move_flags, actor_script_noop_113, actor_script_skip_by_available_action,
+        actor_script_press_b,
     actor_script_wait_until_ready, actor_script_hop_randomly, actor_script_press_buttons, actor_script_remove_time_1000,
     actor_script_set_root_offset, actor_script_scatter, actor_script_clear_task_attributes, actor_script_skip_if_target_slower,
     actor_script_set_death_action, actor_script_set_float_weight, actor_script_go_to_target, actor_script_set_health,
-    actor_script_jump_at_target, actor_script_set_script_of_actor, actor_script_skip_if_actor_stunned, func_1507735C,
-    actor_script_target_random_actor, actor_script_restore_target, actor_script_set_path_direction, func_1507735C,
-    func_1507735C, func_1507735C, actor_script_set_hit_rules, func_1507735C,
+    actor_script_jump_at_target, actor_script_set_script_of_actor, actor_script_skip_if_actor_stunned,
+        actor_script_shared_noop,
+    actor_script_target_random_actor, actor_script_restore_target, actor_script_set_path_direction,
+        actor_script_shared_noop,
+    actor_script_shared_noop, actor_script_shared_noop, actor_script_set_hit_rules, actor_script_shared_noop,
     actor_script_set_orbit, actor_script_set_landed_on_script, actor_script_play_sound, actor_script_set_sight_range,
     actor_script_skip_by_previous_path_point, actor_script_move_timed, actor_script_choose_target, actor_script_skip_by_path_point,
     actor_script_add_task_attributes, actor_script_set_script_by_id, actor_script_set_path_point, NULL,

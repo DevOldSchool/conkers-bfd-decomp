@@ -395,7 +395,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         if (owner != NULL) {
             owner->unk_129 = arg2[2];
         } else {
-            actor->unk222 = arg2[2];
+            actor->scriptTarget = arg2[2];
         }
         break;
     }
@@ -404,9 +404,9 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     case 0x19:
         if (arg2[2] < 0) {
-            actor->unk222 = arg2[2];
+            actor->scriptTarget = arg2[2];
         } else if (actor_slot_from_spawn_index(arg2[2] & 0xFFFF0FFF) != -1) {
-            actor->unk222 = actor_slot_from_spawn_index(arg2[2] & 0xFFFF0FFF);
+            actor->scriptTarget = actor_slot_from_spawn_index(arg2[2] & 0xFFFF0FFF);
         }
         break;
     case 0x1A:
@@ -521,7 +521,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         ((struct GameC4DC0Owner *)actor->extension)->unk_76 = arg2[2];
         break;
     case 0x29:
-        actor->unk251 = arg2[2];
+        actor->scriptState = arg2[2];
         break;
     case 0x2A:
         actor_take_hit(actor, arg2[2], (u16)arg2[3], -1);
@@ -622,7 +622,7 @@ s32 event_command_actor(s32 arg0, s32 arg1, s32 *arg2) {
         actor->scriptKey = arg2[2];
         break;
     case 0x39:
-        actor->unk221 = arg2[2];
+        actor->pathStep = arg2[2];
         break;
     case 0x3A: {
         f32 scale;
@@ -1222,7 +1222,7 @@ s32 event_query_actor(s32 arg0, s32 arg1, s32 *arg2) {
         }
         return 0;
     case 0xAD:
-        return obj->unk251;
+        return obj->scriptState;
     case 0xAE:
         return obj->xz_velocity;
     case 0xAF: {

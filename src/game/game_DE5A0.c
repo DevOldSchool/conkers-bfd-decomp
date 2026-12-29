@@ -114,9 +114,10 @@ void func_150B1484(Actor *owner) {
             }
         }
         if (owner->moveMode == 14) {
-            f32 travelTime = actor_distance_xz(&gActors[owner->unk222], owner) / owner->xz_velocity;
+            f32 travelTime = actor_distance_xz(&gActors[owner->scriptTarget], owner) / owner->xz_velocity;
 
-            owner->y_velocity = (gActors[owner->unk222].y_position + (f32)owner->unk224 - owner->y_position) / travelTime;
+            owner->y_velocity =
+                (gActors[owner->scriptTarget].y_position + (f32)owner->unk224 - owner->y_position) / travelTime;
             owner->gravity = 0.0f;
         } else {
             if (owner->moveMode == 1) {

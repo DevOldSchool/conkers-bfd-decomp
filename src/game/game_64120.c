@@ -978,7 +978,8 @@ s32 actor_look_find_candidate(f32 *output, s32 originJoint, s32 basisJoint, s32 
         dz *= dz;
         dy *= dy;
         distance = dx + dz + dy;
-        if (index == gActors[ownerIndex].unk222 && (gActors[ownerIndex].moveMode == 1 || gActors[ownerIndex].moveMode == 0xC)) {
+        if (index == gActors[ownerIndex].scriptTarget && (gActors[ownerIndex].moveMode == 1 ||
+             gActors[ownerIndex].moveMode == 0xC)) {
             distance = 0.0f;
         }
         if ((distance < radius && distance < *bestDistance) || preferredType == gActors[index].id) {

@@ -516,7 +516,7 @@ void actor_run_script_movement(Actor *arg0) {
             arg0->scriptCommand = (struct216 *)actor_find_script_command(1, arg0->sightScriptKey);
             arg0->scriptTimer = 0;
             arg0->unkA8 = arg0->unk_25B | 0x80;
-            arg0->unk222 = arg0->unk_25B;
+            arg0->scriptTarget = arg0->unk_25B;
         }
     }
     if (arg0->unk_25A != 0) {
@@ -524,7 +524,7 @@ void actor_run_script_movement(Actor *arg0) {
     }
     if (mode == 1 || mode == 0xC || mode == 2 || mode == 3 || mode == 9 || mode == 0xA ||
         (mode == 6 && !(arg0->moveFlags & 1))) {
-        targetIndex = arg0->unk222;
+        targetIndex = arg0->scriptTarget;
         target = &gActors[targetIndex];
         targetX = target->x_position;
         targetZ = target->z_position;
@@ -565,7 +565,7 @@ void actor_run_script_movement(Actor *arg0) {
                 arg0->scriptTimer = 0;
             }
             if (arg0->moveMode != 0xF) {
-                if (actor_path_area_contains(arg0, arg0->unk222) == 0) {
+                if (actor_path_area_contains(arg0, arg0->scriptTarget) == 0) {
                     arg0->scriptTimer = 0;
                 }
             }
@@ -641,14 +641,14 @@ void actor_run_script_movement(Actor *arg0) {
             if (best != 0) {
                 arg0->scriptCommand = (struct216 *)actor_find_script_command(0, arg0->foundScriptKey);
                 arg0->scriptTimer = 0;
-                arg0->unk222 = best - 1;
+                arg0->scriptTarget = best - 1;
                 arg0->unkA8 = best + 0x7F;
                 arg0->sightDelay = 5;
                 if (arg0->foundActorScriptKey != 0) {
                     gActorCurrent = gActors + best - 1;
                     (gActors + best - 1)->scriptCommand = (struct216 *)actor_find_script_command(0, arg0->foundActorScriptKey);
                     (gActors + best - 1)->scriptTimer = 0;
-                    (gActors + best - 1)->unk222 = gDebugActorIndex;
+                    (gActors + best - 1)->scriptTarget = gDebugActorIndex;
                     gActorCurrent = arg0;
                 }
             }
@@ -714,7 +714,7 @@ void actor_run_script_movement(Actor *arg0) {
                             arg0->scriptCommand = (struct216 *)actor_find_script_command(1, arg0->sightScriptKey);
                         }
                         arg0->scriptTimer = 0;
-                        arg0->unk222 = found - 1;
+                        arg0->scriptTarget = found - 1;
                         arg0->unkA8 = found + 0x7F;
                     }
                 }
@@ -722,9 +722,9 @@ void actor_run_script_movement(Actor *arg0) {
         }
         if (mode != 9) {
             if (mode == 6 || mode == 0xC) {
-                targetX = gActors[arg0->unk222].x_position;
-                targetZ = gActors[arg0->unk222].z_position;
-                targetY = gActors[arg0->unk222].y_position;
+                targetX = gActors[arg0->scriptTarget].x_position;
+                targetZ = gActors[arg0->scriptTarget].z_position;
+                targetY = gActors[arg0->scriptTarget].y_position;
             } else {
                 targetX = gSpawnPaths[arg0->spawnIndex][arg0->pathPointIndex + 1].x;
                 targetZ = gSpawnPaths[arg0->spawnIndex][arg0->pathPointIndex + 1].z;
@@ -736,7 +736,7 @@ void actor_run_script_movement(Actor *arg0) {
                 f32 offY;
 
                 if (mode == 6 && (arg0->moveFlags & 1)) {
-                    arg0->unk86 = gActors[arg0->unk222].facingAngle >> 8;
+                    arg0->unk86 = gActors[arg0->scriptTarget].facingAngle >> 8;
                 }
                 arg0->unk86 += arg0->orbitStep;
                 offX = arg0->orbitRadius * 16.0f;
@@ -753,8 +753,8 @@ void actor_run_script_movement(Actor *arg0) {
         targetY = arg0->y_position - targetY;
         if (mode == 6 && (arg0->moveFlags & 1) && fabsf(targetX) + fabsf(targetZ) < 100.0f) {
             speed = 0.0f;
-            targetX = gActors[arg0->unk222].x_position - arg0->x_position;
-            targetZ = arg0->z_position - gActors[arg0->unk222].z_position;
+            targetX = gActors[arg0->scriptTarget].x_position - arg0->x_position;
+            targetZ = arg0->z_position - gActors[arg0->scriptTarget].z_position;
             arg0->targetAngle = math_heading(targetX, targetZ, 0);
         } else if (arg0->stickSpeed >= 0.5f && !(arg0->movementControl & 0x40)) {
             arg0->targetAngle = math_heading(targetX, targetZ, 0);
@@ -805,7 +805,7 @@ void actor_run_script_movement(Actor *arg0) {
             if (arg0->sharpTurnScriptKey && arg0->xz_velocity > 15.0f) {
                 arg0->scriptCommand = (struct216 *)actor_find_script_command(6, arg0->sharpTurnScriptKey);
                 arg0->scriptTimer = 0;
-                arg0->unk222 = 0;
+                arg0->scriptTarget = 0;
             }
         }
         if ((mode == 0 || mode == 0xA) && distance < arriveDist) {
@@ -826,7 +826,7 @@ void actor_run_script_movement(Actor *arg0) {
             if (!(arg0->movementControl & 0x10)) {
                 arg0->scriptTimer = 0;
             }
-            arg0->pathPointIndex += arg0->unk221;
+            arg0->pathPointIndex += arg0->pathStep;
             arg0->pathPointIndex += count;
             arg0->pathPointIndex %= count;
             if (arg0->pathPointIndex < arg0->firstPathPoint) {
@@ -835,7 +835,8 @@ void actor_run_script_movement(Actor *arg0) {
         }
         angle = arg0->targetAngle;
         if (arg0->movementControl & 0x20000) {
-            angle = math_heading(gActors[arg0->unk222].x_position - arg0->x_position, arg0->z_position - gActors[arg0->unk222].z_position, 0);
+            angle = math_heading(gActors[arg0->scriptTarget].x_position - arg0->x_position,
+                                 arg0->z_position - gActors[arg0->scriptTarget].z_position, 0);
         }
         turnResult = actor_turn_towards((struct Game83300State585F0 *)arg0, accel, angle);
         rate2 = arg0->deceleration / 10.0f;
@@ -3310,7 +3311,7 @@ void actor_collide_with_actors(u8 *arg0, s32 arg1) {
                     actor_push_out_of_actor(self, other, dx, dy, dz, distance, combinedRadius, index);
                 }
                 if (other->id == 0x34) {
-                    if (other->unk251 == 2) {
+                    if (other->scriptState == 2) {
                         actor_collide_with_volume(self, other, x, y, z, scale, radius, index,
                                        120.0f, 250.0f, 120.0f, -130.0f, 0.0f);
                     } else {

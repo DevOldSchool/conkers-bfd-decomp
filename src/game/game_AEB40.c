@@ -670,7 +670,7 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
         actor->health = spawnRecord->healthAndFlags & 0xF;
         actor->moveTurnStep = spawnRecord->moveTurnStep;
         actor->faceTurnStep = actor->moveTurnStep;
-        actor->unk221 = 1;
+        actor->pathStep = 1;
         actor->defaultNearRange = spawnRecord->defaultNearRange;
         actor->sightRange = spawnRecord->sightRange;
         actor->moveAngle = spawnRecord->heading << 8;

@@ -590,8 +590,8 @@ struct Actor {
     /* 0x21E */ u8  pathPointIndex;  // point the actor goes to: entry + 1 of gSpawnPaths[spawnIndex]
     /* 0x21F */ u8  pathPointLimit;  // one past the last point; 0 for the whole path
     /* 0x220 */ u8  firstPathPoint;  // lowest value of pathPointIndex
-    s8  unk221;
-    u8  unk222;
+    /* 0x221 */ s8  pathStep;  // thrown objects reuse this as an actor slot, -1 for none
+    /* 0x222 */ u8  scriptTarget;  // index in gActors
     /* 0x223 */ u8  moveMode;  // how the running script command moves the actor: 0 to a path point, 1 chase, 2 flee, 3 charge, 4 jump to a path point, 5 orbit a path point, 6 orbit the target, 8 stand without gravity, 9 and 0xC go to the target, 0xA patrol, 0xD turn, 0xE chase in flight, 0xF chase outside the area, 0x10 intercept, 0x11 zigzag
     s16 unk224;
     u8  unk226;  // tilt scale; for path flyers the height-tracking width (0 off, 0xFF falls)
@@ -634,7 +634,7 @@ struct Actor {
     /* 0x24E */ u8  wallScriptKey;  // script started when the collision check moves the actor in x or z; 0 off; cleared then and whenever an animation starts
     /* 0x24F */ u8  turnAnimationSet;  // row + 1 of D_80099A3C, 0 none
     /* 0x250 */ u8  turnAnimationRate;  // low 7 bits: rate of the turn animation
-    u8  unk251;
+    /* 0x251 */ u8  scriptState;  // actor_script_set_state
     /* 0x252 */ u8  fallAction;  // action that picks the reaction once the actor is more than fallActionHeight below fallStartY; 0 none
     /* 0x253 */ u8  fallActionHeight;  // units of 8
     /* 0x254 */ u8  hitPlayerScriptKey;  // script started when its attack hits an actor with interaction_state 1; 0 off

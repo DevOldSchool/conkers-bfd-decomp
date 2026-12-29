@@ -83,7 +83,7 @@ void race_use_item(Actor *racer, s32 action) {
         created->owner = gDebugActorIndex + 1;
     }
     if (created != 0 && ((variant * 0x1E) + 0x1E) != 0x1E) {
-        created->unk221 = -1;
+        created->pathStep = -1;
         sourceEntry = race_entry_find_by_actor((s32)racer);
         if (sourceEntry != -1) {
             newEntry = race_entry_allocate_extra((u8 *)created);

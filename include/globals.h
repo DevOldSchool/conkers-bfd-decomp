@@ -2483,7 +2483,7 @@ extern u32 D_800CC454;
 extern u8 D_800CC49A;
 extern f32 D_800CC49C;
 extern u8 D_800CC4B3[];
-extern u8 D_800CC521;
+extern u8 gFirstActorScriptState;
 extern u8 D_800CC544;
 extern struct197 *gFirstActorAnimation;
 extern u8 gFirstActorPoseFlags;

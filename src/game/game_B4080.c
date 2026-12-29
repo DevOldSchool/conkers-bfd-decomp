@@ -1734,7 +1734,7 @@ s32 bot_table_update(void) {
                     goto targeted;
                 }
                 state = actor->scriptKey;
-                actor->unk222 = targets[i] - 2;
+                actor->scriptTarget = targets[i] - 2;
                 if (state != 4 && state != 5) {
                     player_set_script_key_command(i, 4);
                 }

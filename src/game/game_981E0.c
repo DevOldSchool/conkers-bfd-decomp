@@ -941,7 +941,7 @@ void *thrown_object_create(f32 yaw, f32 horizontalSpeed, f32 verticalSpeed, f32 
     }
     if (launchFlags & 0x10)
     {
-        leader = &gActors[gActorCurrent->unk222];
+        leader = &gActors[gActorCurrent->scriptTarget];
         math_heading_offset(leader->moveAngle, leader->xz_velocity * 4.0f, 0.0f, &offsetX, &offsetZ, &offsetY);
         destX = leader->x_position + offsetX;
         destZ = leader->z_position + offsetZ;
@@ -967,7 +967,7 @@ void *thrown_object_create(f32 yaw, f32 horizontalSpeed, f32 verticalSpeed, f32 
     actor->counter2 = 0xFF;
     if (launchFlags & 0x20)
     {
-        actor->homingTarget = (actor->counter2 = gActorCurrent->unk222);
+        actor->homingTarget = (actor->counter2 = gActorCurrent->scriptTarget);
     }
     actor->homingHalfAngle = 0x26;
     if (skipAttack == 0)
@@ -1341,11 +1341,11 @@ void actor_event_ground_puff(void) {
     }
     actor_create_ground_puff(gDebugActorIndex, 0, 0x18, 0, 0x199, 4, 0xAA, 0xFF, 0);
 }
-void func_15076760(void);
+void actor_script_noop_70(void);
 
 void actor_event_copy_script_argument(void) {
     gActorScriptArgument0 = (s8) gActorEventParameter;
-    func_15076760();
+    actor_script_noop_70();
 }
 void actor_event_set_xz_velocity(void) {
     gActorCurrent->xz_velocity = (f32) gActorEventParameter;
@@ -3204,7 +3204,7 @@ void actor_event_throw_rider(void) {
         } else {
             mode = 0x32;
             base->moveAngle = gActorCurrent->moveAngle;
-            if (gActorCurrent->unk251 != 0) {
+            if (gActorCurrent->scriptState != 0) {
                 base->fallStartY = gFirstActorY + 800.0f;
             }
             visible = 0;
@@ -3361,7 +3361,7 @@ void actor_event_spawn_child(void) {
                 actor->y_position = gActorCurrent->y_position;
                 actor->z_position = gActorCurrent->z_position;
                 if (gMultiplayer != 0 && gActorCurrent->id == 0x53) {
-                    gActorCurrent->unk222 = actor - gActors;
+                    gActorCurrent->scriptTarget = actor - gActors;
                 }
                 if (gLevel == LEVEL_WMP_RAPTOR && actor->id == 0x16) {
                     actor->hiddenParts |= 2;
@@ -3378,12 +3378,12 @@ void actor_event_grab_target(void) {
     u8 value;
     Actor *actor;
 
-    if ((gMultiplayer == 0) && (gActorCurrent->unk222 == 0)) {
+    if ((gMultiplayer == 0) && (gActorCurrent->scriptTarget == 0)) {
         return;
     }
     value = gActorEventParameter;
     high_value = gActorEventParameter >> 16;
-    actor = &gActors[gActorCurrent->unk222];
+    actor = &gActors[gActorCurrent->scriptTarget];
     actor->parentIndexPlusOne = gDebugActorIndex + 1;
     actor->parentJoint = high_value;
     actor->unk101 = 4;
@@ -3403,7 +3403,7 @@ void actor_event_attach_target(void);
 
 void actor_event_attach_target(void) {
     s32 value = gActorEventParameter >> 16;
-    Actor *record = &gActors[gActorCurrent->unk222];
+    Actor *record = &gActors[gActorCurrent->scriptTarget];
 
     record->parentIndexPlusOne = gDebugActorIndex + 1;
     record->parentJoint = value;
@@ -3881,7 +3881,8 @@ void animation_end_play_idle(void) {
 void func_15073C48(void) {
 }
 void actor_event_fly_at_target_height(void) {
-    gActorCurrent->unk224 = (s16) (s32) (*(f32 *)((u8 *) &gFirstActorY + (gActorCurrent->unk222 * 0x32C)) + (f32) gActorEventParameter);
+    gActorCurrent->unk224 = (s16) (s32) (*(f32 *)((u8 *) &gFirstActorY + (gActorCurrent->scriptTarget * 0x32C)) +
+                                             (f32) gActorEventParameter);
 }
 /* Call context: actor_find_active_by_id: unique active project prototype */
 Actor *actor_find_active_by_id(s32);
@@ -4120,7 +4121,7 @@ void actor_event_spawn_projectile(void) {
         gActors[index].y_velocity = actor->y_velocity;
         gActors[index].immune = 0xFF;
         gActors[index].y_position = actor->y_position - 40.0f;
-        gActors[index].unk222 = actor->unk222;
+        gActors[index].scriptTarget = actor->scriptTarget;
     }
     gActors[index].scriptKey = state;
     gActors[index].health |= 0x80;

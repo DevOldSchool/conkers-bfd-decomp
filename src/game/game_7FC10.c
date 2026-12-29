@@ -80,7 +80,7 @@ void actor_update_flight(Actor *actor) {
     actor->noShoveFlags |= 0x10000;
     actor->counter2 = 10;
     if (actor->id == 0xA) {
-        targetY = gActors[actor->unk222].y_position + 80.0f;
+        targetY = gActors[actor->scriptTarget].y_position + 80.0f;
     } else {
         targetY = gSpawnPaths[actor->spawnIndex][actor->pathPointIndex + 1].y;
     }
@@ -88,10 +88,10 @@ void actor_update_flight(Actor *actor) {
         targetY = actor->unk224;
     }
     if (actor->moveMode == 0xE || actor->moveMode == 3) {
-        targetY = gActors[actor->unk222].y_position - 40.0f;
+        targetY = gActors[actor->scriptTarget].y_position - 40.0f;
     }
     if (actor->id == 0x4F || actor->id == 0x83) {
-        if (actor->unk251 == 1) {
+        if (actor->scriptState == 1) {
             updateRoll = 0;
             actor->pitch = (u32)math_heading(actor->xz_velocity, actor->y_velocity, 0) * -0.005493164f;
         } else {
@@ -102,7 +102,7 @@ void actor_update_flight(Actor *actor) {
         }
     }
     if (actor->id == 8) {
-        targetY = gActors[actor->unk222].y_position - 40.0f;
+        targetY = gActors[actor->scriptTarget].y_position - 40.0f;
         if (actor->unk224 != 0) {
             targetY = actor->unk224;
         }

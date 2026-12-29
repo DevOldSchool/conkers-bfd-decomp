@@ -664,11 +664,11 @@ void actor_update_timed_attachment(Actor *actor) {
     TimedProjectileRelease release;
 
     actor->noShoveFlags |= 0x04000000;
-    if (actor->unk222 != 0 && actor->parentIndexPlusOne == 0) {
+    if (actor->scriptTarget != 0 && actor->parentIndexPlusOne == 0) {
         actor->old_x_position = gActors[actor->owner - 1].x_position;
         actor->old_y_position = gActors[actor->owner - 1].y_position;
         actor->old_z_position = gActors[actor->owner - 1].z_position;
-        actor->unk222 = 0;
+        actor->scriptTarget = 0;
     }
     actor_move(actor);
     actor_apply_gravity(actor);
@@ -681,7 +681,7 @@ void actor_update_timed_attachment(Actor *actor) {
     if (index != 0) {
         s32 kind;
 
-        actor->unk222 = index;
+        actor->scriptTarget = index;
         kind = gActors[index - 1].animationId.uh;
         if (kind == 0x1F9) {
             mode = 2;

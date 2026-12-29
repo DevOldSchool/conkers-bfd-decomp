@@ -139,15 +139,15 @@ void target_rings_update(TargetRingTimer *timer) {
         timer->timer = -1;
         return;
     }
-    if (emitter->previousTargetIndex != target->unk222) {
-        if (target->unk222 != 0) {
+    if (emitter->previousTargetIndex != target->scriptTarget) {
+        if (target->scriptTarget != 0) {
             emitter->count = 3;
             emitter->pending = 0.0f;
         }
     }
-    emitter->previousTargetIndex = target->unk222;
-    if (target->unk222) {
-        actor_request_tint(&gActors[target->unk222], 0xFF, 0, 0, 0x50, 0, 0xF);
+    emitter->previousTargetIndex = target->scriptTarget;
+    if (target->scriptTarget) {
+        actor_request_tint(&gActors[target->scriptTarget], 0xFF, 0, 0, 0x50, 0, 0xF);
     }
     if (target->jointMatrices != 0 && emitter->count > 0) {
         emitter->pending += 0.148f * gFrameTimeStep;

@@ -181,7 +181,7 @@ void damage_stages_advance(DamageStageEffect *effect) {
 
         actor = gActors;
         for (i = 0; i < 25; i++) {
-            if (actor->id == 0x98 && actor->animationId.uh == 0x1EB && actor->unk222 == 0) {
+            if (actor->id == 0x98 && actor->animationId.uh == 0x1EB && actor->scriptTarget == 0) {
                 matches++;
             }
             actor++;

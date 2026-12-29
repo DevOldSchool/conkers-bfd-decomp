@@ -58,7 +58,7 @@ void func_150F34F4(Actor *owner) {
     floor = 0.0f;
     owner->unkAB = 1;
     owner->counter2 = 1;
-    owner->unk222 = 0;
+    owner->scriptTarget = 0;
     gActorButtonsPressed = gControllerPressed[0];
     gActorPad = gPlayerControllers[0];
     if ((gViewLastIndex >= gDebugActorIndex) && (gWipeOpenStages[gDebugActorIndex] != 0) &&
@@ -144,7 +144,7 @@ void func_150F34F4(Actor *owner) {
                 if ((gActors[i].interaction_state != 0) && (gActors[i].health != 0) && (gActors[i].heightAboveGround == 0.0f) && (gActors[i].scriptKey != 0x21) && ((gActors[i].id == 0x9C) || (gActors[i].id == 0x9D))) {
                     dist = actor_distance_xz(gActorCurrent, &gActors[i]);
                     if (dist < best) {
-                        owner->unk222 = i;
+                        owner->scriptTarget = i;
                         best = dist;
                     }
                 }

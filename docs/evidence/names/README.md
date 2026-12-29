@@ -191,6 +191,7 @@
 | Music channel updates, waiting for review | [Sequence notifications, control changes and tune callbacks](music_channel_updates_names.md) |
 | Sequence playback and storage, waiting for review | [Pause events, player slots, sequence buffers and audio heap](sequence_player_storage_names.md) |
 | Music records and GAME requests, waiting for review | [Player gains, cutscene skips, door state and the channel cue](music_record_gains_names.md) |
+| Actor script targets and command slots, waiting for review | [Target selection, script state, path steps and empty command handlers](actor_script_targets_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

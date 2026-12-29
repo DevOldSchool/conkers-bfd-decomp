@@ -14,9 +14,9 @@ func_1506DDB8 = 0x1506DDB8; // type:func size:0x8
 func_1507304C = 0x1507304C; // type:func size:0x8
 func_15073C48 = 0x15073C48; // type:func size:0x8
 func_15073F54 = 0x15073F54; // type:func size:0x8
-func_15076600 = 0x15076600; // type:func size:0x8
-func_15076E48 = 0x15076E48; // type:func size:0x8
-func_1507735C = 0x1507735C; // type:func size:0x8
+actor_script_noop_61 = 0x15076600; // type:func size:0x8
+actor_script_noop_113 = 0x15076E48; // type:func size:0x8
+actor_script_shared_noop = 0x1507735C; // type:func size:0x8
 
 // Registered empty bodies whose original ASM navigation splits disappear when
 // their source units become C ranges. Preserve these boundaries on clean splits.
@@ -9159,3 +9159,9 @@ gAudioHeapStorage = 0x80044B20;
 music_omit_on_skip = 0x1000E134; // type:func
 music_set_rock_solid_door_state = 0x1000E75C; // type:func
 music_clear_channel_cue = 0x1000E8C4; // type:func
+
+// Actor script targets and command slots. Evidence: docs/evidence/names/actor_script_targets_names.md
+actor_script_fade_music_pair = 0x150762B0; // type:func
+actor_script_noop_70 = 0x15076760; // type:func
+actor_script_noop_108 = 0x1507BB20; // type:func
+gFirstActorScriptState = 0x800CC521;

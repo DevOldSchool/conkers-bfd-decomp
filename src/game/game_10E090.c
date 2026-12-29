@@ -28,7 +28,7 @@ void func_150E0BE0(Actor *actor) {
             counter = updated & 0xFF;
         }
         if (counter >= 5) {
-            counter = actor->unk251;
+            counter = actor->scriptState;
             if (counter != 3) {
                 actor->targetAngle = D_800CC346;
                 actor->scriptCommand = 0;

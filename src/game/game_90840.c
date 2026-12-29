@@ -115,7 +115,7 @@ typedef struct PlayerActionState {
 u16 math_heading(f32, f32, s32);
 
 s16 player_target_heading(Actor *actor) {
-    Actor *target = &gActors[actor->unk222];
+    Actor *target = &gActors[actor->scriptTarget];
 
     return math_heading(target->x_position - actor->x_position, actor->z_position - target->z_position, 0);
 }
@@ -1949,7 +1949,7 @@ s32 player_dispatch_context_action(Actor *actor, s32 held, s32 pressed, f32 dela
         break;
     case 0xB:
         if (actor->animationId.uh == 0x68) {
-            if (actor->animation->animationTime < 68.0f && actor->unk222 != 0) {
+            if (actor->animation->animationTime < 68.0f && actor->scriptTarget != 0) {
                 gActorAimYawTarget = actor->facingAngle - player_target_heading(actor) - 0x2000;
             }
             anim = 999;

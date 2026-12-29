@@ -25365,7 +25365,7 @@
           },
           "size_bytes": 36,
           "state": "matched",
-          "symbol": "func_150762B0",
+          "symbol": "actor_script_fade_music_pair",
           "vram": "0x150762B0"
         }
       },
@@ -25545,7 +25545,7 @@
           },
           "size_bytes": 8,
           "state": "matched",
-          "symbol": "func_15076600",
+          "symbol": "actor_script_noop_61",
           "vram": "0x15076600"
         }
       },
@@ -25635,7 +25635,7 @@
           },
           "size_bytes": 8,
           "state": "matched",
-          "symbol": "func_15076760",
+          "symbol": "actor_script_noop_70",
           "vram": "0x15076760"
         }
       },
@@ -25887,7 +25887,7 @@
           },
           "size_bytes": 8,
           "state": "matched",
-          "symbol": "func_15076E48",
+          "symbol": "actor_script_noop_113",
           "vram": "0x15076E48"
         }
       },
@@ -26103,7 +26103,7 @@
           },
           "size_bytes": 8,
           "state": "matched",
-          "symbol": "func_1507735C",
+          "symbol": "actor_script_shared_noop",
           "vram": "0x1507735C"
         }
       },
@@ -28533,7 +28533,7 @@
           },
           "size_bytes": 8,
           "state": "matched",
-          "symbol": "func_1507BB20",
+          "symbol": "actor_script_noop_108",
           "vram": "0x1507BB20"
         }
       },
