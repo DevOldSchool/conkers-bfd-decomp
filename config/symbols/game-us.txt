@@ -7681,3 +7681,20 @@ actor_stop_particle_lists = 0x15190518; // type:func
 character_fire_event = 0x15190550; // type:func
 character_fire_swap_damage_source = 0x151906E0; // type:func
 particle_list_destroy_for_owner = 0x151D33FC; // type:func
+
+// Character fire particles and rising beams. Evidence: docs/evidence/names/character_fire_beams_names.md
+character_fire_emit = 0x1518F8E0; // type:func
+character_fire_follow_joint = 0x1518FC04; // type:func
+character_fire_follow_joint_upright = 0x1518FC44; // type:func
+character_fire_release_beam = 0x1518FC84; // type:func
+listed_particle_unlink = 0x151D2DAC; // type:func
+rising_beam_create = 0x1514B8E4; // type:func
+rising_beam_vary_size_and_frame_speed = 0x1514BC08; // type:func
+rising_beam_update_initial_size = 0x1514BE00; // type:func
+rising_beam_update_released_size = 0x1514BF7C; // type:func
+rising_beam_blend_tip = 0x1514BE20; // type:func
+rising_beam_set_upright_tip = 0x1514BF50; // type:func
+rising_beam_integrate_velocity = 0x1514BF9C; // type:func
+rising_beam_update_motion = 0x1514C258; // type:func
+rising_beam_update_upright_motion = 0x1514C288; // type:func
+rising_beam_start_second_phase = 0x1514C2B8; // type:func

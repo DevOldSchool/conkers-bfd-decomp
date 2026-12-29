@@ -199,10 +199,10 @@ typedef struct Game1D6570Payload {
 
 void *memcpy(void *, const void *, u32);
 f32 random_fraction(void);
-s32 func_1514B8E4(s32, f32 *, s16, s32, s32, f32, f32, f32,
+s32 rising_beam_create(s32, f32 *, s16, s32, s32, f32, f32, f32,
     u8, u8, u8, s32, u8, s16, s16, s32, u8, s32);
 
-/* What func_1514B8E4 makes: a beam with 0x50 bytes of its own before the payload of the caller. */
+/* What rising_beam_create makes: a beam with 0x50 bytes of its own before the payload of the caller. */
 typedef struct Game1D6570RisingBeam {
     BeamEffect beam;
     u8 unk_110[0x50];
@@ -237,7 +237,7 @@ void func_151A9634(Game1D6570Actor *arg0, s32 arg1, s32 arg2, s32 arg3) {
         kind = choice;
     }
     flags = (emitter->flags28 & 2) ? 0 : 2;
-    result = func_1514B8E4(arg1, position,
+    result = rising_beam_create(arg1, position,
         (s16)(random1 % (u32)(emitter->field12 + 1) + emitter->field10),
         (random2 % (u32)(emitter->field1A + 1) + emitter->field18) & 0xFF,
         0, 0.0f, 1.0f, 1.0f, 0x21, 0x23, 2, kind, flags,

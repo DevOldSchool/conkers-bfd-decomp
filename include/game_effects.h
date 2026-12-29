@@ -1372,28 +1372,28 @@ typedef struct CharacterFireSettings {
     f32 rateRange;
     f32 burst;          // character_fire_burst: counter = burst + burstRange * random
     f32 burstRange;
-    f32 width;          // func_1518F8E0: the particle's size is width + widthRange * random by height + heightRange * random
+    f32 width;          // width + widthRange times a random fraction, likewise for height
     f32 height;
     f32 widthRange;
     f32 heightRange;
-    u8 frame;           // fourth argument of func_1514B8E4: frame + random % (frameRange + 1)
-    u8 frameRange;
+    u8 alpha;           // fourth argument of rising_beam_create: alpha + random % (alphaRange + 1)
+    u8 alphaRange;
     s16 duration;       // duration + random % (durationRange + 1)
     s16 durationRange;
     u8 unk_26[2];        // zero, copied but not read
-    s32 limit;          // func_1518F8E0 spawns while the effect's count is below it
-    f32 scale;          // func_1518FC84: the factor of the particle's velocity
-    f32 base;
-    f32 range;
-    f32 riseHeight;
-    s16 unk_3C;         // func_1518FC84 copies it to unk_6C of the particle
-    s16 unk_3E;         // and this to unk_6E
-    s16 minTime;
-    s16 timeRange;
+    s32 limit;          // character_fire_emit spawns while the effect's count is below it
+    f32 velocityScale;  // release velocity per unit of displacement
+    f32 acceleration;
+    f32 accelerationRange;
+    f32 retention;
+    s16 fadeTime;       // the beam starts fading below this time
+    s16 fadeRate;       // alpha per remaining tick
+    s16 minLife;
+    s16 lifeRange;
     s32 pointSet;          // index into gEmissionPointSets, gEmissionPointCounts and gEmissionPointAssetIds
-    u8 flags;           // bit 0 picks the particle's draw kind and its end callback
+    u8 flags;           // bit 0 picks upright attachment and movement after release
     u8 unk_49[3];        // zero, copied but not read
-    f32 unk_4C;         // eighth argument of func_1514B8E4
+    f32 tipBlend;       // eighth argument of rising_beam_create
 } CharacterFireSettings;
 
 typedef struct CharacterFirePacket {
@@ -1682,12 +1682,12 @@ typedef struct MuzzleFlashLink {
     Vec3f points[2];
 } MuzzleFlashLink;
 
-/* The payload of func_1514B8E4's beams; the bytes that the caller asks for follow. */
-typedef struct Game177B50Motion {
+/* rising_beam_create adds any caller storage after this motion record. */
+typedef struct RisingBeamMotion {
     f32 values[14];
-    Vec3f direction;        // the velocity
-    Vec3f velocity;         // x: gravity, added to direction.y; y: damping of direction per tick
-} Game177B50Motion;
+    Vec3f velocity;
+    Vec3f parameters;  // vertical acceleration, per-tick retention and tip blend
+} RisingBeamMotion;
 
 /* The payload of the text effects that caption_create makes. */
 typedef struct GameFD1D0TextCursor {

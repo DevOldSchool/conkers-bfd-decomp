@@ -2023,8 +2023,8 @@ s32 func_151CEA20(void *);
 s32 lightning_beam_update(void *);
 s32 lightning_beam_flare_update(u8 *);
 s32 flamethrower_beam_move(void *);
-s32 func_1514C258(s32);
-s32 func_1514C288(s32);
+s32 rising_beam_update_motion(s32);
+s32 rising_beam_update_upright_motion(s32);
 s32 beam_effect_grow_by_xz_rates(void *);
 s32 beam_effect_bob_and_spin(u8 *);
 s32 slow_bullet_trail_update(u8 *);
@@ -2066,8 +2066,8 @@ s32 func_151022AC(u8 *);
 s32 flare_beam_flicker_size(u8 *);
 s32 flare_beam_cycle_size(void *);
 s32 flamethrower_beam_shrink_and_fade(u8 *);
-void func_1514BE00(u8 *);
-void func_1514BF7C(u8 *);
+void rising_beam_update_initial_size(u8 *);
+void rising_beam_update_released_size(u8 *);
 s32 func_151BE210(u8 *);
 s32 func_150D317C(BeamEffect *);
 s32 func_150D4CC4(void *);
@@ -2076,7 +2076,7 @@ s32 flare_beam_pulse_size(u8 *);
 s32 func_151BE6CC(void *);
 s32 func_150FD514(BeamEffect *);
 s32 flame_emit_puff_on_expiry(void *);
-s32 func_1514C2B8(void *);
+s32 rising_beam_start_second_phase(void *);
 void * func_15149FD0(void *, s16);
 void * beam_build_vertices_to_progress(void *, s16);
 void * joint_particle_build_swing_vertices(void *, s16);
@@ -2198,8 +2198,8 @@ s32 (*gBeamEffectUpdateCallbacks[])(void *) = {
     (BeamUpdateCallback)lightning_beam_update,
     (BeamUpdateCallback)lightning_beam_flare_update,
     (BeamUpdateCallback)flamethrower_beam_move,
-    (BeamUpdateCallback)func_1514C258,
-    (BeamUpdateCallback)func_1514C288,
+    (BeamUpdateCallback)rising_beam_update_motion,
+    (BeamUpdateCallback)rising_beam_update_upright_motion,
     (BeamUpdateCallback)beam_effect_grow_by_xz_rates,
     (BeamUpdateCallback)beam_effect_bob_and_spin,
     (BeamUpdateCallback)slow_bullet_trail_update,
@@ -2245,8 +2245,8 @@ s32 (*gBeamEffectUpdateCallbacks2[])(void *) = {
     (BeamUpdateCallback)flare_beam_flicker_size,
     (BeamUpdateCallback)flare_beam_cycle_size,
     (BeamUpdateCallback)flamethrower_beam_shrink_and_fade,
-    (BeamUpdateCallback)func_1514BE00,
-    (BeamUpdateCallback)func_1514BF7C,
+    (BeamUpdateCallback)rising_beam_update_initial_size,
+    (BeamUpdateCallback)rising_beam_update_released_size,
     (BeamUpdateCallback)func_151BE210,
     (BeamUpdateCallback)func_150D317C,
     (BeamUpdateCallback)func_150D4CC4,
@@ -2258,7 +2258,7 @@ s32 (*gBeamEffectUpdateCallbacks2[])(void *) = {
 s32 (*gBeamEffectExpiredCallbacks[])(void *) = {
     NULL,
     (BeamUpdateCallback)flame_emit_puff_on_expiry,
-    (BeamUpdateCallback)func_1514C2B8,
+    (BeamUpdateCallback)rising_beam_start_second_phase,
 };
 BeamVertexCallback gBeamEffectVertexCallbacks[] = {
     (BeamVertexCallback)beam_effect_build_scaled_quad_vertices,

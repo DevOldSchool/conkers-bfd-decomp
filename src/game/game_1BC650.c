@@ -196,13 +196,13 @@ s32 character_fire_create_from_settings(Actor *owner, s32 settings, s16 duration
     }
     return (s32)result;
 }
-extern void func_1518F8E0(void *arg0);
+extern void character_fire_emit(void *arg0);
 
 s32 character_fire_update(ParticleListEffect *parent) {
     CharacterFirePacket *packet = (CharacterFirePacket *)(parent + 1);
 
     packet->accumulator += (packet->record.rate + (random_fraction() * packet->record.rateRange)) * gFrameTimeStep;
-    func_1518F8E0(parent);
+    character_fire_emit(parent);
     if (packet->updateCallback != -1) {
         return gCharacterFireUpdateCallbacks[packet->updateCallback](parent);
     }
@@ -222,25 +222,25 @@ void character_fire_burst(ParticleListEffect *parent) {
 
     payload = (f32 *)(parent + 1);
     *payload = payload[3] + (payload[4] * random_fraction());
-    func_1518F8E0(parent);
+    character_fire_emit(parent);
 }
 void matrix_transform_offset(const f32 *, f32 *, s32);
-void *func_1514B8E4(Vec3f *, f32 *, s16, u8, Vec3f *, f32, f32, f32,
+void *rising_beam_create(Vec3f *, f32 *, s16, u8, Vec3f *, f32, f32, f32,
                     u8, u8, u8, s32, u8, s16, s16, s32, u8, s32);
 void *listed_particle_create(void *, void *, s32, u8, s32);
 
 typedef struct {
-    void *source;
-    u8 owner;
-    u8 pad5[3];
-    Vec3f position;
-    u8 frame;
-    u8 pad15;
+    void *actor;
+    u8 actorKey;
+    u8 unk_5[3];
+    Vec3f offset;
+    u8 joint;
+    u8 unk_15;
     s16 duration;
-    u8 enabled, callback, endCallback, pad1B;
+    u8 flags, updateCallback, endCallback, unk_1B;
     s32 effect;
-    void *parent;
-} Game1BC650Motion;
+    void *list;
+} ListedParticleParams;
 
 /* One row of the point set that gEmissionPointSets holds for a character model. */
 typedef struct ModelEmissionPoint {
@@ -249,15 +249,15 @@ typedef struct ModelEmissionPoint {
     Vec3f offset;         // from the joint
 } ModelEmissionPoint;
 
-void func_1518F8E0(void *parent) {
+void character_fire_emit(void *parent) {
     Actor *source;
     CharacterFirePacket *state;
     f32 sizes[2];
     Vec3f position;
-    s32 model;
+    s32 setIndex;
     ModelEmissionPoint *entry;
     void *effect;
-    Game1BC650Motion motion;
+    ListedParticleParams motion;
 
     source = ((CharacterFireEffect *)parent)->list.actor;
     if (((CharacterFireEffect *)parent)->packet.accumulator > 1.0f) {
@@ -265,31 +265,33 @@ void func_1518F8E0(void *parent) {
         if ((source->jointMatrices != NULL) && ((source->hiddenViews & 15) != 15)) {
             do {
                 if (((CharacterFireEffect *)parent)->list.count < state->record.limit) {
-                    model = state->record.pointSet;
-                    entry = (ModelEmissionPoint *)gEmissionPointSets[model] +
-                            random_u32() % (u16)gEmissionPointCounts[model];
+                    setIndex = state->record.pointSet;
+                    entry = (ModelEmissionPoint *)gEmissionPointSets[setIndex] +
+                            random_u32() % (u16)gEmissionPointCounts[setIndex];
                     sizes[0] = state->record.width + state->record.widthRange * random_fraction();
                     sizes[1] = state->record.height + state->record.heightRange * random_fraction();
                     matrix_transform_offset(&entry->offset.x, (f32 *)&position,
                                             (s32)&source->jointMatrices[entry->joint]);
-                    effect = func_1514B8E4(&position, sizes, -1,
-                        state->record.frame + random_u32() % (u32)(state->record.frameRange + 1),
-                        &gVectorZero, 0.0f, 1.0f, state->record.unk_4C,
+                    effect = rising_beam_create(&position, sizes, -1,
+                        state->record.alpha + random_u32() % (u32)(state->record.alphaRange + 1),
+                        &gVectorZero, 0.0f, 1.0f, state->record.tipBlend,
                         0, 0x23, 0, (random_u32() & 1) ? 0x13 : 0x14, 1, 1, 255, 0,
                         ((CharacterFireEffect *)parent)->list.unk_0C, ((CharacterFireEffect *)parent)->list.link.group);
                     if (effect != NULL) {
-                        motion.source = source;
-                        motion.owner = source->unique_id;
-                        motion.position = entry->offset;
-                        motion.frame = entry->joint;
+                        motion.actor = source;
+                        motion.actorKey = source->unique_id;
+                        motion.offset = entry->offset;
+                        motion.joint = entry->joint;
                         motion.duration = state->record.duration + random_u32() % (u32)(state->record.durationRange + 1);
-                        motion.enabled = 1;
-                        if (state->record.flags & 1) motion.callback = 1;
-                        else motion.callback = 0;
+                        motion.flags = 1;
+                        if (state->record.flags & 1) motion.updateCallback = 1;
+                        else motion.updateCallback = 0;
                         motion.endCallback = 0;
-                        motion.parent = parent;
+                        motion.list = parent;
                         motion.effect = (s32)effect;
-                        listed_particle_create(&motion, &position, 0, ((CharacterFireEffect *)parent)->list.unk_0C, ((CharacterFireEffect *)parent)->list.link.group);
+                        listed_particle_create(&motion, &position, 0,
+                            ((CharacterFireEffect *)parent)->list.unk_0C,
+                            ((CharacterFireEffect *)parent)->list.link.group);
                     }
                 }
                 state->accumulator -= 1.0f;
@@ -302,101 +304,101 @@ void func_1518F8E0(void *parent) {
     }
 }
 
-extern void func_1514BE20(s32 arg0);
+extern void rising_beam_blend_tip(s32 arg0);
 
-s32 func_1518FC04(ListedParticleEffect *arg0, void *arg1) {
+s32 character_fire_follow_joint(ListedParticleEffect *particle, void *position) {
     BeamEffect *effect;
 
-    effect = arg0->effect;
-    effect->position = *(Vec3f *)arg1;
-    func_1514BE20((s32) effect);
+    effect = particle->effect;
+    effect->position = *(Vec3f *)position;
+    rising_beam_blend_tip((s32) effect);
     return 1;
 }
 
-s32 func_1518FC44(ListedParticleEffect *arg0, void *arg1) {
+s32 character_fire_follow_joint_upright(ListedParticleEffect *particle, void *position) {
     BeamEffect *effect;
 
-    effect = arg0->effect;
-    effect->position = *(Vec3f *)arg1;
-    func_1514BF50(effect);
+    effect = particle->effect;
+    effect->position = *(Vec3f *)position;
+    rising_beam_set_upright_tip(effect);
     return 1;
 }
-typedef struct Game1BC650EmitterParams {
+typedef struct CharacterFireReleaseSettings {
     u8 unk_0[0x30];
-    f32 scale;
-    f32 base;
-    f32 range;
-    f32 height;
-    s16 unk_40;
-    s16 unk_42;
-    s16 minTime;
-    s16 timeRange;
+    f32 velocityScale;
+    f32 acceleration;
+    f32 accelerationRange;
+    f32 retention;
+    s16 fadeTime;
+    s16 fadeRate;
+    s16 minLife;
+    s16 lifeRange;
     u8 unk_48[4];
     u8 flags;
-} Game1BC650EmitterParams;
+} CharacterFireReleaseSettings;
 
-typedef struct Game1BC650EmitterSettings {
+typedef struct CharacterFireReleaseList {
     u8 unk_0[0x30];
-    Game1BC650EmitterParams params;
-} Game1BC650EmitterSettings;
+    CharacterFireReleaseSettings params;
+} CharacterFireReleaseList;
 
-typedef struct Game1BC650EmitterTransform {
+typedef struct RisingBeamReleaseMotion {
     u8 unk_0[0x38];
     f32 velocity[3];
-    f32 value;
-    f32 height;
-} Game1BC650EmitterTransform;
+    f32 acceleration;
+    f32 retention;
+} RisingBeamReleaseMotion;
 
-typedef struct Game1BC650EmitterObject {
+typedef struct ReleasedFireBeam {
     u8 unk_0[0x1C];
     s16 timer;
     u8 unk_1E[0x3A];
     s32 flags;
     u8 unk_5C[0x10];
-    s16 unk_6C;
-    s16 unk_6E;
-    u8 unk_70;
-    u8 unk_71;
+    s16 fadeTime;
+    s16 fadeRate;
+    u8 updateCallback;
+    u8 updateCallback2;
     u8 unk_72[0x9E];
-    Game1BC650EmitterTransform transform;
-} Game1BC650EmitterObject;
+    RisingBeamReleaseMotion transform;
+} ReleasedFireBeam;
 
-typedef struct Game1BC650Emitter {
+typedef struct ReleasingFireParticle {
     u8 unk_0[0x2C];
-    Game1BC650EmitterObject *object;
-    Game1BC650EmitterSettings *settings;
-    f32 pos[3];
-} Game1BC650Emitter;
+    ReleasedFireBeam *beam;
+    CharacterFireReleaseList *list;
+    f32 previous[3];
+} ReleasingFireParticle;
 
-void func_1518FC84(Game1BC650Emitter *arg0, f32 *arg1) {
-    Game1BC650EmitterObject *object;
-    Game1BC650EmitterParams *params;
-    Game1BC650EmitterTransform *transform;
-    Game1BC650EmitterSettings *settings;
+void character_fire_release_beam(ReleasingFireParticle *particle, f32 *position) {
+    ReleasedFireBeam *beam;
+    CharacterFireReleaseSettings *params;
+    RisingBeamReleaseMotion *transform;
+    CharacterFireReleaseList *list;
 
-    object = arg0->object;
-    if (arg0->settings == NULL) {
-        effect_destroy(object);
+    beam = particle->beam;
+    if (particle->list == NULL) {
+        effect_destroy(beam);
         return;
     }
-    settings = arg0->settings;
-    object->transform.velocity[0] = settings->params.scale * (arg1[0] - arg0->pos[0]);
-    object->transform.velocity[1] = settings->params.scale * (arg1[1] - arg0->pos[1]);
-    object->transform.velocity[2] = settings->params.scale * (arg1[2] - arg0->pos[2]);
-    transform = &object->transform;
-    params = &settings->params;
-    transform->value = params->base + params->range * random_fraction();
-    transform->height = params->height;
-    object->unk_6C = params->unk_40;
-    object->unk_6E = params->unk_42;
-    object->timer = params->minTime + random_u32() % (u32)(params->timeRange + 1);
+    list = particle->list;
+    beam->transform.velocity[0] = list->params.velocityScale * (position[0] - particle->previous[0]);
+    beam->transform.velocity[1] = list->params.velocityScale * (position[1] - particle->previous[1]);
+    beam->transform.velocity[2] = list->params.velocityScale * (position[2] - particle->previous[2]);
+    transform = &beam->transform;
+    params = &list->params;
+    transform->acceleration = params->acceleration + params->accelerationRange * random_fraction();
+    transform->retention = params->retention;
+    beam->fadeTime = params->fadeTime;
+    beam->fadeRate = params->fadeRate;
+    beam->timer = params->minLife + random_u32() % (u32)(params->lifeRange + 1);
     if (params->flags & 1) {
-        object->unk_70 = 0x21;
+        beam->updateCallback = 0x21;
     } else {
-        object->unk_70 = 0x20;
+        beam->updateCallback = 0x20;
     }
-    object->unk_71 = 0x24;
-    object->flags |= 0x8000001;
+    beam->updateCallback2 = 0x24;
+    beam->flags |= 0x8000001;
 }
 s32 character_fire_select_row(Actor *actor, s8 *row, u8 variant) {
 

@@ -8,6 +8,6 @@
  */
 
 
-void func_1514BE00(BeamEffect *arg0) {
-    func_1514BC08(arg0, (Game177B50Motion *)(arg0 + 1));
+void rising_beam_update_initial_size(BeamEffect *beam) {
+    rising_beam_vary_size_and_frame_speed(beam, (RisingBeamMotion *)(beam + 1));
 }
