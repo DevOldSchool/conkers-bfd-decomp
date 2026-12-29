@@ -99,6 +99,7 @@
 | Joint flare attachments and visibility tests, waiting for review | [Joint flare visibility and owner exchange](joint_flare_tests_names.md) |
 | Zone flares and pendulum lights, waiting for review | [Flare zone modes and placed object attachments](zone_flares_and_pendulums_names.md) |
 | Lights and smoke that follow moving objects, waiting for review | [Swinging lamp, projectile light and smoke callbacks](following_lights_and_smoke_names.md) |
+| HUD digits, pause timing and model commands, waiting for review | [Number drawing and pause model state](hud_numbers_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

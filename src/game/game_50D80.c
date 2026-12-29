@@ -1184,7 +1184,7 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
                 gCutsceneChainLiftPercent = 100;
             }
         } else if (record->value == 0x83) {
-            D_800C3C9E = record->unk_6;
+            gCutscenePauseScoreAdjustment = record->unk_6;
         } else {
             return 0;
         }

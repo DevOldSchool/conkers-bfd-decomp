@@ -7924,3 +7924,22 @@ swinging_beam_lamp_build_matrix = 0x151B9310; // type:func
 lit_projectile_light_check_owner = 0x151BD2BC; // type:func
 blood_spray_smoke_follow_actor = 0x151BD79C; // type:func
 blood_spray_smoke_event = 0x151BE558; // type:func
+
+// HUD digits, pause timing and model commands. Evidence: docs/evidence/names/hud_numbers_names.md
+gHudDigitTextureIds = 0x80090074;
+gHudDigitPowers = 0x8009009C;
+gHudDigit0FrameIds = 0x80090B34;
+gHudDigit1FrameIds = 0x80090B38;
+gHudDigit2FrameIds = 0x80090B3C;
+gHudDigit3FrameIds = 0x80090B40;
+gHudDigit4FrameIds = 0x80090B44;
+gHudDigit5FrameIds = 0x80090B48;
+gHudDigit6FrameIds = 0x80090B4C;
+gHudDigit7FrameIds = 0x80090B50;
+gHudDigit8FrameIds = 0x80090B54;
+gHudDigit9FrameIds = 0x80090B58;
+sPauseHudFrames = 0x800900B8;
+sJoinImagePage = 0x800900F8;
+gCutscenePauseScoreAdjustment = 0x800C3C9E;
+gUiModelTextureOn = 0x80090110;
+gUiModelTextureOff = 0x80090128;

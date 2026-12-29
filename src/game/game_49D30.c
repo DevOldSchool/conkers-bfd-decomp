@@ -253,7 +253,7 @@ void cutscene_reset_slot(s32 owner) {
     D_800C3680 = 0;
     gCutsceneWasSkipped = 0;
     gCutsceneChainLiftPercent = 0x64;
-    D_800C3C9E = -1;
+    gCutscenePauseScoreAdjustment = -1;
     cutscene_clear_text_slots();
     D_8008FD84 = 0;
     gCutsceneAssumeWatched = 0;

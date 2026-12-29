@@ -2309,7 +2309,7 @@ extern u8 gCutsceneSkipChain;
 extern u16 gCutsceneEventQueueCapacity;
 extern u8 gCutsceneUnskippable;
 extern u8 gCutsceneChainLiftPercent;
-extern s16 D_800C3C9E;
+extern s16 gCutscenePauseScoreAdjustment;
 extern TextSlot gCutsceneTextSlots[3];
 extern s32 gCutsceneEventQueue;
 extern s32 gAssetTableMissCount;
