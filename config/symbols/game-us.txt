@@ -7574,3 +7574,11 @@ aim_marker_request_removal = 0x150F6DB0; // type:func
 gAimMarkerRayDirection = 0x800D9A50;
 gBankCameraProjectionStart = 0x800A1B80;
 gBankCameraProjectionEnd = 0x800A1B8C;
+
+// Slow bullets and their cutscene trail. Evidence: docs/evidence/names/slow_bullet_trail_names.md
+slow_bullet_update = 0x150F78B4; // type:func
+slow_bullet_create_impact_flash = 0x150F7F8C; // type:func
+slow_bullet_trail_update = 0x150F7E20; // type:func
+slow_bullet_trail_build_vertices = 0x150F7F58; // type:func
+cutscene_create_slow_bullet = 0x150F802C; // type:func
+cutscene_slow_bullet_update = 0x150F81BC; // type:func

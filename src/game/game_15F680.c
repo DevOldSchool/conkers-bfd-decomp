@@ -973,8 +973,8 @@ s32 model_effect_update_expanding(u8 *);
 s32 lab_model_update_swing(ModelEffect *);
 s32 func_150E971C(void *);
 s32 model_effect_update_pulse(u8 *);
-s32 func_150F78B4(void *);
-s32 func_150F81BC(void *);
+s32 slow_bullet_update(void *);
+s32 cutscene_slow_bullet_update(void *);
 s32 func_1519ED24(void *);
 s32 func_150F48D0(void *);
 s32 model_effect_update_animation_e9(ModelEffect *);
@@ -1035,8 +1035,8 @@ ModelEffectUpdateCallback gModelEffectUpdateCallbacks[] = {
     (ModelEffectUpdateCallback)lab_model_update_swing,
     (ModelEffectUpdateCallback)func_150E971C,
     (ModelEffectUpdateCallback)model_effect_update_pulse,
-    (ModelEffectUpdateCallback)func_150F78B4,
-    (ModelEffectUpdateCallback)func_150F81BC,
+    (ModelEffectUpdateCallback)slow_bullet_update,
+    (ModelEffectUpdateCallback)cutscene_slow_bullet_update,
     (ModelEffectUpdateCallback)func_1519ED24,
     (ModelEffectUpdateCallback)func_150F48D0,
     (ModelEffectUpdateCallback)model_effect_update_animation_e9,

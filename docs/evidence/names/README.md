@@ -80,6 +80,7 @@
 | Range checks, zone searches and effect curves, waiting for review | [Range checks, zone searches and effect curves](range_and_falloff_names.md) |
 | Animation blending and the airborne model effect, waiting for review | [Animation blending and the airborne model effect](animation_blend_effects_names.md) |
 | Twin gun attachment points and saved shot paths, waiting for review | [Twin gun attachment points and saved shot paths](twin_gun_offsets_names.md) |
+| Slow bullets and their cutscene trail, waiting for review | [Slow bullets and their cutscene trail](slow_bullet_trail_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

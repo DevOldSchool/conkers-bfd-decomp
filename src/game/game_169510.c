@@ -2027,7 +2027,7 @@ s32 func_1514C258(s32);
 s32 func_1514C288(s32);
 s32 beam_effect_grow_by_xz_rates(void *);
 s32 beam_effect_bob_and_spin(u8 *);
-s32 func_150F7E20(u8 *);
+s32 slow_bullet_trail_update(u8 *);
 s32 func_15141928(void *);
 s32 target_ring_beam_update(u8 *);
 s32 func_1519EF04(void *);
@@ -2102,7 +2102,7 @@ void * flamethrower_beam_build_vertices(void *, s16);
 void * func_151BE4B8(void *, s16);
 void * func_150D2D6C(void *, s16);
 void * flame_column_build_vertices(void *, s16);
-void func_150F7F58(s32, s16);
+void slow_bullet_trail_build_vertices(s32, s16);
 void * func_150FDBA0(void *, s16);
 void target_ring_beam_vertices(s32, s16);
 s32 canyon_zone_beam_build_vertices(s32, s16);
@@ -2202,7 +2202,7 @@ s32 (*gBeamEffectUpdateCallbacks[])(void *) = {
     (BeamUpdateCallback)func_1514C288,
     (BeamUpdateCallback)beam_effect_grow_by_xz_rates,
     (BeamUpdateCallback)beam_effect_bob_and_spin,
-    (BeamUpdateCallback)func_150F7E20,
+    (BeamUpdateCallback)slow_bullet_trail_update,
     (BeamUpdateCallback)func_15141928,
     (BeamUpdateCallback)target_ring_beam_update,
     (BeamUpdateCallback)func_1519EF04,
@@ -2294,7 +2294,7 @@ BeamVertexCallback gBeamEffectVertexCallbacks[] = {
     (BeamVertexCallback)beam_effect_rotate_quad_in_place,
     (BeamVertexCallback)func_150D2D6C,
     (BeamVertexCallback)flame_column_build_vertices,
-    (BeamVertexCallback)func_150F7F58,
+    (BeamVertexCallback)slow_bullet_trail_build_vertices,
     (BeamVertexCallback)beam_effect_build_billboard_default,
     (BeamVertexCallback)beam_effect_build_billboard_shifted,
     (BeamVertexCallback)func_150FDBA0,
