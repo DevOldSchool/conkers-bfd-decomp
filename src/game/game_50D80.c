@@ -406,8 +406,8 @@ s32 actor_add_attachment_set(s32, s32, f32, s32);
 void actor_remove_attachment_set(void *, s32);
 void timer_display_set_enabled(s32);
 void cutscene_create_pipe_stream(u8);
-void func_150C5C74(void *);
-void func_150C5C9C(void *);
+void actor_enable_tether_lines(void *);
+void actor_disable_tether_lines(void *);
 void texture_swings_set_target(s32);
 void patch_mesh_enable_once(void);
 void func_150F5340(void);
@@ -878,9 +878,9 @@ s32 cutscene_handle_control_event(CutsceneEventRecord *record, s32 track, s32 ev
             actor_control_attached_effects(actor, 0xD, anim, 0);
         } else if (record->value == 0x46) {
             if (record->unk_4 != 0) {
-                func_150C5C74(actor);
+                actor_enable_tether_lines(actor);
             } else {
-                func_150C5C9C(actor);
+                actor_disable_tether_lines(actor);
             }
         } else if (record->value == 0x25) {
             if (record->unk_4 != 0) {

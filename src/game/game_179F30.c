@@ -487,53 +487,53 @@ void *memcpy(void *, const void *, u32);
 s32 tether_line_create(f32 *, s32);
 
 typedef struct {
-    void *sp1C;
-    u8 sp20;
-    s8 sp21;
-    u8 pad22[2];
-    f32 sp24;
-    f32 sp28;
-    f32 sp2C;
-} Game179F30SetupHead;
+    void *actor;
+    u8 actorKey;
+    s8 joint;
+    u8 unk_06[2];
+    f32 offsetX;
+    f32 offsetY;
+    f32 offsetZ;
+} TetherLineJointParams;
 
 typedef struct {
-    f32 sp34;
-    f32 sp38;
-    f32 sp3C;
-    f32 sp40;
-    f32 sp44;
-    f32 sp48;
-    s8 sp4C;
-    u8 pad4D[3];
-    f32 sp50;
-    s8 sp54;
-    u8 pad55[3];
-} Game179F30SetupTail;
+    f32 anchorX;
+    f32 anchorY;
+    f32 anchorZ;
+    f32 endpointX;
+    f32 endpointY;
+    f32 endpointZ;
+    s8 updateCallback;
+    u8 unk_19[3];
+    f32 textureScale;
+    s8 callbackSet;
+    u8 unk_21[3];
+} TetherLineParams;
 
-void actor_start_effect_tether_line(Actor *arg0) {
-    Game179F30SetupTail tail;
-    s32 temp_v0;
-    Game179F30SetupHead head;
+void actor_start_effect_tether_line(Actor *actor) {
+    TetherLineParams params;
+    s32 line;
+    TetherLineJointParams attachment;
 
-    head.sp1C = arg0;
-    head.sp20 = arg0->unique_id;
-    head.sp21 = 6;
-    tail.sp4C = 1;
-    head.sp24 = 0.0f;
-    head.sp28 = -180.0f;
-    head.sp2C = 77.0f;
-    tail.sp34 = -477.0f;
-    tail.sp38 = -2015.0f;
-    tail.sp3C = 2244.0f;
-    tail.sp40 = arg0->x_position;
-    tail.sp44 = arg0->y_position;
-    tail.sp48 = arg0->z_position;
-    tail.sp54 = 1;
-    tail.sp50 = 0.32f;
-    temp_v0 = tether_line_create(&tail.sp34, 0x14);
-    if (temp_v0 != 0) {
-        memcpy((void *)(temp_v0 + 0xC8), (void *)&head.sp1C, 0x14);
-        actor_attach_effect(temp_v0, (s32)arg0, 0x15);
+    attachment.actor = actor;
+    attachment.actorKey = actor->unique_id;
+    attachment.joint = 6;
+    params.updateCallback = 1;
+    attachment.offsetX = 0.0f;
+    attachment.offsetY = -180.0f;
+    attachment.offsetZ = 77.0f;
+    params.anchorX = -477.0f;
+    params.anchorY = -2015.0f;
+    params.anchorZ = 2244.0f;
+    params.endpointX = actor->x_position;
+    params.endpointY = actor->y_position;
+    params.endpointZ = actor->z_position;
+    params.callbackSet = 1;
+    params.textureScale = 0.32f;
+    line = tether_line_create(&params.anchorX, 0x14);
+    if (line != 0) {
+        memcpy((void *)(line + 0xC8), (void *)&attachment.actor, 0x14);
+        actor_attach_effect(line, (s32)actor, 0x15);
     }
 }
 /* Raw US callees establish pointer arguments and the stack byte parameters. */

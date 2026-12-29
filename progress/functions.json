@@ -59583,7 +59583,7 @@
           },
           "size_bytes": 40,
           "state": "matched",
-          "symbol": "func_150C5C74",
+          "symbol": "actor_enable_tether_lines",
           "vram": "0x150C5C74"
         }
       },
@@ -59601,7 +59601,7 @@
           },
           "size_bytes": 40,
           "state": "matched",
-          "symbol": "func_150C5C9C",
+          "symbol": "actor_disable_tether_lines",
           "vram": "0x150C5C9C"
         }
       },
@@ -73629,7 +73629,7 @@
           },
           "size_bytes": 140,
           "state": "matched",
-          "symbol": "func_150FDBA0",
+          "symbol": "actor_strike_beam_build_vertices",
           "vram": "0x150FDBA0"
         }
       },
@@ -73647,7 +73647,7 @@
           },
           "size_bytes": 128,
           "state": "matched",
-          "symbol": "func_150FDC2C",
+          "symbol": "actor_strike_beam_cleanup",
           "vram": "0x150FDC2C"
         }
       },
@@ -73665,7 +73665,7 @@
           },
           "size_bytes": 44,
           "state": "matched",
-          "symbol": "func_150FDCAC",
+          "symbol": "actor_strike_beam_free_later",
           "vram": "0x150FDCAC"
         }
       },
@@ -73683,7 +73683,7 @@
           },
           "size_bytes": 56,
           "state": "matched",
-          "symbol": "func_150FDCD8",
+          "symbol": "actor_strike_beam_free",
           "vram": "0x150FDCD8"
         }
       },
@@ -87903,7 +87903,7 @@
           },
           "size_bytes": 1344,
           "state": "matched",
-          "symbol": "func_150FCFD4",
+          "symbol": "actor_strike_beam_create",
           "vram": "0x150FCFD4"
         }
       },
@@ -87921,7 +87921,7 @@
           },
           "size_bytes": 1528,
           "state": "matched",
-          "symbol": "func_150FD514",
+          "symbol": "actor_strike_beam_update",
           "vram": "0x150FD514"
         }
       },
@@ -87939,7 +87939,7 @@
           },
           "size_bytes": 148,
           "state": "matched",
-          "symbol": "func_150FDB0C",
+          "symbol": "actor_strike_beam_owner_event",
           "vram": "0x150FDB0C"
         }
       },

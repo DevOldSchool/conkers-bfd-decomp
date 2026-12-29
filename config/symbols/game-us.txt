@@ -8526,3 +8526,17 @@ gActorSmokeBurstModelIds = 0x800A2430;
 gActorSmokeBurstScales = 0x800A2434;
 event_explode_zones_76_77 = 0x150BD070; // type:func
 model_effect_bounce_or_settle = 0x150BCFB8; // type:func
+
+// Tether line controls and endpoints. Evidence: docs/evidence/names/tether_line_control_names.md
+actor_enable_tether_lines = 0x150C5C74; // type:func
+actor_disable_tether_lines = 0x150C5C9C; // type:func
+
+// Actor strike beam. Evidence: docs/evidence/names/actor_strike_beam_names.md
+actor_strike_beam_create = 0x150FCFD4; // type:func
+gActorStrikeBeamColors = 0x800A1EEC;
+actor_strike_beam_update = 0x150FD514; // type:func
+actor_strike_beam_owner_event = 0x150FDB0C; // type:func
+actor_strike_beam_build_vertices = 0x150FDBA0; // type:func
+actor_strike_beam_cleanup = 0x150FDC2C; // type:func
+actor_strike_beam_free_later = 0x150FDCAC; // type:func
+actor_strike_beam_free = 0x150FDCD8; // type:func

@@ -144,6 +144,8 @@
 | Rotating light presets and zone 25 switches, waiting for review | [Six local directions, three motion presets and the ambient pulse](rotating_light_presets_names.md) |
 | Damage stage pairs and object visibility, waiting for review | [How selectors choose columns and advance the visible stage](damage_stage_pairs_names.md) |
 | Event fragment bursts and model settling, waiting for review | [Spawned actor fragments, a two-zone explosion and the slow landing test](event_fragment_bursts_names.md) |
+| Tether line controls and endpoints, waiting for review | [Attached effect kind 21, active bit and joint anchor](tether_line_control_names.md) |
+| Actor strike beam, waiting for review | [Action 42, beam width and impact, vertex S coordinates and child cleanup](actor_strike_beam_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

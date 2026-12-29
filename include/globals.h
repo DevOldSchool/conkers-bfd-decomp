@@ -1750,7 +1750,7 @@ extern const Vec3f gSceneJoint14FlashEndOffset;
 extern const Vec3f gSceneJoint14CasingOffset;
 extern const Vec3f gSceneJoint14CasingEndOffset;
 extern const s16 gEvent27ZoneAngles[3][2];
-extern const s16 D_800A1EEC[4][5];
+extern const s16 gActorStrikeBeamColors[4][5];
 extern const Vec3f gGunSlot3MuzzleOffset;
 extern const Vec3f gGunSlot3FlashEndOffset;
 extern const Vec3f gGunSlot3ShotOffset;

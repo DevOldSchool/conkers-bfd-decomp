@@ -2074,7 +2074,7 @@ s32 attachment_trail_update_spark(void *);
 s32 flame_column_update(u8 *);
 s32 flare_beam_pulse_size(u8 *);
 s32 twin_jet_glow_update(void *);
-s32 func_150FD514(BeamEffect *);
+s32 actor_strike_beam_update(BeamEffect *);
 s32 flame_emit_puff_on_expiry(void *);
 s32 rising_beam_start_second_phase(void *);
 void * func_15149FD0(void *, s16);
@@ -2103,7 +2103,7 @@ void * jet_spark_build_vertices(void *, s16);
 void * func_150D2D6C(void *, s16);
 void * flame_column_build_vertices(void *, s16);
 void slow_bullet_trail_build_vertices(s32, s16);
-void * func_150FDBA0(void *, s16);
+void * actor_strike_beam_build_vertices(void *, s16);
 void target_ring_beam_vertices(s32, s16);
 s32 canyon_zone_beam_build_vertices(s32, s16);
 s32 actor_beam_update_endpoints(void *);
@@ -2116,7 +2116,7 @@ void lightning_beam_free_later(void *);
 void twin_jet_spark_free_later(void *);
 void underside_beam_child_free_later(void *);
 void flame_column_free_later(void *);
-void func_150FDCAC(void *);
+void actor_strike_beam_free_later(void *);
 void actor_beam_free(void *);
 void actor_beam_surface_free(u8 *);
 void flare_beam_call_free(void *);
@@ -2125,14 +2125,14 @@ void lightning_beam_free(void *);
 void twin_jet_spark_free(void *);
 void underside_beam_child_free(void *);
 void flame_column_free(void *);
-void func_150FDCD8(void *);
+void actor_strike_beam_free(void *);
 void muzzle_flash_owner_event(s32, s32, u8);
 void tripwire_beam_event(BeamEffect *, void *, u8);
 void flare_beam_call_event(u8 *, u8 *, u8);
 void lightning_beam_event(BeamEffect *, EffectEvent *, u8);
 void jet_spark_event(s32, s32, u8);
 void bullet_owner_event(BeamEffect *, EffectEvent *, u8);
-void func_150FDB0C(u8 *, u8 *, u8);
+void actor_strike_beam_owner_event(u8 *, u8 *, u8);
 void target_ring_beam_event(s32, s32, u8);
 
 /*
@@ -2253,7 +2253,7 @@ s32 (*gBeamEffectUpdateCallbacks2[])(void *) = {
     (BeamUpdateCallback)flame_column_update,
     (BeamUpdateCallback)flare_beam_pulse_size,
     (BeamUpdateCallback)twin_jet_glow_update,
-    (BeamUpdateCallback)func_150FD514,
+    (BeamUpdateCallback)actor_strike_beam_update,
 };
 s32 (*gBeamEffectExpiredCallbacks[])(void *) = {
     NULL,
@@ -2297,7 +2297,7 @@ BeamVertexCallback gBeamEffectVertexCallbacks[] = {
     (BeamVertexCallback)slow_bullet_trail_build_vertices,
     (BeamVertexCallback)beam_effect_build_billboard_default,
     (BeamVertexCallback)beam_effect_build_billboard_shifted,
-    (BeamVertexCallback)func_150FDBA0,
+    (BeamVertexCallback)actor_strike_beam_build_vertices,
     (BeamVertexCallback)target_ring_beam_vertices,
     (BeamVertexCallback)canyon_zone_beam_build_vertices,
 };
@@ -2334,7 +2334,7 @@ void (*gBeamEffectFreeLaterCallbacks[])(void) = {
     (QuadBeamFreeCallback)twin_jet_spark_free_later,
     (QuadBeamFreeCallback)underside_beam_child_free_later,
     (QuadBeamFreeCallback)flame_column_free_later,
-    (QuadBeamFreeCallback)func_150FDCAC,
+    (QuadBeamFreeCallback)actor_strike_beam_free_later,
     (QuadBeamFreeCallback)beam_effect_free_later,
 };
 void (*gBeamEffectFreeCallbacks[])(void) = {
@@ -2349,7 +2349,7 @@ void (*gBeamEffectFreeCallbacks[])(void) = {
     (QuadBeamFreeCallback)twin_jet_spark_free,
     (QuadBeamFreeCallback)underside_beam_child_free,
     (QuadBeamFreeCallback)flame_column_free,
-    (QuadBeamFreeCallback)func_150FDCD8,
+    (QuadBeamFreeCallback)actor_strike_beam_free,
     (QuadBeamFreeCallback)beam_effect_free,
 };
 void (*gQuadEffectEventCallbacks)(s32, s32, u8) = (void (*)(s32, s32, u8))quad_effect_ignore_event;
@@ -2363,6 +2363,6 @@ void (*gBeamEffectEventCallbacks[])(void *, s32, u8) = {
     (BeamEventCallback)jet_spark_event,
     (BeamEventCallback)jet_spark_event,
     (BeamEventCallback)bullet_owner_event,
-    (BeamEventCallback)func_150FDB0C,
+    (BeamEventCallback)actor_strike_beam_owner_event,
     (BeamEventCallback)target_ring_beam_event,
 };

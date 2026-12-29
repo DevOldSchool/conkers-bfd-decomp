@@ -10,11 +10,11 @@
 
 /* Base angles and random ranges for event_27_emit_zone_burst, in 1/256 turns.
  * The second table gives red, green, blue, alpha and a flag for each corner
- * of the ground quad in game_12A460.
+ * of the actor strike beam in game_12A460.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const s16 gEvent27ZoneAngles[3][2] = { { -40, 80 }, { -13, 63 }, { -50, 63 } };
-const s16 D_800A1EEC[4][5] = {
+const s16 gActorStrikeBeamColors[4][5] = {
     { 255, 255, 255, 255, 0 },
     { 255, 255, 255, 0, 0 },
     { 255, 255, 255, 0, 0 },

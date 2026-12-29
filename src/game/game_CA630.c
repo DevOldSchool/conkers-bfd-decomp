@@ -27,7 +27,7 @@ void zone_drifting_model_emitter_create(u8, s32);
 void actor_burst_with_smoke_column(Actor *, u8, s32);
 void actor_splash_and_tint_green(void *, u8, s32);
 void level_disable_zone_25_lights(void);
-void func_150FCFD4(Actor *, u8, s32);
+void actor_strike_beam_create(Actor *, u8, s32);
 void patch_mesh_enable_once(void);
 void action_marker_show(s32, s32, f32);
 void *aim_marker_create(Actor *);
@@ -89,7 +89,7 @@ s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
         void *object = actor_find_by_spawn_index(arg1->args[0] & 0xFFF);
 
         if (object != NULL) {
-            func_150FCFD4(object, 0xFF, 1);
+            actor_strike_beam_create(object, 0xFF, 1);
         }
     }
         break;
@@ -255,7 +255,7 @@ s32 event_create_effect(s32 arg0, GameCA630Command *arg1) {
     return result;
 }
 void pipe_stream_stop_all(void);
-void func_150C5C9C(void *);
+void actor_disable_tether_lines(void *);
 void aim_marker_request_removal(Actor *);
 void liquid_column_send_stop(s32);
 void scrolling_overlay_fade_out(s16);
@@ -305,7 +305,7 @@ s32 event_dispatch_effect_native_4(s32 arg0, s32 *arg1) {
         if (temp_v0 == 0) {
             return 0;
         }
-        func_150C5C9C(temp_v0);
+        actor_disable_tether_lines(temp_v0);
         return;
     case 10:
         dog_fish_destroy_animated_quads();
