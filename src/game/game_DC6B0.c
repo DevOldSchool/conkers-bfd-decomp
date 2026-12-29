@@ -212,7 +212,7 @@ void cutscene_update_puffs_and_sparks(CutscenePuffEmitter *emitter) {
         puff.packet.prim[1] = 0xFF;
         puff.packet.prim[2] = 0xFF;
         puff.packet.prim[3] = 0xFF;
-        puff.packet.unk_23 = 0xFF;
+        puff.packet.intensity = 0xFF;
         puff.packet.renderFlags = 0;
         puff.packet.geometrySet = 0x200004;
         puff.packet.geometryClear = 0x1F0601;
@@ -251,7 +251,7 @@ void cutscene_update_puffs_and_sparks(CutscenePuffEmitter *emitter) {
         spark.prim[1] = 0xFF;
         spark.prim[2] = 0xFF;
         spark.prim[3] = 0xFF;
-        spark.unk_23 = 0xFF;
+        spark.intensity = 0xFF;
         spark.renderFlags = 0;
         spark.geometrySet = 0x200004;
         spark.geometryClear = 0x1F0601;

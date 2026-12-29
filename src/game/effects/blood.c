@@ -514,22 +514,24 @@ typedef struct BloodScreenDrip {
     f32 heightSpeed;
 } BloodScreenDrip;
 
-s32 blood_screen_drip_update(ScreenEffect *arg0) {
+s32 blood_screen_drip_update(ScreenEffect *sprite) {
     s32 temp_v1;
 
-    temp_v1 = arg0->env[3];
-    ((BloodScreenDrip *)(arg0 + 1))->velocityY = (f32) (((BloodScreenDrip *)(arg0 + 1))->velocityY + (0.125f * gFrameTimeStep));
-    ((BloodScreenDrip *)(arg0 + 1))->heightSpeed = (f32) (((BloodScreenDrip *)(arg0 + 1))->heightSpeed + (0.08f * gFrameTimeStep));
-    arg0->y += ((BloodScreenDrip *)(arg0 + 1))->velocityY * gFrameTimeStep;
-    arg0->halfHeight += ((BloodScreenDrip *)(arg0 + 1))->heightSpeed * gFrameTimeStep;
-    if (arg0->y > 130.0f) {
+    temp_v1 = sprite->env[3];
+    ((BloodScreenDrip *)(sprite + 1))->velocityY =
+        (f32) (((BloodScreenDrip *)(sprite + 1))->velocityY + (0.125f * gFrameTimeStep));
+    ((BloodScreenDrip *)(sprite + 1))->heightSpeed =
+        (f32) (((BloodScreenDrip *)(sprite + 1))->heightSpeed + (0.08f * gFrameTimeStep));
+    sprite->y += ((BloodScreenDrip *)(sprite + 1))->velocityY * gFrameTimeStep;
+    sprite->halfHeight += ((BloodScreenDrip *)(sprite + 1))->heightSpeed * gFrameTimeStep;
+    if (sprite->y > 130.0f) {
         return 0;
     }
     temp_v1 -= gFrameTicks * 2;
     if (temp_v1 < 0) {
         return 0;
     }
-    arg0->env[3] = (u8) temp_v1;
+    sprite->env[3] = (u8) temp_v1;
     return 1;
 }
 /* Call context: memcpy: unique active declaration in the allowed source */
@@ -946,138 +948,140 @@ const f32 gGreggHeadPartOffsets[2][3] = { { -15.369999f, 15.095f, 13.3182f }, { 
 
 typedef struct {
     f32 x, y;
-} Blood356D4Position;
+} BloodSplatPosition;
 
 typedef struct {
-    Blood356D4Position position;
-    f32 width, height;
+    BloodSplatPosition position;
+    f32 halfWidth, halfHeight;
     u8 texture;
-    u8 pad11;
-    s16 lifetime;
+    u8 unk_11;
+    s16 timer;
     u16 flags;
-    s16 duration, period;
-    u8 mode, red, green, blue, alpha, maximum;
-    u8 endRed, endGreen, endBlue, endAlpha;
-    s32 zero24, zero28, zero2C;
-    s32 field30, field34, field38, field3C;
-    u8 field40, field41;
-    u8 pad42[0x16];
-} Blood356D4Particle;
+    s16 fadeTime, fadeRate;
+    u8 eventCallback, envRed, envGreen, envBlue, envAlpha, primRed;
+    u8 primGreen, primBlue, primAlpha, intensity;
+    s32 renderFlags, geometrySet, geometryClear;
+    s32 renderMode, combineMode, renderFlags2, renderFlags3;
+    u8 primMode, envMode;
+    u8 unk_42[0x16];
+} BloodScreenParams;
 
 typedef struct {
-    s16 owner;
-    f32 growth, velocityX, velocityY, field10, field14;
-} Blood356D4Motion;
+    s16 growthTimer;
+    f32 growth, velocityX, velocityY, accelerationY, growthScale;
+} BloodSplatInitialMotion;
 
 typedef struct {
     u8 value[2];
-} Blood356D4Kinds;
+} BloodScreenTexturePair;
 
-extern Blood356D4Kinds D_80089BA0;
-extern Blood356D4Kinds D_80089BA8;
+extern BloodScreenTexturePair gBloodScreenSplatTextures;
+extern BloodScreenTexturePair gBloodScreenFleckTextures;
 
-void *blood_screen_splat_create(Blood356D4Position *arg0, f32 arg1, f32 arg2, f32 arg3, u8 alpha, u8 endAlpha, s16 arg6, s16 lifetime, s16 duration, s16 period, u8 arg10, s32 group) {
+void *blood_screen_splat_create(BloodSplatPosition *position, f32 halfSize, f32 accelerationY, f32 growthScale,
+                                u8 alpha, u8 intensity, s16 growthTime, s16 lifetime, s16 fadeTime, s16 fadeRate,
+                                u8 eventKey, s32 group) {
     ScreenEffect *result;
-    Blood356D4Particle particle;
-    Blood356D4Motion motion;
-    Blood356D4Kinds kinds;
-    s32 data;
+    BloodScreenParams splat;
+    BloodSplatInitialMotion motion;
+    BloodScreenTexturePair textures;
+    s32 overlapEvent;
     f32 scale;
     f32 count;
-    Blood356D4Particle spark;
-    Blood356D4Kinds sparkKinds;
+    BloodScreenParams fleck;
+    BloodScreenTexturePair fleckTextures;
     s32 flip;
 
-    kinds = D_80089BA0;
-    data = D_80089BA4;
-    motion.owner = arg6;
-    motion.growth = (random_fraction() * 100.0f + 100.0f) * arg1 * 0.001f;
-    motion.velocityX = random_fraction() * 6.0f * arg0->x * 0.001f;
-    motion.velocityY = random_fraction() * 6.0f * arg0->y * 0.001f;
-    motion.field10 = arg2;
-    motion.field14 = arg3;
-    particle.position = *arg0;
-    particle.width = arg1;
-    particle.height = arg1;
-    particle.texture = kinds.value[random_u32() & 1];
-    particle.lifetime = lifetime;
+    textures = gBloodScreenSplatTextures;
+    overlapEvent = gBloodScreenOverlapEvent;
+    motion.growthTimer = growthTime;
+    motion.growth = (random_fraction() * 100.0f + 100.0f) * halfSize * 0.001f;
+    motion.velocityX = random_fraction() * 6.0f * position->x * 0.001f;
+    motion.velocityY = random_fraction() * 6.0f * position->y * 0.001f;
+    motion.accelerationY = accelerationY;
+    motion.growthScale = growthScale;
+    splat.position = *position;
+    splat.halfWidth = halfSize;
+    splat.halfHeight = halfSize;
+    splat.texture = textures.value[random_u32() & 1];
+    splat.timer = lifetime;
     flip = (random_u32() & 1) ? 2 : 0;
-    particle.flags = ((particle.texture == 0x3A) ? ((random_u32() & 1) ? 4 : 0) : 0) | 9 | flip;
-    particle.duration = duration;
-    particle.period = period;
-    particle.mode = 2;
-    particle.red = 0xFF;
-    particle.green = 0xFF;
-    particle.blue = 0xFF;
-    particle.maximum = 0xFF;
-    particle.endRed = 0xFF;
-    particle.endGreen = 0xFF;
-    particle.endBlue = 0xFF;
-    particle.zero24 = 0;
-    particle.zero28 = 0;
-    particle.zero2C = 0;
-    particle.field40 = 0;
-    particle.field41 = 9;
-    particle.field30 = 7;
-    particle.field34 = 0x3C;
-    particle.field38 = 0x80;
-    particle.field3C = 0x20;
-    particle.alpha = alpha;
-    particle.endAlpha = endAlpha;
-    result = screen_effect_create(&particle, 3, (s32)&data, 1, 0x18, arg10, group);
+    splat.flags = ((splat.texture == 0x3A) ? ((random_u32() & 1) ? 4 : 0) : 0) | 9 | flip;
+    splat.fadeTime = fadeTime;
+    splat.fadeRate = fadeRate;
+    splat.eventCallback = 2;
+    splat.envRed = 0xFF;
+    splat.envGreen = 0xFF;
+    splat.envBlue = 0xFF;
+    splat.primRed = 0xFF;
+    splat.primGreen = 0xFF;
+    splat.primBlue = 0xFF;
+    splat.primAlpha = 0xFF;
+    splat.renderFlags = 0;
+    splat.geometrySet = 0;
+    splat.geometryClear = 0;
+    splat.primMode = 0;
+    splat.envMode = 9;
+    splat.renderMode = 7;
+    splat.combineMode = 0x3C;
+    splat.renderFlags2 = 0x80;
+    splat.renderFlags3 = 0x20;
+    splat.envAlpha = alpha;
+    splat.intensity = intensity;
+    result = screen_effect_create(&splat, 3, (s32)&overlapEvent, 1, 0x18, eventKey, group);
     if (result != NULL) {
         memcpy(result + 1, &motion, 0x18);
-        scale = (particle.width + particle.height) * 0.5f;
-        count = (random_fraction() * 300.0f + 100.0f) * arg1 * 0.001f;
-        spark.lifetime = 0x32;
-        spark.flags = 9;
-        spark.duration = 0x10;
-        spark.period = 0xF;
-        spark.mode = 3;
-        spark.red = 0xFF;
-        spark.green = 0xFF;
-        spark.blue = 0xFF;
-        spark.alpha = alpha;
-        spark.maximum = 0xFF;
-        spark.endRed = 0xFF;
-        spark.endGreen = 0xFF;
-        spark.endBlue = 0xFF;
-        spark.endAlpha = endAlpha;
-        spark.zero24 = 0;
-        spark.zero28 = 0;
-        spark.zero2C = 0;
-        spark.field40 = 0;
-        spark.field41 = 9;
-        spark.field30 = 7;
-        spark.field34 = 0x3C;
-        spark.field38 = 0x40;
-        spark.field3C = 0;
-        spark.width = (random_fraction() * 120.0f + 80.0f) * (arg1 * scale) * 0.0001f;
-        spark.height = (random_fraction() * 120.0f + 80.0f) * (arg1 * scale) * 0.0001f;
+        scale = (splat.halfWidth + splat.halfHeight) * 0.5f;
+        count = (random_fraction() * 300.0f + 100.0f) * halfSize * 0.001f;
+        fleck.timer = 0x32;
+        fleck.flags = 9;
+        fleck.fadeTime = 0x10;
+        fleck.fadeRate = 0xF;
+        fleck.eventCallback = 3;
+        fleck.envRed = 0xFF;
+        fleck.envGreen = 0xFF;
+        fleck.envBlue = 0xFF;
+        fleck.envAlpha = alpha;
+        fleck.primRed = 0xFF;
+        fleck.primGreen = 0xFF;
+        fleck.primBlue = 0xFF;
+        fleck.primAlpha = 0xFF;
+        fleck.intensity = intensity;
+        fleck.renderFlags = 0;
+        fleck.geometrySet = 0;
+        fleck.geometryClear = 0;
+        fleck.primMode = 0;
+        fleck.envMode = 9;
+        fleck.renderMode = 7;
+        fleck.combineMode = 0x3C;
+        fleck.renderFlags2 = 0x40;
+        fleck.renderFlags3 = 0;
+        fleck.halfWidth = (random_fraction() * 120.0f + 80.0f) * (halfSize * scale) * 0.0001f;
+        fleck.halfHeight = (random_fraction() * 120.0f + 80.0f) * (halfSize * scale) * 0.0001f;
         while (count > 1.0f) {
-            sparkKinds = D_80089BA8;
+            fleckTextures = gBloodScreenFleckTextures;
             {
                 s16 angle;
-                f32 cosine;
-                f32 sine;
+                f32 offsetY;
+                f32 offsetX;
                 f32 distance;
 
                 angle = random_u32() & 0xFF;
-                cosine = effect_cos_byte(angle - 0x40);
-                sine = effect_cos_byte(angle);
+                offsetY = effect_cos_byte(angle - 0x40);
+                offsetX = effect_cos_byte(angle);
                 distance = (random_fraction() * 300.0f + 1300.0f) * scale * 0.001f;
-                spark.position.x = arg0->x + distance * sine;
-                spark.position.y = arg0->y + distance * cosine;
+                fleck.position.x = position->x + distance * offsetX;
+                fleck.position.y = position->y + distance * offsetY;
             }
-            spark.texture = sparkKinds.value[random_u32() & 1];
-            spark.flags &= ~6;
+            fleck.texture = fleckTextures.value[random_u32() & 1];
+            fleck.flags &= ~6;
             if (random_u32() & 1) {
-                spark.flags |= 2;
+                fleck.flags |= 2;
             }
             if (random_u32() & 1) {
-                spark.flags |= 4;
+                fleck.flags |= 4;
             }
-            screen_effect_create(&spark, 0, 0, 0, 0, arg10, group);
+            screen_effect_create(&fleck, 0, 0, 0, 0, eventKey, group);
             count -= 1.0f;
         }
     }
@@ -1089,47 +1093,47 @@ f32 fabsf(f32);
 typedef struct {
     f32 x;
     f32 y;
-} Blood135BF8Vec2;
+} BloodSplatVelocity;
 
 typedef struct {
-    s16 timer;
-    f32 spin;
-    Blood135BF8Vec2 velocity;
-    f32 gravity;
-    f32 spinScale;
-} Blood135BF8Motion;
+    s16 growthTimer;
+    f32 growth;
+    BloodSplatVelocity velocity;
+    f32 accelerationY;
+    f32 growthScale;
+} BloodSplatMotion;
 
-s32 blood_screen_splat_update(ScreenEffect *arg0) {
+s32 blood_screen_splat_update(ScreenEffect *sprite) {
     s32 inBounds = 1;
-    Blood135BF8Motion *motion;
+    BloodSplatMotion *motion;
 
-    motion = (Blood135BF8Motion *)(arg0 + 1);
-    if (motion->timer > 0) {
-        motion->timer -= gFrameTicks;
-        arg0->x += motion->velocity.x * gFrameTimeStep;
-        arg0->y += motion->velocity.y * gFrameTimeStep;
-        arg0->halfWidth += motion->spin * gFrameTimeStep;
-        arg0->halfHeight += motion->spin * gFrameTimeStep;
+    motion = (BloodSplatMotion *)(sprite + 1);
+    if (motion->growthTimer > 0) {
+        motion->growthTimer -= gFrameTicks;
+        sprite->x += motion->velocity.x * gFrameTimeStep;
+        sprite->y += motion->velocity.y * gFrameTimeStep;
+        sprite->halfWidth += motion->growth * gFrameTimeStep;
+        sprite->halfHeight += motion->growth * gFrameTimeStep;
     } else {
-        Blood135BF8Vec2 average;
+        BloodSplatVelocity average;
 
         average = motion->velocity;
-        arg0->y += motion->velocity.y * gFrameTimeStep +
-                                 motion->gravity * gFrameTimeStep * gFrameTimeStep * 0.5f;
-        motion->velocity.y += motion->gravity * gFrameTimeStep;
+        sprite->y += motion->velocity.y * gFrameTimeStep +
+                                 motion->accelerationY * gFrameTimeStep * gFrameTimeStep * 0.5f;
+        motion->velocity.y += motion->accelerationY * gFrameTimeStep;
         average.x += motion->velocity.x;
         average.y += motion->velocity.y;
         average.x *= 0.5f;
         average.y *= 0.5f;
         {
-            f32 spin = fabsf(average.x) * motion->spinScale;
+            f32 growth = fabsf(average.x) * motion->growthScale;
 
-            arg0->halfWidth += spin * gFrameTimeStep;
-            arg0->halfHeight += spin * gFrameTimeStep;
+            sprite->halfWidth += growth * gFrameTimeStep;
+            sprite->halfHeight += growth * gFrameTimeStep;
         }
     }
-    if (arg0->x > 200.0f || arg0->x < -200.0f ||
-        arg0->y > 200.0f || arg0->y < -200.0f) {
+    if (sprite->x > 200.0f || sprite->x < -200.0f ||
+        sprite->y > 200.0f || sprite->y < -200.0f) {
         inBounds = 0;
     }
     return inBounds;
@@ -1273,57 +1277,58 @@ void blood_splat_around_actor(Blood364Actor *actor, f32 radius, u8 kind, s32 mod
 }
 
 typedef struct {
-    u8 kind;
-    u8 pad01;
-    s16 mode;
-    s16 lifetime;
-    u8 pad06[2];
-    s32 field08;
-    s32 field0C;
+    u8 texture;
+    u8 unk_1;
+    s16 modes;
+    s16 timer;
+    u8 unk_6[2];
+    s32 frame;
+    s32 frameSpeed;
     u8 color[4];
-    f32 scale14;
-    f32 scale18;
+    f32 width;
+    f32 height;
     Vec3f position;
     Vec3f velocity;
     Vec3f scale;
     s32 flags;
-    u8 field44;
-    u8 field45;
-    u8 unknown46[0x12];
-} Blood36698Descriptor;
+    u8 alpha;
+    u8 intensity;
+    u8 unk_46[0x12];
+} GrowingStainParams;
 
 void *beam_effect_create_on_ground_with_lights(s32, s32, u8, u8, u8, u8, s16, f32, f32,
                     s32, s32, s32, s32, u8, s32, u8, s32);
 
-void *ground_stain_create_growing(f32 arg0, f32 arg1, u8 arg2, u8 arg3, s16 arg4, s32 arg5, void *arg6, u8 arg7, u8 arg8, u8 arg9, s32 group) {
+void *ground_stain_create_growing(f32 size, f32 growthRate, u8 alpha, u8 colorIntensity, s16 lifetime,
+                                  s32 coordinates, void *position, u8 arg7, u8 lit, u8 eventKey, s32 group) {
     u8 *result;
-    Blood36698Descriptor descriptor;
+    GrowingStainParams descriptor;
     f32 rate;
-    Game1EB6C0Choices kinds;
-    s32 option;
-    s32 intensity;
+    EffectTextureChoices textures;
+    s32 maxLights;
+    s32 lightMask;
     s32 mode;
     u32 random1;
     u32 random0;
 
-    kinds = D_80089BAC;
-    rate = arg1;
-    descriptor.kind = kinds.values[random_u32() & 3];
+    textures = gGrowingStainTextures;
+    rate = growthRate;
+    descriptor.texture = textures.values[random_u32() & 3];
     if (arg7 != 0) {
         mode = 2;
     } else {
         mode = 1;
     }
-    descriptor.mode = mode + 0x300;
-    descriptor.field08 = 0;
-    descriptor.field0C = 0;
+    descriptor.modes = mode + 0x300;
+    descriptor.frame = 0;
+    descriptor.frameSpeed = 0;
     descriptor.color[0] = 0;
     descriptor.color[1] = 0;
     descriptor.color[2] = 0;
     descriptor.color[3] = 0xFF;
-    descriptor.scale18 = arg0;
-    descriptor.scale14 = arg0;
-    descriptor.position = *(Vec3f *)arg6;
+    descriptor.height = size;
+    descriptor.width = size;
+    descriptor.position = *(Vec3f *)position;
     descriptor.flags = 0;
     descriptor.velocity.x = 0.0f;
     descriptor.velocity.y = 0.0f;
@@ -1331,97 +1336,97 @@ void *ground_stain_create_growing(f32 arg0, f32 arg1, u8 arg2, u8 arg3, s16 arg4
     descriptor.scale.x = 1.0f;
     descriptor.scale.y = 1.0f;
     descriptor.scale.z = 1.0f;
-    if (arg4 == -1) {
-        descriptor.lifetime = 0x12C;
+    if (lifetime == -1) {
+        descriptor.timer = 0x12C;
     } else {
-        descriptor.lifetime = arg4 + 0x20;
+        descriptor.timer = lifetime + 0x20;
         descriptor.flags = 1;
     }
-    descriptor.field44 = arg2;
-    descriptor.field45 = arg3;
-    if (arg8 != 0) {
-        option = 3;
-        intensity = 0xFF;
+    descriptor.alpha = alpha;
+    descriptor.intensity = colorIntensity;
+    if (lit != 0) {
+        maxLights = 3;
+        lightMask = 0xFF;
     } else {
-        option = 0;
-        intensity = 0;
+        maxLights = 0;
+        lightMask = 0;
     }
     random0 = random_u32();
     random1 = random_u32();
     result = beam_effect_create_on_ground_with_lights((s32)&descriptor, 0, 0, 0x1A, 0,
                           (random1 & 1) + (random0 & 1),
                           random_u32() & 0xFF, 500.0f, 500.0f, 0,
-                          arg5, option, intensity, 0, 4, arg9, group);
+                          coordinates, maxLights, lightMask, 0, 4, eventKey, group);
     if (result != 0) {
         memcpy(result + 0x128, &rate, 4);
     }
     return result;
 }
 
-s32 ground_stain_update_growing(struct102 *arg0) {
-    s16 tmp = *(s16 *)((s32)arg0 + 0x1C);
-    f32 *ptr = (f32 *)((s32)arg0 + 0x128);
+s32 ground_stain_update_growing(struct102 *stain) {
+    s16 timer = *(s16 *)((s32)stain + 0x1C);
+    f32 *growthRate = (f32 *)((s32)stain + 0x128);
 
-    if (tmp < 0x20) {
-        s32 value = tmp * 8;
-        if (value < *(u8 *)((s32)arg0 + 0x5C)) {
-            *(u8 *)((s32)arg0 + 0x5C) = value;
+    if (timer < 0x20) {
+        s32 alpha = timer * 8;
+        if (alpha < *(u8 *)((s32)stain + 0x5C)) {
+            *(u8 *)((s32)stain + 0x5C) = alpha;
         }
     }
-    *(f32 *)((s32)arg0 + 0x2C) += *ptr * gFrameTimeStep;
-    *(f32 *)((s32)arg0 + 0x30) += *ptr * gFrameTimeStep;
+    *(f32 *)((s32)stain + 0x2C) += *growthRate * gFrameTimeStep;
+    *(f32 *)((s32)stain + 0x30) += *growthRate * gFrameTimeStep;
     return 1;
 }
 typedef struct {
-    s32 field00;
-    s16 field04;
-    s8 field06;
-    u8 pad07;
-    s32 field08;
-    s32 field0C;
-    u8 bytes10[8];
-    s32 field18;
-    u8 tailPad[0xC];
-} Blood6918Packet;
+    s32 flags;
+    s16 timer;
+    s8 texture;
+    u8 unk_7;
+    s32 frame;
+    s32 frameSpeed;
+    u8 colorsAndFlags[8];
+    s32 unk_18;
+    u8 unk_1C[0xC];
+} BloodGroundQuadParams;
 
 
-void blood_quad_create_on_triangle(f32 arg0, u8 arg1, u8 arg2, s16 arg3, s16 arg4,
-                   void *arg5, f32 *arg6, u8 arg7, s32 group) {
-    Blood6918Packet packet;
+void blood_quad_create_on_triangle(f32 size, u8 alpha, u8 intensity, s16 lifetime, s16 angle,
+                   void *coordinates, f32 *source, u8 eventKey, s32 group) {
+    BloodGroundQuadParams packet;
     f32 *position;
     f32 scale;
 
-    position = arg6;
-    scale = arg0;
-    packet.field06 = 0x55;
-    packet.field00 = 0x300;
-    packet.field08 = 0;
-    packet.field0C = 0;
-    packet.bytes10[0] = arg1;
-    packet.bytes10[1] = arg2;
-    packet.bytes10[2] = 0;
-    packet.bytes10[3] = 0;
-    packet.bytes10[4] = 0;
-    packet.bytes10[5] = 0;
-    packet.field18 = 0x280001;
-    packet.bytes10[6] = 1;
-    packet.bytes10[7] = 1;
-    if (arg3 == -1) {
-        packet.field04 = 0x12C;
+    position = source;
+    scale = size;
+    packet.texture = 0x55;
+    packet.flags = 0x300;
+    packet.frame = 0;
+    packet.frameSpeed = 0;
+    packet.colorsAndFlags[0] = alpha;
+    packet.colorsAndFlags[1] = intensity;
+    packet.colorsAndFlags[2] = 0;
+    packet.colorsAndFlags[3] = 0;
+    packet.colorsAndFlags[4] = 0;
+    packet.colorsAndFlags[5] = 0;
+    packet.unk_18 = 0x280001;
+    packet.colorsAndFlags[6] = 1;
+    packet.colorsAndFlags[7] = 1;
+    if (lifetime == -1) {
+        packet.timer = 0x12C;
     } else {
-        packet.field00 = 0x301;
-        packet.field04 = arg3 + 0x20;
+        packet.flags = 0x301;
+        packet.timer = lifetime + 0x20;
     }
-    quad_effect_create_on_triangle((s32) &packet.field00, 0xD, 0, (s32) arg5, position[0], position[1],
-                  position[2], scale, scale, arg4, 0, 0, arg7, group);
+    quad_effect_create_on_triangle((s32) &packet.flags, 0xD, 0, (s32) coordinates, position[0], position[1],
+                  position[2], scale, scale, angle, 0, 0, eventKey, group);
 }
-s32 quad_effect_fade_out(QuadEffect *arg0) {
-    s16 timer = arg0->timer;
+s32 quad_effect_fade_out(QuadEffect *quad) {
+    s16 timer = quad->timer;
 
     if (timer < 0x20) {
-        s32 temp_v1 = timer * 8;
-        if (temp_v1 < arg0->alpha) {
-            arg0->alpha = temp_v1;
+        s32 alpha = timer * 8;
+        if (alpha < quad->alpha) {
+            quad->alpha = alpha;
         }
     }
     return 1;
@@ -3602,7 +3607,7 @@ BloodSprayHook gBloodSprayFreeCallbacks[] = {
     (BloodSprayHook)blood_spray_free,
     (BloodSprayHook)blood_spray_free,
 };
-Blood356D4Kinds D_80089BA0 = { { 0x3A, 0x3B } };
-s32 D_80089BA4 = 2;
-Blood356D4Kinds D_80089BA8 = { { 0x3C, 0x3D } };
-Game1EB6C0Choices D_80089BAC = { { 0x3A, 0x3B, 0x3C, 0x3D } };
+BloodScreenTexturePair gBloodScreenSplatTextures = { { 0x3A, 0x3B } };
+s32 gBloodScreenOverlapEvent = 2;
+BloodScreenTexturePair gBloodScreenFleckTextures = { { 0x3C, 0x3D } };
+EffectTextureChoices gGrowingStainTextures = { { 0x3A, 0x3B, 0x3C, 0x3D } };

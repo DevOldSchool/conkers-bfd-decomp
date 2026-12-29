@@ -497,7 +497,7 @@ void func_150E76D0(f32 arg0, s16 lifetime, u8 arg2, u8 envAlpha, u8 arg4,
     rectangle.prim[1] = 0xFF;
     rectangle.prim[2] = 0xFF;
     rectangle.prim[3] = 0xFF;
-    rectangle.unk_23 = arg4;
+    rectangle.intensity = arg4;
     rectangle.renderFlags = 1;
     rectangle.geometrySet = 0;
     rectangle.geometryClear = 0;

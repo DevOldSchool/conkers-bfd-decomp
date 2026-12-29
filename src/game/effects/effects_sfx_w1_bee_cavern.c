@@ -83,7 +83,7 @@ void view_drops_update(TimedEffect *emitter) {
         spawn.prim[1] = 0xFF;
         spawn.prim[2] = 0xFF;
         spawn.prim[3] = 0xFF;
-        spawn.unk_23 = 0xFF;
+        spawn.intensity = 0xFF;
         spawn.renderFlags = 0;
         spawn.geometrySet = 0x200004;
         spawn.geometryClear = 0x1F0601;

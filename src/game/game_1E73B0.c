@@ -883,7 +883,7 @@ const Vec3f D_800AA778 = { 37.0f, -58.0f, -241.0f };
 const Vec3f D_800AA784 = { -37.0f, -58.0f, -241.0f };
 const Vec3f D_800AA790 = { 45.0f, -58.0f, -300.0f };
 const Vec3f D_800AA79C = { -45.0f, -58.0f, -300.0f };
-const Game1EB6C0Choices D_800AA7A8 = { { 96, 97, 98, 99 } };
+const EffectTextureChoices D_800AA7A8 = { { 96, 97, 98, 99 } };
 
 
 void explosion_create_orange_light(Vec3f *center, u8 eventKey, s32 group) {

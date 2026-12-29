@@ -1347,139 +1347,143 @@ s32 texture_animate_frame(u8 textureIndex, s32 *frameStep, s32 *framePosition, u
     }
     return result;
 }
-void effect_get_prim_color(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3, u8 arg4, u8 arg5, u8 arg6, s32 arg7, u8 arg8, u8 arg9, u8 arg10, u8 arg11, u8 arg12, u8 arg13) {
-    s16 temp_v0;
-    s16 temp_v0_2;
+void effect_get_prim_color(s16 *outRed, s16 *outGreen, s16 *outBlue, s16 *outAlpha, u8 red, u8 green, u8 blue,
+                           s32 colorAlpha, u8 secondRed, u8 secondGreen, u8 secondBlue, u8 alpha, u8 intensity,
+                           u8 mode) {
+    s16 zeroAlpha;
+    s16 zeroBlue;
 
-    switch (arg13) {
+    switch (mode) {
     case 2:
-        *arg0 = (s16) arg8;
-        *arg1 = (s16) arg9;
-        *arg2 = (s16) arg10;
-        *arg3 = (s16) arg11;
+        *outRed = (s16) secondRed;
+        *outGreen = (s16) secondGreen;
+        *outBlue = (s16) secondBlue;
+        *outAlpha = (s16) alpha;
         return;
     case 0:
-        *arg3 = 0;
-        temp_v0 = *arg3;
-        *arg2 = temp_v0;
-        *arg1 = temp_v0;
-        *arg0 = temp_v0;
+        *outAlpha = 0;
+        zeroAlpha = *outAlpha;
+        *outBlue = zeroAlpha;
+        *outGreen = zeroAlpha;
+        *outRed = zeroAlpha;
         return;
     case 1:
-        *arg2 = 0;
-        temp_v0_2 = *arg2;
-        *arg1 = temp_v0_2;
-        *arg0 = temp_v0_2;
-        *arg3 = (s16) arg11;
+        *outBlue = 0;
+        zeroBlue = *outBlue;
+        *outGreen = zeroBlue;
+        *outRed = zeroBlue;
+        *outAlpha = (s16) alpha;
         return;
     case 3:
-        *arg0 = (s16) ((s32) (arg4 * arg12) >> 8);
-        *arg1 = (s16) ((s32) (arg5 * arg12) >> 8);
-        *arg2 = (s16) ((s32) (arg6 * arg12) >> 8);
-        *arg3 = 0;
+        *outRed = (s16) ((s32) (red * intensity) >> 8);
+        *outGreen = (s16) ((s32) (green * intensity) >> 8);
+        *outBlue = (s16) ((s32) (blue * intensity) >> 8);
+        *outAlpha = 0;
         return;
     case 4:
-        *arg0 = (s16) ((s32) (arg4 * arg12) >> 8);
-        *arg1 = (s16) ((s32) (arg5 * arg12) >> 8);
-        *arg2 = (s16) ((s32) (arg6 * arg12) >> 8);
-        *arg3 = 0;
+        *outRed = (s16) ((s32) (red * intensity) >> 8);
+        *outGreen = (s16) ((s32) (green * intensity) >> 8);
+        *outBlue = (s16) ((s32) (blue * intensity) >> 8);
+        *outAlpha = 0;
         return;
     default:
-        *arg0 = (s16) ((s32) (arg4 * arg12) >> 8);
-        *arg1 = (s16) ((s32) (arg5 * arg12) >> 8);
-        *arg2 = (s16) ((s32) (arg6 * arg12) >> 8);
-        *arg3 = 0;
+        *outRed = (s16) ((s32) (red * intensity) >> 8);
+        *outGreen = (s16) ((s32) (green * intensity) >> 8);
+        *outBlue = (s16) ((s32) (blue * intensity) >> 8);
+        *outAlpha = 0;
         return;
     }
 }
-void effect_get_env_color(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3, u8 arg4, u8 arg5, u8 arg6, u8 arg7, u8 arg8, u8 arg9, u8 arg10, u8 arg11, u8 arg12, u8 arg13) {
-    s16 temp_v0;
-    s16 temp_v0_2;
-    s16 temp_v0_3;
+void effect_get_env_color(s16 *outRed, s16 *outGreen, s16 *outBlue, s16 *outAlpha, u8 red, u8 green, u8 blue,
+                          u8 colorAlpha, u8 secondRed, u8 secondGreen, u8 secondBlue, u8 alpha, u8 intensity,
+                          u8 mode) {
+    s16 zeroAlpha;
+    s16 zeroBlue;
+    s16 black;
 
-    switch (arg13) {
+    switch (mode) {
     case 2:
     case 3:
-        *arg0 = (s16) arg4;
-        *arg1 = (s16) arg5;
-        *arg2 = (s16) arg6;
-        *arg3 = (s16) arg7;
+        *outRed = (s16) red;
+        *outGreen = (s16) green;
+        *outBlue = (s16) blue;
+        *outAlpha = (s16) colorAlpha;
         return;
     case 13:
-        *arg0 = (s16) arg4;
-        *arg1 = (s16) arg5;
-        *arg2 = (s16) arg6;
-        *arg3 = 0;
+        *outRed = (s16) red;
+        *outGreen = (s16) green;
+        *outBlue = (s16) blue;
+        *outAlpha = 0;
         return;
     case 0:
-        *arg3 = 0;
-        temp_v0 = *arg3;
-        *arg2 = temp_v0;
-        *arg1 = temp_v0;
-        *arg0 = temp_v0;
+        *outAlpha = 0;
+        zeroAlpha = *outAlpha;
+        *outBlue = zeroAlpha;
+        *outGreen = zeroAlpha;
+        *outRed = zeroAlpha;
         return;
     case 1:
-        *arg2 = (s16) arg12;
-        *arg1 = (s16) arg12;
-        *arg0 = (s16) arg12;
-        *arg3 = 0;
+        *outBlue = (s16) intensity;
+        *outGreen = (s16) intensity;
+        *outRed = (s16) intensity;
+        *outAlpha = 0;
         return;
     case 7:
     case 12:
-        *arg2 = 0;
-        temp_v0_2 = *arg2;
-        *arg1 = temp_v0_2;
-        *arg0 = temp_v0_2;
-        *arg3 = (s16) arg11;
+        *outBlue = 0;
+        zeroBlue = *outBlue;
+        *outGreen = zeroBlue;
+        *outRed = zeroBlue;
+        *outAlpha = (s16) alpha;
         return;
     case 8:
-        *arg2 = 0;
-        temp_v0_3 = *arg2;
-        *arg1 = temp_v0_3;
-        *arg0 = temp_v0_3;
-        *arg3 = (s16) arg7;
+        *outBlue = 0;
+        black = *outBlue;
+        *outGreen = black;
+        *outRed = black;
+        *outAlpha = (s16) colorAlpha;
         return;
     case 4:
-        *arg2 = (s16) arg12;
-        *arg1 = (s16) arg12;
-        *arg0 = (s16) arg12;
-        *arg3 = (s16) ((s32) (arg7 * arg11) >> 8);
+        *outBlue = (s16) intensity;
+        *outGreen = (s16) intensity;
+        *outRed = (s16) intensity;
+        *outAlpha = (s16) ((s32) (colorAlpha * alpha) >> 8);
         return;
     case 5:
-        *arg2 = (s16) arg12;
-        *arg1 = (s16) arg12;
-        *arg0 = (s16) arg12;
-        *arg3 = (s16) ((s32) (arg7 * arg11) >> 8);
+        *outBlue = (s16) intensity;
+        *outGreen = (s16) intensity;
+        *outRed = (s16) intensity;
+        *outAlpha = (s16) ((s32) (colorAlpha * alpha) >> 8);
         return;
     case 6:
-        *arg0 = (s16) arg4;
-        *arg1 = (s16) arg5;
-        *arg2 = (s16) arg6;
-        *arg3 = (s16) arg11;
+        *outRed = (s16) red;
+        *outGreen = (s16) green;
+        *outBlue = (s16) blue;
+        *outAlpha = (s16) alpha;
         return;
     case 10:
-        *arg0 = (s16) arg8;
-        *arg1 = (s16) arg9;
-        *arg2 = (s16) arg10;
-        *arg3 = (s16) arg11;
+        *outRed = (s16) secondRed;
+        *outGreen = (s16) secondGreen;
+        *outBlue = (s16) secondBlue;
+        *outAlpha = (s16) alpha;
         return;
     case 11:
-        *arg0 = (s16) arg8;
-        *arg1 = (s16) arg9;
-        *arg2 = (s16) arg10;
-        *arg3 = (s16) arg7;
+        *outRed = (s16) secondRed;
+        *outGreen = (s16) secondGreen;
+        *outBlue = (s16) secondBlue;
+        *outAlpha = (s16) colorAlpha;
         return;
     case 9:
-        *arg2 = (s16) arg12;
-        *arg1 = (s16) arg12;
-        *arg0 = (s16) arg12;
-        *arg3 = (s16) arg11;
+        *outBlue = (s16) intensity;
+        *outGreen = (s16) intensity;
+        *outRed = (s16) intensity;
+        *outAlpha = (s16) alpha;
         return;
     default:
-        *arg2 = (s16) arg12;
-        *arg1 = (s16) arg12;
-        *arg0 = (s16) arg12;
-        *arg3 = (s16) ((s32) (arg7 * arg11) >> 8);
+        *outBlue = (s16) intensity;
+        *outGreen = (s16) intensity;
+        *outRed = (s16) intensity;
+        *outAlpha = (s16) ((s32) (colorAlpha * alpha) >> 8);
         return;
     }
 }

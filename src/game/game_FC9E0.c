@@ -73,7 +73,7 @@ void cutscene_create_hopping_marker(s16 lifetime, u8 eventKey, s32 group) {
     params.prim[1] = 0xFF;
     params.prim[2] = 0xFF;
     params.prim[3] = 0xFF;
-    params.unk_23 = 0xFF;
+    params.intensity = 0xFF;
     params.renderFlags = 0;
     params.geometrySet = 0x200004;
     params.geometryClear = 0x9F0601;
@@ -105,7 +105,7 @@ typedef struct CutsceneMarkerParticleParams {
     u8 unk_11;
     s16 timer, flags, fadeTime, fadeRate;
     u8 eventCallback, envRed, envGreen, envBlue, envAlpha;
-    u8 primRed, primGreen, primBlue, primAlpha, unk_23;
+    u8 primRed, primGreen, primBlue, primAlpha, intensity;
     s32 renderFlags, geometrySet, geometryClear, renderMode, combineMode, renderFlags2, renderFlags3;
     s8 primMode, envMode;
     u8 unk_42[2];
@@ -161,7 +161,7 @@ s32 cutscene_marker_update(CutsceneMarker *marker) {
             packet.primGreen = 0xFF;
             packet.primBlue = 0xFF;
             packet.primAlpha = 0xFF;
-            packet.unk_23 = 0xFF;
+            packet.intensity = 0xFF;
             packet.renderFlags = 0;
             packet.geometrySet = 0x200004;
             packet.geometryClear = 0x9F0601;

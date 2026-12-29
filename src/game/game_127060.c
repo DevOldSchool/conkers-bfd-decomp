@@ -670,7 +670,7 @@ void cutscene_create_million_display(s16 duration, u8 eventKey, s32 group) {
             sprite.eventCallback = 0;
             sprite.prim[2] = 0xFF;
             sprite.prim[3] = 0xFF;
-            sprite.unk_23 = 0xFF;
+            sprite.intensity = 0xFF;
             sprite.renderFlags = 0;
             sprite.geometrySet = 0x200405;
             sprite.geometryClear = 0x60200;

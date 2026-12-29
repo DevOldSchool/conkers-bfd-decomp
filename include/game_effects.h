@@ -482,7 +482,7 @@ typedef struct ScreenEffect {
     u8 eventCallback;              // row of gScreenEffectEventCallbacks; screen_effect_overlaps also looks for effects by it
     u8 env[4];              // this colour and prim: primMode and envMode pick which one is drawn as which
     u8 prim[4];
-    u8 unk_33;
+    u8 intensity;
     s32 renderFlags;
     s32 geometrySet;
     s32 geometryClear;
@@ -662,7 +662,7 @@ typedef struct ScreenEffectParams {
     u8 eventCallback;
     u8 env[4];
     u8 prim[4];
-    u8 unk_23;
+    u8 intensity;
     s32 renderFlags;
     s32 geometrySet;
     s32 geometryClear;

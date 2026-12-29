@@ -1231,7 +1231,7 @@ void sight_create_zoom_bar(Camera *camera, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     spawn.prim[1] = 0xFF;
     spawn.prim[2] = 0xFF;
     spawn.prim[3] = 0xFF;
-    spawn.unk_23 = 0xFF;
+    spawn.intensity = 0xFF;
     payload.value_54 = arg3;
     spawn.renderFlags = 0;
     spawn.geometrySet = 0x200004;
@@ -1310,7 +1310,7 @@ void sight_create_corners_5d(Camera *camera, u8 arg1) {
     spawn.prim[1] = 255;
     spawn.prim[2] = 255;
     spawn.prim[3] = 255;
-    spawn.unk_23 = 255;
+    spawn.intensity = 255;
     spawn.renderFlags = 0;
     spawn.geometrySet = 0x200004;
     spawn.geometryClear = 0x1F0601;
@@ -1450,7 +1450,7 @@ void sight_create_dot(Camera *arg0, u8 arg1) {
     spawn.env[2] = 0;
     spawn.prim[2] = 255;
     spawn.prim[3] = 255;
-    spawn.unk_23 = 255;
+    spawn.intensity = 255;
     spawn.renderFlags = 0;
     spawn.geometrySet = 0x200004;
     spawn.geometryClear = 0x1F0601;
@@ -1507,7 +1507,7 @@ void sight_create_corners_65(Camera *camera, u8 arg1) {
     spawn.env[2] = 0;
     spawn.prim[2] = 255;
     spawn.prim[3] = 255;
-    spawn.unk_23 = 255;
+    spawn.intensity = 255;
     spawn.renderFlags = 0;
     spawn.geometrySet = 0x200004;
     spawn.geometryClear = 0x1F0601;
@@ -1758,7 +1758,7 @@ void sight_create_side_sprites(Camera *camera, u8 arg1, u8 arg2, s8 arg3, u8 arg
     spawn.prim[1] = 255;
     spawn.prim[2] = 255;
     spawn.prim[3] = 255;
-    spawn.unk_23 = 255;
+    spawn.intensity = 255;
     spawn.renderFlags = 0;
     spawn.geometrySet = 0x200004;
     spawn.geometryClear = 0x1F0601;
@@ -1999,7 +1999,7 @@ void sight_create_angle_scales(Camera *camera, u8 envRed, u8 envGreen, u8 envBlu
     spawn.prim[1] = 0xFF;
     spawn.prim[2] = 0xFF;
     spawn.prim[3] = 0xFF;
-    spawn.unk_23 = 0xFF;
+    spawn.intensity = 0xFF;
     spawn.renderFlags = 0;
     spawn.geometrySet = 0x200004;
     spawn.geometryClear = 0x1F0601;
@@ -2089,7 +2089,7 @@ void sight_create_crosshair(Camera *camera, u8 envRed, u8 envGreen, u8 envBlue, 
     spawn.prim[1] = 0xFF;
     spawn.prim[2] = 0xFF;
     spawn.prim[3] = 0xFF;
-    spawn.unk_23 = 0xFF;
+    spawn.intensity = 0xFF;
     spawn.renderFlags = 0;
     spawn.geometrySet = 0x200004;
     spawn.geometryClear = 0x1F0601;
@@ -2241,7 +2241,7 @@ void sight_create_single_sprite(Camera *camera, u8 envRed, u8 envGreen, u8 envBl
     spawn.prim[1] = 0xFF;
     spawn.prim[2] = 0xFF;
     spawn.prim[3] = 0xFF;
-    spawn.unk_23 = 0xFF;
+    spawn.intensity = 0xFF;
     spawn.renderFlags = 0;
     spawn.geometrySet = 0x200004;
     spawn.geometryClear = 0x1F0601;
@@ -2337,7 +2337,7 @@ void sight_create_panels(Camera *camera, u8 arg1, s8 arg2, u8 arg3) {
     spawn.prim[1] = 255;
     spawn.prim[2] = 255;
     spawn.prim[3] = 255;
-    spawn.unk_23 = 255;
+    spawn.intensity = 255;
     spawn.renderFlags = 0;
     spawn.geometrySet = 0x200004;
     spawn.geometryClear = 0x1F0601;

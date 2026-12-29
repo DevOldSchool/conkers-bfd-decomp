@@ -129,7 +129,7 @@ void func_151BE6A0(void *arg0) {
 
 s32 func_151BE6CC(void *arg0) {
     f32 current;
-    Game1EB6C0Choices choices;
+    EffectTextureChoices choices;
     Game16DC80Inner *state;
 
     choices = D_800AA7A8;

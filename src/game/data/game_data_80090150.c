@@ -317,10 +317,10 @@ u32 gGroundGlowTextureIds[20] = {
     0xEDA, 0xEDA, 0xEDB, 0xEDB, 0xEDC, 0xEDC, 0xEDD, 0xEDD, 0xEDE, 0xEDE,
 }; /* [56] */
 u32 D_800908FC[1] = { 0x1C2C }; /* [57] */
-u32 D_80090900[1] = { 0xFAE }; /* [58] */
-u32 D_80090904[1] = { 0xFAF }; /* [59] */
-u32 D_80090908[1] = { 0xFB0 }; /* [60] */
-u32 D_8009090C[1] = { 0xFB1 }; /* [61] */
+u32 gBloodSplatTexture58Ids[1] = { 0xFAE }; /* [58] */
+u32 gBloodSplatTexture59Ids[1] = { 0xFAF }; /* [59] */
+u32 gBloodSplatTexture60Ids[1] = { 0xFB0 }; /* [60] */
+u32 gBloodSplatTexture61Ids[1] = { 0xFB1 }; /* [61] */
 u32 D_80090910[1] = { 0x40A }; /* [62] */
 u32 D_80090914[1] = { 0x403 }; /* [63] */
 u32 gZoneDarkSpriteSmallTextureIds[1] = { 0x408 }; /* [64] */
@@ -343,7 +343,7 @@ u32 gStompQuadTexture81Ids[1] = { 0x126A }; /* [81] */
 u32 gStompQuadTexture82Ids[1] = { 0x126B }; /* [82] */
 u32 gStompQuadTexture83Ids[1] = { 0x126C }; /* [83] */
 u32 gStompQuadTexture84Ids[1] = { 0x126D }; /* [84] */
-u32 D_80090968[1] = { 0xB30 }; /* [85] */
+u32 gBloodGroundQuadTextureIds[1] = { 0xB30 }; /* [85] */
 u32 D_8009096C[1] = { 0xAD0 }; /* [86] */
 u32 D_80090970[1] = { 0xE27 }; /* [127] */
 u32 gFadingBeamTextureIds[1] = { 0x617 }; /* [87] */
@@ -552,10 +552,10 @@ TextureSource gTextureSources[207] = {
     /*  55 */ { { 0x734 }, 1, 0, 32, 64, 2, 1 },
     /*  56 */ { { (u32)gGroundGlowTextureIds }, 20, 0, 64, 64, 4, 1 },
     /*  57 */ { { (u32)D_800908FC }, 1, 0, 32, 16, 3, 2 },
-    /*  58 */ { { (u32)D_80090900 }, 1, 0, 32, 32, 0, 3 },
-    /*  59 */ { { (u32)D_80090904 }, 1, 0, 32, 32, 0, 3 },
-    /*  60 */ { { (u32)D_80090908 }, 1, 0, 16, 16, 0, 3 },
-    /*  61 */ { { (u32)D_8009090C }, 1, 0, 16, 16, 0, 3 },
+    /*  58 */ { { (u32)gBloodSplatTexture58Ids }, 1, 0, 32, 32, 0, 3 },
+    /*  59 */ { { (u32)gBloodSplatTexture59Ids }, 1, 0, 32, 32, 0, 3 },
+    /*  60 */ { { (u32)gBloodSplatTexture60Ids }, 1, 0, 16, 16, 0, 3 },
+    /*  61 */ { { (u32)gBloodSplatTexture61Ids }, 1, 0, 16, 16, 0, 3 },
     /*  62 */ { { (u32)D_80090910 }, 1, 0, 16, 16, 0, 3 },
     /*  63 */ { { (u32)D_80090914 }, 1, 0, 16, 64, 0, 3 },
     /*  64 */ { { (u32)gZoneDarkSpriteSmallTextureIds }, 1, 0, 16, 16, 0, 3 },
@@ -579,7 +579,7 @@ TextureSource gTextureSources[207] = {
     /*  82 */ { { (u32)gStompQuadTexture82Ids }, 1, 0, 32, 32, 0, 3 },
     /*  83 */ { { (u32)gStompQuadTexture83Ids }, 1, 0, 32, 32, 0, 3 },
     /*  84 */ { { (u32)gStompQuadTexture84Ids }, 1, 0, 32, 32, 0, 3 },
-    /*  85 */ { { (u32)D_80090968 }, 1, 0, 32, 32, 0, 3 },
+    /*  85 */ { { (u32)gBloodGroundQuadTextureIds }, 1, 0, 32, 32, 0, 3 },
     /*  86 */ { { (u32)D_8009096C }, 1, 0, 32, 32, 0, 3 },
     /*  87 */ { { (u32)gFadingBeamTextureIds }, 1, 0, 16, 16, 3, 1 },
     /*  88 */ { { (u32)gZoneDarkSpriteLargeTextureIds }, 1, 0, 32, 32, 0, 3 },

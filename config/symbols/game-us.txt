@@ -7778,3 +7778,14 @@ cutscene_update_puffs_and_sparks = 0x150AF7C4; // type:func
 screen_effect_sway_x = 0x150AFBF4; // type:func
 view_drop_update = 0x150BE1C4; // type:func
 gViewDropTextureIds = 0x80090ACC;
+
+// Blood on screen and on the ground. Evidence: docs/evidence/names/blood_screen_and_ground_names.md
+gBloodScreenSplatTextures = 0x80089BA0;
+gBloodScreenOverlapEvent = 0x80089BA4;
+gBloodScreenFleckTextures = 0x80089BA8;
+gBloodSplatTexture58Ids = 0x80090900;
+gBloodSplatTexture59Ids = 0x80090904;
+gBloodSplatTexture60Ids = 0x80090908;
+gBloodSplatTexture61Ids = 0x8009090C;
+gGrowingStainTextures = 0x80089BAC;
+gBloodGroundQuadTextureIds = 0x80090968;

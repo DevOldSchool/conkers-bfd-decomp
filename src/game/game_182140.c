@@ -107,11 +107,11 @@ Gfx *screen_effect_draw(Gfx *gdl, ScreenEffect *sprite, s16 player) {
     effect_get_prim_color(&red, &green, &blue, &alpha,
         sprite->prim[0], sprite->prim[1], sprite->prim[2], sprite->prim[3],
         sprite->env[0], sprite->env[1], sprite->env[2], sprite->env[3],
-        sprite->unk_33, sprite->primMode);
+        sprite->intensity, sprite->primMode);
     effect_get_env_color(&red2, &green2, &blue2, &alpha2,
         sprite->prim[0], sprite->prim[1], sprite->prim[2], sprite->prim[3],
         sprite->env[0], sprite->env[1], sprite->env[2], sprite->env[3],
-        sprite->unk_33, sprite->envMode);
+        sprite->intensity, sprite->envMode);
     gdl = render_set_env_color(gdl, red2, green2, blue2, alpha2, &sync);
     gdl = render_set_prim_color(gdl, 0, 0, red, green, blue, alpha, &sync);
     gdl = render_set_combine_mode(gdl, sprite->combineMode, &sync);

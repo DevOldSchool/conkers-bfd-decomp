@@ -228,7 +228,7 @@ void screen_liquid_splats_create(s16 arg0) {
     particle.prim[1] = 255;
     particle.prim[2] = 255;
     particle.prim[3] = 255;
-    particle.unk_23 = 255;
+    particle.intensity = 255;
     particle.renderFlags = 0;
     particle.geometrySet = 0;
     particle.geometryClear = 0;

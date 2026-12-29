@@ -218,7 +218,7 @@ void actor_gunfire_shoot(Actor *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 g
         sprite.prim[1] = 0xFF;
         sprite.prim[2] = 0xFF;
         sprite.prim[3] = 0xFF;
-        sprite.unk_23 = 0xFF;
+        sprite.intensity = 0xFF;
         sprite.renderFlags = 0;
         sprite.geometrySet = 0x200004;
         sprite.geometryClear = 0x1F0601;

@@ -954,11 +954,11 @@ typedef struct CanyonBeamTextures {
     s32 value[2];
 } CanyonBeamTextures;
 
-/* D_800AA7A8 and D_80089BAC: four numbers that func_151BE6CC of game_1EB6C0 and ground_stain_create_growing of blood copy to a
- * local. */
-typedef struct Game1EB6C0Choices {
+/* D_800AA7A8 and gGrowingStainTextures hold four texture indices each.
+ * func_151BE6CC and ground_stain_create_growing copy a whole list, then pick one with two random bits. */
+typedef struct EffectTextureChoices {
     s32 values[4];
-} Game1EB6C0Choices;
+} EffectTextureChoices;
 
 /* harbour_texture_zone_disabled copies gHarbourTextureZones.
  * life_pickup_create_model in game_1EC390 makes the same three-byte copy of gLifePickupModelCallbackSets. */

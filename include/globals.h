@@ -258,8 +258,8 @@ extern CharacterFlamethrowerListNode *gTextureScrollBindingTail;
 extern CharacterFlamethrowerListNode *gTextureScrollBindingHead;
 extern CharacterFlamethrowerListNode *gTextureScrollTail;
 extern CharacterFlamethrowerListNode *gTextureScrollHead;
-extern Game1EB6C0Choices D_80089BAC;
-extern const Game1EB6C0Choices D_800AA7A8;
+extern EffectTextureChoices gGrowingStainTextures;
+extern const EffectTextureChoices D_800AA7A8;
 extern EffectBytePair gFlareDistanceFactors;
 extern EffectBytePair gFlareSpriteCounts;
 extern EffectBytePair gFlareSizeRows;
@@ -312,7 +312,7 @@ extern void (*gBloodDripFreeLaterCallbacks[])(void);
 extern void (*gBloodDripFreeCallbacks[])(void);
 extern void (*gBloodTrailEmitCallbacks[])(f32, f32, f32, f32, f32, f32, void *);
 extern s32 (*gBloodTrailUpdateCallbacks[])(void *);
-extern s32 D_80089BA4;
+extern s32 gBloodScreenOverlapEvent;
 
 /* src/game/effects/characterflamethrower.c */
 extern f32 (*gFlameJetPowerCallbacks[])(void *, s32);
