@@ -614,23 +614,24 @@ Actor *actor_find_with_joints(u8 arg0, Actor *arg1) {
 void matrix_to_fixed(void *, s32);
 void matrix_rotate(void *, f32, f32, f32);
 
-void matrix_build_fixed_scaled(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, f32 arg10, f32 arg11) {
+void matrix_build_fixed_scaled(void *matrix, f32 xzScale, f32 yScale, f32 rotationX, f32 rotationY, f32 rotationZ,
+                               f32 scaleX, f32 scaleY, f32 scaleZ, f32 x, f32 y, f32 z) {
     f32 mtx[4][4];
 
-    matrix_rotate(mtx, arg3, arg4, arg5);
-    mtx[3][0] = arg9;
-    mtx[3][1] = arg10;
-    mtx[3][2] = arg11;
-    mtx[0][0] *= arg6 * arg1;
-    mtx[0][1] *= arg7 * arg1;
-    mtx[0][2] *= arg8 * arg1;
-    mtx[1][0] *= arg6 * arg2;
-    mtx[1][1] *= arg7 * arg2;
-    mtx[1][2] *= arg8 * arg2;
-    mtx[2][0] *= arg6 * arg1;
-    mtx[2][1] *= arg7 * arg1;
-    mtx[2][2] *= arg8 * arg1;
-    matrix_to_fixed(mtx, (s32)arg0);
+    matrix_rotate(mtx, rotationX, rotationY, rotationZ);
+    mtx[3][0] = x;
+    mtx[3][1] = y;
+    mtx[3][2] = z;
+    mtx[0][0] *= scaleX * xzScale;
+    mtx[0][1] *= scaleY * xzScale;
+    mtx[0][2] *= scaleZ * xzScale;
+    mtx[1][0] *= scaleX * yScale;
+    mtx[1][1] *= scaleY * yScale;
+    mtx[1][2] *= scaleZ * yScale;
+    mtx[2][0] *= scaleX * xzScale;
+    mtx[2][1] *= scaleY * xzScale;
+    mtx[2][2] *= scaleZ * xzScale;
+    matrix_to_fixed(mtx, (s32)matrix);
 }
 /* Call context: matrix_to_fixed: unique active declaration in the allowed source */
 f32 sqrtf(f32);
@@ -686,41 +687,43 @@ void matrix_build_look_along(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f
 void matrix_to_fixed(void *, s32);
 void matrix_rotate(void *, f32, f32, f32);
 
-void matrix_build_fixed(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8) {
+void matrix_build_fixed(s32 matrix, f32 xzScale, f32 yScale, f32 rotationX, f32 rotationY, f32 rotationZ, f32 x,
+                        f32 y, f32 z) {
     f32 transform[4][4];
 
-    matrix_rotate(transform, arg3, arg4, arg5);
-    transform[3][0] = arg6;
-    transform[3][1] = arg7;
-    transform[3][2] = arg8;
-    transform[0][0] *= arg1;
-    transform[0][1] *= arg1;
-    transform[0][2] *= arg1;
-    transform[1][0] *= arg2;
-    transform[1][1] *= arg2;
-    transform[1][2] *= arg2;
-    transform[2][0] *= arg1;
-    transform[2][1] *= arg1;
-    transform[2][2] *= arg1;
-    matrix_to_fixed(transform, arg0);
+    matrix_rotate(transform, rotationX, rotationY, rotationZ);
+    transform[3][0] = x;
+    transform[3][1] = y;
+    transform[3][2] = z;
+    transform[0][0] *= xzScale;
+    transform[0][1] *= xzScale;
+    transform[0][2] *= xzScale;
+    transform[1][0] *= yScale;
+    transform[1][1] *= yScale;
+    transform[1][2] *= yScale;
+    transform[2][0] *= xzScale;
+    transform[2][1] *= xzScale;
+    transform[2][2] *= xzScale;
+    matrix_to_fixed(transform, matrix);
 }
 /* Call context: matrix_rotate: unique active project prototype */
 void matrix_rotate(void *, f32, f32, f32);
 
-void matrix_build(f32 (*arg0)[4], f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8) {
-    matrix_rotate(arg0, arg3, arg4, arg5);
-    arg0[3][0] = arg6;
-    arg0[3][1] = arg7;
-    arg0[3][2] = arg8;
-    arg0[0][0] *= arg1;
-    arg0[0][1] *= arg1;
-    arg0[0][2] *= arg1;
-    arg0[1][0] *= arg2;
-    arg0[1][1] *= arg2;
-    arg0[1][2] *= arg2;
-    arg0[2][0] *= arg1;
-    arg0[2][1] *= arg1;
-    arg0[2][2] *= arg1;
+void matrix_build(f32 (*matrix)[4], f32 xzScale, f32 yScale, f32 rotationX, f32 rotationY, f32 rotationZ, f32 x,
+                  f32 y, f32 z) {
+    matrix_rotate(matrix, rotationX, rotationY, rotationZ);
+    matrix[3][0] = x;
+    matrix[3][1] = y;
+    matrix[3][2] = z;
+    matrix[0][0] *= xzScale;
+    matrix[0][1] *= xzScale;
+    matrix[0][2] *= xzScale;
+    matrix[1][0] *= yScale;
+    matrix[1][1] *= yScale;
+    matrix[1][2] *= yScale;
+    matrix[2][0] *= xzScale;
+    matrix[2][1] *= xzScale;
+    matrix[2][2] *= xzScale;
 }
 
 void color_palette_random(u8 arg0, u8 *arg1, u8 *arg2, u8 *arg3) {

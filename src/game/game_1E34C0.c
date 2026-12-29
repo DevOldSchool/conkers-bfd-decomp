@@ -22,10 +22,10 @@ void *pulsing_model_3_create(Vec3f *arg0, Vec3f *arg1,
 
     extra[1] = arg2;
     extra[0] = 0.0f;
-    spawn.unk_0C = arg2;
-    spawn.unk_08 = arg2;
-    spawn.unk_00 = 8.1f * arg2;
-    spawn.unk_04 = arg9;
+    spawn.yScale = arg2;
+    spawn.xzScale = arg2;
+    spawn.groundOffset = 8.1f * arg2;
+    spawn.bounce = arg9;
     spawn.rotation = *arg3;
     spawn.scale.x = 1.0f;
     spawn.scale.y = 1.0f;
@@ -67,12 +67,12 @@ void *pulsing_model_3_create(Vec3f *arg0, Vec3f *arg1,
     spawn.updateCallback = 6;
     spawn.updateCallback2 = 0;
     spawn.groundCallback = 6;
-    spawn.unk_64 = 0;
+    spawn.secondListCallback = 0;
     spawn.wallCallback = 0;
     spawn.expiredCallback = 0;
-    spawn.unk_67 = 0;
+    spawn.impactCallback = 0;
     spawn.matrixCallback = 2;
-    spawn.unk_6A = 0;
+    spawn.lightMode = 0;
     spawn.actor = 0;
     spawn.actorKey = 0;
     spawn.fadeTime = step;
@@ -97,8 +97,8 @@ void func_151B6254(ModelEffect *arg0) {
         f32 wave = sinf(extra[0]);
         f32 value = wave * (0.061000004f * extra[1]) + extra[1];
 
-        arg0->unk_1C = value;
-        arg0->unk_18 = value;
+        arg0->yScale = value;
+        arg0->xzScale = value;
     }
     model_effect_move_and_test_ground(arg0);
 }

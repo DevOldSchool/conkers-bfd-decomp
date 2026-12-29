@@ -242,10 +242,10 @@ void actor_death_model_25_burst(Actor *owner, u8 eventKey, s32 group) {
             u8 i;
 
             resources = gModel25DeathPieceModels;
-            particle.unk_00 = 1.0f;
-            particle.unk_04 = 0.64900005f;
-            particle.unk_0C = (owner->xz_scale + owner->y_scale) * 0.5f;
-            particle.unk_08 = particle.unk_0C;
+            particle.groundOffset = 1.0f;
+            particle.bounce = 0.64900005f;
+            particle.yScale = (owner->xz_scale + owner->y_scale) * 0.5f;
+            particle.xzScale = particle.yScale;
             particle.rotation = angles;
             particle.scale.x = 1.0f;
             particle.scale.y = 0.0f;
@@ -255,11 +255,11 @@ void actor_death_model_25_burst(Actor *owner, u8 eventKey, s32 group) {
             particle.visibility = 0;
             particle.alpha = 0xFF;
             particle.updateCallback2 = 0;
-            particle.unk_64 = 0;
+            particle.secondListCallback = 0;
             particle.wallCallback = 0;
             particle.expiredCallback = 0;
-            particle.unk_67 = 0;
-            particle.unk_6A = 1;
+            particle.impactCallback = 0;
+            particle.lightMode = 1;
             particle.actor = owner;
             particle.actorKey = owner->unique_id;
             particle.fadeTime = 0xC;

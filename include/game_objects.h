@@ -415,7 +415,8 @@ typedef struct VertexEffect {
     /* 0x28 */ u8  *vertexDirections;  // one per vertex, 256 per turn; tilts the normal
 } VertexEffect;
 
-/* Loaded model resource, list gModelResourcesHead to gModelResourcesTail; one per D_800A3880 index in use. */
+/* Loaded model resource, one node per active index in gModelResourceAssetIndices.
+ * The list runs from gModelResourcesHead to gModelResourcesTail. */
 typedef struct ModelResourceNode {
     void *resource;
     struct ModelResourceNode *next;

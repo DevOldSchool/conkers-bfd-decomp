@@ -810,14 +810,14 @@ void tripwire_beam_create_end_models(ModelEffect **arg0, Vec3f *arg1,
 
     if (triangle_get_normal(arg2, &vector0, &vector1, &vector2) != 0) {
         vector_to_yaw_pitch(&vector2, &descriptor.rotation.y, &descriptor.rotation.x);
-        descriptor.unk_00 = 1.0f;
-        descriptor.unk_04 = 1.0f;
+        descriptor.groundOffset = 1.0f;
+        descriptor.bounce = 1.0f;
         descriptor.scale.x = 1.0f;
         descriptor.scale.y = 1.0f;
         descriptor.scale.z = 1.0f;
-        descriptor.unk_0C = 0.4f;
+        descriptor.yScale = 0.4f;
         descriptor.rotation.x += 90.0f;
-        descriptor.unk_08 = 0.4f;
+        descriptor.xzScale = 0.4f;
         descriptor.rotation.z = 0.0f;
         descriptor.position = *arg1;
         descriptor.velocity.x = 0.0f;
@@ -836,12 +836,12 @@ void tripwire_beam_create_end_models(ModelEffect **arg0, Vec3f *arg1,
         descriptor.updateCallback = 0;
         descriptor.updateCallback2 = 0;
         descriptor.groundCallback = 0;
-        descriptor.unk_64 = 0;
+        descriptor.secondListCallback = 0;
         descriptor.wallCallback = 0;
         descriptor.expiredCallback = 0;
-        descriptor.unk_67 = 0;
+        descriptor.impactCallback = 0;
         descriptor.matrixCallback = 2;
-        descriptor.unk_6A = 0;
+        descriptor.lightMode = 0;
         descriptor.actor = 0;
         descriptor.actorKey = 0;
         descriptor.fadeTime = 1;
@@ -851,7 +851,7 @@ void tripwire_beam_create_end_models(ModelEffect **arg0, Vec3f *arg1,
         arg0[0] = result;
         if (result != 0) {
             for (i = 0; i < 2; i++) {
-                model_effect_build_matrix((s32)arg0[0]->matrices[i], (struct Game15F680TransformState *)arg0[0]);
+                model_effect_build_matrix((s32)arg0[0]->matrices[i], (struct ModelEffectState *)arg0[0]);
             }
         }
         descriptor.drawCallback = 2;
@@ -873,7 +873,7 @@ void tripwire_beam_create_end_models(ModelEffect **arg0, Vec3f *arg1,
         arg0[1] = result;
         if (result != 0) {
             for (i = 0; i < 2; i++) {
-                model_effect_build_matrix((s32)arg0[1]->matrices[i], (struct Game15F680TransformState *)arg0[1]);
+                model_effect_build_matrix((s32)arg0[1]->matrices[i], (struct ModelEffectState *)arg0[1]);
             }
             memcpy(arg0[1] + 1, &commands, 0x14);
         }
@@ -889,7 +889,7 @@ void tripwire_beam_create_end_models(ModelEffect **arg0, Vec3f *arg1,
         arg0[2] = result;
         if (result != 0) {
             for (i = 0; i < 2; i++) {
-                model_effect_build_matrix((s32)arg0[2]->matrices[i], (struct Game15F680TransformState *)arg0[2]);
+                model_effect_build_matrix((s32)arg0[2]->matrices[i], (struct ModelEffectState *)arg0[2]);
             }
             memcpy(arg0[2] + 1, &commands, 0x14);
         }

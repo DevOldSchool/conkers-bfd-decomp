@@ -324,10 +324,10 @@ void line_emitter_emit_models(Game1368C0BurstOwner *arg0, Vec3f *arg1,
 
     parent = arg0->parent;
     speed = (random_fraction() * 4611.0f + 1581.0f) * 0.001f;
-    burst.unk_00 = 1.0f;
-    burst.unk_04 = 1.0f;
+    burst.groundOffset = 1.0f;
+    burst.bounce = 1.0f;
     size = random_fraction();
-    burst.unk_08 = burst.unk_0C = (size * 3522.0f + 4599.0f) * 0.000001f;
+    burst.xzScale = burst.yScale = (size * 3522.0f + 4599.0f) * 0.000001f;
     burst.rotation.x = random_fraction() * 360.0f;
     burst.rotation.y = random_fraction() * 360.0f;
     burst.rotation.z = random_fraction() * 360.0f;
@@ -352,13 +352,13 @@ void line_emitter_emit_models(Game1368C0BurstOwner *arg0, Vec3f *arg1,
     burst.updateCallback = 8;
     burst.updateCallback2 = 0;
     burst.groundCallback = 0;
-    burst.unk_64 = 0;
+    burst.secondListCallback = 0;
     burst.wallCallback = 0;
     burst.expiredCallback = 0;
-    burst.unk_67 = 0;
+    burst.impactCallback = 0;
     burst.matrixCallback = 2;
-    if (arg0->kind == 0x1A) burst.unk_6A = 1;
-    else burst.unk_6A = 2;
+    if (arg0->kind == 0x1A) burst.lightMode = 1;
+    else burst.lightMode = 2;
     burst.actor = (Actor *)parent;
     burst.actorKey = parent->kind;
     burst.fadeTime = 10;

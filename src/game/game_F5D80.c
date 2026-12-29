@@ -517,9 +517,9 @@ void impact_ring_emit_fragment(ImpactRingEmitter *emitter, Vec3f *position,
     packet.rotation.y = random_fraction() * 360.0f;
     packet.rotation.z = random_fraction() * 360.0f;
     packet.modelIndex = 0x20;
-    packet.unk_04 = 0.2f;
+    packet.bounce = 0.2f;
     packet.rotationSpeed.y = 0.0f;
-    packet.unk_00 = 1.0f;
+    packet.groundOffset = 1.0f;
     math_spherical_to_vector(yaw, (s16)((random_u32() % 26U) - 0x2D),
                  ((random_fraction() * 81.0f) + 60.0f) * emitter->speed * 0.01f,
                  &packet.velocity.x);
@@ -527,19 +527,19 @@ void impact_ring_emit_fragment(ImpactRingEmitter *emitter, Vec3f *position,
     packet.rotationSpeed.z = ((random_fraction() * 260.0f) + -130.0f) * 0.1f;
     packet.timer = (random_u32() % 41U) + 0x28;
     packet.gravity = ((random_fraction() * 1533.0f) + -2500.0f) * 0.001f;
-    packet.unk_08 = packet.unk_0C = ((random_fraction() * 400.0f) + 199.0f) * 0.001f;
+    packet.xzScale = packet.yScale = ((random_fraction() * 400.0f) + 199.0f) * 0.001f;
     packet.callbackSet = 0;
     packet.visibility = 0;
     packet.alpha = (random_u32() % 101U) + 0x9B;
     packet.updateCallback = 7;
     packet.updateCallback2 = 0;
     packet.groundCallback = 0;
-    packet.unk_64 = 0;
+    packet.secondListCallback = 0;
     packet.wallCallback = 0;
     packet.expiredCallback = 0;
-    packet.unk_67 = 0;
+    packet.impactCallback = 0;
     packet.matrixCallback = 0;
-    packet.unk_6A = 2;
+    packet.lightMode = 2;
     packet.actor = 0;
     packet.actorKey = 0;
     packet.fadeTime = 0x20;
@@ -838,9 +838,9 @@ s32 arc_point_stomp_fragment(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f
     packet.params.flags = 0x29E8;
     packet.params.rotation.z = packet.params.rotation.y = packet.params.rotation.x = 0.0f;
     packet.params.rotationSpeed.y = 0.0f;
-    packet.params.unk_00 = 1.0f;
+    packet.params.groundOffset = 1.0f;
     packet.params.modelIndex = 0x20;
-    packet.params.unk_04 = 0.2f;
+    packet.params.bounce = 0.2f;
     random = random_u32();
     fraction = random_fraction();
     math_spherical_to_vector(((s16 *)&yaw)[1], (s16)((random % 21U) - 0x28),
@@ -849,19 +849,19 @@ s32 arc_point_stomp_fragment(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f
     packet.params.rotationSpeed.z = ((random_fraction() * 260.0f) + -130.0f) * 0.1f;
     packet.params.timer = (random_u32() % 51U) + 0x32;
     packet.params.gravity = ((random_fraction() * 1008.0f) + -3085.0f) * 0.001f;
-    packet.params.unk_08 = packet.params.unk_0C = ((random_fraction() * 601.0f) + 200.0f) * 0.001f;
+    packet.params.xzScale = packet.params.yScale = ((random_fraction() * 601.0f) + 200.0f) * 0.001f;
     packet.params.callbackSet = 0;
     packet.params.visibility = 0;
     packet.params.alpha = (random_u32() % 76U) + 0xB4;
     packet.params.updateCallback = 4;
     packet.params.updateCallback2 = 0;
     packet.params.groundCallback = 0;
-    packet.params.unk_64 = 0;
+    packet.params.secondListCallback = 0;
     packet.params.wallCallback = 0;
     packet.params.expiredCallback = 0;
-    packet.params.unk_67 = 0;
+    packet.params.impactCallback = 0;
     packet.params.matrixCallback = 0;
-    packet.params.unk_6A = 2;
+    packet.params.lightMode = 2;
     packet.params.actor = 0;
     packet.params.actorKey = 0;
     packet.params.fadeTime = 0x20;

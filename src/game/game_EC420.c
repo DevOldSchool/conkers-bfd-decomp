@@ -593,7 +593,8 @@ s32 func_150C01DC(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
         burst.sizeBase = 0.8f;
         burst.sizeRange = 1.2f;
         burst.spinRange = 15.299001f;
-        model_effect_emit(&burst, &word1, &word2, 1, 0.0f, 1, (s32) ((ModelEffect *)arg0)->unk_0C, (s32) ((ModelEffect *)arg0)->link.group);
+        model_effect_emit(&burst, &word1, &word2, 1, 0.0f, 1, (s32) ((ModelEffect *)arg0)->eventKey,
+                          (s32) ((ModelEffect *)arg0)->link.group);
     }
     {
         GameEC420Spawn spawn;
@@ -639,7 +640,8 @@ s32 func_150C01DC(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
         spawn.field63 = 6;
         spawn.field64 = 1;
         spawn.field68 = 0.897767f;
-        sprite_effect_emit(&spawn, 0xFF, (s32) ((ModelEffect *)arg0)->unk_0C, (s32) ((ModelEffect *)arg0)->link.group);
+        sprite_effect_emit(&spawn, 0xFF, (s32) ((ModelEffect *)arg0)->eventKey,
+                           (s32) ((ModelEffect *)arg0)->link.group);
     }
     return 0;
 }
@@ -777,8 +779,8 @@ s32 func_150C0648(ModelEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32
             packet.value7 = 4.0f;
             packet.value2C = -1.21f;
             packet.value30 = 0.47200003f;
-            packet.value38 = arg0->unk_18 * 0.36f;
-            packet.value3CFloat = arg0->unk_18 * 0.41300002f;
+            packet.value38 = arg0->xzScale * 0.36f;
+            packet.value3CFloat = arg0->xzScale * 0.41300002f;
             packet.arg1 = (s32)&arg0->ground;
             packet.value4C = 0;
             packet.value50Float = 0;
@@ -802,7 +804,7 @@ s32 func_150C0648(ModelEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32
             packet.config[1] = 0xFF;
             packet.config[2] = -0x2A;
             packet.config[3] = 0x19;
-            func_15150400(&packet.count, packet.config, arg0->unk_0C, arg0->link.group);
+            func_15150400(&packet.count, packet.config, arg0->eventKey, arg0->link.group);
         }
         {
             GameEC420Spawn spawn;
@@ -851,7 +853,7 @@ s32 func_150C0648(ModelEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32
             spawn.field54 = 0.006f;
             spawn.field58 = 0.0f;
             spawn.field68 = 0.9536f;
-            sprite_effect_emit(&spawn, 0xFF, arg0->unk_0C, arg0->link.group);
+            sprite_effect_emit(&spawn, 0xFF, arg0->eventKey, arg0->link.group);
         }
         return 0;
     }

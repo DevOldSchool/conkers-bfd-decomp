@@ -445,10 +445,10 @@ void rocket_create(Actor *shooter, Actor *aimSource, RocketHitQuery *query,
         state.light = NULL;
         state.trace = trace;
         state.sprite = NULL;
-        spawn.unk_00 = 1.0f;
-        spawn.unk_04 = 1.0f;
-        spawn.unk_08 = 0.047000002f;
-        spawn.unk_0C = 0.047000002f;
+        spawn.groundOffset = 1.0f;
+        spawn.bounce = 1.0f;
+        spawn.xzScale = 0.047000002f;
+        spawn.yScale = 0.047000002f;
         spawn.rotation.x = 0.0f;
         spawn.rotation.y = 0.0f;
         spawn.rotation.z = 0.0f;
@@ -484,12 +484,12 @@ void rocket_create(Actor *shooter, Actor *aimSource, RocketHitQuery *query,
         spawn.updateCallback = 0xA;
         spawn.updateCallback2 = 0;
         spawn.groundCallback = 0;
-        spawn.unk_64 = 0;
+        spawn.secondListCallback = 0;
         spawn.wallCallback = 0;
         spawn.expiredCallback = 0;
-        spawn.unk_67 = 0;
+        spawn.impactCallback = 0;
         spawn.matrixCallback = 2;
-        spawn.unk_6A = 2;
+        spawn.lightMode = 2;
         spawn.actor = 0;
         spawn.actorKey = 0;
         spawn.fadeTime = 1;
@@ -612,7 +612,7 @@ s32 rocket_update(ModelEffect *rocket) {
             explosion_play_sound(0, callbackHit.x, callbackHit.y, callbackHit.z, 0);
             rocket_hit_actors(&callbackHit, (s32)&state->trace.direction, (s32)state->shooter, state->kind, 0);
             explosion_create_in_air(&callbackHit, &state->trace.direction.x, (u8)!(state->flags & 1),
-                          rocket->unk_0C, rocket->link.group);
+                          rocket->eventKey, rocket->link.group);
             return 0;
         }
     }
@@ -626,7 +626,7 @@ s32 rocket_update(ModelEffect *rocket) {
             explosion_play_sound(1, hit.position.x, hit.position.y, hit.position.z, 0);
             rocket_hit_actors(&hit.position, (s32)&state->trace.direction, (s32)state->shooter, state->kind, 0);
             explosion_create_on_actor(&hit.position, hit.actor, (u8)!(state->flags & 1),
-                          rocket->unk_0C, rocket->link.group);
+                          rocket->eventKey, rocket->link.group);
             return 0;
         }
     }
@@ -638,7 +638,8 @@ s32 rocket_update(ModelEffect *rocket) {
         if (scale > 0.0f) {
             state->splashTimer = scale - gFrameTimeStep;
             if (state->splashTimer <= 0.0f) {
-                surface_splash_create(&state->waterPosition, &state->waterHit, 2, rocket->unk_0C, rocket->link.group);
+                surface_splash_create(&state->waterPosition, &state->waterHit, 2, rocket->eventKey,
+                                      rocket->link.group);
             }
         }
     }
@@ -649,7 +650,7 @@ s32 rocket_update(ModelEffect *rocket) {
             rocket_hit_actors(&state->trace.position, (s32)&state->trace.direction, (s32)state->shooter, state->kind,
                           (s32)&state->trace.surface);
             explosion_create_on_ground(&state->trace.surface, &state->trace.position, &rocket->velocity,
-                          (u8)!(state->flags & 1), rocket->unk_0C, rocket->link.group);
+                          (u8)!(state->flags & 1), rocket->eventKey, rocket->link.group);
         }
         return 0;
     }

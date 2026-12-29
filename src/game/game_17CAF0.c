@@ -347,13 +347,13 @@ void func_15150400(Game150400Config *arg0, s16 *arg1, u8 arg2, s32 group) {
     particle.visibility = 0;
     particle.alpha = 0xFF;
     particle.updateCallback2 = 0;
-    particle.unk_64 = 0;
+    particle.secondListCallback = 0;
     particle.wallCallback = 0;
     particle.expiredCallback = 0;
-    particle.unk_67 = 0;
+    particle.impactCallback = 0;
     particle.matrixCallback = 2;
     particle.drawCallback = -1;
-    particle.unk_6A = 0;
+    particle.lightMode = 0;
     particle.actor = 0;
     particle.actorKey = 0;
     particle.fadeTime = 0xC;
@@ -371,7 +371,7 @@ void func_15150400(Game150400Config *arg0, s16 *arg1, u8 arg2, s32 group) {
                 particle.updateCallback = 8;
                 particle.groundCallback = 0;
             }
-            particle.unk_04 = random_fraction() * arg0->speedRange + arg0->speedBase;
+            particle.bounce = random_fraction() * arg0->speedRange + arg0->speedBase;
             particle.rotation.x = random_fraction() * 360.0f;
             particle.rotation.y = random_fraction() * 360.0f;
             particle.rotation.z = random_fraction() * 360.0f;
@@ -389,9 +389,9 @@ void func_15150400(Game150400Config *arg0, s16 *arg1, u8 arg2, s32 group) {
 
                 index = random_u32() % arg0->kindCount;
                 particle.modelIndex = arg0->kinds[index];
-                particle.unk_0C = (arg0->sizeBase + random_fraction() * arg0->sizeRange) * arg0->scales[index];
-                particle.unk_08 = particle.unk_0C;
-                particle.unk_00 = arg0->field44 * particle.unk_08;
+                particle.yScale = (arg0->sizeBase + random_fraction() * arg0->sizeRange) * arg0->scales[index];
+                particle.xzScale = particle.yScale;
+                particle.groundOffset = arg0->field44 * particle.xzScale;
                 result = model_effect_create_with_params(&particle, (arg0->flags & 1) ? 3 : 0, 0xFF, arg0->field34, arg0->copySize, arg2, group);
                 if ((s32)arg0->copySize > 0 && result != NULL) {
                     memcpy(result + 0x170, arg0->copySource, arg0->copySize);
@@ -430,11 +430,11 @@ void model_effect_emit_each(ModelListBurst *burst, const s32 *models, const f32 
         s32 flagC;
 
         remaining = modelCount;
-        desc.unk_00 = 1.0f;
+        desc.groundOffset = 1.0f;
         desc.scale.x = 1.0f;
         desc.scale.y = 1.0f;
         desc.scale.z = 1.0f;
-        desc.unk_04 = 0.56100005f;
+        desc.bounce = 0.56100005f;
         desc.rotationSpeed.y = 0.0f;
         flagA = arg11 ? 0x4000 : 0;
         // RULE-EXCEPTION: layout, flagB, flagC and the flags store must share a line; split, lui $at,0x1 at 0x15150904 drops into the beqz delay slot at 0x15150908 (120 split, 120 with any two of the three joined)
@@ -448,12 +448,12 @@ void model_effect_emit_each(ModelListBurst *burst, const s32 *models, const f32 
     desc.visibility = 0;
     desc.alpha = 0xFF;
     desc.updateCallback2 = 0;
-    desc.unk_64 = 0;
+    desc.secondListCallback = 0;
     desc.wallCallback = 0;
     desc.expiredCallback = 0;
-    desc.unk_67 = 0;
+    desc.impactCallback = 0;
     desc.matrixCallback = 2;
-    desc.unk_6A = 0;
+    desc.lightMode = 0;
     desc.actor = 0;
     desc.actorKey = 0;
     desc.fadeTime = 0xC;
@@ -497,7 +497,7 @@ void model_effect_emit_each(ModelListBurst *burst, const s32 *models, const f32 
                 }
             } while (done == 0);
             desc.modelIndex = models[i];
-            desc.unk_08 = desc.unk_0C = (burst->sizeBase + random_fraction() * burst->sizeRange) * scales[i];
+            desc.xzScale = desc.yScale = (burst->sizeBase + random_fraction() * burst->sizeRange) * scales[i];
             remaining--;
             used[i] = 1;
         }
@@ -893,8 +893,8 @@ void model_effect_emit_from_surface(Game151D6CConfig *arg0, s32 *arg1, f32 *arg2
     basis3.x *= 1000.0f;
     basis3.y *= 1000.0f;
     basis3.z *= 1000.0f;
-    packet.unk_00 = 1.0f;
-    packet.unk_04 = 1.0f;
+    packet.groundOffset = 1.0f;
+    packet.bounce = 1.0f;
     packet.scale.x = 1.0f;
     packet.scale.y = 1.0f;
     packet.scale.z = 1.0f;
@@ -908,12 +908,12 @@ void model_effect_emit_from_surface(Game151D6CConfig *arg0, s32 *arg1, f32 *arg2
     packet.updateCallback = 8;
     packet.updateCallback2 = 0;
     packet.groundCallback = 0;
-    packet.unk_64 = 0;
+    packet.secondListCallback = 0;
     packet.wallCallback = 0;
     packet.expiredCallback = 0;
-    packet.unk_67 = 0;
+    packet.impactCallback = 0;
     packet.matrixCallback = 2;
-    packet.unk_6A = 0;
+    packet.lightMode = 0;
     packet.actor = 0;
     packet.actorKey = 0;
     packet.fadeTime = 12;
@@ -934,8 +934,8 @@ void model_effect_emit_from_surface(Game151D6CConfig *arg0, s32 *arg1, f32 *arg2
 
                 index = random_u32() % arg3;
                 packet.modelIndex = arg1[index];
-                packet.unk_0C = (arg0->sizeBase + random_fraction() * arg0->sizeRange) * arg2[index];
-                packet.unk_08 = packet.unk_0C;
+                packet.yScale = (arg0->sizeBase + random_fraction() * arg0->sizeRange) * arg2[index];
+                packet.xzScale = packet.yScale;
             }
             packet.rotationSpeed.x = random_fraction() * (2.0f * arg0->spinRange) - arg0->spinRange;
             packet.rotationSpeed.z = random_fraction() * (2.0f * arg0->spinRange) - arg0->spinRange;
@@ -957,8 +957,8 @@ void model_effect_emit(RandomModelBurst *burst, const s32 *models, const f32 *sc
     s16 pitch;
     s32 count;
 
-    packet.unk_00 = 1.0f;
-    packet.unk_04 = 1.0f;
+    packet.groundOffset = 1.0f;
+    packet.bounce = 1.0f;
     packet.scale.x = 1.0f;
     packet.scale.y = 1.0f;
     packet.scale.z = 1.0f;
@@ -975,12 +975,12 @@ void model_effect_emit(RandomModelBurst *burst, const s32 *models, const f32 *sc
     packet.updateCallback = 8;
     packet.updateCallback2 = 0;
     packet.groundCallback = 0;
-    packet.unk_64 = 0;
+    packet.secondListCallback = 0;
     packet.wallCallback = 0;
     packet.expiredCallback = 0;
-    packet.unk_67 = 0;
+    packet.impactCallback = 0;
     packet.matrixCallback = 2;
-    packet.unk_6A = 0;
+    packet.lightMode = 0;
     packet.actor = 0;
     packet.actorKey = 0;
     packet.fadeTime = 12;
@@ -1008,8 +1008,8 @@ void model_effect_emit(RandomModelBurst *burst, const s32 *models, const f32 *sc
 
                 index = random_u32() % modelCount;
                 packet.modelIndex = models[index];
-                packet.unk_0C = (burst->sizeBase + random_fraction() * burst->sizeRange) * scales[index];
-                packet.unk_08 = packet.unk_0C;
+                packet.yScale = (burst->sizeBase + random_fraction() * burst->sizeRange) * scales[index];
+                packet.xzScale = packet.yScale;
             }
             model_effect_create(&packet, 3, 0xFF, 0, eventKey, group);
             count--;
@@ -1658,10 +1658,10 @@ void *model_effect_create_expanding(void *arg0, f32 duration, f32 arg2, f32 alph
         mode = 0;
     }
     extra.mode = mode;
-    descriptor.unk_08 = 0.0f;
-    descriptor.unk_0C = arg4;
-    descriptor.unk_00 = 1.0f;
-    descriptor.unk_04 = 1.0f;
+    descriptor.xzScale = 0.0f;
+    descriptor.yScale = arg4;
+    descriptor.groundOffset = 1.0f;
+    descriptor.bounce = 1.0f;
     if (arg4) {
         descriptor.rotation.x = 0.0f;
     } else {
@@ -1704,12 +1704,12 @@ void *model_effect_create_expanding(void *arg0, f32 duration, f32 arg2, f32 alph
     descriptor.updateCallback = 0xF;
     descriptor.updateCallback2 = 0;
     descriptor.groundCallback = 0;
-    descriptor.unk_64 = 0;
+    descriptor.secondListCallback = 0;
     descriptor.wallCallback = 0;
     descriptor.expiredCallback = 0;
-    descriptor.unk_67 = 0;
+    descriptor.impactCallback = 0;
     descriptor.matrixCallback = 2;
-    descriptor.unk_6A = 0;
+    descriptor.lightMode = 0;
     descriptor.actor = 0;
     descriptor.actorKey = 0;
     descriptor.fadeTime = 1;
@@ -1730,9 +1730,9 @@ s32 model_effect_update_expanding(ModelEffect *arg0) {
 
     temp_v0 = (Game1541B8Extra *)(arg0 + 1);
     temp_fv1 = temp_v0->size * sqrtf(temp_v0->elapsed);
-    arg0->unk_18 = temp_fv1;
+    arg0->xzScale = temp_fv1;
     if (!(temp_v0->mode & 1)) {
-        arg0->unk_1C = temp_fv1;
+        arg0->yScale = temp_fv1;
     }
     {
         f32 elapsed = temp_v0->elapsed;
@@ -1821,10 +1821,10 @@ void *model_effect_create_pulse(Vec3f *arg0, f32 timer, f32 arg2,
     payload.timer = timer;
     payload.size = arg2;
     payload.angle = 0.0f;
-    descriptor.unk_08 = 0.0f;
-    descriptor.unk_0C = 0.0f;
-    descriptor.unk_00 = 1.0f;
-    descriptor.unk_04 = 1.0f;
+    descriptor.xzScale = 0.0f;
+    descriptor.yScale = 0.0f;
+    descriptor.groundOffset = 1.0f;
+    descriptor.bounce = 1.0f;
     payload.alpha = alpha;
     payload.angleSpeed = 3.1415927f / timer;
     descriptor.rotation.x = random_fraction() * 360.0f;
@@ -1851,12 +1851,12 @@ void *model_effect_create_pulse(Vec3f *arg0, f32 timer, f32 arg2,
     descriptor.updateCallback = 0x12;
     descriptor.updateCallback2 = 0;
     descriptor.groundCallback = 0;
-    descriptor.unk_64 = 0;
+    descriptor.secondListCallback = 0;
     descriptor.wallCallback = 0;
     descriptor.expiredCallback = 0;
-    descriptor.unk_67 = 0;
+    descriptor.impactCallback = 0;
     descriptor.matrixCallback = 2;
-    descriptor.unk_6A = 0;
+    descriptor.lightMode = 0;
     descriptor.actor = 0;
     descriptor.actorKey = 0;
     descriptor.fadeTime = 1;
@@ -1877,7 +1877,7 @@ s32 model_effect_update_pulse(ModelEffect *arg0) {
 
     pulse = (Game17CAF0Pulse *)(arg0 + 1);
     scale = sinf(pulse->angle);
-    arg0->unk_18 = arg0->unk_1C = pulse->size * scale;
+    arg0->xzScale = arg0->yScale = pulse->size * scale;
     arg0->alpha = (u32)(((u32)pulse->alpha & 0xFF) * scale);
     pulse->timer -= gFrameTimeStep;
     if (pulse->timer <= 0.0f) {

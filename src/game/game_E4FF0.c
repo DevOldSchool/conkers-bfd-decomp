@@ -134,7 +134,7 @@ void actor_death_model_0d_burst(Actor *actor, u8 eventKey, s32 group) {
         }
         particle.modelIndex = 0;
         particle.timer = 300;
-        particle.unk_04 = 0.6f;
+        particle.bounce = 0.6f;
         particle.rotation.x = actor->pitch;
         particle.rotation.y = actor->yaw;
         particle.rotation.z = actor->roll;
@@ -148,12 +148,12 @@ void actor_death_model_0d_burst(Actor *actor, u8 eventKey, s32 group) {
         particle.updateCallback = 1;
         particle.updateCallback2 = 0;
         particle.groundCallback = 1;
-        particle.unk_64 = 0;
+        particle.secondListCallback = 0;
         particle.wallCallback = 1;
         particle.expiredCallback = 0;
-        particle.unk_67 = 0;
+        particle.impactCallback = 0;
         particle.matrixCallback = 0;
-        particle.unk_6A = 0;
+        particle.lightMode = 0;
         particle.actor = 0;
         particle.actorKey = 0;
         particle.fadeTime = 1;
@@ -174,9 +174,9 @@ void actor_death_model_0d_burst(Actor *actor, u8 eventKey, s32 group) {
         if (scaleB < 0.5f) {
             scaleB = 0.5f;
         }
-        particle.unk_00 = (28.0f * scaleB + 28.0f * scaleA) * 0.5f;
-        particle.unk_08 = 3.0f * scaleA;
-        particle.unk_0C = 3.0f * scaleB;
+        particle.groundOffset = (28.0f * scaleB + 28.0f * scaleA) * 0.5f;
+        particle.xzScale = 3.0f * scaleA;
+        particle.yScale = 3.0f * scaleB;
         for (i = 0; i < 2; i++) {
             speed = random_fraction() * 30.0f * actor->y_scale + 10.0f;
             yaw = random_u32() & 0x7F;

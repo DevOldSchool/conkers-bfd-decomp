@@ -38,12 +38,12 @@ s32 actor_shed_piece_ahead(Actor *actor) {
         particle.updateCallback = 1;
         particle.updateCallback2 = 0;
         particle.groundCallback = 2;
-        particle.unk_64 = 0;
+        particle.secondListCallback = 0;
         particle.wallCallback = 0;
         particle.expiredCallback = 0;
-        particle.unk_67 = 0;
+        particle.impactCallback = 0;
         particle.matrixCallback = 0;
-        particle.unk_6A = 1;
+        particle.lightMode = 1;
         particle.actor = (Actor *)actor;
         particle.scale.x = 1.0f;
         particle.scale.y = 1.0f;
@@ -82,9 +82,9 @@ s32 actor_shed_piece_ahead(Actor *actor) {
             velocityZ = headingSine * speed;
             size = random_fraction() * 0.05f + 0.01f;
             distance = random_fraction() * 0.05f + 0.01f;
-            particle.unk_08 = size;
-            particle.unk_0C = distance;
-            particle.unk_00 = (size + distance) * 0.5f;
+            particle.xzScale = size;
+            particle.yScale = distance;
+            particle.groundOffset = (size + distance) * 0.5f;
             particle.rotation.x = random_fraction() * 360.0f;
             particle.rotation.y = random_fraction() * 360.0f;
             particle.rotation.z = random_fraction() * 360.0f;
@@ -97,7 +97,7 @@ s32 actor_shed_piece_ahead(Actor *actor) {
             particle.rotationSpeed.x = 25.0f - random_fraction() * 50.0f;
             particle.rotationSpeed.y = 25.0f - random_fraction() * 50.0f;
             particle.timer = (random_u32() & 0x1F) + 0x3C;
-            particle.unk_04 = random_fraction() * 0.2f + 0.25f;
+            particle.bounce = random_fraction() * 0.2f + 0.25f;
             model_effect_create(&particle, 3, 0xFF, 0, 0xFF, 0);
         }
     }
@@ -181,17 +181,17 @@ s32 actor_death_model_20_burst(Actor *actor) {
         particle.updateCallback = 1;
         particle.updateCallback2 = 0;
         particle.groundCallback = 2;
-        particle.unk_64 = 0;
+        particle.secondListCallback = 0;
         particle.wallCallback = 0;
         particle.expiredCallback = 0;
-        particle.unk_67 = 0;
+        particle.impactCallback = 0;
         particle.matrixCallback = 0;
-        particle.unk_6A = 0;
+        particle.lightMode = 0;
         particle.actor = 0;
         particle.actorKey = 0;
         particle.fadeTime = 0x20;
         particle.fadeRate = 7;
-        particle.unk_04 = 0.4f;
+        particle.bounce = 0.4f;
         particle.scale.x = 1.0f;
         particle.scale.y = 1.0f;
         particle.scale.z = 1.0f;
@@ -227,9 +227,9 @@ s32 actor_death_model_20_burst(Actor *actor) {
             velocityZ = headingSine * speed;
             sizeA = random_fraction() * 0.03f + 0.03f;
             sizeB = random_fraction() * 0.03f + 0.03f;
-            particle.unk_08 = sizeA;
-            particle.unk_0C = sizeB;
-            particle.unk_00 = (sizeA + sizeB) * 0.5f;
+            particle.xzScale = sizeA;
+            particle.yScale = sizeB;
+            particle.groundOffset = (sizeA + sizeB) * 0.5f;
             particle.rotation.x = random_fraction() * 360.0f;
             particle.rotation.y = random_fraction() * 360.0f;
             particle.rotation.z = random_fraction() * 360.0f;
@@ -272,7 +272,7 @@ s32 actor_death_model_20_burst(Actor *actor) {
         }
         particle.modelIndex = 0;
         particle.timer = (random_u32() & 0xF) + 0x10;
-        particle.unk_04 = 0.6f;
+        particle.bounce = 0.6f;
         particle.rotation.x = actor->pitch;
         particle.rotation.y = actor->yaw;
         particle.rotation.z = actor->roll;
@@ -285,21 +285,21 @@ s32 actor_death_model_20_burst(Actor *actor) {
         particle.position.x = actor->x_position;
         particle.position.y = actor->y_position;
         particle.position.z = actor->z_position;
-        particle.unk_00 = actor->xz_scale * 20.0f;
-        particle.unk_08 = actor->xz_scale * 2.0f;
+        particle.groundOffset = actor->xz_scale * 20.0f;
+        particle.xzScale = actor->xz_scale * 2.0f;
         particle.callbackSet = 0;
         particle.visibility = 0;
         particle.alpha = 0xFF;
         particle.updateCallback = 1;
         particle.updateCallback2 = 0;
-        particle.unk_0C = particle.unk_08;
+        particle.yScale = particle.xzScale;
         particle.groundCallback = 0;
-        particle.unk_64 = 0;
+        particle.secondListCallback = 0;
         particle.wallCallback = 0;
         particle.expiredCallback = 0;
-        particle.unk_67 = 0;
+        particle.impactCallback = 0;
         particle.matrixCallback = 0;
-        particle.unk_6A = 0;
+        particle.lightMode = 0;
         particle.actor = 0;
         particle.actorKey = 0;
         particle.fadeTime = 0x10;
@@ -357,12 +357,12 @@ s32 actor_death_model_20_fast_fall(Actor *actor) {
         particle.updateCallback = 1;
         particle.updateCallback2 = 0;
         particle.groundCallback = 2;
-        particle.unk_64 = 0;
+        particle.secondListCallback = 0;
         particle.wallCallback = 0;
         particle.expiredCallback = 0;
-        particle.unk_67 = 0;
+        particle.impactCallback = 0;
         particle.matrixCallback = 0;
-        particle.unk_6A = 0;
+        particle.lightMode = 0;
         particle.actor = 0;
         particle.actorKey = 0;
         particle.fadeTime = 0x20;
@@ -371,7 +371,7 @@ s32 actor_death_model_20_fast_fall(Actor *actor) {
         particle.scale.x = 1.0f;
         particle.scale.y = 1.0f;
         particle.scale.z = 1.0f;
-        particle.unk_04 = 0.4f;
+        particle.bounce = 0.4f;
         particle.rotationSpeed.z = 0.0f;
         particle.gravity = -1.5f;
         while (count != 0 && ok != 0) {
@@ -406,9 +406,9 @@ s32 actor_death_model_20_fast_fall(Actor *actor) {
             velocityY = actor->y_velocity * 0.05f;
             sizeA = random_fraction() * 0.04f + 0.02f;
             sizeB = random_fraction() * 0.04f + 0.02f;
-            particle.unk_08 = sizeA;
-            particle.unk_0C = sizeB;
-            particle.unk_00 = (sizeA + sizeB) * 0.5f;
+            particle.xzScale = sizeA;
+            particle.yScale = sizeB;
+            particle.groundOffset = (sizeA + sizeB) * 0.5f;
             particle.rotation.x = random_fraction() * 360.0f;
             particle.rotation.y = random_fraction() * 360.0f;
             particle.rotation.z = random_fraction() * 360.0f;
@@ -458,7 +458,7 @@ s32 actor_death_model_20_fast_fall(Actor *actor) {
 
             particle.modelIndex = 0;
             particle.timer = (random_u32() & 0xF) + 0x10;
-            particle.unk_04 = 0.6f;
+            particle.bounce = 0.6f;
             particle.rotation.x = actor->pitch;
             particle.rotation.y = actor->yaw;
             particle.rotation.z = actor->roll;
@@ -471,21 +471,21 @@ s32 actor_death_model_20_fast_fall(Actor *actor) {
             particle.position.x = actor->x_position;
             particle.position.y = actor->y_position;
             particle.position.z = actor->z_position;
-            particle.unk_00 = actor->xz_scale * 20.0f;
-            particle.unk_08 = actor->xz_scale * 2.0f;
+            particle.groundOffset = actor->xz_scale * 20.0f;
+            particle.xzScale = actor->xz_scale * 2.0f;
             particle.callbackSet = 0;
             particle.visibility = 0;
             particle.alpha = 0xFF;
             particle.updateCallback = 1;
             particle.updateCallback2 = 0;
-            particle.unk_0C = particle.unk_08;
+            particle.yScale = particle.xzScale;
             particle.groundCallback = 0;
-            particle.unk_64 = 0;
+            particle.secondListCallback = 0;
             particle.wallCallback = 0;
             particle.expiredCallback = 0;
-            particle.unk_67 = 0;
+            particle.impactCallback = 0;
             particle.matrixCallback = 0;
-            particle.unk_6A = 0;
+            particle.lightMode = 0;
             particle.actor = 0;
             particle.actorKey = 0;
             particle.fadeTime = 0x10;
@@ -541,12 +541,12 @@ s32 actor_shed_piece_aside(Actor *arg0) {
         particle.updateCallback = 1;
         particle.updateCallback2 = 0;
         particle.groundCallback = 2;
-        particle.unk_64 = 0;
+        particle.secondListCallback = 0;
         particle.wallCallback = 0;
         particle.expiredCallback = 0;
-        particle.unk_67 = 0;
+        particle.impactCallback = 0;
         particle.matrixCallback = 0;
-        particle.unk_6A = 0;
+        particle.lightMode = 0;
         particle.actor = 0;
         particle.actorKey = 0;
         particle.fadeTime = 0x20;
@@ -555,7 +555,7 @@ s32 actor_shed_piece_aside(Actor *arg0) {
         particle.scale.x = 1.0f;
         particle.scale.y = 1.0f;
         particle.scale.z = 1.0f;
-        particle.unk_04 = 0.3f;
+        particle.bounce = 0.3f;
         particle.rotationSpeed.z = 0.0f;
         particle.gravity = -1.0f;
         while (count != 0 && ok != 0) {
@@ -591,9 +591,9 @@ s32 actor_shed_piece_aside(Actor *arg0) {
             speed = random_fraction() * 5.0f + 3.0f;
             velocityX = headingCosine * speed;
             velocityZ = headingSine * speed;
-            particle.unk_08 = distance;
-            particle.unk_0C = sizeA;
-            particle.unk_00 = (distance + sizeA) * 0.5f;
+            particle.xzScale = distance;
+            particle.yScale = sizeA;
+            particle.groundOffset = (distance + sizeA) * 0.5f;
             particle.rotation.x = random_fraction() * 360.0f;
             particle.rotation.y = random_fraction() * 360.0f;
             particle.rotation.z = random_fraction() * 360.0f;
@@ -617,14 +617,14 @@ s32 func_150BCFB8(ModelEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     f32 temp_fv0;
     f32 temp_fv1;
 
-    arg0->position.y = ((arg0->unk_10 * 1.1f) + arg4);
+    arg0->position.y = ((arg0->groundOffset * 1.1f) + arg4);
     if (-2.0f < (temp_fv0 = arg0->velocity.y)) {
         arg0->velocity.x = 0.0f;
         arg0->flags = (arg0->flags & ~0x6F);
         arg0->velocity.y = 0.0f;
         arg0->velocity.z = 0.0f;
     } else {
-        temp_fv1 = arg0->unk_14;
+        temp_fv1 = arg0->bounce;
         arg0->velocity.x = (arg0->velocity.x * temp_fv1);
         arg0->velocity.y = (f32) (-temp_fv0 * temp_fv1);
         arg0->velocity.z = (arg0->velocity.z * temp_fv1);
@@ -662,8 +662,8 @@ void func_150BD070(u8 owner, s32 list) {
         s16 count;
 
         count = (random_u32() % 9) + 13;
-        spark.params.unk_00 = 1.0f;
-        spark.params.unk_04 = 1.0f;
+        spark.params.groundOffset = 1.0f;
+        spark.params.bounce = 1.0f;
         spark.params.scale.x = 1.0f;
         spark.params.scale.y = 1.0f;
         spark.params.scale.z = 1.0f;
@@ -676,13 +676,13 @@ void func_150BD070(u8 owner, s32 list) {
         spark.params.updateCallback = 8;
         spark.params.updateCallback2 = 0;
         spark.params.groundCallback = 0;
-        spark.params.unk_64 = 0;
+        spark.params.secondListCallback = 0;
         spark.params.wallCallback = 0;
         spark.params.expiredCallback = 0;
-        spark.params.unk_67 = 0;
+        spark.params.impactCallback = 0;
         spark.params.matrixCallback = 2;
         spark.params.drawCallback = -1;
-        spark.params.unk_6A = 2;
+        spark.params.lightMode = 2;
         spark.params.actor = 0;
         spark.params.actorKey = 0;
         spark.params.fadeTime = 0xC;
@@ -690,7 +690,7 @@ void func_150BD070(u8 owner, s32 list) {
         spark.params.soundHandle = 0;
         while (count > 0) {
             spark.params.timer = (random_u32() % 26) + 40;
-            spark.params.unk_08 = spark.params.unk_0C = (random_fraction() * 0.24700001f) + 0.20300001f;
+            spark.params.xzScale = spark.params.yScale = (random_fraction() * 0.24700001f) + 0.20300001f;
             spark.params.rotation.x = random_fraction() * 360.0f;
             spark.params.rotation.y = random_fraction() * 360.0f;
             spark.params.rotation.z = random_fraction() * 360.0f;

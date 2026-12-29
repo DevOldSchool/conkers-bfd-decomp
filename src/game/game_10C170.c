@@ -95,10 +95,10 @@ void explosion_with_aftermath_create(f32 *arg0, u8 arg1, s32 group) {
         Game10C170Smoke smoke;
         u8 index;
 
-        packet.unk_00 = 15.0f;
-        packet.unk_04 = 0.2f;
-        packet.unk_0C = 1.0f;
-        packet.unk_08 = 1.0f;
+        packet.groundOffset = 15.0f;
+        packet.bounce = 0.2f;
+        packet.yScale = 1.0f;
+        packet.xzScale = 1.0f;
         packet.rotation = gVectorZero;
         packet.scale.x = 1.0f;
         packet.scale.y = 1.0f;
@@ -111,12 +111,12 @@ void explosion_with_aftermath_create(f32 *arg0, u8 arg1, s32 group) {
         packet.updateCallback = 0xD;
         packet.updateCallback2 = 0;
         packet.groundCallback = 0xA;
-        packet.unk_64 = 0;
+        packet.secondListCallback = 0;
         packet.wallCallback = 0;
         packet.expiredCallback = 0;
-        packet.unk_67 = 0;
+        packet.impactCallback = 0;
         packet.matrixCallback = 2;
-        packet.unk_6A = 2;
+        packet.lightMode = 2;
         packet.actor = 0;
         packet.actorKey = 0;
         packet.fadeTime = 0x23;

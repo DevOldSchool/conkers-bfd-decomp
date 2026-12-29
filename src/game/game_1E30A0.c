@@ -24,10 +24,10 @@ void *pulsing_model_2_create(Vec3f *arg0, Vec3f *arg1,
 
     extra[1] = arg2;
     extra[0] = 0.0f;
-    spawn.unk_0C = arg2;
-    spawn.unk_08 = arg2;
-    spawn.unk_00 = 24.7f * arg2;
-    spawn.unk_04 = arg9;
+    spawn.yScale = arg2;
+    spawn.xzScale = arg2;
+    spawn.groundOffset = 24.7f * arg2;
+    spawn.bounce = arg9;
     spawn.rotation = *arg3;
     spawn.scale.x = 1.0f;
     spawn.scale.y = 1.0f;
@@ -85,12 +85,12 @@ void *pulsing_model_2_create(Vec3f *arg0, Vec3f *arg1,
     spawn.updateCallback = 5;
     spawn.updateCallback2 = 0;
     spawn.groundCallback = 6;
-    spawn.unk_64 = 0;
+    spawn.secondListCallback = 0;
     spawn.wallCallback = 0;
     spawn.expiredCallback = 2;
-    spawn.unk_67 = 0;
+    spawn.impactCallback = 0;
     spawn.matrixCallback = 2;
-    spawn.unk_6A = 0;
+    spawn.lightMode = 0;
     spawn.actor = 0;
     spawn.actorKey = 0;
     spawn.fadeTime = step;

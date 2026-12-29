@@ -315,10 +315,10 @@ s32 arc_point_ground_impact_fragment(s32 arg0, s32 arg1, f32 positionX, f32 posi
     packet.rotation.y = 0.0f;
     packet.rotation.z = 0.0f;
     packet.rotationSpeed.y = 0.0f;
-    packet.unk_00 = 1.0f;
+    packet.groundOffset = 1.0f;
     packet.modelIndex = 0x20;
     packet.position.z = positionZ;
-    packet.unk_04 = 0.2f;
+    packet.bounce = 0.2f;
     random = random_u32();
     magnitude = random_fraction();
     math_spherical_to_vector(((s16 *)&yaw)[1], (s16)((random % 44U) - 0x3F),
@@ -331,17 +331,17 @@ s32 arc_point_ground_impact_fragment(s32 arg0, s32 arg1, f32 positionX, f32 posi
     size = (random_fraction() * 500.0f) + 100.0f;
     packet.callbackSet = 0;
     packet.visibility = 0;
-    packet.unk_08 = packet.unk_0C = size * 0.001f;
+    packet.xzScale = packet.yScale = size * 0.001f;
     packet.alpha = (random_u32() % 101U) + 0x9B;
     packet.updateCallback = 3;
     packet.updateCallback2 = 0;
     packet.groundCallback = 0;
-    packet.unk_64 = 0;
+    packet.secondListCallback = 0;
     packet.wallCallback = 0;
     packet.expiredCallback = 0;
-    packet.unk_67 = 0;
+    packet.impactCallback = 0;
     packet.matrixCallback = 0;
-    packet.unk_6A = 2;
+    packet.lightMode = 2;
     packet.actor = 0;
     packet.actorKey = 0;
     packet.fadeTime = 0x20;

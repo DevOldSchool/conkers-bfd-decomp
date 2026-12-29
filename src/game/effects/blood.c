@@ -2238,8 +2238,8 @@ s32 head_model_land(ModelEffect *effect, s32 previousX, s32 previousY,
     f32 randomScale;
     s32 mode;
 
-    bounce = effect->unk_14;
-    effect->position.y = effect->unk_10 + groundHeight;
+    bounce = effect->bounce;
+    effect->position.y = effect->groundOffset + groundHeight;
     effect->velocity.x *= bounce;
     effect->velocity.y *= -bounce;
     effect->velocity.z *= bounce;
@@ -2269,10 +2269,10 @@ s32 head_model_land(ModelEffect *effect, s32 previousX, s32 previousY,
         random = random_u32();
         liquid_splat_create((u8)mode,
             ((randomScale * 25.4f) + 39.8f) *
-                ((effect->unk_18 + effect->unk_1C) * 0.5f),
+                ((effect->xzScale + effect->yScale) * 0.5f),
             (random % 101U) + 0x64, (void *)triangle, &position.x,
             (random_u32() % 101U) + 0x50, 1, 1, 0,
-            effect->unk_0C, effect->link.group);
+            effect->eventKey, effect->link.group);
         effect->scale.x = 0.0f;
     }
     return 1;
@@ -2567,8 +2567,8 @@ s32 head_part_land(ModelEffect *effect, s32 previousX, s32 previousY,
     f32 randomScale;
     s32 mode;
 
-    bounce = effect->unk_14;
-    effect->position.y = effect->unk_10 + groundHeight;
+    bounce = effect->bounce;
+    effect->position.y = effect->groundOffset + groundHeight;
     effect->velocity.x *= bounce;
     effect->velocity.y *= -bounce;
     effect->velocity.z *= bounce;
@@ -2598,9 +2598,9 @@ s32 head_part_land(ModelEffect *effect, s32 previousX, s32 previousY,
         random = random_u32();
         liquid_splat_create((u8)mode,
             ((randomScale * 27.6f) + 19.7f) *
-                ((effect->unk_18 + effect->unk_1C) * 0.5f),
+                ((effect->xzScale + effect->yScale) * 0.5f),
             (random % 101U) + 100, (void *)triangle, &position.x,
-            (random_u32() % 144U) + 80, 1, 1, 0, effect->unk_0C, effect->link.group);
+            (random_u32() % 144U) + 80, 1, 1, 0, effect->eventKey, effect->link.group);
     }
     return 1;
 }

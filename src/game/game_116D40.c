@@ -60,7 +60,7 @@ void explosion_burst_create(void *arg0, void *arg1, f32 arg2, u8 arg3, s32 group
     i = (random_u32() & 7) + 5;
     burst.flags = 0x21E8;
     burst.modelIndex = 0x1B;
-    burst.unk_00 = 0.0f;
+    burst.groundOffset = 0.0f;
     burst.rotation.x = 0.0f;
     burst.rotation.y = 0.0f;
     burst.rotation.z = 0.0f;
@@ -70,12 +70,12 @@ void explosion_burst_create(void *arg0, void *arg1, f32 arg2, u8 arg3, s32 group
     burst.updateCallback = 1;
     burst.updateCallback2 = 0;
     burst.groundCallback = 0;
-    burst.unk_64 = 0;
+    burst.secondListCallback = 0;
     burst.wallCallback = 0;
     burst.expiredCallback = 0;
-    burst.unk_67 = 0;
+    burst.impactCallback = 0;
     burst.matrixCallback = 0;
-    burst.unk_6A = 2;
+    burst.lightMode = 2;
     burst.actor = NULL;
     burst.actorKey = 0;
     burst.fadeTime = 0x14;
@@ -83,14 +83,14 @@ void explosion_burst_create(void *arg0, void *arg1, f32 arg2, u8 arg3, s32 group
     burst.scale.x = 1.0f;
     burst.scale.y = 1.0f;
     burst.scale.z = 1.0f;
-    burst.unk_04 = 0.2f;
+    burst.bounce = 0.2f;
     for (; i > 0; i--) {
         burst.position = *(Vec3f *)arg0;
         burst.timer = (random_u32() % 41U) + 29;
         burst.alpha = (random_u32() % 76U) + 180;
         math_spherical_to_vector((s16)(random_u32() & 0xFF), (s16)-(random_u32() % 65U),
                       (random_fraction() * 2031.0f + 1641.0f) * 0.01f, &burst.velocity);
-        burst.unk_08 = burst.unk_0C = (random_fraction() * 3047.0f + 1016.0f) * 0.0001f * arg2;
+        burst.xzScale = burst.yScale = (random_fraction() * 3047.0f + 1016.0f) * 0.0001f * arg2;
         burst.gravity = (random_fraction() * 99.0f + -206.0f) * 0.01f;
         burst.rotationSpeed.x = random_fraction() * 101.0f + -49.0f;
         burst.rotationSpeed.z = random_fraction() * 101.0f + -49.0f;

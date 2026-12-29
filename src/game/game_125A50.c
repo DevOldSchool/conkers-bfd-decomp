@@ -245,8 +245,8 @@ void damage_stages_advance(Game125A50Owner *arg0) {
             ModelEffectParams debris;
 
             sign = (group->flags & 1) ? -1 : 1;
-            debris.unk_00 = 1.0f;
-            debris.unk_04 = 1.0f;
+            debris.groundOffset = 1.0f;
+            debris.bounce = 1.0f;
             debris.scale.x = 1.0f;
             debris.scale.y = 1.0f;
             debris.scale.z = 1.0f;
@@ -258,12 +258,12 @@ void damage_stages_advance(Game125A50Owner *arg0) {
             debris.updateCallback = 8;
             debris.updateCallback2 = 0;
             debris.groundCallback = 0;
-            debris.unk_64 = 0;
+            debris.secondListCallback = 0;
             debris.wallCallback = 0;
             debris.expiredCallback = 0;
-            debris.unk_67 = 0;
+            debris.impactCallback = 0;
             debris.matrixCallback = 0;
-            debris.unk_6A = 2;
+            debris.lightMode = 2;
             debris.actor = 0;
             debris.actorKey = 0;
             debris.fadeTime = 0xC;
@@ -281,7 +281,7 @@ void damage_stages_advance(Game125A50Owner *arg0) {
                 debris.position.z += group->originZ;
                 while (m > 0) {
                     debris.timer = (random_u32() & 0xF) + 0x23;
-                    debris.unk_08 = debris.unk_0C = (random_fraction() * 0.012f) + 0.005f;
+                    debris.xzScale = debris.yScale = (random_fraction() * 0.012f) + 0.005f;
                     debris.rotation.x = random_fraction() * 360.0f;
                     debris.rotation.y = random_fraction() * 360.0f;
                     debris.rotation.z = random_fraction() * 360.0f;

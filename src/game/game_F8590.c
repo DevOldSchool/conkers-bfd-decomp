@@ -209,9 +209,9 @@ s32 arc_point_buga_ground_fragment(s32 arg0, s32 arg1, f32 positionX, f32 positi
     packet.params.flags = 0x29E8;
     packet.params.rotation.z = packet.params.rotation.y = packet.params.rotation.x = 0.0f;
     packet.params.rotationSpeed.y = 0.0f;
-    packet.params.unk_00 = 1.0f;
+    packet.params.groundOffset = 1.0f;
     packet.params.modelIndex = 0x20;
-    packet.params.unk_04 = 0.2f;
+    packet.params.bounce = 0.2f;
     random = random_u32();
     fraction = random_fraction();
     math_spherical_to_vector(((s16 *)&yaw)[1], (s16)((random % 36U) - 0x37),
@@ -220,19 +220,19 @@ s32 arc_point_buga_ground_fragment(s32 arg0, s32 arg1, f32 positionX, f32 positi
     packet.params.rotationSpeed.z = ((random_fraction() * 300.0f) + -149.0f) * 0.1f;
     packet.params.timer = (random_u32() % 33U) + 0x20;
     packet.params.gravity = ((random_fraction() * 603.0f) + -2402.0f) * 0.001f;
-    packet.params.unk_08 = packet.params.unk_0C = ((random_fraction() * 300.0f) + 101.0f) * 0.001f;
+    packet.params.xzScale = packet.params.yScale = ((random_fraction() * 300.0f) + 101.0f) * 0.001f;
     packet.params.callbackSet = 0;
     packet.params.visibility = 0;
     packet.params.alpha = (random_u32() % 101U) + 0x9B;
     packet.params.updateCallback = 2;
     packet.params.updateCallback2 = 0;
     packet.params.groundCallback = 0;
-    packet.params.unk_64 = 0;
+    packet.params.secondListCallback = 0;
     packet.params.wallCallback = 0;
     packet.params.expiredCallback = 0;
-    packet.params.unk_67 = 0;
+    packet.params.impactCallback = 0;
     packet.params.matrixCallback = 0;
-    packet.params.unk_6A = 2;
+    packet.params.lightMode = 2;
     packet.params.actor = 0;
     packet.params.actorKey = 0;
     packet.params.fadeTime = 0x20;

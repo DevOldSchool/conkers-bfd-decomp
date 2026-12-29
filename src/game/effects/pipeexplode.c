@@ -273,7 +273,7 @@ s32 arc_point_pipe_fragment(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f3
     packet.position.x = positionX;
     packet.position.y = positionY;
     packet.position.z = positionZ;
-    packet.unk_04 = 0.2f;
+    packet.bounce = 0.2f;
     magnitude = random_fraction() * 31.0f + 18.0f;
     yawSine = effect_cos_byte((s16)(heading - 0x40 + (s16)(60.0f * angleCosine * radius * spread)) - 0x40);
     yawCosine = effect_cos_byte((s16)(heading - 0x40 + (s16)(60.0f * angleCosine * radius * spread)));
@@ -287,27 +287,27 @@ s32 arc_point_pipe_fragment(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f3
     packet.rotationSpeed.z = random_fraction() * 80.0f + -40.0f;
     packet.timer = 100;
     packet.gravity = random_fraction() * -1.7520001f + -0.837f;
-    packet.unk_00 = 1.0f;
+    packet.groundOffset = 1.0f;
     size = random_fraction() * 72.5f + 29.800001f;
     packet.modelIndex = 0x1C;
     packet.callbackSet = 0;
-    packet.unk_08 = size;
+    packet.xzScale = size;
     packet.visibility = 0;
     packet.alpha = 0xFF;
     packet.updateCallback = 1;
     packet.updateCallback2 = 0;
     packet.groundCallback = 0;
-    packet.unk_64 = 0;
+    packet.secondListCallback = 0;
     packet.wallCallback = 0;
     packet.expiredCallback = 0;
-    packet.unk_67 = 0;
+    packet.impactCallback = 0;
     packet.matrixCallback = 0;
-    packet.unk_6A = 2;
+    packet.lightMode = 2;
     packet.actor = 0;
     packet.actorKey = 0;
     packet.fadeTime = 1;
     packet.fadeRate = 0xFF;
-    packet.unk_0C = size;
+    packet.yScale = size;
     model_effect_create(&packet, 3, 0xFF, 0, eventKey, 0);
     return 1;
 }
@@ -368,7 +368,7 @@ s32 arc_point_tuned_pipe_fragment(s32 arg0, s32 arg1, f32 positionX, f32 positio
     packet.position.x = positionX;
     packet.position.y = positionY;
     packet.position.z = positionZ;
-    packet.unk_04 = 0.2f;
+    packet.bounce = 0.2f;
     magnitude = random_fraction() * speedRange + speedBase;
     yawSine = effect_cos_byte((s16)(heading - 0x40 + (s16)(angleXZ * angleCosine * radius * spread)) - 0x40);
     yawCosine = effect_cos_byte((s16)(heading - 0x40 + (s16)(angleXZ * angleCosine * radius * spread)));
@@ -383,8 +383,8 @@ s32 arc_point_tuned_pipe_fragment(s32 arg0, s32 arg1, f32 positionX, f32 positio
     packet.timer = life + 0x20;
     packet.gravity = random_fraction() * gravityRange + gravityBase;
     size = random_fraction() * scaleRange + scaleBase;
-    packet.unk_08 = size;
-    packet.unk_00 = size * 0.1f;
+    packet.xzScale = size;
+    packet.groundOffset = size * 0.1f;
     packet.modelIndex = 0x1C;
     packet.callbackSet = 0;
     packet.visibility = 0;
@@ -392,17 +392,17 @@ s32 arc_point_tuned_pipe_fragment(s32 arg0, s32 arg1, f32 positionX, f32 positio
     packet.updateCallback = 1;
     packet.updateCallback2 = 0;
     packet.groundCallback = 5;
-    packet.unk_64 = 0;
+    packet.secondListCallback = 0;
     packet.wallCallback = 0;
     packet.expiredCallback = 0;
-    packet.unk_67 = 0;
+    packet.impactCallback = 0;
     packet.matrixCallback = 0;
-    packet.unk_6A = 2;
+    packet.lightMode = 2;
     packet.actor = 0;
     packet.actorKey = 0;
     packet.fadeTime = 0x20;
     packet.fadeRate = 7;
-    packet.unk_0C = size;
+    packet.yScale = size;
     result = model_effect_create(&packet, 3, 0xFF, 4, eventKey, 0);
     if (result != NULL) {
         memcpy((u8 *)(result + 1), &bounceThreshold, 4);
@@ -412,7 +412,7 @@ s32 arc_point_tuned_pipe_fragment(s32 arg0, s32 arg1, f32 positionX, f32 positio
 s32 pipe_fragment_hit_ground(ModelEffect *fragment, s32 arg1, s32 arg2, s32 arg3, f32 groundY) {
     f32 scale;
 
-    fragment->position.y = fragment->unk_10 + groundY;
+    fragment->position.y = fragment->groundOffset + groundY;
     if (*(f32 *)(fragment + 1) < fragment->velocity.y) {
         fragment->flags &= ~7;
         fragment->flags &= ~8;
@@ -425,7 +425,7 @@ s32 pipe_fragment_hit_ground(ModelEffect *fragment, s32 arg1, s32 arg2, s32 arg3
             fragment->timer = 0x20;
         }
     } else {
-        scale = fragment->unk_14;
+        scale = fragment->bounce;
         fragment->velocity.x *= scale;
         fragment->velocity.y = -fragment->velocity.y * scale;
         fragment->velocity.z *= scale;

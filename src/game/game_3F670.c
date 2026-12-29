@@ -23,10 +23,10 @@ void func_150121C0(LightEffect *arg0) {
     LightEffect *sp34;
     s32 var_s0;
 
-    packet.unk_00 = 1.0f;
-    packet.unk_04 = 1.0f;
-    packet.unk_08 = 1.0f;
-    packet.unk_0C = 1.0f;
+    packet.groundOffset = 1.0f;
+    packet.bounce = 1.0f;
+    packet.xzScale = 1.0f;
+    packet.yScale = 1.0f;
     packet.rotation.x = 0.0f;
     packet.rotation.y = 0.0f;
     packet.rotation.z = 0.0f;
@@ -54,12 +54,12 @@ void func_150121C0(LightEffect *arg0) {
     packet.updateCallback = 0;
     packet.updateCallback2 = 6;
     packet.groundCallback = 0;
-    packet.unk_64 = 0;
+    packet.secondListCallback = 0;
     packet.wallCallback = 0;
     packet.expiredCallback = 0;
-    packet.unk_67 = 0;
+    packet.impactCallback = 0;
     packet.matrixCallback = 3;
-    packet.unk_6A = 0;
+    packet.lightMode = 0;
     packet.actor = 0;
     packet.actorKey = 0;
     packet.fadeTime = 1;

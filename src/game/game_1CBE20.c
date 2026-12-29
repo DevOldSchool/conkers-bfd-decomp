@@ -110,10 +110,10 @@ void func_1519EB8C(f32 *arg0, u16 arg1, s16 arg2, u8 arg3, s32 group) {
     ModelEffect *result;
 
     owner = arg0;
-    params.unk_00 = 1.0f;
-    params.unk_04 = 1.0f;
-    params.unk_08 = arg0[6] * 0.1f;
-    params.unk_0C = arg0[7] * 0.1f;
+    params.groundOffset = 1.0f;
+    params.bounce = 1.0f;
+    params.xzScale = arg0[6] * 0.1f;
+    params.yScale = arg0[7] * 0.1f;
     params.rotation.x = arg0[3];
     params.rotation.y = arg0[4];
     params.rotation.z = arg0[5];
@@ -135,12 +135,12 @@ void func_1519EB8C(f32 *arg0, u16 arg1, s16 arg2, u8 arg3, s32 group) {
     params.updateCallback = 0x15;
     params.updateCallback2 = 0;
     params.groundCallback = 0;
-    params.unk_64 = 0;
+    params.secondListCallback = 0;
     params.wallCallback = 0;
     params.expiredCallback = 0;
-    params.unk_67 = 0;
+    params.impactCallback = 0;
     params.matrixCallback = 2;
-    params.unk_6A = 0;
+    params.lightMode = 0;
     params.actor = 0;
     params.actorKey = 0;
     params.fadeTime = 1;
@@ -158,8 +158,8 @@ s32 func_1519ED24(void *arg0) {
 
     scale = 0.1f;
     temp_v1 = *(Game1CBE20TrackEntry **)((ModelEffect *)arg0 + 1);
-    ((ModelEffect *)arg0)->unk_18 = (temp_v1->unk18 * scale);
-    ((ModelEffect *)arg0)->unk_1C = (temp_v1->unk1C * scale);
+    ((ModelEffect *)arg0)->xzScale = (temp_v1->unk18 * scale);
+    ((ModelEffect *)arg0)->yScale = (temp_v1->unk1C * scale);
     ((ModelEffect *)arg0)->rotation.x = temp_v1->unkC;
     ((ModelEffect *)arg0)->rotation.y = temp_v1->unk10;
     ((ModelEffect *)arg0)->rotation.z = temp_v1->unk14;

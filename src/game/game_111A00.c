@@ -447,22 +447,22 @@ void shot_impact_create_fragment(f32 impactX, f32 impactY, f32 impactZ, f32 norm
     packet.scale.x = one;
     packet.scale.y = one;
     packet.scale.z = one;
-    packet.unk_00 = one;
-    packet.unk_08 = 0.17f;
-    packet.unk_0C = 0.17f;
+    packet.groundOffset = one;
+    packet.xzScale = 0.17f;
+    packet.yScale = 0.17f;
     packet.position.x = impactX;
     packet.position.y = impactY;
     packet.position.z = impactZ;
     packet.rotation.x = 0.0f;
     if (kind == 4) {
         packet.modelIndex = 6;
-        packet.unk_04 = 0.6f;
+        packet.bounce = 0.6f;
     } else if (kind == 9) {
         packet.modelIndex = 8;
-        packet.unk_04 = 0.3f;
+        packet.bounce = 0.3f;
     } else {
         packet.modelIndex = 7;
-        packet.unk_04 = 0.3f;
+        packet.bounce = 0.3f;
     }
     packet.timer = guRandom() % 60 + 60;
     packet.flags = 0x29E9;
@@ -482,12 +482,12 @@ void shot_impact_create_fragment(f32 impactX, f32 impactY, f32 impactZ, f32 norm
     packet.updateCallback = 1;
     packet.updateCallback2 = 0;
     packet.groundCallback = 3;
-    packet.unk_64 = 0;
+    packet.secondListCallback = 0;
     packet.wallCallback = 0;
     packet.expiredCallback = 0;
-    packet.unk_67 = 0;
+    packet.impactCallback = 0;
     packet.matrixCallback = 0;
-    packet.unk_6A = 2;
+    packet.lightMode = 2;
     packet.actor = 0;
     packet.actorKey = 0;
     packet.fadeTime = 0x20;

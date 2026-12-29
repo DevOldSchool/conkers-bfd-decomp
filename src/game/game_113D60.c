@@ -1141,8 +1141,8 @@ void distant_blast_debris_source_update(Game115F30Emitter *arg0) {
         f32 random0, random1;
         s32 index;
 
-        particle.unk_00 = 0.0f;
-        particle.unk_04 = 1.0f;
+        particle.groundOffset = 0.0f;
+        particle.bounce = 1.0f;
         particle.scale.x = 1.0f;
         particle.scale.y = 1.0f;
         particle.scale.z = 1.0f;
@@ -1156,12 +1156,12 @@ void distant_blast_debris_source_update(Game115F30Emitter *arg0) {
         particle.alpha = 0xFF;
         particle.updateCallback2 = 0;
         particle.groundCallback = 0;
-        particle.unk_64 = 0;
+        particle.secondListCallback = 0;
         particle.wallCallback = 0;
         particle.expiredCallback = 0;
-        particle.unk_67 = 0;
+        particle.impactCallback = 0;
         particle.matrixCallback = 2;
-        particle.unk_6A = 2;
+        particle.lightMode = 2;
         particle.actor = 0;
         particle.actorKey = 0;
         particle.fadeTime = 1;
@@ -1170,7 +1170,7 @@ void distant_blast_debris_source_update(Game115F30Emitter *arg0) {
             // RULE-EXCEPTION: % 1U, the reference keeps the zero index in a register (0x150E9534 or $s1,$zero,$zero; 0x150E9554 sll $t4,$s1,2); index = 0 after the call scores 3148
             index = random_u32() % 1U;
             particle.modelIndex = D_800A12F0[index];
-            particle.unk_08 = particle.unk_0C = D_800A12F4[index] * ((random_fraction() * 351.0f) + 400.0f) * 0.001f;
+            particle.xzScale = particle.yScale = D_800A12F4[index] * ((random_fraction() * 351.0f) + 400.0f) * 0.001f;
             particle.rotation.x = random_fraction() * 360.0f;
             particle.rotation.y = random_fraction() * 360.0f;
             particle.rotation.z = random_fraction() * 360.0f;

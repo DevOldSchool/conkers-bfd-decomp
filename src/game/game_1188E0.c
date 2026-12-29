@@ -169,10 +169,10 @@ void event_create_explosion_with_fragments(void) {
         ModelEffectParams packet;
         u8 fragment;
 
-        packet.unk_0C = 1.0f;
-        packet.unk_08 = 1.0f;
-        packet.unk_00 = 9.0f;
-        packet.unk_04 = 0.43500003f;
+        packet.yScale = 1.0f;
+        packet.xzScale = 1.0f;
+        packet.groundOffset = 9.0f;
+        packet.bounce = 0.43500003f;
         packet.rotation = gVectorZero;
         packet.rotationSpeed.y = 0.0f;
         packet.scale.x = 1.0f;
@@ -185,12 +185,12 @@ void event_create_explosion_with_fragments(void) {
         packet.updateCallback = 13;
         packet.updateCallback2 = 0;
         packet.groundCallback = 12;
-        packet.unk_64 = 0;
+        packet.secondListCallback = 0;
         packet.wallCallback = 0;
         packet.expiredCallback = 0;
-        packet.unk_67 = 0;
+        packet.impactCallback = 0;
         packet.matrixCallback = 2;
-        packet.unk_6A = 2;
+        packet.lightMode = 2;
         packet.actor = 0;
         packet.actorKey = 0;
         packet.fadeTime = 25;

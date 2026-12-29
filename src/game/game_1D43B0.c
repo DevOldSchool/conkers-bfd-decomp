@@ -61,7 +61,7 @@ void explosion_emit_debris(ExplosionDebrisParams *params, u8 velocityMode, u8 ev
     desc.flags = 0x21E9;
     desc.callbackSet = 0;
     desc.timer = params->timer;
-    desc.unk_04 = 0.2f;
+    desc.bounce = 0.2f;
     desc.modelIndex = 0x1B;
     desc.rotation.x = 0.0f;
     desc.rotation.y = 0.0f;
@@ -77,12 +77,12 @@ void explosion_emit_debris(ExplosionDebrisParams *params, u8 velocityMode, u8 ev
     desc.updateCallback = 1;
     desc.updateCallback2 = 5;
     desc.groundCallback = 4;
-    desc.unk_64 = 0;
+    desc.secondListCallback = 0;
     desc.wallCallback = 0;
     desc.expiredCallback = 1;
-    desc.unk_67 = 0;
+    desc.impactCallback = 0;
     desc.matrixCallback = 0;
-    desc.unk_6A = 0;
+    desc.lightMode = 0;
     desc.actor = 0;
     desc.actorKey = 0;
     desc.fadeTime = 0x20;
@@ -128,8 +128,8 @@ void explosion_emit_debris(ExplosionDebrisParams *params, u8 velocityMode, u8 ev
             desc.velocity.z = params->direction.z * speed;
             break;
         }
-        size = desc.unk_08 = desc.unk_0C = random_fraction() * params->sizeRange + params->sizeBase;
-        desc.unk_00 = size * 30.0f;
+        size = desc.xzScale = desc.yScale = random_fraction() * params->sizeRange + params->sizeBase;
+        desc.groundOffset = size * 30.0f;
         desc.gravity = random_fraction() * params->gravityRange + params->gravityBase;
         desc.rotationSpeed.x = random_fraction() * params->spinRange + params->spinBase;
         desc.rotationSpeed.z = random_fraction() * params->spinRange + params->spinBase;
@@ -140,7 +140,7 @@ void explosion_emit_debris(ExplosionDebrisParams *params, u8 velocityMode, u8 ev
             link.x = &result->position.x;
             link.y = &result->position.y;
             link.z = &result->position.z;
-            link.radius = 15.0f * desc.unk_0C;
+            link.radius = 15.0f * desc.yScale;
             link.duration = 0x12C;
             link.flags = 0;
             link.emitter = 1;

@@ -382,8 +382,8 @@ void cutscene_launch_model_with_trail(Vec3f *start, Vec3f *end, u8 eventKey, s32
     delta.y = end->y - start->y;
     delta.z = end->z - start->z;
     if (vector_normalize(&delta.x, &delta.x, &length, &inverse_length) != 0) {
-        packet.unk_04 = packet.unk_00 = 1.0f;
-        packet.unk_08 = packet.unk_0C = 0.7f;
+        packet.bounce = packet.groundOffset = 1.0f;
+        packet.xzScale = packet.yScale = 0.7f;
         packet.position = *start;
         packet.velocity.x = delta.x * 80.0f;
         packet.velocity.y = delta.y * 80.0f;
@@ -401,12 +401,12 @@ void cutscene_launch_model_with_trail(Vec3f *start, Vec3f *end, u8 eventKey, s32
         packet.updateCallback = 8;
         packet.updateCallback2 = 0;
         packet.groundCallback = 0;
-        packet.unk_64 = 0;
+        packet.secondListCallback = 0;
         packet.wallCallback = 0;
         packet.expiredCallback = 0;
-        packet.unk_67 = 0;
+        packet.impactCallback = 0;
         packet.matrixCallback = 2;
-        packet.unk_6A = 0;
+        packet.lightMode = 0;
         packet.actor = 0;
         packet.actorKey = 0;
         packet.fadeTime = 1;

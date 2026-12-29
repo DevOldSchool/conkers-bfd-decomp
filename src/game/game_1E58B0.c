@@ -75,7 +75,7 @@ void *rocket_create_ribbon(void *model) {
     params.fadeRate = 5;
 
     result = beam_effect_create_with_colors(&params, (s32)&gRocketRibbonColors, 0x1B, 0, 0, 0x19,
-                           0, 0, 0, 4, ((ModelEffect *)rocket)->unk_0C, ((ModelEffect *)rocket)->link.group);
+                           0, 0, 0, 4, ((ModelEffect *)rocket)->eventKey, ((ModelEffect *)rocket)->link.group);
     if (result != 0) {
         memcpy(result + 1, &savedRocket, 4);
     }
@@ -213,5 +213,5 @@ void *rocket_create_sprite(ModelEffect *rocket) {
     descriptor.visibility = 0;
     descriptor.viewMask = 0xFF;
     return sprite_effect_create_with_ground(&descriptor, 1, 0, 0,
-                          rocket->unk_0C, rocket->link.group);
+                          rocket->eventKey, rocket->link.group);
 }

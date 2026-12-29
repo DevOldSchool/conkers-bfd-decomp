@@ -36,8 +36,8 @@ void zone_spawn_from_nine_models(void *zone, f32 density) {
 
     count = zone_get_volume(zone) * density * 2e-06f;
     if (count > 1.0f) {
-        particle.unk_00 = 1.0f;
-        particle.unk_04 = 1.0f;
+        particle.groundOffset = 1.0f;
+        particle.bounce = 1.0f;
         particle.scale.x = 1.0f;
         particle.scale.y = 1.0f;
         particle.scale.z = 1.0f;
@@ -48,12 +48,12 @@ void zone_spawn_from_nine_models(void *zone, f32 density) {
         particle.updateCallback = 0xE;
         particle.updateCallback2 = 0;
         particle.groundCallback = 0;
-        particle.unk_64 = 0;
+        particle.secondListCallback = 0;
         particle.wallCallback = 0;
         particle.expiredCallback = 0;
-        particle.unk_67 = 0;
+        particle.impactCallback = 0;
         particle.matrixCallback = 2;
-        particle.unk_6A = 0;
+        particle.lightMode = 0;
         particle.actor = 0;
         particle.actorKey = 0;
         particle.fadeTime = 1;
@@ -98,10 +98,12 @@ void zone_spawn_from_nine_models(void *zone, f32 density) {
             if (particle.modelIndex == 0x4B || particle.modelIndex == 0x48 || particle.modelIndex == 0x4E ||
                 particle.modelIndex == 0x4F || particle.modelIndex == 0x50 || particle.modelIndex == 0x51) {
                 ticks = osGetCount();
-                particle.unk_08 = particle.unk_0C = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 0.5f;
+                particle.xzScale = particle.yScale =
+                    (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 0.5f;
             } else {
                 ticks = osGetCount();
-                particle.unk_08 = particle.unk_0C = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 1.0f;
+                particle.xzScale = particle.yScale =
+                    (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 1.0f;
             }
             collision_select_layer(0);
             particle.visibility = spatial_tree_find_leaf((s32)particle.position.x, (s32)particle.position.z);
@@ -308,8 +310,8 @@ void zone_spawn_bobbing_model_53(void *zone, f32 density) {
 
     count = zone_get_volume(zone) * density * 2e-07f;
     if (count > 1.0f) {
-        particle.unk_00 = 1.0f;
-        particle.unk_04 = 1.0f;
+        particle.groundOffset = 1.0f;
+        particle.bounce = 1.0f;
         particle.scale.x = 1.0f;
         particle.scale.y = 1.0f;
         particle.scale.z = 1.0f;
@@ -320,12 +322,12 @@ void zone_spawn_bobbing_model_53(void *zone, f32 density) {
         particle.updateCallback = 0xE;
         particle.updateCallback2 = 0;
         particle.groundCallback = 0;
-        particle.unk_64 = 0;
+        particle.secondListCallback = 0;
         particle.wallCallback = 0;
         particle.expiredCallback = 0;
-        particle.unk_67 = 0;
+        particle.impactCallback = 0;
         particle.matrixCallback = 2;
-        particle.unk_6A = 0;
+        particle.lightMode = 0;
         particle.actor = 0;
         particle.actorKey = 0;
         particle.fadeTime = 1;
@@ -364,7 +366,8 @@ void zone_spawn_bobbing_model_53(void *zone, f32 density) {
             ticks = osGetCount();
             particle.rotationSpeed.z = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 1.6f;
             ticks = osGetCount();
-            particle.unk_08 = particle.unk_0C = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 1.0f;
+            particle.xzScale = particle.yScale =
+                    (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 1.0f;
             collision_select_layer(0);
             particle.visibility = spatial_tree_find_leaf((s32)particle.position.x, (s32)particle.position.z);
             model_effect_create(&particle, 3, 0xFF, 0, 0xFF, 1);
@@ -382,8 +385,8 @@ void zone_spawn_from_fourteen_models(void *zone, f32 density) {
 
     count = zone_get_volume(zone) * density * 2e-06f;
     if (count > 1.0f) {
-        particle.unk_00 = 1.0f;
-        particle.unk_04 = 1.0f;
+        particle.groundOffset = 1.0f;
+        particle.bounce = 1.0f;
         particle.scale.x = 1.0f;
         particle.scale.y = 1.0f;
         particle.scale.z = 1.0f;
@@ -394,12 +397,12 @@ void zone_spawn_from_fourteen_models(void *zone, f32 density) {
         particle.updateCallback = 0xE;
         particle.updateCallback2 = 0;
         particle.groundCallback = 0;
-        particle.unk_64 = 0;
+        particle.secondListCallback = 0;
         particle.wallCallback = 0;
         particle.expiredCallback = 0;
-        particle.unk_67 = 0;
+        particle.impactCallback = 0;
         particle.matrixCallback = 2;
-        particle.unk_6A = 0;
+        particle.lightMode = 0;
         particle.actor = 0;
         particle.actorKey = 0;
         particle.fadeTime = 1;
@@ -442,11 +445,11 @@ void zone_spawn_from_fourteen_models(void *zone, f32 density) {
             ticks = osGetCount();
             particle.modelIndex = resources[(random_u32() * ticks) % 14];
             ticks = osGetCount();
-            particle.unk_0C = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 0.5f;
-            particle.unk_08 = particle.unk_0C;
+            particle.yScale = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 0.5f;
+            particle.xzScale = particle.yScale;
             if (particle.modelIndex == 0x39) {
-                particle.unk_08 *= 0.35f;
-                particle.unk_0C *= 0.35f;
+                particle.xzScale *= 0.35f;
+                particle.yScale *= 0.35f;
             }
             collision_select_layer(0);
             particle.visibility = spatial_tree_find_leaf((s32)particle.position.x, (s32)particle.position.z);

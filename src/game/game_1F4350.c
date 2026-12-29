@@ -19,10 +19,10 @@ void func_151C6EA0(Actor *arg0, u8 arg1, s32 group) {
     ModelEffect *result;
 
     state.flags = 0;
-    params.unk_00 = 1.0f;
-    params.unk_04 = 1.0f;
-    params.unk_0C = 1.0f;
-    params.unk_08 = 1.0f;
+    params.groundOffset = 1.0f;
+    params.bounce = 1.0f;
+    params.yScale = 1.0f;
+    params.xzScale = 1.0f;
     params.rotation = gVectorZero;
     params.scale.x = 1.0f;
     params.scale.y = 1.0f;
@@ -39,13 +39,13 @@ void func_151C6EA0(Actor *arg0, u8 arg1, s32 group) {
     params.updateCallback = 0x17;
     params.updateCallback2 = 0;
     params.groundCallback = 0;
-    params.unk_64 = 0;
+    params.secondListCallback = 0;
     params.wallCallback = 0;
     params.expiredCallback = 0;
-    params.unk_67 = 0;
+    params.impactCallback = 0;
     params.matrixCallback = 5;
     params.drawCallback = -1;
-    params.unk_6A = 1;
+    params.lightMode = 1;
     params.gravity = 0.0f;
     params.actor = arg0;
     params.actorKey = arg0->unique_id;

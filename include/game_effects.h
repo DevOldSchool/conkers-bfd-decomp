@@ -287,12 +287,12 @@ typedef struct LightFlicker {
 /* Types 0x19 and 0x48, game_15F680.c. A model with its own motion. */
 typedef struct ModelEffect {
     EffectLink link;
-    u8 unk_0C;
+    u8 eventKey;
     u8 unk_0D[3];
-    f32 unk_10;
-    f32 unk_14;
-    f32 unk_18;
-    f32 unk_1C;
+    f32 groundOffset;
+    f32 bounce;
+    f32 xzScale;
+    f32 yScale;
     Vec3f rotation;
     Vec3f scale;
     Vec3f position;
@@ -309,13 +309,13 @@ typedef struct ModelEffect {
     u8 updateCallback;              // row of gModelEffectUpdateCallbacks
     u8 updateCallback2;              // row of gModelEffectUpdateCallbacks2
     u8 groundCallback;              // row of gModelEffectGroundCallbacks
-    u8 unk_74;              // row of D_80089970
+    u8 secondListCallback;  // row of gModelEffectSecondListCallbacks
     u8 wallCallback;              // row of gModelEffectWallCallbacks
     u8 expiredCallback;              // row of gModelEffectExpiredCallbacks
-    u8 unk_77;              // row of D_80089988
+    u8 impactCallback;      // row of gModelEffectImpactCallbacks
     u8 matrixCallback;              // row of gModelEffectMatrixCallbacks
     s8 drawCallback;              // row of gModelEffectDrawCallbacks, -1 for none
-    u8 unk_7A;
+    u8 lightMode;
     u8 unk_7B;
     struct Actor *actor;
     u8 actorKey;            // the actor's unique_id
@@ -324,15 +324,15 @@ typedef struct ModelEffect {
     s16 fadeRate;
     u8 unk_86[2];
     s32 soundHandle;
-    void *unk_8C;
+    void *resourceNode;
     u8 matrices[2][0x40];
     Game71820Hit ground;
     Vec3f origin;
-    f32 unk_140;
-    f32 unk_144;
-    u8 unk_148;
-    u8 unk_149;
-    s8 unk_14A;
+    f32 speed;
+    f32 inverseImpactSpeed;
+    u8 collisionFlags;
+    u8 impactPhase;
+    s8 wallAngle;
     u8 unk_14B;
     EffectLights lights;
     u8 unk_16C[4];
@@ -553,10 +553,10 @@ typedef struct SpriteEffectParams {
 
 /* Argument of model_effect_create_with_params and model_effect_create, copied into a ModelEffect from `unk_10` on. */
 typedef struct ModelEffectParams {
-    f32 unk_00;
-    f32 unk_04;
-    f32 unk_08;
-    f32 unk_0C;
+    f32 groundOffset;
+    f32 bounce;
+    f32 xzScale;
+    f32 yScale;
     Vec3f rotation;
     Vec3f scale;
     Vec3f position;
@@ -573,13 +573,13 @@ typedef struct ModelEffectParams {
     u8 updateCallback;
     u8 updateCallback2;
     u8 groundCallback;
-    u8 unk_64;
+    u8 secondListCallback;
     u8 wallCallback;
     u8 expiredCallback;
-    u8 unk_67;
+    u8 impactCallback;
     u8 matrixCallback;
     s8 drawCallback;
-    u8 unk_6A;
+    u8 lightMode;
     u8 unk_6B;
     struct Actor *actor;
     u8 actorKey;            // the actor's unique_id

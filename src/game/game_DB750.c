@@ -77,7 +77,9 @@ void *func_150AE36C(BeamEffect *arg0, s16 arg1) {
     } else {
         return 0;
     }
-    matrix_build(transform, ((GameAE36CPayload *)(arg0 + 1))->unk_50->unk_18, ((GameAE36CPayload *)(arg0 + 1))->unk_50->unk_1C, ((GameAE36CPayload *)(arg0 + 1))->unk_50->rotation.x,
+    matrix_build(transform, ((GameAE36CPayload *)(arg0 + 1))->unk_50->xzScale,
+                 ((GameAE36CPayload *)(arg0 + 1))->unk_50->yScale,
+                 ((GameAE36CPayload *)(arg0 + 1))->unk_50->rotation.x,
         ((GameAE36CPayload *)(arg0 + 1))->unk_50->rotation.y, ((GameAE36CPayload *)(arg0 + 1))->unk_50->rotation.z, ((GameAE36CPayload *)(arg0 + 1))->unk_50->position.x, ((GameAE36CPayload *)(arg0 + 1))->unk_50->position.y, ((GameAE36CPayload *)(arg0 + 1))->unk_50->position.z);
     matrix_transform_point(transform, arg0->position.x,
         arg0->position.y, arg0->position.z, &x, &y, &z);

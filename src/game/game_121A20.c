@@ -81,10 +81,10 @@ void drifting_model_create(Vec3f *arg0, Vec3f *arg1, u8 arg2,
             motion.cosine = cosf(angle);
             motion.sine = sinf(angle);
         }
-        descriptor.unk_00 = 1.0f;
-        descriptor.unk_04 = 1.0f;
-        descriptor.unk_0C = arg5;
-        descriptor.unk_08 = arg5;
+        descriptor.groundOffset = 1.0f;
+        descriptor.bounce = 1.0f;
+        descriptor.yScale = arg5;
+        descriptor.xzScale = arg5;
         descriptor.rotation.x = random_fraction() * 360.0f;
         descriptor.rotation.y = random_fraction() * 360.0f;
         descriptor.rotation.z = random_fraction() * 360.0f;
@@ -107,13 +107,13 @@ void drifting_model_create(Vec3f *arg0, Vec3f *arg1, u8 arg2,
         descriptor.visibility = 0;
         descriptor.updateCallback2 = 7;
         descriptor.groundCallback = 0;
-        descriptor.unk_64 = 0;
+        descriptor.secondListCallback = 0;
         descriptor.wallCallback = 0;
         descriptor.expiredCallback = 0;
-        descriptor.unk_67 = 0;
+        descriptor.impactCallback = 0;
         descriptor.matrixCallback = 2;
         descriptor.drawCallback = -1;
-        descriptor.unk_6A = 2;
+        descriptor.lightMode = 2;
         descriptor.actor = 0;
         descriptor.actorKey = 0;
         descriptor.fadeTime = 1;

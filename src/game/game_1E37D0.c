@@ -655,15 +655,15 @@ s32 linked_trail_get_model_position(TrailEffect *trail, Vec3f *position) {
     local.translation[0] = model->position.x;
     local.translation[1] = model->position.y;
     local.translation[2] = model->position.z;
-    local.matrix[0] *= model->unk_18;
-    local.matrix[1] *= model->unk_18;
-    local.matrix[2] *= model->unk_18;
-    local.matrix[4] *= model->unk_1C;
-    local.matrix[5] *= model->unk_1C;
-    local.matrix[6] *= model->unk_1C;
-    local.matrix[8] *= model->unk_18;
-    local.matrix[9] *= model->unk_18;
-    local.matrix[10] *= model->unk_18;
+    local.matrix[0] *= model->xzScale;
+    local.matrix[1] *= model->xzScale;
+    local.matrix[2] *= model->xzScale;
+    local.matrix[4] *= model->yScale;
+    local.matrix[5] *= model->yScale;
+    local.matrix[6] *= model->yScale;
+    local.matrix[8] *= model->xzScale;
+    local.matrix[9] *= model->xzScale;
+    local.matrix[10] *= model->xzScale;
     matrix_transform_point(local.matrix, 0.0f, 0.0f, -250.0f, &position->x,
                   &position->y, &position->z);
     return 1;

@@ -292,13 +292,13 @@ void actor_explode_into_fragments(Actor *owner, u8 eventKey, s32 group) {
                 axisB.z = 1.0f;
             }
         }
-        spawn.unk_00 = 1.0f;
-        spawn.unk_04 = 1.0f;
+        spawn.groundOffset = 1.0f;
+        spawn.bounce = 1.0f;
         normal.x *= 1000.0f;
         normal.y *= 1000.0f;
         normal.z *= 1000.0f;
-        spawn.unk_08 = owner->xz_scale;
-        spawn.unk_0C = owner->y_scale;
+        spawn.xzScale = owner->xz_scale;
+        spawn.yScale = owner->y_scale;
         spawn.scale.x = 1.0f;
         spawn.scale.y = 1.0f;
         spawn.scale.z = 1.0f;
@@ -310,12 +310,12 @@ void actor_explode_into_fragments(Actor *owner, u8 eventKey, s32 group) {
         spawn.updateCallback = 8;
         spawn.updateCallback2 = 0;
         spawn.groundCallback = 0;
-        spawn.unk_64 = 0;
+        spawn.secondListCallback = 0;
         spawn.wallCallback = 0;
         spawn.expiredCallback = 0;
-        spawn.unk_67 = 0;
+        spawn.impactCallback = 0;
         spawn.matrixCallback = 2;
-        spawn.unk_6A = 1;
+        spawn.lightMode = 1;
         spawn.actor = owner;
         spawn.actorKey = owner->unique_id;
         spawn.soundHandle = 0;

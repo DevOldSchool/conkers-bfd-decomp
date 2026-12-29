@@ -22,15 +22,15 @@ s32 func_151B9310(s32 arg0, void *arg1) {
     work.matrix[12] = ((ModelEffect *)arg1)->position.x;
     work.matrix[13] = ((ModelEffect *)arg1)->position.y;
     work.matrix[14] = ((ModelEffect *)arg1)->position.z;
-    work.matrix[0] *= ((ModelEffect *)arg1)->unk_18;
-    work.matrix[1] *= ((ModelEffect *)arg1)->unk_18;
-    work.matrix[2] *= ((ModelEffect *)arg1)->unk_18;
-    work.matrix[4] *= ((ModelEffect *)arg1)->unk_1C;
-    work.matrix[5] *= ((ModelEffect *)arg1)->unk_1C;
-    work.matrix[6] *= ((ModelEffect *)arg1)->unk_1C;
-    work.matrix[8] *= ((ModelEffect *)arg1)->unk_18;
-    work.matrix[9] *= ((ModelEffect *)arg1)->unk_18;
-    work.matrix[10] *= ((ModelEffect *)arg1)->unk_18;
+    work.matrix[0] *= ((ModelEffect *)arg1)->xzScale;
+    work.matrix[1] *= ((ModelEffect *)arg1)->xzScale;
+    work.matrix[2] *= ((ModelEffect *)arg1)->xzScale;
+    work.matrix[4] *= ((ModelEffect *)arg1)->yScale;
+    work.matrix[5] *= ((ModelEffect *)arg1)->yScale;
+    work.matrix[6] *= ((ModelEffect *)arg1)->yScale;
+    work.matrix[8] *= ((ModelEffect *)arg1)->xzScale;
+    work.matrix[9] *= ((ModelEffect *)arg1)->xzScale;
+    work.matrix[10] *= ((ModelEffect *)arg1)->xzScale;
     matrix_to_fixed(work.matrix, arg0);
     return 1;
 }
@@ -61,15 +61,15 @@ s32 swinging_beam_lamp_update_light(LightEffect *arg0) {
     work.matrix[12] = source->position.x;
     work.matrix[13] = source->position.y;
     work.matrix[14] = source->position.z;
-    work.matrix[0] *= source->unk_18;
-    work.matrix[1] *= source->unk_18;
-    work.matrix[2] *= source->unk_18;
-    work.matrix[4] *= source->unk_1C;
-    work.matrix[5] *= source->unk_1C;
-    work.matrix[6] *= source->unk_1C;
-    work.matrix[8] *= source->unk_18;
-    work.matrix[9] *= source->unk_18;
-    work.matrix[10] *= source->unk_18;
+    work.matrix[0] *= source->xzScale;
+    work.matrix[1] *= source->xzScale;
+    work.matrix[2] *= source->xzScale;
+    work.matrix[4] *= source->yScale;
+    work.matrix[5] *= source->yScale;
+    work.matrix[6] *= source->yScale;
+    work.matrix[8] *= source->xzScale;
+    work.matrix[9] *= source->xzScale;
+    work.matrix[10] *= source->xzScale;
     matrix_transform_point(work.matrix, 0.0f, -150.0f, 0.0f, &work.x, &work.y, &work.z);
     arg0->light->position[0] = (s16)(s32)work.x;
     arg0->light->position[1] = (s16)(s32)work.y;
@@ -77,7 +77,7 @@ s32 swinging_beam_lamp_update_light(LightEffect *arg0) {
     target = state->target;
     if (target != 0) {
         extend = 500.0f;
-        reach = source->unk_1C * 65.0f;
+        reach = source->yScale * 65.0f;
         rate = state->rate * -0.006666667f;
         dx = -(work.x - source->position.x) * rate;
         dy = -(work.y - source->position.y) * rate;
