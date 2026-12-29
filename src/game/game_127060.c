@@ -580,14 +580,14 @@ void func_150FAD78(void) {
     timed_effect_send_event(&gZones[25], 0x31);
     timed_effect_send_event(0, 0x4C);
 }
-void func_150FADC8(BeamEffect *arg0, s32 arg1, u8 arg2) {
+void flare_beam_switch_event(BeamEffect *beam, s32 event, u8 code) {
 
-    if (arg2 == 0x53) {
-        arg0->flags = (arg0->flags | 2);
+    if (code == 0x53) {
+        beam->flags = (beam->flags | 2);
         return;
     }
-    if (arg2 == 0x54) {
-        arg0->flags = (arg0->flags & ~2);
+    if (code == 0x54) {
+        beam->flags = (beam->flags & ~2);
     }
 }
 typedef struct {

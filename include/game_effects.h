@@ -910,30 +910,30 @@ typedef struct ScatterEffect {
     ScatterState scatter;
 } ScatterEffect;            // size 0x80
 
-typedef struct Game16DC80Inner {
-    f32 width_near;
-    f32 height_near;
-    f32 width_far;
-    f32 height_far;
-    f32 offset_near;
-    f32 offset_far;
-    f32 tint_near;
-    f32 tint_far;
+typedef struct FlareBeamState {
+    f32 nearWidth;
+    f32 nearHeight;
+    f32 farWidth;
+    f32 farHeight;
+    f32 nearOffset;
+    f32 farOffset;
+    f32 nearTint;
+    f32 farTint;
     f32 falloff;
     s32 x[4];
     s32 y[4];
-    struct FlareNode *field_44;
+    struct FlareNode *flareNode;
     f32 size;
-    u16 value[4];
+    u16 packedDepth[4];
     u8 alpha[4];
     u8 callbackSet;         // row of gFlareBeamEventCallbacks, gFlareBeamFreeLaterCallbacks and gFlareBeamFreeCallbacks
-    s8 field59;             // row of gFlareBeamVisibleCallbacks, -1 for none
-} Game16DC80Inner;
+    s8 visibleCallback;             // row of gFlareBeamVisibleCallbacks, -1 for none
+} FlareBeamState;
 
 /* game_16DC80.c: flare_beam_effect_create makes it from a BeamEffect. */
 typedef struct FlareBeamEffect {
     BeamEffect beam;
-    Game16DC80Inner flare;
+    FlareBeamState flare;
     u8 unk_16C[4];
 } FlareBeamEffect;          // size 0x170
 

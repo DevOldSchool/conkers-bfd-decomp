@@ -14,7 +14,7 @@ s32 flare_beam_effect_create(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8
 s32 flare_beam_create_on_joint(BeamEffectParams *arg0, void *arg1, void *arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6) {
     s32 result;
 
-    ((Game16DC80Inner *)arg1)->callbackSet = 0xB;
+    ((FlareBeamState *)arg1)->callbackSet = 0xB;
     result = flare_beam_effect_create(arg1, 0x80, arg0, arg3, arg4, arg5, arg6, -1, 0xFF, 1);
     if (result != 0) {
         FlareBeamEffect *inner = (FlareBeamEffect *)result + 1;
@@ -69,15 +69,15 @@ s32 flare_beam_update_on_joint(FlareBeamEffect *arg0) {
 
 s32 func_1518A214(FlareBeamEffect *arg0, s8 *arg1) {
     s32 mode;
-    Game16DC80Inner *scale = &arg0->flare;
+    FlareBeamState *scale = &arg0->flare;
     f32 value;
 
     mode = ((Game18A094Inner *)(arg0 + 1))->target->textureIndex[0] - 0xF;
     switch (mode) {
     default:
         value = 0.6f;
-        scale->tint_near = value;
-        scale->tint_far = value;
+        scale->nearTint = value;
+        scale->farTint = value;
         arg0->beam.blue = 0;
         arg0->beam.green = 0;
         arg0->beam.red = 0xFF;
@@ -89,8 +89,8 @@ s32 func_1518A214(FlareBeamEffect *arg0, s8 *arg1) {
         break;
     case 1:
         value = 0.3f;
-        scale->tint_near = value;
-        scale->tint_far = value;
+        scale->nearTint = value;
+        scale->farTint = value;
         arg0->beam.red = 0x80;
         arg0->beam.green = 0;
         arg0->beam.blue = 0;
@@ -98,8 +98,8 @@ s32 func_1518A214(FlareBeamEffect *arg0, s8 *arg1) {
         break;
     case 2:
         value = 0.6f;
-        scale->tint_near = value;
-        scale->tint_far = value;
+        scale->nearTint = value;
+        scale->farTint = value;
         arg0->beam.red = 0xFF;
         arg0->beam.green = 0;
         arg0->beam.blue = 0;

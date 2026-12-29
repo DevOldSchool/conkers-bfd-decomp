@@ -541,7 +541,7 @@ s32 flare_beam_create_on_joint(BeamEffectParams *, void *, void *, u8, u8, u8, u
 PointLight *point_light_create(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 
 void actor_start_effect_red_flare_beams(Actor *actor) {
-    Game16DC80Inner flare;
+    FlareBeamState flare;
     BeamEffectParams beam;
     Game18A094Inner attachment;
     s32 allocated;
@@ -563,14 +563,14 @@ void actor_start_effect_red_flare_beams(Actor *actor) {
     beam.unk_28.x = 0.0f;
     beam.unk_28.y = 0.0f;
     beam.unk_28.z = 0.0f;
-    flare.width_near = 28.0f;
-    flare.height_near = 28.0f;
-    flare.offset_near = 0.5f;
-    flare.offset_far = 0.5f;
-    flare.width_far = 4.0f;
-    flare.height_far = 17.0f;
-    flare.tint_near = 0.75f;
-    flare.tint_far = 0.25f;
+    flare.nearWidth = 28.0f;
+    flare.nearHeight = 28.0f;
+    flare.nearOffset = 0.5f;
+    flare.farOffset = 0.5f;
+    flare.farWidth = 4.0f;
+    flare.farHeight = 17.0f;
+    flare.nearTint = 0.75f;
+    flare.farTint = 0.25f;
     flare.falloff = 0.000001f;
     attachment.id = actor->unique_id;
     attachment.target = actor;
@@ -600,20 +600,20 @@ void actor_start_effect_red_flare_beams(Actor *actor) {
     beam.blue = 0;
     beam.colorAlpha = 0xFF;
     beam.modes = 0x401;
-    flare.width_near = 30.0f;
-    flare.height_near = 30.0f;
-    flare.width_far = 10.0f;
-    flare.offset_near = 0.8f;
-    flare.offset_far = 0.8f;
+    flare.nearWidth = 30.0f;
+    flare.nearHeight = 30.0f;
+    flare.farWidth = 10.0f;
+    flare.nearOffset = 0.8f;
+    flare.farOffset = 0.8f;
     beam.position.x = 0.0f;
     beam.position.y = 0.0f;
     beam.position.z = 0.0f;
     beam.unk_28.x = 0.0f;
     beam.unk_28.y = 0.0f;
     beam.unk_28.z = 0.0f;
-    flare.tint_near = 0.6f;
-    flare.tint_far = 0.6f;
-    flare.height_far = 16.0f;
+    flare.nearTint = 0.6f;
+    flare.farTint = 0.6f;
+    flare.farHeight = 16.0f;
     flare.falloff = 0.000001f;
     attachment.id = actor->unique_id;
     attachment.target = actor;
@@ -856,7 +856,7 @@ void actor_start_effect_join_actor_9(Actor *arg0) {
 }
 
 void actor_start_effect_orange_beam_20(Actor *actor) {
-    Game16DC80Inner flare;
+    FlareBeamState flare;
     BeamEffectParams beam;
     Game18A094Inner attachment;
 
@@ -877,14 +877,14 @@ void actor_start_effect_orange_beam_20(Actor *actor) {
     beam.unk_28.x = 0.0f;
     beam.unk_28.y = 0.0f;
     beam.unk_28.z = 0.0f;
-    flare.width_near = 20.0f;
-    flare.height_near = 20.0f;
-    flare.width_far = 20.0f;
-    flare.height_far = 20.0f;
-    flare.offset_near = 0.0f;
-    flare.offset_far = 0.0f;
-    flare.tint_near = 0.5f;
-    flare.tint_far = 0.5f;
+    flare.nearWidth = 20.0f;
+    flare.nearHeight = 20.0f;
+    flare.farWidth = 20.0f;
+    flare.farHeight = 20.0f;
+    flare.nearOffset = 0.0f;
+    flare.farOffset = 0.0f;
+    flare.nearTint = 0.5f;
+    flare.farTint = 0.5f;
     flare.falloff = 1e-06f;
     attachment.id = actor->unique_id;
     attachment.posA[0] = 35.0f;
@@ -906,7 +906,7 @@ void actor_start_effect_orange_beam_20(Actor *actor) {
 }
 
 void actor_start_effect_orange_beam_16(Actor *actor) {
-    Game16DC80Inner flare;
+    FlareBeamState flare;
     BeamEffectParams beam;
     Game18A094Inner attachment;
 
@@ -927,14 +927,14 @@ void actor_start_effect_orange_beam_16(Actor *actor) {
     beam.unk_28.x = 0.0f;
     beam.unk_28.y = 0.0f;
     beam.unk_28.z = 0.0f;
-    flare.width_near = 16.0f;
-    flare.height_near = 16.0f;
-    flare.width_far = 16.0f;
-    flare.height_far = 16.0f;
-    flare.offset_near = 0.0f;
-    flare.offset_far = 0.0f;
-    flare.tint_near = 0.5f;
-    flare.tint_far = 0.5f;
+    flare.nearWidth = 16.0f;
+    flare.nearHeight = 16.0f;
+    flare.farWidth = 16.0f;
+    flare.farHeight = 16.0f;
+    flare.nearOffset = 0.0f;
+    flare.farOffset = 0.0f;
+    flare.nearTint = 0.5f;
+    flare.farTint = 0.5f;
     flare.falloff = 1e-06f;
     attachment.id = actor->unique_id;
     attachment.posA[0] = 35.0f;
@@ -956,7 +956,7 @@ void actor_start_effect_orange_beam_16(Actor *actor) {
 }
 
 void actor_start_effect_yellow_beam(Actor *actor) {
-    Game16DC80Inner flare;
+    FlareBeamState flare;
     BeamEffectParams beam;
     Game18A094Inner attachment;
 
@@ -977,14 +977,14 @@ void actor_start_effect_yellow_beam(Actor *actor) {
     beam.unk_28.x = 0.0f;
     beam.unk_28.y = 0.0f;
     beam.unk_28.z = 0.0f;
-    flare.width_near = 45.0f;
-    flare.height_far = 45.0f;
-    flare.offset_near = 0.5f;
-    flare.offset_far = 0.5f;
-    flare.tint_far = 0.0f;
-    flare.height_near = 55.0f;
-    flare.width_far = 25.0f;
-    flare.tint_near = 0.9f;
+    flare.nearWidth = 45.0f;
+    flare.farHeight = 45.0f;
+    flare.nearOffset = 0.5f;
+    flare.farOffset = 0.5f;
+    flare.farTint = 0.0f;
+    flare.nearHeight = 55.0f;
+    flare.farWidth = 25.0f;
+    flare.nearTint = 0.9f;
     flare.falloff = 1e-06f;
     attachment.id = actor->unique_id;
     attachment.posA[0] = 0.0f;

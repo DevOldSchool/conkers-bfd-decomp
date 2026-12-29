@@ -166,7 +166,7 @@ only.
 | `effects/blood` | `0x80089A20`-`0x80089BC0` | 412 | 20 id-list pointers, twelve callback tables, four kind groups |
 | `game_168A90` | `0x80089BC0`-`0x80089C70` | 164 | two unreferenced display lists, four callback tables |
 | `game_169510` | `0x80089C70`-`0x80089F90` | 800 | effect callback tables, two unreferenced display lists, hook and event tables |
-| `game_16DC80` | `0x80089F90`-`0x8008A080` | 236 | spawn, release and event tables, one id pair |
+| `game_16DC80` | `0x80089F90`-`0x8008A080` | 236 | visibility, release and event tables, one id pair |
 | `game_16EE20` | `0x8008A080`-`0x8008A1D0` | 332 | one zero word, the twelve effect selector callbacks of the actor models, 20 effect handler records, twelve unreferenced zero bytes, nine rows of four RGB shades |
 | `game_174BF0` | `0x8008A1D0`-`0x8008A3E0` | 520 | two unreferenced display lists, seven callback tables |
 | `game_175250` | `0x8008A3E0`-`0x8008A470` | 132 | five callback tables |
@@ -958,7 +958,7 @@ the next unit's first reference, and the entry kinds confirm it:
 - `game_168A90`'s last table ends at `0x80089C63`; `game_169510` reads
   `0x80089C70`.
 - `game_169510`'s event table at `0x80089F64` holds eleven handlers to
-  `0x80089F8F`; `game_16DC80`'s spawn table at `0x80089F90` holds functions
+  `0x80089F8F`; `game_16DC80`'s visibility table at `0x80089F90` holds functions
   taking an object and an `s16`.
 - `game_16DC80`'s 18-entry event table and its id pair end at `0x8008A07B`, and
   `game_16EE20` reads `0x8008A084`, so `game_16DC80` ends at `0x8008A080`.

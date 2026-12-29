@@ -10,7 +10,7 @@
  * Evidence: docs/evidence/data-layout/game_unread_data.md
  */
 
-const s16 D_800A6470[4][5] = {
+const s16 gBeamUnusedColorCopy[4][5] = {
     { 255, 255, 255, 255, 0 },
     { 255, 255, 255, 255, 0 },
     { 255, 255, 255, 255, 0 },

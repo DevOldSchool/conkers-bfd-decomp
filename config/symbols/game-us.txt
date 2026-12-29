@@ -655,8 +655,8 @@ D_8009A210 = 0x8009A210; // size:0x10
 D_8009A324 = 0x8009A324; // size:0x84
 D_8009A3A8 = 0x8009A3A8; // size:0x84
 D_800A00E0 = 0x800A00E0; // size:0x20
-D_800A51D0 = 0x800A51D0; // size:0x28
-D_800A6470 = 0x800A6470; // size:0x28
+gFlareBeamUnusedColors = 0x800A51D0; // size:0x28
+gBeamUnusedColorCopy = 0x800A6470; // size:0x28
 D_800A6C80 = 0x800A6C80; // size:0x11
 D_800A6DF0 = 0x800A6DF0; // size:0xF
 
@@ -7882,3 +7882,14 @@ gUndersideBeamEnd = 0x800A1B24;
 underside_beam_unlink = 0x150F6400; // type:func
 underside_beam_child_free_later = 0x150F6420; // type:func
 underside_beam_child_free = 0x150F644C; // type:func
+
+// Flare beam visibility, events and depth samples. Evidence: docs/evidence/names/flare_beam_control_names.md
+gFlareBeamEventTypes = 0x8008A074;
+flare_beam_hide_in_all_views = 0x15141818; // type:func
+flare_beam_switch_event = 0x150FADC8; // type:func
+flare_beam_release_noop = 0x150F6478; // type:func
+flare_beam_set_16_free_later = 0x150F6484; // type:func
+flare_beam_set_16_free = 0x150F64B0; // type:func
+flare_beam_first_stage_event = 0x150D7420; // type:func
+flare_beam_second_stage_event = 0x150D74DC; // type:func
+flare_beam_third_stage_event = 0x150D758C; // type:func

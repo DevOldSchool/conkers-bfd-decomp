@@ -130,7 +130,7 @@ void twin_jet_spark_free(void *beam) {
 s32 twin_jet_glow_update(void *flare) {
     f32 current;
     EffectTextureChoices choices;
-    Game16DC80Inner *state;
+    FlareBeamState *state;
 
     choices = gTwinJetGlowTextures;
     state = &((FlareBeamEffect *)flare)->flare;

@@ -783,7 +783,7 @@ void func_150D4C2C(TrailEffect *arg0) {
 s32 func_150D4CC4(FlareBeamEffect *arg0) {
     Game100810EffectLink *link = (Game100810EffectLink *)(arg0 + 1);
     f32 temp_fv0;
-    Game16DC80Inner *flare;
+    FlareBeamState *flare;
 
     flare = &arg0->flare;
     link->timer =

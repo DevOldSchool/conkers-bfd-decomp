@@ -27,7 +27,7 @@ that is computed from another object. "Not read" means no more than that.
 | Range | Bytes | Owner | Evidence | How sure |
 | --- | ---: | --- | --- | --- |
 | `0x8009A324`-`0x8009A42C` | 264 | `game_data_8009A220.c` | neither end is a 16-byte address and there is no padding, so no object starts or ends there | the object: proven. Its source file is unknown |
-| `0x800A51D0`-`0x800A51F8` | 40 | `game_16DC80` | runs into the unit's literal at `0x800A51F8`, not a 16-byte address. A copy of `D_800A4AA0` | proven |
+| `0x800A51D0`-`0x800A51F8` | 40 | `game_16DC80` | runs into the unit's literal at `0x800A51F8`, not a 16-byte address. A copy of `gBeamDefaultColors` | proven |
 | `0x800A6C80`-`0x800A6C94` | 20 | `game_193430` | runs into the unit's literal at `0x800A6C94`, not a 16-byte address | proven for the last 4 bytes, strong for the first 16 |
 | `0x80089200`-`0x80089230` | 48 | `game_13F9D0` | with the two half-words behind it, exactly the unit's `Game13F9D0CameraParams`, with fitting values | strong; `game_13D350` also links there |
 | `0x80091960`, `0x80091980`, `0x800ABB10` | 48 | `controller.o`, `siacs.o`, `libm_vals.o` | see below | proven |
@@ -60,7 +60,7 @@ bound to main's copies, as in the ROM.
 | --- | --- | ---: | --- | --- |
 | `game_data_80098C70.c` | `.data 0x80085CE0`-`0x80085E80`, `.rodata 0x80098C70`-`0x80098D40` | 416 + 208 | 52 accented letters with the number of an accent glyph, and their strings | `game_71240`, `game_71770`, `game_71820` |
 | `game_data_80099100.c` | `0x80099100`-`0x80099140` | 64 | sixteen `f32`, like the push speeds before them | the file of `game_data_800990C0.c`, `game_77BE0`, an object of its own |
-| `game_data_800A6470.c` | `0x800A6470`-`0x800A6498` | 40 | another copy of `D_800A4AA0` | `game_188F90`, `game_1890A0` |
+| `game_data_800A6470.c` | `0x800A6470`-`0x800A6498` | 40 | another copy of `gBeamDefaultColors` | `game_188F90`, `game_1890A0` |
 | `game_data_80088C70.c` | `.data 0x80088C70`-`0x80088C90` | 32 | two equal records | twelve units, `game_1368C0` to `game_13AE20` |
 | `game_data_800A00E0.c` | `0x800A00E0`-`0x800A0100` | 32 | four positions with a radius (a reading) | `game_EC360`, `game_EC420` |
 | `game_data_8009A210.c` | `0x8009A210`-`0x8009A220` | 16 | four `s16` pairs (a reading) | the file of `game_data_8009A220.c`, an object of its own |

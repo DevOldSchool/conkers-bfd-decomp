@@ -7,9 +7,9 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_table_runs.md
  */
 
-void func_150F64B0(void *arg0) {
-    func_150F6478(arg0);
-    flare_beam_free(arg0);
+void flare_beam_set_16_free(void *beam) {
+    flare_beam_release_noop(beam);
+    flare_beam_free(beam);
 }
 typedef struct Game123960Effect {
     Actor *actor;
