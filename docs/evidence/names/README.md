@@ -303,6 +303,7 @@
 | Debugger entry and TLB snapshot, waiting for review | [Debugger page loop and all four TLB register arrays](debugger_fault_entry_names.md) |
 | Actor fragment profiles, turn animation sets and thrown object moves, waiting for review | [US profile selectors, two default turn limits and the throwing move that triggers an explosion](actor_table_elements_names.md) |
 | Debugger pages and formatting routines, waiting for review | [Page callbacks, drawing, controller reads and formatted output](debugger_page_callbacks_names.md) |
+| Debugger calls to the SDK, waiting for review | [Debugger cache operations, SI transfers, clock reads and formatter calls](debugger_sdk_calls_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and
@@ -741,13 +742,6 @@ name, because those structs use `flags` for another member. In `func_1515FBC4`,
 | `0x80024BC0` | `func_80024BC0` | `osContStartReadData` | a unit declares it with another type than the SDK header |
 | `0x100237C0` | `func_100237C0` | `osSetEventMesg` | a unit declares it with another type than the SDK header |
 | `0x800037F0` | `func_800037F0` | `osCreateThread` | a unit declares it with another type than the SDK header |
-| `0x10022F14` | `func_10022F14` | `strchr` | debugger only: main links the name at its `0x8000xxxx` address |
-| `0x10022F60` | `func_10022F60` | `lldiv` | debugger only: main links the name at its `0x8000xxxx` address |
-| `0x10023060` | `func_10023060` | `ldiv` | debugger only: main links the name at its `0x8000xxxx` address |
-| `0x100233C0` | `func_100233C0` | `osVirtualToPhysical` | debugger only: main links the name at its `0x8000xxxx` address |
-| `0x10024770` | `func_10024770` | `osGetCount` | debugger only: main links the name at its `0x8000xxxx` address |
-| `0x1002682C` | `func_1002682C` | `__ull_rem` | debugger only: main links the name at its `0x8000xxxx` address |
-| `0x10026868` | `func_10026868` | `__ull_div` | debugger only: main links the name at its `0x8000xxxx` address |
 | `0x10026530` | `func_10026530` | `sqrtf` | `game_71820.c` also uses the compiler's own `sqrtf` |
 | `0x80003C40` | `func_80003C40` | our `memory_alloc` | original assembly in `init_5AB0` calls it; GAME uses the name for `0x10003C40` |
 

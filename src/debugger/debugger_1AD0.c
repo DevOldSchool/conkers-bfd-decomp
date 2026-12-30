@@ -74,7 +74,7 @@ typedef struct {
     u8 qual;
 } ConkerPft;
 
-u8 *func_10022F14(const u8 *text, s32 code);
+u8 *strchr_runtime(const u8 *text, s32 code);
 void debugger_format_field(ConkerPft *px, va_list *args, u8 type, u8 *buffer);
 
 #define FLAGS_SPACE 1
@@ -148,7 +148,7 @@ s32 debugger_format_output(void *(*prout)(void *, const u8 *, u32), void *arg, c
 
 		fmt = ++s;
 
-		for (x.flags = 0; (t = func_10022F14(gDebuggerFormatFlags, *s)) != NULL; s++) {
+		for (x.flags = 0; (t = strchr_runtime(gDebuggerFormatFlags, *s)) != NULL; s++) {
 			x.flags |= gDebuggerFormatFlagMasks[t - gDebuggerFormatFlags];
 		}
 
@@ -174,7 +174,7 @@ s32 debugger_format_output(void *(*prout)(void *, const u8 *, u32), void *arg, c
 			ATOI(x.prec, s);
 		}
 
-		x.qual = func_10022F14(gDebuggerLengthModifiers, *s) ? *s++ : '\0';
+		x.qual = strchr_runtime(gDebuggerLengthModifiers, *s) ? *s++ : '\0';
 
 		if (x.qual == 'l' && *s == 'l') {
 			x.qual = 'L';
@@ -332,7 +332,7 @@ void debugger_format_field(ConkerPft *x, va_list *args, u8 type, u8 *buff)
 	}
 }
 typedef struct { s32 quot, rem; } ConkerLdiv;
-ConkerLdiv func_10023060(s32 numerator, s32 denominator);
+ConkerLdiv ldiv_runtime(s32 numerator, s32 denominator);
 s16 debugger_unscale_double(s16 *exponent, f64 *value);
 void debugger_format_decimal(ConkerPft *px, u8 code, u8 *digits, s16 count, s16 exponent);
 
@@ -423,7 +423,7 @@ void debugger_format_float(ConkerPft *args, u8 type)
 				for (j = 8; lo > 0 && --j >= 0;) {
 					ConkerLdiv qr;
 
-					qr = func_10023060(lo, 10);
+					qr = ldiv_runtime(lo, 10);
 					*--p = qr.rem + '0';
 					lo = qr.quot;
 				}
@@ -664,9 +664,9 @@ void debugger_format_decimal(ConkerPft *px, u8 code, u8 *p, s16 nsig, s16 xexp)
 }
 
 typedef struct { s64 quot, rem; } DebuggerLldiv;
-DebuggerLldiv func_10022F60(s64 numerator, s64 denominator);
-u64 func_1002682C(u64 numerator, u64 denominator);
-u64 func_10026868(u64 numerator, u64 denominator);
+DebuggerLldiv lldiv_runtime(s64 numerator, s64 denominator);
+u64 __ull_rem_runtime(u64 numerator, u64 denominator);
+u64 __ull_div_runtime(u64 numerator, u64 denominator);
 #define FLAGS_MINUS 4
 #define FLAGS_ZERO 16
 
@@ -688,13 +688,13 @@ void debugger_format_integer(ConkerPft *px, u8 code) {
     }
 
     if (ullval != 0 || px->prec != 0) {
-        buff[--i] = digs[func_1002682C(ullval, base)];
+        buff[--i] = digs[__ull_rem_runtime(ullval, base)];
     }
 
-    px->v.ll = func_10026868(ullval, base);
+    px->v.ll = __ull_div_runtime(ullval, base);
 
     while (px->v.ll > 0 && i > 0) {
-        DebuggerLldiv qr = func_10022F60(px->v.ll, base);
+        DebuggerLldiv qr = lldiv_runtime(px->v.ll, base);
 
         px->v.ll = qr.quot;
         buff[--i] = digs[qr.rem];

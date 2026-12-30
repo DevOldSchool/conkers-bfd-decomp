@@ -340,7 +340,7 @@ typedef struct {
 /* COP0 EntryLo0, EntryLo1, EntryHi and PageMask captured by debugger_capture_tlb. */
 void debugger_capture_tlb(void);
 void debugger_clear_framebuffer(void);
-void func_10024F10(void);
+void osWritebackDCacheAll_runtime(void);
 s32 debugger_poll_controllers(void);
 void debugger_unpack_controllers(OSContPad *data);
 
@@ -418,7 +418,7 @@ s32 debugger_run_fault_ui(struct OSThread_s *thread) {
         if (draw != 0) {
             draw();
         }
-        func_10024F10();
+        osWritebackDCacheAll_runtime();
         do {
             inputFlags = 0;
             gDebuggerPreviousHeld = gDebuggerHeld;
@@ -668,7 +668,7 @@ s32 debugger_keep_wait_value(s32 waitValue) {
 }
 void debugger_pack_controller_read(void);
 s32 debugger_start_si_dma(s32 direction, void *buffer);
-u32 func_10024770(void);
+u32 osGetCount_runtime(void);
 
 s32 debugger_poll_controllers(void) {
     s32 result;
@@ -683,8 +683,8 @@ s32 debugger_poll_controllers(void) {
         debugger_pack_controller_read();
         debugger_start_si_dma(1, __osContPifRam);
         writeWait = 0;
-        writeDeadline = func_10024770() + 0x30D40;
-        while ((u32)func_10024770() < writeDeadline) {
+        writeDeadline = osGetCount_runtime() + 0x30D40;
+        while ((u32)osGetCount_runtime() < writeDeadline) {
             writeWait = debugger_keep_wait_value(writeWait);
         }
         debugger_keep_wait_value(writeWait);
@@ -697,8 +697,8 @@ s32 debugger_poll_controllers(void) {
     result = debugger_start_si_dma(0, __osContPifRam);
     __osContLastCmd = 1;
     readWait = 0;
-    readDeadline = func_10024770() + 0xC3500;
-    while ((u32)func_10024770() < readDeadline) {
+    readDeadline = osGetCount_runtime() + 0xC3500;
+    while ((u32)osGetCount_runtime() < readDeadline) {
         readWait = debugger_keep_wait_value(readWait);
     }
     debugger_keep_wait_value(readWait);
@@ -766,9 +766,9 @@ s32 debugger_si_busy(void) {
     }
 }
 s32 debugger_si_busy(void);
-void func_10022D10(void *address, s32 size);
-u32 func_100233C0(void *address);
-void func_10023D20(void *address, s32 size);
+void osInvalDCache_runtime(void *address, s32 size);
+u32 osVirtualToPhysical_runtime(void *address);
+void osWritebackDCache_runtime(void *address, s32 size);
 
 s32 debugger_start_si_dma(s32 direction, void *buffer) {
     if ((u32)buffer & 3) {
@@ -778,16 +778,16 @@ s32 debugger_start_si_dma(s32 direction, void *buffer) {
         return -1;
     }
     if (direction == 1) {
-        func_10023D20(buffer, 0x40);
+        osWritebackDCache_runtime(buffer, 0x40);
     }
-    *(volatile u32 *)0xA4800000 = func_100233C0(buffer);
+    *(volatile u32 *)0xA4800000 = osVirtualToPhysical_runtime(buffer);
     if (direction == 0) {
         *(volatile u32 *)0xA4800004 = 0x1FC007C0;
     } else {
         *(volatile u32 *)0xA4800010 = 0x1FC007C0;
     }
     if (direction == 0) {
-        func_10022D10(buffer, 0x40);
+        osInvalDCache_runtime(buffer, 0x40);
     }
     return 0;
 }
