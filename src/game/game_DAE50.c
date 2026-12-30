@@ -30,7 +30,7 @@
  * The linked section is defined in src/game/game_DAE50.s. The definitions below are
  * the same bytes; they are kept for the report's C-only data comparison.
  */
-s64 D_800885B0 = 0xAB8D9F7781280783LL;
+s64 gRandomState = 0xAB8D9F7781280783LL;
 
 /*
  * This unit's .rodata section, 0x8009F740-0x8009F744 plus end-of-object
@@ -41,4 +41,4 @@ s64 D_800885B0 = 0xAB8D9F7781280783LL;
  * The linked section is defined in src/game/game_DAE50.s. The definition below
  * is the same bytes; it is kept for the report's C-only data comparison.
  */
-const f32 D_8009F740[1] = { 1.5259022e-05f };
+const f32 gRandomFractionScale[1] = { 1.5259022e-05f };

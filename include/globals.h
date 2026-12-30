@@ -772,7 +772,7 @@ extern s32 gAnimationClipTravel;
 extern s32 gAnimationFirstSlotYaw;
 
 /* src/game/game_DAE50.c */
-extern s64 D_800885B0;
+extern s64 gRandomState;
 
 /* data not yet owned by a C unit */
 extern u8 idle_thread_runtime;
@@ -1623,18 +1623,18 @@ extern const u8 gTextureLoadTexelSizes[4];
 extern const f32 gViewBoxExtentScale[1];
 extern const f32 gMatrixRotationRadiansPerDegree[1];
 extern const f32 gMatrixScaledRotationRadiansPerDegree[1];
-extern const f32 D_8009F714[1];
-extern const f32 D_8009F718[1];
-extern const f32 D_8009F71C[1];
-extern const f32 D_8009F720[1];
-extern const f32 D_8009F724[1];
-extern const f32 D_8009F728[1];
-extern const f32 D_8009F72C[1];
-extern const f32 D_8009F730[1];
-extern const f32 D_8009F734[1];
-extern const f32 D_8009F738[1];
-extern const f32 D_8009F73C[1];
-extern const f32 D_8009F740[1];
+extern const f32 gSineDirectCoeff9[1];
+extern const f32 gSineDirectCoeff7[1];
+extern const f32 gSineDirectCoeff5[1];
+extern const f32 gSineDirectCoeff3[1];
+extern const f32 gSineReciprocalPi[1];
+extern const f32 gSineReductionPi[1];
+extern const f32 gSineReductionTail[1];
+extern const f32 gSineReducedCoeff9[1];
+extern const f32 gSineReducedCoeff7[1];
+extern const f32 gSineReducedCoeff5[1];
+extern const f32 gSineReducedCoeff3[1];
+extern const f32 gRandomFractionScale[1];
 extern const s32 gModel7FDeathModels[5];
 extern const f32 gModel7FDeathScales[5];
 extern const s32 gThrowA6DebrisModels[1];

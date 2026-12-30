@@ -9809,3 +9809,20 @@ projectile_offset_pi_address = 0x150C3D48; // type:func
 menu_invert_dma_offset = 0x151DDB94; // type:func
 task_add_gas_mask_offset = 0x1509C414; // type:func
 delay_spin_fixed_count = 0x1504129C; // type:func
+
+// Sine approximation and random number state. Evidence: docs/evidence/names/sine_reduction_and_random_state_names.md
+gPlacedObjectRadiansPerDegree = 0x8009F680;
+gCosinePhaseShift = 0x8009F710;
+gSineDirectCoeff9 = 0x8009F714;
+gSineDirectCoeff7 = 0x8009F718;
+gSineDirectCoeff5 = 0x8009F71C;
+gSineDirectCoeff3 = 0x8009F720;
+gSineReciprocalPi = 0x8009F724;
+gSineReductionPi = 0x8009F728;
+gSineReductionTail = 0x8009F72C;
+gSineReducedCoeff9 = 0x8009F730;
+gSineReducedCoeff7 = 0x8009F734;
+gSineReducedCoeff5 = 0x8009F738;
+gSineReducedCoeff3 = 0x8009F73C;
+gRandomState = 0x800885B0;
+gRandomFractionScale = 0x8009F740;

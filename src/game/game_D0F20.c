@@ -30,4 +30,4 @@ s32 func_150A3BAC(u8 *, u8 *);
  * The linked section is defined in src/game/game_D0F20.s. The definition below
  * is the same bytes; it is kept for the report's C-only data comparison.
  */
-const f32 D_8009F680[1] = { 0.017453292f };
+const f32 gPlacedObjectRadiansPerDegree[1] = { 0.017453292f };
