@@ -116,27 +116,27 @@ typedef struct {
 
 /* The callbacks below are functions of this unit, named by the address the
  * image runs them at (0x10000000 and up). */
-s32 D_1000B638(s32, s32, s32, s32);
-s32 D_1000B830(s32, s32, s32, s32);
-s32 D_1000B8B8(s32, u8, f32, f32, f32);
-s32 D_1000BA18(s32, s32, f32, f32, f32);
-s32 D_1000BAFC(s32, s32, f32, f32, f32);
-s32 D_1000BBE8(s32, s32, s32, s32);
-s32 D_1000BC28(s32, s32, s32, s32);
-s32 D_1000BCBC(s32, s32, f32, f32, f32);
-s32 D_1000BF60(u32, s32, s32, s32);
-s32 D_1000C350(s32, u8, s32, s32);
-s32 D_1000C530(s32, u8, f32, f32, f32);
-s32 D_1000C7E8(s32, s32, f32, s32, f32);
-s32 D_1000C934(s32, s32, s32, s32);
-s32 D_1000CA18(s32, s32, s32, s32);
-s32 D_1000CAE4(s32, s32, s32, s32);
+s32 music_update_cue_and_cavern_runtime(s32, s32, s32, s32);
+s32 music_update_underwater_volume_runtime(s32, s32, s32, s32);
+s32 music_update_molehole_runtime(s32, u8, f32, f32, f32);
+s32 music_update_near_cue_channels_runtime(s32, s32, f32, f32, f32);
+s32 music_update_far_cue_channels_runtime(s32, s32, f32, f32, f32);
+s32 music_init_channel_control_runtime(s32, s32, s32, s32);
+s32 music_update_texture_swings_runtime(s32, s32, s32, s32);
+s32 music_update_harbour_runtime(s32, s32, f32, f32, f32);
+s32 music_update_frontend_runtime(u32, s32, s32, s32);
+s32 music_update_frontend_cue_runtime(s32, u8, s32, s32);
+s32 music_update_cue_channels_runtime(s32, u8, f32, f32, f32);
+s32 music_update_rock_solid_runtime(s32, s32, f32, s32, f32);
+s32 music_update_underwater_runtime(s32, s32, s32, s32);
+s32 music_update_u_bend_runtime(s32, s32, s32, s32);
+s32 music_update_bronto_throat_runtime(s32, s32, s32, s32);
 
 s32 gMusicRockSolidState = 0;
 /* One entry for each of the 150 sequences. */
 SequenceVolumeEntry gMusicTuneInfo[150] = {
     { 18000, 0, 0, 0 },
-    { 14400, 0x20, (SequenceCallback)D_1000B638, 1 },
+    { 14400, 0x20, (SequenceCallback)music_update_cue_and_cavern_runtime, 1 },
     { 26000, 0, 0, 0 },
     { 30000, 0x20, 0, 0 },
     { 18000, 0x22, 0, 1 },
@@ -151,16 +151,16 @@ SequenceVolumeEntry gMusicTuneInfo[150] = {
     { 30000, 0, 0, 1 },
     { 18000, 0x4, 0, 0 },
     { 30000, 0, 0, 0 },
-    { 18000, 0, (SequenceCallback)D_1000B830, 0 },
+    { 18000, 0, (SequenceCallback)music_update_underwater_volume_runtime, 0 },
     { 18000, 0x4, 0, 0 },
     { 18000, 0x1, 0, 0 },
-    { 18000, 0x10, (SequenceCallback)D_1000B8B8, 0 },
-    { 18000, 0x1, (SequenceCallback)D_1000BBE8, 0 },
+    { 18000, 0x10, (SequenceCallback)music_update_molehole_runtime, 0 },
+    { 18000, 0x1, (SequenceCallback)music_init_channel_control_runtime, 0 },
     { 18000, 0x85, 0, 0 },
     { 25000, 0x85, 0, 0 },
     { 21000, 0x85, 0, 0 },
     { 18000, 0x1, 0, 0 },
-    { 18000, 0x52, (SequenceCallback)D_1000BC28, 0 },
+    { 18000, 0x52, (SequenceCallback)music_update_texture_swings_runtime, 0 },
     { 28000, 0x1, 0, 0 },
     { 32000, 0, 0, 0 },
     { 18000, 0, 0, 0 },
@@ -168,10 +168,10 @@ SequenceVolumeEntry gMusicTuneInfo[150] = {
     { 13000, 0x10, 0, 0 },
     { 24000, 0x10, 0, 0 },
     { 18000, 0x10, 0, 0 },
-    { 32000, 0x10, (SequenceCallback)D_1000BCBC, 0 },
-    { 320, 0x2, (SequenceCallback)D_1000BF60, 0 },
-    { 260, 0x2, (SequenceCallback)D_1000C350, 0 },
-    { 32767, 0x10, (SequenceCallback)D_1000C530, 0 },
+    { 32000, 0x10, (SequenceCallback)music_update_harbour_runtime, 0 },
+    { 320, 0x2, (SequenceCallback)music_update_frontend_runtime, 0 },
+    { 260, 0x2, (SequenceCallback)music_update_frontend_cue_runtime, 0 },
+    { 32767, 0x10, (SequenceCallback)music_update_cue_channels_runtime, 0 },
     { 18000, 0x2, 0, 0 },
     { 28000, 0, 0, 0 },
     { 28000, 0, 0, 0 },
@@ -197,7 +197,7 @@ SequenceVolumeEntry gMusicTuneInfo[150] = {
     { 18000, 0, 0, 0 },
     { 18000, 0x1, 0, 0 },
     { 32767, 0x22, 0, 0 },
-    { 18000, 0x30, (SequenceCallback)D_1000C7E8, 0 },
+    { 18000, 0x30, (SequenceCallback)music_update_rock_solid_runtime, 0 },
     { 32767, 0x10, 0, 0 },
     { 18000, 0, 0, 0 },
     { 32000, 0, 0, 0 },
@@ -211,19 +211,19 @@ SequenceVolumeEntry gMusicTuneInfo[150] = {
     { 18000, 0x2, 0, 0 },
     { 18000, 0x1, 0, 0 },
     { 32000, 0x10, 0, 0 },
-    { 12000, 0x10, (SequenceCallback)D_1000C934, 0 },
-    { 18000, 0x10, (SequenceCallback)D_1000BA18, 0 },
+    { 12000, 0x10, (SequenceCallback)music_update_underwater_runtime, 0 },
+    { 18000, 0x10, (SequenceCallback)music_update_near_cue_channels_runtime, 0 },
     { 18000, 0x1, 0, 0 },
     { 28000, 0x1, 0, 0 },
     { 28000, 0x1, 0, 0 },
     { 24000, 0, 0, 0 },
     { 24000, 0, 0, 0 },
     { 24000, 0, 0, 0 },
-    { 18000, 0x10, (SequenceCallback)D_1000CA18, 0 },
+    { 18000, 0x10, (SequenceCallback)music_update_u_bend_runtime, 0 },
     { 18000, 0x1, 0, 0 },
     { 18000, 0x1, 0, 0 },
     { 18000, 0x1, 0, 0 },
-    { 16000, 0, (SequenceCallback)D_1000CAE4, 0 },
+    { 16000, 0, (SequenceCallback)music_update_bronto_throat_runtime, 0 },
     { 32000, 0x58, 0, 0 },
     { 20000, 0, 0, 0 },
     { 32767, 0x18, 0, 0 },
@@ -268,7 +268,7 @@ SequenceVolumeEntry gMusicTuneInfo[150] = {
     { 18000, 0x1, 0, 0 },
     { 18000, 0x1, 0, 0 },
     { 32000, 0x1, 0, 0 },
-    { 18000, 0x10, (SequenceCallback)D_1000C530, 0 },
+    { 18000, 0x10, (SequenceCallback)music_update_cue_channels_runtime, 0 },
     { 18000, 0, 0, 0 },
     { 18000, 0, 0, 0 },
     { 28000, 0, 0, 0 },
@@ -282,7 +282,7 @@ SequenceVolumeEntry gMusicTuneInfo[150] = {
     { 32000, 0x1, 0, 0 },
     { 18000, 0x1, 0, 0 },
     { 28000, 0x10, 0, 0 },
-    { 32767, 0x10, (SequenceCallback)D_1000BAFC, 0 },
+    { 32767, 0x10, (SequenceCallback)music_update_far_cue_channels_runtime, 0 },
     { 18000, 0x3, 0, 0 },
     { 18000, 0, 0, 0 },
 };
@@ -933,13 +933,13 @@ s32 music_update_bronto_throat(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     return bit2 | arg0;
 }
-void func_8000CBA8(s32 arg0) {
+void music_fade_pair(s32 gain) {
     if (gMusicPlayerRecords[0] != 0) {
-        gMusicPlayerRecords[0]->tuneTarget = arg0;
+        gMusicPlayerRecords[0]->tuneTarget = gain;
         gMusicPlayerRecords[0]->tuneStep = 0x500;
     }
     if (gMusicPlayerRecords[1] != 0) {
-        gMusicPlayerRecords[1]->tuneTarget = arg0;
+        gMusicPlayerRecords[1]->tuneTarget = gain;
         gMusicPlayerRecords[1]->tuneStep = 0x500;
     }
 }

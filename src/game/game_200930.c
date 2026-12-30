@@ -25,7 +25,7 @@ void vector_to_yaw_pitch(void *, f32 *, f32 *);
 s32 placed_object_allows_surface_mark(s32);
 
 void colored_trail_emit(ColoredTrailEmission *, u8, s32);
-s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
+s32 sound_callback_play_delayed_runtime(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
 
 typedef struct ShotModelParams {
     f32 unk_00;
@@ -143,7 +143,7 @@ void shot_create_surface_impact(f32 *origin, f32 *direction, void *triangle, u8 
             sound = (random_u32() % 3U) + 0x459;
             if (gViewLastIndex == 0) {
                 sound_start_dynamic(sound, (s16)origin[0], (s16)origin[1], (s16)origin[2], 0x4000, 0x4B0, 0x320,
-                                    D_1000EC24, 0x28, 0, 0, 0);
+                                    sound_callback_play_delayed_runtime, 0x28, 0, 0, 0);
                 sound = 0x106;
             }
         } else {

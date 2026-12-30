@@ -94785,7 +94785,7 @@
           },
           "size_bytes": 16,
           "state": "matched",
-          "symbol": "func_80003920",
+          "symbol": "memory_clear_expansion_flag",
           "vram": "0x80003920"
         }
       },
@@ -95991,7 +95991,7 @@
           },
           "size_bytes": 72,
           "state": "matched",
-          "symbol": "func_8000CBA8",
+          "symbol": "music_fade_pair",
           "vram": "0x8000CBA8"
         }
       },
@@ -96513,7 +96513,7 @@
           },
           "size_bytes": 196,
           "state": "matched",
-          "symbol": "func_8000EB00",
+          "symbol": "sound_callback_random_interval",
           "vram": "0x8000EB00"
         }
       },
@@ -97431,7 +97431,7 @@
           },
           "size_bytes": 12,
           "state": "matched",
-          "symbol": "func_80011E88",
+          "symbol": "sound_level_mode_noop",
           "vram": "0x80011E88"
         }
       },
@@ -97557,7 +97557,7 @@
           },
           "size_bytes": 20,
           "state": "matched",
-          "symbol": "func_800085A4",
+          "symbol": "music_after_beat_queues_noop",
           "vram": "0x800085A4"
         }
       },

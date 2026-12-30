@@ -52,7 +52,7 @@ void action_marker_show(s32 actorIndex, s32 duration, f32 heightOffset) {
     }
     if (effect != 0) {
         effect->heightOffset = heightOffset;
-        if ((&D_800CC37D)[actorIndex * 0x32C] != 0) {
+        if ((&gFirstActorInWater)[actorIndex * 0x32C] != 0) {
             effect->timer = 0;
             effect->state = 0;
             return;

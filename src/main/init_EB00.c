@@ -10,8 +10,8 @@
  */
 
 typedef struct {
-    s16 field0;
-    u8 pad2[0x16];
+    s16 soundId;
+    u8 unk_2[0x16];
     s32 timer;
     u8 pad1C[8];
     u16 handle;
@@ -19,24 +19,24 @@ typedef struct {
 
 u32 func_850ADA20(void);
 
-s32 func_8000EB00(SoundRandomState *state, s32 arg1, s32 *active,
-                 s32 *arg3, s32 arg4, s32 arg5, s16 *output) {
+s32 sound_callback_random_interval(SoundRandomState *state, s32 activePtr, s32 *volume,
+                 s32 *pan, s32 centsPtr, s32 mixPtr, s16 *sample) {
     if (state->handle != 0) {
         state->handle = 0;
     }
-    *arg3 = 0x40;
-    if ((D_800CC37D != 0) || (*active == 0)) {
-        *active = 0;
-        *output = 0;
+    *pan = 0x40;
+    if ((gFirstActorInWater != 0) || (*volume == 0)) {
+        *volume = 0;
+        *sample = 0;
         return 0;
     }
     state->timer -= gFrameTicks;
     if (state->timer > 0) {
-        *active = 0;
-        *output = 0;
+        *volume = 0;
+        *sample = 0;
     } else {
         state->timer = (func_850ADA20() & 0x7F) + 0x80;
-        state->field0 = (func_850ADA20() % 3U) + 0x6C;
+        state->soundId = (func_850ADA20() % 3U) + 0x6C;
     }
     return 0;
 }
@@ -336,7 +336,7 @@ void sound_reset(void) {
     gSoundPaused = gSoundPauseRequested = 0;
 }
 s32 memory_alloc(s32, s32, s32, s32);
-void func_80011E88(s32);
+void sound_level_mode_noop(s32);
 void func_80017780(u8, u16);
 
 void sound_init_level(s32 mode) {
@@ -369,7 +369,7 @@ void sound_init_level(s32 mode) {
     } else {
         gSoundVolumeTarget = 0x59D8;
     }
-    func_80011E88(mode);
+    sound_level_mode_noop(mode);
     gSoundPaused = gSoundPauseRequested = 0;
     func_80017780(0, ((u16 *)&gSoundVolume)[1]);
     func_80017780(1, ((u16 *)&gSoundVolume)[1]);
@@ -477,13 +477,13 @@ s32 sound_pick_variant(s32 base, s32 count) {
 }
 
 typedef struct {
-    s32 x0;
-    s32 y4;
-    s32 z8;
-    s32 xC;
-    s32 y10;
-    s32 z14;
-    f32 field18;
+    s32 distanceX;
+    s32 distanceY;
+    s32 distanceZ;
+    s32 cameraX;
+    s32 cameraY;
+    s32 cameraZ;
+    f32 viewYaw;
 } SoundSpatialRecord;
 
 extern SoundSpatialRecord gSoundListeners[];
@@ -491,8 +491,8 @@ s32 sound_get_attenuation(s32, s32, s32, f32, s32, s32, s32, s32, s32,
                  s32 *, s32 *, s32 *);
 
 
-s32 sound_get_volume_and_pan(s32 arg0, s16 arg1, s16 arg2, s16 arg3,
-                   s32 *output, s32 nearDistance, s32 farDistance) {
+s32 sound_get_volume_and_pan(s32 unused, s16 sourceX, s16 sourceY, s16 sourceZ,
+                   s32 *panOut, s32 nearDistance, s32 farDistance) {
     s32 result;
     SoundSpatialRecord *selected;
     s32 index;
@@ -502,19 +502,19 @@ s32 sound_get_volume_and_pan(s32 arg0, s16 arg1, s16 arg2, s16 arg3,
     s32 bestY;
     s32 bestZ;
     s32 dz;
-    u32 distance;
+    u32 distanceSquared;
 
     if (gViewLastIndex != 0) {
         u32 closest;
 
         closest = 0xFFFFFFFF;
         for (index = 0; index <= gViewLastIndex; index++) {
-            dx = arg1 - gSoundListeners[index].xC;
-            dy = arg2 - gSoundListeners[index].y10;
-            dz = arg3 - gSoundListeners[index].z14;
-            distance = dx * dx + dy * dy + dz * dz;
-            if (distance < closest) {
-                closest = distance;
+            dx = sourceX - gSoundListeners[index].cameraX;
+            dy = sourceY - gSoundListeners[index].cameraY;
+            dz = sourceZ - gSoundListeners[index].cameraZ;
+            distanceSquared = dx * dx + dy * dy + dz * dz;
+            if (distanceSquared < closest) {
+                closest = distanceSquared;
                 selected = &gSoundListeners[index];
                 bestX = dx;
                 bestY = dy;
@@ -523,13 +523,13 @@ s32 sound_get_volume_and_pan(s32 arg0, s16 arg1, s16 arg2, s16 arg3,
         }
     } else {
         selected = gSoundListeners;
-        bestX = arg1 - selected->xC;
-        bestY = arg2 - selected->y10;
-        bestZ = arg3 - selected->z14;
+        bestX = sourceX - selected->cameraX;
+        bestY = sourceY - selected->cameraY;
+        bestZ = sourceZ - selected->cameraZ;
     }
-    sound_get_attenuation(bestX, bestY, bestZ, selected->field18,
-                 arg1 - selected->x0, arg2 - selected->y4, arg3 - selected->z8,
-                 (s16)farDistance, (s16)nearDistance, output, &result, 0);
+    sound_get_attenuation(bestX, bestY, bestZ, selected->viewYaw,
+                 sourceX - selected->distanceX, sourceY - selected->distanceY, sourceZ - selected->distanceZ,
+                 (s16)farDistance, (s16)nearDistance, panOut, &result, 0);
     return result;
 }
 s32 sound_is_playing(u16);
@@ -744,7 +744,7 @@ void sound_change_dynamic_owner(void *callback, void *owner, s32 key,
 }
 void sound_stop_dynamic(void *, void *, s32);
 u16 sound_start(u16, s32, u16, u8, s16, u8, u8);
-s32 D_1000EE70(SoundArrayRecord *, s32, s32 *, s32, s32, s32 *, s32);
+s32 sound_callback_follow_actor_runtime(SoundArrayRecord *, s32, s32 *, s32, s32, s32 *, s32);
 
 s32 sound_play_at_actor_channel2(u16 sound, SoundOwnerState *owner, s32 volume,
                    s16 nearDistance, u16 farDistance) {
@@ -774,13 +774,13 @@ s32 sound_play_at_actor_channel2(u16 sound, SoundOwnerState *owner, s32 volume,
                    ((owner->field4 == 0x8A) || (owner->field4 == 0x23))) {
             flags = 0x100;
         }
-        sound_stop_dynamic(D_1000EE70, owner, owner->key | 0x10000);
+        sound_stop_dynamic(sound_callback_follow_actor_runtime, owner, owner->key | 0x10000);
         if (owner->field0 != 0) {
             result = sound_start_dynamic(sound, (s16)(s32)owner->field14,
                                   (s16)(s32)owner->field18,
                                   (s16)(s32)owner->field1C, volume,
                                   farDistance, nearDistance,
-                                  D_1000EE70, (s32)owner,
+                                  sound_callback_follow_actor_runtime, (s32)owner,
                                   owner->key | 0x10000, flags, 0);
         }
     }
@@ -822,12 +822,12 @@ s32 sound_play_at_actor(u16 sound, void *arg1, u32 volume,
         } else if ((owner->field4 == 0x4F) || (owner->field4 == 0x83)) {
             flags |= 4;
         }
-        sound_stop_dynamic(D_1000EE70, owner, owner->key | 0x20000);
+        sound_stop_dynamic(sound_callback_follow_actor_runtime, owner, owner->key | 0x20000);
         flags = sound_start_dynamic((u16)sound, (s16)(s32)owner->field14,
                               (s16)(s32)owner->field18,
                               (s16)(s32)owner->field1C, volume,
                               ((u16 *)&farDistance)[0], nearDistance,
-                              D_1000EE70, (s32)owner,
+                              sound_callback_follow_actor_runtime, (s32)owner,
                               owner->key | 0x20000, flags, 0);
     }
     owner->handle8C = flags;
@@ -842,10 +842,10 @@ void sound_play_at_actor_delayed(u16 sound, SoundOwnerState *owner, s32 volume,
     }
     sound_start_dynamic(sound, (s16)(s32)owner->field14,
                   (s16)(s32)owner->field18, (s16)(s32)owner->field1C,
-                  volume, farDistance, nearDistance, D_1000ECCC,
+                  volume, farDistance, nearDistance, sound_callback_play_at_actor_runtime,
                   delay, (s32)owner, 0, 0);
 }
-s32 D_1000EE70(SoundArrayRecord *, s32, s32 *, s32, s32, s32 *, s32);
+s32 sound_callback_follow_actor_runtime(SoundArrayRecord *, s32, s32 *, s32, s32, s32 *, s32);
 
 void sound_play_at_actor_overlap(u16 sound, SoundOwnerState *owner, u32 volume,
                   s16 nearDistance, u16 farDistance) {
@@ -869,7 +869,7 @@ void sound_play_at_actor_overlap(u16 sound, SoundOwnerState *owner, u32 volume,
             }
             sound_start_dynamic(sound, (s16)(s32)owner->field14,
                           (s16)(s32)owner->field18, (s16)(s32)owner->field1C,
-                          volume, farDistance, nearDistance, D_1000EE70,
+                          volume, farDistance, nearDistance, sound_callback_follow_actor_runtime,
                           (s32)owner, owner->key, flags, 0);
         }
     }
@@ -883,7 +883,7 @@ void sound_play_at_actor_overlap_delayed(u16 sound, SoundOwnerState *owner, s32 
     }
     sound_start_dynamic(sound, (s16)(s32)owner->field14,
                   (s16)(s32)owner->field18, (s16)(s32)owner->field1C,
-                  volume, farDistance, nearDistance, D_1000EDA0,
+                  volume, farDistance, nearDistance, sound_callback_play_at_actor_overlap_runtime,
                   delay, (s32)owner, 0, 0);
 }
 void sound_stop_dynamic(void *, void *, s32);
@@ -899,7 +899,7 @@ s32 sound_actor_channel2_is_playing(SoundOwnerState *owner) {
         if ((owner->handle8E != 0) && (sound_is_playing(owner->handle8E) != 0)) {
             return 1;
         }
-    } else if (sound_find_dynamic(D_1000EE70, owner, owner->key | 0x10000) != -1) {
+    } else if (sound_find_dynamic(sound_callback_follow_actor_runtime, owner, owner->key | 0x10000) != -1) {
         return 1;
     }
     owner->handle8E = 0;
@@ -910,7 +910,7 @@ s32 sound_actor_is_playing(SoundOwnerState *owner) {
         if ((owner->handle8C != 0) && (sound_is_playing(owner->handle8C) != 0)) {
             return 1;
         }
-    } else if (sound_find_dynamic(D_1000EE70, owner, owner->key | 0x20000) != -1) {
+    } else if (sound_find_dynamic(sound_callback_follow_actor_runtime, owner, owner->key | 0x20000) != -1) {
         return 1;
     }
     owner->handle8C = 0;
@@ -932,7 +932,7 @@ void sound_set_actor_channel2_volume(SoundOwnerState *owner, s32 value) {
                 sound_set_parameter(owner->handle8E, 8, (s32)((u32 *)&value)[0]);
             }
         } else {
-            index = sound_find_dynamic(D_1000EE70, owner, owner->key | 0x10000);
+            index = sound_find_dynamic(sound_callback_follow_actor_runtime, owner, owner->key | 0x10000);
             if (index != -1) {
                 gSoundDynamicVolumeSlots[index].value = value;
                 return;
@@ -947,7 +947,7 @@ void sound_stop_actor_channel2(SoundOwnerState *owner) {
             sound_stop(owner->handle8E);
         }
     } else {
-        sound_stop_dynamic(D_1000EE70, owner, owner->key | 0x10000);
+        sound_stop_dynamic(sound_callback_follow_actor_runtime, owner, owner->key | 0x10000);
     }
     owner->handle8E = 0;
 }
@@ -957,7 +957,7 @@ void sound_stop_actor(SoundOwnerState *owner) {
             sound_stop(owner->handle8C);
         }
     } else {
-        sound_stop_dynamic(D_1000EE70, owner, owner->key | 0x20000);
+        sound_stop_dynamic(sound_callback_follow_actor_runtime, owner, owner->key | 0x20000);
     }
     owner->handle8C = 0;
 }
@@ -1217,36 +1217,36 @@ s32 sound_get_id(u16 arg0) {
     return -1;
 }
 
-s32 sound_get_listener_volume_and_pan(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
-                  s32 flaggedLimit, s32 otherLimit, s32 *panOut, s32 *arg7, s32 *distanceOut) {
+s32 sound_get_listener_volume_and_pan(s32 sourceX, s32 sourceY, s32 sourceZ, s32 volume,
+                  s32 flaggedLimit, s32 otherLimit, s32 *panOut, s32 *volumeOut, s32 *distanceOut) {
     SoundSpatialRecord *best;
     s32 dx;
     s32 dy;
     s32 dz;
-    u32 distance;
+    u32 distanceSquared;
     s32 result;
-    s32 output;
+    s32 attenuation;
     u32 index;
-    u32 bestDistance;
+    u32 bestDistanceSquared;
 
     best = gSoundListeners;
     if (gViewLastIndex != 0) {
-        bestDistance = 0xFFFFFFFF;
+        bestDistanceSquared = 0xFFFFFFFF;
         for (index = 0; index <= (u32)gViewLastIndex; index++) {
-            dx = arg0 - gSoundListeners[index].xC;
-            dy = arg1 - gSoundListeners[index].y10;
-            dz = arg2 - gSoundListeners[index].z14;
-            distance = dx * dx + dy * dy + dz * dz;
-            if (distance < bestDistance) {
-                bestDistance = distance;
+            dx = sourceX - gSoundListeners[index].cameraX;
+            dy = sourceY - gSoundListeners[index].cameraY;
+            dz = sourceZ - gSoundListeners[index].cameraZ;
+            distanceSquared = dx * dx + dy * dy + dz * dz;
+            if (distanceSquared < bestDistanceSquared) {
+                bestDistanceSquared = distanceSquared;
                 best = &gSoundListeners[index];
             }
         }
     }
-    result = sound_get_attenuation(arg0 - best->xC, arg1 - best->y10, arg2 - best->z14,
-                 best->field18, arg0 - best->x0, arg1 - best->y4,
-                 arg2 - best->z8, flaggedLimit, otherLimit, panOut, &output, distanceOut);
-    *arg7 = (u32)(output * arg3) >> 15;
+    result = sound_get_attenuation(sourceX - best->cameraX, sourceY - best->cameraY, sourceZ - best->cameraZ,
+                 best->viewYaw, sourceX - best->distanceX, sourceY - best->distanceY,
+                 sourceZ - best->distanceZ, flaggedLimit, otherLimit, panOut, &attenuation, distanceOut);
+    *volumeOut = (u32)(attenuation * volume) >> 15;
     return result;
 }
 s32 sound_get_listener_volume_and_pan(s32, s32, s32, s32, s32, s32, s32 *, s32 *, s32 *);
@@ -1317,9 +1317,9 @@ void sound_update_dynamic_sounds(SoundArrayRecord *records, s32 *count, s32 star
             }
             if (flags & 0x40) {
                 active = sound_get_path_attenuation(record->positionY,
-                         gSoundListeners->xC, gSoundListeners->y10, gSoundListeners->z14,
-                         gSoundListeners->field18, gSoundListeners->x0,
-                         gSoundListeners->y4, gSoundListeners->z8,
+                         gSoundListeners->cameraX, gSoundListeners->cameraY, gSoundListeners->cameraZ,
+                         gSoundListeners->viewYaw, gSoundListeners->distanceX,
+                         gSoundListeners->distanceY, gSoundListeners->distanceZ,
                          record->farDistance, record->nearDistance, &pan,
                          (s32 *)&volume, &distance);
                 volume = (u32)(record->volume * volume) >> 15;
@@ -1444,18 +1444,18 @@ void sound_update_listeners(void) {
             Camera *current = &gCameras[index];
 
             if ((gViewLastIndex != 0) || (current->movementMode & 0x80000)) {
-                gSoundListeners[index].x0 = (s32)current->position.x;
-                gSoundListeners[index].y4 = (s32)current->position.y;
-                gSoundListeners[index].z8 = (s32)current->position.z;
+                gSoundListeners[index].distanceX = (s32)current->position.x;
+                gSoundListeners[index].distanceY = (s32)current->position.y;
+                gSoundListeners[index].distanceZ = (s32)current->position.z;
             } else {
-                gSoundListeners[index].x0 = (s32)current->focus.x;
-                gSoundListeners[index].y4 = (s32)current->focus.y;
-                gSoundListeners[index].z8 = (s32)current->focus.z;
+                gSoundListeners[index].distanceX = (s32)current->focus.x;
+                gSoundListeners[index].distanceY = (s32)current->focus.y;
+                gSoundListeners[index].distanceZ = (s32)current->focus.z;
             }
-            gSoundListeners[index].xC = (s32)current->position.x;
-            gSoundListeners[index].y10 = (s32)current->position.y;
-            gSoundListeners[index].z14 = (s32)current->position.z;
-            gSoundListeners[index].field18 = current->viewYaw;
+            gSoundListeners[index].cameraX = (s32)current->position.x;
+            gSoundListeners[index].cameraY = (s32)current->position.y;
+            gSoundListeners[index].cameraZ = (s32)current->position.z;
+            gSoundListeners[index].viewYaw = current->viewYaw;
         }
         sound_update_stop_queue();
         sound_update_dynamic_sounds(gSoundDynamicSounds, &gSoundDynamicCount, 0, gSoundDynamicCount);
@@ -1484,7 +1484,7 @@ void sound_update_listeners(void) {
         gSoundPaused = gSoundPauseRequested;
     }
 }
-void func_80011E88(s32 arg0) {
+void sound_level_mode_noop(s32 mode) {
 }
 
 

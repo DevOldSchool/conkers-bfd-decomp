@@ -342,7 +342,7 @@ typedef struct FlameColumn {
 void *beam_effect_create_with_colors(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 f32 random_fraction(void);
-s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
+s32 sound_callback_stop_when_silent_runtime(void *, s32, s32 *, s32, s32, s32, s16 *);
 
 #define RANDOM_U8() ((u8)random_u32())
 #define RAND_RANGE(min, range) (random_fraction() * (range) + (min))
@@ -414,7 +414,7 @@ void flame_column_create(FlameColumnZone *owner, s32 visibility, u8 lightAndSoun
     }
     if (lightAndSound != 0) {
         sound_start_dynamic(0x1AA, owner->position[0], owner->position[1],
-            owner->position[2], 0x4000, 1000, 750, D_1000EF40,
+            owner->position[2], 0x4000, 1000, 750, sound_callback_stop_when_silent_runtime,
             (s32)owner, 0, 8, random_u32() & 0x300);
     }
 }

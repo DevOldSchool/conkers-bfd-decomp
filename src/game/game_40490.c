@@ -269,7 +269,7 @@ s32 zone_init_colored_trail(Zone *zone) {
 void *memcpy(void *, const void *, u32);
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void matrix_rotate(f32 *, f32, f32, f32);
-s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
+s32 sound_callback_stop_when_silent_runtime(void *, s32, s32 *, s32, s32, s32, s16 *);
 
 typedef struct Game40490BeamPacket {
     f32 position[3];
@@ -315,7 +315,7 @@ s32 zone_create_bubble_column(Zone *arg0) {
         height = arg0->height;
         sound_start_dynamic(0x67C, arg0->x,
                       (s16)(arg0->y + height), arg0->z,
-                      0x2EE0, height * 2, height / 2, D_1000EF40, 0, 0, 8, 0);
+                      0x2EE0, height * 2, height / 2, sound_callback_stop_when_silent_runtime, 0, 0, 8, 0);
     }
     return 1;
 }

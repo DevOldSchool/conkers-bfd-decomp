@@ -257,6 +257,15 @@
 | View shake presets and scene camera state, waiting for review | [Nine shake envelopes and the state carried between camera updates](camera_shake_and_scene_state_names.md) |
 | Scene model and particle sources, waiting for review | [Level geometry, the action marker model and three particle tables](scene_model_and_particle_sources_names.md) |
 | Debugger text and display helpers, waiting for review | [Indexed messages, glyphs, screen text and formatted output](debugger_labels_names.md) |
+| Music sequence runtime callbacks, waiting for review | [The sixteen nonzero callback entries in the sequence table](music_sequence_runtime_callbacks_names.md) |
+| Dynamic sound runtime callbacks, waiting for review | [Random intervals, water checks and sound callback addresses](dynamic_sound_runtime_callbacks_names.md) |
+| Boot, voice and level audio setup, waiting for review | [Expansion flag reset, voice transport and level sound settings](boot_and_level_audio_setup_names.md) |
+| Runtime addresses of OS callbacks, waiting for review | [Manager threads, PI transfers and the thread return address](os_runtime_entries_names.md) |
+| Heap allocation requests, waiting for review | [Five words record the request before the allocator rounds the size](heap_request_names.md) |
+| SP task pointer aliases, waiting for review | [The seven pointer fields translated in the temporary SDK task](sp_task_fields_names.md) |
+| US video mode records, waiting for review | [Two video modes for the 292 by 216 display](video_mode_records_names.md) |
+| Actor fields and shared ambient sounds, waiting for review | [Four actor aliases and the timer shared by Training and Warboss](first_actor_and_ambient_sound_names.md) |
+| Task completion, count samples and unused strings, waiting for review | [One-shot task completion guard, OS count samples and two literals](task_completion_and_counts_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

@@ -94,13 +94,14 @@ s32 flame_column_update(u8 *column) {
     return 1;
 }
 void sound_stop_dynamic(void *, void *, s32, void *);
-s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
+s32 sound_callback_stop_when_silent_runtime(void *, s32, s32 *, s32, s32, s32, s16 *);
 
 void flame_column_cleanup(BeamEffect *column) {
     void *light;
 
     ((FlameColumnState *)(column + 1))->trigger->disabled = 1;
-    sound_stop_dynamic(D_1000EF40, ((FlameColumnState *)(column + 1))->trigger, 0, column);
+    sound_stop_dynamic(sound_callback_stop_when_silent_runtime, ((FlameColumnState *)(column + 1))->trigger, 0,
+                       column);
     light = ((FlameColumnState *)(column + 1))->light;
     if (light != 0) {
         effect_destroy(light);

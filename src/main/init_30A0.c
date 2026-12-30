@@ -14,9 +14,9 @@ void osStartThread(OSThread *);
 void osSetThreadPri(OSThread *, s32);
 void __osPiCreateAccessQueue(void);
 s32 osGetThreadPri(OSThread *);
-void D_10002E50(void *);
-s32 D_10023850(s32, u32, void *, u32);
-s32 D_10023930(OSPiHandle *, s32, u32, void *, u32);
+void __osDevMgrMain_runtime(void *);
+s32 osPiRawStartDma_runtime(s32, u32, void *, u32);
+s32 osEPiRawStartDma_runtime(OSPiHandle *, s32, u32, void *, u32);
 OSDevMgr __osPiDevMgr = { 0 };
 OSPiHandle *__osPiTable = 0;
 
@@ -47,9 +47,9 @@ void osCreatePiManager(s32 pri, OSMesgQueue *cmdQ,
     __osPiDevMgr.cmdQueue = cmdQ;
     __osPiDevMgr.evtQueue = &piEventQueue;
     __osPiDevMgr.acsQueue = &__osPiAccessQueue;
-    __osPiDevMgr.dma = D_10023850;
-    __osPiDevMgr.edma = D_10023930;
-    func_800037F0(&piThread, 0, D_10002E50, &__osPiDevMgr,
+    __osPiDevMgr.dma = osPiRawStartDma_runtime;
+    __osPiDevMgr.edma = osEPiRawStartDma_runtime;
+    func_800037F0(&piThread, 0, __osDevMgrMain_runtime, &__osPiDevMgr,
                   &piEventQueue, pri);
     osStartThread(&piThread);
     func_80022DE0(savedMask);

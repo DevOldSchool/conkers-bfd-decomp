@@ -134,7 +134,7 @@ void sequence_set_message_queue(u8 player, void *queue) {
     index = player;
     func_80017AF0(gSequencePlayers[index], queue);
 }
-void func_800085A4(s32 arg0, s32 arg1, s32 arg2) {
+void music_after_beat_queues_noop(s32 arg0, s32 arg1, s32 arg2) {
 }
 void func_80017B04(SequencePlayer *, s32, u8);
 

@@ -19,9 +19,8 @@
 /* gHeldItemActionAnimations: four animation numbers for each of the four held-item actions (actions 2, 19, 10 and
  * 52, in that order), which player_dispatch_context_action reads.
  * gAction9SoundAnimations, gAction56SoundAnimations, gAction27SoundAnimations:
- * lists of animation numbers, each ended by 0, that the unit
- * hands to the sound callback D_1000EFB4 with a sound: the sound keeps playing while the actor is in
- * one of them.
+ * The sound callback sound_callback_follow_actor_animation_runtime uses these zero-terminated lists.
+ * The sound keeps playing while the actor uses a listed animation.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const u16 gHeldItemActionAnimations[4][4] = {
@@ -1192,8 +1191,8 @@ void actor_set_timed_expression(Actor *, u8, u8, u16, s32);
 void actor_set_default_expression(Actor *, s32);
 void actor_gunfire_create(void *, void *, u8, u8);
 s32 func_151F2CDC(void);
-s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
-s32 D_1000EFB4(void *, s32, s32 *, u8 *, s32, s32 *, u16 *);
+s32 sound_callback_play_delayed_runtime(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
+s32 sound_callback_follow_actor_animation_runtime(void *, s32, s32 *, u8 *, s32, s32 *, u16 *);
 s32 sound_callback_action_57_voice(s32, s32, s32, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -1742,7 +1741,8 @@ s32 player_dispatch_context_action(Actor *actor, s32 held, s32 pressed, f32 dela
                             actor->counter5 = 8;
                             if (actor->animationId.uh != 0x7C && actor->animationId.uh != 0x20D && actor->animationId.uh != 0x238) {
                                 gun_smoke_stop(actor);
-                                sound_start_dynamic(0x2CF, actor->x_position, actor->y_position, actor->z_position, 0x7FFF, 1000, 500, D_1000EFB4,
+                                sound_start_dynamic(0x2CF, actor->x_position, actor->y_position, actor->z_position,
+                                    0x7FFF, 1000, 500, sound_callback_follow_actor_animation_runtime,
                                               (s32)actor, (s32)gAction9SoundAnimations, 0, 0);
                                 if ((actor->id == 0x3B || actor->id == 0x80) && !(random_u32() & 3)) {
                                     s32 voice;
@@ -1752,7 +1752,9 @@ s32 player_dispatch_context_action(Actor *actor, s32 held, s32 pressed, f32 dela
                                     } else {
                                         voice = sound_pick_variant(0x57C, 6);
                                     }
-                                    sound_start_dynamic(voice, actor->x_position, actor->y_position, actor->z_position, 0x7FFF, 1000, 500, D_1000EFB4, (s32)actor,
+                                    sound_start_dynamic(voice, actor->x_position, actor->y_position,
+                                        actor->z_position, 0x7FFF, 1000, 500,
+                                        sound_callback_follow_actor_animation_runtime, (s32)actor,
                                                   (s32)gAction9SoundAnimations, 0, 0);
                                 }
                             }
@@ -1826,7 +1828,8 @@ s32 player_dispatch_context_action(Actor *actor, s32 held, s32 pressed, f32 dela
                         actor->counter5 = 8;
                         if (actor->animationId.uh != 0x1E0 && actor->animationId.uh != 0x253 && actor->animationId.uh != 0x254) {
                             gun_smoke_stop(actor);
-                            sound_start_dynamic(0x2CF, actor->x_position, actor->y_position, actor->z_position, 0x7FFF, 1000, 500, D_1000EFB4,
+                            sound_start_dynamic(0x2CF, actor->x_position, actor->y_position, actor->z_position,
+                                0x7FFF, 1000, 500, sound_callback_follow_actor_animation_runtime,
                                           (s32)actor, (s32)gAction56SoundAnimations, 0, 0);
                             if ((actor->id == 0x3B || actor->id == 0x80) && !(random_u32() & 3)) {
                                 s32 voice;
@@ -1836,7 +1839,8 @@ s32 player_dispatch_context_action(Actor *actor, s32 held, s32 pressed, f32 dela
                                 } else {
                                     voice = sound_pick_variant(0x57C, 6);
                                 }
-                                sound_start_dynamic(voice, actor->x_position, actor->y_position, actor->z_position, 0x7FFF, 1000, 500, D_1000EFB4, (s32)actor,
+                                sound_start_dynamic(voice, actor->x_position, actor->y_position, actor->z_position,
+                                    0x7FFF, 1000, 500, sound_callback_follow_actor_animation_runtime, (s32)actor,
                                               (s32)gAction56SoundAnimations, 0, 0);
                             }
                         }
@@ -2821,7 +2825,8 @@ s32 player_dispatch_context_action(Actor *actor, s32 held, s32 pressed, f32 dela
                     sound_stop_actor(other);
                     if (actor->id == 0x80 && !(random_u32() & 3)) {
                         sound_start_dynamic(sound_pick_variant(0x57C, 6), actor->x_position, actor->y_position, actor->z_position, 0x7FFF, 1000, 500,
-                                      D_1000EFB4, (s32)actor, (s32)gAction27SoundAnimations, 0, 0);
+                                      sound_callback_follow_actor_animation_runtime, (s32)actor,
+                                          (s32)gAction27SoundAnimations, 0, 0);
                     }
                 }
                 if (gFrameTicks < actor->extension->gunBeforeReload) {
@@ -2835,9 +2840,9 @@ s32 player_dispatch_context_action(Actor *actor, s32 held, s32 pressed, f32 dela
                 other->scriptCommand = 0;
             } else if (((PlayerActionState *)actor->extension)->unk_199 == 1) {
                 ((PlayerActionState *)actor->extension)->unk_199 = 0;
-                if (sound_find_dynamic(D_1000EC24, -1, -1) == -1) {
+                if (sound_find_dynamic(sound_callback_play_delayed_runtime, -1, -1) == -1) {
                     sound_start_dynamic((random_u32() % 3) + 0x618, actor->x_position, actor->y_position, actor->z_position, 0x7D00, 500, 200,
-                                  D_1000EC24, 30, 0, 0x300, 0);
+                                  sound_callback_play_delayed_runtime, 30, 0, 0x300, 0);
                 }
             }
             if (pressed & 0x4000) {
@@ -2849,7 +2854,7 @@ s32 player_dispatch_context_action(Actor *actor, s32 held, s32 pressed, f32 dela
                 actor->extension->gunBeforeReload = 600;
                 actor->extension->attackDelay = 150;
                 sound_start_dynamic((random_u32() % 3) + 0x618, actor->x_position, actor->y_position, actor->z_position, 0x7D00, 500, 200,
-                              D_1000EC24, 30, 0, 0x300, 0);
+                              sound_callback_play_delayed_runtime, 30, 0, 0x300, 0);
                 other->scriptKey = next;
                 other->scriptCommand = 0;
             }

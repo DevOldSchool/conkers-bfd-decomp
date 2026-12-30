@@ -552,7 +552,7 @@ struct Actor {
     u8  unk_1DC;  // 0xFF at the start
     /* 0x1DD */ u8  ambientColor[3];  // red, green, blue; ambient light of the last draw, smoothed over time
     u8  unk_1E0[3];
-    u8  pad1E3;
+    /* 0x1E3 */ u8  textBoxActive;  // set on text_box_create and cleared at the end of the normal fade
     /* 0x1E4 */ u8  zoneSetId;  // id of the ZoneSet in gZoneSets whose pillars limit x and z, 0 for none
     /* 0x1E5 */ u8  moveTurnStep;  // largest turn of moveAngle per time step (gActorTimeStep), 256 per turn
     /* 0x1E6 */ u8  faceTurnStep;  // largest turn of facingAngle per time step (gActorTimeStep), 256 per turn

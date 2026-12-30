@@ -640,7 +640,7 @@ void *camera_shake_effect_create(u8, u8, void *, u8, s32);
 void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
 s32 actor_take_hit(void *, s32, u16, s32);
 void particle_streams_emit_from_triangle(ParticleSurfaceEmitter *, u8, s32);
-s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
+s32 sound_callback_play_delayed_runtime(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
 
 void tripwire_beam_explode(Actor *actor, BeamEffect *effect) {
     TripwireState *state = (TripwireState *)(effect + 1);
@@ -715,7 +715,7 @@ void tripwire_beam_explode(Actor *actor, BeamEffect *effect) {
     sound_play(0x2F5, 0x7FFF, (s16)(random_u32() % 500), 0, 0, effect->position.x,
                   effect->position.y, effect->position.z, 0x7D0, 0x898);
     sound_start_dynamic(0x2F6, effect->unk_40.x, effect->unk_40.y, effect->unk_40.z,
-                  0x7FFF, 0x898, 0x7D0, D_1000EC24, 5, 0, 0, random_u32() % 500);
+                  0x7FFF, 0x898, 0x7D0, sound_callback_play_delayed_runtime, 5, 0, 0, random_u32() % 500);
     effect_destroy(effect);
 }
 void *memcpy(void *, const void *, u32);

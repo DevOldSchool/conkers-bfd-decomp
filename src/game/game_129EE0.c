@@ -24,7 +24,7 @@ const s16 gActorStrikeBeamColors[4][5] = {
 void *camera_shake_effect_create(u8, u8, void *, u8, s32);
 void event_27_emit_zone_burst(u8);
 void *rumble_effect_create(RumbleEffectParams *, s32, u8, s32);
-s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
+s32 sound_callback_play_delayed_runtime(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
 
 void event_27_create_effects(void) {
     s32 index;
@@ -34,11 +34,11 @@ void event_27_create_effects(void) {
     event_27_emit_zone_burst(1);
     event_27_emit_zone_burst(2);
     sound_start_dynamic(0x2B8, -0x7F6, 0x618, -0xA47, 0x6D60, 0x2328, 0x1B58,
-                  D_1000EC24, 0x2D, 0, 0, 0);
+                  sound_callback_play_delayed_runtime, 0x2D, 0, 0, 0);
     sound_start_dynamic(0x2B7, -0x13F, -0x111, -0xD5B, 0x6D60, 0x2328, 0x1B58,
-                  D_1000EC24, 0, 0, 0, 0);
+                  sound_callback_play_delayed_runtime, 0, 0, 0, 0);
     sound_start_dynamic(0x2B6, 0x5EF, 0x3B3, -0xA49, 0x6D60, 0x2328, 0x1B58,
-                  D_1000EC24, 0x5A, 0, 0, 0);
+                  sound_callback_play_delayed_runtime, 0x5A, 0, 0, 0);
     index = 0;
     if (gViewLastIndex + 1 > 0) {
         do {

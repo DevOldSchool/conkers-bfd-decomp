@@ -521,7 +521,7 @@ gThroneImage2 = 0x80091948; // size:0xC
 // - a variable or array whose size is not a multiple of four, with alignment
 //   bytes after it;
 // - the last object of a file that is placed with the zero bytes up to the
-//   next 16-byte address (gViewCountsByPlayerState, D_80087414, gCharacterFireEventCallbacks, gGroundPointCallbacks,
+//   next 16-byte address (gViewCountsByPlayerState, gTaskNameUnsetText, gCharacterFireEventCallbacks, gGroundPointCallbacks,
 //   gTrailEffectTypes, gTimedEffectTypes, gAnimatedModelEffectTypes, gSurfaceSplashRipples, and the two after them
 //   below), which are the padding of
 //   the file's section, not part of the object;
@@ -541,7 +541,7 @@ gStartingScore = 0x80087264; // size:0x1
 gMatchScoreTarget = 0x80087268; // size:0x1
 gStartingHealth = 0x8008726C; // size:0x1
 gViewCountsByPlayerState = 0x80087280; // size:0x8
-D_80087414 = 0x80087414; // size:0x14
+gTaskNameUnsetText = 0x80087414; // size:0x14
 
 // game_16EE20's .data: nothing names the twelve zero bytes at 0x8008A154, so
 // the disassembly alone would run gActorGroundEffectHandlers on to the colour table; and the
@@ -643,7 +643,7 @@ gSurfaceSplashRipples = 0x800A925C; // size:0xC
 // disassembly alone has no symbol for them. Sizes are those of the definitions.
 D_800848C0 = 0x800848C0; // size:0x10
 D_80085CE0 = 0x80085CE0; // size:0x1A0
-D_80088530 = 0x80088530; // size:0x4
+gUnusedDecimalLineFormat = 0x80088530; // size:0x4
 D_800888F0 = 0x800888F0; // size:0x10
 D_80088B70 = 0x80088B70; // size:0x10
 D_80088C70 = 0x80088C70; // size:0x20
@@ -9664,3 +9664,29 @@ gActionMarkerModel = 0x800E03E0;
 gEffectTextureSource50 = 0x8008CB14;
 gGroundBitIntensity = 0x8008F8D0;
 sBloodJointLines = 0x800A9DF0;
+
+// Dynamic sound callbacks. Evidence: docs/evidence/names/dynamic_sound_runtime_callbacks_names.md
+gFirstActorInWater = 0x800CC37D;
+sound_callback_random_interval_runtime = 0x1000EB00; // type:func
+sound_callback_fade_out_runtime = 0x1000EBC4; // type:func
+sound_callback_play_delayed_runtime = 0x1000EC24; // type:func
+sound_callback_follow_actor_runtime = 0x1000EE70; // type:func
+sound_callback_stop_when_silent_runtime = 0x1000EF40; // type:func
+sound_callback_follow_actor_animation_runtime = 0x1000EFB4; // type:func
+
+// Music setup and fades. Evidence: docs/evidence/names/boot_and_level_audio_setup_names.md
+music_after_beat_queues_noop_runtime = 0x100085A4; // type:func
+music_fade_pair_runtime = 0x1000CBA8; // type:func
+
+// Actor fields and shared ambient sounds. Evidence: docs/evidence/names/first_actor_and_ambient_sound_names.md
+gActorResetViewMode = 0x800CC26E;
+gFirstActorCarriedActor = 0x800CC40C;
+gFirstActorGroundMaterial = 0x800CC454;
+gFirstActorHealth = 0x800CC49A;
+gFirstActorTextBoxActive = 0x800CC4B3;
+gLevelAmbientSoundTicks = 0x800D98F0;
+
+// Task completion, count samples and unused strings. Evidence: docs/evidence/names/task_completion_and_counts_names.md
+gTaskCompletionGuard = 0x80087410;
+gTaskLastOsCount = 0x800D3000;
+gTaskOsCountSnapshot = 0x800D3004;

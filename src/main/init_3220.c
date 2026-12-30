@@ -10,29 +10,29 @@ void bcopy(const void *, void *, s32);
 u32 osVirtualToPhysical(void *);
 
 OSTask *_VirtualToPhysicalTask(OSTask *intp) {
-    /* D_80036B70 to D_80036B98 are linked aliases of the pointer members of tmp_task. */
+    /* gTmpTaskUcode to gTmpTaskYieldData are linked aliases of the pointer members of tmp_task. */
 
     bcopy(intp, &tmp_task, sizeof(OSTask));
-    if (D_80036B70 != 0) {
-        D_80036B70 = (u64 *)osVirtualToPhysical(D_80036B70);
+    if (gTmpTaskUcode != 0) {
+        gTmpTaskUcode = (u64 *)osVirtualToPhysical(gTmpTaskUcode);
     }
-    if (D_80036B78 != 0) {
-        D_80036B78 = (u64 *)osVirtualToPhysical(D_80036B78);
+    if (gTmpTaskUcodeData != 0) {
+        gTmpTaskUcodeData = (u64 *)osVirtualToPhysical(gTmpTaskUcodeData);
     }
-    if (D_80036B80 != 0) {
-        D_80036B80 = (u64 *)osVirtualToPhysical(D_80036B80);
+    if (gTmpTaskDramStack != 0) {
+        gTmpTaskDramStack = (u64 *)osVirtualToPhysical(gTmpTaskDramStack);
     }
-    if (D_80036B88 != 0) {
-        D_80036B88 = (u64 *)osVirtualToPhysical(D_80036B88);
+    if (gTmpTaskOutputBuffer != 0) {
+        gTmpTaskOutputBuffer = (u64 *)osVirtualToPhysical(gTmpTaskOutputBuffer);
     }
-    if (D_80036B8C != 0) {
-        D_80036B8C = (u64 *)osVirtualToPhysical(D_80036B8C);
+    if (gTmpTaskOutputBufferSize != 0) {
+        gTmpTaskOutputBufferSize = (u64 *)osVirtualToPhysical(gTmpTaskOutputBufferSize);
     }
-    if (D_80036B90 != 0) {
-        D_80036B90 = (u64 *)osVirtualToPhysical(D_80036B90);
+    if (gTmpTaskData != 0) {
+        gTmpTaskData = (u64 *)osVirtualToPhysical(gTmpTaskData);
     }
-    if (D_80036B98 != 0) {
-        D_80036B98 = (u64 *)osVirtualToPhysical(D_80036B98);
+    if (gTmpTaskYieldData != 0) {
+        gTmpTaskYieldData = (u64 *)osVirtualToPhysical(gTmpTaskYieldData);
     }
     return &tmp_task;
 }

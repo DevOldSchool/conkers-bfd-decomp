@@ -823,3 +823,63 @@ gDebuggerSavedTlbSlot15 = 0x8003C8E8;
 gDebuggerEntryHi15 = 0x160039E8;
 gDebuggerPageMask15 = 0x16003A68;
 gControllerPifStatus = 0x80042A4C;
+
+// Music sequence runtime callbacks. Evidence: docs/evidence/names/music_sequence_runtime_callbacks_names.md
+music_update_cue_and_cavern_runtime = 0x1000B638; // type:func
+music_update_underwater_volume_runtime = 0x1000B830; // type:func
+music_update_molehole_runtime = 0x1000B8B8; // type:func
+music_init_channel_control_runtime = 0x1000BBE8; // type:func
+music_update_texture_swings_runtime = 0x1000BC28; // type:func
+music_update_harbour_runtime = 0x1000BCBC; // type:func
+music_update_frontend_runtime = 0x1000BF60; // type:func
+music_update_frontend_cue_runtime = 0x1000C350; // type:func
+music_update_cue_channels_runtime = 0x1000C530; // type:func
+music_update_rock_solid_runtime = 0x1000C7E8; // type:func
+music_update_underwater_runtime = 0x1000C934; // type:func
+music_update_near_cue_channels_runtime = 0x1000BA18; // type:func
+music_update_u_bend_runtime = 0x1000CA18; // type:func
+music_update_bronto_throat_runtime = 0x1000CAE4; // type:func
+music_update_far_cue_channels_runtime = 0x1000BAFC; // type:func
+
+// Dynamic sound runtime callbacks. Evidence: docs/evidence/names/dynamic_sound_runtime_callbacks_names.md
+sound_callback_random_interval = 0x8000EB00; // type:func
+gFirstActorInWater = 0x800CC37D;
+sound_callback_play_at_actor_runtime = 0x1000ECCC; // type:func
+sound_callback_play_at_actor_overlap_runtime = 0x1000EDA0; // type:func
+sound_callback_follow_actor_runtime = 0x1000EE70; // type:func
+
+// Boot, voice and level audio setup. Evidence: docs/evidence/names/boot_and_level_audio_setup_names.md
+memory_clear_expansion_flag = 0x80003920; // type:func
+gVoiceTextTransport = 0x800427A0;
+gVoiceTextBuffer = 0x800427B0;
+voice_queue_text_runtime = 0x10012560; // type:func
+sound_level_mode_noop = 0x80011E88; // type:func
+music_after_beat_queues_noop = 0x800085A4; // type:func
+music_fade_pair = 0x8000CBA8; // type:func
+
+// Runtime addresses of OS callbacks. Evidence: docs/evidence/names/os_runtime_entries_names.md
+__osDevMgrMain_runtime = 0x10002E50; // type:func
+viMgrMain_runtime = 0x10003658; // type:func
+__osCleanupThread_runtime = 0x10007BF8; // type:func
+osPiRawStartDma_runtime = 0x10023850; // type:func
+osEPiRawStartDma_runtime = 0x10023930; // type:func
+
+// Heap allocation requests. Evidence: docs/evidence/names/heap_request_names.md
+gHeapRequestBytes = 0x800380C0;
+gHeapRequestTag = 0x800380C4;
+gHeapRequestAlignmentIndex = 0x800380C8;
+gHeapRequestFromEnd = 0x800380CC;
+gHeapRequestFailureMode = 0x800380D0;
+
+// SP task pointer aliases. Evidence: docs/evidence/names/sp_task_fields_names.md
+gTmpTaskUcode = 0x80036B70;
+gTmpTaskUcodeData = 0x80036B78;
+gTmpTaskDramStack = 0x80036B80;
+gTmpTaskOutputBuffer = 0x80036B88;
+gTmpTaskOutputBufferSize = 0x80036B8C;
+gTmpTaskData = 0x80036B90;
+gTmpTaskYieldData = 0x80036B98;
+
+// US video mode records. Evidence: docs/evidence/names/video_mode_records_names.md
+gVideoModeNtsc = 0x8002AB90;
+gVideoModeMpal = 0x8002ABE0;

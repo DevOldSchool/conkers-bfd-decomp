@@ -36,10 +36,10 @@ void level_w3_haunted_house_update(s32 arg0) {
                 resource = placed_object_find_by_id(0xFA - i);
                 index = resource - gPlacedObjects;
                 if (gPlacedObjectContactMasks[index] & 1) {
-                    if (D_800CC40C != 0) {
-                        actor_remove((u8 *)&gActors[D_800CC40C - 100], 0);
+                    if (gFirstActorCarriedActor != 0) {
+                        actor_remove((u8 *)&gActors[gFirstActorCarriedActor - 100], 0);
                     }
-                    D_800CC49A = 0;
+                    gFirstActorHealth = 0;
                     actor_burst_into_parts(gActors, 0, 0, 1, 1, 0, 0xFF, 1);
                     sound_play_at_actor_overlap(0x627, gActors, 0x6D60, 0x1F4, 0x3E8);
                     actor_hide_body((u8 *)gActors);

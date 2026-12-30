@@ -17,7 +17,7 @@
  * gModel92AnimationDurations: the run time of animations 20 to 23 of character 0x92, which animation_start reads by
  * the animation id less 20. The index has no check; four entries reach the next table.
  * gSound61EAnimations: the animation list, ended by 0, that player_choose_animation hands to the sound callback
- * D_1000EFB4.
+ * sound_callback_follow_actor_animation_runtime.
  * gModel5BBlinkTextures: the eye texture of each blink step (0 to 2) of character 0x5B, which actors_scroll_textures
  * reads.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
@@ -4008,7 +4008,7 @@ void actor_fade(Actor *, u8, u8, u8, u8);
 void animation_end_play_38(void);
 void sound_stop_actor_channel2(s32);
 void player_create_animation_e9_model(void *, u8, s32);
-s32 D_1000EFB4(void *, s32, s32 *, u8 *, s32, s32 *, u16 *);
+s32 sound_callback_follow_actor_animation_runtime(void *, s32, s32 *, u8 *, s32, s32 *, u16 *);
 
 void player_choose_animation(Actor *actor, OSContPad *input) {
     s32 anim;
@@ -4372,7 +4372,8 @@ void player_choose_animation(Actor *actor, OSContPad *input) {
                         actor->gravity = 1.0f;
                         if (actor->animationId.uh != 0xE9) {
                             sound_stop_actor_channel2((s32)actor);
-                            sound_start_dynamic(0x61E, actor->x_position, actor->y_position, actor->z_position, 0x7FFF, 500, 200, D_1000EFB4,
+                            sound_start_dynamic(0x61E, actor->x_position, actor->y_position, actor->z_position,
+                                0x7FFF, 500, 200, sound_callback_follow_actor_animation_runtime,
                                           (s32)actor, (s32)gSound61EAnimations, 0, 0);
                             player_create_animation_e9_model((u8 *)actor, 0xFF, 1);
                         }

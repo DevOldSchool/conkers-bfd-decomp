@@ -30,11 +30,11 @@ void framebuffer_fill(s32, s32, s32);
 void osViSetMode(VideoMode *);
 void osViSwapBuffer(void *);
 void func_85015FBC(s32, s32);
-VideoMode D_8002AB90 = {
+VideoMode gVideoModeNtsc = {
     0, 0x3116, 0x124, 0x03E52239, 0x20D, 0xC15, 0x0C150C15, 0x008C02D5, 0x200, 0,
     { { 0x248, 0x400, 0x003D01E8, 0x000E0204, 2 }, { 0x248, 0x400, 0x003D01E8, 0x000E0204, 2 } },
 };
-VideoMode D_8002ABE0 = {
+VideoMode gVideoModeMpal = {
     0x1C, 0x3116, 0x124, 0x04651E39, 0x20D, 0x00040C11, 0x0C190C1A, 0x008C02D5, 0x200, 0,
     { { 0x248, 0x400, 0x003D01E8, 0x000E0204, 2 }, { 0x248, 0x400, 0x003D01E8, 0x000E0204, 2 } },
 };
@@ -47,7 +47,7 @@ void video_init(void) {
     gDepthBuffer = (u16 *)memory_alloc(gScreenWidth * gScreenHeight * 2, 0xFF, 3, 0);
     framebuffer_fill(0, 0, 0);
     func_85015FBC(gScreenWidth, gScreenHeight);
-    osViSetMode(osTvType == 2 ? &D_8002ABE0 : &D_8002AB90);
+    osViSetMode(osTvType == 2 ? &gVideoModeMpal : &gVideoModeNtsc);
     osViSwapBuffer(gFrameBuffers[gFrameBufferIndex ^ 1]);
 }
 

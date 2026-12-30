@@ -27,7 +27,7 @@ s32 drifting_models_take_request(void) {
 void sound_play_with_pan(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 void level_w3_horror_intro_update(s32 arg0) {
-    s32 state = D_800CC454 & 0x1F;
+    s32 state = gFirstActorGroundMaterial & 0x1F;
 
     if ((state == 3) || (state == 4)) {
         if (gFrameTicks < gHorrorIntroSoundTicks) {

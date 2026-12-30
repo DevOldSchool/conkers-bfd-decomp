@@ -108,7 +108,7 @@ struct Game133190Object;
 struct Game133190Object *electric_arc_create(ElectricRingArc *, s32, u8, s32);
 s32 collision_find_ground(f32 *, u16, f32, void *);
 s32 sound_stop_dynamic();
-s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
+s32 sound_callback_stop_when_silent_runtime(void *, s32, s32 *, s32, s32, s32, s16 *);
 f32 random_fraction(void);
 
 typedef struct ElectricRingEmitter {
@@ -127,7 +127,7 @@ void electric_arc_emitter_update(ElectricRingEmitter *emitter) {
     if (state->timer >= 0) {
         state->timer -= gFrameTicks;
         if (state->timer < 0) {
-            sound_stop_dynamic(D_1000EF40, state->owner, 0);
+            sound_stop_dynamic(sound_callback_stop_when_silent_runtime, state->owner, 0);
         }
         if (view_mask_is_hidden(state->visibility) == 0) {
             state->pending += (0.19700001f + random_fraction() * 0.3f) * gFrameTimeStep;
@@ -187,7 +187,7 @@ void electric_arc_emitter_event(ElectricRingEventTarget *emitter, s32 arg1, u8 e
     ElectricRingEventState *state = (ElectricRingEventState *)&emitter->stateStart;
     if ((eventId == 0x38) && (state->owner->disabled == 1)) {
         state->timer = 300;
-        sound_stop_dynamic(D_1000EF40, (ElectricZoneState *)((s32)state->owner), 0);
+        sound_stop_dynamic(sound_callback_stop_when_silent_runtime, (ElectricZoneState *)((s32)state->owner), 0);
         sound_start_dynamic(
             0x236,
             ((s16 *)state->owner)[0],
@@ -196,7 +196,7 @@ void electric_arc_emitter_event(ElectricRingEventTarget *emitter, s32 arg1, u8 e
             0x4000,
             0x5DC,
             0x3E8,
-            D_1000EF40,
+            sound_callback_stop_when_silent_runtime,
             state->owner,
             0,
             8,

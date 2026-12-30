@@ -370,10 +370,10 @@ void actor_script_play_sound_on_channel(void) {
     id = (gActorScriptArgument0 << 8) | gActorScriptArgument1;
     actor_play_sound_on_channel(id, gActorCurrent, 0x7D00, -100, 500, 2500, gActorScriptArgument2);
 }
-extern void func_1000CBA8(u8);
+extern void music_fade_pair_runtime(u8);
 
 void actor_script_fade_music_pair(void) {
-    func_1000CBA8(gActorScriptArgument0);
+    music_fade_pair_runtime(gActorScriptArgument0);
 }
 
 void actor_script_create_triple_strip(void) {

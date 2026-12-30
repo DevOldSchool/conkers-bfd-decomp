@@ -48,7 +48,7 @@ u16 *gFrameBuffers[2] = { 0, 0 };
 void queue_message(OSThread *, s32, void *, s32, void *, s32);
 void configure_task(s32, s32);
 void osCreateViManager(s32);
-void func_80003920(void);
+void memory_clear_expansion_flag(void);
 void memory_set_limits(void);
 void memory_init(void);
 s32 memory_alloc(s32, s32, s32, s32);
@@ -120,7 +120,7 @@ void main_thread(s32 argument) {
     }
     osInvalICache(queue_end, clearSize);
     osInvalDCache(queue_end, clearSize);
-    func_80003920();
+    memory_clear_expansion_flag();
     memory_set_limits();
     memory_init();
     func_8000709C();

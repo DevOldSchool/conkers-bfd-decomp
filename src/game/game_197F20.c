@@ -222,7 +222,7 @@ void text_box_update(TextBoxEffect *box) {
                 callback(box->config, box->messageIndex, box->state);
             }
             box->config->flags &= ~0x1000;
-            D_800CC4B3[box->config->actorIndex * 0x32C] = 0;
+            gFirstActorTextBoxActive[box->config->actorIndex * 0x32C] = 0;
             player->zoneCommandReceived = 0;
             box->config->count = 0;
             effect_destroy(box);

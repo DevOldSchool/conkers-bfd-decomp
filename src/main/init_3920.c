@@ -12,6 +12,6 @@
  */
 /* CONKER_COMPILE_WITHOUT: -g3 */
 
-void func_80003920(void) {
+void memory_clear_expansion_flag(void) {
     gMemoryExpanded = 0;
 }

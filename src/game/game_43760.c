@@ -13,13 +13,13 @@ void actors_reset(void) {
     D_80086000 = 0;
 
     if (gPlayerState.viewMode == 2) {
-        *(u8 *)&D_800CC26E = 2;
+        *(u8 *)&gActorResetViewMode = 2;
     } else if (gPlayerState.viewMode == 3) {
-        *(u8 *)&D_800CC26E = 3;
+        *(u8 *)&gActorResetViewMode = 3;
     } else if (gPlayerState.viewMode == 4) {
-        *(u8 *)&D_800CC26E = 4;
+        *(u8 *)&gActorResetViewMode = 4;
     } else {
-        *(u8 *)&D_800CC26E = 0;
+        *(u8 *)&gActorResetViewMode = 0;
     }
 
     gActorShotRequestsPending = 0;

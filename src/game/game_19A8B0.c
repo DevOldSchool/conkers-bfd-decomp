@@ -783,7 +783,7 @@ void particle_emitter_create_with_sound(s32 x, s32 y, s32 z, s32 arg3, u8 arg4, 
         (u16)arg3, arg9, 0x14, 0xFF, 0x10, (s16)arg5,
         0xC8, 1, 6, 0, 1, 0, 0, 0, 0, 0, arg15, group);
     sound_start_dynamic(7, x, y, z,
-        0x36B0, 0x3E8, 0x64, &D_1000EBC4, arg3, 0, 0, 0);
+        0x36B0, 0x3E8, 0x64, &sound_callback_fade_out_runtime, arg3, 0, 0, 0);
 }
 
 void particle_sprite_advance_xz(ParticleSprite *sprite) {

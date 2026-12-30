@@ -128,7 +128,7 @@ typedef struct WindmillSprayParams {
 
 void spray_emitter_create(void *, u8);
 void texture_scroll_add(Gfx *, s32, s32, s32, s32, s32, s32, s32);
-s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
+s32 sound_callback_stop_when_silent_runtime(void *, s32, s32 *, s32, s32, s32, s16 *);
 
 void level_the_windmill_init(void) {
     texture_scroll_add(gLevelDisplayLists[0], gSharedTextureIds[20], 0, -1, 0, 0, 0, -6);
@@ -163,7 +163,8 @@ void level_the_windmill_init(void) {
         descriptor.deltaZ = 900.0f - descriptor.z;
         spray_emitter_create(&descriptor, 1);
     }
-    sound_start_dynamic(0x61F, (gLevel == LEVEL_THE_WINDMILL) ? 0x34 : 7, 0, 0, 0x2EE0, 0x3E8, 0x190, D_1000EF40, 0, 0, 0x48, 0);
+    sound_start_dynamic(0x61F, (gLevel == LEVEL_THE_WINDMILL) ? 0x34 : 7, 0, 0, 0x2EE0, 0x3E8, 0x190,
+                        sound_callback_stop_when_silent_runtime, 0, 0, 0x48, 0);
 }
 /* Call context: texture_scroll_add: unique active project prototype */
 void texture_scroll_add(Gfx *, s32, s32, s32, s32, s32, s32, s32);

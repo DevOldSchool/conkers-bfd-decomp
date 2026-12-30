@@ -3957,7 +3957,7 @@ void actor_event_clear_action_flags(void) {
     gActorCurrent->unk10B = (u8) (gActorCurrent->unk10B & ~gActorEventParameter);
 }
 s32 attachment_update_dynamic_sound(void *, s32, s32 *, s32, s32, s32, s16 *);
-s32 D_1000EE70(void *, s32, s32 *, s32, s32, s32 *, s32);
+s32 sound_callback_follow_actor_runtime(void *, s32, s32 *, s32, s32, s32 *, s32);
 void sound_change_dynamic_owner(void *, void *, void *, void *, void *, s32);
 void actor_create_side_muzzle_flash(void *, u8, u8, u8, s32);
 void actor_dispatch_projectile_effect(void *, s32, s32);
@@ -4068,7 +4068,8 @@ void actor_event_spawn_projectile(void) {
         }
         if (model != NULL) {
             gActors[index].soundHandle2 = model->unk_3C;
-            sound_change_dynamic_owner(attachment_update_dynamic_sound, model, gActorCurrent, D_1000EE70,
+            sound_change_dynamic_owner(attachment_update_dynamic_sound, model, gActorCurrent,
+                                       sound_callback_follow_actor_runtime,
                                        &gActors[index], gActors[index].unique_id);
         }
         actor = gActorCurrent;

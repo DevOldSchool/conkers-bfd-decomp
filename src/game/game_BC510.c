@@ -81,18 +81,18 @@ void hud_update_health(void) {
         }
         node = node->next;
     }
-    if (D_800CC49A < gHealthPiecesTarget) {
+    if (gFirstActorHealth < gHealthPiecesTarget) {
         gHealthDisplayTicks = 0xF0;
-        while (D_800CC49A != gHealthPiecesTarget) {
+        while (gFirstActorHealth != gHealthPiecesTarget) {
             gHealthPiecesTarget--;
             if (gHealthDisplayPosition.x == (f32)gHealthDisplayPositions[3]) {
                 hud_drop_health_piece();
             }
         }
         sound_play_with_pan(0x1A6, 0x7FFF, 0x40, 0, 0);
-    } else if (gHealthPiecesTarget < D_800CC49A) {
+    } else if (gHealthPiecesTarget < gFirstActorHealth) {
         gHealthDisplayTicks = 0xF0;
-        while (D_800CC49A != gHealthPiecesTarget) {
+        while (gFirstActorHealth != gHealthPiecesTarget) {
             gHealthPiecesTarget++;
             if (gHealthDisplayPosition.x == (f32)gHealthDisplayPositions[3]) {
                 hud_add_health_piece();
@@ -411,7 +411,7 @@ Gfx *hud_draw_health(Gfx *dl, s32 mode) {
         x = gHealthDisplayPositions[3] - 54.0f;
         y = gHealthDisplayPositions[4] - 52.0f;
         z = gHealthDisplayPositions[5] - 344.7f;
-        count = D_800CC49A;
+        count = gFirstActorHealth;
         matrix_rotate(base, 50.0f, -20.0f, -20.0f);
         scale = 1.0f;
         {

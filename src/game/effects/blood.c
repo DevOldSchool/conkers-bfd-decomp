@@ -2044,7 +2044,7 @@ void actor_create_neck_spray(Actor *arg0, s32 arg1, u8 arg2) {
         (s16)(s32)arg0->x_position,
         (s16)(s32)arg0->y_position,
         (s16)(s32)arg0->z_position,
-        0x5DC0, 0x258, 0x12C, &D_1000EBC4, 0x78, 0, 0, 0);
+        0x5DC0, 0x258, 0x12C, &sound_callback_fade_out_runtime, 0x78, 0, 0, 0);
     blood_spray_create(&packet.color, 0);
 }
 
