@@ -50,7 +50,7 @@ void game_run_level(void) {
         } while (eeprom_write_poll(1) != 0);
     }
 }
-s32 func_10023440(OSMesgQueue *, OSMesg *, s32);
+s32 osRecvMesg(OSMesgQueue *, OSMesg *, s32);
 void flare_sample_depth(void);
 void flare_beams_sample_depth(void);
 void memory_free(s32);
@@ -94,7 +94,7 @@ s32 game_update_message(void) {
     s16 i;
 
     message = NULL;
-    func_10023440(&gGameQueue, (OSMesg *)&message, 1);
+    osRecvMesg(&gGameQueue, (OSMesg *)&message, 1);
     gSchedulerLockupCountdownPaused = 0;
     gSchedulerLockupCountdown = 0x320;
     switch (*message) {

@@ -8,15 +8,15 @@
  */
 
 void bzero(void *, s32);
-void *func_10012844(u8 *, s32, ALHeap *, s32, s32);
+void *alHeapDBAlloc(u8 *, s32, ALHeap *, s32, s32);
 void func_151F3C34(void *, s16, s32);
 extern void func_151F3C4C(void);
 
 void mp3_init_playback(ALHeap *heap) {
     bzero(&g_Mp3Vars, sizeof(g_Mp3Vars));
-    g_Mp3Vars.em_state = func_10012844(0, 0, heap, 1, 0x50);
-    g_Mp3Vars.unk_74[0] = func_10012844(0, 0, heap, 1, 0x440);
-    g_Mp3Vars.filter.stateLeft = func_10012844(0, 0, heap, 1, 8);
+    g_Mp3Vars.em_state = alHeapDBAlloc(0, 0, heap, 1, 0x50);
+    g_Mp3Vars.unk_74[0] = alHeapDBAlloc(0, 0, heap, 1, 0x440);
+    g_Mp3Vars.filter.stateLeft = alHeapDBAlloc(0, 0, heap, 1, 8);
     g_Mp3Vars.em_pan = 0x40;
     g_Mp3Vars.targetpan = 0x40;
     g_Mp3Vars.state = 0;

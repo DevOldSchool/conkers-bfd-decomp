@@ -10044,3 +10044,10 @@ math_natural_log = 0x1504A620; // type:func
 // GAME calls into spatial audio. Evidence: docs/evidence/names/game_sound_calls_names.md
 sound_update_position = 0x1000F91C; // type:func
 sound_update_listeners = 0x10011BB8; // type:func
+
+// SDK queue, PI and heap calls in GAME. Evidence: docs/evidence/names/sdk_game_queue_and_pi_calls_names.md
+osCreateMesgQueue = 0x10023790; // type:func
+osRecvMesg = 0x10023440; // type:func
+osSetEventMesg = 0x100237C0; // type:func
+osPiReadIo = 0x151EF040; // type:func
+alHeapDBAlloc = 0x10012844; // type:func

@@ -24,7 +24,7 @@ void controllers_schedule_read(void) {
         gControllerReadReady = 0;
     }
 }
-s32 func_10023440(OSMesgQueue *, OSMesg *, s32);
+s32 osRecvMesg(OSMesgQueue *, OSMesg *, s32);
 void osContGetReadData(OSContPad *);
 void save_process_request(void);
 void demo_read_input(void);
@@ -45,7 +45,7 @@ OSContPad **controller_read(void) {
     for (i = 0; i < 4; i++) {
         gControllerPrevious[i] = gControllerPads[i].button;
     }
-    func_10023440(&gSerialQueue, &gControllerReadMessage, 1);
+    osRecvMesg(&gSerialQueue, &gControllerReadMessage, 1);
     osContGetReadData(pads);
     save_process_request();
     gControllerReadReady = 1;

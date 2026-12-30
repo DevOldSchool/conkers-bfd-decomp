@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_medium_single_function_units.md
  */
 
-void func_10023790(OSMesgQueue *, OSMesg *, s32);
+void osCreateMesgQueue(OSMesgQueue *, OSMesg *, s32);
 void scheduler_init(void *);
 void scheduler_notify_game(void);
 void audio_init(void);
@@ -32,7 +32,7 @@ void cheat_flags_clear(void);
 void game_main(void) {
     game_clear_bss();
     gCollisionSegmentBases[0] = 0;
-    func_10023790(&gGameQueue, gGameQueueMessages, 0x10);
+    osCreateMesgQueue(&gGameQueue, gGameQueueMessages, 0x10);
     gGraphicsDoneMessages[0][0] = 2;
     gGraphicsDoneMessages[1][0] = 2;
     gViewCountPending = 0;

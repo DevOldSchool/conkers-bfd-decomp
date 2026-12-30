@@ -914,7 +914,7 @@ u32 projectile_offset_pi_address(u32 address) {
     return address + 0xEDCBA988;
 }
 void memory_free(void *);
-s32 func_151EF040(u32, u32 *);
+s32 osPiReadIo(u32, u32 *);
 void particle_sprite_scatter_upward(s32, s32, s32, s32, f32, u8, s32);
 void model_fragment_scatter(s32, s32, f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, u8, s32);
 void particle_emitter_create(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
@@ -933,7 +933,7 @@ void projectile_emit_impact(Actor *actor) {
                   (s16)(s32)actor->z_position, 0x578, 0x500, 0x320,
                   0x4B0, 0x200, 0x200, 0x1E, 1, 0, 255, 0);
     check = 0xC23459B8;
-    readCode = func_151EF040;
+    readCode = osPiReadIo;
     readCode(projectile_offset_pi_address(0xC23459B8), &check);
     if (check != 0x0330C820) {
         code = (u32 *)memory_free;

@@ -990,7 +990,7 @@ s32 level_xor_pi_word(s32 word) {
 
 s32 asset_load_relocated(u32 *, s32, s32 *, s32, ...);
 void func_150AD770(void);
-s32 func_151EF040(u32, u32 *);
+s32 osPiReadIo(u32, u32 *);
 
 void level_load_header(s32 level) {
     Game2DF70SceneRecord *sp3C;
@@ -1014,7 +1014,7 @@ void level_load_header(s32 level) {
             func_150AD770();
         }
     }
-    func_151EF040(level_xor_pi_word(0x40F0FAAC), &sp2CState.value);
+    osPiReadIo(level_xor_pi_word(0x40F0FAAC), &sp2CState.value);
     sp2CState.value = level_xor_pi_word(sp2CState.value);
     if (sp2CState.value != -0x184FF0F7) {
         gSceneHeader->lookupCount = (u8)((u32)gSceneHeader->lookupCount >> 1);

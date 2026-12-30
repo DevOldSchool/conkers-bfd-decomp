@@ -145,7 +145,7 @@ const MatchCutscene gMatchResultScenes[6] = { { 26, 2, 3 }, { 36, 2, 2 }, { 48, 
 
 void osInvalDCache(void *, s32);
 void osWritebackDCache(void *, s32);
-s32 func_10023440(OSMesgQueue *, OSMesg *, s32);
+s32 osRecvMesg(OSMesgQueue *, OSMesg *, s32);
 s32 osPiStartDma(OSIoMesg *, s32, s32, u32, void *, u32, OSMesgQueue *);
 s32 sound_play_with_pan(s32, s32, s32, s32, s32);
 void hud_set_layout_position(s16, s16);
@@ -355,14 +355,14 @@ void menu_update_in_play(void) {
                     addr = menu_invert_dma_offset(-0xF81);
                     osWritebackDCache(p, 0x10);
                     osPiStartDma(&gMenuRomRequest, 0, 0, addr, p, 0x10, &gRomBlockingQueues[0]);
-                    func_10023440(&gRomBlockingQueues[0], NULL, 1);
+                    osRecvMesg(&gRomBlockingQueues[0], NULL, 1);
                     osInvalDCache(p, 0x10);
                     p[0] -= 0x3E0EF0F0;
                     p[1] -= 0x3E0EF0F0;
                     if ((p[0] != 0x3050A14A) || (p[1] != 0xBCFCF506)) {
                         osPiStartDma(&gMenuRomRequest, 0, 0, random_u32() & 0xFFFF,
                                       (void *)((random_u32() & 0xFFFFE) + 0x80300000), 0x100, &gRomBlockingQueues[0]);
-                        func_10023440(&gRomBlockingQueues[0], NULL, 1);
+                        osRecvMesg(&gRomBlockingQueues[0], NULL, 1);
                     }
                     gMenuChoice -= 2;
                 }

@@ -10,7 +10,7 @@ void __osSiGetAccess(void);
 void __osSiRelAccess(void);
 /* __osSiRawStartDma: verified SDK address in config/game/us-sdk.ld. */
 s32 __osSiRawStartDma(s32, void *);
-s32 func_10023440(OSMesgQueue *, OSMesg *, s32);
+s32 osRecvMesg(OSMesgQueue *, OSMesg *, s32);
 s32 __osEepStatus(OSMesgQueue *, OSContStatus *);
 void __osPackEepWriteData(u8, const u8 *);
 
@@ -52,10 +52,10 @@ s32 osEepromWrite(OSMesgQueue *mq, u8 address, u8 *buffer) {
     }
     __osPackEepWriteData(address, buffer);
     __osSiRawStartDma(1, __osEepPifRam);
-    func_10023440(mq, NULL, 1);
+    osRecvMesg(mq, NULL, 1);
     __osSiRawStartDma(0, __osEepPifRam);
     __osContLastCmd = 5;
-    func_10023440(mq, NULL, 1);
+    osRecvMesg(mq, NULL, 1);
     ptr += 4;
     eepromformat = *(Packet12 *)ptr;
     ret = (eepromformat.bytes[1] & 0xC0) >> 4;
@@ -128,13 +128,13 @@ s32 __osEepStatus(OSMesgQueue *mq, OSContStatus *data) {
     ptr += sizeof(requestformat);
     *ptr = 0xFE;
     ret = __osSiRawStartDma(1, __osEepPifRam);
-    func_10023440(mq, NULL, 1);
+    osRecvMesg(mq, NULL, 1);
     __osContLastCmd = 0xFE;
     if (ret != 0) {
         return ret;
     }
     ret = __osSiRawStartDma(0, __osEepPifRam);
-    func_10023440(mq, NULL, 1);
+    osRecvMesg(mq, NULL, 1);
     if (ret != 0) {
         return ret;
     }

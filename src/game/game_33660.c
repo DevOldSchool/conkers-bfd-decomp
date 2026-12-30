@@ -6,13 +6,13 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_next_compact_units.md
  */
 
-void func_10023790(OSMesgQueue *, OSMesg *, s32);
-void func_100237C0(OSEvent, OSMesgQueue *, OSMesg);
+void osCreateMesgQueue(OSMesgQueue *, OSMesg *, s32);
+void osSetEventMesg(OSEvent, OSMesgQueue *, OSMesg);
 void serial_after_pad_setup_noop(void);
 
 void serial_init(void) {
-    func_10023790(&gSerialQueue, gSerialMessages, 8);
-    func_100237C0(5, &gSerialQueue, gSerialEventMessage);
+    osCreateMesgQueue(&gSerialQueue, gSerialMessages, 8);
+    osSetEventMesg(5, &gSerialQueue, gSerialEventMessage);
     gControllerPadPointers[0] = gControllerPads;
     gControllerPadPointers[1] = &gControllerPadChannel1;
     gControllerPadPointers[2] = &gControllerPadChannel2;

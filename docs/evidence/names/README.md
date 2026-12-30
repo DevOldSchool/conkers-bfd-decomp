@@ -311,6 +311,7 @@
 | GAME calls into spatial audio, waiting for review | [Sound positions and listener updates](game_sound_calls_names.md) |
 | Main calls into GAME, waiting for review | [Entry, video, music and sound calls across the overlay boundary](main_game_calls_names.md) |
 | SDK interrupts, events and controller reads, waiting for review | [Critical sections, event registration and asynchronous reads in main](sdk_interrupts_and_events_names.md) |
+| SDK queue, PI and heap calls in GAME, waiting for review | [Queues, serial events, the overlay PI reader and the audio heap](sdk_game_queue_and_pi_calls_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and
@@ -735,14 +736,9 @@ name, because those structs use `flags` for another member. In `func_1515FBC4`,
 
 | Address | Placeholder kept | SDK name | Reason |
 | --- | --- | --- | --- |
-| `0x10012844` | `func_10012844` | `alHeapDBAlloc` | a unit declares it with another type than the SDK header |
-| `0x10023790` | `func_10023790` | `osCreateMesgQueue` | a unit declares it with another type than the SDK header |
-| `0x10023440` | `func_10023440` | `osRecvMesg` | a unit declares it with another type than the SDK header |
 | `0x10027660` | `func_10027660` | `osPfsInit` | a unit declares it with another type than the SDK header |
-| `0x151EF040` | `func_151EF040` | `osPiReadIo` | a unit declares it with another type than the SDK header |
 | `0x80017A80` | `func_80017A80` | `alCSPGetState` | a unit declares it with another type than the SDK header |
 | `0x80017EC0` | `func_80017EC0` | `alCSPGetTempo` | a unit declares it with another type than the SDK header |
-| `0x100237C0` | `func_100237C0` | `osSetEventMesg` | a unit declares it with another type than the SDK header |
 | `0x10026530` | `func_10026530` | `sqrtf` | `game_71820.c` also uses the compiler's own `sqrtf` |
 | `0x80003C40` | `func_80003C40` | our `memory_alloc` | original assembly in `init_5AB0` calls it; GAME uses the name for `0x10003C40` |
 
